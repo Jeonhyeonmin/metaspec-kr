@@ -542,6 +542,9 @@ def write_article(
     app_id: Optional[int] = None,
     cover_image: Optional[str] = None,
 ) -> Path:
+    body = normalize_body(article.body_markdown)
+    if len(body) < 500 or body.count("##") < 2:
+        raise ValueError(f"본문이 너무 짧거나 구조가 깨져 저장을 건너뜁니다: {article.title}")
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
     today = datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds")
     lines = [
@@ -570,7 +573,7 @@ def write_article(
         lines.append(f"  targetPlayer: {yaml_string(metrics.target_player.strip())}")
     tags = [tag.strip().lstrip("#") for tag in article.tags if tag.strip()]
     lines.append(f"tags: {json.dumps(tags, ensure_ascii=False)}")
-    lines.extend(["---", "", normalize_body(article.body_markdown), ""])
+    lines.extend(["---", "", body, ""])
 
     path = POSTS_DIR / filename
     path.write_text("\n".join(lines), encoding="utf-8")
