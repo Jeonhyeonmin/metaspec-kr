@@ -371,6 +371,7 @@ def fetch_steam_app_details(appid: int) -> dict:
         requirements = data.get("pc_requirements") or {}
         return {
             "price_text": price_text,
+            "header_image": data.get("header_image", ""),
             "is_free": bool(data.get("is_free")),
             "price_overview": data.get("price_overview"),
             "minimum": parse_pc_requirements(requirements.get("minimum", "")),
@@ -769,7 +770,7 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
     article.game_title = game["name"]
     article.spec_score = spec_score
     article.game_title_en = game["name"]
-    cover_image = (
+    cover_image = kr_details.get("header_image") or (
         "https://shared.akamai.steamstatic.com/store_item_assets/"
         f"steam/apps/{app_id}/header.jpg"
     )
