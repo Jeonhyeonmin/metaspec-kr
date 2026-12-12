@@ -3,6 +3,8 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ShareBar from '../../components/ShareBar.astro';
 import CommentsBoard from '../../components/CommentsBoard.astro';
+import SentimentDriftBadge from '../../components/SentimentDriftBadge.astro';
+import glossary from '../../data/glossary.json';
 import AdSlot from '../../components/AdSlot.astro';
 
 export async function getStaticPaths() {
@@ -237,6 +239,7 @@ const metricCells = showBenchmark && metrics
  </figure>
  )}
 
+ <SentimentDriftBadge appId={post.data.appId} approval={post.data.specMetrics?.approvalRate?.match(/\d+/)?.[0]} />
  <div class="prose prose-neutral prose-lg mt-10 max-w-none leading-[1.75] dark:prose-invert">
  <Content />
  </div>
@@ -308,4 +311,29 @@ const metricCells = showBenchmark && metrics
  </div>
  </section>
  )}
+<script define:vars={{ glossary }}>
+    const seen = new Set();
+    document.querySelectorAll('.prose p, .prose li').forEach((el) => {
+      for (const [term, definition] of Object.entries(glossary)) {
+        if (seen.has(term) || !el.textContent.includes(term)) continue;
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.parentElement.closest('a, code, pre')) continue;
+          const index = node.textContent.indexOf(term);
+          if (index === -1) continue;
+          const span = document.createElement('span');
+          span.textContent = term;
+          span.tabIndex = 0;
+          span.title = definition;
+          span.className = 'cursor-help underline decoration-dotted underline-offset-4';
+          const after = node.splitText(index);
+          after.textContent = after.textContent.slice(term.length);
+          node.parentNode.insertBefore(span, after);
+          seen.add(term);
+          break;
+        }
+      }
+    });
+  </script>
 </BaseLayout>
