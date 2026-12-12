@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  type = 'website',
+} = Astro.props;
+const canonical = new URL(canonicalPath, Astro.site ?? 'https://metaspec-kr.pages.dev');
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="메타스펙 (MetaSpec)" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <p class="eyebrow">Meta × Spec · Game Data Magazine</p>
+        <p class="site-title"><a href="/">메타스펙 <span class="en">(MetaSpec)</span></a></p>
+        <p class="site-subtitle">
+          PC · 콘솔 · 인디 전 장르 게임 트렌드(Meta) &amp; 유저 데이터·사양(Spec) 분석 웹진
+        </p>
+      </div>
+    </header>
+    <main class="page-shell">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <strong>메타스펙 (MetaSpec)</strong> — 숫자와 유저 반응으로 읽는 게임 트렌드·사양 분석.
+      </div>
+    </footer>
+  </body>
+</html>
