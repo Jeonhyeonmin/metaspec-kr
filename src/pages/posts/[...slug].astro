@@ -5,6 +5,9 @@ import ShareBar from '../../components/ShareBar.astro';
 import CommentsBoard from '../../components/CommentsBoard.astro';
 import SentimentDriftBadge from '../../components/SentimentDriftBadge.astro';
 import glossary from '../../data/glossary.json';
+import MultiplayerPulseBadge from '../../components/MultiplayerPulseBadge.astro';
+import RefundWindowCard from '../../components/RefundWindowCard.astro';
+import { isGameReview } from '../../utils/isGameReview';
 import AdSlot from '../../components/AdSlot.astro';
 
 export async function getStaticPaths() {
@@ -20,6 +23,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
+const multiplayer = isGameReview(post.data) && post.data.tags?.some((t) => /멀티|협동|PvP|MMO|Multiplayer|Co-op/i.test(t));
 const { Content, headings } = await render(post);
 const formattedDate = new Intl.DateTimeFormat('ko-KR', {
  year: 'numeric',
@@ -240,6 +244,8 @@ const metricCells = showBenchmark && metrics
  )}
 
  <SentimentDriftBadge appId={post.data.appId} approval={post.data.specMetrics?.approvalRate?.match(/\d+/)?.[0]} />
+ {multiplayer && <MultiplayerPulseBadge appId={post.data.appId} />}
+ {isGameReview(post.data) && <RefundWindowCard status={post.data.refundWindowStatus} />}
  <div class="prose prose-neutral prose-lg mt-10 max-w-none leading-[1.75] dark:prose-invert">
  <Content />
  </div>
