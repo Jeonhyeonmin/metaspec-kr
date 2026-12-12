@@ -92,7 +92,20 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         window.turnstile?.reset();
         await load();
       }
-      else { const data = await res.json().catch(() => ({})); alert(data.error ?? '댓글 등록에 실패했습니다.'); window.turnstile?.reset(); }
+      else {
+        const data = await res.json().catch(() => ({}));
+        const status = root.querySelector('[data-status]');
+        let remain = data.retryAfter ?? 0;
+        if (remain > 0) {
+          status.classList.remove('hidden');
+          const timer = setInterval(() => {
+            status.textContent = `${remain}초 후에 다시 작성할 수 있습니다.`;
+            remain -= 1;
+            if (remain < 0) { clearInterval(timer); status.textContent = '이제 댓글을 작성할 수 있습니다.'; }
+          }, 1000);
+        } else alert(data.error ?? '댓글 등록에 실패했습니다.');
+        window.turnstile?.reset();
+      }
     });
     load();
   }
