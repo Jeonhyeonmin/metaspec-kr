@@ -1,0 +1,55 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const formattedDate = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+}).format(post.data.pubDate);
+---
+
+<BaseLayout
+  title={`${post.data.title} | 메타스펙 (MetaSpec)`}
+  description={post.data.description}
+  canonicalPath={`/posts/${post.id}/`}
+  type="article"
+>
+  <article class="article-shell">
+    <div class="card-topline">
+      <span class="badge">{post.data.category}</span>
+      {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
+    </div>
+    <h1>{post.data.title}</h1>
+    <p class="article-description">{post.data.description}</p>
+
+    <div class="article-meta">
+      <span>대상 게임 <strong class="mono">{post.data.gameTitle}</strong></span>
+      <span>발행일 <time class="mono" datetime={post.data.pubDate.toISOString()}>{formattedDate}</time></span>
+      {post.data.tags.length > 0 && (
+        <span>{post.data.tags.map((tag) => `#${tag}`).join(' ')}</span>
+      )}
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
+  </article>
+</BaseLayout>
