@@ -1,3 +1,5 @@
+@import './tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,7 +10,9 @@
   }
 
   body {
-    @apply bg-white font-sans text-body antialiased dark:bg-night dark:text-slate-300;
+    @apply font-sans antialiased;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
     text-rendering: optimizeLegibility;
     word-break: keep-all;
   }
@@ -24,7 +28,7 @@
   }
 
   .spec-badge {
-    @apply inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-bold text-cobalt dark:border-sky-900 dark:bg-sky-950/60 dark:text-skyaccent;
+    @apply inline-flex items-center rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-bold text-cobalt dark:border-orange-900 dark:bg-orange-950/40 dark:text-skyaccent;
   }
 
   .article-shell {
@@ -32,11 +36,11 @@
   }
 
   .article-shell > h1 {
-    @apply mt-4 text-3xl font-extrabold leading-[1.25] tracking-[-0.02em] text-ink dark:text-white sm:text-[2.75rem] sm:leading-[1.2];
+    @apply mt-4 text-3xl font-extrabold leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)] dark:text-white sm:text-[2.75rem] sm:leading-[1.2];
   }
 
   .article-description {
-    @apply mt-5 border-b border-slate-200 pb-8 text-lg leading-[1.75] text-slate-600 dark:border-slate-800 dark:text-slate-400;
+    @apply mt-5 border-b border-[var(--border-hairline)] pb-8 text-lg leading-[1.75] text-[var(--text-secondary)];
   }
 
   .article-shell > .prose {
@@ -44,7 +48,7 @@
   }
 
   .back-link {
-    @apply mt-14 inline-flex border-t border-slate-200 pt-6 text-sm font-bold text-ink transition-colors hover:text-cobalt dark:border-slate-800 dark:text-slate-100 dark:hover:text-skyaccent;
+    @apply mt-14 inline-flex border-t border-[var(--border-hairline)] pt-6 text-sm font-bold text-[var(--text-primary)] transition-colors hover:text-cobalt dark:hover:text-skyaccent;
   }
 
   .headline-link {
@@ -52,18 +56,48 @@
   }
 
   .prose table {
-    @apply w-full rounded-md border border-slate-200 dark:border-slate-800;
+    @apply w-full rounded-md border border-[var(--border-hairline)];
     border-collapse: collapse;
   }
 
   .prose th,
   .prose td {
-    @apply border border-slate-200 px-3 py-2 dark:border-slate-800;
+    @apply border border-[var(--border-hairline)] px-3 py-2;
   }
 
   .prose blockquote {
-    @apply rounded-md border-l-4 border-cobalt bg-slate-50 px-5 py-1 font-sans font-bold not-italic dark:border-skyaccent dark:bg-slate-900/60;
+    position: relative;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-card);
+    background: var(--bg-subtle);
+    padding: 2.25rem 1.25rem 1rem;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--text-primary);
+    quotes: none;
   }
+  .prose blockquote::before {
+    content: 'SPEC NOTE // 핵심 체크';
+    position: absolute;
+    top: 0.85rem;
+    left: 1.9rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+  .prose blockquote::after {
+    content: '';
+    position: absolute;
+    top: 0.95rem;
+    left: 1.25rem;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-primary);
+  }
+  .prose blockquote p:first-of-type::before,
+  .prose blockquote p:last-of-type::after { content: none; }
 
   .prose img {
     @apply rounded-md;
