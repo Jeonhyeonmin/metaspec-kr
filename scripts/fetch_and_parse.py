@@ -314,6 +314,14 @@ def yaml_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+def normalize_body(body: str) -> str:
+    """모델이 줄바꿈을 리터럴 \\n으로 이스케이프해 반환한 경우를 복원한다."""
+    text = body.strip()
+    if "\\n" in text and text.count("\\n") > text.count("\n"):
+        text = text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\t", "\t")
+    return text
+
+
 def write_article(article: Article, filename: str) -> Path:
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
     today = datetime.now(timezone.utc).date().isoformat()
@@ -329,7 +337,7 @@ def write_article(article: Article, filename: str) -> Path:
         lines.append(f"specScore: {yaml_string(article.spec_score.strip())}")
     tags = [tag.strip().lstrip("#") for tag in article.tags if tag.strip()]
     lines.append(f"tags: {json.dumps(tags, ensure_ascii=False)}")
-    lines.extend(["---", "", article.body_markdown.strip(), ""])
+    lines.extend(["---", "", normalize_body(article.body_markdown), ""])
 
     path = POSTS_DIR / filename
     path.write_text("\n".join(lines), encoding="utf-8")
