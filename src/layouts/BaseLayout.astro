@@ -75,7 +75,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌�
  />
  </head>
  <body>
- <header class="bg-[var(--bg-canvas)]" style={masthead ? 'background-image: radial-gradient(rgba(24,24,27,0.1) 1px, transparent 1px); background-size: 16px 16px;' : undefined}>
+ <header class="bg-[#141413] text-[#F3F3F1]" style="--text-primary:#F3F3F1; --text-secondary:#A1A1AA; --border-hairline:#2A2D35">
  <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
  <div class="flex items-end justify-between gap-3 pb-4 pt-5 sm:gap-6 sm:pt-7">
  <div>
@@ -100,7 +100,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌�
  </div>
 
  <nav
- class="flex items-center gap-6 overflow-x-auto border-b-2 border-[var(--text-primary)] "
+ class="flex items-center gap-6 overflow-x-auto border-t border-[#2A2D35]"
  aria-label="카테고리"
  >
  {categories.map((category) => (
