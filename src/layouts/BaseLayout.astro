@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
+import MyRigWidget from '../components/MyRigWidget.astro';
 
 interface Props {
  title: string;
@@ -89,6 +90,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  
  </div>
  
+ <MyRigWidget />
  </div>
 
  <nav
@@ -104,6 +106,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  {category}
  </a>
  ))}
+ <a href="/compare/" class="shrink-0 pb-3 pt-1 text-xs font-bold text-[var(--text-secondary)]">1:1 스펙 비교</a>
  <form action="/" method="get" class="ml-auto hidden shrink-0 pb-2 sm:block" role="search">
  <label class="sr-only" for="site-search">기사 검색</label>
  <input
