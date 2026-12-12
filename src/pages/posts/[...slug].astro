@@ -23,13 +23,112 @@ const formattedDate = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'UTC',
 }).format(post.data.pubDate);
 const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 600));
-const steamMatch = post.id.match(/^review-(\d+)$/);
-const heroImage = steamMatch
-  ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${steamMatch[1]}/library_hero.jpg`
-  : null;
-const heroFallback = steamMatch
-  ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${steamMatch[1]}/header.jpg`
-  : null;
+
+const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
+const heroImage =
+  post.data.coverImage ??
+  (appId
+    ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_hero.jpg`
+    : null);
+const heroFallback = appId
+  ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
+  : heroImage?.replace('library_hero.jpg', 'header.jpg');
+
+const canonicalUrl = `https://metaspecdaily.com/posts/${post.id}/`;
+const scoreMatch = post.data.specScore?.match(/(\d+(?:\.\d+)?)/);
+const ratingValue = scoreMatch ? Number.parseFloat(scoreMatch[1]) : null;
+
+const articleJsonLd =
+  post.data.category === '게임 리뷰'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Review',
+        name: post.data.title,
+        description: post.data.description,
+        url: canonicalUrl,
+        datePublished: post.data.pubDate.toISOString(),
+        author: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
+        itemReviewed: {
+          '@type': 'VideoGame',
+          name: post.data.gameTitle,
+          ...(heroImage ? { image: heroImage } : {}),
+        },
+        ...(ratingValue !== null
+          ? {
+              reviewRating: {
+                '@type': 'Rating',
+                ratingValue,
+                bestRating: 100,
+                worstRating: 0,
+              },
+            }
+          : {}),
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        headline: post.data.title,
+        description: post.data.description,
+        url: canonicalUrl,
+        datePublished: post.data.pubDate.toISOString(),
+        author: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
+        publisher: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
+        ...(heroImage ? { image: [heroImage] } : {}),
+      };
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '홈', item: 'https://metaspecdaily.com/' },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: post.data.category,
+      item: `https://metaspecdaily.com/?category=${encodeURIComponent(post.data.category)}`,
+    },
+    { '@type': 'ListItem', position: 3, name: post.data.gameTitle, item: canonicalUrl },
+  ],
+};
+
+// 연관 기사: 겹치는 태그 수 → 동일 카테고리 → 최신순
+const allPosts = await getCollection('posts');
+const relatedPosts = allPosts
+  .filter((candidate) => candidate.id !== post.id)
+  .map((candidate) => ({
+    post: candidate,
+    sharedTags: candidate.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+    sameCategory: candidate.data.category === post.data.category ? 1 : 0,
+  }))
+  .sort(
+    (a, b) =>
+      b.sharedTags - a.sharedTags ||
+      b.sameCategory - a.sameCategory ||
+      b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf(),
+  )
+  .slice(0, 3)
+  .map(({ post: candidate }) => candidate);
+
+const relatedImage = (candidate: CollectionEntry<'posts'>) => {
+  const candidateAppId =
+    candidate.data.appId ?? Number(candidate.id.match(/^review-(\d+)$/)?.[1]);
+  return (
+    candidate.data.coverImage ??
+    (candidateAppId
+      ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${candidateAppId}/library_hero.jpg`
+      : null)
+  );
+};
+
+const metrics = post.data.specMetrics;
+const metricCells = metrics
+  ? [
+      { label: 'USER APPROVAL', title: '유저 긍정률', value: metrics.approvalRate },
+      { label: 'OPTIMIZATION / SPEC', title: '최적화·요구 사양', value: metrics.optimizationTier },
+      { label: 'PLAYTIME VALUE', title: '플레이타임·가치', value: metrics.playtimeValue },
+      { label: 'TARGET PLAYER', title: '추천 플레이어', value: metrics.targetPlayer },
+    ]
+  : [];
 ---
 
 <BaseLayout
@@ -37,53 +136,167 @@ const heroFallback = steamMatch
   description={post.data.description}
   canonicalPath={`/posts/${post.id}/`}
   type="article"
+  ogImage={heroImage ?? undefined}
+  jsonLd={[articleJsonLd, breadcrumbJsonLd]}
 >
-  <article class="mx-auto w-full max-w-3xl py-12 sm:py-16">
-    <div class="flex flex-wrap items-center gap-3">
+  <article class="mx-auto w-full max-w-[740px] py-10 sm:py-14">
+    <nav aria-label="브레드크럼" class="text-[13px] font-medium text-slate-500 dark:text-slate-400">
+      <ol class="flex flex-wrap items-center gap-1.5">
+        <li><a class="hover:text-cobalt dark:hover:text-skyaccent" href="/">홈</a></li>
+        <li aria-hidden="true">›</li>
+        <li>
+          <a
+            class="hover:text-cobalt dark:hover:text-skyaccent"
+            href={`/?category=${encodeURIComponent(post.data.category)}`}
+          >
+            {post.data.category}
+          </a>
+        </li>
+        <li aria-hidden="true">›</li>
+        <li class="font-bold text-ink dark:text-slate-100" aria-current="page">
+          {post.data.gameTitle}
+        </li>
+      </ol>
+    </nav>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3">
       <span class="badge">{post.data.category}</span>
       {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
     </div>
 
-    <h1 class="mt-5 text-3xl font-black leading-[1.15] tracking-[-0.02em] text-ink dark:text-white sm:text-5xl">
+    <h1 class="mt-4 text-3xl font-extrabold leading-[1.25] tracking-[-0.02em] text-ink dark:text-white sm:text-[2.75rem] sm:leading-[1.2]">
       {post.data.title}
     </h1>
-    <p class="mt-6 text-lg leading-relaxed text-neutral-600 dark:text-[#949494] sm:text-xl sm:leading-relaxed">
+    <p class="mt-5 text-lg leading-[1.75] text-slate-600 dark:text-slate-400">
       {post.data.description}
     </p>
 
-    <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-y-2 border-[#131313] py-4 font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 dark:border-white dark:text-[#949494]">
-      <span class="font-bold uppercase tracking-[0.12em] text-ink dark:text-white">
-        {post.data.gameTitle}
-      </span>
+    <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 py-4 text-[13px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <span class="font-bold text-ink dark:text-slate-100">{post.data.gameTitle}</span>
       <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
       <span>읽는 시간 약 {readingMinutes}분</span>
       {post.data.tags.length > 0 && (
-        <span class="text-neutral-400">{post.data.tags.map((tag) => `#${tag}`).join(' ')}</span>
+        <span>{post.data.tags.map((tag) => `#${tag}`).join(' ')}</span>
       )}
     </div>
 
+    {metricCells.length > 0 && (
+      <section
+        class="mt-8 rounded-md border border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900/60"
+        aria-label="메타스펙 벤치마크"
+      >
+        <p class="border-b border-slate-200 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt dark:border-slate-800 dark:text-skyaccent">
+          MetaSpec Benchmark
+        </p>
+        <dl class="grid grid-cols-1 divide-y divide-slate-200 dark:divide-slate-800 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          {metricCells.map((cell) => (
+            <div class="px-5 py-4">
+              <dt>
+                <span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                  {cell.label}
+                </span>
+                <span class="mt-1 block text-xs font-bold text-slate-500 dark:text-slate-400">
+                  {cell.title}
+                </span>
+              </dt>
+              <dd class="mt-2 text-[15px] font-extrabold leading-snug text-ink dark:text-white">
+                {cell.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
+
+    <div
+      class="my-8 flex min-h-[100px] flex-col items-center justify-center rounded-md border border-slate-200/70 bg-slate-50/50 p-3 dark:border-slate-800/70 dark:bg-slate-900/40 sm:min-h-[120px]"
+      aria-label="광고 영역"
+    >
+      <span class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">
+        Advertisement
+      </span>
+    </div>
+
     {heroImage && (
-      <figure class="mt-10 aspect-video overflow-hidden rounded-none border border-neutral-900/15 bg-[#131313] shadow-none dark:border-white/15">
+      <figure class="relative aspect-video overflow-hidden rounded-md border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
         <img
           src={heroImage}
           alt={post.data.gameTitle}
           loading="eager"
-          class="h-full w-full rounded-none object-cover shadow-none"
+          class="h-full w-full rounded-md object-cover"
           data-fallback={heroFallback}
           onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.remove()}"
         />
       </figure>
     )}
 
-    <div class="prose prose-neutral prose-lg mt-10 max-w-none dark:prose-invert">
+    <div class="prose prose-slate prose-lg mt-10 max-w-none leading-[1.75] dark:prose-invert">
       <Content />
     </div>
 
-    <a
-      class="mt-16 inline-flex border-t border-neutral-900/15 pt-6 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:text-[#5200FF] dark:border-white/15 dark:text-white dark:hover:text-[#3CFFD0]"
-      href="/"
+    <div
+      class="my-8 flex min-h-[100px] flex-col items-center justify-center rounded-md border border-slate-200/70 bg-slate-50/50 p-3 dark:border-slate-800/70 dark:bg-slate-900/40 sm:min-h-[120px]"
+      aria-label="광고 영역"
     >
-      ← 기사 목록으로 돌아가기
-    </a>
+      <span class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">
+        Advertisement
+      </span>
+    </div>
+
+    <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
   </article>
+
+  {relatedPosts.length > 0 && (
+    <section class="border-t border-slate-200 pb-16 pt-10 dark:border-slate-800" aria-label="연관 기사">
+      <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt dark:text-skyaccent">
+        Related Analysis
+      </p>
+      <h2 class="mt-2 text-2xl font-extrabold tracking-[-0.02em] text-ink dark:text-white">
+        함께 읽어야 할 분석 · 리뷰
+      </h2>
+      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {relatedPosts.map((candidate) => {
+          const image = relatedImage(candidate);
+          return (
+            <article class="group overflow-hidden rounded-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-surface">
+              <a
+                href={`/posts/${candidate.id}/`}
+                class="relative block aspect-video overflow-hidden rounded-md bg-[#0F172A]"
+                aria-label={candidate.data.title}
+              >
+                <span class="absolute inset-0 flex flex-col justify-between bg-[#0F172A] p-4 text-white">
+                  <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-skyaccent">
+                    {candidate.data.category}
+                  </span>
+                  <span class="line-clamp-2 font-mono text-sm font-bold uppercase leading-tight">
+                    {candidate.data.gameTitle}
+                  </span>
+                </span>
+                {image && (
+                  <img
+                    src={image}
+                    alt={candidate.data.gameTitle}
+                    loading="lazy"
+                    class="absolute inset-0 h-full w-full rounded-md object-cover"
+                    onerror="this.remove()"
+                  />
+                )}
+              </a>
+              <div class="p-5">
+                <span class="badge">{candidate.data.category}</span>
+                <h3 class="mt-2 text-lg font-extrabold leading-snug tracking-[-0.02em] text-ink dark:text-white">
+                  <a class="headline-link" href={`/posts/${candidate.id}/`}>
+                    {candidate.data.title}
+                  </a>
+                </h3>
+                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  {candidate.data.description}
+                </p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )}
 </BaseLayout>
