@@ -2,7 +2,7 @@
 const { appId, approval } = Astro.props;
 ---
 {appId && approval && (
-  <p data-sentiment data-app-id={appId} data-approval={approval} class="mt-4 hidden border border-[var(--border-hairline)] px-4 py-3 text-sm font-bold"></p>
+  <p data-sentiment data-app-id={appId} data-approval={approval} class="hidden border-l-2 border-[var(--accent-primary)] pl-3 text-sm font-bold"></p>
   <script>
     const el = document.querySelector('[data-sentiment]');
     if (el) {
