@@ -301,7 +301,7 @@ def parse_pc_requirements(html_text: str) -> dict[str, str]:
         return result
     soup = BeautifulSoup(html_text, "html.parser")
     for li in soup.find_all("li"):
-        text = re.sub(r"\s+", " ", li.get_text(" ", strip=True)).strip()
+        text = re.sub(r"\s+", " ", li.get_text(" ", strip=True)).strip().replace("Prosessor", "Processor")
         if ":" in text:
             label, value = text.split(":", 1)
             result[label.strip()] = value.strip()
