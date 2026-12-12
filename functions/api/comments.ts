@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }: any) {
   const recent = await env.DB.prepare(
     "SELECT id FROM comments WHERE ip_hash = ? AND post_slug = ? AND created_at > datetime('now', '-30 seconds')"
   ).bind(ipHash, slug).first();
-  if (recent) return json({ error: '잠시 후 다시 작성해 주세요.' }, 429);
+  if (recent) return json({ error: '댓글은 30초에 한 번만 작성할 수 있습니다.', retryAfter: 30 }, 429);
   const passwordHash = await sha256(password + slug + (env.COMMENT_SALT ?? 'metaspec'));
   const safeNickname = nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const safeContent = content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -61,7 +61,8 @@ export async function onRequestDelete({ request, env }: any) {
   const row = await env.DB.prepare('SELECT post_slug, password_hash FROM comments WHERE id = ?').bind(Number(body.id)).first();
   if (!row) return json({ error: '댓글을 찾을 수 없습니다.' }, 404);
   const hash = await sha256(String(body.password ?? '') + row.post_slug + (env.COMMENT_SALT ?? 'metaspec'));
-  if (hash !== row.password_hash) return json({ error: '비밀번호가 일치하지 않습니다.' }, 403);
+  const isAdmin = env.ADMIN_PASSWORD && String(body.password ?? '') === env.ADMIN_PASSWORD;
+  if (!isAdmin && hash !== row.password_hash) return json({ error: '비밀번호가 일치하지 않습니다.' }, 403);
   await env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(Number(body.id)).run();
   return json({ ok: true });
 }
