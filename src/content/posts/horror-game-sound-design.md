@@ -2,7 +2,7 @@
 title: "공포 게임의 진짜 스펙은 그래픽이 아니다: 사운드와 정보 제한의 설계"
 pubDate: 2026-12-12
 description: "공포 게임의 몰입은 해상도가 아니라 들리는 것과 보이지 않는 것의 균형에서 나옵니다. 사운드 디자인과 정보 제한을 중심으로 장르를 분석했습니다."
-category: "할인·트렌드"
+category: "트렌드"
 gameTitle: "공포 게임"
 specScore: "분석 기준: 몰입 설계"
 specMetrics:

@@ -2,7 +2,7 @@
 title: "스팀 세일에서 후회 없는 구매 기준: 할인율보다 먼저 볼 다섯 가지"
 pubDate: 2026-12-12
 description: "할인율이 클수록 좋은 구매는 아닙니다. 가격 이력, 플레이 시간, 유저 평가 추이로 세일 구매의 가치를 판단하는 기준을 정리했습니다."
-category: "할인·트렌드"
+category: "트렌드"
 gameTitle: "스팀 세일"
 specScore: "분석 기준: 가격 대비 가치"
 specMetrics:

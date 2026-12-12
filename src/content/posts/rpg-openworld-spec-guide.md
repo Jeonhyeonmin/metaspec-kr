@@ -2,7 +2,7 @@
 title: "오픈월드 RPG 사양표 읽는 법: 최소 사양보다 중요한 세 가지"
 pubDate: 2026-12-12
 description: "오픈월드 RPG의 최소·권장 사양은 해상도와 프레임 목표가 빠지면 절반의 정보에 불과합니다. 구매 전에 확인해야 할 기준을 정리했습니다."
-category: "할인·트렌드"
+category: "트렌드"
 gameTitle: "오픈월드 RPG"
 specScore: "분석 기준: 프레임 안정성"
 specMetrics:
