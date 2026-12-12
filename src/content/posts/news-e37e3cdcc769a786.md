@@ -10,7 +10,7 @@ specMetrics:
   playtimeValue: "정보 없음 · 출시 일정 미정"
   targetPlayer: "DC 코믹스와 대전 격투를 좋아하는 팬"
 appId: 4266320
-coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/4590d09b4158d09c47bfaf08cfdf9dc9e908d0f7/capsule_231x87.jpg"
+coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/27ed8ef8e5dd1aca73fd737a9f7f3a73d7d6b5b1/header.jpg"
 tags: ["인저스티스3", "네덜렐름스튜디오", "DC코믹스", "격투게임", "스팀뉴스"]
 ---
 
