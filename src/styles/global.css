@@ -307,8 +307,19 @@ a:hover { color: var(--blue-dark); }
 }
 
 .site-footer { background: var(--navy); color: #94a3b8; }
-.footer-inner { padding: 30px 0; font-size: 0.9rem; }
+.footer-inner { padding: 34px 0 30px; font-size: 0.9rem; }
 .footer-inner strong { color: #e2e8f0; }
+.footer-brand { margin: 0 0 16px; }
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 16px 0;
+  border-block: 1px solid rgba(148, 163, 184, 0.25);
+}
+.footer-nav a { color: #cbd5e1; font-weight: 700; }
+.footer-nav a:hover { color: #7dd3fc; }
+.footer-note { margin: 16px 0 0; color: #64748b; font-size: 0.82rem; }
 
 @media (max-width: 760px) {
   .header-inner, .page-shell, .footer-inner { width: min(100% - 28px, 1120px); }
