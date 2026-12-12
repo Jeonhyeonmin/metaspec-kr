@@ -19,6 +19,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     </div>
     {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
   </form>
+  <p data-status class="mt-3 hidden text-sm font-bold"></p>
   <div data-list class="mt-6 divide-y divide-[var(--border-hairline)]"></div>
 </section>
 {siteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
@@ -82,8 +83,15 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ slug, nickname: form.get('nickname'), password: form.get('password'), content: form.get('content'), turnstileToken: form.get('cf-turnstile-response') }),
       });
-      if (res.ok) { e.currentTarget.reset(); load(); }
-      else { const data = await res.json().catch(() => ({})); alert(data.error ?? '댓글 등록에 실패했습니다.'); }
+      if (res.ok) {
+        e.currentTarget.reset();
+        const status = root.querySelector('[data-status]');
+        status.textContent = '댓글이 등록되었습니다.';
+        status.classList.remove('hidden');
+        window.turnstile?.reset();
+        await load();
+      }
+      else { const data = await res.json().catch(() => ({})); alert(data.error ?? '댓글 등록에 실패했습니다.'); window.turnstile?.reset(); }
     });
     load();
   }
