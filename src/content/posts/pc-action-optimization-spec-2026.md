@@ -2,7 +2,7 @@
 title: "2026 PC·콘솔 액션 게임, 사양표보다 먼저 봐야 할 프레임 안정성"
 pubDate: 2026-12-12
 description: "최신 액션 게임의 시스템 요구 사양을 해상도·업스케일링·프레임 타임 관점에서 다시 읽고, 실제 유저 평가가 갈리는 지점을 정리했습니다."
-category: "게임 리뷰"
+category: "할인·트렌드"
 gameTitle: "2026 PC·콘솔 액션 게임"
 specScore: "긍정률 91%"
 specMetrics:

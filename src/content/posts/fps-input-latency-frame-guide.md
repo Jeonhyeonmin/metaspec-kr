@@ -2,7 +2,7 @@
 title: "FPS에서 프레임보다 먼저 무너지는 것: 입력 지연과 프레임타임"
 pubDate: 2026-12-12
 description: "경쟁형 FPS의 체감은 평균 프레임이 아니라 프레임타임의 균일함과 입력 지연에서 갈립니다. 설정으로 줄일 수 있는 지연 요소를 정리했습니다."
-category: "게임 리뷰"
+category: "할인·트렌드"
 gameTitle: "경쟁형 FPS"
 specScore: "분석 기준: 입력 지연"
 specMetrics:
