@@ -1,0 +1,9 @@
+---
+const { slot } = Astro.props;
+---
+{slot && (
+  <div class="my-8">
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4553128006415255" data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+)}

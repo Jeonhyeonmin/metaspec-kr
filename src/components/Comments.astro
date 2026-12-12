@@ -1,0 +1,12 @@
+---
+const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID;
+const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
+---
+{repoId && categoryId && (
+  <section class="mt-12" aria-label="댓글">
+    <h2 class="text-lg font-extrabold">댓글</h2>
+    <div class="mt-4">
+      <script src="https://giscus.app/client.js" data-repo="Jeonhyeonmin/metaspec-kr" data-repo-id={repoId} data-category="General" data-category-id={categoryId} data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="ko" crossorigin="anonymous" async></script>
+    </div>
+  </section>
+)}

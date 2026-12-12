@@ -1,0 +1,18 @@
+---
+const { title, url } = Astro.props;
+---
+<div class="mt-12 flex flex-wrap gap-3 border-t border-[var(--border-hairline)] pt-6">
+  <button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" data-share>공유하기</button>
+  <button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" data-copy>링크 복사</button>
+  <a class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}>X에 공유</a>
+</div>
+<script>
+  document.querySelector('[data-share]')?.addEventListener('click', async () => {
+    if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch {} }
+    else { await navigator.clipboard.writeText(location.href); }
+  });
+  document.querySelector('[data-copy]')?.addEventListener('click', async (e) => {
+    await navigator.clipboard.writeText(location.href);
+    e.currentTarget.textContent = '링크가 복사되었습니다';
+  });
+</script>
