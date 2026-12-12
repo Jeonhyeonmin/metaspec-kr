@@ -64,7 +64,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
       <article class="lg:col-span-8">
         {featureImages && (
           <a href={`/posts/${feature.id}/`} class="block aspect-[16/9] overflow-hidden rounded-[2px]" aria-label={feature.data.title}>
-            <img src={featureImages.hero} data-fallback={featureImages.header} alt={feature.data.gameTitle}
+            <img width="616" height="353" src={featureImages.hero} data-fallback={featureImages.header} alt={feature.data.gameTitle}
               loading="eager" class="block h-full w-full object-cover"
               onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}" />
           </a>
@@ -115,7 +115,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
           return (
             <article>
               <a href={`/posts/${post.id}/`} class="block aspect-[16/9] overflow-hidden rounded-[2px]" aria-label={post.data.title}>
-                <img src={images.hero} data-fallback={images.header} alt={post.data.gameTitle} loading="eager"
+                <img width="616" height="353" src={images.hero} data-fallback={images.header} alt={post.data.gameTitle} loading="eager"
                   class="block h-full w-full object-cover"
                   onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}" />
               </a>
@@ -162,7 +162,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
           {images && (
             <a href={`/posts/${post.id}/`} aria-label={post.data.title}
               class="block aspect-[16/9] w-[112px] shrink-0 overflow-hidden rounded-[2px] sm:w-[200px]">
-              <img src={images.hero} data-fallback={images.header} alt={post.data.gameTitle} loading="eager"
+              <img width="616" height="353" src={images.hero} data-fallback={images.header} alt={post.data.gameTitle} loading="eager"
                 class="block h-full w-full object-cover"
                 onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}" />
             </a>
