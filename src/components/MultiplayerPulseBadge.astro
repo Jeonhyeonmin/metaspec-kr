@@ -1,0 +1,13 @@
+---
+const { appId } = Astro.props;
+---
+<p data-players data-app-id={appId} class="mt-3 hidden border border-[var(--border-hairline)] px-4 py-3 text-sm font-bold"></p>
+<script>
+  const el = document.querySelector('[data-players]');
+  if (el) fetch(`/api/steam-players?appId=${el.dataset.appId}`).then(r=>r.json()).then(d=>{
+    if(!d.ok) return;
+    const label = d.count >= 1000 ? '매칭 쾌적' : d.count >= 100 ? '시간대별 매칭 가능' : '매칭 주의 (지인·솔로 권장)';
+    el.textContent = `현재 동접 ${d.count.toLocaleString()}명 · ${label}`;
+    el.classList.remove('hidden');
+  }).catch(()=>{});
+</script>
