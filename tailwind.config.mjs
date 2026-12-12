@@ -1,0 +1,71 @@
+import typography from '@tailwindcss/typography';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        ink: '#0F172A',
+        body: '#334155',
+        cobalt: '#2563EB',
+        night: '#0B0F19',
+        surface: '#111827',
+        skyaccent: '#38BDF8',
+      },
+      fontFamily: {
+        sans: [
+          'Pretendard Variable',
+          'Pretendard',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'system-ui',
+          'sans-serif',
+        ],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      typography: {
+        DEFAULT: {
+          css: {
+            '--tw-prose-body': '#334155',
+            '--tw-prose-headings': '#0F172A',
+            '--tw-prose-links': '#2563EB',
+            '--tw-prose-bold': '#0F172A',
+            '--tw-prose-counters': '#64748B',
+            '--tw-prose-bullets': '#94A3B8',
+            '--tw-prose-hr': '#E2E8F0',
+            '--tw-prose-quotes': '#0F172A',
+            '--tw-prose-quote-borders': '#2563EB',
+            '--tw-prose-captions': '#64748B',
+            '--tw-prose-code': '#0F172A',
+            '--tw-prose-pre-code': '#E2E8F0',
+            '--tw-prose-pre-bg': '#0F172A',
+            '--tw-prose-th-borders': '#CBD5E1',
+            '--tw-prose-td-borders': '#E2E8F0',
+            '--tw-prose-invert-body': '#CBD5E1',
+            '--tw-prose-invert-headings': '#F8FAFC',
+            '--tw-prose-invert-links': '#38BDF8',
+            '--tw-prose-invert-bold': '#F8FAFC',
+            '--tw-prose-invert-counters': '#94A3B8',
+            '--tw-prose-invert-bullets': '#64748B',
+            '--tw-prose-invert-hr': '#1E293B',
+            '--tw-prose-invert-quotes': '#F8FAFC',
+            '--tw-prose-invert-quote-borders': '#38BDF8',
+            '--tw-prose-invert-captions': '#94A3B8',
+            '--tw-prose-invert-code': '#F8FAFC',
+            '--tw-prose-invert-pre-code': '#E2E8F0',
+            '--tw-prose-invert-pre-bg': '#111827',
+            '--tw-prose-invert-th-borders': '#334155',
+            '--tw-prose-invert-td-borders': '#1E293B',
+            h2: { letterSpacing: '-0.02em' },
+            h3: { letterSpacing: '-0.015em' },
+            a: { textUnderlineOffset: '3px' },
+            table: { fontSize: '0.92em' },
+          },
+        },
+      },
+    },
+  },
+  plugins: [typography],
+};
