@@ -31,7 +31,7 @@ const formattedDate = new Intl.DateTimeFormat('ko-KR', {
  year: 'numeric',
  month: 'long',
  day: 'numeric',
- timeZone: 'UTC',
+ timeZone: 'Asia/Seoul',
 }).format(post.data.pubDate);
 const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 600));
 
