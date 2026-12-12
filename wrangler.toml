@@ -3,7 +3,7 @@ compatibility_date = "2026-12-12"
 pages_build_output_dir = "dist"
 
 [vars]
-PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAACn6J8w0KfNnL2hU"
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGskvJ-LgxsYj6y2"
 
 [[d1_databases]]
 binding = "DB"
