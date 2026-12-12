@@ -38,15 +38,17 @@ STEAM_NEWS_RSS = "https://store.steampowered.com/feeds/news/collection/featured/
 STEAM_FEATURED_API = (
     "https://store.steampowered.com/api/featuredcategories/?cc=KR&l=koreana"
 )
+# 구 store.steampowered.com/appreviews 엔드포인트는 폐기되어 상점 홈으로
+# 리다이렉트되므로, 후속 Web API인 GetAppReviews를 사용한다.
 STEAM_REVIEWS_API = (
-    "https://store.steampowered.com/appreviews/{appid}"
-    "?json=1&num_per_page=20&filter=summary"
+    "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
 )
 STEAM_DETAILS_API = (
     "https://store.steampowered.com/api/appdetails"
     "?appids={appid}&cc=KR&l=koreana"
 )
-GEMINI_MODEL = "gemini-2.5-flash"
+# gemini-2.5-flash는 신규 사용자에게 더 이상 제공되지 않아 후속 모델을 쓴다.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 USER_AGENT = "MetaSpecBot/1.0 (+https://metaspec-kr.pages.dev)"
 
 Category = Literal["게임 소식", "게임 리뷰", "할인·트렌드"]
@@ -208,7 +210,23 @@ def fetch_game_details(app_id: int) -> dict:
 
 
 def fetch_reviews(app_id: int) -> dict:
-    payload = fetch_json(STEAM_REVIEWS_API.format(appid=app_id))
+    # GetAppReviews는 파라미터를 input_json 객체로 받고, 필터 값은 숫자 enum이다.
+    # filter 0 = 도움순, purchase_type 1 = 전체 구매, languages all = 전체 언어.
+    input_json = {
+        "appid": app_id,
+        "filter": 0,
+        "languages": ["all"],
+        "purchase_type": 1,
+        "num_per_page": 20,
+        "cursor": "*",
+        "day_range": 365,
+    }
+    url = (
+        STEAM_REVIEWS_API
+        + "?input_json="
+        + urllib.parse.quote(json.dumps(input_json))
+    )
+    payload = fetch_json(url).get("response", {})
     summary = payload.get("query_summary", {})
     reviews = []
     for review in payload.get("reviews", [])[:20]:
