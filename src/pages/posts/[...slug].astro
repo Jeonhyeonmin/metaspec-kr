@@ -163,6 +163,8 @@ const metricCells = showBenchmark && metrics
  canonicalPath={`/posts/${post.id}/`}
  type="article"
  ogImage={heroImage ?? undefined}
+ publishedTime={post.data.pubDate.toISOString()}
+ modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
  jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(faqJsonLd ? [faqJsonLd] : [])]}
 >
  <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[700px] lg:col-span-8">
