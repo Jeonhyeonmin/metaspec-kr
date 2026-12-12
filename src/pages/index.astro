@@ -65,7 +65,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
         {featureImages && (
           <a href={`/posts/${feature.id}/`} class="block aspect-[16/9] overflow-hidden rounded-[2px]" aria-label={feature.data.title}>
             <img width="616" height="353" src={featureImages.hero} data-fallback={featureImages.header} alt={feature.data.gameTitle}
-              loading="eager" class="block h-full w-full object-cover"
+              loading="eager" fetchpriority="high" class="block h-full w-full object-cover"
               onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}" />
           </a>
         )}
