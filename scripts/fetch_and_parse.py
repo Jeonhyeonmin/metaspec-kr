@@ -412,7 +412,7 @@ def build_spec_section(details: dict) -> str:
         "",
         f"현재 한국 스토어 가격: **{price_text}**",
         "",
-        "| 구분 | 최소 사양 (Minimum) | 권장 사양 (Recommended) |",
+        "| 구분 | 최소 사양 | 권장 사양 |",
         "|---|---|---|",
     ]
     for title, labels in SPEC_ROWS:
