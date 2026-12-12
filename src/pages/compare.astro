@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+const posts = (await getCollection('posts')).filter((p) => p.data.category === '게임 리뷰');
+const games = posts.map((p) => ({
+  slug: p.id, title: p.data.gameTitle, coverImage: p.data.coverImage ?? '',
+  approval: p.data.specMetrics?.approvalRate ?? p.data.specScore ?? '-',
+  optimization: p.data.specMetrics?.optimizationTier ?? '-',
+  playtime: p.data.specMetrics?.playtimeValue ?? '-',
+  target: p.data.specMetrics?.targetPlayer ?? '-',
+  steamDeck: p.data.steamDeckStatus ?? '정보 없음',
+}));
+---
+<BaseLayout title="게임 1:1 스펙 비교 | 메타스펙" description="두 게임의 유저 긍정률, 최적화, 플레이타임 가치를 비교합니다.">
+  <section class="py-10">
+    <h1 class="text-3xl font-extrabold tracking-[-0.02em]">게임 1:1 스펙 비교</h1>
+    <div class="mt-8 grid gap-4 sm:grid-cols-2">
+      <select id="game-a" class="border border-[var(--border-hairline)] bg-transparent px-3 py-3"></select>
+      <select id="game-b" class="border border-[var(--border-hairline)] bg-transparent px-3 py-3"></select>
+    </div>
+    <div id="compare-result" class="mt-8"></div>
+  </section>
+  <script define:vars={{ games }}>
+    const a = document.querySelector('#game-a');
+    const b = document.querySelector('#game-b');
+    for (const g of games) {
+      a.add(new Option(g.title, g.slug));
+      b.add(new Option(g.title, g.slug));
+    }
+    if (games[1]) b.selectedIndex = 1;
+    const rows = [['유저 긍정률','approval'],['최적화','optimization'],['플레이타임 가치','playtime'],['추천 대상','target'],['스팀덱 판정','steamDeck']];
+    const render = () => {
+      const ga = games.find((g) => g.slug === a.value);
+      const gb = games.find((g) => g.slug === b.value);
+      if (!ga || !gb) return;
+      document.querySelector('#compare-result').innerHTML =
+        '<table class="w-full border-collapse text-sm"><thead><tr><th class="border-b p-3 text-left"></th>' +
+        [ga, gb].map((g) => `<th class="border-b p-3 text-left text-base font-extrabold">${g.title}</th>`).join('') + '</tr></thead><tbody>' +
+        rows.map(([label, key]) => `<tr><th class="border-b p-3 text-left text-[var(--text-secondary)]">${label}</th><td class="border-b p-3">${ga[key]}</td><td class="border-b p-3">${gb[key]}</td></tr>`).join('') +
+        `</tbody></table><div class="mt-6 flex gap-3"><a class="border px-4 py-2 text-sm font-bold" href="/posts/${ga.slug}/">${ga.title} 리뷰</a><a class="border px-4 py-2 text-sm font-bold" href="/posts/${gb.slug}/">${gb.title} 리뷰</a></div>`;
+    };
+    a.addEventListener('change', render);
+    b.addEventListener('change', render);
+    render();
+  </script>
+</BaseLayout>

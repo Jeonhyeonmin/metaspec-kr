@@ -151,6 +151,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
             <p class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[13px]">
               <span class={kicker}>{post.data.category}</span>
               <time class="text-[13px] text-[var(--text-secondary)]" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+              {post.data.category === '게임 리뷰' && <span data-rig-badge data-gpu-tier="3" class="hidden text-[13px] font-bold text-[var(--accent-primary)]"></span>}
               {post.data.specScore && /\d/.test(post.data.specScore) && (
                 <span class="text-[13px] font-bold tabular-nums text-[var(--text-secondary)]">{post.data.specScore}</span>
               )}
