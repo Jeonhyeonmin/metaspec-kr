@@ -1,0 +1,48 @@
+<button type="button" id="rig-open" class="shrink-0 rounded-[2px] border border-[#2A2D35] px-3 py-2 text-xs font-bold">내 PC 설정</button>
+<dialog id="rig-dialog" class="w-[min(92vw,420px)] rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)]">
+  <h2 class="text-lg font-extrabold">내 PC 설정</h2>
+  <label class="mt-5 block text-sm font-bold">GPU
+    <select id="rig-gpu" class="mt-2 w-full border border-[var(--border-hairline)] bg-transparent px-3 py-2">
+      <option value="1">Steam Deck / UMPC</option>
+      <option value="2">GTX 1660</option>
+      <option value="3" selected>RTX 3060 / RTX 4060</option>
+      <option value="4">RTX 4070 이상</option>
+    </select>
+  </label>
+  <label class="mt-4 block text-sm font-bold">RAM
+    <select id="rig-ram" class="mt-2 w-full border border-[var(--border-hairline)] bg-transparent px-3 py-2">
+      <option>8GB</option><option selected>16GB</option><option>32GB+</option>
+    </select>
+  </label>
+  <div class="mt-6 flex gap-3">
+    <button type="button" id="rig-save" class="bg-[var(--text-primary)] px-4 py-2 text-sm font-bold text-[var(--bg-canvas)]">저장</button>
+    <button type="button" id="rig-close" class="border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold">닫기</button>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector('#rig-dialog');
+  const saved = JSON.parse(localStorage.getItem('metaspec_user_rig') || 'null');
+  if (saved) {
+    document.querySelector('#rig-gpu').value = String(saved.gpuTier);
+    document.querySelector('#rig-ram').value = saved.ram;
+  }
+  const paint = () => {
+    const rig = JSON.parse(localStorage.getItem('metaspec_user_rig') || 'null');
+    if (!rig) return;
+    document.querySelectorAll('[data-rig-badge]').forEach((el) => {
+      const need = Number(el.dataset.gpuTier || 3);
+      el.textContent = rig.gpuTier >= need ? '내 PC: FHD 상옵 쾌적' : '내 PC: 옵션 타협 권장';
+      el.classList.remove('hidden');
+    });
+  };
+  paint();
+  document.querySelector('#rig-open')?.addEventListener('click', () => dialog.showModal());
+  document.querySelector('#rig-close')?.addEventListener('click', () => dialog.close());
+  document.querySelector('#rig-save')?.addEventListener('click', () => {
+    localStorage.setItem('metaspec_user_rig', JSON.stringify({
+      gpuTier: Number(document.querySelector('#rig-gpu').value),
+      ram: document.querySelector('#rig-ram').value,
+    }));
+    dialog.close(); paint();
+  });
+</script>
