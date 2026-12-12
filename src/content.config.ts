@@ -14,6 +14,8 @@ const posts = defineCollection({
     tags: z.array(z.string()),
     appId: z.number().optional(),
     coverImage: z.string().optional(),
+    imageCredit: z.string().optional(),
+    updatedDate: z.coerce.date().optional(),
     specMetrics: z
       .object({
         approvalRate: z.string(),
