@@ -172,16 +172,9 @@ const metricCells = showBenchmark && metrics
  {post.data.description}
  </p>
 
- <p class="mt-5 text-sm font-bold text-[var(--text-primary)]">By MetaSpec 데이터분석팀 <span class="font-medium text-[var(--text-secondary)]">· {formattedDate} · 읽는 시간 {readingMinutes}분</span></p>
+ <p class="mt-5 text-sm font-bold text-[var(--text-primary)]">메타스펙 편집부 <span class="font-medium text-[var(--text-secondary)]">· {formattedDate} · 읽는 시간 {readingMinutes}분</span></p>
 
- <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--border-hairline)] py-4 text-[13px] text-[var(--text-secondary)] ">
- <span class="font-bold text-[var(--text-primary)] ">{post.data.gameTitle}</span>
- <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
- <span>읽는 시간 약 {readingMinutes}분</span>
- {post.data.tags.length > 0 && (
- <span>{post.data.tags.map((tag) => `#${tag}`).join(' ')}</span>
- )}
- </div>
+ 
 
  {metricCells.length > 0 && (
  <section
@@ -190,11 +183,11 @@ const metricCells = showBenchmark && metrics
  >
  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3 ">
  <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt dark:text-skyaccent">
- MetaSpec Benchmark
+ 스펙 요약
  </p>
  <span class="inline-flex rotate-[-2deg] items-center gap-1.5 rounded-[4px] border-2 border-[var(--accent-primary)] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--accent-primary)]">
 <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
-Steam Data Verified · 실측 집계</span>
+스팀 유저 평가 집계</span>
  {post.data.appId && (
  <a
  href={`https://store.steampowered.com/app/${post.data.appId}/?cc=kr&l=korean`}
@@ -242,11 +235,15 @@ Steam Data Verified · 실측 집계</span>
 
  <div class="ad-slot my-8 w-full overflow-hidden" aria-hidden="true"></div>
 
+ <div class="mt-12 flex gap-3 border-t border-[var(--border-hairline)] pt-6">
+ <button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" onclick="navigator.clipboard.writeText(location.href);this.textContent='링크 복사됨'">링크 복사</button>
+ <a class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(canonicalUrl)}`}>X에 공유</a>
+ </div>
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
  <aside class="hidden lg:col-span-4 lg:block">
  <div class="sticky top-20 border-l border-[var(--border-hairline)] pl-8">
- <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-primary)]">Contents · 목차</p>
+ <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-primary)]">목차</p>
  <ol class="mt-4 space-y-2.5">
  {headings.filter((h) => h.depth === 2).map((h) => (
  <li><a class="text-sm font-bold leading-snug text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href={`#${h.slug}`}>{h.text}</a></li>
@@ -264,10 +261,10 @@ Steam Data Verified · 실측 집계</span>
  {relatedPosts.length > 0 && (
  <section class="border-t border-[var(--border-hairline)] pb-16 pt-10 " aria-label="연관 기사">
  <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt dark:text-skyaccent">
- Related Analysis
+ 연관 기사
  </p>
  <h2 class="mt-2 text-2xl font-extrabold tracking-[-0.02em] text-[var(--text-primary)] ">
- 함께 읽어야 할 분석 · 리뷰
+ 연관 기사
  </h2>
  <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
  {relatedPosts.map((candidate) => {
