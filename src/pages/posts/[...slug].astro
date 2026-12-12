@@ -7,6 +7,7 @@ import SentimentDriftBadge from '../../components/SentimentDriftBadge.astro';
 import glossary from '../../data/glossary.json';
 import MultiplayerPulseBadge from '../../components/MultiplayerPulseBadge.astro';
 import RefundWindowCard from '../../components/RefundWindowCard.astro';
+import CopySummaryButton from '../../components/CopySummaryButton.astro';
 import { isGameReview } from '../../utils/isGameReview';
 import AdSlot from '../../components/AdSlot.astro';
 
@@ -24,6 +25,7 @@ interface Props {
 
 const { post } = Astro.props;
 const multiplayer = isGameReview(post.data) && post.data.tags?.some((t) => /멀티|협동|PvP|MMO|Multiplayer|Co-op/i.test(t));
+const copyText = `[메타스펙 요약] ${post.data.gameTitle}\n• 스팀 민심: ${post.data.specMetrics?.approvalRate ?? ''}\n• 한줄 결론: ${post.data.description}\n▶ 상세 분석: https://metaspecdaily.com/posts/${post.id}/`;
 const { Content, headings } = await render(post);
 const formattedDate = new Intl.DateTimeFormat('ko-KR', {
  year: 'numeric',
@@ -258,6 +260,7 @@ const metricCells = showBenchmark && metrics
  <SentimentDriftBadge appId={post.data.appId} approval={post.data.specMetrics?.approvalRate?.match(/\d+/)?.[0]} />
  {multiplayer && <MultiplayerPulseBadge appId={post.data.appId} />}
  {isGameReview(post.data) && <RefundWindowCard status={post.data.refundWindowStatus} />}
+ {isGameReview(post.data) && <div class="mt-4"><CopySummaryButton text={copyText} /></div>}
  <div class="prose prose-neutral prose-lg mt-10 max-w-none leading-[1.75] dark:prose-invert">
  <Content />
  </div>
