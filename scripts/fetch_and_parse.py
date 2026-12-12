@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -48,7 +49,8 @@ STEAM_DETAILS_API = (
     "?appids={appid}&cc=KR&l=koreana"
 )
 # gemini-2.5-flash는 신규 사용자에게 더 이상 제공되지 않아 후속 모델을 쓴다.
-GEMINI_MODEL = "gemini-3.5-flash-lite"
+# 기본 모델이 수요 급증(503)이면 재시도 후 대체 모델로 한 번 더 시도한다.
+GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
 USER_AGENT = "MetaSpecBot/1.0 (+https://metaspec-kr.pages.dev)"
 
 Category = Literal["게임 소식", "게임 리뷰", "할인·트렌드"]
@@ -267,15 +269,38 @@ def make_client() -> genai.Client:
 
 
 def generate_article(client: genai.Client, prompt: str) -> Article:
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=Article,
-            temperature=0.4,
-        ),
+    # 모델 수요 급증(503)이나 일시적 제한(429)은 잠시 기다렸다가 재시도하고,
+    # 그래도 안 되면 대체 모델로 시도한다.
+    attempts = (
+        (GEMINI_MODELS[0], 0),
+        (GEMINI_MODELS[0], 10),
+        (GEMINI_MODELS[0], 30),
+        (GEMINI_MODELS[1], 0),
     )
+    last_error: Optional[Exception] = None
+    for attempt, (model, delay) in enumerate(attempts, start=1):
+        if delay:
+            log(f"Gemini 일시 오류로 {delay}초 후 재시도합니다 ({attempt}/{len(attempts)}).")
+            time.sleep(delay)
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=Article,
+                    temperature=0.4,
+                ),
+            )
+            break
+        except Exception as exc:
+            last_error = exc
+            message = str(exc)
+            if not any(code in message for code in ("429", "500", "503")):
+                raise
+    else:
+        raise RuntimeError(f"Gemini 호출이 반복 실패했습니다: {last_error}")
+
     parsed = getattr(response, "parsed", None)
     if isinstance(parsed, Article):
         return parsed
@@ -349,13 +374,22 @@ spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, �
 발행 정보: {item['pub_date']}
 설명: {item['description']}
 """.strip()
-        article = generate_article(client, prompt)
+        try:
+            article = generate_article(client, prompt)
+        except Exception as exc:
+            # 한 건이 실패해도 이미 만든 기사와 다음 작업은 살린다.
+            # 실패한 뉴스는 processed에 넣지 않아 다음 실행에서 다시 시도한다.
+            log(f"작업 A: 뉴스 1건 생성 실패, 다음 항목으로 진행: {exc}")
+            continue
         article.category = "게임 소식"
         path = write_article(article, f"news-{item['id']}.md")
         processed["news_ids"].append(item["id"])
         save_processed(processed)
         created += 1
         log(f"작업 A: {path.relative_to(ROOT)} 생성")
+
+    if created == 0:
+        raise RuntimeError("새 뉴스 기사를 한 건도 생성하지 못했습니다.")
     return created
 
 
