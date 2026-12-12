@@ -26,13 +26,13 @@ const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 600));
 
 const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
 const heroImage =
-  post.data.coverImage ??
+  post.data.coverImage?.replace('library_hero.jpg', 'header.jpg') ??
   (appId
-    ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_hero.jpg`
+    ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
     : null);
 const heroFallback = appId
   ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
-  : heroImage?.replace('library_hero.jpg', 'header.jpg');
+  : heroImage?.replace('library_hero.jpg', 'capsule_616x353.jpg').replace('header.jpg', 'capsule_616x353.jpg');
 
 const canonicalUrl = `https://metaspecdaily.com/posts/${post.id}/`;
 const scoreMatch = post.data.specScore?.match(/(\d+(?:\.\d+)?)/);
@@ -113,9 +113,9 @@ const relatedImage = (candidate: CollectionEntry<'posts'>) => {
   const candidateAppId =
     candidate.data.appId ?? Number(candidate.id.match(/^review-(\d+)$/)?.[1]);
   return (
-    candidate.data.coverImage ??
+    candidate.data.coverImage?.replace('library_hero.jpg', 'header.jpg') ??
     (candidateAppId
-      ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${candidateAppId}/library_hero.jpg`
+      ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${candidateAppId}/header.jpg`
       : null)
   );
 };
@@ -139,7 +139,7 @@ const metricCells = metrics
   ogImage={heroImage ?? undefined}
   jsonLd={[articleJsonLd, breadcrumbJsonLd]}
 >
-  <article class="mx-auto w-full max-w-[740px] py-10 sm:py-14">
+  <article class="mx-auto w-full max-w-[720px] py-10 sm:py-14">
     <nav aria-label="브레드크럼" class="text-[13px] font-medium text-slate-500 dark:text-slate-400">
       <ol class="flex flex-wrap items-center gap-1.5">
         <li><a class="hover:text-cobalt dark:hover:text-skyaccent" href="/">홈</a></li>
@@ -171,7 +171,12 @@ const metricCells = metrics
       {post.data.description}
     </p>
 
-    <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 py-4 text-[13px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+    <p class="mt-5 text-sm font-bold text-ink dark:text-slate-100">
+      By MetaSpec 데이터분석팀
+      <span class="font-medium text-slate-500 dark:text-slate-400">· Steam 실데이터 집계 기준</span>
+    </p>
+
+    <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 py-4 text-[13px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
       <span class="font-bold text-ink dark:text-slate-100">{post.data.gameTitle}</span>
       <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
       <span>읽는 시간 약 {readingMinutes}분</span>
@@ -211,7 +216,7 @@ const metricCells = metrics
                   {cell.title}
                 </span>
               </dt>
-              <dd class="mt-2 text-[15px] font-extrabold leading-snug text-ink dark:text-white">
+              <dd class="mt-2 text-[15px] font-extrabold leading-snug tabular-nums text-ink dark:text-white">
                 {cell.value}
               </dd>
             </div>
@@ -220,17 +225,10 @@ const metricCells = metrics
       </section>
     )}
 
-    <div
-      class="my-8 flex min-h-[100px] flex-col items-center justify-center rounded-md border border-slate-200/70 bg-slate-50/50 p-3 dark:border-slate-800/70 dark:bg-slate-900/40 sm:min-h-[120px]"
-      aria-label="광고 영역"
-    >
-      <span class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">
-        Advertisement
-      </span>
-    </div>
+    <div class="ad-slot my-8 w-full overflow-hidden" aria-hidden="true"></div>
 
     {heroImage && (
-      <figure class="relative aspect-video overflow-hidden rounded-md border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+      <figure class="relative aspect-[16/10] overflow-hidden rounded-md border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
         <img
           src={heroImage}
           alt={post.data.gameTitle}
@@ -246,14 +244,7 @@ const metricCells = metrics
       <Content />
     </div>
 
-    <div
-      class="my-8 flex min-h-[100px] flex-col items-center justify-center rounded-md border border-slate-200/70 bg-slate-50/50 p-3 dark:border-slate-800/70 dark:bg-slate-900/40 sm:min-h-[120px]"
-      aria-label="광고 영역"
-    >
-      <span class="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">
-        Advertisement
-      </span>
-    </div>
+    <div class="ad-slot my-8 w-full overflow-hidden" aria-hidden="true"></div>
 
     <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
   </article>
@@ -273,14 +264,14 @@ const metricCells = metrics
             <article class="group overflow-hidden rounded-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-surface">
               <a
                 href={`/posts/${candidate.id}/`}
-                class="relative block aspect-video overflow-hidden rounded-md bg-[#0F172A]"
+                class="relative block aspect-[16/10] overflow-hidden rounded-md border border-slate-200 dark:border-slate-800"
                 aria-label={candidate.data.title}
               >
-                <span class="absolute inset-0 flex flex-col justify-between bg-[#0F172A] p-4 text-white">
-                  <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-skyaccent">
+                <span class="flex h-full w-full flex-col justify-between overflow-hidden bg-slate-100 p-3 text-slate-900 dark:bg-slate-800/90 dark:text-slate-100 sm:p-3.5">
+                  <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {candidate.data.category}
                   </span>
-                  <span class="line-clamp-2 font-mono text-sm font-bold uppercase leading-tight">
+                  <span class="line-clamp-2 text-xs font-bold leading-snug sm:text-sm">
                     {candidate.data.gameTitle}
                   </span>
                 </span>
@@ -289,7 +280,7 @@ const metricCells = metrics
                     src={image}
                     alt={candidate.data.gameTitle}
                     loading="lazy"
-                    class="absolute inset-0 h-full w-full rounded-md object-cover"
+                    class="absolute inset-0 block h-full w-full object-cover"
                     onerror="this.remove()"
                   />
                 )}
