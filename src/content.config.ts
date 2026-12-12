@@ -16,6 +16,8 @@ const posts = defineCollection({
     coverImage: z.string().optional(),
     imageCredit: z.string().optional(),
     updatedDate: z.coerce.date().optional(),
+    steamDeckStatus: z.string().optional(),
+    steamDeckNote: z.string().optional(),
     specMetrics: z
       .object({
         approvalRate: z.string(),
