@@ -106,7 +106,7 @@ const topSpecRanking = [...rankingByGame.values()]
               data-fallback={featureImages.header}
               alt={feature.data.gameTitle}
               loading="eager"
-              class="absolute inset-0 block h-full w-full object-cover"
+              class="absolute inset-0 z-10 block h-full w-full object-cover"
               onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"
             />
           )}
@@ -269,8 +269,8 @@ const topSpecRanking = [...rankingByGame.values()]
                 src={images.hero}
                 data-fallback={images.header}
                 alt={post.data.gameTitle}
-                loading="lazy"
-                class="absolute inset-0 block h-full w-full object-cover"
+                loading="eager"
+                class="absolute inset-0 z-10 block h-full w-full object-cover"
                 onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"
               />
             )}
