@@ -300,6 +300,8 @@ def fetch_game_details(app_id: int) -> dict:
                 if isinstance(value, str)
             },
             "platforms": data.get("platforms"),
+            "required_age": data.get("required_age"),
+            "content_descriptors": (data.get("content_descriptors") or {}).get("ids", []),
         }
     except Exception as exc:  # 상점 상세 정보는 보조 자료다.
         log(f"앱 {app_id} 상세 정보 조회 실패(계속 진행): {exc}")
@@ -661,8 +663,18 @@ def create_review_articles(
             last_error = exc
             log(f"앱 {candidate['appid']} 리뷰 조회 실패, 다음 후보 확인: {exc}")
             continue
-        if candidate_reviews["total_reviews"] == 0:
-            log(f"앱 {candidate['appid']}는 리뷰가 없어 다음 후보를 확인합니다.")
+        if candidate_reviews["total_reviews"] < 500:
+            log(f"앱 {candidate['appid']}는 리뷰 500개 미만이라 건너뜁니다.")
+            continue
+        details_check = fetch_game_details(candidate["appid"])
+        genres = " ".join(details_check.get("genres") or [])
+        if (
+            (str(details_check.get("required_age") or "0").isdigit() and int(details_check.get("required_age") or 0) >= 18)
+            or set(details_check.get("content_descriptors") or []) & {3, 4}
+            or "성인" in genres
+            or "Adult" in genres
+        ):
+            log(f"앱 {candidate['appid']}는 성인 전용이라 건너뜁니다.")
             continue
         game = candidate
         app_id = candidate["appid"]
