@@ -4,6 +4,11 @@ pubDate: 2026-12-12
 description: "네덜렐름 스튜디오가 더 게임 어워드에서 인저스티스 시리즈의 완결편인 인저스티스 3를 공개했습니다."
 category: "게임 소식"
 gameTitle: "Injustice 3"
+specMetrics:
+  approvalRate: "시리즈 팬 기대도 높음"
+  optimizationTier: "정보 없음 · 공식 사양 미공개"
+  playtimeValue: "정보 없음 · 출시 일정 미정"
+  targetPlayer: "DC 코믹스와 대전 격투를 좋아하는 팬"
 tags: ["인저스티스3", "네덜렐름스튜디오", "DC코믹스", "격투게임", "스팀뉴스"]
 ---
 

@@ -5,6 +5,11 @@ description: "경쟁형 FPS의 체감은 평균 프레임이 아니라 프레임
 category: "게임 리뷰"
 gameTitle: "경쟁형 FPS"
 specScore: "분석 기준: 입력 지연"
+specMetrics:
+  approvalRate: "경쟁 FPS 유저 체감 기준 상"
+  optimizationTier: "높음 · 고주사율·저지연 환경 권장"
+  playtimeValue: "시즌제 반복 플레이 · 장비 투자형"
+  targetPlayer: "프레임과 반응 속도에 민감한 경쟁 플레이어"
 tags: ["FPS", "입력지연", "프레임타임", "최적화", "경쟁게임"]
 ---
 

@@ -5,6 +5,11 @@ description: "오픈월드 RPG의 최소·권장 사양은 해상도와 프레�
 category: "게임 리뷰"
 gameTitle: "오픈월드 RPG"
 specScore: "분석 기준: 프레임 안정성"
+specMetrics:
+  approvalRate: "장르 평균 긍정률 85% 내외"
+  optimizationTier: "높음 · RTX 4070급 권장"
+  playtimeValue: "약 60시간 이상 · 정가 가치 충분"
+  targetPlayer: "넓은 세계 탐험과 캐릭터 육성을 즐기는 팬"
 tags: ["오픈월드", "RPG", "시스템사양", "최적화", "PC게임"]
 ---
 

@@ -5,6 +5,11 @@ description: "공포 게임의 몰입은 해상도가 아니라 들리는 것과
 category: "게임 리뷰"
 gameTitle: "공포 게임"
 specScore: "분석 기준: 몰입 설계"
+specMetrics:
+  approvalRate: "인디 공포 장르 긍정률 90% 내외"
+  optimizationTier: "양호 · 헤드폰 환경 권장"
+  playtimeValue: "약 5~10시간 · 몰입감 대비 우수"
+  targetPlayer: "사운드 연출과 긴장감을 즐기는 공포 팬"
 tags: ["공포게임", "사운드디자인", "인디게임", "장르분석", "몰입"]
 ---
 

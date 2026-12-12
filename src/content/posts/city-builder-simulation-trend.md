@@ -5,6 +5,11 @@ description: "도시 건설 장르는 보기 좋은 도시에서 살아 움직�
 category: "할인·트렌드"
 gameTitle: "도시 건설 시뮬레이션"
 specScore: "분석 기준: 시뮬레이션 깊이"
+specMetrics:
+  approvalRate: "장르 평균 긍정률 85% 내외"
+  optimizationTier: "보통 · CPU 성능이 병목"
+  playtimeValue: "수십 시간 · 할인 시 가성비 우수"
+  targetPlayer: "시스템을 설계하고 최적화하는 시뮬레이션 팬"
 tags: ["시뮬레이션", "도시건설", "전략게임", "장르분석", "사양"]
 ---
 

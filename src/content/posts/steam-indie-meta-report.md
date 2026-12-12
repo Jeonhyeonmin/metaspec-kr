@@ -4,6 +4,11 @@ pubDate: 2026-12-11
 description: "최근 스팀 인디와 전략 장르에서 반복되는 핵심 메타를 시스템의 깊이, 한 판의 길이, 가격 대비 플레이 시간 관점에서 분석했습니다."
 category: "게임 소식"
 gameTitle: "스팀 인디·전략 장르"
+specMetrics:
+  approvalRate: "인디·전략 장르 긍정률 88% 내외"
+  optimizationTier: "가벼움 · 대부분 저사양 가능"
+  playtimeValue: "약 10~30시간 · 가성비 우수"
+  targetPlayer: "새로운 시스템과 가성비를 찾는 인디 팬"
 tags: ["스팀", "인디", "전략", "메타", "가성비"]
 ---
 

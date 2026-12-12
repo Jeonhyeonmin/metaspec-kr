@@ -5,6 +5,11 @@ description: "덱빌딩 로그라이크는 왜 반복 플레이를 붙잡을까�
 category: "게임 소식"
 gameTitle: "로그라이크 덱빌딩"
 specScore: "분석 기준: 반복 플레이 구조"
+specMetrics:
+  approvalRate: "장르 평균 긍정률 90% 내외"
+  optimizationTier: "가벼움 · 저사양 PC 가능"
+  playtimeValue: "수십 시간 · 반복 플레이 가치 높음"
+  targetPlayer: "빌드 조합과 전략적 선택을 즐기는 플레이어"
 tags: ["로그라이크", "덱빌딩", "인디게임", "장르분석", "메타"]
 ---
 

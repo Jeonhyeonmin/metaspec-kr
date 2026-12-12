@@ -5,6 +5,11 @@ description: "최신 액션 게임의 시스템 요구 사양을 해상도·업�
 category: "게임 리뷰"
 gameTitle: "2026 PC·콘솔 액션 게임"
 specScore: "긍정률 91%"
+specMetrics:
+  approvalRate: "91% (매우 긍정적)"
+  optimizationTier: "양호 · RTX 3060급 권장"
+  playtimeValue: "약 30시간 · 가성비 우수"
+  targetPlayer: "프레임 안정성을 중시하는 액션 게임 팬"
 tags: ["PC", "콘솔", "액션", "최적화", "시스템 요구 사양"]
 ---
 

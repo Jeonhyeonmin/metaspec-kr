@@ -5,6 +5,11 @@ description: "할인율이 클수록 좋은 구매는 아닙니다. 가격 이�
 category: "할인·트렌드"
 gameTitle: "스팀 세일"
 specScore: "분석 기준: 가격 대비 가치"
+specMetrics:
+  approvalRate: "할인 구매 만족도 높음"
+  optimizationTier: "게임별 상이 · 사양 확인 필수"
+  playtimeValue: "할인 폭 클수록 가치 상승"
+  targetPlayer: "위시리스트를 관리하는 합리적 구매자"
 tags: ["스팀", "세일", "할인", "구매가이드", "가격분석"]
 ---
 
