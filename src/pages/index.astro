@@ -81,23 +81,22 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
       </article>
 
       <aside class="lg:col-span-4 lg:border-l lg:border-[var(--border-hairline)] lg:pl-8">
-        <p class="border-l-4 border-[var(--accent-primary)] pl-3 text-base font-extrabold text-[var(--text-primary)]">주요 소식</p>
+        <p class="text-lg font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">주요 소식</p>
         <div class="divide-y divide-[var(--border-hairline)]">
           {topStories.map((post) => (
             <article class="py-5">
-              <p class={kicker}>{post.data.category}</p>
               <h2 class={`mt-2 text-lg ${headline}`}><a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
               <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">{post.data.description}</p>
             </article>
           ))}
         </div>
         <p class="mt-8 border-l-4 border-[var(--accent-primary)] pl-3 text-base font-extrabold text-[var(--text-primary)]">유저 긍정률 TOP {ranking.length}</p>
-        <p class="mt-1.5 pl-4 text-xs text-[var(--text-secondary)]">스팀 전체 기간 긍정률 기준 · 리뷰 500개 이상 게임만 집계</p>
+        <p class="mt-1 text-xs text-[var(--text-secondary)]">스팀 전체 기간 긍정률 기준 · 리뷰 500개 이상 게임만 집계</p>
         <ol class="mt-2 divide-y divide-[var(--border-hairline)]">
           {ranking.map(({ post, score }, index) => (
             <li>
               <a href={`/posts/${post.id}/`} class="group flex items-center gap-4 py-4">
-                <span class="text-2xl font-extrabold leading-none text-[var(--text-primary)]">{String(index + 1).padStart(2, '0')}</span>
+                <span class="w-6 shrink-0 text-sm font-bold tabular-nums text-[var(--text-secondary)]">{index + 1}</span>
                 <span class="min-w-0 flex-1">
                   <span class={`block text-[15px] ${headline} group-hover:text-[var(--accent-primary)]`}>{post.data.gameTitle}</span>
                   <span class="mt-0.5 block text-[13px] text-[var(--text-secondary)]">{post.data.category} · {formatDate(post.data.pubDate)}</span>
