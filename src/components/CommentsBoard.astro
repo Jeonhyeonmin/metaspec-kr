@@ -1,0 +1,90 @@
+---
+const { slug } = Astro.props;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+<section class="mt-12 border-t border-[var(--border-hairline)] pt-8" aria-label="댓글" data-comments data-slug={slug}>
+  <div class="flex items-center justify-between">
+    <h2 class="text-lg font-extrabold">댓글 <span data-count>0</span></h2>
+    <button type="button" data-sort class="text-sm font-bold text-[var(--text-secondary)]">최신순</button>
+  </div>
+  <form data-form class="mt-5 space-y-3">
+    <div class="flex gap-3">
+      <input name="nickname" maxlength="16" placeholder="닉네임" class="w-full border border-[var(--border-hairline)] bg-transparent px-3 py-2 text-sm" />
+      <input name="password" type="password" maxlength="32" placeholder="비밀번호 (삭제용)" class="w-full border border-[var(--border-hairline)] bg-transparent px-3 py-2 text-sm" />
+    </div>
+    <textarea name="content" maxlength="600" rows="3" placeholder="댓글을 입력하세요" class="w-full border border-[var(--border-hairline)] bg-transparent px-3 py-2 text-sm"></textarea>
+    <div class="flex items-center justify-between">
+      <span data-length class="text-xs text-[var(--text-secondary)]">0 / 600</span>
+      <button class="bg-[var(--text-primary)] px-4 py-2 text-sm font-bold text-[var(--bg-canvas)]">댓글 등록</button>
+    </div>
+    {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
+  </form>
+  <div data-list class="mt-6 divide-y divide-[var(--border-hairline)]"></div>
+</section>
+{siteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>
+  const root = document.querySelector('[data-comments]');
+  if (root) {
+    const slug = root.dataset.slug;
+    const list = root.querySelector('[data-list]');
+    const count = root.querySelector('[data-count]');
+    let comments = [];
+    let newest = true;
+    const render = () => {
+      const items = [...comments].sort((a, b) => newest ? b.id - a.id : a.id - b.id);
+      count.textContent = String(items.length);
+      list.replaceChildren(...items.map((c) => {
+        const article = document.createElement('article');
+        article.className = 'py-4';
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between gap-3';
+        const name = document.createElement('strong');
+        name.textContent = c.nickname;
+        const del = document.createElement('button');
+        del.type = 'button'; del.textContent = '삭제';
+        del.className = 'text-xs font-bold text-[var(--text-secondary)]';
+        del.addEventListener('click', async () => {
+          const password = prompt('댓글 비밀번호를 입력하세요');
+          if (!password) return;
+          const res = await fetch('/api/comments', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: c.id, password }) });
+          if (res.ok) load(); else alert('비밀번호가 일치하지 않습니다.');
+        });
+        head.append(name, del);
+        const time = document.createElement('time');
+        time.className = 'text-xs text-[var(--text-secondary)]';
+        time.textContent = c.created_at;
+        const body = document.createElement('p');
+        body.className = 'mt-2 whitespace-pre-wrap text-sm leading-relaxed';
+        body.textContent = c.content;
+        article.append(head, time, body);
+        return article;
+      }));
+    };
+    const load = async () => {
+      const res = await fetch(`/api/comments?slug=${encodeURIComponent(slug)}`);
+      const data = await res.json().catch(() => ({ comments: [] }));
+      comments = data.comments ?? [];
+      render();
+    };
+    root.querySelector('[data-sort]').addEventListener('click', (e) => {
+      newest = !newest;
+      e.currentTarget.textContent = newest ? '최신순' : '오래된순';
+      render();
+    });
+    const textarea = root.querySelector('textarea');
+    textarea.addEventListener('input', () => {
+      root.querySelector('[data-length]').textContent = `${textarea.value.length} / 600`;
+    });
+    root.querySelector('[data-form]').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.currentTarget);
+      const res = await fetch('/api/comments', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ slug, nickname: form.get('nickname'), password: form.get('password'), content: form.get('content'), turnstileToken: form.get('cf-turnstile-response') }),
+      });
+      if (res.ok) { e.currentTarget.reset(); load(); }
+      else { const data = await res.json().catch(() => ({})); alert(data.error ?? '댓글 등록에 실패했습니다.'); }
+    });
+    load();
+  }
+</script>
