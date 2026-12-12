@@ -52,7 +52,18 @@ const canonical = new URL(canonicalPath, Astro.site ?? 'https://metaspec-kr.page
     </main>
     <footer class="site-footer">
       <div class="footer-inner">
-        <strong>메타스펙 (MetaSpec)</strong> — 숫자와 유저 반응으로 읽는 게임 트렌드·사양 분석.
+        <p class="footer-brand">
+          <strong>메타스펙 (MetaSpec)</strong> — 숫자와 유저 반응으로 읽는 게임 트렌드·사양 분석.
+        </p>
+        <nav class="footer-nav" aria-label="사이트 안내">
+          <a href="/about/">사이트 소개</a>
+          <a href="/privacy/">개인정보처리방침</a>
+          <a href="/terms/">이용약관</a>
+          <a href="/contact/">문의하기</a>
+        </nav>
+        <p class="footer-note">
+          본 사이트의 게임명·상표와 원천 데이터의 권리는 각 개발사·퍼블리셔 및 Valve(Steam)에 있습니다.
+        </p>
       </div>
     </footer>
   </body>
