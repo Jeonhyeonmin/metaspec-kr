@@ -20,17 +20,15 @@ const formatDate = (date: Date) =>
 
 const steamImages = (post: CollectionEntry<'posts'>) => {
   const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
-  if (post.data.coverImage) {
-    return {
-      hero: post.data.coverImage,
-      header: appId
-        ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
-        : post.data.coverImage.replace('library_hero.jpg', 'header.jpg'),
-    };
+  if (appId) {
+    const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}`;
+    return { hero: `${base}/header.jpg`, header: `${base}/capsule_616x353.jpg` };
   }
-  if (!appId) return null;
-  const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}`;
-  return { hero: `${base}/library_hero.jpg`, header: `${base}/header.jpg` };
+  if (post.data.coverImage) {
+    const hero = post.data.coverImage.replace('library_hero.jpg', 'header.jpg');
+    return { hero, header: hero.replace('header.jpg', 'capsule_616x353.jpg') };
+  }
+  return null;
 };
 
 const websiteJsonLd = {
@@ -48,6 +46,9 @@ const websiteJsonLd = {
   },
 };
 const featureImages = feature ? steamImages(feature) : null;
+const heroNews = posts
+  .filter((post) => post.id !== feature?.id && post.data.category === '게임 소식')
+  .slice(0, 2);
 const searchText = (post: CollectionEntry<'posts'>) =>
   `${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR');
 
@@ -82,11 +83,11 @@ const topSpecRanking = [...rankingByGame.values()]
       >
         <a
           href={`/posts/${feature.id}/`}
-          class="relative block aspect-video overflow-hidden rounded-md border border-slate-200 bg-[#0F172A] shadow-none dark:border-slate-800"
+          class="relative block aspect-[16/10] overflow-hidden rounded-md border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/90"
           aria-label={feature.data.title}
         >
-          <span class="absolute inset-0 flex flex-col justify-between bg-[#0F172A] p-6 text-white sm:p-10">
-            <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#38BDF8]">
+          <span class="absolute inset-0 flex h-full w-full flex-col justify-between overflow-hidden bg-slate-100 p-6 text-slate-900 dark:bg-slate-800/90 dark:text-slate-100 sm:p-10">
+            <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
               {feature.data.category}
             </span>
             <span>
@@ -104,7 +105,7 @@ const topSpecRanking = [...rankingByGame.values()]
               data-fallback={featureImages.header}
               alt={feature.data.gameTitle}
               loading="eager"
-              class="absolute inset-0 h-full w-full rounded-md object-cover shadow-none"
+              class="absolute inset-0 block h-full w-full object-cover"
               onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"
             />
           )}
@@ -125,8 +126,24 @@ const topSpecRanking = [...rankingByGame.values()]
         </p>
       </article>
 
-      <aside class="pb-10 lg:col-span-4 lg:border-l lg:border-slate-200 lg:pb-12 lg:pl-8 lg:pt-8 dark:lg:border-white/15">
+      <aside class="pb-10 lg:col-span-4 lg:border-l lg:border-slate-200 lg:pb-12 lg:pl-8 lg:pt-8 dark:lg:border-slate-800">
         <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#1D4ED8] dark:text-[#38BDF8]">
+          핵심 소식
+        </p>
+        <div class="divide-y divide-slate-200 dark:divide-slate-800">
+          {heroNews.map((post) => (
+            <article class="py-5">
+              <span class="badge">{post.data.category}</span>
+              <h2 class="mt-2 text-lg font-extrabold leading-snug tracking-[-0.02em] text-ink dark:text-white">
+                <a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a>
+              </h2>
+              <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                {post.data.description}
+              </p>
+            </article>
+          ))}
+        </div>
+        <p class="mt-8 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#1D4ED8] dark:text-[#38BDF8]">
           스펙 인덱스 · TOP 5
         </p>
         <h2 class="mt-2 text-xl font-extrabold leading-[1.15] tracking-[-0.02em] text-ink dark:text-white">
@@ -197,7 +214,7 @@ const topSpecRanking = [...rankingByGame.values()]
       const images = steamImages(post);
       return (
         <article
-          class="article-card group flex gap-5 py-7 sm:gap-8 sm:py-8"
+          class="article-card group flex items-start justify-between gap-6 py-6"
           data-category={post.data.category}
           data-search={searchText(post)}
         >
@@ -227,14 +244,14 @@ const topSpecRanking = [...rankingByGame.values()]
 
           <a
             href={`/posts/${post.id}/`}
-            class="relative hidden aspect-video w-40 shrink-0 overflow-hidden rounded-md border border-slate-200 bg-[#1D4ED8] shadow-none dark:border-slate-800 min-[480px]:block sm:w-56"
+            class="relative block aspect-[16/10] w-[140px] shrink-0 overflow-hidden rounded-md border border-slate-200 dark:border-slate-800 sm:w-[210px] md:w-[232px]"
             aria-label={post.data.title}
           >
-            <span class="absolute inset-0 flex flex-col justify-between bg-[#1D4ED8] p-4 text-white">
-              <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#38BDF8]">
+            <span class="flex h-full w-full flex-col justify-between overflow-hidden bg-slate-100 p-3 text-slate-900 dark:bg-slate-800/90 dark:text-slate-100 sm:p-3.5">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
                 {post.data.category}
               </span>
-              <span class="line-clamp-3 font-mono text-base font-extrabold uppercase leading-[1.1] tracking-[-0.02em]">
+              <span class="line-clamp-2 text-xs font-bold leading-snug sm:text-sm">
                 {post.data.gameTitle}
               </span>
             </span>
@@ -244,7 +261,7 @@ const topSpecRanking = [...rankingByGame.values()]
                 data-fallback={images.header}
                 alt={post.data.gameTitle}
                 loading="lazy"
-                class="absolute inset-0 h-full w-full rounded-md object-cover shadow-none"
+                class="absolute inset-0 block h-full w-full object-cover"
                 onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"
               />
             )}

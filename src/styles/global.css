@@ -69,3 +69,7 @@
     @apply rounded-md;
   }
 }
+
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}

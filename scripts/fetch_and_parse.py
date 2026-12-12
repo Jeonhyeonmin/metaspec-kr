@@ -145,7 +145,7 @@ def search_steam_app(game_title_en: str) -> Optional[tuple[int, str]]:
         return None
     cover = (
         "https://shared.akamai.steamstatic.com/store_item_assets/"
-        f"steam/apps/{app_id}/library_hero.jpg"
+        f"steam/apps/{app_id}/header.jpg"
     )
     return app_id, cover
 
@@ -718,7 +718,7 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
     article.game_title_en = game["name"]
     cover_image = (
         "https://shared.akamai.steamstatic.com/store_item_assets/"
-        f"steam/apps/{app_id}/library_hero.jpg"
+        f"steam/apps/{app_id}/header.jpg"
     )
     path = write_article(
         article, f"review-{app_id}.md", app_id=app_id, cover_image=cover_image
