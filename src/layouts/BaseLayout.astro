@@ -6,6 +6,8 @@ interface Props {
   description: string;
   canonicalPath?: string;
   type?: 'website' | 'article';
+  ogImage?: string;
+  jsonLd?: unknown[];
 }
 
 const {
@@ -13,6 +15,8 @@ const {
   description,
   canonicalPath = Astro.url.pathname,
   type = 'website',
+  ogImage,
+  jsonLd = [],
 } = Astro.props;
 const canonical = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily.com');
 const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌드'];
@@ -45,7 +49,12 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌�
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {jsonLd.map((data) => (
+      <script type="application/ld+json" set:html={JSON.stringify(data)} />
+    ))}
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -65,41 +74,51 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌�
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
         <div class="flex items-end justify-between gap-3 pb-5 pt-8 sm:gap-6 sm:pt-10">
           <div>
-            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#5200FF] dark:text-[#3CFFD0]">
+            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#1D4ED8] dark:text-[#38BDF8]">
               Meta × Spec · Game Data Magazine
             </p>
             <a
               href="/"
-              class="mt-2 block text-[11vw] font-black leading-none tracking-[-0.05em] text-ink dark:text-white min-[480px]:text-5xl sm:text-7xl"
+              class="mt-2 block text-[11vw] font-extrabold leading-none tracking-[-0.05em] text-ink dark:text-white min-[480px]:text-5xl sm:text-7xl"
               aria-label="메타스펙 홈"
             >
-              META<span class="text-[#5200FF]">SPEC</span>
+              <span class="flex items-center gap-3">
+              <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" class="shrink-0 rounded-md">
+                <rect width="64" height="64" rx="12" fill="#1D4ED8"></rect>
+                <circle cx="32" cy="32" r="17" fill="none" stroke="#FFFFFF" stroke-width="4"></circle>
+                <path d="M32 8v10M32 46v10M8 32h10M46 32h10" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+                <rect x="24" y="34" width="5" height="10" rx="1" fill="#38BDF8"></rect>
+                <rect x="30" y="28" width="5" height="16" rx="1" fill="#FFFFFF"></rect>
+                <rect x="36" y="22" width="5" height="22" rx="1" fill="#38BDF8"></rect>
+              </svg>
+              <span>META<span class="text-[#1D4ED8]">SPEC</span></span>
+            </span>
             </a>
-            <p class="mt-3 hidden text-sm font-medium text-neutral-500 dark:text-[#949494] sm:block">
+            <p class="mt-3 hidden text-sm font-medium text-slate-500 dark:text-slate-400 sm:block">
               전 장르 게임 트렌드와 유저 데이터·사양을 숫자로 읽는 웹진
             </p>
           </div>
           <button
             id="theme-toggle"
             type="button"
-            class="shrink-0 rounded-none border border-neutral-900/15 px-2 py-2 font-mono text-[10px] sm:px-3 sm:text-[11px] font-bold uppercase tracking-[0.14em] text-ink shadow-none transition-colors hover:border-[#5200FF] hover:text-[#5200FF] dark:border-white/15 dark:text-white dark:hover:border-[#3CFFD0] dark:hover:text-[#3CFFD0]"
+            class="shrink-0 rounded-md border border-slate-200 px-2 py-2 font-mono text-[10px] sm:px-3 sm:text-[11px] font-bold uppercase tracking-[0.14em] text-ink shadow-none transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] dark:border-slate-800 dark:text-white dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
             aria-label="라이트/다크 모드 전환"
             title="라이트/다크 모드 전환"
           >
-            <span class="dark:hidden">Light / Dark</span>
-            <span class="hidden dark:inline">Dark / Light</span>
+            <span class="dark:hidden">라이트 / 다크</span>
+            <span class="hidden dark:inline">다크 / 라이트</span>
           </button>
         </div>
 
         <nav
-          class="flex items-center gap-6 overflow-x-auto border-b-2 border-[#131313] dark:border-white"
+          class="flex items-center gap-6 overflow-x-auto border-b-2 border-slate-900 dark:border-slate-100"
           aria-label="카테고리"
         >
           {categories.map((category) => (
             <a
               href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`}
               data-category-link={category}
-              class="category-link shrink-0 border-b-[3px] border-transparent pb-3 pt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 transition-colors hover:text-[#5200FF] dark:text-[#949494] dark:hover:text-[#3CFFD0]"
+              class="category-link shrink-0 border-b-[3px] border-transparent pb-3 pt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-slate-500 transition-colors hover:text-[#1D4ED8] dark:text-slate-400 dark:hover:text-[#38BDF8]"
             >
               {category === '전체' ? 'ALL' : category}
             </a>
@@ -110,9 +129,9 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌�
               id="site-search"
               name="q"
               type="search"
-              placeholder="SEARCH"
+              placeholder="검색"
               autocomplete="off"
-              class="h-9 w-36 rounded-none border-0 border-b border-[#131313] bg-transparent px-1 font-mono text-xs uppercase tracking-[0.12em] text-ink shadow-none outline-none transition placeholder:text-neutral-400 focus:w-48 focus:border-[#5200FF] dark:border-white dark:text-white dark:focus:border-[#3CFFD0]"
+              class="h-9 w-36 rounded-md border-0 border-b border-slate-900 bg-transparent px-1 font-mono text-xs uppercase tracking-[0.12em] text-ink shadow-none outline-none transition placeholder:text-slate-400 focus:w-48 focus:border-[#1D4ED8] dark:border-slate-100 dark:text-white dark:focus:border-[#38BDF8]"
             />
           </form>
         </nav>
@@ -123,26 +142,36 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌�
       <slot />
     </main>
 
-    <footer class="border-t-2 border-[#131313] bg-white dark:border-white dark:bg-night">
+    <footer class="border-t-2 border-slate-900 bg-white dark:border-slate-100 dark:bg-night">
       <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-8">
         <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div>
-            <p class="text-3xl font-black tracking-[-0.04em] text-ink dark:text-white">
-              META<span class="text-[#5200FF]">SPEC</span>
+            <p class="text-3xl font-extrabold tracking-[-0.04em] text-ink dark:text-white">
+              <span class="flex items-center gap-2.5">
+              <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true" class="shrink-0 rounded-md">
+                <rect width="64" height="64" rx="12" fill="#1D4ED8"></rect>
+                <circle cx="32" cy="32" r="17" fill="none" stroke="#FFFFFF" stroke-width="4"></circle>
+                <path d="M32 8v10M32 46v10M8 32h10M46 32h10" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+                <rect x="24" y="34" width="5" height="10" rx="1" fill="#38BDF8"></rect>
+                <rect x="30" y="28" width="5" height="16" rx="1" fill="#FFFFFF"></rect>
+                <rect x="36" y="22" width="5" height="22" rx="1" fill="#38BDF8"></rect>
+              </svg>
+              <span>META<span class="text-[#1D4ED8]">SPEC</span></span>
+            </span>
             </p>
-            <p class="mt-3 max-w-md text-sm leading-relaxed text-neutral-500 dark:text-[#949494]">
+            <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">
               PC · 콘솔 · 인디 전 장르 게임 트렌드와 실제 유저 데이터, 시스템 사양을
               숫자로 분석하는 웹진입니다.
             </p>
           </div>
           <nav class="flex flex-wrap gap-x-6 gap-y-3" aria-label="사이트 안내">
-            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-600 hover:text-[#5200FF] dark:text-neutral-300 dark:hover:text-[#3CFFD0]" href="/about/">사이트 소개</a>
-            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-600 hover:text-[#5200FF] dark:text-neutral-300 dark:hover:text-[#3CFFD0]" href="/privacy/">개인정보처리방침</a>
-            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-600 hover:text-[#5200FF] dark:text-neutral-300 dark:hover:text-[#3CFFD0]" href="/terms/">이용약관</a>
-            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-600 hover:text-[#5200FF] dark:text-neutral-300 dark:hover:text-[#3CFFD0]" href="/contact/">문의하기</a>
+            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-slate-600 hover:text-[#1D4ED8] dark:text-neutral-300 dark:hover:text-[#38BDF8]" href="/about/">사이트 소개</a>
+            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-slate-600 hover:text-[#1D4ED8] dark:text-neutral-300 dark:hover:text-[#38BDF8]" href="/privacy/">개인정보처리방침</a>
+            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-slate-600 hover:text-[#1D4ED8] dark:text-neutral-300 dark:hover:text-[#38BDF8]" href="/terms/">이용약관</a>
+            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-slate-600 hover:text-[#1D4ED8] dark:text-neutral-300 dark:hover:text-[#38BDF8]" href="/contact/">문의하기</a>
           </nav>
         </div>
-        <p class="mt-10 border-t border-neutral-900/15 pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-neutral-400 dark:border-white/15 dark:text-[#949494]">
+        <p class="mt-10 border-t border-slate-200 pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-slate-400 dark:border-slate-800 dark:text-slate-400">
           © 2026 METASPEC. 게임명·상표와 원천 데이터의 권리는 각 개발사·퍼블리셔 및 Valve(Steam)에 있습니다.
         </p>
       </div>
