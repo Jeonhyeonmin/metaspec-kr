@@ -507,6 +507,8 @@ def normalize_body(body: str) -> str:
     text = body.strip()
     if "\\n" in text and text.count("\\n") > text.count("\n"):
         text = text.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\t", "\t")
+    # 한국어 조사 앞에서는 마크다운 볼드가 파싱되지 않는 경우가 있어 strong 태그로 바꾼다.
+    text = re.sub(r"\*\*([^*\n]+)\*\*", r"<strong>\1</strong>", text)
     return text
 
 
