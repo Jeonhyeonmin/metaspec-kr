@@ -2,7 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ShareBar from '../../components/ShareBar.astro';
-import Comments from '../../components/Comments.astro';
+import CommentsBoard from '../../components/CommentsBoard.astro';
 import AdSlot from '../../components/AdSlot.astro';
 
 export async function getStaticPaths() {
@@ -243,7 +243,7 @@ const metricCells = showBenchmark && metrics
 
  <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
  <ShareBar title={post.data.title} url={canonicalUrl} />
- <Comments />
+ <CommentsBoard slug={post.id} />
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
  <aside class="hidden lg:col-span-4 lg:block">
