@@ -28,6 +28,34 @@ const steamHeader = (post: CollectionEntry<'posts'>) => {
 const featureImage = feature ? steamHeader(feature) : null;
 const searchText = (post: CollectionEntry<'posts'>) =>
   `${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR');
+
+// 위젯 A: specScore 숫자 파싱 → gameTitle 중복 제거(최고점) → 상위 5개
+const rankingByGame = new Map<string, { post: CollectionEntry<'posts'>; score: number }>();
+for (const post of posts) {
+  if (!post.data.specScore || !post.data.gameTitle) continue;
+  const match = post.data.specScore.match(/(\d+(?:\.\d+)?)/);
+  if (!match) continue;
+  const score = Number.parseFloat(match[1]);
+  const existing = rankingByGame.get(post.data.gameTitle);
+  if (!existing || score > existing.score) {
+    rankingByGame.set(post.data.gameTitle, { post, score });
+  }
+}
+const topSpecRanking = [...rankingByGame.values()]
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 5);
+
+// 위젯 B: 태그 빈도 집계 → 상위 15개
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const popularTags = [...tagCounts.entries()]
+  .map(([tag, count]) => ({ tag, count }))
+  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'ko-KR'))
+  .slice(0, 15);
 ---
 
 <BaseLayout
@@ -49,9 +77,10 @@ const searchText = (post: CollectionEntry<'posts'>) =>
 
   {feature && (
     <article
-      class="article-card group grid gap-8 border-b border-slate-200 py-10 dark:border-slate-800 lg:grid-cols-2 lg:gap-12 lg:py-14"
+      class="article-card group mx-auto grid w-full max-w-7xl gap-8 border-b border-slate-200 py-10 dark:border-slate-800 lg:grid-cols-2 lg:gap-12 lg:py-14"
       data-category={feature.data.category}
       data-search={searchText(feature)}
+      data-tags={feature.data.tags.join('|').toLocaleLowerCase('ko-KR')}
     >
       <a
         href={`/posts/${feature.id}/`}
@@ -109,7 +138,9 @@ const searchText = (post: CollectionEntry<'posts'>) =>
     </article>
   )}
 
-  <section class="flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between" aria-label="기사 필터">
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-8">
+  <section class="flex flex-col gap-5 py-8" aria-label="기사 필터">
     <div class="flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label="카테고리 필터">
       {categories.map((category, index) => (
         <button
@@ -138,7 +169,7 @@ const searchText = (post: CollectionEntry<'posts'>) =>
   </section>
 
   <section
-    class="grid gap-x-10 gap-y-12 pb-16 md:grid-cols-2 lg:grid-cols-3"
+    class="grid gap-x-10 gap-y-12 pb-16 md:grid-cols-2"
     id="article-grid"
     aria-label="기사 목록"
   >
@@ -149,6 +180,7 @@ const searchText = (post: CollectionEntry<'posts'>) =>
           class="article-card group border-t-2 border-ink pt-5 dark:border-slate-100"
           data-category={post.data.category}
           data-search={searchText(post)}
+          data-tags={post.data.tags.join('|').toLocaleLowerCase('ko-KR')}
         >
           {image && (
             <a href={`/posts/${post.id}/`} class="mb-5 block aspect-video overflow-hidden bg-slate-100 dark:bg-surface">
@@ -194,14 +226,89 @@ const searchText = (post: CollectionEntry<'posts'>) =>
     조건에 맞는 기사가 없습니다. 검색어나 카테고리를 바꿔 보세요.
   </div>
 
+    </div>
+
+    <aside class="lg:col-span-4">
+      <div class="space-y-8 lg:sticky lg:top-24">
+        {topSpecRanking.length > 0 && (
+          <section
+            class="border border-slate-200 bg-slate-50/60 p-6 dark:border-slate-800 dark:bg-slate-900/50"
+            aria-label="유저 긍정률 상위 게임 랭킹"
+          >
+            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-cobalt dark:text-skyaccent">
+              Top Spec Ranking
+            </p>
+            <h2 class="mt-2 text-lg font-extrabold tracking-[-0.02em] text-ink dark:text-white">
+              유저 긍정률 TOP 5
+            </h2>
+            <ol class="mt-5 divide-y divide-slate-200 dark:divide-slate-800">
+              {topSpecRanking.map(({ post }, index) => (
+                <li>
+                  <a href={`/posts/${post.id}/`} class="group flex items-start gap-4 py-4">
+                    <span class="font-mono text-sm font-bold text-slate-300 transition-colors group-hover:text-cobalt dark:text-slate-600 dark:group-hover:text-skyaccent">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate text-[15px] font-bold text-ink transition-colors group-hover:text-cobalt dark:text-white dark:group-hover:text-skyaccent">
+                        {post.data.gameTitle}
+                      </span>
+                      <span class="mt-1 line-clamp-2 block text-[13px] leading-snug text-slate-500 dark:text-slate-400">
+                        {post.data.title}
+                      </span>
+                    </span>
+                    <span class="shrink-0 border border-cobalt/30 px-2 py-0.5 font-mono text-[11px] font-bold text-cobalt dark:border-skyaccent/40 dark:text-skyaccent">
+                      {post.data.specScore}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {popularTags.length > 0 && (
+          <section
+            class="border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#111827]"
+            aria-label="인기 태그"
+          >
+            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-cobalt dark:text-skyaccent">
+              Popular Tags
+            </p>
+            <h2 class="mt-2 text-lg font-extrabold tracking-[-0.02em] text-ink dark:text-white">
+              인기 태그
+            </h2>
+            <div class="mt-5 flex flex-wrap gap-2">
+              {popularTags.map(({ tag, count }) => (
+                <button
+                  type="button"
+                  class="tag-button inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-[13px] font-semibold text-slate-600 transition-colors hover:border-blue-600 hover:text-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-sky-400 dark:hover:text-sky-400"
+                  data-tag={tag}
+                  aria-pressed="false"
+                >
+                  #{tag}
+                  <span class="font-mono text-[10px] text-slate-400">{count}</span>
+                </button>
+              ))}
+            </div>
+            <p class="mt-4 text-xs leading-relaxed text-slate-400">
+              태그를 누르면 해당 태그 기사만 모아 봅니다. 다시 누르면 해제됩니다.
+            </p>
+          </section>
+        )}
+      </div>
+    </aside>
+  </div>
+
   <script>
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-button'));
+    const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tag-button'));
     const searchInput = document.querySelector<HTMLInputElement>('#article-search');
     const headerSearch = document.querySelector<HTMLInputElement>('#site-search');
     const cards = Array.from(document.querySelectorAll<HTMLElement>('.article-card'));
     const resultCount = document.querySelector<HTMLElement>('#result-count');
     const emptyState = document.querySelector<HTMLElement>('#empty-state');
     let activeCategory = '전체';
+    let activeTag: string | null = null;
 
     const paintButtons = () => {
       for (const button of buttons) {
@@ -215,6 +322,18 @@ const searchText = (post: CollectionEntry<'posts'>) =>
       }
     };
 
+    const paintTags = () => {
+      for (const button of tagButtons) {
+        const active = button.dataset.tag === activeTag;
+        button.setAttribute('aria-pressed', String(active));
+        button.className =
+          'tag-button inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors ' +
+          (active
+            ? 'border-blue-600 bg-blue-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-900'
+            : 'border-slate-200 text-slate-600 hover:border-blue-600 hover:text-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-sky-400 dark:hover:text-sky-400');
+      }
+    };
+
     const applyFilter = () => {
       const query = (searchInput?.value ?? '').trim().toLocaleLowerCase('ko-KR');
       let visible = 0;
@@ -222,7 +341,10 @@ const searchText = (post: CollectionEntry<'posts'>) =>
         const categoryMatches =
           activeCategory === '전체' || card.dataset.category === activeCategory;
         const searchMatches = !query || (card.dataset.search ?? '').includes(query);
-        const show = categoryMatches && searchMatches;
+        const tagMatches =
+          !activeTag ||
+          (card.dataset.tags ?? '').split('|').includes(activeTag.toLocaleLowerCase('ko-KR'));
+        const show = categoryMatches && searchMatches && tagMatches;
         card.hidden = !show;
         if (show) visible += 1;
       }
@@ -233,8 +355,24 @@ const searchText = (post: CollectionEntry<'posts'>) =>
     for (const button of buttons) {
       button.addEventListener('click', () => {
         activeCategory = button.dataset.category ?? '전체';
+        if (activeCategory === '전체') {
+          activeTag = null;
+          paintTags();
+        }
         paintButtons();
         applyFilter();
+      });
+    }
+
+    for (const button of tagButtons) {
+      button.addEventListener('click', () => {
+        const tag = button.dataset.tag ?? null;
+        activeTag = activeTag === tag ? null : tag;
+        paintTags();
+        applyFilter();
+        document
+          .querySelector('#article-grid')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
 
@@ -254,6 +392,7 @@ const searchText = (post: CollectionEntry<'posts'>) =>
       if (headerSearch) headerSearch.value = initialQuery;
     }
     paintButtons();
+    paintTags();
     applyFilter();
   </script>
 </BaseLayout>
