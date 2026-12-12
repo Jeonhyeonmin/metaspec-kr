@@ -56,6 +56,15 @@ USER_AGENT = "MetaSpecBot/1.0 (+https://metaspec-kr.pages.dev)"
 Category = Literal["게임 소식", "게임 리뷰", "할인·트렌드"]
 
 
+class SpecMetrics(BaseModel):
+    """리뷰 기사 정량 스펙 지표."""
+
+    approval_rate: str = Field(description="실제 스팀 긍정률 및 평가 등급")
+    optimization_tier: str = Field(description="유저 리뷰 기반 최적화·요구 사양 체감")
+    playtime_value: str = Field(description="평균 플레이타임 및 가격 대비 가치")
+    target_player: str = Field(description="가장 만족할 핵심 유저 유형 1줄 요약")
+
+
 class Article(BaseModel):
     """Gemini가 반환해야 하는 기사 구조."""
 
@@ -66,6 +75,14 @@ class Article(BaseModel):
     spec_score: Optional[str] = Field(
         default=None,
         description="예: 긍정률 91%. 근거가 없으면 null",
+    )
+    game_title_en: str = Field(
+        default="",
+        description="핵심 게임의 공식 영문 타이틀. 특정 게임이 아닌 업계 전반 뉴스면 빈 문자열",
+    )
+    spec_metrics: Optional[SpecMetrics] = Field(
+        default=None,
+        description="게임 리뷰일 때만 채우는 정량 스펙 지표. 그 외에는 null",
     )
     tags: list[str] = Field(description="한국어 태그 3~6개")
     body_markdown: str = Field(
@@ -95,6 +112,33 @@ def fetch_json(url: str) -> dict:
         return json.loads(text)
     except json.JSONDecodeError as exc:
         raise RuntimeError(f"JSON 응답이 아닙니다: {url}") from exc
+
+
+def search_steam_app(game_title_en: str) -> Optional[tuple[int, str]]:
+    """스팀 상점 검색으로 영문 타이틀에 맞는 AppID와 커버 이미지를 찾는다."""
+    title = (game_title_en or "").strip()
+    if not title:
+        return None
+    url = (
+        "https://store.steampowered.com/api/storesearch/?term="
+        f"{urllib.parse.quote(title)}&l=english&cc=US"
+    )
+    try:
+        data = fetch_json(url)
+    except Exception as exc:
+        log(f"스팀 상점 검색 실패({title}): {exc}")
+        return None
+    items = data.get("items") or []
+    if not items:
+        return None
+    app_id = items[0].get("id")
+    if not isinstance(app_id, int):
+        return None
+    cover = (
+        "https://shared.akamai.steamstatic.com/store_item_assets/"
+        f"steam/apps/{app_id}/library_hero.jpg"
+    )
+    return app_id, cover
 
 
 def load_processed() -> dict:
@@ -322,7 +366,12 @@ def normalize_body(body: str) -> str:
     return text
 
 
-def write_article(article: Article, filename: str) -> Path:
+def write_article(
+    article: Article,
+    filename: str,
+    app_id: Optional[int] = None,
+    cover_image: Optional[str] = None,
+) -> Path:
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
     today = datetime.now(timezone.utc).date().isoformat()
     lines = [
@@ -335,6 +384,19 @@ def write_article(article: Article, filename: str) -> Path:
     ]
     if article.spec_score:
         lines.append(f"specScore: {yaml_string(article.spec_score.strip())}")
+    if app_id is not None:
+        lines.append(f"appId: {app_id}")
+    if cover_image:
+        lines.append(f"coverImage: {yaml_string(cover_image)}")
+    if article.spec_metrics:
+        metrics = article.spec_metrics
+        lines.append("specMetrics:")
+        lines.append(f"  approvalRate: {yaml_string(metrics.approval_rate.strip())}")
+        lines.append(
+            f"  optimizationTier: {yaml_string(metrics.optimization_tier.strip())}"
+        )
+        lines.append(f"  playtimeValue: {yaml_string(metrics.playtime_value.strip())}")
+        lines.append(f"  targetPlayer: {yaml_string(metrics.target_player.strip())}")
     tags = [tag.strip().lstrip("#") for tag in article.tags if tag.strip()]
     lines.append(f"tags: {json.dumps(tags, ensure_ascii=False)}")
     lines.extend(["---", "", normalize_body(article.body_markdown), ""])
@@ -372,6 +434,8 @@ def create_news_articles(
 
 category는 반드시 "게임 소식"으로 지정하라.
 spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, 없으면 null로 둬라.
+game_title_en에는 기사 속 핵심 게임의 공식 영문 타이틀을 적고, 특정 게임이 아닌
+업계 전반 뉴스면 빈 문자열로 둬라. spec_metrics는 null로 둬라.
 본문에는 핵심 소식, 왜 주목할 만한지, 게이머가 확인할 점, 원문 링크를 포함하라.
 
 {common_rules()}
@@ -390,7 +454,12 @@ spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, �
             log(f"작업 A: 뉴스 1건 생성 실패, 다음 항목으로 진행: {exc}")
             continue
         article.category = "게임 소식"
-        path = write_article(article, f"news-{item['id']}.md")
+        article.spec_metrics = None
+        matched = search_steam_app(article.game_title_en)
+        app_id, cover_image = matched if matched else (None, None)
+        path = write_article(
+            article, f"news-{item['id']}.md", app_id=app_id, cover_image=cover_image
+        )
         processed["news_ids"].append(item["id"])
         save_processed(processed)
         created += 1
@@ -453,6 +522,13 @@ def create_review_article(
 category는 반드시 "게임 리뷰"로 지정하라.
 game_title은 "{game['name']}"으로 지정하라.
 spec_score는 {json.dumps(spec_score, ensure_ascii=False)} 값을 그대로 사용하라.
+game_title_en은 "{game['name']}"으로 지정하라.
+spec_metrics에는 실제 유저 리뷰 원문을 근거로 다음 4가지 한국어 정량 지표를 채워라.
+- approval_rate: 실제 스팀 긍정률 및 평가 등급 (예: "92% (매우 긍정적)")
+- optimization_tier: 유저 리뷰 기반 최적화·요구 사양 체감 난이도 (예: "양호 · RTX 3060급 권장")
+- playtime_value: 평균 플레이타임 및 가격 대비 가치 (예: "약 30시간 · 가성비 우수")
+- target_player: 가장 만족할 핵심 유저 유형 1줄 요약 (예: "전술 빌드를 선호하는 턴제 전략 팬")
+원자료에 근거가 없는 수치는 지어내지 말고 리뷰 경향으로 표현하라.
 
 본문에는 반드시 다음 구성을 포함하라.
 1. 게임 핵심 스펙 요약
@@ -474,7 +550,14 @@ spec_score는 {json.dumps(spec_score, ensure_ascii=False)} 값을 그대로 사�
     article.category = "게임 리뷰"
     article.game_title = game["name"]
     article.spec_score = spec_score
-    path = write_article(article, f"review-{app_id}.md")
+    article.game_title_en = game["name"]
+    cover_image = (
+        "https://shared.akamai.steamstatic.com/store_item_assets/"
+        f"steam/apps/{app_id}/library_hero.jpg"
+    )
+    path = write_article(
+        article, f"review-{app_id}.md", app_id=app_id, cover_image=cover_image
+    )
     processed["reviewed_app_ids"].append(app_id)
     save_processed(processed)
     log(f"작업 B: {path.relative_to(ROOT)} 생성")
