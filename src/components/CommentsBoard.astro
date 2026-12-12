@@ -78,13 +78,14 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     });
     root.querySelector('[data-form]').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const form = new FormData(form);
+      const formEl = e.currentTarget;
+      const form = new FormData(formEl);
       const res = await fetch('/api/comments', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ slug, nickname: form.get('nickname'), password: form.get('password'), content: form.get('content'), turnstileToken: form.get('cf-turnstile-response') }),
       });
       if (res.ok) {
-        form.reset();
+        formEl.reset();
         const status = root.querySelector('[data-status]');
         status.textContent = '댓글이 등록되었습니다.';
         status.classList.remove('hidden');
