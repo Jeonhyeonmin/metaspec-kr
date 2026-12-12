@@ -35,7 +35,7 @@ const searchText = (post: CollectionEntry<'posts'>) =>
   `${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR');
 
 // SPEC INDEX: 실제 appId 매칭 리뷰만, 긍정률 TOP 4
-const ranking = posts.filter((post) => post.id !== feature?.id)
+const ranking = posts
   .filter((post) => post.data.category === '게임 리뷰' && post.data.appId && post.data.specScore)
   .map((post) => ({ post, score: Number.parseFloat(post.data.specScore!.match(/(\d+(?:\.\d+)?)/)?.[1] ?? '0') }))
   .filter(({ score }) => score > 0)
