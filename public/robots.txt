@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://metaspec-kr.pages.dev/sitemap-index.xml
