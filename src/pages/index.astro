@@ -49,7 +49,7 @@ const websiteJsonLd = {
     target: { '@type': 'EntryPoint', urlTemplate: 'https://metaspecdaily.com/?q={search_term_string}' },
     'query-input': 'required name=search_term_string' },
 };
-const kicker = 'text-[13px] font-extrabold tracking-[-0.01em] text-[var(--accent-primary)]';
+const kicker = 'text-[13px] font-bold tracking-[-0.01em] text-[var(--text-secondary)]';
 const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep text-[var(--text-primary)]';
 ---
 
@@ -81,7 +81,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
       </article>
 
       <aside class="lg:col-span-4 lg:border-l lg:border-[var(--border-hairline)] lg:pl-8">
-        <p class={kicker}>Top Stories</p>
+        <p class="border-l-4 border-[var(--accent-primary)] pl-3 text-base font-extrabold text-[var(--text-primary)]">주요 소식</p>
         <div class="divide-y divide-[var(--border-hairline)]">
           {topStories.map((post) => (
             <article class="py-5">
@@ -91,17 +91,17 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
             </article>
           ))}
         </div>
-        <p class={`mt-8 ${kicker}`}>Spec Index · 유저 긍정률 TOP {ranking.length}</p>
+        <p class="mt-8 border-l-4 border-[var(--accent-primary)] pl-3 text-base font-extrabold text-[var(--text-primary)]">유저 긍정률 TOP {ranking.length}</p>
         <ol class="mt-2 divide-y divide-[var(--border-hairline)]">
           {ranking.map(({ post, score }, index) => (
             <li>
               <a href={`/posts/${post.id}/`} class="group flex items-center gap-4 py-4">
-                <span class="font-mono text-2xl font-black leading-none text-[var(--accent-primary)]">{String(index + 1).padStart(2, '0')}</span>
+                <span class="text-2xl font-extrabold leading-none text-[var(--text-primary)]">{String(index + 1).padStart(2, '0')}</span>
                 <span class="min-w-0 flex-1">
                   <span class={`block text-[15px] ${headline} group-hover:text-[var(--accent-primary)]`}>{post.data.gameTitle}</span>
                   <span class="mt-0.5 line-clamp-1 block text-[13px] text-[var(--text-secondary)]">{post.data.title}</span>
                 </span>
-                <span class="shrink-0 font-mono text-sm font-bold tabular-nums text-[var(--accent-primary)]">{score}%</span>
+                <span class="shrink-0 text-sm font-bold tabular-nums text-[var(--text-secondary)]">{score}%</span>
               </a>
             </li>
           ))}
@@ -112,7 +112,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
 
   {featured.length > 0 && (
     <section id="featured-section" class="border-b border-[var(--border-hairline)] py-8" aria-label="주요 리뷰와 분석">
-      <p class="bg-[#141413] px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#F3F3F1]">Featured · 주요 리뷰 &amp; 분석</p>
+      <p class="bg-[#141413] px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#F3F3F1]">주요 리뷰 · 분석</p>
       <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
         {featured.map((post) => {
           const images = steamImages(post)!;
@@ -134,17 +134,13 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
     </section>
   )}
 
-  <section class="flex items-end justify-between gap-6 pb-2 pt-10" aria-label="기사 목록 안내">
-    <div>
-      <p class="relative inline-block bg-[var(--accent-primary)] px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-white">Latest News · 최신 게임 피드<span class="absolute -bottom-2 left-8 h-0 w-0 border-x-8 border-t-8 border-x-transparent border-t-[var(--accent-primary)]"></span></p>
-    </div>
-    <div class="flex items-center gap-4">
-      <p class="font-mono text-xs font-bold text-[var(--text-secondary)]">
-        <strong id="result-count" class="whitespace-nowrap text-[var(--text-primary)]">{posts.length - heroIds.size}</strong><span class="whitespace-nowrap">개 기사</span>
-      </p>
+  <section class="pb-2 pt-10" aria-label="기사 목록 안내">
+    <p class="relative block bg-[var(--accent-primary)] px-5 py-3 text-sm font-extrabold tracking-[-0.01em] text-white">최신 기사<span class="absolute -bottom-2 left-8 h-0 w-0 border-x-8 border-t-8 border-x-transparent border-t-[var(--accent-primary)]"></span></p>
+    <div class="mt-5 flex items-center justify-between gap-4">
+      <p class="text-sm text-[var(--text-secondary)]"><strong id="result-count" class="text-[var(--text-primary)]">{posts.length - heroIds.size}</strong>개 기사</p>
       <label class="sr-only" for="article-search">기사 검색</label>
       <input id="article-search" type="search" placeholder="검색" autocomplete="off"
-        class="h-9 w-36 rounded-[2px] border-0 border-b border-[var(--border-hairline)] bg-transparent px-1 font-mono text-xs text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] sm:hidden" />
+        class="h-9 w-36 rounded-[2px] border-0 border-b border-[var(--border-hairline)] bg-transparent px-1 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] sm:hidden" />
     </div>
   </section>
 
@@ -158,9 +154,9 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
           <div class="min-w-0 flex-1">
             <p class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[13px]">
               <span class={kicker}>{post.data.category}</span>
-              <time class="font-mono text-xs font-bold text-[var(--text-secondary)]" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+              <time class="text-[13px] text-[var(--text-secondary)]" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
               {post.data.specScore && /\d/.test(post.data.specScore) && (
-                <span class="font-mono text-xs font-bold tabular-nums text-[var(--accent-primary)]">{post.data.specScore}</span>
+                <span class="text-[13px] font-bold tabular-nums text-[var(--text-secondary)]">{post.data.specScore}</span>
               )}
             </p>
             <h2 class={`mt-1.5 text-[17px] leading-[1.3] sm:text-xl ${headline}`}><a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
