@@ -1,6 +1,9 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShareBar from '../../components/ShareBar.astro';
+import Comments from '../../components/Comments.astro';
+import AdSlot from '../../components/AdSlot.astro';
 
 export async function getStaticPaths() {
  const posts = await getCollection('posts');
@@ -47,6 +50,7 @@ const articleJsonLd =
  description: post.data.description,
  url: canonicalUrl,
  datePublished: post.data.pubDate.toISOString(),
+    dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
  author: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
  itemReviewed: {
  '@type': 'VideoGame',
@@ -71,6 +75,7 @@ const articleJsonLd =
  description: post.data.description,
  url: canonicalUrl,
  datePublished: post.data.pubDate.toISOString(),
+    dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
  author: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
  publisher: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
  ...(heroImage ? { image: [heroImage] } : {}),
@@ -172,7 +177,7 @@ const metricCells = showBenchmark && metrics
  {post.data.description}
  </p>
 
- <p class="mt-5 flex flex-wrap items-center gap-x-3 text-sm"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-3 text-[var(--text-secondary)]">{formattedDate}</span><span class="border-l border-[var(--border-hairline)] pl-3 text-[var(--text-secondary)]">읽는 시간 {readingMinutes}분</span></p>
+ <p class="mt-5 flex flex-wrap items-center gap-x-3 text-sm"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-3 text-[var(--text-secondary)]">발행 {formattedDate}</span><span class="border-l border-[var(--border-hairline)] pl-3 text-[var(--text-secondary)]">읽는 시간 {readingMinutes}분</span></p>
 
  
 
@@ -214,10 +219,11 @@ const metricCells = showBenchmark && metrics
  </section>
  )}
 
- <div class="ad-slot my-8 w-full overflow-hidden" aria-hidden="true"></div>
+ <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_TOP} />
 
  {heroImage && (
- <figure class="relative aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-[2px]">
+ <figure>
+ <div class="relative aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-[2px]">
  <img
  src={heroImage}
  alt={post.data.gameTitle}
@@ -226,6 +232,8 @@ const metricCells = showBenchmark && metrics
  data-fallback={heroFallback}
  onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}"
  />
+ </div>
+ {post.data.imageCredit && <figcaption class="mt-2 text-right text-xs text-[var(--text-secondary)]">{post.data.imageCredit}</figcaption>}
  </figure>
  )}
 
@@ -233,12 +241,9 @@ const metricCells = showBenchmark && metrics
  <Content />
  </div>
 
- <div class="ad-slot my-8 w-full overflow-hidden" aria-hidden="true"></div>
-
- <div class="mt-12 flex gap-3 border-t border-[var(--border-hairline)] pt-6">
- <button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" onclick="navigator.clipboard.writeText(location.href);this.textContent='링크 복사됨'">링크 복사</button>
- <a class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(canonicalUrl)}`}>X에 공유</a>
- </div>
+ <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
+ <ShareBar title={post.data.title} url={canonicalUrl} />
+ <Comments />
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
  <aside class="hidden lg:col-span-4 lg:block">
