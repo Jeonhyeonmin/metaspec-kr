@@ -61,102 +61,88 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌�
     />
   </head>
   <body>
-    <header
-      class="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B0F19]/90"
-    >
-      <div class="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-5 px-5 sm:px-8">
-        <a
-          href="/"
-          class="shrink-0 text-xl font-black tracking-[-0.04em] text-ink dark:text-white"
-          aria-label="메타스펙 홈"
-        >
-          META<span class="text-cobalt dark:text-skyaccent">SPEC</span>
-        </a>
+    <header class="bg-white dark:bg-night">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
+        <div class="flex items-end justify-between gap-6 pb-5 pt-8 sm:pt-10">
+          <div>
+            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#5200FF] dark:text-[#3CFFD0]">
+              Meta × Spec · Game Data Magazine
+            </p>
+            <a
+              href="/"
+              class="mt-2 block text-5xl font-black leading-none tracking-[-0.05em] text-ink dark:text-white sm:text-7xl"
+              aria-label="메타스펙 홈"
+            >
+              META<span class="text-[#5200FF]">SPEC</span>
+            </a>
+            <p class="mt-3 hidden text-sm font-medium text-neutral-500 dark:text-[#949494] sm:block">
+              전 장르 게임 트렌드와 유저 데이터·사양을 숫자로 읽는 웹진
+            </p>
+          </div>
+          <button
+            id="theme-toggle"
+            type="button"
+            class="shrink-0 rounded-none border border-neutral-900/15 px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink shadow-none transition-colors hover:border-[#5200FF] hover:text-[#5200FF] dark:border-white/15 dark:text-white dark:hover:border-[#3CFFD0] dark:hover:text-[#3CFFD0]"
+            aria-label="라이트/다크 모드 전환"
+            title="라이트/다크 모드 전환"
+          >
+            <span class="dark:hidden">Light / Dark</span>
+            <span class="hidden dark:inline">Dark / Light</span>
+          </button>
+        </div>
 
-        <nav class="hidden items-center gap-5 lg:flex" aria-label="카테고리">
+        <nav
+          class="flex items-center gap-6 overflow-x-auto border-b-2 border-[#131313] dark:border-white"
+          aria-label="카테고리"
+        >
           {categories.map((category) => (
             <a
               href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`}
-              class="text-sm font-semibold text-slate-600 transition-colors hover:text-cobalt dark:text-slate-300 dark:hover:text-skyaccent"
+              data-category-link={category}
+              class="category-link shrink-0 border-b-[3px] border-transparent pb-3 pt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 transition-colors hover:text-[#5200FF] dark:text-[#949494] dark:hover:text-[#3CFFD0]"
             >
-              {category}
+              {category === '전체' ? 'ALL' : category}
             </a>
           ))}
-        </nav>
-
-        <div class="ml-auto flex items-center gap-2 sm:gap-3">
-          <form action="/" method="get" class="hidden sm:block" role="search">
+          <form action="/" method="get" class="ml-auto hidden shrink-0 pb-2 sm:block" role="search">
             <label class="sr-only" for="site-search">기사 검색</label>
             <input
               id="site-search"
               name="q"
               type="search"
-              placeholder="검색"
+              placeholder="SEARCH"
               autocomplete="off"
-              class="h-9 w-32 border border-slate-200 bg-slate-50 px-3 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:w-44 focus:border-cobalt focus:bg-white dark:border-slate-800 dark:bg-surface dark:text-slate-100 dark:focus:border-skyaccent dark:focus:bg-night"
+              class="h-9 w-36 rounded-none border-0 border-b border-[#131313] bg-transparent px-1 font-mono text-xs uppercase tracking-[0.12em] text-ink shadow-none outline-none transition placeholder:text-neutral-400 focus:w-48 focus:border-[#5200FF] dark:border-white dark:text-white dark:focus:border-[#3CFFD0]"
             />
           </form>
-          <button
-            id="theme-toggle"
-            type="button"
-            class="flex h-9 w-9 items-center justify-center border border-slate-200 text-slate-600 transition-colors hover:border-cobalt hover:text-cobalt dark:border-slate-800 dark:text-slate-300 dark:hover:border-skyaccent dark:hover:text-skyaccent"
-            aria-label="라이트/다크 모드 전환"
-            title="라이트/다크 모드 전환"
-          >
-            <svg
-              class="h-[18px] w-[18px] dark:hidden"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-            <svg
-              class="hidden h-[18px] w-[18px] dark:block"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-            </svg>
-          </button>
-        </div>
+        </nav>
       </div>
     </header>
 
-    <main class="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
+    <main class="mx-auto w-full max-w-7xl px-4 sm:px-8">
       <slot />
     </main>
 
-    <footer class="mt-8 border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-surface/60">
-      <div class="mx-auto w-full max-w-[1200px] px-5 py-12 sm:px-8">
+    <footer class="border-t-2 border-[#131313] bg-white dark:border-white dark:bg-night">
+      <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-8">
         <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div>
-            <p class="text-2xl font-black tracking-[-0.04em] text-ink dark:text-white">
-              META<span class="text-cobalt dark:text-skyaccent">SPEC</span>
+            <p class="text-3xl font-black tracking-[-0.04em] text-ink dark:text-white">
+              META<span class="text-[#5200FF]">SPEC</span>
             </p>
-            <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+            <p class="mt-3 max-w-md text-sm leading-relaxed text-neutral-500 dark:text-[#949494]">
               PC · 콘솔 · 인디 전 장르 게임 트렌드와 실제 유저 데이터, 시스템 사양을
               숫자로 분석하는 웹진입니다.
             </p>
           </div>
           <nav class="flex flex-wrap gap-x-6 gap-y-3" aria-label="사이트 안내">
-            <a class="text-sm font-semibold text-slate-600 hover:text-cobalt dark:text-slate-300 dark:hover:text-skyaccent" href="/about/">사이트 소개</a>
-            <a class="text-sm font-semibold text-slate-600 hover:text-cobalt dark:text-slate-300 dark:hover:text-skyaccent" href="/privacy/">개인정보처리방침</a>
-            <a class="text-sm font-semibold text-slate-600 hover:text-cobalt dark:text-slate-300 dark:hover:text-skyaccent" href="/terms/">이용약관</a>
-            <a class="text-sm font-semibold text-slate-600 hover:text-cobalt dark:text-slate-300 dark:hover:text-skyaccent" href="/contact/">문의하기</a>
+            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-600 hover:text-[#5200FF] dark:text-neutral-300 dark:hover:text-[#3CFFD0]" href="/about/">사이트 소개</a>
+            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-600 hover:text-[#5200FF] dark:text-neutral-300 dark:hover:text-[#3CFFD0]" href="/privacy/">개인정보처리방침</a>
+            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-600 hover:text-[#5200FF] dark:text-neutral-300 dark:hover:text-[#3CFFD0]" href="/terms/">이용약관</a>
+            <a class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-600 hover:text-[#5200FF] dark:text-neutral-300 dark:hover:text-[#3CFFD0]" href="/contact/">문의하기</a>
           </nav>
         </div>
-        <p class="mt-10 border-t border-slate-200 pt-6 font-mono text-[11px] leading-relaxed text-slate-400 dark:border-slate-800 dark:text-slate-500">
+        <p class="mt-10 border-t border-neutral-900/15 pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-neutral-400 dark:border-white/15 dark:text-[#949494]">
           © 2026 METASPEC. 게임명·상표와 원천 데이터의 권리는 각 개발사·퍼블리셔 및 Valve(Steam)에 있습니다.
         </p>
       </div>
