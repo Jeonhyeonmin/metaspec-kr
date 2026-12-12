@@ -5,7 +5,7 @@ description: "영국의 유능한 로그라이크 작가들이 스타듀 밸류 
 category: "게임 소식"
 gameTitle: "만드레이크"
 appId: 3710210
-coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/library_hero.jpg"
+coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/b34b5efcaf9f2336dff3e1aaac64b4ced45428fd/header.jpg"
 tags: ["만드레이크", "생활시뮬레이션", "인디게임", "로그라이크", "PCGamer"]
 ---
 
