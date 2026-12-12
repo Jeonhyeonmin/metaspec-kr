@@ -1,0 +1,505 @@
+#!/usr/bin/env python3
+"""메타스펙 자동 기사 생성 스크립트.
+
+Steam 공식 뉴스 RSS와 상점/리뷰 API에서 아직 다루지 않은 항목을 가져와
+Gemini 구조화 출력으로 한국어 마크다운 기사를 만든다.
+
+필요한 환경변수:
+    GEMINI_API_KEY: Google Gemini API 키
+
+사용 라이브러리는 Python 표준 라이브러리와 google-genai, pydantic뿐이다.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Literal, Optional
+
+from google import genai
+from google.genai import types
+from pydantic import BaseModel, Field
+
+ROOT = Path(__file__).resolve().parents[1]
+POSTS_DIR = ROOT / "src" / "content" / "posts"
+PROCESSED_PATH = ROOT / "src" / "data" / "processed.json"
+
+STEAM_NEWS_RSS = "https://store.steampowered.com/feeds/news/collection/featured/"
+STEAM_FEATURED_API = (
+    "https://store.steampowered.com/api/featuredcategories/?cc=KR&l=koreana"
+)
+STEAM_REVIEWS_API = (
+    "https://store.steampowered.com/appreviews/{appid}"
+    "?json=1&num_per_page=20&filter=summary"
+)
+STEAM_DETAILS_API = (
+    "https://store.steampowered.com/api/appdetails"
+    "?appids={appid}&cc=KR&l=koreana"
+)
+GEMINI_MODEL = "gemini-2.5-flash"
+USER_AGENT = "MetaSpecBot/1.0 (+https://metaspec-kr.pages.dev)"
+
+Category = Literal["게임 소식", "게임 리뷰", "할인·트렌드"]
+
+
+class Article(BaseModel):
+    """Gemini가 반환해야 하는 기사 구조."""
+
+    title: str = Field(description="한국어 기사 제목")
+    description: str = Field(description="검색 결과와 카드에 표시할 1~2문장 요약")
+    category: Category = Field(description="기사 카테고리")
+    game_title: str = Field(description="기사의 대상 게임명 또는 주제")
+    spec_score: Optional[str] = Field(
+        default=None,
+        description="예: 긍정률 91%. 근거가 없으면 null",
+    )
+    tags: list[str] = Field(description="한국어 태그 3~6개")
+    body_markdown: str = Field(
+        description="프론트매터를 제외한 한국어 본문 마크다운"
+    )
+
+
+def log(message: str) -> None:
+    print(f"[metaspec] {message}", flush=True)
+
+
+def fetch_bytes(url: str) -> bytes:
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json, application/rss+xml, application/xml, text/xml, */*",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read()
+
+
+def fetch_json(url: str) -> dict:
+    text = fetch_bytes(url).decode("utf-8", errors="replace")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"JSON 응답이 아닙니다: {url}") from exc
+
+
+def load_processed() -> dict:
+    if not PROCESSED_PATH.exists():
+        return {"news_ids": [], "reviewed_app_ids": [], "last_checked": ""}
+    data = json.loads(PROCESSED_PATH.read_text(encoding="utf-8"))
+    return {
+        "news_ids": list(data.get("news_ids", [])),
+        "reviewed_app_ids": [int(app_id) for app_id in data.get("reviewed_app_ids", [])],
+        "last_checked": str(data.get("last_checked", "")),
+    }
+
+
+def save_processed(processed: dict) -> None:
+    PROCESSED_PATH.parent.mkdir(parents=True, exist_ok=True)
+    PROCESSED_PATH.write_text(
+        json.dumps(processed, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def strip_html(value: str) -> str:
+    text = re.sub(r"<[^>]+>", " ", value or "")
+    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+
+
+def news_id_for(item: dict) -> str:
+    identity = item.get("guid") or item.get("link") or item.get("title", "")
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
+
+
+def fetch_steam_news() -> list[dict]:
+    root = ET.fromstring(fetch_bytes(STEAM_NEWS_RSS))
+    items: list[dict] = []
+    for node in root.findall(".//item"):
+        item = {
+            "title": strip_html(node.findtext("title", "")),
+            "link": (node.findtext("link", "") or "").strip(),
+            "description": strip_html(node.findtext("description", "")),
+            "pub_date": (node.findtext("pubDate", "") or "").strip(),
+            "guid": (node.findtext("guid", "") or "").strip(),
+        }
+        if item["title"] and item["link"]:
+            item["id"] = news_id_for(item)
+            items.append(item)
+    return items
+
+
+def fetch_featured_games() -> list[dict]:
+    payload = fetch_json(STEAM_FEATURED_API)
+    preferred_keys = (
+        "top_sellers",
+        "new_releases",
+        "specials",
+        "coming_soon",
+    )
+    ordered_keys = [key for key in preferred_keys if key in payload]
+    ordered_keys.extend(key for key in payload if key not in ordered_keys)
+
+    games: list[dict] = []
+    seen: set[int] = set()
+    for key in ordered_keys:
+        section = payload.get(key)
+        if not isinstance(section, dict):
+            continue
+        for item in section.get("items", []):
+            try:
+                app_id = int(item.get("id"))
+            except (TypeError, ValueError):
+                continue
+            if app_id in seen or not item.get("name"):
+                continue
+            seen.add(app_id)
+            games.append(
+                {
+                    "appid": app_id,
+                    "name": str(item["name"]),
+                    "section": key,
+                    "discount_percent": item.get("discount_percent"),
+                    "original_price": item.get("original_price"),
+                    "final_price": item.get("final_price"),
+                    "currency": item.get("currency"),
+                }
+            )
+    return games
+
+
+def fetch_game_details(app_id: int) -> dict:
+    """스펙 요약에 쓸 상점 정보를 가져온다. 실패해도 리뷰 생성은 계속한다."""
+    try:
+        payload = fetch_json(STEAM_DETAILS_API.format(appid=app_id))
+        entry = payload.get(str(app_id), {})
+        if not entry.get("success"):
+            return {}
+        data = entry.get("data", {})
+        return {
+            "name": data.get("name"),
+            "short_description": strip_html(data.get("short_description", "")),
+            "genres": [genre.get("description") for genre in data.get("genres", [])],
+            "categories": [
+                category.get("description") for category in data.get("categories", [])
+            ],
+            "release_date": data.get("release_date", {}).get("date"),
+            "price_overview": data.get("price_overview"),
+            "pc_requirements": {
+                key: strip_html(value)
+                for key, value in (data.get("pc_requirements") or {}).items()
+                if isinstance(value, str)
+            },
+            "platforms": data.get("platforms"),
+        }
+    except Exception as exc:  # 상점 상세 정보는 보조 자료다.
+        log(f"앱 {app_id} 상세 정보 조회 실패(계속 진행): {exc}")
+        return {}
+
+
+def fetch_reviews(app_id: int) -> dict:
+    payload = fetch_json(STEAM_REVIEWS_API.format(appid=app_id))
+    summary = payload.get("query_summary", {})
+    reviews = []
+    for review in payload.get("reviews", [])[:20]:
+        text = strip_html(str(review.get("review", "")))
+        if not text:
+            continue
+        author = review.get("author", {})
+        reviews.append(
+            {
+                "review": text[:1200],
+                "voted_up": bool(review.get("voted_up")),
+                "votes_up": review.get("votes_up", 0),
+                "playtime_forever_minutes": author.get("playtime_forever"),
+            }
+        )
+
+    total = int(summary.get("total_reviews") or 0)
+    positive = int(summary.get("total_positive") or 0)
+    positive_rate = round(positive / total * 100) if total else None
+    return {
+        "review_score_desc": summary.get("review_score_desc"),
+        "total_reviews": total,
+        "total_positive": positive,
+        "total_negative": int(summary.get("total_negative") or 0),
+        "positive_rate_percent": positive_rate,
+        "reviews": reviews,
+    }
+
+
+def make_client() -> genai.Client:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError(
+            "GEMINI_API_KEY 환경변수가 없습니다. "
+            "GitHub 저장소 Secrets에 GEMINI_API_KEY를 등록해 주세요."
+        )
+    return genai.Client(api_key=api_key)
+
+
+def generate_article(client: genai.Client, prompt: str) -> Article:
+    response = client.models.generate_content(
+        model=GEMINI_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=Article,
+            temperature=0.4,
+        ),
+    )
+    parsed = getattr(response, "parsed", None)
+    if isinstance(parsed, Article):
+        return parsed
+    if parsed is not None:
+        return Article.model_validate(parsed)
+    return Article.model_validate_json(response.text)
+
+
+def yaml_string(value: str) -> str:
+    # JSON 문자열은 YAML의 큰따옴표 문자열로도 유효하다.
+    return json.dumps(value, ensure_ascii=False)
+
+
+def write_article(article: Article, filename: str) -> Path:
+    POSTS_DIR.mkdir(parents=True, exist_ok=True)
+    today = datetime.now(timezone.utc).date().isoformat()
+    lines = [
+        "---",
+        f"title: {yaml_string(article.title.strip())}",
+        f"pubDate: {today}",
+        f"description: {yaml_string(article.description.strip())}",
+        f"category: {yaml_string(article.category)}",
+        f"gameTitle: {yaml_string(article.game_title.strip())}",
+    ]
+    if article.spec_score:
+        lines.append(f"specScore: {yaml_string(article.spec_score.strip())}")
+    tags = [tag.strip().lstrip("#") for tag in article.tags if tag.strip()]
+    lines.append(f"tags: {json.dumps(tags, ensure_ascii=False)}")
+    lines.extend(["---", "", article.body_markdown.strip(), ""])
+
+    path = POSTS_DIR / filename
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return path
+
+
+def common_rules() -> str:
+    return """
+공통 규칙:
+- 모든 문장은 자연스러운 한국어로 쓴다.
+- 제공된 원자료에 없는 출시일, 가격, 수치, 인용을 지어내지 않는다.
+- 원자료가 부족한 항목은 단정하지 말고 확인할 수 없다고 밝힌다.
+- 광고 문구와 과장된 표현을 피하고, 게이머가 구매·플레이 판단에 쓸 수 있게 쓴다.
+- 본문은 마크다운 제목(##)과 필요하면 표를 사용한다. 프론트매터는 본문에 넣지 않는다.
+- 태그는 # 없이 3~6개만 제시한다.
+""".strip()
+
+
+def create_news_articles(
+    client: genai.Client, processed: dict, candidates: list[dict]
+) -> int:
+    candidates = candidates[:2]
+    if not candidates:
+        log("작업 A: 새 Steam 뉴스가 없습니다.")
+        return 0
+
+    created = 0
+    for item in candidates:
+        prompt = f"""
+너는 전 장르 게임 트렌드·데이터 분석 웹진 '메타스펙(MetaSpec)'의 기자다.
+아래 Steam 공식 추천 뉴스 원자료를 바탕으로 한국어 게이머용 분석 기사를 작성하라.
+
+category는 반드시 "게임 소식"으로 지정하라.
+spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, 없으면 null로 둬라.
+본문에는 핵심 소식, 왜 주목할 만한지, 게이머가 확인할 점, 원문 링크를 포함하라.
+
+{common_rules()}
+
+[원자료]
+제목: {item['title']}
+링크: {item['link']}
+발행 정보: {item['pub_date']}
+설명: {item['description']}
+""".strip()
+        article = generate_article(client, prompt)
+        article.category = "게임 소식"
+        path = write_article(article, f"news-{item['id']}.md")
+        processed["news_ids"].append(item["id"])
+        save_processed(processed)
+        created += 1
+        log(f"작업 A: {path.relative_to(ROOT)} 생성")
+    return created
+
+
+def create_review_article(
+    client: genai.Client, processed: dict, candidates: list[dict]
+) -> int:
+    if not candidates:
+        log("작업 B: 아직 리뷰하지 않은 인기/신작 게임이 없습니다.")
+        return 0
+
+    # 첫 후보의 리뷰를 가져오지 못하거나 리뷰가 없으면 다음 후보를 시도한다.
+    game = None
+    app_id = None
+    review_data = None
+    last_error: Optional[Exception] = None
+    for candidate in candidates[:10]:
+        try:
+            candidate_reviews = fetch_reviews(candidate["appid"])
+        except Exception as exc:
+            last_error = exc
+            log(f"앱 {candidate['appid']} 리뷰 조회 실패, 다음 후보 확인: {exc}")
+            continue
+        if candidate_reviews["total_reviews"] == 0:
+            log(f"앱 {candidate['appid']}는 리뷰가 없어 다음 후보를 확인합니다.")
+            continue
+        game = candidate
+        app_id = candidate["appid"]
+        review_data = candidate_reviews
+        break
+
+    if game is None or app_id is None or review_data is None:
+        if last_error is not None:
+            raise RuntimeError(f"리뷰를 가져올 수 있는 게임을 찾지 못했습니다: {last_error}")
+        log("작업 B: 리뷰가 있는 인기/신작 게임이 없습니다.")
+        return 0
+
+    details = fetch_game_details(app_id)
+    positive_rate = review_data["positive_rate_percent"]
+    spec_score = f"긍정률 {positive_rate}%" if positive_rate is not None else None
+
+    source = {
+        "featured": game,
+        "store_details": details,
+        "review_summary": {
+            key: value for key, value in review_data.items() if key != "reviews"
+        },
+        "player_reviews": review_data["reviews"],
+    }
+    prompt = f"""
+너는 전 장르 게임 트렌드·데이터 분석 웹진 '메타스펙(MetaSpec)'의 리뷰어다.
+아래 Steam 상점 정보와 실제 플레이어 리뷰 원문을 근거로 한국어 리뷰 기사를 작성하라.
+
+category는 반드시 "게임 리뷰"로 지정하라.
+game_title은 "{game['name']}"으로 지정하라.
+spec_score는 {json.dumps(spec_score, ensure_ascii=False)} 값을 그대로 사용하라.
+
+본문에는 반드시 다음 구성을 포함하라.
+1. 게임 핵심 스펙 요약
+2. 실제 유저 호평/비판 비교표
+3. 추천 플레이어 유형
+4. 종합 평가
+
+리뷰 원문을 길게 그대로 복사하지 말고 경향을 요약하라. 긍정 비율과 리뷰 수는
+원자료의 수치만 사용하라. 시스템 요구 사양이 원자료에 없으면 없다고 밝히고
+추측으로 사양을 만들지 마라.
+
+{common_rules()}
+
+[원자료 JSON]
+{json.dumps(source, ensure_ascii=False, indent=2)}
+""".strip()
+
+    article = generate_article(client, prompt)
+    article.category = "게임 리뷰"
+    article.game_title = game["name"]
+    article.spec_score = spec_score
+    path = write_article(article, f"review-{app_id}.md")
+    processed["reviewed_app_ids"].append(app_id)
+    save_processed(processed)
+    log(f"작업 B: {path.relative_to(ROOT)} 생성")
+    return 1
+
+
+def update_last_checked_if_needed(processed: dict, created: int) -> None:
+    """신규 기사가 없을 때 30일 이상 지났으면 날짜만 갱신한다.
+
+    GitHub Actions 예약 워크플로는 장기간 저장소 활동이 없으면 중지될 수 있어,
+    이 날짜 갱신 커밋을 최소한의 활동 기록으로 남긴다.
+    """
+    today = datetime.now(timezone.utc).date()
+    if created:
+        processed["last_checked"] = today.isoformat()
+        save_processed(processed)
+        return
+
+    last_checked = processed.get("last_checked", "")
+    should_update = not last_checked
+    if last_checked:
+        try:
+            previous = datetime.strptime(last_checked, "%Y-%m-%d").date()
+            should_update = today - previous >= timedelta(days=30)
+        except ValueError:
+            should_update = True
+
+    if should_update:
+        processed["last_checked"] = today.isoformat()
+        save_processed(processed)
+        log("신규 데이터가 없어 last_checked 날짜만 갱신했습니다.")
+
+
+def main() -> int:
+    processed = load_processed()
+    client: Optional[genai.Client] = None
+    created = 0
+    errors: list[str] = []
+
+    # 새 데이터가 있는 작업에서만 API 키가 필요하도록 클라이언트를 늦게 만든다.
+    def get_client() -> genai.Client:
+        nonlocal client
+        if client is None:
+            client = make_client()
+        return client
+
+    # 후보 존재 여부를 먼저 확인하지 않으면 API 키가 없을 때도 뉴스 조회까지는
+    # 진행할 수 있다. 각 작업은 독립적으로 실패를 기록한다.
+    try:
+        known_ids = set(processed["news_ids"])
+        news_candidates = [
+            item for item in fetch_steam_news() if item["id"] not in known_ids
+        ]
+        if news_candidates:
+            created += create_news_articles(
+                get_client(), processed, news_candidates
+            )
+        else:
+            log("작업 A: 새 Steam 뉴스가 없습니다.")
+    except Exception as exc:
+        errors.append(f"작업 A 실패: {exc}")
+        log(errors[-1])
+
+    try:
+        reviewed = set(processed["reviewed_app_ids"])
+        game_candidates = [
+            game for game in fetch_featured_games() if game["appid"] not in reviewed
+        ]
+        if game_candidates:
+            created += create_review_article(
+                get_client(), processed, game_candidates
+            )
+        else:
+            log("작업 B: 아직 리뷰하지 않은 인기/신작 게임이 없습니다.")
+    except Exception as exc:
+        errors.append(f"작업 B 실패: {exc}")
+        log(errors[-1])
+
+    update_last_checked_if_needed(processed, created)
+    log(f"완료: 새 기사 {created}건")
+
+    # 한쪽 작업이라도 성공했으면 부분 성공으로 종료하고, 전부 실패하면
+    # 워크플로에서 실패를 확인할 수 있게 비정상 종료한다.
+    return 1 if errors and created == 0 else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
