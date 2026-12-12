@@ -62,7 +62,7 @@ MAX_REVIEWS_PER_RUN = 2
 GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
 USER_AGENT = "MetaSpecBot/1.0 (+https://metaspec-kr.pages.dev)"
 
-Category = Literal["게임 소식", "게임 리뷰", "할인·트렌드"]
+Category = Literal["게임 소식", "게임 리뷰", "트렌드"]
 
 
 class SpecMetrics(BaseModel):
@@ -590,7 +590,7 @@ def common_rules() -> str:
   "메타 분석", "스펙 분석" 같은 상투적 표현을 쓰지 않는다. 제목은 구체적 사실이나
   수치, 게임명으로 시작하고 기사마다 구조를 다르게 한다.
 - 카테고리 기준: 특정 게임 1개의 평가만 "게임 리뷰", 발표·출시·업데이트 소식은
-  "게임 소식", 장르 경향·할인·사양 가이드 같은 주제 분석은 "할인·트렌드"로 분류한다.
+  "게임 소식", 장르 경향·할인·사양 가이드 같은 주제 분석은 "트렌드"로 분류한다.
 - 본문은 마크다운 제목(##)과 필요하면 표를 사용한다. 프론트매터는 본문에 넣지 않는다.
 - 태그는 # 없이 3~6개만 제시한다.
 """.strip()
