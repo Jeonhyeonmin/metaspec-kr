@@ -1,22 +1,25 @@
 ---
 import '../styles/global.css';
+import BrandLogo from '../components/BrandLogo.astro';
 
 interface Props {
-  title: string;
-  description: string;
-  canonicalPath?: string;
-  type?: 'website' | 'article';
-  ogImage?: string;
-  jsonLd?: unknown[];
+ title: string;
+ description: string;
+ canonicalPath?: string;
+ type?: 'website' | 'article';
+ ogImage?: string;
+ jsonLd?: unknown[];
+ masthead?: boolean;
 }
 
 const {
-  title,
-  description,
-  canonicalPath = Astro.url.pathname,
-  type = 'website',
-  ogImage,
-  jsonLd = [],
+ title,
+ description,
+ canonicalPath = Astro.url.pathname,
+ type = 'website',
+ ogImage,
+ jsonLd = [],
+ masthead = false,
 } = Astro.props;
 const canonical = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily.com');
 const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌드'];
@@ -24,167 +27,139 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌�
 
 <!doctype html>
 <html lang="ko">
-  <head>
-    <script is:inline>
-      if (localStorage.getItem('theme') === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
-    </script>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title="메타스펙(MetaSpec) RSS 피드" href="/rss.xml" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="google-site-verification" content="2z_EBND-PMmrB5n0gL0hS9C6Ptm_QoyJmnkLx-s5WYU" />
-    <meta name="naver-site-verification" content="b271d97c452dd69fdf31ca928586df8c8a89c0eb" />
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4553128006415255"
-      crossorigin="anonymous"
-    ></script>
-    <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:type" content={type} />
-    <meta property="og:locale" content="ko_KR" />
-    <meta property="og:site_name" content="메타스펙 (MetaSpec)" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="twitter:card" content="summary_large_image" />
-    {ogImage && <meta name="twitter:image" content={ogImage} />}
-    {jsonLd.map((data) => (
-      <script type="application/ld+json" set:html={JSON.stringify(data)} />
-    ))}
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
-    />
-  </head>
-  <body>
-    <header class="bg-white dark:bg-night">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
-        <div class="flex items-end justify-between gap-3 pb-4 pt-5 sm:gap-6 sm:pt-7">
-          <div>
-            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#1D4ED8] dark:text-[#38BDF8]">
-              Meta × Spec · Game Data Magazine
-            </p>
-            <a
-              href="/"
-              class="mt-2 block text-[9vw] font-extrabold leading-none tracking-[-0.05em] text-ink dark:text-white min-[480px]:text-4xl sm:text-6xl"
-              aria-label="메타스펙 홈"
-            >
-              <span class="flex items-center gap-3">
-              <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" class="shrink-0 rounded-md">
-                <rect width="64" height="64" rx="12" fill="#1D4ED8"></rect>
-                <circle cx="32" cy="32" r="17" fill="none" stroke="#FFFFFF" stroke-width="4"></circle>
-                <path d="M32 8v10M32 46v10M8 32h10M46 32h10" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
-                <rect x="24" y="34" width="5" height="10" rx="1" fill="#38BDF8"></rect>
-                <rect x="30" y="28" width="5" height="16" rx="1" fill="#FFFFFF"></rect>
-                <rect x="36" y="22" width="5" height="22" rx="1" fill="#38BDF8"></rect>
-              </svg>
-              <span>META<span class="text-[#1D4ED8] dark:text-[#38BDF8]">SPEC</span></span>
-            </span>
-            </a>
-            <p class="mt-2 hidden text-sm font-medium text-slate-500 dark:text-slate-400 lg:block">
-              전 장르 게임 트렌드와 유저 데이터·사양을 숫자로 읽는 웹진
-            </p>
-          </div>
-          <button
-            id="theme-toggle"
-            type="button"
-            class="shrink-0 rounded-md border border-slate-200 px-2 py-2 font-mono text-[10px] sm:px-3 sm:text-[11px] font-bold uppercase tracking-[0.14em] text-ink shadow-none transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] dark:border-slate-800 dark:text-white dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
-            aria-label="라이트/다크 모드 전환"
-            title="라이트/다크 모드 전환"
-          >
-            <span class="dark:hidden">라이트 / 다크</span>
-            <span class="hidden dark:inline">다크 / 라이트</span>
-          </button>
-        </div>
+ <head>
+ <script is:inline>
+ if (localStorage.getItem('theme') === 'dark') {
+ document.documentElement.classList.add('dark');
+ }
+ </script>
+ <meta charset="utf-8" />
+ <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+ <link rel="alternate" type="application/rss+xml" title="메타스펙(MetaSpec) RSS 피드" href="/rss.xml" />
+ <meta name="viewport" content="width=device-width, initial-scale=1" />
+ <meta name="google-site-verification" content="2z_EBND-PMmrB5n0gL0hS9C6Ptm_QoyJmnkLx-s5WYU" />
+ <meta name="naver-site-verification" content="b271d97c452dd69fdf31ca928586df8c8a89c0eb" />
+ <script
+ async
+ src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4553128006415255"
+ crossorigin="anonymous"
+ ></script>
+ <meta name="generator" content={Astro.generator} />
+ <title>{title}</title>
+ <meta name="description" content={description} />
+ <link rel="canonical" href={canonical} />
+ <meta property="og:type" content={type} />
+ <meta property="og:locale" content="ko_KR" />
+ <meta property="og:site_name" content="메타스펙 (MetaSpec)" />
+ <meta property="og:title" content={title} />
+ <meta property="og:description" content={description} />
+ <meta property="og:url" content={canonical} />
+ {ogImage && <meta property="og:image" content={ogImage} />}
+ <meta name="twitter:card" content="summary_large_image" />
+ {ogImage && <meta name="twitter:image" content={ogImage} />}
+ {jsonLd.map((data) => (
+ <script type="application/ld+json" set:html={JSON.stringify(data)} />
+ ))}
+ <meta name="twitter:title" content={title} />
+ <meta name="twitter:description" content={description} />
+ <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+ <link rel="preconnect" href="https://fonts.googleapis.com" />
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+ <link
+ rel="stylesheet"
+ href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+ />
+ <link
+ rel="stylesheet"
+ href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+ />
+ </head>
+ <body>
+ <header class="bg-[var(--bg-canvas)]" style={masthead ? 'background-image: radial-gradient(rgba(24,24,27,0.1) 1px, transparent 1px); background-size: 16px 16px;' : undefined}>
+ <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
+ <div class="flex items-end justify-between gap-3 pb-4 pt-5 sm:gap-6 sm:pt-7">
+ <div>
+ 
+ <a
+ href="/"
+ class="block text-4xl sm:text-5xl"
+ aria-label="메타스펙 홈"
+ ><BrandLogo size={44} /></a>
+ 
+ </div>
+ <button
+ id="theme-toggle"
+ type="button"
+ class="shrink-0 rounded-md border border-[var(--border-hairline)] px-2 py-2 font-mono text-[10px] sm:px-3 sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-primary)] shadow-none transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] dark:hover:border-[var(--accent-primary)] dark:hover:text-[var(--accent-primary)]"
+ aria-label="라이트/다크 모드 전환"
+ title="라이트/다크 모드 전환"
+ >
+ <span class="dark:hidden">라이트 / 다크</span>
+ <span class="hidden dark:inline">다크 / 라이트</span>
+ </button>
+ </div>
 
-        <nav
-          class="flex items-center gap-6 overflow-x-auto border-b-2 border-slate-900 dark:border-slate-100"
-          aria-label="카테고리"
-        >
-          {categories.map((category) => (
-            <a
-              href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`}
-              data-category-link={category}
-              class="category-link shrink-0 border-b-[3px] border-transparent pb-3 pt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-slate-500 transition-colors hover:text-[#1D4ED8] dark:text-slate-400 dark:hover:text-[#38BDF8]"
-            >
-              {category === '전체' ? 'ALL' : category}
-            </a>
-          ))}
-          <form action="/" method="get" class="ml-auto hidden shrink-0 pb-2 sm:block" role="search">
-            <label class="sr-only" for="site-search">기사 검색</label>
-            <input
-              id="site-search"
-              name="q"
-              type="search"
-              placeholder="검색"
-              autocomplete="off"
-              class="h-9 w-36 rounded-md border-0 border-b border-slate-900 bg-transparent px-1 font-mono text-xs uppercase tracking-[0.12em] text-ink shadow-none outline-none transition placeholder:text-slate-400 focus:w-48 focus:border-[#1D4ED8] dark:border-slate-100 dark:text-white dark:focus:border-[#38BDF8]"
-            />
-          </form>
-        </nav>
-      </div>
-    </header>
+ <nav
+ class="flex items-center gap-6 overflow-x-auto border-b-2 border-[var(--text-primary)] "
+ aria-label="카테고리"
+ >
+ {categories.map((category) => (
+ <a
+ href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`}
+ data-category-link={category}
+ class="category-link shrink-0 border-b-[3px] border-transparent pb-3 pt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)] dark:hover:text-[var(--accent-primary)]"
+ >
+ {category}
+ </a>
+ ))}
+ <form action="/" method="get" class="ml-auto hidden shrink-0 pb-2 sm:block" role="search">
+ <label class="sr-only" for="site-search">기사 검색</label>
+ <input
+ id="site-search"
+ name="q"
+ type="search"
+ placeholder="검색"
+ autocomplete="off"
+ class="h-9 w-36 rounded-md border-0 border-b border-[var(--text-primary)] bg-transparent px-1 font-mono text-xs uppercase tracking-[0.12em] text-[var(--text-primary)] shadow-none outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] dark:focus:border-[var(--accent-primary)]"
+ />
+ </form>
+ </nav>
+ </div>
+ </header>
 
-    <main class="mx-auto w-full max-w-7xl px-4 sm:px-8">
-      <slot />
-    </main>
+ <main class="mx-auto w-full max-w-7xl px-4 sm:px-8">
+ <slot />
+ </main>
 
-    <footer class="border-t-2 border-slate-900 bg-white dark:border-slate-100 dark:bg-night">
-      <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-8">
-        <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-          <div>
-            <p class="text-3xl font-extrabold tracking-[-0.04em] text-ink dark:text-white">
-              <span class="flex items-center gap-2.5">
-              <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true" class="shrink-0 rounded-md">
-                <rect width="64" height="64" rx="12" fill="#1D4ED8"></rect>
-                <circle cx="32" cy="32" r="17" fill="none" stroke="#FFFFFF" stroke-width="4"></circle>
-                <path d="M32 8v10M32 46v10M8 32h10M46 32h10" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
-                <rect x="24" y="34" width="5" height="10" rx="1" fill="#38BDF8"></rect>
-                <rect x="30" y="28" width="5" height="16" rx="1" fill="#FFFFFF"></rect>
-                <rect x="36" y="22" width="5" height="22" rx="1" fill="#38BDF8"></rect>
-              </svg>
-              <span>META<span class="text-[#1D4ED8] dark:text-[#38BDF8]">SPEC</span></span>
-            </span>
-            </p>
-            <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-              PC · 콘솔 · 인디 전 장르 게임 트렌드와 실제 유저 데이터, 시스템 사양을
-              숫자로 분석하는 웹진입니다.
-            </p>
-          </div>
-          <nav class="flex flex-wrap gap-x-6 gap-y-3" aria-label="사이트 안내">
-            <a class="font-mono text-xs font-bold uppercase tracking-normal text-slate-600 hover:text-[#1D4ED8] dark:text-neutral-300 dark:hover:text-[#38BDF8]" href="/about/">사이트 소개</a>
-            <a class="font-mono text-xs font-bold uppercase tracking-normal text-slate-600 hover:text-[#1D4ED8] dark:text-neutral-300 dark:hover:text-[#38BDF8]" href="/privacy/">개인정보처리방침</a>
-            <a class="font-mono text-xs font-bold uppercase tracking-normal text-slate-600 hover:text-[#1D4ED8] dark:text-neutral-300 dark:hover:text-[#38BDF8]" href="/terms/">이용약관</a>
-            <a class="font-mono text-xs font-bold uppercase tracking-normal text-slate-600 hover:text-[#1D4ED8] dark:text-neutral-300 dark:hover:text-[#38BDF8]" href="/contact/">문의하기</a>
-          </nav>
-        </div>
-        <p class="mt-10 border-t border-slate-200 pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-slate-400 dark:border-slate-800 dark:text-slate-400">
-          © 2026 METASPEC. 게임명·상표와 원천 데이터의 권리는 각 개발사·퍼블리셔 및 Valve(Steam)에 있습니다.
-        </p>
-      </div>
-    </footer>
+ <footer class="border-t-2 border-[var(--text-primary)] bg-[var(--bg-canvas)]">
+ <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-8">
+ <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+ <div>
+ <p class="text-3xl"><BrandLogo size={32} /></p>
+ <p class="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)] ">
+ PC · 콘솔 · 인디 전 장르 게임 트렌드와 실제 유저 데이터, 시스템 사양을
+ 숫자로 분석하는 웹진입니다.
+ </p>
+ </div>
+ <nav class="flex flex-wrap gap-x-6 gap-y-3" aria-label="사이트 안내">
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)] dark:text-neutral-300 dark:hover:text-[var(--accent-primary)]" href="/about/">사이트 소개</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)] dark:text-neutral-300 dark:hover:text-[var(--accent-primary)]" href="/privacy/">개인정보처리방침</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)] dark:text-neutral-300 dark:hover:text-[var(--accent-primary)]" href="/terms/">이용약관</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)] dark:text-neutral-300 dark:hover:text-[var(--accent-primary)]" href="/contact/">문의하기</a>
+ </nav>
+ </div>
+ <p class="mt-10 border-t border-[var(--border-hairline)] pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-[var(--text-secondary)] ">
+ © 2026 METASPEC. 게임명·상표와 원천 데이터의 권리는 각 개발사·퍼블리셔 및 Valve(Steam)에 있습니다.
+ </p>
+ </div>
+ </footer>
 
-    <script>
-      const themeToggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
-      themeToggle?.addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      });
-    </script>
-  </body>
+ <script>
+ const themeToggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
+ themeToggle?.addEventListener('click', () => {
+ const isDark = document.documentElement.classList.toggle('dark');
+ localStorage.setItem('theme', isDark ? 'dark' : 'light');
+ });
+ </script>
+ </body>
 </html>
