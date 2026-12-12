@@ -2,18 +2,13 @@ export async function onRequestGet({ request }: any) {
   const appId = new URL(request.url).searchParams.get('appId') ?? '';
   if (!/^\d+$/.test(appId)) return Response.json({ ok: false }, { status: 400 });
   const cache = (caches as any).default;
-  const cacheKey = new Request(`https://metaspecdaily.com/api/steam-sentiment?appId=${appId}&v=2`);
+  const cacheKey = new Request(`https://metaspecdaily.com/api/steam-sentiment?appId=${appId}`);
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   try {
-    const res = await fetch(`https://store.steampowered.com/appreviews/${appId}?json=1&filter=summary&language=all&purchase_type=all&num_per_page=0`, {
-      headers: {
-        accept: 'application/json',
-        'user-agent': 'Mozilla/5.0 (compatible; MetaSpec/1.0; +https://metaspecdaily.com)',
-      },
-    });
+    const res = await fetch(`https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/?appid=${appId}&count=1`, { signal: AbortSignal.timeout(5000) });
     const data: any = await res.json();
-    const summary = data?.query_summary;
+    const summary = data?.response?.query_summary ?? data?.query_summary;
     if (!summary?.total_reviews) return Response.json({ ok: false });
     const approval = Math.round((summary.total_positive / summary.total_reviews) * 100);
     const response = Response.json({ ok: true, approval, totalReviews: summary.total_reviews }, {
