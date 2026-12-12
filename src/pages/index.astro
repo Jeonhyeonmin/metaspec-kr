@@ -111,7 +111,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
 
   {featured.length > 0 && (
     <section id="featured-section" class="border-b border-[var(--border-hairline)] py-8" aria-label="주요 리뷰와 분석">
-      <p class="bg-[#141413] px-5 py-3 text-sm font-extrabold text-[#F3F3F1]">주요 기사</p>
+      <h2 class="border-t-2 border-[var(--text-primary)] pt-4 text-xl font-extrabold tracking-[-0.02em]">주요 기사</h2>
       <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
         {featured.map((post) => {
           const images = steamImages(post)!;
@@ -134,7 +134,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
   )}
 
   <section class="pb-2 pt-10" aria-label="기사 목록 안내">
-    <p class="bg-[#141413] px-5 py-3 text-sm font-extrabold text-[#F3F3F1]">최신 기사</p>
+    <h2 class="border-t-2 border-[var(--text-primary)] pt-4 text-xl font-extrabold tracking-[-0.02em]">최신 기사</h2>
     <div class="mt-5 flex items-center justify-between gap-4">
       <p class="text-sm text-[var(--text-secondary)]"><strong id="result-count" class="text-[var(--text-primary)]">{posts.length - heroIds.size}</strong>개 기사</p>
       <label class="sr-only" for="article-search">기사 검색</label>
