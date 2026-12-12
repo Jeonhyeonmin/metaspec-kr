@@ -5,11 +5,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
-const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌드'] as const;
 
-// 커버스토리는 최신 리뷰(스팀 썸네일 보유)를 우선하고, 없으면 최신 기사를 쓴다.
+// 커버스토리는 최신 리뷰(스팀 커버 보유)를 우선하고, 없으면 최신 기사를 쓴다.
 const feature = posts.find((post) => /^review-\d+$/.test(post.id)) ?? posts[0];
-const feedPosts = posts.filter((post) => post.id !== feature?.id);
+const streamPosts = posts.filter((post) => post.id !== feature?.id);
 
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('ko-KR', {
@@ -19,17 +18,17 @@ const formatDate = (date: Date) =>
     timeZone: 'UTC',
   }).format(date);
 
-const steamHeader = (post: CollectionEntry<'posts'>) => {
+const steamImages = (post: CollectionEntry<'posts'>) => {
   const match = post.id.match(/^review-(\d+)$/);
-  return match
-    ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${match[1]}/header.jpg`
-    : null;
+  if (!match) return null;
+  const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${match[1]}`;
+  return { hero: `${base}/library_hero.jpg`, header: `${base}/header.jpg` };
 };
-const featureImage = feature ? steamHeader(feature) : null;
+const featureImages = feature ? steamImages(feature) : null;
 const searchText = (post: CollectionEntry<'posts'>) =>
   `${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR');
 
-// 위젯 A: specScore 숫자 파싱 → gameTitle 중복 제거(최고점) → 상위 5개
+// SPEC INDEX: specScore 숫자 파싱 → gameTitle 중복 제거(최고점) → 상위 5개
 const rankingByGame = new Map<string, { post: CollectionEntry<'posts'>; score: number }>();
 for (const post of posts) {
   if (!post.data.specScore || !post.data.gameTitle) continue;
@@ -44,307 +43,235 @@ for (const post of posts) {
 const topSpecRanking = [...rankingByGame.values()]
   .sort((a, b) => b.score - a.score)
   .slice(0, 5);
-
-// 위젯 B: 태그 빈도 집계 → 상위 15개
-const tagCounts = new Map<string, number>();
-for (const post of posts) {
-  for (const tag of post.data.tags) {
-    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  }
-}
-const popularTags = [...tagCounts.entries()]
-  .map(([tag, count]) => ({ tag, count }))
-  .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'ko-KR'))
-  .slice(0, 15);
 ---
 
 <BaseLayout
   title="메타스펙 (MetaSpec) | 전 장르 게임 트렌드·데이터 분석 웹진"
   description="PC·콘솔·인디 전 장르의 게임 트렌드와 실제 유저 평가, 시스템 요구 사양과 프레임 안정성을 데이터로 분석합니다."
 >
-  <section class="border-b border-slate-200 py-10 dark:border-slate-800 sm:py-14">
-    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cobalt dark:text-skyaccent">
-      Meta × Spec · Game Data Magazine
-    </p>
-    <h1 class="mt-4 max-w-3xl text-4xl font-extrabold leading-[1.12] tracking-[-0.035em] text-ink dark:text-white sm:text-5xl">
-      숫자와 유저 반응으로 읽는<br class="hidden sm:block" /> 게임 트렌드·사양 분석
-    </h1>
-    <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
-      PC · 콘솔 · 인디 전 장르의 소식과 실제 스팀 플레이어 데이터, 시스템 요구 사양을
-      한곳에서 비교합니다.
-    </p>
-  </section>
-
   {feature && (
-    <article
-      class="article-card group mx-auto grid w-full max-w-7xl gap-8 border-b border-slate-200 py-10 dark:border-slate-800 lg:grid-cols-2 lg:gap-12 lg:py-14"
-      data-category={feature.data.category}
-      data-search={searchText(feature)}
-      data-tags={feature.data.tags.join('|').toLocaleLowerCase('ko-KR')}
-    >
-      <a
-        href={`/posts/${feature.id}/`}
-        class="relative block aspect-video overflow-hidden bg-slate-100 dark:bg-surface"
-        aria-label={feature.data.title}
+    <section class="grid grid-cols-1 border-b border-neutral-900/15 dark:border-white/15 lg:grid-cols-12">
+      <article
+        class="article-card group pb-10 pt-8 lg:col-span-8 lg:pb-12 lg:pr-8"
+        data-category={feature.data.category}
+        data-search={searchText(feature)}
       >
-        <span class="absolute inset-0 flex flex-col justify-between bg-[#0F172A] p-6 text-white sm:p-8">
-          <span class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-skyaccent">
-            {feature.data.category}
-          </span>
-          <span>
-            <span class="block text-3xl font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl">
-              {feature.data.gameTitle}
+        <a
+          href={`/posts/${feature.id}/`}
+          class="relative block aspect-video overflow-hidden rounded-none border border-neutral-900/15 bg-[#131313] shadow-none dark:border-white/15"
+          aria-label={feature.data.title}
+        >
+          <span class="absolute inset-0 flex flex-col justify-between bg-[#131313] p-6 text-white sm:p-10">
+            <span class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#3CFFD0]">
+              {feature.data.category}
             </span>
-            <span class="mt-3 block font-mono text-xs uppercase tracking-[0.18em] text-slate-400">
-              MetaSpec Cover Story
+            <span>
+              <span class="block font-mono text-3xl font-black uppercase leading-[1.05] tracking-[-0.02em] sm:text-5xl">
+                {feature.data.gameTitle}
+              </span>
+              <span class="mt-4 block font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-neutral-400">
+                MetaSpec Cover Story
+              </span>
             </span>
           </span>
-        </span>
-        {featureImage && (
-          <img
-            src={featureImage}
-            alt={feature.data.gameTitle}
-            loading="eager"
-            class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            onerror="this.remove()"
-          />
-        )}
-      </a>
+          {featureImages && (
+            <img
+              src={featureImages.hero}
+              data-fallback={featureImages.header}
+              alt={feature.data.gameTitle}
+              loading="eager"
+              class="absolute inset-0 h-full w-full rounded-none object-cover shadow-none"
+              onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"
+            />
+          )}
+        </a>
 
-      <div class="flex flex-col justify-center">
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
           <span class="badge">{feature.data.category}</span>
           {feature.data.specScore && <span class="spec-badge">{feature.data.specScore}</span>}
-          <time class="font-mono text-xs text-slate-400" datetime={feature.data.pubDate.toISOString()}>
+          <time class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-400" datetime={feature.data.pubDate.toISOString()}>
             {formatDate(feature.data.pubDate)}
           </time>
         </div>
-        <h2 class="mt-5 text-3xl font-extrabold leading-[1.2] tracking-[-0.03em] text-ink dark:text-white sm:text-[2.6rem] sm:leading-[1.15]">
+        <h1 class="mt-4 text-3xl font-black leading-[1.15] tracking-[-0.02em] text-ink dark:text-white sm:text-5xl">
           <a class="headline-link" href={`/posts/${feature.id}/`}>{feature.data.title}</a>
-        </h2>
-        <p class="mt-5 text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
+        </h1>
+        <p class="mt-5 line-clamp-2 max-w-3xl text-base leading-relaxed text-neutral-600 dark:text-[#949494] sm:text-lg">
           {feature.data.description}
         </p>
-        <p class="mt-6 font-mono text-xs uppercase tracking-[0.16em] text-slate-400">
-          {feature.data.gameTitle}
+      </article>
+
+      <aside class="pb-10 lg:col-span-4 lg:border-l lg:border-neutral-900/15 lg:pb-12 lg:pl-8 lg:pt-8 dark:lg:border-white/15">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#5200FF] dark:text-[#3CFFD0]">
+          Spec Index · Top 5
         </p>
-        <a
-          href={`/posts/${feature.id}/`}
-          class="mt-8 inline-flex w-fit border-b-2 border-cobalt pb-1 text-sm font-bold text-ink transition-colors hover:text-cobalt dark:border-skyaccent dark:text-white dark:hover:text-skyaccent"
-        >
-          커버스토리 읽기 →
-        </a>
-      </div>
-    </article>
+        <h2 class="mt-2 text-xl font-black leading-[1.15] tracking-[-0.02em] text-ink dark:text-white">
+          유저 긍정률 랭킹
+        </h2>
+        {topSpecRanking.length > 0 ? (
+          <ol class="mt-4 divide-y divide-neutral-900/15 dark:divide-white/15">
+            {topSpecRanking.map(({ post }, index) => (
+              <li>
+                <a href={`/posts/${post.id}/`} class="group flex items-start gap-5 py-5">
+                  <span class="font-mono text-3xl font-black leading-none text-[#5200FF] dark:text-[#5200FF]">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-base font-black leading-[1.15] tracking-[-0.02em] text-ink transition-colors group-hover:text-[#5200FF] dark:text-white dark:group-hover:text-[#3CFFD0]">
+                      {post.data.gameTitle}
+                    </span>
+                    <span class="mt-1.5 line-clamp-2 block text-[13px] leading-snug text-neutral-500 dark:text-[#949494]">
+                      {post.data.title}
+                    </span>
+                  </span>
+                  <span class="shrink-0 font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#5200FF] dark:text-[#3CFFD0]">
+                    {post.data.specScore}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="mt-6 border-t border-neutral-900/15 pt-6 text-sm text-neutral-500 dark:border-white/15 dark:text-[#949494]">
+            아직 집계된 긍정률 데이터가 없습니다.
+          </p>
+        )}
+      </aside>
+    </section>
   )}
 
-  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
-    <div class="lg:col-span-8">
-  <section class="flex flex-col gap-5 py-8" aria-label="기사 필터">
-    <div class="flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label="카테고리 필터">
-      {categories.map((category, index) => (
-        <button
-          class="filter-button border-b-2 pb-1 text-sm font-bold transition-colors"
-          type="button"
-          data-category={category}
-          aria-pressed={index === 0 ? 'true' : 'false'}
-        >
-          {category}
-        </button>
-      ))}
+  <section class="flex items-end justify-between gap-6 pb-2 pt-10" aria-label="기사 목록 안내">
+    <div>
+      <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#5200FF] dark:text-[#3CFFD0]">
+        StoryStream
+      </p>
+      <h2 class="mt-2 text-2xl font-black leading-[1.15] tracking-[-0.02em] text-ink dark:text-white sm:text-3xl">
+        최신 기사
+      </h2>
     </div>
     <div class="flex items-center gap-4">
-      <p class="font-mono text-xs text-slate-400">
-        <strong id="result-count" class="text-ink dark:text-white">{posts.length}</strong> ARTICLES
+      <p class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-400">
+        <strong id="result-count" class="text-ink dark:text-white">{posts.length}</strong> Articles
       </p>
       <label class="sr-only" for="article-search">기사 검색</label>
       <input
         id="article-search"
         type="search"
-        placeholder="제목 · 게임명 · 태그"
+        placeholder="SEARCH"
         autocomplete="off"
-        class="h-10 w-48 border border-slate-200 bg-white px-3 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-cobalt dark:border-slate-800 dark:bg-surface dark:text-slate-100 dark:focus:border-skyaccent"
+        class="h-9 w-36 rounded-none border-0 border-b border-[#131313] bg-transparent px-1 font-mono text-xs uppercase tracking-[0.12em] text-ink shadow-none outline-none transition placeholder:text-neutral-400 focus:w-48 focus:border-[#5200FF] dark:border-white dark:text-white dark:focus:border-[#3CFFD0] sm:hidden"
       />
     </div>
   </section>
 
   <section
-    class="grid gap-x-10 gap-y-12 pb-16 md:grid-cols-2"
+    class="divide-y divide-neutral-900/15 pb-16 dark:divide-white/15"
     id="article-grid"
     aria-label="기사 목록"
   >
-    {feedPosts.map((post) => {
-      const image = steamHeader(post);
+    {streamPosts.map((post) => {
+      const images = steamImages(post);
       return (
         <article
-          class="article-card group border-t-2 border-ink pt-5 dark:border-slate-100"
+          class="article-card group flex gap-5 py-7 sm:gap-8 sm:py-8"
           data-category={post.data.category}
           data-search={searchText(post)}
-          data-tags={post.data.tags.join('|').toLocaleLowerCase('ko-KR')}
         >
-          {image && (
-            <a href={`/posts/${post.id}/`} class="mb-5 block aspect-video overflow-hidden bg-slate-100 dark:bg-surface">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <span class="badge">{post.data.category}</span>
+              <time class="font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-400" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+              {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
+            </div>
+            <h2 class="mt-3 text-xl font-black leading-[1.15] tracking-[-0.02em] text-ink dark:text-white sm:text-2xl">
+              <a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a>
+            </h2>
+            <p class="mt-2.5 line-clamp-2 text-[15px] leading-relaxed text-neutral-600 dark:text-[#949494]">
+              {post.data.description}
+            </p>
+            <p class="mt-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">
+              {post.data.gameTitle}
+              {post.data.tags.length > 0 && (
+                <span class="ml-3 normal-case tracking-normal">
+                  {post.data.tags.map((tag) => `#${tag}`).join(' ')}
+                </span>
+              )}
+            </p>
+          </div>
+
+          <a
+            href={`/posts/${post.id}/`}
+            class="relative hidden aspect-video w-40 shrink-0 overflow-hidden rounded-none border border-neutral-900/15 bg-[#5200FF] shadow-none dark:border-white/15 min-[480px]:block sm:w-56"
+            aria-label={post.data.title}
+          >
+            <span class="absolute inset-0 flex flex-col justify-between bg-[#5200FF] p-4 text-white">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#3CFFD0]">
+                {post.data.category}
+              </span>
+              <span class="line-clamp-3 font-mono text-base font-black uppercase leading-[1.1] tracking-[-0.02em]">
+                {post.data.gameTitle}
+              </span>
+            </span>
+            {images && (
               <img
-                src={image}
+                src={images.hero}
+                data-fallback={images.header}
                 alt={post.data.gameTitle}
                 loading="lazy"
-                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                onerror="this.parentElement.remove()"
+                class="absolute inset-0 h-full w-full rounded-none object-cover shadow-none"
+                onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.remove()}"
               />
-            </a>
-          )}
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="badge">{post.data.category}</span>
-            {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
-            <time class="ml-auto font-mono text-[11px] text-slate-400" datetime={post.data.pubDate.toISOString()}>
-              {formatDate(post.data.pubDate)}
-            </time>
-          </div>
-          <h2 class="mt-4 text-[1.35rem] font-extrabold leading-snug tracking-[-0.025em] text-ink dark:text-white">
-            <a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a>
-          </h2>
-          <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
-            {post.data.gameTitle}
-          </p>
-          <p class="mt-3 line-clamp-3 text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">
-            {post.data.description}
-          </p>
-          <div class="mt-4 flex flex-wrap gap-x-3 gap-y-1" aria-label="태그">
-            {post.data.tags.map((tag) => (
-              <span class="font-mono text-[11px] text-slate-400">#{tag}</span>
-            ))}
-          </div>
+            )}
+          </a>
         </article>
       );
     })}
   </section>
 
   <div
-    class="mb-16 hidden border border-slate-200 bg-slate-50 px-6 py-14 text-center text-slate-500 dark:border-slate-800 dark:bg-surface dark:text-slate-400"
+    class="mb-16 hidden border border-neutral-900/15 px-6 py-14 text-center text-neutral-500 dark:border-white/15 dark:text-[#949494]"
     id="empty-state"
   >
     조건에 맞는 기사가 없습니다. 검색어나 카테고리를 바꿔 보세요.
   </div>
 
-    </div>
-
-    <aside class="lg:col-span-4">
-      <div class="space-y-8 lg:sticky lg:top-24">
-        {topSpecRanking.length > 0 && (
-          <section
-            class="border border-slate-200 bg-slate-50/60 p-6 dark:border-slate-800 dark:bg-slate-900/50"
-            aria-label="유저 긍정률 상위 게임 랭킹"
-          >
-            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-cobalt dark:text-skyaccent">
-              Top Spec Ranking
-            </p>
-            <h2 class="mt-2 text-lg font-extrabold tracking-[-0.02em] text-ink dark:text-white">
-              유저 긍정률 TOP 5
-            </h2>
-            <ol class="mt-5 divide-y divide-slate-200 dark:divide-slate-800">
-              {topSpecRanking.map(({ post }, index) => (
-                <li>
-                  <a href={`/posts/${post.id}/`} class="group flex items-start gap-4 py-4">
-                    <span class="font-mono text-sm font-bold text-slate-300 transition-colors group-hover:text-cobalt dark:text-slate-600 dark:group-hover:text-skyaccent">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span class="min-w-0 flex-1">
-                      <span class="block truncate text-[15px] font-bold text-ink transition-colors group-hover:text-cobalt dark:text-white dark:group-hover:text-skyaccent">
-                        {post.data.gameTitle}
-                      </span>
-                      <span class="mt-1 line-clamp-2 block text-[13px] leading-snug text-slate-500 dark:text-slate-400">
-                        {post.data.title}
-                      </span>
-                    </span>
-                    <span class="shrink-0 border border-cobalt/30 px-2 py-0.5 font-mono text-[11px] font-bold text-cobalt dark:border-skyaccent/40 dark:text-skyaccent">
-                      {post.data.specScore}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        {popularTags.length > 0 && (
-          <section
-            class="border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#111827]"
-            aria-label="인기 태그"
-          >
-            <p class="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-cobalt dark:text-skyaccent">
-              Popular Tags
-            </p>
-            <h2 class="mt-2 text-lg font-extrabold tracking-[-0.02em] text-ink dark:text-white">
-              인기 태그
-            </h2>
-            <div class="mt-5 flex flex-wrap gap-2">
-              {popularTags.map(({ tag, count }) => (
-                <button
-                  type="button"
-                  class="tag-button inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-[13px] font-semibold text-slate-600 transition-colors hover:border-blue-600 hover:text-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-sky-400 dark:hover:text-sky-400"
-                  data-tag={tag}
-                  aria-pressed="false"
-                >
-                  #{tag}
-                  <span class="font-mono text-[10px] text-slate-400">{count}</span>
-                </button>
-              ))}
-            </div>
-            <p class="mt-4 text-xs leading-relaxed text-slate-400">
-              태그를 누르면 해당 태그 기사만 모아 봅니다. 다시 누르면 해제됩니다.
-            </p>
-          </section>
-        )}
-      </div>
-    </aside>
-  </div>
-
   <script>
-    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-button'));
-    const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tag-button'));
+    const categoryLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('[data-category-link]'),
+    );
     const searchInput = document.querySelector<HTMLInputElement>('#article-search');
     const headerSearch = document.querySelector<HTMLInputElement>('#site-search');
     const cards = Array.from(document.querySelectorAll<HTMLElement>('.article-card'));
     const resultCount = document.querySelector<HTMLElement>('#result-count');
     const emptyState = document.querySelector<HTMLElement>('#empty-state');
     let activeCategory = '전체';
-    let activeTag: string | null = null;
 
-    const paintButtons = () => {
-      for (const button of buttons) {
-        const active = button.dataset.category === activeCategory;
-        button.setAttribute('aria-pressed', String(active));
-        button.className =
-          'filter-button border-b-2 pb-1 text-sm font-bold transition-colors ' +
+    const paintCategoryLinks = () => {
+      for (const link of categoryLinks) {
+        const active = link.dataset.categoryLink === activeCategory;
+        link.className =
+          'category-link shrink-0 border-b-[3px] pb-3 pt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] transition-colors ' +
           (active
-            ? 'border-cobalt text-ink dark:border-skyaccent dark:text-white'
-            : 'border-transparent text-slate-400 hover:text-ink dark:hover:text-white');
-      }
-    };
-
-    const paintTags = () => {
-      for (const button of tagButtons) {
-        const active = button.dataset.tag === activeTag;
-        button.setAttribute('aria-pressed', String(active));
-        button.className =
-          'tag-button inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors ' +
-          (active
-            ? 'border-blue-600 bg-blue-600 text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-900'
-            : 'border-slate-200 text-slate-600 hover:border-blue-600 hover:text-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-sky-400 dark:hover:text-sky-400');
+            ? 'border-[#5200FF] text-ink dark:text-white'
+            : 'border-transparent text-neutral-500 hover:text-[#5200FF] dark:text-[#949494] dark:hover:text-[#3CFFD0]');
       }
     };
 
     const applyFilter = () => {
-      const query = (searchInput?.value ?? '').trim().toLocaleLowerCase('ko-KR');
+      const query = (
+        (headerSearch?.value || searchInput?.value) ??
+        ''
+      )
+        .trim()
+        .toLocaleLowerCase('ko-KR');
       let visible = 0;
       for (const card of cards) {
         const categoryMatches =
           activeCategory === '전체' || card.dataset.category === activeCategory;
         const searchMatches = !query || (card.dataset.search ?? '').includes(query);
-        const tagMatches =
-          !activeTag ||
-          (card.dataset.tags ?? '').split('|').includes(activeTag.toLocaleLowerCase('ko-KR'));
-        const show = categoryMatches && searchMatches && tagMatches;
+        const show = categoryMatches && searchMatches;
         card.hidden = !show;
         if (show) visible += 1;
       }
@@ -352,30 +279,19 @@ const popularTags = [...tagCounts.entries()]
       emptyState?.classList.toggle('hidden', visible !== 0);
     };
 
-    for (const button of buttons) {
-      button.addEventListener('click', () => {
-        activeCategory = button.dataset.category ?? '전체';
-        if (activeCategory === '전체') {
-          activeTag = null;
-          paintTags();
-        }
-        paintButtons();
+    for (const link of categoryLinks) {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        activeCategory = link.dataset.categoryLink ?? '전체';
+        paintCategoryLinks();
         applyFilter();
       });
     }
 
-    for (const button of tagButtons) {
-      button.addEventListener('click', () => {
-        const tag = button.dataset.tag ?? null;
-        activeTag = activeTag === tag ? null : tag;
-        paintTags();
-        applyFilter();
-        document
-          .querySelector('#article-grid')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    }
-
+    headerSearch?.addEventListener('input', () => {
+      if (searchInput) searchInput.value = headerSearch.value;
+      applyFilter();
+    });
     searchInput?.addEventListener('input', () => {
       if (headerSearch) headerSearch.value = searchInput.value;
       applyFilter();
@@ -383,16 +299,18 @@ const popularTags = [...tagCounts.entries()]
 
     const params = new URLSearchParams(window.location.search);
     const initialCategory = params.get('category');
-    if (initialCategory && buttons.some((button) => button.dataset.category === initialCategory)) {
+    if (
+      initialCategory &&
+      categoryLinks.some((link) => link.dataset.categoryLink === initialCategory)
+    ) {
       activeCategory = initialCategory;
     }
     const initialQuery = params.get('q');
-    if (initialQuery && searchInput) {
-      searchInput.value = initialQuery;
+    if (initialQuery) {
+      if (searchInput) searchInput.value = initialQuery;
       if (headerSearch) headerSearch.value = initialQuery;
     }
-    paintButtons();
-    paintTags();
+    paintCategoryLinks();
     applyFilter();
   </script>
 </BaseLayout>
