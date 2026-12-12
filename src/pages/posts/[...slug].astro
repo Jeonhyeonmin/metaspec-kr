@@ -185,9 +185,21 @@ const metricCells = metrics
         class="mt-8 rounded-md border border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900/60"
         aria-label="메타스펙 벤치마크"
       >
-        <p class="border-b border-slate-200 px-5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt dark:border-slate-800 dark:text-skyaccent">
-          MetaSpec Benchmark
-        </p>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3 dark:border-slate-800">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt dark:text-skyaccent">
+            MetaSpec Benchmark
+          </p>
+          {post.data.appId && (
+            <a
+              href={`https://store.steampowered.com/app/${post.data.appId}/?cc=kr&l=korean`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-md border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-cobalt transition-colors hover:border-cobalt hover:bg-blue-50 dark:border-sky-900 dark:bg-slate-900 dark:text-skyaccent dark:hover:bg-sky-950/60"
+            >
+              Steam 한국 상점에서 실시간 가격·사양 확인 ↗
+            </a>
+          )}
+        </div>
         <dl class="grid grid-cols-1 divide-y divide-slate-200 dark:divide-slate-800 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           {metricCells.map((cell) => (
             <div class="px-5 py-4">
