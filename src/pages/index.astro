@@ -91,7 +91,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
           ))}
         </div>
         <p class="mt-8 border-l-4 border-[var(--accent-primary)] pl-3 text-base font-extrabold text-[var(--text-primary)]">유저 긍정률 TOP {ranking.length}</p>
-        <p class="mt-1 text-xs text-[var(--text-secondary)]">스팀 전체 기간 긍정률 기준 · 리뷰 500개 이상 게임만 집계</p>
+        <p class="mt-1 text-xs text-[var(--text-secondary)]">스팀 전체 기간 긍정률 기준, 리뷰 500개 이상 게임만 집계</p>
         <ol class="mt-2 divide-y divide-[var(--border-hairline)]">
           {ranking.map(({ post, score }, index) => (
             <li>
@@ -99,7 +99,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
                 <span class="w-6 shrink-0 text-sm font-bold tabular-nums text-[var(--text-secondary)]">{index + 1}</span>
                 <span class="min-w-0 flex-1">
                   <span class={`block text-[15px] ${headline} group-hover:text-[var(--accent-primary)]`}>{post.data.gameTitle}</span>
-                  <span class="mt-0.5 block text-[13px] text-[var(--text-secondary)]">{post.data.category} · {formatDate(post.data.pubDate)}</span>
+                  <span class="mt-0.5 block text-[13px] text-[var(--text-secondary)]">{formatDate(post.data.pubDate)}</span>
                 </span>
                 <span class="shrink-0 text-sm font-bold tabular-nums text-[var(--text-secondary)]">{score}%</span>
               </a>
