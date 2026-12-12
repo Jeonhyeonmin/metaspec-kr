@@ -333,7 +333,7 @@ const metricCells = showBenchmark && metrics
           span.tabIndex = 0;
           span.title = definition;
           span.addEventListener('click', () => {
-            document.querySelector('[data-glossary-pop]')?.remove();
+            const existing = document.querySelector('[data-glossary-pop]'); if (existing) { existing.remove(); return; }
             const pop = document.createElement('span');
             pop.dataset.glossaryPop = 'true';
             pop.textContent = definition;
