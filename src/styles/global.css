@@ -28,7 +28,7 @@
   }
 
   .spec-badge {
-    @apply inline-flex items-center rounded-md border border-orange-200 bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-bold text-cobalt dark:border-orange-900 dark:bg-orange-950/40 dark:text-skyaccent;
+    @apply inline-flex items-center rounded-[2px] border border-orange-200 bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-bold text-cobalt dark:border-orange-900 dark:bg-orange-950/40 dark:text-skyaccent;
   }
 
   .article-shell {
@@ -56,7 +56,7 @@
   }
 
   .prose table {
-    @apply w-full rounded-md border border-[var(--border-hairline)];
+    @apply w-full rounded-[2px] border border-[var(--border-hairline)];
     border-collapse: collapse;
   }
 
@@ -100,7 +100,7 @@
   .prose blockquote p:last-of-type::after { content: none; }
 
   .prose img {
-    @apply rounded-md;
+    @apply rounded-[2px];
   }
 }
 

@@ -2,18 +2,18 @@
   --bg-canvas: #FAFAF8;
   --bg-surface: #FFFFFF;
   --bg-subtle: #F2F1ED;
-  --text-primary: #18181B;
-  --text-secondary: #52525B;
-  --border-hairline: #E4E3DF;
+  --text-primary: #141413;
+  --text-secondary: #373735;
+  --border-hairline: #E2E0D8;
   --accent-primary: #EA580C;
-  --radius-card: 4px;
+  --radius-card: 2px;
 }
 .dark {
-  --bg-canvas: #111215;
-  --bg-surface: #181A1F;
+  --bg-canvas: #0E0F12;
+  --bg-surface: #16181D;
   --bg-subtle: #22252C;
-  --text-primary: #F4F4F5;
+  --text-primary: #F3F3F1;
   --text-secondary: #A1A1AA;
-  --border-hairline: #2A2D35;
+  --border-hairline: #262930;
   --accent-primary: #FB923C;
 }

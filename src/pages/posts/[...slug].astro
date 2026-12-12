@@ -15,7 +15,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const formattedDate = new Intl.DateTimeFormat('ko-KR', {
  year: 'numeric',
  month: 'long',
@@ -121,7 +121,8 @@ const relatedImage = (candidate: CollectionEntry<'posts'>) => {
 };
 
 const metrics = post.data.specMetrics;
-const metricCells = metrics
+const showBenchmark = post.data.category === '게임 리뷰' && Boolean(post.data.appId);
+const metricCells = showBenchmark && metrics
  ? [
  { label: 'USER APPROVAL', title: '유저 긍정률', value: metrics.approvalRate },
  { label: 'OPTIMIZATION / SPEC', title: '최적화·요구 사양', value: metrics.optimizationTier },
@@ -139,7 +140,7 @@ const metricCells = metrics
  ogImage={heroImage ?? undefined}
  jsonLd={[articleJsonLd, breadcrumbJsonLd]}
 >
- <article class="mx-auto w-full max-w-[720px] py-10 sm:py-14">
+ <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[700px] lg:col-span-8">
  <nav aria-label="브레드크럼" class="text-[13px] font-medium text-[var(--text-secondary)] ">
  <ol class="flex flex-wrap items-center gap-1.5">
  <li><a class="hover:text-cobalt dark:hover:text-skyaccent" href="/">홈</a></li>
@@ -164,17 +165,14 @@ const metricCells = metrics
  {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
  </div>
 
- <h1 class="mt-4 text-3xl font-extrabold leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[2.75rem] sm:leading-[1.2]">
+ <h1 class="mt-4 text-3xl font-extrabold leading-[1.16] tracking-[-0.025em] break-keep text-[var(--text-primary)] sm:text-5xl">
  {post.data.title}
  </h1>
  <p class="mt-5 text-lg leading-[1.75] text-[var(--text-secondary)] ">
  {post.data.description}
  </p>
 
- <p class="mt-5 text-sm font-bold text-[var(--text-primary)] ">
- By MetaSpec 데이터분석팀
- <span class="font-medium text-[var(--text-secondary)] ">· Steam 실데이터 집계 기준</span>
- </p>
+ <p class="mt-5 text-sm font-bold text-[var(--text-primary)]">By MetaSpec 데이터분석팀 <span class="font-medium text-[var(--text-secondary)]">· {formattedDate} · 읽는 시간 {readingMinutes}분</span></p>
 
  <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-[var(--border-hairline)] py-4 text-[13px] text-[var(--text-secondary)] ">
  <span class="font-bold text-[var(--text-primary)] ">{post.data.gameTitle}</span>
@@ -187,7 +185,7 @@ const metricCells = metrics
 
  {metricCells.length > 0 && (
  <section
- class="mt-8 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] "
+ class="mt-8 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] "
  aria-label="메타스펙 벤치마크"
  >
  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3 ">
@@ -202,7 +200,7 @@ Steam Data Verified · 실측 집계</span>
  href={`https://store.steampowered.com/app/${post.data.appId}/?cc=kr&l=korean`}
  target="_blank"
  rel="noopener noreferrer"
- class="rounded-md border border-orange-200 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-cobalt transition-colors hover:border-cobalt hover:bg-orange-50 dark:border-orange-900 dark:text-skyaccent dark:hover:bg-orange-950/40"
+ class="rounded-[2px] border border-orange-200 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-cobalt transition-colors hover:border-cobalt hover:bg-orange-50 dark:border-orange-900 dark:text-skyaccent dark:hover:bg-orange-950/40"
  >
  Steam 한국 상점에서 실시간 가격·사양 확인 ↗
  </a>
@@ -226,14 +224,14 @@ Steam Data Verified · 실측 집계</span>
  <div class="ad-slot my-8 w-full overflow-hidden" aria-hidden="true"></div>
 
  {heroImage && (
- <figure class="relative aspect-[16/10] overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-subtle)] ">
+ <figure class="relative aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-[2px]">
  <img
  src={heroImage}
  alt={post.data.gameTitle}
  loading="eager"
- class="h-full w-full rounded-md object-cover"
+ class="h-full w-full object-cover"
  data-fallback={heroFallback}
- onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.remove()}"
+ onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}"
  />
  </figure>
  )}
@@ -246,6 +244,22 @@ Steam Data Verified · 실측 집계</span>
 
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
+ <aside class="hidden lg:col-span-4 lg:block">
+ <div class="sticky top-20 border-l border-[var(--border-hairline)] pl-8">
+ <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-primary)]">Contents · 목차</p>
+ <ol class="mt-4 space-y-2.5">
+ {headings.filter((h) => h.depth === 2).map((h) => (
+ <li><a class="text-sm font-bold leading-snug text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href={`#${h.slug}`}>{h.text}</a></li>
+ ))}
+ </ol>
+ {post.data.appId && (
+ <a href={`https://store.steampowered.com/app/${post.data.appId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer"
+ class="mt-8 block rounded-[2px] border border-[var(--accent-primary)] px-4 py-3 text-center text-sm font-extrabold text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-primary)] hover:text-white">
+ Steam 한국 상점 바로가기 ↗</a>
+ )}
+ </div>
+ </aside>
+ </div>
 
  {relatedPosts.length > 0 && (
  <section class="border-t border-[var(--border-hairline)] pb-16 pt-10 " aria-label="연관 기사">
@@ -259,31 +273,23 @@ Steam Data Verified · 실측 집계</span>
  {relatedPosts.map((candidate) => {
  const image = relatedImage(candidate);
  return (
- <article class="group overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] ">
+ <article class="group border-t-2 border-[var(--text-primary)] pt-4">
  <a
  href={`/posts/${candidate.id}/`}
- class="relative block aspect-[16/10] overflow-hidden rounded-md border border-[var(--border-hairline)] "
+ class="relative block aspect-[16/9] overflow-hidden rounded-[2px]"
  aria-label={candidate.data.title}
  >
- <span class="flex h-full w-full flex-col justify-between overflow-hidden bg-[var(--bg-subtle)] p-3 text-[var(--text-primary)] sm:p-3.5">
- <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] ">
- {candidate.data.category}
- </span>
- <span class="line-clamp-2 text-xs font-bold leading-snug sm:text-sm">
- {candidate.data.gameTitle}
- </span>
- </span>
  {image && (
  <img
  src={image}
  alt={candidate.data.gameTitle}
  loading="lazy"
  class="absolute inset-0 block h-full w-full object-cover"
- onerror="this.remove()"
+ onerror="this.parentElement.style.display='none'"
  />
  )}
  </a>
- <div class="p-5">
+ <div class="pt-4">
  <span class="badge">{candidate.data.category}</span>
  <h3 class="mt-2 text-lg font-extrabold leading-snug tracking-[-0.02em] text-[var(--text-primary)] ">
  <a class="headline-link" href={`/posts/${candidate.id}/`}>
