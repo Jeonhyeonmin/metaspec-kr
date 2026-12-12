@@ -2,7 +2,7 @@
 title: "스팀 인디·전략 메타 리포트: 작게 시작해 오래 붙잡는 게임의 조건"
 pubDate: 2026-12-11
 description: "최근 스팀 인디와 전략 장르에서 반복되는 핵심 메타를 시스템의 깊이, 한 판의 길이, 가격 대비 플레이 시간 관점에서 분석했습니다."
-category: "게임 소식"
+category: "할인·트렌드"
 gameTitle: "스팀 인디·전략 장르"
 specMetrics:
   approvalRate: "인디·전략 장르 긍정률 88% 내외"

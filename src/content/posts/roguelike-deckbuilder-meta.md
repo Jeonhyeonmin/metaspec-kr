@@ -2,7 +2,7 @@
 title: "로그라이크 덱빌딩이 오래가는 이유: 실패를 설계하는 장르의 메타"
 pubDate: 2026-12-12
 description: "덱빌딩 로그라이크는 왜 반복 플레이를 붙잡을까요. 런 구조, 카드 풀 설계, 난이도 곡선이 만드는 장르의 핵심을 분석했습니다."
-category: "게임 소식"
+category: "할인·트렌드"
 gameTitle: "로그라이크 덱빌딩"
 specScore: "분석 기준: 반복 플레이 구조"
 specMetrics:
