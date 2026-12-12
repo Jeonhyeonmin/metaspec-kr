@@ -543,7 +543,7 @@ def write_article(
     cover_image: Optional[str] = None,
 ) -> Path:
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds")
     lines = [
         "---",
         f"title: {yaml_string(article.title.strip())}",
@@ -558,6 +558,7 @@ def write_article(
         lines.append(f"appId: {app_id}")
     if cover_image:
         lines.append(f"coverImage: {yaml_string(cover_image)}")
+        lines.append('imageCredit: "출처: Steam 공식 스토어"')
     if article.spec_metrics:
         metrics = article.spec_metrics
         lines.append("specMetrics:")
