@@ -4,16 +4,25 @@
   "description": "스팀 공개 데이터 기반 정량 게임 분석 웹진",
   "entries": [
     {
-      "type": "rss",
-      "url": "https://metaspecdaily.com/rss.xml"
+      "identifier": "urn:metaspecdaily:rss",
+      "displayName": "메타스펙 RSS 피드",
+      "type": "application/rss+xml",
+      "url": "https://metaspecdaily.com/rss.xml",
+      "representativeQueries": ["게임 리뷰", "스팀 긍정률", "게임 소식"]
     },
     {
-      "type": "llms",
-      "url": "https://metaspecdaily.com/llms.txt"
+      "identifier": "urn:metaspecdaily:llms",
+      "displayName": "메타스펙 llms.txt",
+      "type": "text/plain",
+      "url": "https://metaspecdaily.com/llms.txt",
+      "representativeQueries": ["게임 분석", "스팀 데이터"]
     },
     {
-      "type": "sitemap",
-      "url": "https://metaspecdaily.com/sitemap-index.xml"
+      "identifier": "urn:metaspecdaily:sitemap",
+      "displayName": "메타스펙 사이트맵",
+      "type": "application/xml",
+      "url": "https://metaspecdaily.com/sitemap-index.xml",
+      "representativeQueries": ["메타스펙 기사 목록"]
     }
   ]
 }
