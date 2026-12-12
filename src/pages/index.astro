@@ -210,7 +210,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
         card.style.display = show ? '' : 'none';
         if (show) visible += 1;
       }
-      if (resultCount) resultCount.textContent = String(!query && activeCategory === 전체' ? Number(resultCount.dataset.total ?? visible) : visible);
+      if (resultCount) resultCount.textContent = String(!query && activeCategory === "전체" ? Number(resultCount.dataset.total ?? visible) : visible);
       const heading = document.querySelector('#list-heading');
       if (heading) heading.textContent = query ? '검색 결과' : activeCategory === '전체' ? '최신 기사' : activeCategory;
       emptyState?.classList.toggle('hidden', visible !== 0);
