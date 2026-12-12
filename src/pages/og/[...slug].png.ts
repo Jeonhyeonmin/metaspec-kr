@@ -16,7 +16,7 @@ export async function GET({ props }: any) {
     {
       type: 'div',
       props: {
-        style: { width: '1200px', height: '630px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', backgroundColor: '#FAFAF8', color: '#141413', padding: '64px', fontFamily: 'Pretendard' },
+        style: { width: '1200px', height: '630px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', backgroundColor: '#141413', color: '#FFFFFF', padding: '64px', fontFamily: 'Pretendard' },
         children: [
           { type: 'div', props: { style: { fontSize: '28px', letterSpacing: '2px' }, children: `METASPEC DAILY · ${post.data.category}` } },
           { type: 'div', props: { style: { fontSize: '56px', lineHeight: 1.25 }, children: post.data.title } },
