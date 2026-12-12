@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags ?? []))];
+  return tags.map((tag) => ({ params: { slug: tag }, props: { tag, posts: posts.filter((p) => p.data.tags?.includes(tag)) } }));
+}
+const { tag, posts } = Astro.props;
+---
+<BaseLayout title={`${tag} | 메타스펙`} description={`${tag} 관련 기사 ${posts.length}편`}>
+  <main class="mx-auto max-w-6xl px-5 py-10">
+    <h1 class="text-3xl font-extrabold">{tag}</h1>
+    <p class="mt-2 text-sm">기사 {posts.length}편</p>
+    <ul class="mt-6 divide-y divide-[var(--border-hairline)]">
+      {posts.map((p) => <li class="py-4"><a class="font-bold" href={`/posts/${p.id}/`}>{p.data.title}</a><p class="mt-1 text-sm">{p.data.description}</p></li>)}
+    </ul>
+  </main>
+</BaseLayout>
