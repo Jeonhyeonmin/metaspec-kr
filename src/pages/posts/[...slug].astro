@@ -326,6 +326,14 @@ const metricCells = showBenchmark && metrics
           span.textContent = term;
           span.tabIndex = 0;
           span.title = definition;
+          span.addEventListener('click', () => {
+            document.querySelector('[data-glossary-pop]')?.remove();
+            const pop = document.createElement('span');
+            pop.dataset.glossaryPop = 'true';
+            pop.textContent = definition;
+            pop.className = 'ml-1 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 text-sm font-normal';
+            span.after(pop);
+          });
           span.className = 'cursor-help underline decoration-dotted underline-offset-4';
           const after = node.splitText(index);
           after.textContent = after.textContent.slice(term.length);
