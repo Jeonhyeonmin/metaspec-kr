@@ -6,7 +6,7 @@ const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' })
+  new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })
     .format(date).replaceAll('-', '.');
 const steamImages = (post: CollectionEntry<'posts'>) => {
   const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
