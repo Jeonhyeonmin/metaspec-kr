@@ -20,13 +20,13 @@ const formatDate = (date: Date) =>
 
 const steamImages = (post: CollectionEntry<'posts'>) => {
   const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
-  if (appId) {
-    const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}`;
-    return { hero: `${base}/header.jpg`, header: `${base}/capsule_616x353.jpg` };
-  }
   if (post.data.coverImage) {
     const hero = post.data.coverImage.replace('library_hero.jpg', 'header.jpg');
     return { hero, header: hero.replace('header.jpg', 'capsule_616x353.jpg') };
+  }
+  if (appId) {
+    const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}`;
+    return { hero: `${base}/header.jpg`, header: `${base}/capsule_616x353.jpg` };
   }
   return null;
 };
