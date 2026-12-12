@@ -59,7 +59,9 @@ const articleJsonLd =
     dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
  author: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
  itemReviewed: {
- '@type': 'VideoGame',
+ '@type': ['VideoGame', 'SoftwareApplication'],
+ applicationCategory: 'GameApplication',
+ operatingSystem: 'Windows',
  name: post.data.gameTitle,
  ...(heroImage ? { image: heroImage } : {}),
  },
@@ -101,6 +103,16 @@ const breadcrumbJsonLd = {
  { '@type': 'ListItem', position: 3, name: post.data.gameTitle, item: canonicalUrl },
  ],
 };
+
+
+const faqJsonLd = post.data.category === '게임 리뷰' ? {
+ '@context': 'https://schema.org',
+ '@type': 'FAQPage',
+ mainEntity: [
+  { '@type': 'Question', name: `${post.data.gameTitle}의 스팀 유저 평가는 어떤가요?`, acceptedAnswer: { '@type': 'Answer', text: post.data.description } },
+  { '@type': 'Question', name: `${post.data.gameTitle}의 핵심 지표는 무엇인가요?`, acceptedAnswer: { '@type': 'Answer', text: post.data.specMetrics?.approvalRate ?? post.data.description } },
+ ],
+} : null;
 
 // 연관 기사: 겹치는 태그 수 → 동일 카테고리 → 최신순
 const allPosts = await getCollection('posts');
@@ -149,7 +161,7 @@ const metricCells = showBenchmark && metrics
  canonicalPath={`/posts/${post.id}/`}
  type="article"
  ogImage={heroImage ?? undefined}
- jsonLd={[articleJsonLd, breadcrumbJsonLd]}
+ jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(faqJsonLd ? [faqJsonLd] : [])]}
 >
  <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[700px] lg:col-span-8">
  <nav aria-label="브레드크럼" class="text-[13px] font-medium text-[var(--text-secondary)] ">
