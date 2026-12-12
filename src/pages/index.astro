@@ -1,11 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌드'] as const;
+
+// 커버스토리는 최신 리뷰(스팀 썸네일 보유)를 우선하고, 없으면 최신 기사를 쓴다.
+const feature = posts.find((post) => /^review-\d+$/.test(post.id)) ?? posts[0];
+const feedPosts = posts.filter((post) => post.id !== feature?.id);
+
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric',
@@ -13,17 +18,102 @@ const formatDate = (date: Date) =>
     day: '2-digit',
     timeZone: 'UTC',
   }).format(date);
+
+const steamHeader = (post: CollectionEntry<'posts'>) => {
+  const match = post.id.match(/^review-(\d+)$/);
+  return match
+    ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${match[1]}/header.jpg`
+    : null;
+};
+const featureImage = feature ? steamHeader(feature) : null;
+const searchText = (post: CollectionEntry<'posts'>) =>
+  `${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR');
 ---
 
 <BaseLayout
   title="메타스펙 (MetaSpec) | 전 장르 게임 트렌드·데이터 분석 웹진"
   description="PC·콘솔·인디 전 장르의 게임 트렌드와 실제 유저 평가, 시스템 요구 사양과 프레임 안정성을 데이터로 분석합니다."
 >
-  <section class="control-bar" aria-label="기사 필터">
-    <div class="filter-group" role="group" aria-label="카테고리 필터">
+  <section class="border-b border-slate-200 py-10 dark:border-slate-800 sm:py-14">
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-cobalt dark:text-skyaccent">
+      Meta × Spec · Game Data Magazine
+    </p>
+    <h1 class="mt-4 max-w-3xl text-4xl font-extrabold leading-[1.12] tracking-[-0.035em] text-ink dark:text-white sm:text-5xl">
+      숫자와 유저 반응으로 읽는<br class="hidden sm:block" /> 게임 트렌드·사양 분석
+    </h1>
+    <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
+      PC · 콘솔 · 인디 전 장르의 소식과 실제 스팀 플레이어 데이터, 시스템 요구 사양을
+      한곳에서 비교합니다.
+    </p>
+  </section>
+
+  {feature && (
+    <article
+      class="article-card group grid gap-8 border-b border-slate-200 py-10 dark:border-slate-800 lg:grid-cols-2 lg:gap-12 lg:py-14"
+      data-category={feature.data.category}
+      data-search={searchText(feature)}
+    >
+      <a
+        href={`/posts/${feature.id}/`}
+        class="relative block aspect-video overflow-hidden bg-slate-100 dark:bg-surface"
+        aria-label={feature.data.title}
+      >
+        <span class="absolute inset-0 flex flex-col justify-between bg-[#0F172A] p-6 text-white sm:p-8">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-skyaccent">
+            {feature.data.category}
+          </span>
+          <span>
+            <span class="block text-3xl font-extrabold leading-tight tracking-[-0.03em] sm:text-4xl">
+              {feature.data.gameTitle}
+            </span>
+            <span class="mt-3 block font-mono text-xs uppercase tracking-[0.18em] text-slate-400">
+              MetaSpec Cover Story
+            </span>
+          </span>
+        </span>
+        {featureImage && (
+          <img
+            src={featureImage}
+            alt={feature.data.gameTitle}
+            loading="eager"
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            onerror="this.remove()"
+          />
+        )}
+      </a>
+
+      <div class="flex flex-col justify-center">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="badge">{feature.data.category}</span>
+          {feature.data.specScore && <span class="spec-badge">{feature.data.specScore}</span>}
+          <time class="font-mono text-xs text-slate-400" datetime={feature.data.pubDate.toISOString()}>
+            {formatDate(feature.data.pubDate)}
+          </time>
+        </div>
+        <h2 class="mt-5 text-3xl font-extrabold leading-[1.2] tracking-[-0.03em] text-ink dark:text-white sm:text-[2.6rem] sm:leading-[1.15]">
+          <a class="headline-link" href={`/posts/${feature.id}/`}>{feature.data.title}</a>
+        </h2>
+        <p class="mt-5 text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
+          {feature.data.description}
+        </p>
+        <p class="mt-6 font-mono text-xs uppercase tracking-[0.16em] text-slate-400">
+          {feature.data.gameTitle}
+        </p>
+        <a
+          href={`/posts/${feature.id}/`}
+          class="mt-8 inline-flex w-fit border-b-2 border-cobalt pb-1 text-sm font-bold text-ink transition-colors hover:text-cobalt dark:border-skyaccent dark:text-white dark:hover:text-skyaccent"
+        >
+          커버스토리 읽기 →
+        </a>
+      </div>
+    </article>
+  )}
+
+  <section class="flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between" aria-label="기사 필터">
+    <div class="flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label="카테고리 필터">
       {categories.map((category, index) => (
         <button
-          class="filter-button"
+          class="filter-button border-b-2 pb-1 text-sm font-bold transition-colors"
           type="button"
           data-category={category}
           aria-pressed={index === 0 ? 'true' : 'false'}
@@ -32,63 +122,102 @@ const formatDate = (date: Date) =>
         </button>
       ))}
     </div>
-    <div class="search-box">
-      <label for="article-search">기사 검색</label>
+    <div class="flex items-center gap-4">
+      <p class="font-mono text-xs text-slate-400">
+        <strong id="result-count" class="text-ink dark:text-white">{posts.length}</strong> ARTICLES
+      </p>
+      <label class="sr-only" for="article-search">기사 검색</label>
       <input
         id="article-search"
         type="search"
-        placeholder="제목 · 게임명 · 태그 검색"
+        placeholder="제목 · 게임명 · 태그"
         autocomplete="off"
+        class="h-10 w-48 border border-slate-200 bg-white px-3 text-sm text-ink outline-none transition placeholder:text-slate-400 focus:border-cobalt dark:border-slate-800 dark:bg-surface dark:text-slate-100 dark:focus:border-skyaccent"
       />
     </div>
   </section>
 
-  <p class="feed-meta">
-    <span><strong id="result-count">{posts.length}</strong>개의 기사</span>
-    <span>최신순</span>
-  </p>
-
-  <section class="card-grid" id="article-grid" aria-label="기사 목록">
-    {posts.map((post) => (
-      <article
-        class="article-card"
-        data-category={post.data.category}
-        data-search={`${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR')}
-      >
-        <div class="card-topline">
-          <span class="badge">{post.data.category}</span>
-          {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
-          <time class="card-date" datetime={post.data.pubDate.toISOString()}>
-            {formatDate(post.data.pubDate)}
-          </time>
-        </div>
-        <h2><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
-        <p class="game-title">{post.data.gameTitle}</p>
-        <p class="card-description">{post.data.description}</p>
-        <div class="tag-list" aria-label="태그">
-          {post.data.tags.map((tag) => <span class="tag">#{tag}</span>)}
-        </div>
-        <a class="read-more" href={`/posts/${post.id}/`}>기사 읽기 →</a>
-      </article>
-    ))}
+  <section
+    class="grid gap-x-10 gap-y-12 pb-16 md:grid-cols-2 lg:grid-cols-3"
+    id="article-grid"
+    aria-label="기사 목록"
+  >
+    {feedPosts.map((post) => {
+      const image = steamHeader(post);
+      return (
+        <article
+          class="article-card group border-t-2 border-ink pt-5 dark:border-slate-100"
+          data-category={post.data.category}
+          data-search={searchText(post)}
+        >
+          {image && (
+            <a href={`/posts/${post.id}/`} class="mb-5 block aspect-video overflow-hidden bg-slate-100 dark:bg-surface">
+              <img
+                src={image}
+                alt={post.data.gameTitle}
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                onerror="this.parentElement.remove()"
+              />
+            </a>
+          )}
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="badge">{post.data.category}</span>
+            {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
+            <time class="ml-auto font-mono text-[11px] text-slate-400" datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+          </div>
+          <h2 class="mt-4 text-[1.35rem] font-extrabold leading-snug tracking-[-0.025em] text-ink dark:text-white">
+            <a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a>
+          </h2>
+          <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
+            {post.data.gameTitle}
+          </p>
+          <p class="mt-3 line-clamp-3 text-[15px] leading-relaxed text-slate-600 dark:text-slate-400">
+            {post.data.description}
+          </p>
+          <div class="mt-4 flex flex-wrap gap-x-3 gap-y-1" aria-label="태그">
+            {post.data.tags.map((tag) => (
+              <span class="font-mono text-[11px] text-slate-400">#{tag}</span>
+            ))}
+          </div>
+        </article>
+      );
+    })}
   </section>
 
-  <div class="empty-state" id="empty-state">
+  <div
+    class="mb-16 hidden border border-slate-200 bg-slate-50 px-6 py-14 text-center text-slate-500 dark:border-slate-800 dark:bg-surface dark:text-slate-400"
+    id="empty-state"
+  >
     조건에 맞는 기사가 없습니다. 검색어나 카테고리를 바꿔 보세요.
   </div>
 
   <script>
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-button'));
     const searchInput = document.querySelector<HTMLInputElement>('#article-search');
+    const headerSearch = document.querySelector<HTMLInputElement>('#site-search');
     const cards = Array.from(document.querySelectorAll<HTMLElement>('.article-card'));
     const resultCount = document.querySelector<HTMLElement>('#result-count');
     const emptyState = document.querySelector<HTMLElement>('#empty-state');
     let activeCategory = '전체';
 
+    const paintButtons = () => {
+      for (const button of buttons) {
+        const active = button.dataset.category === activeCategory;
+        button.setAttribute('aria-pressed', String(active));
+        button.className =
+          'filter-button border-b-2 pb-1 text-sm font-bold transition-colors ' +
+          (active
+            ? 'border-cobalt text-ink dark:border-skyaccent dark:text-white'
+            : 'border-transparent text-slate-400 hover:text-ink dark:hover:text-white');
+      }
+    };
+
     const applyFilter = () => {
       const query = (searchInput?.value ?? '').trim().toLocaleLowerCase('ko-KR');
       let visible = 0;
-
       for (const card of cards) {
         const categoryMatches =
           activeCategory === '전체' || card.dataset.category === activeCategory;
@@ -97,21 +226,34 @@ const formatDate = (date: Date) =>
         card.hidden = !show;
         if (show) visible += 1;
       }
-
       if (resultCount) resultCount.textContent = String(visible);
-      emptyState?.classList.toggle('visible', visible === 0);
+      emptyState?.classList.toggle('hidden', visible !== 0);
     };
 
     for (const button of buttons) {
       button.addEventListener('click', () => {
         activeCategory = button.dataset.category ?? '전체';
-        for (const item of buttons) {
-          item.setAttribute('aria-pressed', String(item === button));
-        }
+        paintButtons();
         applyFilter();
       });
     }
 
-    searchInput?.addEventListener('input', applyFilter);
+    searchInput?.addEventListener('input', () => {
+      if (headerSearch) headerSearch.value = searchInput.value;
+      applyFilter();
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const initialCategory = params.get('category');
+    if (initialCategory && buttons.some((button) => button.dataset.category === initialCategory)) {
+      activeCategory = initialCategory;
+    }
+    const initialQuery = params.get('q');
+    if (initialQuery && searchInput) {
+      searchInput.value = initialQuery;
+      if (headerSearch) headerSearch.value = initialQuery;
+    }
+    paintButtons();
+    applyFilter();
   </script>
 </BaseLayout>
