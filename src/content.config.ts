@@ -8,7 +8,7 @@ const posts = defineCollection({
     title: z.string(),
     pubDate: z.coerce.date(),
     description: z.string(),
-    category: z.enum(['게임 소식', '게임 리뷰', '할인·트렌드']),
+    category: z.enum(['게임 소식', '게임 리뷰', '트렌드']),
     gameTitle: z.string(),
     specScore: z.string().optional(),
     tags: z.array(z.string()),
