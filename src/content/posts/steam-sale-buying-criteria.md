@@ -11,7 +11,7 @@ specMetrics:
   optimizationTier: "게임별 상이 · 사양 확인 필수"
   playtimeValue: "할인 폭 클수록 가치 상승"
   targetPlayer: "위시리스트를 관리하는 합리적 구매자"
-coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg"
+coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/292030/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
 tags: ["스팀", "세일", "할인", "구매가이드", "가격분석"]
 ---

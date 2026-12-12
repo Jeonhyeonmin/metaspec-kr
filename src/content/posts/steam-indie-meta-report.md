@@ -10,7 +10,7 @@ specMetrics:
   optimizationTier: "가벼움 · 대부분 저사양 가능"
   playtimeValue: "약 10~30시간 · 가성비 우수"
   targetPlayer: "새로운 시스템과 가성비를 찾는 인디 팬"
-coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/646570/header.jpg"
+coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/367520/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
 tags: ["스팀", "인디", "전략", "메타", "가성비"]
 ---

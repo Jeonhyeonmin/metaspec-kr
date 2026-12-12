@@ -11,7 +11,7 @@ specMetrics:
   optimizationTier: "높음 · RTX 4070급 권장"
   playtimeValue: "약 60시간 이상 · 정가 가치 충분"
   targetPlayer: "넓은 세계 탐험과 캐릭터 육성을 즐기는 팬"
-coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/1245620/header.jpg"
+coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/377160/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
 tags: ["오픈월드", "RPG", "시스템사양", "최적화", "PC게임"]
 ---
