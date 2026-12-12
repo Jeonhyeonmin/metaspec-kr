@@ -47,17 +47,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
  </p>
  </div>
 
- <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
+ <div class="mt-8 border-t border-[var(--border-hairline)] pt-6">
+<p class="text-sm font-bold">메타스펙 편집부</p>
+<p class="mt-1 text-sm"><a href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a></p>
+<div class="mt-4 flex gap-3">
+<a class="rounded-[2px] bg-[var(--text-primary)] px-4 py-2 text-sm font-bold text-[var(--bg-canvas)]" href="mailto:contact@metaspecdaily.com">메일 보내기</a>
+<button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" data-copy-email>이메일 주소 복사</button>
+</div>
+</div>
+<script>
+document.querySelector('[data-copy-email]')?.addEventListener('click', async (e) => {
+  await navigator.clipboard.writeText('contact@metaspecdaily.com');
+  e.currentTarget.textContent = '복사되었습니다';
+});
+</script>
+<a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
-<div class="mt-6 flex gap-3">
-      <a class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" href="mailto:contact@metaspecdaily.com">메일 보내기</a>
-      <button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" data-copy-email>이메일 주소 복사</button>
-    </div>
-    <script>
-      document.querySelector('[data-copy-email]')?.addEventListener('click', async (e) => {
-        await navigator.clipboard.writeText('contact@metaspecdaily.com');
-        e.currentTarget.textContent = '이메일 주소가 복사되었습니다';
-      });
-    </script>
-    <p>공식 문의 이메일: <a href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a></p>
 </BaseLayout>
