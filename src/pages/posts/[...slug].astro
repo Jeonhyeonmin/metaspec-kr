@@ -25,6 +25,9 @@ const formattedDate = new Intl.DateTimeFormat('ko-KR', {
 const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 600));
 const steamMatch = post.id.match(/^review-(\d+)$/);
 const heroImage = steamMatch
+  ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${steamMatch[1]}/library_hero.jpg`
+  : null;
+const heroFallback = steamMatch
   ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${steamMatch[1]}/header.jpg`
   : null;
 ---
@@ -41,42 +44,43 @@ const heroImage = steamMatch
       {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
     </div>
 
-    <h1 class="mt-5 text-4xl font-extrabold leading-[1.15] tracking-[-0.035em] text-ink dark:text-white sm:text-5xl sm:leading-[1.12]">
+    <h1 class="mt-5 text-3xl font-black leading-[1.15] tracking-[-0.02em] text-ink dark:text-white sm:text-5xl">
       {post.data.title}
     </h1>
-    <p class="mt-6 text-lg leading-relaxed text-slate-600 dark:text-slate-400 sm:text-xl sm:leading-relaxed">
+    <p class="mt-6 text-lg leading-relaxed text-neutral-600 dark:text-[#949494] sm:text-xl sm:leading-relaxed">
       {post.data.description}
     </p>
 
-    <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 py-4 font-mono text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-      <span class="font-bold uppercase tracking-[0.12em] text-ink dark:text-slate-100">
+    <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-y-2 border-[#131313] py-4 font-mono text-xs font-bold uppercase tracking-[0.12em] text-neutral-500 dark:border-white dark:text-[#949494]">
+      <span class="font-bold uppercase tracking-[0.12em] text-ink dark:text-white">
         {post.data.gameTitle}
       </span>
       <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
       <span>읽는 시간 약 {readingMinutes}분</span>
       {post.data.tags.length > 0 && (
-        <span class="text-slate-400">{post.data.tags.map((tag) => `#${tag}`).join(' ')}</span>
+        <span class="text-neutral-400">{post.data.tags.map((tag) => `#${tag}`).join(' ')}</span>
       )}
     </div>
 
     {heroImage && (
-      <figure class="mt-10 aspect-video overflow-hidden bg-slate-100 dark:bg-surface">
+      <figure class="mt-10 aspect-video overflow-hidden rounded-none border border-neutral-900/15 bg-[#131313] shadow-none dark:border-white/15">
         <img
           src={heroImage}
           alt={post.data.gameTitle}
           loading="eager"
-          class="h-full w-full object-cover"
-          onerror="this.parentElement.remove()"
+          class="h-full w-full rounded-none object-cover shadow-none"
+          data-fallback={heroFallback}
+          onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.remove()}"
         />
       </figure>
     )}
 
-    <div class="prose prose-slate prose-lg mt-10 max-w-none dark:prose-invert">
+    <div class="prose prose-neutral prose-lg mt-10 max-w-none dark:prose-invert">
       <Content />
     </div>
 
     <a
-      class="mt-16 inline-flex border-t border-slate-200 pt-6 text-sm font-bold text-ink transition-colors hover:text-cobalt dark:border-slate-800 dark:text-slate-100 dark:hover:text-skyaccent"
+      class="mt-16 inline-flex border-t border-neutral-900/15 pt-6 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:text-[#5200FF] dark:border-white/15 dark:text-white dark:hover:text-[#3CFFD0]"
       href="/"
     >
       ← 기사 목록으로 돌아가기
