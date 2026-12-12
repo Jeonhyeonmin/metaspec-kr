@@ -147,6 +147,18 @@ def search_steam_app(game_title_en: str) -> Optional[tuple[int, str]]:
         "https://shared.akamai.steamstatic.com/store_item_assets/"
         f"steam/apps/{app_id}/header.jpg"
     )
+    # 신규 앱은 고정 경로 이미지가 없어 해시 경로만 있는 경우가 있다.
+    try:
+        request = urllib.request.Request(
+            cover, method="HEAD", headers={"User-Agent": USER_AGENT}
+        )
+        with urllib.request.urlopen(request, timeout=15) as response:
+            if response.status != 200:
+                raise OSError(response.status)
+    except Exception:
+        tiny = (items[0].get("tiny_image") or "").split("?")[0]
+        if tiny:
+            cover = tiny
     return app_id, cover
 
 
