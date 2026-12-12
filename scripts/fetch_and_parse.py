@@ -27,6 +27,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal, Optional
 
+import feedparser
+from bs4 import BeautifulSoup
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
@@ -46,8 +48,15 @@ STEAM_REVIEWS_API = (
 )
 STEAM_DETAILS_API = (
     "https://store.steampowered.com/api/appdetails"
-    "?appids={appid}&cc=KR&l=koreana"
+    "?appids={appid}&cc=kr&l=korean"
 )
+EXTERNAL_RSS_FEEDS = (
+    ("PC Gamer", "https://www.pcgamer.com/rss/"),
+    ("Rock Paper Shotgun", "https://www.rockpapershotgun.com/feed"),
+    ("Gematsu", "https://www.gematsu.com/feed"),
+)
+MAX_NEWS_PER_RUN = 3
+MAX_REVIEWS_PER_RUN = 2
 # gemini-2.5-flash는 신규 사용자에게 더 이상 제공되지 않아 후속 모델을 쓴다.
 # 기본 모델이 수요 급증(503)이면 재시도 후 대체 모델로 한 번 더 시도한다.
 GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
@@ -187,6 +196,36 @@ def fetch_steam_news() -> list[dict]:
     return items
 
 
+def fetch_external_news() -> list[dict]:
+    """해외 주요 게임 웹진 RSS에서 최신 항목을 수집한다."""
+    items: list[dict] = []
+    for source, url in EXTERNAL_RSS_FEEDS:
+        try:
+            parsed = feedparser.parse(url, agent=USER_AGENT)
+        except Exception as exc:
+            log(f"{source} RSS 수집 실패(계속 진행): {exc}")
+            continue
+        for entry in parsed.entries[:10]:
+            link = (entry.get("link") or "").strip()
+            title = strip_html(entry.get("title", ""))
+            if not link or not title:
+                continue
+            identity = entry.get("id") or link
+            items.append(
+                {
+                    "id": hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16],
+                    "title": title,
+                    "link": link,
+                    "description": strip_html(
+                        entry.get("summary") or entry.get("description", "")
+                    )[:2000],
+                    "pub_date": entry.get("published", ""),
+                    "source": source,
+                }
+            )
+    return items
+
+
 def fetch_featured_games() -> list[dict]:
     payload = fetch_json(STEAM_FEATURED_API)
     preferred_keys = (
@@ -253,6 +292,111 @@ def fetch_game_details(app_id: int) -> dict:
     except Exception as exc:  # 상점 상세 정보는 보조 자료다.
         log(f"앱 {app_id} 상세 정보 조회 실패(계속 진행): {exc}")
         return {}
+
+
+def parse_pc_requirements(html_text: str) -> dict[str, str]:
+    """스팀 사양 HTML의 <li> 항목을 라벨: 값 딕셔너리로 구조화한다."""
+    result: dict[str, str] = {}
+    if not html_text:
+        return result
+    soup = BeautifulSoup(html_text, "html.parser")
+    for li in soup.find_all("li"):
+        text = re.sub(r"\s+", " ", li.get_text(" ", strip=True)).strip()
+        if ":" in text:
+            label, value = text.split(":", 1)
+            result[label.strip()] = value.strip()
+        elif text:
+            result.setdefault("기타", text)
+    if not result:
+        text = strip_html(html_text)
+        if text:
+            result["기타"] = text
+    return result
+
+
+def fetch_steam_app_details(appid: int) -> dict:
+    """한국 스토어 가격·할인율과 공식 PC 사양을 수집한다. 실패 시 빈 딕셔너리."""
+    time.sleep(1.2)  # API 레이트 리밋 방지
+    url = (
+        "https://store.steampowered.com/api/appdetails"
+        f"?appids={appid}&cc=kr&l=korean"
+    )
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        entry = payload.get(str(appid), {})
+        if not entry.get("success"):
+            return {}
+        data = entry.get("data", {})
+
+        if data.get("is_free"):
+            price_text = "무료 플레이 (Free to Play)"
+        elif data.get("price_overview"):
+            overview = data["price_overview"]
+            final = overview.get("final_formatted", "")
+            initial = overview.get("initial_formatted", "")
+            discount = overview.get("discount_percent") or 0
+            if discount > 0 and initial:
+                price_text = f"{final} (정가 {initial} / -{discount}% 할인)"
+            else:
+                price_text = final or "출시 예정 / 가격 미정"
+        else:
+            price_text = "출시 예정 / 가격 미정"
+
+        requirements = data.get("pc_requirements") or {}
+        return {
+            "price_text": price_text,
+            "is_free": bool(data.get("is_free")),
+            "price_overview": data.get("price_overview"),
+            "minimum": parse_pc_requirements(requirements.get("minimum", "")),
+            "recommended": parse_pc_requirements(
+                requirements.get("recommended", "")
+            ),
+        }
+    except Exception as exc:
+        log(f"앱 {appid} 한국 가격·사양 조회 실패(계속 진행): {exc}")
+        return {}
+
+
+SPEC_ROWS = (
+    ("운영체제", ("운영체제", "운영 체제", "OS", "Operating System")),
+    ("프로세서 (CPU)", ("프로세서", "Processor", "CPU")),
+    ("메모리 (RAM)", ("메모리", "Memory", "RAM")),
+    ("그래픽 (GPU)", ("그래픽", "Graphics", "GPU", "Video Card")),
+    ("DirectX", ("DirectX",)),
+    ("저장공간", ("저장공간", "저장 공간", "Storage", "Hard Drive", "여유 공간")),
+)
+
+
+def _spec_value(requirements: dict[str, str], labels: tuple[str, ...]) -> str:
+    for label in labels:
+        for key, value in requirements.items():
+            if label.lower() in key.lower():
+                return value.replace("|", "/")
+    return "-"
+
+
+def build_spec_section(details: dict) -> str:
+    """한국 가격과 공식 PC 사양 비교표 마크다운 섹션을 만든다."""
+    price_text = details.get("price_text") or "출시 예정 / 가격 미정"
+    minimum = details.get("minimum") or {}
+    recommended = details.get("recommended") or {}
+    lines = [
+        "## 한국 스토어 가격 및 공식 PC 시스템 요구 사양",
+        "",
+        f"현재 한국 스토어 가격: **{price_text}**",
+        "",
+        "| 구분 | 최소 사양 (Minimum) | 권장 사양 (Recommended) |",
+        "|---|---|---|",
+    ]
+    for title, labels in SPEC_ROWS:
+        min_value = _spec_value(minimum, labels)
+        rec_value = _spec_value(recommended, labels)
+        if rec_value == "-":
+            rec_value = "공식 권장 사양 미표기 (최소 사양 기준 쾌적)"
+        lines.append(f"| {title} | {min_value} | {rec_value} |")
+    return "\n".join(lines)
 
 
 def fetch_reviews(app_id: int) -> dict:
@@ -421,7 +565,7 @@ def common_rules() -> str:
 def create_news_articles(
     client: genai.Client, processed: dict, candidates: list[dict]
 ) -> int:
-    candidates = candidates[:2]
+    candidates = candidates[:MAX_NEWS_PER_RUN]
     if not candidates:
         log("작업 A: 새 Steam 뉴스가 없습니다.")
         return 0
@@ -430,7 +574,9 @@ def create_news_articles(
     for item in candidates:
         prompt = f"""
 너는 전 장르 게임 트렌드·데이터 분석 웹진 '메타스펙(MetaSpec)'의 기자다.
-아래 Steam 공식 추천 뉴스 원자료를 바탕으로 한국어 게이머용 분석 기사를 작성하라.
+아래 뉴스 원자료(출처: {item.get('source', 'Steam')})를 바탕으로 한국어 게이머용 분석 기사를 작성하라.
+외신 원문을 직역하거나 문장을 그대로 옮기지 말고, 핵심 팩트·발표 수치·업계 맥락만
+추출해 메타스펙 고유의 한국어 분석 기사로 새로 작성하라.
 
 category는 반드시 "게임 소식"으로 지정하라.
 spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, 없으면 null로 둬라.
@@ -447,6 +593,8 @@ game_title_en에는 기사 속 핵심 게임의 공식 영문 타이틀을 적�
 설명: {item['description']}
 """.strip()
         try:
+            if created:
+                time.sleep(2)  # Gemini 무료 티어 RPM 보호
             article = generate_article(client, prompt)
         except Exception as exc:
             # 한 건이 실패해도 이미 만든 기사와 다음 작업은 살린다.
@@ -470,7 +618,7 @@ game_title_en에는 기사 속 핵심 게임의 공식 영문 타이틀을 적�
     return created
 
 
-def create_review_article(
+def create_review_articles(
     client: genai.Client, processed: dict, candidates: list[dict]
 ) -> int:
     if not candidates:
@@ -504,12 +652,14 @@ def create_review_article(
         return 0
 
     details = fetch_game_details(app_id)
+    kr_details = fetch_steam_app_details(app_id)
     positive_rate = review_data["positive_rate_percent"]
     spec_score = f"긍정률 {positive_rate}%" if positive_rate is not None else None
 
     source = {
         "featured": game,
         "store_details": details,
+        "kr_price_and_specs": kr_details,
         "review_summary": {
             key: value for key, value in review_data.items() if key != "reviews"
         },
@@ -529,6 +679,10 @@ spec_metrics에는 실제 유저 리뷰 원문을 근거로 다음 4가지 한�
 - playtime_value: 평균 플레이타임 및 가격 대비 가치 (예: "약 30시간 · 가성비 우수")
 - target_player: 가장 만족할 핵심 유저 유형 1줄 요약 (예: "전술 빌드를 선호하는 턴제 전략 팬")
 원자료에 근거가 없는 수치는 지어내지 말고 리뷰 경향으로 표현하라.
+optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사양과
+한국 원화 가격(price_text)과 모순되지 않게 작성하라.
+본문에는 '## 한국 스토어 가격 및 공식 PC 시스템 요구 사양' 섹션을 직접 쓰지 마라.
+해당 표는 시스템이 총평 직전에 자동으로 삽입한다.
 
 본문에는 반드시 다음 구성을 포함하라.
 1. 게임 핵심 스펙 요약
@@ -546,8 +700,19 @@ spec_metrics에는 실제 유저 리뷰 원문을 근거로 다음 4가지 한�
 {json.dumps(source, ensure_ascii=False, indent=2)}
 """.strip()
 
+    time.sleep(2)  # Gemini 무료 티어 RPM 보호
     article = generate_article(client, prompt)
     article.category = "게임 리뷰"
+    if kr_details:
+        spec_section = build_spec_section(kr_details)
+        body = normalize_body(article.body_markdown)
+        # 총평 섹션 직전에 사양표를 삽입하고, 없으면 본문 끝에 붙인다.
+        marker = re.search(r"^##\s*.*총평.*$", body, flags=re.MULTILINE)
+        if marker:
+            body = body[: marker.start()] + spec_section + "\n\n" + body[marker.start() :]
+        else:
+            body = body + "\n\n" + spec_section
+        article.body_markdown = body
     article.game_title = game["name"]
     article.spec_score = spec_score
     article.game_title_en = game["name"]
@@ -608,9 +773,19 @@ def main() -> int:
     # 진행할 수 있다. 각 작업은 독립적으로 실패를 기록한다.
     try:
         known_ids = set(processed["news_ids"])
-        news_candidates = [
+        # 스팀과 외신을 번갈아 섞어 한쪽 소스만 발행되지 않게 한다.
+        steam_items = [
             item for item in fetch_steam_news() if item["id"] not in known_ids
         ]
+        external_items = [
+            item for item in fetch_external_news() if item["id"] not in known_ids
+        ]
+        news_candidates = []
+        for index in range(max(len(steam_items), len(external_items))):
+            if index < len(external_items):
+                news_candidates.append(external_items[index])
+            if index < len(steam_items):
+                news_candidates.append(steam_items[index])
         if news_candidates:
             created += create_news_articles(
                 get_client(), processed, news_candidates
@@ -626,8 +801,16 @@ def main() -> int:
         game_candidates = [
             game for game in fetch_featured_games() if game["appid"] not in reviewed
         ]
-        if game_candidates:
-            created += create_review_article(
+        for _ in range(MAX_REVIEWS_PER_RUN):
+            reviewed = set(processed["reviewed_app_ids"])
+            game_candidates = [
+                game
+                for game in fetch_featured_games()
+                if game["appid"] not in reviewed
+            ]
+            if not game_candidates:
+                break
+            created += create_review_articles(
                 get_client(), processed, game_candidates
             )
         else:
