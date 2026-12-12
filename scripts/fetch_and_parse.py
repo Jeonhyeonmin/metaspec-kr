@@ -147,6 +147,16 @@ def search_steam_app(game_title_en: str) -> Optional[tuple[int, str]]:
         "https://shared.akamai.steamstatic.com/store_item_assets/"
         f"steam/apps/{app_id}/header.jpg"
     )
+    # appdetails의 header_image(해시 경로 포함)가 가장 정확하다.
+    try:
+        details = fetch_json(STEAM_DETAILS_API.format(appid=app_id))
+        header_image = (
+            details.get(str(app_id), {}).get("data", {}).get("header_image") or ""
+        ).split("?")[0]
+        if header_image:
+            return app_id, header_image
+    except Exception:
+        pass
     # 신규 앱은 고정 경로 이미지가 없어 해시 경로만 있는 경우가 있다.
     try:
         request = urllib.request.Request(
