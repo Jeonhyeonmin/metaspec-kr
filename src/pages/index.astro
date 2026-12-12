@@ -1,0 +1,117 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const categories = ['전체', '게임 소식', '게임 리뷰', '할인·트렌드'] as const;
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('ko-KR', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'UTC',
+  }).format(date);
+---
+
+<BaseLayout
+  title="메타스펙 (MetaSpec) | 전 장르 게임 트렌드·데이터 분석 웹진"
+  description="PC·콘솔·인디 전 장르의 게임 트렌드와 실제 유저 평가, 시스템 요구 사양과 프레임 안정성을 데이터로 분석합니다."
+>
+  <section class="control-bar" aria-label="기사 필터">
+    <div class="filter-group" role="group" aria-label="카테고리 필터">
+      {categories.map((category, index) => (
+        <button
+          class="filter-button"
+          type="button"
+          data-category={category}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+        >
+          {category}
+        </button>
+      ))}
+    </div>
+    <div class="search-box">
+      <label for="article-search">기사 검색</label>
+      <input
+        id="article-search"
+        type="search"
+        placeholder="제목 · 게임명 · 태그 검색"
+        autocomplete="off"
+      />
+    </div>
+  </section>
+
+  <p class="feed-meta">
+    <span><strong id="result-count">{posts.length}</strong>개의 기사</span>
+    <span>최신순</span>
+  </p>
+
+  <section class="card-grid" id="article-grid" aria-label="기사 목록">
+    {posts.map((post) => (
+      <article
+        class="article-card"
+        data-category={post.data.category}
+        data-search={`${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR')}
+      >
+        <div class="card-topline">
+          <span class="badge">{post.data.category}</span>
+          {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
+          <time class="card-date" datetime={post.data.pubDate.toISOString()}>
+            {formatDate(post.data.pubDate)}
+          </time>
+        </div>
+        <h2><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+        <p class="game-title">{post.data.gameTitle}</p>
+        <p class="card-description">{post.data.description}</p>
+        <div class="tag-list" aria-label="태그">
+          {post.data.tags.map((tag) => <span class="tag">#{tag}</span>)}
+        </div>
+        <a class="read-more" href={`/posts/${post.id}/`}>기사 읽기 →</a>
+      </article>
+    ))}
+  </section>
+
+  <div class="empty-state" id="empty-state">
+    조건에 맞는 기사가 없습니다. 검색어나 카테고리를 바꿔 보세요.
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-button'));
+    const searchInput = document.querySelector<HTMLInputElement>('#article-search');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.article-card'));
+    const resultCount = document.querySelector<HTMLElement>('#result-count');
+    const emptyState = document.querySelector<HTMLElement>('#empty-state');
+    let activeCategory = '전체';
+
+    const applyFilter = () => {
+      const query = (searchInput?.value ?? '').trim().toLocaleLowerCase('ko-KR');
+      let visible = 0;
+
+      for (const card of cards) {
+        const categoryMatches =
+          activeCategory === '전체' || card.dataset.category === activeCategory;
+        const searchMatches = !query || (card.dataset.search ?? '').includes(query);
+        const show = categoryMatches && searchMatches;
+        card.hidden = !show;
+        if (show) visible += 1;
+      }
+
+      if (resultCount) resultCount.textContent = String(visible);
+      emptyState?.classList.toggle('visible', visible === 0);
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        activeCategory = button.dataset.category ?? '전체';
+        for (const item of buttons) {
+          item.setAttribute('aria-pressed', String(item === button));
+        }
+        applyFilter();
+      });
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+  </script>
+</BaseLayout>
