@@ -1,0 +1,10 @@
+{
+  "name": "MetaSpec Daily",
+  "url": "https://metaspecdaily.com",
+  "description": "스팀 공개 데이터 기반 정량 게임 분석 웹진",
+  "resources": [
+    { "type": "rss", "url": "https://metaspecdaily.com/rss.xml" },
+    { "type": "llms", "url": "https://metaspecdaily.com/llms.txt" },
+    { "type": "sitemap", "url": "https://metaspecdaily.com/sitemap-index.xml" }
+  ]
+}
