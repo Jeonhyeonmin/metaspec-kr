@@ -12,6 +12,16 @@ const posts = defineCollection({
     gameTitle: z.string(),
     specScore: z.string().optional(),
     tags: z.array(z.string()),
+    appId: z.number().optional(),
+    coverImage: z.string().optional(),
+    specMetrics: z
+      .object({
+        approvalRate: z.string(),
+        optimizationTier: z.string(),
+        playtimeValue: z.string(),
+        targetPlayer: z.string(),
+      })
+      .optional(),
   }),
 });
 
