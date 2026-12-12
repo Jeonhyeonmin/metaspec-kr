@@ -133,7 +133,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
   <section class="pb-2 pt-10" aria-label="기사 목록 안내">
     <h2 id="list-heading" class="border-t-2 border-[var(--text-primary)] pt-4 text-xl font-extrabold tracking-[-0.02em]">최신 기사</h2>
     <div class="mt-5 flex items-center justify-between gap-4">
-      <p class="text-sm text-[var(--text-secondary)]"><strong id="result-count" class="text-[var(--text-primary)]">{posts.length - heroIds.size}</strong>개 기사</p>
+      <p class="text-sm text-[var(--text-secondary)]"><strong id="result-count" data-total={posts.length} class="text-[var(--text-primary)]">{posts.length - heroIds.size}</strong>개 기사</p>
       <label class="sr-only" for="article-search">기사 검색</label>
       <input id="article-search" type="search" placeholder="검색" autocomplete="off"
         class="h-9 w-36 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] sm:hidden" />
@@ -210,7 +210,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
         card.style.display = show ? '' : 'none';
         if (show) visible += 1;
       }
-      if (resultCount) resultCount.textContent = String(visible);
+      if (resultCount) resultCount.textContent = String(!query && activeCategory === 전체' ? Number(resultCount.dataset.total ?? visible) : visible);
       const heading = document.querySelector('#list-heading');
       if (heading) heading.textContent = query ? '검색 결과' : activeCategory === '전체' ? '최신 기사' : activeCategory;
       emptyState?.classList.toggle('hidden', visible !== 0);
