@@ -1,0 +1,52 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="AI Agents" active="agents">
+<div class="admin-head"><div><h1>AI Editorial Agents</h1><p>Research → Planning → Writing → Fact-check → Editing, 개별 실행과 전체 파이프라인</p></div></div>
+<div id="agents"><p class="empty">불러오는 중…</p></div>
+<script is:inline>
+const A = window.MSAdmin;
+let agents = [];
+async function load() {
+  const el = document.getElementById("agents");
+  try {
+    const d = await A.api("/api/admin/agents");
+    agents = d.agents;
+    el.innerHTML =
+      (d.aiConfigured ? "" : "<div class=\"notice\">GEMINI_API_KEY가 설정되지 않았습니다. mock 개별 테스트는 가능하고, 실제 실행은 키 설정 후 가능합니다.</div>") +
+      (d.editorialDbBound ? "" : "<div class=\"notice\">EDITORIAL_DB가 바인딩되지 않아 실행 기록이 저장되지 않습니다.</div>") +
+      "<div class=\"grid two\" style=\"align-items:start\"><section class=\"card\"><h2>개별 에이전트 테스트</h2>" +
+      "<div class=\"field\"><label>에이전트</label><select id=\"agent\">" + agents.map((a) => "<option value=\"" + a.name + "\">" + a.label + " (" + a.promptVersion + ")</option>").join("") + "</select></div>" +
+      "<p class=\"meta\" id=\"agent-desc\"></p>" +
+      "<div class=\"row\"><div class=\"field\" style=\"flex:1\"><label>후보 id</label><input id=\"candidate-id\" type=\"number\" /></div><div class=\"field\" style=\"flex:1\"><label>기사 id</label><input id=\"article-id\" type=\"number\" /></div></div>" +
+      "<div class=\"field\"><label>입력 JSON</label><textarea id=\"input\" style=\"font-family:var(--font-mono);font-size:12px\"> { \"topic\": \"테스트 주제\" }</textarea></div>" +
+      "<label class=\"check\"><input type=\"checkbox\" id=\"mock\" checked /> mock 실행 (AI 호출 없이 스키마 검증)</label>" +
+      "<label class=\"check\"><input type=\"checkbox\" id=\"dry\" /> dry-run (DB 부수효과 없음)</label>" +
+      "<div class=\"row\" style=\"margin-top:12px\"><button class=\"btn primary\" id=\"run-one\" type=\"button\">개별 실행</button><button class=\"btn\" id=\"run-pipeline\" type=\"button\">전체 파이프라인 실행</button></div>" +
+      "<h2 style=\"margin-top:20px\">결과</h2><pre id=\"result\" class=\"prose\" style=\"font-size:12px;overflow:auto\">아직 실행하지 않았습니다.</pre></section>" +
+      "<div class=\"grid\"><section class=\"card\"><h2>에이전트와 스키마</h2><div class=\"list\">" + agents.map((a) => "<div class=\"list-item\"><strong>" + a.label + "</strong> <span class=\"badge\">" + a.promptVersion + "</span> <span class=\"badge\">" + a.schemaVersion + "</span><div class=\"meta\">" + A.esc(a.description) + "</div><details><summary class=\"meta\">출력 JSON 스키마</summary><pre style=\"font-size:11px;overflow:auto\">" + A.esc(JSON.stringify(a.outputSchema, null, 2)) + "</pre></details></div>").join("") + "</div></section>" +
+      "<section class=\"card\"><h2>프롬프트 버전 기록</h2><div class=\"list\">" + (d.promptVersions.map((v) => "<div class=\"list-item\">" + A.esc(v.agent_name) + " <span class=\"badge\">" + A.esc(v.prompt_version) + "</span><div class=\"meta\">" + A.esc(v.schema_version) + " · " + A.esc(String(v.prompt_hash).slice(0, 12)) + " · " + A.fmtDate(v.created_at) + "</div></div>").join("") || "<p class=\"empty\">아직 기록이 없습니다. 첫 실행 시 기록됩니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>최근 실행</h2><div class=\"list\">" + (d.runs.map((r) => "<div class=\"list-item\"><strong>" + A.esc(r.agent_name) + "</strong> " + A.badge(r.status) + "<div class=\"meta\">" + A.esc(r.run_type) + " · " + A.esc(r.model || "-") + " · " + A.esc(r.prompt_version || "-") + " · " + A.fmtDate(r.started_at) + (r.error_message ? " · " + A.esc(r.error_message) : "") + "</div></div>").join("") || "<p class=\"empty\">실행 기록이 없습니다.</p>") + "</div></section></div></div>";
+    const select = document.getElementById("agent");
+    const describe = () => { const a = agents.find((x) => x.name === select.value); document.getElementById("agent-desc").textContent = a ? a.description : ""; };
+    select.addEventListener("change", describe); describe();
+    document.getElementById("run-one").addEventListener("click", () => run(false));
+    document.getElementById("run-pipeline").addEventListener("click", () => run(true));
+  } catch (err) { el.innerHTML = A.setupNotice(err); }
+}
+async function run(pipeline) {
+  const resultEl = document.getElementById("result");
+  let input = {};
+  try { input = JSON.parse(document.getElementById("input").value || "{}"); } catch (e) { A.toast("입력 JSON이 올바르지 않습니다."); return; }
+  const body = { candidateId: Number(document.getElementById("candidate-id").value) || undefined, articleId: Number(document.getElementById("article-id").value) || undefined, input, mock: document.getElementById("mock").checked, dryRun: document.getElementById("dry").checked };
+  resultEl.textContent = "실행 중…";
+  try {
+    const path = pipeline ? "/api/admin/agents" : "/api/admin/agents/" + document.getElementById("agent").value;
+    const d = await A.api(path, { method: "POST", body: pipeline ? { ...body, action: "pipeline" } : body });
+    resultEl.textContent = JSON.stringify(d, null, 2);
+    A.toast("실행 완료");
+  } catch (err) { resultEl.textContent = err.message; A.toast(err.message); }
+}
+A.ready.then(load).catch(() => {});
+</script>
+</AdminLayout>
