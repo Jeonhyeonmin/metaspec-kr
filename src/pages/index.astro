@@ -9,8 +9,8 @@ const categoryLabel = (category: string) => RUMOR_CATEGORIES.includes(category) 
 const steamImages = (post: CollectionEntry<'posts'>) => {
   const appId = post.data.appId ?? Number(post.data.coverImage?.match(/apps\/(\d+)\//)?.[1] ?? 0);
   if (post.data.coverImage) {
-    const hero = post.data.coverImage.replace('library_hero.jpg', 'header.jpg');
-    return { hero, header: hero.replace('header.jpg', 'capsule_616x353.jpg') };
+    const hero = post.data.coverImage;
+    return { hero, header: hero.replace('library_hero.jpg', 'header.jpg') };
   }
   if (appId) {
     const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}`;
@@ -27,10 +27,10 @@ const topStories = posts.filter((post) => post.id !== feature?.id && post.data.c
 const featured = withImage.filter((post) => post.id !== feature?.id && !topStories.some((t) => t.id === post.id)).slice(0, 3);
 const heroIds = new Set([feature?.id, ...topStories.map((p) => p.id), ...featured.map((p) => p.id)]);
 const searchText = (post: CollectionEntry<'posts'>) => `${post.data.title} ${post.data.gameTitle ?? ''} ${post.data.tags.join(' ')} ${post.data.leaker_name ?? ''} ${post.data.claim_summary ?? ''}`.toLowerCase();
-const kicker = 'text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]';
-const meta = 'text-[13px] tabular-nums text-[var(--text-muted)]';
+const kicker = 'text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent-primary)]';
+const meta = 'text-[13px] tabular-nums text-[var(--text-secondary)]';
 const scoreBadge = 'rounded-[2px] border border-[var(--border-hairline)] px-2 py-0.5 text-[12px] font-bold tabular-nums';
-const headline = 'font-[family-name:var(--font-display)] font-bold leading-[1.15] tracking-[-0.01em]';
+const headline = 'font-bold leading-[1.15] tracking-[-0.01em]';
 ---
 
 
@@ -47,7 +47,7 @@ const headline = 'font-[family-name:var(--font-display)] font-bold leading-[1.15
             {feature.data.specScore && <span class={scoreBadge}>{feature.data.specScore}</span>}
             {isRumorPost(feature.data) && <span class="badge rumor-badge">{rumorBadgeLabel(feature.data)}</span>}
           </div>
-          {featureImages && <a href={`/posts/${feature.id}/`} class="mt-7 block"><img src={featureImages.hero} alt={feature.data.title} class="aspect-[16/9] w-full object-cover" loading="eager" /></a>}
+          {featureImages && <a href={`/posts/${feature.id}/`} class="mt-7 block"><img src={featureImages.hero} data-fallback={featureImages.header} onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){var f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else{this.parentElement.style.display='none';}" alt={feature.data.title} class="aspect-[16/9] w-full object-cover" loading="eager" /></a>}
         </article>
       )}
       <div class="flex flex-col gap-8">
@@ -68,7 +68,7 @@ const headline = 'font-[family-name:var(--font-display)] font-bold leading-[1.15
       const images = steamImages(post);
       return (
         <article>
-          {images && <a href={`/posts/${post.id}/`}><img src={images.header} alt={post.data.title} class="aspect-[16/9] w-full object-cover" loading="lazy" /></a>}
+          {images && <a href={`/posts/${post.id}/`}><img src={images.hero} data-fallback={images.header} onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){var f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else{this.parentElement.style.display='none';}" alt={post.data.title} class="aspect-[16/9] w-full object-cover" loading="lazy" /></a>}
           <p class={`${kicker} mt-4`}>{categoryLabel(post.data.category)}</p>
           <h2 class={`${headline} mt-2 text-[20px]`}><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
           <time class={`${meta} mt-2 block`} datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
@@ -96,8 +96,8 @@ const headline = 'font-[family-name:var(--font-display)] font-bold leading-[1.15
     {posts.map((post) => {
       const images = steamImages(post);
       return (
-        <article class="article-card grid gap-5 py-7 sm:grid-cols-[220px_minmax(0,1fr)]" data-category={categoryLabel(post.data.category)} data-rumor={isRumorPost(post.data) ? rumorFilterKey(post.data) : undefined} data-search={searchText(post)} data-hero={heroIds.has(post.id) ? 'true' : undefined}>
-          {images ? <a href={`/posts/${post.id}/`}><img src={images.header} alt={post.data.title} class="aspect-[16/9] w-full object-cover" loading="lazy" /></a> : <div></div>}
+        <article class="article-card group flex gap-4 py-6 sm:gap-6 [&>div]:min-w-0 [&>div]:flex-1" data-category={categoryLabel(post.data.category)} data-rumor={isRumorPost(post.data) ? rumorFilterKey(post.data) : undefined} data-search={searchText(post)} data-hero={heroIds.has(post.id) ? 'true' : undefined}>
+          {images ? <a href={`/posts/${post.id}/`} class="order-2 w-28 shrink-0 self-start overflow-hidden rounded-lg sm:w-[200px]"><img src={images.hero} data-fallback={images.header} onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){var f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else{this.parentElement.style.display='none';}" alt={post.data.title} class="aspect-[16/9] w-full object-cover" loading="lazy" /></a> : <div></div>}
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span class={kicker}>{categoryLabel(post.data.category)}</span>
@@ -113,7 +113,7 @@ const headline = 'font-[family-name:var(--font-display)] font-bold leading-[1.15
         </article>
       );
     })}
-    <p id="empty-state" class="hidden py-16 text-center text-[var(--text-muted)]">조건에 맞는 기사가 없습니다.</p>
+    <p id="empty-state" class="hidden py-16 text-center text-[var(--text-secondary)]">조건에 맞는 기사가 없습니다.</p>
   </section>
 
   <script is:inline>
@@ -133,7 +133,7 @@ const headline = 'font-[family-name:var(--font-display)] font-bold leading-[1.15
       for (const link of categoryLinks) {
         const active = link.dataset.categoryLink === activeCategory;
         link.setAttribute('aria-current', active ? 'page' : 'false');
-        link.className = active ? 'nav-link nav-link-active' : 'nav-link';
+        link.className = active ? 'category-link shrink-0 border-b-2 border-[var(--accent-primary)] pb-3 pt-1 text-sm font-bold text-[var(--text-primary)] transition' : 'category-link shrink-0 border-b-2 border-transparent pb-3 pt-1 text-sm font-bold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]';
       }
     };
     const applyFilter = () => {
