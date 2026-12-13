@@ -188,10 +188,10 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
       for (const link of categoryLinks) {
         const active = link.dataset.categoryLink === activeCategory;
         link.className =
-          'category-link shrink-0 border-b-2 pb-3 pt-1 text-sm font-medium tracking-[-0.01em] transition-colors ' +
+          'category-link shrink-0 py-2.5 text-sm font-medium tracking-[-0.01em] transition-colors ' +
           (active
-            ? 'border-[var(--accent-primary)] text-[var(--text-primary)]'
-            : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--accent-primary)]');
+            ? 'shadow-[inset_0_-2px_0_var(--accent-primary)] text-[var(--text-primary)]'
+            : 'text-[var(--text-secondary)] hover:text-[var(--accent-primary)]');
       }
     };
     const heroSection = document.querySelector<HTMLElement>('#hero-section');
