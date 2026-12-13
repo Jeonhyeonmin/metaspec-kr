@@ -64,7 +64,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     gap: 0.5rem;
   }
   .search-form input {
-    flex: 1;
+    flex: 1; min-width: 0;
     background: var(--bg-surface);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-card);
@@ -80,21 +80,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     display: grid;
     gap: 0.75rem;
   }
-  .search-result {
+  :global(.search-result) {
     background: var(--bg-surface);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-card);
     padding: 1rem 1.1rem;
   }
-  .search-result a {
+  :global(.search-result a) {
     color: var(--text-primary);
     font-weight: 700;
     text-decoration: none;
   }
-  .search-result a:hover {
+  :global(.search-result a:hover) {
     color: var(--accent-primary);
   }
-  .search-result p {
+  :global(.search-result p) {
     color: var(--text-secondary);
     margin-bottom: 0;
   }
