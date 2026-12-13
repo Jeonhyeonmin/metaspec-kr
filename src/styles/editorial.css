@@ -31,3 +31,7 @@ article[data-editorial-variant='review'] .prose table{border-top-width:2px;borde
 @media (max-width:640px){.editorial-layout__header{row-gap:var(--editorial-space-3);padding-bottom:var(--editorial-space-4);margin-bottom:var(--editorial-space-6)}.editorial-kicker::before{width:1.25rem}article[data-editorial-variant] .prose h2{padding-left:var(--editorial-space-2)}}
 @media (min-width:1024px){.editorial-layout--analysis .editorial-layout__body{max-width:var(--editorial-measure-wide)}.editorial-layout--trend .editorial-layout__body{max-width:var(--editorial-measure-wide)}}
 @media (prefers-reduced-motion:reduce){.article-card[data-editorial-variant]{transition:none}}
+
+/* Home list rows already use divide-y hairlines; use an inset accent bar
+   instead of a second top border so row rhythm is unchanged. */
+.article-card[data-editorial-variant] { border-top-width: 0; box-shadow: inset 3px 0 0 var(--editorial-accent); padding-left: var(--editorial-space-3); }
