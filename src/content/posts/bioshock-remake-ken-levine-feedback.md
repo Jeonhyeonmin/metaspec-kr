@@ -13,8 +13,8 @@ tags: ["바이오쇼크", "리메이크", "켄레빈", "게임소식", "PCGamer"
 
 개발 중인 바이오쇼크 리메이크(BioShock Remake)는 프로젝트 초기 단계에서 원작 크리에이터 켄 레빈(Ken Levine)에게 직접 질문을 던지는 것으로 방향을 잡았다. PC Gamer 보도에 따르면 개발진은 그에게 원작에서 더 잘 해내고 싶었거나 아쉬웠던 점이 무엇인지 물었고, 그 답이 프로젝트를 앞으로 나아가게 하는 핵심 동력이 됐다고 전했다.
 
-![리메이크 출발점으로 원작자 켄 레빈에게 아쉬웠던 점을 물었다는 〈바이오쇼크〉의 랩처.](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4029400/0cf6c046d0484f1648dfcc2a05edef9ddcaff213/ss_0cf6c046d0484f1648dfcc2a05edef9ddcaff213.1920x1080.jpg)
-*리메이크 출발점으로 원작자 켄 레빈에게 아쉬웠던 점을 물었다는 〈바이오쇼크〉의 랩처. 이미지 출처: Steam 공식 스토어*
+![초록빛 수중 도시 통로에서 붉게 빛나는 헬멧의 빅 대디가 돌바닥을 달려오는 〈바이오쇼크〉 장면.](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4029400/0cf6c046d0484f1648dfcc2a05edef9ddcaff213/ss_0cf6c046d0484f1648dfcc2a05edef9ddcaff213.1920x1080.jpg)
+*초록빛 수중 도시 통로에서 붉게 빛나는 헬멧의 빅 대디가 돌바닥을 달려오는 〈바이오쇼크〉 장면. 이미지 출처: Steam 공식 스토어*
 
 ## 원작자의 피드백이 갖는 의미
 
