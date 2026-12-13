@@ -5,7 +5,7 @@ updatedDate: 2026-12-13T17:15:00+09:00
 description: "카운터스트라이크 PGL 싱가포르 메이저 그랜드 파이널 대진이 나비와 퓨리아의 5판 3선승제로 확정되었다."
 category: "게임 소식"
 gameTitle: "카운터스트라이크 2"
-appId: 730
+# appId 제거: 커버는 대회 로고 사용
 coverImage: "https://upload.wikimedia.org/wikipedia/commons/9/92/PGL_Logo.svg"
 imageCredit: "출처: Wikimedia Commons (PGL 싱가포르 메이저 대회 로고)"
 tags: ["카운터스트라이크", "e스포츠", "메이저대회", "PGL싱가포르", "FPS"]
