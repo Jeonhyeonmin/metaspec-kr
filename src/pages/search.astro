@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="검색" description="MetaSpec 기사 검색 — 유출자별 루머 아카이브 포함">
+  <main class="search-page">
+    <h1>검색</h1>
+    <form class="search-form" method="get" action="/search/" role="search">
+      <input id="search-input" type="search" name="q" placeholder="유출자 이름 또는 키워드" aria-label="검색어" />
+      <button type="submit" class="badge">검색</button>
+    </form>
+    <p id="search-status" class="search-status"></p>
+    <ul id="search-results" class="search-results"></ul>
+  </main>
+</BaseLayout>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get('q')?.trim() ?? '';
+  const input = document.getElementById('search-input');
+  const status = document.getElementById('search-status');
+  const list = document.getElementById('search-results');
+  if (input instanceof HTMLInputElement) input.value = query;
+
+  async function runSearch() {
+    if (!query || !status || !list) return;
+    status.textContent = `“${query}” 검색 중…`;
+    try {
+      // Pagefind 인덱스는 빌드 후 /pagefind/ 에 생성된다 (package.json build 스크립트).
+      const pagefindUrl = '/pagefind/pagefind.js';
+      const pagefind = await import(/* @vite-ignore */ pagefindUrl);
+      await pagefind.init();
+      const search = await pagefind.search(query);
+      const results = await Promise.all(search.results.map((result) => result.data()));
+      status.textContent = results.length
+        ? `“${query}” 관련 기사 ${results.length}건`
+        : `“${query}” 관련 기사가 없습니다.`;
+      list.innerHTML = results
+        .map(
+          (result) => `
+            <li class="search-result">
+              <a href="${result.url}">${result.meta?.title ?? result.url}</a>
+              <p>${result.excerpt ?? ''}</p>
+            </li>`,
+        )
+        .join('');
+    } catch {
+      status.textContent = '검색 인덱스를 불러오지 못했습니다.';
+    }
+  }
+
+  runSearch();
+</script>
+
+<style>
+  .search-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+    color: var(--text-primary);
+  }
+  .search-form {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .search-form input {
+    flex: 1;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-card);
+    color: var(--text-primary);
+    padding: 0.65rem 0.85rem;
+  }
+  .search-status {
+    color: var(--text-secondary);
+  }
+  .search-results {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .search-result {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-card);
+    padding: 1rem 1.1rem;
+  }
+  .search-result a {
+    color: var(--text-primary);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .search-result a:hover {
+    color: var(--accent-primary);
+  }
+  .search-result p {
+    color: var(--text-secondary);
+    margin-bottom: 0;
+  }
+</style>
