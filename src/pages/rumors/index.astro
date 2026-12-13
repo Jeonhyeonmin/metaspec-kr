@@ -10,7 +10,7 @@ import {
   isRumorPost,
 } from '../../utils/rumor';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft && isRumorPost(data)))
+const posts = (await getCollection('posts', ({ data }) => isRumorPost(data)))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const countFor = (id: string) =>
   id === 'all' ? posts.length : posts.filter((post) => getRumorStatus(post.data) === id).length;
@@ -27,9 +27,9 @@ const jsonLd = {
 <BaseLayout
   title="유출 검증 | 메타스펙"
   description="게임 유출·루머 주장을 물증 확보, 검증 중, 신빙성 낮음, 공식 확정, 루머 판명으로 나눠 검증합니다."
-  jsonLd={jsonLd}
+  jsonLd={[jsonLd]}
 >
-  <main class="rumor-page mx-auto max-w-[1280px] px-4 sm:px-6">
+  <div class="rumor-page">
     <header class="rumor-hero">
       <p class="rumor-eyebrow">RUMOR CHECK</p>
       <h1 class="rumor-title">유출 검증</h1>
@@ -74,7 +74,7 @@ const jsonLd = {
     <p class="rumor-empty" data-rumor-empty hidden={posts.length > 0}>
       이 단계로 판정된 글이 아직 없습니다.
     </p>
-  </main>
+  </div>
 
   <script is:inline>
     (() => {
