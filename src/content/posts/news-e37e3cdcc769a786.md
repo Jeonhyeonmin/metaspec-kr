@@ -39,7 +39,9 @@ DC 코믹스 기반 대전 격투 게임 인저스티스의 세 번째 작품, �
 
 ## 남은 확인 지점
 
-[원문 소식 확인하기](https://store.steampowered.com/news/app/4266320/view/540994871897987081)
+다음 발표에서는 캐릭터 로스터와 스토리 모드 분량, 온라인 대전 방식이 어디까지 공개되는지를 먼저 확인해야 한다. 출시일과 플랫폼, 사양이 확정되기 전에는 전작 기준의 기대치를 그대로 적용하기 어렵다.
 
-![Injustice™ 3 공식 스크린샷 — [원문 소식](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/01eba184cbfaa1043f769638738ad7d2c78b2ac7/ss_01eba184cbfaa1043f769638738ad7d2c78b2ac7.1920x1080.jpg)
-*[원문 소식 대목과 함께 보는 Injustice™ 3의 장면이다. 이미지 출처: Steam 공식 스토어*
+![Injustice™ 3 공식 스크린샷 — 캐릭터 로스터와 스토리 모드 분량 확인](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/01eba184cbfaa1043f769638738ad7d2c78b2ac7/ss_01eba184cbfaa1043f769638738ad7d2c78b2ac7.1920x1080.jpg)
+*캐릭터 로스터와 스토리 모드 분량을 확인해야 한다는 대목과 함께 보는 Injustice™ 3의 장면이다. 이미지 출처: Steam 공식 스토어*
+
+[원문 소식 확인하기](https://store.steampowered.com/news/app/4266320/view/540994871897987081)
