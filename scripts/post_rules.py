@@ -84,3 +84,36 @@ def validate_markdown(text):
     if images and "출처" not in body and not field(fm, "imageCredit"):
         errors.append("이미지 출처 표기 없음")
     return errors
+
+
+def ensure_valid(text):
+    errors = validate_markdown(text)
+    if errors:
+        raise ValueError("프롬프트 규칙 위반으로 발행 차단: " + "; ".join(errors))
+    return text
+
+
+def validate_article(article):
+    tags = ", ".join(f'"{t}"' for t in getattr(article, "tags", []) or [])
+    fm = "\n".join([
+        f'title: "{article.title}"',
+        f'description: "{article.description}"',
+        f'category: "{article.category}"',
+        f"tags: [{tags}]",
+        'imageCredit: "출처: 수집기"',
+    ])
+    errors = validate_markdown(f"---\n{fm}\n---\n{article.body_markdown}")
+    # 이미지 장수는 수집기가 스팀 스크린샷으로 채우고, PC 성능 섹션은 자동 삽입된다.
+    return [e for e in errors if "본문 이미지" not in e and "PC 성능" not in e]
+
+
+def with_gate(generate_fn, client, prompt, attempts=3):
+    last = []
+    for attempt in range(attempts):
+        article = generate_fn(client, prompt)
+        last = validate_article(article)
+        if not last:
+            return article
+        print(f"규칙 위반 {len(last)}건, 재작성 재시도 {attempt + 1}/{attempts}: {last}")
+        prompt = prompt + "\n\n[재작성 지시] 이전 원고가 다음 규칙을 위반했다. 전부 고쳐 다시 써라: " + "; ".join(last)
+    raise ValueError("재작성 재시도 후에도 규칙 위반으로 발행하지 않음: " + "; ".join(last))
