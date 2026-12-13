@@ -1,0 +1,86 @@
+"""작성 프롬프트(docs/WRITING_PROMPT.md, docs/RUMOR_PROMPT.md) 규칙 검증 게이트.
+
+수집기는 발행 전에 이 모듈로 검증하고, 위반 시 재작성 재시도 후에도
+실패하면 발행하지 않는다. validate_posts.py도 같은 규칙을 사용한다.
+"""
+import re
+
+FORBIDDEN = ["가성비", "꿀잼", "갓겜", "존잼", "핵꿀잼", "레전드", "역대급", "미쳤다", "실화냐", "어그로", "클릭베이트"]
+RULES = {
+    "게임 리뷰": {"min_chars": 3000, "min_images": 7, "min_headings": 5},
+    "게임 소식": {"min_chars": 500, "min_images": 4, "min_headings": 2},
+    "트렌드": {"min_chars": 2000, "min_images": 4, "min_headings": 4},
+    "유출 검증": {"min_chars": 1200, "min_images": 2, "min_headings": 3},
+    "rumor": {"min_chars": 1200, "min_images": 2, "min_headings": 3},
+    "루머 & 유출 검증": {"min_chars": 1200, "min_images": 2, "min_headings": 3},
+    "rumor-radar": {"min_chars": 1200, "min_images": 2, "min_headings": 3},
+}
+REVIEW_SECTIONS = ["핵심 요약", "장점", "단점", "PC 성능", "구매 가이드", "결론"]
+RUMOR_FIELDS = ["evidence_level", "credibility_score", "verification_status", "leaker_name", "claim_summary"]
+ESPORTS_WORDS = ["e스포츠", "메이저", "대회", "결승", "리그", "토너먼트", "PGL", "팀 로고"]
+
+
+def split_frontmatter(text):
+    m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
+    return (m.group(1), m.group(2)) if m else ("", text)
+
+
+def field(fm, name):
+    m = re.search(rf"^{name}:\s*\"?([^\"\n]+)\"?\s*$", fm, re.M)
+    return m.group(1).strip() if m else ""
+
+
+def body_chars(body):
+    t = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", body)
+    t = re.sub(r"^#{1,6}\s+.*$", "", t, flags=re.M)
+    t = re.sub(r"\s+", "", t)
+    return len(t)
+
+
+def validate_markdown(text):
+    fm, body = split_frontmatter(text)
+    errors = []
+    if not fm:
+        return ["frontmatter 없음"]
+    category = field(fm, "category")
+    rule = RULES.get(category)
+    if rule is None:
+        errors.append(f"알 수 없는 category: {category!r}")
+        rule = {"min_chars": 500, "min_images": 1, "min_headings": 1}
+    chars = body_chars(body)
+    if chars < rule["min_chars"]:
+        errors.append(f"본문 {chars}자 < 최소 {rule['min_chars']}자 ({category})")
+    images = re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", body)
+    if len(images) < rule["min_images"]:
+        errors.append(f"본문 이미지 {len(images)}장 < 최소 {rule['min_images']}장 ({category})")
+    if any(not alt.strip() for alt, _ in images):
+        errors.append("alt 텍스트 없는 이미지 존재")
+    headings = re.findall(r"^##\s+(.+)$", body, re.M)
+    if len(headings) < rule["min_headings"]:
+        errors.append(f"소제목 {len(headings)}개 < 최소 {rule['min_headings']}개")
+    for word in FORBIDDEN:
+        if word in body:
+            errors.append(f"금지 표현 사용: {word}")
+    desc = field(fm, "description")
+    if not desc or len(desc) > 80:
+        errors.append(f"description {len(desc)}자 (1~80자 필요)")
+    tags = re.findall(r"\"([^\"]+)\"", field(fm, "tags"))
+    if not 3 <= len(tags) <= 6:
+        errors.append(f"tags {len(tags)}개 (3~6개 필요)")
+    if category == "게임 리뷰":
+        joined = " ".join(headings)
+        for section in REVIEW_SECTIONS:
+            if section not in joined:
+                errors.append(f"리뷰 필수 섹션 누락: {section}")
+    if category in ("유출 검증", "rumor", "루머 & 유출 검증", "rumor-radar"):
+        for name in RUMOR_FIELDS:
+            if not field(fm, name):
+                errors.append(f"유출 검증 필수 필드 누락: {name}")
+    title = field(fm, "title")
+    if any(w in title or w in " ".join(tags) for w in ESPORTS_WORDS):
+        urls = [u for _, u in images] + [field(fm, "coverImage")]
+        if urls and all("steamstatic" in u or "steam" in u for u in urls if u):
+            errors.append("e스포츠/대회 주제인데 스팀 상점 이미지만 사용 (대회·팀 로고 등 주제 이미지 필요)")
+    if images and "출처" not in body and not field(fm, "imageCredit"):
+        errors.append("이미지 출처 표기 없음")
+    return errors
