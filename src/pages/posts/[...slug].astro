@@ -9,7 +9,7 @@ import MultiplayerPulseBadge from '../../components/MultiplayerPulseBadge.astro'
 import RefundWindowCard from '../../components/RefundWindowCard.astro';
 import CopySummaryButton from '../../components/CopySummaryButton.astro';
 import { isGameReview } from '../../utils/isGameReview';
-import AdSlot from '../../components/AdSlot.astro';
+import AdSlot from '../../components/AdSlot.astro'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
 export async function getStaticPaths() {
  const posts = await getCollection('posts');
@@ -91,7 +91,7 @@ const articleJsonLd =
  ...(heroImage ? { image: [heroImage] } : {}),
  };
 
-const breadcrumbJsonLd = {
+const claimReviewJsonLd = buildClaimReview({ data: post.data, url: canonicalUrl }); const breadcrumbJsonLd = {
  '@context': 'https://schema.org',
  '@type': 'BreadcrumbList',
  itemListElement: [
@@ -100,7 +100,7 @@ const breadcrumbJsonLd = {
  '@type': 'ListItem',
  position: 2,
  name: post.data.category,
- item: `https://metaspecdaily.com/?category=${encodeURIComponent(post.data.category)}`,
+ item: post.data.category === '유출 검증' ? 'https://metaspecdaily.com/rumors/' : `https://metaspecdaily.com/?category=${encodeURIComponent(post.data.category)}`,
  },
  { '@type': 'ListItem', position: 3, name: post.data.gameTitle, item: canonicalUrl },
  ],
@@ -165,7 +165,7 @@ const metricCells = showBenchmark && metrics
  ogImage={heroImage ?? undefined}
  publishedTime={post.data.pubDate.toISOString()}
  modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
- jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(faqJsonLd ? [faqJsonLd] : [])]}
+ jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(faqJsonLd ? [faqJsonLd] : []), ...(claimReviewJsonLd ? [claimReviewJsonLd] : [])]}
 >
  <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[700px] lg:col-span-8">
  <nav aria-label="브레드크럼" class="text-[13px] font-medium text-[var(--text-secondary)] ">
@@ -175,7 +175,7 @@ const metricCells = showBenchmark && metrics
  <li>
  <a
  class="hover:text-cobalt dark:hover:text-skyaccent"
- href={`/?category=${encodeURIComponent(post.data.category)}`}
+ href={post.data.category === '유출 검증' ? '/rumors/' : `/?category=${encodeURIComponent(post.data.category)}`}
  >
  {post.data.category}
  </a>
@@ -241,7 +241,7 @@ const metricCells = showBenchmark && metrics
  </section>
  )}
 
- <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_TOP} />
+ <RumorScorecard data={post.data} /> <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_TOP} />
 
  {heroImage && (
  <figure>
