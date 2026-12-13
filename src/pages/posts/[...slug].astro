@@ -9,7 +9,7 @@ import MultiplayerPulseBadge from '../../components/MultiplayerPulseBadge.astro'
 import RefundWindowCard from '../../components/RefundWindowCard.astro';
 import CopySummaryButton from '../../components/CopySummaryButton.astro';
 import { isGameReview } from '../../utils/isGameReview';
-import AdSlot from '../../components/AdSlot.astro'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
+import AdSlot from '../../components/AdSlot.astro'; import EditorialKicker from '../../components/editorial/EditorialKicker.astro'; import { editorialVariantForCategory } from '../../lib/editorial'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
 export async function getStaticPaths() {
  const posts = await getPublishedPosts();
@@ -167,7 +167,7 @@ const metricCells = showBenchmark && metrics
  modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
  jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(faqJsonLd ? [faqJsonLd] : []), ...(claimReviewJsonLd ? [claimReviewJsonLd] : [])]}
 >
- <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[700px] lg:col-span-8">
+ <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article data-editorial-variant={editorialVariantForCategory(post.data.category)} class="w-full max-w-[700px] lg:col-span-8">
  <nav aria-label="브레드크럼" class="text-[13px] font-medium text-[var(--text-secondary)] ">
  <ol class="flex flex-wrap items-center gap-1.5">
  <li><a class="hover:text-cobalt dark:hover:text-skyaccent" href="/">홈</a></li>
@@ -188,7 +188,7 @@ const metricCells = showBenchmark && metrics
  </nav>
 
  <div class="mt-8 flex flex-wrap items-center gap-3">
- <span class="badge">{post.data.category}</span>
+ <EditorialKicker category={post.data.category} /><span class="badge">{post.data.category}</span>
  {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
  </div>
 
