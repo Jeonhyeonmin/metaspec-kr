@@ -1,7 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { RUMOR_CATEGORIES, RUMOR_CATEGORY_LABEL, RUMOR_FILTERS, rumorBadge } from '../utils/rumor';
+import { RUMOR_CATEGORIES, RUMOR_CATEGORY_LABEL, RUMOR_FILTERS, isRumorPost, rumorBadgeLabel, rumorFilterKey } from '../utils/rumor';
 import '../styles/rumor-filter.css';
 
 const posts = (await getCollection('posts')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -135,14 +135,14 @@ const latestJsonLd = {
       </div>
       <nav class="rumor-filter" id="rumor-filter" aria-label="유출 검증 상태 필터" data-visible="false">
         {RUMOR_FILTERS.map((filter) => (
-          <button type="button" class="rumor-filter__btn" data-rumor-filter={filter.key} aria-pressed={filter.key === 'all' ? 'true' : 'false'}>{filter.label}</button>
+          <button type="button" class="rumor-filter__btn" data-rumor-filter={filter.value} aria-pressed={filter.value === 'all' ? 'true' : 'false'}>{filter.label}</button>
         ))}
       </nav>
       <p id="no-results" class="hidden py-10 text-center text-[15px] text-[var(--text-secondary)]">조건에 맞는 기사가 없습니다.</p>
       <div id="post-list">
         {posts.map((post) => {
           const images = steamImages(post);
-          const badge = rumorBadge(post.data);
+          const badge = isRumorPost(post.data) ? { status: rumorFilterKey(post.data), label: rumorBadgeLabel(post.data) } : null;
           return (
             <article class="group flex items-start gap-4 border-b border-[var(--border-hairline)] py-6 sm:gap-6" data-category={post.data.category} data-hero={heroIds.has(post.id) ? 'true' : undefined} data-search={searchText(post)} data-rumor-status={badge?.status}>
               <div class="min-w-0 flex-1">
@@ -174,7 +174,7 @@ const latestJsonLd = {
     const render = () => {
       let visible = 0;
       for (const card of cards) {
-        const matchesCategory = isAll || card.dataset.category === category || (isRumorTab && ['루머 검증', '루머·유출', '유출 검증'].includes(card.dataset.category));
+        const matchesCategory = isAll || card.dataset.category === category || (isRumorTab && ['유출 검증', 'rumor', '루머 & 유출 검증', 'rumor-radar'].includes(card.dataset.category));
         const matchesQuery = !query || (card.dataset.search ?? '').includes(query);
         const matchesRumor = !isRumorTab || rumorStatus === 'all' || card.dataset.rumorStatus === rumorStatus;
         const show = matchesCategory && matchesQuery && matchesRumor && !(isAll && !query && card.dataset.hero === 'true');
