@@ -1,0 +1,44 @@
+/* 유출 검증 전용 CSS. 모든 선택자는 .rumor- 접두사로 한정하며
+   global.css/tokens.css와 홈 레이아웃을 덮어쓰지 않는다. */
+.rumor-page { padding-block: 2.5rem 4rem; }
+.rumor-hero { border-bottom: 2px solid var(--text-primary); padding-bottom: 1.5rem; }
+.rumor-eyebrow { color: var(--accent-primary); font-size: .75rem; font-weight: 800; letter-spacing: .14em; }
+.rumor-title { color: var(--text-primary); font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 900; line-height: 1.1; margin-top: .5rem; }
+.rumor-lede { color: var(--text-secondary); line-height: 1.75; margin-top: .75rem; max-width: 46rem; }
+.rumor-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.5rem; }
+.rumor-filter { align-items: center; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 999px; color: var(--text-secondary); cursor: pointer; display: inline-flex; font-size: .875rem; font-weight: 700; gap: .4rem; padding: .5rem .9rem; }
+.rumor-filter:hover { border-color: var(--accent-primary); color: var(--text-primary); }
+.rumor-filter.is-active { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-base); }
+.rumor-filter-count { font-size: .75rem; font-variant-numeric: tabular-nums; opacity: .75; }
+.rumor-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }
+.rumor-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: .75rem; display: flex; flex-direction: column; gap: .65rem; padding: 1.25rem; }
+.rumor-card[hidden] { display: none; }
+.rumor-card-title { color: var(--text-primary); font-size: 1.2rem; font-weight: 800; line-height: 1.4; }
+.rumor-card-title:hover { color: var(--accent-primary); }
+.rumor-card-desc { color: var(--text-secondary); font-size: .925rem; line-height: 1.65; }
+.rumor-card-meta { color: var(--text-secondary); display: flex; flex-wrap: wrap; font-size: .8rem; gap: .75rem; margin-top: auto; }
+.rumor-badge { align-items: center; border: 1px solid currentColor; border-radius: 999px; display: inline-flex; font-size: .75rem; font-weight: 800; gap: .35rem; padding: .2rem .65rem; width: fit-content; }
+.rumor-badge::before { background: currentColor; border-radius: 999px; content: ''; height: .45rem; width: .45rem; }
+.rumor-badge--evidence { color: #2563eb; }
+.rumor-badge--reviewing { color: #b45309; }
+.rumor-badge--low { color: #dc2626; }
+.rumor-badge--confirmed { color: #15803d; }
+.rumor-badge--debunked { color: #6b7280; }
+.rumor-empty { border: 1px dashed var(--border); border-radius: .75rem; color: var(--text-secondary); padding: 3rem 1.5rem; text-align: center; }
+.rumor-empty[hidden] { display: none; }
+.rumor-scorecard { background: var(--bg-surface); border: 1px solid var(--border); border-left: 4px solid var(--accent-primary); border-radius: .75rem; margin-block: 1.5rem; padding: 1.25rem; }
+.rumor-scorecard-head { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; }
+.rumor-scorecard-title { color: var(--text-primary); font-size: 1rem; font-weight: 900; }
+.rumor-score { color: var(--text-primary); font-size: 1.75rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.rumor-score small { color: var(--text-secondary); font-size: .8rem; font-weight: 700; }
+.rumor-meter { background: var(--bg-base); border-radius: 999px; height: .5rem; margin-block: .75rem; overflow: hidden; }
+.rumor-meter-bar { background: var(--accent-primary); border-radius: inherit; height: 100%; }
+.rumor-rows { display: grid; gap: .5rem; margin-top: .75rem; }
+.rumor-row { display: grid; font-size: .9rem; gap: .25rem 1rem; grid-template-columns: 6.5rem 1fr; }
+.rumor-row dt { color: var(--text-secondary); font-weight: 800; }
+.rumor-row dd { color: var(--text-primary); line-height: 1.6; margin: 0; }
+.rumor-note { color: var(--text-secondary); font-size: .825rem; line-height: 1.65; margin-top: .9rem; }
+@media (max-width: 640px) {
+  .rumor-page { padding-block: 1.75rem 3rem; }
+  .rumor-row { grid-template-columns: 1fr; }
+}
