@@ -32,7 +32,7 @@ import feedparser
 from bs4 import BeautifulSoup
 from google import genai
 from google.genai import types
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field; sys.path.insert(0, str(Path(__file__).parent)); from post_rules import ensure_valid, finalize_images, with_gate
 
 ROOT = Path(__file__).resolve().parents[1]
 POSTS_DIR = ROOT / "src" / "content" / "posts"
@@ -221,7 +221,7 @@ def load_processed() -> dict:
 
 def save_processed(processed: dict) -> None:
     PROCESSED_PATH.parent.mkdir(parents=True, exist_ok=True)
-    PROCESSED_PATH.write_text(
+    PROCESSED_path.write_text(ensure_valid(finalize_images(
         json.dumps(processed, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
@@ -613,7 +613,7 @@ def write_article(
     lines.extend(["---", "", body, ""])
 
     path = POSTS_DIR / filename
-    path.write_text("\n".join(lines), encoding="utf-8")
+    path.write_text(ensure_valid(finalize_images("\n".join(lines), app_id, article.game_title)), encoding="utf-8")
     return path
 
 
@@ -629,10 +629,10 @@ def _common_rules() -> str:
 - 모든 문장은 자연스러운 한국어로 쓴다.
 - 제공된 원자료에 없는 출시일, 가격, 수치, 인용을 지어내지 않는다.
 - 원자료가 부족한 항목은 단정하지 말고 확인할 수 없다고 밝힌다.
-- 리뷰는 디스이즈게임식 장문으로 쓴다: 본문 의견 3,000자 이상, 소제목 5개 이상, 본문 이미지 5장 이상(캡션·출처), 도입-시스템-플레이 장면-성능-총평 순서.
+- 리뷰는 디스이즈게임식 장문으로 쓴다: 본문 의견 3,000자 이상, 소제목 5개 이상, 본문 이미지 7장 이상(캡션·출처), 도입-시스템-플레이 장면-성능-총평 순서.
 - 리뷰는 1인칭 체험 시점으로 쓴다("직접 플레이해 보니"). 제3자 인용투("유저 리뷰에 따르면") 금지. 메모가 없으면 유튜브·스팀 리뷰·커뮤니티·공식 설명으로 대체한다.
 - 확인되지 않은 미션·보스·무기 명칭, 조작 키, 프레임 수치, 버그를 창작하지 않는다. 장면 묘사는 상황-대응-체감 3단으로 쓴다.
-- 게임 리뷰는 에디터가 실제로 플레이한 것처럼 플레이 감각·시스템·전작 대비 변화를 구체적으로 쓰고, 분량은 1,500~2,500자를 지킨다.
+- 게임 리뷰는 에디터가 실제로 플레이한 것처럼 플레이 감각·시스템·전작 대비 변화를 구체적으로 쓰고, 분량은 3,000자 이상를 지킨다.
 - 이미지는 스팀만이 아니라 공식 발표·보도자료 등 다양한 경로에서 기사 주제에 가장 적절한 이미지를 찾아 넣는다. 다른 기사와 재사용하지 않고, 맞는 이미지가 없으면 생성하거나 억지로 붙이지 않는다.
 - 섹션 간 정보 중복 금지: 요약 카드·사양표의 원시 데이터(평가 개수, 가격, CPU/GPU 모델명)를 본문에서 그대로 나열하지 말고 맥락을 해석한다.
 - 백분율은 % 기호로 통일하고, 본문과 표의 사양 조건(SSD 등)을 일치시킨다. 같은 숫자를 3번 이상 반복하지 않는다.
@@ -692,7 +692,7 @@ spec_metrics는 null로 둬라.
         try:
             if created:
                 time.sleep(2)  # Gemini 무료 티어 RPM 보호
-            article = generate_article(client, prompt)
+            article = with_gate(generate_article, client, prompt)
         except Exception as exc:
             # 한 건이 실패해도 이미 만든 기사와 다음 작업은 살린다.
             # 실패한 뉴스는 processed에 넣지 않아 다음 실행에서 다시 시도한다.
@@ -808,7 +808,7 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
 """.strip()
 
     time.sleep(2)  # Gemini 무료 티어 RPM 보호
-    article = generate_article(client, prompt)
+    article = with_gate(generate_article, client, prompt)
     article.category = "게임 리뷰"
     if kr_details:
         spec_section = build_spec_section(kr_details)
