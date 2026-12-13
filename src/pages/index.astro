@@ -8,7 +8,7 @@ const posts = (await getCollection('posts')).sort(
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })
     .format(date).replaceAll('-', '.');
-const categoryLabel = (category: string) => RUMOR_CATEGORIES.includes(category) ? RUMOR_CATEGORY_LABEL : category; RUMOR_CATEGORIES.includes(category) ? RUMOR_CATEGORY_LABEL : category; const steamImages = (post: CollectionEntry<'posts'>) => {
+const categoryLabel = (category: string) => RUMOR_CATEGORIES.includes(category) ? RUMOR_CATEGORY_LABEL : category; RUMOR_CATEGORIES.includes(category) ? RUMOR_CATEGORY_LABEL : category; RUMOR_CATEGORIES.includes(category) ? RUMOR_CATEGORY_LABEL : category; const steamImages = (post: CollectionEntry<'posts'>) => {
   const steamImages = (post: CollectionEntry<'posts'>) => { const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
   if (post.data.coverImage) {
     const hero = post.data.coverImage.replace('library_hero.jpg', 'header.jpg');
