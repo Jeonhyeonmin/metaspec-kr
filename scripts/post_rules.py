@@ -117,3 +117,40 @@ def with_gate(generate_fn, client, prompt, attempts=3):
         print(f"규칙 위반 {len(last)}건, 재작성 재시도 {attempt + 1}/{attempts}: {last}")
         prompt = prompt + "\n\n[재작성 지시] 이전 원고가 다음 규칙을 위반했다. 전부 고쳐 다시 써라: " + "; ".join(last)
     raise ValueError("재작성 재시도 후에도 규칙 위반으로 발행하지 않음: " + "; ".join(last))
+
+
+def finalize_images(text, app_id, game_title):
+    """본문 이미지가 최소 장수에 못 미치면 스팀 공식 스크린샷으로 채운다.
+
+    e스포츠/대회 주제는 스팀 이미지만으로 채우지 않는다(로고 필요, 게이트 차단).
+    """
+    fm, body = split_frontmatter(text)
+    category = field(fm, "category")
+    needed = RULES.get(category, {}).get("min_images", 0)
+    have = len(re.findall(r"!\[[^\]]*\]\([^)]+\)", body))
+    if have >= needed or not app_id:
+        return text
+    title = field(fm, "title")
+    if any(w in title for w in ESPORTS_WORDS):
+        return text
+    import json
+    import urllib.request
+    try:
+        url = f"https://store.steampowered.com/api/appdetails?appids={app_id}&cc=kr&l=koreana&filters=screenshots"
+        with urllib.request.urlopen(url, timeout=15) as resp:
+            data = json.load(resp)[str(app_id)]["data"]
+        shots = [s["path_full"] for s in data.get("screenshots", [])]
+    except Exception:
+        shots = []
+    missing = shots[: needed - have]
+    if not missing:
+        return text
+    blocks = [f"![{game_title} 스크린샷]({u})" for u in missing]
+    parts = re.split(r"(?=^##\s)", body, flags=re.M)
+    for i, block in enumerate(blocks):
+        idx = min(i + 1, len(parts) - 1)
+        parts[idx] = block + "\n\n" + parts[idx]
+    body = "".join(parts)
+    if "출처" not in body:
+        body += "\n\n*이미지 출처: Steam 공식 스토어 스크린샷*\n"
+    return f"---\n{fm}\n---\n{body}"
