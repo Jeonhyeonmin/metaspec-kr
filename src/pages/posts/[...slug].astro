@@ -9,7 +9,7 @@ import MultiplayerPulseBadge from '../../components/MultiplayerPulseBadge.astro'
 import RefundWindowCard from '../../components/RefundWindowCard.astro';
 import CopySummaryButton from '../../components/CopySummaryButton.astro';
 import { isGameReview } from '../../utils/isGameReview';
-import AdSlot from '../../components/AdSlot.astro'; import RumorScorecard from '../../components/RumorScorecard.astro';
+import { isRumorPost as isRumorData, RUMOR_CATEGORY_LABEL } from '../../utils/rumor';import AdSlot from '../../components/AdSlot.astro'; import RumorScorecard from '../../components/RumorScorecard.astro';
 
 export async function getStaticPaths() {
  const posts = await getCollection('posts');
@@ -91,7 +91,7 @@ const articleJsonLd =
  ...(heroImage ? { image: [heroImage] } : {}),
  };
 
-const categoryLabel = post.data.category === 'rumor-radar' ? '루머 & 유출 검증' : post.data.category; const isRumorPost = categoryLabel === '루머 & 유출 검증' || Boolean(post.data.verification_status); const verificationLabel = post.data.verification_status === 'confirmed' ? '공식 확정 (적중)' : post.data.verification_status === 'debunked' ? '루머 판명 (오보)' : '미확인 루머 (검증 중)'; const claimReviewJsonLd = isRumorPost ? { '@context': 'https://schema.org', '@type': 'ClaimReview', url: canonicalUrl, datePublished: post.data.pubDate.toISOString(), author: { '@type': 'Organization', name: 'MetaSpec', url: 'https://metaspecdaily.com' }, claimReviewed: post.data.description, itemReviewed: { '@type': 'Claim', name: post.data.title, author: post.data.leaker_name ? { '@type': 'Person', name: post.data.leaker_name } : undefined, datePublished: post.data.pubDate.toISOString() }, reviewRating: { '@type': 'Rating', ratingValue: post.data.rumor_score ?? (post.data.verification_status === 'confirmed' ? 100 : post.data.verification_status === 'debunked' ? 0 : 50), bestRating: 100, worstRating: 0, alternateName: `${post.data.rumor_tier ?? 'Rumor Radar'} · ${verificationLabel}` } } : null; const breadcrumbJsonLd = {
+const categoryLabel = isRumorData(post.data) ? RUMOR_CATEGORY_LABEL : post.data.category; const isRumorPost = isRumorData(post.data) || categoryLabel === '루머 & 유출 검증' || Boolean(post.data.verification_status); const verificationLabel = post.data.verification_status === 'confirmed' ? '공식 확정 (적중)' : post.data.verification_status === 'debunked' ? '루머 판명 (오보)' : '미확인 루머 (검증 중)'; const claimReviewJsonLd = isRumorPost ? { '@context': 'https://schema.org', '@type': 'ClaimReview', url: canonicalUrl, datePublished: post.data.pubDate.toISOString(), author: { '@type': 'Organization', name: 'MetaSpec', url: 'https://metaspecdaily.com' }, claimReviewed: post.data.claim_summary ?? post.data.claim_summary ?? post.data.description, itemReviewed: { '@type': 'Claim', name: post.data.title, author: post.data.leaker_name ? { '@type': 'Person', name: post.data.leaker_name } : undefined, datePublished: post.data.pubDate.toISOString() }, reviewRating: { '@type': 'Rating', ratingValue: post.data.rumor_score ?? (post.data.verification_status === 'confirmed' ? 100 : post.data.verification_status === 'debunked' ? 0 : 50), bestRating: 100, worstRating: 0, alternateName: `${post.data.rumor_tier ?? 'Rumor Radar'} · ${verificationLabel}` } } : null; const breadcrumbJsonLd = {
  '@context': 'https://schema.org',
  '@type': 'BreadcrumbList',
  itemListElement: [
@@ -165,7 +165,7 @@ const metricCells = showBenchmark && metrics
  ogImage={heroImage ?? undefined}
  publishedTime={post.data.pubDate.toISOString()}
  modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
- jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(faqJsonLd ? [faqJsonLd] : [])]}
+ jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(claimReviewJsonLd ? [claimReviewJsonLd] : []), ...(faqJsonLd ? [faqJsonLd] : [])]}
 >
  <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[700px] lg:col-span-8">
  <nav aria-label="브레드크럼" class="text-[13px] font-medium text-[var(--text-secondary)] ">
@@ -264,7 +264,7 @@ const metricCells = showBenchmark && metrics
  {isGameReview(post.data) && <RefundWindowCard status={post.data.refundWindowStatus} />}
  {isGameReview(post.data) && <div class="mt-4"><CopySummaryButton text={copyText} /></div>}
  <div class="prose prose-neutral prose-lg mt-10 max-w-none leading-[1.75] dark:prose-invert">
- <RumorScorecard rumor_tier={post.data.rumor_tier} rumor_score={post.data.rumor_score} verification_status={post.data.verification_status} leaker_name={post.data.leaker_name} /> <Content />
+ <RumorScorecard {...post.data} evidence_level={post.data.evidence_level} rumor_tier={post.data.rumor_tier} rumor_score={post.data.rumor_score} verification_status={post.data.verification_status} leaker_name={post.data.leaker_name} credibility_score={post.data.credibility_score} /*S1*/ /> <Content />
  </div>
 
  <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
