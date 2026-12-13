@@ -38,12 +38,20 @@
   background: var(--surface-raised);
   color: var(--text-secondary);
 }
-.rumor-badge[data-status='confirmed'] {
-  background: #166534;
+.rumor-badge[data-status='evidence'] {
+  background: #1d4ed8;
   color: #ffffff;
 }
-.rumor-badge[data-status='unverified'] {
+.rumor-badge[data-status='reviewing'] {
   background: #92400e;
+  color: #ffffff;
+}
+.rumor-badge[data-status='low'] {
+  background: #4b5563;
+  color: #ffffff;
+}
+.rumor-badge[data-status='confirmed'] {
+  background: #166534;
   color: #ffffff;
 }
 .rumor-badge[data-status='debunked'] {
