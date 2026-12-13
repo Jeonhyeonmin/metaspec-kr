@@ -1,0 +1,122 @@
+import { cleanString, slugify } from "../_lib";
+import { AGENTS, validateAgainstSchema } from "./_definitions";
+import type { AgentName } from "./_definitions";
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function ensureAgentTables(db: any) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS agent_prompt_versions (id INTEGER PRIMARY KEY AUTOINCREMENT, agent_name TEXT NOT NULL, prompt_version TEXT NOT NULL, schema_version TEXT NOT NULL, prompt_hash TEXT NOT NULL, system_prompt TEXT NOT NULL, input_schema_json TEXT NOT NULL, output_schema_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(agent_name, prompt_version))").run();
+}
+
+async function recordPromptVersion(db: any, def: any) {
+  await ensureAgentTables(db);
+  await db.prepare("INSERT OR IGNORE INTO agent_prompt_versions (agent_name, prompt_version, schema_version, prompt_hash, system_prompt, input_schema_json, output_schema_json) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(def.name, def.promptVersion, def.schemaVersion, await sha256Hex(def.systemPrompt), def.systemPrompt, JSON.stringify(def.inputSchema), JSON.stringify(def.outputSchema)).run();
+}
+
+async function callGemini(env: any, def: any, input: any) {
+  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: def.systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
+      generationConfig: { temperature: 0.4, responseMimeType: "application/json" },
+    }),
+  });
+  const data: any = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error("Gemini API 오류 " + response.status + ": " + (data?.error?.message || "unknown"));
+  const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
+  let output: any;
+  try { output = JSON.parse(text); } catch { throw new Error("AI 출력이 JSON이 아닙니다."); }
+  return { output, model, usage: data?.usageMetadata || null };
+}
+
+async function applySideEffects(db: any, agent: AgentName, output: any, opts: any, runId: number | null) {
+  const effects: Record<string, unknown> = {};
+  if (opts.dryRun || opts.mock) return effects;
+  if (agent === "research" && opts.candidateId) {
+    await db.prepare("UPDATE article_candidates SET summary = COALESCE(?, summary), status = CASE WHEN status = \"discovered\" THEN \"reviewing\" ELSE status END, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(cleanString(output.summary, 2000) || null, opts.candidateId).run();
+    effects.candidateUpdated = opts.candidateId;
+  }
+  if (agent === "writing") {
+    if (opts.articleId) {
+      await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), opts.articleId).run();
+      effects.articleUpdated = opts.articleId;
+    } else {
+      const inserted = await db.prepare("INSERT INTO articles (candidate_id, created_by_run_id, slug, title, subtitle, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(opts.candidateId || null, runId, slugify(output.title) + "-" + Date.now(), output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), "ai-writing", "draft").run();
+      effects.articleCreated = inserted.meta?.last_row_id;
+      if (opts.candidateId) await db.prepare("UPDATE article_candidates SET status = \"drafted\", updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(opts.candidateId).run();
+    }
+  }
+  if (agent === "fact_check" && opts.articleId) {
+    let claimCount = 0;
+    for (const claim of output.claims || []) {
+      const hash = await sha256Hex(String(claim.claim_text || "").trim().toLowerCase());
+      const inserted = await db.prepare("INSERT INTO claims (article_id, created_by_run_id, claim_text, normalized_claim_hash, claim_type, verification_status, confidence) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(opts.articleId, runId, cleanString(claim.claim_text, 2000), hash, cleanString(claim.claim_type, 50) || "fact", claim.verification_status, Number(claim.confidence) || 0).run();
+      claimCount += 1;
+      for (const ev of claim.evidence || []) {
+        if (!/^https?:\/\//.test(ev.url || "")) continue;
+        await db.prepare("INSERT INTO claim_evidence (claim_id, evidence_url, canonical_url, excerpt, excerpt_hash, stance) VALUES (?, ?, ?, ?, ?, ?)").bind(inserted.meta?.last_row_id, ev.url, ev.url, cleanString(ev.excerpt, 2000) || null, await sha256Hex(String(ev.excerpt || ev.url)), ev.stance || "neutral").run();
+      }
+    }
+    effects.claimsInserted = claimCount;
+  }
+  if (agent === "editing" && opts.articleId) {
+    await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"in_review\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", JSON.stringify(output.seo?.tags || []), opts.articleId).run();
+    effects.articleUpdated = opts.articleId;
+  }
+  if (agent === "planning" && opts.articleId) {
+    await db.prepare("UPDATE articles SET category = COALESCE(?, category), tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(cleanString(output.category, 100) || null, JSON.stringify(output.tags || []), opts.articleId).run();
+    effects.articleUpdated = opts.articleId;
+  }
+  return effects;
+}
+
+export interface RunOptions { candidateId?: number; articleId?: number; input?: any; dryRun?: boolean; mock?: boolean; actor?: string; }
+
+export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
+  const def = AGENTS[agent];
+  const db = env.EDITORIAL_DB || null;
+  let input = opts.input && typeof opts.input === "object" ? { ...opts.input } : {};
+  if (db && opts.candidateId && !input.candidate) {
+    input.candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(opts.candidateId).first();
+  }
+  if (db && opts.articleId && !input.article) {
+    input.article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(opts.articleId).first();
+    const sources = await db.prepare("SELECT * FROM article_sources WHERE article_id = ?").bind(opts.articleId).all();
+    input.sources = sources.results || [];
+  }
+  const inputHash = await sha256Hex(JSON.stringify(input));
+  let runId: number | null = null;
+  if (db) {
+    await recordPromptVersion(db, def);
+    const inserted = await db.prepare("INSERT INTO agent_runs (agent_name, run_type, status, model, prompt_version, input_hash, metadata_json, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)").bind(agent, opts.mock ? "test" : opts.dryRun ? "dry_run" : "manual", "running", opts.mock ? "mock" : env.GEMINI_MODEL || "gemini-3.5-flash-lite", def.promptVersion, inputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion })).run();
+    runId = inserted.meta?.last_row_id || null;
+  }
+  try {
+    let output: any; let model = "mock"; let usage: any = null;
+    if (opts.mock) { output = def.mockOutput; }
+    else {
+      if (!env.GEMINI_API_KEY) throw Object.assign(new Error("GEMINI_API_KEY 환경변수가 설정되지 않았습니다. mock 테스트를 사용하거나 키를 설정하세요."), { status: 503, code: "ai_not_configured" });
+      const result = await callGemini(env, def, input);
+      output = result.output; model = result.model; usage = result.usage;
+    }
+    const errors = validateAgainstSchema(output, def.outputSchema);
+    if (errors.length) throw new Error("AI 출력 스키마 검증 실패: " + errors.join("; "));
+    const effects = db ? await applySideEffects(db, agent, output, opts, runId) : {};
+    const outputHash = await sha256Hex(JSON.stringify(output));
+    if (db && runId) {
+      await db.prepare("UPDATE agent_runs SET status = ?, model = ?, output_hash = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind("succeeded", model, outputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion, promptHash: await sha256Hex(def.systemPrompt), input, output, usage, effects, dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock) }), runId).run();
+    }
+    return { runId, agent, promptVersion: def.promptVersion, schemaVersion: def.schemaVersion, model, stored: Boolean(db && runId), dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock), output, effects, usage };
+  } catch (error: any) {
+    if (db && runId) {
+      await db.prepare("UPDATE agent_runs SET status = ?, error_message = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind("failed", String(error?.message || error).slice(0, 1000), runId).run().catch(() => {});
+    }
+    throw error;
+  }
+}
