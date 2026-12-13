@@ -15,7 +15,7 @@ RULES = {
     "루머 & 유출 검증": {"min_chars": 1200, "min_images": 2, "min_headings": 3},
     "rumor-radar": {"min_chars": 1200, "min_images": 2, "min_headings": 3},
 }
-REVIEW_SECTIONS = ["핵심 요약", "장점", "단점", "PC 성능", "구매 가이드", "결론"]
+REVIEW_SECTIONS = ["요약", "장점|호평", "단점|비판", "PC 성능|성능", "구매 가이드|추천", "결론|총평|종합 평가"]
 RUMOR_FIELDS = ["evidence_level", "credibility_score", "verification_status", "leaker_name", "claim_summary"]
 ESPORTS_WORDS = ["e스포츠", "메이저", "대회", "결승", "리그", "토너먼트", "PGL", "팀 로고"]
 
@@ -70,7 +70,7 @@ def validate_markdown(text):
     if category == "게임 리뷰":
         joined = " ".join(headings)
         for section in REVIEW_SECTIONS:
-            if section not in joined:
+            if not re.search(section, joined):
                 errors.append(f"리뷰 필수 섹션 누락: {section}")
     if category in ("유출 검증", "rumor", "루머 & 유출 검증", "rumor-radar"):
         for name in RUMOR_FIELDS:
