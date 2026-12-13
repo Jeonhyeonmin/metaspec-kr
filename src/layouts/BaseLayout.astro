@@ -138,7 +138,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  {category}
  </a>
  ))}
- <form action="/" method="get" class="ml-auto hidden shrink-0 pb-2 sm:block" role="search">
+ {/* 유출 검증 탭: 홈 카테고리 필터(data-category-link)와 분리된 전용 페이지 */}         <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['category-link shrink-0 border-b-2 pb-3 pt-1 text-sm font-bold transition-colors hover:text-[var(--accent-primary)]', Astro.url.pathname.startsWith('/rumors') ? 'border-[var(--accent-primary)] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)]']}>유출 검증</a>         <form action="/" method="get" class="ml-auto hidden shrink-0 pb-2 sm:block" role="search">
  <label class="sr-only" for="site-search">기사 검색</label>
  <input
  id="site-search"
