@@ -133,12 +133,12 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  <a
  href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`}
  data-category-link={category}
- class="category-link shrink-0 py-2.5 text-sm font-medium tracking-[-0.01em] text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)] dark:hover:text-[var(--accent-primary)]"
+ class="category-link shrink-0 py-2.5 text-sm font-medium tracking-[-0.01em] text-[var(--text-nav-inactive)] transition-colors hover:text-[var(--accent-primary)] dark:hover:text-[var(--accent-primary)]"
  >
  {category}
  </a>
  ))}
- {/* 메인 메뉴(카테고리)와 구분선·여백으로 분리한 서브 메뉴(기능) */} <span aria-hidden="true" class="h-4 w-px shrink-0 bg-[#2A2D35]"></span>         <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['shrink-0 py-2.5 text-sm font-medium tracking-[-0.01em] transition-colors hover:text-[var(--accent-primary)]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_var(--accent-primary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]']}>유출 검증</a>         <form action="/" method="get" class="ml-auto hidden shrink-0 sm:block" role="search">
+ {/* 메인 메뉴(카테고리)와 구분선·여백으로 분리한 서브 메뉴(기능) */} <span aria-hidden="true" class="h-4 w-px shrink-0 bg-[#2A2D35]"></span>         <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['shrink-0 py-2.5 text-sm font-medium tracking-[-0.01em] transition-colors hover:text-[var(--accent-primary)]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_var(--accent-primary)] text-[var(--text-primary)]' : 'text-[var(--text-nav-inactive)]']}>유출 검증</a>         <form action="/" method="get" class="ml-auto hidden shrink-0 sm:block" role="search">
  <label class="sr-only" for="site-search">기사 검색</label>
  <input
  id="site-search"
