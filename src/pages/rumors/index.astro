@@ -1,0 +1,109 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/rumor.css';
+import {
+  RUMOR_FILTERS,
+  RUMOR_STATUS_LABEL,
+  getRumorScore,
+  getRumorStatus,
+  isRumorPost,
+} from '../../utils/rumor';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft && isRumorPost(data)))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const countFor = (id: string) =>
+  id === 'all' ? posts.length : posts.filter((post) => getRumorStatus(post.data) === id).length;
+const fmt = (date: Date) =>
+  new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '유출 검증',
+  url: 'https://metaspecdaily.com/rumors/',
+  description: '게임 유출·루머 주장을 물증과 출처 기준으로 검증하는 메타스펙 코너',
+};
+---
+<BaseLayout
+  title="유출 검증 | 메타스펙"
+  description="게임 유출·루머 주장을 물증 확보, 검증 중, 신빙성 낮음, 공식 확정, 루머 판명으로 나눠 검증합니다."
+  jsonLd={jsonLd}
+>
+  <main class="rumor-page mx-auto max-w-[1280px] px-4 sm:px-6">
+    <header class="rumor-hero">
+      <p class="rumor-eyebrow">RUMOR CHECK</p>
+      <h1 class="rumor-title">유출 검증</h1>
+      <p class="rumor-lede">
+        유출과 루머를 사실처럼 전하지 않습니다. 물증, 출처의 이력, 반박 정황을 대조해
+        다섯 단계로 판정하고, 공식 발표가 나오면 판정을 갱신합니다.
+      </p>
+    </header>
+
+    <nav class="rumor-filters" aria-label="유출 검증 하위 필터">
+      {RUMOR_FILTERS.map((filter) => (
+        <button
+          type="button"
+          class:list={['rumor-filter', filter.id === 'all' && 'is-active']}
+          data-rumor-filter={filter.id}
+          aria-pressed={filter.id === 'all' ? 'true' : 'false'}
+          title={filter.description}
+        >
+          {filter.label}<span class="rumor-filter-count">{countFor(filter.id)}</span>
+        </button>
+      ))}
+    </nav>
+
+    <section class="rumor-grid" aria-label="유출 검증 글 목록">
+      {posts.map((post) => {
+        const status = getRumorStatus(post.data)!;
+        const score = getRumorScore(post.data);
+        return (
+          <article class="rumor-card" data-rumor-status={status}>
+            <span class={`rumor-badge rumor-badge--${status}`}>{RUMOR_STATUS_LABEL[status]}</span>
+            <a class="rumor-card-title" href={`/posts/${post.id}/`}>{post.data.title}</a>
+            <p class="rumor-card-desc">{post.data.claim_summary ?? post.data.description}</p>
+            <p class="rumor-card-meta">
+              <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
+              {score !== undefined && <span>신빙성 {score}/100</span>}
+              {post.data.leaker_name && <span>출처 {post.data.leaker_name}</span>}
+            </p>
+          </article>
+        );
+      })}
+    </section>
+    <p class="rumor-empty" data-rumor-empty hidden={posts.length > 0}>
+      이 단계로 판정된 글이 아직 없습니다.
+    </p>
+  </main>
+
+  <script is:inline>
+    (() => {
+      const buttons = [...document.querySelectorAll('[data-rumor-filter]')];
+      const cards = [...document.querySelectorAll('[data-rumor-status]')];
+      const empty = document.querySelector('[data-rumor-empty]');
+      const apply = (id) => {
+        let visible = 0;
+        for (const card of cards) {
+          const show = id === 'all' || card.dataset.rumorStatus === id;
+          card.hidden = !show;
+          if (show) visible += 1;
+        }
+        for (const button of buttons) {
+          const active = button.dataset.rumorFilter === id;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', String(active));
+        }
+        if (empty) empty.hidden = visible > 0;
+        const url = new URL(location.href);
+        if (id === 'all') url.searchParams.delete('filter');
+        else url.searchParams.set('filter', id);
+        history.replaceState(null, '', url);
+      };
+      for (const button of buttons) {
+        button.addEventListener('click', () => apply(button.dataset.rumorFilter));
+      }
+      const initial = new URLSearchParams(location.search).get('filter');
+      if (initial && buttons.some((button) => button.dataset.rumorFilter === initial)) apply(initial);
+    })();
+  </script>
+</BaseLayout>
