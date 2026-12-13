@@ -6,8 +6,8 @@ description: "카운터스트라이크 PGL 싱가포르 메이저 그랜드 파�
 category: "게임 소식"
 gameTitle: "카운터스트라이크 2"
 appId: 730
-coverImage: "https://liquipedia.net/commons/images/thumb/0/0f/PGL_Major_Singapore_2026_icon_darkmode.png/800px-PGL_Major_Singapore_2026_icon_darkmode.png"
-imageCredit: "출처: Liquipedia (PGL 싱가포르 메이저 대회 로고)"
+coverImage: "https://upload.wikimedia.org/wikipedia/commons/9/92/PGL_Logo.svg"
+imageCredit: "출처: Wikimedia Commons (PGL 싱가포르 메이저 대회 로고)"
 tags: ["카운터스트라이크", "e스포츠", "메이저대회", "PGL싱가포르", "FPS"]
 ---
 
@@ -15,33 +15,33 @@ tags: ["카운터스트라이크", "e스포츠", "메이저대회", "PGL싱가�
 
 카운터스트라이크 PGL 싱가포르 메이저의 그랜드 파이널에 진출할 두 팀이 결정되었다. 퓨리아와 나투스 빈체레가 12월 13일 5판 3선승제로 치러지는 결승전에서 맞붙는다. 메이저 대회는 카운터스트라이크 e스포츠에서 가장 권위 있는 무대로, 결승 진출 자체가 팀의 시즌 성패를 가르는 이정표가 된다. 이번 결승은 유럽의 전통 강호 나비와 브라질 명문 퓨리아의 대결이라는 점에서 지역 간 자존심 대결의 성격도 띤다.
 
-![PGL 싱가포르 메이저 2026 대회 로고](https://liquipedia.net/commons/images/thumb/0/0f/PGL_Major_Singapore_2026_icon_darkmode.png/800px-PGL_Major_Singapore_2026_icon_darkmode.png)
+![PGL 싱가포르 메이저 2026 대회 로고](https://upload.wikimedia.org/wikipedia/commons/9/92/PGL_Logo.svg)
 
-*PGL 싱가포르 메이저 2026 대회 로고. 이미지 출처: Liquipedia*
+*PGL 싱가포르 메이저 2026 대회 로고. 이미지 출처: Wikimedia Commons*
 
 ## 나비, 전승 행진으로 결승행
 
 나투스 빈체레는 플레이오프에서 압도적인 기량을 선보이며 단 한 세트도 내주지 않고 결승에 올랐다. 8강에서는 몽골의 더몽골즈를 2대0으로 꺾었고, 준결승에서는 레거시를 상대로 다섯 번째 연장까지 가는 접전 끝에 13대11로 승리하며 저력을 과시했다. 연장전까지 밀린 상황에서도 흔들리지 않은 운영과 클러치 능력이 나비의 가장 큰 무기다. 결승에서도 이 침착함이 유지된다면 우승에 한 발 더 가까워질 수 있다.
 
-![나투스 빈체레(NAVI) 팀 로고](https://liquipedia.net/commons/images/thumb/9/95/Natus_Vincere_2021_allmode.png/600px-Natus_Vincere_2021_allmode.png)
+![나투스 빈체레(NAVI) 팀 로고](https://upload.wikimedia.org/wikipedia/commons/8/8f/Natus_Vincere_logo.svg)
 
-*나투스 빈체레(NAVI) 팀 로고. 이미지 출처: Liquipedia*
+*나투스 빈체레(NAVI) 팀 로고. 이미지 출처: Wikimedia Commons*
 
 ## 퓨리아, 대역전승으로 결승행
 
 퓨리아는 8강전에서 페이즈 클랜을 상대로 1대11까지 뒤지던 경기를 뒤집는 대역전승을 거두며 준결승에 진출했다. 이어 준결승에서는 팀 바이탈리티를 꺾고 결승행을 확정지었다. 한 번 기세를 타면 걷잡을 수 없이 몰아치는 공격적인 스타일이 퓨리아의 정체성이며, 이번 대회에서도 그 폭발력이 고스란히 드러났다. 다만 초반에 크게 뒤지는 경기 운영은 결승에서 부담으로 작용할 수 있어, 첫 맵의 출발이 중요해졌다.
 
-![퓨리아(FURIA) 팀 로고](https://liquipedia.net/commons/images/thumb/a/aa/FURIA_Esports_allmode.png/600px-FURIA_Esports_allmode.png)
+![퓨리아(FURIA) 팀 로고](https://en.wikipedia.org/wiki/Special:FilePath/FURIA_Esports_logo.svg?width=600)
 
-*퓨리아(FURIA) 팀 로고. 이미지 출처: Liquipedia*
+*퓨리아(FURIA) 팀 로고. 이미지 출처: Wikimedia Commons*
 
 ## 결승전 전망과 관전 포인트
 
 결승전의 관전 포인트는 세 가지다. 첫째, 맵 밴픽이다. 5판 3선승제에서는 맵 풀 전체를 활용하는 만큼, 두 팀의 맵 선호도와 준비된 전략의 깊이가 승부를 가른다. 둘째, 초반 기세다. 퓨리아는 기세를 타면 무섭지만 초반에 흔들리면 추격에 많은 자원을 소모하고, 나비는 반대로 후반 운영에서 강하다. 셋째, 연장전 상황에서의 멘탈이다. 나비는 준결승에서 다섯 번째 연장까지 가는 접전을 이겨낸 경험이 있고, 퓨리아는 1대11 대역전의 기억이 있다. 어느 쪽도 쉽게 무너지지 않을 대진인 만큼, 풀세트 접전 가능성도 충분히 열려 있다.
 
-![PGL 싱가포르 메이저 2026 대회 엠블럼](https://liquipedia.net/commons/images/0/0f/PGL_Major_Singapore_2026_icon_darkmode.png)
+![PGL 싱가포르 메이저 2026 대회 엠블럼](https://upload.wikimedia.org/wikipedia/commons/9/92/PGL_Logo.svg)
 
-*PGL 싱가포르 메이저 2026 대회 엠블럼. 이미지 출처: Liquipedia*
+*PGL 싱가포르 메이저 2026 대회 엠블럼. 이미지 출처: Wikimedia Commons*
 
 ## 메이저 우승의 의미
 
