@@ -1,9 +1,0 @@
----
-import EditorialLayout from './EditorialLayout.astro';
-interface Props { title?: string; standfirst?: string; category?: string; class?: string; verdict?: string; }
-const { verdict, ...props } = Astro.props;
----
-<EditorialLayout variant="analysis" {...props}>
-  {verdict && <p class="editorial-meta"><strong>검증 판정</strong><span>{verdict}</span></p>}
-  <slot />
-</EditorialLayout>
