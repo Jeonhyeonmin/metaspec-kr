@@ -1,8 +1,8 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { type CollectionEntry } from 'astro:content'; import { getPublishedPosts } from '../utils/posts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const posts = (await getCollection('posts')).sort(
+const posts = (await getPublishedPosts()).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const formatDate = (date: Date) =>
