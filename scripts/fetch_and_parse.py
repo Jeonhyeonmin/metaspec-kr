@@ -581,7 +581,13 @@ def write_article(
     return path
 
 
-def common_rules() -> str:
+def common_rules():
+    try:
+        memo=pathlib.Path("docs/WRITING_PROMPT.md").read_text()
+    except Exception:
+        memo=""
+    return memo + "\n" + _common_rules()
+def _common_rules() -> str:
     return """
 공통 규칙:
 - 모든 문장은 자연스러운 한국어로 쓴다.
