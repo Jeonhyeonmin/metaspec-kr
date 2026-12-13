@@ -13,6 +13,11 @@ specMetrics:
 coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
 tags: ["하프라이프3", "밸브", "더게임어워드", "신작소식", "스팀"]
+evidence_level: "low"
+verification_status: "unconfirmed"
+credibility_score: 30
+leaker_name: "온라인 루머·팬 기대 (공식 출처 없음)"
+claim_summary: "밸브가 하프라이프 3를 개발 중이며 곧 발표할 것이라는 온라인 주장"
 ---
 
 올해 더 게임 어워드(The Game Awards, TGA)에서도 밸브(Valve)의 하프라이프 3는 모습을 드러내지 않았다. 신작 공개가 이어진 무대였지만, 오랜 기간 후속작을 기다려 온 팬들이 기대한 깜짝 발표는 없었다.
