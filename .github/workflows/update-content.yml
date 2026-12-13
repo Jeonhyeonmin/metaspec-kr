@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: update-content
@@ -33,15 +34,42 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/fetch_and_parse.py
 
-      - name: Commit and push generated content
+      - name: Validate generated content
+        run: python scripts/validate_posts.py
+
+      # 예외: 유출 검증 기사만 감지 즉시 main에 발행한다.
+      - name: Publish leak-verification articles immediately
         run: |
-          if [ -z "$(git status --porcelain -- src/data/processed.json src/content/posts/)" ]; then
-            echo "No generated content changes to commit."
+          if [ -z "$(git status --porcelain -- src/content/posts/)" ]; then
+            echo "No leak-verification articles to publish."
             exit 0
           fi
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/processed.json src/content/posts/
-          git commit -m "chore: update MetaSpec content"
-          git push
+          git add src/content/posts/ src/data/processed.json
+          git commit -m "chore: 유출 검증 기사 자동 발행"
+          git push origin HEAD:main
+
+      # 일반 AI 기사는 사이트에 게시하지 않고 검토 대기 PR로만 올린다.
+      - name: Open review PR for AI drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- content/drafts/ src/data/processed.json)" ]; then
+            echo "No AI drafts awaiting review."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="automation/drafts-${{ github.run_id }}-${{ github.run_attempt }}"
+          git checkout -b "$branch"
+          git add content/drafts/ src/data/processed.json
+          git commit -m "chore: AI 기사 초안 검토 대기"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "AI 기사 초안 검토 대기" --body-file - <<'EOF'
+          AI가 생성한 기사 초안입니다. 이 PR을 머지해도 사이트에는 게시되지 않습니다.
+
+          - 초안 위치: `content/drafts/pending-review/` (status: pending_review)
+          - 발행 방법: 검토 후 파일을 `src/content/posts/`로 옮기고 status를 `published`로 바꿔 별도 PR로 머지하세요.
+          - 유출 검증 기사는 이 PR에 포함되지 않으며 감지 즉시 자동 발행됩니다.
+          EOF
