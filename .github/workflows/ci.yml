@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test article routing
+        working-directory: scripts
+        run: python -m unittest test_article_routing -v
+
+      - name: Compile Python scripts
+        run: python -m py_compile scripts/article_routing.py scripts/fetch_and_parse.py scripts/validate_posts.py
+
+      - name: Validate posts and drafts
+        run: python scripts/validate_posts.py
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Build site
+        run: npm run build
+
+      - name: Ensure drafts are not in the build output
+        run: |
+          if grep -rq 'pending_review' dist; then
+            echo 'pending_review draft leaked into dist/'
+            exit 1
+          fi
