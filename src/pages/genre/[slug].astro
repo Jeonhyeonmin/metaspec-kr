@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getPublishedPosts } from '../../utils/posts';
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
+  const posts = await getPublishedPosts();
   const tags = [...new Set(posts.flatMap((p) => p.data.tags ?? []))];
   return tags.map((tag) => ({ params: { slug: tag }, props: { tag, posts: posts.filter((p) => p.data.tags?.includes(tag)) } }));
 }
