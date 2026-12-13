@@ -19,6 +19,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -74,6 +75,33 @@ class SpecMetrics(BaseModel):
     target_player: str = Field(description="가장 만족할 핵심 유저 유형 1줄 요약")
 
 
+
+def slugify_words(text, max_words=9):
+    """English-word slug only; never numeric-only, hash, or app-id slugs."""
+    normalized = unicodedata.normalize("NFKD", text or "")
+    ascii_text = normalized.encode("ascii", "ignore").decode("ascii").lower()
+    words = re.findall(r"[a-z0-9]+", ascii_text)
+    words = [w for w in words if not (len(w) >= 12 and any(c.isdigit() for c in w))]
+    slug = "-".join(words[:max_words]).strip("-")
+    if not slug or slug.replace("-", "").isdigit():
+        return ""
+    return slug
+
+
+def unique_english_slug(base, fallback="game-news-update"):
+    slug = slugify_words(base) or slugify_words(fallback) or "game-news-update"
+    if "-" not in slug:
+        slug = slug + "-update"
+    candidate = slug
+    suffixes = ["update", "follow-up", "latest", "report"]
+    i = 0
+    while (POSTS_DIR / f"{candidate}.md").exists():
+        candidate = slug + "-" + suffixes[i % len(suffixes)]
+        i += 1
+        if i > 20:
+            candidate = slug + "-update-" + suffixes[i % len(suffixes)]
+    return candidate
+
 class Article(BaseModel):
     """Gemini가 반환해야 하는 기사 구조."""
 
@@ -84,6 +112,14 @@ class Article(BaseModel):
     spec_score: Optional[str] = Field(
         default=None,
         description="예: 긍정률 91%. 근거가 없으면 null",
+    )
+    slug_en: str = Field(
+        default="",
+        description=(
+            "URL slug made of English words joined by hyphens that describe the article, "
+            "e.g. queens-domain-devs-legend-of-melda-free-game. Never use a numeric-only, "
+            "hash, or app-id slug. A number that is part of a game title is allowed."
+        ),
     )
     game_title_en: str = Field(
         default="",
@@ -637,6 +673,9 @@ def create_news_articles(
 category는 반드시 "게임 소식"으로 지정하라.
 spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, 없으면 null로 둬라.
 game_title_en에는 기사 속 핵심 게임의 공식 영문 타이틀을 반드시 적어라.
+- slug_en에는 기사 내용을 설명하는 영단어를 하이픈으로 이은 URL 슬러그를 쓴다. 숫자만으로 된 슬러그, 해시 슬러그, 앱 ID 슬러그는 금지한다.
+- 원본 출처 링크는 실제로 접속해 확인한 것만 넣고, 확인하지 못하면 출처 표기를 삭제한다.
+- 이미지 캡션은 앞뒤 문단 문맥과 이미지에 맞는 문장으로 쓰고 반복 문구를 쓰지 않는다.
 시리즈 신작·리메이크 소식이면 시리즈 영문명이라도 적어 썸네일 매칭이 되게 하라.
 하드웨어·업계 전반 뉴스처럼 특정 게임이 전혀 없을 때만 빈 문자열로 둬라.
 spec_metrics는 null로 둬라.
@@ -664,7 +703,7 @@ spec_metrics는 null로 둬라.
         matched = search_steam_app(article.game_title_en)
         app_id, cover_image = matched if matched else (None, None)
         path = write_article(
-            article, f"news-{item['id']}.md", app_id=app_id, cover_image=cover_image
+            article, unique_english_slug(article.slug_en, article.game_title_en + " " + item.get("title", "")) + ".md", app_id=app_id, cover_image=cover_image
         )
         processed["news_ids"].append(item["id"])
         save_processed(processed)
@@ -789,7 +828,7 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
         f"steam/apps/{app_id}/header.jpg"
     )
     path = write_article(
-        article, f"review-{app_id}.md", app_id=app_id, cover_image=cover_image
+        article, unique_english_slug(article.slug_en, article.game_title_en + " review") + ".md", app_id=app_id, cover_image=cover_image
     )
     processed["reviewed_app_ids"].append(app_id)
     save_processed(processed)

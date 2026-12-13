@@ -18,15 +18,15 @@ tags: ["스팀", "세일", "할인", "구매가이드", "가격분석"]
 
 스팀 대형 세일이 시작되면 할인율 순으로 정렬한 목록부터 보게 된다. 하지만 90% 할인된 게임이 30% 할인된 게임보다 좋은 구매인지는 할인율만으로 알 수 없다. 정가가 부풀려진 뒤 할인되는 경우도 있고, 할인율이 낮아도 역대 최저가인 경우도 있다. 할인율은 출발점일 뿐 판단의 근거가 되기에는 부족하다. 세일 구매의 가치는 가격 이력, 예상 플레이 시간, 최근 유저 평가의 방향이라는 세 가지로 판단하는 편이 정확하다. 이 글에서는 그 세 가지를 확인하는 순서와, 위시리스트를 관리하는 방법을 정리한다.
 
-![The Witcher 3: Wild Hunt — Remastered 공식 스크린샷 — 스팀 대형 세일이 시작되면 할인율 순으로 정렬한 목록부터 보게 된다](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/f7f564ecedd09b3e503b071a637aeefdedbeedd8/ss_f7f564ecedd09b3e503b071a637aeefdedbeedd8.1920x1080.jpg)
-*스팀 대형 세일이 시작되면 할인율 순으로 정렬한 목록부터 보게 된다 대목과 함께 보는 The Witcher 3: Wild Hunt — Remastered의 장면이다. 이미지 출처: Steam 공식 스토어*
+![스팀 세일 위시리스트는 할인율보다 플레이 시간으로 정렬해야 한다. 사진은 〈더 위처 3: 와일드 헌트〉.](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/f7f564ecedd09b3e503b071a637aeefdedbeedd8/ss_f7f564ecedd09b3e503b071a637aeefdedbeedd8.1920x1080.jpg)
+*스팀 세일 위시리스트는 할인율보다 플레이 시간으로 정렬해야 한다. 사진은 〈더 위처 3: 와일드 헌트〉. 이미지 출처: Steam 공식 스토어*
 
 ## 역대 최저가와 비교하기
 
 첫 번째 기준은 역대 최저가다. 지금 가격이 과거 최저가와 같거나 그보다 낮은지 확인하면 할인율의 착시를 걷어낼 수 있다. 정가가 오른 뒤 할인된 가격은 할인율이 커 보여도 실제 지불액은 예전과 비슷할 수 있다. 반대로 할인율이 작아도 역대 최저가라면 지금 사는 판단에 근거가 생긴다. 가격 이력을 확인할 때는 할인율보다 실제 지불액의 흐름을 보는 편이 정확하다. 자주 할인하는 게임이라면 다음 세일에서도 비슷한 가격을 만날 가능성이 높아, 서두를 이유가 줄어든다. 반대로 할인 빈도가 낮은 게임은 지금 가격이 기회일 수 있다. 이 판단은 위시리스트에 담아 둔 기간이 길수록 정확해진다.
 
-![The Witcher 3: Wild Hunt — Remastered 공식 스크린샷 — 첫 번째 기준은 역대 최저가다](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/0a38e4d0d57f15934772dbe09b322d08132d5518/ss_0a38e4d0d57f15934772dbe09b322d08132d5518.1920x1080.jpg)
-*첫 번째 기준은 역대 최저가다 대목과 함께 보는 The Witcher 3: Wild Hunt — Remastered의 장면이다. 이미지 출처: Steam 공식 스토어*
+![할인율만 보고 담으면 쌓이기만 하는 라이브러리. 〈더 위처 3〉처럼 오래 붙잡을 작품부터 골라야 한다.](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/0a38e4d0d57f15934772dbe09b322d08132d5518/ss_0a38e4d0d57f15934772dbe09b322d08132d5518.1920x1080.jpg)
+*할인율만 보고 담으면 쌓이기만 하는 라이브러리. 〈더 위처 3〉처럼 오래 붙잡을 작품부터 골라야 한다. 이미지 출처: Steam 공식 스토어*
 
 | 확인할 것 | 판단 방법 | 서두를 이유가 되는 경우 |
 | --- | --- | --- |
@@ -39,15 +39,15 @@ tags: ["스팀", "세일", "할인", "구매가이드", "가격분석"]
 
 두 번째 기준은 예상 플레이 시간이다. 가격을 예상 시간으로 나누면 시간당 비용이 나오고, 이 숫자가 구매 판단의 공통 단위가 된다. 짧게 끝나는 게임은 할인율이 커도 시간당 비용이 높을 수 있고, 오래 붙잡는 게임은 할인율이 작아도 시간당 비용이 낮을 수 있다. 다만 예상 시간은 내가 실제로 마칠 시간으로 잡아야 한다. 끝까지 하지 않을 게임의 플레이 시간은 계산에 넣을 수 없기 때문이다. 라이브러리에 쌓인 미플레이 게임이 많다면, 새 구매보다 먼저 시작할 게임이 있는지를 확인하는 편이 합리적이다. 세일은 반복되지만 시간은 반복되지 않는다.
 
-![The Witcher 3: Wild Hunt — Remastered 공식 스크린샷 — 두 번째 기준은 예상 플레이 시간이다](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0/ss_19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0.1920x1080.jpg)
-*두 번째 기준은 예상 플레이 시간이다 대목과 함께 보는 The Witcher 3: Wild Hunt — Remastered의 장면이다. 이미지 출처: Steam 공식 스토어*
+![플레이 시간으로 나눠 보는 세일 가성비를 보여주는 〈더 위처 3: 와일드 헌트〉의 탐험 장면.](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0/ss_19c03c2b997d3a393fc629fd42f55ddb4a3d8dd0.1920x1080.jpg)
+*플레이 시간으로 나눠 보는 세일 가성비를 보여주는 〈더 위처 3: 와일드 헌트〉의 탐험 장면. 이미지 출처: Steam 공식 스토어*
 
 ## 최근 평가의 방향 보기
 
 세 번째 기준은 최근 유저 평가의 방향이다. 전체 긍정률이 높아도 최근 리뷰에서 최적화나 운영 이슈가 반복되면 구매 시점을 늦추는 편이 낫다. 반대로 출시 초반 평가가 낮았어도 패치로 회복된 게임은 지금이 기회일 수 있다. 전체 수치보다 최근 리뷰 몇 개의 내용과 날짜를 함께 읽으면 방향이 보인다. 평가가 나빠지는 중인지 회복되는 중인지는 할인율보다 중요한 정보다. 사양 확인도 함께 해야 한다. 내 PC가 최소 사양을 넘는지, 저장공간을 확보할 수 있는지는 할인 여부와 별개의 문제이며, 이 확인을 건너뛰면 저렴하게 산 게임을 실행하지 못하는 상황이 생긴다.
 
-![The Witcher 3: Wild Hunt — Remastered 공식 스크린샷 — 세 번째 기준은 최근 유저 평가의 방향이다](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e/ss_3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e.1920x1080.jpg)
-*세 번째 기준은 최근 유저 평가의 방향이다 대목과 함께 보는 The Witcher 3: Wild Hunt — Remastered의 장면이다. 이미지 출처: Steam 공식 스토어*
+![최근 평가의 방향까지 확인한 뒤 담아야 하는 〈더 위처 3: 와일드 헌트〉의 세계.](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e/ss_3a3f430982cc3bccac1633d3ea60a30bf3d1ae9e.1920x1080.jpg)
+*최근 평가의 방향까지 확인한 뒤 담아야 하는 〈더 위처 3: 와일드 헌트〉의 세계. 이미지 출처: Steam 공식 스토어*
 
 ## 위시리스트 관리법
 
