@@ -221,7 +221,7 @@ def load_processed() -> dict:
 
 def save_processed(processed: dict) -> None:
     PROCESSED_PATH.parent.mkdir(parents=True, exist_ok=True)
-    PROCESSED_path.write_text(ensure_valid(finalize_images(
+    PROCESSED_PATH.write_text(
         json.dumps(processed, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
