@@ -1,7 +1,11 @@
 User-agent: Yeti
 Allow: /
+Disallow: /admin/
+Disallow: /api/admin/
 
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/admin/
 
 Sitemap: https://metaspecdaily.com/sitemap-index.xml

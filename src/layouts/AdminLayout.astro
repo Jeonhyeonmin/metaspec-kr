@@ -1,0 +1,101 @@
+---
+import "../styles/tokens.css";
+import "../styles/admin.css";
+const { title = "Editorial Admin", active = "" } = Astro.props;
+const nav = [
+  { key: "dashboard", href: "/admin/", label: "Dashboard" },
+  { key: "candidates", href: "/admin/candidates/", label: "Candidates" },
+  { key: "articles", href: "/admin/articles/", label: "Articles" },
+  { key: "review", href: "/admin/articles/?status=in_review", label: "Review Queue" },
+];
+---
+<!doctype html>
+<html lang="ko" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>{title} | MetaSpec Editorial Admin</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+</head>
+<body data-pagefind-ignore>
+<div id="login-wrap" class="login-wrap hidden">
+  <form id="login-form" class="login-card">
+    <div class="admin-logo">Meta<em>Spec</em></div>
+    <p class="meta" style="margin:6px 0 20px">Editorial Admin 로그인</p>
+    <div class="field"><label for="login-email">이메일 (선택)</label><input id="login-email" type="email" autocomplete="username" placeholder="admin@example.com" /></div>
+    <div class="field"><label for="login-password">관리자 비밀번호</label><input id="login-password" type="password" autocomplete="current-password" required /></div>
+    <p id="login-error" class="meta hidden" style="color:#f87171;margin-bottom:12px"></p>
+    <button class="btn primary" type="submit" style="width:100%;justify-content:center">로그인</button>
+  </form>
+</div>
+<div class="admin-shell">
+  <aside class="admin-side">
+    <div><div class="admin-logo">Meta<em>Spec</em></div><div class="admin-sub">Editorial Admin</div></div>
+    <nav class="admin-nav">
+      {nav.map((item) => <a href={item.href} class={active === item.key ? "active" : ""}>{item.label}</a>)}
+    </nav>
+    <div class="admin-side-foot">
+      <div id="admin-user">확인 중…</div>
+      <div class="row" style="margin-top:10px"><a class="btn small" href="/">독자 사이트</a><button id="logout-btn" class="btn small" type="button">로그아웃</button></div>
+    </div>
+  </aside>
+  <main class="admin-main"><slot /></main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script is:inline>
+window.MSAdmin = (() => {
+  let csrfToken = "";
+  let user = null;
+  const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const fmtDate = (v) => v ? new Date(String(v).replace(" ", "T") + (String(v).endsWith("Z") ? "" : "Z")).toLocaleString("ko-KR") : "-";
+  const toast = (msg) => { const el = document.getElementById("toast"); el.textContent = msg; el.classList.remove("hidden"); setTimeout(() => el.classList.add("hidden"), 3200); };
+  async function api(path, options = {}) {
+    const method = options.method || "GET";
+    const headers = { ...(options.headers || {}) };
+    if (method !== "GET") { headers["content-type"] = "application/json"; headers["x-csrf-token"] = csrfToken; }
+    const res = await fetch(path, { method, headers, body: options.body ? JSON.stringify(options.body) : undefined, credentials: "same-origin" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const err = new Error(data.detail || data.error || ("요청 실패 " + res.status)); err.status = res.status; err.data = data; throw err; }
+    return data;
+  }
+  const ready = (async () => {
+    try {
+      const data = await api("/api/admin/session");
+      csrfToken = data.csrfToken; user = data.user;
+      document.getElementById("admin-user").textContent = user.email + " · " + user.role;
+      return data;
+    } catch (err) {
+      document.getElementById("login-wrap").classList.remove("hidden");
+      throw err;
+    }
+  })();
+  ready.catch(() => {});
+  document.getElementById("login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const errorEl = document.getElementById("login-error");
+    errorEl.classList.add("hidden");
+    try {
+      const res = await fetch("/api/admin/session", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ email: document.getElementById("login-email").value, password: document.getElementById("login-password").value }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "로그인에 실패했습니다.");
+      location.reload();
+    } catch (err) { errorEl.textContent = err.message; errorEl.classList.remove("hidden"); }
+  });
+  document.getElementById("logout-btn").addEventListener("click", async () => {
+    try { await api("/api/admin/session", { method: "DELETE" }); } catch (e) {}
+    location.href = "/admin/";
+  });
+  const badge = (status) => {
+    const good = ["approved", "published", "succeeded", "publish_candidate"];
+    const warn = ["in_review", "reviewing", "scheduled", "needs_revision", "hold", "running"];
+    const bad = ["rejected", "failed", "archived"];
+    const cls = good.includes(status) ? "good" : warn.includes(status) ? "warn" : bad.includes(status) ? "bad" : "";
+    return "<span class=\"badge " + cls + "\">" + esc(status || "-") + "</span>";
+  };
+  const setupNotice = (err) => "<div class=\"notice error\"><strong>설정이 필요합니다.</strong><br>" + esc(err.message) + "</div>";
+  return { ready, api, esc, fmtDate, toast, badge, setupNotice, get user() { return user; } };
+})();
+</script>
+</body>
+</html>

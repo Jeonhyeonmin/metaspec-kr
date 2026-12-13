@@ -1,0 +1,76 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="Review" active="review">
+<div class="admin-head"><div><h1>Review</h1><p id="head-meta">불러오는 중…</p></div><div class="row"><a class="btn" href="/admin/articles/?status=in_review">검수 대기열</a><a class="btn" id="detail-link" href="/admin/article/">기사 상세</a></div></div>
+<div id="review"><p class="empty">불러오는 중…</p></div>
+<script is:inline>
+const A = window.MSAdmin;
+const id = Number(new URLSearchParams(location.search).get("id"));
+document.getElementById("detail-link").href = "/admin/article/?id=" + id;
+const CHECKS = [
+  ["facts", "사실·수치·날짜를 원문과 대조했다"],
+  ["sources", "출처가 명시되고 링크가 유효하다"],
+  ["title", "제목이 본문 내용을 과장하지 않는다"],
+  ["rumor", "루머·미확인 정보가 구분되어 있다"],
+  ["rights", "이미지·인용 권리 문제가 없다"],
+  ["seo", "요약·태그·슬러그가 적절하다"],
+];
+async function load() {
+  const el = document.getElementById("review");
+  if (!id) { el.innerHTML = "<div class=\"notice error\">기사 id가 없습니다. 검수 대기열에서 선택하세요.</div>"; return; }
+  try {
+    const d = await A.api("/api/admin/articles/" + id);
+    const a = d.article;
+    document.getElementById("head-meta").innerHTML = A.badge(a.status) + " " + A.esc(a.category || "미분류") + " · " + A.esc(a.author_name || "-");
+    el.innerHTML =
+      "<div class=\"grid two\" style=\"align-items:start\"><section class=\"card\"><h2>" + A.esc(a.title) + "</h2>" +
+      (a.subtitle ? "<p class=\"meta\">" + A.esc(a.subtitle) + "</p>" : "") +
+      (a.summary ? "<p>" + A.esc(a.summary) + "</p>" : "") +
+      "<div class=\"prose\">" + A.esc(a.body_markdown || "(본문 없음)") + "</div>" +
+      "<h2 style=\"margin-top:20px\">출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><a href=\"" + A.esc(s.source_url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(s.citation_title || s.source_url) + "</a><div class=\"meta\">신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div>" +
+      "<h2 style=\"margin-top:20px\">검증 주장</h2><div class=\"list\">" + (d.claims.map((c) => "<div class=\"list-item\">" + A.esc(c.claim_text) + " " + A.badge(c.verification_status) + "</div>").join("") || "<p class=\"empty\">주장이 없습니다.</p>") + "</div></section>" +
+      "<div class=\"grid\"><section class=\"card\" id=\"quality-card\"><h2>Editorial Quality Gate (35점)</h2><div id=\"quality\"><p class=\"empty\">확인 중…</p></div><button class=\"btn primary\" id=\"quality-run\" type=\"button\">품질 게이트 실행</button></section>" +
+      "<section class=\"card\"><h2>검수 결정</h2><form id=\"review-form\">" +
+      CHECKS.map((c) => "<label class=\"check\"><input type=\"checkbox\" name=\"" + c[0] + "\" />" + c[1] + "</label>").join("") +
+      "<div class=\"field\" style=\"margin-top:12px\"><label>점수 (0-100, 선택)</label><input name=\"score\" type=\"number\" min=\"0\" max=\"100\" /></div>" +
+      "<div class=\"field\"><label>코멘트</label><textarea name=\"comment\" placeholder=\"수정 요청 사항 등\"></textarea></div>" +
+      "<div class=\"row\"><button class=\"btn primary\" name=\"decision\" value=\"approved\">승인</button><button class=\"btn\" name=\"decision\" value=\"changes_requested\">수정 요청</button><button class=\"btn danger\" name=\"decision\" value=\"rejected\">반려</button></div></form></section>" +
+      "<section class=\"card\"><h2>검수 이력</h2><div class=\"list\">" + (d.reviews.map((r) => "<div class=\"list-item\">" + A.badge(r.decision) + " " + A.esc(r.reviewer_name) + "<div class=\"meta\">" + A.fmtDate(r.reviewed_at) + "</div></div>").join("") || "<p class=\"empty\">이력이 없습니다.</p>") + "</div></section></div></div>";
+    document.getElementById("review-form").addEventListener("submit", submitReview);
+    document.getElementById("quality-run").addEventListener("click", runQuality);
+    loadQuality();
+  } catch (err) { el.innerHTML = A.setupNotice(err); }
+}
+function renderQuality(q) {
+  const el = document.getElementById("quality");
+  if (!q) { el.innerHTML = "<p class=\"empty\">아직 실행되지 않았습니다. 발행 전 실행이 필요합니다.</p>"; return; }
+  const sections = [["사실 검증", q.fact_score, 15], ["논리 검증", q.logic_score, 10], ["편집 검증", q.editing_score, 10]];
+  let blockers = [];
+  try { blockers = JSON.parse(q.blockers_json || "[]"); } catch (e) {}
+  el.innerHTML = "<div class=\"row\"><span class=\"stat-num\">" + q.total_score + "<span class=\"meta\">/35</span></span>" + A.badge(q.outcome) + "</div>" +
+    sections.map((s) => "<div style=\"margin:10px 0\"><div class=\"row\" style=\"justify-content:space-between\"><span>" + s[0] + "</span><strong>" + s[1] + "/" + s[2] + "</strong></div><div class=\"scorebar\"><i style=\"width:" + Math.round((s[1] / s[2]) * 100) + "%\"></i></div></div>").join("") +
+    (blockers.length ? "<div class=\"notice error\"><strong>발행 차단 사유</strong><ul>" + blockers.map((b) => "<li>" + A.esc(b.message || b) + "</li>").join("") + "</ul></div>" : "<p class=\"meta\">차단 사유 없음 · " + A.fmtDate(q.created_at) + "</p>");
+}
+async function loadQuality() {
+  try { const d = await A.api("/api/admin/quality-gate?articleId=" + id); renderQuality(d.latest); }
+  catch (e) { renderQuality(null); }
+}
+async function runQuality() {
+  try { const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id } }); renderQuality(d.result); A.toast("품질 게이트 결과: " + d.result.outcome + " (" + d.result.total_score + "/35)"); }
+  catch (err) { A.toast(err.message); }
+}
+async function submitReview(event) {
+  event.preventDefault();
+  const decision = event.submitter?.value;
+  const form = new FormData(event.target);
+  const checklist = {};
+  for (const c of CHECKS) checklist[c[0]] = form.get(c[0]) === "on";
+  try {
+    const d = await A.api("/api/admin/articles/" + id + "/review", { method: "POST", body: { decision, score: form.get("score") ? Number(form.get("score")) : null, comment: form.get("comment"), checklist } });
+    A.toast("검수 완료: " + d.decision + " → " + d.articleStatus); load();
+  } catch (err) { A.toast(err.message); }
+}
+A.ready.then(load).catch(() => {});
+</script>
+</AdminLayout>

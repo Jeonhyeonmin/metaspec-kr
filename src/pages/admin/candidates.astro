@@ -1,0 +1,51 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="Candidates" active="candidates">
+<div class="admin-head"><div><h1>Candidates</h1><p>수집된 기사 후보를 검토하고 초안으로 전환합니다.</p></div></div>
+<div class="toolbar">
+<input id="q" type="search" placeholder="제목·요약·주제 검색" />
+<select id="status"><option value="">전체 상태</option><option>discovered</option><option>reviewing</option><option>approved</option><option>rejected</option><option>drafted</option><option>published</option><option>archived</option></select>
+<button class="btn" id="search-btn" type="button">검색</button>
+</div>
+<section class="card" style="margin-bottom:14px"><h2>후보 직접 추가</h2><form id="add-form" class="row"><input name="title" required placeholder="제목" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="url" required type="url" placeholder="https://원문 URL" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">추가</button></form></section>
+<div id="list"><p class="empty">불러오는 중…</p></div>
+<script is:inline>
+const A = window.MSAdmin;
+const params = new URLSearchParams(location.search);
+document.getElementById("q").value = params.get("q") || "";
+async function load() {
+  const el = document.getElementById("list");
+  const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").value });
+  try {
+    const d = await A.api("/api/admin/candidates?" + qs);
+    if (!d.candidates.length) { el.innerHTML = "<section class=\"card\"><p class=\"empty\">후보가 없습니다.</p></section>"; return; }
+    el.innerHTML = "<section class=\"card\"><div class=\"list\">" + d.candidates.map((c) =>
+      "<div class=\"list-item\"><a href=\"" + A.esc(c.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(c.title) + "</a> " + A.badge(c.status) +
+      "<div class=\"meta\">" + A.esc(c.source_name || "출처 미상") + " · " + A.esc(c.category || "미분류") + " · 우선순위 " + A.esc(c.priority) + " · " + A.fmtDate(c.discovered_at) + "</div>" +
+      (c.summary ? "<p class=\"meta\" style=\"font-size:13px\">" + A.esc(c.summary) + "</p>" : "") +
+      "<div class=\"row\" style=\"margin-top:8px\">" +
+      ["reviewing", "approved", "rejected", "archived"].map((s) => "<button class=\"btn small\" data-status=\"" + s + "\" data-id=\"" + c.id + "\">" + s + "</button>").join("") +
+      (c.article_id ? "<a class=\"btn small primary\" href=\"/admin/article/?id=" + c.article_id + "\">기사 열기</a>" : "<button class=\"btn small primary\" data-draft=\"" + c.id + "\">기사 초안 만들기</button>") +
+      "</div></div>"
+    ).join("") + "</div></section>";
+  } catch (err) { el.innerHTML = A.setupNotice(err); }
+}
+document.getElementById("search-btn").addEventListener("click", load);
+document.getElementById("status").addEventListener("change", load);
+document.getElementById("list").addEventListener("click", async (event) => {
+  const statusBtn = event.target.closest("[data-status]");
+  const draftBtn = event.target.closest("[data-draft]");
+  try {
+    if (statusBtn) { await A.api("/api/admin/candidates", { method: "PATCH", body: { id: Number(statusBtn.dataset.id), status: statusBtn.dataset.status } }); A.toast("후보 상태를 변경했습니다."); load(); }
+    if (draftBtn) { const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "create_draft", candidateId: Number(draftBtn.dataset.draft) } }); location.href = "/admin/article/?id=" + d.articleId; }
+  } catch (err) { A.toast(err.message); }
+});
+document.getElementById("add-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try { await A.api("/api/admin/candidates", { method: "POST", body: { title: form.get("title"), url: form.get("url") } }); event.target.reset(); A.toast("후보를 추가했습니다."); load(); } catch (err) { A.toast(err.message); }
+});
+A.ready.then(load).catch(() => {});
+</script>
+</AdminLayout>

@@ -1,0 +1,58 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="Article Detail" active="articles">
+<div class="admin-head"><div><h1>Article Detail</h1><p id="head-meta">불러오는 중…</p></div><div class="row"><a class="btn" href="/admin/articles/">목록</a><a class="btn" id="review-link" href="/admin/review/">검수·품질 게이트</a></div></div>
+<div id="detail"><p class="empty">불러오는 중…</p></div>
+<script is:inline>
+const A = window.MSAdmin;
+const id = Number(new URLSearchParams(location.search).get("id"));
+document.getElementById("review-link").href = "/admin/review/?id=" + id;
+let article = null;
+function field(label, name, value, area) {
+  return "<div class=\"field\"><label>" + label + "</label>" + (area ? "<textarea name=\"" + name + "\" class=\"" + (name === "body_markdown" ? "body" : "") + "\">" + A.esc(value || "") + "</textarea>" : "<input name=\"" + name + "\" value=\"" + A.esc(value || "") + "\" />") + "</div>";
+}
+async function load() {
+  const el = document.getElementById("detail");
+  if (!id) { el.innerHTML = "<div class=\"notice error\">기사 id가 없습니다. 목록에서 선택하세요.</div>"; return; }
+  try {
+    const d = await A.api("/api/admin/articles/" + id);
+    article = d.article;
+    let tags = [];
+    try { tags = JSON.parse(article.tags_json || "[]"); } catch (e) {}
+    document.getElementById("head-meta").innerHTML = A.badge(article.status) + " " + A.esc(article.slug) + " · 수정 " + A.fmtDate(article.updated_at);
+    el.innerHTML =
+      "<div class=\"grid two\" style=\"align-items:start\"><section class=\"card\"><h2>편집</h2><form id=\"edit-form\">" +
+      field("제목", "title", article.title) + field("부제", "subtitle", article.subtitle) + field("요약", "summary", article.summary, true) +
+      field("분류", "category", article.category) + field("슬러그", "slug", article.slug) +
+      "<div class=\"field\"><label>태그 (쉼표 구분)</label><input name=\"tags\" value=\"" + A.esc(tags.join(", ")) + "\" /></div>" +
+      field("본문 (Markdown)", "body_markdown", article.body_markdown, true) +
+      "<button class=\"btn primary\" type=\"submit\">저장</button></form></section>" +
+      "<div class=\"grid\">" +
+      "<section class=\"card\"><h2>상태 전환</h2><div class=\"row\">" + ["in_review", "draft", "approved", "scheduled", "published", "archived"].map((s) => "<button class=\"btn small\" data-transition=\"" + s + "\">" + s + "</button>").join("") + "</div><p class=\"meta\">예약·발행은 admin 권한과 품질 게이트 통과가 필요합니다.</p></section>" +
+      "<section class=\"card\"><h2>출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><a href=\"" + A.esc(s.source_url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(s.citation_title || s.source_url) + "</a><div class=\"meta\">" + A.esc(s.source_name || "") + " · " + A.esc(s.relation_type) + " · 신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>검증 주장</h2><div class=\"list\">" + (d.claims.map((c) => "<div class=\"list-item\">" + A.esc(c.claim_text) + " " + A.badge(c.verification_status) + "<div class=\"meta\">" + A.esc(c.claim_type || "") + " · 신뢰도 " + A.esc(c.confidence ?? "-") + "</div></div>").join("") || "<p class=\"empty\">주장이 없습니다. Fact-check 에이전트 실행 후 표시됩니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>검수 이력</h2><div class=\"list\">" + (d.reviews.map((r) => "<div class=\"list-item\">" + A.badge(r.decision) + " " + A.esc(r.reviewer_name) + "<div class=\"meta\">" + A.esc(r.reviewer_type) + " · 점수 " + A.esc(r.score ?? "-") + " · " + A.fmtDate(r.reviewed_at) + "</div></div>").join("") || "<p class=\"empty\">검수 이력이 없습니다.</p>") + "</div></section>" +
+      "</div></div>";
+    document.getElementById("edit-form").addEventListener("submit", save);
+  } catch (err) { el.innerHTML = A.setupNotice(err); }
+}
+async function save(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const body = Object.fromEntries(form.entries());
+  body.tags = String(body.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
+  try { await A.api("/api/admin/articles/" + id, { method: "PATCH", body }); A.toast("저장했습니다."); load(); } catch (err) { A.toast(err.message); }
+}
+document.getElementById("detail").addEventListener("click", async (event) => {
+  const btn = event.target.closest("[data-transition]");
+  if (!btn) return;
+  const to = btn.dataset.transition;
+  const body = { to };
+  if (to === "scheduled") { const when = prompt("예약 시각 (ISO, 예: 2026-12-14T09:00:00Z)"); if (!when) return; body.scheduled_at = when; }
+  if (to === "published" && !confirm("발행 상태로 전환하시겠습니까? 품질 게이트를 통과해야 합니다.")) return;
+  try { await A.api("/api/admin/articles/" + id + "/transition", { method: "POST", body }); A.toast(to + " 상태로 전환했습니다."); load(); } catch (err) { A.toast(err.message); }
+});
+A.ready.then(load).catch(() => {});
+</script>
+</AdminLayout>

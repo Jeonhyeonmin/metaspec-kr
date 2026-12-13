@@ -1,0 +1,50 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="Articles" active="articles">
+<div class="admin-head"><div><h1>Articles</h1><p>초안·검수·승인·발행 상태의 기사를 관리합니다.</p></div></div>
+<div class="toolbar">
+<input id="q" type="search" placeholder="제목·요약·분류 검색" />
+<select id="status"><option value="">전체 상태</option><option>draft</option><option>in_review</option><option>approved</option><option>scheduled</option><option>published</option><option>rejected</option><option>archived</option></select>
+<button class="btn" id="search-btn" type="button">검색</button>
+</div>
+<section class="card" style="margin-bottom:14px"><h2>새 초안</h2><form id="add-form" class="row"><input name="title" required placeholder="기사 제목" style="flex:2;min-width:220px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="category" placeholder="분류" style="flex:1;min-width:120px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">초안 만들기</button></form></section>
+<div id="list"><p class="empty">불러오는 중…</p></div>
+<script is:inline>
+const A = window.MSAdmin;
+const params = new URLSearchParams(location.search);
+document.getElementById("status").value = params.get("status") || "";
+async function load() {
+  const el = document.getElementById("list");
+  const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").value });
+  try {
+    const d = await A.api("/api/admin/articles?" + qs);
+    if (!d.articles.length) { el.innerHTML = "<section class=\"card\"><p class=\"empty\">기사가 없습니다.</p></section>"; return; }
+    el.innerHTML = "<section class=\"card\"><div class=\"list\">" + d.articles.map((a) =>
+      "<div class=\"list-item\"><a href=\"/admin/article/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + " <span class=\"badge\" data-quality=\"" + a.id + "\">품질 게이트 확인 중</span>" +
+      "<div class=\"meta\">" + A.esc(a.category || "미분류") + " · " + A.esc(a.author_name || "-") + " · 수정 " + A.fmtDate(a.updated_at) + (a.published_at ? " · 발행 " + A.fmtDate(a.published_at) : "") + "</div>" +
+      (a.summary ? "<p class=\"meta\" style=\"font-size:13px\">" + A.esc(a.summary) + "</p>" : "") +
+      "<div class=\"row\" style=\"margin-top:8px\"><a class=\"btn small\" href=\"/admin/article/?id=" + a.id + "\">상세·편집</a><a class=\"btn small\" href=\"/admin/review/?id=" + a.id + "\">검수·품질 게이트</a></div></div>"
+    ).join("") + "</div></section>";
+    loadQuality(d.articles.map((a) => a.id));
+  } catch (err) { el.innerHTML = A.setupNotice(err); }
+}
+async function loadQuality(ids) {
+  try {
+    const d = await A.api("/api/admin/quality-gate?ids=" + ids.join(","));
+    for (const item of d.results || []) {
+      const el = document.querySelector("[data-quality=\"" + item.article_id + "\"]");
+      if (el) { el.textContent = item.outcome + " · " + item.total_score + "/35"; el.className = "badge " + (item.outcome === "publish_candidate" ? "good" : item.outcome === "rejected" ? "bad" : "warn"); }
+    }
+  } catch (e) { document.querySelectorAll("[data-quality]").forEach((el) => { el.textContent = "품질 게이트 미실행"; }); }
+}
+document.getElementById("search-btn").addEventListener("click", load);
+document.getElementById("status").addEventListener("change", load);
+document.getElementById("add-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try { const d = await A.api("/api/admin/articles", { method: "POST", body: { title: form.get("title"), category: form.get("category") } }); location.href = "/admin/article/?id=" + d.id; } catch (err) { A.toast(err.message); }
+});
+A.ready.then(load).catch(() => {});
+</script>
+</AdminLayout>
