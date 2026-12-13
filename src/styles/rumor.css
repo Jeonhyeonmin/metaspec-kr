@@ -6,12 +6,12 @@
 .rumor-title { color: var(--text-primary); font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 900; line-height: 1.1; margin-top: .5rem; }
 .rumor-lede { color: var(--text-secondary); line-height: 1.75; margin-top: .75rem; max-width: 46rem; }
 .rumor-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.5rem; }
-.rumor-filter { align-items: center; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 999px; color: var(--text-secondary); cursor: pointer; display: inline-flex; font-size: .875rem; font-weight: 700; gap: .4rem; padding: .5rem .9rem; }
+.rumor-filter { align-items: center; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: 999px; color: var(--text-secondary); cursor: pointer; display: inline-flex; font-size: .875rem; font-weight: 700; gap: .4rem; padding: .5rem .9rem; }
 .rumor-filter:hover { border-color: var(--accent-primary); color: var(--text-primary); }
-.rumor-filter.is-active { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-base); }
+.rumor-filter.is-active { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-canvas); }
 .rumor-filter-count { font-size: .75rem; font-variant-numeric: tabular-nums; opacity: .75; }
 .rumor-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }
-.rumor-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: .75rem; display: flex; flex-direction: column; gap: .65rem; padding: 1.25rem; }
+.rumor-card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: .75rem; display: flex; flex-direction: column; gap: .65rem; padding: 1.25rem; }
 .rumor-card[hidden] { display: none; }
 .rumor-card-title { color: var(--text-primary); font-size: 1.2rem; font-weight: 800; line-height: 1.4; }
 .rumor-card-title:hover { color: var(--accent-primary); }
@@ -24,14 +24,14 @@
 .rumor-badge--low { color: #dc2626; }
 .rumor-badge--confirmed { color: #15803d; }
 .rumor-badge--debunked { color: #6b7280; }
-.rumor-empty { border: 1px dashed var(--border); border-radius: .75rem; color: var(--text-secondary); padding: 3rem 1.5rem; text-align: center; }
+.rumor-empty { border: 1px dashed var(--border-hairline); border-radius: .75rem; color: var(--text-secondary); padding: 3rem 1.5rem; text-align: center; }
 .rumor-empty[hidden] { display: none; }
-.rumor-scorecard { background: var(--bg-surface); border: 1px solid var(--border); border-left: 4px solid var(--accent-primary); border-radius: .75rem; margin-block: 1.5rem; padding: 1.25rem; }
+.rumor-scorecard { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-left: 4px solid var(--accent-primary); border-radius: .75rem; margin-block: 1.5rem; padding: 1.25rem; }
 .rumor-scorecard-head { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; }
 .rumor-scorecard-title { color: var(--text-primary); font-size: 1rem; font-weight: 900; }
 .rumor-score { color: var(--text-primary); font-size: 1.75rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .rumor-score small { color: var(--text-secondary); font-size: .8rem; font-weight: 700; }
-.rumor-meter { background: var(--bg-base); border-radius: 999px; height: .5rem; margin-block: .75rem; overflow: hidden; }
+.rumor-meter { background: var(--bg-canvas); border-radius: 999px; height: .5rem; margin-block: .75rem; overflow: hidden; }
 .rumor-meter-bar { background: var(--accent-primary); border-radius: inherit; height: 100%; }
 .rumor-rows { display: grid; gap: .5rem; margin-top: .75rem; }
 .rumor-row { display: grid; font-size: .9rem; gap: .25rem 1rem; grid-template-columns: 6.5rem 1fr; }
