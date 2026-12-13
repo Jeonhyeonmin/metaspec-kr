@@ -13,26 +13,28 @@ tags: ["만드레이크", "생활시뮬레이션", "인디게임", "로그라이
 
 영국의 로그라이크 작가들이 농장 경영·전원 생활 시뮬레이션 장르에 도전한다. 신작 만드레이크(Mandrake)는 스타듀 밸리 스타일의 생활 시뮬레이션을 표방하면서도, 자연이 플레이어의 행동에 반응한다는 점을 전면에 내세운다.
 
-![만드레이크 대표 이미지](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/b34b5efcaf9f2336dff3e1aaac64b4ced45428fd/header.jpg)
-*이미지 출처: Steam 공식 스토어*
+![Mandrake 공식 스크린샷 — 영국의 로그라이크 작가들이 농장 경영·전원 생활 시뮬레이션 장르에](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/60377721b6ce502a17159d3be3d5b21794d01e86/ss_60377721b6ce502a17159d3be3d5b21794d01e86.1920x1080.jpg)
+*영국의 로그라이크 작가들이 농장 경영·전원 생활 시뮬레이션 장르에 대목과 함께 보는 Mandrake의 장면이다. 이미지 출처: Steam 공식 스토어*
 
 ## 강물이 항의하는 생태계
 
 기존 농장·전원 생활 시뮬레이션이 평화로운 채집과 경영에 집중했다면, 만드레이크는 생태계 인터랙션에 무게를 둔다. 플레이어가 강에서 물고기를 과도하게 잡으면 강물이 큰 소리로 항의하는 식의 반응이 소개됐다. 자원을 무한히 캐낼 수 있는 배경이 아니라, 행동에 응답하는 상대가 자연이라는 설계다. 채집과 경영의 효율을 추구할수록 생태계의 반응이 커지는 구조라면, 플레이어는 이익과 균형 사이에서 계속 저울질하게 된다.
 
-![만드레이크 대표 이미지](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/b34b5efcaf9f2336dff3e1aaac64b4ced45428fd/header.jpg)
-*이미지 출처: Steam 공식 스토어*
+![Mandrake 공식 스크린샷 — 기존 농장·전원 생활 시뮬레이션이 평화로운 채집과 경영에 집중했다면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/45e6bcfc3d14c28abfc94b63052af479364df5f2/ss_45e6bcfc3d14c28abfc94b63052af479364df5f2.1920x1080.jpg)
+*기존 농장·전원 생활 시뮬레이션이 평화로운 채집과 경영에 집중했다면 대목과 함께 보는 Mandrake의 장면이다. 이미지 출처: Steam 공식 스토어*
 
-로그라이크 작가진의 이력은 이 설계와 맞닿아 있다. 선택의 결과가 시스템 전체로 번져 나가는 구조를 다뤄 온 제작진이 생활 시뮬레이션에 그 감각을 옮기면, 평화로운 일상에도 긴장의 층이 생긴다. 다만 반응의 강도가 어느 정도인지, 항의가 연출에 그치는지 실제 불이익으로 이어지는지는 아직 공개된 정보만으로 판단하기 어렵다.
+로그라이크 작가진의 이력은 이 설계와 맞닿아 있다. 다만 반응의 강도가 어느 정도인지, 항의가 연출에 그치는지 실제 불이익으로 이어지는지는 아직 공개된 정보만으로 판단하기 어렵다.
 
-![만드레이크 대표 이미지](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/b34b5efcaf9f2336dff3e1aaac64b4ced45428fd/header.jpg)
-*이미지 출처: Steam 공식 스토어*
+![Mandrake 공식 스크린샷 — 로그라이크 작가진의 이력은 이 설계와 맞닿아 있다](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/712d430a85841c6f49a402710fe31385f19f7016/ss_712d430a85841c6f49a402710fe31385f19f7016.1920x1080.jpg)
+*로그라이크 작가진의 이력은 이 설계와 맞닿아 있다 대목과 함께 보는 Mandrake의 장면이다. 이미지 출처: Steam 공식 스토어*
 
 ## 아직 공개되지 않은 것
 
-출시일과 가격, 플랫폼, 시스템 사양은 공개되지 않았다. 생활 시뮬레이션 장르의 팬이라면 생태계 반응이 실제 플레이에서 어느 정도 무게를 갖는지, 이후 공개될 플레이 영상과 공식 발표를 통해 확인하는 편이 좋다. 자연과 공생하는 전원 생활을 원하는 유저에게는 이 반응형 생태계가 기존 장르 작품들과의 차별점이 될 수 있다. 반대로 아무런 제재 없이 자원을 모으는 평온한 경영을 원하는 유저에게는 항의하는 강물이 부담으로 느껴질 수도 있다. 어느 쪽인지는 반응의 구체적인 규칙이 공개된 뒤에 판단할 수 있다.
+## 남은 확인 지점
 
-![만드레이크 대표 이미지](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/b34b5efcaf9f2336dff3e1aaac64b4ced45428fd/header.jpg)
-*이미지 출처: Steam 공식 스토어*
+출시일과 가격, 플랫폼, 시스템 사양은 공개되지 않았다. 생활 시뮬레이션 장르의 팬이라면 생태계 반응이 실제 플레이에서 어느 정도 무게를 갖는지, 이후 공개될 플레이 영상과 공식 발표를 통해 확인하는 편이 좋다. 자연과 공생하는 전원 생활을 원하는 유저에게는 이 반응형 생태계가 기존 장르 작품들과의 차별점이 될 수 있다. 어느 쪽인지는 반응의 구체적인 규칙이 공개된 뒤에 판단할 수 있다.
+
+![Mandrake 공식 스크린샷 — 출시일과 가격, 플랫폼, 시스템 사양은 공개되지 않았다](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710210/ab0de95f650b618fd4dd2f1b8fc2075337e2aa46/ss_ab0de95f650b618fd4dd2f1b8fc2075337e2aa46.1920x1080.jpg)
+*출시일과 가격, 플랫폼, 시스템 사양은 공개되지 않았다 대목과 함께 보는 Mandrake의 장면이다. 이미지 출처: Steam 공식 스토어*
 
 [PC Gamer 원문 링크](https://www.pcgamer.com/games/life-sim/british-roguelike-authors-are-making-a-cosy-life-sim-mandrake/)
