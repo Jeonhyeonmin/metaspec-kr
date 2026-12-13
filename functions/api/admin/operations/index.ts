@@ -1,0 +1,78 @@
+import { authorize, cleanString, editorialDb, fail, isResponse, json, readJson, serverError, timingSafeEqual } from "../_lib";
+import { collectCandidates, dedupeScan, ensureOpsTables } from "./_ops";
+import { isAgentName } from "../agents/_definitions";
+import { runAgent } from "../agents/_runner";
+
+async function isCronRequest(context: any): Promise<boolean> {
+  const secret = context.env.OPS_CRON_SECRET;
+  const presented = context.request.headers.get("x-ops-secret") || "";
+  return Boolean(secret && presented && (await timingSafeEqual(presented, secret)));
+}
+
+export async function onRequestGet(context: any) {
+  try {
+    const session = await authorize(context);
+    if (isResponse(session)) return session;
+    const db = editorialDb(context.env);
+    if (isResponse(db)) return db;
+    await ensureOpsTables(db);
+    const totals = await db.prepare("SELECT (SELECT COUNT(*) FROM article_candidates) AS candidates, (SELECT COUNT(*) FROM article_candidates WHERE status = \"discovered\") AS discovered, (SELECT COUNT(*) FROM articles) AS articles, (SELECT COUNT(*) FROM articles WHERE status = \"in_review\") AS in_review, (SELECT COUNT(*) FROM articles WHERE status = \"published\") AS published, (SELECT COUNT(*) FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL) AS active_feeds, (SELECT COUNT(*) FROM agent_runs WHERE status = \"succeeded\") AS agent_succeeded, (SELECT COUNT(*) FROM agent_runs WHERE status = \"failed\") AS agent_failed").first();
+    const ops = await db.prepare("SELECT COUNT(*) AS runs, SUM(collected) AS collected, SUM(duplicates) AS duplicates, SUM(failures) AS failures, AVG(duration_ms) AS avg_duration_ms FROM ops_runs WHERE run_type = \"collect\"").first();
+    const costs = await db.prepare("SELECT COUNT(*) AS records, SUM(total_tokens) AS total_tokens, SUM(estimated_cost_usd) AS estimated_cost_usd FROM cost_records").first();
+    const costByAgent = await db.prepare("SELECT agent_name, COUNT(*) AS runs, SUM(total_tokens) AS total_tokens, SUM(estimated_cost_usd) AS estimated_cost_usd FROM cost_records GROUP BY agent_name ORDER BY total_tokens DESC").all();
+    const recentOps = await db.prepare("SELECT * FROM ops_runs ORDER BY id DESC LIMIT 20").all();
+    const recentFailures = await db.prepare("SELECT id, agent_name, status, error_message, started_at FROM agent_runs WHERE status = \"failed\" ORDER BY id DESC LIMIT 10").all();
+    const sources = await db.prepare("SELECT id, name, feed_url, reliability_score, is_active FROM sources ORDER BY id").all();
+    const agentTotal = (totals?.agent_succeeded || 0) + (totals?.agent_failed || 0);
+    return json({ ok: true, totals, ops, costs, costByAgent: costByAgent.results || [], agentSuccessRate: agentTotal ? Math.round(((totals.agent_succeeded || 0) / agentTotal) * 1000) / 10 : null, recentOps: recentOps.results || [], recentFailures: recentFailures.results || [], sources: sources.results || [], cronConfigured: Boolean(context.env.OPS_CRON_SECRET), publishAuthority: "operator-only" });
+  } catch (error) { return serverError(error); }
+}
+
+export async function onRequestPost(context: any) {
+  try {
+    const body = await readJson(context.request);
+    const action = cleanString(body?.action, 50);
+    let actor = "cron";
+    if (action === "collect" && (await isCronRequest(context))) {
+      /* Scheduled collection only. Cron can never publish. */
+    } else {
+      const session = await authorize(context, { minRole: "editor" });
+      if (isResponse(session)) return session;
+      actor = session.sub;
+    }
+    const db = editorialDb(context.env);
+    if (isResponse(db)) return db;
+    await ensureOpsTables(db);
+    if (action === "collect") {
+      const result = await collectCandidates(db, actor, Boolean(body?.force));
+      return json({ ok: true, result });
+    }
+    if (action === "dedupe_scan") return json({ ok: true, result: await dedupeScan(db) });
+    if (action === "add_source") {
+      const name = cleanString(body?.name, 100);
+      const feedUrl = cleanString(body?.feedUrl, 2000);
+      if (!name || !/^https?:\/\//.test(feedUrl)) return fail(400, "invalid_source", "출처 이름과 http(s) 피드 URL이 필요합니다.");
+      const reliability = Math.min(1, Math.max(0, Number(body?.reliability) || 0.5));
+      const domain = (() => { try { return new URL(feedUrl).hostname; } catch (e) { return null; } })();
+      const inserted = await db.prepare("INSERT INTO sources (name, domain, feed_url, source_type, reliability_score, is_active) VALUES (?, ?, ?, ?, ?, 1)").bind(name, domain, feedUrl, "rss", reliability).run();
+      return json({ ok: true, id: inserted.meta?.last_row_id }, 201);
+    }
+    if (action === "retry_agent") {
+      const runId = Number(body?.runId);
+      const run = await db.prepare("SELECT * FROM agent_runs WHERE id = ?").bind(runId).first();
+      if (!run) return fail(404, "not_found", "실행 기록을 찾을 수 없습니다.");
+      if (run.status !== "failed") return fail(409, "not_failed", "실패한 실행만 재시도할 수 있습니다.");
+      if (!isAgentName(run.agent_name)) return fail(400, "invalid_agent", "재시도할 수 없는 에이전트입니다.");
+      let metadata: any = {};
+      try { metadata = JSON.parse(run.metadata_json || "{}"); } catch (e) {}
+      const retryCount = Number(metadata.retryCount || 0);
+      if (retryCount >= 3) return fail(409, "retry_limit", "재시도 한도(3회)를 초과했습니다.");
+      const result = await runAgent(context.env, run.agent_name, { candidateId: metadata.candidateId || undefined, articleId: metadata.articleId || undefined, input: { ...(metadata.input || {}), retryCount: retryCount + 1, retryOfRunId: runId }, dryRun: Boolean(metadata.dryRun), mock: Boolean(metadata.mock), actor });
+      return json({ ok: true, result });
+    }
+    return fail(400, "invalid_action", "action은 collect, dedupe_scan, add_source, retry_agent 중 하나여야 합니다.");
+  } catch (error: any) {
+    if (error?.status) return fail(error.status, error.code || "ops_failed", error.message);
+    return serverError(error);
+  }
+}

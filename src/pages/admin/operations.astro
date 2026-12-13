@@ -1,0 +1,46 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="Operations" active="operations">
+<div class="admin-head"><div><h1>Automation Operations</h1><p>정기 수집·중복 감지·재시도·비용·운영 지표. 최종 발행 권한은 운영자에게만 있습니다.</p></div><div class="row"><button class="btn primary" id="collect-btn" type="button">지금 수집</button><button class="btn" id="dedupe-btn" type="button">중복 스캔</button></div></div>
+<div id="ops"><p class="empty">불러오는 중…</p></div>
+<script is:inline>
+const A = window.MSAdmin;
+const stat = (num, label) => "<div class=\"card\"><div class=\"stat-num\">" + (num ?? "-") + "</div><div class=\"stat-label\">" + label + "</div></div>";
+async function load() {
+  const el = document.getElementById("ops");
+  try {
+    const d = await A.api("/api/admin/operations");
+    el.innerHTML =
+      (d.cronConfigured ? "" : "<div class=\"notice\">정기 수집 크론이 아직 설정되지 않았습니다. Cloudflare Pages와 GitHub Secrets에 같은 OPS_CRON_SECRET를 설정하면 6시간마다 자동 수집됩니다.</div>") +
+      "<div class=\"grid stats\" style=\"margin-bottom:14px\">" +
+      stat(d.totals?.discovered, "신규 후보") + stat(d.totals?.candidates, "전체 후보") + stat(d.totals?.in_review, "검수 대기") + stat(d.totals?.published, "발행 기사") +
+      stat(d.totals?.active_feeds, "활성 RSS 출처") + stat(d.agentSuccessRate === null ? "-" : d.agentSuccessRate + "%", "에이전트 성공률") +
+      stat(d.ops?.collected || 0, "누적 수집") + stat(d.ops?.duplicates || 0, "중복 차단") + stat(d.ops?.failures || 0, "수집 실패") +
+      stat(d.costs?.total_tokens || 0, "AI 토큰") + stat("$" + Number(d.costs?.estimated_cost_usd || 0).toFixed(4), "AI 추정 비용") +
+      "</div><div class=\"grid two\" style=\"align-items:start\">" +
+      "<section class=\"card\"><h2>RSS 출처 추가</h2><form id=\"source-form\"><div class=\"field\"><label>출처 이름</label><input name=\"name\" required /></div><div class=\"field\"><label>피드 URL</label><input name=\"feedUrl\" type=\"url\" required placeholder=\"https://example.com/feed\" /></div><div class=\"field\"><label>신뢰도 (0-1)</label><input name=\"reliability\" type=\"number\" step=\"0.1\" min=\"0\" max=\"1\" value=\"0.7\" /></div><button class=\"btn primary\" type=\"submit\">출처 추가</button></form>" +
+      "<h2 style=\"margin-top:20px\">등록 출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><strong>" + A.esc(s.name) + "</strong> " + A.badge(s.is_active ? "active" : "inactive") + "<div class=\"meta\">" + A.esc(s.feed_url || "피드 없음") + " · 신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div></section>" +
+      "<div class=\"grid\"><section class=\"card\"><h2>최근 운영 실행</h2><div class=\"list\">" + (d.recentOps.map((r) => "<div class=\"list-item\"><strong>" + A.esc(r.run_type) + "</strong> " + A.badge(r.status) + "<div class=\"meta\">수집 " + r.collected + " · 중복 " + r.duplicates + " · 실패 " + r.failures + " · " + (r.duration_ms ?? "-") + "ms · " + A.fmtDate(r.started_at) + (r.error_message ? " · " + A.esc(r.error_message) : "") + "</div></div>").join("") || "<p class=\"empty\">운영 실행 기록이 없습니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>에이전트별 비용</h2><div class=\"list\">" + (d.costByAgent.map((c) => "<div class=\"list-item\"><strong>" + A.esc(c.agent_name) + "</strong><div class=\"meta\">" + c.runs + "회 · " + (c.total_tokens || 0) + " 토큰 · $" + Number(c.estimated_cost_usd || 0).toFixed(4) + "</div></div>").join("") || "<p class=\"empty\">비용 기록이 없습니다. 실제 AI 실행 시 토큰이 기록됩니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>최근 에이전트 실패 (재시도 가능)</h2><div class=\"list\">" + (d.recentFailures.map((r) => "<div class=\"list-item\"><strong>" + A.esc(r.agent_name) + "</strong> " + A.badge(r.status) + " <button class=\"btn small\" data-retry=\"" + r.id + "\" type=\"button\">재시도</button><div class=\"meta\">" + A.esc(r.error_message || "") + " · " + A.fmtDate(r.started_at) + "</div></div>").join("") || "<p class=\"empty\">실패 기록이 없습니다.</p>") + "</div></section></div></div>" +
+      "<pre id=\"ops-result\" class=\"prose\" style=\"font-size:12px;overflow:auto;margin-top:14px\"></pre>";
+    document.getElementById("source-form").addEventListener("submit", addSource);
+  } catch (err) { el.innerHTML = A.setupNotice(err); }
+}
+async function addSource(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try { await A.api("/api/admin/operations", { method: "POST", body: { action: "add_source", name: form.get("name"), feedUrl: form.get("feedUrl"), reliability: Number(form.get("reliability")) } }); A.toast("출처를 추가했습니다."); load(); } catch (err) { A.toast(err.message); }
+}
+async function runAction(action, extra = {}) {
+  const resultEl = document.getElementById("ops-result");
+  if (resultEl) resultEl.textContent = "실행 중…";
+  try { const d = await A.api("/api/admin/operations", { method: "POST", body: { action, ...extra } }); if (resultEl) resultEl.textContent = JSON.stringify(d.result, null, 2); A.toast("완료"); load(); } catch (err) { A.toast(err.message); if (resultEl) resultEl.textContent = err.message; }
+}
+document.getElementById("collect-btn").addEventListener("click", () => runAction("collect"));
+document.getElementById("dedupe-btn").addEventListener("click", () => runAction("dedupe_scan"));
+document.getElementById("ops").addEventListener("click", (event) => { const btn = event.target.closest("[data-retry]"); if (btn) runAction("retry_agent", { runId: Number(btn.dataset.retry) }); });
+A.ready.then(load).catch(() => {});
+</script>
+</AdminLayout>

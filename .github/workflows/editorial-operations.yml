@@ -1,0 +1,28 @@
+name: Editorial Operations Collection
+
+# Stage 7: periodic candidate collection. This workflow can only collect;
+# publishing remains operator-only in the admin dashboard.
+on:
+  schedule:
+    - cron: "30 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Collect editorial candidates
+        env:
+          OPS_CRON_SECRET: ${{ secrets.OPS_CRON_SECRET }}
+        run: |
+          if [ -z "$OPS_CRON_SECRET" ]; then
+            echo "OPS_CRON_SECRET is not set; skipping collection."
+            exit 0
+          fi
+          curl -fsS -X POST https://metaspec-kr.pages.dev/api/admin/operations \
+            -H "content-type: application/json" \
+            -H "x-ops-secret: $OPS_CRON_SECRET" \
+            -d "{\"action\":\"collect\"}"
