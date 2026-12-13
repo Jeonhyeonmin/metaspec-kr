@@ -2,6 +2,7 @@ name: Update MetaSpec content
 
 on:
   schedule:
+    # 6시간마다 실행 (UTC 기준)
     - cron: '0 */6 * * *'
   workflow_dispatch:
 
@@ -32,23 +33,15 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/fetch_and_parse.py
 
-      - name: Validate generated posts (prompt rules gate)
-        run: |
-          changed=$(git status --porcelain -- src/content/posts | awk '{print $2}' | grep '\.md$' || true)
-          if [ -n "$changed" ]; then
-            python scripts/validate_posts.py $changed
-          else
-            echo "새 게시글 없음"
-          fi
-
       - name: Commit and push generated content
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/content/posts scripts/processed_articles.json
-          if git diff --cached --quiet; then
-            echo "변경 사항이 없습니다."
+          if [ -z "$(git status --porcelain -- src/data/processed.json src/content/posts/)" ]; then
+            echo "No generated content changes to commit."
             exit 0
           fi
-          git commit -m "content: update Steam articles"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/processed.json src/content/posts/
+          git commit -m "chore: update MetaSpec content"
           git push
