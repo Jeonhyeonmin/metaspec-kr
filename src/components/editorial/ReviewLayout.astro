@@ -1,0 +1,9 @@
+---
+import EditorialLayout from './EditorialLayout.astro';
+interface Props { title?: string; standfirst?: string; category?: string; class?: string; specScore?: number; }
+const { specScore, ...props } = Astro.props;
+---
+<EditorialLayout variant="review" {...props}>
+  {typeof specScore === 'number' && <p class="editorial-score">SPEC {specScore.toFixed(1)} / 10</p>}
+  <slot />
+</EditorialLayout>

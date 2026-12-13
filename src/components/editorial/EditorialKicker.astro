@@ -1,0 +1,12 @@
+---
+import { EDITORIAL_VARIANTS, editorialVariantForCategory } from '../../lib/editorial';
+import type { EditorialVariant } from '../../lib/editorial';
+interface Props { variant?: EditorialVariant; category?: string; showLabel?: boolean; }
+const variant = Astro.props.variant ?? editorialVariantForCategory(Astro.props.category);
+const meta = EDITORIAL_VARIANTS[variant];
+const showLabel = Astro.props.showLabel ?? true;
+---
+<p class="editorial-kicker" data-editorial-variant={variant}>
+  <span>{meta.kicker}</span>
+  {showLabel && <span class="editorial-kicker__label">{Astro.props.category ?? meta.label}</span>}
+</p>
