@@ -188,7 +188,7 @@ const metricCells = showBenchmark && metrics
  </nav>
 
  <div class="mt-8 flex flex-wrap items-center gap-3">
- <EditorialKicker category={post.data.category} /><span class="badge">{post.data.category}</span>
+ <EditorialKicker category={post.data.category} showLabel={false} /><span class="badge">{post.data.category}</span>
  {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
  </div>
 
