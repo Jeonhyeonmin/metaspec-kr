@@ -1,0 +1,31 @@
+---
+import EditorialKicker from './EditorialKicker.astro';
+import { EDITORIAL_VARIANTS, editorialVariantForCategory } from '../../lib/editorial';
+import type { EditorialVariant } from '../../lib/editorial';
+
+interface Props {
+  variant?: EditorialVariant;
+  category?: string;
+  title?: string;
+  standfirst?: string;
+  class?: string;
+}
+const { category, title, standfirst, class: className } = Astro.props;
+const variant = Astro.props.variant ?? editorialVariantForCategory(category);
+const meta = EDITORIAL_VARIANTS[variant];
+const hasHeader = Astro.slots.has('header');
+const hasAside = Astro.slots.has('aside');
+---
+<section class:list={['editorial-layout', `editorial-layout--${variant}`, className]} data-editorial-variant={variant} aria-label={meta.description}>
+  {(hasHeader || title) && (
+    <header class="editorial-layout__header">
+      <slot name="header">
+        <EditorialKicker variant={variant} category={category} />
+        {title && <h1 class="editorial-layout__title">{title}</h1>}
+        {standfirst && <p class="editorial-standfirst">{standfirst}</p>}
+      </slot>
+    </header>
+  )}
+  <div class="editorial-layout__body"><slot /></div>
+  {hasAside && <aside class="editorial-layout__aside"><slot name="aside" /></aside>}
+</section>
