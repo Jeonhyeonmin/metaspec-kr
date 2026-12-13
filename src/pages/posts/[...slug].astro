@@ -1,5 +1,5 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content'; import { getPublishedPosts } from '../../utils/posts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ShareBar from '../../components/ShareBar.astro';
 import CommentsBoard from '../../components/CommentsBoard.astro';
@@ -12,7 +12,7 @@ import { isGameReview } from '../../utils/isGameReview';
 import AdSlot from '../../components/AdSlot.astro'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
 export async function getStaticPaths() {
- const posts = await getCollection('posts');
+ const posts = await getPublishedPosts();
  return posts.map((post) => ({
  params: { slug: post.id },
  props: { post },
@@ -117,7 +117,7 @@ const faqJsonLd = post.data.category === '게임 리뷰' ? {
 } : null;
 
 // 연관 기사: 겹치는 태그 수 → 동일 카테고리 → 최신순
-const allPosts = await getCollection('posts');
+const allPosts = await getPublishedPosts();
 const relatedPosts = allPosts
  .filter((candidate) => candidate.id !== post.id)
  .map((candidate) => ({

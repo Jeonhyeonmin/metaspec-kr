@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublishedPosts } from '../../utils/posts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/rumor.css';
 import {
@@ -10,7 +10,7 @@ import {
   isRumorPost,
 } from '../../utils/rumor';
 
-const posts = (await getCollection('posts', ({ data }) => isRumorPost(data)))
+const posts = (await getPublishedPosts()).filter((post) => isRumorPost(post.data))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const countFor = (id: string) =>
   id === 'all' ? posts.length : posts.filter((post) => getRumorStatus(post.data) === id).length;

@@ -33,9 +33,12 @@ from bs4 import BeautifulSoup
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
+from article_routing import LEAK_CATEGORY, decide_publication, target_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 POSTS_DIR = ROOT / "src" / "content" / "posts"
+# 검토 대기 초안은 Astro 콘텐츠 컬렉션 밖에 저장해 사이트 빌드에 포함되지 않는다.
+DRAFTS_DIR = ROOT / "content" / "drafts" / "pending-review"
 PROCESSED_PATH = ROOT / "src" / "data" / "processed.json"
 
 STEAM_NEWS_RSS = "https://store.steampowered.com/feeds/news/collection/featured/"
@@ -63,7 +66,7 @@ MAX_REVIEWS_PER_RUN = 2
 GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
 USER_AGENT = "MetaSpecBot/1.0 (+https://metaspec-kr.pages.dev)"
 
-Category = Literal["게임 소식", "게임 리뷰", "트렌드"]
+Category = Literal["게임 소식", "게임 리뷰", "트렌드", "유출 검증"]
 
 
 class SpecMetrics(BaseModel):
@@ -95,7 +98,7 @@ def unique_english_slug(base, fallback="game-news-update"):
     candidate = slug
     suffixes = ["update", "follow-up", "latest", "report"]
     i = 0
-    while (POSTS_DIR / f"{candidate}.md").exists():
+    while (POSTS_DIR / f"{candidate}.md").exists() or (DRAFTS_DIR / f"{candidate}.md").exists():
         candidate = slug + "-" + suffixes[i % len(suffixes)]
         i += 1
         if i > 20:
@@ -578,11 +581,14 @@ def write_article(
     filename: str,
     app_id: Optional[int] = None,
     cover_image: Optional[str] = None,
+    source_texts: tuple[str, ...] = (),
 ) -> Path:
     body = normalize_body(article.body_markdown)
     if len(body) < 500 or body.count("##") < 2:
         raise ValueError(f"본문이 너무 짧거나 구조가 깨져 저장을 건너뜁니다: {article.title}")
-    POSTS_DIR.mkdir(parents=True, exist_ok=True)
+    status = decide_publication(article.category, *source_texts)
+    destination = target_dir(status, POSTS_DIR, DRAFTS_DIR)
+    destination.mkdir(parents=True, exist_ok=True)
     today = datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds")
     lines = [
         "---",
@@ -590,6 +596,7 @@ def write_article(
         f"pubDate: {today}",
         f"description: {yaml_string(article.description.strip())}",
         f"category: {yaml_string(article.category)}",
+        f"status: {yaml_string(status)}",
         f"gameTitle: {yaml_string(article.game_title.strip())}",
     ]
     if article.spec_score:
@@ -612,7 +619,8 @@ def write_article(
     lines.append(f"tags: {json.dumps(tags, ensure_ascii=False)}")
     lines.extend(["---", "", body, ""])
 
-    path = POSTS_DIR / filename
+    path = destination / filename
+    print(f"[{status}] {path}")
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
 
@@ -648,7 +656,7 @@ def _common_rules() -> str:
   "메타 분석", "스펙 분석" 같은 상투적 표현을 쓰지 않는다. 제목은 구체적 사실이나
   수치, 게임명으로 시작하고 기사마다 구조를 다르게 한다.
 - 카테고리 기준: 특정 게임 1개의 평가만 "게임 리뷰", 발표·출시·업데이트 소식은
-  "게임 소식", 장르 경향·할인·사양 가이드 같은 주제 분석은 "트렌드"로 분류한다.
+  "게임 소식", 장르 경향·할인·사양 가이드 같은 주제 분석은 "트렌드", 원자료가 미공개 정보의 유출·루머를 다루면 "유출 검증"으로 분류한다. 유출 검증은 미확인 정보임을 본문에 명시한다.
 - 본문은 마크다운 제목(##)과 필요하면 표를 사용한다. 프론트매터는 본문에 넣지 않는다.
 - 태그는 # 없이 3~6개만 제시한다.
 """.strip()
@@ -670,7 +678,7 @@ def create_news_articles(
 외신 원문을 직역하거나 문장을 그대로 옮기지 말고, 핵심 팩트·발표 수치·업계 맥락만
 추출해 메타스펙 고유의 한국어 분석 기사로 새로 작성하라.
 
-category는 반드시 "게임 소식"으로 지정하라.
+category는 기본적으로 "게임 소식"으로 지정하라. 단, 원자료 제목·요약이 미공개 정보의 유출이나 루머를 명시적으로 다루는 경우에만 "유출 검증"으로 지정하고, 확인되지 않은 정보임을 기사에 분명히 밝혀라.
 spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, 없으면 null로 둬라.
 game_title_en에는 기사 속 핵심 게임의 공식 영문 타이틀을 반드시 적어라.
 - slug_en에는 기사 내용을 설명하는 영단어를 하이픈으로 이은 URL 슬러그를 쓴다. 숫자만으로 된 슬러그, 해시 슬러그, 앱 ID 슬러그는 금지한다.
@@ -698,12 +706,14 @@ spec_metrics는 null로 둬라.
             # 실패한 뉴스는 processed에 넣지 않아 다음 실행에서 다시 시도한다.
             log(f"작업 A: 뉴스 1건 생성 실패, 다음 항목으로 진행: {exc}")
             continue
-        article.category = "게임 소식"
+        if article.category != LEAK_CATEGORY:
+            article.category = "게임 소식"
         article.spec_metrics = None
         matched = search_steam_app(article.game_title_en)
         app_id, cover_image = matched if matched else (None, None)
         path = write_article(
-            article, unique_english_slug(article.slug_en, article.game_title_en + " " + item.get("title", "")) + ".md", app_id=app_id, cover_image=cover_image
+            article, unique_english_slug(article.slug_en, article.game_title_en + " " + item.get("title", "")) + ".md",
+            source_texts=(item.get("title", ""), item.get("description", "")), app_id=app_id, cover_image=cover_image
         )
         processed["news_ids"].append(item["id"])
         save_processed(processed)

@@ -9,6 +9,9 @@ const posts = defineCollection({
     pubDate: z.coerce.date(),
     description: z.string(),
     category: z.enum(['게임 소식', '게임 리뷰', '트렌드', '유출 검증']),
+    // 기존 기사(status 없음)는 published로 간주해 URL/SEO를 그대로 보존한다.
+    // AI 초안은 pending_review로 저장되며 사이트에 노출되지 않는다.
+    status: z.enum(['pending_review', 'published']).default('published'),
     gameTitle: z.string(),
     specScore: z.string().optional(),
     tags: z.array(z.string()),
