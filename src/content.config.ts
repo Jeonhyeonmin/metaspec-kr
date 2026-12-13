@@ -8,7 +8,7 @@ const posts = defineCollection({
     title: z.string(),
     pubDate: z.coerce.date(),
     description: z.string(),
-    category: z.enum(['게임 소식', '게임 리뷰', '트렌드']),
+    category: z.enum(['게임 소식', '게임 리뷰', '트렌드', '루머 & 유출 검증', 'rumor-radar']),
     gameTitle: z.string(),
     specScore: z.string().optional(),
     tags: z.array(z.string()),
@@ -19,6 +19,11 @@ const posts = defineCollection({
     steamDeckStatus: z.string().optional(),
     refundWindowStatus: z.string().optional(),
     steamDeckNote: z.string().optional(),
+    // 루머 & 유출 검증(Rumor Radar) 전용 필드 (docs/RUMOR_PROMPT.md)
+    rumor_tier: z.enum(['Tier S', 'Tier A', 'Tier B', 'Tier C', 'Tier D', 'S', 'A', 'B', 'C', 'D']).optional(),
+    rumor_score: z.coerce.number().min(0).max(100).optional(),
+    verification_status: z.enum(['unconfirmed', 'confirmed', 'debunked']).optional(),
+    leaker_name: z.string().optional(),
     specMetrics: z
       .object({
         approvalRate: z.string(),
