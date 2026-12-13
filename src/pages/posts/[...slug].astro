@@ -9,7 +9,7 @@ import MultiplayerPulseBadge from '../../components/MultiplayerPulseBadge.astro'
 import RefundWindowCard from '../../components/RefundWindowCard.astro';
 import CopySummaryButton from '../../components/CopySummaryButton.astro';
 import { isGameReview } from '../../utils/isGameReview';
-import AdSlot from '../../components/AdSlot.astro';
+import AdSlot from '../../components/AdSlot.astro'; import RumorScorecard from '../../components/RumorScorecard.astro';
 
 export async function getStaticPaths() {
  const posts = await getCollection('posts');
@@ -91,7 +91,7 @@ const articleJsonLd =
  ...(heroImage ? { image: [heroImage] } : {}),
  };
 
-const breadcrumbJsonLd = {
+const categoryLabel = post.data.category === 'rumor-radar' ? '루머 & 유출 검증' : post.data.category; const isRumorPost = categoryLabel === '루머 & 유출 검증' || Boolean(post.data.verification_status); const verificationLabel = post.data.verification_status === 'confirmed' ? '공식 확정 (적중)' : post.data.verification_status === 'debunked' ? '루머 판명 (오보)' : '미확인 루머 (검증 중)'; const claimReviewJsonLd = isRumorPost ? { '@context': 'https://schema.org', '@type': 'ClaimReview', url: canonicalUrl, datePublished: post.data.pubDate.toISOString(), author: { '@type': 'Organization', name: 'MetaSpec', url: 'https://metaspecdaily.com' }, claimReviewed: post.data.description, itemReviewed: { '@type': 'Claim', name: post.data.title, author: post.data.leaker_name ? { '@type': 'Person', name: post.data.leaker_name } : undefined, datePublished: post.data.pubDate.toISOString() }, reviewRating: { '@type': 'Rating', ratingValue: post.data.rumor_score ?? (post.data.verification_status === 'confirmed' ? 100 : post.data.verification_status === 'debunked' ? 0 : 50), bestRating: 100, worstRating: 0, alternateName: `${post.data.rumor_tier ?? 'Rumor Radar'} · ${verificationLabel}` } } : null; const breadcrumbJsonLd = {
  '@context': 'https://schema.org',
  '@type': 'BreadcrumbList',
  itemListElement: [
@@ -99,8 +99,8 @@ const breadcrumbJsonLd = {
  {
  '@type': 'ListItem',
  position: 2,
- name: post.data.category,
- item: `https://metaspecdaily.com/?category=${encodeURIComponent(post.data.category)}`,
+ name: categoryLabel,
+ item: `https://metaspecdaily.com/?category=${encodeURIComponent(categoryLabel)}`,
  },
  { '@type': 'ListItem', position: 3, name: post.data.gameTitle, item: canonicalUrl },
  ],
@@ -175,9 +175,9 @@ const metricCells = showBenchmark && metrics
  <li>
  <a
  class="hover:text-cobalt dark:hover:text-skyaccent"
- href={`/?category=${encodeURIComponent(post.data.category)}`}
+ href={`/?category=${encodeURIComponent(categoryLabel)}`}
  >
- {post.data.category}
+ {categoryLabel}
  </a>
  </li>
  <li aria-hidden="true">›</li>
@@ -188,7 +188,7 @@ const metricCells = showBenchmark && metrics
  </nav>
 
  <div class="mt-8 flex flex-wrap items-center gap-3">
- <span class="badge">{post.data.category}</span>
+ <span class="badge">{categoryLabel}</span>
  {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
  </div>
 
@@ -264,7 +264,7 @@ const metricCells = showBenchmark && metrics
  {isGameReview(post.data) && <RefundWindowCard status={post.data.refundWindowStatus} />}
  {isGameReview(post.data) && <div class="mt-4"><CopySummaryButton text={copyText} /></div>}
  <div class="prose prose-neutral prose-lg mt-10 max-w-none leading-[1.75] dark:prose-invert">
- <Content />
+ <RumorScorecard rumor_tier={post.data.rumor_tier} rumor_score={post.data.rumor_score} verification_status={post.data.verification_status} leaker_name={post.data.leaker_name} /> <Content />
  </div>
 
  <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
