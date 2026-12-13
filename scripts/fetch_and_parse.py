@@ -129,7 +129,7 @@ class Article(BaseModel):
         default=None,
         description="게임 리뷰일 때만 채우는 정량 스펙 지표. 그 외에는 null",
     )
-    tags: list[str] = Field(description="한국어 태그 3~6개")
+    rumor_tier: Optional[str] = Field(default=None, description="루머 기사일 때만 Tier S/A/B/C/D 중 하나, 아니면 null"); rumor_score: Optional[int] = Field(default=None, description="루머 기사일 때만 신빙성 점수 0~100, 아니면 null"); verification_status: Optional[Literal["unconfirmed", "confirmed", "debunked"]] = Field(default=None, description="루머 기사일 때만 검증 상태, 아니면 null"); leaker_name: Optional[str] = Field(default=None, description="루머 기사일 때만 유출자/출처 이름, 아니면 null"); tags: list[str] = Field(description="한국어 태그 3~6개")
     body_markdown: str = Field(
         description="프론트매터를 제외한 한국어 본문 마크다운"
     )
