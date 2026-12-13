@@ -1,4 +1,5 @@
 import { cleanString, slugify } from "../_lib";
+import { estimateCostUsd, ensureOpsTables } from "../operations/_ops";
 import { AGENTS, validateAgainstSchema } from "./_definitions";
 import type { AgentName } from "./_definitions";
 
@@ -112,6 +113,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     if (db && runId) {
       await db.prepare("UPDATE agent_runs SET status = ?, model = ?, output_hash = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind("succeeded", model, outputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion, promptHash: await sha256Hex(def.systemPrompt), input, output, usage, effects, dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock) }), runId).run();
     }
+    if (db && runId && usage) { try { await ensureOpsTables(db); const cost = estimateCostUsd(env, usage); await db.prepare("INSERT INTO cost_records (agent_run_id, agent_name, model, prompt_tokens, completion_tokens, total_tokens, estimated_cost_usd, rate_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(runId, agent, model, cost.promptTokens, cost.completionTokens, cost.totalTokens, cost.estimatedCostUsd, cost.rateNote).run(); } catch (e) {} }
     return { runId, agent, promptVersion: def.promptVersion, schemaVersion: def.schemaVersion, model, stored: Boolean(db && runId), dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock), output, effects, usage };
   } catch (error: any) {
     if (db && runId) {
