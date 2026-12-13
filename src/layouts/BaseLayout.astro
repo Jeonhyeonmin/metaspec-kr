@@ -133,12 +133,12 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  <a
  href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`}
  data-category-link={category}
- class="category-link shrink-0 border-b-2 border-transparent pb-3 pt-1 text-sm font-bold text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)] dark:hover:text-[var(--accent-primary)]"
+ class="category-link shrink-0 border-b-2 border-transparent pb-3 pt-1 text-sm font-medium tracking-[-0.01em] text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)] dark:hover:text-[var(--accent-primary)]"
  >
  {category}
  </a>
  ))}
- {/* 메인 메뉴(카테고리)와 구분선·여백으로 분리한 서브 메뉴(기능) */} <span aria-hidden="true" class="h-4 w-px shrink-0 bg-[#2A2D35]"></span>         <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['shrink-0 border-b-2 pb-3 pt-1 font-mono text-xs font-bold tracking-[0.08em] transition-colors hover:text-[var(--accent-primary)]', Astro.url.pathname.startsWith('/rumors') ? 'border-[var(--accent-primary)] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)]']}>유출 검증</a>         <form action="/" method="get" class="ml-auto hidden shrink-0 pb-2 sm:block" role="search">
+ {/* 메인 메뉴(카테고리)와 구분선·여백으로 분리한 서브 메뉴(기능) */} <span aria-hidden="true" class="h-4 w-px shrink-0 bg-[#2A2D35]"></span>         <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['shrink-0 border-b-2 pb-3 pt-1 text-xs font-medium tracking-[-0.01em] transition-colors hover:text-[var(--accent-primary)]', Astro.url.pathname.startsWith('/rumors') ? 'border-[var(--accent-primary)] text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)]']}>유출 검증</a>         <form action="/" method="get" class="ml-auto hidden shrink-0 pb-2 sm:block" role="search">
  <label class="sr-only" for="site-search">기사 검색</label>
  <input
  id="site-search"
@@ -146,7 +146,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  type="search"
  placeholder="검색"
  autocomplete="off"
- class="h-9 w-36 rounded-[2px] border-0 border-b border-[var(--text-primary)] bg-transparent px-1 font-mono text-xs uppercase tracking-[0.12em] text-[var(--text-primary)] shadow-none outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] dark:focus:border-[var(--accent-primary)]"
+ class="h-9 w-36 rounded-[2px] border-0 border-b border-[var(--text-primary)] bg-transparent px-1 text-sm font-normal tracking-[-0.01em] text-[var(--text-primary)] shadow-none outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] dark:focus:border-[var(--accent-primary)]"
  />
  </form>
  </nav>
