@@ -1,18 +1,77 @@
 ---
 const { title, url } = Astro.props;
+
+const TRACKING_PARAMS = new Set([
+  'fbclid',
+  'gclid',
+  'dclid',
+  'gbraid',
+  'wbraid',
+  'msclkid',
+  'yclid',
+  'twclid',
+  'ttclid',
+  'igshid',
+  'li_fat_id',
+  'mc_cid',
+  'mc_eid',
+  '_hsenc',
+  '_hsmi',
+  'hsctatracking',
+  'vero_id',
+  'ref',
+  'ref_src',
+]);
+
+function toCanonicalUrl(rawUrl: string) {
+  try {
+    const parsed = new URL(rawUrl);
+    for (const key of [...parsed.searchParams.keys()]) {
+      const normalized = key.toLowerCase();
+      if (normalized.startsWith('utm_') || TRACKING_PARAMS.has(normalized)) {
+        parsed.searchParams.delete(key);
+      }
+    }
+    parsed.hash = '';
+    return parsed.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
+const canonicalUrl = toCanonicalUrl(url);
 ---
 <div class="mt-12 flex flex-wrap gap-3 border-t border-[var(--border-hairline)] pt-6">
-  <button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" data-share>공유하기</button>
-  <button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" data-copy>링크 복사</button>
-  <a class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}>X에 공유</a>
+  <button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" data-share data-share-url={canonicalUrl}>공유하기</button>
+  <button type="button" class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" data-copy data-share-url={canonicalUrl}>링크 복사</button>
+  <a class="rounded-[2px] border border-[var(--border-hairline)] px-4 py-2 text-sm font-bold" target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(canonicalUrl)}`}>X에 공유</a>
 </div>
 <script>
-  document.querySelector('[data-share]')?.addEventListener('click', async () => {
-    if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch {} }
-    else { await navigator.clipboard.writeText(location.href); }
+  function getShareUrl(button: HTMLElement) {
+    return (
+      button.dataset.shareUrl ||
+      document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ||
+      `${window.location.origin}${window.location.pathname}`
+    );
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-share]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const shareUrl = getShareUrl(button);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url: shareUrl });
+        } catch {}
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+      }
+    });
   });
-  document.querySelector('[data-copy]')?.addEventListener('click', async (e) => {
-    await navigator.clipboard.writeText(location.href);
-    e.currentTarget.textContent = '링크가 복사되었습니다';
+
+  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(getShareUrl(button));
+      button.textContent = '링크가 복사되었습니다';
+    });
   });
 </script>
