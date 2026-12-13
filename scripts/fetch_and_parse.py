@@ -619,7 +619,7 @@ def write_article(
 
 def common_rules():
     try:
-        memo=pathlib.Path("docs/WRITING_PROMPT.md").read_text()+"\n"+pathlib.Path("docs/EDITING_PROMPT.md").read_text()
+        memo=pathlib.Path("docs/EDITORIAL_GUIDELINES.md").read_text() + chr(10) * 2 + pathlib.Path("docs/WRITING_PROMPT.md").read_text()+"\n"+pathlib.Path("docs/EDITING_PROMPT.md").read_text()
     except Exception:
         memo=""
     return memo + "\n" + _common_rules()
