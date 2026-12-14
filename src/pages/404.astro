@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPublishedPosts } from '../utils/posts';
+
+const latest = (await getPublishedPosts()).slice(0, 5);
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })
+    .format(date).replaceAll('-', '.');
+---
+
+<BaseLayout
+  title="페이지를 찾을 수 없음 (404) | 메타스펙"
+  description="요청한 주소에 해당하는 기사나 페이지가 없습니다. 메타스펙의 최신 기사 목록과 검색으로 이동할 수 있습니다."
+  canonicalPath="/404/"
+  noindex
+>
+  <article class="article-shell">
+    <span class="badge">404 NOT FOUND</span>
+    <h1>요청한 주소에 기사가 없다</h1>
+    <p class="article-description">
+      주소가 바뀌었거나 삭제된 기사일 수 있다. 기사 주소는 <code>/posts/슬러그/</code> 형식이며,
+      이전 숫자·해시 슬러그 주소는 새 주소로 자동 연결된다. 그 밖의 주소는 찾을 수 없다.
+    </p>
+
+    {latest.length > 0 && (
+      <div class="prose prose-neutral prose-lg max-w-none dark:prose-invert">
+        <h2>최신 기사</h2>
+        <ul>
+          {latest.map((post) => (
+            <li>
+              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+              <span class="font-mono text-xs font-bold text-[var(--text-secondary)]">
+                {' '}· {post.data.category} · {formatDate(post.data.pubDate)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    <form action="/" method="get" role="search" class="mt-8 flex gap-2">
+      <label class="sr-only" for="not-found-search">기사 검색</label>
+      <input
+        id="not-found-search"
+        name="q"
+        type="search"
+        placeholder="게임명이나 키워드로 검색"
+        autocomplete="off"
+        class="h-10 w-full rounded-[2px] border border-[var(--border-hairline)] bg-transparent px-3 text-sm outline-none transition focus:border-[var(--accent-primary)]"
+      />
+      <button
+        type="submit"
+        class="h-10 shrink-0 rounded-[2px] bg-[var(--text-primary)] px-4 text-sm font-bold text-[var(--bg-canvas)]"
+      >
+        검색
+      </button>
+    </form>
+
+    <nav
+      class="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--border-hairline)] pt-6 font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)]"
+      aria-label="사이트 안내"
+    >
+      <a class="hover:text-[var(--accent-primary)]" href="/">홈 · 최신 기사 전체</a>
+      <a class="hover:text-[var(--accent-primary)]" href="/genre/">장르 허브</a>
+      <a class="hover:text-[var(--accent-primary)]" href="/rumors/">유출 검증</a>
+      <a class="hover:text-[var(--accent-primary)]" href="/contact/">기사 오류 신고</a>
+    </nav>
+  </article>
+</BaseLayout>
