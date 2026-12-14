@@ -25,7 +25,7 @@ async function callGemini(env: any, def: any, input: any) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: def.systemPrompt }] },
       contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
-      generationConfig: { temperature: 0.4, responseMimeType: "application/json" },
+      generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema },
     }),
   });
   const data: any = await response.json().catch(() => ({}));
