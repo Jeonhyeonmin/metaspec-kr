@@ -26,3 +26,11 @@ pnpm-debug.log*
 # Python
 __pycache__/
 *.py[cod]
+
+# generated favicon PNG/ICO (scripts/generate-icons.mjs, favicon.svg에서 빌드 시 생성)
+public/favicon.ico
+public/favicon-48x48.png
+public/favicon-96x96.png
+public/apple-touch-icon.png
+public/icon-192x192.png
+public/icon-512x512.png
