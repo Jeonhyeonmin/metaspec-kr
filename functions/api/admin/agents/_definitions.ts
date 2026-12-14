@@ -44,7 +44,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     outputSchema: obj({
       verdict: { type: "string", enum: ["pass", "needs_revision", "hold"] }, issues: strArr,
       claims: { type: "array", items: obj({
-        claim_text: str, claim_type: str,
+        claim_text: str, claim_type: { type: "string", enum: ["fact", "statistic", "quote", "opinion", "prediction", "other"] },
         verification_status: { type: "string", enum: ["supported", "partially_true", "disputed", "false", "unverified"] },
         confidence: { type: "number" },
         evidence: { type: "array", items: obj({ url: str, excerpt: str, stance: { type: "string", enum: ["supports", "contradicts", "neutral", "context"] } }, ["url"]) },
