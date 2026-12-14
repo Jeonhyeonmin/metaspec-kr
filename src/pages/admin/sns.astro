@@ -1,0 +1,51 @@
+---
+// Phase 5: SNS 승인 관리자. 승인 전에는 게시 버튼이 동작하지 않는다(API에서도 재검증).
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="SNS 자동화" desc="X·Instagram 콘텐츠 승인, 예약, 게시 결과와 재시도를 관리합니다." active="sns">
+  <div class="panel"><div class="panel-head"><h2>기사에서 SNS 초안 생성</h2></div><div class="panel-body">
+    <form id="createForm" class="grid2">
+      <label class="field"><span>기사 slug (post.id)</span><input name="slug" required placeholder="2026-12-14-example" /></label>
+      <label class="field"><span>기사 제목</span><input name="title" required /></label>
+      <label class="field"><span>기사 URL</span><input name="url" required type="url" /></label>
+      <label class="field"><span>설명</span><input name="description" /></label>
+      <button class="btn primary" type="submit">X·Instagram 초안 생성 (승인 대기)</button>
+    </form>
+  </div></div>
+  <div class="panel"><div class="panel-head"><h2>SNS 작업</h2><button id="reload" class="btn">새로고침</button></div>
+  <div class="panel-body"><div id="jobs">불러오는 중…</div></div></div>
+  <script is:inline>
+    const A = window.MSAdmin;
+    async function act(id, action, extra = {}) {
+      if (action === 'publish' && !confirm('승인된 콘텐츠를 실제로 게시할까요?')) return;
+      await A.api('/api/admin/sns', { method: 'POST', body: { id, action, ...extra } });
+      A.toast('처리했습니다.'); load();
+    }
+    async function load() {
+      try {
+        const d = await A.api('/api/admin/sns');
+        document.getElementById('jobs').innerHTML = d.jobs.length ? d.jobs.map((j) => `
+          <article class="panel" style="margin-bottom:12px"><div class="panel-body">
+          <p>${A.badge(j.platform)} ${A.badge(j.status)} 품질 ${j.quality_score} · 시도 ${j.attempt_count}</p>
+          <h3>${A.esc(j.article_title)}</h3><pre style="white-space:pre-wrap">${A.esc(j.content)}</pre>
+          ${j.image_url ? `<p><a href="${A.esc(j.image_url)}" target="_blank">카드 이미지</a></p>` : ''}
+          ${j.last_error ? `<p>오류: ${A.esc(j.last_error)}</p>` : ''}
+          ${j.external_url ? `<p><a href="${A.esc(j.external_url)}" target="_blank">게시 결과</a></p>` : ''}
+          <p>
+            <button class="btn" data-act="approve" data-id="${j.id}">승인</button>
+            <button class="btn" data-act="reject" data-id="${j.id}">반려</button>
+            <button class="btn" data-act="schedule" data-id="${j.id}">1시간 뒤 예약</button>
+            <button class="btn primary" data-act="publish" data-id="${j.id}">게시/재시도</button>
+          </p></div></article>`).join('') : '아직 SNS 작업이 없습니다.';
+        document.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => act(b.dataset.id, b.dataset.act, b.dataset.act === 'schedule' ? { scheduledAt: new Date(Date.now() + 3600000).toISOString() } : {}));
+      } catch (e) { document.getElementById('jobs').textContent = String(e.message || e); }
+    }
+    document.getElementById('reload').onclick = load;
+    document.getElementById('createForm').onsubmit = async (ev) => {
+      ev.preventDefault(); const f = new FormData(ev.target);
+      await A.api('/api/admin/sns', { method: 'POST', body: { action: 'create', article: Object.fromEntries(f) } });
+      A.toast('승인 대기 초안을 생성했습니다.'); load();
+    };
+    A.ready.then(load);
+  </script>
+</AdminLayout>
