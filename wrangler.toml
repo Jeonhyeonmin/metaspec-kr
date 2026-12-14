@@ -12,7 +12,8 @@ database_id = "ed4d765d-7442-4c9b-8aa7-b3a6a47deb51"
 
 # Editorial Admin / Agents (stage 3-5): bind the editorial D1 database in
 # Cloudflare Pages settings (or uncomment with the real database_id).
-# [[d1_databases]]
-# binding = "EDITORIAL_DB"
-# database_name = "metaspec-editorial"
-# database_id = "<editorial-d1-id>"
+[[d1_databases]]
+binding = "EDITORIAL_DB"
+database_name = "metaspec-editorial"
+database_id = "162490ec-35b5-4957-ad95-325c3159cdc0"
+migrations_dir = "migrations-editorial"
