@@ -42,10 +42,7 @@ const nav = [
       <div class="row" style="margin-top:10px"><a class="btn small" href="/">독자 사이트</a><button id="logout-btn" class="btn small" type="button">로그아웃</button></div>
     </div>
   </aside>
-  <main class="admin-main"><slot /></main>
-</div>
-<div id="toast" class="toast hidden"></div>
-<script is:inline>
+  <main class="admin-main"><script is:inline>
 window.MSAdmin = (() => {
   let csrfToken = "";
   let user = null;
@@ -99,5 +96,9 @@ window.MSAdmin = (() => {
   return { ready, api, esc, fmtDate, toast, badge, setupNotice, get user() { return user; } };
 })();
 </script>
+<slot /></main>
+</div>
+<div id="toast" class="toast hidden"></div>
+
 </body>
 </html>
