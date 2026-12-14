@@ -44,7 +44,7 @@ const ranking = posts
 
 const websiteJsonLd = {
   '@context': 'https://schema.org', '@type': 'WebSite',
-  name: '메타스펙 (MetaSpec)', url: 'https://metaspecdaily.com',
+  name: '메타스펙', alternateName: 'MetaSpec', url: 'https://metaspecdaily.com',
   potentialAction: { '@type': 'SearchAction',
     target: { '@type': 'EntryPoint', urlTemplate: 'https://metaspecdaily.com/?q={search_term_string}' },
     'query-input': 'required name=search_term_string' },
@@ -54,7 +54,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
 ---
 
 <BaseLayout
-  title="메타스펙 (MetaSpec) | 전 장르 게임 트렌드·데이터 분석 웹진"
+  title="메타스펙, 게임 데이터 분석 웹진"
   description="PC·콘솔·인디 전 장르의 게임 트렌드와 실제 유저 평가, 시스템 요구 사양과 프레임 안정성을 데이터로 분석합니다."
   jsonLd={[websiteJsonLd]}
   masthead
