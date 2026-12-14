@@ -19,7 +19,7 @@ async function recordPromptVersion(db: any, def: any) {
 
 async function callGemini(env: any, def: any, input: any) {
   const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+  let response: Response; for (let attempt = 0; attempt < 8; attempt++) { response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
     body: JSON.stringify({
@@ -28,7 +28,7 @@ async function callGemini(env: any, def: any, input: any) {
       generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema },
     }),
   });
-  const data: any = await response.json().catch(() => ({}));
+  if ((response.status === 429 || response.status === 503) && attempt < 7) { await new Promise((r) => setTimeout(r, 3000 * (attempt + 1))); continue; } break; } const data: any = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error("Gemini API 오류 " + response.status + ": " + (data?.error?.message || "unknown"));
   const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
   let output: any;
