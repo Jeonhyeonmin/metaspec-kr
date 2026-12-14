@@ -3,11 +3,11 @@ interface Props { size?: number; }
 const { size = 40 } = Astro.props;
 ---
 <span class="inline-flex items-center gap-2.5">
- <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" class="shrink-0">
- <path d="M8 52V14l14 20 10-14 10 14 14-20v38" fill="none" stroke="var(--text-primary)" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square"/>
- <path d="M8 58h48" stroke="var(--text-primary)" stroke-width="3"/>
- <path d="M16 58v-4M28 58v-4M40 58v-4M52 58v-4" stroke="var(--text-primary)" stroke-width="2"/>
- <circle cx="56" cy="10" r="5" fill="var(--accent-primary)"/>
- </svg>
- <span class="font-extrabold tracking-[-0.04em] text-[var(--text-primary)]">METASPEC</span>
+  <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" class="shrink-0">
+    <path d="M13 47V17l11 15 8-11 8 11 11-15v30" fill="none" stroke="var(--text-primary)" stroke-width="6" stroke-linejoin="miter" stroke-linecap="round" />
+    <path d="M13 54h38" stroke="var(--text-primary)" stroke-width="3" stroke-linecap="round" />
+    <path d="M20 54v-3.5M27.5 54v-3.5M35 54v-3.5M42.5 54v-3.5" stroke="var(--text-primary)" stroke-width="2" />
+    <circle cx="52" cy="11" r="4" fill="var(--accent-primary)" />
+  </svg>
+  <span class="font-extrabold tracking-[-0.04em] text-[var(--text-primary)]">METASPEC</span>
 </span>
