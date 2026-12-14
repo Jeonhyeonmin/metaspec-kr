@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "python3 scripts/validate_posts.py && astro build && pagefind --site dist",
+    "icons": "node scripts/generate-icons.mjs",
+    "build": "python3 scripts/validate_posts.py && node scripts/generate-icons.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro"
   },
