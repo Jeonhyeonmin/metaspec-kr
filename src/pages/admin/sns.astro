@@ -14,10 +14,31 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   </div></div>
   <div class="panel"><div class="panel-head"><h2>SNS 작업</h2><button id="reload" class="btn">새로고침</button></div>
   <div class="panel-body"><div id="jobs">불러오는 중…</div></div></div>
+  <div id="publishConfirm" class="hidden" role="dialog" aria-modal="true" aria-labelledby="publishConfirmText" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:70">
+    <div style="width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-lg)">
+      <p id="publishConfirmText" style="margin:0 0 20px;font-size:15px;line-height:1.6">승인된 콘텐츠를 실제로 게시할까요?</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button id="publishCancel" class="btn" type="button">취소</button>
+        <button id="publishOk" class="btn primary" type="button">게시</button>
+      </div>
+    </div>
+  </div>
   <script is:inline>
     const A = window.MSAdmin;
+    function confirmPublish() {
+      return new Promise((resolve) => {
+        const wrap = document.getElementById('publishConfirm');
+        const ok = document.getElementById('publishOk');
+        const cancel = document.getElementById('publishCancel');
+        const done = (v) => { wrap.classList.add('hidden'); ok.onclick = null; cancel.onclick = null; resolve(v); };
+        ok.onclick = () => done(true);
+        cancel.onclick = () => done(false);
+        wrap.classList.remove('hidden');
+        ok.focus();
+      });
+    }
     async function act(id, action, extra = {}) {
-      if (action === 'publish' && !confirm('승인된 콘텐츠를 실제로 게시할까요?')) return;
+      if (action === 'publish' && !(await confirmPublish())) return;
       const r = await A.api('/api/admin/sns', { method: 'POST', body: { id, action, ...extra } });
       if (r && r.result && r.result.ok === false) A.toast('게시 실패: ' + (r.result.reason || '알 수 없는 오류'));
       else A.toast('처리했습니다.');
