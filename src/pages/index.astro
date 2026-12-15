@@ -84,19 +84,19 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">주요 소식</h2>
         <div class="divide-y divide-[var(--border-hairline)]">
           {topStories.map((post) => (
-            <article class="py-5">
-              <h2 class={`mt-2 text-lg ${headline}`}><a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+            <article class="py-4">
+              <h2 class={`mt-1 line-clamp-2 text-lg ${headline}`}><a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
               <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">{post.data.description}</p>
             </article>
           ))}
         </div>
-        <div class="mt-auto pt-8">
+        <div class="mt-auto pt-6">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">유저 긍정률</h2>
         <p class="mt-1 text-xs text-[var(--text-secondary)]">스팀 전체 기간 긍정률 기준, 리뷰 500개 이상 게임만 집계. 동률이면 최신 리뷰 순입니다.</p>
         <ol class="mt-3 divide-y divide-[var(--border-hairline)]">
           {ranking.map(({ post, score }) => (
             <li>
-              <a href={`/posts/${post.id}/`} class="group flex items-center gap-4 py-3.5">
+              <a href={`/posts/${post.id}/`} class="group flex items-center gap-4 py-2.5">
                 <span class="w-16 shrink-0 text-2xl font-extrabold tabular-nums tracking-[-0.03em]">{score}<span class="text-sm font-bold text-[var(--text-secondary)]">%</span></span>
                 <span class="min-w-0 text-[15px] font-semibold leading-snug group-hover:underline">{post.data.gameTitle}</span>
               </a>
