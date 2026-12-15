@@ -60,8 +60,8 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
   masthead
 >
   {feature && (
-    <section id="hero-section" class="grid grid-cols-1 gap-8 border-b border-[var(--border-hairline)] pb-10 pt-6 lg:h-[700px] lg:grid-cols-12">
-      <article class="flex min-h-0 flex-col lg:col-span-8 lg:h-full">
+    <section id="hero-section" class="grid grid-cols-1 gap-8 border-b border-[var(--border-hairline)] pb-10 pt-6 lg:h-[760px] lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
+      <article class="flex min-h-0 flex-col lg:col-span-8 lg:h-full lg:overflow-hidden">
         {featureImages && (
           <a href={`/posts/${feature.id}/`} class="block h-56 shrink-0 overflow-hidden rounded-[2px] sm:h-80 lg:h-auto lg:min-h-0 lg:flex-1" aria-label={feature.data.title}>
             <img width="616" height="353" src={featureImages.hero} data-fallback={featureImages.header} alt={feature.data.gameTitle}
@@ -69,7 +69,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
               onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}" />
           </a>
         )}
-        <div class="relative z-10 -mt-10 bg-[#141413] p-5 text-[#F3F3F1] sm:-mt-16 sm:p-7">
+        <div class="relative z-10 shrink-0 -mt-10 bg-[#141413] p-5 text-[#F3F3F1] sm:-mt-16 sm:p-7">
           <h1 class="line-clamp-2 text-2xl font-extrabold leading-[1.18] tracking-[-0.025em] break-keep sm:text-4xl">
             <span class="text-[var(--accent-primary)]">{feature.data.category}</span>
             <span class="mx-2 text-[#52525B]">|</span>
@@ -80,7 +80,7 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
         </div>
       </article>
 
-      <aside class="flex min-h-0 flex-col lg:col-span-4 lg:h-full lg:border-l lg:border-[var(--border-hairline)] lg:pl-8">
+      <aside class="flex min-h-0 flex-col lg:col-span-4 lg:h-full lg:overflow-hidden lg:border-l lg:border-[var(--border-hairline)] lg:pl-8">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">주요 소식</h2>
         <div class="divide-y divide-[var(--border-hairline)]">
           {topStories.map((post) => (
