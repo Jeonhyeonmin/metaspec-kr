@@ -2,6 +2,14 @@
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
 <AdminLayout title="기사" active="articles">
+<style is:global>
+/* 네이티브 드롭다운(펼침 목록 포함)이 밝게 뜨지 않도록 다크 테마를 명시한다.
+   목록 항목은 스크립트로 그려지므로 전역 스타일로 적용한다. */
+:root { color-scheme: dark; }
+select { color-scheme: dark; background: var(--bg-secondary); color: var(--text); border: 1px solid var(--border); border-radius: 2px; padding: 7px 9px; font: inherit; font-size: 13px; }
+select option { background: var(--bg-secondary); color: var(--text); }
+select:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
+</style>
 <div class="admin-head"><div><h1>기사</h1><p>초안·검수·승인·발행 상태의 기사를 관리합니다. 선택·전체 삭제와 일괄 상태 변경이 가능합니다.</p></div><a class="btn" href="/admin/control/">전체 제어</a></div>
 <div class="toolbar">
 <input id="q" type="search" placeholder="제목·요약·분류 검색" />
@@ -10,12 +18,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 </div>
 <section class="card" style="margin-bottom:14px"><h2>일괄 제어</h2>
 <div class="row">
-<label class="meta"><input type="checkbox" id="check-all" /> 전체 선택</label>
+<label class="meta"><input type="checkbox" id="check-all" disabled /> 전체 선택</label>
 <span class="meta" id="sel-count">0개 선택</span>
-<select id="bulk-status"><option value="">상태 변경…</option><option value="draft">초안</option><option value="in_review">검수 대기</option><option value="approved">승인됨</option><option value="scheduled">예약됨</option><option value="published">발행됨</option><option value="rejected">반려됨</option><option value="archived">보관됨</option></select>
-<button class="btn small" id="bulk-status-btn" type="button">선택 상태 적용</button>
-<button class="btn small danger" id="bulk-delete-btn" type="button">선택 삭제</button>
-<button class="btn small danger" id="all-delete-btn" type="button">기사 전체 삭제</button>
+<select id="bulk-status" disabled><option value="">상태 변경…</option><option value="draft">초안</option><option value="in_review">검수 대기</option><option value="approved">승인됨</option><option value="scheduled">예약됨</option><option value="published">발행됨</option><option value="rejected">반려됨</option><option value="archived">보관됨</option></select>
+<button class="btn small" id="bulk-status-btn" type="button" disabled>선택 상태 적용</button>
+<button class="btn small danger" id="bulk-delete-btn" type="button" disabled>선택 삭제</button>
+<button class="btn small danger" id="all-delete-btn" type="button" disabled>기사 전체 삭제</button>
 </div>
 <p class="meta">기사 삭제는 편집 DB 기사와 연관 기록을 지웁니다. 독자 사이트에 이미 발행된 게시물 파일은 별도로 관리됩니다.</p></section>
 <section class="card" style="margin-bottom:14px"><h2>새 초안</h2><form id="add-form" class="row"><input name="title" required placeholder="기사 제목" style="flex:2;min-width:220px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="category" placeholder="분류" style="flex:1;min-width:120px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">초안 만들기</button></form></section>
@@ -46,6 +54,11 @@ function confirmModal(title, msg, requireText) {
 }
 const selectedIds = () => [...document.querySelectorAll("[data-check]:checked")].map((el) => Number(el.dataset.check));
 function refreshSel() { document.getElementById("sel-count").textContent = selectedIds().length + "개 선택"; }
+/* 기사가 0건이면 전체 선택·일괄 상태 변경·선택/전체 삭제를 모두 잠근다. */
+function setBulkEnabled(enabled) {
+  for (const id of ["check-all", "bulk-status", "bulk-status-btn", "bulk-delete-btn", "all-delete-btn"]) document.getElementById(id).disabled = !enabled;
+  if (!enabled) document.getElementById("check-all").checked = false;
+}
 const STATUS_OPTS = [["draft","초안"],["in_review","검수 대기"],["approved","승인됨"],["scheduled","예약됨"],["published","발행됨"],["rejected","반려됨"],["archived","보관됨"]];
 async function load() {
   const el = document.getElementById("list");
@@ -53,6 +66,7 @@ async function load() {
   try {
     const d = await A.api("/api/admin/articles?" + qs);
     totalCount = d.total || d.articles.length;
+    setBulkEnabled(d.articles.length > 0);
     if (!d.articles.length) { el.innerHTML = "<section class=\"card\"><p class=\"empty\">기사가 없습니다.</p></section>"; refreshSel(); return; }
     el.innerHTML = "<section class=\"card\"><div class=\"list\">" + d.articles.map((a) =>
       "<div class=\"list-item\"><label class=\"meta\"><input type=\"checkbox\" data-check=\"" + a.id + "\" /> 선택</label> <a href=\"/admin/article/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + " <span class=\"badge\" data-quality=\"" + a.id + "\">품질 게이트 확인 중</span>" +
@@ -64,7 +78,7 @@ async function load() {
     ).join("") + "</div></section>";
     refreshSel();
     loadQuality(d.articles.map((a) => a.id));
-  } catch (err) { el.innerHTML = A.setupNotice(err); }
+  } catch (err) { setBulkEnabled(false); el.innerHTML = A.setupNotice(err); }
 }
 async function loadQuality(ids) {
   try {

@@ -2,7 +2,7 @@
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
 <AdminLayout title="기사 후보" active="candidates">
-<div class="admin-head"><div><h1>기사 후보</h1><p>수집할 때 신중히 선별된 후보 1건이 한글화되어 올라옵니다. 검토하고 초안으로 전환하세요. 선택·전체 삭제와 일괄 제어가 가능합니다.</p></div><a class="btn" href="/admin/control/">전체 제어</a></div>
+<div class="admin-head"><div><h1>기사 후보</h1><p>수집된 후보를 검토하고 초안으로 전환하세요. 한국어 제목은 순차적으로 채워지며 원문 제목도 작게 함께 표시됩니다. 선택·전체 삭제와 일괄 제어가 가능합니다.</p></div><a class="btn" href="/admin/control/">전체 제어</a></div>
 <div class="toolbar">
 <input id="q" type="search" placeholder="제목·요약·주제 검색" />
 <select id="status"><option value="">전체 상태</option><option value="discovered">신규</option><option value="reviewing">검토 중</option><option value="approved">승인됨</option><option value="rejected">반려됨</option><option value="drafted">초안 작성됨</option><option value="published">발행됨</option><option value="archived">보관됨</option></select>
@@ -47,6 +47,19 @@ function confirmModal(title, msg, requireText) {
 }
 const selectedIds = () => [...document.querySelectorAll("[data-check]:checked")].map((el) => Number(el.dataset.check));
 function refreshSel() { document.getElementById("sel-count").textContent = selectedIds().length + "개 선택"; }
+/* 분류가 없으면 "미분류"로 뭉개지 않고 주제(topic) → 제목 속 핵심어 순으로
+   대신 보여준다. 둘 다 없으면 출처만 남기고 이 칸은 비운다. */
+function topicLabel(c) {
+  const category = String(c.category || "").trim();
+  if (category && category !== "미분류" && category.toLowerCase() !== "uncategorized") return category;
+  const topic = String(c.topic || "").trim();
+  if (topic) return topic;
+  const quoted = String(c.title_ko || c.title || "").match(/[‘'“"「]([^’'”"」]{2,40})[’'”"」]/);
+  if (quoted) return "키워드 " + quoted[1].trim();
+  const proper = String(c.title || "").match(/[A-Z][A-Za-z0-9'’.-]+(?:\s+(?:[A-Z][A-Za-z0-9'’.-]+|\d+)){0,2}/g) || [];
+  const keyword = proper.map((s) => s.trim()).filter((s) => !/^(The|A|An|New|This|That|How|Why|What|When|After|Before)$/i.test(s)).sort((a, b) => b.length - a.length)[0];
+  return keyword ? "키워드 " + keyword : "";
+}
 async function load() {
   const el = document.getElementById("list");
   const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").value, limit: "200" });
@@ -56,8 +69,8 @@ async function load() {
     if (!d.candidates.length) { el.innerHTML = "<section class=\"card\"><p class=\"empty\">후보가 없습니다.</p></section>"; refreshSel(); return; }
     el.innerHTML = (d.translation && d.translation.error ? "<section class=\"card\" style=\"margin-bottom:14px\"><p class=\"empty\">한국어 번역 실패: " + A.esc(d.translation.error) + "</p></section>" : "") + "<section class=\"card\"><div class=\"list\">" + d.candidates.map((c) =>
       "<div class=\"list-item\"><label class=\"meta\"><input type=\"checkbox\" data-check=\"" + c.id + "\" /> 선택</label> <a href=\"" + A.esc(c.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(c.title_ko || c.title) + "</a> " + A.badge(c.status) +
-      (c.title_ko && c.title_ko !== c.title ? "<div class=\"meta\">원문: " + A.esc(c.title) + "</div>" : "") +
-      "<div class=\"meta\">" + A.esc(c.source_name || "출처 미상") + " · " + A.esc(c.category || "미분류") + " · 우선순위 " + A.esc(c.effective_priority ?? c.priority) + " · " + A.fmtDate(c.discovered_at) + " · " + (c.single_source ? "단일 출처(우선순위 낮춤)" : "교차 출처 " + A.esc(c.cross_source_count) + "곳") + "</div>" +
+      (c.title_ko && c.title_ko !== c.title ? "<div class=\"meta\" title=\"" + A.esc(c.title) + "\" style=\"font-size:11px;opacity:.7;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">원문: " + A.esc(c.title) + "</div>" : "") +
+      "<div class=\"meta\">" + [c.source_name || "출처 미상", topicLabel(c), "우선순위 " + (c.effective_priority ?? c.priority), A.fmtDate(c.discovered_at), c.single_source ? "단일 출처(우선순위 낮춤)" : "교차 출처 " + c.cross_source_count + "곳"].filter(Boolean).map((part) => A.esc(part)).join(" · ") + "</div>" +
       ((c.summary_ko || c.summary) ? "<p class=\"meta\" style=\"font-size:13px\">" + A.esc(c.summary_ko || c.summary) + "</p>" : "") +
       (c.analysis_angle ? "<p class=\"meta\" style=\"font-size:13px;border-left:3px solid var(--accent,#ea580c);padding-left:8px\">" + A.esc(c.analysis_angle) + "</p>" : "") +
       (c.cross_sources && c.cross_sources.length ? "<div class=\"meta\">같은 주제 다른 출처: " + c.cross_sources.map((x) => "<a href=\"" + A.esc(x.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(x.source_name || "출처") + "</a>").join(" · ") + "</div>" : "") +

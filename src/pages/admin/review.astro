@@ -24,7 +24,7 @@ async function load() {
       const d = await A.api("/api/admin/articles?status=in_review&limit=200");
       const rows = d.articles || d.results || [];
       document.getElementById("head-meta").textContent = rows.length ? "검수 대기 " + rows.length + "건 · 오래된 순으로 검수하세요" : "검수 대기 기사가 없습니다";
-      el.innerHTML = rows.length ? "<section class=\"card\"><div class=\"list\">" + rows.slice().reverse().map((a) => "<div class=\"list-item\"><a href=\"/admin/review/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + "<div class=\"meta\">" + A.esc(a.category || "미분류") + " · " + A.esc(a.author_name || "-") + " · " + A.fmtDate(a.updated_at) + "</div></div>").join("") + "</div></section>" : "<p class=\"empty\">검수 대기 기사가 없습니다. 기사 화면에서 상태를 검수 대기로 바꾸면 여기에 나타납니다.</p>";
+      el.innerHTML = rows.length ? "<section class=\"card\"><div class=\"list\">" + rows.slice().reverse().map((a) => "<div class=\"list-item\"><a href=\"/admin/review/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + "<div class=\"meta\">" + A.esc(a.category || "미분류") + " · " + A.esc(a.author_name || "-") + " · " + A.fmtDate(a.updated_at) + "</div></div>").join("") + "</div></section>" : "<p class=\"empty\">기사 화면에서 상태를 검수 대기로 바꾸면 여기에 나타납니다.</p>";
     } catch (err) { el.innerHTML = A.setupNotice(err); }
     return;
   }

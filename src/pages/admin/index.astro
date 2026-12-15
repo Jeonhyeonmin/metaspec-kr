@@ -10,7 +10,9 @@ const sum = (obj) => Object.values(obj || {}).reduce((a, b) => a + Number(b || 0
 const stat = (num, label) => "<div class=\"card\"><div class=\"stat-num\">" + num + "</div><div class=\"stat-label\">" + label + "</div></div>";
 const candidateItem = (c) => "<div class=\"list-item\"><a href=\"/admin/candidates/?q=" + encodeURIComponent(c.title) + "\">" + A.esc(c.title_ko || c.title) + "</a> " + A.badge(c.status) + "<div class=\"meta\">" + A.esc(c.source_name || "출처 미상") + " · 우선순위 " + A.esc(c.priority) + " · " + A.fmtDate(c.discovered_at) + "</div></div>";
 const articleItem = (a) => "<div class=\"list-item\"><a href=\"/admin/article/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + "<div class=\"meta\">" + A.esc(a.category || "미분류") + " · " + A.fmtDate(a.updated_at) + " · <a href=\"/admin/review/?id=" + a.id + "\">검수</a></div></div>";
-const runItem = (r) => "<div class=\"list-item\"><strong>" + A.esc(A.label(r.agent_name)) + "</strong> " + A.badge(r.status) + "<div class=\"meta\">" + A.esc(r.run_type ? A.label(r.run_type) : "") + " · " + A.esc(r.model || "-") + " · 프롬프트 " + A.esc(r.prompt_version || "-") + " · " + A.fmtDate(r.started_at) + (r.error_message ? " · " + A.esc(r.error_message) : "") + "</div></div>";
+/* 실패 사유는 서버가 만든 한 줄 한국어(error_reason)만 보여준다.
+   내부 오류 원문(error_message)은 응답에 있어도 화면에 내보내지 않는다. */
+const runItem = (r) => "<div class=\"list-item\"><strong>" + A.esc(A.label(r.agent_name)) + "</strong> " + A.badge(r.status) + "<div class=\"meta\">" + A.esc(r.run_type ? A.label(r.run_type) : "") + " · " + A.esc(r.model || "-") + " · 프롬프트 " + A.esc(r.prompt_version || "-") + " · " + A.fmtDate(r.started_at) + "</div>" + (r.status === "failed" || r.error_reason ? "<div class=\"meta\">" + A.esc(r.error_reason || "실행 중 오류가 발생했습니다. 잠시 후 다시 실행하세요.") + "</div>" : "") + "</div>";
 A.ready.then(async () => {
   const el = document.getElementById("dash");
   try {
@@ -25,7 +27,7 @@ A.ready.then(async () => {
       stat(d.articleCounts.published || 0, "발행됨") +
       stat(d.totals?.active_sources || 0, "활성 출처") +
       stat(d.totals?.claims || 0, "검증 주장") +
-      "</div>" + +
+      "</div>" +
       "<div class=\"grid two\">" +
       "<section class=\"card\"><h2>최근 후보 (전체 " + sum(d.candidateCounts) + ")</h2><div class=\"list\">" + (d.recentCandidates.map(candidateItem).join("") || "<p class=\"empty\">후보가 없습니다.</p>") + "</div></section>" +
       "<section class=\"card\"><h2>검수 대기열</h2><div class=\"list\">" + (d.reviewQueue.map(articleItem).join("") || "<p class=\"empty\">검수 대기 기사가 없습니다.</p>") + "</div></section>" +

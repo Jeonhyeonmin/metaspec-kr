@@ -7,6 +7,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <script is:inline>
 const A = window.MSAdmin;
 let agents = [];
+// 서버가 주는 영문 이름(Research 등) 대신 화면에서는 한국어 이름만 쓴다.
+const AGENT_LABELS = { research: "조사", planning: "기획", writing: "작성", fact_check: "사실 검증", "fact-check": "사실 검증", editing: "편집" };
+const agentLabel = (name, fallback) => AGENT_LABELS[name] || (/[가-힣]/.test(String(fallback || "")) ? fallback : "에이전트");
+const RUN_TYPE_LABELS = { test: "모의 테스트", dry_run: "미리 실행 (기록 안 함)", manual: "수동 실행", single: "개별 실행", pipeline: "전체 파이프라인" };
+const runTypeLabel = (v) => RUN_TYPE_LABELS[v] || A.label(v);
+const modelLabel = (v) => !v ? "-" : v === "mock" ? "모의 실행 (AI 호출 없음)" : v;
 function simpleReason(r) {
   if (r.status === "succeeded") return "정상 완료";
   if (r.status === "running") return "실행 중";
@@ -24,20 +30,27 @@ async function load() {
     const d = await A.api("/api/admin/agents");
     agents = d.agents;
     el.innerHTML =
-      (d.aiConfigured ? "" : "<div class=\"notice\">GEMINI_API_KEY가 설정되지 않았습니다. 모의 실행(mock)으로 개별 테스트는 가능하고, 실제 실행은 키 설정 후 가능합니다.</div>") +
-      (d.editorialDbBound ? "" : "<div class=\"notice\">EDITORIAL_DB가 바인딩되지 않아 실행 기록이 저장되지 않습니다.</div>") +
+      (d.aiConfigured ? "" : "<div class=\"notice\">AI 실행 키가 설정되지 않았습니다(GEMINI_API_KEY). 모의 실행으로 개별 테스트는 가능하고, 실제 실행은 키 설정 후 가능합니다.</div>") +
+      (d.editorialDbBound ? "" : "<div class=\"notice\">편집 데이터베이스가 연결되지 않아 실행 기록이 저장되지 않습니다.</div>") +
       "<div class=\"grid two\" style=\"align-items:start\"><section class=\"card\"><h2>개별 에이전트 테스트</h2>" +
-      "<div class=\"field\"><label>에이전트</label><select id=\"agent\">" + agents.map((a) => "<option value=\"" + a.name + "\">" + a.label + "</option>").join("") + "</select></div>" +
+      "<div class=\"field\"><label>에이전트</label><select id=\"agent\">" + agents.map((a) => "<option value=\"" + a.name + "\">" + A.esc(agentLabel(a.name, a.label)) + "</option>").join("") + "</select></div>" +
       "<p class=\"meta\" id=\"agent-desc\"></p>" +
-      "<div class=\"row\"><div class=\"field\" style=\"flex:1\"><label>후보 ID</label><input id=\"candidate-id\" type=\"number\" /></div><div class=\"field\" style=\"flex:1\"><label>기사 ID</label><input id=\"article-id\" type=\"number\" /></div></div>" +
-      "<div class=\"field\"><label>입력 JSON</label><textarea id=\"input\" style=\"font-family:var(--font-mono);font-size:12px\"> { \"topic\": \"테스트 주제\" }</textarea></div>" +
-      "<label class=\"check\"><input type=\"checkbox\" id=\"mock\" checked /> 모의 실행(mock) — AI 호출 없이 형식(스키마)만 검증</label>" +
-      "<label class=\"check\"><input type=\"checkbox\" id=\"dry\" /> 미리 실행(dry-run) — DB에 기록하지 않음</label>" +
+      // ID 입력·입력 JSON·모의 실행 체크박스는 평소에 접어 두고, 필요할 때만 펼친다. 기본값은 그대로 유지된다.
+      "<details id=\"advanced\" style=\"margin:10px 0\"><summary style=\"cursor:pointer\"><strong>상세 설정</strong> <span class=\"meta\">후보·기사 ID, 입력 내용, 모의 실행 여부</span></summary><div style=\"margin-top:12px\">" +
+      "<div class=\"row\"><div class=\"field\" style=\"flex:1\"><label>후보 ID (선택)</label><input id=\"candidate-id\" type=\"number\" /></div><div class=\"field\" style=\"flex:1\"><label>기사 ID (선택)</label><input id=\"article-id\" type=\"number\" /></div></div>" +
+      "<div class=\"field\"><label>입력 내용 (JSON)</label><textarea id=\"input\" style=\"font-family:var(--font-mono);font-size:12px\"> { \"topic\": \"테스트 주제\" }</textarea></div>" +
+      "<label class=\"check\"><input type=\"checkbox\" id=\"mock\" checked /> 모의 실행 — AI 호출 없이 형식만 검증</label>" +
+      "<label class=\"check\"><input type=\"checkbox\" id=\"dry\" /> 미리 실행 — 기록을 남기지 않음</label>" +
+      "</div></details>" +
       "<div class=\"row\" style=\"margin-top:12px\"><button class=\"btn primary\" id=\"run-one\" type=\"button\">개별 실행</button><button class=\"btn\" id=\"run-pipeline\" type=\"button\">전체 파이프라인 실행</button></div>" +
-      "<h2 style=\"margin-top:20px\">결과</h2><pre id=\"result\" class=\"prose\" style=\"font-size:12px;overflow:auto\">아직 실행하지 않았습니다.</pre></section>" +
-      "<div class=\"grid\"><section class=\"card\"><h2>최근 실행</h2><p class=\"meta\">항목을 누르면 정확한 로그를 볼 수 있습니다.</p><div class=\"list\">" + (d.runs.map((r) => "<details class=\"list-item\"><summary style=\"cursor:pointer\"><strong>" + A.esc(A.label(r.agent_name)) + "</strong> " + A.badge(r.status) + " <span class=\"meta\">" + A.fmtDate(r.started_at) + " · " + A.esc(simpleReason(r)) + "</span></summary><div class=\"meta\" style=\"margin-top:8px;line-height:1.7\">실행 방식: " + A.esc(A.label(r.run_type)) + "<br>모델: " + A.esc(r.model || "-") + "<br>프롬프트 버전: " + A.esc(r.prompt_version || "-") + (r.finished_at ? "<br>종료: " + A.fmtDate(r.finished_at) : "") + (r.error_message ? "<br>오류: " + A.esc(r.error_message) : "") + "</div></details>").join("") || "<p class=\"empty\">실행 기록이 없습니다.</p>") + "</div></section>" +
-      "<section class=\"card\"><details><summary style=\"cursor:pointer\"><strong>에이전트 상세 정보</strong></summary><div class=\"list\" style=\"margin-top:10px\">" + agents.map((a) => "<div class=\"list-item\"><strong>" + a.label + "</strong><div class=\"meta\">" + A.esc(a.description) + "</div><details><summary class=\"meta\">프롬프트 " + A.esc(a.promptVersion) + " · 스키마 " + A.esc(a.schemaVersion) + "</summary><pre style=\"font-size:11px;overflow:auto\">" + A.esc(JSON.stringify(a.outputSchema, null, 2)) + "</pre></details></div>").join("") + "</div>" +
-      "<h2 style=\"margin-top:16px\">프롬프트 버전 기록</h2><div class=\"list\">" + (d.promptVersions.map((v) => "<div class=\"list-item\">" + A.esc(A.label(v.agent_name)) + " <span class=\"meta\">" + A.fmtDate(v.created_at) + "</span><div class=\"meta\">" + A.esc(v.prompt_version) + " · " + A.esc(v.schema_version) + " · " + A.esc(String(v.prompt_hash).slice(0, 12)) + "</div></div>").join("") || "<p class=\"empty\">아직 기록이 없습니다. 첫 실행 시 기록됩니다.</p>") + "</div></details></section></div></div>";
+      "<details id=\"result-wrap\" style=\"margin-top:20px\"><summary style=\"cursor:pointer\"><strong>실행 결과</strong> <span class=\"meta\" id=\"result-summary\">아직 실행하지 않았습니다.</span></summary><pre id=\"result\" class=\"prose\" style=\"font-size:12px;overflow:auto;margin-top:10px\">아직 실행하지 않았습니다.</pre></details></section>" +
+      "<div class=\"grid\"><section class=\"card\"><h2>최근 실행</h2><p class=\"meta\">항목을 누르면 정확한 로그를 볼 수 있습니다.</p><div class=\"list\">" + (d.runs.map((r) =>
+        // 실패 원문은 펼친 상세 안에서만 보여주고, 접힌 상태에서는 한국어 요약만 보인다.
+        "<details class=\"list-item\"><summary style=\"cursor:pointer\"><strong>" + A.esc(agentLabel(r.agent_name)) + "</strong> " + A.badge(r.status) + " <span class=\"meta\">" + A.fmtDate(r.started_at) + " · " + A.esc(simpleReason(r)) + "</span></summary>" +
+        "<div class=\"meta\" style=\"margin-top:8px;line-height:1.7\">실행 방식: " + A.esc(runTypeLabel(r.run_type)) + "<br>모델: " + A.esc(modelLabel(r.model)) + "<br>프롬프트 버전: " + A.esc(r.prompt_version || "-") + (r.finished_at ? "<br>종료: " + A.fmtDate(r.finished_at) : "") +
+        (r.status === "failed" && r.error_message ? "<br>오류 원문: <span style=\"white-space:pre-wrap;word-break:break-all\">" + A.esc(r.error_message) + "</span>" : "") + "</div></details>").join("") || "<p class=\"empty\">실행 기록이 없습니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><details><summary style=\"cursor:pointer\"><strong>에이전트 상세 정보</strong></summary><div class=\"list\" style=\"margin-top:10px\">" + agents.map((a) => "<div class=\"list-item\"><strong>" + A.esc(agentLabel(a.name, a.label)) + "</strong><div class=\"meta\">" + A.esc(a.description) + "</div><details><summary class=\"meta\">프롬프트 " + A.esc(a.promptVersion) + " · 스키마 " + A.esc(a.schemaVersion) + "</summary><pre style=\"font-size:11px;overflow:auto\">" + A.esc(JSON.stringify(a.outputSchema, null, 2)) + "</pre></details></div>").join("") + "</div>" +
+      "<h2 style=\"margin-top:16px\">프롬프트 버전 기록</h2><div class=\"list\">" + (d.promptVersions.map((v) => "<div class=\"list-item\">" + A.esc(agentLabel(v.agent_name)) + " <span class=\"meta\">" + A.fmtDate(v.created_at) + "</span><div class=\"meta\">" + A.esc(v.prompt_version) + " · " + A.esc(v.schema_version) + " · " + A.esc(String(v.prompt_hash).slice(0, 12)) + "</div></div>").join("") || "<p class=\"empty\">아직 기록이 없습니다. 첫 실행 시 기록됩니다.</p>") + "</div></details></section></div></div>";
     const select = document.getElementById("agent");
     const describe = () => { const a = agents.find((x) => x.name === select.value); document.getElementById("agent-desc").textContent = a ? a.description : ""; };
     select.addEventListener("change", describe); describe();
@@ -47,16 +60,31 @@ async function load() {
 }
 async function run(pipeline) {
   const resultEl = document.getElementById("result");
+  const summaryEl = document.getElementById("result-summary");
+  const wrapEl = document.getElementById("result-wrap");
   let input = {};
-  try { input = JSON.parse(document.getElementById("input").value || "{}"); } catch (e) { A.toast("입력 JSON이 올바르지 않습니다."); return; }
+  try { input = JSON.parse(document.getElementById("input").value || "{}"); } catch (e) { document.getElementById("advanced").open = true; A.toast("상세 설정의 입력 내용(JSON)이 올바르지 않습니다."); return; }
   const body = { candidateId: Number(document.getElementById("candidate-id").value) || undefined, articleId: Number(document.getElementById("article-id").value) || undefined, input, mock: document.getElementById("mock").checked, dryRun: document.getElementById("dry").checked };
+  const buttons = [document.getElementById("run-one"), document.getElementById("run-pipeline")];
+  buttons.forEach((b) => { b.disabled = true; });
+  summaryEl.textContent = "실행 중…";
   resultEl.textContent = "실행 중…";
   try {
     const path = pipeline ? "/api/admin/agents" : "/api/admin/agents/" + document.getElementById("agent").value;
     const d = await A.api(path, { method: "POST", body: pipeline ? { ...body, action: "pipeline" } : body });
+    summaryEl.textContent = (pipeline ? "전체 파이프라인" : agentLabel(document.getElementById("agent").value)) + " 실행 완료" + (body.mock ? " (모의 실행)" : "");
     resultEl.textContent = JSON.stringify(d, null, 2);
+    wrapEl.open = true;
     A.toast("실행 완료");
-  } catch (err) { resultEl.textContent = err.message; A.toast(err.message); }
+  } catch (err) {
+    // 토스트에는 한국어 요약만, 원문은 펼친 결과 상세에만 남긴다.
+    const summary = simpleReason({ status: "failed", error_message: err.message });
+    summaryEl.textContent = summary;
+    resultEl.textContent = err.message;
+    wrapEl.open = true;
+    A.toast(summary);
+  }
+  buttons.forEach((b) => { b.disabled = false; });
 }
 A.ready.then(load).catch(() => {});
 </script>

@@ -7,40 +7,99 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <script is:inline>
 const A = window.MSAdmin;
 const stat = (num, label) => "<div class=\"card\"><div class=\"stat-num\">" + (num ?? "-") + "</div><div class=\"stat-label\">" + label + "</div></div>";
+const num = (v) => Number(v || 0).toLocaleString("ko-KR");
+// 토큰은 있는데 비용이 0이면 단가가 설정되지 않은 것이므로 $0.0000 대신 미산정으로 보여준다.
+function costText(tokens, usd) {
+  const cost = Number(usd || 0);
+  if (!Number(tokens || 0) && !cost) return "기록 없음";
+  if (!cost) return "미산정";
+  if (cost < 0.01) return "$" + cost.toFixed(4) + " (소액)";
+  return "$" + cost.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+// 오류 원문(JSON·스택·영문 코드)은 한 줄 한국어 요약으로 바꾸고, 원문은 상세에서만 본다.
+function errorSummary(raw) {
+  const e = String(raw || "").trim();
+  if (!e) return "";
+  if (/429|quota|rate.?limit/i.test(e)) return "AI 사용량 한도 초과";
+  if (/timeout|timed out|524/i.test(e)) return "응답 시간 초과";
+  if (/GEMINI_API_KEY|api key|unauthorized|401|403/i.test(e)) return "AI 키·권한 문제";
+  if (/config_missing|not configured|설정되지/i.test(e)) return "필요한 설정이 없음";
+  if (/json|schema|parse/i.test(e)) return "결과 형식 오류";
+  if (/HTTP 5\d\d|503|500/i.test(e)) return "외부 서비스 오류";
+  if (/fetch|network|econn|dns/i.test(e)) return "외부 서비스 연결 문제";
+  const firstLine = e.split("\n")[0].trim();
+  if (/[가-힣]/.test(firstLine) && !/[A-Za-z]{3,}_[A-Za-z]/.test(firstLine)) return firstLine.length > 80 ? firstLine.slice(0, 80) + "…" : firstLine;
+  return "실행 오류 (상세에서 원문 확인)";
+}
+const errorDetail = (raw) => raw ? "<details><summary class=\"meta\" style=\"cursor:pointer\">오류 원문 보기</summary><div class=\"meta\" style=\"white-space:pre-wrap;word-break:break-all;margin-top:4px\">" + A.esc(raw) + "</div></details>" : "";
+// 실행 결과는 목록을 다시 불러와도 사라지지 않게 보관해 load()가 함께 그린다.
+let lastResult = "";
 async function load() {
   const el = document.getElementById("ops");
   try {
     const d = await A.api("/api/admin/operations");
     el.innerHTML =
-      (d.cronConfigured ? "" : "<div class=\"notice\">정기 수집 크론이 아직 설정되지 않았습니다. Cloudflare Pages와 GitHub Secrets에 같은 OPS_CRON_SECRET를 설정하면 6시간마다 자동 수집됩니다.</div>") +
+      (d.cronConfigured ? "" : "<div class=\"notice\">정기 수집이 아직 설정되지 않았습니다. 수집 비밀키(OPS_CRON_SECRET)를 설정하면 6시간마다 자동 수집됩니다.</div>") +
+      (lastResult ? "<div class=\"notice\" id=\"ops-result\" style=\"margin-bottom:14px\">" + A.esc(lastResult) + "</div>" : "") +
       "<div class=\"grid stats\" style=\"margin-bottom:14px\">" +
-      stat(d.totals?.discovered, "신규 후보") + stat(d.totals?.candidates, "전체 후보") + stat(d.totals?.in_review, "검수 대기") + stat(d.totals?.published, "발행 기사") +
-      stat(d.totals?.active_feeds, "활성 RSS 출처") + stat(d.agentSuccessRate === null ? "-" : d.agentSuccessRate + "%", "에이전트 성공률") +
-      stat(d.ops?.collected || 0, "누적 수집") + stat(d.ops?.duplicates || 0, "중복 차단") + stat(d.ops?.failures || 0, "수집 실패") +
-      stat(d.costs?.total_tokens || 0, "AI 토큰") + stat("$" + Number(d.costs?.estimated_cost_usd || 0).toFixed(4), "AI 추정 비용") +
+      stat(num(d.totals?.discovered), "신규 후보") + stat(num(d.totals?.candidates), "전체 후보") + stat(num(d.totals?.in_review), "검수 대기") + stat(num(d.totals?.published), "발행 기사") +
+      stat(num(d.totals?.active_feeds), "활성 RSS 출처") + stat(d.agentSuccessRate === null || d.agentSuccessRate === undefined ? "-" : Number(d.agentSuccessRate).toFixed(1) + "%", "에이전트 성공률") +
+      stat(num(d.ops?.collected), "누적 수집") + stat(num(d.ops?.duplicates), "중복 차단") + stat(num(d.ops?.failures), "수집 실패") +
+      stat(num(d.costs?.total_tokens), "AI 토큰") + stat(costText(d.costs?.total_tokens, d.costs?.estimated_cost_usd), "AI 추정 비용") +
       "</div><div class=\"grid two\" style=\"align-items:start\">" +
-      "<section class=\"card\"><h2>RSS 출처 추가</h2><form id=\"source-form\"><div class=\"field\"><label>출처 이름</label><input name=\"name\" required /></div><div class=\"field\"><label>피드 URL</label><input name=\"feedUrl\" type=\"url\" required placeholder=\"https://example.com/feed\" /></div><div class=\"field\"><label>신뢰도 (0-1)</label><input name=\"reliability\" type=\"number\" step=\"0.1\" min=\"0\" max=\"1\" value=\"0.7\" /></div><button class=\"btn primary\" type=\"submit\">출처 추가</button></form>" +
-      "<h2 style=\"margin-top:20px\">등록 출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><strong>" + A.esc(s.name) + "</strong> " + A.badge(s.is_active ? "active" : "inactive") + "<div class=\"meta\">" + A.esc(s.feed_url || "피드 없음") + " · 신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div></section>" +
-      "<div class=\"grid\"><section class=\"card\"><h2>최근 운영 실행</h2><div class=\"list\">" + (d.recentOps.map((r) => "<div class=\"list-item\"><strong>" + A.esc(A.label(r.run_type)) + "</strong> " + A.badge(r.status) + "<div class=\"meta\">수집 " + r.collected + " · 중복 " + r.duplicates + " · 실패 " + r.failures + " · " + (r.duration_ms ?? "-") + "ms · " + A.fmtDate(r.started_at) + (r.error_message ? " · " + A.esc(r.error_message) : "") + "</div></div>").join("") || "<p class=\"empty\">운영 실행 기록이 없습니다.</p>") + "</div></section>" +
-      "<section class=\"card\"><h2>에이전트별 비용</h2><div class=\"list\">" + (d.costByAgent.map((c) => "<div class=\"list-item\"><strong>" + A.esc(A.label(c.agent_name)) + "</strong><div class=\"meta\">" + c.runs + "회 · " + (c.total_tokens || 0) + " 토큰 · $" + Number(c.estimated_cost_usd || 0).toFixed(4) + "</div></div>").join("") || "<p class=\"empty\">비용 기록이 없습니다. 실제 AI 실행 시 토큰이 기록됩니다.</p>") + "</div></section>" +
-      "<section class=\"card\"><h2>최근 에이전트 실패 (재시도 가능)</h2><div class=\"list\">" + (d.recentFailures.map((r) => "<div class=\"list-item\"><strong>" + A.esc(A.label(r.agent_name)) + "</strong> " + A.badge(r.status) + " <button class=\"btn small\" data-retry=\"" + r.id + "\" type=\"button\">재시도</button><div class=\"meta\">" + A.esc(r.error_message || "") + " · " + A.fmtDate(r.started_at) + "</div></div>").join("") || "<p class=\"empty\">실패 기록이 없습니다.</p>") + "</div></section></div></div>" +
-      "<pre id=\"ops-result\" class=\"prose\" style=\"font-size:12px;overflow:auto;margin-top:14px\"></pre>";
+      "<section class=\"card\"><h2>RSS 출처 추가</h2><form id=\"source-form\"><div class=\"field\"><label>출처 이름</label><input name=\"name\" required /></div><div class=\"field\"><label>피드 URL</label><input name=\"feedUrl\" type=\"url\" required placeholder=\"https://example.com/feed\" /></div><div class=\"field\"><label>신뢰도 (0-1)</label><input name=\"reliability\" type=\"number\" step=\"0.01\" min=\"0\" max=\"1\" value=\"0.70\" /></div><button class=\"btn primary\" type=\"submit\">출처 추가</button></form>" +
+      "<h2 style=\"margin-top:20px\">등록 출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><strong>" + A.esc(s.name) + "</strong> " + A.badge(s.is_active ? "active" : "inactive") + "<div class=\"meta\">" + A.esc(s.feed_url || "피드 없음") + " · 신뢰도 " + (s.reliability_score === null || s.reliability_score === undefined ? "-" : Number(s.reliability_score).toFixed(2)) + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div></section>" +
+      "<div class=\"grid\"><section class=\"card\"><h2>최근 운영 실행</h2><div class=\"list\">" + (d.recentOps.map((r) =>
+        "<div class=\"list-item\"><strong>" + A.esc(A.label(r.run_type)) + "</strong> " + A.badge(r.status) +
+        "<div class=\"meta\">수집 " + num(r.collected) + "건 · 중복 " + num(r.duplicates) + "건 · 실패 " + num(r.failures) + "건 · " + (r.duration_ms === null || r.duration_ms === undefined ? "-" : num(r.duration_ms) + "ms") + " · " + A.fmtDate(r.started_at) + "</div>" +
+        // 성공·실행 중 기록에 지난 오류가 붙어 보이지 않게 실패한 실행에만 오류를 보여준다.
+        (r.status === "failed" && r.error_message ? "<div class=\"meta\" style=\"color:#f87171;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">오류: " + A.esc(errorSummary(r.error_message)) + "</div>" + errorDetail(r.error_message) : "") +
+        "</div>").join("") || "<p class=\"empty\">운영 실행 기록이 없습니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>에이전트별 비용</h2><div class=\"list\">" + (d.costByAgent.map((c) => "<div class=\"list-item\"><strong>" + A.esc(A.label(c.agent_name)) + "</strong><div class=\"meta\">" + num(c.runs) + "회 · " + num(c.total_tokens) + " 토큰 · " + costText(c.total_tokens, c.estimated_cost_usd) + "</div></div>").join("") || "<p class=\"empty\">비용 기록이 없습니다. 실제 AI 실행 시 토큰이 기록됩니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>최근 에이전트 실패 (재시도 가능)</h2><div class=\"list\">" + (d.recentFailures.map((r) => "<div class=\"list-item\"><strong>" + A.esc(A.label(r.agent_name)) + "</strong> " + A.badge(r.status) + " <button class=\"btn small\" data-retry=\"" + r.id + "\" type=\"button\">재시도</button><div class=\"meta\" style=\"white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">" + A.esc(errorSummary(r.error_message) || "실패") + " · " + A.fmtDate(r.started_at) + "</div>" + errorDetail(r.error_message) + "</div>").join("") || "<p class=\"empty\">실패 기록이 없습니다.</p>") + "</div></section></div></div>";
     document.getElementById("source-form").addEventListener("submit", addSource);
   } catch (err) { el.innerHTML = A.setupNotice(err); }
 }
 async function addSource(event) {
   event.preventDefault();
   const form = new FormData(event.target);
-  try { await A.api("/api/admin/operations", { method: "POST", body: { action: "add_source", name: form.get("name"), feedUrl: form.get("feedUrl"), reliability: Number(form.get("reliability")) } }); A.toast("출처를 추가했습니다."); load(); } catch (err) { A.toast(err.message); }
+  try { await A.api("/api/admin/operations", { method: "POST", body: { action: "add_source", name: form.get("name"), feedUrl: form.get("feedUrl"), reliability: Number(form.get("reliability")) } }); A.toast("출처를 추가했습니다."); load(); } catch (err) { A.toast(errorSummary(err.message) || "출처 추가에 실패했습니다."); }
+}
+// 수집·중복 스캔·재시도 결과를 JSON이 아닌 한국어 문장으로 요약한다.
+function summarize(action, result) {
+  const r = result || {};
+  if (action === "collect") {
+    if (r.skipped) return "수집을 건너뛰었습니다. " + (r.reason || "같은 시간대 수집이 이미 완료됐습니다.");
+    let msg = "수집 완료: 새 후보 " + num(r.collected) + "건, 중복 차단 " + num(r.duplicates) + "건, 실패 " + num(r.failures) + "건.";
+    if (r.selected) msg += " 대표 후보: " + (r.selected.title_ko || r.selected.title || "제목 없음") + ".";
+    if (r.translation && r.translation.attempted) msg += r.translation.error ? " 한글 번역은 실패했습니다." : " 대표 후보 한글 번역 완료.";
+    if (r.note) msg += " " + r.note;
+    return msg;
+  }
+  if (action === "dedupe_scan") return "중복 스캔 완료: 후보 " + num(r.scanned) + "건을 검사해 중복 묶음 " + num((r.duplicateGroups || []).length) + "개를 찾았습니다.";
+  if (action === "retry_agent") return "에이전트 재시도 완료: " + A.label(r.agent) + (r.mock ? " (모의 실행)" : "") + (r.stored ? ", 실행 기록 저장됨." : ".");
+  return "완료했습니다.";
 }
 async function runAction(action, extra = {}) {
-  const resultEl = document.getElementById("ops-result");
-  if (resultEl) resultEl.textContent = "실행 중…";
-  try { const d = await A.api("/api/admin/operations", { method: "POST", body: { action, ...extra } }); if (resultEl) resultEl.textContent = JSON.stringify(d.result, null, 2); A.toast("완료"); load(); } catch (err) { A.toast(err.message); if (resultEl) resultEl.textContent = err.message; }
+  const buttons = [document.getElementById("collect-btn"), document.getElementById("dedupe-btn")];
+  buttons.forEach((b) => { if (b) b.disabled = true; });
+  lastResult = action === "collect" ? "수집 중…" : action === "dedupe_scan" ? "중복 스캔 중…" : "재시도 중…";
+  await load();
+  try {
+    const d = await A.api("/api/admin/operations", { method: "POST", body: { action, ...extra } });
+    lastResult = summarize(action, d.result);
+    A.toast(lastResult);
+  } catch (err) {
+    lastResult = "실패: " + (errorSummary(err.message) || "알 수 없는 오류");
+    A.toast(lastResult);
+  }
+  buttons.forEach((b) => { if (b) b.disabled = false; });
+  // 실행 후 목록·지표를 새로 불러오되, 결과 문구는 lastResult로 유지된다.
+  await load();
 }
 document.getElementById("collect-btn").addEventListener("click", () => runAction("collect", { force: true }));
 document.getElementById("dedupe-btn").addEventListener("click", () => runAction("dedupe_scan"));
-document.getElementById("ops").addEventListener("click", (event) => { const btn = event.target.closest("[data-retry]"); if (btn) runAction("retry_agent", { runId: Number(btn.dataset.retry) }); });
+document.getElementById("ops").addEventListener("click", (event) => { const btn = event.target.closest("[data-retry]"); if (btn && !btn.disabled) { btn.disabled = true; runAction("retry_agent", { runId: Number(btn.dataset.retry) }); } });
 A.ready.then(load).catch(() => {});
 </script>
 </AdminLayout>
