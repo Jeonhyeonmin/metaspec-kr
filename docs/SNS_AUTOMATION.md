@@ -16,7 +16,7 @@
 
 ## 배포 전 필수 설정 (값은 코드에 넣지 않음)
 1. D1 마이그레이션 적용: `wrangler d1 migrations apply metaspec-editorial --remote` (기존 editorial DB 기준; 실제 바인딩/DB명은 배포 환경에서 재확인).
-2. Cloudflare Pages 환경변수/Secret: `X_USER_ACCESS_TOKEN`, `INSTAGRAM_USER_ID`, `INSTAGRAM_ACCESS_TOKEN`. Gemini는 기존 `GEMINI_API_KEY` 재사용.
+2. Cloudflare Pages 환경변수/Secret: `X_USER_ACCESS_TOKEN`(X 자동 게시에 필수, 없으면 `config_missing:X_USER_ACCESS_TOKEN`으로 실패 기록), `INSTAGRAM_USER_ID`, `INSTAGRAM_ACCESS_TOKEN`. 이미 등록된 대체 이름 `INSTAGRAM_BUSINESS_ACCOUNT_ID`(=`INSTAGRAM_USER_ID`), `META_PAGE_ACCESS_TOKEN`(=`INSTAGRAM_ACCESS_TOKEN`)도 코드가 인정하므로 재등록하지 않아도 된다. Gemini는 기존 `GEMINI_API_KEY` 재사용.
 3. 예약 자동 게시용 GitHub Secret `ADMIN_SESSION_COOKIE` (기존 관리자 세션 쿠키 전체). 없으면 워크플로는 경고 후 건너뛴다. 세션 만료 시 갱신 필요 — 장기 운영은 전용 크론 토큰으로 교체 권장(미구현).
 4. Instagram은 공개 접근 가능한 카드 이미지 URL이 필요하므로 배포 후 `/sns/{post.id}.png` 접근을 먼저 확인한다.
 

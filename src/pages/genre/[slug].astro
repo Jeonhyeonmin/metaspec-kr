@@ -8,7 +8,7 @@ export async function getStaticPaths() {
 }
 const { tag, posts } = Astro.props;
 ---
-<BaseLayout title={`${tag} | 메타스펙`} description={`${tag} 관련 기사 ${posts.length}편`}>
+<BaseLayout title={`${tag} | 메타스펙`} description={`${tag} 관련 기사 ${posts.length}편`} noindex={posts.length < 3}>
   <main class="mx-auto max-w-6xl px-5 py-10">
     <h1 class="text-3xl font-extrabold">{tag}</h1>
     <p class="mt-2 text-sm">기사 {posts.length}편</p>

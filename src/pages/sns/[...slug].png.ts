@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ props }) => {
         { type: 'div', props: { style: { display: 'flex', fontSize: '72px', lineHeight: 1.18 }, children: post.data.title.slice(0, 90) } },
         { type: 'div', props: { style: { display: 'flex', fontSize: '34px', lineHeight: 1.45, color: '#C9C5BC' }, children: post.data.description.slice(0, 160) } },
       ] } },
-      { type: 'div', props: { style: { display: 'flex', fontSize: '30px', color: '#D97757' }, children: 'metaspec-kr.pages.dev' } },
+      { type: 'div', props: { style: { display: 'flex', fontSize: '30px', color: '#D97757' }, children: 'metaspecdaily.com' } },
     ] } } as any,
     { width: 1080, height: 1080, fonts: [{ name: 'Pretendard', data: fontData, weight: 700, style: 'normal' }] },
   );

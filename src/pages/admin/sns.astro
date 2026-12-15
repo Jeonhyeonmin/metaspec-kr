@@ -18,8 +18,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const A = window.MSAdmin;
     async function act(id, action, extra = {}) {
       if (action === 'publish' && !confirm('승인된 콘텐츠를 실제로 게시할까요?')) return;
-      await A.api('/api/admin/sns', { method: 'POST', body: { id, action, ...extra } });
-      A.toast('처리했습니다.'); load();
+      const r = await A.api('/api/admin/sns', { method: 'POST', body: { id, action, ...extra } });
+      if (r && r.result && r.result.ok === false) A.toast('게시 실패: ' + (r.result.reason || '알 수 없는 오류'));
+      else A.toast('처리했습니다.');
+      load();
     }
     async function load() {
       try {

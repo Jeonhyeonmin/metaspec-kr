@@ -38,7 +38,7 @@ async function runAction(action, extra = {}) {
   if (resultEl) resultEl.textContent = "실행 중…";
   try { const d = await A.api("/api/admin/operations", { method: "POST", body: { action, ...extra } }); if (resultEl) resultEl.textContent = JSON.stringify(d.result, null, 2); A.toast("완료"); load(); } catch (err) { A.toast(err.message); if (resultEl) resultEl.textContent = err.message; }
 }
-document.getElementById("collect-btn").addEventListener("click", () => runAction("collect"));
+document.getElementById("collect-btn").addEventListener("click", () => runAction("collect", { force: true }));
 document.getElementById("dedupe-btn").addEventListener("click", () => runAction("dedupe_scan"));
 document.getElementById("ops").addEventListener("click", (event) => { const btn = event.target.closest("[data-retry]"); if (btn) runAction("retry_agent", { runId: Number(btn.dataset.retry) }); });
 A.ready.then(load).catch(() => {});
