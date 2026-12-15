@@ -73,6 +73,22 @@ export async function onRequestPost(context: any) {
     const db = editorialDb(context.env);
     if (isResponse(db)) return db;
     const body = await readJson(context.request);
+    if (body?.action === "translate") {
+      await ensureCandidateColumns(db);
+      const rows = await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.priority DESC, c.discovered_at DESC LIMIT 50").all();
+      const candidates = rows.results || [];
+      const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
+      const pool = poolRows.results || [];
+      for (const c of candidates) {
+        c.cross_sources = crossSourcesFor(c, pool);
+        c.cross_source_count = 1 + c.cross_sources.length;
+        c.effective_priority = effectivePriority(c, c.cross_source_count);
+      }
+      candidates.sort((a: any, b: any) => b.effective_priority - a.effective_priority || String(b.discovered_at).localeCompare(String(a.discovered_at)));
+      const translation = await translateCandidates(db, context.env, candidates);
+      const top = candidates[0] ? await db.prepare("SELECT id, title, title_ko, summary_ko, analysis_angle FROM article_candidates WHERE id = ?").bind(candidates[0].id).first() : null;
+      return json({ ok: true, translation, top });
+    }
     if (body?.action === "create_draft") {
       const candidateId = Number(body.candidateId);
       if (!Number.isInteger(candidateId) || candidateId <= 0) return fail(400, "invalid_id", "후보 id가 올바르지 않습니다.");

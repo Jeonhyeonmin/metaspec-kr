@@ -102,19 +102,31 @@ export async function translateCandidates(db: any, env: any, rows: any[], max = 
   if (!targets.length) return { attempted: 0, translated: 0, error: null };
   let translated = 0;
   let error: string | null = null;
-  for (let i = 0; i < targets.length; i += 3) {
+  /* 맨 위 후보는 단건으로 먼저 번역하고, 실패하면 엄격한 프롬프트로 재시도한다. */
+  const first = await translateBatch(db, env, [targets[0]]);
+  translated += first.translated;
+  if (!first.translated) {
+    const retry = await translateBatch(db, env, [targets[0]], true);
+    translated += retry.translated;
+    if (!retry.translated) error = retry.error || first.error;
+  }
+  for (let i = 1; i < targets.length; i += 3) {
     const batch = targets.slice(i, i + 3);
     const result = await translateBatch(db, env, batch);
     translated += result.translated;
     if (result.error) error = result.error;
   }
-  return { attempted: targets.length, translated, error: translated ? null : error };
+  const failed = targets.filter((r) => !r.title_ko && !hasHangul(r.title)).length;
+  /* 일부만 성공해도 실패가 남으면 오류를 숨기지 않는다. */
+  if (failed && !error) error = "후보 " + failed + "건의 한국어 번역이 완료되지 않았습니다.";
+  return { attempted: targets.length, translated, error: failed ? error : null };
 }
 
-async function translateBatch(db: any, env: any, targets: any[]): Promise<{ translated: number; error: string | null }> {
+async function translateBatch(db: any, env: any, targets: any[], strict = false): Promise<{ translated: number; error: string | null }> {
   const input = targets.map((r) => ({ id: Number(r.id), title: r.title, summary: String(r.summary || "").slice(0, 600), source: r.source_name || null }));
   const prompt = [
     "너는 게임 데이터 분석 웹진 메타스펙의 편집자다. 아래 해외 기사 후보들을 한국어로 옮기고 분석 각도를 붙여라.",
+    ...(strict ? ["중요: title_ko, summary_ko, analysis_angle은 반드시 한글 문장으로 써라. 영어로 답하면 실패로 처리된다. 게임명만 원어 표기를 유지하라."] : []),
     "규칙: title_ko는 원문 제목을 자연스러운 한국어로 번역하되 게임명·고유명사는 원어 표기를 유지한다. summary_ko는 요약을 2문장 이내 한국어로 옮긴다(요약이 없으면 제목에서 확인되는 사실만).",
     "analysis_angle은 세 항목을 한 문자열로 쓴다: '왜 이슈인가: ... / 데이터로 볼 각도: 수치·표·지표로 검증할 수 있는 지점(없으면 어떤 데이터를 모아야 하는지) / 흥미 요소: 한국 독자가 궁금해할 지점'. 원문에 없는 사실을 지어내지 마라. 단일 출처 주장이라는 한계가 있으면 밝혀라.",
     'JSON 배열만 출력하라: [{"id":숫자,"title_ko":"...","summary_ko":"...","analysis_angle":"..."}]',
@@ -133,5 +145,6 @@ async function translateBatch(db: any, env: any, targets: any[]): Promise<{ tran
       .bind(row.title_ko, row.summary_ko || null, row.analysis_angle || null, row.id).run();
     translated += 1;
   }
-  return { translated, error: translated ? null : error || "번역 결과가 비어 있습니다." };
+  const failed = targets.filter((r) => !r.title_ko && !hasHangul(r.title)).length;
+  return { translated, error: failed ? error || "번역 결과에 한글이 없어 저장하지 않았습니다." : null };
 }

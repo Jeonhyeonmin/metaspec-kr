@@ -2,6 +2,7 @@ import { authorize, cleanString, editorialDb, fail, isResponse, json, readJson, 
 import { collectCandidates, dedupeScan, ensureOpsTables } from "./_ops";
 import { isAgentName } from "../agents/_definitions";
 import { runAgent } from "../agents/_runner";
+import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n";
 
 async function isCronRequest(context: any): Promise<boolean> {
   const secret = context.env.OPS_CRON_SECRET;
@@ -44,7 +45,13 @@ export async function onRequestPost(context: any) {
     if (isResponse(db)) return db;
     await ensureOpsTables(db);
     if (action === "collect") {
-      const result = await collectCandidates(db, actor, Boolean(body?.force));
+      const result: any = await collectCandidates(db, actor, Boolean(body?.force));
+      /* 수집 시점에 신규 후보를 한국어로 번역해 저장한다. */
+      try {
+        await ensureCandidateColumns(db);
+        const rows = await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id WHERE c.title_ko IS NULL ORDER BY c.priority DESC, c.discovered_at DESC LIMIT 15").all();
+        result.translation = await translateCandidates(db, context.env, rows.results || []);
+      } catch (e: any) { result.translation = { attempted: 0, translated: 0, error: String(e?.message || e) }; }
       return json({ ok: true, result });
     }
     if (action === "dedupe_scan") return json({ ok: true, result: await dedupeScan(db) });
