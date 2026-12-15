@@ -8,13 +8,13 @@ export type SnsEnv = {
   // 이미 등록된 이름도 인정한다 (값 재등록 방지)
   INSTAGRAM_BUSINESS_ACCOUNT_ID?: string; META_PAGE_ACCESS_TOKEN?: string;
 };
-export type ArticleInput = { slug: string; title: string; description?: string; url: string; imageUrl?: string; tags?: string[] };
+export type ArticleInput = { slug: string; title: string; description?: string; url: string; imageUrl?: string; tags?: string[]; note?: string };
 export async function generateContent(env: SnsEnv, platform: string, a: ArticleInput): Promise<string> {
   const fallback = buildContent(platform, a);
   if (!env.GEMINI_API_KEY) return fallback;
   try {
     const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const prompt = `게임 웹진 MetaSpec 기사 홍보 문안을 한국어로 작성하라. 플랫폼=${platform}. 과장·허위 금지. 기사 URL을 반드시 포함. 해시태그 최대 ${platform === 'x' ? 3 : 8}개. ${platform === 'x' ? '280자 이내.' : '2200자 이내.'} 제목:${a.title} 설명:${a.description ?? ''} URL:${a.url}`;
+    const prompt = `게임 웹진 MetaSpec 기사 홍보 문안을 한국어로 작성하라. 플랫폼=${platform}. 과장·허위 금지. 기사 URL을 반드시 포함. 해시태그 최대 ${platform === 'x' ? 3 : 8}개. ${platform === 'x' ? '280자 이내.' : '2200자 이내.'} 제목:${a.title} 설명:${a.description ?? ''} URL:${a.url}${a.note ? ` 운영자 참고 의견(사실로 지어내지 말고 방향만 반영):${a.note}` : ''}`;
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),

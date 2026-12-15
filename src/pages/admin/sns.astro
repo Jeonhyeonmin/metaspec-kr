@@ -1,74 +1,100 @@
 ---
-// Phase 5: SNS 승인 관리자. 승인 전에는 게시 버튼이 동작하지 않는다(API에서도 재검증).
-import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { getPublishedPosts } from "../../utils/posts";
+const posts = await getPublishedPosts();
+const articles = posts.map((p) => ({
+  slug: p.id,
+  title: p.data.title,
+  description: p.data.description,
+  url: `https://metaspecdaily.com/posts/${p.id}/`,
+}));
 ---
-<AdminLayout title="SNS 자동화" desc="X·Instagram 콘텐츠 승인, 예약, 게시 결과와 재시도를 관리합니다." active="sns">
-  <div class="panel"><div class="panel-head"><h2>기사에서 SNS 초안 생성</h2></div><div class="panel-body">
-    <form id="createForm" class="grid2">
-      <label class="field"><span>기사 슬러그(slug)</span><input name="slug" required placeholder="2026-12-14-example" /></label>
-      <label class="field"><span>기사 제목</span><input name="title" required /></label>
-      <label class="field"><span>기사 URL</span><input name="url" required type="url" /></label>
-      <label class="field"><span>설명</span><input name="description" /></label>
-      <button class="btn primary" type="submit">X·Instagram 초안 생성 (승인 대기)</button>
-    </form>
-  </div></div>
-  <div class="panel"><div class="panel-head"><h2>SNS 작업</h2><button id="reload" class="btn">새로고침</button></div>
-  <div class="panel-body"><div id="jobs">불러오는 중…</div></div></div>
-  <div id="publishConfirm" class="hidden" role="dialog" aria-modal="true" aria-labelledby="publishConfirmText" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:70">
-    <div style="width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-lg)">
-      <p id="publishConfirmText" style="margin:0 0 20px;font-size:15px;line-height:1.6">승인된 콘텐츠를 실제로 게시할까요?</p>
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button id="publishCancel" class="btn" type="button">취소</button>
-        <button id="publishOk" class="btn primary" type="button">게시</button>
-      </div>
+<AdminLayout title="SNS" active="sns">
+<div class="admin-head"><div><h1>SNS 게시물 만들기</h1><p>기사를 고르고 참고 의견만 적으면 X·Instagram 초안과 카드 이미지가 만들어집니다. 게시는 승인 후에만 됩니다.</p></div></div>
+<section class="card" style="margin-bottom:14px">
+  <form id="createForm">
+    <div class="field"><label for="article">기사 선택</label>
+      <select id="article" required>
+        {articles.map((a, i) => <option value={i}>{a.title}</option>)}
+      </select>
+    </div>
+    <div class="field"><label for="note">참고 의견 (선택)</label>
+      <textarea id="note" style="min-height:72px" placeholder="예: 긍정률 수치를 앞에 내세워줘"></textarea>
+    </div>
+    <button class="btn primary" type="submit" id="createBtn">초안과 카드뉴스 생성</button>
+  </form>
+</section>
+<section class="card">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">만들어진 초안</h2><button id="reload" class="btn small" type="button">새로고침</button></div>
+  <div id="jobs" style="margin-top:8px"><p class="empty">불러오는 중…</p></div>
+</section>
+<div id="publishConfirm" class="hidden" role="dialog" aria-modal="true" aria-labelledby="publishConfirmText" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:70">
+  <div style="width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px">
+    <p id="publishConfirmText" style="margin:0 0 20px;font-size:15px;line-height:1.6">승인된 콘텐츠를 실제로 게시할까요?</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button id="publishCancel" class="btn" type="button">취소</button>
+      <button id="publishOk" class="btn primary" type="button">게시</button>
     </div>
   </div>
-  <script is:inline>
-    const A = window.MSAdmin;
-    function confirmPublish() {
-      return new Promise((resolve) => {
-        const wrap = document.getElementById('publishConfirm');
-        const ok = document.getElementById('publishOk');
-        const cancel = document.getElementById('publishCancel');
-        const done = (v) => { wrap.classList.add('hidden'); ok.onclick = null; cancel.onclick = null; resolve(v); };
-        ok.onclick = () => done(true);
-        cancel.onclick = () => done(false);
-        wrap.classList.remove('hidden');
-        ok.focus();
-      });
-    }
-    async function act(id, action, extra = {}) {
-      if (action === 'publish' && !(await confirmPublish())) return;
-      const r = await A.api('/api/admin/sns', { method: 'POST', body: { id, action, ...extra } });
-      if (r && r.result && r.result.ok === false) A.toast('게시 실패: ' + (r.result.reason || '알 수 없는 오류'));
-      else A.toast('처리했습니다.');
-      load();
-    }
-    async function load() {
-      try {
-        const d = await A.api('/api/admin/sns');
-        document.getElementById('jobs').innerHTML = d.jobs.length ? d.jobs.map((j) => `
-          <article class="panel" style="margin-bottom:12px"><div class="panel-body">
-          <p>${A.badge(j.platform)} ${A.badge(j.status)} 품질 ${j.quality_score} · 시도 ${j.attempt_count}</p>
-          <h3>${A.esc(j.article_title)}</h3><pre style="white-space:pre-wrap">${A.esc(j.content)}</pre>
-          ${j.image_url ? `<p><a href="${A.esc(j.image_url)}" target="_blank">카드 이미지</a></p>` : ''}
-          ${j.last_error ? `<p>오류: ${A.esc(j.last_error)}</p>` : ''}
-          ${j.external_url ? `<p><a href="${A.esc(j.external_url)}" target="_blank">게시 결과</a></p>` : ''}
-          <p>
-            <button class="btn" data-act="approve" data-id="${j.id}">승인</button>
-            <button class="btn" data-act="reject" data-id="${j.id}">반려</button>
-            <button class="btn" data-act="schedule" data-id="${j.id}">1시간 뒤 예약</button>
-            <button class="btn primary" data-act="publish" data-id="${j.id}">게시/재시도</button>
-          </p></div></article>`).join('') : '아직 SNS 작업이 없습니다.';
-        document.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => act(b.dataset.id, b.dataset.act, b.dataset.act === 'schedule' ? { scheduledAt: new Date(Date.now() + 3600000).toISOString() } : {}));
-      } catch (e) { document.getElementById('jobs').textContent = String(e.message || e); }
-    }
-    document.getElementById('reload').onclick = load;
-    document.getElementById('createForm').onsubmit = async (ev) => {
-      ev.preventDefault(); const f = new FormData(ev.target);
-      await A.api('/api/admin/sns', { method: 'POST', body: { action: 'create', article: Object.fromEntries(f) } });
-      A.toast('승인 대기 초안을 생성했습니다.'); load();
-    };
-    A.ready.then(load);
-  </script>
+</div>
+<script is:inline define:vars={{ articles }}>
+const A = window.MSAdmin;
+function confirmPublish() {
+  return new Promise((resolve) => {
+    const wrap = document.getElementById("publishConfirm");
+    const ok = document.getElementById("publishOk");
+    const cancel = document.getElementById("publishCancel");
+    const done = (v) => { wrap.classList.add("hidden"); ok.onclick = null; cancel.onclick = null; resolve(v); };
+    ok.onclick = () => done(true);
+    cancel.onclick = () => done(false);
+    wrap.classList.remove("hidden");
+    ok.focus();
+  });
+}
+async function act(id, action) {
+  if (action === "publish" && !(await confirmPublish())) return;
+  try {
+    const r = await A.api("/api/admin/sns", { method: "POST", body: { id, action } });
+    if (r && r.result && r.result.ok === false) A.toast("게시 실패: " + (r.result.reason || "알 수 없는 오류"));
+    else A.toast("처리했습니다.");
+  } catch (e) { A.toast(e.message); }
+  load();
+}
+async function load() {
+  const el = document.getElementById("jobs");
+  try {
+    const d = await A.api("/api/admin/sns");
+    el.innerHTML = d.jobs.length ? '<div class="list">' + d.jobs.map((j) =>
+      '<div class="list-item">' +
+      '<p style="margin:0 0 6px">' + A.badge(j.platform) + " " + A.badge(j.status) + ' <span class="meta">품질 ' + j.quality_score + " · 시도 " + j.attempt_count + "</span></p>" +
+      "<strong>" + A.esc(j.article_title) + "</strong>" +
+      '<p style="white-space:pre-wrap;margin:8px 0">' + A.esc(j.content) + "</p>" +
+      (j.image_url ? '<p style="margin:8px 0"><img src="' + A.esc(j.image_url) + '" alt="카드 이미지" style="max-width:320px;width:100%;border:1px solid var(--border)" loading="lazy" /></p>' : "") +
+      (j.last_error ? '<p class="meta">오류: ' + A.esc(j.last_error) + "</p>" : "") +
+      (j.external_url ? '<p class="meta"><a href="' + A.esc(j.external_url) + '" target="_blank" rel="noopener noreferrer">게시 결과 보기</a></p>' : "") +
+      '<p class="row" style="margin:8px 0 0">' +
+      '<button class="btn small" data-act="approve" data-id="' + j.id + '">승인</button>' +
+      '<button class="btn small" data-act="reject" data-id="' + j.id + '">반려</button>' +
+      '<button class="btn small primary" data-act="publish" data-id="' + j.id + '">게시</button></p></div>'
+    ).join("") + "</div>" : '<p class="empty">아직 만든 초안이 없습니다.</p>';
+    el.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act(b.dataset.id, b.dataset.act));
+  } catch (e) { el.innerHTML = A.setupNotice(e); }
+}
+document.getElementById("reload").onclick = load;
+document.getElementById("createForm").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const btn = document.getElementById("createBtn");
+  const article = articles[Number(document.getElementById("article").value)];
+  const note = document.getElementById("note").value.trim();
+  btn.disabled = true; btn.textContent = "만드는 중…";
+  try {
+    await A.api("/api/admin/sns", { method: "POST", body: { action: "create", article: { ...article, note } } });
+    A.toast("초안을 만들었습니다. 승인 후 게시할 수 있습니다.");
+    document.getElementById("note").value = "";
+    load();
+  } catch (e) { A.toast(e.message); }
+  btn.disabled = false; btn.textContent = "초안과 카드뉴스 생성";
+};
+A.ready.then(load).catch(() => {});
+</script>
 </AdminLayout>
