@@ -103,7 +103,7 @@ export async function collectCandidates(db: any, actor: string, force = false) {
   try {
     const sourcesRows = await db.prepare("SELECT * FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL AND feed_url != \"\"").all();
     const sources = sourcesRows.results || [];
-    const existingRows = await db.prepare("SELECT title, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
+    const existingRows = await db.prepare("SELECT id, source_id, title, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
     const existing = existingRows.results || [];
     const seenCanonical = new Set(existing.map((r: any) => r.canonical_url));
     const seenHash = new Set(existing.map((r: any) => r.content_hash));
@@ -118,8 +118,15 @@ export async function collectCandidates(db: any, actor: string, force = false) {
           const hash = await sha256Hex(normalizeTitle(item.title) + "|" + canonical);
           const similar = existing.some((r: any) => titleSimilarity(r.title, item.title) >= 0.85);
           if (seenCanonical.has(canonical) || seenHash.has(hash) || similar) { duplicates += 1; sourceDuplicates += 1; continue; }
-          await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(source.id, item.title, item.url, canonical, hash, item.summary || null, "discovered", 50, item.publishedAt).run();
-          seenCanonical.add(canonical); seenHash.add(hash); existing.push({ title: item.title, canonical_url: canonical, content_hash: hash });
+          // 같은 주제를 다룬 다른 출처가 이미 있으면 교차 출처 후보로 높이고,
+          // 단일 해외 기사뿐이면 번역 복사가 되지 않게 우선순위를 낮춘다.
+          const cross = existing.filter((r: any) => r.source_id !== source.id && titleSimilarity(r.title, item.title) >= 0.3);
+          const priority = cross.length ? Math.min(95, 55 + cross.length * 12) : 35;
+          await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(source.id, item.title, item.url, canonical, hash, item.summary || null, "discovered", priority, item.publishedAt).run();
+          for (const other of cross) {
+            if (other.id) await db.prepare("UPDATE article_candidates SET priority = MIN(95, MAX(priority, 67)), updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(other.id).run().catch(() => {});
+          }
+          seenCanonical.add(canonical); seenHash.add(hash); existing.push({ id: null, source_id: source.id, title: item.title, canonical_url: canonical, content_hash: hash });
           collected += 1; sourceCollected += 1;
         }
         sourceResults.push({ source: source.name, attempts: fetched.attemptsUsed, items: items.length, collected: sourceCollected, duplicates: sourceDuplicates });

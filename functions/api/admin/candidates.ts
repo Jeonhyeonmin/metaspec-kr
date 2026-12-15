@@ -1,3 +1,4 @@
+import { crossSourcesFor, effectivePriority, ensureCandidateColumns, translateCandidates } from "./_candidate-i18n";
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError, slugify } from "./_lib";
 
 const STATUSES = ["discovered", "reviewing", "approved", "rejected", "drafted", "published", "archived"];
@@ -19,8 +20,20 @@ export async function onRequestGet(context: any) {
     if (q) { where.push("(c.title LIKE ? OR c.summary LIKE ? OR c.topic LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%", "%" + q + "%"); }
     const clause = where.length ? " WHERE " + where.join(" AND ") : "";
     const total = await db.prepare("SELECT COUNT(*) AS count FROM article_candidates c" + clause).bind(...binds).first();
+    await ensureCandidateColumns(db);
     const rows = await db.prepare("SELECT c.*, s.name AS source_name, s.reliability_score, a.id AS article_id FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id LEFT JOIN articles a ON a.candidate_id = c.id" + clause + " ORDER BY c.priority DESC, c.discovered_at DESC LIMIT ? OFFSET ?").bind(...binds, limit, offset).all();
-    return json({ ok: true, total: total?.count || 0, candidates: rows.results || [] });
+    const candidates = rows.results || [];
+    await translateCandidates(db, context.env, candidates).catch(() => {});
+    const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
+    const pool = poolRows.results || [];
+    for (const c of candidates) {
+      c.cross_sources = crossSourcesFor(c, pool);
+      c.cross_source_count = 1 + c.cross_sources.length;
+      c.effective_priority = effectivePriority(c, c.cross_source_count);
+      c.single_source = c.cross_source_count <= 1;
+    }
+    candidates.sort((a: any, b: any) => b.effective_priority - a.effective_priority || String(b.discovered_at).localeCompare(String(a.discovered_at)));
+    return json({ ok: true, total: total?.count || 0, candidates });
   } catch (error) { return serverError(error); }
 }
 
@@ -66,8 +79,13 @@ export async function onRequestPost(context: any) {
       if (!candidate) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
       const existing = await db.prepare("SELECT id FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
       if (existing) return json({ ok: true, articleId: existing.id, alreadyExisted: true });
+      await ensureCandidateColumns(db);
       const slug = slugify(candidate.title) + "-" + candidateId;
-      const inserted = await db.prepare("INSERT INTO articles (candidate_id, slug, title, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(candidateId, slug, candidate.title, candidate.summary || null, "", candidate.category || null, "[]", session.sub, "draft").run();
+      const brief = ["<!-- 편집 브리프: 해외 기사 번역 복사가 아니라 분석 기사로 쓴다.",
+        "왜 이슈인지 → 교차 출처 → 데이터 비교(수치·표·지표) → 독자 판단 순서. 단일 출처 주장은 한계를 밝힌다.",
+        candidate.analysis_angle ? "분석 각도: " + candidate.analysis_angle : "분석 각도: 후보 화면에서 확인 후 작성",
+        "원문: " + (candidate.url || "") + " -->", ""].join("\n");
+      const inserted = await db.prepare("INSERT INTO articles (candidate_id, slug, title, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(candidateId, slug, candidate.title_ko || candidate.title, candidate.summary_ko || candidate.summary || null, brief, candidate.category || null, "[]", session.sub, "draft").run();
       const articleId = inserted.meta?.last_row_id;
       if (candidate.source_id || candidate.url) {
         await db.prepare("INSERT OR IGNORE INTO article_sources (article_id, source_id, relation_type, source_url, canonical_url, citation_title) VALUES (?, ?, ?, ?, ?, ?)").bind(articleId, candidate.source_id || null, "primary", candidate.url, candidate.canonical_url || candidate.url, candidate.title).run();
@@ -78,7 +96,7 @@ export async function onRequestPost(context: any) {
     const title = cleanString(body?.title, 300);
     const url = cleanString(body?.url, 2000);
     if (!title || !/^https?:\/\//.test(url)) return fail(400, "invalid_candidate", "제목과 http(s) URL이 필요합니다.");
-    const inserted = await db.prepare("INSERT INTO article_candidates (title, url, canonical_url, summary, topic, category, status, priority) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(title, url, url, cleanString(body?.summary, 2000) || null, cleanString(body?.topic, 200) || null, cleanString(body?.category, 100) || null, "discovered", 50).run();
+    const inserted = await db.prepare("INSERT INTO article_candidates (title, url, canonical_url, summary, topic, category, status, priority) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(title, url, url, cleanString(body?.summary, 2000) || null, cleanString(body?.topic, 200) || null, cleanString(body?.category, 100) || null, "discovered", 35).run();
     return json({ ok: true, id: inserted.meta?.last_row_id }, 201);
   } catch (error) { return serverError(error); }
 }

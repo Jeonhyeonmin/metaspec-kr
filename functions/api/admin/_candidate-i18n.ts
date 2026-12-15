@@ -1,0 +1,90 @@
+/* 기사 후보 한국어 표시 + 교차 출처·분석 각도.
+   후보는 해외 RSS 원문 그대로 쌓이므로, 표시 전에 제목·요약을 한국어로
+   번역하고 왜 이슈인지·데이터로 볼 각도를 함께 만든다. 번역 결과는
+   article_candidates에 저장해 기존 후보도 한 번만 번역된다. */
+import { titleSimilarity } from "./operations/_ops";
+
+const COLUMNS: Record<string, string> = {
+  title_ko: "TEXT",
+  summary_ko: "TEXT",
+  analysis_angle: "TEXT",
+  cross_source_count: "INTEGER NOT NULL DEFAULT 1",
+  cross_sources_json: "TEXT",
+};
+
+export async function ensureCandidateColumns(db: any) {
+  const info = await db.prepare("PRAGMA table_info(article_candidates)").all();
+  const have = new Set((info.results || []).map((r: any) => r.name));
+  for (const [name, type] of Object.entries(COLUMNS)) {
+    if (!have.has(name)) await db.prepare(`ALTER TABLE article_candidates ADD COLUMN ${name} ${type}`).run();
+  }
+}
+
+const hasHangul = (s: string) => /[\uAC00-\uD7A3]/.test(String(s || ""));
+
+/* 같은 주제를 다룬 다른 출처 후보를 묶는다. 제목 유사도 0.3 이상이면
+   같은 이슈로 보고, 출처가 다를 때만 교차 출처로 센다. */
+export function crossSourcesFor(candidate: any, pool: any[]): any[] {
+  const seen = new Set<string>();
+  const out: any[] = [];
+  for (const other of pool) {
+    if (other.id === candidate.id) continue;
+    if (titleSimilarity(candidate.title, other.title) < 0.3) continue;
+    const key = String(other.source_name || other.source_id || other.url || other.id);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ id: other.id, title: other.title, title_ko: other.title_ko || null, url: other.url, source_name: other.source_name || null });
+  }
+  return out;
+}
+
+/* 단일 출처 번역 후보는 낮게, 교차 출처가 붙을수록 높게. */
+export function effectivePriority(candidate: any, crossCount: number): number {
+  const base = Number(candidate.priority || 50);
+  if (crossCount <= 1) return Math.min(base, 35);
+  return Math.min(95, Math.max(base, 55 + (crossCount - 1) * 12));
+}
+
+async function geminiJson(env: any, prompt: string): Promise<any> {
+  if (!env?.GEMINI_API_KEY) return null;
+  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.2, responseMimeType: "application/json" },
+    }),
+  });
+  if (!response.ok) return null;
+  const data: any = await response.json().catch(() => null);
+  const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
+  try { return JSON.parse(text); } catch { return null; }
+}
+
+/* 미번역 후보를 한 번에 번역해 저장한다. 실패하면 원문을 그대로 둔다. */
+export async function translateCandidates(db: any, env: any, rows: any[], max = 12): Promise<void> {
+  const pending = rows.filter((r) => !r.title_ko && !hasHangul(r.title)).slice(0, max);
+  const missingAngle = rows.filter((r) => r.title_ko && !r.analysis_angle).slice(0, Math.max(0, max - pending.length));
+  const targets = [...pending, ...missingAngle];
+  if (!targets.length) return;
+  const input = targets.map((r) => ({ id: r.id, title: r.title, summary: String(r.summary || "").slice(0, 600), source: r.source_name || null }));
+  const prompt = [
+    "너는 게임 데이터 분석 웹진 메타스펙의 편집자다. 아래 해외 기사 후보들을 한국어로 옮기고 분석 각도를 붙여라.",
+    "규칙: title_ko는 원문 제목을 자연스러운 한국어로 번역하되 게임명·고유명사는 원어 표기를 유지한다. summary_ko는 요약을 2문장 이내 한국어로 옮긴다(요약이 없으면 제목에서 확인되는 사실만).",
+    "analysis_angle은 세 항목을 한 문자열로 쓴다: '왜 이슈인가: ... / 데이터로 볼 각도: 수치·표·지표로 검증할 수 있는 지점(없으면 어떤 데이터를 모아야 하는지) / 흥미 요소: 한국 독자가 궁금해할 지점'. 원문에 없는 사실을 지어내지 마라. 단일 출처 주장이라는 한계가 있으면 밝혀라.",
+    'JSON 배열만 출력하라: [{"id":숫자,"title_ko":"...","summary_ko":"...","analysis_angle":"..."}]',
+    JSON.stringify(input),
+  ].join("\n");
+  const parsed = await geminiJson(env, prompt).catch(() => null);
+  if (!Array.isArray(parsed)) return;
+  for (const item of parsed) {
+    const row = targets.find((r) => r.id === Number(item?.id));
+    if (!row || !item.title_ko) continue;
+    row.title_ko = String(item.title_ko).slice(0, 300);
+    row.summary_ko = item.summary_ko ? String(item.summary_ko).slice(0, 1000) : row.summary_ko;
+    row.analysis_angle = item.analysis_angle ? String(item.analysis_angle).slice(0, 1200) : row.analysis_angle;
+    await db.prepare("UPDATE article_candidates SET title_ko = ?, summary_ko = ?, analysis_angle = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+      .bind(row.title_ko, row.summary_ko || null, row.analysis_angle || null, row.id).run().catch(() => {});
+  }
+}
