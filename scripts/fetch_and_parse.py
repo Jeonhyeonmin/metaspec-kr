@@ -33,7 +33,8 @@ from bs4 import BeautifulSoup
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
-from article_routing import LEAK_CATEGORY, decide_publication, target_dir
+from article_routing import LEAK_CATEGORY, decide_publication, has_leak_signal, target_dir
+from post_rules import GATE_VERSION, MIN_IMAGES, validate_article
 
 ROOT = Path(__file__).resolve().parents[1]
 POSTS_DIR = ROOT / "src" / "content" / "posts"
@@ -133,6 +134,12 @@ class Article(BaseModel):
         description="게임 리뷰일 때만 채우는 정량 스펙 지표. 그 외에는 null",
     )
     tags: list[str] = Field(description="한국어 태그 3~6개")
+    # 유출 검증 전용 (docs/RUMOR_PROMPT.md). 그 외 카테고리는 null.
+    evidence_level: Optional[Literal["evidence", "reviewing", "low"]] = Field(default=None)
+    verification_status: Optional[Literal["unconfirmed", "confirmed", "debunked"]] = Field(default=None)
+    credibility_score: Optional[int] = Field(default=None, description="0~100. 밴드: 80 이상 evidence, 45~79 reviewing, 44 이하 low")
+    leaker_name: Optional[str] = Field(default=None)
+    claim_summary: Optional[str] = Field(default=None, description="검증할 주장을 한 문장으로")
     body_markdown: str = Field(
         description="프론트매터를 제외한 한국어 본문 마크다운"
     )
@@ -240,6 +247,16 @@ def news_id_for(item: dict) -> str:
     return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
 
 
+def extract_image_urls(html_text: str) -> list[str]:
+    """RSS 설명 HTML에 든 이미지 URL을 순서대로 뽑는다(공식 뉴스 이미지 후보)."""
+    urls = []
+    for url in re.findall(r'<img[^>]+src=["\'](https?://[^"\']+)', html_text or ""):
+        url = html.unescape(url).split("?")[0]
+        if url not in urls:
+            urls.append(url)
+    return urls[:8]
+
+
 def fetch_steam_news() -> list[dict]:
     root = ET.fromstring(fetch_bytes(STEAM_NEWS_RSS))
     items: list[dict] = []
@@ -248,6 +265,7 @@ def fetch_steam_news() -> list[dict]:
             "title": strip_html(node.findtext("title", "")),
             "link": (node.findtext("link", "") or "").strip(),
             "description": strip_html(node.findtext("description", "")),
+                    "image_urls": extract_image_urls(node.findtext("description", "")),
             "pub_date": (node.findtext("pubDate", "") or "").strip(),
             "guid": (node.findtext("guid", "") or "").strip(),
         }
@@ -280,6 +298,9 @@ def fetch_external_news() -> list[dict]:
                     "description": strip_html(
                         entry.get("summary") or entry.get("description", "")
                     )[:2000],
+                    "image_urls": extract_image_urls(
+                        entry.get("summary") or entry.get("description", "")
+                    ),
                     "pub_date": entry.get("published", ""),
                     "source": source,
                 }
@@ -349,6 +370,17 @@ def fetch_game_details(app_id: int) -> dict:
                 if isinstance(value, str)
             },
             "platforms": data.get("platforms"),
+            "developers": data.get("developers") or [],
+            "publishers": data.get("publishers") or [],
+            "website": data.get("website") or "",
+            "support_url": (data.get("support_info") or {}).get("url") or "",
+            "header_image": (data.get("header_image") or "").split("?")[0],
+            "capsule_image": (data.get("capsule_image") or "").split("?")[0],
+            "screenshots": [
+                (shot.get("path_full") or "").split("?")[0]
+                for shot in data.get("screenshots") or []
+                if shot.get("path_full")
+            ],
             "required_age": data.get("required_age"),
             "content_descriptors": (data.get("content_descriptors") or {}).get("ids", []),
         }
@@ -410,7 +442,17 @@ def fetch_steam_app_details(appid: int) -> dict:
         requirements = data.get("pc_requirements") or {}
         return {
             "price_text": price_text,
-            "header_image": data.get("header_image", ""),
+            "header_image": (data.get("header_image") or "").split("?")[0],
+            "capsule_image": (data.get("capsule_image") or "").split("?")[0],
+            "website": data.get("website") or "",
+            "support_url": (data.get("support_info") or {}).get("url") or "",
+            "developers": data.get("developers") or [],
+            "publishers": data.get("publishers") or [],
+            "screenshots": [
+                (shot.get("path_full") or "").split("?")[0]
+                for shot in data.get("screenshots") or []
+                if shot.get("path_full")
+            ],
             "is_free": bool(data.get("is_free")),
             "price_overview": data.get("price_overview"),
             "minimum": parse_pc_requirements(requirements.get("minimum", "")),
@@ -458,7 +500,7 @@ def build_spec_section(details: dict) -> str:
         min_value = _spec_value(minimum, labels)
         rec_value = _spec_value(recommended, labels)
         if rec_value == "-":
-            rec_value = "공식 권장 사양 미표기 (최소 사양 기준 쾌적)"
+            rec_value = "공식 권장 사양 미표기"
         lines.append(f"| {title} | {min_value} | {rec_value} |")
     return "\n".join(lines)
 
@@ -520,7 +562,7 @@ def make_client() -> genai.Client:
     return genai.Client(api_key=api_key)
 
 
-def generate_article(client: genai.Client, prompt: str) -> Article:
+def generate_article(client: genai.Client, prompt: str, image_parts: Optional[list] = None) -> Article:
     # 모델 수요 급증(503)이나 일시적 제한(429)은 잠시 기다렸다가 재시도하고,
     # 그래도 안 되면 대체 모델로 시도한다.
     attempts = (
@@ -535,9 +577,10 @@ def generate_article(client: genai.Client, prompt: str) -> Article:
             log(f"Gemini 일시 오류로 {delay}초 후 재시도합니다 ({attempt}/{len(attempts)}).")
             time.sleep(delay)
         try:
+            contents = [prompt, *(image_parts or [])] if image_parts else prompt
             response = client.models.generate_content(
                 model=model,
-                contents=prompt,
+                contents=contents,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     response_schema=Article,
@@ -582,10 +625,18 @@ def write_article(
     app_id: Optional[int] = None,
     cover_image: Optional[str] = None,
     source_texts: tuple[str, ...] = (),
+    candidates: Optional[list[dict]] = None,
+    source_urls: Optional[set[str]] = None,
 ) -> Path:
     body = normalize_body(article.body_markdown)
-    if len(body) < 500 or body.count("##") < 2:
-        raise ValueError(f"본문이 너무 짧거나 구조가 깨져 저장을 건너뜁니다: {article.title}")
+    # 마지막 방어선: 호출자가 게이트를 건너뛰어도 위반 기사는 저장하지 않는다.
+    gate = validate_article(
+        **_gate_kwargs(article, candidates or [], source_urls or set(), cover_image)
+    )
+    if not gate.ok:
+        raise GateBlocked(
+            f"기계 검증 게이트 위반으로 저장을 차단합니다: {article.title}\n" + gate.describe()
+        )
     status = decide_publication(article.category, *source_texts)
     destination = target_dir(status, POSTS_DIR, DRAFTS_DIR)
     destination.mkdir(parents=True, exist_ok=True)
@@ -615,6 +666,13 @@ def write_article(
         )
         lines.append(f"  playtimeValue: {yaml_string(metrics.playtime_value.strip())}")
         lines.append(f"  targetPlayer: {yaml_string(metrics.target_player.strip())}")
+    if article.category == LEAK_CATEGORY:
+        lines.append(f"evidence_level: {yaml_string(article.evidence_level or 'reviewing')}")
+        lines.append(f"verification_status: {yaml_string(article.verification_status or 'unconfirmed')}")
+        lines.append(f"credibility_score: {int(article.credibility_score or 0)}")
+        lines.append(f"leaker_name: {yaml_string(article.leaker_name or '익명 커뮤니티')}")
+        lines.append(f"claim_summary: {yaml_string(article.claim_summary or article.title.strip())}")
+    lines.append(f"editorialGate: {yaml_string(GATE_VERSION)}")
     tags = [tag.strip().lstrip("#") for tag in article.tags if tag.strip()]
     lines.append(f"tags: {json.dumps(tags, ensure_ascii=False)}")
     lines.extend(["---", "", body, ""])
@@ -625,44 +683,284 @@ def write_article(
     return path
 
 
-def common_rules():
-    try:
-        memo=pathlib.Path("docs/EDITORIAL_GUIDELINES.md").read_text() + chr(10) * 2 + pathlib.Path("docs/WRITING_PROMPT.md").read_text()+"\n"+pathlib.Path("docs/EDITING_PROMPT.md").read_text()
-    except Exception:
-        memo=""
-    return memo + "\n" + _common_rules()
+_DOC_CACHE: dict[str, str] = {}
+
+
+def load_editorial_doc(name: str) -> str:
+    """docs/ 문서를 저장소 루트 기준으로 읽는다.
+
+    예전 코드는 임포트하지 않은 pathlib를 쓰고 bare except로 삼켜서
+    편집 지침이 한 번도 프롬프트에 들어가지 않았다. 이제는 문서가
+    없으면 조용히 넘어가지 않고 실행을 멈춘다.
+    """
+    if name not in _DOC_CACHE:
+        path = ROOT / "docs" / name
+        _DOC_CACHE[name] = path.read_text(encoding="utf-8")
+    return _DOC_CACHE[name]
+
+
+ANALYSIS_DESIGN = """
+[분석 설계 — 해외 웹진 번역 복사가 되지 않기 위한 필수 순서]
+1. 핵심 사실: 원자료에서 확인되는 사실만 먼저 확정한다. 날짜·가격·수치·인용은 원자료에 있는 것만 쓴다.
+2. 왜 이슈인지: 한국 독자에게 어떤 판단(구매·플레이·관망)이 달라지는지 한 문단으로 설명한다. 원문에 없는 맥락을 사실처럼 쓰지 않는다.
+3. 교차 출처: 제공된 출처가 둘 이상이면 서로 다른 경로로 확인된 내용과 한쪽만 주장하는 내용을 나눠 쓴다. 같은 원문을 인용한 매체가 여럿이어도 독립 출처는 하나로 센다.
+4. 데이터 비교: 비교할 수치가 있으면 표로 만들고, 증감·비율을 계산할 때는 원수치와 계산식을 함께 적는다. 기준(시점·표본·지역)이 다른 수치는 같은 선상에서 비교하지 않는다.
+5. 표·지표 필수: 모든 기사에 수치가 든 비교표나 지표표를 최소 하나 넣는다. 표에 넣을 데이터가 원자료에 없으면 수치를 지어내지 말고, 무엇이 공개되지 않았는지 표나 본문에 '확인되지 않았다'로 적는다.
+6. 번역 복사 금지: 원문 문장 순서와 구조를 따라가지 않는다. 사실만 가져와 메타스펙 구성(핵심 사실 → 왜 이슈인지 → 데이터 비교 → 독자 판단)으로 새로 쓴다. 직접 인용은 한 문장 이내로 제한한다.
+7. 데이터가 없으면 지어내지 않기: 판매량·동시 접속자·프레임·플레이타임 같은 수치가 원자료에 없으면 추정치를 확정 수치처럼 쓰지 않는다. 추정할 근거가 있으면 추정이라고 밝히고 방법과 한계를 적는다.
+""".strip()
+
+IMAGE_RULES = """
+[이미지 — 스팀 공식만 반복 금지]
+- 본문 이미지는 아래 제공된 이미지 후보 목록에 있는 URL만 쓴다. 후보 밖 URL을 만들거나 기억으로 적지 않는다. 이 실행 환경에는 웹 검색 도구가 없으므로, 후보가 부족하면 억지로 채우지 말고 [이미지 필요: 어떤 장면이 필요한지]로 표시한다. 그 기사는 발행이 차단되고, 운영자가 개발사·퍼블리셔 공식 사이트·프레스킷, 대회 공식 채널, 공식 SNS 순으로 이미지를 보강한 뒤 다시 쓴다.
+- 한 출처(호스트)가 본문 이미지의 75%를 넘으면 안 된다. 스팀 스크린샷만으로 채우지 말고 개발사·퍼블리셔·대회·공식 SNS 등 다른 공식 출처 이미지를 섞는다.
+- 같은 이미지와 같은 장면의 크기·자르기 변형, 대표 이미지(커버)와 같은 이미지는 중복으로 금지한다.
+- 이미지는 첨부된 실제 이미지를 직접 보고 캡션을 쓴다. 파일명·문맥으로 추측하지 않는다. 형식은 이미지 줄 바로 다음 줄에 '*캡션 문장. 이미지 출처: 출처명*'으로 통일한다. alt에도 실제로 보이는 장면을 쓴다.
+- 이미지는 앞뒤 문단이 설명하는 상황과 맞는 위치에 둔다. 글 끝에 몰아 넣지 않는다.
+""".strip()
+
+
+def common_rules() -> str:
+    """편집 문서 원문을 우선순위와 함께 프롬프트에 넣는다.
+
+    EDITING_PROMPT는 생성 단계가 아니라 교정 단계(edit_article)에서
+    따로 적용한다. 생성 프롬프트에 섞으면 출력 형식 지시가 충돌한다.
+    """
+    return "\n\n".join(
+        [
+            "[문서 우선순위] 아래 EDITORIAL_GUIDELINES.md가 최상위 지침이다. "
+            "WRITING_PROMPT.md와 충돌하면 편집 지침을 우선하되, 사실 확인처럼 "
+            "더 엄격한 규칙은 엄격한 쪽을 따른다. RUMOR_PROMPT.md는 카테고리가 "
+            "'유출 검증'일 때만 적용한다. 문서 안의 출력 형식 예시보다 이 "
+            "프롬프트의 JSON 스키마 지시가 우선한다.",
+            "===== docs/EDITORIAL_GUIDELINES.md =====\n" + load_editorial_doc("EDITORIAL_GUIDELINES.md"),
+            "===== docs/WRITING_PROMPT.md =====\n" + load_editorial_doc("WRITING_PROMPT.md"),
+            "===== docs/RUMOR_PROMPT.md =====\n" + load_editorial_doc("RUMOR_PROMPT.md"),
+            ANALYSIS_DESIGN,
+            IMAGE_RULES,
+            _common_rules(),
+        ]
+    )
+
+
 def _common_rules() -> str:
     return """
 공통 규칙:
 - 모든 문장은 자연스러운 한국어로 쓴다.
 - 제공된 원자료에 없는 출시일, 가격, 수치, 인용을 지어내지 않는다.
 - 원자료가 부족한 항목은 단정하지 말고 확인할 수 없다고 밝힌다.
-- 리뷰는 디스이즈게임식 장문으로 쓴다: 본문 의견 3,000자 이상, 소제목 5개 이상, 본문 이미지 7장 이상(캡션·출처), 도입-시스템-플레이 장면-성능-총평 순서.
-- 리뷰의 플레이 묘사 시점은 에디터 플레이 메모 유무로 나눈다. 플레이 메모가 있을 때만 1인칭 체험 시점("직접 플레이해 보니")으로 쓰고, 메모에 적힌 내용만 묘사하며 판단(좋다/아쉽다)을 바꾸거나 부풀리지 않는다.
-- 플레이 메모가 없으면 1인칭 체험 표현("해 보니", "내 PC에서는", "직접 플레이했다")을 쓰지 않는다. 제공된 스팀 리뷰·영상·커뮤니티·공식 설명을 근거로 "플레이어는 ~한 상황을 겪는다", "유저들은 ~한 장면을 가장 자주 언급한다"는 시점으로 쓰고, 근거 출처를 본문에 밝힌다.
-- 에디터의 실제 플레이 경험과 유저 리뷰 내용은 문장 단위로 구분한다. 플레이하지 않은 게임을 플레이한 것처럼 쓰지 않고, 두 내용이 어긋나면 어긋난 그대로 쓴다.
+- 리뷰는 디스이즈게임식 장문으로 쓴다: 본문 산문 3,000자 이상(표·캡션·소제목 제외), 소제목 5개 이상, 본문 이미지 7장 이상(캡션·출처), 도입-시스템·플레이 장면-긍정-부정-성능·사양-[구매 가이드 및 종합 평가] 순서.
+- 게임 소식은 본문 산문 500~800자, 트렌드는 2,000~3,000자, 나머지 카테고리도 본문 이미지 4장 이상이다. 분량은 표·캡션으로 채우지 않는다.
+- 이 자동 생성에는 에디터 플레이 메모가 없다. 1인칭 체험 표현("해 보니", "내 PC에서는", "직접 플레이했다")을 쓰지 않는다. 제공된 스팀 리뷰·영상·커뮤니티·공식 설명을 근거로 "플레이어는 ~한 상황을 겪는다", "유저들은 ~한 장면을 가장 자주 언급한다"는 시점으로 쓰고, 근거 출처를 본문에 밝힌다.
+- 플레이하지 않은 게임을 플레이한 것처럼 쓰지 않는다. 유저 리뷰 내용과 공식 설명이 어긋나면 어긋난 그대로 쓴다.
 - 확인되지 않은 미션·보스·무기 명칭, 조작 키, 프레임 수치, 버그를 창작하지 않는다. 장면 묘사는 상황-대응-체감 3단으로 쓴다.
-- 게임 리뷰는 근거 자료(스팀 리뷰·공식 설명·영상)에 있는 플레이 감각·시스템·전작 대비 변화를 구체적으로 쓰고, 분량은 위 문장의 본문 3,000자 이상 기준을 따른다.
-- 이미지는 스팀만이 아니라 공식 발표·보도자료 등 다양한 경로에서 기사 주제에 가장 적절한 이미지를 찾아 넣는다. 다른 기사와 재사용하지 않고, 맞는 이미지가 없으면 생성하거나 억지로 붙이지 않는다.
 - 섹션 간 정보 중복 금지: 요약 카드·사양표의 원시 데이터(평가 개수, 가격, CPU/GPU 모델명)를 본문에서 그대로 나열하지 말고 맥락을 해석한다.
 - 백분율은 % 기호로 통일하고, 본문과 표의 사양 조건(SSD 등)을 일치시킨다. 같은 숫자를 3번 이상 반복하지 않는다.
-- 추천 플레이어와 종합 평가는 [구매 가이드 및 종합 평가] 섹션으로 통합한다.
+- 추천 플레이어와 종합 평가는 [구매 가이드 및 종합 평가] 섹션으로 통합한다. 따로 나누지 않는다.
 - 어미는 "~다"로 통일하고 존댓말·이모지·느낌표를 쓰지 않는다. 문장·문단 길이를 불규칙하게 섞는다.
-- 금지: 결론적으로, 요약하자면, 주목할 만한, 눈여겨볼, ~라고 할 수 있다, 게임 팬이라면, 단순히 A가 아니라 B다 반복, 제목 "~에서 갈린다" 반복.
-- 긍정률은 리뷰 수·확인 시점과 같이 쓰고, 자체 비교·계산을 최소 하나 넣는다. 마지막 문단은 판단 한 줄로 끝낸다.
-- 광고 문구와 과장된 표현을 피하고, 게이머가 구매·플레이 판단에 쓸 수 있게 쓴다.
-- 다음 표현은 절대 쓰지 않는다: "~의 소식을 전합니다", "~에 대해 알아보겠습니다",
-  "결론적으로", "압도적인", "혁신적인", "다채로운", "손쉽게", "한눈에 살펴보겠습니다".
-  첫 문장부터 사실과 수치를 건조하게 제시한다.
-- 제목과 요약에 "~의 실체", "~보다 먼저 봐야 할", "분석 기준", "총정리", "완벽 가이드",
-  "메타 분석", "스펙 분석" 같은 상투적 표현을 쓰지 않는다. 제목은 구체적 사실이나
-  수치, 게임명으로 시작하고 기사마다 구조를 다르게 한다.
-- 카테고리 기준: 특정 게임 1개의 평가만 "게임 리뷰", 발표·출시·업데이트 소식은
-  "게임 소식", 장르 경향·할인·사양 가이드 같은 주제 분석은 "트렌드", 원자료가 미공개 정보의 유출·루머를 다루면 "유출 검증"으로 분류한다. 유출 검증은 미확인 정보임을 본문에 명시한다.
-- 본문은 마크다운 제목(##)과 필요하면 표를 사용한다. 프론트매터는 본문에 넣지 않는다.
+- 금지 표현: 결론적으로, 종합하면, 요약하자면, 한마디로, 마무리하며, 중요한 것은, 주목할 만한, 눈여겨볼, ~라고 할 수 있다, 게임 팬이라면, 압도적인, 혁신적인, 다채로운, 손쉽게, ~의 소식을 전합니다, ~에 대해 알아보겠습니다, 한눈에 살펴보겠습니다. 제목에 "~의 실체", "~보다 먼저 봐야 할", "총정리", "완벽 가이드", "메타 분석", "스펙 분석", "~에서 갈린다"를 쓰지 않는다.
+- 긍정률은 리뷰 수·확인 시점과 같이 쓰고, 자체 비교·계산을 최소 하나 넣는다. 마지막 문단은 조건부 판단 한 줄로 끝낸다.
+- 본문은 마크다운 제목(##)과 수치가 든 표를 반드시 사용한다. 프론트매터는 본문에 넣지 않는다.
+- 출처 링크는 제공된 원자료 링크만 그대로 쓴다. 접속해 확인한 것처럼 쓰지 말고, 제공되지 않은 링크를 만들지 않는다.
 - 태그는 # 없이 3~6개만 제시한다.
 """.strip()
 
+
+class GateBlocked(RuntimeError):
+    """기계 검증 게이트를 통과하지 못해 기사를 저장하지 않았다."""
+
+
+def fetch_og_image(page_url: str) -> Optional[str]:
+    """공식 사이트·원본 기사 페이지의 og:image를 이미지 후보로 가져온다."""
+    if not page_url or not page_url.startswith("http"):
+        return None
+    try:
+        request = urllib.request.Request(page_url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=15) as response:
+            html_text = response.read(300_000).decode("utf-8", errors="replace")
+    except Exception:
+        return None
+    match = re.search(
+        r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\']([^"\']+)',
+        html_text,
+    ) or re.search(
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\']',
+        html_text,
+    )
+    if not match:
+        return None
+    return urllib.parse.urljoin(page_url, html.unescape(match.group(1))).split("?")[0]
+
+
+def collect_image_candidates(
+    *,
+    steam_details: Optional[dict] = None,
+    cover_image: Optional[str] = None,
+    extra: Optional[list[dict]] = None,
+) -> list[dict]:
+    """공식 출처 이미지 후보를 모은다. 각 후보는 url·source_name을 가진다.
+
+    스팀 스크린샷만으로는 한 출처 비율 게이트를 통과할 수 없으므로
+    개발사·퍼블리셔 공식 사이트(website/support_url)의 og:image와
+    호출자가 넘긴 후보(RSS·원본 기사 이미지)를 함께 모은다.
+    """
+    candidates: list[dict] = []
+    seen: set[str] = set()
+
+    def add(url: Optional[str], source_name: str) -> None:
+        if not url or not url.startswith("http"):
+            return
+        url = url.split("?")[0]
+        if url in seen or (cover_image and url == cover_image.split("?")[0]):
+            return
+        seen.add(url)
+        candidates.append({"url": url, "source_name": source_name})
+
+    for item in extra or []:
+        add(item.get("url"), item.get("source_name") or "공식 발표")
+    details = steam_details or {}
+    for shot in details.get("screenshots") or []:
+        add(shot, "Steam 공식 스토어")
+    add(details.get("capsule_image"), "Steam 공식 스토어")
+    official_name = "개발사·퍼블리셔 공식 사이트"
+    publishers = details.get("publishers") or details.get("developers") or []
+    if publishers:
+        official_name = f"{publishers[0]} 공식 사이트"
+    for page_url in (details.get("website"), details.get("support_url")):
+        if page_url:
+            add(fetch_og_image(page_url), official_name)
+    return candidates[:12]
+
+
+def image_candidate_block(candidates: list[dict]) -> str:
+    if not candidates:
+        return "[이미지 후보] 없음. 이미지를 지어내지 말고 [이미지 필요: 장면]으로 표시하라."
+    lines = ["[이미지 후보 — 이 URL만 사용, 첨부 이미지는 이 순서와 같다]"]
+    for i, cand in enumerate(candidates, start=1):
+        lines.append(f"{i}. {cand['url']} (출처: {cand['source_name']})")
+    return "\n".join(lines)
+
+
+def download_image_parts(candidates: list[dict], limit: int = 10) -> list:
+    """캡션을 실제 이미지로 쓰도록 후보 이미지를 모델 입력에 첨부한다."""
+    parts = []
+    mime_by_ext = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+    for cand in candidates[:limit]:
+        url = cand["url"]
+        ext = "." + url.rsplit(".", 1)[-1].lower() if "." in url.rsplit("/", 1)[-1] else ""
+        if ext not in mime_by_ext:
+            continue
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=20) as response:
+                data = response.read(2_000_001)
+        except Exception:
+            continue
+        if len(data) > 2_000_000:
+            continue
+        parts.append(types.Part.from_bytes(data=data, mime_type=mime_by_ext[ext]))
+    return parts
+
+
+def _gate_kwargs(article: Article, candidates: list[dict], source_urls: set[str], cover_image: Optional[str]) -> dict:
+    rumor = None
+    if article.category == LEAK_CATEGORY:
+        rumor = {
+            "evidence_level": article.evidence_level,
+            "verification_status": article.verification_status,
+            "credibility_score": article.credibility_score,
+            "leaker_name": article.leaker_name,
+            "claim_summary": article.claim_summary,
+        }
+    return {
+        "category": article.category,
+        "title": article.title,
+        "body": normalize_body(article.body_markdown),
+        "description": article.description,
+        "tags": article.tags,
+        "cover_image": cover_image,
+        "play_memo": False,
+        "allowed_image_urls": {c["url"] for c in candidates},
+        "allowed_source_urls": set(source_urls),
+        "rumor": rumor,
+    }
+
+
+def generate_with_gate(
+    client: genai.Client,
+    prompt: str,
+    *,
+    candidates: list[dict],
+    source_urls: set[str],
+    cover_image: Optional[str] = None,
+    prepare=None,
+    max_attempts: int = 3,
+) -> Article:
+    """생성 → 기계 검증 → 위반 목록을 주고 재작성. 최대 3회.
+
+    끝까지 통과하지 못하면 GateBlocked를 던지고 기사를 저장하지 않는다.
+    prepare(article)는 검증 전에 카테고리 강제·사양표 삽입 같은
+    시스템 후처리를 적용하는 콜백이다.
+    """
+    image_parts = download_image_parts(candidates)
+    current_prompt = prompt
+    last_result = None
+    for attempt in range(1, max_attempts + 1):
+        article = generate_article(client, current_prompt, image_parts=image_parts)
+        if prepare is not None:
+            article = prepare(article)
+        result = validate_article(**_gate_kwargs(article, candidates, source_urls, cover_image))
+        if result.ok:
+            log(f"기계 검증 게이트 통과 ({attempt}/{max_attempts}회, {result.stats})")
+            return article
+        last_result = result
+        log(f"기계 검증 게이트 위반 {len(result.violations)}건 ({attempt}/{max_attempts}회):\n{result.describe()}")
+        current_prompt = (
+            prompt
+            + "\n\n[재작성 지시] 아래 초안은 기계 검증 게이트를 통과하지 못했다. "
+            "위반 항목을 전부 고쳐 전체 기사를 다시 써라. 분량을 채우려고 "
+            "없는 사실·수치·이미지·링크를 만들지 마라.\n"
+            + result.describe()
+            + "\n\n[이전 초안 JSON]\n"
+            + article.model_dump_json()
+        )
+    raise GateBlocked(
+        "기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n"
+        + (last_result.describe() if last_result else "")
+    )
+
+
+def edit_article(
+    client: genai.Client,
+    article: Article,
+    *,
+    candidates: list[dict],
+    source_urls: set[str],
+    cover_image: Optional[str] = None,
+) -> Article:
+    """EDITING_PROMPT 교정 2단계. 숫자·링크·이미지를 바꾸면 원본을 유지한다."""
+    prompt = "\n\n".join(
+        [
+            "===== docs/EDITORIAL_GUIDELINES.md =====\n" + load_editorial_doc("EDITORIAL_GUIDELINES.md"),
+            "===== docs/EDITING_PROMPT.md =====\n" + load_editorial_doc("EDITING_PROMPT.md"),
+            f"[입력] 카테고리: {article.category} / 에디터 플레이 메모: 없음",
+            "교정 결과를 같은 JSON 스키마로 반환하라. 숫자·날짜·고유명사·가격·사양, "
+            "출처 링크 URL, 이미지 URL과 캡션 출처 표기는 한 글자도 바꾸지 마라. "
+            "표와 이미지 줄은 그대로 둔다.",
+            "[초안 JSON]\n" + article.model_dump_json(),
+        ]
+    )
+    try:
+        edited = generate_article(client, prompt)
+    except Exception as exc:
+        log(f"교정 단계 실패, 게이트를 통과한 초안을 유지합니다: {exc}")
+        return article
+    edited.category = article.category
+    result = validate_article(**_gate_kwargs(edited, candidates, source_urls, cover_image))
+    if not result.ok:
+        log("교정본이 게이트를 통과하지 못해 초안을 유지합니다:\n" + result.describe())
+        return article
+    return edited
 
 def create_news_articles(
     client: genai.Client, processed: dict, candidates: list[dict]
@@ -674,22 +972,69 @@ def create_news_articles(
 
     created = 0
     for item in candidates:
-        prompt = f"""
-너는 전 장르 게임 트렌드·데이터 분석 웹진 '메타스펙(MetaSpec)'의 기자다.
-아래 뉴스 원자료(출처: {item.get('source', 'Steam')})를 바탕으로 한국어 게이머용 분석 기사를 작성하라.
-외신 원문을 직역하거나 문장을 그대로 옮기지 말고, 핵심 팩트·발표 수치·업계 맥락만
-추출해 메타스펙 고유의 한국어 분석 기사로 새로 작성하라.
+        source_name = item.get("source", "Steam 공식 뉴스")
+        try:
+            if created:
+                time.sleep(2)  # Gemini 무료 티어 RPM 보호
+            # 1단계: 핵심 게임과 카테고리만 식별해 공식 이미지 후보를 모은다.
+            # 후보 없이 본문을 쓰게 하면 모델이 이미지 URL을 지어내기 때문이다.
+            probe = generate_article(
+                client,
+                "아래 뉴스 원자료에서 핵심 게임의 공식 영문 타이틀(game_title_en)과 "
+                "카테고리만 식별하라. category는 기본 '게임 소식'이고, 원자료가 "
+                "미공개 정보의 유출·루머를 명시적으로 다룰 때만 '유출 검증'이다. "
+                "title·description·body_markdown에는 식별 결과 한 문장만 넣어라.\n\n"
+                f"제목: {item['title']}\n설명: {item['description']}",
+            )
+            category = probe.category if probe.category == LEAK_CATEGORY else "게임 소식"
+            if category == LEAK_CATEGORY and not has_leak_signal(item.get("title", ""), item.get("description", "")):
+                category = "게임 소식"
+            matched = search_steam_app(probe.game_title_en)
+            app_id, cover_image = matched if matched else (None, None)
+            steam_details = fetch_game_details(app_id) if app_id else {}
+            extra = [
+                {"url": url, "source_name": source_name}
+                for url in item.get("image_urls") or []
+            ]
+            og_image = fetch_og_image(item["link"])
+            if og_image:
+                extra.append({"url": og_image, "source_name": source_name})
+            image_candidates = collect_image_candidates(
+                steam_details=steam_details, cover_image=cover_image, extra=extra
+            )
+            hosts = {urllib.parse.urlparse(c["url"]).netloc for c in image_candidates}
+            if len(image_candidates) < MIN_IMAGES[category] or len(hosts) < 2:
+                # 이미지 장수·출처 다양성을 채울 공식 후보가 없으면 지어내지
+                # 않고 이 건을 건너뛴다. processed에 넣지 않아 다음 실행에서
+                # 후보가 보강되면 다시 시도한다.
+                log(
+                    f"작업 A: 공식 이미지 후보 부족으로 건너뜀 "
+                    f"(후보 {len(image_candidates)}장, 출처 {len(hosts)}곳, 필요 {MIN_IMAGES[category]}장·2곳 이상): {item['title']}"
+                )
+                continue
+            source_urls = {item["link"]}
+            if app_id:
+                source_urls.add(f"https://store.steampowered.com/app/{app_id}/")
+            if steam_details.get("website"):
+                source_urls.add(steam_details["website"])
 
-category는 기본적으로 "게임 소식"으로 지정하라. 단, 원자료 제목·요약이 미공개 정보의 유출이나 루머를 명시적으로 다루는 경우에만 "유출 검증"으로 지정하고, 확인되지 않은 정보임을 기사에 분명히 밝혀라.
+            prompt = f"""
+너는 전 장르 게임 트렌드·데이터 분석 웹진 '메타스펙(MetaSpec)'의 기자다.
+아래 뉴스 원자료(출처: {source_name})를 바탕으로 한국어 게이머용 분석 기사를 작성하라.
+외신 원문을 직역하거나 문장 순서대로 옮기지 말고, 분석 설계 순서대로 새로 작성하라.
+
+category는 "{category}"로 지정하라.{" 유출 검증 필드(evidence_level, verification_status, credibility_score, leaker_name, claim_summary)를 RUMOR_PROMPT 기준으로 채우고, 제목에 루머·유출·미확인 중 하나를 넣어라. 전적이 없는 출처는 미검증으로 명시하라." if category == LEAK_CATEGORY else ""}
 spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, 없으면 null로 둬라.
-game_title_en에는 기사 속 핵심 게임의 공식 영문 타이틀을 반드시 적어라.
+game_title_en은 "{probe.game_title_en}"으로 지정하라.
 - slug_en에는 기사 내용을 설명하는 영단어를 하이픈으로 이은 URL 슬러그를 쓴다. 숫자만으로 된 슬러그, 해시 슬러그, 앱 ID 슬러그는 금지한다.
-- 원본 출처 링크는 실제로 접속해 확인한 것만 넣고, 확인하지 못하면 출처 표기를 삭제한다.
-- 이미지 캡션은 앞뒤 문단 문맥과 이미지에 맞는 문장으로 쓰고 반복 문구를 쓰지 않는다.
-시리즈 신작·리메이크 소식이면 시리즈 영문명이라도 적어 썸네일 매칭이 되게 하라.
-하드웨어·업계 전반 뉴스처럼 특정 게임이 전혀 없을 때만 빈 문자열로 둬라.
+- 출처 링크는 아래 허용 목록의 URL만 그대로 쓴다. 허용 목록에 없는 링크를 만들지 않는다. 허용 출처가 둘 이상이면 본문에서 둘 이상을 인용해 교차 확인 결과를 나눠 쓴다.
+- 본문 구성: 핵심 사실 → 왜 이슈인지 → 데이터 비교 표 → 게이머가 확인할 판단. 게임 소식 분량(산문 500~800자)을 지킨다.
 spec_metrics는 null로 둬라.
-본문에는 핵심 소식, 왜 주목할 만한지, 게이머가 확인할 점, 원문 링크를 포함하라.
+
+[허용 출처 링크]
+{chr(10).join(sorted(source_urls))}
+
+{image_candidate_block(image_candidates)}
 
 {common_rules()}
 
@@ -699,23 +1044,33 @@ spec_metrics는 null로 둬라.
 발행 정보: {item['pub_date']}
 설명: {item['description']}
 """.strip()
-        try:
-            if created:
-                time.sleep(2)  # Gemini 무료 티어 RPM 보호
-            article = generate_article(client, prompt)
+
+            def prepare(article: Article) -> Article:
+                article.category = category
+                article.spec_metrics = None
+                article.game_title_en = probe.game_title_en
+                return article
+
+            article = generate_with_gate(
+                client, prompt, candidates=image_candidates,
+                source_urls=source_urls, cover_image=cover_image, prepare=prepare,
+            )
+            article = edit_article(
+                client, article, candidates=image_candidates,
+                source_urls=source_urls, cover_image=cover_image,
+            )
+            article = prepare(article)
         except Exception as exc:
             # 한 건이 실패해도 이미 만든 기사와 다음 작업은 살린다.
-            # 실패한 뉴스는 processed에 넣지 않아 다음 실행에서 다시 시도한다.
+            # 게이트 차단·생성 실패한 뉴스는 processed에 넣지 않아 다음
+            # 실행에서 다시 시도한다.
             log(f"작업 A: 뉴스 1건 생성 실패, 다음 항목으로 진행: {exc}")
             continue
-        if article.category != LEAK_CATEGORY:
-            article.category = "게임 소식"
-        article.spec_metrics = None
-        matched = search_steam_app(article.game_title_en)
-        app_id, cover_image = matched if matched else (None, None)
         path = write_article(
             article, unique_english_slug(article.slug_en, article.game_title_en + " " + item.get("title", "")) + ".md",
-            source_texts=(item.get("title", ""), item.get("description", "")), app_id=app_id, cover_image=cover_image
+            source_texts=(item.get("title", ""), item.get("description", "")),
+            app_id=app_id, cover_image=cover_image,
+            candidates=image_candidates, source_urls=source_urls,
         )
         processed["news_ids"].append(item["id"])
         save_processed(processed)
@@ -723,9 +1078,8 @@ spec_metrics는 null로 둬라.
         log(f"작업 A: {path.relative_to(ROOT)} 생성")
 
     if created == 0:
-        raise RuntimeError("새 뉴스 기사를 한 건도 생성하지 못했습니다.")
+        raise RuntimeError("새 뉴스 기사를 한 건도 생성하지 못했습니다. 게이트 차단·이미지 후보 부족 로그를 확인하세요.")
     return created
-
 
 def create_review_articles(
     client: genai.Client, processed: dict, candidates: list[dict]
@@ -784,9 +1138,29 @@ def create_review_articles(
         },
         "player_reviews": review_data["reviews"],
     }
+    cover_image = kr_details.get("header_image") or details.get("header_image") or (
+        "https://shared.akamai.steamstatic.com/store_item_assets/"
+        f"steam/apps/{app_id}/header.jpg"
+    )
+    merged_details = {**details, **{k: v for k, v in kr_details.items() if v}}
+    image_candidates = collect_image_candidates(
+        steam_details=merged_details, cover_image=cover_image
+    )
+    hosts = {urllib.parse.urlparse(c["url"]).netloc for c in image_candidates}
+    if len(image_candidates) < MIN_IMAGES["게임 리뷰"] or len(hosts) < 2:
+        raise GateBlocked(
+            f"공식 이미지 후보 부족으로 리뷰를 만들지 않습니다 "
+            f"(후보 {len(image_candidates)}장, 출처 {len(hosts)}곳, 필요 7장·2곳 이상): {game['name']}. "
+            "개발사·퍼블리셔·공식 SNS 이미지를 보강한 뒤 다시 시도하세요."
+        )
+    source_urls = {f"https://store.steampowered.com/app/{app_id}/"}
+    if merged_details.get("website"):
+        source_urls.add(merged_details["website"])
+
     prompt = f"""
 너는 전 장르 게임 트렌드·데이터 분석 웹진 '메타스펙(MetaSpec)'의 리뷰어다.
 아래 Steam 상점 정보와 실제 플레이어 리뷰 원문을 근거로 한국어 리뷰 기사를 작성하라.
+에디터 플레이 메모는 없다. 1인칭 체험 표현을 쓰지 말고 유저 리뷰와 공식 설명을 근거로 쓴다.
 
 category는 반드시 "게임 리뷰"로 지정하라.
 game_title은 "{game['name']}"으로 지정하라.
@@ -801,17 +1175,27 @@ spec_metrics에는 실제 유저 리뷰 원문을 근거로 다음 4가지 한�
 optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사양과
 한국 원화 가격(price_text)과 모순되지 않게 작성하라.
 본문에는 '## 한국 스토어 가격 및 공식 PC 시스템 요구 사양' 섹션을 직접 쓰지 마라.
-해당 표는 시스템이 총평 직전에 자동으로 삽입한다.
+해당 표는 시스템이 [구매 가이드 및 종합 평가] 직전에 자동으로 삽입한다.
 
-본문에는 반드시 다음 구성을 포함하라.
-1. 게임 핵심 스펙 요약
-2. 실제 유저 호평/비판 비교표
-3. 추천 플레이어 유형
-4. 종합 평가
+본문 구성은 WRITING_PROMPT 리뷰 구성을 그대로 따른다.
+1. 도입: 긍정률, 리뷰 수, 확인 날짜, 가격·할인율을 먼저 쓰고, 플레이타임 근거가 원자료에 있을 때만 시간당 비용을 식과 함께 계산한다. 근거가 없으면 시간당 비용을 지어내지 않는다. 한 줄 판단을 붙인다.
+2. 시스템·플레이 장면: 유저 리뷰와 공식 설명 근거로 상황-대응-체감 순서로 쓴다.
+3. 긍정 문단: 반복 빈도가 높은 것부터 3~4개, 구체적 상황과 함께 쓴다.
+4. 부정 문단: 긍정과 같은 비중으로 쓰고, 의견이 갈리는 조건을 명시한다.
+5. 실제 유저 호평/비판 비교표: 수치가 든 표로 만든다(시스템 사양표와 별개다).
+6. 성능·사양 해석: 표 수치를 나열하지 말고 어느 급 PC에서 확인할 항목인지 해석한다.
+7. [구매 가이드 및 종합 평가]: 추천 플레이어와 종합 평가를 통합하고, 마지막은 조건부 판단 하나로 끝낸다. "추천 플레이어 유형"과 "종합 평가"를 따로 나누지 않는다.
+본문 산문은 표·캡션·소제목을 빼고 3,000자 이상이어야 한다.
 
 리뷰 원문을 길게 그대로 복사하지 말고 경향을 요약하라. 긍정 비율과 리뷰 수는
 원자료의 수치만 사용하라. 시스템 요구 사양이 원자료에 없으면 없다고 밝히고
 추측으로 사양을 만들지 마라.
+출처 링크는 아래 허용 목록만 쓴다.
+
+[허용 출처 링크]
+{chr(10).join(sorted(source_urls))}
+
+{image_candidate_block(image_candidates)}
 
 {common_rules()}
 
@@ -819,28 +1203,38 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
 {json.dumps(source, ensure_ascii=False, indent=2)}
 """.strip()
 
+    def prepare(article: Article) -> Article:
+        article.category = "게임 리뷰"
+        article.game_title = game["name"]
+        article.spec_score = spec_score
+        article.game_title_en = game["name"]
+        if kr_details and "한국 스토어 가격 및 공식 PC 시스템 요구 사양" not in article.body_markdown:
+            spec_section = build_spec_section(kr_details)
+            body = normalize_body(article.body_markdown)
+            marker = re.search(
+                r"^##\s*.*(구매 가이드 및 종합 평가|총평).*$", body, flags=re.MULTILINE
+            )
+            if marker:
+                body = body[: marker.start()] + spec_section + "\n\n" + body[marker.start() :]
+            else:
+                body = body + "\n\n" + spec_section
+            article.body_markdown = body
+        return article
+
     time.sleep(2)  # Gemini 무료 티어 RPM 보호
-    article = generate_article(client, prompt)
-    article.category = "게임 리뷰"
-    if kr_details:
-        spec_section = build_spec_section(kr_details)
-        body = normalize_body(article.body_markdown)
-        # 총평 섹션 직전에 사양표를 삽입하고, 없으면 본문 끝에 붙인다.
-        marker = re.search(r"^##\s*.*총평.*$", body, flags=re.MULTILINE)
-        if marker:
-            body = body[: marker.start()] + spec_section + "\n\n" + body[marker.start() :]
-        else:
-            body = body + "\n\n" + spec_section
-        article.body_markdown = body
-    article.game_title = game["name"]
-    article.spec_score = spec_score
-    article.game_title_en = game["name"]
-    cover_image = kr_details.get("header_image") or (
-        "https://shared.akamai.steamstatic.com/store_item_assets/"
-        f"steam/apps/{app_id}/header.jpg"
+    article = generate_with_gate(
+        client, prompt, candidates=image_candidates,
+        source_urls=source_urls, cover_image=cover_image, prepare=prepare,
     )
+    article = edit_article(
+        client, article, candidates=image_candidates,
+        source_urls=source_urls, cover_image=cover_image,
+    )
+    article = prepare(article)
     path = write_article(
-        article, unique_english_slug(article.slug_en, article.game_title_en + " review") + ".md", app_id=app_id, cover_image=cover_image
+        article, unique_english_slug(article.slug_en, article.game_title_en + " review") + ".md",
+        app_id=app_id, cover_image=cover_image,
+        candidates=image_candidates, source_urls=source_urls,
     )
     processed["reviewed_app_ids"].append(app_id)
     save_processed(processed)
@@ -929,9 +1323,14 @@ def main() -> int:
             ]
             if not game_candidates:
                 break
-            created += create_review_articles(
-                get_client(), processed, game_candidates
-            )
+            try:
+                created += create_review_articles(
+                    get_client(), processed, game_candidates
+                )
+            except GateBlocked as exc:
+                # 같은 게임을 같은 실행에서 다시 시도해도 후보가 바뀌지 않는다.
+                log(f"작업 B 게이트 차단, 이번 실행에서는 중단합니다: {exc}")
+                break
         else:
             log("작업 B: 아직 리뷰하지 않은 인기/신작 게임이 없습니다.")
     except Exception as exc:
@@ -949,5 +1348,3 @@ def main() -> int:
 if __name__ == "__main__":
     sys.exit(main())
 
-# 리뷰 필수 구성: 첫문단 숫자+시간당비용+판단, 긍정/부정 동비중, 사양 구체 수치, 결론 단일 판단. 분량 배분 10/25/25/25/15, 소제목 정보형 4~5개.
-# 문체 교정 2단계: 초안 후 데스크 에디터 교정, 숫자·판단 불변, 1인칭은 플레이 메모 있을 때만.

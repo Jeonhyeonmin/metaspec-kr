@@ -1,8 +1,8 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
-<AdminLayout title="Article Detail" active="articles">
-<div class="admin-head"><div><h1>Article Detail</h1><p id="head-meta">불러오는 중…</p></div><div class="row"><a class="btn" href="/admin/articles/">목록</a><a class="btn" id="review-link" href="/admin/review/">검수·품질 게이트</a></div></div>
+<AdminLayout title="기사 상세" active="articles">
+<div class="admin-head"><div><h1>기사 상세</h1><p id="head-meta">불러오는 중…</p></div><div class="row"><a class="btn" href="/admin/articles/">목록</a><a class="btn" id="review-link" href="/admin/review/">검수·품질 게이트</a></div></div>
 <div id="detail"><p class="empty">불러오는 중…</p></div>
 <script is:inline>
 const A = window.MSAdmin;
@@ -14,7 +14,7 @@ function field(label, name, value, area) {
 }
 async function load() {
   const el = document.getElementById("detail");
-  if (!id) { el.innerHTML = "<div class=\"notice error\">기사 id가 없습니다. 목록에서 선택하세요.</div>"; return; }
+  if (!id) { el.innerHTML = "<div class=\"notice error\">기사 ID가 없습니다. 목록에서 선택하세요.</div>"; return; }
   try {
     const d = await A.api("/api/admin/articles/" + id);
     article = d.article;
@@ -29,10 +29,10 @@ async function load() {
       field("본문 (Markdown)", "body_markdown", article.body_markdown, true) +
       "<button class=\"btn primary\" type=\"submit\">저장</button></form></section>" +
       "<div class=\"grid\">" +
-      "<section class=\"card\"><h2>상태 전환</h2><div class=\"row\">" + ["in_review", "draft", "approved", "scheduled", "published", "archived"].map((s) => "<button class=\"btn small\" data-transition=\"" + s + "\">" + s + "</button>").join("") + "</div><p class=\"meta\">예약·발행은 admin 권한과 품질 게이트 통과가 필요합니다.</p><div class=\"row\" style=\"margin-top:10px\"><button class=\"btn\" data-publish=\"preview\" type=\"button\">발행 미리보기 (dry-run)</button><button class=\"btn primary\" data-publish=\"real\" type=\"button\">승인 기사 발행 (GitHub 반영)</button></div><pre id=\"publish-result\" class=\"prose\" style=\"font-size:12px;overflow:auto\"></pre><p class=\"meta\">발행은 승인 상태, 최신 사람 검수 승인, 품질 게이트 publish_candidate를 재검증합니다.</p></section>" +
-      "<section class=\"card\"><h2>출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><a href=\"" + A.esc(s.source_url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(s.citation_title || s.source_url) + "</a><div class=\"meta\">" + A.esc(s.source_name || "") + " · " + A.esc(s.relation_type) + " · 신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div></section>" +
-      "<section class=\"card\"><h2>검증 주장</h2><div class=\"list\">" + (d.claims.map((c) => "<div class=\"list-item\">" + A.esc(c.claim_text) + " " + A.badge(c.verification_status) + "<div class=\"meta\">" + A.esc(c.claim_type || "") + " · 신뢰도 " + A.esc(c.confidence ?? "-") + "</div></div>").join("") || "<p class=\"empty\">주장이 없습니다. Fact-check 에이전트 실행 후 표시됩니다.</p>") + "</div></section>" +
-      "<section class=\"card\"><h2>검수 이력</h2><div class=\"list\">" + (d.reviews.map((r) => "<div class=\"list-item\">" + A.badge(r.decision) + " " + A.esc(r.reviewer_name) + "<div class=\"meta\">" + A.esc(r.reviewer_type) + " · 점수 " + A.esc(r.score ?? "-") + " · " + A.fmtDate(r.reviewed_at) + "</div></div>").join("") || "<p class=\"empty\">검수 이력이 없습니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>상태 전환</h2><div class=\"row\">" + ["in_review", "draft", "approved", "scheduled", "published", "archived"].map((s) => "<button class=\"btn small\" data-transition=\"" + s + "\">" + A.label(s) + "</button>").join("") + "</div><p class=\"meta\">예약·발행은 관리자 권한과 품질 게이트 통과가 필요합니다.</p><div class=\"row\" style=\"margin-top:10px\"><button class=\"btn\" data-publish=\"preview\" type=\"button\">발행 미리보기(실제 반영 안 함)</button><button class=\"btn primary\" data-publish=\"real\" type=\"button\">승인 기사 발행 (GitHub 반영)</button></div><pre id=\"publish-result\" class=\"prose\" style=\"font-size:12px;overflow:auto\"></pre><p class=\"meta\">발행은 승인 상태, 최신 사람 검수 승인, 품질 게이트 발행 가능(publish_candidate) 여부를 재검증합니다.</p></section>" +
+      "<section class=\"card\"><h2>출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><a href=\"" + A.esc(s.source_url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(s.citation_title || s.source_url) + "</a><div class=\"meta\">" + A.esc(s.source_name || "") + " · " + A.esc(A.label(s.relation_type)) + " · 신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>검증 주장</h2><div class=\"list\">" + (d.claims.map((c) => "<div class=\"list-item\">" + A.esc(c.claim_text) + " " + A.badge(c.verification_status) + "<div class=\"meta\">" + A.esc(c.claim_type ? A.label(c.claim_type) : "") + " · 신뢰도 " + A.esc(c.confidence ?? "-") + "</div></div>").join("") || "<p class=\"empty\">주장이 없습니다. 사실 검증 에이전트를 실행하면 표시됩니다.</p>") + "</div></section>" +
+      "<section class=\"card\"><h2>검수 이력</h2><div class=\"list\">" + (d.reviews.map((r) => "<div class=\"list-item\">" + A.badge(r.decision) + " " + A.esc(r.reviewer_name) + "<div class=\"meta\">" + A.esc(A.label(r.reviewer_type)) + " · 점수 " + A.esc(r.score ?? "-") + " · " + A.fmtDate(r.reviewed_at) + "</div></div>").join("") || "<p class=\"empty\">검수 이력이 없습니다.</p>") + "</div></section>" +
       "</div></div>";
     document.getElementById("edit-form").addEventListener("submit", save);
   } catch (err) { el.innerHTML = A.setupNotice(err); }
@@ -51,7 +51,7 @@ document.getElementById("detail").addEventListener("click", async (event) => {
   const body = { to };
   if (to === "scheduled") { const when = prompt("예약 시각 (ISO, 예: 2026-12-14T09:00:00Z)"); if (!when) return; body.scheduled_at = when; }
   if (to === "published" && !confirm("발행 상태로 전환하시겠습니까? 품질 게이트를 통과해야 합니다.")) return;
-  try { await A.api("/api/admin/articles/" + id + "/transition", { method: "POST", body }); A.toast(to + " 상태로 전환했습니다."); load(); } catch (err) { A.toast(err.message); }
+  try { await A.api("/api/admin/articles/" + id + "/transition", { method: "POST", body }); A.toast(A.label(to) + " 상태로 전환했습니다."); load(); } catch (err) { A.toast(err.message); }
 });
 A.ready.then(load).catch(() => {});
 </script>

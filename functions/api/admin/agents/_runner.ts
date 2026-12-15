@@ -1,6 +1,7 @@
 import { cleanString, slugify } from "../_lib";
 import { estimateCostUsd, ensureOpsTables } from "../operations/_ops";
 import { AGENTS, validateAgainstSchema } from "./_definitions";
+import { validatePost } from "../_post-rules";
 import type { AgentName } from "./_definitions";
 
 async function sha256Hex(value: string): Promise<string> {
@@ -48,7 +49,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
       await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), opts.articleId).run();
       effects.articleUpdated = opts.articleId;
     } else {
-      const inserted = await db.prepare("INSERT INTO articles (candidate_id, created_by_run_id, slug, title, subtitle, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(opts.candidateId || null, runId, slugify(output.title) + "-" + Date.now(), output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), "ai-writing", "draft").run();
+      const inserted = await db.prepare("INSERT INTO articles (candidate_id, created_by_run_id, slug, title, subtitle, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(opts.candidateId || null, runId, englishSlug(output.slug_en), output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), "ai-writing", "draft").run();
       effects.articleCreated = inserted.meta?.last_row_id;
       if (opts.candidateId) await db.prepare("UPDATE article_candidates SET status = \"drafted\", updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(opts.candidateId).run();
     }
@@ -75,6 +76,31 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     effects.articleUpdated = opts.articleId;
   }
   return effects;
+}
+
+function englishSlug(value: unknown): string {
+  // URL 슬러그는 영단어 하이픈 형태만 허용한다. 숫자·해시·타임스탬프 슬러그 금지.
+  const slug = slugify(String(value || ""));
+  if (/^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(slug)) return slug;
+  return "metaspec-article-update";
+}
+
+function gateForOutput(agent: AgentName, output: any, input: any) {
+  if (agent !== "writing" && agent !== "editing") return null;
+  const category = output.category || input?.article?.category || input?.draft?.category || input?.plan?.category;
+  const imageCandidates = Array.isArray(input?.image_candidates) ? input.image_candidates : null;
+  const sourceUrls = Array.isArray(input?.source_urls) ? input.source_urls : null;
+  return validatePost({
+    category,
+    title: output.title,
+    body: output.body_markdown,
+    description: output.summary,
+    tags: output.tags || output.seo?.tags || [],
+    playMemo: Boolean(input?.play_memo),
+    allowedImageUrls: imageCandidates ? new Set(imageCandidates.map((c: any) => c?.url).filter(Boolean)) : null,
+    allowedSourceUrls: sourceUrls ? new Set(sourceUrls) : null,
+    rumor: category === "유출 검증" ? output : null,
+  });
 }
 
 export interface RunOptions { candidateId?: number; articleId?: number; input?: any; dryRun?: boolean; mock?: boolean; actor?: string; }
@@ -108,13 +134,36 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     }
     const errors = validateAgainstSchema(output, def.outputSchema);
     if (errors.length) throw new Error("AI 출력 스키마 검증 실패: " + errors.join("; "));
+    // 기계 검증 게이트: writing/editing 출력이 위반이면 위반 목록을 주고
+    // 최대 3회까지 재작성시키고, 끝까지 통과하지 못하면 저장하지 않는다.
+    // mock은 스키마·기록 경로 테스트용이라 게이트를 적용하지 않는다.
+    let gate = opts.mock ? null : gateForOutput(agent, output, input);
+    for (let attempt = 1; gate && !gate.ok && attempt < 3; attempt++) {
+      const retryInput = {
+        ...input,
+        _gate_violations: gate.violations,
+        _previous_output: output,
+        _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. 위반 항목을 전부 고쳐 전체를 다시 써라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
+      };
+      const retry = await callGemini(env, def, retryInput);
+      output = retry.output; model = retry.model; usage = retry.usage;
+      const retryErrors = validateAgainstSchema(output, def.outputSchema);
+      if (retryErrors.length) throw new Error("AI 출력 스키마 검증 실패: " + retryErrors.join("; "));
+      gate = gateForOutput(agent, output, input);
+    }
+    if (gate && !gate.ok) {
+      throw Object.assign(
+        new Error("기계 검증 게이트 위반으로 저장하지 않습니다: " + gate.violations.map((v: any) => `[${v.code}] ${v.message}`).join("; ")),
+        { status: 422, code: "post_rules_blocked", violations: gate.violations },
+      );
+    }
     const effects = db ? await applySideEffects(db, agent, output, opts, runId) : {};
     const outputHash = await sha256Hex(JSON.stringify(output));
     if (db && runId) {
       await db.prepare("UPDATE agent_runs SET status = ?, model = ?, output_hash = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind("succeeded", model, outputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion, promptHash: await sha256Hex(def.systemPrompt), input, output, usage, effects, dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock) }), runId).run();
     }
     if (db && runId && usage) { try { await ensureOpsTables(db); const cost = estimateCostUsd(env, usage); await db.prepare("INSERT INTO cost_records (agent_run_id, agent_name, model, prompt_tokens, completion_tokens, total_tokens, estimated_cost_usd, rate_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(runId, agent, model, cost.promptTokens, cost.completionTokens, cost.totalTokens, cost.estimatedCostUsd, cost.rateNote).run(); } catch (e) {} }
-    return { runId, agent, promptVersion: def.promptVersion, schemaVersion: def.schemaVersion, model, stored: Boolean(db && runId), dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock), output, effects, usage };
+    return { runId, agent, promptVersion: def.promptVersion, schemaVersion: def.schemaVersion, model, stored: Boolean(db && runId), dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock), output, effects, usage, gate };
   } catch (error: any) {
     if (db && runId) {
       await db.prepare("UPDATE agent_runs SET status = ?, error_message = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind("failed", String(error?.message || error).slice(0, 1000), runId).run().catch(() => {});

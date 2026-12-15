@@ -1,4 +1,8 @@
-/* Editorial Quality Gate (stage 5): deterministic 35-point scoring. Fact 15 + Logic 10 + Editing 10. */
+/* Editorial Quality Gate (stage 5): deterministic 35-point scoring. Fact 15 + Logic 10 + Editing 10.
+   발행 기준은 EDITORIAL_GUIDELINES 35점 평가와 맞춘다: 30~35 발행,
+   25~29 보완 후 재평가, 24 이하 재작성. 여기에 post-rules-v1 기계 검증
+   (분량·이미지·금지 표현·1인칭·표·출처 링크 등) 위반을 차단 사유로 더한다. */
+import { proseChars, validatePost } from "../_post-rules";
 export type GateOutcome = "publish_candidate" | "needs_revision" | "hold" | "rejected";
 export interface Blocker { code: string; severity: "block" | "hold" | "revise"; message: string; }
 export interface GateResult {
@@ -49,8 +53,10 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   breakdown.summary = summary.length >= 30 ? 2 : summary.length > 0 ? 1 : 0;
   if (!summary) blockers.push({ code: "no_summary", severity: "revise", message: "요약이 없습니다." });
   breakdown.subtitle = article?.subtitle ? 1 : 0;
-  breakdown.body_length = body.length >= 800 ? 3 : body.length >= 400 ? 2 : body.length >= 200 ? 1 : 0;
-  if (body.length < 200) blockers.push({ code: "body_too_short", severity: "revise", message: "본문이 200자 미만입니다." });
+  const prose = proseChars(body);
+  breakdown.prose_chars = prose;
+  breakdown.body_length = prose >= 800 ? 3 : prose >= 400 ? 2 : prose >= 200 ? 1 : 0;
+  if (prose < 200) blockers.push({ code: "body_too_short", severity: "revise", message: "본문 산문이 200자 미만입니다." });
   const headings = (body.match(/^#{1,3}\s/gm) || []).length;
   breakdown.structure = headings >= 2 ? 2 : headings === 1 ? 1 : 0;
   const paragraphs = body.split(/\n\s*\n/).filter((p) => p.trim().length > 20).length;
@@ -60,8 +66,10 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   /* Editing verification: 10 */
   breakdown.category = article?.category ? 2 : 0;
   if (!article?.category) blockers.push({ code: "no_category", severity: "revise", message: "분류가 없습니다." });
-  breakdown.tags = Array.isArray(tags) && tags.length >= 2 ? 2 : Array.isArray(tags) && tags.length === 1 ? 1 : 0;
-  breakdown.slug = /^[a-z0-9\uAC00-\uD7A3]+(?:-[a-z0-9\uAC00-\uD7A3]+)*$/.test(String(article?.slug || "")) ? 1 : 0;
+  breakdown.tags = Array.isArray(tags) && tags.length >= 3 && tags.length <= 6 ? 2 : Array.isArray(tags) && tags.length >= 1 ? 1 : 0;
+  // 슬러그는 영단어 하이픈 형태만 허용한다(숫자·해시·타임스탬프 슬러그 금지).
+  breakdown.slug = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(String(article?.slug || "")) ? 1 : 0;
+  if (!breakdown.slug) blockers.push({ code: "slug", severity: "revise", message: "슬러그가 영단어 하이픈 형태가 아닙니다." });
   const placeholder = /(TODO|FIXME|lorem ipsum|미작성|작성 예정|placeholder)/i.test(title + " " + summary + " " + body);
   breakdown.no_placeholder = placeholder ? 0 : 2;
   if (placeholder) blockers.push({ code: "placeholder", severity: "block", message: "미완성 표시(TODO 등)가 남아 있습니다." });
@@ -71,11 +79,32 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   breakdown.author = article?.author_name ? 1 : 0;
   const editing = clamp(breakdown.category + breakdown.tags + breakdown.slug + breakdown.no_placeholder + breakdown.title_tone + breakdown.author, 10);
 
+  /* post-rules-v1 기계 검증: 위반은 점수와 무관하게 발행을 막는다. */
+  const sourceUrls = sources
+    .map((s: any) => s?.url || s?.source_url || s?.canonical_url)
+    .filter((url: any) => typeof url === "string" && /^https?:\/\//.test(url));
+  const postGate = validatePost({
+    category: article?.category,
+    title,
+    body,
+    description: summary,
+    tags: Array.isArray(tags) ? tags : [],
+    // 플레이 메모 기록이 없는 AI 기사는 1인칭 체험을 차단한다.
+    // 사람 작성 기사는 메모 보유로 간주해 이 검사만 건너뛴다.
+    playMemo: Boolean(article?.play_memo) || (article?.author_name && article.author_name !== "ai-writing"),
+    allowedSourceUrls: sourceUrls.length ? new Set(sourceUrls) : null,
+    rumor: article?.category === "유출 검증" ? article : null,
+  });
+  breakdown.post_rules_violations = postGate.violations.length;
+  for (const violation of postGate.violations) {
+    if (!blockers.some((b) => b.code === violation.code)) blockers.push(violation);
+  }
+
   const total = fact + logic + editing;
   let outcome: GateOutcome;
-  if (total < 15 || falseClaims > 0 || placeholder) outcome = "rejected";
-  else if (blockers.some((b) => b.severity === "hold") || total < 20) outcome = "hold";
-  else if (total < 28 || blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
+  if (total < 15 || falseClaims > 0 || placeholder || blockers.some((b) => b.severity === "block")) outcome = "rejected";
+  else if (blockers.some((b) => b.severity === "hold") || total < 25) outcome = "hold";
+  else if (total < 30 || blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
   else outcome = "publish_candidate";
   return { fact_score: fact, logic_score: logic, editing_score: editing, total_score: total, outcome, blockers, breakdown };
 }

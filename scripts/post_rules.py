@@ -1,0 +1,385 @@
+"""메타스펙 기사 기계 검증 게이트 (post-rules-v1).
+
+docs/EDITORIAL_GUIDELINES.md(최상위), WRITING_PROMPT.md, EDITING_PROMPT.md,
+RUMOR_PROMPT.md 중 기계로 판정할 수 있는 항목만 강제한다. 판정할 수 없는
+항목(분석의 독창성, 캡션이 실제 이미지와 맞는가, 번역 복사 여부 등)은
+여기서 통과로 간주하지 않으며, 프롬프트 지시와 사람 검수 영역으로 남긴다.
+그 구분은 각 검사 함수의 docstring과 docs/WRITING_PROMPT.md 말미
+"기계 검증 게이트" 절에 적어 둔다.
+
+이 모듈은 표준 라이브러리만 쓴다. fetch_and_parse.py(생성·재작성 루프)와
+validate_posts.py(발행 전 검사)가 같은 규칙을 공유하고,
+functions/api/admin/_post-rules.ts가 같은 상수를 TypeScript로 옮긴 것이다.
+상수를 바꿀 때는 양쪽과 테스트를 함께 바꾼다.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from urllib.parse import urlparse
+
+GATE_VERSION = "post-rules-v1"
+
+CATEGORIES = ("게임 소식", "게임 리뷰", "트렌드", "유출 검증")
+
+# 카테고리별 본문(산문) 글자수. WRITING_PROMPT 4절 기준.
+# - 게임 리뷰: 본문 3,000자 이상(목표 3,300~3,800자, 상한 없음)
+# - 게임 소식: 500~800자
+# - 트렌드: 2,000~3,000자
+# - 유출 검증: 문서에 분량 기준이 없어 최소 500자만 기계 기준으로 둔다.
+#   (문서 기준이 아니므로 운영자가 바꾸면 여기도 바꾼다.)
+BODY_CHARS = {
+    "게임 리뷰": (3000, None),
+    "게임 소식": (500, 800),
+    "트렌드": (2000, 3000),
+    "유출 검증": (500, None),
+}
+
+# WRITING_PROMPT 7절: 리뷰 본문 최소 7장, 나머지 최소 4장.
+MIN_IMAGES = {"게임 리뷰": 7, "게임 소식": 4, "트렌드": 4, "유출 검증": 4}
+
+# WRITING_PROMPT: 리뷰 소제목 5개 이상. 나머지 카테고리는 구조 확인용 최소치.
+MIN_HEADINGS = {"게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2}
+
+# 한 호스트가 본문 이미지의 75%를 넘으면 "한 출처만 반복"으로 차단한다.
+# WRITING_PROMPT의 "가능하면 두 곳 이상을 섞는다 / 한 출처에 치우치지
+# 않는다"를 기계 기준으로 옮긴 값이며 문서에 적힌 숫자는 아니다.
+MAX_SINGLE_HOST_SHARE = 0.75
+
+# WRITING_PROMPT 6절 + EDITING_PROMPT 삭제·교체 목록 + GUIDELINES 8절.
+# 부분 문자열로 검사하므로 "~라고 할 수 있다"는 "라고 할 수 있다"로 둔다.
+FORBIDDEN_PHRASES = (
+    "결론적으로",
+    "종합하면",
+    "요약하자면",
+    "한마디로",
+    "마무리하며",
+    "중요한 것은",
+    "주목할 만한",
+    "눈여겨볼",
+    "라고 할 수 있다",
+    "의 시대",
+    "새로운 지평",
+    "게임 팬이라면",
+    "하기 좋은 시점이다",
+    "을 선사한다",
+    "를 자아낸다",
+    "가 돋보인다",
+    "의 소식을 전합니다",
+    "에 대해 알아보겠습니다",
+    "한눈에 살펴보겠습니다",
+    "압도적인",
+    "혁신적인",
+    "다채로운",
+    "손쉽게",
+    "몰입감을 높인다",
+    "단단히",
+    "다양한",  # GUIDELINES 8절 상투 표현. 오탐이 잦으면 운영자가 뺀다.
+)
+
+# 제목 금지 틀 (WRITING_PROMPT 제목과 요약, EDITING_PROMPT 소제목과 제목).
+FORBIDDEN_TITLE_PATTERNS = (
+    "의 실체",
+    "보다 먼저 봐야 할",
+    "분석 기준",
+    "총정리",
+    "완벽 가이드",
+    "메타 분석",
+    "스펙 분석",
+    "에서 갈린다",
+)
+
+# 플레이 메모가 없을 때 금지되는 1인칭 체험 표현
+# (WRITING_PROMPT 3절, EDITING_PROMPT 절대 건드리지 않는 것).
+FIRST_PERSON_PATTERNS = (
+    r"직접\s*플레이",
+    r"플레이해\s*보니",
+    r"플레이해\s*봤",
+    r"해\s*보니",
+    r"해\s*봤다",
+    r"내\s*PC에서는",
+    r"제\s*PC에서는",
+    r"내가\s*(직접\s*)?플레이",
+    r"저는\s*(직접\s*)?플레이",
+    r"필자가\s*(직접\s*)?플레이",
+    r"플레이하면서\s*(느꼈|확인했|겪었)",
+)
+
+# 에디터 의견 표지 합계 3회 초과 금지 (WRITING_PROMPT 6절).
+OPINION_MARKERS = ("라고 느꼈다", "라고 본다", "로 보인다")
+MAX_OPINION_MARKERS = 3
+
+# 남아 있으면 발행 불가인 자리표시자.
+PLACEHOLDERS = (
+    "[이미지 필요",
+    "[이미지 확인 필요]",
+    "[사용 조건 확인 필요]",
+    "[내용 입력]",
+    "TODO",
+    "TBD",
+    "작성 중",
+    "lorem ipsum",
+)
+
+IMAGE_RE = re.compile(r"!\[([^\]]*)\]\((https?://[^)\s]+)\)")
+LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\((https?://[^)\s]+)\)")
+BARE_URL_RE = re.compile(r"https?://[^\s)\"'<>]+")
+HEADING_RE = re.compile(r"^#{1,6}\s+.*$", re.MULTILINE)
+TABLE_SEPARATOR_RE = re.compile(r"^\|?[\s:|-]+\|[\s:|-]*$", re.MULTILINE)
+
+
+@dataclass
+class Violation:
+    code: str
+    message: str
+    severity: str = "revise"  # revise(재작성) | block(발행 중단)
+
+
+@dataclass
+class GateResult:
+    violations: list[Violation] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    stats: dict = field(default_factory=dict)
+
+    @property
+    def ok(self) -> bool:
+        return not self.violations
+
+    def describe(self) -> str:
+        return "\n".join(f"- [{v.code}] {v.message}" for v in self.violations)
+
+
+def _strip_frontmatter(text: str) -> str:
+    if text.startswith("---"):
+        parts = text.split("---", 2)
+        if len(parts) == 3:
+            return parts[2]
+    return text
+
+
+def prose_text(body: str) -> str:
+    """분량 계산용 산문만 남긴다.
+
+    WRITING_PROMPT 리뷰 분량 규칙: 제목, 소제목, 스펙 카드, 사양표,
+    가격 표, 이미지 캡션·출처, 태그, 에디터 메모는 본문에 포함하지 않는다.
+    """
+    text = _strip_frontmatter(body or "")
+    lines: list[str] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("#"):  # 소제목
+            continue
+        if line.startswith("|"):  # 표
+            continue
+        if IMAGE_RE.search(line):  # 이미지 줄
+            continue
+        if "이미지 출처" in line or line.startswith(("출처:", "*출처", "이미지:")):
+            continue  # 캡션·출처 줄
+        if line.startswith("현재 한국 스토어 가격:"):  # 시스템 삽입 가격 줄
+            continue
+        if line.startswith((">", "---")):
+            continue
+        # 링크는 표시 문구만 남기고 URL 길이는 분량에서 뺀다.
+        line = LINK_RE.sub(lambda m: m.group(1), line)
+        line = BARE_URL_RE.sub("", line)
+        line = re.sub(r"[*_`]", "", line)
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def prose_chars(body: str) -> int:
+    """공백 포함 산문 글자수 (WRITING_PROMPT가 공백 포함 기준이다)."""
+    return len(prose_text(body))
+
+
+def _normalize_image_url(url: str) -> str:
+    """같은 장면의 크기·쿼리 변형을 중복으로 잡기 위한 정규화."""
+    parsed = urlparse(url)
+    path = re.sub(r"\.\d+x\d+(?=\.\w+$)", "", parsed.path)
+    path = re.sub(r"_(small|medium|large|thumb\w*|capsule\w*|header\w*)(?=\.\w+$)", "", path)
+    return f"{parsed.netloc.lower()}{path.lower()}"
+
+
+def _host(url: str) -> str:
+    return urlparse(url).netloc.lower()
+
+
+def extract_images(body: str) -> list[tuple[str, str]]:
+    return IMAGE_RE.findall(body or "")
+
+
+def extract_links(body: str) -> list[str]:
+    links = [url for _text, url in LINK_RE.findall(body or "")]
+    # 캡션 출처 표기처럼 맨 URL로 적힌 출처도 링크로 센다.
+    for url in BARE_URL_RE.findall(body or ""):
+        if url not in links and not IMAGE_RE.search(f"![]({url})"):
+            links.append(url.rstrip(".,"))
+    image_urls = {url for _alt, url in extract_images(body)}
+    return [url for url in links if url not in image_urls]
+
+
+def has_data_table(body: str) -> bool:
+    """숫자가 든 마크다운 표가 있는가 (표·지표 필수 규칙의 기계 판정).
+
+    표의 내용이 실제로 비교·지표인지는 기계로 판정할 수 없다.
+    여기서는 표 존재와 수치 포함 여부까지만 본다.
+    """
+    lines = (body or "").splitlines()
+    for i, line in enumerate(lines):
+        if TABLE_SEPARATOR_RE.match(line.strip()) and "-" in line:
+            rows = []
+            for follow in lines[i + 1 :]:
+                if follow.strip().startswith("|"):
+                    rows.append(follow)
+                else:
+                    break
+            if len(rows) >= 2 and any(re.search(r"\d", r) for r in rows):
+                return True
+    return False
+
+
+def validate_article(
+    *,
+    category: str,
+    title: str,
+    body: str,
+    description: str = "",
+    tags: list[str] | None = None,
+    cover_image: str | None = None,
+    play_memo: bool = False,
+    allowed_image_urls: set[str] | None = None,
+    allowed_source_urls: set[str] | None = None,
+    rumor: dict | None = None,
+) -> GateResult:
+    """기사 한 편을 검사한다.
+
+    allowed_image_urls / allowed_source_urls를 주면 후보·원자료에 없는
+    URL(모델이 지어낸 링크)을 차단한다. 주지 않으면 그 검사는 건너뛰고
+    경고로 남긴다. 캡션-이미지 일치, 분석 독창성, 번역 복사 여부는
+    기계 판정 불가라 검사하지 않는다.
+    """
+    result = GateResult()
+    v = result.violations
+    body = body or ""
+    title = title or ""
+
+    if category not in CATEGORIES:
+        v.append(Violation("category", f"카테고리가 {CATEGORIES} 중 하나가 아닙니다: {category!r}"))
+        category = "게임 소식"
+
+    # --- 분량 ---
+    chars = prose_chars(body)
+    result.stats["prose_chars"] = chars
+    low, high = BODY_CHARS[category]
+    if chars < low:
+        v.append(Violation("body_too_short", f"{category} 본문 산문이 {chars}자로 최소 {low}자에 못 미칩니다. 표·캡션·소제목은 분량에 넣지 않습니다."))
+    if high is not None and chars > high:
+        v.append(Violation("body_too_long", f"{category} 본문 산문이 {chars}자로 상한 {high}자를 넘습니다."))
+
+    # --- 구조 ---
+    headings = HEADING_RE.findall(body)
+    result.stats["headings"] = len(headings)
+    if len(headings) < MIN_HEADINGS[category]:
+        v.append(Violation("headings", f"소제목이 {len(headings)}개로 {category} 최소 {MIN_HEADINGS[category]}개에 못 미칩니다."))
+    if category == "게임 리뷰" and "구매 가이드 및 종합 평가" not in body:
+        v.append(Violation("review_section", "리뷰에 [구매 가이드 및 종합 평가] 통합 섹션이 없습니다. 추천 플레이어 유형과 종합 평가를 따로 나누지 않습니다."))
+    if not has_data_table(body):
+        v.append(Violation("data_table", "수치가 든 비교표·지표표가 없습니다. 원자료에 없는 수치는 지어내지 말고, 있는 수치로 표를 만들거나 자료 부족을 명시해야 합니다."))
+
+    # --- 금지 표현·제목 틀·자리표시자 ---
+    for phrase in FORBIDDEN_PHRASES:
+        if phrase in body or phrase in title:
+            v.append(Violation("forbidden_phrase", f"금지 표현이 남아 있습니다: {phrase!r}"))
+    for pattern in FORBIDDEN_TITLE_PATTERNS:
+        if pattern in title:
+            v.append(Violation("forbidden_title", f"제목 금지 틀이 남아 있습니다: {pattern!r}"))
+    for placeholder in PLACEHOLDERS:
+        if placeholder in body:
+            v.append(Violation("placeholder", f"자리표시자가 남아 있습니다: {placeholder!r}", "block"))
+
+    # --- 1인칭 체험 (플레이 메모 없을 때) ---
+    if not play_memo:
+        for pattern in FIRST_PERSON_PATTERNS:
+            match = re.search(pattern, body)
+            if match:
+                v.append(Violation("first_person", f"플레이 메모가 없는데 1인칭 체험 표현이 있습니다: {match.group(0)!r}. '플레이어는 ~한다' 시점으로 바꿉니다.", "block"))
+                break
+    opinion_count = sum(body.count(marker) for marker in OPINION_MARKERS)
+    if opinion_count > MAX_OPINION_MARKERS:
+        v.append(Violation("opinion_markers", f"에디터 의견 표지(~라고 느꼈다/~라고 본다/~로 보인다)가 {opinion_count}회로 상한 {MAX_OPINION_MARKERS}회를 넘습니다."))
+
+    # --- 이미지 ---
+    images = extract_images(body)
+    result.stats["images"] = len(images)
+    if len(images) < MIN_IMAGES[category]:
+        v.append(Violation("image_count", f"본문 이미지가 {len(images)}장으로 {category} 최소 {MIN_IMAGES[category]}장에 못 미칩니다. 후보에 없는 이미지를 지어내지 않습니다."))
+    lines = body.splitlines()
+    seen: dict[str, str] = {}
+    hosts: dict[str, int] = {}
+    for alt, url in images:
+        if len(alt.strip()) < 8:
+            v.append(Violation("image_alt", f"이미지 alt가 비었거나 너무 짧습니다: {url}"))
+        normalized = _normalize_image_url(url)
+        if normalized in seen:
+            v.append(Violation("image_duplicate", f"같은 이미지(크기·쿼리 변형 포함)가 중복됩니다: {url}", "block"))
+        seen[normalized] = url
+        if cover_image and _normalize_image_url(cover_image) == normalized:
+            v.append(Violation("image_cover_duplicate", "대표 이미지(커버)와 같은 이미지를 본문에 다시 썼습니다.", "block"))
+        hosts[_host(url)] = hosts.get(_host(url), 0) + 1
+        if allowed_image_urls is not None and url not in allowed_image_urls:
+            v.append(Violation("image_not_in_candidates", f"제공된 이미지 후보에 없는 URL입니다(지어낸 링크 차단): {url}", "block"))
+        # 캡션·출처: 이미지 줄 다음 두 줄 안에 '출처' 표기가 있어야 한다.
+        idx = next((i for i, line in enumerate(lines) if url in line), None)
+        following = "\n".join(lines[idx + 1 : idx + 3]) if idx is not None else ""
+        if "출처" not in following:
+            v.append(Violation("image_caption_source", f"이미지 바로 아래 캡션·출처 표기가 없습니다: {url}"))
+    if images:
+        top_host, top_count = max(hosts.items(), key=lambda kv: kv[1])
+        result.stats["image_hosts"] = hosts
+        if len(images) >= 4 and top_count / len(images) > MAX_SINGLE_HOST_SHARE:
+            v.append(Violation("image_single_source", f"이미지 {len(images)}장 중 {top_count}장이 한 출처({top_host})입니다. 스팀 공식만 반복하지 말고 개발사·퍼블리셔·대회·공식 SNS 등 다른 공식 출처를 섞습니다."))
+    if allowed_image_urls is None:
+        result.warnings.append("이미지 후보 목록이 없어 지어낸 이미지 URL 검사를 건너뛰었습니다.")
+
+    # --- 출처 링크 ---
+    links = extract_links(body)
+    result.stats["source_links"] = len(links)
+    if not links:
+        v.append(Violation("source_link", "본문에 원본 출처 링크가 없습니다. 실제로 확인한 원본 링크만 넣고, 없으면 출처 표기를 삭제합니다."))
+    if allowed_source_urls is not None:
+        for url in links:
+            if url not in allowed_source_urls:
+                v.append(Violation("source_not_in_candidates", f"원자료에 없는 출처 링크입니다(지어낸 링크 차단): {url}", "block"))
+        allowed_hosts = {_host(u) for u in allowed_source_urls}
+        cited_hosts = {_host(u) for u in links}
+        if len(allowed_hosts) >= 2 and len(cited_hosts & allowed_hosts) < 2:
+            v.append(Violation("cross_source", "교차 확인할 수 있는 독립 출처가 둘 이상 제공됐는데 본문이 한 출처만 인용합니다. 같은 원문 재인용은 독립 출처로 세지 않습니다."))
+    else:
+        result.warnings.append("원자료 링크 목록이 없어 지어낸 출처 링크 검사를 건너뛰었습니다.")
+
+    # --- 메타·태그 ---
+    if description and not (30 <= len(description) <= 160):
+        result.warnings.append(f"메타 설명이 {len(description)}자입니다(기준 80자 안팎).")
+    if tags is not None and not (3 <= len(tags) <= 6):
+        v.append(Violation("tags", f"태그가 {len(tags)}개로 기준 3~6개를 벗어납니다."))
+
+    # --- 유출 검증 전용 (RUMOR_PROMPT) ---
+    if category == "유출 검증":
+        rumor = rumor or {}
+        for field_name in ("evidence_level", "verification_status", "credibility_score", "leaker_name", "claim_summary"):
+            if rumor.get(field_name) in (None, ""):
+                v.append(Violation("rumor_field", f"유출 검증 필수 필드가 없습니다: {field_name}", "block"))
+        if not any(word in title for word in ("루머", "유출", "미확인")):
+            v.append(Violation("rumor_title", "유출 검증 제목에 루머·유출·미확인 중 하나가 없습니다. 확정 사실처럼 읽히는 제목을 쓰지 않습니다.", "block"))
+        score = rumor.get("credibility_score")
+        level = rumor.get("evidence_level")
+        if isinstance(score, (int, float)) and level in ("evidence", "reviewing", "low"):
+            # RUMOR_PROMPT 점수 밴드: 80 이상 물증 확보, 45~79 검증 중, 44 이하 신빙성 낮음.
+            expected = "evidence" if score >= 80 else "reviewing" if score >= 45 else "low"
+            if level != expected:
+                v.append(Violation("rumor_score_band", f"credibility_score {score}는 {expected} 밴드인데 evidence_level이 {level}입니다."))
+
+    return result

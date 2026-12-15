@@ -1,0 +1,48 @@
+"""편집 문서와 코드 프롬프트·게이트 상수의 동기화를 검사한다.
+
+docs/ 문서가 원본이다. Pages Functions는 런타임에 문서를 읽을 수 없어
+_definitions.ts에 규칙을 옮겨 적으므로, 핵심 문구가 문서와 코드 양쪽에
+있는지 기계로 확인한다. 규칙을 바꿀 때 한쪽만 고치면 여기서 실패한다.
+
+실행: python scripts/check_prompt_sync.py
+"""
+
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+# (문서 파일, 코드 파일들, 양쪽에 있어야 하는 핵심 문구)
+CHECKS = [
+    ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "최상위"),
+    ("docs/WRITING_PROMPT.md", ["scripts/post_rules.py", "functions/api/admin/_post-rules.ts"], "3,000"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "구매 가이드 및 종합 평가"),
+    ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "분석 설계"),
+    ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "교차 출처"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "교차 출처"),
+    ("docs/EDITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "플레이 메모"),
+    ("docs/RUMOR_PROMPT.md", ["scripts/post_rules.py", "functions/api/admin/_post-rules.ts"], "credibility_score"),
+    ("docs/WRITING_PROMPT.md", ["scripts/post_rules.py", "functions/api/admin/_post-rules.ts"], "결론적으로"),
+]
+
+failed = []
+for doc, code_files, phrase in CHECKS:
+    doc_text = (ROOT / doc).read_text(encoding="utf-8")
+    if phrase not in doc_text:
+        failed.append(f"{doc}에 핵심 문구가 없습니다: {phrase}")
+    for code_file in code_files:
+        if phrase not in (ROOT / code_file).read_text(encoding="utf-8"):
+            failed.append(f"{code_file}에 문서 핵심 문구가 반영되지 않았습니다: {phrase} ({doc})")
+
+# 수집기가 문서를 실제로 읽는지, 조용히 삼키는 except가 없는지 확인한다.
+fetch = (ROOT / "scripts/fetch_and_parse.py").read_text(encoding="utf-8")
+for doc in ("EDITORIAL_GUIDELINES.md", "WRITING_PROMPT.md", "EDITING_PROMPT.md", "RUMOR_PROMPT.md"):
+    if f'load_editorial_doc("{doc}")' not in fetch:
+        failed.append(f"fetch_and_parse.py가 {doc}를 읽지 않습니다.")
+if "pathlib.Path(\"docs/" in fetch:
+    failed.append("fetch_and_parse.py에 상대 경로 문서 읽기가 남아 있습니다.")
+
+if failed:
+    print("\n".join(failed))
+    sys.exit(1)
+print("프롬프트 동기화 검사 통과")

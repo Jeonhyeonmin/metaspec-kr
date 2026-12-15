@@ -1,8 +1,8 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
-<AdminLayout title="Dashboard" active="dashboard">
-<div class="admin-head"><div><h1>Dashboard</h1><p>후보 수집부터 검수·발행까지 편집 파이프라인 현황</p></div><div class="row"><a class="btn" href="/admin/candidates/">후보 보기</a><a class="btn primary" href="/admin/articles/">기사 관리</a></div></div>
+<AdminLayout title="대시보드" active="dashboard">
+<div class="admin-head"><div><h1>대시보드</h1><p>후보 수집부터 검수·발행까지 편집 파이프라인 현황</p></div><div class="row"><a class="btn" href="/admin/candidates/">후보 보기</a><a class="btn primary" href="/admin/articles/">기사 관리</a></div></div>
 <div id="dash"><p class="empty">불러오는 중…</p></div>
 <script is:inline>
 const A = window.MSAdmin;
@@ -10,7 +10,7 @@ const sum = (obj) => Object.values(obj || {}).reduce((a, b) => a + Number(b || 0
 const stat = (num, label) => "<div class=\"card\"><div class=\"stat-num\">" + num + "</div><div class=\"stat-label\">" + label + "</div></div>";
 const candidateItem = (c) => "<div class=\"list-item\"><a href=\"/admin/candidates/?q=" + encodeURIComponent(c.title) + "\">" + A.esc(c.title) + "</a> " + A.badge(c.status) + "<div class=\"meta\">" + A.esc(c.source_name || "출처 미상") + " · 우선순위 " + A.esc(c.priority) + " · " + A.fmtDate(c.discovered_at) + "</div></div>";
 const articleItem = (a) => "<div class=\"list-item\"><a href=\"/admin/article/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + "<div class=\"meta\">" + A.esc(a.category || "미분류") + " · " + A.fmtDate(a.updated_at) + " · <a href=\"/admin/review/?id=" + a.id + "\">검수</a></div></div>";
-const runItem = (r) => "<div class=\"list-item\"><strong>" + A.esc(r.agent_name) + "</strong> " + A.badge(r.status) + "<div class=\"meta\">" + A.esc(r.run_type || "") + " · " + A.esc(r.model || "-") + " · 프롬프트 " + A.esc(r.prompt_version || "-") + " · " + A.fmtDate(r.started_at) + (r.error_message ? " · " + A.esc(r.error_message) : "") + "</div></div>";
+const runItem = (r) => "<div class=\"list-item\"><strong>" + A.esc(A.label(r.agent_name)) + "</strong> " + A.badge(r.status) + "<div class=\"meta\">" + A.esc(r.run_type ? A.label(r.run_type) : "") + " · " + A.esc(r.model || "-") + " · 프롬프트 " + A.esc(r.prompt_version || "-") + " · " + A.fmtDate(r.started_at) + (r.error_message ? " · " + A.esc(r.error_message) : "") + "</div></div>";
 A.ready.then(async () => {
   const el = document.getElementById("dash");
   try {
