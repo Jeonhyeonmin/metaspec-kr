@@ -20,7 +20,7 @@ async function load() {
   try {
     const d = await A.api("/api/admin/candidates?" + qs);
     if (!d.candidates.length) { el.innerHTML = "<section class=\"card\"><p class=\"empty\">후보가 없습니다.</p></section>"; return; }
-    el.innerHTML = "<section class=\"card\"><div class=\"list\">" + d.candidates.map((c) =>
+    el.innerHTML = (d.translation && d.translation.error ? "<section class=\"card\" style=\"margin-bottom:14px\"><p class=\"empty\">한국어 번역 실패: " + A.esc(d.translation.error) + "</p></section>" : "") + "<section class=\"card\"><div class=\"list\">" + d.candidates.map((c) =>
       "<div class=\"list-item\"><a href=\"" + A.esc(c.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(c.title_ko || c.title) + "</a> " + A.badge(c.status) +
       (c.title_ko && c.title_ko !== c.title ? "<div class=\"meta\">원문: " + A.esc(c.title) + "</div>" : "") +
       "<div class=\"meta\">" + A.esc(c.source_name || "출처 미상") + " · " + A.esc(c.category || "미분류") + " · 우선순위 " + A.esc(c.effective_priority ?? c.priority) + " · " + A.fmtDate(c.discovered_at) + " · " + (c.single_source ? "단일 출처(우선순위 낮춤)" : "교차 출처 " + A.esc(c.cross_source_count) + "곳") + "</div>" +

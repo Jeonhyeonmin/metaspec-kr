@@ -23,7 +23,6 @@ export async function onRequestGet(context: any) {
     await ensureCandidateColumns(db);
     const rows = await db.prepare("SELECT c.*, s.name AS source_name, s.reliability_score, a.id AS article_id FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id LEFT JOIN articles a ON a.candidate_id = c.id" + clause + " ORDER BY c.priority DESC, c.discovered_at DESC LIMIT ? OFFSET ?").bind(...binds, limit, offset).all();
     const candidates = rows.results || [];
-    await translateCandidates(db, context.env, candidates).catch(() => {});
     const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
     const pool = poolRows.results || [];
     for (const c of candidates) {
@@ -33,7 +32,9 @@ export async function onRequestGet(context: any) {
       c.single_source = c.cross_source_count <= 1;
     }
     candidates.sort((a: any, b: any) => b.effective_priority - a.effective_priority || String(b.discovered_at).localeCompare(String(a.discovered_at)));
-    return json({ ok: true, total: total?.count || 0, candidates });
+    /* 화면 맨 위부터 번역되도록 정렬한 뒤 번역한다. */
+    const translation = await translateCandidates(db, context.env, candidates);
+    return json({ ok: true, total: total?.count || 0, candidates, translation });
   } catch (error) { return serverError(error); }
 }
 

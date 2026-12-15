@@ -45,30 +45,74 @@ export function effectivePriority(candidate: any, crossCount: number): number {
   return Math.min(95, Math.max(base, 55 + (crossCount - 1) * 12));
 }
 
-async function geminiJson(env: any, prompt: string): Promise<any> {
-  if (!env?.GEMINI_API_KEY) return null;
-  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.2, responseMimeType: "application/json" },
-    }),
-  });
-  if (!response.ok) return null;
-  const data: any = await response.json().catch(() => null);
-  const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
-  try { return JSON.parse(text); } catch { return null; }
+const TRANSLATION_SCHEMA = {
+  type: "ARRAY",
+  items: {
+    type: "OBJECT",
+    properties: {
+      id: { type: "INTEGER" },
+      title_ko: { type: "STRING" },
+      summary_ko: { type: "STRING" },
+      analysis_angle: { type: "STRING" },
+    },
+    required: ["id", "title_ko", "summary_ko", "analysis_angle"],
+  },
+};
+
+/* 실패를 조용히 삼키지 않는다. 429/503은 재시도하고, 기본 모델이
+   실패하면 대체 모델로 한 번 더 시도하며, 마지막 오류를 돌려준다. */
+async function geminiJson(env: any, prompt: string): Promise<{ value: any; error: string | null }> {
+  if (!env?.GEMINI_API_KEY) return { value: null, error: "GEMINI_API_KEY 환경변수가 없습니다." };
+  const models = [env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash"];
+  let lastError = "Gemini 호출 실패";
+  for (const model of [...new Set(models)]) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: TRANSLATION_SCHEMA, maxOutputTokens: 8192 },
+          }),
+        });
+        const data: any = await response.json().catch(() => null);
+        if (!response.ok) {
+          lastError = "Gemini API 오류 " + response.status + " (" + model + "): " + (data?.error?.message || "unknown");
+          if ((response.status === 429 || response.status === 503) && attempt < 2) { await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); continue; }
+          break;
+        }
+        const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
+        try {
+          const parsed = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+          return { value: Array.isArray(parsed) ? parsed : parsed?.items || null, error: null };
+        } catch { lastError = "Gemini 출력이 JSON 배열이 아닙니다 (" + model + ")."; break; }
+      } catch (e: any) { lastError = "Gemini 호출 예외 (" + model + "): " + (e?.message || e); break; }
+    }
+  }
+  return { value: null, error: lastError };
 }
 
-/* 미번역 후보를 한 번에 번역해 저장한다. 실패하면 원문을 그대로 둔다. */
-export async function translateCandidates(db: any, env: any, rows: any[], max = 12): Promise<void> {
+/* 미번역 후보를 3건씩 나눠 번역해 저장한다. 한 번에 많이 넣으면 출력이
+   잘려 JSON 파싱이 실패하므로 작은 배치가 핵심이다. */
+export async function translateCandidates(db: any, env: any, rows: any[], max = 15): Promise<{ attempted: number; translated: number; error: string | null }> {
   const pending = rows.filter((r) => !r.title_ko && !hasHangul(r.title)).slice(0, max);
   const missingAngle = rows.filter((r) => r.title_ko && !r.analysis_angle).slice(0, Math.max(0, max - pending.length));
   const targets = [...pending, ...missingAngle];
-  if (!targets.length) return;
-  const input = targets.map((r) => ({ id: r.id, title: r.title, summary: String(r.summary || "").slice(0, 600), source: r.source_name || null }));
+  if (!targets.length) return { attempted: 0, translated: 0, error: null };
+  let translated = 0;
+  let error: string | null = null;
+  for (let i = 0; i < targets.length; i += 3) {
+    const batch = targets.slice(i, i + 3);
+    const result = await translateBatch(db, env, batch);
+    translated += result.translated;
+    if (result.error) error = result.error;
+  }
+  return { attempted: targets.length, translated, error: translated ? null : error };
+}
+
+async function translateBatch(db: any, env: any, targets: any[]): Promise<{ translated: number; error: string | null }> {
+  const input = targets.map((r) => ({ id: Number(r.id), title: r.title, summary: String(r.summary || "").slice(0, 600), source: r.source_name || null }));
   const prompt = [
     "너는 게임 데이터 분석 웹진 메타스펙의 편집자다. 아래 해외 기사 후보들을 한국어로 옮기고 분석 각도를 붙여라.",
     "규칙: title_ko는 원문 제목을 자연스러운 한국어로 번역하되 게임명·고유명사는 원어 표기를 유지한다. summary_ko는 요약을 2문장 이내 한국어로 옮긴다(요약이 없으면 제목에서 확인되는 사실만).",
@@ -76,15 +120,18 @@ export async function translateCandidates(db: any, env: any, rows: any[], max = 
     'JSON 배열만 출력하라: [{"id":숫자,"title_ko":"...","summary_ko":"...","analysis_angle":"..."}]',
     JSON.stringify(input),
   ].join("\n");
-  const parsed = await geminiJson(env, prompt).catch(() => null);
-  if (!Array.isArray(parsed)) return;
+  const { value: parsed, error } = await geminiJson(env, prompt);
+  if (!Array.isArray(parsed)) return { translated: 0, error };
+  let translated = 0;
   for (const item of parsed) {
-    const row = targets.find((r) => r.id === Number(item?.id));
-    if (!row || !item.title_ko) continue;
+    const row = targets.find((r) => Number(r.id) === Number(item?.id));
+    if (!row || !item.title_ko || !hasHangul(item.title_ko)) continue;
     row.title_ko = String(item.title_ko).slice(0, 300);
     row.summary_ko = item.summary_ko ? String(item.summary_ko).slice(0, 1000) : row.summary_ko;
     row.analysis_angle = item.analysis_angle ? String(item.analysis_angle).slice(0, 1200) : row.analysis_angle;
     await db.prepare("UPDATE article_candidates SET title_ko = ?, summary_ko = ?, analysis_angle = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-      .bind(row.title_ko, row.summary_ko || null, row.analysis_angle || null, row.id).run().catch(() => {});
+      .bind(row.title_ko, row.summary_ko || null, row.analysis_angle || null, row.id).run();
+    translated += 1;
   }
+  return { translated, error: translated ? null : error || "번역 결과가 비어 있습니다." };
 }
