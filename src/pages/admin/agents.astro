@@ -7,6 +7,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <script is:inline>
 const A = window.MSAdmin;
 let agents = [];
+function simpleReason(r) {
+  if (r.status === "succeeded") return "정상 완료";
+  if (r.status === "running") return "실행 중";
+  const e = String(r.error_message || "");
+  if (/429|quota|rate/i.test(e)) return "AI 사용량 한도 초과로 실패";
+  if (/timeout|timed out|524/i.test(e)) return "응답 시간 초과로 실패";
+  if (/GEMINI_API_KEY|api key|unauthorized|401|403/i.test(e)) return "AI 키·권한 문제로 실패";
+  if (/json|schema|parse/i.test(e)) return "결과 형식 오류로 실패";
+  if (/fetch|network|econn|503|500/i.test(e)) return "외부 서비스 연결 문제로 실패";
+  return r.status === "failed" ? "실패 — 눌러서 원인 확인" : "";
+}
 async function load() {
   const el = document.getElementById("agents");
   try {
@@ -24,7 +35,7 @@ async function load() {
       "<label class=\"check\"><input type=\"checkbox\" id=\"dry\" /> 미리 실행(dry-run) — DB에 기록하지 않음</label>" +
       "<div class=\"row\" style=\"margin-top:12px\"><button class=\"btn primary\" id=\"run-one\" type=\"button\">개별 실행</button><button class=\"btn\" id=\"run-pipeline\" type=\"button\">전체 파이프라인 실행</button></div>" +
       "<h2 style=\"margin-top:20px\">결과</h2><pre id=\"result\" class=\"prose\" style=\"font-size:12px;overflow:auto\">아직 실행하지 않았습니다.</pre></section>" +
-      "<div class=\"grid\"><section class=\"card\"><h2>최근 실행</h2><p class=\"meta\">항목을 누르면 정확한 로그를 볼 수 있습니다.</p><div class=\"list\">" + (d.runs.map((r) => "<details class=\"list-item\"><summary style=\"cursor:pointer\"><strong>" + A.esc(A.label(r.agent_name)) + "</strong> " + A.badge(r.status) + " <span class=\"meta\">" + A.fmtDate(r.started_at) + "</span></summary><div class=\"meta\" style=\"margin-top:8px;line-height:1.7\">실행 방식: " + A.esc(A.label(r.run_type)) + "<br>모델: " + A.esc(r.model || "-") + "<br>프롬프트 버전: " + A.esc(r.prompt_version || "-") + (r.finished_at ? "<br>종료: " + A.fmtDate(r.finished_at) : "") + (r.error_message ? "<br>오류: " + A.esc(r.error_message) : "") + "</div></details>").join("") || "<p class=\"empty\">실행 기록이 없습니다.</p>") + "</div></section>" +
+      "<div class=\"grid\"><section class=\"card\"><h2>최근 실행</h2><p class=\"meta\">항목을 누르면 정확한 로그를 볼 수 있습니다.</p><div class=\"list\">" + (d.runs.map((r) => "<details class=\"list-item\"><summary style=\"cursor:pointer\"><strong>" + A.esc(A.label(r.agent_name)) + "</strong> " + A.badge(r.status) + " <span class=\"meta\">" + A.fmtDate(r.started_at) + " · " + A.esc(simpleReason(r)) + "</span></summary><div class=\"meta\" style=\"margin-top:8px;line-height:1.7\">실행 방식: " + A.esc(A.label(r.run_type)) + "<br>모델: " + A.esc(r.model || "-") + "<br>프롬프트 버전: " + A.esc(r.prompt_version || "-") + (r.finished_at ? "<br>종료: " + A.fmtDate(r.finished_at) : "") + (r.error_message ? "<br>오류: " + A.esc(r.error_message) : "") + "</div></details>").join("") || "<p class=\"empty\">실행 기록이 없습니다.</p>") + "</div></section>" +
       "<section class=\"card\"><details><summary style=\"cursor:pointer\"><strong>에이전트 상세 정보</strong></summary><div class=\"list\" style=\"margin-top:10px\">" + agents.map((a) => "<div class=\"list-item\"><strong>" + a.label + "</strong><div class=\"meta\">" + A.esc(a.description) + "</div><details><summary class=\"meta\">프롬프트 " + A.esc(a.promptVersion) + " · 스키마 " + A.esc(a.schemaVersion) + "</summary><pre style=\"font-size:11px;overflow:auto\">" + A.esc(JSON.stringify(a.outputSchema, null, 2)) + "</pre></details></div>").join("") + "</div>" +
       "<h2 style=\"margin-top:16px\">프롬프트 버전 기록</h2><div class=\"list\">" + (d.promptVersions.map((v) => "<div class=\"list-item\">" + A.esc(A.label(v.agent_name)) + " <span class=\"meta\">" + A.fmtDate(v.created_at) + "</span><div class=\"meta\">" + A.esc(v.prompt_version) + " · " + A.esc(v.schema_version) + " · " + A.esc(String(v.prompt_hash).slice(0, 12)) + "</div></div>").join("") || "<p class=\"empty\">아직 기록이 없습니다. 첫 실행 시 기록됩니다.</p>") + "</div></details></section></div></div>";
     const select = document.getElementById("agent");
