@@ -14,6 +14,13 @@ function parseIds(value: unknown): number[] {
   return [...new Set(ids)].slice(0, 1000);
 }
 const placeholders = (ids: number[]) => ids.map(() => "?").join(",");
+// D1은 쿼리당 바인딩 파라미터 상한(100)이 있어 전체 삭제처럼 id가 많으면
+// 한 번에 IN (...)에 넣을 때 서버 오류가 난다. 50개씩 나눠 실행한다.
+function chunks(ids: number[], size = 50): number[][] {
+  const out: number[][] = [];
+  for (let i = 0; i < ids.length; i += size) out.push(ids.slice(i, i + size));
+  return out;
+}
 
 async function resolveIds(db: any, table: string, body: any): Promise<number[] | Response> {
   if (body?.all === true) {
@@ -27,17 +34,24 @@ async function resolveIds(db: any, table: string, body: any): Promise<number[] |
 
 async function deleteCandidates(db: any, ids: number[]) {
   if (!ids.length) return 0;
-  const ph = placeholders(ids);
-  await db.batch([
-    db.prepare("UPDATE articles SET candidate_id = NULL WHERE candidate_id IN (" + ph + ")").bind(...ids),
-    db.prepare("DELETE FROM editorial_reviews WHERE candidate_id IN (" + ph + ")").bind(...ids),
-    db.prepare("DELETE FROM article_candidates WHERE id IN (" + ph + ")").bind(...ids),
-  ]);
+  for (const part of chunks(ids)) {
+    const ph = placeholders(part);
+    await db.batch([
+      db.prepare("UPDATE articles SET candidate_id = NULL WHERE candidate_id IN (" + ph + ")").bind(...part),
+      db.prepare("DELETE FROM editorial_reviews WHERE candidate_id IN (" + ph + ")").bind(...part),
+      db.prepare("DELETE FROM article_candidates WHERE id IN (" + ph + ")").bind(...part),
+    ]);
+  }
   return ids.length;
 }
 
 async function deleteArticles(db: any, ids: number[]) {
   if (!ids.length) return 0;
+  for (const part of chunks(ids)) await deleteArticleChunk(db, part);
+  return ids.length;
+}
+
+async function deleteArticleChunk(db: any, ids: number[]) {
   const ph = placeholders(ids);
   const stmts = [
     "DELETE FROM claim_evidence WHERE claim_id IN (SELECT id FROM claims WHERE article_id IN (" + ph + "))",
@@ -91,8 +105,12 @@ export async function onRequestPost(context: any) {
       }
       if (!sets.length) return fail(400, "nothing_to_update", "변경할 항목이 없습니다.");
       sets.push("updated_at = CURRENT_TIMESTAMP");
-      const r = await db.prepare("UPDATE article_candidates SET " + sets.join(", ") + " WHERE id IN (" + placeholders(ids) + ")").bind(...binds, ...ids).run();
-      return json({ ok: true, updated: r.meta?.changes ?? ids.length });
+      let updated = 0;
+      for (const part of chunks(ids)) {
+        const r = await db.prepare("UPDATE article_candidates SET " + sets.join(", ") + " WHERE id IN (" + placeholders(part) + ")").bind(...binds, ...part).run();
+        updated += r.meta?.changes ?? part.length;
+      }
+      return json({ ok: true, updated });
     }
 
     if (action === "articles_delete" || action === "articles_update") {
@@ -104,8 +122,12 @@ export async function onRequestPost(context: any) {
       }
       if (!ARTICLE_STATUSES.includes(body?.status)) return fail(400, "invalid_status", "허용되지 않은 기사 상태입니다.");
       const extra = body.status === "published" ? ", published_at = COALESCE(published_at, CURRENT_TIMESTAMP)" : "";
-      const r = await db.prepare("UPDATE articles SET status = ?" + extra + ", updated_at = CURRENT_TIMESTAMP WHERE id IN (" + placeholders(ids) + ")").bind(body.status, ...ids).run();
-      return json({ ok: true, updated: r.meta?.changes ?? ids.length });
+      let updated = 0;
+      for (const part of chunks(ids)) {
+        const r = await db.prepare("UPDATE articles SET status = ?" + extra + ", updated_at = CURRENT_TIMESTAMP WHERE id IN (" + placeholders(part) + ")").bind(body.status, ...part).run();
+        updated += r.meta?.changes ?? part.length;
+      }
+      return json({ ok: true, updated });
     }
 
     if (action === "cleanup") {
