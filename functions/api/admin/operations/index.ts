@@ -49,8 +49,8 @@ export async function onRequestPost(context: any) {
       /* 수집 시점에 신규 후보를 한국어로 번역해 저장한다. */
       try {
         await ensureCandidateColumns(db);
-        const rows = await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id WHERE c.title_ko IS NULL ORDER BY c.priority DESC, c.discovered_at DESC LIMIT 15").all();
-        result.translation = await translateCandidates(db, context.env, rows.results || []);
+        const rows = await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id WHERE c.title_ko IS NULL ORDER BY c.priority DESC, c.discovered_at DESC LIMIT 1").all();
+        result.translation = await translateCandidates(db, context.env, rows.results || [], 1);
       } catch (e: any) { result.translation = { attempted: 0, translated: 0, error: String(e?.message || e) }; }
       return json({ ok: true, result });
     }

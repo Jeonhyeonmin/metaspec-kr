@@ -66,20 +66,21 @@ async function geminiJson(env: any, prompt: string): Promise<{ value: any; error
   const models = [env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash"];
   let lastError = "Gemini 호출 실패";
   for (const model of [...new Set(models)]) {
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 1; attempt++) {
       try {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          signal: AbortSignal.timeout(20000),
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: TRANSLATION_SCHEMA, maxOutputTokens: 8192 },
+            generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: TRANSLATION_SCHEMA, maxOutputTokens: 1024 },
           }),
         });
         const data: any = await response.json().catch(() => null);
         if (!response.ok) {
           lastError = "Gemini API 오류 " + response.status + " (" + model + "): " + (data?.error?.message || "unknown");
-          if ((response.status === 429 || response.status === 503) && attempt < 2) { await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); continue; }
+          
           break;
         }
         const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
@@ -95,7 +96,7 @@ async function geminiJson(env: any, prompt: string): Promise<{ value: any; error
 
 /* 미번역 후보를 3건씩 나눠 번역해 저장한다. 한 번에 많이 넣으면 출력이
    잘려 JSON 파싱이 실패하므로 작은 배치가 핵심이다. */
-export async function translateCandidates(db: any, env: any, rows: any[], max = 15): Promise<{ attempted: number; translated: number; error: string | null }> {
+export async function translateCandidates(db: any, env: any, rows: any[], max = 1): Promise<{ attempted: number; translated: number; error: string | null }> {
   const pending = rows.filter((r) => !r.title_ko && !hasHangul(r.title)).slice(0, max);
   const missingAngle = rows.filter((r) => r.title_ko && !r.analysis_angle).slice(0, Math.max(0, max - pending.length));
   const targets = [...pending, ...missingAngle];
@@ -103,13 +104,9 @@ export async function translateCandidates(db: any, env: any, rows: any[], max = 
   let translated = 0;
   let error: string | null = null;
   /* 맨 위 후보는 단건으로 먼저 번역하고, 실패하면 엄격한 프롬프트로 재시도한다. */
-  const first = await translateBatch(db, env, [targets[0]]);
+  const first = await translateBatch(db, env, [targets[0]], true);
   translated += first.translated;
-  if (!first.translated) {
-    const retry = await translateBatch(db, env, [targets[0]], true);
-    translated += retry.translated;
-    if (!retry.translated) error = retry.error || first.error;
-  }
+  if (!first.translated) error = first.error;
   for (let i = 1; i < targets.length; i += 3) {
     const batch = targets.slice(i, i + 3);
     const result = await translateBatch(db, env, batch);

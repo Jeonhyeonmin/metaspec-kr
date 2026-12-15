@@ -7,7 +7,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <input id="q" type="search" placeholder="제목·요약·주제 검색" />
 <select id="status"><option value="">전체 상태</option><option value="discovered">신규</option><option value="reviewing">검토 중</option><option value="approved">승인됨</option><option value="rejected">반려됨</option><option value="drafted">초안 작성됨</option><option value="published">발행됨</option><option value="archived">보관됨</option></select>
 <button class="btn" id="search-btn" type="button">검색</button>
-<button class="btn primary" id="translate-btn" type="button">한국어 번역 실행</button>
+<button class="btn primary" id="translate-btn" type="button">맨 위 후보 번역</button>
 </div>
 <section class="card" style="margin-bottom:14px"><h2>후보 직접 추가</h2><form id="add-form" class="row"><input name="title" required placeholder="제목" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="url" required type="url" placeholder="https://원문 URL" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">추가</button></form></section>
 <div id="list"><p class="empty">불러오는 중…</p></div>
@@ -44,7 +44,7 @@ document.getElementById("translate-btn").addEventListener("click", async () => {
     A.toast(d.translation && d.translation.error ? "한국어 번역 실패: " + d.translation.error : "한국어 번역 " + (d.translation ? d.translation.translated : 0) + "건 완료");
     await load();
   } catch (err) { A.toast(err.message); }
-  btn.disabled = false; btn.textContent = "한국어 번역 실행";
+  btn.disabled = false; btn.textContent = "맨 위 후보 번역";
 });
 document.getElementById("status").addEventListener("change", load);
 document.getElementById("list").addEventListener("click", async (event) => {

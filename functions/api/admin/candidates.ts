@@ -32,9 +32,11 @@ export async function onRequestGet(context: any) {
       c.single_source = c.cross_source_count <= 1;
     }
     candidates.sort((a: any, b: any) => b.effective_priority - a.effective_priority || String(b.discovered_at).localeCompare(String(a.discovered_at)));
-    /* 화면 맨 위부터 번역되도록 정렬한 뒤 번역한다. */
-    const translation = await translateCandidates(db, context.env, candidates);
-    return json({ ok: true, total: total?.count || 0, candidates, translation });
+    /* 목록 응답을 막지 않는다. 맨 위 미번역 1건만 백그라운드로 번역해
+       다음 새로고침에 반영한다(동기 번역은 524 타임아웃 원인). */
+    const pending = candidates.filter((c: any) => !c.title_ko).length;
+    if (pending && context.waitUntil) context.waitUntil(translateCandidates(db, context.env, candidates, 1).catch(() => null));
+    return json({ ok: true, total: total?.count || 0, candidates, translation: { attempted: 0, translated: 0, pending, error: null } });
   } catch (error) { return serverError(error); }
 }
 
@@ -85,7 +87,7 @@ export async function onRequestPost(context: any) {
         c.effective_priority = effectivePriority(c, c.cross_source_count);
       }
       candidates.sort((a: any, b: any) => b.effective_priority - a.effective_priority || String(b.discovered_at).localeCompare(String(a.discovered_at)));
-      const translation = await translateCandidates(db, context.env, candidates);
+      const translation = await translateCandidates(db, context.env, candidates, 1);
       const top = candidates[0] ? await db.prepare("SELECT id, title, title_ko, summary_ko, analysis_angle FROM article_candidates WHERE id = ?").bind(candidates[0].id).first() : null;
       return json({ ok: true, translation, top });
     }
