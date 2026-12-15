@@ -2,30 +2,67 @@
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
 <AdminLayout title="기사" active="articles">
-<div class="admin-head"><div><h1>기사</h1><p>초안·검수·승인·발행 상태의 기사를 관리합니다.</p></div></div>
+<div class="admin-head"><div><h1>기사</h1><p>초안·검수·승인·발행 상태의 기사를 관리합니다. 선택·전체 삭제와 일괄 상태 변경이 가능합니다.</p></div><a class="btn" href="/admin/control/">전체 제어</a></div>
 <div class="toolbar">
 <input id="q" type="search" placeholder="제목·요약·분류 검색" />
 <select id="status"><option value="">전체 상태</option><option value="draft">초안</option><option value="in_review">검수 대기</option><option value="approved">승인됨</option><option value="scheduled">예약됨</option><option value="published">발행됨</option><option value="rejected">반려됨</option><option value="archived">보관됨</option></select>
 <button class="btn" id="search-btn" type="button">검색</button>
 </div>
+<section class="card" style="margin-bottom:14px"><h2>일괄 제어</h2>
+<div class="row">
+<label class="meta"><input type="checkbox" id="check-all" /> 전체 선택</label>
+<span class="meta" id="sel-count">0개 선택</span>
+<select id="bulk-status"><option value="">상태 변경…</option><option value="draft">초안</option><option value="in_review">검수 대기</option><option value="approved">승인됨</option><option value="scheduled">예약됨</option><option value="published">발행됨</option><option value="rejected">반려됨</option><option value="archived">보관됨</option></select>
+<button class="btn small" id="bulk-status-btn" type="button">선택 상태 적용</button>
+<button class="btn small danger" id="bulk-delete-btn" type="button">선택 삭제</button>
+<button class="btn small danger" id="all-delete-btn" type="button">기사 전체 삭제</button>
+</div>
+<p class="meta">기사 삭제는 편집 DB 기사와 연관 기록을 지웁니다. 독자 사이트에 이미 발행된 게시물 파일은 별도로 관리됩니다.</p></section>
 <section class="card" style="margin-bottom:14px"><h2>새 초안</h2><form id="add-form" class="row"><input name="title" required placeholder="기사 제목" style="flex:2;min-width:220px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="category" placeholder="분류" style="flex:1;min-width:120px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">초안 만들기</button></form></section>
 <div id="list"><p class="empty">불러오는 중…</p></div>
+<div id="confirm-wrap" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px">
+<div class="card" style="max-width:420px;width:100%"><h2 id="confirm-title">확인</h2><p class="meta" id="confirm-msg" style="font-size:14px;line-height:1.6"></p>
+<div id="confirm-input-wrap" class="hidden"><input id="confirm-input" placeholder="삭제하려면 '삭제' 입력" style="width:100%;padding:10px;margin:10px 0;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /></div>
+<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="confirm-cancel" type="button">취소</button><button class="btn danger" id="confirm-ok" type="button">삭제</button></div></div></div>
 <script is:inline>
 const A = window.MSAdmin;
 const params = new URLSearchParams(location.search);
 document.getElementById("status").value = params.get("status") || "";
+let totalCount = 0;
+function confirmModal(title, msg, requireText) {
+  return new Promise((resolve) => {
+    const wrap = document.getElementById("confirm-wrap");
+    document.getElementById("confirm-title").textContent = title;
+    document.getElementById("confirm-msg").textContent = msg;
+    const iw = document.getElementById("confirm-input-wrap");
+    const input = document.getElementById("confirm-input");
+    iw.classList.toggle("hidden", !requireText); input.value = "";
+    wrap.classList.remove("hidden");
+    const ok = document.getElementById("confirm-ok"), cancel = document.getElementById("confirm-cancel");
+    const done = (v) => { wrap.classList.add("hidden"); ok.onclick = cancel.onclick = null; resolve(v); };
+    ok.onclick = () => { if (requireText && input.value.trim() !== requireText) { A.toast("'" + requireText + "'를 입력해야 삭제됩니다."); return; } done(true); };
+    cancel.onclick = () => done(false);
+  });
+}
+const selectedIds = () => [...document.querySelectorAll("[data-check]:checked")].map((el) => Number(el.dataset.check));
+function refreshSel() { document.getElementById("sel-count").textContent = selectedIds().length + "개 선택"; }
+const STATUS_OPTS = [["draft","초안"],["in_review","검수 대기"],["approved","승인됨"],["scheduled","예약됨"],["published","발행됨"],["rejected","반려됨"],["archived","보관됨"]];
 async function load() {
   const el = document.getElementById("list");
-  const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").value });
+  const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").value, limit: "200" });
   try {
     const d = await A.api("/api/admin/articles?" + qs);
-    if (!d.articles.length) { el.innerHTML = "<section class=\"card\"><p class=\"empty\">기사가 없습니다.</p></section>"; return; }
+    totalCount = d.total || d.articles.length;
+    if (!d.articles.length) { el.innerHTML = "<section class=\"card\"><p class=\"empty\">기사가 없습니다.</p></section>"; refreshSel(); return; }
     el.innerHTML = "<section class=\"card\"><div class=\"list\">" + d.articles.map((a) =>
-      "<div class=\"list-item\"><a href=\"/admin/article/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + " <span class=\"badge\" data-quality=\"" + a.id + "\">품질 게이트 확인 중</span>" +
+      "<div class=\"list-item\"><label class=\"meta\"><input type=\"checkbox\" data-check=\"" + a.id + "\" /> 선택</label> <a href=\"/admin/article/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + " <span class=\"badge\" data-quality=\"" + a.id + "\">품질 게이트 확인 중</span>" +
       "<div class=\"meta\">" + A.esc(a.category || "미분류") + " · " + A.esc(a.author_name || "-") + " · 수정 " + A.fmtDate(a.updated_at) + (a.published_at ? " · 발행 " + A.fmtDate(a.published_at) : "") + "</div>" +
       (a.summary ? "<p class=\"meta\" style=\"font-size:13px\">" + A.esc(a.summary) + "</p>" : "") +
-      "<div class=\"row\" style=\"margin-top:8px\"><a class=\"btn small\" href=\"/admin/article/?id=" + a.id + "\">상세·편집</a><a class=\"btn small\" href=\"/admin/review/?id=" + a.id + "\">검수·품질 게이트</a></div></div>"
+      "<div class=\"row\" style=\"margin-top:8px\"><a class=\"btn small\" href=\"/admin/article/?id=" + a.id + "\">상세·편집</a><a class=\"btn small\" href=\"/admin/review/?id=" + a.id + "\">검수·품질 게이트</a>" +
+      "<select data-status-sel=\"" + a.id + "\">" + STATUS_OPTS.map(([v,l]) => "<option value=\"" + v + "\"" + (a.status === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select>" +
+      "<button class=\"btn small danger\" data-delete=\"" + a.id + "\">삭제</button></div></div>"
     ).join("") + "</div></section>";
+    refreshSel();
     loadQuality(d.articles.map((a) => a.id));
   } catch (err) { el.innerHTML = A.setupNotice(err); }
 }
@@ -38,6 +75,35 @@ async function loadQuality(ids) {
     }
   } catch (e) { document.querySelectorAll("[data-quality]").forEach((el) => { el.textContent = "품질 게이트 미실행"; }); }
 }
+document.getElementById("check-all").addEventListener("change", (e) => { document.querySelectorAll("[data-check]").forEach((el) => { el.checked = e.target.checked; }); refreshSel(); });
+document.getElementById("list").addEventListener("change", async (e) => {
+  if (e.target.matches("[data-check]")) refreshSel();
+  if (e.target.matches("[data-status-sel]")) {
+    try { await A.api("/api/admin/control", { method: "POST", body: { action: "articles_update", ids: [Number(e.target.dataset.statusSel)], status: e.target.value } }); A.toast("기사 상태를 변경했습니다."); load(); }
+    catch (err) { A.toast(err.message); }
+  }
+});
+async function bulk(action, extra, confirmTitle, confirmMsg, requireText) {
+  const ids = selectedIds();
+  if (action !== "all" && !ids.length) { A.toast("선택된 기사가 없습니다."); return; }
+  if (confirmTitle && !(await confirmModal(confirmTitle, confirmMsg, requireText))) return;
+  try {
+    const body = action === "all" ? { action: "articles_delete", all: true, confirm: true } : { action, ids, ...extra };
+    const d = await A.api("/api/admin/control", { method: "POST", body });
+    A.toast("완료: " + (d.deleted ?? d.updated ?? 0) + "건 처리했습니다."); load();
+  } catch (err) { A.toast(err.message); }
+}
+document.getElementById("bulk-delete-btn").addEventListener("click", () => bulk("articles_delete", { confirm: true }, "선택 기사 삭제", selectedIds().length + "개 기사를 연관 기록과 함께 완전히 삭제합니다. 되돌릴 수 없습니다."));
+document.getElementById("all-delete-btn").addEventListener("click", () => bulk("all", {}, "기사 전체 삭제", "모든 기사(" + totalCount + "건)를 연관 기록과 함께 완전히 삭제합니다. 되돌릴 수 없습니다.", "삭제"));
+document.getElementById("bulk-status-btn").addEventListener("click", () => { const s = document.getElementById("bulk-status").value; if (!s) { A.toast("변경할 상태를 고르세요."); return; } bulk("articles_update", { status: s }); });
+document.getElementById("list").addEventListener("click", async (event) => {
+  const delBtn = event.target.closest("[data-delete]");
+  if (!delBtn) return;
+  if (await confirmModal("기사 삭제", "이 기사를 연관 기록과 함께 완전히 삭제합니다. 되돌릴 수 없습니다.")) {
+    try { await A.api("/api/admin/control", { method: "POST", body: { action: "articles_delete", ids: [Number(delBtn.dataset.delete)], confirm: true } }); A.toast("기사를 삭제했습니다."); load(); }
+    catch (err) { A.toast(err.message); }
+  }
+});
 document.getElementById("search-btn").addEventListener("click", load);
 document.getElementById("status").addEventListener("change", load);
 document.getElementById("add-form").addEventListener("submit", async (event) => {

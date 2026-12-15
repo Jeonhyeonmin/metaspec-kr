@@ -1,0 +1,59 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="전체 제어" active="dashboard">
+<div class="admin-head"><div><h1>전체 제어</h1><p>기사 후보와 기사를 한 번에 정리하고 상세히 제어합니다.</p></div></div>
+<div id="counts"><p class="empty">불러오는 중…</p></div>
+<section class="card" style="margin-bottom:14px"><h2>기사 후보</h2>
+<p class="meta">선택 삭제·상태·우선순위는 후보 화면에서, 전체 삭제는 여기서 바로 실행할 수 있습니다.</p>
+<div class="row"><a class="btn" href="/admin/candidates/">후보 상세 제어</a>
+<button class="btn danger" id="cand-all-delete" type="button">후보 전체 삭제</button></div></section>
+<section class="card" style="margin-bottom:14px"><h2>기사</h2>
+<p class="meta">선택 삭제·상태 변경은 기사 화면에서, 전체 삭제는 여기서 바로 실행할 수 있습니다. 기사 삭제는 편집 DB와 연관 기록을 지우며, 독자 사이트에 이미 발행된 게시물 파일은 별도로 관리됩니다.</p>
+<div class="row"><a class="btn" href="/admin/articles/">기사 상세 제어</a>
+<button class="btn danger" id="art-all-delete" type="button">기사 전체 삭제</button></div></section>
+<section class="card" style="margin-bottom:14px"><h2>대시보드 정리</h2>
+<p class="meta">후보 전체를 지우고, 보관·반려 기사까지 함께 정리합니다.</p>
+<div class="row"><button class="btn danger" id="cleanup" type="button">후보 전체 + 보관·반려 기사 정리</button></div></section>
+<div id="confirm-wrap" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px">
+<div class="card" style="max-width:420px;width:100%"><h2 id="confirm-title">확인</h2><p class="meta" id="confirm-msg" style="font-size:14px;line-height:1.6"></p>
+<div><input id="confirm-input" placeholder="삭제하려면 '삭제' 입력" style="width:100%;padding:10px;margin:10px 0;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /></div>
+<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="confirm-cancel" type="button">취소</button><button class="btn danger" id="confirm-ok" type="button">삭제</button></div></div></div>
+<script is:inline>
+const A = window.MSAdmin;
+function confirmModal(title, msg) {
+  return new Promise((resolve) => {
+    const wrap = document.getElementById("confirm-wrap");
+    document.getElementById("confirm-title").textContent = title;
+    document.getElementById("confirm-msg").textContent = msg;
+    const input = document.getElementById("confirm-input"); input.value = "";
+    wrap.classList.remove("hidden");
+    const ok = document.getElementById("confirm-ok"), cancel = document.getElementById("confirm-cancel");
+    const done = (v) => { wrap.classList.add("hidden"); ok.onclick = cancel.onclick = null; resolve(v); };
+    ok.onclick = () => { if (input.value.trim() !== "삭제") { A.toast("'삭제'를 입력해야 삭제됩니다."); return; } done(true); };
+    cancel.onclick = () => done(false);
+  });
+}
+async function loadCounts() {
+  const el = document.getElementById("counts");
+  try {
+    const d = await A.api("/api/admin/dashboard");
+    const sum = (o) => Object.values(o || {}).reduce((a, b) => a + Number(b || 0), 0);
+    el.innerHTML = "<div class=\"grid stats\" style=\"margin-bottom:14px\">" +
+      "<div class=\"card\"><div class=\"stat-num\">" + sum(d.candidateCounts) + "</div><div class=\"stat-label\">기사 후보 전체</div></div>" +
+      "<div class=\"card\"><div class=\"stat-num\">" + sum(d.articleCounts) + "</div><div class=\"stat-label\">기사 전체</div></div>" +
+      "<div class=\"card\"><div class=\"stat-num\">" + (d.articleCounts.published || 0) + "</div><div class=\"stat-label\">발행됨</div></div>" +
+      "<div class=\"card\"><div class=\"stat-num\">" + (d.articleCounts.draft || 0) + "</div><div class=\"stat-label\">초안</div></div></div>";
+  } catch (err) { el.innerHTML = A.setupNotice(err); }
+}
+async function run(body, title, msg) {
+  if (!(await confirmModal(title, msg))) return;
+  try { const d = await A.api("/api/admin/control", { method: "POST", body }); A.toast("완료했습니다. " + JSON.stringify(d)); loadCounts(); }
+  catch (err) { A.toast(err.message); }
+}
+document.getElementById("cand-all-delete").addEventListener("click", () => run({ action: "candidates_delete", all: true, confirm: true }, "후보 전체 삭제", "모든 기사 후보를 완전히 삭제합니다. 되돌릴 수 없습니다."));
+document.getElementById("art-all-delete").addEventListener("click", () => run({ action: "articles_delete", all: true, confirm: true }, "기사 전체 삭제", "모든 기사를 연관 기록과 함께 완전히 삭제합니다. 되돌릴 수 없습니다."));
+document.getElementById("cleanup").addEventListener("click", () => run({ action: "cleanup", includeArchivedArticles: true, confirm: true }, "대시보드 정리", "후보 전체와 보관·반려 기사를 삭제합니다. 되돌릴 수 없습니다."));
+A.ready.then(loadCounts).catch(() => {});
+</script>
+</AdminLayout>
