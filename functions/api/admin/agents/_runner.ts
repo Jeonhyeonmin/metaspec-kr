@@ -56,14 +56,30 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     }
   }
   if (agent === "fact_check" && opts.articleId) {
+    // 주장 저장은 한 건이 어긋나도 전체가 날아가면 안 된다.
+    // AI가 confidence를 0~100으로 주거나 같은 주장을 반복해도
+    // CHECK·UNIQUE 제약에 걸려 사실 검증 전체가 실패하던 문제 방지.
+    const CLAIM_TYPES = ["fact", "statistic", "quote", "opinion", "prediction", "other"];
+    const STATUSES = ["unverified", "supported", "partially_true", "disputed", "false"];
+    const STANCES = ["supports", "contradicts", "neutral", "context"];
     let claimCount = 0;
     for (const claim of output.claims || []) {
-      const hash = await sha256Hex(String(claim.claim_text || "").trim().toLowerCase());
-      const inserted = await db.prepare("INSERT INTO claims (article_id, created_by_run_id, claim_text, normalized_claim_hash, claim_type, verification_status, confidence) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(opts.articleId, runId, cleanString(claim.claim_text, 2000), hash, cleanString(claim.claim_type, 50) || "fact", claim.verification_status, Number(claim.confidence) || 0).run();
+      const text = cleanString(claim.claim_text, 2000);
+      if (!text) continue;
+      const hash = await sha256Hex(text.trim().toLowerCase());
+      let confidence = Number(claim.confidence);
+      if (!Number.isFinite(confidence)) confidence = 0;
+      if (confidence > 1) confidence = confidence / 100;
+      confidence = Math.min(1, Math.max(0, confidence));
+      const claimType = CLAIM_TYPES.includes(claim.claim_type) ? claim.claim_type : "fact";
+      const status = STATUSES.includes(claim.verification_status) ? claim.verification_status : "unverified";
+      await db.prepare("INSERT INTO claims (article_id, created_by_run_id, claim_text, normalized_claim_hash, claim_type, verification_status, confidence) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(article_id, normalized_claim_hash) DO UPDATE SET claim_type = excluded.claim_type, verification_status = excluded.verification_status, confidence = excluded.confidence, updated_at = CURRENT_TIMESTAMP").bind(opts.articleId, runId, text, hash, claimType, status, confidence).run();
+      const row = await db.prepare("SELECT id FROM claims WHERE article_id = ? AND normalized_claim_hash = ?").bind(opts.articleId, hash).first();
       claimCount += 1;
       for (const ev of claim.evidence || []) {
-        if (!/^https?:\/\//.test(ev.url || "")) continue;
-        await db.prepare("INSERT INTO claim_evidence (claim_id, evidence_url, canonical_url, excerpt, excerpt_hash, stance) VALUES (?, ?, ?, ?, ?, ?)").bind(inserted.meta?.last_row_id, ev.url, ev.url, cleanString(ev.excerpt, 2000) || null, await sha256Hex(String(ev.excerpt || ev.url)), ev.stance || "neutral").run();
+        if (!row?.id || !/^https?:\/\//.test(ev.url || "")) continue;
+        const stance = STANCES.includes(ev.stance) ? ev.stance : "neutral";
+        await db.prepare("INSERT OR IGNORE INTO claim_evidence (claim_id, evidence_url, canonical_url, excerpt, excerpt_hash, stance) VALUES (?, ?, ?, ?, ?, ?)").bind(row.id, ev.url, ev.url, cleanString(ev.excerpt, 2000) || null, await sha256Hex(String(ev.excerpt || ev.url)), stance).run();
       }
     }
     effects.claimsInserted = claimCount;

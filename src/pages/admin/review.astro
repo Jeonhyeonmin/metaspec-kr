@@ -16,6 +16,45 @@ const CHECKS = [
   ["rights", "이미지·인용 권리 문제가 없다"],
   ["seo", "요약·태그·슬러그가 적절하다"],
 ];
+/* 검수 미리보기: 마크다운 원문(##, 이미지 URL)을 그대로 보여주지 않고
+   기사 형태로 렌더링한다. 같은 이미지는 한 번만 표시한다. */
+function renderMarkdown(md) {
+  const seenImg = new Set();
+  const inline = (t) => A.esc(t)
+    .replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, (m, alt, url) => {
+      const key = url.split("?")[0].toLowerCase();
+      if (seenImg.has(key)) return "";
+      seenImg.add(key);
+      return "<img src=\"" + url + "\" alt=\"" + alt + "\" loading=\"lazy\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\" />";
+    })
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "<a href=\"$2\" target=\"_blank\" rel=\"noopener noreferrer\">$1</a>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  const lines = String(md || "").split("\n");
+  const out = []; let para = []; let list = null; let table = [];
+  const flushPara = () => { if (para.length) { const html = inline(para.join(" ")).trim(); if (html) out.push("<p>" + html + "</p>"); para = []; } };
+  const flushList = () => { if (list) { out.push("<ul>" + list.map((i) => "<li>" + inline(i) + "</li>").join("") + "</ul>"); list = null; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter((r) => !/^\|[\s:|-]+\|$/.test(r.trim()));
+    out.push("<table style=\"border-collapse:collapse;margin:12px 0\">" + rows.map((r, i) => "<tr>" + r.trim().replace(/^\||\|$/g, "").split("|").map((c) => "<" + (i === 0 ? "th" : "td") + " style=\"border:1px solid var(--border-hairline,#333);padding:6px 10px;text-align:left\">" + inline(c.trim()) + "</" + (i === 0 ? "th" : "td") + ">").join("") + "</tr>").join("") + "</table>");
+    table = [];
+  };
+  for (const line of lines) {
+    const t = line.trim();
+    if (/^\|.*\|$/.test(t)) { flushPara(); flushList(); table.push(t); continue; }
+    flushTable();
+    const h = t.match(/^(#{1,6})\s+(.*)$/);
+    if (h) { flushPara(); flushList(); const lvl = Math.min(4, h[1].length + 1); out.push("<h" + lvl + ">" + inline(h[2]) + "</h" + lvl + ">"); continue; }
+    if (/^[-*]\s+/.test(t) && !/^\*[^*]+\*$/.test(t)) { flushPara(); (list = list || []).push(t.replace(/^[-*]\s+/, "")); continue; }
+    if (!t) { flushPara(); flushList(); continue; }
+    if (/^!\[[^\]]*\]\(https?:\/\/[^)\s]+\)$/.test(t)) { flushPara(); flushList(); const html = inline(t); if (html) out.push(html); continue; }
+    if (/^\*[^*]+\*$/.test(t)) { flushPara(); flushList(); out.push("<p class=\"meta\">" + inline(t.slice(1, -1)) + "</p>"); continue; }
+    para.push(t);
+  }
+  flushPara(); flushList(); flushTable();
+  return out.join("\n") || "<p class=\"empty\">(본문 없음)</p>";
+}
 async function load() {
   const el = document.getElementById("review");
   if (!id) {
@@ -36,7 +75,7 @@ async function load() {
       "<div class=\"grid two\" style=\"align-items:start\"><section class=\"card\"><h2>" + A.esc(a.title) + "</h2>" +
       (a.subtitle ? "<p class=\"meta\">" + A.esc(a.subtitle) + "</p>" : "") +
       (a.summary ? "<p>" + A.esc(a.summary) + "</p>" : "") +
-      "<div class=\"prose\">" + A.esc(a.body_markdown || "(본문 없음)") + "</div>" +
+      "<div class=\"prose\">" + renderMarkdown(a.body_markdown) + "</div>" +
       "<h2 style=\"margin-top:20px\">출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><a href=\"" + A.esc(s.source_url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(s.citation_title || s.source_url) + "</a><div class=\"meta\">신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div>" +
       "<h2 style=\"margin-top:20px\">검증 주장</h2><div class=\"list\">" + (d.claims.map((c) => "<div class=\"list-item\">" + A.esc(c.claim_text) + " " + A.badge(c.verification_status) + "</div>").join("") || "<p class=\"empty\">주장이 없습니다.</p>") + "</div></section>" +
       "<div class=\"grid\"><section class=\"card\" id=\"quality-card\"><h2>편집 품질 게이트 (35점)</h2><div id=\"quality\"><p class=\"empty\">확인 중…</p></div><button class=\"btn primary\" id=\"quality-run\" type=\"button\">품질 게이트 실행</button></section>" +

@@ -100,7 +100,11 @@ export async function createDraftFromCandidate(env: any, db: any, candidate: any
   let draft = repairDraftBasics(writing.output, { ...draftContext, category: planning.output.category, tags: planning.output.tags });
   let gate: any = null;
   for (let round = 0; round < 2; round++) {
-    await runAgent(env, "fact_check", { candidateId: candidate.id, articleId, input: { ...input, draft, research: research.output }, actor });
+    let factCheck = await runAgent(env, "fact_check", { candidateId: candidate.id, articleId, input: { ...input, draft, research: research.output }, actor });
+    if (!Number((factCheck.effects as any)?.claimsInserted)) {
+      // 주장이 0건이면 게이트가 '사실 검증 미실행'으로 막는다. 추출을 강제해 한 번 더 돌린다.
+      factCheck = await runAgent(env, "fact_check", { candidateId: candidate.id, articleId, input: { ...input, draft, research: research.output, _fact_check_instruction: "본문에서 검증 가능한 핵심 주장을 최소 3건 추출하라. 각 주장에 source_urls 중 근거 URL을 evidence로 붙이고, 근거로 확인되면 supported, 아니면 unverified로 판정하라. claims를 빈 배열로 두지 마라." }, actor });
+    }
     const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId, input: { ...input, draft, _draft_context: { ...draftContext, category: draft.category, tags: draft.tags } }, actor });
     draft = repairDraftBasics({ ...draft, ...editing.output, category: draft.category }, { ...draftContext, category: draft.category, tags: draft.tags });
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")

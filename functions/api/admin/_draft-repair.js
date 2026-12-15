@@ -105,6 +105,15 @@ export function repairDraftBasics(output, ctx = {}) {
     const rows = metrics.slice(0, 8).map((m) => `| ${m.label} | ${m.value} | ${m.note || "-"} |`).join("\n");
     body += `\n\n## 지표 비교\n\n| 항목 | 수치 | 비고 |\n| --- | --- | --- |\n${rows}\n`;
   }
+  /* 같은 이미지 중복 제거: 첫 등장만 남기고 뒤 중복과 그 캡션 줄 제거 */
+  {
+    const seenImg = new Set();
+    body = body.replace(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, url) => {
+      const key = url.split("?")[0].toLowerCase();
+      if (seenImg.has(key)) return "";
+      seenImg.add(key); return m;
+    }).replace(/\n{3,}/g, "\n\n");
+  }
   /* 이미지 기본기: 후보에서만, 부족분만 본문에 분산 삽입 */
   const needed = MIN_IMAGES[out.category];
   const existing = [...body.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
