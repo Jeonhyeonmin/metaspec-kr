@@ -1,11 +1,11 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
-<AdminLayout title="Candidates" active="candidates">
-<div class="admin-head"><div><h1>Candidates</h1><p>수집된 기사 후보를 검토하고 초안으로 전환합니다.</p></div></div>
+<AdminLayout title="기사 후보" active="candidates">
+<div class="admin-head"><div><h1>기사 후보</h1><p>수집된 기사 후보를 검토하고 초안으로 전환합니다.</p></div></div>
 <div class="toolbar">
 <input id="q" type="search" placeholder="제목·요약·주제 검색" />
-<select id="status"><option value="">전체 상태</option><option>discovered</option><option>reviewing</option><option>approved</option><option>rejected</option><option>drafted</option><option>published</option><option>archived</option></select>
+<select id="status"><option value="">전체 상태</option><option value="discovered">신규</option><option value="reviewing">검토 중</option><option value="approved">승인됨</option><option value="rejected">반려됨</option><option value="drafted">초안 작성됨</option><option value="published">발행됨</option><option value="archived">보관됨</option></select>
 <button class="btn" id="search-btn" type="button">검색</button>
 </div>
 <section class="card" style="margin-bottom:14px"><h2>후보 직접 추가</h2><form id="add-form" class="row"><input name="title" required placeholder="제목" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="url" required type="url" placeholder="https://원문 URL" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">추가</button></form></section>
@@ -25,7 +25,7 @@ async function load() {
       "<div class=\"meta\">" + A.esc(c.source_name || "출처 미상") + " · " + A.esc(c.category || "미분류") + " · 우선순위 " + A.esc(c.priority) + " · " + A.fmtDate(c.discovered_at) + "</div>" +
       (c.summary ? "<p class=\"meta\" style=\"font-size:13px\">" + A.esc(c.summary) + "</p>" : "") +
       "<div class=\"row\" style=\"margin-top:8px\">" +
-      ["reviewing", "approved", "rejected", "archived"].map((s) => "<button class=\"btn small\" data-status=\"" + s + "\" data-id=\"" + c.id + "\">" + s + "</button>").join("") +
+      ["reviewing", "approved", "rejected", "archived"].map((s) => "<button class=\"btn small\" data-status=\"" + s + "\" data-id=\"" + c.id + "\">" + A.label(s) + "</button>").join("") +
       (c.article_id ? "<a class=\"btn small primary\" href=\"/admin/article/?id=" + c.article_id + "\">기사 열기</a>" : "<button class=\"btn small primary\" data-draft=\"" + c.id + "\">기사 초안 만들기</button>") +
       "</div></div>"
     ).join("") + "</div></section>";

@@ -34,3 +34,17 @@ Research → Planning → Writing → Fact-check → Editing 에이전트를 분
 - `dryRun: true`는 실제 AI를 호출하되 기사·후보·주장 등 부수효과를 적용하지 않습니다.
 - 실제 실행에는 Cloudflare Pages 환경변수 `GEMINI_API_KEY`가 필요합니다. 모델은 `GEMINI_MODEL`로 바꿀 수 있고 기본값은 기존 수집 스크립트와 같은 `gemini-3.5-flash-lite`입니다.
 - `EDITORIAL_DB` 바인딩이 없으면 실행 결과는 반환되지만 `stored: false`로 기록되지 않습니다.
+
+
+## 2026-12-15 개정 (작업 B)
+
+- 에이전트 프롬프트는 docs/ 편집 문서를 런타임에 읽을 수 없어 핵심 규칙을
+  `_definitions.ts`의 EDITORIAL_RULES에 옮겨 적고 promptVersion을 v2로
+  올렸다. 문서가 원본이며 동기화는 `scripts/check_prompt_sync.py`가 검사한다.
+- writing/editing 출력은 post-rules-v1 기계 검증 게이트를 통과해야 저장된다.
+  위반 시 위반 목록을 주고 최대 3회 재작성시키고, 끝까지 실패하면
+  422 `post_rules_blocked`로 저장하지 않는다. mock은 게이트를 적용하지 않는다.
+- 입력에 `play_memo`, `image_candidates`, `source_urls`를 줄 수 있다.
+  후보 밖 이미지·출처 URL과 플레이 메모 없는 1인칭 체험은 차단된다.
+- 카테고리는 게임 소식/게임 리뷰/트렌드/유출 검증으로 고정하고, 슬러그는
+  writing 출력 `slug_en`(영단어 하이픈)만 쓴다.

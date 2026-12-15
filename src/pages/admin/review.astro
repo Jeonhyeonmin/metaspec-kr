@@ -1,8 +1,8 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
-<AdminLayout title="Review" active="review">
-<div class="admin-head"><div><h1>Review</h1><p id="head-meta">불러오는 중…</p></div><div class="row"><a class="btn" href="/admin/articles/?status=in_review">검수 대기열</a><a class="btn" id="detail-link" href="/admin/article/">기사 상세</a></div></div>
+<AdminLayout title="검수" active="review">
+<div class="admin-head"><div><h1>검수</h1><p id="head-meta">불러오는 중…</p></div><div class="row"><a class="btn" href="/admin/articles/?status=in_review">검수 대기열</a><a class="btn" id="detail-link" href="/admin/article/">기사 상세</a></div></div>
 <div id="review"><p class="empty">불러오는 중…</p></div>
 <script is:inline>
 const A = window.MSAdmin;
@@ -18,7 +18,7 @@ const CHECKS = [
 ];
 async function load() {
   const el = document.getElementById("review");
-  if (!id) { el.innerHTML = "<div class=\"notice error\">기사 id가 없습니다. 검수 대기열에서 선택하세요.</div>"; return; }
+  if (!id) { el.innerHTML = "<div class=\"notice error\">기사 ID가 없습니다. 검수 대기열에서 선택하세요.</div>"; return; }
   try {
     const d = await A.api("/api/admin/articles/" + id);
     const a = d.article;
@@ -30,7 +30,7 @@ async function load() {
       "<div class=\"prose\">" + A.esc(a.body_markdown || "(본문 없음)") + "</div>" +
       "<h2 style=\"margin-top:20px\">출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><a href=\"" + A.esc(s.source_url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(s.citation_title || s.source_url) + "</a><div class=\"meta\">신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div>" +
       "<h2 style=\"margin-top:20px\">검증 주장</h2><div class=\"list\">" + (d.claims.map((c) => "<div class=\"list-item\">" + A.esc(c.claim_text) + " " + A.badge(c.verification_status) + "</div>").join("") || "<p class=\"empty\">주장이 없습니다.</p>") + "</div></section>" +
-      "<div class=\"grid\"><section class=\"card\" id=\"quality-card\"><h2>Editorial Quality Gate (35점)</h2><div id=\"quality\"><p class=\"empty\">확인 중…</p></div><button class=\"btn primary\" id=\"quality-run\" type=\"button\">품질 게이트 실행</button></section>" +
+      "<div class=\"grid\"><section class=\"card\" id=\"quality-card\"><h2>편집 품질 게이트 (35점)</h2><div id=\"quality\"><p class=\"empty\">확인 중…</p></div><button class=\"btn primary\" id=\"quality-run\" type=\"button\">품질 게이트 실행</button></section>" +
       "<section class=\"card\"><h2>검수 결정</h2><form id=\"review-form\">" +
       CHECKS.map((c) => "<label class=\"check\"><input type=\"checkbox\" name=\"" + c[0] + "\" />" + c[1] + "</label>").join("") +
       "<div class=\"field\" style=\"margin-top:12px\"><label>점수 (0-100, 선택)</label><input name=\"score\" type=\"number\" min=\"0\" max=\"100\" /></div>" +
@@ -57,7 +57,7 @@ async function loadQuality() {
   catch (e) { renderQuality(null); }
 }
 async function runQuality() {
-  try { const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id } }); renderQuality(d.result); A.toast("품질 게이트 결과: " + d.result.outcome + " (" + d.result.total_score + "/35)"); }
+  try { const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id } }); renderQuality(d.result); A.toast("품질 게이트 결과: " + A.label(d.result.outcome) + " (" + d.result.total_score + "/35)"); }
   catch (err) { A.toast(err.message); }
 }
 async function submitReview(event) {
@@ -68,7 +68,7 @@ async function submitReview(event) {
   for (const c of CHECKS) checklist[c[0]] = form.get(c[0]) === "on";
   try {
     const d = await A.api("/api/admin/articles/" + id + "/review", { method: "POST", body: { decision, score: form.get("score") ? Number(form.get("score")) : null, comment: form.get("comment"), checklist } });
-    A.toast("검수 완료: " + d.decision + " → " + d.articleStatus); load();
+    A.toast("검수 완료: " + A.label(d.decision) + " → " + A.label(d.articleStatus)); load();
   } catch (err) { A.toast(err.message); }
 }
 A.ready.then(load).catch(() => {});

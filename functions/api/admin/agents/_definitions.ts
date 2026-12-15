@@ -7,12 +7,34 @@ export interface AgentDefinition {
 const str = { type: "string" };
 const strArr = { type: "array", items: { type: "string" } };
 const obj = (properties: any, required: string[]) => ({ type: "object", properties, required });
-const COMMON = "너는 MetaSpec 게임 웹진의 편집 에이전트다. 입력에 없는 사실을 지어내지 말고, 불확실한 내용은 unknowns나 issues에 명시하라. 루머는 확정 사실과 구분하라. 출력은 지정된 JSON 스키마만 따르고 설명 문장을 덧붙이지 마라.";
+/* 편집 문서(docs/EDITORIAL_GUIDELINES.md 최상위, WRITING_PROMPT.md,
+   EDITING_PROMPT.md, RUMOR_PROMPT.md)는 Pages Functions 런타임에서 파일을
+   읽을 수 없어 핵심 규칙을 여기에 옮겨 적는다. 문서가 원본이며, 규칙을
+   바꾸면 이 상수와 promptVersion, scripts/post_rules.py 게이트를 함께
+   바꾼다. 동기화 여부는 scripts/check_prompt_sync.py가 검사한다. */
+const EDITORIAL_RULES = [
+  "문서 우선순위: EDITORIAL_GUIDELINES가 최상위이고 WRITING/EDITING/RUMOR보다 우선한다. 사실 확인처럼 더 엄격한 규칙은 엄격한 쪽을 따른다.",
+  "사실: 제공된 원자료에 있는 내용만 사실로 쓴다. 출시일·가격·수치·사양·인용·미션·보스·무기 명칭·조작 키·프레임·버그를 지어내지 않는다. 없는 항목은 '확인되지 않았다'로 한 번만 짧게 쓴다.",
+  "분석 설계: 핵심 사실 → 왜 이슈인지(한국 독자의 구매·플레이·관망 판단이 어떻게 달라지는가) → 교차 출처 → 데이터 비교 → 독자 판단 순서로 쓴다. 해외 웹진 원문 문장 순서와 구조를 따라 번역 복사하지 말고 사실만 가져와 새로 쓴다. 직접 인용은 한 문장 이내다.",
+  "교차 출처: 같은 원문을 인용한 매체가 여럿이어도 독립 출처는 하나로 센다. 출처가 둘 이상 제공되면 서로 다른 경로로 확인된 내용과 한쪽만 주장하는 내용을 나눠 쓴다.",
+  "데이터: 수치에는 출처·기준 시점·표본을 붙이고 비교 대상과 함께 제시한다. 증감·비율 계산은 원수치와 계산식을 함께 적는다. 기준이 다른 수치는 같은 선상에서 비교하지 않는다. 추정치는 추정이라고 밝히고 방법과 한계를 적는다. 데이터가 없으면 지어내지 않는다.",
+  "표·지표 필수: 모든 기사에 수치가 든 비교표나 지표표를 최소 하나 넣는다. 표에 넣을 데이터가 없으면 수치를 만들지 말고 공개되지 않은 항목을 명시한다.",
+  "독창성: 데이터 비교, 과거 사례 대조, 시장·유저 행동 해석, 사양·성능 평가 중 최소 하나를 본문에 녹인다. '업계가 주목한다' 같은 근거 없는 총평 대신 누가·어떤 수치로·어떤 행동을 보였는지 쓴다. 반대 해석과 한계도 함께 적는다.",
+  "분량(본문 산문, 표·캡션·소제목 제외): 게임 리뷰 3,000자 이상·소제목 5개 이상, 게임 소식 500~800자, 트렌드 2,000~3,000자.",
+  "리뷰 구성: 도입(긍정률·리뷰 수·확인 날짜·가격, 시간당 비용은 플레이타임 근거가 있을 때만 식과 함께) → 시스템·플레이 장면 → 긍정 → 부정(같은 비중) → 호평/비판 비교표 → 성능·사양 해석 → [구매 가이드 및 종합 평가] 통합 섹션, 마지막은 조건부 판단 하나로 끝낸다.",
+  "플레이 메모: 입력 play_memo가 있을 때만 1인칭 체험 표현을 쓰고 메모 내용만 묘사한다. 없으면 '해 보니', '내 PC에서는', '직접 플레이했다'를 쓰지 말고 '플레이어는 ~한다' 시점으로 근거 출처를 밝혀 쓴다.",
+  "이미지: 본문 이미지 게임 리뷰 7장 이상, 나머지 4장 이상. 입력 image_candidates에 있는 URL만 쓰고 후보 밖 URL을 만들지 않는다. 후보가 부족하면 [이미지 필요: 장면]으로 표시한다(발행 차단됨). 한 출처가 75%를 넘지 않게 스팀 공식만 반복하지 말고 개발사·퍼블리셔·대회·공식 SNS 등 다른 공식 출처를 섞는다. 같은 이미지·대표 이미지 중복 금지. 이미지 줄 다음 줄에 '*캡션. 이미지 출처: 출처명*'을 붙이고, 캡션은 실제로 확인한 장면만 쓴다.",
+  "출처 링크: 입력 source_urls에 있는 원본 링크만 그대로 쓴다. 접속해 확인한 것처럼 쓰지 말고, 제공되지 않은 링크를 만들지 않는다.",
+  "문체: 어미는 '~다'로 통일하고 존댓말·이모지·느낌표를 쓰지 않는다. 금지 표현: 결론적으로, 종합하면, 요약하자면, 한마디로, 마무리하며, 중요한 것은, 주목할 만한, 눈여겨볼, ~라고 할 수 있다, 게임 팬이라면, 압도적인, 혁신적인, 다채로운, 손쉽게, ~에 대해 알아보겠습니다. 제목에 총정리·완벽 가이드·메타 분석·스펙 분석·~에서 갈린다를 쓰지 않는다.",
+  "카테고리는 게임 소식/게임 리뷰/트렌드/유출 검증 중 하나다. 유출 검증은 제목에 루머·유출·미확인 중 하나를 넣고, evidence_level·verification_status·credibility_score(80 이상 evidence, 45~79 reviewing, 44 이하 low)·leaker_name·claim_summary를 채운다. 전적 없는 출처는 미검증으로 명시한다.",
+  "태그는 # 없이 3~6개, 슬러그는 영단어를 하이픈으로 이은 형태로만 만든다. 숫자·해시·앱 ID 슬러그 금지.",
+].join("\n");
+const COMMON = "너는 MetaSpec 게임 웹진의 편집 에이전트다. 입력에 없는 사실을 지어내지 말고, 불확실한 내용은 unknowns나 issues에 명시하라. 루머는 확정 사실과 구분하라. 출력은 지정된 JSON 스키마만 따르고 설명 문장을 덧붙이지 마라.\n" + EDITORIAL_RULES;
 
 export const AGENTS: Record<AgentName, AgentDefinition> = {
   research: {
-    name: "research", label: "Research", description: "후보 주제의 사실·출처·미확인 사항을 조사한다.", promptVersion: "research-v1", schemaVersion: "research-schema-v1",
-    systemPrompt: COMMON + " 역할: Research. 후보와 제공된 출처에서 확인 가능한 사실만 추출하고, 출처별 신뢰도와 남은 의문을 정리하라.",
+    name: "research", label: "Research", description: "후보 주제의 사실·출처·미확인 사항을 조사한다.", promptVersion: "research-v2", schemaVersion: "research-schema-v1",
+    systemPrompt: COMMON + " 역할: Research. 후보와 제공된 출처에서 확인 가능한 사실만 추출하고, 출처별 신뢰도와 남은 의문을 정리하라. 같은 원문을 인용한 출처는 독립 출처 하나로 세고, 교차 확인된 사실과 한쪽만 주장하는 내용을 나눠라. 데이터 비교에 쓸 수치와 그 출처·시점·표본을 key_facts에 남겨라.",
     inputSchema: obj({ topic: str, candidate: { type: "object" }, sources: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       summary: str, key_facts: strArr, unknowns: strArr, angles: strArr,
@@ -21,24 +43,24 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     mockOutput: { summary: "모의 조사 결과입니다.", key_facts: ["확인된 사실 예시"], sources: [{ title: "예시 출처", url: "https://example.com", publisher: "Example", reliability: 0.8 }], unknowns: ["미확인 사항 예시"], angles: ["독자 관점의 각도 예시"] },
   },
   planning: {
-    name: "planning", label: "Planning", description: "조사 결과를 기사 기획·구성안으로 바꾼다.", promptVersion: "planning-v1", schemaVersion: "planning-schema-v1",
-    systemPrompt: COMMON + " 역할: Planning. 조사 결과를 바탕으로 제목 후보, 기사 각도, 목차, 분류와 태그를 기획하라. 과장된 제목을 피하라.",
+    name: "planning", label: "Planning", description: "조사 결과를 기사 기획·구성안으로 바꾼다.", promptVersion: "planning-v2", schemaVersion: "planning-schema-v1",
+    systemPrompt: COMMON + " 역할: Planning. 조사 결과를 바탕으로 제목 후보, 기사 각도, 목차, 분류와 태그를 기획하라. 목차는 핵심 사실 → 왜 이슈인지 → 데이터 비교 표 → 독자 판단 순서를 따르고, 메타스펙만의 관점(데이터 비교·과거 사례·유저 행동·사양 평가) 중 하나를 angle에 명시하라. 카테고리는 게임 소식/게임 리뷰/트렌드/유출 검증 중 하나로만 정하라.",
     inputSchema: obj({ research: { type: "object" }, candidate: { type: "object" }, topic: str }, []),
     outputSchema: obj({
       title_candidates: strArr, angle: str, category: str, tags: strArr, target_reader: str, risks: strArr,
       outline: { type: "array", items: obj({ heading: str, points: strArr }, ["heading", "points"]) },
     }, ["title_candidates", "angle", "outline", "category", "tags", "target_reader", "risks"]),
-    mockOutput: { title_candidates: ["예시 제목"], angle: "독자에게 미치는 영향 중심", outline: [{ heading: "배경", points: ["핵심 사실"] }], category: "뉴스", tags: ["게임"], target_reader: "게임 독자", risks: ["미확인 정보 주의"] },
+    mockOutput: { title_candidates: ["예시 제목"], angle: "독자에게 미치는 영향 중심", outline: [{ heading: "핵심 사실", points: ["핵심 사실"] }], category: "게임 소식", tags: ["게임", "신작", "출시"], target_reader: "게임 독자", risks: ["미확인 정보 주의"] },
   },
   writing: {
-    name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "writing-v1", schemaVersion: "writing-schema-v1",
-    systemPrompt: COMMON + " 역할: Writing. 기획과 조사 범위 안에서만 Markdown 기사 초안을 작성하라. 출처가 필요한 주장은 본문에 출처를 언급하라.",
-    inputSchema: obj({ research: { type: "object" }, plan: { type: "object" }, candidate: { type: "object" } }, []),
-    outputSchema: obj({ title: str, subtitle: str, summary: str, body_markdown: str, category: str, tags: strArr }, ["title", "subtitle", "summary", "body_markdown", "category", "tags"]),
-    mockOutput: { title: "예시 기사 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 배경\n\n예시 본문입니다.", category: "뉴스", tags: ["게임"] },
+    name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "writing-v2", schemaVersion: "writing-schema-v1",
+    systemPrompt: COMMON + " 역할: Writing. 기획과 조사 범위 안에서만 Markdown 기사 초안을 작성하라. 분석 설계와 카테고리별 분량·이미지·표 규칙을 지켜라. image_candidates와 source_urls에 없는 URL을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 쓰지 마라.",
+    inputSchema: obj({ research: { type: "object" }, plan: { type: "object" }, candidate: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
+    outputSchema: obj({ title: str, subtitle: str, summary: str, body_markdown: str, category: { type: "string", enum: ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"] }, tags: strArr, slug_en: str, evidence_level: str, verification_status: str, credibility_score: { type: "number" }, leaker_name: str, claim_summary: str }, ["title", "subtitle", "summary", "body_markdown", "category", "tags", "slug_en"]),
+    mockOutput: { title: "예시 기사 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 핵심 사실\n\n예시 본문이다.", category: "게임 소식", tags: ["게임", "신작", "출시"], slug_en: "example-game-news" },
   },
   fact_check: {
-    name: "fact_check", label: "Fact-check", description: "기사 주장을 추출하고 근거와 대조한다.", promptVersion: "fact-check-v1", schemaVersion: "fact-check-schema-v1",
+    name: "fact_check", label: "Fact-check", description: "기사 주장을 추출하고 근거와 대조한다.", promptVersion: "fact-check-v2", schemaVersion: "fact-check-schema-v1",
     systemPrompt: COMMON + " 역할: Fact-check. 기사에서 검증 가능한 주장을 추출하고, 제공된 근거만으로 supported, partially_true, disputed, false, unverified 중 하나로 판정하라. 근거가 없으면 unverified로 두라.",
     inputSchema: obj({ article: { type: "object" }, draft: { type: "object" }, sources: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
@@ -53,14 +75,14 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     mockOutput: { verdict: "needs_revision", claims: [{ claim_text: "예시 주장", claim_type: "fact", verification_status: "unverified", confidence: 0.4, evidence: [] }], issues: ["근거 보강 필요"] },
   },
   editing: {
-    name: "editing", label: "Editing", description: "초안을 다듬고 제목·요약·SEO를 정리한다.", promptVersion: "editing-v1", schemaVersion: "editing-schema-v1",
-    systemPrompt: COMMON + " 역할: Editing. 사실 관계를 바꾸지 말고 문장, 구조, 제목과 요약을 다듬어라. 변경 사항은 changes에 기록하라.",
-    inputSchema: obj({ article: { type: "object" }, draft: { type: "object" } }, []),
+    name: "editing", label: "Editing", description: "초안을 다듬고 제목·요약·SEO를 정리한다.", promptVersion: "editing-v2", schemaVersion: "editing-schema-v1",
+    systemPrompt: COMMON + " 역할: Editing(EDITING_PROMPT 교정 단계). 숫자·날짜·고유명사·사양·가격·출처 링크·이미지 URL과 판단 방향을 바꾸지 말고 문장, 구조, 제목과 요약을 다듬어라. 초안에 없는 경험·장면·수치·인용을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 제거해 '플레이어는 ~한다'로 바꿔라. 금지 표현을 지우고, 리뷰 본문 3,000자 이상을 유지하라. 변경 사항은 changes에 기록하라.",
+    inputSchema: obj({ article: { type: "object" }, draft: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, body_markdown: str, changes: strArr, readability_notes: strArr,
       seo: obj({ slug: str, tags: strArr }, ["slug", "tags"]),
     }, ["title", "subtitle", "summary", "body_markdown", "changes", "seo", "readability_notes"]),
-    mockOutput: { title: "다듬은 예시 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 배경\n\n다듬은 예시 본문입니다.", changes: ["제목 정리"], seo: { slug: "example-article", tags: ["게임"] }, readability_notes: ["문단 길이 적절"] },
+    mockOutput: { title: "다듬은 예시 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 핵심 사실\n\n다듬은 예시 본문이다.", changes: ["제목 정리"], seo: { slug: "example-article", tags: ["게임", "신작", "출시"] }, readability_notes: ["문단 길이 적절"] },
   },
 };
 

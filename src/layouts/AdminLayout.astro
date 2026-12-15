@@ -1,14 +1,14 @@
 ---
 import "../styles/tokens.css";
 import "../styles/admin.css";
-const { title = "Editorial Admin", active = "" } = Astro.props;
+const { title = "편집 관리자", active = "" } = Astro.props;
 const nav = [
-  { key: "dashboard", href: "/admin/", label: "Dashboard" },
-  { key: "candidates", href: "/admin/candidates/", label: "Candidates" },
-  { key: "articles", href: "/admin/articles/", label: "Articles" },
-  { key: "agents", href: "/admin/agents/", label: "AI Agents" },
-  { key: "operations", href: "/admin/operations/", label: "Operations" },
-  { key: "review", href: "/admin/articles/?status=in_review", label: "Review Queue" },
+  { key: "dashboard", href: "/admin/", label: "대시보드" },
+  { key: "candidates", href: "/admin/candidates/", label: "기사 후보" },
+  { key: "articles", href: "/admin/articles/", label: "기사" },
+  { key: "agents", href: "/admin/agents/", label: "AI 에이전트" },
+  { key: "operations", href: "/admin/operations/", label: "운영" },
+  { key: "review", href: "/admin/articles/?status=in_review", label: "검수 대기열" },
 { key: "sns", href: "/admin/sns/", label: "SNS 대시보드" },
 ];
 ---
@@ -18,15 +18,15 @@ const nav = [
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<title>{title} | MetaSpec Editorial Admin</title>
+<title>{title} | 메타스펙 편집 관리자</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 </head>
 <body data-pagefind-ignore>
 <div id="login-wrap" class="login-wrap hidden">
   <form id="login-form" class="login-card">
     <div class="admin-logo">Meta<em>Spec</em></div>
-    <p class="meta" style="margin:6px 0 20px">Editorial Admin 로그인</p>
-    <div class="field"><label for="login-email">이메일 (선택)</label><input id="login-email" type="email" autocomplete="username" placeholder="admin@example.com" /></div>
+    <p class="meta" style="margin:6px 0 20px">편집 관리자 로그인</p>
+    <div class="field"><label for="login-email">이메일 (선택)</label><input id="login-email" type="email" autocomplete="username" placeholder="이메일을 입력하세요" /></div>
     <div class="field"><label for="login-password">관리자 비밀번호</label><input id="login-password" type="password" autocomplete="current-password" required /></div>
     <p id="login-error" class="meta hidden" style="color:#f87171;margin-bottom:12px"></p>
     <button class="btn primary" type="submit" style="width:100%;justify-content:center">로그인</button>
@@ -34,7 +34,7 @@ const nav = [
 </div>
 <div class="admin-shell">
   <aside class="admin-side">
-    <div><div class="admin-logo">Meta<em>Spec</em></div><div class="admin-sub">Editorial Admin</div></div>
+    <div><div class="admin-logo">Meta<em>Spec</em></div><div class="admin-sub">편집 관리자</div></div>
     <nav class="admin-nav">
       {nav.map((item) => <a href={item.href} class={active === item.key ? "active" : ""}>{item.label}</a>)}
     </nav>
@@ -59,11 +59,27 @@ window.MSAdmin = (() => {
     if (!res.ok) { const err = new Error(data.detail || data.error || ("요청 실패 " + res.status)); err.status = res.status; err.data = data; throw err; }
     return data;
   }
+  // 내부 코드값(status 등)은 그대로 두고 화면 표시만 한국어로 바꾼다.
+  const LABELS = {
+    discovered: "신규", reviewing: "검토 중", approved: "승인됨", rejected: "반려됨",
+    drafted: "초안 작성됨", published: "발행됨", archived: "보관됨", draft: "초안",
+    in_review: "검수 대기", scheduled: "예약됨", needs_revision: "수정 필요",
+    changes_requested: "수정 요청", hold: "보류", running: "실행 중", succeeded: "성공",
+    failed: "실패", publish_candidate: "발행 가능", active: "활성", inactive: "비활성",
+    pending: "대기 중", queued: "대기 중", verified: "검증됨", unverified: "미검증",
+    admin: "관리자", editor: "편집자", human: "사람", ai: "AI",
+    x: "X", instagram: "Instagram",
+    research: "조사", planning: "기획", writing: "작성",
+    "fact-check": "사실 검증", fact_check: "사실 검증", editing: "편집",
+    pipeline: "전체 파이프라인", single: "개별 실행", collect: "수집",
+    dedupe_scan: "중복 스캔", retry_agent: "에이전트 재시도",
+  };
+  const label = (v) => LABELS[v] || v || "-";
   const ready = (async () => {
     try {
       const data = await api("/api/admin/session");
       csrfToken = data.csrfToken; user = data.user;
-      document.getElementById("admin-user").textContent = user.email + " · " + user.role;
+      document.getElementById("admin-user").textContent = user.email + " · " + label(user.role);
       return data;
     } catch (err) {
       document.getElementById("login-wrap").classList.remove("hidden");
@@ -91,10 +107,10 @@ window.MSAdmin = (() => {
     const warn = ["in_review", "reviewing", "scheduled", "needs_revision", "hold", "running"];
     const bad = ["rejected", "failed", "archived"];
     const cls = good.includes(status) ? "good" : warn.includes(status) ? "warn" : bad.includes(status) ? "bad" : "";
-    return "<span class=\"badge " + cls + "\">" + esc(status || "-") + "</span>";
+    return "<span class=\"badge " + cls + "\">" + esc(label(status)) + "</span>";
   };
   const setupNotice = (err) => "<div class=\"notice error\"><strong>설정이 필요합니다.</strong><br>" + esc(err.message) + "</div>";
-  return { ready, api, esc, fmtDate, toast, badge, setupNotice, get user() { return user; } };
+  return { ready, api, esc, fmtDate, toast, badge, label, setupNotice, get user() { return user; } };
 })();
 </script>
 <slot /></main>

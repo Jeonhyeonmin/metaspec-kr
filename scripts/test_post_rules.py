@@ -1,0 +1,115 @@
+"""post_rules 기계 검증 게이트 테스트.
+
+실행: cd scripts && python -m unittest test_post_rules -v
+"""
+
+import unittest
+
+from post_rules import prose_chars, validate_article
+
+IMG = "https://cdn.example.com/a{}.jpg"
+ALT = "경기장 전광판에 표시된 대진표와 관중석 전경"
+
+
+def images(count, hosts=("cdn.example.com", "media.example.org")):
+    out = []
+    for i in range(count):
+        host = hosts[i % len(hosts)]
+        url = f"https://{host}/img{i}.jpg"
+        out.append(f"![{ALT} {i}]({url})\n*장면 설명 {i}. 이미지 출처: 공식 발표*")
+    return "\n\n".join(out), {f"https://{hosts[i % len(hosts)]}/img{i}.jpg" for i in range(count)}
+
+
+def news_body(prose_target=620):
+    sentence = "개발사는 출시 일정을 공식 채널에 공지했고 플랫폼별 가격도 함께 공개했다. "
+    prose = sentence * (prose_target // len(sentence) + 1)
+    imgs, urls = images(4)
+    body = (
+        f"## 발표 내용\n\n{prose}\n\n{imgs}\n\n"
+        "## 수치 비교\n\n| 구분 | 이전 | 이번 |\n|---|---|---|\n| 가격 | 10000원 | 12000원 |\n| 플랫폼 | 2종 | 3종 |\n\n"
+        "원본은 [공식 발표](https://example.com/news)와 [교차 보도](https://example.org/report)에서 확인했다.\n"
+    )
+    return body, urls
+
+
+class PostRulesTest(unittest.TestCase):
+    def test_valid_news_passes(self):
+        body, urls = news_body()
+        result = validate_article(
+            category="게임 소식", title="신작 출시 일정과 가격 공개", body=body,
+            tags=["신작", "출시", "가격"], allowed_image_urls=urls,
+            allowed_source_urls={"https://example.com/news", "https://example.org/report"},
+        )
+        self.assertTrue(result.ok, result.describe())
+
+    def test_review_needs_3000_chars_and_7_images(self):
+        body, urls = news_body()
+        result = validate_article(category="게임 리뷰", title="신작 리뷰", body=body, tags=["a", "b", "c"])
+        codes = {v.code for v in result.violations}
+        self.assertIn("body_too_short", codes)
+        self.assertIn("image_count", codes)
+        self.assertIn("review_section", codes)
+
+    def test_table_and_caption_do_not_count_as_prose(self):
+        body, _ = news_body()
+        self.assertLess(prose_chars(body), len(body))
+
+    def test_first_person_blocked_without_memo(self):
+        body, urls = news_body()
+        body += "\n직접 플레이해 보니 조작이 가벼웠다.\n"
+        result = validate_article(category="게임 소식", title="제목", body=body, tags=["a", "b", "c"])
+        self.assertIn("first_person", {v.code for v in result.violations})
+        with_memo = validate_article(
+            category="게임 소식", title="제목", body=body, tags=["a", "b", "c"], play_memo=True
+        )
+        self.assertNotIn("first_person", {v.code for v in with_memo.violations})
+
+    def test_forbidden_phrase_and_placeholder(self):
+        body, _ = news_body()
+        body += "\n결론적으로 주목할 만한 변화다. [이미지 필요: 장면]\n"
+        result = validate_article(category="게임 소식", title="제목", body=body, tags=["a", "b", "c"])
+        codes = {v.code for v in result.violations}
+        self.assertIn("forbidden_phrase", codes)
+        self.assertIn("placeholder", codes)
+
+    def test_fabricated_links_blocked(self):
+        body, urls = news_body()
+        body += "\n[가짜 출처](https://made-up.example/fake)\n"
+        result = validate_article(
+            category="게임 소식", title="제목", body=body, tags=["a", "b", "c"],
+            allowed_image_urls=urls,
+            allowed_source_urls={"https://example.com/news", "https://example.org/report"},
+        )
+        self.assertIn("source_not_in_candidates", {v.code for v in result.violations})
+
+    def test_duplicate_and_single_host_images_blocked(self):
+        imgs, _ = images(4, hosts=("shared.akamai.steamstatic.com",))
+        prose = "개발사는 출시 일정을 공식 채널에 공지했다. " * 30
+        body = f"## 발표\n\n{prose}\n\n{imgs}\n\n## 수치 비교\n\n| 구분 | 값 |\n|---|---|\n| 가격 | 100원 |\n| 기간 | 2일 |\n\n[출처](https://example.com/news)\n"
+        result = validate_article(category="게임 소식", title="제목", body=body, tags=["a", "b", "c"])
+        self.assertIn("image_single_source", {v.code for v in result.violations})
+
+    def test_missing_table_and_source(self):
+        result = validate_article(
+            category="게임 소식", title="제목", body="## 소제목\n\n" + "사실 문장이다. " * 80 + "\n\n## 둘째\n\n짧다.",
+            tags=["a", "b", "c"],
+        )
+        codes = {v.code for v in result.violations}
+        self.assertIn("data_table", codes)
+        self.assertIn("source_link", codes)
+        self.assertIn("image_count", codes)
+
+    def test_rumor_fields_and_score_band(self):
+        body, urls = news_body()
+        result = validate_article(
+            category="유출 검증", title="신작 출시 일정 공개", body=body, tags=["a", "b", "c"],
+            rumor={"evidence_level": "evidence", "verification_status": "unconfirmed",
+                   "credibility_score": 30, "leaker_name": "익명", "claim_summary": "주장"},
+        )
+        codes = {v.code for v in result.violations}
+        self.assertIn("rumor_title", codes)
+        self.assertIn("rumor_score_band", codes)
+
+
+if __name__ == "__main__":
+    unittest.main()
