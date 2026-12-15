@@ -46,11 +46,18 @@ export async function onRequestPost(context: any) {
     await ensureOpsTables(db);
     if (action === "collect") {
       const result: any = await collectCandidates(db, actor, Boolean(body?.force));
-      /* 수집 시점에 신규 후보를 한국어로 번역해 저장한다. */
+      /* 수집 시점에 선별된 1건을 바로 한글화해 저장한다.
+         나중에 번역 버튼으로 바꾸는 방식은 쓰지 않는다. */
       try {
         await ensureCandidateColumns(db);
-        const rows = await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id WHERE c.title_ko IS NULL ORDER BY c.priority DESC, c.discovered_at DESC LIMIT 1").all();
-        result.translation = await translateCandidates(db, context.env, rows.results || [], 1);
+        if (result.selected?.id) {
+          const rows = await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id WHERE c.id = ?").bind(result.selected.id).all();
+          result.translation = await translateCandidates(db, context.env, rows.results || [], 1);
+          const row = (rows.results || [])[0];
+          if (row?.title_ko) result.selected.title_ko = row.title_ko;
+        } else {
+          result.translation = { attempted: 0, translated: 0, error: null };
+        }
       } catch (e: any) { result.translation = { attempted: 0, translated: 0, error: String(e?.message || e) }; }
       return json({ ok: true, result });
     }

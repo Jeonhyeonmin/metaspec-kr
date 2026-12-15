@@ -107,37 +107,60 @@ export async function collectCandidates(db: any, actor: string, force = false) {
     const existing = existingRows.results || [];
     const seenCanonical = new Set(existing.map((r: any) => r.canonical_url));
     const seenHash = new Set(existing.map((r: any) => r.content_hash));
+    /* 수집 한 번에 후보는 1건만. 전체 피드를 모아 교차 출처·이슈성·
+       데이터 각도·신뢰도로 점수를 매기고 가장 좋은 1건만 등록한다. */
+    const pool: any[] = [];
     for (const source of sources) {
       try {
         const fetched = await fetchWithRetry(source.feed_url, 3);
-        const xml = await fetched.response.text();
-        const items = parseFeed(xml);
-        let sourceCollected = 0; let sourceDuplicates = 0;
+        const items = parseFeed(await fetched.response.text());
+        let sourceDuplicates = 0;
         for (const item of items) {
           const canonical = canonicalizeUrl(item.url);
           const hash = await sha256Hex(normalizeTitle(item.title) + "|" + canonical);
           const similar = existing.some((r: any) => titleSimilarity(r.title, item.title) >= 0.85);
           if (seenCanonical.has(canonical) || seenHash.has(hash) || similar) { duplicates += 1; sourceDuplicates += 1; continue; }
-          // 같은 주제를 다룬 다른 출처가 이미 있으면 교차 출처 후보로 높이고,
-          // 단일 해외 기사뿐이면 번역 복사가 되지 않게 우선순위를 낮춘다.
-          const cross = existing.filter((r: any) => r.source_id !== source.id && titleSimilarity(r.title, item.title) >= 0.3);
-          const priority = cross.length ? Math.min(95, 55 + cross.length * 12) : 35;
-          await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(source.id, item.title, item.url, canonical, hash, item.summary || null, "discovered", priority, item.publishedAt).run();
-          for (const other of cross) {
-            if (other.id) await db.prepare("UPDATE article_candidates SET priority = MIN(95, MAX(priority, 67)), updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(other.id).run().catch(() => {});
-          }
-          seenCanonical.add(canonical); seenHash.add(hash); existing.push({ id: null, source_id: source.id, title: item.title, canonical_url: canonical, content_hash: hash });
-          collected += 1; sourceCollected += 1;
+          pool.push({ source, item, canonical, hash });
         }
-        sourceResults.push({ source: source.name, attempts: fetched.attemptsUsed, items: items.length, collected: sourceCollected, duplicates: sourceDuplicates });
+        sourceResults.push({ source: source.name, attempts: fetched.attemptsUsed, items: items.length, collected: 0, duplicates: sourceDuplicates });
       } catch (error: any) {
         failures += 1;
         sourceResults.push({ source: source.name, error: String(error?.message || error).slice(0, 300) });
       }
     }
+    const dataWords = /(sales|sold|million|billion|concurrent|players|revenue|price|discount|%|record|chart|steam|review score|metacritic|fps|performance|benchmark|update|patch|release date|delay|leak|announc)/i;
+    const scored = pool.map((entry) => {
+      const crossSources = new Set<string>();
+      for (const other of pool) {
+        if (other.source.id !== entry.source.id && titleSimilarity(other.item.title, entry.item.title) >= 0.3) crossSources.add(String(other.source.id));
+      }
+      for (const other of existing) {
+        if (other.source_id !== entry.source.id && titleSimilarity(other.title, entry.item.title) >= 0.3) crossSources.add(String(other.source_id));
+      }
+      const cross = crossSources.size;
+      const reliability = Number(entry.source.reliability_score ?? 0.5);
+      const text = entry.item.title + " " + (entry.item.summary || "");
+      const dataAngle = (text.match(/\d/g) || []).length >= 2 || dataWords.test(text) ? 1 : 0;
+      const summaryScore = Math.min(1, String(entry.item.summary || "").length / 400);
+      const published = entry.item.publishedAt ? Date.parse(entry.item.publishedAt) : NaN;
+      const ageHours = Number.isFinite(published) ? Math.max(0, (Date.now() - published) / 3600000) : 72;
+      const recency = Math.max(0, 1 - ageHours / 96);
+      const score = cross * 35 + reliability * 25 + dataAngle * 20 + summaryScore * 10 + recency * 10;
+      return { ...entry, cross, score };
+    }).sort((a, b) => b.score - a.score);
+    let selected: any = null;
+    if (scored.length) {
+      const best = scored[0];
+      const priority = Math.min(95, Math.max(35, Math.round(best.score)));
+      const inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt).run();
+      collected = 1;
+      selected = { id: inserted.meta?.last_row_id || null, title: best.item.title, source: best.source.name, score: Math.round(best.score), crossSources: best.cross, considered: scored.length };
+      const row = sourceResults.find((r) => r.source === best.source.name);
+      if (row) row.collected = 1;
+    }
     const status = failures && !collected && sources.length ? "failed" : "succeeded";
     if (runId) await db.prepare("UPDATE ops_runs SET status = ?, collected = ?, duplicates = ?, failures = ?, duration_ms = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind(status, collected, duplicates, failures, Date.now() - started, JSON.stringify({ sources: sourceResults }), runId).run();
-    return { runId, status, collected, duplicates, failures, sources: sourceResults, durationMs: Date.now() - started, note: sources.length ? undefined : "활성 RSS 출처가 없습니다. Operations 화면에서 출처를 추가하세요." };
+    return { runId, status, collected, duplicates, failures, selected, sources: sourceResults, durationMs: Date.now() - started, note: sources.length ? undefined : "활성 RSS 출처가 없습니다. Operations 화면에서 출처를 추가하세요." };
   } catch (error: any) {
     if (runId) await db.prepare("UPDATE ops_runs SET status = \"failed\", error_message = ?, duration_ms = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind(String(error?.message || error).slice(0, 1000), Date.now() - started, runId).run().catch(() => {});
     throw error;

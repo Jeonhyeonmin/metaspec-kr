@@ -2,12 +2,11 @@
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
 <AdminLayout title="기사 후보" active="candidates">
-<div class="admin-head"><div><h1>기사 후보</h1><p>수집된 기사 후보를 검토하고 초안으로 전환합니다. 선택·전체 삭제와 일괄 제어가 가능합니다.</p></div><a class="btn" href="/admin/control/">전체 제어</a></div>
+<div class="admin-head"><div><h1>기사 후보</h1><p>수집할 때 신중히 선별된 후보 1건이 한글화되어 올라옵니다. 검토하고 초안으로 전환하세요. 선택·전체 삭제와 일괄 제어가 가능합니다.</p></div><a class="btn" href="/admin/control/">전체 제어</a></div>
 <div class="toolbar">
 <input id="q" type="search" placeholder="제목·요약·주제 검색" />
 <select id="status"><option value="">전체 상태</option><option value="discovered">신규</option><option value="reviewing">검토 중</option><option value="approved">승인됨</option><option value="rejected">반려됨</option><option value="drafted">초안 작성됨</option><option value="published">발행됨</option><option value="archived">보관됨</option></select>
 <button class="btn" id="search-btn" type="button">검색</button>
-<button class="btn primary" id="translate-btn" type="button">맨 위 후보 번역</button>
 </div>
 <section class="card" style="margin-bottom:14px"><h2>일괄 제어</h2>
 <div class="row">
@@ -50,7 +49,7 @@ const selectedIds = () => [...document.querySelectorAll("[data-check]:checked")]
 function refreshSel() { document.getElementById("sel-count").textContent = selectedIds().length + "개 선택"; }
 async function load() {
   const el = document.getElementById("list");
-  const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").value, limit: "200" });
+  const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").addEventListener("change", load);
   try {
     const d = await A.api("/api/admin/candidates?" + qs);
     totalCount = d.total || d.candidates.length;
@@ -89,16 +88,6 @@ document.getElementById("all-delete-btn").addEventListener("click", () => bulk("
 document.getElementById("bulk-status-btn").addEventListener("click", () => { const s = document.getElementById("bulk-status").value; if (!s) { A.toast("변경할 상태를 고르세요."); return; } bulk("candidates_update", { status: s }); });
 document.getElementById("bulk-priority-btn").addEventListener("click", () => { const p = document.getElementById("bulk-priority").value; if (p === "") { A.toast("우선순위를 입력하세요."); return; } bulk("candidates_update", { priority: Number(p) }); });
 document.getElementById("search-btn").addEventListener("click", load);
-document.getElementById("translate-btn").addEventListener("click", async () => {
-  const btn = document.getElementById("translate-btn");
-  btn.disabled = true; btn.textContent = "번역 중…";
-  try {
-    const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "translate" } });
-    A.toast(d.translation && d.translation.error ? "한국어 번역 실패: " + d.translation.error : "한국어 번역 " + (d.translation ? d.translation.translated : 0) + "건 완료");
-    await load();
-  } catch (err) { A.toast(err.message); }
-  btn.disabled = false; btn.textContent = "맨 위 후보 번역";
-});
 document.getElementById("status").addEventListener("change", load);
 document.getElementById("list").addEventListener("click", async (event) => {
   const statusBtn = event.target.closest("[data-status]");
