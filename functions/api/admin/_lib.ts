@@ -131,5 +131,11 @@ export function slugify(value: string): string {
 }
 export function serverError(error: unknown): Response {
   console.error("admin api error", error);
-  return fail(500, "server_error", "서버 오류가 발생했습니다. 잠시 후 다시 시도하세요.");
+  const message = String((error as any)?.message || error || "");
+  let detail = "서버 처리 중 오류가 발생했습니다. 잠시 후 다시 시도하세요.";
+  if (/429|quota|rate.?limit|resource.?exhausted/i.test(message)) detail = "AI 사용량 한도를 초과했습니다. 잠시 후 다시 시도하세요.";
+  else if (/timeout|timed out|aborted/i.test(message)) detail = "응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요.";
+  else if (/D1_|SQLITE|no such table|no such column/i.test(message)) detail = "데이터베이스 처리 중 오류가 발생했습니다. 잠시 후 다시 시도하세요.";
+  else if (/fetch failed|network/i.test(message)) detail = "외부 서비스 연결에 실패했습니다. 잠시 후 다시 시도하세요.";
+  return fail(500, "server_error", detail);
 }

@@ -77,7 +77,10 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     if (body?.action === "translate") {
       await ensureCandidateColumns(db);
-      const rows = await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.priority DESC, c.discovered_at DESC LIMIT 50").all();
+      const targetId = Number(body.id);
+      const rows = Number.isInteger(targetId) && targetId > 0
+        ? await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id WHERE c.id = ?").bind(targetId).all()
+        : await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.priority DESC, c.discovered_at DESC LIMIT 50").all();
       const candidates = rows.results || [];
       const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
       const pool = poolRows.results || [];

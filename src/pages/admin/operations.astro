@@ -75,7 +75,7 @@ function summarize(action, result) {
     if (r.skipped) return "수집을 건너뛰었습니다. " + (r.reason || "같은 시간대 수집이 이미 완료됐습니다.");
     let msg = "수집 완료: 새 후보 " + num(r.collected) + "건, 중복 차단 " + num(r.duplicates) + "건, 실패 " + num(r.failures) + "건.";
     if (r.selected) msg += " 대표 후보: " + (r.selected.title_ko || r.selected.title || "제목 없음") + ".";
-    if (r.translation && r.translation.attempted) msg += r.translation.error ? " 한글 번역은 실패했습니다." : " 대표 후보 한글 번역 완료.";
+    if (r.translation && r.translation.attempted) msg += r.translation.error ? " " + r.translation.error + " 후보 화면에서 다시 시도할 수 있습니다." : " 대표 후보 한글 번역 완료.";
     if (r.note) msg += " " + r.note;
     return msg;
   }

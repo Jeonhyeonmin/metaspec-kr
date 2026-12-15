@@ -110,7 +110,12 @@ window.MSAdmin = (() => {
     const cls = good.includes(status) ? "good" : warn.includes(status) ? "warn" : bad.includes(status) ? "bad" : "";
     return "<span class=\"badge " + cls + "\">" + esc(label(status)) + "</span>";
   };
-  const setupNotice = (err) => "<div class=\"notice error\"><strong>설정이 필요합니다.</strong><br>" + esc(err.message) + "</div>";
+  const setupNotice = (err) => {
+    const code = err && err.data && err.data.error;
+    const title = code === "admin_not_configured" || code === "editorial_db_not_bound" ? "설정이 필요합니다." : code === "unauthorized" ? "로그인이 필요합니다." : "불러오지 못했습니다.";
+    const detail = err && err.message ? err.message : "알 수 없는 오류가 발생했습니다.";
+    return "<div class=\"notice error\"><strong>" + title + "</strong><br>" + esc(detail) + "<br><button class=\"btn small\" type=\"button\" onclick=\"location.reload()\" style=\"margin-top:8px\">다시 시도</button></div>";
+  };
   return { ready, api, esc, fmtDate, toast, badge, label, setupNotice, get user() { return user; } };
 })();
 </script>

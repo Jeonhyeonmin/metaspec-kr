@@ -79,8 +79,13 @@ async function geminiJson(env: any, prompt: string): Promise<{ value: any; error
         });
         const data: any = await response.json().catch(() => null);
         if (!response.ok) {
-          lastError = "Gemini API 오류 " + response.status + " (" + model + "): " + (data?.error?.message || "unknown");
-          
+          const raw = String(data?.error?.message || "");
+          lastError = response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw)
+            ? "AI 사용량 한도를 초과해 한글 번역에 실패했습니다. 잠시 후 '한글 번역 다시 시도'를 눌러주세요."
+            : response.status === 404
+              ? "AI 모델을 찾을 수 없어 한글 번역에 실패했습니다. 모델 설정을 확인하세요."
+              : "AI 번역 서비스 오류(" + response.status + ")로 한글 번역에 실패했습니다. 잠시 후 다시 시도하세요.";
+
           break;
         }
         const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
