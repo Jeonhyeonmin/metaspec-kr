@@ -44,8 +44,10 @@ export async function onRequestPost(context: any) {
     if (action === 'create') {
       const a = body.article ?? body;
       if (!a.slug || !a.title || !a.url) return reply({ ok: false, error: 'slug, title, url required' }, 400);
-      const origin = new URL(context.request.url).origin;
-      const imageUrl = a.imageUrl || `${origin}/sns/${encodeURIComponent(a.slug)}.png`;
+      // 초안 링크·이미지는 관리자 접속 도메인과 무관하게 공식 도메인으로 고정한다.
+      const canonical = (u: string) => { try { const x = new URL(u); if (x.hostname.endsWith('.pages.dev')) { x.protocol = 'https:'; x.hostname = 'metaspecdaily.com'; x.port = ''; } return x.toString(); } catch { return u; } };
+      a.url = canonical(a.url);
+      const imageUrl = a.imageUrl ? canonical(a.imageUrl) : `https://metaspecdaily.com/sns/${encodeURIComponent(a.slug)}.png`;
       const jobs = [];
       for (const platform of PLATFORMS) {
         const content = await generateContent(context.env, platform, a);
