@@ -49,7 +49,7 @@ const selectedIds = () => [...document.querySelectorAll("[data-check]:checked")]
 function refreshSel() { document.getElementById("sel-count").textContent = selectedIds().length + "개 선택"; }
 async function load() {
   const el = document.getElementById("list");
-  const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").addEventListener("change", load);
+  const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").value, limit: "200" });
   try {
     const d = await A.api("/api/admin/candidates?" + qs);
     totalCount = d.total || d.candidates.length;
