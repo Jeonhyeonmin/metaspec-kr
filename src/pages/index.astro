@@ -60,8 +60,8 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
   masthead
 >
   {feature && (
-    <section id="hero-section" class="grid grid-cols-1 gap-8 border-b border-[var(--border-hairline)] pb-10 pt-6 lg:h-[760px] lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
-      <article class="flex min-h-0 flex-col lg:col-span-8 lg:h-full lg:overflow-hidden">
+    <section id="hero-section" class="grid grid-cols-1 gap-8 border-b border-[var(--border-hairline)] pb-10 pt-6 lg:grid-cols-12">
+      <article class="flex min-h-0 flex-col lg:col-span-8 lg:h-[695px] lg:overflow-hidden">
         {featureImages && (
           <a href={`/posts/${feature.id}/`} class="block h-56 shrink-0 overflow-hidden rounded-[2px] sm:h-80 lg:h-auto lg:min-h-0 lg:flex-1" aria-label={feature.data.title}>
             <img width="616" height="353" src={featureImages.hero} data-fallback={featureImages.header} alt={feature.data.gameTitle}
@@ -80,23 +80,23 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
         </div>
       </article>
 
-      <aside class="flex min-h-0 flex-col lg:col-span-4 lg:h-full lg:overflow-hidden lg:border-l lg:border-[var(--border-hairline)] lg:pl-8">
+      <aside class="flex min-h-0 flex-col lg:col-span-4 lg:h-[695px] lg:overflow-hidden lg:border-l lg:border-[var(--border-hairline)] lg:pl-8">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">주요 소식</h2>
         <div class="divide-y divide-[var(--border-hairline)]">
           {topStories.map((post) => (
-            <article class="py-4">
+            <article class="py-3">
               <h2 class={`mt-1 line-clamp-2 text-lg ${headline}`}><a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
               <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">{post.data.description}</p>
             </article>
           ))}
         </div>
-        <div class="mt-auto pt-6">
+        <div class="mt-auto pt-4">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">유저 긍정률</h2>
         <p class="mt-1 text-xs text-[var(--text-secondary)]">스팀 전체 기간 긍정률 기준, 리뷰 500개 이상 게임만 집계. 동률이면 최신 리뷰 순입니다.</p>
         <ol class="mt-3 divide-y divide-[var(--border-hairline)]">
           {ranking.map(({ post, score }) => (
             <li>
-              <a href={`/posts/${post.id}/`} class="group flex items-center gap-4 py-2.5">
+              <a href={`/posts/${post.id}/`} class="group flex items-center gap-4 py-2">
                 <span class="w-16 shrink-0 text-2xl font-extrabold tabular-nums tracking-[-0.03em]">{score}<span class="text-sm font-bold text-[var(--text-secondary)]">%</span></span>
                 <span class="min-w-0 text-[15px] font-semibold leading-snug group-hover:underline">{post.data.gameTitle}</span>
               </a>
