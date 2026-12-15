@@ -27,6 +27,9 @@ function errorSummary(raw) {
   if (/json|schema|parse/i.test(e)) return "결과 형식 오류";
   if (/HTTP 5\d\d|503|500/i.test(e)) return "외부 서비스 오류";
   if (/fetch|network|econn|dns/i.test(e)) return "외부 서비스 연결 문제";
+  if (/D1_ERROR|SQLITE|too many SQL variables|constraint/i.test(e)) return "데이터베이스 저장 오류";
+  if (/duplicate|unique/i.test(e)) return "중복 데이터로 저장 실패";
+  if (/not found|404/i.test(e)) return "대상을 찾을 수 없음";
   const firstLine = e.split("\n")[0].trim();
   if (/[가-힣]/.test(firstLine) && !/[A-Za-z]{3,}_[A-Za-z]/.test(firstLine)) return firstLine.length > 80 ? firstLine.slice(0, 80) + "…" : firstLine;
   return "실행 오류 (상세에서 원문 확인)";

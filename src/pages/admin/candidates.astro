@@ -12,11 +12,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <div class="row">
 <label class="meta"><input type="checkbox" id="check-all" /> 전체 선택</label>
 <span class="meta" id="sel-count">0개 선택</span>
-<select id="bulk-status"><option value="">상태 변경…</option><option value="discovered">신규</option><option value="reviewing">검토 중</option><option value="approved">승인됨</option><option value="rejected">반려됨</option><option value="archived">보관됨</option></select>
-<button class="btn small" id="bulk-status-btn" type="button">선택 상태 적용</button>
-<input id="bulk-priority" type="number" min="0" max="100" placeholder="우선순위 0~100" style="width:130px;padding:8px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" />
-<button class="btn small" id="bulk-priority-btn" type="button">선택 우선순위 적용</button>
-<button class="btn small danger" id="bulk-delete-btn" type="button">선택 삭제</button>
+<select id="bulk-status" disabled><option value="">상태 변경…</option><option value="discovered">신규</option><option value="reviewing">검토 중</option><option value="approved">승인됨</option><option value="rejected">반려됨</option><option value="archived">보관됨</option></select>
+<button class="btn small" id="bulk-status-btn" type="button" disabled>선택 상태 적용</button>
+<input id="bulk-priority" disabled type="number" min="0" max="100" placeholder="우선순위 0~100" style="width:130px;padding:8px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" />
+<button class="btn small" id="bulk-priority-btn" type="button" disabled>선택 우선순위 적용</button>
+<button class="btn small danger" id="bulk-delete-btn" type="button" disabled>선택 삭제</button>
 <button class="btn small danger" id="all-delete-btn" type="button">후보 전체 삭제</button>
 </div></section>
 <section class="card" style="margin-bottom:14px"><h2>후보 직접 추가</h2><form id="add-form" class="row"><input name="title" required placeholder="제목" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="url" required type="url" placeholder="https://원문 URL" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">추가</button></form></section>
@@ -46,7 +46,12 @@ function confirmModal(title, msg, requireText) {
   });
 }
 const selectedIds = () => [...document.querySelectorAll("[data-check]:checked")].map((el) => Number(el.dataset.check));
-function refreshSel() { document.getElementById("sel-count").textContent = selectedIds().length + "개 선택"; }
+function refreshSel() {
+  const n = selectedIds().length;
+  document.getElementById("sel-count").textContent = n + "개 선택";
+  // 선택이 없으면 선택 대상 버튼을 눌러도 소용없으므로 비활성화한다.
+  ["bulk-status-btn", "bulk-priority-btn", "bulk-delete-btn", "bulk-status", "bulk-priority"].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = n === 0; });
+}
 /* 분류가 없으면 "미분류"로 뭉개지 않고 주제(topic) → 제목 속 핵심어 순으로
    대신 보여준다. 둘 다 없으면 출처만 남기고 이 칸은 비운다. */
 function topicLabel(c) {

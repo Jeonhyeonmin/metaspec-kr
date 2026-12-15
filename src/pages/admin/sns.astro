@@ -19,13 +19,13 @@ const articles = posts
   });
 ---
 <AdminLayout title="SNS" active="sns">
-<div class="admin-head"><div><h1>SNS 게시물 만들기</h1><p>기사를 고르고 참고 의견만 적으면 X·Instagram 초안과 카드 이미지가 만들어집니다. 게시는 승인 후에만 됩니다.</p></div></div>
+<div class="admin-head"><div><h1>SNS 게시물 만들기</h1><p>사이트에 발행된 기사를 고르고 참고 의견만 적으면 X·Instagram 초안과 카드 이미지가 만들어집니다. 게시는 승인 후에만 됩니다.</p></div></div>
 <section class="card" style="margin-bottom:14px">
   <form id="createForm">
-    <div class="field"><label for="article">기사 선택</label>
+    <div class="field"><label for="article">발행된 기사 선택 ({articles.length}건)</label>
       <select id="article" required>
         {articles.map((a, i) => <option value={i}>{a.title}</option>)}
-      </select>
+      </select><p class="meta" style="margin:6px 0 0">목록은 독자 사이트에 발행된 기사 기준입니다. 기사 화면의 편집 초안 목록과는 다릅니다.</p>
     </div>
     <div class="field"><label for="note">참고 의견 (선택)</label>
       <textarea id="note" style="min-height:72px" placeholder="예: 긍정률 수치를 앞에 내세워줘"></textarea>
@@ -61,6 +61,7 @@ function qualityText(j) {
   try { issues = JSON.parse(j.quality_issues || "[]"); } catch (e) { issues = []; }
   const issueText = (Array.isArray(issues) ? issues : []).map((i) => String(i).startsWith("banned_phrase:") ? "금지 표현 포함" : ISSUE_LABELS[i] || "품질 확인 필요").join(", ");
   // 게시 실패와 콘텐츠 품질은 별개라, 실패한 초안에서도 점수를 실패 사유처럼 보이지 않게 구분한다.
+  if (j.status === "failed") return "게시 실패 (콘텐츠 품질 점수와 무관)";
   const base = score === null || Number.isNaN(score) ? "콘텐츠 품질 점수 없음" : "콘텐츠 품질 " + Math.round(score) + "점";
   return base + (issueText ? " (" + issueText + ")" : "");
 }
