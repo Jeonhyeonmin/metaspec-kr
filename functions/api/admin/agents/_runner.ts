@@ -2,6 +2,7 @@ import { cleanString, slugify } from "../_lib";
 import { estimateCostUsd, ensureOpsTables } from "../operations/_ops";
 import { AGENTS, validateAgainstSchema } from "./_definitions";
 import { validatePost } from "../_post-rules";
+import { repairDraftBasics } from "../_draft-repair.js";
 import type { AgentName } from "./_definitions";
 
 async function sha256Hex(value: string): Promise<string> {
@@ -20,16 +21,16 @@ async function recordPromptVersion(db: any, def: any) {
 
 async function callGemini(env: any, def: any, input: any) {
   const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  let response: Response; for (let attempt = 0; attempt < 8; attempt++) { response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+  let response: Response; for (let attempt = 0; attempt < 2; attempt++) { response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: def.systemPrompt }] },
       contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
-      generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema },
+      generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens: 8192 },
     }),
   });
-  if ((response.status === 429 || response.status === 503) && attempt < 7) { await new Promise((r) => setTimeout(r, 3000 * (attempt + 1))); continue; } break; } const data: any = await response.json().catch(() => ({}));
+  if ((response.status === 429 || response.status === 503) && attempt < 1) { await new Promise((r) => setTimeout(r, 2000)); continue; } break; } const data: any = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error("Gemini API 오류 " + response.status + ": " + (data?.error?.message || "unknown"));
   const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
   let output: any;
@@ -68,7 +69,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     effects.claimsInserted = claimCount;
   }
   if (agent === "editing" && opts.articleId) {
-    await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"in_review\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", JSON.stringify(output.seo?.tags || []), opts.articleId).run();
+    await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = COALESCE(?, category), tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"in_review\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || output.seo?.tags || []), opts.articleId).run();
     effects.articleUpdated = opts.articleId;
   }
   if (agent === "planning" && opts.articleId) {
@@ -132,6 +133,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       const result = await callGemini(env, def, input);
       output = result.output; model = result.model; usage = result.usage;
     }
+    if ((agent === "writing" || agent === "editing") && input?._draft_context) output = repairDraftBasics(output, input._draft_context);
     const errors = validateAgainstSchema(output, def.outputSchema);
     if (errors.length) throw new Error("AI 출력 스키마 검증 실패: " + errors.join("; "));
     // 기계 검증 게이트: writing/editing 출력이 위반이면 위반 목록을 주고
@@ -147,6 +149,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       };
       const retry = await callGemini(env, def, retryInput);
       output = retry.output; model = retry.model; usage = retry.usage;
+      if (input?._draft_context) output = repairDraftBasics(output, input._draft_context);
       const retryErrors = validateAgainstSchema(output, def.outputSchema);
       if (retryErrors.length) throw new Error("AI 출력 스키마 검증 실패: " + retryErrors.join("; "));
       gate = gateForOutput(agent, output, input);

@@ -1,5 +1,6 @@
 import { crossSourcesFor, effectivePriority, ensureCandidateColumns, translateCandidates } from "./_candidate-i18n";
-import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError, slugify } from "./_lib";
+import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
+import { createDraftFromCandidate } from "./_draft-system";
 
 const STATUSES = ["discovered", "reviewing", "approved", "rejected", "drafted", "published", "archived"];
 
@@ -99,21 +100,15 @@ export async function onRequestPost(context: any) {
       if (!Number.isInteger(candidateId) || candidateId <= 0) return fail(400, "invalid_id", "후보 id가 올바르지 않습니다.");
       const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(candidateId).first();
       if (!candidate) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
-      const existing = await db.prepare("SELECT id FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
-      if (existing) return json({ ok: true, articleId: existing.id, alreadyExisted: true });
-      await ensureCandidateColumns(db);
-      const slug = slugify(candidate.title) + "-" + candidateId;
-      const brief = ["<!-- 편집 브리프: 해외 기사 번역 복사가 아니라 분석 기사로 쓴다.",
-        "왜 이슈인지 → 교차 출처 → 데이터 비교(수치·표·지표) → 독자 판단 순서. 단일 출처 주장은 한계를 밝힌다.",
-        candidate.analysis_angle ? "분석 각도: " + candidate.analysis_angle : "분석 각도: 후보 화면에서 확인 후 작성",
-        "원문: " + (candidate.url || "") + " -->", ""].join("\n");
-      const inserted = await db.prepare("INSERT INTO articles (candidate_id, slug, title, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(candidateId, slug, candidate.title_ko || candidate.title, candidate.summary_ko || candidate.summary || null, brief, candidate.category || null, "[]", session.sub, "draft").run();
-      const articleId = inserted.meta?.last_row_id;
-      if (candidate.source_id || candidate.url) {
-        await db.prepare("INSERT OR IGNORE INTO article_sources (article_id, source_id, relation_type, source_url, canonical_url, citation_title) VALUES (?, ?, ?, ?, ?, ?)").bind(articleId, candidate.source_id || null, "primary", candidate.url, candidate.canonical_url || candidate.url, candidate.title).run();
+      const existing = await db.prepare("SELECT id, body_markdown, category, tags_json FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
+      const broken = existing && (!existing.category || String(existing.body_markdown || "").includes("편집 브리프") || String(existing.body_markdown || "").length < 500);
+      if (existing && !broken) return json({ ok: true, articleId: existing.id, alreadyExisted: true });
+      try {
+        const result = await createDraftFromCandidate(context.env, db, candidate, session.sub, broken ? existing.id : undefined);
+        return json({ ok: true, articleId: result.articleId, regenerated: Boolean(broken), gate: result.gate ? { outcome: result.gate.outcome, total_score: result.gate.total_score, blockers: result.gate.blockers } : null }, 201);
+      } catch (error: any) {
+        return fail(error?.status || 502, error?.code || "draft_failed", error?.message || "초안 생성에 실패했습니다.");
       }
-      await db.prepare("UPDATE article_candidates SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind("drafted", candidateId).run();
-      return json({ ok: true, articleId }, 201);
     }
     const title = cleanString(body?.title, 300);
     const url = cleanString(body?.url, 2000);
