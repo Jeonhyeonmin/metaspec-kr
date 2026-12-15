@@ -9,6 +9,7 @@ const images = [
 assert.equal(selectImages(images, 4).length, 4);
 assert.ok(selectImages(images, 4).filter((i) => i.url.includes("example.com")).length <= 3);
 assert.equal(extractImages('<meta property="og:image" content="/x.jpg"><img src="https://a.com/y.jpg" alt="장면 설명">', "https://site.com/post", "site").length, 2);
+assert.equal(extractImages('<img src="https://a.com/p.jpg" alt="Dom Peppiatt avatar"><img class="author-avatar" src="https://a.com/q.jpg" alt="기자 사진">', "https://site.com/post", "site").length, 0, "avatar excluded");
 
 /* 빈 껍데기 초안(스크린샷의 16/35 케이스)을 반복 변형해 기본기가
    항상 채워지는지 검증한다. */
@@ -30,4 +31,6 @@ for (let n = 0; n < 30; n++) {
   assert.ok(out.body_markdown.includes("이미지 출처"), "caption");
   assert.ok(!out.body_markdown.includes("편집 브리프"), "no brief");
 }
+const cleaned = repairDraftBasics({ title: "제목", category: "게임 소식", tags: ["a","b","c"], body_markdown: "## 핵심 사실\n\n" + "확인된 사실을 문장으로 설명한다. ".repeat(10) + "\n\n## 독자 판단\n\n![Dom Peppiatt avatar](https://cdn.example.com/portrait.jpg)\n*Dom Peppiatt avatar. 이미지 출처: Eurogamer*" }, { imageCandidates: images, sourceUrls: ["https://example.com/a"] });
+assert.ok(!cleaned.body_markdown.includes("avatar"), "avatar removed from body");
 console.log("draft repair tests passed (30 variations)");

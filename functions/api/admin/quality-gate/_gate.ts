@@ -59,7 +59,8 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   if (prose < 200) blockers.push({ code: "body_too_short", severity: "revise", message: "본문 산문이 200자 미만입니다." });
   const headings = (body.match(/^#{1,3}\s/gm) || []).length;
   breakdown.structure = headings >= 2 ? 2 : headings === 1 ? 1 : 0;
-  const paragraphs = body.split(/\n\s*\n/).filter((p) => p.trim().length > 20).length;
+  // 이미지·캡션·표·소제목 블록은 문단으로 세지 않는다. 빈 섹션을 이미지로 채워도 논리 점수가 오르지 않게 한다.
+  const paragraphs = body.split(/\n\s*\n/).filter((p) => { const t = p.trim(); return t.length > 20 && !t.startsWith("#") && !t.startsWith("|") && !t.startsWith("![") && !t.startsWith("*"); }).length;
   breakdown.paragraphs = paragraphs >= 4 ? 2 : paragraphs >= 2 ? 1 : 0;
   const logic = clamp(breakdown.summary + breakdown.subtitle + breakdown.body_length + breakdown.structure + breakdown.paragraphs, 10);
 
@@ -100,13 +101,19 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
     if (!blockers.some((b) => b.code === violation.code)) blockers.push(violation);
   }
 
-  const total = fact + logic + editing;
+  const emptySections = postGate.violations.filter((v) => v.code === "empty_section").length;
+  const avatarImages = postGate.violations.filter((v) => v.code === "image_avatar").length;
+  breakdown.empty_sections = emptySections;
+  breakdown.avatar_images = avatarImages;
+  const logicAdjusted = clamp(logic - Math.min(6, emptySections * 2), 10);
+  const editingAdjusted = clamp(editing - Math.min(4, avatarImages * 2 + emptySections), 10);
+  const total = fact + logicAdjusted + editingAdjusted;
   let outcome: GateOutcome;
   if (total < 15 || falseClaims > 0 || placeholder || blockers.some((b) => b.severity === "block")) outcome = "rejected";
   else if (blockers.some((b) => b.severity === "hold") || total < 25) outcome = "hold";
   else if (total < 30 || blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
   else outcome = "publish_candidate";
-  return { fact_score: fact, logic_score: logic, editing_score: editing, total_score: total, outcome, blockers, breakdown };
+  return { fact_score: fact, logic_score: logicAdjusted, editing_score: editingAdjusted, total_score: total, outcome, blockers, breakdown };
 }
 
 export async function articleContentHash(article: any): Promise<string> {

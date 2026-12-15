@@ -27,7 +27,7 @@ def news_body(prose_target=620):
     body = (
         f"## 발표 내용\n\n{prose}\n\n{imgs}\n\n"
         "## 수치 비교\n\n| 구분 | 이전 | 이번 |\n|---|---|---|\n| 가격 | 10000원 | 12000원 |\n| 플랫폼 | 2종 | 3종 |\n\n"
-        "원본은 [공식 발표](https://example.com/news)와 [교차 보도](https://example.org/report)에서 확인했다.\n"
+        "가격이 오른 만큼 플랫폼별 혜택 차이를 함께 봐야 하며, 원본은 [공식 발표](https://example.com/news)와 [교차 보도](https://example.org/report)에서 확인했다.\n"
     )
     return body, urls
 
@@ -110,6 +110,16 @@ class PostRulesTest(unittest.TestCase):
         self.assertIn("rumor_title", codes)
         self.assertIn("rumor_score_band", codes)
 
+
+
+class EmptySectionTest(unittest.TestCase):
+    def test_image_only_sections_and_avatar_blocked(self):
+        body, urls = news_body()
+        body += "\n## 왜 이슈인가\n\n![Dom Peppiatt avatar](https://cdn.example.com/portrait.jpg)\n*Dom Peppiatt avatar. 이미지 출처: Eurogamer*\n"
+        result = validate_article(category="게임 소식", title="신작 출시 일정과 가격 공개", body=body, tags=["신작", "출시", "가격"])
+        codes = {v.code for v in result.violations}
+        self.assertIn("empty_section", codes)
+        self.assertIn("image_avatar", codes)
 
 if __name__ == "__main__":
     unittest.main()

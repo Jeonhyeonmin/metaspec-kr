@@ -47,6 +47,10 @@ MIN_HEADINGS = {"게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 
 # 않는다"를 기계 기준으로 옮긴 값이며 문서에 적힌 숫자는 아니다.
 MAX_SINGLE_HOST_SHARE = 0.75
 
+# 소제목만 있고 이미지·표로 채운 빈 섹션 차단 (TS 게이트와 동일).
+MIN_SECTION_PROSE = {"게임 리뷰": 80, "게임 소식": 40, "트렌드": 60, "유출 검증": 40}
+AVATAR_IMAGE_RE = re.compile(r"(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|기자\s*(사진|프로필)|작성자\s*(사진|프로필))", re.I)
+
 # WRITING_PROMPT 6절 + EDITING_PROMPT 삭제·교체 목록 + GUIDELINES 8절.
 # 부분 문자열로 검사하므로 "~라고 할 수 있다"는 "라고 할 수 있다"로 둔다.
 FORBIDDEN_PHRASES = (
@@ -284,6 +288,13 @@ def validate_article(
     result.stats["headings"] = len(headings)
     if len(headings) < MIN_HEADINGS[category]:
         v.append(Violation("headings", f"소제목이 {len(headings)}개로 {category} 최소 {MIN_HEADINGS[category]}개에 못 미칩니다."))
+    for part in re.split(r"^#{1,6}\s+", body, flags=re.MULTILINE)[1:]:
+        heading = part.splitlines()[0].strip() if part.splitlines() else ""
+        if heading in ("출처", "원본 출처", "참고 자료"):
+            continue
+        section_prose = prose_chars("\n".join(part.splitlines()[1:]))
+        if section_prose < MIN_SECTION_PROSE[category]:
+            v.append(Violation("empty_section", f"소제목 '{heading}' 아래 산문이 {section_prose}자뿐입니다. 이미지·표만으로 섹션을 채우지 말고 실제 문장으로 쓰세요."))
     if category == "게임 리뷰" and "구매 가이드 및 종합 평가" not in body:
         v.append(Violation("review_section", "리뷰에 [구매 가이드 및 종합 평가] 통합 섹션이 없습니다. 추천 플레이어 유형과 종합 평가를 따로 나누지 않습니다."))
     if not has_data_table(body):
@@ -322,6 +333,8 @@ def validate_article(
     for alt, url in images:
         if len(alt.strip()) < 8:
             v.append(Violation("image_alt", f"이미지 alt가 비었거나 너무 짧습니다: {url}"))
+        if AVATAR_IMAGE_RE.search(alt) or AVATAR_IMAGE_RE.search(url):
+            v.append(Violation("image_avatar", f"기자·작성자 프로필 사진은 본문 이미지가 아닙니다: {alt or url}", "block"))
         normalized = _normalize_image_url(url)
         if normalized in seen:
             v.append(Violation("image_duplicate", f"같은 이미지(크기·쿼리 변형 포함)가 중복됩니다: {url}", "block"))

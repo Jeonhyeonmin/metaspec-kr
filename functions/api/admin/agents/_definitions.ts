@@ -23,7 +23,8 @@ const EDITORIAL_RULES = [
   "분량(본문 산문, 표·캡션·소제목 제외): 게임 리뷰 3,000자 이상·소제목 5개 이상, 게임 소식 500~800자, 트렌드 2,000~3,000자.",
   "리뷰 구성: 도입(긍정률·리뷰 수·확인 날짜·가격, 시간당 비용은 플레이타임 근거가 있을 때만 식과 함께) → 시스템·플레이 장면 → 긍정 → 부정(같은 비중) → 호평/비판 비교표 → 성능·사양 해석 → [구매 가이드 및 종합 평가] 통합 섹션, 마지막은 조건부 판단 하나로 끝낸다.",
   "플레이 메모: 입력 play_memo가 있을 때만 1인칭 체험 표현을 쓰고 메모 내용만 묘사한다. 없으면 '해 보니', '내 PC에서는', '직접 플레이했다'를 쓰지 말고 '플레이어는 ~한다' 시점으로 근거 출처를 밝혀 쓴다.",
-  "이미지: 본문 이미지 게임 리뷰 7장 이상, 나머지 4장 이상. 입력 image_candidates에 있는 URL만 쓰고 후보 밖 URL을 만들지 않는다. 후보가 부족하면 [이미지 필요: 장면]으로 표시한다(발행 차단됨). 한 출처가 75%를 넘지 않게 스팀 공식만 반복하지 말고 개발사·퍼블리셔·대회·공식 SNS 등 다른 공식 출처를 섞는다. 같은 이미지·대표 이미지 중복 금지. 이미지 줄 다음 줄에 '*캡션. 이미지 출처: 출처명*'을 붙이고, 캡션은 실제로 확인한 장면만 쓴다.",
+  "구성: 소제목 섹션마다 실제 산문 문장을 쓴다. 전체 분량을 첫 섹션에 몰고 나머지 섹션을 이미지·표만으로 채우는 것은 금지한다. 이미지·표·캡션은 산문을 대신하지 못한다.",
+  "이미지: 본문 이미지 게임 리뷰 7장 이상, 나머지 4장 이상. 기자·작성자 아바타와 프로필 사진은 본문 이미지로 쓰지 않는다. 입력 image_candidates에 있는 URL만 쓰고 후보 밖 URL을 만들지 않는다. 후보가 부족하면 [이미지 필요: 장면]으로 표시한다(발행 차단됨). 한 출처가 75%를 넘지 않게 스팀 공식만 반복하지 말고 개발사·퍼블리셔·대회·공식 SNS 등 다른 공식 출처를 섞는다. 같은 이미지·대표 이미지 중복 금지. 이미지 줄 다음 줄에 '*캡션. 이미지 출처: 출처명*'을 붙이고, 캡션은 실제로 확인한 장면만 쓴다.",
   "출처 링크: 입력 source_urls에 있는 원본 링크만 그대로 쓴다. 접속해 확인한 것처럼 쓰지 말고, 제공되지 않은 링크를 만들지 않는다.",
   "문체: 어미는 '~다'로 통일하고 존댓말·이모지·느낌표를 쓰지 않는다. 금지 표현: 결론적으로, 종합하면, 요약하자면, 한마디로, 마무리하며, 중요한 것은, 주목할 만한, 눈여겨볼, ~라고 할 수 있다, 게임 팬이라면, 압도적인, 혁신적인, 다채로운, 손쉽게, ~에 대해 알아보겠습니다. 제목에 총정리·완벽 가이드·메타 분석·스펙 분석·~에서 갈린다를 쓰지 않는다.",
   "카테고리는 게임 소식/게임 리뷰/트렌드/유출 검증 중 하나다. 유출 검증은 제목에 루머·유출·미확인 중 하나를 넣고, evidence_level·verification_status·credibility_score(80 이상 evidence, 45~79 reviewing, 44 이하 low)·leaker_name·claim_summary를 채운다. 전적 없는 출처는 미검증으로 명시한다.",
@@ -53,8 +54,8 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     mockOutput: { title_candidates: ["예시 제목"], angle: "독자에게 미치는 영향 중심", outline: [{ heading: "핵심 사실", points: ["핵심 사실"] }], category: "게임 소식", tags: ["게임", "신작", "출시"], target_reader: "게임 독자", risks: ["미확인 정보 주의"] },
   },
   writing: {
-    name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "writing-v2", schemaVersion: "writing-schema-v1",
-    systemPrompt: COMMON + " 역할: Writing. 기획과 조사 범위 안에서만 Markdown 기사 초안을 작성하라. 분석 설계와 카테고리별 분량·이미지·표 규칙을 지켜라. image_candidates와 source_urls에 없는 URL을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 쓰지 마라.",
+    name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "writing-v3", schemaVersion: "writing-schema-v1",
+    systemPrompt: COMMON + " 역할: Writing. 기획과 조사 범위 안에서만 Markdown 기사 초안을 작성하라. 목차의 각 소제목 아래에 산문을 나눠 쓰고, 빈 섹션을 이미지로 채우지 마라. 분석 설계와 카테고리별 분량·이미지·표 규칙을 지켜라. image_candidates와 source_urls에 없는 URL을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 쓰지 마라.",
     inputSchema: obj({ research: { type: "object" }, plan: { type: "object" }, candidate: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
     outputSchema: obj({ title: str, subtitle: str, summary: str, body_markdown: str, category: { type: "string", enum: ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"] }, tags: strArr, slug_en: str, evidence_level: str, verification_status: str, credibility_score: { type: "number" }, leaker_name: str, claim_summary: str }, ["title", "subtitle", "summary", "body_markdown", "category", "tags", "slug_en"]),
     mockOutput: { title: "예시 기사 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 핵심 사실\n\n예시 본문이다.", category: "게임 소식", tags: ["게임", "신작", "출시"], slug_en: "example-game-news" },
@@ -75,8 +76,8 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     mockOutput: { verdict: "needs_revision", claims: [{ claim_text: "예시 주장", claim_type: "fact", verification_status: "unverified", confidence: 0.4, evidence: [] }], issues: ["근거 보강 필요"] },
   },
   editing: {
-    name: "editing", label: "Editing", description: "초안을 다듬고 제목·요약·SEO를 정리한다.", promptVersion: "editing-v2", schemaVersion: "editing-schema-v1",
-    systemPrompt: COMMON + " 역할: Editing(EDITING_PROMPT 교정 단계). 숫자·날짜·고유명사·사양·가격·출처 링크·이미지 URL과 판단 방향을 바꾸지 말고 문장, 구조, 제목과 요약을 다듬어라. 초안에 없는 경험·장면·수치·인용을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 제거해 '플레이어는 ~한다'로 바꿔라. 금지 표현을 지우고, 리뷰 본문 3,000자 이상을 유지하라. 변경 사항은 changes에 기록하라.",
+    name: "editing", label: "Editing", description: "초안을 다듬고 제목·요약·SEO를 정리한다.", promptVersion: "editing-v3", schemaVersion: "editing-schema-v1",
+    systemPrompt: COMMON + " 역할: Editing(EDITING_PROMPT 교정 단계). 소제목 아래 산문이 없는 섹션은 앞 섹션 내용을 옮기거나 확인된 사실로 문장을 보태 채우고, 기자 아바타 이미지는 제거하라. 숫자·날짜·고유명사·사양·가격·출처 링크·이미지 URL과 판단 방향을 바꾸지 말고 문장, 구조, 제목과 요약을 다듬어라. 초안에 없는 경험·장면·수치·인용을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 제거해 '플레이어는 ~한다'로 바꿔라. 금지 표현을 지우고, 리뷰 본문 3,000자 이상을 유지하라. 변경 사항은 changes에 기록하라.",
     inputSchema: obj({ article: { type: "object" }, draft: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, body_markdown: str, changes: strArr, readability_notes: strArr,

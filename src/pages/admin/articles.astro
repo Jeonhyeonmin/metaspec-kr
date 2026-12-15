@@ -1,5 +1,10 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
+import { getCollection } from "astro:content";
+// 홈페이지 실제 기사(파일 원본) 전체 목록. 비공개(pending_review)도 관리 대상이라 전부 가져온다.
+const sitePosts = (await getCollection("posts"))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .map((p) => ({ slug: p.id, title: p.data.title, category: p.data.category, status: p.data.status, pubDate: p.data.pubDate.toISOString().slice(0, 10) }));
 ---
 <AdminLayout title="기사" active="articles">
 <style is:global>
@@ -27,6 +32,26 @@ select:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
 </div>
 <p class="meta">기사 삭제는 편집 DB 기사와 연관 기록을 지웁니다. 독자 사이트에 이미 발행된 게시물 파일은 별도로 관리됩니다.</p></section>
 <section class="card" style="margin-bottom:14px"><h2>새 초안</h2><form id="add-form" class="row"><input name="title" required placeholder="기사 제목" style="flex:2;min-width:220px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="category" placeholder="분류" style="flex:1;min-width:120px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">초안 만들기</button></form></section>
+<section class="card" style="margin-bottom:14px"><h2>홈페이지 발행 기사 ({sitePosts.length}건)</h2>
+<p class="meta">실제 홈페이지에 올라간 기사 목록입니다. 수정·삭제·비공개 전환은 파일에 반영되고 재배포 후 적용됩니다.</p>
+<div class="list">{sitePosts.map((p) => (
+<div class="list-item"><a href={`/posts/${p.slug}/`} target="_blank" rel="noopener">{p.title}</a> <span class={p.status === "published" ? "badge good" : "badge warn"}>{p.status === "published" ? "발행됨" : "비공개"}</span>
+<div class="meta">{p.category} · {p.pubDate} · /posts/{p.slug}/</div>
+<div class="row" style="margin-top:8px"><a class="btn small" href={`/posts/${p.slug}/`} target="_blank" rel="noopener">사이트 보기</a>
+<button class="btn small" type="button" data-site-edit={p.slug}>수정</button>
+<button class="btn small" type="button" data-site-status={p.slug} data-next={p.status === "published" ? "pending_review" : "published"}>{p.status === "published" ? "비공개로" : "발행으로"}</button>
+<button class="btn small danger" type="button" data-site-delete={p.slug}>삭제</button></div></div>
+))}</div>
+<div id="site-edit" class="hidden" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+<h3 style="margin:0 0 10px">홈페이지 기사 수정</h3>
+<div class="field"><label>제목</label><input id="se-title" style="width:100%;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /></div>
+<div class="field"><label>요약</label><input id="se-desc" style="width:100%;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /></div>
+<div class="row"><div class="field" style="flex:1"><label>분류</label><select id="se-cat"><option>게임 소식</option><option>게임 리뷰</option><option>트렌드</option><option>유출 검증</option></select></div>
+<div class="field" style="flex:2"><label>태그 (쉼표 구분)</label><input id="se-tags" style="width:100%;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /></div></div>
+<div class="field"><label>본문 (Markdown)</label><textarea id="se-body" style="width:100%;min-height:320px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);font:inherit"></textarea></div>
+<div class="row"><button class="btn primary" type="button" id="se-save">수정 반영</button><button class="btn" type="button" id="se-cancel">닫기</button></div>
+</div></section>
+<h2 style="margin:18px 0 10px">편집 초안</h2>
 <div id="list"><p class="empty">불러오는 중…</p></div>
 <div id="confirm-wrap" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px">
 <div class="card" style="max-width:420px;width:100%"><h2 id="confirm-title">확인</h2><p class="meta" id="confirm-msg" style="font-size:14px;line-height:1.6"></p>
@@ -124,6 +149,43 @@ document.getElementById("add-form").addEventListener("submit", async (event) => 
   event.preventDefault();
   const form = new FormData(event.target);
   try { const d = await A.api("/api/admin/articles", { method: "POST", body: { title: form.get("title"), category: form.get("category") } }); location.href = "/admin/article/?id=" + d.id; } catch (err) { A.toast(err.message); }
+});
+let editingSlug = "";
+document.addEventListener("click", async (event) => {
+  const editBtn = event.target.closest("[data-site-edit]");
+  const statusBtn = event.target.closest("[data-site-status]");
+  const deleteBtn = event.target.closest("[data-site-delete]");
+  try {
+    if (editBtn) {
+      const d = await A.api("/api/admin/site-posts?slug=" + encodeURIComponent(editBtn.dataset.siteEdit));
+      editingSlug = d.post.slug;
+      document.getElementById("se-title").value = d.post.title || "";
+      document.getElementById("se-desc").value = d.post.description || "";
+      document.getElementById("se-cat").value = d.post.category || "게임 소식";
+      document.getElementById("se-tags").value = (d.post.tags || []).join(", ");
+      document.getElementById("se-body").value = d.post.body || "";
+      const panel = document.getElementById("site-edit");
+      panel.classList.remove("hidden"); panel.scrollIntoView({ behavior: "smooth" });
+    } else if (statusBtn) {
+      const next = statusBtn.dataset.next;
+      if (!(await confirmModal(next === "published" ? "기사 발행" : "기사 비공개", next === "published" ? "이 기사를 홈페이지에 다시 발행합니다." : "이 기사를 홈페이지에서 숨깁니다. 파일은 남아 있어 다시 발행할 수 있습니다."))) return;
+      const d = await A.api("/api/admin/site-posts", { method: "POST", body: { action: "status", slug: statusBtn.dataset.siteStatus, status: next } });
+      A.toast(d.note || "상태를 변경했습니다.");
+    } else if (deleteBtn) {
+      if (!(await confirmModal("홈페이지 기사 삭제", "이 기사를 홈페이지에서 완전히 삭제합니다. 되돌리려면 GitHub 기록에서 복원해야 합니다.", "삭제"))) return;
+      const d = await A.api("/api/admin/site-posts", { method: "POST", body: { action: "delete", slug: deleteBtn.dataset.siteDelete, confirm: true } });
+      A.toast(d.note || "삭제했습니다.");
+    }
+  } catch (err) { A.toast(err.message); }
+});
+document.getElementById("se-cancel").addEventListener("click", () => document.getElementById("site-edit").classList.add("hidden"));
+document.getElementById("se-save").addEventListener("click", async () => {
+  if (!editingSlug) return;
+  try {
+    const d = await A.api("/api/admin/site-posts", { method: "POST", body: { action: "update", slug: editingSlug, title: document.getElementById("se-title").value, description: document.getElementById("se-desc").value, category: document.getElementById("se-cat").value, tags: document.getElementById("se-tags").value.split(",").map((t) => t.trim()).filter(Boolean), body: document.getElementById("se-body").value } });
+    A.toast(d.note || "수정했습니다.");
+    document.getElementById("site-edit").classList.add("hidden");
+  } catch (err) { A.toast(err.message); }
 });
 A.ready.then(load).catch(() => {});
 </script>

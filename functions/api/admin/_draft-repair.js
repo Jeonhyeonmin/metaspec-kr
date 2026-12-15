@@ -10,6 +10,8 @@ const MIN_HEADINGS = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "
 const DEFAULT_HEADINGS = ["핵심 사실", "왜 이슈인가", "데이터로 본 차이", "독자 판단", "남은 확인 사항"];
 
 export function hostOf(url) { try { return new URL(url).host.toLowerCase(); } catch { return ""; } }
+const AVATAR_RE = /(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|기자\s*(사진|프로필)|작성자\s*(사진|프로필))/i;
+export function isAvatarImage(img) { return AVATAR_RE.test(String(img?.alt || "")) || AVATAR_RE.test(String(img?.url || "")); }
 
 export function extractImages(html, baseUrl, sourceName) {
   const out = []; const seen = new Set();
@@ -18,6 +20,7 @@ export function extractImages(html, baseUrl, sourceName) {
     let url; try { url = new URL(String(raw).replace(/&amp;/g, "&"), baseUrl).toString(); } catch { return; }
     if (!/^https?:\/\//.test(url) || /\.(svg|gif)(\?|$)/i.test(url)) return;
     if (/(logo|icon|avatar|sprite|pixel|tracking|badge)/i.test(url)) return;
+    if (AVATAR_RE.test(String(alt || ""))) return;
     const key = url.split("?")[0].toLowerCase();
     if (seen.has(key)) return; seen.add(key);
     out.push({ url, alt: String(alt || "").trim(), source: sourceName || hostOf(url) });
@@ -30,6 +33,7 @@ export function extractImages(html, baseUrl, sourceName) {
     const src = (tag.match(/\bsrc=["']([^"']+)["']/i) || [])[1];
     const srcset = (tag.match(/\bsrcset=["']([^"']+)["']/i) || [])[1];
     const alt = (tag.match(/\balt=["']([^"']*)["']/i) || [])[1] || "";
+    if (/(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture))/i.test(tag)) continue;
     if (srcset) { const parts = srcset.split(",").map((s) => s.trim().split(/\s+/)[0]).filter(Boolean); push(parts[parts.length - 1], alt); }
     push(src, alt);
   }
@@ -47,7 +51,7 @@ export function extractText(html, limit = 6000) {
 export function selectImages(candidates, needed) {
   const uniq = []; const seen = new Set();
   for (const c of candidates || []) {
-    if (!c?.url) continue;
+    if (!c?.url || isAvatarImage(c)) continue;
     const key = String(c.url).split("?")[0].toLowerCase();
     if (seen.has(key)) continue; seen.add(key); uniq.push(c);
   }
@@ -105,6 +109,8 @@ export function repairDraftBasics(output, ctx = {}) {
     const rows = metrics.slice(0, 8).map((m) => `| ${m.label} | ${m.value} | ${m.note || "-"} |`).join("\n");
     body += `\n\n## 지표 비교\n\n| 항목 | 수치 | 비고 |\n| --- | --- | --- |\n${rows}\n`;
   }
+  /* 기자 아바타 등 프로필 사진은 본문 이미지가 아니다. */
+  body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, alt, url) => isAvatarImage({ alt, url }) ? "" : m).replace(/\n{3,}/g, "\n\n");
   /* 같은 이미지 중복 제거: 첫 등장만 남기고 뒤 중복과 그 캡션 줄 제거 */
   {
     const seenImg = new Set();
@@ -121,9 +127,14 @@ export function repairDraftBasics(output, ctx = {}) {
   const missing = selected.filter((img) => !existing.includes(img.url)).slice(0, Math.max(0, needed - existing.length));
   if (missing.length) {
     const blocks = body.split(/\n\s*\n/);
+    // 빈 섹션에 이미지를 넣어 채운 것처럼 만들지 않는다. 산문 문단 뒤에만 붙인다.
+    const proseIdx = blocks.map((b, i) => ({ b, i })).filter(({ b }) => {
+      const t = b.trim();
+      return t.length >= 40 && !t.startsWith("#") && !t.startsWith("|") && !t.startsWith("![") && !t.startsWith("*");
+    }).map(({ i }) => i);
     missing.forEach((img, i) => {
-      const pos = Math.min(blocks.length, 1 + Math.floor(((i + 1) * blocks.length) / (missing.length + 1)));
-      blocks.splice(pos, 0, imageBlock(img, title));
+      const anchor = proseIdx.length ? proseIdx[Math.min(proseIdx.length - 1, Math.floor(((i + 1) * proseIdx.length) / (missing.length + 1)))] : blocks.length - 1;
+      blocks.splice(anchor + 1 + i, 0, imageBlock(img, title));
     });
     body = blocks.join("\n\n");
   }

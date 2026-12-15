@@ -16,6 +16,10 @@ const BODY_CHARS: Record<string, [number, number | null]> = {
 const MIN_IMAGES: Record<string, number> = { "게임 리뷰": 7, "게임 소식": 4, "트렌드": 4, "유출 검증": 4 };
 const MIN_HEADINGS: Record<string, number> = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2 };
 const MAX_SINGLE_HOST_SHARE = 0.75;
+/* 소제목만 있고 이미지·표로 채운 빈 섹션 차단. 전체 분량만 보면
+   첫 섹션에 글을 몰고 나머지를 이미지로 채우는 편법이 통과한다. */
+const MIN_SECTION_PROSE: Record<string, number> = { "게임 리뷰": 80, "게임 소식": 40, "트렌드": 60, "유출 검증": 40 };
+const AVATAR_IMAGE_RE = /(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|기자\s*(사진|프로필)|작성자\s*(사진|프로필))/i;
 
 export const FORBIDDEN_PHRASES = [
   "결론적으로", "종합하면", "요약하자면", "한마디로", "마무리하며", "중요한 것은",
@@ -124,6 +128,15 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   if (headings.length < MIN_HEADINGS[category]) {
     violations.push({ code: "headings", severity: "revise", message: `소제목이 ${headings.length}개로 ${category} 최소 ${MIN_HEADINGS[category]}개에 못 미칩니다.` });
   }
+  const sectionParts = body.split(/^#{1,6}\s+/m).slice(1);
+  for (const part of sectionParts) {
+    const heading = (part.split("\n")[0] || "").trim();
+    if (/^(출처|원본 출처|참고 자료)$/.test(heading)) continue;
+    const sectionProse = proseChars(part.split("\n").slice(1).join("\n"));
+    if (sectionProse < MIN_SECTION_PROSE[category]) {
+      violations.push({ code: "empty_section", severity: "revise", message: `소제목 '${heading}' 아래 산문이 ${sectionProse}자뿐입니다. 이미지·표만으로 섹션을 채우지 말고 실제 문장으로 쓰세요.` });
+    }
+  }
   if (category === "게임 리뷰" && !body.includes("구매 가이드 및 종합 평가")) {
     violations.push({ code: "review_section", severity: "revise", message: "리뷰에 [구매 가이드 및 종합 평가] 통합 섹션이 없습니다." });
   }
@@ -170,6 +183,7 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   const hosts: Record<string, number> = {};
   for (const { alt, url } of images) {
     if (alt.trim().length < 8) violations.push({ code: "image_alt", severity: "revise", message: `이미지 alt가 비었거나 너무 짧습니다: ${url}` });
+    if (AVATAR_IMAGE_RE.test(alt) || AVATAR_IMAGE_RE.test(url)) violations.push({ code: "image_avatar", severity: "block", message: `기자·작성자 프로필 사진은 본문 이미지가 아닙니다: ${alt || url}` });
     const normalized = normalizeImageUrl(url);
     if (seen.has(normalized)) violations.push({ code: "image_duplicate", severity: "block", message: `같은 이미지가 중복됩니다: ${url}` });
     seen.add(normalized);
