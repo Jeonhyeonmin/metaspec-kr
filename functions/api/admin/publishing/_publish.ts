@@ -40,11 +40,8 @@ export function buildMarkdown(article: any, contentHash: string, publishedAt = n
 }
 
 export function verifyApproval(article: any, reviews: any[]): { ok: boolean; reason?: string } {
-  if (!["approved", "scheduled"].includes(article?.status)) {
-    return { ok: false, reason: "승인(approved) 또는 예약(scheduled) 상태의 기사만 발행할 수 있습니다. 현재: " + article?.status };
-  }
-  if (article.status === "scheduled" && article.scheduled_at && new Date(article.scheduled_at).getTime() > Date.now()) {
-    return { ok: false, reason: "예약 시각이 아직 되지 않았습니다: " + article.scheduled_at };
+  if (article?.status !== "approved") {
+    return { ok: false, reason: "승인됨 상태의 기사만 발행할 수 있습니다. 현재 관리자 상태: " + article?.status + ". 상태를 승인됨으로 되돌린 뒤 발행하세요." };
   }
   const human = reviews.filter((r) => r.reviewer_type === "human");
   const latest = human[0];

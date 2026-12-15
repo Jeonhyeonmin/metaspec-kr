@@ -1,4 +1,5 @@
 import { authorize, cleanString, editorialDb, fail, isResponse, json, readJson, serverError, slugify } from "../_lib";
+import { ensurePublishTable } from "../publishing/_publish";
 
 function articleId(context: any): number {
   const id = Number(context.params?.id);
@@ -13,7 +14,8 @@ export async function onRequestGet(context: any) {
     if (isResponse(db)) return db;
     const id = articleId(context);
     if (!id) return fail(400, "invalid_id", "기사 id가 올바르지 않습니다.");
-    const article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(id).first();
+    await ensurePublishTable(db);
+    const article = await db.prepare("SELECT *, EXISTS (SELECT 1 FROM publish_records WHERE publish_records.article_id = articles.id) AS site_published FROM articles WHERE id = ?").bind(id).first();
     if (!article) return fail(404, "not_found", "기사를 찾을 수 없습니다.");
     const candidate = article.candidate_id ? await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(article.candidate_id).first() : null;
     const sources = await db.prepare("SELECT a.*, s.name AS source_name, s.reliability_score FROM article_sources a LEFT JOIN sources s ON s.id = a.source_id WHERE a.article_id = ? ORDER BY a.created_at").bind(id).all();

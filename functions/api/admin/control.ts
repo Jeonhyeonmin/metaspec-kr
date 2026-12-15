@@ -121,10 +121,12 @@ export async function onRequestPost(context: any) {
         return json({ ok: true, deleted });
       }
       if (!ARTICLE_STATUSES.includes(body?.status)) return fail(400, "invalid_status", "허용되지 않은 기사 상태입니다.");
-      const extra = body.status === "published" ? ", published_at = COALESCE(published_at, CURRENT_TIMESTAMP)" : "";
+      // 발행됨은 상태 변경으로 만들 수 없다. 승인 상태에서 발행 버튼으로만 실제 발행된다.
+      // 반대로 발행됨에서 승인됨 등 다른 상태로 되돌리는 것은 자유롭다(사이트 게시물은 남음).
+      if (body.status === "published") return fail(409, "use_publish_button", "발행됨 상태는 상태 변경으로 만들 수 없습니다. 승인 상태에서 발행 버튼을 누르세요.");
       let updated = 0;
       for (const part of chunks(ids)) {
-        const r = await db.prepare("UPDATE articles SET status = ?" + extra + ", updated_at = CURRENT_TIMESTAMP WHERE id IN (" + placeholders(part) + ")").bind(body.status, ...part).run();
+        const r = await db.prepare("UPDATE articles SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id IN (" + placeholders(part) + ")").bind(body.status, ...part).run();
         updated += r.meta?.changes ?? part.length;
       }
       return json({ ok: true, updated });

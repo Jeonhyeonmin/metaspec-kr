@@ -1,4 +1,5 @@
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError, slugify } from "./_lib";
+import { ensurePublishTable } from "./publishing/_publish";
 
 export const ARTICLE_STATUSES = ["draft", "in_review", "approved", "scheduled", "published", "archived"];
 
@@ -18,8 +19,10 @@ export async function onRequestGet(context: any) {
     if (ARTICLE_STATUSES.includes(status)) { where.push("status = ?"); binds.push(status); }
     if (q) { where.push("(title LIKE ? OR summary LIKE ? OR category LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%", "%" + q + "%"); }
     const clause = where.length ? " WHERE " + where.join(" AND ") : "";
+    await ensurePublishTable(db);
     const total = await db.prepare("SELECT COUNT(*) AS count FROM articles" + clause).bind(...binds).first();
-    const rows = await db.prepare("SELECT id, candidate_id, slug, title, subtitle, summary, category, tags_json, author_name, status, scheduled_at, published_at, created_at, updated_at FROM articles" + clause + " ORDER BY updated_at DESC LIMIT ? OFFSET ?").bind(...binds, limit, offset).all();
+    // status는 관리자 상태, site_published는 실제 사이트 발행 기록 유무로 구분한다.
+    const rows = await db.prepare("SELECT id, candidate_id, slug, title, subtitle, summary, category, tags_json, author_name, status, scheduled_at, published_at, created_at, updated_at, EXISTS (SELECT 1 FROM publish_records WHERE publish_records.article_id = articles.id) AS site_published FROM articles" + clause + " ORDER BY updated_at DESC LIMIT ? OFFSET ?").bind(...binds, limit, offset).all();
     return json({ ok: true, total: total?.count || 0, articles: rows.results || [] });
   } catch (error) { return serverError(error); }
 }

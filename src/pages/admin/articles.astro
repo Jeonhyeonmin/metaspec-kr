@@ -10,7 +10,7 @@ select { color-scheme: dark; background: var(--bg-secondary); color: var(--text)
 select option { background: var(--bg-secondary); color: var(--text); }
 select:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
 </style>
-<div class="admin-head"><div><h1>기사</h1><p>초안·검수·승인·발행 상태의 기사를 관리합니다. 선택·전체 삭제와 일괄 상태 변경이 가능합니다.</p></div><a class="btn" href="/admin/control/">전체 제어</a></div>
+<div class="admin-head"><div><h1>기사</h1><p>관리자 상태는 언제든 되돌릴 수 있습니다. 실제 사이트 발행은 승인 상태에서 기사 상세의 발행 버튼으로만 됩니다.</p></div><a class="btn" href="/admin/control/">전체 제어</a></div>
 <div class="toolbar">
 <input id="q" type="search" placeholder="제목·요약·분류 검색" />
 <select id="status"><option value="">전체 상태</option><option value="draft">초안</option><option value="in_review">검수 대기</option><option value="approved">승인됨</option><option value="scheduled">예약됨</option><option value="published">발행됨</option><option value="rejected">반려됨</option><option value="archived">보관됨</option></select>
@@ -20,7 +20,7 @@ select:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
 <div class="row">
 <label class="meta"><input type="checkbox" id="check-all" disabled /> 전체 선택</label>
 <span class="meta" id="sel-count">0개 선택</span>
-<select id="bulk-status" disabled><option value="">상태 변경…</option><option value="draft">초안</option><option value="in_review">검수 대기</option><option value="approved">승인됨</option><option value="scheduled">예약됨</option><option value="published">발행됨</option><option value="rejected">반려됨</option><option value="archived">보관됨</option></select>
+<select id="bulk-status" disabled><option value="">상태 변경…</option><option value="draft">초안</option><option value="in_review">검수 대기</option><option value="approved">승인됨</option><option value="scheduled">예약됨</option><option value="rejected">반려됨</option><option value="archived">보관됨</option></select>
 <button class="btn small" id="bulk-status-btn" type="button" disabled>선택 상태 적용</button>
 <button class="btn small danger" id="bulk-delete-btn" type="button" disabled>선택 삭제</button>
 <button class="btn small danger" id="all-delete-btn" type="button" disabled>기사 전체 삭제</button>
@@ -69,11 +69,11 @@ async function load() {
     setBulkEnabled(d.articles.length > 0);
     if (!d.articles.length) { el.innerHTML = "<section class=\"card\"><p class=\"empty\">기사가 없습니다.</p></section>"; refreshSel(); return; }
     el.innerHTML = "<section class=\"card\"><div class=\"list\">" + d.articles.map((a) =>
-      "<div class=\"list-item\"><label class=\"meta\"><input type=\"checkbox\" data-check=\"" + a.id + "\" /> 선택</label> <a href=\"/admin/article/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + " <span class=\"badge\" data-quality=\"" + a.id + "\">품질 게이트 확인 중</span>" +
+      "<div class=\"list-item\"><label class=\"meta\"><input type=\"checkbox\" data-check=\"" + a.id + "\" /> 선택</label> <a href=\"/admin/article/?id=" + a.id + "\">" + A.esc(a.title) + "</a> <span class=\"meta\">관리자 상태</span> " + A.badge(a.status) + " " + (a.site_published ? "<span class=\"badge good\">사이트 발행됨</span>" : "<span class=\"badge\">사이트 미발행</span>") + " <span class=\"badge\" data-quality=\"" + a.id + "\">품질 게이트 확인 중</span>" +
       "<div class=\"meta\">" + A.esc(a.category || "미분류") + " · " + A.esc(a.author_name || "-") + " · 수정 " + A.fmtDate(a.updated_at) + (a.published_at ? " · 발행 " + A.fmtDate(a.published_at) : "") + "</div>" +
       (a.summary ? "<p class=\"meta\" style=\"font-size:13px\">" + A.esc(a.summary) + "</p>" : "") +
       "<div class=\"row\" style=\"margin-top:8px\"><a class=\"btn small\" href=\"/admin/article/?id=" + a.id + "\">상세·편집</a><a class=\"btn small\" href=\"/admin/review/?id=" + a.id + "\">검수·품질 게이트</a>" +
-      "<select data-status-sel=\"" + a.id + "\">" + STATUS_OPTS.map(([v,l]) => "<option value=\"" + v + "\"" + (a.status === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select>" +
+       "<select data-status-sel=\"" + a.id + "\" title=\"관리자 상태 변경 (발행됨은 발행 버튼으로만)\">" + STATUS_OPTS.map(([v,l]) => "<option value=\"" + v + "\"" + (a.status === v ? " selected" : "") + (v === "published" && a.status !== "published" ? " disabled" : "") + ">" + l + (v === "published" ? " (발행 버튼으로만)" : "") + "</option>").join("") + "</select>" +
       "<button class=\"btn small danger\" data-delete=\"" + a.id + "\">삭제</button></div></div>"
     ).join("") + "</div></section>";
     refreshSel();
@@ -94,7 +94,7 @@ document.getElementById("list").addEventListener("change", async (e) => {
   if (e.target.matches("[data-check]")) refreshSel();
   if (e.target.matches("[data-status-sel]")) {
     try { await A.api("/api/admin/control", { method: "POST", body: { action: "articles_update", ids: [Number(e.target.dataset.statusSel)], status: e.target.value } }); A.toast("기사 상태를 변경했습니다."); load(); }
-    catch (err) { A.toast(err.message); }
+    catch (err) { A.toast(err.message); load(); }
   }
 });
 async function bulk(action, extra, confirmTitle, confirmMsg, requireText) {
