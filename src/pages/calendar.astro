@@ -6,20 +6,20 @@ const sorted = [...calendar].sort((a, b) => a.date.localeCompare(b.date));
 ---
 <BaseLayout title="출시 캘린더 | 메타스펙" description="신작 출시·얼리 액세스·베타·쇼케이스 일정을 D-Day로 확인합니다.">
   <section class="pb-16 pt-8">
-    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111111]">출시 캘린더</h1>
-    <p class="mt-1 text-sm text-[#555555]">주요 기대작 출시일, 베타 테스트, 글로벌 쇼케이스 일정을 D-Day 기준으로 추적합니다.</p>
-    <nav class="mt-4 flex gap-5 overflow-x-auto whitespace-nowrap border-b border-[#DCDCD8]" aria-label="일정 유형">
-      {types.map(t => <button type="button" data-cal-tab={t} class="shrink-0 py-3 text-sm font-bold text-[#555555]">{t}</button>)}
+    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">출시 캘린더</h1>
+    <p class="mt-1 text-sm text-[#374151]">주요 기대작 출시일, 베타 테스트, 글로벌 쇼케이스 일정을 D-Day 기준으로 추적합니다.</p>
+    <nav class="mt-4 flex gap-5 overflow-x-auto whitespace-nowrap border-b border-[#E2E5EA]" aria-label="일정 유형">
+      {types.map(t => <button type="button" data-cal-tab={t} class="shrink-0 py-3 text-sm font-bold text-[#374151]">{t}</button>)}
     </nav>
-    <div class="divide-y divide-[#DCDCD8]">
+    <div class="divide-y divide-[#E2E5EA]">
       {sorted.map(e => (
         <article class="cal-item flex items-center gap-4 py-4" data-type={e.type} data-date={e.date}>
           <span data-dday class="w-20 shrink-0 text-center text-lg font-extrabold tabular-nums text-[#FF5500]"></span>
           <div class="min-w-0 flex-1">
             <p class="text-[11px] font-extrabold text-[#FF5500]">{e.type} · {e.platform}</p>
-            <h2 class="mt-0.5 truncate text-lg font-extrabold tracking-[-0.02em] text-[#111111]">{e.link ? <a class="hover:text-[#FF5500]" href={e.link}>{e.game}</a> : e.game}</h2>
+            <h2 class="mt-0.5 truncate text-lg font-extrabold tracking-[-0.02em] text-[#111827]">{e.link ? <a class="hover:text-[#FF5500]" href={e.link}>{e.game}</a> : e.game}</h2>
           </div>
-          <time class="shrink-0 text-sm tabular-nums text-[#767676]">{e.date.replaceAll('-', '.')}</time>
+          <time class="shrink-0 text-sm tabular-nums text-[#6B7280]">{e.date.replaceAll('-', '.')}</time>
         </article>
       ))}
     </div>

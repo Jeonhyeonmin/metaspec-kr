@@ -3,24 +3,24 @@ import events from '../data/events.json';
 const sorted = [...events].sort((a, b) => a.at.localeCompare(b.at));
 const mmdd = (iso: string) => iso.slice(5, 10).replace('-', '.');
 ---
-<section class="countdown-widget border border-[#DCDCD8] bg-white p-4" aria-label="실시간 D-Day 카운트다운" data-events={JSON.stringify(sorted)}>
-  <h2 class="border-t-2 border-[#111111] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111111]">실시간 D-Day</h2>
-  <a data-cd-link href={sorted[0]?.link ?? '/'} class="mt-2 block text-sm font-extrabold leading-snug text-[#111111] hover:text-[#FF5500]" data-cd-name>{sorted[0]?.name}</a>
-  <p class="mt-0.5 text-xs text-[#767676]" data-cd-desc>{sorted[0]?.desc}</p>
-  <div class="mt-3 grid grid-cols-4 border border-[#DCDCD8] text-center">
+<section class="countdown-widget border border-[#E2E5EA] bg-white p-4" aria-label="실시간 D-Day 카운트다운" data-events={JSON.stringify(sorted)}>
+  <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">실시간 D-Day</h2>
+  <a data-cd-link href={sorted[0]?.link ?? '/'} class="mt-2 block text-sm font-extrabold leading-snug text-[#111827] hover:text-[#FF5500]" data-cd-name>{sorted[0]?.name}</a>
+  <p class="mt-0.5 text-xs text-[#6B7280]" data-cd-desc>{sorted[0]?.desc}</p>
+  <div class="mt-3 grid grid-cols-4 border border-[#E2E5EA] text-center">
     {['DAYS', 'HRS', 'MIN', 'SEC'].map((u, i) => (
-      <div class={i > 0 ? 'border-l border-[#DCDCD8] py-2' : 'py-2'}>
-        <p class="text-xl font-extrabold tabular-nums text-[#111111]" data-cd-unit={i}>--</p>
-        <p class="text-[10px] font-bold tracking-[0.08em] text-[#767676]">{u}</p>
+      <div class={i > 0 ? 'border-l border-[#E2E5EA] py-2' : 'py-2'}>
+        <p class="text-xl font-extrabold tabular-nums text-[#111827]" data-cd-unit={i}>--</p>
+        <p class="text-[10px] font-bold tracking-[0.08em] text-[#6B7280]">{u}</p>
       </div>
     ))}
   </div>
   <ul class="mt-3 space-y-2 border-t border-[#ECECE8] pt-3">
     {sorted.slice(0, 4).map((e) => (
       <li class="flex items-baseline gap-2 text-sm">
-        <span class="shrink-0 border border-[#DCDCD8] px-1 py-px text-[11px] font-bold text-[#555555]">[{e.type}]</span>
-        <a href={e.link} class="min-w-0 flex-1 truncate font-semibold text-[#111111] hover:text-[#FF5500]">{e.name}</a>
-        <span class="shrink-0 text-xs tabular-nums text-[#767676]">{mmdd(e.at)}</span>
+        <span class="shrink-0 border border-[#E2E5EA] px-1 py-px text-[11px] font-bold text-[#374151]">[{e.type}]</span>
+        <a href={e.link} class="min-w-0 flex-1 truncate font-semibold text-[#111827] hover:text-[#FF5500]">{e.name}</a>
+        <span class="shrink-0 text-xs tabular-nums text-[#6B7280]">{mmdd(e.at)}</span>
       </li>
     ))}
   </ul>

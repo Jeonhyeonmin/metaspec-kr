@@ -1,0 +1,18 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import events from "../../data/events.json";
+---
+<AdminLayout title="일정 관리" active="events">
+<div class="admin-head"><div><h1>일정 관리</h1><p>D-Day 카운트다운 일정을 조회·추가·삭제합니다. 저장하면 발행 파이프라인으로 반영됩니다.</p></div></div>
+<section class="card"><h2>현재 일정</h2><div id="event-list">{events.map(e=><div class="list-item"><strong>{e.name}</strong><div class="meta">{e.type} · {e.at} · {e.desc}</div></div>)}</div></section>
+<section class="card" style="margin-top:16px"><h2>일정 JSON 편집</h2><div class="field"><label>events 배열</label><textarea id="events-json" class="body">{JSON.stringify(events,null,2)}</textarea></div>
+<button class="btn primary" id="events-save">저장·반영</button> <span id="events-msg" class="meta"></span></section>
+<script is:inline>
+document.getElementById("events-save").addEventListener("click",async()=>{
+ const msg=document.getElementById("events-msg");
+ try{const events=JSON.parse(document.getElementById("events-json").value);
+ await window.MSAdmin.api("/api/admin/events",{method:"POST",body:JSON.stringify({events})});msg.textContent="저장 완료, 배포가 시작됐습니다.";
+ }catch(e){msg.textContent=e.message||"JSON 형식을 확인하세요.";}
+});
+</script>
+</AdminLayout>

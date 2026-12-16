@@ -9,11 +9,11 @@ const items = [
 ].filter((i) => i.value);
 ---
 {items.length > 0 && (
-  <section class="mt-4 grid grid-cols-2 border border-[#DCDCD8] bg-white md:grid-cols-4" aria-label="구매 체크">
+  <section class="mt-4 grid grid-cols-2 border border-[#E2E5EA] bg-white md:grid-cols-4" aria-label="구매 체크">
     {items.map((i) => (
-      <div class="border-[#DCDCD8] px-4 py-3 [&:nth-child(n+3)]:border-t md:[&:nth-child(n+3)]:border-t-0 md:[&:not(:first-child)]:border-l">
-        <p class="text-xs font-bold text-[#767676]">{i.label}</p>
-        <p class="mt-1 text-sm font-extrabold leading-snug text-[#111111]">{i.value}</p>
+      <div class="border-[#E2E5EA] px-4 py-3 [&:nth-child(n+3)]:border-t md:[&:nth-child(n+3)]:border-t-0 md:[&:not(:first-child)]:border-l">
+        <p class="text-xs font-bold text-[#6B7280]">{i.label}</p>
+        <p class="mt-1 text-sm font-extrabold leading-snug text-[#111827]">{i.value}</p>
       </div>
     ))}
   </section>

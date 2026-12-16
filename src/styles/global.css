@@ -28,7 +28,7 @@
   }
 
   .spec-badge {
-    @apply inline-flex items-center border border-[#DCDCD8] bg-white px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#111111];
+    @apply inline-flex items-center border border-[#E2E5EA] bg-white px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#111827];
   }
 
   .article-shell {
@@ -56,7 +56,7 @@
   }
 
   .prose table {
-    @apply w-full border border-[#DCDCD8] bg-white tabular-nums;
+    @apply w-full border border-[#E2E5EA] bg-white tabular-nums;
     border-collapse: collapse;
   }
 
@@ -100,7 +100,7 @@
   .prose blockquote p:last-of-type::after { content: none; }
 
   .prose img {
-    @apply rounded-none;
+    @apply rounded-[4px];
   }
 }
 
@@ -109,8 +109,8 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 }
 
   .prose h2 { border-left: 3px solid #FF5500; padding-left: .65rem; letter-spacing: -0.03em; line-height: 1.2; }
-  .prose th { background: #F0F0EC; }
-  .prose figcaption { color: #767676; font-size: .82rem; }
+  .prose th { background: #EEF1F5; }
+  .prose figcaption { color: #6B7280; font-size: .82rem; }
   time, .tabular { font-variant-numeric: tabular-nums; }
 
 .no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}

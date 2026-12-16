@@ -137,4 +137,13 @@ document.getElementById("detail").addEventListener("click", async (event) => {
 });
 A.ready.then(load).catch(() => {});
 </script>
+<section class="card" style="margin-top:16px"><h2>신규 메타데이터 · 차트 미리보기</h2>
+<p class="meta">metrics, koreanSupport, drm, steamDeck, gamepad, subscription, priceKrw, avgPlaytimeHours, steamAppId, matchTags, editLog를 JSON으로 입력하면 본문 프론트매터에 반영할 값을 확인할 수 있습니다. 확인되지 않은 값은 생략하세요.</p>
+<div class="field"><label>메타데이터 JSON</label><textarea id="meta-json" placeholder='{"metrics":[{"label":"긍정률","value":"89%"}],"koreanSupport":"공식 한국어"}'></textarea></div>
+<div class="field"><label>chart JSON (bar/ratio/milestone)</label><textarea id="chart-json" placeholder='{"type":"bar","title":"비교","items":[{"label":"A","value":10,"highlight":true}]}'></textarea></div>
+<div id="chart-preview" class="meta">차트 미리보기가 여기에 표시됩니다.</div></section>
+<script is:inline>
+const cp=document.getElementById("chart-preview");
+document.getElementById("chart-json").addEventListener("input",e=>{try{const c=JSON.parse(e.target.value);const max=Math.max(...(c.items||[]).map(i=>i.value||0),1);cp.innerHTML="<strong>"+(c.title||"차트")+"</strong>"+(c.items||[]).map(i=>'<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span style="width:140px">'+i.label+'</span><span style="height:14px;background:'+(i.highlight?"#FF5500":"#222")+'" style="width:'+(i.value/max*50)+'%"></span><b>'+i.value+"</b></div>").join("");}catch(_){cp.textContent="chart JSON 형식을 확인하세요.";}});
+</script>
 </AdminLayout>

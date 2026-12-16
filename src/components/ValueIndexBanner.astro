@@ -6,10 +6,10 @@ const perHour = priceKrw && avgPlaytimeHours ? Math.round(priceKrw / avgPlaytime
 {(subscription || perHour) && (
   <div class="mt-4 space-y-2">
     {subscription && (
-      <p class="border border-l-4 border-[#DCDCD8] border-l-[#FF5500] bg-white px-4 py-3 text-sm font-bold text-[#111111]">[{subscription} 등록작 — 단품 결제 전 구독 카탈로그 확인]</p>
+      <p class="border border-l-4 border-[#E2E5EA] border-l-[#FF5500] bg-white px-4 py-3 text-sm font-bold text-[#111827]">[{subscription} 등록작 — 단품 결제 전 구독 카탈로그 확인]</p>
     )}
     {perHour && (
-      <p class="border border-[#DCDCD8] bg-white px-4 py-3 text-sm text-[#555555]">시간당 플레이 비용: <strong class="tabular-nums text-[#FF5500]">{perHour.toLocaleString('ko-KR')}원</strong> <span class="tabular-nums">(평균 {avgPlaytimeHours}시간 기준 · {priceKrw!.toLocaleString('ko-KR')}원)</span></p>
+      <p class="border border-[#E2E5EA] bg-white px-4 py-3 text-sm text-[#374151]">시간당 플레이 비용: <strong class="tabular-nums text-[#FF5500]">{perHour.toLocaleString('ko-KR')}원</strong> <span class="tabular-nums">(평균 {avgPlaytimeHours}시간 기준 · {priceKrw!.toLocaleString('ko-KR')}원)</span></p>
     )}
   </div>
 )}

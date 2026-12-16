@@ -8,19 +8,19 @@ const groups = [
   { key: 'budget', label: '예산 기준', options: ['무료·1만 원대', '2~4만 원대', '풀프라이스 무관'] },
 ];
 ---
-<section class="mt-8 border border-[#DCDCD8] bg-white p-4" aria-label="3클릭 게임 매칭기" data-matcher data-items={JSON.stringify(items)}>
-  <h2 class="border-t-2 border-[#111111] pt-3 text-base font-extrabold text-[#111111]">오늘 뭐 하지? 3클릭 매칭</h2>
-  <p class="mt-1 text-sm text-[#555555]">세 가지만 고르면 메타스펙 분석 기사에서 맞는 게임을 골라 드립니다.</p>
+<section class="mt-8 border border-[#E2E5EA] bg-white p-4" aria-label="3클릭 게임 매칭기" data-matcher data-items={JSON.stringify(items)}>
+  <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">오늘 뭐 하지? 3클릭 매칭</h2>
+  <p class="mt-1 text-sm text-[#374151]">세 가지만 고르면 메타스펙 분석 기사에서 맞는 게임을 골라 드립니다.</p>
   {groups.map((g) => (
     <div class="mt-4">
-      <p class="text-xs font-extrabold text-[#767676]">{g.label}</p>
+      <p class="text-xs font-extrabold text-[#6B7280]">{g.label}</p>
       <div class="mt-1.5 flex flex-wrap gap-1.5" data-matcher-group={g.key}>
-        {g.options.map((o) => <button type="button" class="border border-[#DCDCD8] bg-white px-3 py-1.5 text-sm font-bold text-[#111111]" data-matcher-chip={o}>{o}</button>)}
+        {g.options.map((o) => <button type="button" class="border border-[#E2E5EA] bg-white px-3 py-1.5 text-sm font-bold text-[#111827]" data-matcher-chip={o}>{o}</button>)}
       </div>
     </div>
   ))}
   <div class="mt-4 space-y-2" data-matcher-result>
-    <p class="text-sm text-[#767676]">위에서 하나씩 골라 보세요.</p>
+    <p class="text-sm text-[#6B7280]">위에서 하나씩 골라 보세요.</p>
   </div>
 </section>
 <script>
@@ -34,7 +34,7 @@ const groups = [
       return item.priceKrw >= 20000 && item.priceKrw <= 49999 ? 2 : -1;
     };
     const render = () => {
-      if (Object.keys(picked).length < 3) { result.innerHTML = `<p class="text-sm text-[#767676]">${Object.keys(picked).length}/3 선택했습니다.</p>`; return; }
+      if (Object.keys(picked).length < 3) { result.innerHTML = `<p class="text-sm text-[#6B7280]">${Object.keys(picked).length}/3 선택했습니다.</p>`; return; }
       const wanted = [picked.time, picked.style];
       const scored = items.map((item:any) => {
         const pool = [...(item.matchTags || []), ...(item.tags || []), item.category];
@@ -43,10 +43,10 @@ const groups = [
         return { item, score };
       }).sort((a:any,b:any) => b.score - a.score).slice(0,2);
       result.innerHTML = scored.map(({item}:any) => `
-        <a href="${item.url}" class="block border border-[#DCDCD8] px-3 py-2.5 hover:border-[#FF5500]">
+        <a href="${item.url}" class="block border border-[#E2E5EA] px-3 py-2.5 hover:border-[#FF5500]">
           <span class="text-[11px] font-extrabold text-[#FF5500]">[${item.category}]</span>
-          <span class="mt-0.5 block text-sm font-extrabold leading-snug text-[#111111]">${item.title}</span>
-          <span class="mt-1 block text-xs tabular-nums text-[#767676]">${item.metric || ''}${item.priceKrw ? ` · ${Number(item.priceKrw).toLocaleString('ko-KR')}원` : ''}</span>
+          <span class="mt-0.5 block text-sm font-extrabold leading-snug text-[#111827]">${item.title}</span>
+          <span class="mt-1 block text-xs tabular-nums text-[#6B7280]">${item.metric || ''}${item.priceKrw ? ` · ${Number(item.priceKrw).toLocaleString('ko-KR')}원` : ''}</span>
         </a>`).join('');
     };
     root.querySelectorAll<HTMLElement>('[data-matcher-group]').forEach((group) => {
@@ -55,8 +55,8 @@ const groups = [
           picked[group.dataset.matcherGroup!] = chip.dataset.matcherChip!;
           group.querySelectorAll<HTMLButtonElement>('[data-matcher-chip]').forEach((c) => {
             const active = c === chip;
-            c.classList.toggle('bg-[#111111]', active); c.classList.toggle('text-[#FF5500]', active);
-            c.classList.toggle('bg-white', !active); c.classList.toggle('text-[#111111]', !active);
+            c.classList.toggle('bg-[#111827]', active); c.classList.toggle('text-[#FF5500]', active);
+            c.classList.toggle('bg-white', !active); c.classList.toggle('text-[#111827]', !active);
           });
           render();
         });

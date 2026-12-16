@@ -4,15 +4,15 @@ interface Props { gameName: string; min: number; rec: number; vram: number; ram:
 const { gameName, min, rec, vram, ram } = Astro.props;
 const uid = Math.random().toString(36).slice(2, 8);
 ---
-<section class="spec-checker border border-[#DCDCD8] bg-white p-4" data-min={min} data-rec={rec} data-vram={vram} data-ram={ram} aria-label={`${gameName} 내 PC 사양 판독`}>
-  <h3 class="border-t-2 border-[#111111] pt-3 text-base font-extrabold text-[#111111]">내 PC 사양 판독 <span class="text-sm font-bold text-[#767676]">{gameName}</span></h3>
+<section class="spec-checker border border-[#E2E5EA] bg-white p-4" data-min={min} data-rec={rec} data-vram={vram} data-ram={ram} aria-label={`${gameName} 내 PC 사양 판독`}>
+  <h3 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">내 PC 사양 판독 <span class="text-sm font-bold text-[#6B7280]">{gameName}</span></h3>
   <div class="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-    <label class="text-xs font-bold text-[#555555]">CPU<select data-sc="cpu" class="mt-1 h-9 w-full border border-[#DCDCD8] bg-white px-2 text-sm text-[#111111]">{CPUS.map(c=><option value={c.id} data-score={c.score}>{c.name}</option>)}</select></label>
-    <label class="text-xs font-bold text-[#555555]">GPU<select data-sc="gpu" class="mt-1 h-9 w-full border border-[#DCDCD8] bg-white px-2 text-sm text-[#111111]">{GPUS.map(g=><option value={g.id} data-score={g.score} data-vram={g.vram}>{g.name}</option>)}</select></label>
-    <label class="text-xs font-bold text-[#555555]">RAM<select data-sc="ram" class="mt-1 h-9 w-full border border-[#DCDCD8] bg-white px-2 text-sm text-[#111111]">{RAMS.map(r=><option value={r}>{r}GB</option>)}</select></label>
-    <label class="text-xs font-bold text-[#555555]">목표 해상도<select data-sc="res" class="mt-1 h-9 w-full border border-[#DCDCD8] bg-white px-2 text-sm text-[#111111]">{RESOLUTIONS.map(r=><option value={r.id} data-factor={r.factor}>{r.name}</option>)}</select></label>
+    <label class="text-xs font-bold text-[#374151]">CPU<select data-sc="cpu" class="mt-1 h-9 w-full border border-[#E2E5EA] bg-white px-2 text-sm text-[#111827]">{CPUS.map(c=><option value={c.id} data-score={c.score}>{c.name}</option>)}</select></label>
+    <label class="text-xs font-bold text-[#374151]">GPU<select data-sc="gpu" class="mt-1 h-9 w-full border border-[#E2E5EA] bg-white px-2 text-sm text-[#111827]">{GPUS.map(g=><option value={g.id} data-score={g.score} data-vram={g.vram}>{g.name}</option>)}</select></label>
+    <label class="text-xs font-bold text-[#374151]">RAM<select data-sc="ram" class="mt-1 h-9 w-full border border-[#E2E5EA] bg-white px-2 text-sm text-[#111827]">{RAMS.map(r=><option value={r}>{r}GB</option>)}</select></label>
+    <label class="text-xs font-bold text-[#374151]">목표 해상도<select data-sc="res" class="mt-1 h-9 w-full border border-[#E2E5EA] bg-white px-2 text-sm text-[#111827]">{RESOLUTIONS.map(r=><option value={r.id} data-factor={r.factor}>{r.name}</option>)}</select></label>
   </div>
-  <p data-sc-result class="mt-3 border border-[#DCDCD8] bg-[#F6F6F4] px-3 py-2.5 text-sm font-bold text-[#111111]" role="status"></p>
+  <p data-sc-result class="mt-3 border border-[#E2E5EA] bg-[#F2F4F7] px-3 py-2.5 text-sm font-bold text-[#111827]" role="status"></p>
 </section>
 <script>
   document.querySelectorAll('.spec-checker').forEach((root) => {
