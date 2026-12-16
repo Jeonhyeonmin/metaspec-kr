@@ -1,7 +1,8 @@
 ---
 import type { GameProfile } from '../utils/gameCatalog';
-interface Props { a: GameProfile; b: GameProfile }
-const { a, b } = Astro.props;
+import DataBlockCopy from './DataBlockCopy.astro';
+interface Props { a: GameProfile; b: GameProfile; slug?: string }
+const { a, b, slug } = Astro.props;
 const tier = (s: number) => s <= 45 ? '보급형' : s <= 65 ? '중급형' : s <= 85 ? '상급형' : '하이엔드';
 const fmt = (v: number | null, unit: string) => v == null ? '정보 없음' : `${v.toLocaleString('ko-KR')}${unit}`;
 const win = (x: number | null, y: number | null, lower = false) => x == null || y == null || x === y ? null : (lower ? x < y : x > y) ? 'a' : 'b';
@@ -14,7 +15,7 @@ const rows = [
 ];
 ---
 <section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="핵심 지표 나란히 보기">
-  <h2 class="border-b-2 border-[#111827] px-4 py-3 text-base font-extrabold text-[#111827]">핵심 지표 나란히 보기</h2>
+  <div class="flex items-center justify-between gap-2 border-b-2 border-[#111827] px-4 py-3"><h2 class="text-base font-extrabold text-[#111827]">핵심 지표 나란히 보기</h2><DataBlockCopy title={`${a.name} 대 ${b.name} 핵심 지표`} slug={slug} lines={rows.map((r) => `${r.label}: ${a.name} ${r.av} / ${b.name} ${r.bv}`)} /></div>
   {rows.map((r) => (
     <div class="grid grid-cols-3 items-center border-b border-[#E2E5EA] last:border-b-0">
       <div class={`p-3 font-bold tabular-nums ${r.win === 'a' ? 'text-[#FF5500]' : 'text-[#111827]'}`}>{r.av}</div>

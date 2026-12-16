@@ -1,0 +1,24 @@
+---
+import archive from '../data/clash-archive.json';
+interface Props { slug: string; gameTitle: string }
+const { slug, gameTitle } = Astro.props;
+const item = (archive as any[]).find((a) => a.relatedSlug === slug)
+  ?? (archive as any[]).find((a) => gameTitle && `${a.question} ${a.sideA?.label ?? ''} ${a.sideB?.label ?? ''}`.includes(gameTitle));
+---
+{item && (
+  <section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="독자 밸런스 배틀 결과">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111827] pt-3">
+      <h2 class="text-base font-extrabold text-[#111827]">독자 밸런스 배틀 결과</h2>
+      <span class="text-xs tabular-nums text-[#6B7280]">{item.period}</span>
+    </div>
+    <p class="mt-2 text-sm font-semibold leading-snug text-[#111827]">{item.question}</p>
+    <div class="mt-3 flex h-2 overflow-hidden bg-[#EEF1F5]" aria-hidden="true">
+      <div class="h-full bg-[#FF5500]" style={`width:${item.sideA.percent}%`}></div>
+      <div class="h-full bg-[#16191E]" style={`width:${item.sideB.percent}%`}></div>
+    </div>
+    <div class="mt-2 grid grid-cols-2 gap-2 text-[13px] leading-snug text-[#374151]">
+      <p><strong class="tabular-nums text-[#FF5500]">A진영 {item.sideA.percent}%</strong> {item.sideA.label}{item.sideA.bestComment && <span class="mt-1 block text-[#6B7280]">“{item.sideA.bestComment}”</span>}</p>
+      <p class="text-right"><strong class="tabular-nums text-[#111827]">B진영 {item.sideB.percent}%</strong> {item.sideB.label}{item.sideB.bestComment && <span class="mt-1 block text-[#6B7280]">“{item.sideB.bestComment}”</span>}</p>
+    </div>
+  </section>
+)}

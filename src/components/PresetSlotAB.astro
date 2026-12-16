@@ -1,0 +1,67 @@
+---
+/* 기준 세팅 A/B 저장: 같은 카드 안의 CPU/GPU/RAM/해상도 선택과 목표 프레임을 localStorage 슬롯에 보관한다. */
+---
+<div class="mt-3 flex flex-wrap items-center gap-1.5" data-preset-ab role="group" aria-label="기준 세팅 슬롯">
+  <span class="mr-1 text-xs font-bold text-[#374151]">기준 세팅</span>
+  <button type="button" data-preset-apply="a" class="rounded-[4px] border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-[13px] font-extrabold text-[#374151]">슬롯 A</button>
+  <button type="button" data-preset-apply="b" class="rounded-[4px] border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-[13px] font-extrabold text-[#374151]">슬롯 B</button>
+  <button type="button" data-preset-save="a" class="rounded-[4px] border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-[13px] font-bold text-[#6B7280] hover:border-[#FF5500]">현재 세팅 A에 저장</button>
+  <button type="button" data-preset-save="b" class="rounded-[4px] border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-[13px] font-bold text-[#6B7280] hover:border-[#FF5500]">현재 세팅 B에 저장</button>
+  <span class="text-xs tabular-nums text-[#6B7280]" data-preset-status role="status"></span>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-preset-ab]').forEach((bar) => {
+    const scope = (bar.closest('[data-preset-root]') ?? document) as ParentNode;
+    const sel = (k: string) => scope.querySelector<HTMLSelectElement>(`[data-sc="${k}"], #rig-${k}`);
+    const status = bar.querySelector<HTMLElement>('[data-preset-status]')!;
+    const read = (slot: string) => { try { return JSON.parse(localStorage.getItem(`metaspec-preset-${slot}`) ?? 'null'); } catch { return null; } };
+    const paint = () => {
+      const active = localStorage.getItem('metaspec-preset-active');
+      bar.querySelectorAll<HTMLButtonElement>('[data-preset-apply]').forEach((b) => {
+        const slot = b.dataset.presetApply!;
+        const saved = read(slot);
+        const on = active === slot && Boolean(saved);
+        b.style.background = on ? '#16191E' : '#fff';
+        b.style.color = on ? '#FF5500' : '#374151';
+        b.textContent = `슬롯 ${slot.toUpperCase()}${saved ? '' : ' (비어 있음)'}`;
+      });
+    };
+    const current = () => {
+      const checker = bar.closest<HTMLElement>('.spec-checker');
+      const targetBtn = scope.querySelector<HTMLElement>('[data-sc-target][style*="17, 24, 39"], [data-rig-target][style*="17, 24, 39"]');
+      return {
+        cpu: sel('cpu')?.value, gpu: sel('gpu')?.value, ram: sel('ram')?.value, res: sel('res')?.value,
+        targetFps: Number(checker?.dataset.targetFps || targetBtn?.dataset.scTarget || targetBtn?.dataset.rigTarget || localStorage.getItem('metaspec-target-fps') || 60),
+      };
+    };
+    const apply = (slot: string, silent = false) => {
+      const saved = read(slot);
+      if (!saved) { if (!silent) status.textContent = `슬롯 ${slot.toUpperCase()}에 저장된 세팅이 없습니다. 현재 세팅을 먼저 저장하세요.`; paint(); return; }
+      for (const k of ['cpu', 'gpu', 'ram', 'res']) {
+        const el = sel(k);
+        if (el && saved[k] && [...el.options].some((o) => o.value === String(saved[k]))) el.value = String(saved[k]);
+      }
+      localStorage.setItem('metaspec-preset-active', slot);
+      if (saved.targetFps) localStorage.setItem('metaspec-target-fps', String(saved.targetFps));
+      const checker = bar.closest<HTMLElement>('.spec-checker');
+      if (checker && saved.targetFps) checker.dataset.targetFps = String(saved.targetFps);
+      scope.querySelectorAll<HTMLButtonElement>('[data-sc-target], [data-rig-target]').forEach((b) => {
+        if (Number(b.dataset.scTarget || b.dataset.rigTarget) === Number(saved.targetFps)) b.click();
+      });
+      sel('gpu')?.dispatchEvent(new Event('change', { bubbles: true }));
+      status.textContent = `슬롯 ${slot.toUpperCase()} 세팅 적용 중`;
+      paint();
+    };
+    bar.querySelectorAll<HTMLButtonElement>('[data-preset-save]').forEach((b) => b.addEventListener('click', () => {
+      const slot = b.dataset.presetSave!;
+      localStorage.setItem(`metaspec-preset-${slot}`, JSON.stringify(current()));
+      localStorage.setItem('metaspec-preset-active', slot);
+      status.textContent = `현재 세팅을 슬롯 ${slot.toUpperCase()}에 저장했습니다.`;
+      paint();
+    }));
+    bar.querySelectorAll<HTMLButtonElement>('[data-preset-apply]').forEach((b) => b.addEventListener('click', () => apply(b.dataset.presetApply!)));
+    paint();
+    const active = localStorage.getItem('metaspec-preset-active');
+    if (active === 'a' || active === 'b') requestAnimationFrame(() => apply(active, true));
+  });
+</script>

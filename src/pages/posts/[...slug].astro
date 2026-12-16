@@ -32,6 +32,9 @@ import PatchDeltaTracker from '../../components/PatchDeltaTracker.astro';
 import ReviewSentimentSplit from '../../components/ReviewSentimentSplit.astro';
 import PricePositionGauge from '../../components/PricePositionGauge.astro';
 import LibrarySyncBanner from '../../components/LibrarySyncBanner.astro';
+import WatchlistToggle from '../../components/WatchlistToggle.astro';
+import ClashResultBox from '../../components/ClashResultBox.astro';
+import DataBlockCopy from '../../components/DataBlockCopy.astro';
 import { buildGameCatalog } from '../../utils/gameCatalog';
 import { gameSlug, gameNameOf, cleanGameName, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
@@ -190,6 +193,7 @@ const poll = post.data.poll ?? (post.data.category === '게임 리뷰'
  : post.data.category === '유출 검증'
  ? { question: '이 유출, 믿으십니까?', options: ['신빙성 있음', '루머다'] as [string, string] }
  : { question: '이번 소식, 어떻게 보십니까?', options: ['기대 이상이다', '아직 판단 보류'] as [string, string] });
+const isUpcoming = post.data.category === '유출 검증' || (post.data.releaseDate ? new Date(post.data.releaseDate).valueOf() > Date.now() : false) || post.data.tags?.some((t) => /기대작|미출시|출시 예정/.test(t));
 const bodyText = (post.body ?? '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/[#>*_`|]/g, ' ');
 const briefingLines = bodyText.split(/(?<=[.!?다])\s+/).map(t => t.trim()).filter(t => t.length > 20).slice(0, 3);
 const dataTable = (post.body ?? '').match(/\|[^\n]+\|\n\|[\s:|-]+\|(?:\n\|[^\n]+\|)+/)?.[0];
@@ -231,6 +235,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <span class="badge">{post.data.category}</span>
  <AiDisclosureBadge value={post.data.aiDisclosure} />
  {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
+ {isUpcoming && <WatchlistToggle watchId={post.data.gameTitle} title={post.data.gameTitle} slug={post.id} date={post.data.releaseDate} />}
  </div>
 
  <h1 class="mt-4 text-3xl font-extrabold leading-[1.16] tracking-[-0.025em] break-keep text-[var(--text-primary)] sm:text-5xl">
@@ -250,7 +255,8 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   {hubName && <a href={`/?q=${encodeURIComponent(hubName)}`} class="ml-auto border border-[#E2E5EA] bg-white px-3 py-2 text-sm font-bold text-[#111827] hover:border-[#FF5500]">관련 기사 →</a>}
  </div>
 {post.data.metrics && post.data.metrics.length > 0 && (
-  <section class="mt-6 grid grid-cols-2 border border-[#E2E5EA] bg-white md:grid-cols-4" aria-label="핵심 지표">
+  <div class="mt-6 flex items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-[#111827]">핵심 지표</h2><DataBlockCopy title={`${post.data.gameTitle} 핵심 지표`} slug={post.id} lines={post.data.metrics.map((m) => `${m.label}: ${m.value}`)} /></div>
+  <section class="mt-2 grid grid-cols-2 rounded-[4px] border border-[#E2E5EA] bg-white md:grid-cols-4" aria-label="핵심 지표">
     {post.data.metrics.map((m) => (
       <div class="border-[#E2E5EA] px-4 py-3.5 [&:nth-child(n+3)]:border-t md:[&:nth-child(n+3)]:border-t-0 md:[&:not(:first-child)]:border-l">
         <p class="text-xs font-bold text-[#6B7280]">{m.label}</p>
@@ -272,7 +278,8 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <PatchImpactTimeline data={post.data.patchHistory} />
  <PatchDeltaTracker data={post.data.patchDelta} />
  <ReviewSentimentSplit data={post.data.sentimentSplit} />
- <PricePositionGauge data={post.data.priceHistory} />
+ <PricePositionGauge data={post.data.priceHistory} slug={post.id} />
+ <ClashResultBox slug={post.id} gameTitle={post.data.gameTitle} />
  {(post.data.category === '게임 리뷰' || post.data.tags?.some((t) => /사양/.test(t))) && <LibrarySyncBanner gameTitle={post.data.gameTitle} category={post.data.category} />}
  <section id="briefing-card" class="mt-4 hidden border border-[#E2E5EA] bg-white p-4" aria-label="3줄 핵심 브리핑">
   <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">3줄 핵심 브리핑</h2>
@@ -491,5 +498,37 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
     toast.classList.remove('hidden');
     setTimeout(() => toast.classList.add('hidden'), 2000);
   });
+</script>
+<script>
+  // 본문 비교표와 차트 카드에 수치 복사 버튼을 붙인다.
+  (() => {
+    const slug = document.querySelector('[data-article-body]')?.dataset.slug;
+    const toast = () => {
+      let t = document.querySelector('[data-copy-toast]');
+      if (!t) { t = document.createElement('div'); t.dataset.copyToast = 'true'; t.className = 'fixed bottom-5 right-5 z-[70] rounded-[4px] bg-[#16191E] px-3.5 py-2 text-[12px] font-bold text-white'; document.body.appendChild(t); }
+      t.textContent = '수치와 출처 링크가 복사되었습니다'; t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2000);
+    };
+    const addBtn = (anchor, title, linesFn) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'mb-1 flex justify-end';
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.textContent = '수치 복사';
+      btn.className = 'rounded-[4px] border border-[#E2E5EA] bg-white px-2 py-1 text-xs font-extrabold text-[#374151]';
+      btn.addEventListener('click', async () => {
+        const text = [`[${title}]`, ...linesFn(), `출처: 메타스펙 (https://metaspecdaily.com/posts/${slug}/)`].join('\n');
+        try { await navigator.clipboard.writeText(text); } catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+        toast();
+      });
+      wrap.appendChild(btn);
+      anchor.parentNode.insertBefore(wrap, anchor);
+    };
+    document.querySelectorAll('#article-body table').forEach((table) => {
+      addBtn(table, '비교표 수치', () => [...table.querySelectorAll('tr')].map((tr) => [...tr.querySelectorAll('th, td')].map((c) => c.textContent.trim()).join(' / ')).filter(Boolean));
+    });
+    document.querySelectorAll('#article-body [data-fps-chart], #article-body [data-chart]').forEach((chart) => {
+      addBtn(chart, '차트 수치', () => chart.innerText.split('\n').map((l) => l.trim()).filter(Boolean));
+    });
+  })();
 </script>
 </BaseLayout>

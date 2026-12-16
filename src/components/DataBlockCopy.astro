@@ -1,0 +1,33 @@
+---
+interface Props { title: string; lines: string[]; slug?: string }
+const { title, lines, slug } = Astro.props;
+const payload = JSON.stringify({ title, lines, slug: slug ?? null });
+---
+<button type="button" data-data-copy={payload} class="rounded-[4px] border border-[#E2E5EA] bg-white px-2 py-1 text-xs font-extrabold text-[#374151] hover:border-[#FF5500] hover:text-[#FF5500]">수치 복사</button>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-data-copy]').forEach((b) => {
+    if ((b as any)._copyBound) return;
+    (b as any)._copyBound = true;
+    b.addEventListener('click', async () => {
+      let d: any = {};
+      try { d = JSON.parse(b.dataset.dataCopy ?? '{}'); } catch { /* 빈 페이로드 */ }
+      const source = d.slug ? `https://metaspecdaily.com/posts/${d.slug}/` : location.href.split('#')[0];
+      const text = [`[${d.title ?? '핵심 수치'}]`, ...(d.lines ?? []), `출처: 메타스펙 (${source})`].join('\n');
+      try { await navigator.clipboard.writeText(text); } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      let toast = document.querySelector<HTMLElement>('[data-copy-toast]');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.dataset.copyToast = 'true';
+        toast.className = 'fixed bottom-5 right-5 z-[70] rounded-[4px] bg-[#16191E] px-3.5 py-2 text-[12px] font-bold text-white';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = '수치와 출처 링크가 복사되었습니다';
+      toast.classList.remove('hidden');
+      setTimeout(() => toast!.classList.add('hidden'), 2000);
+    });
+  });
+</script>

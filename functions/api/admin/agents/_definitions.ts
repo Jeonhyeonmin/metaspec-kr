@@ -115,3 +115,4 @@ export function validateAgainstSchema(value: any, schema: any, path = "$"): stri
 }
 
 // fpsCheatSheet, maintenanceEnd, aiDisclosure, pcPortScorecard, criticScore, releaseDate, patchHistory, patchDelta, sentimentSplit, priceHistory, fps-benchmark 차트 규칙은 docs/WRITING_PROMPT.md를 따른다.
+// 핵심 수치(metrics, steamAppId, priceKrw, avgPlaytimeHours, pcPortScorecard)는 확인 가능한 범위에서 누락 없이 채우고, priceKrw와 avgPlaytimeHours는 한쪽만 채우지 않는다. 확인되지 않은 값은 추측하지 말고 생략한다. 가운데 점 사용을 억제한다.

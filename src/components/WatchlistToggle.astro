@@ -1,0 +1,35 @@
+---
+interface Props { watchId: string; title: string; slug?: string; date?: string }
+const { watchId, title, slug, date } = Astro.props;
+---
+<button type="button" data-watch-toggle data-watch-id={watchId} data-watch-title={title} data-watch-slug={slug ?? ''} data-watch-date={date ?? ''}
+  class="shrink-0 rounded-[4px] border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-[13px] font-extrabold text-[#374151] hover:border-[#FF5500]" aria-pressed="false">출시 알림 체크</button>
+<script>
+  const KEY = 'metaspec-watchlist';
+  const load = (): any[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const paintAll = () => {
+    const list = load();
+    document.querySelectorAll<HTMLButtonElement>('[data-watch-toggle]').forEach((b) => {
+      const on = list.some((w) => w.id === b.dataset.watchId);
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '관심 게임 체크됨' : '출시 알림 체크';
+      b.style.background = on ? '#16191E' : '#fff';
+      b.style.color = on ? '#FF5500' : '#374151';
+    });
+    document.dispatchEvent(new CustomEvent('metaspec-watchlist', { detail: list }));
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-watch-toggle]').forEach((b) => {
+    if ((b as any)._watchBound) return;
+    (b as any)._watchBound = true;
+    b.addEventListener('click', () => {
+      const list = load();
+      const id = b.dataset.watchId!;
+      const next = list.some((w) => w.id === id)
+        ? list.filter((w) => w.id !== id)
+        : [...list, { id, title: b.dataset.watchTitle, slug: b.dataset.watchSlug || null, date: b.dataset.watchDate || null }];
+      localStorage.setItem(KEY, JSON.stringify(next));
+      paintAll();
+    });
+  });
+  paintAll();
+</script>

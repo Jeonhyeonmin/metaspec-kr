@@ -45,6 +45,17 @@ export async function onRequestPost(context: any) {
       await githubPut(context.env, 'src/data/clash.json', JSON.stringify(c, null, 2) + '\n', '관리자: 밸런스 배틀 주제 교체');
       return json({ ok: true, clash: c.id });
     }
+    if (body?.clashArchive) {
+      if (!Array.isArray(body.clashArchive)) return fail(400, 'clashArchive 배열이 필요합니다.');
+      for (const a of body.clashArchive) {
+        if (!a?.id || !a?.period || !a?.question || !a?.sideA?.label || !a?.sideB?.label) return fail(400, '각 항목에 id, period, question, sideA, sideB가 필요합니다.');
+        for (const side of [a.sideA, a.sideB]) {
+          if (typeof side.percent !== 'number' || side.percent < 0 || side.percent > 100) return fail(400, 'percent는 0에서 100 사이 숫자여야 합니다.');
+        }
+      }
+      await githubPut(context.env, 'src/data/clash-archive.json', JSON.stringify(body.clashArchive, null, 2) + '\n', '관리자: 밸런스 배틀 아카이브 갱신');
+      return json({ ok: true, count: body.clashArchive.length });
+    }
     if (body?.freebies) {
       if (!Array.isArray(body.freebies)) return fail(400, 'freebies 배열이 필요합니다.');
       for (const f of body.freebies) if (!f?.title || !f?.platform || !f?.endsAt || !f?.url) return fail(400, '각 항목에 title, platform, endsAt, url이 필요합니다.');

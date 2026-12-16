@@ -3,6 +3,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 import liveGames from "../../data/live-games.json";
 import clash from "../../data/clash.json";
 import freebies from "../../data/freebies.json";
+import clashArchive from "../../data/clash-archive.json";
 ---
 <AdminLayout title="서버·구독 관리" active="community">
 <div class="admin-head"><div><h1>서버·구독 관리</h1><p>서버 체감 레이더 게임 목록과 디스코드 웹훅 구독 현황을 관리합니다.</p></div></div>
@@ -16,6 +17,10 @@ import freebies from "../../data/freebies.json";
 <p class="meta">id를 바꾸면 투표 집계가 새로 시작됩니다. seedA, seedB는 0으로 두고 실제 투표만 집계합니다.</p>
 <div class="field"><label>clash 객체</label><textarea id="clash-json" class="body">{JSON.stringify(clash, null, 2)}</textarea></div>
 <button class="btn primary" id="clash-save">주제 교체 저장</button> <span id="clash-msg" class="meta"></span></section>
+<section class="card" style="margin-top:16px"><h2>밸런스 배틀 여론 아카이브 (clash-archive.json)</h2>
+<p class="meta">마감된 쟁점의 최종 결과만 기록합니다. 각 항목은 id, period, question, sideA(label, percent, bestComment), sideB(label, percent, bestComment), relatedSlug(선택)를 갖습니다. 실제 집계가 없는 결과는 만들지 마세요.</p>
+<div class="field"><label>clashArchive 배열</label><textarea id="clash-archive-json" class="body">{JSON.stringify(clashArchive, null, 2)}</textarea></div>
+<button class="btn primary" id="clash-archive-save">아카이브 저장</button> <span id="clash-archive-msg" class="meta"></span></section>
 <section class="card" style="margin-top:16px"><h2>0원 배포, 무료 주말 (freebies.json)</h2>
 <p class="meta">endsAt이 지난 항목은 사이트에서 자동으로 제외됩니다.</p>
 <div class="field"><label>freebies 배열</label><textarea id="freebies-json" class="body">{JSON.stringify(freebies, null, 2)}</textarea></div>
@@ -38,7 +43,7 @@ document.getElementById("live-games-save").addEventListener("click", async () =>
     msg.textContent = "저장 완료, 배포가 시작됐습니다.";
   } catch (e) { msg.textContent = e.message || "JSON 형식을 확인하세요."; }
 });
-for (const [btnId, areaId, msgId, key] of [["clash-save","clash-json","clash-msg","clash"],["freebies-save","freebies-json","freebies-msg","freebies"]]) {
+for (const [btnId, areaId, msgId, key] of [["clash-save","clash-json","clash-msg","clash"],["clash-archive-save","clash-archive-json","clash-archive-msg","clashArchive"],["freebies-save","freebies-json","freebies-msg","freebies"]]) {
   document.getElementById(btnId).addEventListener("click", async () => {
     const msg = document.getElementById(msgId);
     try {
