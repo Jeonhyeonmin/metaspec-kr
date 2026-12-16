@@ -19,7 +19,8 @@ import SteamReviewRadar from '../../components/SteamReviewRadar.astro';
 import PurchaseCheckStrip from '../../components/PurchaseCheckStrip.astro';
 import ValueIndexBanner from '../../components/ValueIndexBanner.astro';
 import EditorialEditLog from '../../components/EditorialEditLog.astro';
-import { gameSlug, gameNameOf, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
+import RelatedGameTimeline from '../../components/RelatedGameTimeline.astro';
+import { gameSlug, gameNameOf, cleanGameName, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
 export async function getStaticPaths() {
  const posts = await getPublishedPosts();
@@ -52,8 +53,11 @@ const heroFallback = appId
  : heroImage?.replace('library_hero.jpg', 'capsule_616x353.jpg').replace('header.jpg', 'capsule_616x353.jpg');
 
 const canonicalUrl = `https://metaspecdaily.com/posts/${post.id}/`;
+const editLogDates = (post.data.editLog ?? []).map((e) => new Date(e.date.replace(/\.(\d)/g, '-$1').replace(' ', 'T') + (e.date.includes(':') ? ':00+09:00' : 'T00:00:00+09:00'))).filter((d) => !Number.isNaN(d.valueOf()));
+const modifiedDate = new Date(Math.max(post.data.pubDate.valueOf(), post.data.updatedDate?.valueOf() ?? 0, ...editLogDates.map((d) => d.valueOf())));
 const scoreMatch = post.data.specScore?.match(/(\d+(?:\.\d+)?)/);
-const ratingValue = scoreMatch ? Number.parseFloat(scoreMatch[1]) : null;
+const approvalMatch = post.data.specMetrics?.approvalRate?.match(/(\d+(?:\.\d+)?)/);
+const ratingValue = scoreMatch && Number.parseFloat(scoreMatch[1]) <= 100 ? Number.parseFloat(scoreMatch[1]) : approvalMatch ? Number.parseFloat(approvalMatch[1]) : null;
 
 const summaryScore = post.data.category === '유출 검증'
  ? (post.data.credibility_score ?? post.data.rumor_score ?? null)
@@ -69,7 +73,7 @@ const articleJsonLd =
  description: post.data.description,
  url: canonicalUrl,
  datePublished: post.data.pubDate.toISOString(),
-    dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+    dateModified: modifiedDate.toISOString(),
  author: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
  itemReviewed: {
  '@type': ['VideoGame', 'SoftwareApplication'],
@@ -96,13 +100,13 @@ const articleJsonLd =
  description: post.data.description,
  url: canonicalUrl,
  datePublished: post.data.pubDate.toISOString(),
-    dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+    dateModified: modifiedDate.toISOString(),
  author: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
  publisher: { '@type': 'Organization', name: '메타스펙 (MetaSpec)' },
  ...(heroImage ? { image: [heroImage] } : {}),
  };
 
-const claimReviewJsonLd = buildClaimReview({ data: post.data, url: canonicalUrl }); const breadcrumbJsonLd = {
+const claimReviewJsonLd = buildClaimReview({ data: post.data, url: canonicalUrl, modifiedDate }); const breadcrumbJsonLd = {
  '@context': 'https://schema.org',
  '@type': 'BreadcrumbList',
  itemListElement: [
@@ -146,6 +150,14 @@ const relatedPosts = allPosts
  .map(({ post: candidate }) => candidate);
 
 const relatedImage = (candidate: CollectionEntry<'posts'>) => postThumbnail(candidate);
+const sameGamePosts = hubNameForTimeline(post, allPosts);
+function hubNameForTimeline(current: CollectionEntry<'posts'>, all: CollectionEntry<'posts'>[]) {
+  const name = gameNameOf(current);
+  if (!name) return [];
+  return all.filter((c) => c.id !== current.id && gameNameOf(c) && cleanGameName(gameNameOf(c)!) === cleanGameName(name))
+    .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+    .map((c) => ({ id: c.id, title: c.data.title, category: c.data.category, pubDate: c.data.pubDate, data: c.data }));
+}
 
 const metrics = post.data.specMetrics;
 const showBenchmark = post.data.category === '게임 리뷰' && Boolean(post.data.appId);
@@ -177,7 +189,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  type="article"
  ogImage={heroImage ?? undefined}
  publishedTime={post.data.pubDate.toISOString()}
- modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
+ modifiedTime={modifiedDate.toISOString()}
  jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(faqJsonLd ? [faqJsonLd] : []), ...(claimReviewJsonLd ? [claimReviewJsonLd] : [])]}
 >
  <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[680px] lg:col-span-8">
@@ -282,7 +294,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </section>
  )}
 
- <RumorScorecard data={post.data} /> <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_TOP} />
+ <RumorScorecard data={post.data} />
 
  {heroImage && (
  <figure>
@@ -290,7 +302,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <img width="616" height="353"
  src={heroImage}
  alt={post.data.gameTitle}
- loading="eager"
+ loading="eager" fetchpriority="high" decoding="async"
  class="h-full w-full object-cover"
  data-fallback={heroFallback}
  onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}"
@@ -308,11 +320,12 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <Content />
  </div>
 
+ <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
  <Reactions slug={post.id} category={post.data.category} labels={post.data.reactions} />
  {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} /></div>}
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}
- <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
  <ShareBar title={post.data.title} url={canonicalUrl} />
+ {hubName && <RelatedGameTimeline gameName={cleanGameName(hubName)} items={sameGamePosts} />}
  <CommentsBoard slug={post.id} />
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
@@ -355,7 +368,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <img width="616" height="353"
  src={image}
  alt={candidate.data.gameTitle}
- loading="lazy"
+ loading="lazy" decoding="async"
  class="absolute inset-0 block h-full w-full object-cover"
  onerror="this.parentElement.style.display='none'"
  />
@@ -393,6 +406,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 </script>
 <script define:vars={{ heroImage }}>
   // 대표 이미지와 본문 첫 이미지가 같으면 본문 쪽을 제거해 중복 노출을 막는다.
+  document.querySelectorAll('#article-body img').forEach((img) => { img.loading = 'lazy'; img.decoding = 'async'; });
   const firstImg = document.querySelector('#article-body img');
   if (firstImg && heroImage && firstImg.getAttribute('src') === heroImage) {
     (firstImg.closest('figure') ?? firstImg.closest('p') ?? firstImg).remove();
@@ -421,7 +435,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
             pop.className = 'ml-1 border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 text-sm font-normal';
             span.after(pop);
           });
-          span.className = 'cursor-help underline decoration-dotted underline-offset-4';
+          span.className = 'cursor-help font-bold';
           const after = node.splitText(index);
           after.textContent = after.textContent.slice(term.length);
           node.parentNode.insertBefore(span, after);

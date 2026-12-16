@@ -1,0 +1,66 @@
+{
+  "updatedAt": "2026-12-16T11:11:06.965Z",
+  "ratings": [
+    {
+      "steamAppID": "4150720",
+      "title": "PUKEY GODDESS SHOT TRICK",
+      "positivePercent": 96,
+      "totalReviews": 12207,
+      "recentPositivePercent": 90
+    },
+    {
+      "steamAppID": "2288340",
+      "title": "에이스 컴뱃 8: 시브의 날개",
+      "positivePercent": 90,
+      "totalReviews": 15470,
+      "recentPositivePercent": 75
+    },
+    {
+      "steamAppID": "730",
+      "title": "카운터스트라이크 2",
+      "positivePercent": 85,
+      "totalReviews": 1537799,
+      "recentPositivePercent": 40
+    },
+    {
+      "steamAppID": "4530370",
+      "title": "풋볼 매니저 27",
+      "positivePercent": 84,
+      "totalReviews": 1761,
+      "recentPositivePercent": 22
+    },
+    {
+      "steamAppID": "2694490",
+      "title": "패스 오브 엑자일 2",
+      "positivePercent": 79,
+      "totalReviews": 102270,
+      "recentPositivePercent": 60
+    }
+  ],
+  "deals": [
+    {
+      "title": "This War of Mine",
+      "steamAppID": "282070",
+      "salePrice": 1.99,
+      "savings": 90.045023,
+      "steamRatingPercent": "92",
+      "dealRating": 9.5
+    },
+    {
+      "title": "BioShock 2",
+      "steamAppID": "8850",
+      "salePrice": 1.99,
+      "savings": 90.045023,
+      "steamRatingPercent": "86",
+      "dealRating": 9.3
+    },
+    {
+      "title": "Car Mechanic Simulator 2015",
+      "steamAppID": "320300",
+      "salePrice": 1.19,
+      "savings": 94.047024,
+      "steamRatingPercent": "89",
+      "dealRating": 9
+    }
+  ]
+}

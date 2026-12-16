@@ -10,6 +10,7 @@ export interface RumorFields {
   rumor_score?: number;
   leaker_name?: string;
   claim_summary?: string;
+  title?: string;
 }
 
 export const RUMOR_FILTERS: { id: RumorFilter; label: string; description: string }[] = [
@@ -65,16 +66,18 @@ export function getRumorScore(data: RumorFields): number | undefined {
 
 export function buildClaimReview(input: {
   data: RumorFields & { pubDate: Date; updatedDate?: Date };
+  modifiedDate?: Date;
   url: string;
 }) {
   const status = getRumorStatus(input.data);
-  const claim = input.data.claim_summary?.trim();
+  const claim = input.data.claim_summary?.trim() || input.data.title?.trim();
   if (!status || !claim) return null;
   return {
     '@context': 'https://schema.org',
     '@type': 'ClaimReview',
     url: input.url,
-    datePublished: (input.data.updatedDate ?? input.data.pubDate).toISOString(),
+    datePublished: input.data.pubDate.toISOString(),
+    dateModified: (input.modifiedDate ?? input.data.updatedDate ?? input.data.pubDate).toISOString(),
     author: { '@type': 'Organization', name: '메타스펙', url: 'https://metaspecdaily.com/' },
     claimReviewed: claim,
     itemReviewed: {

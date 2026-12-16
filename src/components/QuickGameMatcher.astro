@@ -8,7 +8,7 @@ const groups = [
   { key: 'budget', label: '예산 기준', options: ['무료·1만 원대', '2~4만 원대', '풀프라이스 무관'] },
 ];
 ---
-<section id="matcher" class="mt-8 border border-[#E2E5EA] bg-white p-4" aria-label="3클릭 게임 매칭기" data-matcher data-items={JSON.stringify(items)}>
+<section id="matcher" class="mt-8 scroll-mt-24 border border-[#E2E5EA] bg-white p-4" aria-label="3클릭 게임 매칭기" data-matcher data-items={JSON.stringify(items)}>
   <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">오늘 뭐 하지? 3클릭 매칭</h2>
   <p class="mt-1 text-sm text-[#374151]">세 가지만 고르면 메타스펙 분석 기사에서 맞는 게임을 골라 드립니다.</p>
   {groups.map((g) => (

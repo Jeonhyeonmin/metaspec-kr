@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+// 스팀 긍정률·핫딜을 수집해 src/data/steam-live.json에 저장한다.
+// API 실패 시 기존 JSON을 유지해 홈 위젯이 깨지지 않게 한다.
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const root = process.cwd();
+const outPath = path.join(root, 'src/data/steam-live.json');
+const existing = JSON.parse(await readFile(outPath, 'utf8').catch(() => '{"ratings":[],"deals":[]}'));
+const fallback = JSON.parse(await readFile(path.join(root, 'src/data/hotdeals-fallback.json'), 'utf8').catch(() => '[]'));
+
+async function getJson(url) {
+  const res = await fetch(url, { headers: { 'user-agent': 'MetaSpecBot/1.0 (+https://metaspecdaily.com)' }, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return res.json();
+}
+
+// 기사 프론트매터에서 appId/steamAppId + 게임명 수집
+const games = new Map();
+for (const file of (await readdir(path.join(root, 'src/content/posts'))).filter((f) => f.endsWith('.md'))) {
+  const text = await readFile(path.join(root, 'src/content/posts', file), 'utf8');
+  const appId = text.match(/^(?:steamAppId|appId):\s*(\d+)/m)?.[1];
+  const title = text.match(/^gameTitle:\s*"?([^"\n]+)"?/m)?.[1]?.replace(/\s*\([^)]*\)\s*$/, '');
+  if (appId && title && !games.has(appId)) games.set(appId, title);
+}
+for (const d of fallback) if (!games.has(String(d.steamAppID))) games.set(String(d.steamAppID), d.title);
+
+const ratings = [];
+for (const [appId, title] of games) {
+  try {
+    const data = await getJson(`https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/?appid=${appId}&count=100`);
+    const q = data.response?.query_summary;
+    if (!q?.total_reviews || q.total_reviews < 500) continue; // 위젯 집계 기준: 리뷰 500개 이상
+    const cutoff = Date.now() / 1000 - 30 * 24 * 3600;
+    const recent = (data.response?.reviews ?? []).filter((r) => (r.timestamp_created ?? 0) >= cutoff);
+    const recentPositive = recent.length >= 5 ? Math.round((recent.filter((r) => r.voted_up).length / recent.length) * 100) : null;
+    ratings.push({
+      steamAppID: appId,
+      title,
+      positivePercent: Math.round((q.total_positive / q.total_reviews) * 100),
+      totalReviews: q.total_reviews,
+      recentPositivePercent: recentPositive,
+    });
+  } catch (err) {
+    console.warn(`긍정률 수집 실패 ${appId}: ${err.message}`);
+  }
+}
+ratings.sort((a, b) => b.positivePercent - a.positivePercent || b.totalReviews - a.totalReviews);
+
+let deals = [];
+try {
+  const data = await getJson('https://www.cheapshark.com/api/1.0/deals?storeID=1&onSale=1&steamRating=80&minimumReviewCount=500&sortBy=DealRating&pageSize=4');
+  deals = (Array.isArray(data) ? data : []).slice(0, 4).map((d) => ({
+    title: d.title,
+    steamAppID: String(d.steamAppID),
+    salePrice: Number(d.salePrice),
+    savings: Number(d.savings),
+    steamRatingPercent: d.steamRatingPercent,
+    dealRating: Number(d.dealRating),
+  })).filter((d) => d.steamAppID && d.steamAppID !== 'null');
+} catch (err) {
+  console.warn(`핫딜 수집 실패: ${err.message}`);
+}
+
+const next = {
+  updatedAt: new Date().toISOString(),
+  ratings: ratings.length ? ratings.slice(0, 10) : existing.ratings ?? [],
+  deals: deals.length ? deals : existing.deals ?? [],
+};
+const strip = ({ updatedAt, ...rest }) => JSON.stringify(rest);
+if (strip(next) === strip(existing)) {
+  console.log('변경 없음 — steam-live.json 유지');
+} else {
+  await writeFile(outPath, JSON.stringify(next, null, 2) + '\n');
+  console.log(`steam-live.json 갱신: 긍정률 ${next.ratings.length}건, 핫딜 ${next.deals.length}건`);
+}
