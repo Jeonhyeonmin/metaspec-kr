@@ -33,6 +33,7 @@ const posts = defineCollection({
     rumor_score: z.number().min(0).max(100).optional(),
     leaker_name: z.string().optional(),
     claim_summary: z.string().optional(),
+    reactions: z.tuple([z.string(), z.string(), z.string()]).optional(),
     poll: z.object({ question: z.string(), options: z.tuple([z.string(), z.string()]) }).optional(),
     specMetrics: z
       .object({

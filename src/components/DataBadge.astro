@@ -1,0 +1,15 @@
+---
+interface Props { data: any; slug?: string }
+const { data, slug } = Astro.props;
+const score = data.specScore?.match(/(\d+(?:\.\d+)?)%/)?.[1];
+const rumor = data.category === '유출 검증' || data.evidence_level || data.verification_status;
+const rumorLabel = data.verification_status === 'confirmed' ? '공식 확정' : data.verification_status === 'debunked' ? '루머 판명' : data.evidence_level === 'evidence' ? '물증 확보' : data.evidence_level === 'low' ? '신빙성 낮음' : '검증 중';
+const spec = /사양|벤치마크|최적화|프레임/.test(`${data.title} ${data.tags?.join(' ')}`);
+const label = data.category === '게임 리뷰' && score ? `[리뷰 · ${score}%]`
+  : rumor ? `[유출 · ${rumorLabel}]`
+  : spec ? '[사양분석]'
+  : data.category === '트렌드' ? '[트렌드]'
+  : data.category === '게임 리뷰' ? '[리뷰]' : '[소식]';
+const hot = data.category === '게임 리뷰' && score;
+---
+<span class={`inline-block shrink-0 border px-1.5 py-0.5 align-middle text-[11px] font-bold tabular-nums ${hot || rumor ? 'border-[#FF5500] text-[#FF5500]' : 'border-[#DCDCD8] text-[#555555]'}`}>{label}</span>{slug && <span data-hot-badge={slug} class="ml-1 hidden border border-[#FF5500] bg-[#FF5500] px-1.5 py-0.5 align-middle text-[11px] font-bold text-white">🔥 반응 집중</span>}

@@ -11,6 +11,8 @@ import CopySummaryButton from '../../components/CopySummaryButton.astro';
 import { isGameReview } from '../../utils/isGameReview';
 import AdSlot from '../../components/AdSlot.astro';
 import Engage from '../../components/Engage.astro';
+import DataBadge from '../../components/DataBadge.astro';
+import Reactions from '../../components/Reactions.astro';
 import SpecChecker from '../../components/SpecChecker.astro';
 import { gameSlug, gameNameOf, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
@@ -189,6 +191,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </nav>
 
  <div class="mt-8 flex flex-wrap items-center gap-3">
+ <DataBadge data={post.data} slug={post.id} />
  <span class="badge">{post.data.category}</span>
  {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
  </div>
@@ -290,9 +293,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <Content />
  </div>
 
- {(post.data.category === '유출 검증' || post.data.evidence_level)
-   ? <Engage kind="jury" target={post.id} question={`독자 배심원단 — 편집부 판정 ${post.data.credibility_score ?? post.data.rumor_score ?? '-'} / 100, 여러분의 판단은?`} options={['신빙성 있음', '루머다']} />
-   : <Engage kind="poll" target={post.id} question={poll.question} options={poll.options} />}
+ <Reactions slug={post.id} category={post.data.category} labels={post.data.reactions} />
  {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} /></div>}
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}
  <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
