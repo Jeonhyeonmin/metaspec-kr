@@ -1,0 +1,81 @@
+---
+interface Props { kind: 'poll' | 'jury' | 'gpu'; target: string; question?: string; options?: [string, string] }
+const { kind, target, question, options } = Astro.props;
+---
+{kind !== 'gpu' ? (
+<section class="engage mt-8 border border-[#DCDCD8] bg-white p-4" data-kind={kind} data-target={target} aria-label={question}>
+  <h3 class="text-base font-extrabold text-[#111111]">{question}</h3>
+  <div class="mt-3 grid grid-cols-2 gap-2">
+    {options!.map((opt, i) => <button type="button" data-choice={i} class="border border-[#DCDCD8] bg-[#F6F6F4] px-3 py-2.5 text-sm font-bold text-[#111111] hover:border-[#FF5500]">{opt}</button>)}
+  </div>
+  <div data-result class="mt-3 hidden">
+    {options!.map((opt, i) => (
+      <div class="mt-2"><p class="flex justify-between text-sm font-bold text-[#111111]"><span>{opt}</span><span class="tabular-nums" data-pct={i}>0%</span></p>
+      <div class="mt-1 h-[6px] bg-[#E5E5E0]"><div data-bar={i} class="h-full bg-[#FF5500] transition-all duration-500" style="width:0%"></div></div></div>
+    ))}
+    <p class="mt-2 text-xs tabular-nums text-[#767676]" data-total></p>
+  </div>
+</section>
+) : (
+<section class="gpu-reviews mt-8 border border-[#DCDCD8] bg-white p-4" data-target={target} aria-label="GPU 태그 한줄 최적화 리뷰">
+  <h3 class="border-t-2 border-[#111111] pt-3 text-base font-extrabold text-[#111111]">GPU 태그 한줄 최적화 리뷰</h3>
+  <form data-gpu-form class="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
+    <select name="gpu" class="h-9 border border-[#DCDCD8] bg-white px-2 text-sm">{['RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><option>{g}</option>)}</select>
+    <select name="state" class="h-9 border border-[#DCDCD8] bg-white px-2 text-sm">{['쾌적','보통','프레임 드랍'].map(s=><option>{s}</option>)}</select>
+    <input name="text" maxlength="100" required placeholder="100자 이내 한줄평" class="col-span-2 h-9 border border-[#DCDCD8] bg-white px-2 text-sm md:col-span-1" />
+    <button class="h-9 bg-[#111111] text-sm font-bold text-white hover:bg-[#FF5500]">등록</button>
+  </form>
+  <div class="mt-3 flex flex-wrap gap-1.5" data-gpu-filters>{['전체','RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><button type="button" data-filter={g} class="border border-[#DCDCD8] px-2 py-1 text-xs font-bold text-[#555555]">{g}</button>)}</div>
+  <ul data-gpu-list class="mt-2 divide-y divide-[#DCDCD8] text-sm"></ul>
+</section>
+)}
+<script>
+  const seed = (key: string) => { let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) % 997; return [h % 40 + 12, h % 31 + 9]; };
+  document.querySelectorAll<HTMLElement>('.engage').forEach((root) => {
+    const key = `engage:${root.dataset.kind}:${root.dataset.target}`;
+    let counts = seed(key);
+    const paint = () => {
+      const total = counts[0] + counts[1];
+      root.querySelector('[data-result]')?.classList.remove('hidden');
+      counts.forEach((c, i) => {
+        const pct = Math.round(c / total * 100);
+        root.querySelector(`[data-pct="${i}"]`)!.textContent = `${pct}%`;
+        (root.querySelector(`[data-bar="${i}"]`) as HTMLElement).style.width = `${pct}%`;
+      });
+      root.querySelector('[data-total]')!.textContent = `참여 ${total}명`;
+    };
+    fetch(`/api/engage?kind=${root.dataset.kind}&target=${encodeURIComponent(root.dataset.target!)}`)
+      .then(r => r.ok ? r.json() : null).then(d => { if (d?.counts?.length === 2 && d.counts[0] + d.counts[1] > 0) counts = d.counts; if (localStorage.getItem(key)) paint(); }).catch(() => { if (localStorage.getItem(key)) paint(); });
+    root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(btn => btn.addEventListener('click', () => {
+      if (localStorage.getItem(key)) { paint(); return; }
+      const choice = Number(btn.dataset.choice);
+      localStorage.setItem(key, String(choice));
+      counts[choice] += 1; paint();
+      fetch('/api/engage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: root.dataset.kind, target: root.dataset.target, choice }) }).catch(() => {});
+    }));
+  });
+  document.querySelectorAll<HTMLElement>('.gpu-reviews').forEach((root) => {
+    const target = root.dataset.target!;
+    const list = root.querySelector('[data-gpu-list]')!;
+    let items: any[] = JSON.parse(localStorage.getItem(`gpu:${target}`) ?? '[]');
+    let filter = '전체';
+    const paint = () => {
+      const shown = items.filter(i => filter === '전체' || i.gpu === filter);
+      list.innerHTML = shown.length ? shown.map(i => `<li class="py-2"><strong class="text-[#FF5500]">[${i.gpu}]</strong> <span class="font-bold text-[#111111]">${i.state}</span> <span class="text-[#555555]"></span></li>`).join('') : '<li class="py-3 text-[#767676]">아직 등록된 한줄평이 없습니다. 첫 후기를 남겨 보세요.</li>';
+      shown.forEach((i, idx) => { list.children[idx].querySelector('span:last-child')!.textContent = i.text; });
+    };
+    fetch(`/api/engage?kind=gpu&target=${encodeURIComponent(target)}`).then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.items?.length) { items = [...d.items, ...items.filter(l => !d.items.some((s: any) => s.text === l.text && s.gpu === l.gpu))]; paint(); } }).catch(() => {});
+    root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b => b.addEventListener('click', () => { filter = b.dataset.filter!; paint(); }));
+    root.querySelector<HTMLFormElement>('[data-gpu-form]')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target as HTMLFormElement);
+      const item = { gpu: String(fd.get('gpu')), state: String(fd.get('state')), text: String(fd.get('text')).slice(0, 100) };
+      items.unshift(item);
+      localStorage.setItem(`gpu:${target}`, JSON.stringify(items.slice(0, 50)));
+      paint(); (e.target as HTMLFormElement).reset();
+      fetch('/api/engage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'gpu', target, ...item }) }).catch(() => {});
+    });
+    paint();
+  });
+</script>

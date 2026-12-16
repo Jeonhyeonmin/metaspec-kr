@@ -116,24 +116,46 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  <div class="mx-auto w-full max-w-[1180px] px-4 md:px-6">
   <div class="flex h-16 items-center justify-between gap-4 border-b-2 border-[#111111]">
    <a href="/" class="shrink-0" aria-label="메타스펙 홈"><BrandLogo size={30} /></a>
-   <nav class="hidden items-center gap-7 md:flex" aria-label="카테고리">
+   <nav class="hidden items-center gap-5 lg:flex" aria-label="카테고리">
     {categories.map((category) => (
      <a href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`} data-category-link={category} class="category-link py-2 text-[15px] font-bold tracking-[-0.01em] text-[#555555] transition-colors hover:text-[#FF5500]">{category}</a>
     ))}
-    <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['py-2 text-[15px] font-bold tracking-[-0.01em] transition-colors hover:text-[#FF5500]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111111]' : 'text-[#555555]']}>유출 검증</a>
+    <a href="/rumors/" class:list={['py-2 text-[15px] font-bold tracking-[-0.01em] transition-colors hover:text-[#FF5500]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111111]' : 'text-[#555555]']}>유출 검증</a>
+    <span class="h-4 w-px bg-[#DCDCD8]" aria-hidden="true"></span>
+    <a href="/games/" class="py-2 text-[15px] font-bold text-[#555555] hover:text-[#FF5500]">게임 DB</a>
+    <a href="/tools/spec-check/" class="py-2 text-[15px] font-bold text-[#555555] hover:text-[#FF5500]">사양 계산기</a>
+    <a href="/calendar/" class="py-2 text-[15px] font-bold text-[#555555] hover:text-[#FF5500]">출시 캘린더</a>
    </nav>
-   <form action="/" method="get" class="relative shrink-0" role="search">
-    <label class="sr-only" for="site-search">기사 검색</label>
-    <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#767676]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-    <input id="site-search" name="q" type="search" placeholder="검색" autocomplete="off" class="h-9 w-28 border border-[#DCDCD8] bg-white pl-7 pr-2 text-sm text-[#111111] outline-none transition-all placeholder:text-[#767676] focus:w-48 focus:border-[#111111] md:w-40 md:focus:w-56" />
-   </form>
+   <div class="flex shrink-0 items-center gap-2">
+    <button type="button" id="bookmark-open" class="relative border border-[#DCDCD8] bg-white px-2.5 py-1.5 text-sm font-bold text-[#111111] hover:border-[#FF5500]">관심 게임 <span id="bookmark-count" class="tabular-nums text-[#FF5500]">0</span></button>
+    <form action="/" method="get" class="relative hidden md:block" role="search">
+     <label class="sr-only" for="site-search">기사 검색</label>
+     <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#767676]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+     <input id="site-search" name="q" type="search" placeholder="검색" autocomplete="off" class="h-9 w-36 border border-[#DCDCD8] bg-white pl-7 pr-2 text-sm text-[#111111] outline-none placeholder:text-[#767676] focus:w-56 focus:border-[#111111]" />
+     <div id="search-results" class="absolute right-0 top-full z-40 hidden w-80 border border-[#DCDCD8] bg-white"></div>
+    </form>
+    <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="border border-[#DCDCD8] bg-white p-2 text-[#111111] md:hidden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+   </div>
   </div>
-  <nav class="flex h-10 items-center gap-6 overflow-x-auto whitespace-nowrap border-b border-[#DCDCD8] md:hidden" aria-label="카테고리">
+  <div id="mobile-search-bar" class="hidden border-b border-[#DCDCD8] bg-white px-4 py-2.5 md:hidden">
+   <form action="/" method="get" role="search"><input id="mobile-search" name="q" type="search" placeholder="제목·게임명 검색" autocomplete="off" class="h-9 w-full border border-[#DCDCD8] bg-white px-3 text-sm text-[#111111] outline-none focus:border-[#111111]" /></form>
+  </div>
+  <nav class="flex h-10 items-center gap-6 overflow-x-auto whitespace-nowrap border-b border-[#DCDCD8] lg:hidden" aria-label="카테고리">
    {categories.map((category) => (
     <a href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`} data-category-link={category} class="category-link shrink-0 py-2 text-sm font-bold text-[#555555]">{category}</a>
    ))}
    <a href="/rumors/" class="shrink-0 py-2 text-sm font-bold text-[#555555]">유출 검증</a>
+   <a href="/games/" class="shrink-0 py-2 text-sm font-bold text-[#555555]">게임 DB</a>
+   <a href="/tools/spec-check/" class="shrink-0 py-2 text-sm font-bold text-[#555555]">사양 계산기</a>
+   <a href="/calendar/" class="shrink-0 py-2 text-sm font-bold text-[#555555]">출시 캘린더</a>
   </nav>
+ </div>
+ <div id="bookmark-drawer" class="fixed inset-y-0 right-0 z-50 hidden w-80 max-w-[85vw] border-l border-[#DCDCD8] bg-white p-4" role="dialog" aria-label="관심 게임">
+  <div class="flex items-center justify-between border-b-2 border-[#111111] pb-3">
+   <h2 class="text-lg font-extrabold text-[#111111]">관심 게임</h2>
+   <button type="button" id="bookmark-close" aria-label="닫기" class="border border-[#DCDCD8] px-2 py-1 text-sm font-bold">닫기</button>
+  </div>
+  <div id="bookmark-list" class="divide-y divide-[#DCDCD8]"></div>
  </div>
 </header>
 
@@ -169,6 +191,40 @@ addEventListener('scroll', () => {
   const max = document.documentElement.scrollHeight - innerHeight;
   document.getElementById('reading-progress') && (document.getElementById('reading-progress').style.width = (max > 0 ? scrollY / max * 100 : 0) + '%');
 }, { passive: true });
+</script>
+<script>
+  const bmKey = 'metaspec-bookmarks';
+  const readBm = () => JSON.parse(localStorage.getItem(bmKey) ?? '[]');
+  const paintBm = () => {
+    const list = readBm();
+    const count = document.querySelector('#bookmark-count'); if (count) count.textContent = String(list.length);
+    const box = document.querySelector('#bookmark-list');
+    if (box) box.innerHTML = list.length ? list.map((b) => `<a class="block py-3 font-bold text-[#111111] hover:text-[#FF5500]" href="/games/${b.slug}/">${b.name}<span class="block text-xs font-normal text-[#767676]">최신 기사 모아보기 →</span></a>`).join('') : '<p class="py-6 text-sm text-[#767676]">아직 등록한 관심 게임이 없습니다. 게임 허브에서 등록해 보세요.</p>';
+  };
+  document.querySelector('#bookmark-open')?.addEventListener('click', () => { paintBm(); document.querySelector('#bookmark-drawer')?.classList.remove('hidden'); });
+  document.querySelector('#bookmark-close')?.addEventListener('click', () => document.querySelector('#bookmark-drawer')?.classList.add('hidden'));
+  addEventListener('bookmarks-changed', paintBm); paintBm();
+  document.querySelector('#mobile-search-toggle')?.addEventListener('click', () => {
+    const bar = document.querySelector('#mobile-search-bar'); bar?.classList.toggle('hidden');
+    document.querySelector('#mobile-search')?.focus();
+  });
+  const searchInput = document.querySelector('#site-search');
+  const searchBox = document.querySelector('#search-results');
+  let searchIndex = null;
+  searchInput?.addEventListener('input', async () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) { searchBox?.classList.add('hidden'); return; }
+    searchIndex ??= await fetch('/search-index.json').then(r => r.json()).catch(() => ({ games: [], posts: [] }));
+    const games = searchIndex.games.filter(g => g.name.toLowerCase().includes(q)).slice(0, 3);
+    const posts = searchIndex.posts.filter(p => `${p.title} ${p.game} ${p.tags.join(' ')}`.toLowerCase().includes(q)).slice(0, 6);
+    if (!searchBox) return;
+    searchBox.innerHTML =
+      (games.length ? `<p class="border-b border-[#DCDCD8] px-3 py-2 text-xs font-extrabold text-[#FF5500]">관련 게임 허브</p>` + games.map(g => `<a class="block px-3 py-2 text-sm font-bold text-[#111111] hover:bg-[#F6F6F4]" href="/games/${g.slug}/">${g.name} <span class="tabular-nums text-[#767676]">기사 ${g.count}건</span></a>`).join('') : '') +
+      (posts.length ? `<p class="border-b border-t border-[#DCDCD8] px-3 py-2 text-xs font-extrabold text-[#FF5500]">기사·리뷰·유출검증</p>` + posts.map(p => `<a class="block px-3 py-2 text-sm text-[#111111] hover:bg-[#F6F6F4]" href="/posts/${p.id}/"><span class="font-extrabold text-[#FF5500]">[${p.category}]</span> ${p.title}</a>`).join('') : '') ||
+      '<p class="px-3 py-3 text-sm text-[#767676]">검색 결과가 없습니다.</p>';
+    searchBox.classList.remove('hidden');
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('form[role="search"]')) searchBox?.classList.add('hidden'); });
 </script>
 </body>
 </html>

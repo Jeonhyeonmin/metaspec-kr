@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SpecChecker from '../../components/SpecChecker.astro';
+import { getPublishedPosts } from '../../utils/posts';
+import { buildGameHubs, specRequirement } from '../../utils/games';
+const hubs = buildGameHubs(await getPublishedPosts()).filter(h => h.spec);
+---
+<BaseLayout title="사양 계산기 | 메타스펙" description="내 PC CPU·GPU·RAM으로 게임별 최소·권장 사양과 프레임 방어 가능 여부를 판독합니다.">
+  <section class="pb-16 pt-8">
+    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111111]">사양 계산기</h1>
+    <p class="mt-1 text-sm text-[#555555]">사양을 한 번 저장하면 모든 게임 판독에 자동 적용됩니다.</p>
+    <div class="mt-4 border-b-2 border-[#111111]"></div>
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {hubs.map(hub => { const r = specRequirement(hub.spec); return <SpecChecker gameName={hub.name} min={r.min} rec={r.rec} vram={r.vram} ram={r.ram} />; })}
+    </div>
+  </section>
+</BaseLayout>

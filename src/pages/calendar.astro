@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import calendar from '../data/calendar.json';
+const types = ['전체', '정식 출시', '얼리 액세스', '베타 테스트', '쇼케이스', '대형 패치'];
+const sorted = [...calendar].sort((a, b) => a.date.localeCompare(b.date));
+---
+<BaseLayout title="출시 캘린더 | 메타스펙" description="신작 출시·얼리 액세스·베타·쇼케이스 일정을 D-Day로 확인합니다.">
+  <section class="pb-16 pt-8">
+    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111111]">출시 캘린더</h1>
+    <p class="mt-1 text-sm text-[#555555]">일정은 <code>src/data/calendar.json</code>에서 관리합니다.</p>
+    <nav class="mt-4 flex gap-5 overflow-x-auto whitespace-nowrap border-b border-[#DCDCD8]" aria-label="일정 유형">
+      {types.map(t => <button type="button" data-cal-tab={t} class="shrink-0 py-3 text-sm font-bold text-[#555555]">{t}</button>)}
+    </nav>
+    <div class="divide-y divide-[#DCDCD8]">
+      {sorted.map(e => (
+        <article class="cal-item flex items-center gap-4 py-4" data-type={e.type} data-date={e.date}>
+          <span data-dday class="w-20 shrink-0 text-center text-lg font-extrabold tabular-nums text-[#FF5500]"></span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-extrabold text-[#FF5500]">{e.type} · {e.platform}</p>
+            <h2 class="mt-0.5 truncate text-lg font-extrabold tracking-[-0.02em] text-[#111111]">{e.link ? <a class="hover:text-[#FF5500]" href={e.link}>{e.game}</a> : e.game}</h2>
+          </div>
+          <time class="shrink-0 text-sm tabular-nums text-[#767676]">{e.date.replaceAll('-', '.')}</time>
+        </article>
+      ))}
+    </div>
+  </section>
+  <script>
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    document.querySelectorAll<HTMLElement>('.cal-item').forEach(item => {
+      const diff = Math.round((new Date(item.dataset.date + 'T00:00:00').getTime() - today.getTime()) / 86400000);
+      item.querySelector('[data-dday]')!.textContent = diff > 0 ? `D-${diff}` : diff === 0 ? 'D-DAY' : '종료';
+    });
+    const tabs = document.querySelectorAll<HTMLButtonElement>('[data-cal-tab]');
+    const paint = (active: string) => tabs.forEach(t => t.classList.toggle('shadow-[inset_0_-2px_0_#FF5500]', t.dataset.calTab === active));
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      paint(tab.dataset.calTab!);
+      document.querySelectorAll<HTMLElement>('.cal-item').forEach(i => { i.style.display = tab.dataset.calTab === '전체' || i.dataset.type === tab.dataset.calTab ? '' : 'none'; });
+    }));
+    paint('전체');
+  </script>
+</BaseLayout>
