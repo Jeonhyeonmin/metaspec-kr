@@ -78,6 +78,7 @@ async function load() {
       "<div class=\"meta\">" + [c.source_name || "출처 미상", topicLabel(c), "우선순위 " + (c.effective_priority ?? c.priority), A.fmtDate(c.discovered_at), c.single_source ? "단일 출처(우선순위 낮춤)" : "교차 출처 " + c.cross_source_count + "곳"].filter(Boolean).map((part) => A.esc(part)).join(" · ") + "</div>" +
       ((c.summary_ko || c.summary) ? "<p class=\"meta\" style=\"font-size:13px\">" + A.esc(c.summary_ko || c.summary) + "</p>" : "") +
       (c.analysis_angle ? "<p class=\"meta\" style=\"font-size:13px;border-left:3px solid var(--accent,#ea580c);padding-left:8px\">" + A.esc(c.analysis_angle) + "</p>" : "") +
+      (c.draft_error ? "<p class=\"meta\" style=\"font-size:13px;color:#f87171\">초안 생성 실패: " + A.esc(c.draft_error) + "</p>" : c.draft_started_at && !c.article_id ? "<p class=\"meta\" style=\"font-size:13px\">초안을 생성 중입니다…</p>" : "") +
       (c.cross_sources && c.cross_sources.length ? "<div class=\"meta\">같은 주제 다른 출처: " + c.cross_sources.map((x) => "<a href=\"" + A.esc(x.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(x.source_name || "출처") + "</a>").join(" · ") + "</div>" : "") +
       "<div class=\"row\" style=\"margin-top:8px\">" +
       ["reviewing", "approved", "rejected", "archived"].map((s) => "<button class=\"btn small\" data-status=\"" + s + "\" data-id=\"" + c.id + "\">" + A.label(s) + "</button>").join("") +
@@ -119,7 +120,24 @@ document.getElementById("list").addEventListener("click", async (event) => {
     if (prioBtn) { await A.api("/api/admin/control", { method: "POST", body: { action: "candidates_update", ids: [Number(prioBtn.dataset.id)], priorityDelta: Number(prioBtn.dataset.prio) } }); A.toast("우선순위를 조정했습니다."); load(); }
     if (delBtn) { if (await confirmModal("후보 삭제", "이 후보를 완전히 삭제합니다. 되돌릴 수 없습니다.")) { await A.api("/api/admin/control", { method: "POST", body: { action: "candidates_delete", ids: [Number(delBtn.dataset.delete)], confirm: true } }); A.toast("후보를 삭제했습니다."); load(); } }
     if (translateBtn) { translateBtn.disabled = true; translateBtn.textContent = "번역 중…"; const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "translate", id: Number(translateBtn.dataset.translate) } }); A.toast(d.translation && d.translation.error ? d.translation.error : "한글 번역을 완료했습니다."); load(); }
-    if (draftBtn) { const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "create_draft", candidateId: Number(draftBtn.dataset.draft) } }); location.href = "/admin/article/?id=" + d.articleId; }
+    if (draftBtn) {
+      const candidateId = Number(draftBtn.dataset.draft);
+      draftBtn.disabled = true; draftBtn.textContent = "초안 생성 중…";
+      try {
+        const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "create_draft", candidateId } });
+        if (d.articleId) { location.href = "/admin/article/?id=" + d.articleId; return; }
+        A.toast(d.message || "초안을 생성 중입니다. 완료되면 자동으로 열립니다.");
+        for (let i = 0; i < 72; i++) {
+          await new Promise((r) => setTimeout(r, 5000));
+          const poll = await A.api("/api/admin/candidates?id=" + candidateId).catch(() => null);
+          const c = poll && poll.candidates && poll.candidates[0];
+          if (c && c.article_id) { location.href = "/admin/article/?id=" + c.article_id; return; }
+          if (c && c.draft_error) { A.toast(c.draft_error); load(); return; }
+        }
+        A.toast("초안 생성이 오래 걸리고 있습니다. 잠시 후 새로고침해 확인하거나 다시 시도하세요.");
+        load();
+      } catch (err) { A.toast(err.message); load(); }
+    }
   } catch (err) { A.toast(err.message); }
 });
 document.getElementById("add-form").addEventListener("submit", async (event) => {

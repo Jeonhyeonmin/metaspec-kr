@@ -4,6 +4,23 @@ import { createDraftFromCandidate } from "./_draft-system";
 
 const STATUSES = ["discovered", "reviewing", "approved", "rejected", "drafted", "published", "archived"];
 
+/* 초안 생성 실패를 내부 코드·영어 원문이 아니라 한국어 사유와
+   다음 행동(재시도 경로)으로 바꿔 화면과 후보 기록에 남긴다. */
+export function koreanDraftError(error: any): string {
+  const raw = String(error?.message || error || "");
+  if (error?.code === "image_candidates_short" || error?.code === "fact_check_no_claims" || error?.code === "post_rules_blocked") {
+    return raw + " 후보 화면에서 '기사 초안 만들기'를 다시 눌러 재시도할 수 있습니다.";
+  }
+  if (/429|quota|rate.?limit|resource.?exhausted|사용량 한도/i.test(raw)) return "AI 사용량 한도를 초과해 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요.";
+  if (/timeout|timed out|aborted|시간 초과/i.test(raw)) return "AI 응답 시간이 초과돼 초안 생성에 실패했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요.";
+  if (/404|model.*not found|모델/i.test(raw)) return "AI 모델 설정 문제로 초안 생성에 실패했습니다. 모델 설정을 확인한 뒤 다시 시도하세요.";
+  if (/GEMINI_API_KEY|ai_not_configured|설정되지/i.test(raw)) return "AI 키가 설정되지 않아 초안 생성에 실패했습니다. 환경변수를 확인한 뒤 다시 시도하세요.";
+  if (/D1_|SQLITE|UNIQUE constraint|no such/i.test(raw)) return "데이터베이스 저장 중 오류가 발생해 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 다시 시도하세요.";
+  if (/fetch failed|network|연결/i.test(raw)) return "외부 서비스 연결에 실패해 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 다시 시도하세요.";
+  if (/스키마|JSON/i.test(raw)) return "AI 출력 형식이 올바르지 않아 초안 생성에 실패했습니다. 후보 화면에서 다시 시도하세요.";
+  return "초안 생성 중 오류가 발생했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요.";
+}
+
 export async function onRequestGet(context: any) {
   try {
     const session = await authorize(context);
@@ -17,11 +34,13 @@ export async function onRequestGet(context: any) {
     const offset = clampInt(url.searchParams.get("offset"), 0, 0, 100000);
     const where: string[] = [];
     const binds: unknown[] = [];
+    const idFilter = Number(url.searchParams.get("id"));
+    if (Number.isInteger(idFilter) && idFilter > 0) { where.push("c.id = ?"); binds.push(idFilter); }
     if (STATUSES.includes(status)) { where.push("c.status = ?"); binds.push(status); }
     if (q) { where.push("(c.title LIKE ? OR c.summary LIKE ? OR c.topic LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%", "%" + q + "%"); }
     const clause = where.length ? " WHERE " + where.join(" AND ") : "";
-    const total = await db.prepare("SELECT COUNT(*) AS count FROM article_candidates c" + clause).bind(...binds).first();
     await ensureCandidateColumns(db);
+    const total = await db.prepare("SELECT COUNT(*) AS count FROM article_candidates c" + clause).bind(...binds).first();
     const rows = await db.prepare("SELECT c.*, s.name AS source_name, s.reliability_score, a.id AS article_id FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id LEFT JOIN articles a ON a.candidate_id = c.id" + clause + " ORDER BY c.priority DESC, c.discovered_at DESC LIMIT ? OFFSET ?").bind(...binds, limit, offset).all();
     const candidates = rows.results || [];
     const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
@@ -103,11 +122,36 @@ export async function onRequestPost(context: any) {
       const existing = await db.prepare("SELECT id, body_markdown, category, tags_json FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
       const broken = existing && (!existing.category || String(existing.body_markdown || "").includes("편집 브리프") || String(existing.body_markdown || "").length < 500);
       if (existing && !broken) return json({ ok: true, articleId: existing.id, alreadyExisted: true });
+      /* 초안 생성은 조사→기획→작성→사실 검증→편집→게이트까지 AI 호출이
+         많아 한 요청 안에서 끝내면 게이트웨이 502/524로 끊긴다(귀무자 후보).
+         백그라운드로 돌리고 화면이 완료·실패를 폴링하게 한다. */
+      await ensureCandidateColumns(db);
+      const startedAt = candidate.draft_started_at ? Date.parse(String(candidate.draft_started_at).replace(" ", "T") + "Z") : 0;
+      if (!candidate.draft_error && startedAt && Date.now() - startedAt < 10 * 60 * 1000) {
+        return json({ ok: true, creating: true, candidateId, message: "초안을 생성 중입니다. 완료되면 자동으로 열립니다." }, 202);
+      }
+      await db.prepare("UPDATE article_candidates SET draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, status = CASE WHEN status = 'discovered' THEN 'reviewing' ELSE status END, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidateId).run();
+      const job = (async () => {
+        try {
+          await createDraftFromCandidate(context.env, db, candidate, session.sub, broken ? existing.id : undefined);
+          await db.prepare("UPDATE article_candidates SET draft_error = NULL, draft_started_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidateId).run();
+        } catch (error: any) {
+          console.error("draft creation failed", candidateId, error);
+          await db.prepare("UPDATE article_candidates SET draft_error = ?, draft_started_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+            .bind(koreanDraftError(error), candidateId).run().catch(() => null);
+          throw error;
+        }
+      })();
+      if (context.waitUntil) {
+        context.waitUntil(job.catch(() => null));
+        return json({ ok: true, creating: true, candidateId, regenerated: Boolean(broken), message: "초안을 생성 중입니다. 완료되면 자동으로 열립니다." }, 202);
+      }
       try {
-        const result = await createDraftFromCandidate(context.env, db, candidate, session.sub, broken ? existing.id : undefined);
-        return json({ ok: true, articleId: result.articleId, regenerated: Boolean(broken), gate: result.gate ? { outcome: result.gate.outcome, total_score: result.gate.total_score, blockers: result.gate.blockers } : null, factCheck: result.factCheck || null }, 201);
+        await job;
+        const made = await db.prepare("SELECT id FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
+        return json({ ok: true, articleId: made?.id, regenerated: Boolean(broken) }, 201);
       } catch (error: any) {
-        return fail(error?.status || 502, error?.code || "draft_failed", error?.message || "초안 생성에 실패했습니다.");
+        return fail(error?.status && error.status < 500 ? error.status : 502, error?.code || "draft_failed", koreanDraftError(error));
       }
     }
     const title = cleanString(body?.title, 300);

@@ -51,7 +51,7 @@ export async function gatherMaterial(db: any, candidate: any) {
     const page = await fetchPage(url);
     if (!page) continue;
     const host = (() => { try { return new URL(url).host; } catch { return url; } })();
-    materials.push({ url, host, excerpt: page.text.slice(0, 3500) });
+    materials.push({ url, host, excerpt: page.text.slice(0, 2200) });
     images.push(...extractImages(page.html, url, host));
   }
   if (selectImages(images, 4).length < 4) images.push(...await steamImages(String(candidate.title || "")));

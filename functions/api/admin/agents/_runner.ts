@@ -21,22 +21,48 @@ async function recordPromptVersion(db: any, def: any) {
 }
 
 async function callGemini(env: any, def: any, input: any) {
-  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  let response: Response; for (let attempt = 0; attempt < 2; attempt++) { response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: def.systemPrompt }] },
-      contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
-      generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens: 8192 },
-    }),
-  });
-  if ((response.status === 429 || response.status === 503) && attempt < 1) { await new Promise((r) => setTimeout(r, 2000)); continue; } break; } const data: any = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error("Gemini API 오류 " + response.status + ": " + (data?.error?.message || "unknown"));
-  const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
-  let output: any;
-  try { output = JSON.parse(text); } catch { throw new Error("AI 출력이 JSON이 아닙니다."); }
-  return { output, model, usage: data?.usageMetadata || null };
+  const models = [...new Set([env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash"])];
+  let lastError: any = null;
+  for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let response: Response;
+      try {
+        response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: def.systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
+            generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens: 8192 },
+          }),
+        });
+      } catch (error: any) {
+        lastError = Object.assign(new Error(/timeout|aborted/i.test(String(error?.message || error))
+          ? "AI 응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요."
+          : "AI 서비스 연결에 실패했습니다. 잠시 후 다시 시도하세요."), { status: 502, code: "ai_unavailable" });
+        break;
+      }
+      const data: any = await response.json().catch(() => ({}));
+      if (response.ok) {
+        const text = data?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("") || "";
+        let output: any;
+        try { output = JSON.parse(text); } catch { throw Object.assign(new Error("AI 출력 형식이 올바르지 않습니다. 다시 시도하세요."), { status: 502, code: "ai_bad_output" }); }
+        return { output, model, usage: data?.usageMetadata || null };
+      }
+      const raw = String(data?.error?.message || "");
+      lastError = Object.assign(new Error(
+        response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw)
+          ? "AI 사용량 한도를 초과했습니다. 잠시 후 다시 시도하세요."
+          : response.status === 404
+            ? "AI 모델을 찾을 수 없습니다. 모델 설정을 확인하세요."
+            : "AI 서비스 오류로 실패했습니다. 잠시 후 다시 시도하세요."),
+        { status: response.status === 429 ? 429 : 502, code: response.status === 429 ? "ai_quota" : "ai_unavailable" });
+      if ((response.status === 429 || response.status === 503) && attempt < 1) { await new Promise((r) => setTimeout(r, 2000)); continue; }
+      break;
+    }
+  }
+  throw lastError || new Error("AI 호출에 실패했습니다. 잠시 후 다시 시도하세요.");
 }
 
 async function applySideEffects(db: any, agent: AgentName, output: any, opts: any, runId: number | null, input: any = {}) {
@@ -51,7 +77,17 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
       await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), opts.articleId).run();
       effects.articleUpdated = opts.articleId;
     } else {
-      const inserted = await db.prepare("INSERT INTO articles (candidate_id, created_by_run_id, slug, title, subtitle, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(opts.candidateId || null, runId, englishSlug(output.slug_en), output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), "ai-writing", "draft").run();
+      const baseSlug = englishSlug(output.slug_en);
+      let inserted: any = null;
+      for (const slug of [baseSlug, baseSlug + "-update", baseSlug + "-analysis", baseSlug + "-report"]) {
+        try {
+          inserted = await db.prepare("INSERT INTO articles (candidate_id, created_by_run_id, slug, title, subtitle, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(opts.candidateId || null, runId, slug, output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), "ai-writing", "draft").run();
+          break;
+        } catch (error: any) {
+          if (!/UNIQUE constraint/i.test(String(error?.message || error))) throw error;
+        }
+      }
+      if (!inserted) throw new Error("같은 슬러그의 기사가 있어 초안을 저장하지 못했습니다.");
       effects.articleCreated = inserted.meta?.last_row_id;
       if (opts.candidateId) await db.prepare("UPDATE article_candidates SET status = \"drafted\", updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(opts.candidateId).run();
     }
@@ -202,7 +238,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     }
     const outputHash = await sha256Hex(JSON.stringify(output));
     if (db && runId) {
-      await db.prepare("UPDATE agent_runs SET status = ?, model = ?, output_hash = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind("succeeded", model, outputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion, promptHash: await sha256Hex(def.systemPrompt), input, output, usage, effects, dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock) }), runId).run();
+      await db.prepare("UPDATE agent_runs SET status = ?, model = ?, output_hash = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind("succeeded", model, outputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion, promptHash: await sha256Hex(def.systemPrompt), inputKeys: Object.keys(input || {}), outputKeys: Object.keys(output || {}), outputTitle: output?.title || null, usage, effects, dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock) }), runId).run();
     }
     if (db && runId && usage) { try { await ensureOpsTables(db); const cost = estimateCostUsd(env, usage); await db.prepare("INSERT INTO cost_records (agent_run_id, agent_name, model, prompt_tokens, completion_tokens, total_tokens, estimated_cost_usd, rate_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(runId, agent, model, cost.promptTokens, cost.completionTokens, cost.totalTokens, cost.estimatedCostUsd, cost.rateNote).run(); } catch (e) {} }
     return { runId, agent, promptVersion: def.promptVersion, schemaVersion: def.schemaVersion, model, stored: Boolean(db && runId), dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock), output, effects, usage, gate };

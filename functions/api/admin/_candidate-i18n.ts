@@ -10,6 +10,8 @@ const COLUMNS: Record<string, string> = {
   analysis_angle: "TEXT",
   cross_source_count: "INTEGER NOT NULL DEFAULT 1",
   cross_sources_json: "TEXT",
+  draft_error: "TEXT",
+  draft_started_at: "TEXT",
 };
 
 export async function ensureCandidateColumns(db: any) {
