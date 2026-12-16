@@ -1,6 +1,7 @@
 ---
 import "../styles/tokens.css";
 import "../styles/admin.css";
+import BrandLogo from "../components/BrandLogo.astro";
 const { title = "편집 관리자", active = "" } = Astro.props;
 const nav = [
   { key: "dashboard", href: "/admin/", label: "대시보드" },
@@ -26,7 +27,7 @@ const nav = [
 <body data-pagefind-ignore>
 <div id="login-wrap" class="login-wrap hidden">
   <form id="login-form" class="login-card">
-    <div class="admin-logo">Meta<em>Spec</em></div>
+    <div class="admin-logo"><BrandLogo size={24} variant="light" /></div>
     <p class="meta" style="margin:6px 0 20px">편집 관리자 로그인</p>
     <div class="field"><label for="login-email">이메일 (선택)</label><input id="login-email" type="email" autocomplete="username" placeholder="이메일을 입력하세요" /></div>
     <div class="field"><label for="login-password">관리자 비밀번호</label><input id="login-password" type="password" autocomplete="current-password" required /></div>
@@ -36,7 +37,7 @@ const nav = [
 </div>
 <div class="admin-shell">
   <aside class="admin-side">
-    <div><div class="admin-logo">Meta<em>Spec</em></div><div class="admin-sub">편집 관리자</div></div>
+    <div><div class="admin-logo"><BrandLogo size={24} variant="light" /></div><div class="admin-sub">편집 관리자</div></div>
     <nav class="admin-nav">
       {nav.map((item) => <a href={item.href} class={active === item.key ? "active" : ""}>{item.label}</a>)}
     </nav>

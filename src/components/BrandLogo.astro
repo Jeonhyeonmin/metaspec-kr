@@ -1,13 +1,12 @@
 ---
-interface Props { size?: number; }
-const { size = 40 } = Astro.props;
+interface Props { size?: number; variant?: 'light' | 'dark'; wordmark?: boolean; }
+const { size = 28, variant = 'light', wordmark = true } = Astro.props;
+const color = variant === 'dark' ? '#FFFFFF' : '#111827';
 ---
-<span class="inline-flex items-center gap-2.5">
-  <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" class="shrink-0">
-    <path d="M13 47V17l11 15 8-11 8 11 11-15v30" fill="none" stroke="var(--text-primary)" stroke-width="6" stroke-linejoin="miter" stroke-linecap="round" />
-    <path d="M13 54h38" stroke="var(--text-primary)" stroke-width="3" stroke-linecap="round" />
-    <path d="M20 54v-3.5M27.5 54v-3.5M35 54v-3.5M42.5 54v-3.5" stroke="var(--text-primary)" stroke-width="2" />
-    <circle cx="52" cy="11" r="4" fill="var(--accent-primary)" />
+<span class="inline-flex items-center gap-2" style={`color:${color}`}>
+  <svg width={Math.round(size * 36 / 28)} height={size} viewBox="0 0 36 28" aria-hidden="true" class="shrink-0">
+    <path d="M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z" fill="currentColor" />
+    <rect x="30" y="0" width="5" height="10" fill="#FF5500" />
   </svg>
-  <span class="font-extrabold tracking-[-0.04em] text-[var(--text-primary)]">METASPEC</span>
+  {wordmark && <span class="font-extrabold tracking-tight" style={`font-size:${Math.round(size * 0.72)}px;line-height:1`}>METASPEC</span>}
 </span>

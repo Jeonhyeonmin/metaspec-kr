@@ -13,11 +13,12 @@ const payload = JSON.stringify({ slug, title, category, date, metrics: metrics.s
       x.fillStyle = '#F2F4F7'; x.fillRect(0,0,1080,1350);
       x.fillStyle = '#FFFFFF'; x.fillRect(48,48,984,1254);
       x.strokeStyle = '#111827'; x.lineWidth = 4; x.strokeRect(48,48,984,1254);
-      // crown M mark
-      x.strokeStyle = '#111827'; x.lineWidth = 14; x.beginPath();
-      x.moveTo(96,168); x.lineTo(96,104); x.lineTo(140,150); x.lineTo(184,104); x.lineTo(184,168); x.stroke();
-      x.fillStyle = '#FF5500'; x.fillRect(196,96,18,18);
-      x.fillStyle = '#111827'; x.font = '800 44px Pretendard, sans-serif'; x.fillText('METASPEC', 236, 152);
+      // geometric M mark + orange block (same as BrandLogo)
+      x.fillStyle = '#111827'; x.beginPath();
+      [[96,168],[96,100],[117,100],[138,127],[159,100],[180,100],[180,168],[159,168],[159,129],[138,151],[117,129],[117,168]].forEach(([px,py],i)=> i?x.lineTo(px,py):x.moveTo(px,py));
+      x.closePath(); x.fill();
+      x.fillStyle = '#FF5500'; x.fillRect(186,100,15,24);
+      x.fillStyle = '#111827'; x.font = '800 44px Pretendard, sans-serif'; x.fillText('METASPEC', 220, 152);
       x.fillStyle = '#FF5500'; x.font = '800 30px Pretendard, sans-serif'; x.fillText(d.category || '', 96, 238);
       x.fillStyle = '#6B7280'; x.font = '600 28px Pretendard, sans-serif';
       const dateText = d.date || ''; x.fillText(dateText, 984 - x.measureText(dateText).width, 238);

@@ -5,8 +5,8 @@
   "lang": "ko-KR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B0B0D",
-  "theme_color": "#0B0B0D",
+  "background_color": "#16191E",
+  "theme_color": "#16191E",
   "icons": [
     {
       "src": "/icon-192x192.png",

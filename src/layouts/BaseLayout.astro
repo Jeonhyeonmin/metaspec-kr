@@ -114,47 +114,74 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
 <body>
  <header class="border-b border-[#E2E5EA] bg-white text-[#111827]">
  <div class="mx-auto w-full max-w-[1200px] px-4 md:px-6">
-  <div class="flex h-16 items-center justify-between gap-4 ">
-   <a href="/" class="shrink-0" aria-label="메타스펙 홈"><BrandLogo size={30} /></a>
-   <nav class="hidden items-center gap-5 lg:flex" aria-label="카테고리">
+  <div class="flex h-14 items-center justify-between gap-3 md:h-16 md:gap-4">
+   <div class="flex shrink-0 items-center gap-2">
+    <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-controls="menu-drawer" aria-expanded="false" class="flex h-10 w-10 items-center justify-center text-[#111827] hover:text-[#FF5500]">
+     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <a href="/" class="shrink-0" aria-label="메타스펙 홈"><BrandLogo size={26} variant="light" /></a>
+   </div>
+   <nav class="hidden items-center gap-4 lg:gap-6 md:flex" aria-label="카테고리">
     {categories.map((category) => (
-     <a href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`} data-category-link={category} class="category-link py-2 text-[15px] font-bold tracking-[-0.01em] text-[#374151] transition-colors hover:text-[#FF5500]">{category}</a>
+     <a href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`} data-category-link={category} class="category-link whitespace-nowrap py-2 text-sm font-bold tracking-[-0.01em] text-[#374151] transition-colors hover:text-[#FF5500] lg:text-[15px]">{category}</a>
     ))}
-    <a href="/rumors/" class:list={['py-2 text-[15px] font-bold tracking-[-0.01em] transition-colors hover:text-[#FF5500]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>유출 검증</a>
-    <span class="h-4 w-px bg-[#E2E5EA]" aria-hidden="true"></span>
-    <a href="/tools/spec-check/" class="py-2 text-[15px] font-bold text-[#374151] hover:text-[#FF5500]">사양 계산기</a>
-    
+    <a href="/rumors/" class:list={['whitespace-nowrap py-2 text-sm font-bold tracking-[-0.01em] transition-colors hover:text-[#FF5500] lg:text-[15px]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>유출 검증</a>
    </nav>
    <div class="flex shrink-0 items-center gap-2">
-    <button type="button" id="bookmark-open" class="relative hidden border md:block border-[#E2E5EA] bg-white px-2.5 py-1.5 text-sm font-bold text-[#111827] hover:border-[#FF5500]">관심 게임 <span id="bookmark-count" class="tabular-nums text-[#FF5500]">0</span></button>
     <form action="/" method="get" class="relative hidden md:block" role="search">
      <label class="sr-only" for="site-search">기사 검색</label>
      <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#6B7280]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-     <input id="site-search" name="q" type="search" placeholder="검색" autocomplete="off" class="h-9 w-64 rounded-[4px] border border-[#E2E5EA] bg-white pl-7 pr-2 text-sm text-[#111827] outline-none placeholder:text-[#6B7280] focus:border-[#111827]" />
+     <input id="site-search" name="q" type="search" placeholder="검색" autocomplete="off" class="h-9 w-40 rounded-[4px] border border-[#E2E5EA] bg-white pl-7 pr-2 text-sm text-[#111827] outline-none placeholder:text-[#6B7280] focus:border-[#111827] lg:w-64" />
      <div id="search-results" class="absolute right-0 top-full z-40 hidden w-80 border border-[#E2E5EA] bg-white"></div>
-    </form><a href="/admin/" aria-label="관리자" class="hidden text-[#9CA3AF] hover:text-[#111827] md:block">⚙</a>
-    <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="border border-[#E2E5EA] bg-white p-2 text-[#111827] md:hidden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    </form>
+    <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="flex h-10 w-10 items-center justify-center text-[#111827] md:hidden"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
    </div>
   </div>
-  <div id="mobile-search-bar" class="hidden border-b border-[#E2E5EA] bg-white px-4 py-2.5 md:hidden">
-   <form action="/" method="get" role="search"><input id="mobile-search" name="q" type="search" placeholder="제목·게임명 검색" autocomplete="off" class="h-9 w-full border border-[#E2E5EA] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#111827]" /></form>
+  <div id="mobile-search-bar" class="hidden border-t border-[#E2E5EA] bg-white px-1 py-2.5 md:hidden">
+   <form action="/" method="get" role="search"><input id="mobile-search" name="q" type="search" placeholder="제목·게임명 검색" autocomplete="off" class="h-10 w-full rounded-[4px] border border-[#E2E5EA] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#111827]" /></form>
   </div>
-  <nav class="no-scrollbar flex h-10 items-center gap-6 overflow-x-auto whitespace-nowrap border-b border-[#E2E5EA] lg:hidden" aria-label="카테고리">
+  <nav class="grid h-10 grid-cols-5 items-center border-t border-[#F0F2F5] text-center md:hidden" aria-label="카테고리">
    {categories.map((category) => (
-    <a href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`} data-category-link={category} class="category-link shrink-0 py-2 text-sm font-bold text-[#374151]">{category}</a>
+    <a href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`} data-category-link={category} class="category-link whitespace-nowrap py-2 text-sm font-bold text-[#374151]">{category}</a>
    ))}
-   <a href="/rumors/" class="shrink-0 py-2 text-sm font-bold text-[#374151]">유출 검증</a>
-   <a href="/tools/spec-check/" class="shrink-0 py-2 text-sm font-bold text-[#374151]">사양 계산기</a>
-   
+   <a href="/rumors/" class:list={['whitespace-nowrap py-2 text-sm font-bold', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>유출 검증</a>
   </nav>
  </div>
- <div id="bookmark-drawer" class="fixed inset-y-0 right-0 z-50 hidden w-80 max-w-[85vw] border-l border-[#E2E5EA] bg-white p-4" role="dialog" aria-label="관심 게임">
-  <div class="flex items-center justify-between  pb-3">
-   <h2 class="text-lg font-extrabold text-[#111827]">관심 게임</h2>
-   <button type="button" id="bookmark-close" aria-label="닫기" class="border border-[#E2E5EA] px-2 py-1 text-sm font-bold">닫기</button>
+ <div id="menu-overlay" class="fixed inset-0 z-50 hidden bg-black/45"></div>
+ <aside id="menu-drawer" class="fixed inset-y-0 left-0 z-50 flex h-full w-[280px] max-w-[82vw] -translate-x-full flex-col border-r border-[#E2E5EA] bg-white transition-transform duration-200" role="dialog" aria-modal="true" aria-label="전체 메뉴" aria-hidden="true">
+  <div class="flex items-start justify-between bg-[#16191E] px-4 py-4 text-white">
+   <div>
+    <BrandLogo size={24} variant="dark" />
+    <p class="mt-2 text-xs font-semibold text-white/70">숫자로 분석하는 게임 웹진</p>
+   </div>
+   <button type="button" id="menu-close" aria-label="메뉴 닫기" class="flex h-9 w-9 items-center justify-center text-xl leading-none text-white hover:text-[#FF5500]">✕</button>
   </div>
-  <div id="bookmark-list" class="divide-y divide-[#E2E5EA]"></div>
- </div>
+  <nav class="flex-1 overflow-y-auto px-4 py-4" aria-label="전체 메뉴">
+   <p class="text-[11px] font-extrabold tracking-wide text-[#FF5500]">뉴스 · 분석 카테고리</p>
+   <div class="mt-2 divide-y divide-[#F0F2F5]">
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/">전체 기사</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/?category=%EA%B2%8C%EC%9E%84%20%EC%86%8C%EC%8B%9D">게임 소식</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/?category=%EA%B2%8C%EC%9E%84%20%EB%A6%AC%EB%B7%B0">게임 리뷰</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/?category=%ED%8A%B8%EB%A0%8C%EB%93%9C">트렌드</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/rumors/">유출 검증</a>
+   </div>
+   <p class="mt-6 text-[11px] font-extrabold tracking-wide text-[#FF5500]">데이터 · 게이밍 도구</p>
+   <div class="mt-2 divide-y divide-[#F0F2F5]">
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/tools/spec-check/">내 PC 사양 계산기</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/calendar/">출시 캘린더</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/#hotdeals">스팀 핫딜 · 역대가 레이더</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/#matcher">60초 게임 매칭기</a>
+   </div>
+   <p class="mt-6 text-[11px] font-extrabold tracking-wide text-[#FF5500]">매체 안내 &amp; 운영</p>
+   <div class="mt-2 divide-y divide-[#F0F2F5]">
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/about/">사이트 소개</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/contact/">문의하기</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/privacy/">개인정보처리방침</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/terms/">이용약관</a>
+    <a class="block py-2.5 text-[15px] font-bold text-[#6B7280] hover:text-[#FF5500]" href="/admin/">에디터 콘솔 (/admin)</a>
+   </div>
+  </nav>
+ </aside>
 </header>
 
  <main class="mx-auto w-full max-w-[1200px] px-4 md:px-6">
@@ -165,7 +192,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  <div class="mx-auto w-full max-w-[1200px] px-4 py-9 md:px-6">
  <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
  <div>
- <p class="text-2xl"><BrandLogo size={23} /></p>
+ <p class="text-2xl"><BrandLogo size={23} variant="light" /></p>
  <p class="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)] ">
  PC, 콘솔, 인디 전 장르 게임 트렌드와 실제 유저 데이터, 시스템 사양을
  숫자로 분석하는 웹진입니다.
@@ -192,17 +219,20 @@ addEventListener('scroll', () => {
 }, { passive: true });
 </script>
 <script>
-  const bmKey = 'metaspec-bookmarks';
-  const readBm = () => JSON.parse(localStorage.getItem(bmKey) ?? '[]');
-  const paintBm = () => {
-    const list = readBm();
-    const count = document.querySelector('#bookmark-count'); if (count) count.textContent = String(list.length);
-    const box = document.querySelector('#bookmark-list');
-    if (box) box.innerHTML = list.length ? list.map((b) => `<a class="block py-3 font-bold text-[#111827] hover:text-[#FF5500]" href="/?q=${encodeURIComponent(b.name)}">${b.name}<span class="block text-xs font-normal text-[#6B7280]">최신 기사 모아보기 →</span></a>`).join('') : '<p class="py-6 text-sm text-[#6B7280]">아직 등록한 관심 게임이 없습니다. 기사에서 등록해 보세요.</p>';
+  const drawer = document.querySelector('#menu-drawer');
+  const overlay = document.querySelector('#menu-overlay');
+  const menuOpen = document.querySelector('#menu-open');
+  const setDrawer = (open) => {
+    drawer?.classList.toggle('-translate-x-full', !open);
+    overlay?.classList.toggle('hidden', !open);
+    drawer?.setAttribute('aria-hidden', String(!open));
+    menuOpen?.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
   };
-  document.querySelector('#bookmark-open')?.addEventListener('click', () => { paintBm(); document.querySelector('#bookmark-drawer')?.classList.remove('hidden'); });
-  document.querySelector('#bookmark-close')?.addEventListener('click', () => document.querySelector('#bookmark-drawer')?.classList.add('hidden'));
-  addEventListener('bookmarks-changed', paintBm); paintBm();
+  menuOpen?.addEventListener('click', () => setDrawer(true));
+  document.querySelector('#menu-close')?.addEventListener('click', () => setDrawer(false));
+  overlay?.addEventListener('click', () => setDrawer(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
   document.querySelector('#mobile-search-toggle')?.addEventListener('click', () => {
     const bar = document.querySelector('#mobile-search-bar'); bar?.classList.toggle('hidden');
     document.querySelector('#mobile-search')?.focus();
