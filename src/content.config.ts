@@ -29,6 +29,16 @@ const posts = defineCollection({
     matchTags: z.array(z.string()).optional(),
     editLog: z.array(z.object({ date: z.string(), status: z.string(), note: z.string() })).optional(),
     maintenanceEnd: z.string().optional(),
+    aiDisclosure: z.enum(['none', 'partial', 'heavy', 'undisclosed']).optional(),
+    pcPortScorecard: z.object({
+      shaderStutter: z.string(),
+      upscaling: z.string(),
+      displaySupport: z.string(),
+      stability: z.string(),
+    }).optional(),
+    criticScore: z.number().min(0).max(100).optional(),
+    steamPositiveRate: z.number().min(0).max(100).optional(),
+    releaseDate: z.string().optional(),
     fpsCheatSheet: z.object({
       recommendedPreset: z.string(),
       options: z.array(z.object({ setting: z.string(), change: z.string(), gainPercent: z.number() })),

@@ -22,6 +22,10 @@ import EditorialEditLog from '../../components/EditorialEditLog.astro';
 import RelatedGameTimeline from '../../components/RelatedGameTimeline.astro';
 import MaintenanceTimer from '../../components/MaintenanceTimer.astro';
 import FpsCheatSheet from '../../components/FpsCheatSheet.astro';
+import AiDisclosureBadge from '../../components/AiDisclosureBadge.astro';
+import PcPortScorecard from '../../components/PcPortScorecard.astro';
+import CriticVsUserGap from '../../components/CriticVsUserGap.astro';
+import SaleCycleWidget from '../../components/SaleCycleWidget.astro';
 import { gameSlug, gameNameOf, cleanGameName, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
 export async function getStaticPaths() {
@@ -217,6 +221,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <div class="mt-8 flex flex-wrap items-center gap-3">
  <DataBadge data={post.data} slug={post.id} />
  <span class="badge">{post.data.category}</span>
+ <AiDisclosureBadge value={post.data.aiDisclosure} />
  {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
  </div>
 
@@ -253,6 +258,9 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  {(post.data.category === '게임 리뷰') && <SteamReviewRadar appId={post.data.steamAppId ?? post.data.appId} fallback={post.data.steamReviewRadar} />}
  <EditorialEditLog editLog={post.data.editLog} />
  <FpsCheatSheet data={post.data.fpsCheatSheet} />
+ <PcPortScorecard data={post.data.pcPortScorecard} />
+ <CriticVsUserGap criticScore={post.data.criticScore} steamPositiveRate={post.data.steamPositiveRate ?? (approvalMatch ? Number.parseFloat(approvalMatch[1]) : undefined)} />
+ <SaleCycleWidget releaseDate={post.data.releaseDate} gameName={post.data.gameTitle} slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />
  <section id="briefing-card" class="mt-4 hidden border border-[#E2E5EA] bg-white p-4" aria-label="3줄 핵심 브리핑">
   <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">3줄 핵심 브리핑</h2>
   <ol class="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-[1.65] text-[#111827]">{briefingLines.map(line => <li>{line}</li>)}</ol>

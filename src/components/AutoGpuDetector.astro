@@ -1,0 +1,30 @@
+---
+interface Props { target?: string }
+const { target = '[data-sc="gpu"]' } = Astro.props;
+---
+<span class="inline-flex flex-wrap items-center gap-2">
+  <button type="button" data-gpu-detect data-target={target} class="rounded-[4px] border border-[#111827] px-3 py-1.5 text-[12px] font-semibold text-[#111827] hover:bg-[#111827] hover:text-white">내 그래픽카드 자동 감지</button>
+  <span data-gpu-status class="text-xs font-bold text-[#374151]" role="status"></span>
+</span>
+<script>
+  import { detectGpu } from '../utils/detectGpu';
+  document.querySelectorAll<HTMLButtonElement>('[data-gpu-detect]').forEach((btn) => {
+    if (btn.dataset.bound) return; btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const status = btn.parentElement?.querySelector('[data-gpu-status]');
+      const scope = btn.closest('section, div') ?? document;
+      const select = (scope.querySelector(btn.dataset.target!) ?? document.querySelector(btn.dataset.target!)) as HTMLSelectElement | null;
+      const found = detectGpu();
+      if (!found || !select) {
+        if (status) status.textContent = '브라우저 보안 설정으로 자동 감지가 제한되어 수동 선택으로 전환합니다';
+        return;
+      }
+      select.value = found.id;
+      const rig = JSON.parse(localStorage.getItem('metaspec-rig') ?? '{}');
+      rig.gpu = found.id;
+      localStorage.setItem('metaspec-rig', JSON.stringify(rig));
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      if (status) status.innerHTML = '감지됨: <strong class="text-[#FF5500]">' + found.name + '</strong>';
+    });
+  });
+</script>

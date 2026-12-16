@@ -46,7 +46,13 @@ for (const [appId, title] of games) {
     const recent = (data.response?.reviews ?? []).filter((r) => (r.timestamp_created ?? 0) >= cutoff);
     const recentPositive = recent.length >= 5 ? Math.round((recent.filter((r) => r.voted_up).length / recent.length) * 100) : null;
     const { ccu, ccuChangePercent } = await fetchCcu(appId);
+    let aiDisclosure = null;
+    try {
+      const html = await fetch(`https://store.steampowered.com/app/${appId}/?l=english`, { headers: { 'user-agent': 'MetaSpecBot/1.0 (+https://metaspecdaily.com)' }, signal: AbortSignal.timeout(10000) }).then((r) => r.ok ? r.text() : '');
+      if (/AI Generated Content Disclosure/i.test(html)) aiDisclosure = 'partial';
+    } catch {}
     ratings.push({
+      aiDisclosure,
       steamAppID: appId,
       ccu,
       ccuChangePercent,
@@ -96,4 +102,10 @@ if (strip(next) === strip(existing)) {
 } else {
   await writeFile(outPath, JSON.stringify(next, null, 2) + '\n');
   console.log(`steam-live.json 갱신: 긍정률 ${next.ratings.length}건, 핫딜 ${next.deals.length}건`);
+}
+
+// 목표가 알림 대조: 핫딜이 목표 할인율에 닿은 등록 건은 로그로 남긴다.
+// 실제 발송은 /api/price-alerts 등록 웹훅과 브라우저 배너(localStorage)가 담당한다.
+for (const deal of next.deals ?? []) {
+  if (Number(deal.savings) >= 50) console.log(`목표가 후보: ${deal.title} -${Math.round(deal.savings)}% (appId ${deal.steamAppID})`);
 }

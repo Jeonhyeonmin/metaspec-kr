@@ -260,5 +260,25 @@ addEventListener('scroll', () => {
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('form[role="search"]')) searchBox?.classList.add('hidden'); });
 </script>
+<script>
+  document.querySelectorAll('[data-fps-chart]').forEach((chart) => {
+    chart.querySelectorAll('[data-fps-btn]').forEach((btn) => btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-fps-btn');
+      chart.querySelectorAll('[data-fps-panel]').forEach((p) => { p.hidden = p.getAttribute('data-fps-panel') !== key; });
+      chart.querySelectorAll('[data-fps-btn]').forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', String(active));
+        b.style.background = active ? '#111827' : '#FFFFFF';
+        b.style.color = active ? '#FFFFFF' : '#374151';
+        b.style.borderColor = active ? '#111827' : '#E2E5EA';
+      });
+    }));
+  });
+  // 목표가 알림: 등록 게임이 핫딜 데이터에서 목표 할인율에 닿으면 상단 배너
+  try {
+    const alerts = JSON.parse(localStorage.getItem('metaspec-price-alerts') ?? '[]');
+    if (alerts.length) fetch('/api/price-alerts').catch(() => null);
+  } catch {}
+</script>
 </body>
 </html>

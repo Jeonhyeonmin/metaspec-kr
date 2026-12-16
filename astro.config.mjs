@@ -8,6 +8,25 @@ function chartHtml(raw) {
   let d; try { d = JSON.parse(raw); } catch { return ''; }
   const items = Array.isArray(d.items) ? d.items : [];
   let body = '';
+  if (d.type === 'fps-benchmark' && d.resolutions) {
+    const target = Number(d.targetFps || 60);
+    const keys = Object.keys(d.resolutions);
+    const labels = { FHD: 'FHD 1080p', QHD: 'QHD 1440p', '4K': '4K 2160p' };
+    const uid = 'fps' + Math.random().toString(36).slice(2, 8);
+    const buttons = keys.map((k, i) => `<button type="button" data-fps-btn="${k}" aria-pressed="${i === 0}" style="border:1px solid ${i === 0 ? '#111827' : '#E2E5EA'};background:${i === 0 ? '#111827' : '#FFFFFF'};color:${i === 0 ? '#FFFFFF' : '#374151'};padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer">${esc(labels[k] ?? k)}</button>`).join('');
+    const panels = keys.map((k, pi) => {
+      const rows = d.resolutions[k] || [];
+      const max = Math.max(...rows.map((i) => Number(i.value || 0)), target, 1);
+      const bars = rows.map((i) => {
+        const v = Number(i.value || 0); const ok = v >= target;
+        return `<div style="display:grid;grid-template-columns:minmax(110px,1fr) 2fr 76px;gap:12px;align-items:center;margin:10px 0;opacity:${ok ? 1 : 0.55}"><span style="font-size:13px;font-weight:700">${esc(i.label)}</span><span style="position:relative;height:14px;background:#EEF1F5;display:block"><span data-fps-bar style="display:block;height:100%;width:${v / max * 100}%;background:${i.highlight ? '#FF5500' : '#222222'};transition:width .35s ease"></span><span title="${target} FPS" style="position:absolute;top:-3px;bottom:-3px;left:${target / max * 100}%;border-left:2px dashed #FF5500"></span></span><strong style="text-align:right;font-variant-numeric:tabular-nums">${v} FPS</strong></div>`;
+      }).join('');
+      return `<div data-fps-panel="${k}" ${pi ? 'hidden' : ''}>${bars}<p style="font-size:12px;color:#6B7280;margin:8px 0 0">점선은 ${target} FPS 방어선입니다.</p></div>`;
+    }).join('');
+    body = `<div data-fps-chart="${uid}"><div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px">${buttons}</div>${panels}</div>`;
+    return `<figure class="chart-card" style="background:#FFFFFF;border:1px solid #E2E5EA;padding:20px;margin:24px 0;border-radius:4px">${d.title ? `<figcaption style="font-weight:800;letter-spacing:-0.02em;margin-bottom:12px">${esc(d.title)}</figcaption>` : ''}${body}${d.source ? `<p style="font-size:12px;color:#6B7280;margin:12px 0 0">${esc(d.source)}</p>` : ''}</figure>`;
+  }
+
   if (d.type === 'ratio') {
     const total = items.reduce((a, i) => a + Number(i.value || 0), 0) || 1;
     const colors = ['#FF5500', '#222222', '#767676', '#DCDCD8'];
