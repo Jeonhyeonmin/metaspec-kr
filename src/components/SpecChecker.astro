@@ -13,10 +13,13 @@ const uid = Math.random().toString(36).slice(2, 8);
     <label class="text-xs font-bold text-[#374151]">RAM<select data-sc="ram" class="mt-1 h-9 w-full border border-[#E2E5EA] bg-white px-2 text-sm text-[#111827]">{RAMS.map(r=><option value={r}>{r}GB</option>)}</select></label>
     <label class="text-xs font-bold text-[#374151]">목표 해상도<select data-sc="res" class="mt-1 h-9 w-full border border-[#E2E5EA] bg-white px-2 text-sm text-[#111827]">{RESOLUTIONS.map(r=><option value={r.id} data-factor={r.factor}>{r.name}</option>)}</select></label>
   </div>
+  <div class="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="목표 프레임 선택"><span class="mr-1 text-xs font-bold text-[#374151]">목표 프레임</span>{[60,120,144].map((f) => <button type="button" data-sc-target={f} class="border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-[13px] font-extrabold tabular-nums text-[#374151]">{f}fps</button>)}</div>
+  <p data-sc-sim class="mt-2 border border-[#E2E5EA] bg-white px-3 py-2.5 text-sm font-bold tabular-nums text-[#111827]" role="status"></p>
   <p data-sc-bottleneck class="mt-2 hidden border-l-4 border-[#FF5500] bg-[#F8FAFC] px-3.5 py-2.5 text-[13px] font-bold text-[#111827]" role="status"></p>
   <p data-sc-result class="mt-3 border border-[#E2E5EA] bg-[#F2F4F7] px-3 py-2.5 text-sm font-bold text-[#111827]" role="status"></p>
 </section>
 <script>
+  import { simulateTargetFps } from '../utils/simulateTargetFps';
   document.querySelectorAll('.spec-checker').forEach((root) => {
     const el = root as HTMLElement;
     const get = (k: string) => el.querySelector<HTMLSelectElement>(`[data-sc="${k}"]`)!;
@@ -46,8 +49,13 @@ const uid = Math.random().toString(36).slice(2, 8);
       if (rig.res === 'fhd' && cpu < gpu - 18) notes.push('CPU 병목 감지 (L3 캐시와 싱글코어 성능 보강 권장)');
       bn.textContent = '[업그레이드 병목 진단] ' + (notes.length ? notes.join(' / ') : '업그레이드 불필요 (현재 사양으로 권장 옵션 원활 구동)');
       bn.classList.remove('hidden');
+      const target = Number(el.dataset.targetFps || 60);
+      el.querySelectorAll<HTMLButtonElement>('[data-sc-target]').forEach((b) => { const on = Number(b.dataset.scTarget) === target; b.style.background = on ? '#111827' : '#fff'; b.style.color = on ? '#FF5500' : '#374151'; });
+      const sim = simulateTargetFps({ gpuScore: gpu, resolutionFactor: factor, targetFps: target, recommendedScore: Number(el.dataset.rec) });
+      el.querySelector('[data-sc-sim]')!.textContent = `[프레임 목표 시뮬레이터] 예상 ${sim.low}~${sim.high} FPS / ${sim.verdict} / ${sim.prescription}`;
     };
     el.querySelectorAll('select').forEach(s => s.addEventListener('change', judge));
+    el.querySelectorAll<HTMLButtonElement>('[data-sc-target]').forEach((b) => b.addEventListener('click', () => { el.dataset.targetFps = b.dataset.scTarget; judge(); }));
     judge();
   });
 </script>

@@ -45,6 +45,9 @@ const posts = defineCollection({
       summary: z.string(),
       positiveRate: z.number().min(0).max(100).optional(),
     })).optional(),
+    patchDelta: z.array(z.object({ label: z.string(), date: z.string(), avgFps: z.number(), positiveRate: z.number().min(0).max(100), note: z.string().optional() })).optional(),
+    sentimentSplit: z.array(z.object({ bucket: z.string(), positiveRate: z.number().min(0).max(100), focus: z.string().optional() })).optional(),
+    priceHistory: z.object({ regularPrice: z.number(), currentPrice: z.number(), lowestPrice: z.number(), currency: z.string().optional() }).optional(),
     fpsCheatSheet: z.object({
       recommendedPreset: z.string(),
       options: z.array(z.object({ setting: z.string(), change: z.string(), gainPercent: z.number() })),

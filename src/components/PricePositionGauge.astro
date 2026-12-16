@@ -1,0 +1,22 @@
+---
+const { data } = Astro.props;
+const valid = data && data.regularPrice > 0 && data.currentPrice > 0 && data.lowestPrice > 0;
+const pos = valid ? Math.min(100, Math.max(0, (data.currentPrice - data.lowestPrice) / Math.max(1, data.regularPrice - data.lowestPrice) * 100)) : 0;
+const nearLow = valid && data.currentPrice <= data.lowestPrice * 1.1;
+const discount = valid ? Math.round((1 - data.currentPrice / data.regularPrice) * 100) : 0;
+const label = nearLow ? '역대 최저가 근접' : discount < 20 ? '정가 유지 구간 / 추가 할인 대기 유리' : `정가 대비 ${discount}% 할인 구간`;
+const won = (v: number) => `${v.toLocaleString('ko-KR')}원`;
+---
+{valid && (
+<section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="세일 이력과 최저가 대비 현재가 위치">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111827] pt-3">
+    <h2 class="text-base font-extrabold text-[#111827]">현재가 위치</h2>
+    <span class={`px-2 py-1 text-xs font-extrabold ${nearLow ? 'bg-[#FF5500] text-white' : 'bg-[#EEF1F5] text-[#374151]'}`}>{label}</span>
+  </div>
+  <div class="relative mt-8 h-2 bg-[#EEF1F5]">
+    <div class="absolute inset-y-0 left-0 bg-[#111827]" style={`width:${pos}%`}></div>
+    <span class="absolute -top-1.5 h-5 w-[3px] bg-[#FF5500]" style={`left:calc(${pos}% - 1px)`}></span>
+    <span class="absolute -top-7 -translate-x-1/2 whitespace-nowrap text-sm font-extrabold tabular-nums text-[#FF5500]" style={`left:${Math.min(92, Math.max(8, pos))}%`}>{won(data.currentPrice)}</span>
+  </div>
+  <p class="mt-2 flex justify-between text-[13px] tabular-nums text-[#6B7280]"><span>역대 최저가 {won(data.lowestPrice)}</span><span>정가 {won(data.regularPrice)}</span></p>
+</section>)}

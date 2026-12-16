@@ -114,4 +114,4 @@ export function validateAgainstSchema(value: any, schema: any, path = "$"): stri
   return errors;
 }
 
-// fpsCheatSheet, maintenanceEnd, aiDisclosure, pcPortScorecard, criticScore, releaseDate, patchHistory, fps-benchmark 차트 규칙은 docs/WRITING_PROMPT.md를 따른다.
+// fpsCheatSheet, maintenanceEnd, aiDisclosure, pcPortScorecard, criticScore, releaseDate, patchHistory, patchDelta, sentimentSplit, priceHistory, fps-benchmark 차트 규칙은 docs/WRITING_PROMPT.md를 따른다.

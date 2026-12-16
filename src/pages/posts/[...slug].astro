@@ -28,6 +28,9 @@ import CriticVsUserGap from '../../components/CriticVsUserGap.astro';
 import SaleCycleWidget from '../../components/SaleCycleWidget.astro';
 import GameMentionPopover from '../../components/GameMentionPopover.astro';
 import PatchImpactTimeline from '../../components/PatchImpactTimeline.astro';
+import PatchDeltaTracker from '../../components/PatchDeltaTracker.astro';
+import ReviewSentimentSplit from '../../components/ReviewSentimentSplit.astro';
+import PricePositionGauge from '../../components/PricePositionGauge.astro';
 import LibrarySyncBanner from '../../components/LibrarySyncBanner.astro';
 import { buildGameCatalog } from '../../utils/gameCatalog';
 import { gameSlug, gameNameOf, cleanGameName, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
@@ -267,6 +270,9 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <CriticVsUserGap criticScore={post.data.criticScore} steamPositiveRate={post.data.steamPositiveRate ?? (approvalMatch ? Number.parseFloat(approvalMatch[1]) : undefined)} />
  <SaleCycleWidget releaseDate={post.data.releaseDate} gameName={post.data.gameTitle} slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />
  <PatchImpactTimeline data={post.data.patchHistory} />
+ <PatchDeltaTracker data={post.data.patchDelta} />
+ <ReviewSentimentSplit data={post.data.sentimentSplit} />
+ <PricePositionGauge data={post.data.priceHistory} />
  {(post.data.category === '게임 리뷰' || post.data.tags?.some((t) => /사양/.test(t))) && <LibrarySyncBanner gameTitle={post.data.gameTitle} category={post.data.category} />}
  <section id="briefing-card" class="mt-4 hidden border border-[#E2E5EA] bg-white p-4" aria-label="3줄 핵심 브리핑">
   <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">3줄 핵심 브리핑</h2>

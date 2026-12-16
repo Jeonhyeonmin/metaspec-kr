@@ -1,5 +1,6 @@
 ---
 import type { GameProfile } from '../utils/gameCatalog';
+import MetricComparisonStrip from './MetricComparisonStrip.astro';
 interface Props { a: GameProfile; b: GameProfile }
 const { a, b } = Astro.props;
 const aiLabel = (v: string | null) => v === 'none' ? 'AI 미사용 / 자체 제작' : v === 'partial' ? '부분 AI 활용' : v === 'heavy' ? '주의: AI 에셋 다수 사용' : '미표기';
@@ -30,3 +31,4 @@ const rows: Row[] = [
     </div>
   ))}
 </section>
+<MetricComparisonStrip a={a} b={b} />

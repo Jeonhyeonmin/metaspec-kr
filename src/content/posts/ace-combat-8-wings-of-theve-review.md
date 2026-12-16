@@ -30,6 +30,32 @@ patchHistory:
     date: "2026.12"
     summary: "프레임 페이싱과 입력 지연 개선, 긍정률 상승"
     positiveRate: 89
+patchDelta:
+  - label: "v1.0 출시"
+    date: "2026.12"
+    avgFps: 58
+    positiveRate: 84
+    note: "일부 구간 프레임 드랍과 프레임 페이싱 지적"
+  - label: "v1.1 패치"
+    date: "2026.12"
+    avgFps: 74
+    positiveRate: 89
+    note: "업스케일링 개선과 프레임 페이싱 안정화"
+sentimentSplit:
+  - bucket: "2시간 미만 (초반 진입)"
+    positiveRate: 82
+    focus: "실행 안정성, 조작감, 튜토리얼 밀도"
+  - bucket: "2~50시간 (핵심 플레이)"
+    positiveRate: 91
+    focus: "전투 템포, 스토리 몰입, 월드 구성"
+  - bucket: "50시간 이상 (장기 체류)"
+    positiveRate: 68
+    focus: "엔드게임 반복도, 재화 수급, 운영 기조"
+priceHistory:
+  regularPrice: 89800
+  currentPrice: 62860
+  lowestPrice: 53900
+  currency: "KRW"
 steamReviewRadar:
   overallPositive: 89
 coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2288340/eafc0bd06e9872144cfe3ec344ee697c24532775/header_alt_assets_0.jpg"
