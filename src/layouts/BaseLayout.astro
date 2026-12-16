@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
 import MyRigWidget from '../components/MyRigWidget.astro';
+import DiscordSubscribeModal from '../components/DiscordSubscribeModal.astro';
 
 interface Props {
  title: string;
@@ -176,6 +177,7 @@ const pathname = Astro.url.pathname;
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/terms/">이용약관</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/admin/">에디터 콘솔 (/admin)</a></li>
    </ul>
+   <button type="button" data-discord-open class="mt-6 w-full bg-[#16191E] px-3 py-2.5 text-left text-[15px] font-extrabold text-white hover:text-[#FF5500]">디스코드 봇 · 맞춤 RSS 구독</button>
   </nav>
  </aside>
 </header>
@@ -200,6 +202,7 @@ const pathname = Astro.url.pathname;
  <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/terms/">이용약관</a>
  <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/contact/">문의하기</a>
  <a class="font-mono text-xs font-bold text-[var(--text-secondary)]" href="/admin/">관리자</a>
+ <button type="button" data-discord-open class="font-mono text-xs font-bold text-[var(--text-secondary)] hover:text-[#FF5500]">디스코드 봇 · 맞춤 RSS 구독</button>
  </nav>
  </div>
  <p class="mt-10 border-t border-[var(--border-hairline)] pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-[var(--text-secondary)] ">
@@ -207,6 +210,7 @@ const pathname = Astro.url.pathname;
  </p>
  </div>
     </footer>
+ <DiscordSubscribeModal />
 
  <script>
 addEventListener('scroll', () => {

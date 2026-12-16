@@ -28,6 +28,11 @@ const posts = defineCollection({
     avgPlaytimeHours: z.number().optional(),
     matchTags: z.array(z.string()).optional(),
     editLog: z.array(z.object({ date: z.string(), status: z.string(), note: z.string() })).optional(),
+    maintenanceEnd: z.string().optional(),
+    fpsCheatSheet: z.object({
+      recommendedPreset: z.string(),
+      options: z.array(z.object({ setting: z.string(), change: z.string(), gainPercent: z.number() })),
+    }).optional(),
     steamReviewRadar: z.object({
       overallPositive: z.number().optional(),
       recentPositive: z.number().optional(),

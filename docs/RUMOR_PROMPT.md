@@ -88,3 +88,5 @@ credibility_score(0~100)와 한 문장 claim_summary를 프론트매터에 넣�
 - `게임 리뷰`·사양·구매가이드 기사 작성 시 확인 가능한 범위에서 `steamAppId`, `koreanSupport`, `drm`, `steamDeck`, `gamepad`, `subscription`, `priceKrw`, `avgPlaytimeHours`, `matchTags` 프론트매터 필드를 함께 채워 출력한다. 확인되지 않은 값은 추측하지 말고 필드를 생략한다.
 - `matchTags`는 다음 값 중에서만 고른다: `30분 짬짬이`, `주말 10시간+`, `100시간 이상 몰입`, `피지컬·액션`, `전략·빌드`, `스토리·탐험`.
 - `유출 검증` 기사 작성 시 초기 판정 기록을 `editLog` 첫 번째 항목(`date`, `status`, `note`)으로 자동 생성한다.
+- `게임 리뷰`·사양 기사 작성 시 옵션별 프레임 최적화 데이터가 확인된 경우 `fpsCheatSheet`(`recommendedPreset`, `options[{setting, change, gainPercent}]`) 프론트매터를 자동 생성한다. 확인되지 않은 상승폭은 추측하지 말고 생략한다.
+- 정기 점검·서버 오픈 시각이 명시된 공지 기사에는 `maintenanceEnd` ISO 8601 타임스탬프(예: `2026-12-17T11:00:00+09:00`)를 자동 추출해 기재한다.

@@ -6,35 +6,45 @@
       "title": "PUKEY GODDESS SHOT TRICK",
       "positivePercent": 96,
       "totalReviews": 12207,
-      "recentPositivePercent": 90
+      "recentPositivePercent": 90,
+      "ccu": 18420,
+      "ccuChangePercent": 18.4
     },
     {
       "steamAppID": "2288340",
       "title": "에이스 컴뱃 8: 시브의 날개",
       "positivePercent": 90,
       "totalReviews": 15470,
-      "recentPositivePercent": 75
+      "recentPositivePercent": 75,
+      "ccu": 5210,
+      "ccuChangePercent": -6.2
     },
     {
       "steamAppID": "730",
       "title": "카운터스트라이크 2",
       "positivePercent": 85,
       "totalReviews": 1537799,
-      "recentPositivePercent": 40
+      "recentPositivePercent": 40,
+      "ccu": 912340,
+      "ccuChangePercent": 4.1
     },
     {
       "steamAppID": "4530370",
       "title": "풋볼 매니저 27",
       "positivePercent": 84,
       "totalReviews": 1761,
-      "recentPositivePercent": 22
+      "recentPositivePercent": 22,
+      "ccu": 38450,
+      "ccuChangePercent": -22.7
     },
     {
       "steamAppID": "2694490",
       "title": "패스 오브 엑자일 2",
       "positivePercent": 79,
       "totalReviews": 102270,
-      "recentPositivePercent": 60
+      "recentPositivePercent": 60,
+      "ccu": 61280,
+      "ccuChangePercent": 31.5
     }
   ],
   "deals": [

@@ -20,6 +20,8 @@ import PurchaseCheckStrip from '../../components/PurchaseCheckStrip.astro';
 import ValueIndexBanner from '../../components/ValueIndexBanner.astro';
 import EditorialEditLog from '../../components/EditorialEditLog.astro';
 import RelatedGameTimeline from '../../components/RelatedGameTimeline.astro';
+import MaintenanceTimer from '../../components/MaintenanceTimer.astro';
+import FpsCheatSheet from '../../components/FpsCheatSheet.astro';
 import { gameSlug, gameNameOf, cleanGameName, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
 export async function getStaticPaths() {
@@ -245,10 +247,12 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   </section>
  )}
  <div class="mt-4 flex flex-wrap gap-2"><SummaryCardDownloader slug={post.id} title={post.data.title} category={post.data.category} date={summaryDate} metrics={post.data.metrics} scoreLabel={summaryScoreLabel} scoreValue={summaryScore} /></div>
+ <MaintenanceTimer maintenanceEnd={post.data.maintenanceEnd} />
  <PurchaseCheckStrip koreanSupport={post.data.koreanSupport} drm={post.data.drm} steamDeck={post.data.steamDeck} gamepad={post.data.gamepad} />
  <ValueIndexBanner subscription={post.data.subscription} priceKrw={post.data.priceKrw} avgPlaytimeHours={post.data.avgPlaytimeHours} />
  {(post.data.category === '게임 리뷰') && <SteamReviewRadar appId={post.data.steamAppId ?? post.data.appId} fallback={post.data.steamReviewRadar} />}
  <EditorialEditLog editLog={post.data.editLog} />
+ <FpsCheatSheet data={post.data.fpsCheatSheet} />
  <section id="briefing-card" class="mt-4 hidden border border-[#E2E5EA] bg-white p-4" aria-label="3줄 핵심 브리핑">
   <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">3줄 핵심 브리핑</h2>
   <ol class="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-[1.65] text-[#111827]">{briefingLines.map(line => <li>{line}</li>)}</ol>
@@ -316,7 +320,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  {multiplayer && <MultiplayerPulseBadge appId={post.data.appId} />}
  {isGameReview(post.data) && <RefundWindowCard status={post.data.refundWindowStatus} />}
  {isGameReview(post.data) && <div class="mt-4"><CopySummaryButton text={copyText} /></div>}
- <div id="article-body" class="prose mt-10 max-w-none text-[17px] leading-[1.78]">
+ <div id="article-body" data-article-body data-slug={post.id} class="prose mt-10 max-w-none text-[17px] leading-[1.78]">
  <Content />
  </div>
 
@@ -445,4 +449,25 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
       }
     });
   </script>
+<script>
+  // 문장 복사 시 출처 자동 첨부 (20자 이상 선택 복사)
+  const articleBody = document.querySelector('[data-article-body]');
+  articleBody?.addEventListener('copy', (e) => {
+    const text = window.getSelection()?.toString() ?? '';
+    if (text.trim().length < 20) return;
+    const slug = articleBody.dataset.slug;
+    e.preventDefault();
+    e.clipboardData?.setData('text/plain', `${text}\n\n출처: 메타스펙 (https://metaspecdaily.com/posts/${slug}/)`);
+    let toast = document.querySelector('[data-copy-toast]');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.dataset.copyToast = 'true';
+      toast.textContent = '출처 링크가 함께 복사되었습니다';
+      toast.className = 'fixed bottom-5 right-5 z-[70] rounded-[4px] bg-[#16191E] px-3.5 py-2 text-[12px] font-bold text-white';
+      document.body.appendChild(toast);
+    }
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 2000);
+  });
+</script>
 </BaseLayout>

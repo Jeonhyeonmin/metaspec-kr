@@ -113,3 +113,5 @@ export function validateAgainstSchema(value: any, schema: any, path = "$"): stri
   }
   return errors;
 }
+
+// fpsCheatSheet·maintenanceEnd 프론트매터 규칙은 docs/WRITING_PROMPT.md를 따른다.

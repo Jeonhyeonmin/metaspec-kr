@@ -1,0 +1,76 @@
+---
+import liveGames from '../data/live-games.json';
+import steamLive from '../data/steam-live.json';
+const ccuDrop = new Map((steamLive.ratings ?? []).map((r: any) => [String(r.steamAppID), r.ccuChangePercent ?? null]));
+const statusOf = (g: any) => {
+  const total = g.seed.ok + g.seed.lag + g.seed.down || 1;
+  const bad = (g.seed.lag + g.seed.down) / total;
+  const drop = g.steamAppId ? ccuDrop.get(String(g.steamAppId)) : null;
+  if (g.seed.down / total >= 0.35 || (drop != null && drop <= -40 && bad >= 0.3)) return '접속 장애';
+  if (bad >= 0.3 || (drop != null && drop <= -40)) return '지연 감지';
+  return '원활';
+};
+---
+<section class="rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="실시간 서버 체감 레이더" id="server-pulse">
+  <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">실시간 서버 체감 레이더</h2>
+  <p class="mt-1 text-xs leading-relaxed text-[#6B7280]">최근 30분 독자 체감 신고 기준. 지금 상태를 한 번 눌러 알려주세요.</p>
+  <ul class="mt-2 divide-y divide-[#E2E5EA]">
+    {liveGames.map((g: any) => (
+      <li class="py-2.5" data-pulse-game={g.id} data-ccu-drop={g.steamAppId ? (ccuDrop.get(String(g.steamAppId)) ?? '') : ''}>
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="min-w-0 truncate text-sm font-bold text-[#111827]">{g.name}</span>
+          <span class="shrink-0 text-xs font-extrabold tabular-nums text-[#FF5500]" data-pulse-badge>{statusOf(g)}</span>
+        </div>
+        <div class="mt-1.5 flex items-center gap-1.5">
+          {(['ok', 'lag', 'down'] as const).map((s) => (
+            <button type="button" data-pulse-btn={s} class="border border-[#E2E5EA] bg-white px-2 py-1 text-xs font-bold text-[#374151] hover:border-[#FF5500] hover:text-[#FF5500]">
+              {s === 'ok' ? '원활' : s === 'lag' ? '랙' : '불가'} <span class="tabular-nums text-[#6B7280]" data-pulse-count={s}>{g.seed[s]}</span>
+            </button>
+          ))}
+          <span class="ml-auto text-[11px] tabular-nums text-[#6B7280]" data-pulse-msg></span>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+<script>
+  const root = document.querySelector('#server-pulse');
+  if (root) {
+    const paint = (row: Element, counts: any) => {
+      const total = (counts.ok || 0) + (counts.lag || 0) + (counts.down || 0) || 1;
+      const bad = ((counts.lag || 0) + (counts.down || 0)) / total;
+      const drop = Number((row as HTMLElement).dataset.ccuDrop);
+      const badge = row.querySelector('[data-pulse-badge]');
+      if (badge) badge.textContent = (counts.down || 0) / total >= 0.35 || (drop <= -40 && bad >= 0.3) ? '접속 장애' : bad >= 0.3 || drop <= -40 ? '지연 감지' : '원활';
+      for (const s of ['ok', 'lag', 'down']) {
+        const el = row.querySelector(`[data-pulse-count="${s}"]`);
+        if (el && counts[s] != null) el.textContent = String(counts[s]);
+      }
+    };
+    fetch('/api/server-pulse').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d?.games) return;
+      root.querySelectorAll('[data-pulse-game]').forEach((row) => {
+        const counts = d.games[(row as HTMLElement).dataset.pulseGame!];
+        if (counts && counts.ok + counts.lag + counts.down > 0) paint(row, counts);
+      });
+    }).catch(() => {});
+    root.querySelectorAll('[data-pulse-game]').forEach((row) => {
+      const id = (row as HTMLElement).dataset.pulseGame!;
+      const msg = row.querySelector('[data-pulse-msg]');
+      row.querySelectorAll('[data-pulse-btn]').forEach((btn) => btn.addEventListener('click', () => {
+        const status = (btn as HTMLElement).dataset.pulseBtn!;
+        const key = `ms-pulse-${id}`;
+        const last = Number(localStorage.getItem(key) || 0);
+        if (Date.now() - last < 15 * 60 * 1000) { if (msg) msg.textContent = '15분 뒤 다시 신고 가능'; return; }
+        localStorage.setItem(key, String(Date.now()));
+        const counts: any = {};
+        row.querySelectorAll('[data-pulse-count]').forEach((el) => { counts[(el as HTMLElement).dataset.pulseCount!] = Number(el.textContent || 0); });
+        counts[status] = (counts[status] || 0) + 1;
+        paint(row, counts);
+        if (msg) msg.textContent = '신고 반영됨';
+        fetch('/api/server-pulse', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ gameId: id, status }) })
+          .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.counts) paint(row, d.counts); }).catch(() => {});
+      }));
+    });
+  }
+</script>

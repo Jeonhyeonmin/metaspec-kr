@@ -26,6 +26,17 @@ for (const file of (await readdir(path.join(root, 'src/content/posts'))).filter(
 for (const d of fallback) if (!games.has(String(d.steamAppID))) games.set(String(d.steamAppID), d.title);
 
 const ratings = [];
+const prevCcu = new Map((existing.ratings ?? []).map((r) => [String(r.steamAppID), r.ccu ?? null]));
+async function fetchCcu(appId) {
+  try {
+    const data = await getJson(`https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=${appId}`);
+    const ccu = data.response?.player_count;
+    if (typeof ccu !== 'number') return { ccu: prevCcu.get(appId) ?? null, ccuChangePercent: null };
+    const prev = prevCcu.get(appId);
+    const ccuChangePercent = prev ? Math.round(((ccu - prev) / prev) * 1000) / 10 : null;
+    return { ccu, ccuChangePercent };
+  } catch { return { ccu: prevCcu.get(appId) ?? null, ccuChangePercent: null }; }
+}
 for (const [appId, title] of games) {
   try {
     const data = await getJson(`https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/?appid=${appId}&count=100`);
@@ -34,8 +45,11 @@ for (const [appId, title] of games) {
     const cutoff = Date.now() / 1000 - 30 * 24 * 3600;
     const recent = (data.response?.reviews ?? []).filter((r) => (r.timestamp_created ?? 0) >= cutoff);
     const recentPositive = recent.length >= 5 ? Math.round((recent.filter((r) => r.voted_up).length / recent.length) * 100) : null;
+    const { ccu, ccuChangePercent } = await fetchCcu(appId);
     ratings.push({
       steamAppID: appId,
+      ccu,
+      ccuChangePercent,
       title,
       positivePercent: Math.round((q.total_positive / q.total_reviews) * 100),
       totalReviews: q.total_reviews,
@@ -46,6 +60,15 @@ for (const [appId, title] of games) {
   }
 }
 ratings.sort((a, b) => b.positivePercent - a.positivePercent || b.totalReviews - a.totalReviews);
+// 서버 체감 레이더·동접 탭용 라이브 게임 동접도 함께 수집한다.
+try {
+  const liveGames = JSON.parse(await readFile(path.join(root, 'src/data/live-games.json'), 'utf8'));
+  for (const g of liveGames) {
+    if (!g.steamAppId || ratings.some((r) => r.steamAppID === String(g.steamAppId))) continue;
+    const { ccu, ccuChangePercent } = await fetchCcu(String(g.steamAppId));
+    if (ccu != null) ratings.push({ steamAppID: String(g.steamAppId), title: g.name, positivePercent: 0, totalReviews: 0, recentPositivePercent: null, ccu, ccuChangePercent });
+  }
+} catch (err) { console.warn(`라이브 게임 동접 수집 실패: ${err.message}`); }
 
 let deals = [];
 try {

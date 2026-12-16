@@ -1,0 +1,27 @@
+---
+interface Props { maintenanceEnd?: string }
+const { maintenanceEnd } = Astro.props;
+---
+{maintenanceEnd && (
+  <section class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[4px] bg-[#16191E] px-4 py-3 text-white" aria-label="정기 점검 종료 카운트다운" data-maintenance-end={maintenanceEnd}>
+    <p class="text-sm font-bold">정기 점검 종료까지</p>
+    <p class="text-xl font-extrabold tabular-nums tracking-[0.08em]" data-maintenance-clock>HH : MM : SS</p>
+    <p class="hidden text-sm font-extrabold text-[#FF5500]" data-maintenance-done>점검 종료 · 서버 오픈 상태 확인</p>
+  </section>
+  <script>
+    document.querySelectorAll('[data-maintenance-end]').forEach((el) => {
+      const end = new Date((el as HTMLElement).dataset.maintenanceEnd!).getTime();
+      const clock = el.querySelector('[data-maintenance-clock]');
+      const done = el.querySelector('[data-maintenance-done]');
+      const tick = () => {
+        const diff = end - Date.now();
+        if (diff <= 0) { clock?.classList.add('hidden'); done?.classList.remove('hidden'); return; }
+        const s = Math.floor(diff / 1000);
+        const pad = (n: number) => String(n).padStart(2, '0');
+        if (clock) clock.textContent = `${pad(Math.floor(s / 3600))} : ${pad(Math.floor((s % 3600) / 60))} : ${pad(s % 60)}`;
+        setTimeout(tick, 1000);
+      };
+      tick();
+    });
+  </script>
+)}

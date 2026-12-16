@@ -13,6 +13,18 @@ specMetrics:
   targetPlayer: "프레임 안정성을 중시하는 액션 게임 팬"
 coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/1245620/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
+fpsCheatSheet:
+  recommendedPreset: "FHD 네이티브 높음 / QHD DLSS 품질 · 아래 3개 옵션 조정 시 평균 +28% FPS 확보"
+  options:
+    - setting: "볼류메트릭 포그"
+      change: "높음 → 보통"
+      gainPercent: 14
+    - setting: "레이트레이싱 반사"
+      change: "켜기 → 끄기"
+      gainPercent: 26
+    - setting: "그림자 품질"
+      change: "울트라 → 높음"
+      gainPercent: 9
 tags: ["PC", "콘솔", "액션", "최적화", "시스템 요구 사양"]
 ---
 

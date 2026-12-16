@@ -1,0 +1,39 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import liveGames from "../../data/live-games.json";
+---
+<AdminLayout title="서버·구독 관리" active="community">
+<div class="admin-head"><div><h1>서버·구독 관리</h1><p>서버 체감 레이더 게임 목록과 디스코드 웹훅 구독 현황을 관리합니다.</p></div></div>
+<section class="card"><h2>현황</h2><div id="community-status" class="meta">불러오는 중…</div>
+<button class="btn primary" id="broadcast-test" style="margin-top:12px">디스코드 수동 테스트 발송</button> <span id="broadcast-msg" class="meta"></span></section>
+<section class="card" style="margin-top:16px"><h2>라이브 게임 목록 (live-games.json)</h2>
+<p class="meta">id는 서버 체감 API가 받는 값입니다. 새 게임을 추가하면 functions/api/server-pulse.ts의 허용 목록도 함께 늘려야 합니다.</p>
+<div class="field"><label>liveGames 배열</label><textarea id="live-games-json" class="body">{JSON.stringify(liveGames, null, 2)}</textarea></div>
+<button class="btn primary" id="live-games-save">저장·반영</button> <span id="live-games-msg" class="meta"></span></section>
+<script is:inline>
+(async () => {
+  const el = document.getElementById("community-status");
+  try {
+    await window.MSAdmin.ready;
+    const d = await window.MSAdmin.api("/api/admin/community");
+    const pulse = (d.pulse || []).map(p => p.game_id + " " + p.status + " " + p.n + "건").join(" · ") || "최근 30분 신고 없음";
+    el.textContent = "디스코드 웹훅 구독자 " + d.webhookSubscribers + "곳 · 서버 체감: " + pulse;
+  } catch (e) { el.textContent = e.message || "현황을 불러오지 못했습니다."; }
+})();
+document.getElementById("live-games-save").addEventListener("click", async () => {
+  const msg = document.getElementById("live-games-msg");
+  try {
+    const liveGames = JSON.parse(document.getElementById("live-games-json").value);
+    await window.MSAdmin.api("/api/admin/community", { method: "POST", body: { liveGames } });
+    msg.textContent = "저장 완료, 배포가 시작됐습니다.";
+  } catch (e) { msg.textContent = e.message || "JSON 형식을 확인하세요."; }
+});
+document.getElementById("broadcast-test").addEventListener("click", async () => {
+  const msg = document.getElementById("broadcast-msg");
+  try {
+    const d = await window.MSAdmin.api("/api/admin/broadcast-webhooks", { method: "POST", body: { title: "메타스펙 뉴스 알림 테스트", description: "메타스펙(METASPEC) 뉴스 알림이 정상 연동되었습니다.", url: "https://metaspecdaily.com", category: "전체" } });
+    msg.textContent = "발송 " + d.sent + "곳 · 실패 " + d.failed + "곳 (구독자 " + d.subscribers + "곳)";
+  } catch (e) { msg.textContent = e.message || "발송에 실패했습니다."; }
+});
+</script>
+</AdminLayout>

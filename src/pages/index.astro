@@ -10,6 +10,8 @@ import HotDeals from '../components/HotDeals.astro';
 import QuickGameMatcher from '../components/QuickGameMatcher.astro';
 import AdSlot from '../components/AdSlot.astro';
 import steamLive from '../data/steam-live.json';
+import ServerPulseWidget from '../components/ServerPulseWidget.astro';
+import SteamTrendWidget from '../components/SteamTrendWidget.astro';
 
 const posts = await getPublishedPosts(); // 최신순 보장
 const formatDate = (date: Date) =>
@@ -164,23 +166,8 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
       <div class="space-y-8 md:sticky md:top-20">
         <div class="hidden md:block"><Countdown /></div>
         <div class="hidden md:block"><HotDeals /></div>
-        <section aria-label="스팀 유저 긍정률">
-          <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">스팀 유저 긍정률</h2>
-          <ol class="mt-1 divide-y divide-[#E2E5EA]">
-            {liveRanking.length > 0 ? liveRanking.map((r) => (
-              <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
-                <span class="w-14 shrink-0 text-right text-lg font-extrabold tabular-nums text-[#FF5500]">{r.positivePercent}%</span>
-                <span class="min-w-0 truncate text-sm font-semibold text-[#111827]">{cleanGameName(r.title)}</span>
-              </a></li>
-            )) : ranking.map(({ post, score }) => (
-              <li><a href={`/?q=${encodeURIComponent(cleanGameName(post.data.gameTitle))}`} class="flex items-baseline gap-3 py-2.5">
-                <span class="w-14 shrink-0 text-right text-lg font-extrabold tabular-nums text-[#FF5500]">{score}%</span>
-                <span class="min-w-0 truncate text-sm font-semibold text-[#111827]">{cleanGameName(post.data.gameTitle)}</span>
-              </a></li>
-            ))}
-          </ol>
-          <p class="mt-2 text-xs leading-relaxed text-[#6B7280]">스팀 전체 기간 긍정률 기준, 리뷰 500개 이상 게임만 집계합니다.</p>
-        </section>
+        <SteamTrendWidget fallback={ranking.map(({ post, score }) => ({ title: post.data.gameTitle, score }))} />
+        <ServerPulseWidget />
         {latestRumor && (
           <section class="mt-8" aria-label="유출 검증 현황">
             <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">유출 검증 현황</h2>

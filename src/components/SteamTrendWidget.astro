@@ -1,0 +1,59 @@
+---
+import steamLive from '../data/steam-live.json';
+import { cleanGameName } from '../utils/games';
+interface Props { fallback: { title: string; score: number }[] }
+const { fallback } = Astro.props;
+const ratings = (steamLive.ratings ?? []).filter((r: any) => r.positivePercent > 0).slice(0, 5);
+const ccu = [...(steamLive.ratings ?? [])]
+  .filter((r: any) => r.ccu != null && r.ccuChangePercent != null)
+  .sort((a: any, b: any) => Math.abs(b.ccuChangePercent) - Math.abs(a.ccuChangePercent))
+  .slice(0, 5);
+const fmt = (n: number) => new Intl.NumberFormat('ko-KR').format(n);
+---
+<section aria-label="스팀 유저 긍정률과 동접 급변동" data-steam-trend>
+  <div class="flex items-baseline justify-between gap-2 border-t-2 border-[#111827] pt-3">
+    <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">스팀 트렌드 레이더</h2>
+    <div class="flex shrink-0" role="tablist" aria-label="스팀 지표 전환">
+      <button type="button" data-trend-tab="rating" class="border border-[#111827] bg-[#111827] px-2 py-1 text-xs font-bold text-white">긍정률 순위</button>
+      <button type="button" data-trend-tab="ccu" class="border border-l-0 border-[#E2E5EA] bg-white px-2 py-1 text-xs font-bold text-[#374151]">동접 급변동</button>
+    </div>
+  </div>
+  <ol class="mt-1 divide-y divide-[#E2E5EA]" data-trend-panel="rating">
+    {ratings.length > 0 ? ratings.map((r: any) => (
+      <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
+        <span class="w-14 shrink-0 text-right text-lg font-extrabold tabular-nums text-[#FF5500]">{r.positivePercent}%</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-[#111827]">{cleanGameName(r.title)}</span>
+        <span class="mt-1 block h-[3px] bg-[#E5E5E0]"><span class="block h-full bg-[#FF5500]" style={`width:${r.positivePercent}%`}></span></span></span>
+      </a></li>
+    )) : fallback.map((r) => (
+      <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
+        <span class="w-14 shrink-0 text-right text-lg font-extrabold tabular-nums text-[#FF5500]">{r.score}%</span>
+        <span class="min-w-0 truncate text-sm font-semibold text-[#111827]">{cleanGameName(r.title)}</span>
+      </a></li>
+    ))}
+  </ol>
+  <ol class="mt-1 hidden divide-y divide-[#E2E5EA]" data-trend-panel="ccu">
+    {ccu.map((r: any) => (
+      <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
+        <span class={`w-16 shrink-0 text-right text-base font-extrabold tabular-nums ${r.ccuChangePercent >= 0 ? 'text-[#FF5500]' : 'text-[#374151]'}`}>{r.ccuChangePercent >= 0 ? '+' : ''}{r.ccuChangePercent}% {r.ccuChangePercent >= 0 ? '↑' : '↓'}</span>
+        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-[#111827]">{cleanGameName(r.title)}</span>
+        <span class="text-xs tabular-nums text-[#6B7280]">현재 동접 {fmt(r.ccu)}명</span></span>
+      </a></li>
+    ))}
+  </ol>
+  <p class="mt-2 text-xs leading-relaxed text-[#6B7280]">긍정률은 스팀 전체 기간·리뷰 500개 이상 기준, 동접은 직전 수집 대비 변화율입니다.</p>
+</section>
+<script>
+  document.querySelectorAll('[data-steam-trend]').forEach((root) => {
+    const tabs = root.querySelectorAll('[data-trend-tab]');
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      const key = (tab as HTMLElement).dataset.trendTab;
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('bg-[#111827]', active); t.classList.toggle('text-white', active);
+        t.classList.toggle('bg-white', !active); t.classList.toggle('text-[#374151]', !active);
+      });
+      root.querySelectorAll('[data-trend-panel]').forEach((p) => p.classList.toggle('hidden', (p as HTMLElement).dataset.trendPanel !== key));
+    }));
+  });
+</script>
