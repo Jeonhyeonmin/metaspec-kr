@@ -3,6 +3,7 @@ import { estimateCostUsd, ensureOpsTables } from "../operations/_ops";
 import { AGENTS, validateAgainstSchema } from "./_definitions";
 import { validatePost } from "../_post-rules";
 import { repairDraftBasics } from "../_draft-repair.js";
+import { extractFactCheckClaims, MIN_FACT_CHECK_CLAIMS, persistFactCheckClaims } from "../_fact-check-repair.js";
 import type { AgentName } from "./_definitions";
 
 async function sha256Hex(value: string): Promise<string> {
@@ -38,7 +39,7 @@ async function callGemini(env: any, def: any, input: any) {
   return { output, model, usage: data?.usageMetadata || null };
 }
 
-async function applySideEffects(db: any, agent: AgentName, output: any, opts: any, runId: number | null) {
+async function applySideEffects(db: any, agent: AgentName, output: any, opts: any, runId: number | null, input: any = {}) {
   const effects: Record<string, unknown> = {};
   if (opts.dryRun || opts.mock) return effects;
   if (agent === "research" && opts.candidateId) {
@@ -56,33 +57,23 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     }
   }
   if (agent === "fact_check" && opts.articleId) {
-    // 주장 저장은 한 건이 어긋나도 전체가 날아가면 안 된다.
-    // AI가 confidence를 0~100으로 주거나 같은 주장을 반복해도
-    // CHECK·UNIQUE 제약에 걸려 사실 검증 전체가 실패하던 문제 방지.
-    const CLAIM_TYPES = ["fact", "statistic", "quote", "opinion", "prediction", "other"];
-    const STATUSES = ["unverified", "supported", "partially_true", "disputed", "false"];
-    const STANCES = ["supports", "contradicts", "neutral", "context"];
-    let claimCount = 0;
-    for (const claim of output.claims || []) {
-      const text = cleanString(claim.claim_text, 2000);
-      if (!text) continue;
-      const hash = await sha256Hex(text.trim().toLowerCase());
-      let confidence = Number(claim.confidence);
-      if (!Number.isFinite(confidence)) confidence = 0;
-      if (confidence > 1) confidence = confidence / 100;
-      confidence = Math.min(1, Math.max(0, confidence));
-      const claimType = CLAIM_TYPES.includes(claim.claim_type) ? claim.claim_type : "fact";
-      const status = STATUSES.includes(claim.verification_status) ? claim.verification_status : "unverified";
-      await db.prepare("INSERT INTO claims (article_id, created_by_run_id, claim_text, normalized_claim_hash, claim_type, verification_status, confidence) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(article_id, normalized_claim_hash) DO UPDATE SET claim_type = excluded.claim_type, verification_status = excluded.verification_status, confidence = excluded.confidence, updated_at = CURRENT_TIMESTAMP").bind(opts.articleId, runId, text, hash, claimType, status, confidence).run();
-      const row = await db.prepare("SELECT id FROM claims WHERE article_id = ? AND normalized_claim_hash = ?").bind(opts.articleId, hash).first();
-      claimCount += 1;
-      for (const ev of claim.evidence || []) {
-        if (!row?.id || !/^https?:\/\//.test(ev.url || "")) continue;
-        const stance = STANCES.includes(ev.stance) ? ev.stance : "neutral";
-        await db.prepare("INSERT OR IGNORE INTO claim_evidence (claim_id, evidence_url, canonical_url, excerpt, excerpt_hash, stance) VALUES (?, ?, ?, ?, ?, ?)").bind(row.id, ev.url, ev.url, cleanString(ev.excerpt, 2000) || null, await sha256Hex(String(ev.excerpt || ev.url)), stance).run();
-      }
+    // AI가 claims를 비우거나 적게 줘도 사실 검증 기록 자체가 사라지면 안 된다.
+    // 먼저 AI 주장을 저장하고, 최소 건수에 못 미치면 후보·조사·출처 재료에서
+    // 검증 가능한 문장을 결정적으로 보충한다.
+    const aiClaims = Array.isArray(output.claims) ? output.claims : [];
+    const aiPersisted = await persistFactCheckClaims(db, opts.articleId, aiClaims, runId);
+    let supplemented = { claimsInserted: 0, evidenceInserted: 0 };
+    if (aiPersisted.claimsInserted < MIN_FACT_CHECK_CLAIMS) {
+      const extra = extractFactCheckClaims(input || opts.input || {}, {
+        limit: Math.max(MIN_FACT_CHECK_CLAIMS, 5),
+        excludeTexts: aiClaims.map((claim: any) => claim?.claim_text),
+      });
+      supplemented = await persistFactCheckClaims(db, opts.articleId, extra, runId);
     }
-    effects.claimsInserted = claimCount;
+    effects.claimsInserted = aiPersisted.claimsInserted + supplemented.claimsInserted;
+    effects.claimsFromAi = aiPersisted.claimsInserted;
+    effects.claimsSupplemented = supplemented.claimsInserted;
+    effects.evidenceInserted = aiPersisted.evidenceInserted + supplemented.evidenceInserted;
   }
   if (agent === "editing" && opts.articleId) {
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = COALESCE(?, category), tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"in_review\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || output.seo?.tags || []), opts.articleId).run();
@@ -146,8 +137,37 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     if (opts.mock) { output = def.mockOutput; }
     else {
       if (!env.GEMINI_API_KEY) throw Object.assign(new Error("GEMINI_API_KEY 환경변수가 설정되지 않았습니다. mock 테스트를 사용하거나 키를 설정하세요."), { status: 503, code: "ai_not_configured" });
-      const result = await callGemini(env, def, input);
-      output = result.output; model = result.model; usage = result.usage;
+      try {
+        const result = await callGemini(env, def, input);
+        output = result.output; model = result.model; usage = result.usage;
+      } catch (error: any) {
+        // 사실 검증 호출이 할당량·일시 오류로 죽어도 초안 전체를 버리지 않는다.
+        // 빈 출력으로 진행하면 applySideEffects가 출처 재료에서 주장을 보충한다.
+        if (agent !== "fact_check" || !opts.articleId) throw error;
+        output = { verdict: "needs_revision", claims: [], issues: ["AI 사실 검증 호출 실패: " + String(error?.message || error)] };
+        model = "deterministic-fact-check-fallback"; usage = null;
+      }
+      if (agent === "fact_check" && opts.articleId && (!Array.isArray(output.claims) || output.claims.length < MIN_FACT_CHECK_CLAIMS)) {
+        try {
+          const retry = await callGemini(env, def, {
+            ...input,
+            _fact_check_instruction: "이전 출력의 claims가 부족했다. 본문에서 검증 가능한 핵심 주장을 최소 3건 추출하라. 각 주장에 source_urls 또는 sources 중 근거 URL을 evidence로 붙이고, 근거로 확인되면 supported, 아니면 unverified로 판정하라. claims를 빈 배열로 두지 마라.",
+            _previous_output: output,
+          });
+          if (Array.isArray(retry.output?.claims) && retry.output.claims.length > (output.claims?.length || 0)) {
+            output = retry.output; model = retry.model; usage = retry.usage;
+          }
+        } catch {
+          // 재호출 실패는 결정적 보충으로 처리한다. 원래 출력은 유지한다.
+        }
+      }
+    }
+    if (agent === "fact_check" && opts.articleId && (!Array.isArray(output.claims) || output.claims.length < MIN_FACT_CHECK_CLAIMS)) {
+      const extra = extractFactCheckClaims(input, {
+        limit: Math.max(MIN_FACT_CHECK_CLAIMS, 5),
+        excludeTexts: (output.claims || []).map((claim: any) => claim?.claim_text),
+      }).map(({ _origin, _evidence_ratio, ...claim }: any) => claim);
+      output = { ...output, claims: [...(output.claims || []), ...extra].slice(0, 8), issues: [...(output.issues || []), ...(extra.length ? ["AI 주장 부족분을 출처 재료에서 결정적으로 보충했습니다."] : [])] };
     }
     if ((agent === "writing" || agent === "editing") && input?._draft_context) output = repairDraftBasics(output, input._draft_context);
     const errors = validateAgainstSchema(output, def.outputSchema);
@@ -176,7 +196,10 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
         { status: 422, code: "post_rules_blocked", violations: gate.violations },
       );
     }
-    const effects = db ? await applySideEffects(db, agent, output, opts, runId) : {};
+    const effects = db ? await applySideEffects(db, agent, output, opts, runId, input) : {};
+    if (agent === "fact_check" && opts.articleId && !opts.dryRun && !opts.mock && !Number((effects as any).claimsInserted)) {
+      throw Object.assign(new Error("사실 검증 주장을 한 건도 저장하지 못했습니다. 출처 재료와 본문을 확인하세요."), { status: 422, code: "fact_check_no_claims" });
+    }
     const outputHash = await sha256Hex(JSON.stringify(output));
     if (db && runId) {
       await db.prepare("UPDATE agent_runs SET status = ?, model = ?, output_hash = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind("succeeded", model, outputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion, promptHash: await sha256Hex(def.systemPrompt), input, output, usage, effects, dryRun: Boolean(opts.dryRun), mock: Boolean(opts.mock) }), runId).run();

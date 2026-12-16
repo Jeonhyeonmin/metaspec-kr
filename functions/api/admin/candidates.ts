@@ -105,7 +105,7 @@ export async function onRequestPost(context: any) {
       if (existing && !broken) return json({ ok: true, articleId: existing.id, alreadyExisted: true });
       try {
         const result = await createDraftFromCandidate(context.env, db, candidate, session.sub, broken ? existing.id : undefined);
-        return json({ ok: true, articleId: result.articleId, regenerated: Boolean(broken), gate: result.gate ? { outcome: result.gate.outcome, total_score: result.gate.total_score, blockers: result.gate.blockers } : null }, 201);
+        return json({ ok: true, articleId: result.articleId, regenerated: Boolean(broken), gate: result.gate ? { outcome: result.gate.outcome, total_score: result.gate.total_score, blockers: result.gate.blockers } : null, factCheck: result.factCheck || null }, 201);
       } catch (error: any) {
         return fail(error?.status || 502, error?.code || "draft_failed", error?.message || "초안 생성에 실패했습니다.");
       }

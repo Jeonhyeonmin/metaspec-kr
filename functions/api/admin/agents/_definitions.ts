@@ -61,19 +61,19 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     mockOutput: { title: "예시 기사 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 핵심 사실\n\n예시 본문이다.", category: "게임 소식", tags: ["게임", "신작", "출시"], slug_en: "example-game-news" },
   },
   fact_check: {
-    name: "fact_check", label: "Fact-check", description: "기사 주장을 추출하고 근거와 대조한다.", promptVersion: "fact-check-v2", schemaVersion: "fact-check-schema-v1",
-    systemPrompt: COMMON + " 역할: Fact-check. 기사에서 검증 가능한 주장을 추출하고, 제공된 근거만으로 supported, partially_true, disputed, false, unverified 중 하나로 판정하라. 근거가 없으면 unverified로 두라.",
+    name: "fact_check", label: "Fact-check", description: "기사 주장을 추출하고 근거와 대조한다.", promptVersion: "fact-check-v3", schemaVersion: "fact-check-schema-v1",
+    systemPrompt: COMMON + " 역할: Fact-check. 기사에서 검증 가능한 핵심 주장을 최소 3건 추출하고 claims를 빈 배열로 두지 마라. 각 주장에는 source_urls 또는 sources에 있는 근거 URL을 evidence로 최소 1건 붙여라. 제공된 근거만으로 supported, partially_true, disputed, false, unverified 중 하나로 판정하고, 근거가 없으면 unverified로 두라.",
     inputSchema: obj({ article: { type: "object" }, draft: { type: "object" }, sources: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       verdict: { type: "string", enum: ["pass", "needs_revision", "hold"] }, issues: strArr,
-      claims: { type: "array", items: obj({
+      claims: { type: "array", minItems: 3, items: obj({
         claim_text: str, claim_type: { type: "string", enum: ["fact", "statistic", "quote", "opinion", "prediction", "other"] },
         verification_status: { type: "string", enum: ["supported", "partially_true", "disputed", "false", "unverified"] },
         confidence: { type: "number" },
-        evidence: { type: "array", items: obj({ url: str, excerpt: str, stance: { type: "string", enum: ["supports", "contradicts", "neutral", "context"] } }, ["url"]) },
+        evidence: { type: "array", minItems: 1, items: obj({ url: str, excerpt: str, stance: { type: "string", enum: ["supports", "contradicts", "neutral", "context"] } }, ["url"]) },
       }, ["claim_text", "verification_status", "confidence", "evidence"]) },
     }, ["verdict", "claims", "issues"]),
-    mockOutput: { verdict: "needs_revision", claims: [{ claim_text: "예시 주장", claim_type: "fact", verification_status: "unverified", confidence: 0.4, evidence: [] }], issues: ["근거 보강 필요"] },
+    mockOutput: { verdict: "needs_revision", claims: [1, 2, 3].map((n) => ({ claim_text: "예시 주장 " + n, claim_type: "fact", verification_status: "unverified", confidence: 0.4, evidence: [{ url: "https://example.com/source-" + n, excerpt: "예시 근거", stance: "context" }] })), issues: ["근거 보강 필요"] },
   },
   editing: {
     name: "editing", label: "Editing", description: "초안을 다듬고 제목·요약·SEO를 정리한다.", promptVersion: "editing-v3", schemaVersion: "editing-schema-v1",
@@ -101,6 +101,7 @@ export function validateAgainstSchema(value: any, schema: any, path = "$"): stri
     for (const key of Object.keys(schema.properties || {})) if (key in value) errors.push(...validateAgainstSchema(value[key], schema.properties[key], path + "." + key));
   } else if (type === "array") {
     if (!Array.isArray(value)) return [path + " must be array"];
+    if (schema.minItems && value.length < schema.minItems) errors.push(path + " must contain at least " + schema.minItems + " items");
     value.forEach((item, i) => errors.push(...validateAgainstSchema(item, schema.items, path + "[" + i + "]")));
   } else if (type === "string") {
     if (typeof value !== "string") errors.push(path + " must be string");

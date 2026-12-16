@@ -9,6 +9,7 @@ import { crossSourcesFor, ensureCandidateColumns } from "./_candidate-i18n";
 import { extractImages, extractText, repairDraftBasics, selectImages } from "./_draft-repair.js";
 import { runAgent } from "./agents/_runner";
 import { runQualityGate } from "./quality-gate/_gate";
+import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
 import { slugify } from "./_lib";
 
 async function fetchPage(url: string) {
@@ -99,20 +100,32 @@ export async function createDraftFromCandidate(env: any, db: any, candidate: any
   }
   let draft = repairDraftBasics(writing.output, { ...draftContext, category: planning.output.category, tags: planning.output.tags });
   let gate: any = null;
+  let factCheckSummary: any = null;
   for (let round = 0; round < 2; round++) {
-    let factCheck = await runAgent(env, "fact_check", { candidateId: candidate.id, articleId, input: { ...input, draft, research: research.output }, actor });
-    if (!Number((factCheck.effects as any)?.claimsInserted)) {
-      // 주장이 0건이면 게이트가 '사실 검증 미실행'으로 막는다. 추출을 강제해 한 번 더 돌린다.
-      factCheck = await runAgent(env, "fact_check", { candidateId: candidate.id, articleId, input: { ...input, draft, research: research.output, _fact_check_instruction: "본문에서 검증 가능한 핵심 주장을 최소 3건 추출하라. 각 주장에 source_urls 중 근거 URL을 evidence로 붙이고, 근거로 확인되면 supported, 아니면 unverified로 판정하라. claims를 빈 배열로 두지 마라." }, actor });
+    const factContext = { ...input, draft, research: research.output };
+    try {
+      const factCheck = await runAgent(env, "fact_check", { candidateId: candidate.id, articleId, input: factContext, actor });
+      factCheckSummary = { ...(factCheck.effects as any), claimsTotal: await countFactCheckClaims(db, articleId) };
+    } catch (error: any) {
+      // 사실 검증 호출 실패가 초안 전체를 중단시켜 주장 0건으로 남던 문제 방지.
+      // 확보한 후보·조사·출처 재료에서 주장과 근거를 결정적으로 저장한다.
+      const repaired = await ensureFactCheckClaims(db, articleId, factContext);
+      factCheckSummary = { ...repaired, claimsTotal: repaired.after, error: String(error?.message || error) };
+      if (!repaired.after) throw error;
+    }
+    if (!factCheckSummary?.claimsTotal) {
+      throw Object.assign(new Error("사실 검증 주장을 저장하지 못해 초안을 검수 단계로 넘기지 않았습니다."), { status: 422, code: "fact_check_no_claims" });
     }
     const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId, input: { ...input, draft, _draft_context: { ...draftContext, category: draft.category, tags: draft.tags } }, actor });
     draft = repairDraftBasics({ ...draft, ...editing.output, category: draft.category }, { ...draftContext, category: draft.category, tags: draft.tags });
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(draft.title, draft.subtitle || null, draft.summary || null, draft.body_markdown, draft.category, JSON.stringify(draft.tags || []), candidate.id, slugify(draft.slug_en || candidate.title), articleId).run();
+    const toppedUp = await ensureFactCheckClaims(db, articleId, { ...input, draft, research: research.output });
+    factCheckSummary = { ...factCheckSummary, claimsTotal: toppedUp.after, claimsSupplemented: Number(factCheckSummary?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(factCheckSummary?.evidenceInserted || 0) + toppedUp.evidenceInserted };
     gate = await runQualityGate(db, articleId, actor);
     if (gate?.outcome === "publish_candidate") break;
     input._gate_blockers = gate?.blockers;
   }
   await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
-  return { articleId, gate, imageCandidates: material.imageCandidates.length, sourceUrls: material.sourceUrls };
+  return { articleId, gate, factCheck: factCheckSummary, imageCandidates: material.imageCandidates.length, sourceUrls: material.sourceUrls };
 }
