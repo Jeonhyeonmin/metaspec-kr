@@ -86,22 +86,59 @@ try {
     savings: Number(d.savings),
     steamRatingPercent: d.steamRatingPercent,
     dealRating: Number(d.dealRating),
+    thumb: d.thumb ?? null,
   })).filter((d) => d.steamAppID && d.steamAppID !== 'null');
 } catch (err) {
   console.warn(`핫딜 수집 실패: ${err.message}`);
+}
+
+// 에픽게임즈 무료/할인 프로모션 (실패 시 기존 데이터 유지)
+let epicFreebies = existing.epicFreebies ?? [];
+try {
+  const data = await getJson('https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=ko&country=KR&allowCountries=KR');
+  const elements = data?.data?.Catalog?.searchStore?.elements ?? [];
+  const now = Date.now();
+  const collected = [];
+  for (const el of elements) {
+    const offers = [
+      ...(el.promotions?.promotionalOffers ?? []).flatMap((g) => g.promotionalOffers ?? []),
+    ];
+    for (const offer of offers) {
+      const endsAt = offer.endDate;
+      if (!endsAt || new Date(endsAt).getTime() <= now) continue;
+      const pct = offer.discountSetting?.discountPercentage ?? 0;
+      const discountPrice = el.price?.totalPrice?.discountPrice;
+      const isFree = pct >= 100 || discountPrice === 0;
+      if (!isFree && pct < 50) continue;
+      const slug = el.catalogNs?.mappings?.find((m) => m.pageType === 'productHome')?.pageSlug
+        ?? el.offerMappings?.find((m) => m.pageType === 'productHome')?.pageSlug
+        ?? el.productSlug;
+      collected.push({
+        title: el.title,
+        platform: isFree ? '에픽게임즈' : `에픽게임즈 할인 ${pct}%`,
+        endsAt: new Date(endsAt).toISOString(),
+        url: slug ? `https://store.epicgames.com/ko/p/${slug}` : 'https://store.epicgames.com/ko/free-games',
+      });
+      break;
+    }
+  }
+  if (collected.length) epicFreebies = collected.slice(0, 4);
+} catch (err) {
+  console.warn(`에픽게임즈 프로모션 수집 실패: ${err.message}`);
 }
 
 const next = {
   updatedAt: new Date().toISOString(),
   ratings: ratings.length ? ratings.slice(0, 10) : existing.ratings ?? [],
   deals: deals.length ? deals : existing.deals ?? [],
+  epicFreebies,
 };
 const strip = ({ updatedAt, ...rest }) => JSON.stringify(rest);
 if (strip(next) === strip(existing)) {
   console.log('변경 없음 — steam-live.json 유지');
 } else {
   await writeFile(outPath, JSON.stringify(next, null, 2) + '\n');
-  console.log(`steam-live.json 갱신: 긍정률 ${next.ratings.length}건, 핫딜 ${next.deals.length}건`);
+  console.log(`steam-live.json 갱신: 긍정률 ${next.ratings.length}건, 핫딜 ${next.deals.length}건, 에픽 ${next.epicFreebies.length}건`);
 }
 
 // 목표가 알림 대조: 핫딜이 목표 할인율에 닿은 등록 건은 로그로 남긴다.

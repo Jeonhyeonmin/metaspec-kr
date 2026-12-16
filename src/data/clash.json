@@ -1,1 +1,16 @@
-{"bestCommentA":"초반 액트만 단단하면 유저 피드백이 밸런스를 가장 빨리 잡아준다.","bestCommentB":"첫인상이 곧 리뷰 점수다. 미완성 상태로 열면 회복이 더 오래 걸린다.","id":"early-access-vs-full-launch-202612","question":"신작은 얼리 액세스로 먼저 여는 편이 나을까요, 완성 후 정식 출시가 나을까요?","seedA":128,"seedB":164,"sideA":{"label":"얼리 액세스로 먼저 열고 피드백으로 다듬자","shortLabel":"얼리 액세스 먼저"},"sideB":{"label":"완성도를 갖춘 뒤 정식 출시로 승부하자","shortLabel":"완성 후 정식 출시"}}
+{
+  "bestCommentA": "",
+  "bestCommentB": "",
+  "id": "early-access-vs-full-launch-202612",
+  "question": "신작은 얼리 액세스로 먼저 여는 편이 나을까요, 완성 후 정식 출시가 나을까요?",
+  "seedA": 0,
+  "seedB": 0,
+  "sideA": {
+    "label": "얼리 액세스로 먼저 열고 피드백으로 다듬자",
+    "shortLabel": "얼리 액세스 먼저"
+  },
+  "sideB": {
+    "label": "완성도를 갖춘 뒤 정식 출시로 승부하자",
+    "shortLabel": "완성 후 정식 출시"
+  }
+}

@@ -191,7 +191,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
             {[...calendar].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).map(e => (
               <li class="flex items-baseline gap-3 py-2.5">
                 <span data-dday={e.date} class="w-16 shrink-0 text-right font-extrabold tabular-nums text-[#FF5500]"></span>
-                <span class="min-w-0 flex-1"><a href={e.link} class="block truncate text-sm font-semibold text-[#111827] hover:text-[#FF5500]">{e.game}</a>
+                <span class="min-w-0 flex-1"><a href={e.link} class="block line-clamp-2 break-keep text-sm font-semibold text-[#111827] hover:text-[#FF5500]">{e.game}</a>
                 <span class="text-xs tabular-nums text-[#6B7280]">{e.type} · {e.date.replaceAll('-','.')}</span></span>
               </li>
             ))}

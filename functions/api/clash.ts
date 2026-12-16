@@ -4,6 +4,14 @@ const json = (data: unknown, status = 200) => new Response(JSON.stringify(data),
 async function ensure(db: D1Database) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS clash_votes (id INTEGER PRIMARY KEY AUTOINCREMENT, clash_id TEXT NOT NULL, side TEXT NOT NULL CHECK (side IN ('A','B')), best_comment TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`).run();
 }
+async function bestComments(db: D1Database, clashId: string) {
+  const out: Record<string, string> = {};
+  for (const side of ['A', 'B']) {
+    const row = await db.prepare("SELECT best_comment FROM clash_votes WHERE clash_id = ? AND side = ? AND best_comment IS NOT NULL AND TRIM(best_comment) <> '' ORDER BY id DESC LIMIT 1").bind(clashId, side).first<{ best_comment: string }>();
+    if (row?.best_comment) out[side] = row.best_comment;
+  }
+  return out;
+}
 async function counts(db: D1Database, clashId: string) {
   const { results } = await db.prepare('SELECT side, COUNT(*) AS n FROM clash_votes WHERE clash_id = ? GROUP BY side').bind(clashId).all<{ side: string; n: number }>();
   const out = { A: 0, B: 0 };
@@ -15,7 +23,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!clashId) return json({ error: 'id required' }, 400);
   if (!env.DB) return json({ counts: { A: 0, B: 0 }, fallback: true });
   await ensure(env.DB);
-  return json({ counts: await counts(env.DB, clashId) });
+  return json({ counts: await counts(env.DB, clashId), bestComments: await bestComments(env.DB, clashId) });
 };
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const body = await request.json().catch(() => null) as any;
@@ -30,5 +38,5 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     const comment = typeof body.bestComment === 'string' ? body.bestComment.slice(0, 200) : null;
     await env.DB.prepare('INSERT INTO clash_votes (clash_id, side, best_comment) VALUES (?, ?, ?)').bind(clashId, body.side, comment).run();
   }
-  return json({ ok: true, counts: await counts(env.DB, clashId) });
+  return json({ ok: true, counts: await counts(env.DB, clashId), bestComments: await bestComments(env.DB, clashId) });
 };

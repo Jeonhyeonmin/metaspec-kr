@@ -13,7 +13,7 @@ import freebies from "../../data/freebies.json";
 <div class="field"><label>liveGames 배열</label><textarea id="live-games-json" class="body">{JSON.stringify(liveGames, null, 2)}</textarea></div>
 <button class="btn primary" id="live-games-save">저장·반영</button> <span id="live-games-msg" class="meta"></span></section>
 <section class="card" style="margin-top:16px"><h2>밸런스 배틀 주제 (clash.json)</h2>
-<p class="meta">id를 바꾸면 투표 집계가 새로 시작됩니다. seedA, seedB는 초기 시드 표입니다.</p>
+<p class="meta">id를 바꾸면 투표 집계가 새로 시작됩니다. seedA, seedB는 0으로 두고 실제 투표만 집계합니다.</p>
 <div class="field"><label>clash 객체</label><textarea id="clash-json" class="body">{JSON.stringify(clash, null, 2)}</textarea></div>
 <button class="btn primary" id="clash-save">주제 교체 저장</button> <span id="clash-msg" class="meta"></span></section>
 <section class="card" style="margin-top:16px"><h2>0원 배포, 무료 주말 (freebies.json)</h2>

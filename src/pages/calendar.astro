@@ -17,7 +17,7 @@ const sorted = [...calendar].sort((a, b) => a.date.localeCompare(b.date));
           <span data-dday class="w-20 shrink-0 text-center text-lg font-extrabold tabular-nums text-[#FF5500]"></span>
           <div class="min-w-0 flex-1">
             <p class="text-[11px] font-extrabold text-[#FF5500]">{e.type} · {e.platform}</p>
-            <h2 class="mt-0.5 truncate text-lg font-extrabold tracking-[-0.02em] text-[#111827]">{e.link ? <a class="hover:text-[#FF5500]" href={e.link}>{e.game}</a> : e.game}</h2>
+            <h2 class="mt-0.5 line-clamp-2 break-keep text-lg font-extrabold tracking-[-0.02em] text-[#111827]">{e.link ? <a class="hover:text-[#FF5500]" href={e.link}>{e.game}</a> : e.game}</h2>
           </div>
           <time class="shrink-0 text-sm tabular-nums text-[#6B7280]">{e.date.replaceAll('-', '.')}</time>
         </article>

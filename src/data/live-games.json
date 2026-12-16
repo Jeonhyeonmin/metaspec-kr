@@ -1,1 +1,62 @@
-[{"id":"pubg","name":"배틀그라운드","seed":{"down":2,"lag":9,"ok":42},"steamAppId":578080},{"id":"lost-ark","name":"로스트아크","seed":{"down":1,"lag":6,"ok":38},"steamAppId":1599340},{"id":"poe2","name":"패스 오브 엑자일 2","seed":{"down":3,"lag":12,"ok":51},"steamAppId":2694490},{"id":"wuthering-waves","name":"명조: 워더링 웨이브","seed":{"down":1,"lag":5,"ok":33},"steamAppId":null},{"id":"valorant","name":"발로란트","seed":{"down":2,"lag":8,"ok":47},"steamAppId":null},{"id":"cs2","name":"카운터스트라이크 2","seed":{"down":2,"lag":10,"ok":44},"steamAppId":730}]
+[
+  {
+    "id": "pubg",
+    "name": "배틀그라운드",
+    "seed": {
+      "ok": 0,
+      "lag": 0,
+      "down": 0
+    },
+    "steamAppId": 578080
+  },
+  {
+    "id": "lost-ark",
+    "name": "로스트아크",
+    "seed": {
+      "ok": 0,
+      "lag": 0,
+      "down": 0
+    },
+    "steamAppId": 1599340
+  },
+  {
+    "id": "poe2",
+    "name": "패스 오브 엑자일 2",
+    "seed": {
+      "ok": 0,
+      "lag": 0,
+      "down": 0
+    },
+    "steamAppId": 2694490
+  },
+  {
+    "id": "wuthering-waves",
+    "name": "명조: 워더링 웨이브",
+    "seed": {
+      "ok": 0,
+      "lag": 0,
+      "down": 0
+    },
+    "steamAppId": null
+  },
+  {
+    "id": "valorant",
+    "name": "발로란트",
+    "seed": {
+      "ok": 0,
+      "lag": 0,
+      "down": 0
+    },
+    "steamAppId": null
+  },
+  {
+    "id": "cs2",
+    "name": "카운터스트라이크 2",
+    "seed": {
+      "ok": 0,
+      "lag": 0,
+      "down": 0
+    },
+    "steamAppId": 730
+  }
+]

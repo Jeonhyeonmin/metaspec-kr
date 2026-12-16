@@ -1,50 +1,73 @@
 {
-  "updatedAt": "2026-12-16T11:11:06.965Z",
+  "updatedAt": "2026-12-16T11:43:04.143Z",
   "ratings": [
     {
+      "aiDisclosure": null,
       "steamAppID": "4150720",
+      "ccu": 33424,
+      "ccuChangePercent": 81.5,
       "title": "PUKEY GODDESS SHOT TRICK",
       "positivePercent": 96,
-      "totalReviews": 12207,
-      "recentPositivePercent": 90,
-      "ccu": 18420,
-      "ccuChangePercent": 18.4
+      "totalReviews": 12217,
+      "recentPositivePercent": 90
     },
     {
+      "aiDisclosure": null,
       "steamAppID": "2288340",
+      "ccu": 5384,
+      "ccuChangePercent": 3.3,
       "title": "에이스 컴뱃 8: 시브의 날개",
       "positivePercent": 90,
-      "totalReviews": 15470,
-      "recentPositivePercent": 75,
-      "ccu": 5210,
-      "ccuChangePercent": -6.2
+      "totalReviews": 15471,
+      "recentPositivePercent": 75
     },
     {
+      "aiDisclosure": null,
       "steamAppID": "730",
+      "ccu": 901579,
+      "ccuChangePercent": -1.2,
       "title": "카운터스트라이크 2",
       "positivePercent": 85,
-      "totalReviews": 1537799,
-      "recentPositivePercent": 40,
-      "ccu": 912340,
-      "ccuChangePercent": 4.1
+      "totalReviews": 1537803,
+      "recentPositivePercent": 40
     },
     {
+      "aiDisclosure": null,
       "steamAppID": "4530370",
+      "ccu": 38636,
+      "ccuChangePercent": 0.5,
       "title": "풋볼 매니저 27",
       "positivePercent": 84,
       "totalReviews": 1761,
-      "recentPositivePercent": 22,
-      "ccu": 38450,
-      "ccuChangePercent": -22.7
+      "recentPositivePercent": 22
     },
     {
+      "aiDisclosure": null,
       "steamAppID": "2694490",
+      "ccu": 335229,
+      "ccuChangePercent": 447,
       "title": "패스 오브 엑자일 2",
       "positivePercent": 79,
       "totalReviews": 102270,
-      "recentPositivePercent": 60,
-      "ccu": 61280,
-      "ccuChangePercent": 31.5
+      "recentPositivePercent": 60
+    },
+    {
+      "steamAppID": "578080",
+      "title": "배틀그라운드",
+      "positivePercent": 0,
+      "totalReviews": 0,
+      "recentPositivePercent": null,
+      "ccu": 558306,
+      "ccuChangePercent": null
+    },
+    {
+      "steamAppID": "1599340",
+      "title": "로스트아크",
+      "positivePercent": 0,
+      "totalReviews": 0,
+      "recentPositivePercent": null,
+      "ccu": 316,
+      "ccuChangePercent": null
     }
   ],
   "deals": [
@@ -54,7 +77,8 @@
       "salePrice": 1.99,
       "savings": 90.045023,
       "steamRatingPercent": "92",
-      "dealRating": 9.5
+      "dealRating": 9.5,
+      "thumb": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/282070/2d8bb6908a236a5b129a2445dcc1cab37d0f7a47/capsule_231x87.jpg?t=1796731052"
     },
     {
       "title": "BioShock 2",
@@ -62,7 +86,8 @@
       "salePrice": 1.99,
       "savings": 90.045023,
       "steamRatingPercent": "86",
-      "dealRating": 9.3
+      "dealRating": 9.3,
+      "thumb": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/8850/capsule_231x87.jpg?t=1796926904"
     },
     {
       "title": "Car Mechanic Simulator 2015",
@@ -70,7 +95,16 @@
       "salePrice": 1.19,
       "savings": 94.047024,
       "steamRatingPercent": "89",
-      "dealRating": 9
+      "dealRating": 9,
+      "thumb": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/320300/capsule_231x87.jpg?t=1791191750"
+    }
+  ],
+  "epicFreebies": [
+    {
+      "title": "Skull and Bones Deluxe Edition",
+      "platform": "에픽게임즈",
+      "endsAt": "2026-12-17T16:00:00.000Z",
+      "url": "https://store.epicgames.com/ko/p/skull-and-bones--deluxe-edition"
     }
   ]
 }

@@ -1,6 +1,12 @@
 ---
 import freebies from '../data/freebies.json';
-const items = freebies.filter((f) => new Date(f.endsAt).valueOf() > Date.now());
+import steamLive from '../data/steam-live.json';
+const epic = ((steamLive as any).epicFreebies ?? []) as any[];
+const seen = new Set<string>();
+const items = [...epic, ...freebies]
+  .filter((f) => new Date(f.endsAt).valueOf() > Date.now())
+  .filter((f) => { const k = String(f.title).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+  .slice(0, 4);
 ---
 {items.length > 0 && (
   <div class="mb-3 border-b border-[#E5E7EB] pb-3" aria-label="0원 배포와 무료 주말">
@@ -8,7 +14,7 @@ const items = freebies.filter((f) => new Date(f.endsAt).valueOf() > Date.now());
       {items.map((f) => (
         <li>
           <a href={f.url} target="_blank" rel="noopener noreferrer" class="flex items-baseline gap-2">
-            <span class="shrink-0 bg-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold text-white">{f.platform.includes('무료 주말') ? '무료 주말' : '0원 배포'}</span>
+            <span class="shrink-0 bg-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold text-white">{f.platform.includes('무료 주말') ? '무료 주말' : f.platform.includes('할인') ? '에픽 할인' : '0원 배포'}</span>
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm font-bold text-[#111827]">{f.title}</span>
               <span class="block text-xs tabular-nums text-[#6B7280]">{f.platform}, <span data-freebie-ends={f.endsAt}>종료 시간 계산 중</span></span>
