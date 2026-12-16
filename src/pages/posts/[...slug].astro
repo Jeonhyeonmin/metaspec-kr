@@ -154,14 +154,14 @@ const metricCells = showBenchmark && metrics
  modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
  jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(faqJsonLd ? [faqJsonLd] : []), ...(claimReviewJsonLd ? [claimReviewJsonLd] : [])]}
 >
- <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[700px] lg:col-span-8">
+ <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[680px] lg:col-span-8">
  <nav aria-label="브레드크럼" class="text-[13px] font-medium text-[var(--text-secondary)] ">
  <ol class="flex flex-wrap items-center gap-1.5">
- <li><a class="hover:text-cobalt dark:hover:text-skyaccent" href="/">홈</a></li>
+ <li><a class="hover:text-cobalt" href="/">홈</a></li>
  <li aria-hidden="true">›</li>
  <li>
  <a
- class="hover:text-cobalt dark:hover:text-skyaccent"
+ class="hover:text-cobalt"
  href={post.data.category === '유출 검증' ? '/rumors/' : `/?category=${encodeURIComponent(post.data.category)}`}
  >
  {post.data.category}
@@ -192,14 +192,14 @@ const metricCells = showBenchmark && metrics
 
  {metricCells.length > 0 && (
  <section
- class="mt-8 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] "
+ class="mt-8 rounded-none border border-[var(--border-hairline)] bg-[var(--bg-subtle)] "
  aria-label="메타스펙 벤치마크"
  >
  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3 ">
- <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt dark:text-skyaccent">
+ <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt">
  스펙 요약
  </p>
- <span class="inline-flex rotate-[-2deg] items-center gap-1.5 rounded-[2px] border-2 border-[var(--accent-primary)] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--accent-primary)]">
+ <span class="inline-flex rotate-[-2deg] items-center gap-1.5 rounded-none border-2 border-[var(--accent-primary)] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--accent-primary)]">
 <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
 스팀 유저 평가 집계</span>
  {post.data.appId && (
@@ -207,7 +207,7 @@ const metricCells = showBenchmark && metrics
  href={`https://store.steampowered.com/app/${post.data.appId}/?cc=kr&l=korean`}
  target="_blank"
  rel="noopener noreferrer"
- class="rounded-[2px] border border-orange-200 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-cobalt transition-colors hover:border-cobalt hover:bg-orange-50 dark:border-orange-900 dark:text-skyaccent dark:hover:bg-orange-950/40"
+ class="rounded-none border border-[#DCDCD8] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-cobalt transition-colors hover:border-cobalt hover:bg-[#F0F0EC]"
  >
  Steam 한국 상점에서 실시간 가격·사양 확인 ↗
  </a>
@@ -232,7 +232,7 @@ const metricCells = showBenchmark && metrics
 
  {heroImage && (
  <figure>
- <div class="relative aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-[2px]">
+ <div class="relative aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-none">
  <img width="616" height="353"
  src={heroImage}
  alt={post.data.gameTitle}
@@ -250,7 +250,7 @@ const metricCells = showBenchmark && metrics
  {multiplayer && <MultiplayerPulseBadge appId={post.data.appId} />}
  {isGameReview(post.data) && <RefundWindowCard status={post.data.refundWindowStatus} />}
  {isGameReview(post.data) && <div class="mt-4"><CopySummaryButton text={copyText} /></div>}
- <div class="prose prose-neutral prose-lg mt-10 max-w-none leading-[1.75] dark:prose-invert">
+ <div class="prose mt-10 max-w-none text-[17px] leading-[1.78]">
  <Content />
  </div>
 
@@ -269,7 +269,7 @@ const metricCells = showBenchmark && metrics
  </ol>
  {post.data.appId && (
  <a href={`https://store.steampowered.com/app/${post.data.appId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer"
- class="mt-8 block rounded-[2px] border border-[var(--accent-primary)] px-4 py-3 text-center text-sm font-extrabold text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-primary)] hover:text-white">
+ class="mt-8 block rounded-none border border-[var(--accent-primary)] px-4 py-3 text-center text-sm font-extrabold text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-primary)] hover:text-white">
  Steam 한국 상점 바로가기 ↗</a>
  )}
  </div>
@@ -278,7 +278,7 @@ const metricCells = showBenchmark && metrics
 
  {relatedPosts.length > 0 && (
  <section class="border-t border-[var(--border-hairline)] pb-16 pt-10 " aria-label="연관 기사">
- <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt dark:text-skyaccent">
+ <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt">
  연관 기사
  </p>
  <h2 class="mt-2 text-2xl font-extrabold tracking-[-0.02em] text-[var(--text-primary)] ">
@@ -291,7 +291,7 @@ const metricCells = showBenchmark && metrics
  <article class="group border-t-2 border-[var(--text-primary)] pt-4">
  <a
  href={`/posts/${candidate.id}/`}
- class="relative block aspect-[16/9] overflow-hidden rounded-[2px]"
+ class="relative block aspect-[16/9] overflow-hidden rounded-none"
  aria-label={candidate.data.title}
  >
  {image && (

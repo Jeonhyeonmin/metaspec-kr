@@ -24,7 +24,7 @@ const formatDate = (date: Date) =>
     </p>
 
     {latest.length > 0 && (
-      <div class="prose prose-neutral prose-lg max-w-none dark:prose-invert">
+      <div class="prose prose-neutral prose-lg max-w-none">
         <h2>최신 기사</h2>
         <ul>
           {latest.map((post) => (
@@ -47,11 +47,11 @@ const formatDate = (date: Date) =>
         type="search"
         placeholder="게임명이나 키워드로 검색"
         autocomplete="off"
-        class="h-10 w-full rounded-[2px] border border-[var(--border-hairline)] bg-transparent px-3 text-sm outline-none transition focus:border-[var(--accent-primary)]"
+        class="h-10 w-full rounded-none border border-[var(--border-hairline)] bg-transparent px-3 text-sm outline-none transition focus:border-[var(--accent-primary)]"
       />
       <button
         type="submit"
-        class="h-10 shrink-0 rounded-[2px] bg-[var(--text-primary)] px-4 text-sm font-bold text-[var(--bg-canvas)]"
+        class="h-10 shrink-0 rounded-none bg-[var(--text-primary)] px-4 text-sm font-bold text-[var(--bg-canvas)]"
       >
         검색
       </button>

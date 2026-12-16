@@ -2,38 +2,38 @@
    global.css/tokens.css와 홈 레이아웃을 덮어쓰지 않는다.
    다른 페이지와 같은 사각·직선 느낌: 디자인 토큰, 2px 라운드
    (--radius-card), 1px 구분선만 사용한다. */
-.rumor-page { padding-block: 1.9rem 3rem; }
-.rumor-hero { border-bottom: 1px solid var(--text-primary); padding-bottom: 1.5rem; }
+.rumor-page { padding-block: 1.9rem 3rem; max-width: 860px; margin-inline: auto; }
+.rumor-hero { border-bottom: 2px solid #111111; padding-bottom: 1.5rem; }
 .rumor-eyebrow { color: var(--accent-primary); font-size: .75rem; font-weight: 800; letter-spacing: .14em; }
-.rumor-title { color: var(--text-primary); font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 900; line-height: 1.1; margin-top: .5rem; }
+.rumor-title { color: var(--text-primary); font-size: 32px; letter-spacing: -0.03em; font-weight: 900; line-height: 1.1; margin-top: .5rem; }
 .rumor-lede { color: var(--text-secondary); line-height: 1.75; margin-top: .75rem; max-width: 46rem; }
 .rumor-filters { border-bottom: 1px solid var(--border-hairline); display: flex; flex-wrap: nowrap; gap: .35rem; margin-block: 1.15rem; overflow-x: auto; padding-bottom: .9rem; scrollbar-width: thin; }
-.rumor-filter { align-items: center; background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-card); color: var(--text-secondary); cursor: pointer; display: inline-flex; font-size: .875rem; font-weight: 700; gap: .4rem; padding: .35rem .6rem; white-space: nowrap; }
+.rumor-filter { align-items: center; background: transparent; border: 0; border-bottom: 2px solid transparent; color: #555555; cursor: pointer; display: inline-flex; font-size: .875rem; font-weight: 700; gap: .4rem; padding: .5rem .35rem; white-space: nowrap; }
 .rumor-filter:hover { border-color: var(--accent-primary); color: var(--text-primary); }
-.rumor-filter.is-active { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-canvas); }
+.rumor-filter.is-active { border-bottom-color: #FF5500; color: #111111; }
 .rumor-filter-count { border-left: 1px solid var(--border-hairline); font-size: .75rem; font-variant-numeric: tabular-nums; opacity: .75; padding-left: .4rem; }
-.rumor-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }
-.rumor-card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-card); display: flex; flex-direction: column; gap: .65rem; padding: 1.15rem; }
+.rumor-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.rumor-card { background: #FFFFFF; border: 1px solid #DCDCD8; border-radius: 0; display: flex; flex-direction: column; gap: .65rem; padding: 1.15rem; }
 .rumor-card[hidden] { display: none; }
 .rumor-card-title { color: var(--text-primary); font-size: 1.2rem; font-weight: 800; line-height: 1.4; }
 .rumor-card-title:hover { color: var(--accent-primary); }
 .rumor-card-desc { color: var(--text-secondary); font-size: .925rem; line-height: 1.65; }
 .rumor-card-meta { border-top: 1px solid var(--border-hairline); color: var(--text-secondary); display: flex; flex-wrap: wrap; font-size: .8rem; gap: .75rem; margin-top: auto; padding-top: .65rem; }
-.rumor-badge { align-items: center; border: 1px solid currentColor; border-radius: var(--radius-card); display: inline-flex; font-size: .75rem; font-weight: 800; gap: .35rem; letter-spacing: .02em; padding: .2rem .5rem; width: fit-content; }
-.rumor-badge::before { background: currentColor; border-radius: var(--radius-card); content: ''; height: .45rem; width: .45rem; }
-.rumor-badge--evidence { color: #2563eb; }
-.rumor-badge--reviewing { color: #b45309; }
-.rumor-badge--low { color: #dc2626; }
-.rumor-badge--confirmed { color: #15803d; }
+.rumor-badge { align-items: center; border: 1px solid currentColor; border-radius: 0; display: inline-flex; font-size: .75rem; font-weight: 800; gap: .35rem; letter-spacing: .02em; padding: .2rem .5rem; width: fit-content; }
+.rumor-badge::before { background: currentColor; border-radius: 0; content: ''; height: .45rem; width: .45rem; }
+.rumor-badge--evidence { color: #FF5500; }
+.rumor-badge--reviewing { color: #FF5500; }
+.rumor-badge--low { color: #FF5500; }
+.rumor-badge--confirmed { color: #FF5500; }
 .rumor-badge--debunked { color: var(--text-secondary); }
-.rumor-empty { border: 1px dashed var(--border-hairline); border-radius: var(--radius-card); color: var(--text-secondary); padding: 2.5rem 1rem; text-align: center; }
+.rumor-empty { border: 1px dashed var(--border-hairline); border-radius: 0; color: var(--text-secondary); padding: 2.5rem 1rem; text-align: center; }
 .rumor-empty[hidden] { display: none; }
-.rumor-scorecard { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-left: 3px solid var(--accent-primary); border-radius: 0; margin-block: 1.15rem; padding: .9rem; }
+.rumor-scorecard { background: #FFFFFF; border: 2px solid #111111; border-radius: 0; margin-block: 1.15rem; padding: .9rem; }
 .rumor-scorecard-head { align-items: center; border-bottom: 1px solid var(--border-hairline); display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; padding-bottom: .75rem; }
 .rumor-scorecard-title { color: var(--text-primary); font-size: 1rem; font-weight: 900; }
 .rumor-score { color: var(--text-primary); font-size: 1.75rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .rumor-score small { color: var(--text-secondary); font-size: .8rem; font-weight: 700; }
-.rumor-meter { background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: var(--radius-card); height: 4px; margin-block: .5rem; overflow: hidden; }
+.rumor-meter { background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: 0; height: 4px; margin-block: .5rem; overflow: hidden; }
 .rumor-meter-bar { background: var(--accent-primary); border-radius: 0; height: 100%; }
 .rumor-rows { display: grid; gap: .35rem; margin-top: .5rem; }
 .rumor-row { border-top: 1px solid var(--border-hairline); display: grid; font-size: .9rem; gap: .25rem 1rem; grid-template-columns: 6.5rem 1fr; padding-top: .5rem; }

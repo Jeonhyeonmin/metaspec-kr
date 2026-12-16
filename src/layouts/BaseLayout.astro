@@ -35,12 +35,6 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
 <!doctype html>
 <html lang="ko">
  <head>
- <script is:inline>
- localStorage.removeItem('theme');
- if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
- document.documentElement.classList.add('dark');
- }
- </script>
  <meta charset="utf-8" />
     <script is:inline>
       // Strip tracking parameters (utm_*, fbclid, gclid, ...) from shared links
@@ -70,7 +64,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#0B0B0D" />
+    <meta name="theme-color" content="#F6F6F4" />
     <meta name="apple-mobile-web-app-title" content="메타스펙" />
  <link rel="alternate" type="application/rss+xml" title="메타스펙 RSS 피드" href="/rss.xml" />
  <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -118,55 +112,37 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  </head>
  {type === 'article' && <div id="reading-progress" style="position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent-primary);z-index:50"></div>}
 <body>
- <header class="bg-[#141413] text-[#F3F3F1]" style="--text-primary:#F3F3F1; --text-secondary:#A1A1AA; --text-nav-inactive:#C9C9CE; --border-hairline:#2A2D35">
- <div class="mx-auto w-full max-w-[1240px] px-4 lg:px-6">
- <div class="flex h-16 items-center justify-between gap-3 lg:h-[72px]">
- <div>
- 
- <a
- href="/"
- class="block text-4xl sm:text-5xl"
- aria-label="메타스펙 홈"
- ><BrandLogo size={36} /></a>
- 
+ <header class="bg-[#F6F6F4] text-[#111111]">
+ <div class="mx-auto w-full max-w-[1180px] px-4 md:px-6">
+  <div class="flex h-16 items-center justify-between gap-4 border-b-2 border-[#111111]">
+   <a href="/" class="shrink-0" aria-label="메타스펙 홈"><BrandLogo size={30} /></a>
+   <nav class="hidden items-center gap-7 md:flex" aria-label="카테고리">
+    {categories.map((category) => (
+     <a href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`} data-category-link={category} class="category-link py-2 text-[15px] font-bold tracking-[-0.01em] text-[#555555] transition-colors hover:text-[#FF5500]">{category}</a>
+    ))}
+    <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['py-2 text-[15px] font-bold tracking-[-0.01em] transition-colors hover:text-[#FF5500]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111111]' : 'text-[#555555]']}>유출 검증</a>
+   </nav>
+   <form action="/" method="get" class="relative shrink-0" role="search">
+    <label class="sr-only" for="site-search">기사 검색</label>
+    <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#767676]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    <input id="site-search" name="q" type="search" placeholder="검색" autocomplete="off" class="h-9 w-28 border border-[#DCDCD8] bg-white pl-7 pr-2 text-sm text-[#111111] outline-none transition-all placeholder:text-[#767676] focus:w-48 focus:border-[#111111] md:w-40 md:focus:w-56" />
+   </form>
+  </div>
+  <nav class="flex h-10 items-center gap-6 overflow-x-auto whitespace-nowrap border-b border-[#DCDCD8] md:hidden" aria-label="카테고리">
+   {categories.map((category) => (
+    <a href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`} data-category-link={category} class="category-link shrink-0 py-2 text-sm font-bold text-[#555555]">{category}</a>
+   ))}
+   <a href="/rumors/" class="shrink-0 py-2 text-sm font-bold text-[#555555]">유출 검증</a>
+  </nav>
  </div>
- 
- </div>
+</header>
 
- <nav
- class="flex items-center gap-6 overflow-x-auto border-t border-[#2A2D35]"
- aria-label="카테고리"
- >
- {categories.map((category) => (
- <a
- href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`}
- data-category-link={category}
- class="category-link shrink-0 py-2.5 text-sm font-medium tracking-[-0.01em] text-[var(--text-nav-inactive)] transition-colors hover:text-[var(--accent-primary)] dark:hover:text-[var(--accent-primary)]"
- >
- {category}
- </a>
- ))}
- {/* 메인 메뉴(카테고리)와 구분선·여백으로 분리한 서브 메뉴(기능) */} <span aria-hidden="true" class="h-4 w-px shrink-0 bg-[#2A2D35]"></span>         <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['shrink-0 py-2.5 text-sm font-medium tracking-[-0.01em] transition-colors hover:text-[var(--accent-primary)]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_var(--accent-primary)] text-[var(--text-primary)]' : 'text-[var(--text-nav-inactive)]']}>유출 검증</a>         <form action="/" method="get" class="relative ml-auto hidden shrink-0 sm:block" role="search">
- <label class="sr-only" for="site-search">기사 검색</label>
- <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input
- id="site-search"
- name="q"
- type="search"
- placeholder="검색"
- autocomplete="off"
- class="h-9 w-72 xl:w-80 rounded-[2px] border border-[#2A2D35] bg-[#0E0F12] pl-7 pr-2 text-sm font-normal tracking-[-0.01em] text-[var(--text-primary)] shadow-none outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] dark:focus:border-[var(--accent-primary)]"
- />
- </form>
- </nav>
- </div>
- </header>
-
- <main class="mx-auto w-full max-w-[1240px] px-4 lg:px-6">
+ <main class="mx-auto w-full max-w-[1180px] px-4 md:px-6">
  <slot />
  </main>
 
- <footer class="border-t-2 border-[var(--text-primary)] bg-[var(--bg-canvas)]">
- <div class="mx-auto w-full max-w-7xl px-4 py-9 sm:px-8">
+ <footer class="border-t-2 border-[#111111] bg-[#F6F6F4]">
+ <div class="mx-auto w-full max-w-[1180px] px-4 py-9 md:px-6">
  <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
  <div>
  <p class="text-2xl"><BrandLogo size={23} /></p>
@@ -176,10 +152,10 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  </p>
  </div>
  <nav class="flex flex-wrap gap-x-6 gap-y-3" aria-label="사이트 안내">
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)] dark:text-neutral-300 dark:hover:text-[var(--accent-primary)]" href="/about/">사이트 소개</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)] dark:text-neutral-300 dark:hover:text-[var(--accent-primary)]" href="/privacy/">개인정보처리방침</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)] dark:text-neutral-300 dark:hover:text-[var(--accent-primary)]" href="/terms/">이용약관</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)] dark:text-neutral-300 dark:hover:text-[var(--accent-primary)]" href="/contact/">문의하기</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/about/">사이트 소개</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/privacy/">개인정보처리방침</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/terms/">이용약관</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/contact/">문의하기</a>
  </nav>
  </div>
  <p class="mt-10 border-t border-[var(--border-hairline)] pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-[var(--text-secondary)] ">
@@ -188,11 +164,6 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  </div>
     </footer>
 
- <script>
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
-        document.documentElement.classList.toggle('dark', event.matches);
-      });
-    </script>
  <script>
 addEventListener('scroll', () => {
   const max = document.documentElement.scrollHeight - innerHeight;

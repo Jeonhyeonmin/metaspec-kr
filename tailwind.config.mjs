@@ -3,16 +3,16 @@ import typography from '@tailwindcss/typography';
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
-  darkMode: 'class',
+  darkMode: 'class', // 라이트 페이퍼 단일 모드: .dark 클래스를 붙이지 않는다
   theme: {
     extend: {
       colors: {
-        ink: '#18181B',
-        body: '#3F3F46',
-        cobalt: '#EA580C',
-        night: '#111215',
-        surface: '#181A1F',
-        skyaccent: '#FB923C',
+        ink: '#111111',
+        body: '#555555',
+        cobalt: '#FF5500',
+        night: '#111111',
+        surface: '#FFFFFF',
+        skyaccent: '#FF5500',
       },
       fontFamily: {
         sans: [
@@ -28,20 +28,20 @@ export default {
       typography: {
         DEFAULT: {
           css: {
-            '--tw-prose-body': '#3F3F46',
-            '--tw-prose-headings': '#18181B',
-            '--tw-prose-links': '#EA580C',
-            '--tw-prose-bold': '#18181B',
+            '--tw-prose-body': '#222222',
+            '--tw-prose-headings': '#111111',
+            '--tw-prose-links': '#FF5500',
+            '--tw-prose-bold': '#111111',
             '--tw-prose-counters': '#525252',
             '--tw-prose-bullets': '#737373',
-            '--tw-prose-hr': '#D4D4D4',
+            '--tw-prose-hr': '#DCDCD8',
             '--tw-prose-quotes': '#18181B',
-            '--tw-prose-quote-borders': '#EA580C',
+            '--tw-prose-quote-borders': '#FF5500',
             '--tw-prose-captions': '#525252',
             '--tw-prose-code': '#18181B',
             '--tw-prose-pre-code': '#E2E8F0',
             '--tw-prose-pre-bg': '#0F172A',
-            '--tw-prose-th-borders': '#A3A3A3',
+            '--tw-prose-th-borders': '#DCDCD8',
             '--tw-prose-td-borders': '#D4D4D4',
             '--tw-prose-invert-body': '#E5E5E5',
             '--tw-prose-invert-headings': '#FFFFFF',

@@ -18,25 +18,25 @@
   }
 
   ::selection {
-    @apply bg-cobalt text-white dark:bg-skyaccent dark:text-night;
+    background:#FF5500;color:#fff;
   }
 }
 
 @layer components {
   .badge {
-    @apply inline-flex items-center text-xs font-bold tracking-normal text-cobalt dark:text-skyaccent;
+    @apply inline-flex items-center text-[11px] font-extrabold tracking-[0.02em] text-[#FF5500];
   }
 
   .spec-badge {
-    @apply inline-flex items-center rounded-[2px] border border-orange-200 bg-orange-50 px-2 py-0.5 font-mono text-[11px] font-bold text-cobalt dark:border-orange-900 dark:bg-orange-950/40 dark:text-skyaccent;
+    @apply inline-flex items-center border border-[#DCDCD8] bg-white px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#111111];
   }
 
   .article-shell {
-    @apply mx-auto w-full max-w-[740px] py-10 sm:py-14;
+    @apply mx-auto w-full max-w-[680px] py-10 sm:py-14;
   }
 
   .article-shell > h1 {
-    @apply mt-4 text-3xl font-extrabold leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)] dark:text-white sm:text-[2.75rem] sm:leading-[1.2];
+    @apply mt-4 text-3xl font-extrabold leading-[1.2] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[2.75rem] sm:leading-[1.2];
   }
 
   .article-description {
@@ -44,19 +44,19 @@
   }
 
   .article-shell > .prose {
-    @apply mt-10 leading-[1.75];
+    @apply mt-10 text-[17px] leading-[1.78];
   }
 
   .back-link {
-    @apply mt-14 inline-flex border-t border-[var(--border-hairline)] pt-6 text-sm font-bold text-[var(--text-primary)] transition-colors hover:text-cobalt dark:hover:text-skyaccent;
+    @apply mt-14 inline-flex border-t border-[var(--border-hairline)] pt-6 text-sm font-bold text-[var(--text-primary)] transition-colors hover:text-[#FF5500];
   }
 
   .headline-link {
-    @apply transition-colors hover:text-cobalt dark:hover:text-skyaccent;
+    @apply transition-colors hover:text-[#FF5500];
   }
 
   .prose table {
-    @apply w-full rounded-[2px] border border-[var(--border-hairline)];
+    @apply w-full border border-[#DCDCD8] bg-white tabular-nums;
     border-collapse: collapse;
   }
 
@@ -68,7 +68,7 @@
   .prose blockquote {
     position: relative;
     border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-card);
+    border-radius: 0;
     background: var(--bg-subtle);
     padding: 2.25rem 1.25rem 1rem;
     font-style: normal;
@@ -100,10 +100,15 @@
   .prose blockquote p:last-of-type::after { content: none; }
 
   .prose img {
-    @apply rounded-[2px];
+    @apply rounded-none;
   }
 }
 
 ins.adsbygoogle[data-ad-status="unfilled"] {
   display: none !important;
 }
+
+  .prose h2 { border-left: 3px solid #FF5500; padding-left: .65rem; letter-spacing: -0.03em; line-height: 1.2; }
+  .prose th { background: #F0F0EC; }
+  .prose figcaption { color: #767676; font-size: .82rem; }
+  time, .tabular { font-variant-numeric: tabular-nums; }
