@@ -3,15 +3,24 @@ export const cleanGameName = (name: string) => name.replace(/\s*\([^)]*\)\s*$/, 
 export function gameSlug(name: string): string {
   const cleaned = cleanGameName(name);
   const paren = name.match(/\(([^)]*)\)\s*$/)?.[1];
-  const base = /[a-zA-Z]/.test(cleaned) && !/[가-힣]/.test(cleaned) ? cleaned : (paren ?? cleaned);
+  const base = paren && /[a-zA-Z]/.test(paren) ? paren : cleaned;
   return base.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-+|-+$/g, '') || 'game';
+}
+const GENRE_OR_DEV = /(시뮬레이션|경쟁형\s*FPS|공포\s*게임|액션\s*게임|덱빌딩|오픈월드\s*RPG|장르|스팀\s*세일|PC·콘솔|OmniBook|LarianStudios|스튜디오$|Studios?$|게임즈$|Games$)/i;
+/** 실제 단일 게임 타이틀만 허브로 만든다. 장르·플랫폼·개발사·하드웨어명은 제외한다. */
+export function gameNameOf(post: Post): string | null {
+  const name = (post.data.game ?? post.data.gameTitle ?? '').trim();
+  if (!name || GENRE_OR_DEV.test(name)) return null;
+  return name;
 }
 export interface GameHub { slug: string; name: string; posts: Post[]; approval: number | null; rumor: Post | null; spec: Post | null }
 export function buildGameHubs(posts: Post[]): GameHub[] {
   const map = new Map<string, GameHub>();
   for (const post of posts) {
-    const slug = gameSlug(post.data.gameTitle);
-    if (!map.has(slug)) map.set(slug, { slug, name: cleanGameName(post.data.gameTitle), posts: [], approval: null, rumor: null, spec: null });
+    const gameName = gameNameOf(post);
+    if (!gameName) continue;
+    const slug = gameSlug(gameName);
+    if (!map.has(slug)) map.set(slug, { slug, name: cleanGameName(gameName), posts: [], approval: null, rumor: null, spec: null });
     const hub = map.get(slug)!;
     hub.posts.push(post);
     const score = Number.parseFloat(post.data.specScore?.match(/(\d+(?:\.\d+)?)/)?.[1] ?? '');

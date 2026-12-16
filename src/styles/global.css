@@ -112,3 +112,5 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
   .prose th { background: #F0F0EC; }
   .prose figcaption { color: #767676; font-size: .82rem; }
   time, .tabular { font-variant-numeric: tabular-nums; }
+
+.no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}

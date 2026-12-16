@@ -1,10 +1,32 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function chartHtml(raw) {
+  let d; try { d = JSON.parse(raw); } catch { return ''; }
+  const items = Array.isArray(d.items) ? d.items : [];
+  let body = '';
+  if (d.type === 'ratio') {
+    const total = items.reduce((a, i) => a + Number(i.value || 0), 0) || 1;
+    const colors = ['#FF5500', '#222222', '#767676', '#DCDCD8'];
+    body = `<div style="display:flex;height:16px;width:100%">${items.map((i, x) => `<div style="width:${Number(i.value||0)/total*100}%;background:${i.highlight ? '#FF5500' : colors[x % colors.length]}"></div>`).join('')}</div>`
+      + `<ul style="display:flex;flex-wrap:wrap;gap:16px;list-style:none;margin:10px 0 0;padding:0">${items.map((i) => `<li style="font-size:13px"><strong>${esc(i.label)}</strong> <span style="font-variant-numeric:tabular-nums">${esc(i.value)}${esc(d.unit ?? '')}</span></li>`).join('')}</ul>`;
+  } else if (d.type === 'milestone') {
+    body = `<ol style="list-style:none;margin:0;padding:0;border-left:1px solid #DCDCD8">${items.map((i) => `<li style="position:relative;padding:0 0 14px 20px"><span style="position:absolute;left:-5px;top:5px;width:9px;height:9px;background:#FF5500"></span><strong style="font-variant-numeric:tabular-nums">${esc(i.date ?? i.value ?? '')}</strong> <span>${esc(i.label)}</span></li>`).join('')}</ol>`;
+  } else {
+    const max = Math.max(...items.map((i) => Number(i.value || 0)), 1);
+    body = items.map((i) => `<div style="display:grid;grid-template-columns:minmax(120px,1fr) 2fr 72px;gap:12px;align-items:center;margin:10px 0"><span style="font-size:13px;font-weight:700">${esc(i.label)}</span><span style="height:14px;background:#E5E5E0;display:block"><span style="display:block;height:100%;width:${Number(i.value||0)/max*100}%;background:${i.highlight ? '#FF5500' : '#222222'}"></span></span><strong style="text-align:right;font-variant-numeric:tabular-nums">${esc(i.value)}${esc(d.unit ?? '')}</strong></div>`).join('');
+  }
+  return `<figure class="chart-card" style="background:#FFFFFF;border:1px solid #DCDCD8;padding:20px;margin:24px 0;border-radius:0">${d.title ? `<figcaption style="font-weight:800;letter-spacing:-0.02em;margin-bottom:12px">${esc(d.title)}</figcaption>` : ''}${body}${d.source ? `<p style="font-size:12px;color:#767676;margin:12px 0 0">${esc(d.source)}</p>` : ''}</figure>`;
+}
+const chartPlugin = { name: 'metaspec-chart', code(node, ctx) { if (node.lang === 'chart') ctx.replaceNode(node, { raw: chartHtml(node.value), mdxExpressions: false }); } };
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://metaspecdaily.com',
-  redirects: { '/posts/news-00f47ef0340497ee': '/posts/counter-strike-2-pgl-singapore-major-final/', '/posts/news-10bf825943c4c35d': '/posts/hp-omnibook-ultra-16-rtx-spark-laptop-review/', '/posts/news-23778f5bae63fc6e': '/posts/cd-projekt-ai-tools-human-developers-witcher/', '/posts/news-59a0f0f2c59e29f4': '/posts/half-life-3-missing-game-awards-again/', '/posts/news-6425b25f87272e39': '/posts/bioshock-remake-ken-levine-feedback/', '/posts/news-7eb94153072f271f': '/posts/queens-domain-devs-legend-of-melda-free-game/', '/posts/news-e37e3cdcc769a786': '/posts/injustice-3-official-reveal-trailer/', '/posts/news-e917de7de6664dbe': '/posts/mandrake-river-objects-overfishing-life-sim/', '/posts/review-2288340': '/posts/ace-combat-8-wings-of-theve-review/', '/posts/review-3384600': '/posts/professor-layton-new-world-of-steam-review/', '/posts/review-4150720': '/posts/pukey-goddess-shot-trick-review/', '/posts/review-4530370': '/posts/football-manager-27-review/', '/posts/review-5099290': '/posts/dub-night-live-review/', '/posts/pc-action-optimization-spec-2026': '/posts/pc-action-optimization-spec-guide/' },
+  markdown: { processor: satteri({ mdastPlugins: [chartPlugin] }) },
+  redirects: { '/posts/news-00f47ef0340497ee': '/posts/counter-strike-2-pgl-singapore-major-final/', '/posts/news-10bf825943c4c35d': '/posts/hp-omnibook-ultra-16-rtx-spark-laptop-review/', '/posts/news-23778f5bae63fc6e': '/posts/cd-projekt-ai-tools-human-developers-witcher/', '/posts/news-59a0f0f2c59e29f4': '/posts/half-life-3-missing-game-awards-again/', '/posts/news-6425b25f87272e39': '/posts/bioshock-remake-ken-levine-feedback/', '/posts/news-7eb94153072f271f': '/posts/queens-domain-devs-legend-of-melda-free-game/', '/posts/news-e37e3cdcc769a786': '/posts/injustice-3-official-reveal-trailer/', '/posts/news-e917de7de6664dbe': '/posts/mandrake-river-objects-overfishing-life-sim/', '/posts/review-2288340': '/posts/ace-combat-8-wings-of-theve-review/', '/posts/review-3384600': '/posts/professor-layton-new-world-of-steam-review/', '/posts/review-4150720': '/posts/pukey-goddess-shot-trick-review/', '/posts/review-4530370': '/posts/football-manager-27-review/', '/posts/review-5099290': '/posts/dub-night-live-review/', '/posts/pc-action-optimization-spec-2026': '/posts/pc-action-optimization-spec-guide/', '/posts/larian-divinity-gameplay-april-2027': '/posts/larian-divinity-gameplay-pax-east-2027/' },
   integrations: [sitemap({ filter: (page) => page.indexOf("/admin/") === -1 && !/\/genre\/.+/.test(new URL(page).pathname) })],
 });

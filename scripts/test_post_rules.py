@@ -20,7 +20,7 @@ def images(count, hosts=("cdn.example.com", "media.example.org")):
     return "\n\n".join(out), {f"https://{hosts[i % len(hosts)]}/img{i}.jpg" for i in range(count)}
 
 
-def news_body(prose_target=620):
+def news_body(prose_target=1950):
     sentence = "개발사는 출시 일정을 공식 채널에 공지했고 플랫폼별 가격도 함께 공개했다. "
     prose = sentence * (prose_target // len(sentence) + 1)
     imgs, urls = images(4)

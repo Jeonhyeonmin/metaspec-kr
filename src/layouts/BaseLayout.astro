@@ -127,7 +127,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
     <a href="/calendar/" class="py-2 text-[15px] font-bold text-[#555555] hover:text-[#FF5500]">출시 캘린더</a>
    </nav>
    <div class="flex shrink-0 items-center gap-2">
-    <button type="button" id="bookmark-open" class="relative border border-[#DCDCD8] bg-white px-2.5 py-1.5 text-sm font-bold text-[#111111] hover:border-[#FF5500]">관심 게임 <span id="bookmark-count" class="tabular-nums text-[#FF5500]">0</span></button>
+    <button type="button" id="bookmark-open" class="relative hidden border md:block border-[#DCDCD8] bg-white px-2.5 py-1.5 text-sm font-bold text-[#111111] hover:border-[#FF5500]">관심 게임 <span id="bookmark-count" class="tabular-nums text-[#FF5500]">0</span></button>
     <form action="/" method="get" class="relative hidden md:block" role="search">
      <label class="sr-only" for="site-search">기사 검색</label>
      <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#767676]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
@@ -140,7 +140,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
   <div id="mobile-search-bar" class="hidden border-b border-[#DCDCD8] bg-white px-4 py-2.5 md:hidden">
    <form action="/" method="get" role="search"><input id="mobile-search" name="q" type="search" placeholder="제목·게임명 검색" autocomplete="off" class="h-9 w-full border border-[#DCDCD8] bg-white px-3 text-sm text-[#111111] outline-none focus:border-[#111111]" /></form>
   </div>
-  <nav class="flex h-10 items-center gap-6 overflow-x-auto whitespace-nowrap border-b border-[#DCDCD8] lg:hidden" aria-label="카테고리">
+  <nav class="no-scrollbar flex h-10 items-center gap-6 overflow-x-auto whitespace-nowrap border-b border-[#DCDCD8] lg:hidden" aria-label="카테고리">
    {categories.map((category) => (
     <a href={category === '전체' ? '/' : `/?category=${encodeURIComponent(category)}`} data-category-link={category} class="category-link shrink-0 py-2 text-sm font-bold text-[#555555]">{category}</a>
    ))}

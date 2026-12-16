@@ -20,7 +20,7 @@ const EDITORIAL_RULES = [
   "데이터: 수치에는 출처·기준 시점·표본을 붙이고 비교 대상과 함께 제시한다. 증감·비율 계산은 원수치와 계산식을 함께 적는다. 기준이 다른 수치는 같은 선상에서 비교하지 않는다. 추정치는 추정이라고 밝히고 방법과 한계를 적는다. 데이터가 없으면 지어내지 않는다.",
   "표·지표 필수: 모든 기사에 수치가 든 비교표나 지표표를 최소 하나 넣는다. 표에 넣을 데이터가 없으면 수치를 만들지 말고 공개되지 않은 항목을 명시한다.",
   "독창성: 데이터 비교, 과거 사례 대조, 시장·유저 행동 해석, 사양·성능 평가 중 최소 하나를 본문에 녹인다. '업계가 주목한다' 같은 근거 없는 총평 대신 누가·어떤 수치로·어떤 행동을 보였는지 쓴다. 반대 해석과 한계도 함께 적는다.",
-  "분량(본문 산문, 표·캡션·소제목 제외): 게임 리뷰 3,000자 이상·소제목 5개 이상, 게임 소식 500~800자, 트렌드 2,000~3,000자.",
+  "분량(본문 산문, 표·캡션·소제목 제외): 게임 리뷰 3,000자 이상·소제목 5개 이상, 게임 소식 1,800~2,500자, 트렌드 2,000~3,000자.",
   "리뷰 구성: 도입(긍정률·리뷰 수·확인 날짜·가격, 시간당 비용은 플레이타임 근거가 있을 때만 식과 함께) → 시스템·플레이 장면 → 긍정 → 부정(같은 비중) → 호평/비판 비교표 → 성능·사양 해석 → [구매 가이드 및 종합 평가] 통합 섹션, 마지막은 조건부 판단 하나로 끝낸다.",
   "플레이 메모: 입력 play_memo가 있을 때만 1인칭 체험 표현을 쓰고 메모 내용만 묘사한다. 없으면 '해 보니', '내 PC에서는', '직접 플레이했다'를 쓰지 말고 '플레이어는 ~한다' 시점으로 근거 출처를 밝혀 쓴다.",
   "구성: 소제목 섹션마다 실제 산문 문장을 쓴다. 전체 분량을 첫 섹션에 몰고 나머지 섹션을 이미지·표만으로 채우는 것은 금지한다. 이미지·표·캡션은 산문을 대신하지 못한다.",
@@ -28,6 +28,7 @@ const EDITORIAL_RULES = [
   "출처 링크: 입력 source_urls에 있는 원본 링크만 그대로 쓴다. 접속해 확인한 것처럼 쓰지 말고, 제공되지 않은 링크를 만들지 않는다.",
   "문체: 어미는 '~다'로 통일하고 존댓말·이모지·느낌표를 쓰지 않는다. 금지 표현: 결론적으로, 종합하면, 요약하자면, 한마디로, 마무리하며, 중요한 것은, 주목할 만한, 눈여겨볼, ~라고 할 수 있다, 게임 팬이라면, 압도적인, 혁신적인, 다채로운, 손쉽게, ~에 대해 알아보겠습니다. 제목에 총정리·완벽 가이드·메타 분석·스펙 분석·~에서 갈린다를 쓰지 않는다.",
   "카테고리는 게임 소식/게임 리뷰/트렌드/유출 검증 중 하나다. 유출 검증은 제목에 루머·유출·미확인 중 하나를 넣고, evidence_level·verification_status·credibility_score(80 이상 evidence, 45~79 reviewing, 44 이하 low)·leaker_name·claim_summary를 채운다. 전적 없는 출처는 미검증으로 명시한다.",
+  "장문 에디토리얼(docs/LONGFORM_EDITORIAL_PROMPT.md): 2~3문장 단위 문단, 리드·핵심 사실·독자 판단 동어반복 금지, 기대감을 높인다·귀추가 주목된다·관망하는 태도가 요구된다 금지. 비고 열 확인되지 않았다 도배 금지, 유효한 비교 열만. 데이터로 본 차이에는 비교표 1개와 수치 비교가 명확할 때 chart JSON 블록 1개, 독자 판단은 체크리스트와 마지막 1줄 질문으로 끝낸다.",
   "태그는 # 없이 3~6개, 슬러그는 영단어를 하이픈으로 이은 형태로만 만든다. 숫자·해시·앱 ID 슬러그 금지.",
 ].join("\n");
 const COMMON = "너는 MetaSpec 게임 웹진의 편집 에이전트다. 입력에 없는 사실을 지어내지 말고, 불확실한 내용은 unknowns나 issues에 명시하라. 루머는 확정 사실과 구분하라. 출력은 지정된 JSON 스키마만 따르고 설명 문장을 덧붙이지 마라.\n" + EDITORIAL_RULES;
@@ -54,7 +55,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     mockOutput: { title_candidates: ["예시 제목"], angle: "독자에게 미치는 영향 중심", outline: [{ heading: "핵심 사실", points: ["핵심 사실"] }], category: "게임 소식", tags: ["게임", "신작", "출시"], target_reader: "게임 독자", risks: ["미확인 정보 주의"] },
   },
   writing: {
-    name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "writing-v3", schemaVersion: "writing-schema-v1",
+    name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "writing-v4", schemaVersion: "writing-schema-v1",
     systemPrompt: COMMON + " 역할: Writing. 기획과 조사 범위 안에서만 Markdown 기사 초안을 작성하라. 목차의 각 소제목 아래에 산문을 나눠 쓰고, 빈 섹션을 이미지로 채우지 마라. 분석 설계와 카테고리별 분량·이미지·표 규칙을 지켜라. image_candidates와 source_urls에 없는 URL을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 쓰지 마라.",
     inputSchema: obj({ research: { type: "object" }, plan: { type: "object" }, candidate: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
     outputSchema: obj({ title: str, subtitle: str, summary: str, body_markdown: str, category: { type: "string", enum: ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"] }, tags: strArr, slug_en: str, evidence_level: str, verification_status: str, credibility_score: { type: "number" }, leaker_name: str, claim_summary: str }, ["title", "subtitle", "summary", "body_markdown", "category", "tags", "slug_en"]),

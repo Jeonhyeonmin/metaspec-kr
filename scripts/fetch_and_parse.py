@@ -70,6 +70,10 @@ USER_AGENT = "MetaSpecBot/1.0 (+https://metaspecdaily.com)"
 Category = Literal["게임 소식", "게임 리뷰", "트렌드", "유출 검증"]
 
 
+class Metric(BaseModel):
+    label: str = Field(description="핵심 지표 이름")
+    value: str = Field(description="핵심 지표 값 (날짜·수치·짧은 상태)")
+
 class SpecMetrics(BaseModel):
     """리뷰 기사 정량 스펙 지표."""
 
@@ -113,6 +117,8 @@ class Article(BaseModel):
     description: str = Field(description="프론트매터 필수, 공백 포함 110~130자, 핵심 수치와 결론을 담은 완결된 한두 문장")
     category: Category = Field(description="기사 카테고리")
     game_title: str = Field(description="기사의 대상 게임명 또는 주제")
+    game: str = Field(default="", description="단일 게임 공식 타이틀만. 장르명·개발사명 금지, 특정 게임이 아니면 빈 문자열")
+    metrics: list[Metric] = Field(default_factory=list, description="기사를 관통하는 핵심 지표 3~4개")
     spec_score: Optional[str] = Field(
         default=None,
         description="예: 긍정률 91%. 근거가 없으면 null",
@@ -585,6 +591,7 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
                     response_mime_type="application/json",
                     response_schema=Article,
                     temperature=0.4,
+                    max_output_tokens=8192,
                 ),
             )
             break
@@ -650,6 +657,13 @@ def write_article(
         f"status: {yaml_string(status)}",
         f"gameTitle: {yaml_string(article.game_title.strip())}",
     ]
+    if article.game.strip():
+        lines.append(f"game: {yaml_string(article.game.strip())}")
+    if article.metrics:
+        lines.append("metrics:")
+        for m in article.metrics[:4]:
+            lines.append(f"  - label: {yaml_string(m.label.strip())}")
+            lines.append(f"    value: {yaml_string(m.value.strip())}")
     if article.spec_score:
         lines.append(f"specScore: {yaml_string(article.spec_score.strip())}")
     if app_id is not None:
@@ -705,7 +719,7 @@ ANALYSIS_DESIGN = """
 2. 왜 이슈인지: 한국 독자에게 어떤 판단(구매·플레이·관망)이 달라지는지 한 문단으로 설명한다. 원문에 없는 맥락을 사실처럼 쓰지 않는다.
 3. 교차 출처: 제공된 출처가 둘 이상이면 서로 다른 경로로 확인된 내용과 한쪽만 주장하는 내용을 나눠 쓴다. 같은 원문을 인용한 매체가 여럿이어도 독립 출처는 하나로 센다.
 4. 데이터 비교: 비교할 수치가 있으면 표로 만들고, 증감·비율을 계산할 때는 원수치와 계산식을 함께 적는다. 기준(시점·표본·지역)이 다른 수치는 같은 선상에서 비교하지 않는다.
-5. 표·지표 필수: 모든 기사에 수치가 든 비교표나 지표표를 최소 하나 넣는다. 표에 넣을 데이터가 원자료에 없으면 수치를 지어내지 말고, 무엇이 공개되지 않았는지 표나 본문에 '확인되지 않았다'로 적는다.
+5. 표·지표 필수: 모든 기사에 수치가 든 비교표나 지표표를 최소 하나 넣는다. 값이 없는 비고 열이나 '확인되지 않았다'가 반복되는 열은 만들지 말고, 유효한 비교 열만 구성한다. 데이터가 없으면 수치를 지어내지 않는다.
 6. 번역 복사 금지: 원문 문장 순서와 구조를 따라가지 않는다. 사실만 가져와 메타스펙 구성(핵심 사실 → 왜 이슈인지 → 데이터 비교 → 독자 판단)으로 새로 쓴다. 직접 인용은 한 문장 이내로 제한한다.
 7. 데이터가 없으면 지어내지 않기: 판매량·동시 접속자·프레임·플레이타임 같은 수치가 원자료에 없으면 추정치를 확정 수치처럼 쓰지 않는다. 추정할 근거가 있으면 추정이라고 밝히고 방법과 한계를 적는다.
 """.strip()
@@ -733,6 +747,7 @@ def common_rules() -> str:
             "더 엄격한 규칙은 엄격한 쪽을 따른다. RUMOR_PROMPT.md는 카테고리가 "
             "'유출 검증'일 때만 적용한다. 문서 안의 출력 형식 예시보다 이 "
             "프롬프트의 JSON 스키마 지시가 우선한다.",
+            "===== docs/LONGFORM_EDITORIAL_PROMPT.md (장문 에디토리얼 System Prompt) =====\n" + load_editorial_doc("LONGFORM_EDITORIAL_PROMPT.md"),
             "===== docs/EDITORIAL_GUIDELINES.md =====\n" + load_editorial_doc("EDITORIAL_GUIDELINES.md"),
             "===== docs/WRITING_PROMPT.md =====\n" + load_editorial_doc("WRITING_PROMPT.md"),
             "===== docs/RUMOR_PROMPT.md =====\n" + load_editorial_doc("RUMOR_PROMPT.md"),
@@ -750,7 +765,7 @@ def _common_rules() -> str:
 - 제공된 원자료에 없는 출시일, 가격, 수치, 인용을 지어내지 않는다.
 - 원자료가 부족한 항목은 단정하지 말고 확인할 수 없다고 밝힌다.
 - 리뷰는 디스이즈게임식 장문으로 쓴다: 본문 산문 3,000자 이상(표·캡션·소제목 제외), 소제목 5개 이상, 본문 이미지 7장 이상(캡션·출처), 도입-시스템·플레이 장면-긍정-부정-성능·사양-[구매 가이드 및 종합 평가] 순서.
-- 게임 소식은 본문 산문 500~800자, 트렌드는 2,000~3,000자, 나머지 카테고리도 본문 이미지 4장 이상이다. 분량은 표·캡션으로 채우지 않는다.
+- 게임 소식은 본문 산문 1,800~2,500자, 트렌드는 2,000~3,000자, 나머지 카테고리도 본문 이미지 4장 이상이다. 분량은 표·캡션으로 채우지 않는다.
 - 이 자동 생성에는 에디터 플레이 메모가 없다. 1인칭 체험 표현("해 보니", "내 PC에서는", "직접 플레이했다")을 쓰지 않는다. 제공된 스팀 리뷰·영상·커뮤니티·공식 설명을 근거로 "플레이어는 ~한 상황을 겪는다", "유저들은 ~한 장면을 가장 자주 언급한다"는 시점으로 쓰고, 근거 출처를 본문에 밝힌다.
 - 플레이하지 않은 게임을 플레이한 것처럼 쓰지 않는다. 유저 리뷰 내용과 공식 설명이 어긋나면 어긋난 그대로 쓴다.
 - 확인되지 않은 미션·보스·무기 명칭, 조작 키, 프레임 수치, 버그를 창작하지 않는다. 장면 묘사는 상황-대응-체감 3단으로 쓴다.
@@ -1028,7 +1043,7 @@ spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, �
 game_title_en은 "{probe.game_title_en}"으로 지정하라.
 - slug_en에는 기사 내용을 설명하는 영단어를 하이픈으로 이은 URL 슬러그를 쓴다. 숫자만으로 된 슬러그, 해시 슬러그, 앱 ID 슬러그는 금지한다.
 - 출처 링크는 아래 허용 목록의 URL만 그대로 쓴다. 허용 목록에 없는 링크를 만들지 않는다. 허용 출처가 둘 이상이면 본문에서 둘 이상을 인용해 교차 확인 결과를 나눠 쓴다.
-- 본문 구성: 핵심 사실 → 왜 이슈인지 → 데이터 비교 표 → 게이머가 확인할 판단. 게임 소식 분량(산문 500~800자)을 지킨다.
+- 본문 구성: 핵심 사실 → 왜 이슈인지 → 데이터 비교 표 → 게이머가 확인할 판단. 게임 소식 분량(산문 1,800~2,500자)을 지킨다.
 spec_metrics는 null로 둬라.
 
 [허용 출처 링크]

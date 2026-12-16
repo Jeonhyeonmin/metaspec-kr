@@ -13,6 +13,8 @@ const posts = defineCollection({
     // AI 초안은 pending_review로 저장되며 사이트에 노출되지 않는다.
     status: z.enum(['pending_review', 'published']).default('published'),
     gameTitle: z.string(),
+    game: z.string().optional(),
+    metrics: z.array(z.object({ label: z.string(), value: z.string() })).max(4).optional(),
     specScore: z.string().optional(),
     tags: z.array(z.string()),
     appId: z.number().optional(),
