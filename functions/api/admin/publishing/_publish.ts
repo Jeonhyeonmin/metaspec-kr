@@ -23,7 +23,7 @@ export function buildMarkdown(article: any, contentHash: string, publishedAt = n
   const lines = [
     "---",
     "title: " + yamlString(article.title),
-    "pubDate: " + publishedAt.toISOString().slice(0, 10),
+    "pubDate: " + publishedAt.toISOString(),
     "description: " + yamlString(article.summary || article.subtitle || article.title),
     "category: " + yamlString(mapCategory(article.category)),
     "status: \"published\"",

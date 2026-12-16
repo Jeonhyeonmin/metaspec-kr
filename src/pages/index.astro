@@ -1,5 +1,5 @@
 ---
-import { type CollectionEntry } from 'astro:content'; import { getPublishedPosts } from '../utils/posts';
+import { type CollectionEntry } from 'astro:content'; import { getPublishedPosts, postThumbnail } from '../utils/posts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const posts = (await getPublishedPosts()).sort(
@@ -8,17 +8,12 @@ const posts = (await getPublishedPosts()).sort(
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })
     .format(date).replaceAll('-', '.');
+// 썸네일은 본문 맨 첫 이미지로 보장한다 (없으면 표지 → Steam 헤더 순).
 const steamImages = (post: CollectionEntry<'posts'>) => {
-  const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
-  if (post.data.coverImage) {
-    const hero = post.data.coverImage.replace('library_hero.jpg', 'header.jpg');
-    return { hero, header: hero.replace('header.jpg', 'capsule_616x353.jpg') };
-  }
-  if (appId) {
-    const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}`;
-    return { hero: `${base}/header.jpg`, header: `${base}/capsule_616x353.jpg` };
-  }
-  return null;
+  const hero = postThumbnail(post);
+  if (!hero) return null;
+  const header = hero.includes('header.jpg') ? hero.replace('header.jpg', 'capsule_616x353.jpg') : hero;
+  return { hero, header: header === hero ? undefined : header };
 };
 const withImage = posts.filter((post) => steamImages(post));
 const feature =

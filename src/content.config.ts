@@ -19,6 +19,8 @@ const posts = defineCollection({
     coverImage: z.string().optional(),
     imageCredit: z.string().optional(),
     updatedDate: z.coerce.date().optional(),
+    editorialArticleId: z.number().optional(),
+    editorialContentHash: z.string().optional(),
     steamDeckStatus: z.string().optional(),
     refundWindowStatus: z.string().optional(),
     steamDeckNote: z.string().optional(),

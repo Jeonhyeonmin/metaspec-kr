@@ -1,5 +1,5 @@
 ---
-import { render, type CollectionEntry } from 'astro:content'; import { getPublishedPosts } from '../../utils/posts';
+import { render, type CollectionEntry } from 'astro:content'; import { getPublishedPosts, postThumbnail } from '../../utils/posts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ShareBar from '../../components/ShareBar.astro';
 import CommentsBoard from '../../components/CommentsBoard.astro';
@@ -36,11 +36,7 @@ const formattedDate = new Intl.DateTimeFormat('ko-KR', {
 const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 600));
 
 const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
-const heroImage =
- post.data.coverImage?.replace('library_hero.jpg', 'header.jpg') ??
- (appId
- ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
- : null);
+const heroImage = postThumbnail(post);
 const heroFallback = appId
  ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
  : heroImage?.replace('library_hero.jpg', 'capsule_616x353.jpg').replace('header.jpg', 'capsule_616x353.jpg');
@@ -134,16 +130,7 @@ const relatedPosts = allPosts
  .slice(0, 3)
  .map(({ post: candidate }) => candidate);
 
-const relatedImage = (candidate: CollectionEntry<'posts'>) => {
- const candidateAppId =
- candidate.data.appId ?? Number(candidate.id.match(/^review-(\d+)$/)?.[1]);
- return (
- candidate.data.coverImage?.replace('library_hero.jpg', 'header.jpg') ??
- (candidateAppId
- ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${candidateAppId}/header.jpg`
- : null)
- );
-};
+const relatedImage = (candidate: CollectionEntry<'posts'>) => postThumbnail(candidate);
 
 const metrics = post.data.specMetrics;
 const showBenchmark = post.data.category === '게임 리뷰' && Boolean(post.data.appId);
