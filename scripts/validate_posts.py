@@ -44,6 +44,9 @@ for posts, expected_status in groups:
             print(f"{path}: status={status_value} (기대값 {expected_status})")
             failed.append(str(path))
             continue
+        desc = frontmatter_value(text, "description")
+        if desc and len(desc) > 135:
+            print(f"{path}: 경고 description {len(desc)}자 (135자 초과, 기준 110~130자)")
         for field in ("title", "pubDate", "description", "category"):
             if not frontmatter_value(text, field):
                 print(f"{path}: 필수 필드 없음 {field}")

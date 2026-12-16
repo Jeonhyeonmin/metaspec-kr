@@ -32,7 +32,7 @@ a{color:inherit}
 .list-item a{font-weight:600;text-decoration:none}
 .list-item a:hover{color:var(--accent)}
 .meta{color:var(--text-muted);font-size:12px;margin-top:3px}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--bg-tertiary);color:var(--text-secondary);font-size:11px;font-weight:700}
+.badge{display:inline-block;padding:2px 8px;border-radius:2px;background:var(--bg-tertiary);color:var(--text-secondary);font-size:11px;font-weight:700}
 .badge.accent{background:var(--accent-soft);color:var(--accent)}
 .badge.good{background:rgba(22,163,74,.16);color:#4ade80}
 .badge.warn{background:rgba(234,179,8,.16);color:#facc15}
@@ -60,7 +60,7 @@ a{color:inherit}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--bg-tertiary);border:1px solid var(--border-strong);color:var(--text);padding:11px 18px;border-radius:var(--radius);font-size:14px;z-index:60;box-shadow:var(--shadow-lg)}
 .check{display:flex;gap:9px;align-items:flex-start;padding:8px 0;font-size:14px}
 .prose{line-height:1.75;font-size:15px;white-space:pre-wrap;word-break:break-word}
-.scorebar{height:8px;background:var(--bg-tertiary);border-radius:999px;overflow:hidden}
+.scorebar{height:8px;background:var(--bg-tertiary);border-radius:2px;overflow:hidden}
 .scorebar i{display:block;height:100%;background:var(--accent)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border);vertical-align:top}

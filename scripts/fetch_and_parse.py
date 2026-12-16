@@ -109,8 +109,8 @@ def unique_english_slug(base, fallback="game-news-update"):
 class Article(BaseModel):
     """Gemini가 반환해야 하는 기사 구조."""
 
-    title: str = Field(description="한국어 기사 제목")
-    description: str = Field(description="검색 결과와 카드에 표시할 1~2문장 요약")
+    title: str = Field(description="개발사+게임명+핵심 발표 유지, 수치·규모 또는 대비·인용구 훅 결합, 공백 포함 35~48자 한국어 제목")
+    description: str = Field(description="프론트매터 필수, 공백 포함 110~130자, 핵심 수치와 결론을 담은 완결된 한두 문장")
     category: Category = Field(description="기사 카테고리")
     game_title: str = Field(description="기사의 대상 게임명 또는 주제")
     spec_score: Optional[str] = Field(

@@ -120,7 +120,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
 <body>
  <header class="bg-[#141413] text-[#F3F3F1]" style="--text-primary:#F3F3F1; --text-secondary:#A1A1AA; --text-nav-inactive:#C9C9CE; --border-hairline:#2A2D35">
  <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
- <div class="flex items-end justify-between gap-3 pb-4 pt-5 sm:gap-6 sm:pt-7">
+ <div class="flex items-end justify-between gap-3 pb-3 pt-4 sm:gap-6 sm:pt-5">
  <div>
  
  <a
@@ -146,15 +146,15 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  {category}
  </a>
  ))}
- {/* 메인 메뉴(카테고리)와 구분선·여백으로 분리한 서브 메뉴(기능) */} <span aria-hidden="true" class="h-4 w-px shrink-0 bg-[#2A2D35]"></span>         <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['shrink-0 py-2.5 text-sm font-medium tracking-[-0.01em] transition-colors hover:text-[var(--accent-primary)]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_var(--accent-primary)] text-[var(--text-primary)]' : 'text-[var(--text-nav-inactive)]']}>유출 검증</a>         <form action="/" method="get" class="ml-auto hidden shrink-0 sm:block" role="search">
+ {/* 메인 메뉴(카테고리)와 구분선·여백으로 분리한 서브 메뉴(기능) */} <span aria-hidden="true" class="h-4 w-px shrink-0 bg-[#2A2D35]"></span>         <a href="/rumors/" aria-current={Astro.url.pathname.startsWith('/rumors') ? 'page' : undefined} class:list={['shrink-0 py-2.5 text-sm font-medium tracking-[-0.01em] transition-colors hover:text-[var(--accent-primary)]', Astro.url.pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_var(--accent-primary)] text-[var(--text-primary)]' : 'text-[var(--text-nav-inactive)]']}>유출 검증</a>         <form action="/" method="get" class="relative ml-auto hidden shrink-0 sm:block" role="search">
  <label class="sr-only" for="site-search">기사 검색</label>
- <input
+ <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input
  id="site-search"
  name="q"
  type="search"
  placeholder="검색"
  autocomplete="off"
- class="h-9 w-36 rounded-[2px] border-0 border-b border-[var(--text-primary)] bg-transparent px-1 text-sm font-normal tracking-[-0.01em] text-[var(--text-primary)] shadow-none outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] dark:focus:border-[var(--accent-primary)]"
+ class="h-8 w-36 rounded-[2px] border border-[#2A2D35] bg-[#0E0F12] pl-7 pr-2 text-sm font-normal tracking-[-0.01em] text-[var(--text-primary)] shadow-none outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] dark:focus:border-[var(--accent-primary)]"
  />
  </form>
  </nav>
@@ -166,10 +166,10 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  </main>
 
  <footer class="border-t-2 border-[var(--text-primary)] bg-[var(--bg-canvas)]">
- <div class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-8">
+ <div class="mx-auto w-full max-w-7xl px-4 py-9 sm:px-8">
  <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
  <div>
- <p class="text-3xl"><BrandLogo size={32} /></p>
+ <p class="text-2xl"><BrandLogo size={23} /></p>
  <p class="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)] ">
  PC, 콘솔, 인디 전 장르 게임 트렌드와 실제 유저 데이터, 시스템 사양을
  숫자로 분석하는 웹진입니다.

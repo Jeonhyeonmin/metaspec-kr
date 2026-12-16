@@ -374,8 +374,19 @@ def validate_article(
         result.warnings.append("원자료 링크 목록이 없어 지어낸 출처 링크 검사를 건너뛰었습니다.")
 
     # --- 메타·태그 ---
-    if description and not (30 <= len(description) <= 160):
-        result.warnings.append(f"메타 설명이 {len(description)}자입니다(기준 80자 안팎).")
+    if not (35 <= len(title) <= 48):
+        v.append(Violation("title_length", f"제목이 {len(title)}자로 기준 35~48자를 벗어납니다. 개발사+게임명+핵심 발표에 수치·규모 또는 대비·인용구 훅을 결합하세요."))
+    if not description:
+        v.append(Violation("description_missing", "description 프론트매터가 없습니다. 110~130자 완결 문장으로 필수 생성하세요.", "block"))
+    elif len(description) > 135:
+        v.append(Violation("description_too_long", f"description이 {len(description)}자로 135자를 초과합니다(기준 110~130자)."))
+    elif not (110 <= len(description) <= 130):
+        result.warnings.append(f"description이 {len(description)}자입니다(기준 110~130자).")
+    reader = re.search(r"^#{1,6}\s*독자 판단\s*$(.*?)(?=^#{1,6}\s|\Z)", body, re.MULTILINE|re.DOTALL)
+    if reader:
+        lines=[l.strip() for l in reader.group(1).splitlines() if l.strip() and not l.strip().startswith(("![","|","*이미지"))]
+        if not lines or not lines[-1].endswith("?"):
+            v.append(Violation("reader_question", "'독자 판단' 마지막 줄에 핵심 쟁점을 짚는 구체적인 1줄 질문이 없습니다."))
     if tags is not None and not (3 <= len(tags) <= 6):
         v.append(Violation("tags", f"태그가 {len(tags)}개로 기준 3~6개를 벗어납니다."))
 

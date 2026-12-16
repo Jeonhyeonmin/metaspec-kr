@@ -36,7 +36,7 @@ class PostRulesTest(unittest.TestCase):
     def test_valid_news_passes(self):
         body, urls = news_body()
         result = validate_article(
-            category="게임 소식", title="신작 출시 일정과 가격 공개", body=body,
+            category="게임 소식", title="라리안 디비니티, 90분 무편집 게임플레이 첫 공개 일정이 확정됐다", body=body, description="라리안은 디비니티의 90분 무편집 게임플레이를 처음 공개하며 전작과의 규모 차이를 수치로 제시했다. 출시일과 사양은 아직 확정되지 않아 이번 공개 범위가 구매 판단의 핵심 기준이다.",
             tags=["신작", "출시", "가격"], allowed_image_urls=urls,
             allowed_source_urls={"https://example.com/news", "https://example.org/report"},
         )
@@ -116,7 +116,7 @@ class EmptySectionTest(unittest.TestCase):
     def test_image_only_sections_and_avatar_blocked(self):
         body, urls = news_body()
         body += "\n## 왜 이슈인가\n\n![Dom Peppiatt avatar](https://cdn.example.com/portrait.jpg)\n*Dom Peppiatt avatar. 이미지 출처: Eurogamer*\n"
-        result = validate_article(category="게임 소식", title="신작 출시 일정과 가격 공개", body=body, tags=["신작", "출시", "가격"])
+        result = validate_article(category="게임 소식", title="라리안 디비니티, 90분 무편집 게임플레이 첫 공개 일정이 확정됐다", body=body, description="라리안은 디비니티의 90분 무편집 게임플레이를 처음 공개하며 전작과의 규모 차이를 수치로 제시했다. 출시일과 사양은 아직 확정되지 않아 이번 공개 범위가 구매 판단의 핵심 기준이다.", tags=["신작", "출시", "가격"])
         codes = {v.code for v in result.violations}
         self.assertIn("empty_section", codes)
         self.assertIn("image_avatar", codes)

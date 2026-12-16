@@ -225,6 +225,17 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     }
   }
 
+  if (!(title.length >= 35 && title.length <= 48)) {
+    violations.push({ code: "title_length", severity: "revise", message: `제목이 ${title.length}자로 기준 35~48자를 벗어납니다. 개발사+게임명+핵심 발표에 수치·규모 또는 대비·인용구 훅을 결합하세요.` });
+  }
+  const description = String(input.description || "");
+  if (!description) violations.push({ code: "description_missing", severity: "block", message: "description 프론트매터가 없습니다. 110~130자 완결 문장으로 필수 생성하세요." });
+  else if (description.length > 135) violations.push({ code: "description_too_long", severity: "revise", message: `description이 ${description.length}자로 135자를 초과합니다(기준 110~130자).` });
+  const reader = body.match(/^#{1,6}\s*독자 판단\s*$([\s\S]*?)(?=^#{1,6}\s|$)/m);
+  if (reader) {
+    const lines = reader[1].split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("![") && !l.startsWith("|"));
+    if (!lines.length || !lines[lines.length - 1].endsWith("?")) violations.push({ code: "reader_question", severity: "revise", message: "'독자 판단' 마지막 줄에 핵심 쟁점을 짚는 구체적인 1줄 질문이 없습니다." });
+  }
   if (input.tags && !(input.tags.length >= 3 && input.tags.length <= 6)) {
     violations.push({ code: "tags", severity: "revise", message: `태그가 ${input.tags.length}개로 기준 3~6개를 벗어납니다.` });
   }

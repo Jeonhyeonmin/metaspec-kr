@@ -81,7 +81,7 @@ export async function createDraftFromCandidate(env: any, db: any, candidate: any
     candidate, source_material: material.materials, cross_sources: material.cross,
     image_candidates: material.imageCandidates, source_urls: material.sourceUrls,
     _draft_context: draftContext,
-    _basics_checklist: "분류·태그 3~6개·카테고리 분량·소제목·수치 표·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크를 반드시 갖춘다.",
+    _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량·소제목·수치 표(사양·출시일 미공개 신작은 전작 지표 대 확정 스펙 정량 표)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다.",
   };
   const research = await runAgent(env, "research", { candidateId: candidate.id, input, actor });
   const planning = await runAgent(env, "planning", { candidateId: candidate.id, input: { ...input, research: research.output }, actor });
