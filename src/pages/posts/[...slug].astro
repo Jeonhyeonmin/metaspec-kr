@@ -274,7 +274,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <FpsCheatSheet data={post.data.fpsCheatSheet} />
  <PcPortScorecard data={post.data.pcPortScorecard} />
  <CriticVsUserGap criticScore={post.data.criticScore} steamPositiveRate={post.data.steamPositiveRate ?? (approvalMatch ? Number.parseFloat(approvalMatch[1]) : undefined)} />
- <SaleCycleWidget releaseDate={post.data.releaseDate} gameName={post.data.gameTitle} slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />
+ <SaleCycleWidget releaseDate={post.data.releaseDate} gameName={post.data.gameTitle} slug={post.id} appId={post.data.steamAppId ?? post.data.appId} priceKrw={post.data.priceKrw} hasPriceHistory={Boolean(post.data.priceHistory)} />
  <PatchImpactTimeline data={post.data.patchHistory} />
  <PatchDeltaTracker data={post.data.patchDelta} />
  <ReviewSentimentSplit data={post.data.sentimentSplit} />

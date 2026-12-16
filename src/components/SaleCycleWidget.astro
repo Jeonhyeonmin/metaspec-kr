@@ -1,18 +1,31 @@
 ---
 import events from '../data/events.json';
-interface Props { releaseDate?: string; gameName: string; slug: string; appId?: number }
-const { releaseDate, gameName, slug, appId } = Astro.props;
+interface Props { releaseDate?: string; gameName: string; slug: string; appId?: number; priceKrw?: number; hasPriceHistory?: boolean }
+const { releaseDate, gameName, slug, appId, priceKrw, hasPriceHistory } = Astro.props;
 const release = releaseDate ? new Date(releaseDate) : null;
 const days = release && !Number.isNaN(release.valueOf()) ? Math.floor((Date.now() - release.valueOf()) / 86400000) : null;
-const nextSale = (events as { at: string; name: string }[])
-  .filter((e) => /할인|세일/.test(e.name) && new Date(e.at).valueOf() > Date.now())
+const nextSale = (events as { at: string; name: string; type?: string }[])
+  .filter((e) => (e.type === '할인' || /할인|세일/.test(e.name)) && !/종료/.test(e.name) && new Date(e.at).valueOf() > Date.now())
   .sort((a, b) => a.at.localeCompare(b.at))[0];
 const saleLabel = nextSale ? `${new Date(nextSale.at).getFullYear()}년 ${new Date(nextSale.at).getMonth() + 1}월 ${nextSale.name.replace(/^\d{4}\s*/, '')}` : null;
+const hasPrice = Boolean((priceKrw && priceKrw > 0) || hasPriceHistory);
+const hasSchedule = Boolean(nextSale);
+const hasRelease = days != null;
+// 가격, 출시일, 세일 일정 중 판단 근거가 없는 일반 기사에는 빈 카드를 띄우지 않는다.
+const showWidget = (hasRelease && (hasSchedule || hasPrice)) || Boolean(appId && hasPrice && hasSchedule);
+const releaseText = days == null ? null : days >= 0 ? `출시 후 ${days}일 경과` : `출시까지 ${Math.abs(days)}일`;
 ---
-{(days != null || appId) && (
-  <section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="할인 주기 예측과 목표가 알림" data-sale-widget data-slug={slug} data-game={gameName} data-app-id={appId ?? ''}>
+{showWidget && (
+  <section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-[#FFFFFF] p-4" aria-label="할인 주기 예측과 목표가 알림" data-sale-widget data-slug={slug} data-game={gameName} data-app-id={appId ?? ''}>
     <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">할인 주기 예측</h2>
-    {days != null && <p class="mt-2 text-sm leading-relaxed text-[#374151]">출시 후 <strong class="tabular-nums text-[#111827]">{days}일</strong> 경과{saleLabel && <> / 다음 25% 이상 할인 예상: <strong class="text-[#FF5500]">{saleLabel}</strong></>}</p>}
+    <p class="mt-1.5 text-[13px] leading-relaxed text-[#6B7280]">출시 경과일과 세일 일정을 기준으로 예상 할인 시기를 안내하고, 원하는 할인율 도달 시 알림을 등록합니다.</p>
+    <p class="mt-2 text-sm leading-relaxed text-[#374151]">
+      {releaseText && <>{releaseText.split(/(\d+)/).map((part) => /^\d+$/.test(part) ? <strong class="tabular-nums text-[#111827]">{part}</strong> : part)}</>}
+      {releaseText && saleLabel && ' / '}
+      {saleLabel
+        ? <>다음 대형 세일 기준 할인 타이밍 확인 가능: <strong class="text-[#FF5500]">{saleLabel}</strong></>
+        : '다음 대형 세일 일정이 확정되면 할인 타이밍을 안내합니다.'}
+    </p>
     <div class="mt-3 flex flex-wrap items-center gap-2">
       <label class="text-xs font-bold text-[#374151]">목표 할인율
         <select data-price-target class="ml-1 h-9 rounded-[4px] border border-[#E2E5EA] bg-white px-2 text-sm">
