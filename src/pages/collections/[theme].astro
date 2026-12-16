@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedPosts, type Post } from '../../utils/posts';
+const THEMES: Record<string, { title: string; desc: string; filter: (p: Post) => boolean; sort?: (a: Post, b: Post) => number }> = {
+  'steam-deck': { title: '스팀덱 / UMPC 검증작 모음', desc: '스팀덱 완벽 호환으로 확인된 게임을 모았습니다.', filter: (p) => /완벽|Verified/i.test(p.data.steamDeck ?? '') },
+  'high-value': { title: '시간당 500원 이하 극가성비 타이틀', desc: '가격을 평균 플레이타임으로 나눈 시간당 비용이 500원 이하인 게임입니다.', filter: (p) => !!(p.data.priceKrw && p.data.avgPlaytimeHours && p.data.priceKrw / p.data.avgPlaytimeHours <= 500), sort: (a, b) => (a.data.priceKrw! / a.data.avgPlaytimeHours!) - (b.data.priceKrw! / b.data.avgPlaytimeHours!) },
+  'no-ai': { title: 'AI 에셋 0% 자체 제작 신작', desc: 'AI 미사용, 자체 제작으로 공시된 게임입니다.', filter: (p) => p.data.aiDisclosure === 'none' },
+  'pc-optimized': { title: 'PC 이식 완성도 우수작', desc: 'PC 이식 성적표가 있고 스팀 긍정률 85% 이상인 리뷰와 사양 기사입니다.', filter: (p) => !!p.data.pcPortScorecard && (p.data.steamPositiveRate ?? 0) >= 85 },
+};
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  // THEMES는 모듈 스코프에서 다시 정의할 수 없어 키만 나열하고 본문에서 필터링한다.
+  return ['steam-deck', 'high-value', 'no-ai', 'pc-optimized'].map((theme) => ({ params: { theme } }));
+}
+const theme = THEMES[Astro.params.theme as string];
+const posts = (await getPublishedPosts()).filter(theme.filter).sort(theme.sort ?? ((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()));
+const cost = (p: Post) => p.data.priceKrw && p.data.avgPlaytimeHours ? `시간당 ${Math.round(p.data.priceKrw / p.data.avgPlaytimeHours).toLocaleString('ko-KR')}원` : null;
+---
+<BaseLayout title={`${theme.title} | 메타스펙`} description={theme.desc}>
+  <section class="pb-16 pt-8">
+    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">{theme.title}</h1>
+    <p class="mt-1 text-sm text-[#374151]">{theme.desc}</p>
+    <div class="mt-4 border-b-2 border-[#111827]"></div>
+    {posts.length === 0 ? <p class="mt-6 border border-[#E2E5EA] bg-white p-5 text-sm text-[#374151]">조건에 맞는 기사가 아직 없습니다. 새 분석이 쌓이면 자동으로 채워집니다.</p> : (
+      <ul class="mt-6 divide-y divide-[#E2E5EA] border border-[#E2E5EA] bg-white">
+        {posts.map((p) => (
+          <li><a href={`/posts/${p.id}/`} class="block px-4 py-3.5 hover:bg-[#F2F4F7]">
+            <span class="text-[11px] font-extrabold text-[#FF5500]">{p.data.category}</span>
+            <span class="mt-0.5 block font-bold text-[#111827]">{p.data.title}</span>
+            <span class="mt-0.5 block text-[13px] tabular-nums text-[#6B7280]">{[p.data.steamDeck, cost(p), p.data.steamPositiveRate ? `스팀 긍정 ${p.data.steamPositiveRate}%` : null].filter(Boolean).join(', ')}</span>
+          </a></li>
+        ))}
+      </ul>
+    )}
+  </section>
+</BaseLayout>

@@ -13,6 +13,7 @@ const uid = Math.random().toString(36).slice(2, 8);
     <label class="text-xs font-bold text-[#374151]">RAM<select data-sc="ram" class="mt-1 h-9 w-full border border-[#E2E5EA] bg-white px-2 text-sm text-[#111827]">{RAMS.map(r=><option value={r}>{r}GB</option>)}</select></label>
     <label class="text-xs font-bold text-[#374151]">목표 해상도<select data-sc="res" class="mt-1 h-9 w-full border border-[#E2E5EA] bg-white px-2 text-sm text-[#111827]">{RESOLUTIONS.map(r=><option value={r.id} data-factor={r.factor}>{r.name}</option>)}</select></label>
   </div>
+  <p data-sc-bottleneck class="mt-2 hidden border-l-4 border-[#FF5500] bg-[#F8FAFC] px-3.5 py-2.5 text-[13px] font-bold text-[#111827]" role="status"></p>
   <p data-sc-result class="mt-3 border border-[#E2E5EA] bg-[#F2F4F7] px-3 py-2.5 text-sm font-bold text-[#111827]" role="status"></p>
 </section>
 <script>
@@ -37,6 +38,14 @@ const uid = Math.random().toString(36).slice(2, 8);
       else if (gpu >= minNeed) msg = `[옵션 타협] DLSS/FSR 성능 모드 권장 — ${resName} 기준`;
       else msg = `[주의] GPU 성능 부족 — 해상도를 낮추거나 업스케일링이 필요합니다.`;
       el.querySelector('[data-sc-result]')!.textContent = msg;
+      const bn = el.querySelector<HTMLElement>('[data-sc-bottleneck]')!;
+      const needBn = Number(el.dataset.rec) * factor;
+      const notes: string[] = [];
+      if (Number(rig.ram) <= 8) notes.push('1순위 처방: RAM 8GB에서 16GB로 증설 (소액 투자로 셰이더 스터터링과 프레임 드랍 80% 완화)');
+      if (vram < Number(el.dataset.vram) || gpu < needBn) notes.push(`GPU 처방: 목표 해상도 방어에 ${needBn > 80 ? 'RTX 4070 Super' : 'RTX 4060'}급 이상 권장, 예상 프레임 향상 +45%에서 +65% FPS 예상`);
+      if (rig.res === 'fhd' && cpu < gpu - 18) notes.push('CPU 병목 감지 (L3 캐시와 싱글코어 성능 보강 권장)');
+      bn.textContent = '[업그레이드 병목 진단] ' + (notes.length ? notes.join(' / ') : '업그레이드 불필요 (현재 사양으로 권장 옵션 원활 구동)');
+      bn.classList.remove('hidden');
     };
     el.querySelectorAll('select').forEach(s => s.addEventListener('change', judge));
     judge();

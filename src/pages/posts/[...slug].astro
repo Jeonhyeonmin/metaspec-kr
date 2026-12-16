@@ -26,6 +26,8 @@ import AiDisclosureBadge from '../../components/AiDisclosureBadge.astro';
 import PcPortScorecard from '../../components/PcPortScorecard.astro';
 import CriticVsUserGap from '../../components/CriticVsUserGap.astro';
 import SaleCycleWidget from '../../components/SaleCycleWidget.astro';
+import GameMentionPopover from '../../components/GameMentionPopover.astro';
+import { buildGameCatalog } from '../../utils/gameCatalog';
 import { gameSlug, gameNameOf, cleanGameName, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
 export async function getStaticPaths() {
@@ -155,6 +157,7 @@ const relatedPosts = allPosts
  .slice(0, 3)
  .map(({ post: candidate }) => candidate);
 
+const gameCatalog = buildGameCatalog(allPosts);
 const relatedImage = (candidate: CollectionEntry<'posts'>) => postThumbnail(candidate);
 const sameGamePosts = hubNameForTimeline(post, allPosts);
 function hubNameForTimeline(current: CollectionEntry<'posts'>, all: CollectionEntry<'posts'>[]) {
@@ -338,6 +341,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}
  <ShareBar title={post.data.title} url={canonicalUrl} />
  {hubName && <RelatedGameTimeline gameName={cleanGameName(hubName)} items={sameGamePosts} />}
+ <GameMentionPopover catalog={gameCatalog} currentSlug={hubName ? gameSlug(hubName) : ''} />
  <CommentsBoard slug={post.id} />
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>

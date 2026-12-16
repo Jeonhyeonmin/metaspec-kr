@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CompareBoard from '../../components/CompareBoard.astro';
+import { getPublishedPosts } from '../../utils/posts';
+import { buildGameCatalog, topMatchups } from '../../utils/gameCatalog';
+const catalog = buildGameCatalog(await getPublishedPosts());
+const matchups = topMatchups(catalog);
+---
+<BaseLayout title="게임 1:1 정면 비교기 | 메타스펙" description="두 게임의 스팀 긍정률, 평론가 점수, 시간당 비용, PC 권장 사양을 좌우로 대조합니다.">
+  <section class="pb-16 pt-8">
+    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">게임 1:1 정면 비교기</h1>
+    <p class="mt-1 text-sm text-[#374151]">데이터가 축적된 두 게임을 골라 핵심 지표와 PC 요구 사양을 대조합니다.</p>
+    <div class="mt-4 border-b-2 border-[#111827]"></div>
+    <div class="mt-6 grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
+      <label class="text-xs font-bold text-[#374151]">게임 A 선택<select id="cmp-a" class="mt-1 h-10 w-full border border-[#E2E5EA] bg-white px-2 text-sm font-bold text-[#111827]">{catalog.map((g) => <option value={g.slug}>{g.name}</option>)}</select></label>
+      <span class="pb-2 text-center text-sm font-extrabold text-[#FF5500]">VS</span>
+      <label class="text-xs font-bold text-[#374151]">게임 B 선택<select id="cmp-b" class="mt-1 h-10 w-full border border-[#E2E5EA] bg-white px-2 text-sm font-bold text-[#111827]">{catalog.map((g, i) => <option value={g.slug} selected={i === 1}>{g.name}</option>)}</select></label>
+    </div>
+    <div id="cmp-board" class="mt-4">{catalog.length >= 2 && <CompareBoard a={catalog[0]} b={catalog[1]} />}</div>
+    <h2 class="mt-10 border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">인기 매치업</h2>
+    <ul class="mt-2 grid gap-2 sm:grid-cols-2">{matchups.map((m) => <li><a class="block border border-[#E2E5EA] bg-white px-3.5 py-2.5 text-sm font-bold text-[#111827] hover:text-[#FF5500]" href={`/compare/${m.pair}/`}>{m.a.name} vs {m.b.name}</a></li>)}</ul>
+  </section>
+  <script define:vars={{ catalog }}>
+    const selA = document.querySelector('#cmp-a'), selB = document.querySelector('#cmp-b'), board = document.querySelector('#cmp-board');
+    const ai = (v) => v === 'none' ? 'AI 미사용 / 자체 제작' : v === 'partial' ? '부분 AI 활용' : v === 'heavy' ? '주의: AI 에셋 다수 사용' : '미표기';
+    const num = (v, s='') => v == null ? '자료 없음' : v.toLocaleString('ko-KR') + s;
+    const better = (x, y, lower=false) => x == null || y == null || x === y ? null : (lower ? x < y : x > y) ? 'a' : 'b';
+    function render() {
+      const a = catalog.find(g => g.slug === selA.value) ?? catalog[0];
+      const b = catalog.find(g => g.slug === selB.value) ?? catalog[1];
+      if (!a || !b) return;
+      const url = new URL(location.href); url.searchParams.set('a', a.slug); url.searchParams.set('b', b.slug); history.replaceState(null, '', url);
+      const rows = [
+        ['스팀 유저 긍정률', num(a.positiveRate,'%'), num(b.positiveRate,'%'), better(a.positiveRate,b.positiveRate)],
+        ['평론가 점수 / 민심 격차', a.criticScore==null?'자료 없음':`${a.criticScore}점 (${a.gap==null?'격차 자료 없음':(a.gap>0?'+':'')+a.gap+'%p'})`, b.criticScore==null?'자료 없음':`${b.criticScore}점 (${b.gap==null?'격차 자료 없음':(b.gap>0?'+':'')+b.gap+'%p'})`, better(a.criticScore,b.criticScore)],
+        ['평균 플레이타임 / 시간당 비용', a.avgPlaytimeHours==null?'자료 없음':`${a.avgPlaytimeHours}시간 / ${num(a.costPerHour,'원')}`, b.avgPlaytimeHours==null?'자료 없음':`${b.avgPlaytimeHours}시간 / ${num(b.costPerHour,'원')}`, better(a.costPerHour,b.costPerHour,true)],
+        ['PC 권장 사양 점수 / VRAM', `${a.recScore}점 / ${a.vram}GB`, `${b.recScore}점 / ${b.vram}GB`, better(a.recScore,b.recScore,true)],
+        ['한국어 지원', a.koreanSupport ?? '자료 없음', b.koreanSupport ?? '자료 없음', null],
+        ['스팀덱 호환', a.steamDeck ?? '자료 없음', b.steamDeck ?? '자료 없음', null],
+        ['AI 활용 여부', ai(a.aiDisclosure), ai(b.aiDisclosure), a.aiDisclosure==='none'&&b.aiDisclosure!=='none'?'a':b.aiDisclosure==='none'&&a.aiDisclosure!=='none'?'b':null],
+      ];
+      const badge = '<span class="bg-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold text-white">우위</span>';
+      board.innerHTML = `<section class="border border-[#E2E5EA] bg-white rounded-[4px]"><div class="grid grid-cols-3 border-b-2 border-[#111827]"><div class="p-4 text-lg font-extrabold text-[#111827]"></div><div class="p-4 text-center text-sm font-extrabold text-[#FF5500]">VS</div><div class="p-4 text-right text-lg font-extrabold text-[#111827]"></div></div>` +
+        rows.map(r => `<div class="grid grid-cols-3 items-center border-b border-[#E2E5EA] last:border-b-0"><div class="p-3.5 font-bold tabular-nums text-[#111827]">${r[1]}${r[3]==='a'?' '+badge:''}</div><div class="p-3.5 text-center text-[13px] font-bold text-[#6B7280]">${r[0]}</div><div class="p-3.5 text-right font-bold tabular-nums text-[#111827]">${r[3]==='b'?badge+' ':''}${r[2]}</div></div>`).join('') + '</section>';
+      board.querySelectorAll('.text-lg')[0].textContent = a.name;
+      board.querySelectorAll('.text-lg')[1].textContent = b.name;
+    }
+    const q = new URLSearchParams(location.search);
+    if (q.get('a') && catalog.some(g => g.slug === q.get('a'))) selA.value = q.get('a');
+    if (q.get('b') && catalog.some(g => g.slug === q.get('b'))) selB.value = q.get('b');
+    selA.addEventListener('change', render); selB.addEventListener('change', render); render();
+  </script>
+</BaseLayout>
