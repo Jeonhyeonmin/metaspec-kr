@@ -1,6 +1,8 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
 import liveGames from "../../data/live-games.json";
+import clash from "../../data/clash.json";
+import freebies from "../../data/freebies.json";
 ---
 <AdminLayout title="서버·구독 관리" active="community">
 <div class="admin-head"><div><h1>서버·구독 관리</h1><p>서버 체감 레이더 게임 목록과 디스코드 웹훅 구독 현황을 관리합니다.</p></div></div>
@@ -10,6 +12,14 @@ import liveGames from "../../data/live-games.json";
 <p class="meta">id는 서버 체감 API가 받는 값입니다. 새 게임을 추가하면 functions/api/server-pulse.ts의 허용 목록도 함께 늘려야 합니다.</p>
 <div class="field"><label>liveGames 배열</label><textarea id="live-games-json" class="body">{JSON.stringify(liveGames, null, 2)}</textarea></div>
 <button class="btn primary" id="live-games-save">저장·반영</button> <span id="live-games-msg" class="meta"></span></section>
+<section class="card" style="margin-top:16px"><h2>밸런스 배틀 주제 (clash.json)</h2>
+<p class="meta">id를 바꾸면 투표 집계가 새로 시작됩니다. seedA, seedB는 초기 시드 표입니다.</p>
+<div class="field"><label>clash 객체</label><textarea id="clash-json" class="body">{JSON.stringify(clash, null, 2)}</textarea></div>
+<button class="btn primary" id="clash-save">주제 교체 저장</button> <span id="clash-msg" class="meta"></span></section>
+<section class="card" style="margin-top:16px"><h2>0원 배포, 무료 주말 (freebies.json)</h2>
+<p class="meta">endsAt이 지난 항목은 사이트에서 자동으로 제외됩니다.</p>
+<div class="field"><label>freebies 배열</label><textarea id="freebies-json" class="body">{JSON.stringify(freebies, null, 2)}</textarea></div>
+<button class="btn primary" id="freebies-save">저장·반영</button> <span id="freebies-msg" class="meta"></span></section>
 <script is:inline>
 (async () => {
   const el = document.getElementById("community-status");
@@ -28,6 +38,16 @@ document.getElementById("live-games-save").addEventListener("click", async () =>
     msg.textContent = "저장 완료, 배포가 시작됐습니다.";
   } catch (e) { msg.textContent = e.message || "JSON 형식을 확인하세요."; }
 });
+for (const [btnId, areaId, msgId, key] of [["clash-save","clash-json","clash-msg","clash"],["freebies-save","freebies-json","freebies-msg","freebies"]]) {
+  document.getElementById(btnId).addEventListener("click", async () => {
+    const msg = document.getElementById(msgId);
+    try {
+      const value = JSON.parse(document.getElementById(areaId).value);
+      await window.MSAdmin.api("/api/admin/community", { method: "POST", body: { [key]: value } });
+      msg.textContent = "저장 완료, 배포가 시작됐습니다.";
+    } catch (e) { msg.textContent = e.message || "JSON 형식을 확인하세요."; }
+  });
+}
 document.getElementById("broadcast-test").addEventListener("click", async () => {
   const msg = document.getElementById("broadcast-msg");
   try {

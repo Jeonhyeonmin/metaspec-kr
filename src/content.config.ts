@@ -39,6 +39,12 @@ const posts = defineCollection({
     criticScore: z.number().min(0).max(100).optional(),
     steamPositiveRate: z.number().min(0).max(100).optional(),
     releaseDate: z.string().optional(),
+    patchHistory: z.array(z.object({
+      version: z.string(),
+      date: z.string(),
+      summary: z.string(),
+      positiveRate: z.number().min(0).max(100).optional(),
+    })).optional(),
     fpsCheatSheet: z.object({
       recommendedPreset: z.string(),
       options: z.array(z.object({ setting: z.string(), change: z.string(), gainPercent: z.number() })),

@@ -1,0 +1,34 @@
+---
+import freebies from '../data/freebies.json';
+const items = freebies.filter((f) => new Date(f.endsAt).valueOf() > Date.now());
+---
+{items.length > 0 && (
+  <div class="mb-3 border-b border-[#E5E7EB] pb-3" aria-label="0원 배포와 무료 주말">
+    <ul class="space-y-2.5" data-freebies>
+      {items.map((f) => (
+        <li>
+          <a href={f.url} target="_blank" rel="noopener noreferrer" class="flex items-baseline gap-2">
+            <span class="shrink-0 bg-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold text-white">{f.platform.includes('무료 주말') ? '무료 주말' : '0원 배포'}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-bold text-[#111827]">{f.title}</span>
+              <span class="block text-xs tabular-nums text-[#6B7280]">{f.platform}, <span data-freebie-ends={f.endsAt}>종료 시간 계산 중</span></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+<script>
+  const tickFreebies = () => {
+    document.querySelectorAll('[data-freebie-ends]').forEach((el) => {
+      const remain = new Date(el.dataset.freebieEnds).valueOf() - Date.now();
+      if (remain <= 0) { el.closest('li')?.remove(); return; }
+      const hours = Math.floor(remain / 3600000);
+      const minutes = Math.floor((remain % 3600000) / 60000);
+      el.textContent = hours >= 24 ? `${Math.floor(hours / 24)}일 ${hours % 24}시간 남음` : `${hours}시간 ${String(minutes).padStart(2, '0')}분 남음`;
+    });
+  };
+  tickFreebies();
+  setInterval(tickFreebies, 60000);
+</script>

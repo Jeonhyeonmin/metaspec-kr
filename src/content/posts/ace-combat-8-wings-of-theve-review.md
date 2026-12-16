@@ -21,6 +21,15 @@ pcPortScorecard:
   displaySupport: "21:9 울트라와이드 / 프레임 무제한"
   stability: "메모리 누수 없음 (안정적)"
 matchTags: ["주말 10시간+", "피지컬·액션", "스토리·탐험"]
+patchHistory:
+  - version: "v1.0 출시"
+    date: "2026.12"
+    summary: "출시 직후 캠페인 연출과 사운드트랙 호평, 일부 구간 프레임 드랍 보고"
+    positiveRate: 84
+  - version: "v1.1 패치"
+    date: "2026.12"
+    summary: "프레임 페이싱과 입력 지연 개선, 긍정률 상승"
+    positiveRate: 89
 steamReviewRadar:
   overallPositive: 89
 coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2288340/eafc0bd06e9872144cfe3ec344ee697c24532775/header_alt_assets_0.jpg"

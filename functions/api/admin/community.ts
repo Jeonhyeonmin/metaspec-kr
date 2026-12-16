@@ -38,9 +38,21 @@ export async function onRequestPost(context: any) {
   if (isResponse(auth)) return auth;
   try {
     const body: any = await readJson(context.request);
+    if (!context.env.GITHUB_TOKEN) return fail(503, 'GitHub 연동이 설정되지 않았습니다.');
+    if (body?.clash) {
+      const c = body.clash;
+      if (!c.id || !c.question || !c.sideA?.label || !c.sideB?.label) return fail(400, 'clash에 id, question, sideA, sideB가 필요합니다.');
+      await githubPut(context.env, 'src/data/clash.json', JSON.stringify(c, null, 2) + '\n', '관리자: 밸런스 배틀 주제 교체');
+      return json({ ok: true, clash: c.id });
+    }
+    if (body?.freebies) {
+      if (!Array.isArray(body.freebies)) return fail(400, 'freebies 배열이 필요합니다.');
+      for (const f of body.freebies) if (!f?.title || !f?.platform || !f?.endsAt || !f?.url) return fail(400, '각 항목에 title, platform, endsAt, url이 필요합니다.');
+      await githubPut(context.env, 'src/data/freebies.json', JSON.stringify(body.freebies, null, 2) + '\n', '관리자: 무료 배포 목록 갱신');
+      return json({ ok: true, count: body.freebies.length });
+    }
     if (!Array.isArray(body?.liveGames) || !body.liveGames.length) return fail(400, 'liveGames 배열이 필요합니다.');
     for (const g of body.liveGames) if (!g?.id || !g?.name) return fail(400, '각 게임에 id와 name이 필요합니다.');
-    if (!context.env.GITHUB_TOKEN) return fail(503, 'GitHub 연동이 설정되지 않았습니다.');
     await githubPut(context.env, 'src/data/live-games.json', JSON.stringify(body.liveGames, null, 2) + '\n', '관리자: 라이브 게임 목록 갱신');
     return json({ ok: true, count: body.liveGames.length });
   } catch (e) { return serverError(e); }

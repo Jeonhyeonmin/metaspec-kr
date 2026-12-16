@@ -12,6 +12,7 @@ import AdSlot from '../components/AdSlot.astro';
 import steamLive from '../data/steam-live.json';
 import ServerPulseWidget from '../components/ServerPulseWidget.astro';
 import SteamTrendWidget from '../components/SteamTrendWidget.astro';
+import CommunityClashWidget from '../components/CommunityClashWidget.astro';
 
 const posts = await getPublishedPosts(); // 최신순 보장
 const formatDate = (date: Date) =>
@@ -127,6 +128,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
       </div>
     </div>
     <div class="mt-7 md:hidden"><HotDeals /></div>
+    <div class="mt-7 md:hidden"><CommunityClashWidget /></div>
   </section>
   <AdSlot />
   <div class="grid grid-cols-1 gap-6 pb-16 pt-6 md:grid-cols-12">
@@ -168,6 +170,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
         <div class="hidden md:block"><HotDeals /></div>
         <SteamTrendWidget fallback={ranking.map(({ post, score }) => ({ title: post.data.gameTitle, score }))} />
         <ServerPulseWidget />
+        <CommunityClashWidget />
         {latestRumor && (
           <section class="mt-8" aria-label="유출 검증 현황">
             <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">유출 검증 현황</h2>

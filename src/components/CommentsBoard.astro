@@ -1,8 +1,8 @@
 ---
-const { slug } = Astro.props;
+const { slug, appId } = Astro.props;
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
-<section class="mt-12 border-t border-[var(--border-hairline)] pt-8" aria-label="댓글" data-comments data-slug={slug}>
+<section class="mt-12 border-t border-[var(--border-hairline)] pt-8" aria-label="댓글" data-comments data-slug={slug} data-app-id={appId ?? ''}>
   <div class="flex items-center justify-between">
     <h2 class="text-lg font-extrabold">댓글 <span data-count>0</span></h2>
     <button type="button" data-sort class="text-sm font-bold text-[var(--text-secondary)]">최신순</button>
@@ -12,6 +12,16 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       <input name="nickname" maxlength="16" placeholder="닉네임" class="w-full border border-[var(--border-hairline)] bg-transparent px-3 py-2 text-sm" />
       <input name="password" type="password" maxlength="32" placeholder="비밀번호 (삭제용)" class="w-full border border-[var(--border-hairline)] bg-transparent px-3 py-2 text-sm" />
     </div>
+    {appId && (
+      <div class="border border-[#E2E5EA] bg-white p-3">
+        <button type="button" data-verify-toggle class="text-sm font-bold text-[#111827]">스팀 플레이타임 인증</button>
+        <div data-verify-box class="mt-2 hidden flex gap-2">
+          <input name="steamId" placeholder="스팀 ID 또는 프로필 URL" class="min-w-0 flex-1 border border-[#E2E5EA] px-3 py-2 text-sm" autocomplete="off" />
+          <button type="button" data-verify-run class="shrink-0 border border-[#FF5500] px-3 py-2 text-sm font-bold text-[#FF5500]">인증하기</button>
+        </div>
+        <p data-verify-status class="mt-1.5 text-xs text-[#6B7280]">인증하면 댓글에 실제 플레이 시간 배지가 붙고 목록 상단에 우선 표시됩니다.</p>
+      </div>
+    )}
     <textarea name="content" maxlength="600" rows="3" placeholder="댓글을 입력하세요" class="w-full border border-[var(--border-hairline)] bg-transparent px-3 py-2 text-sm"></textarea>
     <div class="flex items-center justify-between">
       <span data-length class="text-xs text-[var(--text-secondary)]">0 / 600</span>
@@ -31,8 +41,9 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     const count = root.querySelector('[data-count]');
     let comments = [];
     let newest = true;
+    let verified = null;
     const render = () => {
-      const items = [...comments].sort((a, b) => newest ? b.id - a.id : a.id - b.id);
+      const items = [...comments].sort((a, b) => ((b.verified_playtime_hours != null) - (a.verified_playtime_hours != null)) || (newest ? b.id - a.id : a.id - b.id));
       count.textContent = String(items.length);
       list.replaceChildren(...items.map((c) => {
         const article = document.createElement('article');
@@ -50,7 +61,12 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
           const res = await fetch('/api/comments', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: c.id, password }) });
           if (res.ok) load(); else alert('비밀번호가 일치하지 않습니다.');
         });
-        head.append(name, del);
+        if (c.verified_playtime_hours != null) {
+          const badge = document.createElement('span');
+          badge.className = 'border border-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums text-[#FF5500]';
+          badge.textContent = `스팀 인증 (${c.verified_playtime_hours}시간 플레이)`;
+          head.append(name, badge, del);
+        } else head.append(name, del);
         const time = document.createElement('time');
         time.className = 'text-xs text-[var(--text-secondary)]';
         time.textContent = c.created_at;
@@ -82,7 +98,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       const form = new FormData(formEl);
       const res = await fetch('/api/comments', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ slug, nickname: form.get('nickname'), password: form.get('password'), content: form.get('content'), turnstileToken: form.get('cf-turnstile-response') }),
+        body: JSON.stringify({ slug, nickname: form.get('nickname'), password: form.get('password'), content: form.get('content'), turnstileToken: form.get('cf-turnstile-response'), verifiedPlaytimeHours: verified?.hours ?? null, steamId: verified?.steamId ?? null, appId: root.dataset.appId ? Number(root.dataset.appId) : null }),
       });
       if (res.ok) {
         formEl.reset();
@@ -106,6 +122,24 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         } else alert(data.error ?? '댓글 등록에 실패했습니다.');
         window.turnstile?.reset();
       }
+    });
+    root.querySelector('[data-verify-toggle]')?.addEventListener('click', () => {
+      root.querySelector('[data-verify-box]').classList.toggle('hidden');
+      root.querySelector('[data-verify-box]').classList.toggle('flex');
+    });
+    root.querySelector('[data-verify-run]')?.addEventListener('click', async () => {
+      const input = root.querySelector('input[name="steamId"]');
+      const status = root.querySelector('[data-verify-status]');
+      if (!input.value.trim()) { status.textContent = '스팀 ID 또는 프로필 URL을 입력하세요.'; return; }
+      status.textContent = '스팀 플레이타임을 조회하는 중입니다.';
+      try {
+        const res = await fetch(`/api/steam-playtime?steamId=${encodeURIComponent(input.value.trim())}&appId=${encodeURIComponent(root.dataset.appId)}`);
+        const data = await res.json();
+        if (data.ok) {
+          verified = { hours: data.playtimeHours, steamId: input.value.trim() };
+          status.textContent = `인증 완료, ${data.playtimeHours}시간 플레이 배지가 댓글에 붙습니다.`;
+        } else status.textContent = data.message || data.error || '인증에 실패했습니다.';
+      } catch { status.textContent = '인증에 실패했습니다. 잠시 후 다시 시도하세요.'; }
     });
     load();
   }

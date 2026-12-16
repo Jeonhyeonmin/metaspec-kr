@@ -91,3 +91,4 @@ credibility_score(0~100)와 한 문장 claim_summary를 프론트매터에 넣�
 - `게임 리뷰`·사양 기사 작성 시 옵션별 프레임 최적화 데이터가 확인된 경우 `fpsCheatSheet`(`recommendedPreset`, `options[{setting, change, gainPercent}]`) 프론트매터를 자동 생성한다. 확인되지 않은 상승폭은 추측하지 말고 생략한다.
 - 정기 점검·서버 오픈 시각이 명시된 공지 기사에는 `maintenanceEnd` ISO 8601 타임스탬프(예: `2026-12-17T11:00:00+09:00`)를 자동 추출해 기재한다.
 - `게임 리뷰`, 사양, 구매가이드 기사 작성 시 확인 가능한 범위에서 `aiDisclosure`(none/partial/heavy), `pcPortScorecard`(shaderStutter/upscaling/displaySupport/stability), `criticScore`, `steamPositiveRate`, `releaseDate` 프론트매터를 생성한다. 확인되지 않은 값은 추측하지 말고 생략한다. 그래픽카드별 프레임 수치가 2개 해상도 이상 확보되면 chart 블록을 `"type": "fps-benchmark"` 형식(resolutions FHD/QHD/4K, targetFps)으로 출력한다. 본문과 소제목에서 가운데 점(·) 사용을 억제하고 슬래시, 쉼표, 괄호 또는 자연스러운 조사를 쓴다.
+- 출시 이후 업데이트/패치 이력이 다뤄지는 리뷰 또는 분석 기사 작성 시 확인된 버전별 변경사항과 긍정률 변화가 있으면 `patchHistory`(`version`, `date`, `summary`, `positiveRate`) 프론트매터를 생성한다. 확인되지 않은 버전과 수치는 추측하지 말고 생략한다.
