@@ -30,7 +30,7 @@ const searchText = (post: CollectionEntry<'posts'>) =>
   `${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR');
 
 // SPEC INDEX: 실제 appId 매칭 리뷰만, 긍정률 TOP 4
-const rumorPosts = posts.filter((post) => post.data.category === '유출 검증');
+const rumorPosts = posts.filter((post) => post.data.category === '유출 검증' || post.data.evidence_level || post.data.verification_status);
 const latestRumor = rumorPosts[0];
 const rumorLabel = (post: CollectionEntry<'posts'>) => post.data.verification_status === 'confirmed' ? '공식 확정' : post.data.verification_status === 'debunked' ? '루머 판명' : post.data.evidence_level === 'evidence' ? '물증 확보' : post.data.evidence_level === 'low' ? '신빙성 낮음' : '검증 중';
 const badge = (post: CollectionEntry<'posts'>) => post.data.category === '게임 리뷰' ? `[리뷰${post.data.specScore ? ' ' + post.data.specScore : ''}]` : post.data.category === '유출 검증' ? `[유출검증 · ${rumorLabel(post)}]` : post.data.category === '트렌드' ? '[트렌드]' : '[소식]';
