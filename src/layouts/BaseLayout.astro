@@ -139,7 +139,7 @@ const pathname = Astro.url.pathname;
    </div>
   </div>
   <div id="mobile-search-bar" class="hidden border-b border-[#E2E5EA] bg-white px-4 py-2.5 md:hidden">
-   <form action="/" method="get" role="search"><input id="mobile-search" name="q" type="search" placeholder="제목·게임명 검색" autocomplete="off" class="h-9 w-full border border-[#E2E5EA] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#111827]" /></form>
+   <form action="/" method="get" role="search"><input id="mobile-search" name="q" type="search" placeholder="제목, 게임명 검색" autocomplete="off" class="h-9 w-full border border-[#E2E5EA] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#111827]" /></form>
   </div>
   <nav class="grid h-10 grid-cols-5 border-t border-[#F0F2F5] md:hidden" aria-label="카테고리">
    {categories.map((category) => (
@@ -150,11 +150,11 @@ const pathname = Astro.url.pathname;
  <div id="menu-overlay" class="fixed inset-0 z-40 hidden bg-black/50" aria-hidden="true"></div>
  <aside id="menu-drawer" class="fixed inset-y-0 left-0 z-50 flex h-full w-[280px] max-w-[82vw] -translate-x-full flex-col border-r border-[#E2E5EA] bg-white transition-transform duration-300" role="dialog" aria-modal="true" aria-label="전체 메뉴" aria-hidden="true">
   <div class="flex items-center justify-between bg-[#16191E] px-4 py-4 text-white" style="--text-primary:#FFFFFF;--accent-primary:#FF5500">
-   <div><BrandLogo size={24} /><p class="mt-1.5 text-xs text-white/70">숫자로 분석하는 게임 웹진</p></div>
+   <div><BrandLogo size={24} variant="dark" /><p class="mt-1.5 text-xs text-white/70">숫자로 분석하는 게임 웹진</p></div>
    <button type="button" id="menu-close" aria-label="메뉴 닫기" class="border border-white/25 px-2.5 py-1 text-sm font-bold text-white hover:border-[#FF5500] hover:text-[#FF5500]">✕</button>
   </div>
   <nav class="flex-1 overflow-y-auto px-4 py-4" aria-label="전체 메뉴">
-   <h2 class="text-[11px] font-extrabold tracking-[0.08em] text-[#FF5500]">뉴스 · 분석 카테고리</h2>
+   <h2 class="text-[11px] font-extrabold tracking-[0.08em] text-[#FF5500]">뉴스와 분석 카테고리</h2>
    <ul class="mt-1 divide-y divide-[#E2E5EA]">
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/">전체 기사</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/?category=%EA%B2%8C%EC%9E%84%20%EC%86%8C%EC%8B%9D">게임 소식</a></li>
@@ -162,11 +162,11 @@ const pathname = Astro.url.pathname;
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/?category=%ED%8A%B8%EB%A0%8C%EB%93%9C">트렌드</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/rumors/">유출 검증</a></li>
    </ul>
-   <h2 class="mt-6 text-[11px] font-extrabold tracking-[0.08em] text-[#FF5500]">데이터 · 게이밍 도구</h2>
+   <h2 class="mt-6 text-[11px] font-extrabold tracking-[0.08em] text-[#FF5500]">데이터와 게이밍 도구</h2>
    <ul class="mt-1 divide-y divide-[#E2E5EA]">
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/tools/spec-check/">내 PC 사양 계산기</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/calendar/">출시 캘린더</a></li>
-    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/#hotdeals" data-scroll-target=".hotdeals-widget">스팀 핫딜 · 역대가 레이더</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/#hotdeals" data-scroll-target=".hotdeals-widget">스팀 핫딜, 역대가 레이더</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/#matcher" data-scroll-target="#matcher">60초 게임 매칭기</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/tools/compare/">게임 1:1 정면 비교기</a></li>
    </ul>
@@ -185,7 +185,7 @@ const pathname = Astro.url.pathname;
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/terms/">이용약관</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/admin/">에디터 콘솔 (/admin)</a></li>
    </ul>
-   <button type="button" data-discord-open class="mt-6 w-full bg-[#16191E] px-3 py-2.5 text-left text-[15px] font-extrabold text-white hover:text-[#FF5500]">디스코드 봇 · 맞춤 RSS 구독</button>
+   <button type="button" data-discord-open class="mt-6 w-full bg-[#16191E] px-3 py-2.5 text-left text-[15px] font-extrabold text-white hover:text-[#FF5500]">디스코드 봇, 맞춤 RSS 구독</button>
   </nav>
  </aside>
 </header>
@@ -205,16 +205,16 @@ const pathname = Astro.url.pathname;
  </p>
  </div>
  <nav class="flex flex-wrap gap-x-6 gap-y-3" aria-label="사이트 안내">
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/about/">사이트 소개</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/privacy/">개인정보처리방침</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/terms/">이용약관</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)](--accent-primary)]" href="/contact/">문의하기</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/about/">사이트 소개</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/privacy/">개인정보처리방침</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/terms/">이용약관</a>
+ <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/contact/">문의하기</a>
  <a class="font-mono text-xs font-bold text-[var(--text-secondary)]" href="/admin/">관리자</a>
- <button type="button" data-discord-open class="font-mono text-xs font-bold text-[var(--text-secondary)] hover:text-[#FF5500]">디스코드 봇 · 맞춤 RSS 구독</button>
+ <button type="button" data-discord-open class="font-mono text-xs font-bold text-[var(--text-secondary)] hover:text-[#FF5500]">디스코드 봇, 맞춤 RSS 구독</button>
  </nav>
  </div>
  <p class="mt-10 border-t border-[var(--border-hairline)] pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-[var(--text-secondary)] ">
- © 2026 메타스펙. 편집인 전현민. 게임명·상표와 원천 데이터의 권리는 각 개발사·퍼블리셔 및 Valve(Steam)에 있습니다.
+ © 2026 메타스펙. 편집인 전현민. 게임명, 상표와 원천 데이터의 권리는 각 개발사, 퍼블리셔 및 Valve(Steam)에 있습니다.
  </p>
  </div>
     </footer>
@@ -262,7 +262,7 @@ addEventListener('scroll', () => {
     if (!searchBox) return;
     searchBox.innerHTML =
       (games.length ? `<p class="border-b border-[#E2E5EA] px-3 py-2 text-xs font-extrabold text-[#FF5500]">관련 게임</p>` + games.map(g => `<a class="block px-3 py-2 text-sm font-bold text-[#111827] hover:bg-[#F2F4F7]" href="/?q=${encodeURIComponent(g.name)}">${g.name} <span class="tabular-nums text-[#6B7280]">기사 ${g.count}건</span></a>`).join('') : '') +
-      (posts.length ? `<p class="border-b border-t border-[#E2E5EA] px-3 py-2 text-xs font-extrabold text-[#FF5500]">기사·리뷰·유출검증</p>` + posts.map(p => `<a class="block px-3 py-2 text-sm text-[#111827] hover:bg-[#F2F4F7]" href="/posts/${p.id}/"><span class="font-extrabold text-[#FF5500]">[${p.category}]</span> ${p.title}</a>`).join('') : '') ||
+      (posts.length ? `<p class="border-b border-t border-[#E2E5EA] px-3 py-2 text-xs font-extrabold text-[#FF5500]">기사, 리뷰, 유출검증</p>` + posts.map(p => `<a class="block px-3 py-2 text-sm text-[#111827] hover:bg-[#F2F4F7]" href="/posts/${p.id}/"><span class="font-extrabold text-[#FF5500]">[${p.category}]</span> ${p.title}</a>`).join('') : '') ||
       '<p class="px-3 py-3 text-sm text-[#6B7280]">검색 결과가 없습니다.</p>';
     searchBox.classList.remove('hidden');
   });

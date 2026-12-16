@@ -79,6 +79,10 @@ import clashArchive from '../data/clash-archive.json';
       renderComments(d.bestComments);
       render();
     };
+    addEventListener('ms-clash-sync', (e) => {
+      if (e.detail?.id !== id || e.detail?.source === root) return;
+      counts = { ...e.detail.counts }; mine = e.detail.mine; render();
+    });
     render();
     fetch(`/api/clash?id=${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then(applyServer).catch(() => { render(); });
     root.querySelectorAll('[data-clash-side]').forEach((btn) => btn.addEventListener('click', async () => {
@@ -90,6 +94,7 @@ import clashArchive from '../data/clash-archive.json';
       mine = side;
       localStorage.setItem(key, side);
       render();
+      dispatchEvent(new CustomEvent('ms-clash-sync', { detail: { id, counts, mine, source: root } }));
       try {
         const res = await fetch('/api/clash', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clashId: id, side, prev }) });
         if (res.ok) applyServer(await res.json());

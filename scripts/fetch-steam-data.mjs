@@ -122,9 +122,13 @@ try {
       break;
     }
   }
-  if (collected.length) epicFreebies = collected.slice(0, 4);
+  const seenTitles = new Set();
+  const unique = collected.filter((f) => { const k = f.title.toLowerCase(); if (seenTitles.has(k)) return false; seenTitles.add(k); return true; });
+  // 수집 성공 시 현재 진행분만 남긴다. 만료된 기존 항목을 계속 들고 있지 않는다.
+  epicFreebies = unique.slice(0, 4);
 } catch (err) {
   console.warn(`에픽게임즈 프로모션 수집 실패: ${err.message}`);
+  epicFreebies = epicFreebies.filter((f) => new Date(f.endsAt).getTime() > Date.now());
 }
 
 const next = {

@@ -1,7 +1,7 @@
 [
   {
     "at": "2026-12-18T03:00:00+09:00",
-    "desc": "전 세계 동시 개막 · 18일간 진행",
+    "desc": "전 세계 동시 개막, 18일간 진행",
     "link": "/posts/steam-sale-buying-criteria/",
     "name": "2026 스팀 겨울 할인 (Steam Winter Sale)",
     "type": "할인"
@@ -11,18 +11,18 @@
     "desc": "18일간 진행 후 종료",
     "link": "/posts/steam-sale-buying-criteria/",
     "name": "2026 스팀 겨울 할인 종료",
-    "type": "패치"
+    "type": "할인"
   },
   {
     "at": "2027-04-08T00:00:00+09:00",
-    "desc": "PS5 · PC",
+    "desc": "PS5, PC",
     "link": "/posts/final-fantasy-7-revelation-pc-storage-250gb/",
     "name": "Final Fantasy VII Revelation 정식 출시",
     "type": "출시"
   },
   {
     "at": "2027-04-22T00:00:00+09:00",
-    "desc": "PAX East · 60분 이상 무편집 시연",
+    "desc": "PAX East, 60분 이상 무편집 시연",
     "link": "/posts/larian-divinity-gameplay-pax-east-2027/",
     "name": "라리안 디비니티 첫 라이브 플레이 공개",
     "type": "쇼케이스"

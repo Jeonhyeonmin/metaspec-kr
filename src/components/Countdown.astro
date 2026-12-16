@@ -21,7 +21,7 @@ const mmdd = (iso: string) => iso.slice(5, 10).replace('-', '.');
   </p>
   <ul class="mt-3 space-y-2 border-t border-[#ECECE8] pt-3">
     {sorted.slice(0, 4).map((e) => (
-      <li class="flex items-baseline gap-2 text-sm">
+      <li class="flex items-baseline gap-2 text-sm" data-cd-item={e.at}>
         <span class="shrink-0 border border-[#E2E5EA] px-1 py-px text-[11px] font-bold text-[#374151]">[{e.type}]</span>
         <a href={e.link} class="min-w-0 flex-1 line-clamp-1 break-keep font-semibold text-[#111827] hover:text-[#FF5500]">{e.name}</a>
         <span class="w-12 shrink-0 text-right text-xs tabular-nums text-[#6B7280]">{mmdd(e.at)}</span>
@@ -49,6 +49,7 @@ const mmdd = (iso: string) => iso.slice(5, 10).replace('-', '.');
         let diff = Math.max(0, Math.floor((new Date(next.at).getTime() - now) / 1000));
         const vals = [Math.floor(diff / 86400), Math.floor(diff % 86400 / 3600), Math.floor(diff % 3600 / 60), diff % 60];
         vals.forEach((v, i) => { root.querySelector(`[data-cd-unit="${i}"]`)!.textContent = String(v).padStart(2, '0'); });
+        root.querySelectorAll<HTMLElement>('[data-cd-item]').forEach((li) => { li.style.display = new Date(li.dataset.cdItem!).getTime() > now ? '' : 'none'; });
       });
     };
     tick();
