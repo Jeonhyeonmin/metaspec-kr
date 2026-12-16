@@ -17,6 +17,10 @@ evidence_level: "low"
 verification_status: "unconfirmed"
 credibility_score: 30
 leaker_name: "온라인 루머·팬 기대 (공식 출처 없음)"
+editLog:
+  - date: "2026.12.15 14:00"
+    status: "신빙성 낮음 (30/100)"
+    note: "더 게임 어워드 미공개에 따른 1차 루머 검증"
 claim_summary: "밸브가 하프라이프 3를 개발 중이며 곧 발표할 것이라는 온라인 주장"
 ---
 

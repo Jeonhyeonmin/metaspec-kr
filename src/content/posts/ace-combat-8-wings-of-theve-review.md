@@ -7,6 +7,13 @@ category: "게임 리뷰"
 gameTitle: "에이스 컴뱃 8: 시브의 날개 (ACE COMBAT 8: WINGS OF THEVE)"
 specScore: "긍정률 89%"
 appId: 2288340
+steamAppId: 2288340
+priceKrw: 62860
+avgPlaytimeHours: 30
+gamepad: "패드 완벽 지원"
+matchTags: ["주말 10시간+", "피지컬·액션", "스토리·탐험"]
+steamReviewRadar:
+  overallPositive: 89
 coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2288340/eafc0bd06e9872144cfe3ec344ee697c24532775/header_alt_assets_0.jpg"
 imageCredit: "출처: Steam 공식 스토어"
 specMetrics:

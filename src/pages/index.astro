@@ -7,6 +7,7 @@ import { cleanGameName, gameSlug } from '../utils/games';
 import DataBadge from '../components/DataBadge.astro';
 import Countdown from '../components/Countdown.astro';
 import HotDeals from '../components/HotDeals.astro';
+import QuickGameMatcher from '../components/QuickGameMatcher.astro';
 
 const posts = await getPublishedPosts(); // 최신순 보장
 const formatDate = (date: Date) =>
@@ -49,6 +50,7 @@ const websiteJsonLd = {
 };
 const kicker = 'text-[11px] font-extrabold tracking-[0.02em] text-[#FF5500]';
 const headline = 'font-extrabold leading-[1.2] tracking-[-0.03em] break-keep text-[#111111]';
+const matcherItems = posts.map((post) => ({ title: post.data.title, url: `/posts/${post.id}/`, category: post.data.category, gameTitle: post.data.gameTitle, tags: post.data.tags, matchTags: post.data.matchTags, priceKrw: post.data.priceKrw, metric: metricOf(post) }));
 const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 검증'];
 ---
 
@@ -191,6 +193,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
           </ul>
           <a href="/calendar/" class="mt-2 inline-block text-sm font-bold text-[#111111] underline decoration-[#FF5500] decoration-2 underline-offset-4">출시 캘린더 전체 보기</a>
         </section>
+        <QuickGameMatcher items={matcherItems} />
       </div>
     </aside>
   </div>

@@ -14,6 +14,11 @@ import Engage from '../../components/Engage.astro';
 import DataBadge from '../../components/DataBadge.astro';
 import Reactions from '../../components/Reactions.astro';
 import SpecChecker from '../../components/SpecChecker.astro';
+import SummaryCardDownloader from '../../components/SummaryCardDownloader.astro';
+import SteamReviewRadar from '../../components/SteamReviewRadar.astro';
+import PurchaseCheckStrip from '../../components/PurchaseCheckStrip.astro';
+import ValueIndexBanner from '../../components/ValueIndexBanner.astro';
+import EditorialEditLog from '../../components/EditorialEditLog.astro';
 import { gameSlug, gameNameOf, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
 export async function getStaticPaths() {
@@ -50,6 +55,11 @@ const canonicalUrl = `https://metaspecdaily.com/posts/${post.id}/`;
 const scoreMatch = post.data.specScore?.match(/(\d+(?:\.\d+)?)/);
 const ratingValue = scoreMatch ? Number.parseFloat(scoreMatch[1]) : null;
 
+const summaryScore = post.data.category === '유출 검증'
+ ? (post.data.credibility_score ?? post.data.rumor_score ?? null)
+ : (post.data.specMetrics?.approvalRate?.match(/\d+/) ? Number(post.data.specMetrics.approvalRate.match(/\d+/)![0]) : null);
+const summaryScoreLabel = post.data.category === '유출 검증' ? '유출 검증 신빙성' : '스팀 유저 긍정률';
+const summaryDate = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(post.data.pubDate).replaceAll('-','.');
 const articleJsonLd =
  post.data.category === '게임 리뷰'
  ? {
@@ -222,6 +232,11 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
     ))}
   </section>
  )}
+ <div class="mt-4 flex flex-wrap gap-2"><SummaryCardDownloader slug={post.id} title={post.data.title} category={post.data.category} date={summaryDate} metrics={post.data.metrics} scoreLabel={summaryScoreLabel} scoreValue={summaryScore} /></div>
+ <PurchaseCheckStrip koreanSupport={post.data.koreanSupport} drm={post.data.drm} steamDeck={post.data.steamDeck} gamepad={post.data.gamepad} />
+ <ValueIndexBanner subscription={post.data.subscription} priceKrw={post.data.priceKrw} avgPlaytimeHours={post.data.avgPlaytimeHours} />
+ {(post.data.category === '게임 리뷰') && <SteamReviewRadar appId={post.data.steamAppId ?? post.data.appId} fallback={post.data.steamReviewRadar} />}
+ <EditorialEditLog editLog={post.data.editLog} />
  <section id="briefing-card" class="mt-4 hidden border border-[#DCDCD8] bg-white p-4" aria-label="3줄 핵심 브리핑">
   <h2 class="border-t-2 border-[#111111] pt-3 text-base font-extrabold text-[#111111]">3줄 핵심 브리핑</h2>
   <ol class="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-[1.65] text-[#111111]">{briefingLines.map(line => <li>{line}</li>)}</ol>
