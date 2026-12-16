@@ -30,6 +30,17 @@ const searchText = (post: CollectionEntry<'posts'>) =>
   `${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR');
 
 // SPEC INDEX: 실제 appId 매칭 리뷰만, 긍정률 TOP 4
+const rumorPosts = posts.filter((post) => post.data.category === '유출 검증');
+const latestRumor = rumorPosts[0];
+const rumorLabel = (post: CollectionEntry<'posts'>) => post.data.verification_status === 'confirmed' ? '공식 확정' : post.data.verification_status === 'debunked' ? '루머 판명' : post.data.evidence_level === 'evidence' ? '물증 확보' : post.data.evidence_level === 'low' ? '신빙성 낮음' : '검증 중';
+const badge = (post: CollectionEntry<'posts'>) => post.data.category === '게임 리뷰' ? `[리뷰${post.data.specScore ? ' ' + post.data.specScore : ''}]` : post.data.category === '유출 검증' ? `[유출검증 · ${rumorLabel(post)}]` : post.data.category === '트렌드' ? '[트렌드]' : '[소식]';
+const quickSwitch = withImage.slice(0, 5);
+const subFeatures = withImage.filter((post) => post.id !== feature?.id).slice(0, 2);
+const spotlight = posts.filter((post) => post.data.category === '트렌드').slice(0, 2);
+const categoriesAll = ['게임 소식','게임 리뷰','트렌드','유출 검증'] as const;
+const archive = categoriesAll.map((name) => { const list = posts.filter((post) => post.data.category === name); return { name, count: list.length, latest: list[0]?.data.pubDate }; });
+const rumorCounts = ['물증 확보','검증 중','신빙성 낮음','공식 확정','루머 판명'].map((label) => ({ label, count: rumorPosts.filter((post) => rumorLabel(post) === label).length }));
+const recentGuides = posts.filter((post) => post.data.category === '트렌드' || post.data.category === '게임 리뷰').slice(0, 4);
 const ranking = posts
   .filter((post) => post.data.category === '게임 리뷰' && post.data.appId && post.data.specScore)
   .map((post) => ({ post, score: Number.parseFloat(post.data.specScore!.match(/(\d+(?:\.\d+)?)/)?.[1] ?? '0') }))
@@ -54,79 +65,69 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
   jsonLd={[websiteJsonLd]}
   masthead
 >
+  <div id="portal-zones">
   {feature && (
-    <section id="hero-section" class="grid grid-cols-1 gap-6 border-b border-[var(--border-hairline)] pb-8 pt-5 lg:grid-cols-12">
-      <article class="flex min-h-0 flex-col lg:col-span-8 lg:h-[695px] lg:overflow-hidden">
-        {featureImages && (
-          <a href={`/posts/${feature.id}/`} class="block h-56 shrink-0 overflow-hidden rounded-[2px] sm:h-80 lg:h-auto lg:min-h-0 lg:flex-1" aria-label={feature.data.title}>
-            <img width="616" height="353" src={featureImages.hero} data-fallback={featureImages.header} alt={feature.data.gameTitle}
-              loading="eager" fetchpriority="high" class="block h-full w-full object-cover"
-              onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}" />
-          </a>
-        )}
-        <div class="relative z-10 shrink-0 -mt-10 bg-[#141413] p-5 text-[#F3F3F1] sm:-mt-16 sm:p-7">
-          <p class="mb-2 text-[13px] font-bold tracking-[-0.01em] text-[var(--accent-primary)]">{feature.data.category}</p>
-          <h1 class="line-clamp-2 text-2xl font-extrabold leading-[1.18] tracking-[-0.025em] break-keep sm:text-4xl">
-            <a class="hover:text-[var(--accent-primary)]" href={`/posts/${feature.id}/`}>{feature.data.title}</a>
-          </h1>
-          <p class="mt-2.5 line-clamp-2 text-sm leading-[1.55] text-[#9ca3af]">{feature.data.description}</p>
-          <time class="mt-3 block font-mono text-xs font-bold tabular-nums text-[#A1A1AA]" datetime={feature.data.pubDate.toISOString()}>{formatDate(feature.data.pubDate)}</time>
+    <section id="hero-section" class="grid grid-cols-1 gap-5 pt-5 lg:grid-cols-12">
+      <article class="lg:col-span-6">
+        {featureImages && <a href={`/posts/${feature.id}/`} class="block aspect-[16/9] overflow-hidden rounded-[2px]"><img id="hero-img" width="616" height="353" src={featureImages.hero} alt={feature.data.gameTitle} loading="eager" fetchpriority="high" class="h-full w-full object-cover" /></a>}
+        <p class="mt-3 text-xs font-bold tracking-wider text-[var(--accent-primary)]">{feature.data.category}</p>
+        <h1 class="mt-1 line-clamp-2 text-2xl font-extrabold leading-[1.18] tracking-[-0.025em] break-keep sm:text-[28px]"><a id="hero-title" class="hover:text-[var(--accent-primary)]" href={`/posts/${feature.id}/`}>{feature.data.title}</a></h1>
+        <p id="hero-desc" class="mt-2 line-clamp-2 text-sm leading-[1.55] text-[#9ca3af]">{feature.data.description}</p>
+        <time class="mt-2 block text-xs tabular-nums text-[var(--text-secondary)]">{formatDate(feature.data.pubDate)}</time>
+        <div class="mt-4 grid grid-cols-2 border-t border-white/10 sm:grid-cols-4">
+          {quickSwitch.map((post) => { const im = steamImages(post); return <button type="button" class="quick-switch border-r border-white/10 px-2 py-2 text-left text-xs font-semibold leading-snug last:border-r-0 hover:text-[var(--accent-primary)]" data-href={`/posts/${post.id}/`} data-img={im?.hero} data-title={post.data.title} data-desc={post.data.description}><span class="line-clamp-2">{post.data.title}</span></button>; })}
         </div>
       </article>
-
-      <aside class="flex min-h-0 flex-col lg:col-span-4 lg:h-[695px] lg:overflow-hidden lg:border-l lg:border-[var(--border-hairline)] lg:pl-8">
-        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">주요 소식</h2>
-        <div class="divide-y divide-[var(--border-hairline)]">
-          {topStories.map((post) => (
-            <article class="py-3">
-              <h2 class={`mt-1 line-clamp-2 text-lg ${headline}`}><a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
-              <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">{post.data.description}</p>
-            </article>
-          ))}
-        </div>
-        <div class="mt-auto pt-4">
-        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">유저 긍정률</h2>
-        <p class="mt-1 text-xs text-[var(--text-secondary)]">스팀 전체 기간 긍정률 기준, 리뷰 500개 이상 게임만 집계. 동률이면 최신 리뷰 순입니다.</p>
-        <ol class="mt-3 divide-y divide-[var(--border-hairline)]">
-          {ranking.map(({ post, score }) => (
-            <li>
-              <a href={`/posts/${post.id}/`} class="group flex items-center gap-4 py-2.5">
-                <span class="w-[4.5rem] shrink-0 text-right text-2xl font-extrabold tabular-nums tracking-[-0.03em]">{score}<span class="text-sm font-bold text-[var(--text-secondary)]">%</span></span>
-                <span class="min-w-0 text-[15px] font-semibold leading-snug group-hover:underline">{post.data.gameTitle}</span>
-              </a>
-            </li>
-          ))}
+      <div class="lg:col-span-3 lg:border-l lg:border-white/10 lg:pl-5">
+        {subFeatures.map((post) => { const im = steamImages(post); return (
+          <article class="mb-5 flex gap-3 lg:block">
+            {im && <a href={`/posts/${post.id}/`} class="relative block aspect-[16/9] w-24 shrink-0 overflow-hidden rounded-[2px] lg:w-full"><img src={im.hero} alt={post.data.gameTitle} loading="lazy" class="h-full w-full object-cover" /><span class="absolute left-0 top-0 bg-[#141413] px-1.5 py-0.5 text-[11px] font-bold text-[var(--accent-primary)]">{post.data.category}</span></a>}
+            <div class="min-w-0"><h2 class="mt-0 line-clamp-2 text-[15px] font-extrabold leading-[1.3] break-keep lg:mt-2"><a class="hover:text-[var(--accent-primary)]" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+            <p class="mt-1 hidden line-clamp-2 text-[13px] leading-[1.55] text-[#9ca3af] lg:block">{post.data.description}</p></div>
+          </article>); })}
+      </div>
+      <aside class="lg:col-span-3 lg:border-l lg:border-white/10 lg:pl-5">
+        {latestRumor && (
+          <a href={`/posts/${latestRumor.id}/`} class="block rounded-[2px] border border-white/10 border-l-[3px] border-l-[var(--accent-primary)] p-3">
+            <p class="text-xs font-bold tracking-wider text-[var(--accent-primary)]">최신 유출 검증 브리핑</p>
+            <p class="mt-2 text-sm font-bold">{rumorLabel(latestRumor)} <span class="tabular-nums text-[var(--text-secondary)]">{latestRumor.data.credibility_score ?? latestRumor.data.rumor_score ?? '-'} / 100</span></p>
+            <div class="mt-2 h-[3px] bg-white/10"><div class="h-full bg-[var(--accent-primary)]" style={`width:${latestRumor.data.credibility_score ?? latestRumor.data.rumor_score ?? 0}%`}></div></div>
+            <p class="mt-2 line-clamp-2 text-[13px] leading-[1.55] text-[#9ca3af]">{latestRumor.data.claim_summary ?? latestRumor.data.title}</p>
+          </a>
+        )}
+        <h2 class="mt-5 text-base font-extrabold">스팀 유저 긍정률 TOP 5</h2>
+        <ol class="mt-2 divide-y divide-white/[0.08]">
+          {ranking.map(({ post, score }) => <li><a href={`/posts/${post.id}/`} class="flex items-center gap-3 py-2.5"><span class="w-14 shrink-0 text-right text-lg font-extrabold tabular-nums">{score}%</span><span class="min-w-0 truncate text-sm font-semibold">{post.data.gameTitle}</span></a></li>)}
         </ol>
-        </div>
       </aside>
     </section>
   )}
 
-  {featured.length > 0 && (
-    <section id="featured-section" class="border-b border-[var(--border-hairline)] py-6" aria-label="주요 기사">
-      <h2 class="border-t border-[var(--border-hairline)] pt-3 text-xl font-extrabold tracking-[-0.02em]"><span class="mr-2 inline-block h-3.5 w-1 bg-[var(--accent-primary)] align-[-2px]"></span>주요 기사</h2>
-      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-        {featured.map((post) => {
-          const images = steamImages(post)!;
-          return (
-            <article>
-              <a href={`/posts/${post.id}/`} class="block aspect-[16/9] overflow-hidden rounded-[2px]" aria-label={post.data.title}>
-                <img width="616" height="353" src={images.hero} data-fallback={images.header} alt={post.data.gameTitle} loading="lazy" decoding="async"
-                  class="block h-full w-full object-cover"
-                  onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}" />
-              </a>
-              <div class="pt-4">
-                <p class={kicker}>{post.data.category}</p>
-                <h2 class="mt-1.5 line-clamp-2 text-lg font-extrabold leading-[1.25] tracking-[-0.02em] break-keep text-[var(--text-primary)]"><a class="hover:text-[var(--accent-primary)]" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
-              </div>
-            </article>
-          );
-        })}
+  <section class="mt-8 grid grid-cols-1 gap-5 border-t border-white/15 pt-6 lg:grid-cols-12" aria-label="랭킹과 스포트라이트">
+    <div class="lg:col-span-5">
+      <div class="flex gap-4 border-b border-white/10" role="tablist">
+        {['최신 주요 소식','스팀 리뷰','유출 검증'].map((tab, i) => <button type="button" class="rank-tab py-2 text-sm font-bold" data-rank-tab={tab} aria-selected={i===0?'true':'false'}>{tab}</button>)}
       </div>
-    </section>
-  )}
+      {[posts.slice(0,6), posts.filter((p)=>p.data.category==='게임 리뷰').slice(0,6), rumorPosts.slice(0,6)].map((list, gi) => (
+        <ol class="rank-list divide-y divide-white/[0.08]" data-rank-list={gi} style={gi===0?'':'display:none'}>
+          {list.map((post, i) => <li><a href={`/posts/${post.id}/`} class="flex items-baseline gap-3 py-2"><span class={`w-5 shrink-0 text-base font-extrabold tabular-nums ${i<3?'text-[var(--accent-primary)]':''}`}>{i+1}</span><span class="min-w-0 flex-1 truncate text-sm font-semibold">{post.data.title}</span><time class="shrink-0 text-xs tabular-nums text-[var(--text-secondary)]">{formatDate(post.data.pubDate)}</time></a></li>)}
+        </ol>
+      ))}
+    </div>
+    <div class="lg:col-span-4 lg:border-l lg:border-white/10 lg:pl-5">
+      <h2 class="text-base font-extrabold">에디토리얼 스포트라이트</h2>
+      {spotlight.map((post) => { const im = steamImages(post); return <article class="mt-3 flex gap-3">{im && <a href={`/posts/${post.id}/`} class="block aspect-video w-28 shrink-0 overflow-hidden rounded-[2px]"><img src={im.hero} alt={post.data.gameTitle} loading="lazy" class="h-full w-full object-cover" /></a>}<div class="min-w-0"><p class="text-xs font-bold tracking-wider text-[var(--accent-primary)]">{post.data.category}</p><h3 class="mt-1 line-clamp-2 text-sm font-extrabold leading-[1.3] break-keep"><a class="hover:text-[var(--accent-primary)]" href={`/posts/${post.id}/`}>{post.data.title}</a></h3></div></article>; })}
+    </div>
+    <div class="lg:col-span-3 lg:border-l lg:border-white/10 lg:pl-5">
+      <h2 class="text-base font-extrabold">카테고리 아카이브</h2>
+      <ul class="mt-2 divide-y divide-white/[0.08]">
+        {archive.map((row) => <li><a href={row.name==='유출 검증'?'/rumors/':`/?category=${encodeURIComponent(row.name)}`} class="flex items-baseline justify-between gap-2 py-2.5 text-sm"><span class="font-bold">{row.name}</span><span class="tabular-nums text-[var(--text-secondary)]">{row.count}건{row.latest ? ` · ${formatDate(row.latest)}` : ''}</span></a></li>)}
+      </ul>
+    </div>
+  </section>
+  </div>
 
-  <section class="pb-2 pt-8" aria-label="기사 목록 안내">
+  <div class="mt-8 grid grid-cols-1 gap-6 border-t border-white/15 pt-6 lg:grid-cols-12"><div class="lg:col-span-9"><section class="pb-2" aria-label="기사 목록 안내">
     <h2 id="list-heading" class="border-t border-[var(--border-hairline)] pt-3 text-xl font-extrabold tracking-[-0.02em]"><span class="mr-2 inline-block h-3.5 w-1 bg-[var(--accent-primary)] align-[-2px]"></span>최신 기사</h2>
     <div class="mt-5 flex items-center justify-between gap-4">
       <p class="text-sm text-[var(--text-secondary)]"><strong id="result-count" data-total={posts.length} class="text-[var(--text-primary)]">{posts.length - heroIds.size}</strong>개 기사</p>
@@ -152,12 +153,12 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
                 <span class="text-[13px] font-bold tabular-nums text-[var(--text-secondary)]">{post.data.specScore}</span>
               )}
             </p>
-            <h2 class={`mt-1.5 text-[17px] leading-[1.3] sm:text-xl ${headline}`}><a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+            <h2 class={`mt-1.5 text-[17px] leading-[1.3] sm:text-xl ${headline}`}><span class="mr-1.5 text-[13px] font-bold text-[var(--accent-primary)]">{badge(post)}</span><a class="headline-link" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
             <p class="mt-1.5 line-clamp-2 text-sm leading-[1.55] text-[#9ca3af]">{post.data.description}</p>
           </div>
           {images && (
             <a href={`/posts/${post.id}/`} aria-label={post.data.title}
-              class="block aspect-[16/9] w-[112px] shrink-0 overflow-hidden rounded-[2px] sm:w-[200px]">
+              class="order-first block aspect-[16/9] w-[112px] shrink-0 overflow-hidden rounded-[2px] sm:w-52">
               <img width="616" height="353" src={images.hero} data-fallback={images.header} alt={post.data.gameTitle} loading="lazy" decoding="async"
                 class="block h-full w-full object-cover"
                 onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}" />
@@ -167,6 +168,15 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
       );
     })}
   </section>
+
+</div>
+    <aside class="lg:col-span-3 lg:border-l lg:border-white/10 lg:pl-5"><div class="sticky top-20">
+      <h2 class="text-base font-extrabold">유출 검증 현황</h2>
+      <ul class="mt-2 divide-y divide-white/[0.08]">{rumorCounts.map((row) => <li class="flex justify-between py-2 text-sm"><span>{row.label}</span><strong class="tabular-nums">{row.count}건</strong></li>)}</ul>
+      <h2 class="mt-6 text-base font-extrabold">최근 분석·가이드</h2>
+      <ul class="mt-2 divide-y divide-white/[0.08]">{recentGuides.map((post) => <li><a href={`/posts/${post.id}/`} class="block py-2 text-sm font-semibold leading-snug hover:text-[var(--accent-primary)]">{post.data.title}</a></li>)}</ul>
+    </div></aside>
+  </div>
 
   <div class="mb-16 hidden border border-[var(--border-hairline)] px-6 py-14 text-center text-[var(--text-secondary)]" id="empty-state">
     조건에 맞는 기사가 없습니다. 검색어나 카테고리를 바꿔 보세요.
@@ -190,13 +200,15 @@ const headline = 'font-extrabold leading-[1.18] tracking-[-0.025em] break-keep t
             : 'text-[var(--text-nav-inactive)] hover:text-[var(--accent-primary)]');
       }
     };
-    const heroSection = document.querySelector<HTMLElement>('#hero-section');
+    const heroSection = document.querySelector<HTMLElement>('#portal-zones');
+    document.querySelectorAll<HTMLElement>('.quick-switch').forEach((btn) => { const go = () => { const img = document.querySelector<HTMLImageElement>('#hero-img'); const t = document.querySelector<HTMLAnchorElement>('#hero-title'); const d = document.querySelector('#hero-desc'); if (img && btn.dataset.img) img.src = btn.dataset.img; if (t) { t.textContent = btn.dataset.title ?? ''; t.href = btn.dataset.href ?? '#'; } if (d) d.textContent = btn.dataset.desc ?? ''; }; btn.addEventListener('mouseenter', go); btn.addEventListener('click', go); });
+    document.querySelectorAll<HTMLElement>('[data-rank-tab]').forEach((tab, i) => tab.addEventListener('click', () => { document.querySelectorAll<HTMLElement>('[data-rank-list]').forEach((list, j) => list.style.display = i === j ? '' : 'none'); }));
     const featuredSection = document.querySelector<HTMLElement>('#featured-section');
     const applyFilter = () => {
       const query = ((headerSearch?.value || searchInput?.value) ?? '').trim().toLocaleLowerCase('ko-KR');
       const filtering = activeCategory !== '전체' || query.length > 0;
       if (heroSection) heroSection.style.display = filtering ? 'none' : '';
-      if (featuredSection) featuredSection.style.display = filtering ? 'none' : '';
+      
       let visible = 0;
       for (const card of cards) {
         const categoryMatches = query ? true : activeCategory === '전체' || card.dataset.category === activeCategory;

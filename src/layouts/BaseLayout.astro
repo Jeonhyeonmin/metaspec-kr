@@ -119,15 +119,15 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  {type === 'article' && <div id="reading-progress" style="position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent-primary);z-index:50"></div>}
 <body>
  <header class="bg-[#141413] text-[#F3F3F1]" style="--text-primary:#F3F3F1; --text-secondary:#A1A1AA; --text-nav-inactive:#C9C9CE; --border-hairline:#2A2D35">
- <div class="mx-auto w-full max-w-7xl px-4 sm:px-8">
- <div class="flex items-end justify-between gap-3 pb-3 pt-4 sm:gap-6 sm:pt-5">
+ <div class="mx-auto w-full max-w-[1240px] px-4 lg:px-6">
+ <div class="flex h-16 items-center justify-between gap-3 lg:h-[72px]">
  <div>
  
  <a
  href="/"
  class="block text-4xl sm:text-5xl"
  aria-label="메타스펙 홈"
- ><BrandLogo size={44} /></a>
+ ><BrandLogo size={36} /></a>
  
  </div>
  
@@ -154,14 +154,14 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드'];
  type="search"
  placeholder="검색"
  autocomplete="off"
- class="h-8 w-36 rounded-[2px] border border-[#2A2D35] bg-[#0E0F12] pl-7 pr-2 text-sm font-normal tracking-[-0.01em] text-[var(--text-primary)] shadow-none outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] dark:focus:border-[var(--accent-primary)]"
+ class="h-9 w-72 xl:w-80 rounded-[2px] border border-[#2A2D35] bg-[#0E0F12] pl-7 pr-2 text-sm font-normal tracking-[-0.01em] text-[var(--text-primary)] shadow-none outline-none transition placeholder:text-[var(--text-secondary)] focus:w-48 focus:border-[var(--accent-primary)] dark:focus:border-[var(--accent-primary)]"
  />
  </form>
  </nav>
  </div>
  </header>
 
- <main class="mx-auto w-full max-w-7xl px-4 sm:px-8">
+ <main class="mx-auto w-full max-w-[1240px] px-4 lg:px-6">
  <slot />
  </main>
 
