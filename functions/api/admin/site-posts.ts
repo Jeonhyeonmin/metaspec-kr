@@ -101,7 +101,8 @@ export async function onRequestPost(context: any) {
     let { fm, body: oldBody } = splitFrontmatter(file.text);
     let newBody = oldBody;
     if (action === "status") {
-      const status = cleanString(body?.status, 30);
+      const requested = cleanString(body?.status, 30);
+      const status = requested === "unpublished" ? "pending_review" : requested;
       if (!["published", "pending_review"].includes(status)) return fail(400, "invalid_status", "상태는 발행됨 또는 비공개만 가능합니다.");
       fm = setFm(fm, "status", JSON.stringify(status));
     } else if (action === "update") {
