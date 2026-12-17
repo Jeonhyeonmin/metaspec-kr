@@ -1,6 +1,7 @@
 // 관리자: 서버 체감·디스코드 구독 현황 조회, live-games.json 관리(GitHub 반영)
 import { authorize, fail, isResponse, json, readJson, serverError } from './_lib';
 import { ensureWebhooks } from '../webhooks';
+import { ensureRigBenchmarks } from '../rig-benchmarks';
 
 async function githubPut(env: any, path: string, text: string, message: string) {
   const repo = env.GITHUB_REPO || 'Jeonhyeonmin/metaspec-kr';
@@ -29,7 +30,12 @@ export async function onRequestGet(context: any) {
       await db.prepare(`CREATE TABLE IF NOT EXISTS server_pulse (id INTEGER PRIMARY KEY AUTOINCREMENT, game_id TEXT NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`).run();
       pulse = (await db.prepare(`SELECT game_id, status, COUNT(*) AS n FROM server_pulse WHERE created_at >= datetime('now', '-30 minutes') GROUP BY game_id, status`).all()).results;
     } catch { /* 신고 테이블 없으면 빈 현황 */ }
-    return json({ ok: true, webhookSubscribers: subs?.n ?? 0, pulse });
+    let rigBenchmarks: unknown[] = [];
+    try {
+      await ensureRigBenchmarks(db);
+      rigBenchmarks = (await db.prepare('SELECT id, post_slug, steam_app_id, gpu, resolution, preset, avg_fps, created_at FROM rig_benchmarks ORDER BY id DESC LIMIT 100').all()).results;
+    } catch { /* 제보 테이블 없으면 빈 목록 */ }
+    return json({ ok: true, webhookSubscribers: subs?.n ?? 0, pulse, rigBenchmarks });
   } catch (e) { return serverError(e); }
 }
 
@@ -38,6 +44,11 @@ export async function onRequestPost(context: any) {
   if (isResponse(auth)) return auth;
   try {
     const body: any = await readJson(context.request);
+    if (body?.deleteRigBenchmarkId) {
+      await ensureRigBenchmarks(context.env.DB);
+      await context.env.DB.prepare('DELETE FROM rig_benchmarks WHERE id = ?').bind(Number(body.deleteRigBenchmarkId)).run();
+      return json({ ok: true, deleted: Number(body.deleteRigBenchmarkId) });
+    }
     if (!context.env.GITHUB_TOKEN) return fail(503, 'GitHub 연동이 설정되지 않았습니다.');
     if (body?.clash) {
       const c = body.clash;

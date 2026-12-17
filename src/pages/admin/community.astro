@@ -4,6 +4,9 @@ import liveGames from "../../data/live-games.json";
 import clash from "../../data/clash.json";
 import freebies from "../../data/freebies.json";
 import clashArchive from "../../data/clash-archive.json";
+import { getPublishedPosts } from "../../utils/posts";
+import { buildRumorScoreboard } from "../../utils/rumorScoreboard";
+const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 ---
 <AdminLayout title="서버·구독 관리" active="community">
 <div class="admin-head"><div><h1>서버·구독 관리</h1><p>서버 체감 레이더 게임 목록과 디스코드 웹훅 구독 현황을 관리합니다.</p></div></div>
@@ -25,6 +28,12 @@ import clashArchive from "../../data/clash-archive.json";
 <p class="meta">endsAt이 지난 항목은 사이트에서 자동으로 제외됩니다.</p>
 <div class="field"><label>freebies 배열</label><textarea id="freebies-json" class="body">{JSON.stringify(freebies, null, 2)}</textarea></div>
 <button class="btn primary" id="freebies-save">저장·반영</button> <span id="freebies-msg" class="meta"></span></section>
+<section class="card" style="margin-top:16px"><h2>유출 출처 적중률 성적표 미리보기</h2>
+<p class="meta">유출 검증 기사 프론트매터의 rumorSource(없으면 leaker_name)와 판정 상태로 자동 집계됩니다. 적중률은 확정과 판명 표본이 있을 때만 계산합니다.</p>
+<div class="list">{scoreboard.length ? scoreboard.map((r) => <div class="list-item"><strong>{r.source}</strong><div class="meta">공식 확정 {r.confirmed}건 / 루머 판명 {r.debunked}건 / 진행 중 {r.pending}건 / 적중률 {r.accuracy === null ? "판정 대기 중" : r.accuracy + "%"}</div></div>) : <p class="empty">출처가 연결된 유출 검증 기록이 없습니다.</p>}</div></section>
+<section class="card" style="margin-top:16px"><h2>독자 실측 프레임 제보</h2>
+<p class="meta">이상치로 보이는 제보는 삭제할 수 있습니다. 삭제하면 기사 중앙값 집계에서도 빠집니다.</p>
+<div id="rig-list" class="list"><p class="empty">불러오는 중…</p></div></section>
 <script is:inline>
 (async () => {
   const el = document.getElementById("community-status");
@@ -32,9 +41,17 @@ import clashArchive from "../../data/clash-archive.json";
     await window.MSAdmin.ready;
     const d = await window.MSAdmin.api("/api/admin/community");
     const pulse = (d.pulse || []).map(p => p.game_id + " " + p.status + " " + p.n + "건").join(" · ") || "최근 30분 신고 없음";
+    const rigEl = document.getElementById("rig-list");
+    const rigs = d.rigBenchmarks || [];
+    rigEl.innerHTML = rigs.length ? rigs.map(r => '<div class="list-item"><strong>' + window.MSAdmin.esc(r.gpu) + '</strong> ' + window.MSAdmin.esc(r.resolution) + ' / ' + window.MSAdmin.esc(r.preset) + ' / ' + r.avg_fps + ' FPS<div class="meta">' + window.MSAdmin.esc(r.post_slug) + ' · ' + window.MSAdmin.esc(r.created_at) + '</div><button class="btn small" data-rig-delete="' + r.id + '">이상치 삭제</button></div>').join("") : '<p class="empty">등록된 독자 실측 제보가 0건입니다.</p>';
     el.textContent = "디스코드 웹훅 구독자 " + d.webhookSubscribers + "곳 · 서버 체감: " + pulse;
   } catch (e) { el.textContent = e.message || "현황을 불러오지 못했습니다."; }
 })();
+document.getElementById("rig-list").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-rig-delete]"); if (!btn) return;
+  if (btn.dataset.armed !== "1") { btn.dataset.armed = "1"; btn.textContent = "정말 삭제하려면 다시 클릭"; return; }
+  try { await window.MSAdmin.api("/api/admin/community", { method: "POST", body: { deleteRigBenchmarkId: Number(btn.dataset.rigDelete) } }); btn.closest(".list-item").remove(); } catch (err) { btn.textContent = err.message || "삭제 실패"; }
+});
 document.getElementById("live-games-save").addEventListener("click", async () => {
   const msg = document.getElementById("live-games-msg");
   try {

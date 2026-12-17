@@ -8,8 +8,9 @@ import {
   type RumorFields,
 } from '../utils/rumor';
 
-interface Props { data: RumorFields }
-const { data } = Astro.props;
+interface Props { data: RumorFields; sourceRecord?: string }
+const { data, sourceRecord } = Astro.props;
+const sourceName = data.rumorSource ?? data.leaker_name;
 const status = getRumorStatus(data);
 const score = getRumorScore(data);
 ---
@@ -30,7 +31,7 @@ const score = getRumorScore(data);
     <dl class="rumor-rows">
       <div class="rumor-row"><dt>판정</dt><dd>{RUMOR_STATUS_LABEL[status]} — {RUMOR_STATUS_DESCRIPTION[status]}</dd></div>
       {data.claim_summary && <div class="rumor-row"><dt>검증 주장</dt><dd>{data.claim_summary}</dd></div>}
-      {data.leaker_name && <div class="rumor-row"><dt>출처</dt><dd>{data.leaker_name}</dd></div>}
+      {sourceName && <div class="rumor-row"><dt>출처</dt><dd>{data.rumorSourceUrl ? <a href={data.rumorSourceUrl} target="_blank" rel="noopener noreferrer">{sourceName}</a> : sourceName}{sourceRecord && <span> (출처 전적: {sourceRecord})</span>}</dd></div>}
     </dl>
     <p class="rumor-note">이 판정은 글 작성 시점의 공개 근거를 기준으로 합니다. 공식 발표가 나오면 상태와 점수를 갱신합니다.</p>
   </section>

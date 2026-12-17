@@ -45,3 +45,55 @@ export function topMatchups(catalog: GameProfile[], max = 10) {
       pairs.push({ pair: `${catalog[i].slug}-vs-${catalog[j].slug}`, a: catalog[i], b: catalog[j] });
   return pairs;
 }
+
+export interface DeveloperTrack {
+  label: string;
+  otherTitles: number;
+  avgPositiveRate: number | null;
+  issueRate: number | null;
+  issueSample: number;
+  articles: { title: string; url: string; category: string }[];
+}
+
+// 동일 개발사/퍼블리셔의 다른 타이틀만 집계한다. 표본이 없으면 null을 돌려 카드를 띄우지 않는다.
+export function developerTrackRecord(current: Post, posts: Post[]): DeveloperTrack | null {
+  const developer = current.data.developer?.trim();
+  const publisher = current.data.publisher?.trim();
+  if (!developer && !publisher) return null;
+  const currentGame = (current.data.game ?? current.data.gameTitle).trim().toLowerCase();
+  const others = posts.filter((p) => {
+    if (p.id === current.id) return false;
+    if ((p.data.game ?? p.data.gameTitle).trim().toLowerCase() === currentGame) return false;
+    return (developer && p.data.developer?.trim() === developer) || (publisher && p.data.publisher?.trim() === publisher);
+  });
+  if (!others.length) return null;
+  const byGame = new Map<string, Post[]>();
+  for (const p of others) {
+    const key = (p.data.game ?? p.data.gameTitle).trim().toLowerCase();
+    byGame.set(key, [...(byGame.get(key) ?? []), p]);
+  }
+  const rates: number[] = [];
+  let issueSample = 0;
+  let issueCount = 0;
+  for (const group of byGame.values()) {
+    const rate = group.map((p) => p.data.steamPositiveRate ?? Number(p.data.specMetrics?.approvalRate?.match(/\d+/)?.[0])).find((v) => v != null && !Number.isNaN(v));
+    if (rate != null) rates.push(rate);
+    const scored = group.find((p) => p.data.pcPortScorecard || p.data.patchDelta?.length);
+    if (scored) {
+      issueSample += 1;
+      const card = scored.data.pcPortScorecard;
+      const text = card ? `${card.shaderStutter} ${card.stability}` : '';
+      const lowStart = scored.data.patchDelta?.[0] && scored.data.patchDelta[0].positiveRate < 70;
+      if (/스터터|불안정|프레임 드랍|문제/.test(text) || lowStart) issueCount += 1;
+    }
+  }
+  return {
+    label: developer ?? publisher!,
+    otherTitles: byGame.size,
+    avgPositiveRate: rates.length ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length) : null,
+    issueRate: issueSample ? Math.round((issueCount / issueSample) * 100) : null,
+    issueSample,
+    articles: others.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+      .map((p) => ({ title: p.data.title, url: `/posts/${p.id}/`, category: p.data.category })),
+  };
+}

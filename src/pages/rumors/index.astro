@@ -2,6 +2,8 @@
 import { getPublishedPosts } from '../../utils/posts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/rumor.css';
+import SourceAccuracyScoreboard from '../../components/SourceAccuracyScoreboard.astro';
+import { buildRumorScoreboard } from '../../utils/rumorScoreboard';
 import {
   RUMOR_FILTERS,
   RUMOR_STATUS_LABEL,
@@ -12,6 +14,7 @@ import {
 
 const posts = (await getPublishedPosts()).filter((post) => isRumorPost(post.data))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const scoreboard = buildRumorScoreboard(posts);
 const countFor = (id: string) =>
   id === 'all' ? posts.length : posts.filter((post) => getRumorStatus(post.data) === id).length;
 const fmt = (date: Date) =>
@@ -53,6 +56,8 @@ const jsonLd = {
       ))}
     </nav>
 
+    <SourceAccuracyScoreboard records={scoreboard} />
+
     <section class="rumor-grid" aria-label="유출 검증 글 목록">
       {posts.map((post) => {
         const status = getRumorStatus(post.data)!;
@@ -65,7 +70,7 @@ const jsonLd = {
             <p class="rumor-card-meta">
               <time datetime={post.data.pubDate.toISOString()}>{fmt(post.data.pubDate)}</time>
               {score !== undefined && <span>신빙성 {score}/100</span>}
-              {post.data.leaker_name && <span>출처 {post.data.leaker_name}</span>}
+              {(post.data.rumorSource ?? post.data.leaker_name) && <span>출처 {post.data.rumorSource ?? post.data.leaker_name}</span>}
             </p>
           </article>
         );

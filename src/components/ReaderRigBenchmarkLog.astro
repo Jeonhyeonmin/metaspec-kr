@@ -1,0 +1,79 @@
+---
+const { slug, appId } = Astro.props as { slug: string; appId?: number };
+---
+<details class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" data-rig-log data-slug={slug} data-app-id={appId ?? ''}>
+  <summary class="flex cursor-pointer items-center justify-between border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">
+    독자 실측 프레임 제보판
+    <span class="text-xs font-bold tabular-nums text-[#6B7280]" data-rig-count>0건</span>
+  </summary>
+  <p class="mt-2 text-[13px] leading-snug text-[#6B7280]">자기 PC에서 측정한 평균 프레임을 남기면 같은 GPU와 해상도 조합의 중앙값을 함께 보여줍니다.</p>
+  <div class="mt-3 space-y-1.5" data-rig-medians></div>
+  <ul class="mt-2 space-y-1.5 text-sm" data-rig-items>
+    <li class="text-[#374151]">아직 등록된 독자 실측 기록이 없습니다. 첫 번째 측정값을 남겨보세요.</li>
+  </ul>
+  <form class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5" data-rig-form>
+    <label class="col-span-2 text-xs font-bold text-[#374151] sm:col-span-1">GPU
+      <input name="gpu" required minlength="2" maxlength="60" placeholder="예: RTX 4070" class="mt-1 w-full rounded-[4px] border border-[#E2E5EA] px-2 py-2 text-sm font-normal text-[#111827]" />
+    </label>
+    <label class="text-xs font-bold text-[#374151]">해상도
+      <select name="resolution" class="mt-1 w-full rounded-[4px] border border-[#E2E5EA] bg-white px-2 py-2 text-sm font-normal text-[#111827]">
+        <option>FHD</option><option>QHD</option><option>4K</option>
+      </select>
+    </label>
+    <label class="text-xs font-bold text-[#374151]">프리셋
+      <select name="preset" class="mt-1 w-full rounded-[4px] border border-[#E2E5EA] bg-white px-2 py-2 text-sm font-normal text-[#111827]">
+        <option>낮음</option><option>보통</option><option selected>높음</option><option>울트라</option>
+      </select>
+    </label>
+    <label class="text-xs font-bold text-[#374151]">평균 FPS
+      <input name="avgFps" type="number" required min="10" max="600" step="1" placeholder="예: 72" class="mt-1 w-full rounded-[4px] border border-[#E2E5EA] px-2 py-2 text-sm font-normal tabular-nums text-[#111827]" />
+    </label>
+    <button type="submit" class="self-end rounded-[4px] bg-[#16191E] px-3 py-2 text-sm font-extrabold text-white">제보하기</button>
+  </form>
+  <p class="mt-2 hidden text-sm font-bold text-[#FF5500]" data-rig-msg role="status"></p>
+  <script>
+    document.querySelectorAll('[data-rig-log]').forEach((root) => {
+      const slug = root.dataset.slug;
+      const appId = root.dataset.appId ? Number(root.dataset.appId) : null;
+      const form = root.querySelector('[data-rig-form]');
+      const msg = root.querySelector('[data-rig-msg]');
+      const showMsg = (text) => { msg.textContent = text; msg.classList.remove('hidden'); };
+      // WebGL 자동 감지 결과가 저장돼 있으면 GPU 칸을 채운다.
+      try {
+        const rig = JSON.parse(localStorage.getItem('metaspec-rig') ?? '{}');
+        const gpuName = rig.gpuName || rig.gpuLabel || (typeof rig.gpu === 'string' ? rig.gpu : '');
+        if (gpuName) form.elements.gpu.value = gpuName;
+      } catch {}
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const render = (data) => {
+        const items = data.items ?? [];
+        root.querySelector('[data-rig-count]').textContent = items.length + '건';
+        root.querySelector('[data-rig-medians]').innerHTML = (data.medians ?? []).map((m) =>
+          `<p class="border border-[#FF5500] px-2.5 py-1.5 text-sm font-bold tabular-nums text-[#111827]">독자 실측 중앙값 (${m.median} FPS, 표본 ${m.n}건) <span class="font-normal text-[#6B7280]">${esc(m.gpu)} / ${esc(m.resolution)}</span></p>`).join('');
+        root.querySelector('[data-rig-items]').innerHTML = items.length
+          ? items.slice(0, 10).map((i) => `<li class="flex flex-wrap justify-between gap-x-3 border-b border-[#E2E5EA] py-1.5 last:border-b-0"><span class="font-bold text-[#111827]">${esc(i.gpu)}</span><span class="tabular-nums text-[#374151]">${esc(i.resolution)} / ${esc(i.preset)} / <strong class="text-[#111827]">${i.avg_fps} FPS</strong></span></li>`).join('')
+          : '<li class="text-[#374151]">아직 등록된 독자 실측 기록이 없습니다. 첫 번째 측정값을 남겨보세요.</li>';
+      };
+      fetch(`/api/rig-benchmarks?slug=${encodeURIComponent(slug)}`).then((r) => r.ok ? r.json() : null).then((d) => { if (d) render(d); }).catch(() => {});
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const key = 'metaspec-rig-report-' + slug;
+        const last = Number(localStorage.getItem(key) ?? 0);
+        if (Date.now() - last < 10 * 60 * 1000) { showMsg('같은 기사는 10분에 한 번만 제보할 수 있습니다.'); return; }
+        const fd = new FormData(form);
+        const payload = { slug, steamAppId: appId, gpu: String(fd.get('gpu')).trim(), resolution: fd.get('resolution'), preset: fd.get('preset'), avgFps: Number(fd.get('avgFps')) };
+        if (payload.gpu.length < 2 || !Number.isInteger(payload.avgFps) || payload.avgFps < 10 || payload.avgFps > 600) {
+          showMsg('GPU와 평균 FPS(10에서 600 사이 정수)를 확인해 주세요.'); return;
+        }
+        try {
+          const res = await fetch('/api/rig-benchmarks', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) { showMsg(data.error || '제보를 저장하지 못했습니다.'); return; }
+          localStorage.setItem(key, String(Date.now()));
+          render(data);
+          showMsg('제보가 등록됐습니다.');
+        } catch { showMsg('제보를 저장하지 못했습니다. 네트워크를 확인해 주세요.'); }
+      });
+    });
+  </script>
+</details>

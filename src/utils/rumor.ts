@@ -9,6 +9,8 @@ export interface RumorFields {
   credibility_score?: number;
   rumor_score?: number;
   leaker_name?: string;
+  rumorSource?: string;
+  rumorSourceUrl?: string;
   claim_summary?: string;
   title?: string;
 }
@@ -82,8 +84,8 @@ export function buildClaimReview(input: {
     claimReviewed: claim,
     itemReviewed: {
       '@type': 'Claim',
-      author: input.data.leaker_name
-        ? { '@type': 'Person', name: input.data.leaker_name }
+      author: (input.data.rumorSource ?? input.data.leaker_name)
+        ? { '@type': 'Person', name: input.data.rumorSource ?? input.data.leaker_name }
         : { '@type': 'Organization', name: '온라인 유출·루머 출처' },
     },
     reviewRating: {

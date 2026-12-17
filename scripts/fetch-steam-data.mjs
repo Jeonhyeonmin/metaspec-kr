@@ -131,8 +131,36 @@ try {
   epicFreebies = epicFreebies.filter((f) => new Date(f.endsAt).getTime() > Date.now());
 }
 
+// 도전과제 전역 달성률: 브라우저 CORS가 막히므로 수집 스크립트에서만 호출한다.
+// STEAM_API_KEY가 있을 때만 한글 도전과제명을 매칭하고, 없으면 내부 이름과 달성률만 캐시한다.
+const achievements = { ...(existing.achievements ?? {}) };
+for (const [appId] of games) {
+  try {
+    const data = await getJson(`https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=${appId}`);
+    const list = data.achievementpercentages?.achievements ?? [];
+    if (!list.length) continue;
+    let names = new Map();
+    if (process.env.STEAM_API_KEY) {
+      try {
+        const schema = await getJson(`https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${process.env.STEAM_API_KEY}&appid=${appId}&l=korean`);
+        for (const a of schema.game?.availableGameStats?.achievements ?? []) {
+          if (!a.hidden) names.set(a.name, a.displayName || a.name);
+        }
+      } catch (err) { console.warn(`도전과제 이름 수집 실패 ${appId}: ${err.message}`); }
+    }
+    achievements[appId] = list
+      .filter((a) => !names.size || names.has(a.name))
+      .map((a) => ({ name: names.get(a.name) ?? a.name, percent: Math.round(a.percent * 10) / 10 }))
+      .sort((a, b) => b.percent - a.percent)
+      .slice(0, 20);
+  } catch (err) {
+    console.warn(`도전과제 달성률 수집 실패 ${appId}: ${err.message}`);
+  }
+}
+
 const next = {
   updatedAt: new Date().toISOString(),
+  achievements,
   ratings: ratings.length ? ratings.slice(0, 10) : existing.ratings ?? [],
   deals: deals.length ? deals : existing.deals ?? [],
   epicFreebies,
