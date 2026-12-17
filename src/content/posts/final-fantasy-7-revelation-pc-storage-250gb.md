@@ -7,6 +7,16 @@ gameTitle: "Final Fantasy VII Revelation"
 appId: 4354570
 coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/e1750093047ef96e99879977810c9b4c774bab68/header.jpg?t=1797216353"
 imageCredit: "출처: Steam 공식 스토어"
+steamAppId: 4354570
+metrics:
+  - label: "필요 저장공간"
+    value: "SSD 250GB"
+  - label: "최소 GPU"
+    value: "RTX 2060 (1080p 30fps)"
+  - label: "권장 GPU"
+    value: "RTX 3060 (1080p 60fps)"
+  - label: "출시일"
+    value: "2027.04.08"
 tags: ["파이널판타지7", "레벌레이션", "PC사양", "SSD", "스퀘어에닉스"]
 status: "published"
 ---

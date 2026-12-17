@@ -14,6 +14,19 @@ specMetrics:
   optimizationTier: "우수 · 가벼운 요구 사양, SSD 권장"
   playtimeValue: "수백 시간 이상 · 가성비 매우 높음"
   targetPlayer: "축구 전술과 선수 육성, 구단 경영 시뮬레이션을 선호하는 게이머"
+steamAppId: 4530370
+steamPositiveRate: 83
+priceKrw: 59000
+avgPlaytimeHours: 100
+metrics:
+  - label: "스팀 긍정률"
+    value: "83%"
+  - label: "한국 스토어 가격"
+    value: "59,000원"
+  - label: "시간당 비용"
+    value: "약 590원 (100시간 기준)"
+  - label: "저장공간"
+    value: "20GB"
 tags: ["풋볼매니저27", "스팀게임리뷰", "축구시뮬레이션", "경영", "메타스펙"]
 ---
 

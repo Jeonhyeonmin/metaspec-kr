@@ -7,6 +7,15 @@ category: "트렌드"
 gameTitle: "2026 PC·콘솔 액션 게임"
 coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/1245620/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
+metrics:
+  - label: "권장 사양 예시"
+    value: "RTX 3060급"
+  - label: "해상도 구분"
+    value: "1080p와 1440p"
+  - label: "프레임 목표"
+    value: "60 기준 확인"
+  - label: "하위 구간"
+    value: "1% 로우 함께 확인"
 tags: ["PC", "콘솔", "액션", "최적화", "시스템 요구 사양"]
 ---
 

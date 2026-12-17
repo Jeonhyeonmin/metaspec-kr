@@ -4,10 +4,14 @@ import { getCollection } from "astro:content";
 // 홈페이지 실제 기사(파일 원본) 전체 목록. 비공개 기사도 관리 대상이라 전부 가져온다.
 const allPosts = await getCollection("posts");
 const isSpecPost = (p: any) => p.data.category === "게임 리뷰" || p.data.tags?.some((t: string) => /사양|구매/.test(t));
+// 단일 게임이 없는 장르/구매 가이드 글에는 steamAppId가 해당하지 않는다.
+// pcPortScorecard와 fpsCheatSheet는 실측 근거가 확인된 경우에만 채우는 선택 필드라
+// 누락으로 세면 가짜 수치를 만들게 되므로 점검 대상에서 제외한다.
+const isSingleGamePost = (p: any) => p.data.category === "게임 리뷰" || Boolean(p.data.appId || p.data.steamAppId);
 const health = {
   total: allPosts.length,
-  missingSteam: allPosts.filter((p) => isSpecPost(p) && !p.data.steamAppId && !p.data.appId),
-  missingScorecard: allPosts.filter((p) => isSpecPost(p) && !p.data.pcPortScorecard && !p.data.fpsCheatSheet),
+  missingSteam: allPosts.filter((p) => isSingleGamePost(p) && !p.data.steamAppId && !p.data.appId),
+  missingPositive: allPosts.filter((p) => p.data.category === "게임 리뷰" && !p.data.steamPositiveRate),
   partialPrice: allPosts.filter((p) => Boolean(p.data.priceKrw) !== Boolean(p.data.avgPlaytimeHours)),
   missingMetrics: allPosts.filter((p) => isSpecPost(p) && !p.data.metrics?.length),
 };
@@ -42,10 +46,10 @@ select:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
 <p class="meta">기사 삭제는 편집 DB 기사와 연관 기록을 지웁니다. 독자 사이트에 이미 발행된 게시물 파일은 별도로 관리됩니다.</p></section>
 <section class="card" style="margin-bottom:14px"><h2>새 초안</h2><form id="add-form" class="row"><input name="title" required placeholder="기사 제목" style="flex:2;min-width:220px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="category" placeholder="분류" style="flex:1;min-width:120px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">초안 만들기</button></form></section>
 <section class="card" style="margin-bottom:14px"><h2>데이터 누락 점검 리포트</h2>
-<p class="meta">전체 기사 {health.total}건을 스캔한 결과입니다. 항목을 누르면 해당 기사 편집 화면이 바로 열립니다. 확인되지 않은 값은 추측으로 채우지 말고 비워 두세요.</p>
+<p class="meta">전체 기사 {health.total}건을 스캔한 결과입니다. 항목을 누르면 해당 기사 편집 화면이 바로 열립니다. 확인되지 않은 값은 추측으로 채우지 말고 비워 두세요. PC 이식 성적표와 FPS 치트시트는 실측 근거가 있을 때만 채우는 선택 항목이라 누락으로 세지 않습니다.</p>
 {[
-  { label: "steamAppId 누락 (리뷰, 사양 기사)", items: health.missingSteam },
-  { label: "pcPortScorecard와 fpsCheatSheet 모두 누락 (리뷰, 사양 기사)", items: health.missingScorecard },
+  { label: "steamAppId 누락 (단일 게임 기사)", items: health.missingSteam },
+  { label: "steamPositiveRate 누락 (게임 리뷰)", items: health.missingPositive },
   { label: "priceKrw, avgPlaytimeHours 한쪽만 입력", items: health.partialPrice },
   { label: "metrics 핵심 지표 누락 (리뷰, 사양 기사)", items: health.missingMetrics },
 ].map((group) => (

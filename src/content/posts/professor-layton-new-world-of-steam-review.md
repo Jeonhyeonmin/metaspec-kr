@@ -14,6 +14,19 @@ specMetrics:
   optimizationTier: "보통 · 권장 RTX 2070 SUPER (공식 사양 기준)"
   playtimeValue: "약 15~30시간 · 정가 ₩ 83,390"
   targetPlayer: "시리즈의 향수와 분위기를 중시하는 오래된 레이튼 팬"
+steamAppId: 3384600
+steamPositiveRate: 71
+priceKrw: 83390
+avgPlaytimeHours: 15
+metrics:
+  - label: "스팀 긍정률"
+    value: "71%"
+  - label: "스팀 리뷰"
+    value: "342개"
+  - label: "한국 스토어 가격"
+    value: "83,390원"
+  - label: "시간당 비용"
+    value: "약 5,559원 (15시간 기준)"
 tags: ["레이튼교수", "어드벤처", "스팀펑크", "퍼즐", "스팀리뷰"]
 ---
 

@@ -13,6 +13,15 @@ specMetrics:
   targetPlayer: "위시리스트를 관리하는 합리적 구매자"
 coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/292030/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
+metrics:
+  - label: "할인율 비교 예시"
+    value: "90%와 30%"
+  - label: "판단 기준"
+    value: "가격 이력, 플레이 시간, 최근 평가"
+  - label: "가격 확인"
+    value: "역대 최저가와 비교"
+  - label: "평가 확인"
+    value: "최근 평가의 방향"
 tags: ["스팀", "세일", "할인", "구매가이드", "가격분석"]
 ---
 

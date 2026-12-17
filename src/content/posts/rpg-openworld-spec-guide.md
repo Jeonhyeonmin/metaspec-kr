@@ -13,6 +13,15 @@ specMetrics:
   targetPlayer: "넓은 세계 탐험과 캐릭터 육성을 즐기는 팬"
 coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/377160/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
+metrics:
+  - label: "장르 평균 긍정률"
+    value: "85% 내외"
+  - label: "권장 사양 예시"
+    value: "RTX 4070급"
+  - label: "플레이타임"
+    value: "약 60시간 이상"
+  - label: "목표 구분"
+    value: "1080p 60프레임 기준 확인"
 tags: ["오픈월드", "RPG", "시스템사양", "최적화", "PC게임"]
 ---
 

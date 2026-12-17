@@ -13,6 +13,15 @@ specMetrics:
   targetPlayer: "시스템을 설계하고 최적화하는 시뮬레이션 팬"
 coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/255710/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
+metrics:
+  - label: "장르 평균 긍정률"
+    value: "85% 내외"
+  - label: "핵심 병목"
+    value: "CPU 성능"
+  - label: "플레이타임"
+    value: "수십 시간"
+  - label: "판단 기준"
+    value: "시민 이동과 물류 계산"
 tags: ["시뮬레이션", "도시건설", "전략게임", "장르분석", "사양"]
 ---
 

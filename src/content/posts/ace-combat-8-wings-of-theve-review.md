@@ -29,6 +29,15 @@ specMetrics:
   optimizationTier: "보통 · RTX 2060 이상 및 SSD 권장"
   playtimeValue: "약 30시간 이상 · 가성비 보통"
   targetPlayer: "몰입감 있는 비행 슈팅과 서사 중심의 캠페인을 선호하는 게이머"
+metrics:
+  - label: "스팀 긍정률"
+    value: "89%"
+  - label: "스팀 평가"
+    value: "3만 개 이상"
+  - label: "한국 스토어 가격"
+    value: "62,860원"
+  - label: "시간당 비용"
+    value: "약 2,095원 (30시간 기준)"
 tags: ["에이스컴뱃8", "스팀게임리뷰", "비행슈팅", "액션", "메타스펙"]
 ---
 

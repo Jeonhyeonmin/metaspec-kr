@@ -14,6 +14,19 @@ specMetrics:
   optimizationTier: "보통 · GTX 1060 / RX 580 권장"
   playtimeValue: "약 4~10시간 이상 · 저렴한 가격 대비 높은 도파민"
   targetPlayer: "친구들과 모여 가볍게 보이스 챗과 더빙을 즐기는 파티 게이머"
+steamAppId: 5099290
+steamPositiveRate: 96
+priceKrw: 3300
+avgPlaytimeHours: 4
+metrics:
+  - label: "스팀 긍정률"
+    value: "96%"
+  - label: "한국 스토어 가격"
+    value: "3,300원"
+  - label: "시간당 비용"
+    value: "약 825원 (4시간 기준)"
+  - label: "권장 GPU"
+    value: "GTX 1060 / RX 580"
 tags: ["Dub Night Live", "파티게임", "인디", "캐주얼", "멀티플레이"]
 ---
 

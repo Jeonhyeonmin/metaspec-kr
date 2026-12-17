@@ -14,6 +14,19 @@ specMetrics:
   optimizationTier: "양호 · GTX 1050 Ti급 최소 사양"
   playtimeValue: "짧은 회차 반복형 · 5,600원 가성비 우수"
   targetPlayer: "룰렛 심리전과 음주 서바이벌을 즐기는 캐주얼 팬"
+steamAppId: 4150720
+steamPositiveRate: 96
+priceKrw: 5600
+avgPlaytimeHours: 5
+metrics:
+  - label: "스팀 긍정률"
+    value: "96%"
+  - label: "스팀 리뷰"
+    value: "31,686개"
+  - label: "한국 스토어 가격"
+    value: "5,600원"
+  - label: "시간당 비용"
+    value: "약 1,120원 (5시간 기준)"
 tags: ["인디", "캐주얼", "어드벤처", "러시안룰렛", "음주서바이벌"]
 ---
 
