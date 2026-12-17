@@ -21,10 +21,10 @@
 .rumor-card-meta { border-top: 1px solid var(--border-hairline); color: var(--text-secondary); display: flex; flex-wrap: wrap; font-size: .8rem; gap: .75rem; margin-top: auto; padding-top: .65rem; }
 .rumor-badge { align-items: center; border: 1px solid currentColor; border-radius: 0; display: inline-flex; font-size: .75rem; font-weight: 800; gap: .35rem; letter-spacing: .02em; padding: .2rem .5rem; width: fit-content; }
 .rumor-badge::before { background: currentColor; border-radius: 0; content: ''; height: .45rem; width: .45rem; }
-.rumor-badge--evidence { color: #FF5500; }
-.rumor-badge--reviewing { color: #FF5500; }
-.rumor-badge--low { color: #FF5500; }
-.rumor-badge--confirmed { color: #FF5500; }
+.rumor-badge--evidence { color: #C2410C; }
+.rumor-badge--reviewing { color: #C2410C; }
+.rumor-badge--low { color: #C2410C; }
+.rumor-badge--confirmed { color: #C2410C; }
 .rumor-badge--debunked { color: var(--text-secondary); }
 .rumor-empty { border: 1px dashed var(--border-hairline); border-radius: 0; color: var(--text-secondary); padding: 2.5rem 1rem; text-align: center; }
 .rumor-empty[hidden] { display: none; }

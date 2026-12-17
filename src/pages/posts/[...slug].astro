@@ -318,7 +318,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt">
  스펙 요약
  </p>
- <span class="inline-flex rotate-[-2deg] items-center gap-1.5 rounded-[4px] border-2 border-[var(--accent-primary)] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--accent-primary)]">
+ <span class="inline-flex rotate-[-2deg] items-center gap-1.5 rounded-[4px] border-2 border-[var(--accent-primary)] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-[#C2410C]">
 <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
 스팀 유저 평가 집계</span>
  {post.data.appId && (
@@ -418,7 +418,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </article>
  <aside class="hidden lg:col-span-4 lg:block">
  <div class="sticky top-20 border-l border-[var(--border-hairline)] pl-8">
- <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent-primary)]">목차</p>
+ <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#C2410C]">목차</p>
  <ol class="mt-4 space-y-2.5">
  {headings.filter((h) => h.depth === 2).map((h) => (
  <li><a class="text-sm font-bold leading-snug text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href={`#${h.slug}`}>{h.text}</a></li>
@@ -426,7 +426,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </ol>
  {post.data.appId && (
  <a href={`https://store.steampowered.com/app/${post.data.appId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer"
- class="mt-8 block rounded-[4px] border border-[var(--accent-primary)] px-4 py-3 text-center text-sm font-extrabold text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-primary)] hover:text-white">
+ class="mt-8 block rounded-[4px] border border-[var(--accent-primary)] px-4 py-3 text-center text-sm font-extrabold text-[#C2410C] transition-colors hover:bg-[#C2410C] hover:text-white">
  Steam 한국 상점 바로가기 ↗</a>
  )}
  </div>
