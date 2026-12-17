@@ -47,7 +47,7 @@ export function inferArticleType(input = {}) {
   if (isArticleType(input.plan?.article_type)) return input.plan.article_type;
   const category = input.category || input.plan?.category || input.candidate?.category || "";
   const text = `${input.title || ""} ${input.candidate?.title || ""} ${input.candidate?.title_ko || ""} ${input.candidate?.topic || ""} ${input.topic || ""}`.toLowerCase();
-  if (category === "유출 검증" || /루머|유출|rumor|leak/.test(text)) return "rumor_verification";
+  if (category === "유출 검증" || category === "rumor" || /루머|유출|rumor|leak/.test(text)) return "rumor_verification";
   if (category === "게임 리뷰") return "review_buying_guide";
   if (/엔진|그래픽|프레임|fps|해상도|업스케일|레이 트레이싱|기술|engine|graphics|performance/.test(text)) return "game_technology";
   if (/판매량|동시 접속|긍정률|매출|시장 규모|통계|데이터|sales|concurrent|revenue/.test(text)) return "data_analysis";
@@ -165,11 +165,11 @@ export function criticalReviewChecks(article = {}) {
   const style_issues = [];
 
   const paragraphs = paragraphsOf(body);
-  const sentences = paragraphs.join(" ").split(/(?<=[.!?。])\s+/).map((s) => s.trim()).filter((s) => s.length > 15);
+  const sentences = paragraphs.join(" ").split(/(?<=[.!?。])\s+/).map((s) => s.trim()).filter((s) => s.length >= 8);
   const seen = new Map();
   for (const sentence of sentences) {
     const key = sentence.replace(/[^0-9a-z가-힣]/gi, "").slice(0, 80);
-    if (key && seen.has(key)) redundancy_issues.push(`같은 문장이 반복됩니다: ${sentence.slice(0, 60)}`);
+    if (key && seen.has(key) && !redundancy_issues.some((i)=>i.includes(sentence.slice(0,60)))) redundancy_issues.push(`같은 문장이 반복됩니다: ${sentence.slice(0, 60)}`);
     seen.set(key, true);
   }
   if (summary && paragraphs[0]) {
