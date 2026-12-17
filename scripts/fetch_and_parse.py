@@ -62,9 +62,21 @@ EXTERNAL_RSS_FEEDS = (
 )
 MAX_NEWS_PER_RUN = 3
 MAX_REVIEWS_PER_RUN = 2
+# 앞 후보가 이미지 부족·게이트 차단으로 탈락하면 다음 후보로 넘어간다.
+# 예전에는 앞 3건만 시도해 그 3건이 막히면 후보가 수십 건 있어도
+# 실행 전체가 실패했고, 같은 후보를 다음 실행에서 또 시도했다.
+MAX_NEWS_CANDIDATES_PER_RUN = 12
+MAX_REVIEW_ATTEMPTS_PER_RUN = 6
 # gemini-2.5-flash는 신규 사용자에게 더 이상 제공되지 않아 후속 모델을 쓴다.
-# 기본 모델이 수요 급증(503)이면 재시도 후 대체 모델로 한 번 더 시도한다.
-GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
+# 기본 모델이 수요 급증(503)이나 할당량(429)에 걸리면 대체 모델로 넘어간다.
+# 모델별 할당량이 따로 잡히므로 대체 모델이 많을수록 한 모델의 한도가
+# 실행 전체를 막을 가능성이 줄어든다.
+GEMINI_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.1-flash-lite",
+)
 USER_AGENT = "MetaSpecBot/1.0 (+https://metaspecdaily.com)"
 
 Category = Literal["게임 소식", "게임 리뷰", "트렌드", "유출 검증"]
@@ -241,6 +253,64 @@ def save_processed(processed: dict) -> None:
         json.dumps(processed, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+
+
+class QuotaExhausted(RuntimeError):
+    """모든 대체 모델에서 할당량(429)에 걸렸다. 후보를 바꿔도 소용없다."""
+
+
+# 초안 PR이 머지되기 전에는 processed.json이 main에 반영되지 않아
+# 이미 초안이 만들어진 뉴스·게임을 다음 실행에서 또 생성하게 된다.
+# 열린 초안 PR의 processed.json을 읽어 중복 생성을 막는다(최선 노력).
+GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "Jeonhyeonmin/metaspec-kr")
+
+
+def merge_open_draft_processed(processed: dict) -> int:
+    """열린 automation/drafts-* PR의 처리 이력을 합친다. 합친 건수 반환."""
+    merged = 0
+    try:
+        pulls = fetch_json(
+            f"https://api.github.com/repos/{GITHUB_REPO}/pulls"
+            "?state=open&per_page=50"
+        )
+    except Exception as exc:
+        log(f"열린 초안 PR 확인 실패(중복 방지 없이 계속): {exc}")
+        return 0
+    if not isinstance(pulls, list):
+        return 0
+    known_news = set(processed["news_ids"])
+    known_reviews = set(processed["reviewed_app_ids"])
+    for pull in pulls:
+        head = pull.get("head") or {}
+        if not str(head.get("ref", "")).startswith("automation/drafts-"):
+            continue
+        sha = head.get("sha")
+        if not sha:
+            continue
+        try:
+            draft = fetch_json(
+                f"https://raw.githubusercontent.com/{GITHUB_REPO}/{sha}"
+                "/src/data/processed.json"
+            )
+        except Exception:
+            continue
+        for news_id in draft.get("news_ids", []):
+            if news_id not in known_news:
+                known_news.add(news_id)
+                processed["news_ids"].append(news_id)
+                merged += 1
+        for app_id in draft.get("reviewed_app_ids", []):
+            try:
+                app_id = int(app_id)
+            except (TypeError, ValueError):
+                continue
+            if app_id not in known_reviews:
+                known_reviews.add(app_id)
+                processed["reviewed_app_ids"].append(app_id)
+                merged += 1
+    if merged:
+        log(f"열린 초안 PR에서 처리 이력 {merged}건을 합쳐 중복 생성을 막습니다.")
+    return merged
 
 
 def strip_html(value: str) -> str:
@@ -568,16 +638,29 @@ def make_client() -> genai.Client:
     return genai.Client(api_key=api_key)
 
 
+_TRANSIENT_MARKERS = (
+    "429", "500", "502", "503", "504",
+    "RESOURCE_EXHAUSTED", "UNAVAILABLE", "overloaded", "quota",
+)
+_QUOTA_MARKERS = ("429", "RESOURCE_EXHAUSTED", "quota")
+
+
+def _is_quota_error(exc: Exception) -> bool:
+    message = str(exc)
+    return any(marker in message for marker in _QUOTA_MARKERS)
+
+
 def generate_article(client: genai.Client, prompt: str, image_parts: Optional[list] = None) -> Article:
-    # 모델 수요 급증(503)이나 일시적 제한(429)은 잠시 기다렸다가 재시도하고,
-    # 그래도 안 되면 대체 모델로 시도한다.
+    # 수요 급증(503)·할당량(429)은 같은 모델을 오래 붙잡지 않고
+    # 대체 모델로 바로 넘어간다. 예전 방식(10초+30초 대기 후 대체 1회)은
+    # 할당량이 찬 모델에서 시간만 쓰고 실행 전체를 실패로 만들었다.
     attempts = (
         (GEMINI_MODELS[0], 0),
         (GEMINI_MODELS[0], 10),
-        (GEMINI_MODELS[0], 30),
-        (GEMINI_MODELS[1], 0),
+        *((model, 0) for model in GEMINI_MODELS[1:]),
     )
     last_error: Optional[Exception] = None
+    quota_errors = 0
     for attempt, (model, delay) in enumerate(attempts, start=1):
         if delay:
             log(f"Gemini 일시 오류로 {delay}초 후 재시도합니다 ({attempt}/{len(attempts)}).")
@@ -598,9 +681,17 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
         except Exception as exc:
             last_error = exc
             message = str(exc)
-            if not any(code in message for code in ("429", "500", "503")):
+            if _is_quota_error(exc):
+                quota_errors += 1
+            # 모델 없음(404)도 다음 대체 모델로 넘어가면 살릴 수 있다.
+            if not any(marker in message for marker in _TRANSIENT_MARKERS) and "404" not in message:
                 raise
+            log(f"Gemini {model} 호출 실패, 다음 모델로 시도합니다: {exc}")
     else:
+        if quota_errors and quota_errors >= len(attempts) - 1:
+            raise QuotaExhausted(
+                f"모든 Gemini 모델에서 할당량에 걸렸습니다: {last_error}"
+            )
         raise RuntimeError(f"Gemini 호출이 반복 실패했습니다: {last_error}")
 
     parsed = getattr(response, "parsed", None)
@@ -782,7 +873,15 @@ def _common_rules() -> str:
 
 
 class GateBlocked(RuntimeError):
-    """기계 검증 게이트를 통과하지 못해 기사를 저장하지 않았다."""
+    """기계 검증 게이트를 통과하지 못해 기사를 저장하지 않았다.
+
+    app_id를 실어 보내면 호출자가 그 후보를 제외하고 다음 후보로
+    넘어갈 수 있다.
+    """
+
+    def __init__(self, message: str, app_id: Optional[int] = None):
+        super().__init__(message)
+        self.app_id = app_id
 
 
 def fetch_og_image(page_url: str) -> Optional[str]:
@@ -877,6 +976,152 @@ def download_image_parts(candidates: list[dict], limit: int = 10) -> list:
     return parts
 
 
+# 금지 표현의 결정적 교체. 의미를 바꾸지 않는 삭제·완화만 한다.
+_FORBIDDEN_REPLACEMENTS = {
+    "결론적으로": "",
+    "종합하면": "",
+    "요약하자면": "",
+    "한마디로": "",
+    "마무리하며": "",
+    "중요한 것은": "핵심은",
+    "주목할 만한": "눈에 띄는",
+    "눈여겨볼": "확인할",
+    "라고 할 수 있다": "이다",
+    "압도적인": "큰",
+    "혁신적인": "새로운",
+    "다채로운": "여러",
+    "손쉽게": "쉽게",
+    "다양한": "여러",
+    "단단히": "확실히",
+}
+
+
+def repair_article(
+    article: Article, candidates: list[dict], source_urls: set[str]
+) -> Article:
+    """형식 위반을 재작성 호출 없이 결정적으로 수리한다.
+
+    사실·수치를 만들지 않는다. 태그 개수, description 길이, 금지 표현,
+    후보에 없는 이미지·링크 제거, 이미지 출처 표기, 출처 섹션처럼
+    기계적으로 고칠 수 있는 것만 손댄다. 분량·분석 품질 같은 본질
+    위반은 그대로 게이트 재작성으로 넘긴다.
+    """
+    # 태그: 중복 제거, # 제거, 3~6개로 맞춘다.
+    tags: list[str] = []
+    for tag in article.tags or []:
+        cleaned = str(tag).strip().lstrip("#").strip()
+        if cleaned and cleaned not in tags:
+            tags.append(cleaned)
+    for fallback in (article.game_title.strip(), article.category, "게임 데이터"):
+        if len(tags) >= 3:
+            break
+        if fallback and fallback not in tags:
+            tags.append(fallback)
+    article.tags = tags[:6]
+    article.metrics = (article.metrics or [])[:4]
+
+    # description: 130자를 넘으면 문장·공백 경계에서 자른다.
+    description = (article.description or "").strip()
+    if len(description) > 130:
+        cut = description[:129]
+        boundary = max(cut.rfind("다."), cut.rfind(". "), cut.rfind(" "))
+        if boundary >= 100:
+            cut = cut[: boundary + (2 if cut[boundary : boundary + 2] == "다." else 1)]
+        description = cut.rstrip(" ,")[:129]
+        if not description.endswith((".", "다")):
+            description += "."
+        article.description = description[:130]
+
+    # 제목: 48자를 넘고 구분자가 있으면 그 지점에서 줄인다.
+    title = (article.title or "").strip()
+    if len(title) > 48:
+        for separator in (",", ":", " - ", "…"):
+            head = title.split(separator)[0].strip()
+            if 35 <= len(head) <= 48:
+                title = head
+                break
+        article.title = title
+
+    body = normalize_body(article.body_markdown)
+    for phrase, replacement in _FORBIDDEN_REPLACEMENTS.items():
+        body = body.replace(phrase, replacement)
+        article.title = article.title.replace(phrase, replacement)
+    body = re.sub(r"[ \t]{2,}", " ", body)
+    body = re.sub(r"^\s*,\s*", "", body, flags=re.MULTILINE)
+
+    allowed_images = {c["url"]: c.get("source_name") or "공식 출처" for c in candidates}
+    lines: list[str] = []
+    seen_images: set[str] = set()
+    for line in body.splitlines():
+        image = re.search(r"!\[([^\]]*)\]\((https?://[^)\s]+)\)", line)
+        if image:
+            url = image.group(2)
+            # 후보에 없는(지어낸) 이미지와 중복 이미지는 줄째로 뺀다.
+            if url not in allowed_images or url in seen_images:
+                continue
+            seen_images.add(url)
+            if len(image.group(1).strip()) < 8:
+                alt = f"{article.game_title.strip() or '게임'} 공식 이미지"
+                line = line.replace(f"![{image.group(1)}]", f"![{alt}]", 1)
+            lines.append(line)
+            continue
+        # 허용 목록에 없는 출처 링크는 표시 문구만 남긴다.
+        def _strip_link(match: re.Match) -> str:
+            return match.group(0) if match.group(2) in source_urls else match.group(1)
+
+        line = re.sub(r"(?<!!)\[([^\]]*)\]\((https?://[^)\s]+)\)", _strip_link, line)
+        lines.append(line)
+
+    # 이미지 바로 아래 출처 표기가 없으면 후보 출처로 붙인다.
+    repaired: list[str] = []
+    for index, line in enumerate(lines):
+        repaired.append(line)
+        image = re.search(r"!\[[^\]]*\]\((https?://[^)\s]+)\)", line)
+        if not image:
+            continue
+        following = "\n".join(lines[index + 1 : index + 3])
+        if "출처" not in following:
+            repaired.append(f"*이미지 출처: {allowed_images[image.group(1)]}*")
+    body = "\n".join(repaired)
+
+    # 출처 링크가 없거나 한 곳만 인용했으면 허용 출처를 출처 섹션에 붙인다.
+    cited = {
+        url
+        for _text, url in re.findall(r"(?<!!)\[([^\]]*)\]\((https?://[^)\s]+)\)", body)
+        if url in source_urls
+    }
+    cited_hosts = {urllib.parse.urlparse(url).netloc for url in cited}
+    allowed_hosts = {urllib.parse.urlparse(url).netloc for url in source_urls}
+    if source_urls and (not cited or (len(allowed_hosts) >= 2 and len(cited_hosts) < 2)):
+        missing = [url for url in sorted(source_urls) if url not in cited]
+        if missing:
+            body = body.rstrip() + "\n\n## 출처\n\n" + "\n".join(
+                f"- [{urllib.parse.urlparse(url).netloc}]({url})" for url in missing
+            )
+
+    # 독자 판단 마지막 줄이 질문이 아니면 게임명으로 질문을 닫는다.
+    reader = re.search(
+        r"^#{1,6}\s*독자 판단\s*$(.*?)(?=^#{1,6}\s|\Z)",
+        body,
+        re.MULTILINE | re.DOTALL,
+    )
+    if reader:
+        section_lines = [
+            line.strip()
+            for line in reader.group(1).splitlines()
+            if line.strip() and not line.strip().startswith(("![", "|", "*이미지"))
+        ]
+        if section_lines and not section_lines[-1].endswith("?"):
+            game = article.game_title.strip() or "이 게임"
+            body = (
+                body.rstrip()
+                + f"\n\n{game}의 이번 변화가 실제 플레이 판단까지 바꿀 수 있을까?"
+            )
+
+    article.body_markdown = body
+    return article
+
+
 def _gate_kwargs(article: Article, candidates: list[dict], source_urls: set[str], cover_image: Optional[str]) -> dict:
     rumor = None
     if article.category == LEAK_CATEGORY:
@@ -924,6 +1169,7 @@ def generate_with_gate(
         article = generate_article(client, current_prompt, image_parts=image_parts)
         if prepare is not None:
             article = prepare(article)
+        article = repair_article(article, candidates, source_urls)
         result = validate_article(**_gate_kwargs(article, candidates, source_urls, cover_image))
         if result.ok:
             log(f"기계 검증 게이트 통과 ({attempt}/{max_attempts}회, {result.stats})")
@@ -971,6 +1217,7 @@ def edit_article(
         log(f"교정 단계 실패, 게이트를 통과한 초안을 유지합니다: {exc}")
         return article
     edited.category = article.category
+    edited = repair_article(edited, candidates, source_urls)
     result = validate_article(**_gate_kwargs(edited, candidates, source_urls, cover_image))
     if not result.ok:
         log("교정본이 게이트를 통과하지 못해 초안을 유지합니다:\n" + result.describe())
@@ -980,13 +1227,17 @@ def edit_article(
 def create_news_articles(
     client: genai.Client, processed: dict, candidates: list[dict]
 ) -> int:
-    candidates = candidates[:MAX_NEWS_PER_RUN]
+    candidates = candidates[:MAX_NEWS_CANDIDATES_PER_RUN]
     if not candidates:
         log("작업 A: 새 Steam 뉴스가 없습니다.")
         return 0
 
     created = 0
+    editorial_failures = 0
+    systemic_failures: list[str] = []
     for item in candidates:
+        if created >= MAX_NEWS_PER_RUN:
+            break
         source_name = item.get("source", "Steam 공식 뉴스")
         try:
             if created:
@@ -1026,6 +1277,7 @@ def create_news_articles(
                     f"작업 A: 공식 이미지 후보 부족으로 건너뜀 "
                     f"(후보 {len(image_candidates)}장, 출처 {len(hosts)}곳, 필요 {MIN_IMAGES[category]}장·2곳 이상): {item['title']}"
                 )
+                editorial_failures += 1
                 continue
             source_urls = {item["link"]}
             if app_id:
@@ -1075,10 +1327,18 @@ spec_metrics는 null로 둬라.
                 source_urls=source_urls, cover_image=cover_image,
             )
             article = prepare(article)
+        except QuotaExhausted:
+            # 할당량이 찬 상태에서는 다음 후보를 시도해도 전부 실패한다.
+            raise
+        except GateBlocked as exc:
+            editorial_failures += 1
+            log(f"작업 A: 게이트 차단, 다음 후보로 진행: {exc}")
+            continue
         except Exception as exc:
             # 한 건이 실패해도 이미 만든 기사와 다음 작업은 살린다.
             # 게이트 차단·생성 실패한 뉴스는 processed에 넣지 않아 다음
             # 실행에서 다시 시도한다.
+            systemic_failures.append(str(exc))
             log(f"작업 A: 뉴스 1건 생성 실패, 다음 항목으로 진행: {exc}")
             continue
         path = write_article(
@@ -1093,7 +1353,17 @@ spec_metrics는 null로 둬라.
         log(f"작업 A: {path.relative_to(ROOT)} 생성")
 
     if created == 0:
-        raise RuntimeError("새 뉴스 기사를 한 건도 생성하지 못했습니다. 게이트 차단·이미지 후보 부족 로그를 확인하세요.")
+        if systemic_failures and not editorial_failures:
+            raise RuntimeError(
+                "새 뉴스 기사를 한 건도 생성하지 못했습니다: "
+                + systemic_failures[-1]
+            )
+        # 게이트·이미지 부족은 편집상 탈락이지 인프라 장애가 아니다.
+        # 워크플로를 실패로 만들면 검증·발행 단계까지 건너뛰게 된다.
+        raise GateBlocked(
+            f"후보 {len(candidates)}건을 시도했지만 게이트·이미지 기준을 "
+            "통과한 뉴스 기사가 없습니다."
+        )
     return created
 
 def create_review_articles(
@@ -1108,7 +1378,7 @@ def create_review_articles(
     app_id = None
     review_data = None
     last_error: Optional[Exception] = None
-    for candidate in candidates[:10]:
+    for candidate in candidates[:20]:
         try:
             candidate_reviews = fetch_reviews(candidate["appid"])
         except Exception as exc:
@@ -1166,7 +1436,8 @@ def create_review_articles(
         raise GateBlocked(
             f"공식 이미지 후보 부족으로 리뷰를 만들지 않습니다 "
             f"(후보 {len(image_candidates)}장, 출처 {len(hosts)}곳, 필요 7장·2곳 이상): {game['name']}. "
-            "개발사·퍼블리셔·공식 SNS 이미지를 보강한 뒤 다시 시도하세요."
+            "개발사·퍼블리셔·공식 SNS 이미지를 보강한 뒤 다시 시도하세요.",
+            app_id=app_id,
         )
     source_urls = {f"https://store.steampowered.com/app/{app_id}/"}
     if merged_details.get("website"):
@@ -1237,10 +1508,14 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
         return article
 
     time.sleep(2)  # Gemini 무료 티어 RPM 보호
-    article = generate_with_gate(
-        client, prompt, candidates=image_candidates,
-        source_urls=source_urls, cover_image=cover_image, prepare=prepare,
-    )
+    try:
+        article = generate_with_gate(
+            client, prompt, candidates=image_candidates,
+            source_urls=source_urls, cover_image=cover_image, prepare=prepare,
+        )
+    except GateBlocked as exc:
+        exc.app_id = app_id
+        raise
     article = edit_article(
         client, article, candidates=image_candidates,
         source_urls=source_urls, cover_image=cover_image,
@@ -1284,11 +1559,35 @@ def update_last_checked_if_needed(processed: dict, created: int) -> None:
         log("신규 데이터가 없어 last_checked 날짜만 갱신했습니다.")
 
 
+def _write_step_summary(created: int, warnings: list[str], errors: list[str]) -> None:
+    """GitHub Actions 요약에 결과를 남긴다. 로그를 열지 않아도 원인이 보인다."""
+    for warning in warnings:
+        print(f"::warning::{warning}", flush=True)
+    for error in errors:
+        print(f"::error::{error}", flush=True)
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+    lines = ["## 메타스펙 콘텐츠 수집", "", f"- 새 기사: {created}건"]
+    for warning in warnings:
+        lines.append(f"- 편집 탈락(정상 종료): {warning}")
+    for error in errors:
+        lines.append(f"- 인프라 오류: {error}")
+    try:
+        with open(summary_path, "a", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
+    except OSError:
+        pass
+
+
 def main() -> int:
     processed = load_processed()
+    merge_open_draft_processed(processed)
     client: Optional[genai.Client] = None
     created = 0
     errors: list[str] = []
+    warnings: list[str] = []
+    quota_dead = False
 
     # 새 데이터가 있는 작업에서만 API 키가 필요하도록 클라이언트를 늦게 만든다.
     def get_client() -> genai.Client:
@@ -1302,9 +1601,13 @@ def main() -> int:
     try:
         known_ids = set(processed["news_ids"])
         # 스팀과 외신을 번갈아 섞어 한쪽 소스만 발행되지 않게 한다.
-        steam_items = [
-            item for item in fetch_steam_news() if item["id"] not in known_ids
-        ]
+        try:
+            steam_items = [
+                item for item in fetch_steam_news() if item["id"] not in known_ids
+            ]
+        except Exception as exc:
+            log(f"스팀 뉴스 수집 실패, 외신만으로 계속: {exc}")
+            steam_items = []
         external_items = [
             item for item in fetch_external_news() if item["id"] not in known_ids
         ]
@@ -1320,45 +1623,75 @@ def main() -> int:
             )
         else:
             log("작업 A: 새 Steam 뉴스가 없습니다.")
+    except GateBlocked as exc:
+        warnings.append(f"작업 A 편집 탈락: {exc}")
+        log(warnings[-1])
+    except QuotaExhausted as exc:
+        quota_dead = True
+        errors.append(f"작업 A 할당량 소진: {exc}")
+        log(errors[-1])
     except Exception as exc:
         errors.append(f"작업 A 실패: {exc}")
         log(errors[-1])
 
-    try:
-        reviewed = set(processed["reviewed_app_ids"])
-        game_candidates = [
-            game for game in fetch_featured_games() if game["appid"] not in reviewed
-        ]
-        for _ in range(MAX_REVIEWS_PER_RUN):
+    if not quota_dead:
+        try:
             reviewed = set(processed["reviewed_app_ids"])
-            game_candidates = [
-                game
-                for game in fetch_featured_games()
-                if game["appid"] not in reviewed
-            ]
-            if not game_candidates:
-                break
-            try:
-                created += create_review_articles(
-                    get_client(), processed, game_candidates
+            tried_app_ids: set[int] = set()
+            reviews_created = 0
+            attempts = 0
+            while (
+                reviews_created < MAX_REVIEWS_PER_RUN
+                and attempts < MAX_REVIEW_ATTEMPTS_PER_RUN
+            ):
+                game_candidates = [
+                    game
+                    for game in fetch_featured_games()
+                    if game["appid"] not in reviewed
+                    and game["appid"] not in tried_app_ids
+                ]
+                if not game_candidates:
+                    log("작업 B: 아직 리뷰하지 않은 인기/신작 게임이 없습니다.")
+                    break
+                attempts += 1
+                try:
+                    made = create_review_articles(
+                        get_client(), processed, game_candidates
+                    )
+                except GateBlocked as exc:
+                    # 막힌 게임만 제외하고 다음 후보로 넘어간다. 예전에는
+                    # 첫 후보가 막히면 실행 전체가 중단됐다.
+                    if exc.app_id is not None:
+                        tried_app_ids.add(exc.app_id)
+                    log(f"작업 B 게이트 차단, 다음 후보로 진행: {exc}")
+                    if exc.app_id is None:
+                        break
+                    continue
+                if made == 0:
+                    break
+                reviews_created += made
+                created += made
+                reviewed = set(processed["reviewed_app_ids"])
+            if reviews_created == 0 and tried_app_ids:
+                warnings.append(
+                    f"작업 B 편집 탈락: 후보 {len(tried_app_ids)}건이 "
+                    "게이트·이미지 기준을 통과하지 못했습니다."
                 )
-            except GateBlocked as exc:
-                # 같은 게임을 같은 실행에서 다시 시도해도 후보가 바뀌지 않는다.
-                log(f"작업 B 게이트 차단, 이번 실행에서는 중단합니다: {exc}")
-                break
-        else:
-            log("작업 B: 아직 리뷰하지 않은 인기/신작 게임이 없습니다.")
-    except Exception as exc:
-        errors.append(f"작업 B 실패: {exc}")
-        log(errors[-1])
+        except QuotaExhausted as exc:
+            errors.append(f"작업 B 할당량 소진: {exc}")
+            log(errors[-1])
+        except Exception as exc:
+            errors.append(f"작업 B 실패: {exc}")
+            log(errors[-1])
 
     update_last_checked_if_needed(processed, created)
     log(f"완료: 새 기사 {created}건")
+    _write_step_summary(created, warnings, errors)
 
-    # 한쪽 작업이라도 성공했으면 부분 성공으로 종료하고, 전부 실패하면
-    # 워크플로에서 실패를 확인할 수 있게 비정상 종료한다.
+    # 편집 탈락(게이트·이미지 부족)은 정상 종료한다. 워크플로를 실패로
+    # 만들면 검증·발행·초안 PR 단계까지 건너뛰어 부분 성과도 버려진다.
+    # 할당량·인증·네트워크 같은 인프라 오류만 비정상 종료로 알린다.
     return 1 if errors and created == 0 else 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
