@@ -2,15 +2,15 @@
 import type { RumorSourceRecord } from '../utils/rumorScoreboard';
 const { records } = Astro.props as { records: RumorSourceRecord[] };
 ---
-<details class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="출처별 누적 적중률">
-  <summary class="flex cursor-pointer items-center justify-between border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">
+<details class="group mt-4 rounded-[4px] border border-[#E2E5EA] bg-[#FFFFFF] px-4" aria-label="출처별 누적 적중률">
+  <summary class="flex min-h-[44px] cursor-pointer select-none list-none items-center justify-between gap-3 py-3 text-base font-extrabold text-[#111827] [&::-webkit-details-marker]:hidden">
     출처별 누적 적중률
-    <span class="text-xs font-bold tabular-nums text-[#6B7280]">출처 {records.length}곳, 접기 / 펼치기</span>
+    <span class="shrink-0 text-xs font-bold tabular-nums text-[#4B5563]">출처 {records.length}곳 <span class="group-open:hidden">펼치기 ▾</span><span class="hidden group-open:inline">접기 ▴</span></span>
   </summary>
   {records.length === 0 ? (
-    <p class="mt-3 text-sm leading-relaxed text-[#374151]">아직 출처가 연결된 유출 검증 기록이 없습니다. 판정 대기 중입니다.</p>
+    <p class="border-t border-[#E2E5EA] py-3 text-sm leading-relaxed text-[#374151]">아직 출처가 연결된 유출 검증 기록이 없습니다. 판정 대기 중입니다.</p>
   ) : (
-    <div class="mt-3 overflow-x-auto">
+    <div class="overflow-x-auto border-t border-[#E2E5EA] pb-4">
       <table class="w-full min-w-[520px] border-collapse text-sm">
         <thead>
           <tr class="border-b border-[#E2E5EA] text-left text-xs text-[#6B7280]">

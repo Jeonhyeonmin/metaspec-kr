@@ -45,6 +45,7 @@ import ReaderRigBenchmarkLog from '../../components/ReaderRigBenchmarkLog.astro'
 import RegionalConsensusDrift from '../../components/RegionalConsensusDrift.astro';
 import MarketingClaimAudit from '../../components/MarketingClaimAudit.astro';
 import CorrectionLog from '../../components/CorrectionLog.astro';
+import DataAccordion from '../../components/DataAccordion.astro';
 import { buildRumorScoreboard, rumorSourceOf, sourceRecordLabel } from '../../utils/rumorScoreboard';
 import DataBlockCopy from '../../components/DataBlockCopy.astro';
 import { buildGameCatalog, developerTrackRecord } from '../../utils/gameCatalog';
@@ -298,8 +299,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <Content />
  </div>
 
- <details open data-widget-slot="intro" class="not-prose my-8">
-  <summary class="flex cursor-pointer items-center justify-between border-b-2 border-[#111827] pb-2 text-sm font-extrabold text-[#111827]">평가와 민심 데이터<span class="text-xs font-bold text-[#6B7280]">접기 / 펼치기</span></summary>
+ <DataAccordion title="평가와 민심 데이터" slotKind="intro">
   {(post.data.category === '게임 리뷰') && <SteamReviewRadar appId={post.data.steamAppId ?? post.data.appId} fallback={post.data.steamReviewRadar} />}
   <RegionalConsensusDrift appId={post.data.steamAppId ?? post.data.appId} reviewBombNote={post.data.reviewBombNote} />
   <CriticVsUserGap criticScore={post.data.criticScore} steamPositiveRate={post.data.steamPositiveRate ?? (approvalMatch ? Number.parseFloat(approvalMatch[1]) : undefined)} />
@@ -309,9 +309,8 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   {multiplayer && <MultiplayerPulseBadge appId={post.data.appId} />}
   <ClashResultBox slug={post.id} gameTitle={post.data.gameTitle} />
   {(post.data.category === '게임 리뷰' || post.data.tags?.some((t) => /사양/.test(t))) && <LibrarySyncBanner gameTitle={post.data.gameTitle} category={post.data.category} />}
- </details>
- <details open data-widget-slot="mid" class="not-prose my-8">
-  <summary class="flex cursor-pointer items-center justify-between border-b-2 border-[#111827] pb-2 text-sm font-extrabold text-[#111827]">기술과 업데이트 데이터<span class="text-xs font-bold text-[#6B7280]">접기 / 펼치기</span></summary>
+ </DataAccordion>
+ <DataAccordion title="기술과 업데이트 데이터" slotKind="mid">
  {metricCells.length > 0 && (
  <section
  class="mt-8 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] "
@@ -357,9 +356,8 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   <DeveloperTrackRecord track={devTrack} />
   <MarketingClaimAudit data={post.data.claimAudits} />
   {(post.data.category === '게임 리뷰' || post.data.tags?.some((t) => /사양/.test(t))) && <ReaderRigBenchmarkLog slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />}
- </details>
- <details open data-widget-slot="late" class="not-prose my-8">
-  <summary class="flex cursor-pointer items-center justify-between border-b-2 border-[#111827] pb-2 text-sm font-extrabold text-[#111827]">가격과 구매 판단 데이터<span class="text-xs font-bold text-[#6B7280]">접기 / 펼치기</span></summary>
+ </DataAccordion>
+ <DataAccordion title="가격과 구매 판단 데이터" slotKind="late">
   <PurchaseCheckStrip koreanSupport={post.data.koreanSupport} drm={post.data.drm} steamDeck={post.data.steamDeck} gamepad={post.data.gamepad} />
   <OwnershipDrmSpec data={post.data.ownershipSpec} />
   <BuyVsSubCalculator data={post.data.subscriptionInfo} priceKrw={post.data.priceKrw} currentPrice={post.data.priceHistory?.currentPrice} avgPlaytimeHours={post.data.avgPlaytimeHours} />
@@ -367,7 +365,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   <PricePositionGauge data={post.data.priceHistory} slug={post.id} />
   <SaleCycleWidget releaseDate={post.data.releaseDate} gameName={post.data.gameTitle} slug={post.id} appId={post.data.steamAppId ?? post.data.appId} priceKrw={post.data.priceKrw} hasPriceHistory={Boolean(post.data.priceHistory)} />
   {isGameReview(post.data) && <RefundWindowCard status={post.data.refundWindowStatus} />}
- </details>
+ </DataAccordion>
  <EditorialEditLog editLog={post.data.editLog} />
 <script>
   // 세부 데이터 카드를 본문 소제목 흐름 사이 문맥 위치로 분산 배치한다.
@@ -376,7 +374,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
     if (!body) return;
     const slots = [...document.querySelectorAll('[data-widget-slot]')].filter((slot) => {
       const clone = slot.cloneNode(true);
-      clone.querySelector('summary')?.remove();
+      clone.querySelector('summary')?.remove(); clone.querySelectorAll('script, style').forEach((el) => el.remove());
       if (!clone.textContent.trim()) { slot.remove(); return false; }
       return true;
     });

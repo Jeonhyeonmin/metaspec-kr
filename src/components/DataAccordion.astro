@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string;
+  slotKind: 'intro' | 'mid' | 'late';
+}
+const { title, slotKind } = Astro.props;
+// 내부 위젯을 먼저 렌더링해 실제로 보여줄 내용이 있을 때만 래퍼와 헤더를 출력한다.
+// 위젯 컴포넌트는 데이터가 없어도 <script>만 남길 수 있으므로, 스크립트와 스타일,
+// 주석, 빈 태그를 제거한 뒤 보이는 텍스트나 의미 있는 요소가 있는지 확인한다.
+const html = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+const visible = html
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+  .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+const visibleText = visible.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').trim();
+const hasMeaningfulElement = /<(img|input|button|select|textarea|table|canvas|video|a)\b/i.test(visible);
+const hasContent = visibleText.length > 0 || hasMeaningfulElement;
+---
+{hasContent && (
+  <details open data-widget-slot={slotKind} class="group not-prose my-8 overflow-hidden rounded-[4px] border border-[#E2E5EA] bg-[#FFFFFF]">
+    <summary class="flex min-h-[44px] cursor-pointer select-none list-none items-center justify-between gap-3 px-4 py-3 text-sm font-extrabold text-[#111827] [&::-webkit-details-marker]:hidden">
+      <span>{title}</span>
+      <span class="shrink-0 text-xs font-bold text-[#4B5563]">
+        <span class="group-open:hidden">펼치기 ▾</span>
+        <span class="hidden group-open:inline">접기 ▴</span>
+      </span>
+    </summary>
+    <div class="space-y-4 border-t border-[#E2E5EA] px-4 pb-4" set:html={html} />
+  </details>
+)}
