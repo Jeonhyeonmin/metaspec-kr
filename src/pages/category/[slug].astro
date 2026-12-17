@@ -29,7 +29,7 @@ const jsonLd = [
       {posts.map((post) => (
         <li>
           <article class="flex gap-4 py-5">
-            {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-32 shrink-0 overflow-hidden rounded-[4px] bg-[#16191E] sm:w-44"><img width="616" height="353" src={postThumbnail(post)} alt={`${post.data.gameTitle} 대표 이미지`} loading="lazy" decoding="async" class="h-full w-full object-cover" /></a>}
+            {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-32 shrink-0 overflow-hidden rounded-[4px] bg-[#16191E] sm:w-44"><img width="616" height="353" src={postThumbnail(post)} alt={`${post.data.gameTitle} 대표 이미지`} loading="lazy" fetchpriority="low" decoding="async" class="h-full w-full object-cover" /></a>}
             <div class="min-w-0">
               <p class="text-[11px] font-extrabold text-[#FF5500]">{post.data.category}</p>
               <h2 class="mt-1 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-[#111827] sm:text-xl"><a class="hover:text-[#FF5500]" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>

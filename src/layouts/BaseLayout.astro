@@ -18,6 +18,7 @@ interface Props {
  noindex?: boolean;
  articleSection?: string;
  articleTags?: string[];
+ preloadImage?: string;
 }
 
 const {
@@ -33,6 +34,7 @@ const {
  noindex = false,
  articleSection,
  articleTags = [],
+ preloadImage,
 } = Astro.props;
 const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily.com');
 canonicalUrl.search = ''; canonicalUrl.hash = '';
@@ -124,6 +126,7 @@ const pathname = Astro.url.pathname;
  ))}
  <meta name="twitter:title" content={title} />
  <meta name="twitter:description" content={description} />
+ {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
  <link rel="preconnect" href="https://shared.akamai.steamstatic.com" crossorigin />
  <link rel="dns-prefetch" href="https://shared.fastly.steamstatic.com" />
