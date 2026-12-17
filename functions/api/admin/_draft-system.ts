@@ -93,9 +93,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   const stage = state.stage || "material";
   if (stage === "material") {
     const material = await gatherMaterial(db, candidate);
-    if (material.imageCandidates.length < 4) {
-      throw Object.assign(new Error(`이미지 후보가 ${material.imageCandidates.length}장으로 부족해 초안을 만들지 않았습니다. 공식 이미지 출처를 확인한 뒤 다시 시도하세요.`), { status: 422, code: "image_candidates_short" });
-    }
+    /* 이미지 후보가 부족해도 초안 자체는 만든다. 부족분은 품질 게이트가
+       표시하고 검수에서 채운다. 여기서 죽이면 단일 출처 후보는
+       영원히 초안이 생기지 않는다. */
     state.material = material;
     state.draftContext = {
       title: candidate.title_ko || candidate.title,
@@ -179,14 +179,13 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     state.factCheck = { ...state.factCheck, claimsTotal: toppedUp.after, claimsSupplemented: Number(state.factCheck?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(state.factCheck?.evidenceInserted || 0) + toppedUp.evidenceInserted };
     const gate = await runQualityGate(db, state.articleId, actor);
     state.gate = gate;
-    if (gate?.outcome === "publish_candidate" || (state.round || 0) >= 1) {
-      await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
-      state.stage = "done";
-    } else {
-      state.gateBlockers = gate?.blockers;
-      state.round = (state.round || 0) + 1;
-      state.stage = "fact_check";
-    }
+    /* 게이트 결과와 무관하게 초안은 완성된 것으로 저장한다. 예전에는
+       게이트 미통과 시 사실 검증과 편집을 한 번 더 돌려 할당량과
+       시간을 소모하고 그 과정에서 실패하면 초안이 사라졌다. 발행
+       차단은 품질 게이트와 사람 승인이 담당한다. */
+    state.gateBlockers = gate?.blockers;
+    await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
+    state.stage = "done";
     return state;
   }
   state.stage = "done";

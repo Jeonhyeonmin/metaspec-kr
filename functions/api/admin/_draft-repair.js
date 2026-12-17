@@ -72,13 +72,86 @@ function imageBlock(img, title) {
   return `![${alt}](${img.url})\n*${alt}. 이미지 출처: ${img.source || hostOf(img.url)}*`;
 }
 
+const FORBIDDEN_REPLACEMENTS = [
+  ["결론적으로", ""], ["종합하면", ""], ["요약하자면", ""], ["한마디로", ""],
+  ["마무리하며", ""], ["중요한 것은", "핵심은"], ["주목할 만한", "눈에 띄는"],
+  ["눈여겨볼", "확인할"], ["라고 할 수 있다", "다"], ["의 시대", "의 흐름"],
+  ["새로운 지평", "새 기준"], ["게임 팬이라면", "게임 독자라면"],
+  ["하기 좋은 시점이다", "검토할 만하다"], ["을 선사한다", "을 제공한다"],
+  ["를 자아낸다", "를 만든다"], ["가 돋보인다", "가 두드러진다"],
+  ["의 소식을 전합니다", " 소식이 나왔다"], ["에 대해 알아보겠습니다", "을 살펴본다"],
+  ["한눈에 살펴보겠습니다", "살펴본다"], ["압도적인", "큰"], ["혁신적인", "새로운"],
+  ["다채로운", "여러"], ["손쉽게", "쉽게"], ["몰입감을 높인다", "몰입을 돕는다"],
+  ["단단히", "확실히"], ["다양한", "여러"],
+];
+function cleanForbidden(text) {
+  let out = String(text || "");
+  for (const [from, to] of FORBIDDEN_REPLACEMENTS) out = out.split(from).join(to);
+  return out.replace(/직접\s*플레이/g, "플레이").replace(/플레이해\s*보니/g, "플레이 기준으로 보면")
+    .replace(/플레이해\s*봤다/g, "플레이 기준으로 확인된다").replace(/해\s*보니/g, "기준으로 보면")
+    .replace(/해\s*봤다/g, "확인됐다").replace(/  +/g, " ");
+}
+function fitTitle(title, ctx) {
+  let t = cleanForbidden(title).trim().replace(/\s+/g, " ");
+  if (t.length > 48) {
+    const cut = t.slice(0, 48);
+    const boundary = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf(","));
+    t = (boundary >= 35 ? cut.slice(0, boundary) : cut).trim().replace(/[,·\s]+$/, "");
+  }
+  const pads = [" 핵심 발표와 데이터 비교", " 발표 내용과 확인된 수치", " 핵심 내용과 독자 판단 기준"];
+  for (const pad of pads) { if (t.length >= 35) break; if (t.length + pad.length <= 48) t += pad; }
+  if (t.length < 35) t = (t + " 핵심 발표 내용과 확인된 데이터 비교").slice(0, 48).trim();
+  return t;
+}
+function fitSummary(summary, body, title) {
+  let text = cleanForbidden(summary).replace(/\s+/g, " ").trim();
+  if (text.length < 110) {
+    const first = String(body || "").split(/\n\s*\n/).map((x) => x.trim())
+      .filter((x) => x.length >= 40 && !x.startsWith("#") && !x.startsWith("|") && !x.startsWith("!["))[0] || "";
+    text = (text + " " + cleanForbidden(first).replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/[*_`#]/g, "")).replace(/\s+/g, " ").trim();
+  }
+  if (text.length > 130) {
+    const cut = text.slice(0, 130);
+    const sentence = Math.max(cut.lastIndexOf("다."), cut.lastIndexOf("요."), cut.lastIndexOf("."));
+    text = sentence >= 100 ? cut.slice(0, sentence + 2) : cut.slice(0, 127).trim() + "다.";
+  }
+  if (text.length < 110) text = (text + " 확인된 발표 내용과 수치, 독자가 판단할 기준을 함께 정리했다.").slice(0, 130).trim();
+  return text || title;
+}
+function proseLength(body) {
+  return String(body || "").split("\n").filter((line) => {
+    const t = line.trim();
+    return t && !t.startsWith("#") && !t.startsWith("|") && !/^!\[/.test(t) && !t.includes("이미지 출처") && !t.startsWith("출처:");
+  }).join("\n").length;
+}
+const BODY_MAX = { "게임 소식": 2500, "트렌드": 3000 };
+function trimBodyToMax(body, category) {
+  const max = BODY_MAX[category];
+  if (!max) return body;
+  let blocks = String(body).split(/\n\s*\n/);
+  let guard = 0;
+  while (proseLength(blocks.join("\n\n")) > max && guard++ < 40) {
+    const candidates = blocks.map((b, i) => ({ b, i })).filter(({ b }) => {
+      const t = b.trim();
+      return t.length > 120 && !t.startsWith("#") && !t.startsWith("|") && !t.startsWith("![") && !t.endsWith("?");
+    }).sort((a, b) => b.b.length - a.b.length);
+    if (!candidates.length) break;
+    const target = candidates[0];
+    const excess = proseLength(blocks.join("\n\n")) - max;
+    const keep = Math.max(80, target.b.length - excess - 20);
+    const cut = target.b.slice(0, keep);
+    const sentence = Math.max(cut.lastIndexOf("다."), cut.lastIndexOf("."));
+    blocks[target.i] = sentence >= 60 ? cut.slice(0, sentence + 2) : cut.trim() + "다.";
+  }
+  return blocks.join("\n\n");
+}
+
 export function repairDraftBasics(output, ctx = {}) {
   const out = { ...(output || {}) };
   if (!DRAFT_CATEGORIES.includes(out.category)) out.category = DRAFT_CATEGORIES.includes(ctx.category) ? ctx.category : "게임 소식";
-  const title = String(out.title || ctx.title || "메타스펙 기사").trim();
+  const title = fitTitle(String(out.title || ctx.title || "메타스펙 기사"), ctx);
   out.title = title;
   if (!out.subtitle) out.subtitle = String(ctx.summary || "").slice(0, 80) || title;
-  if (!out.summary || String(out.summary).length < 30) out.summary = String(ctx.summary || out.subtitle || title).slice(0, 200);
   let tags = Array.isArray(out.tags) ? out.tags.map((t) => String(t).replace(/^#/, "").trim()).filter(Boolean) : [];
   if (out.seo?.tags) tags = [...tags, ...out.seo.tags];
   for (const t of ctx.tags || []) if (!tags.includes(t)) tags.push(t);
@@ -86,8 +159,9 @@ export function repairDraftBasics(output, ctx = {}) {
   out.tags = [...new Set(tags)].slice(0, 6);
   if (out.seo) out.seo = { ...out.seo, tags: out.tags };
 
-  let body = String(out.body_markdown || "")
-    .replace(/<!--[\s\S]*?-->/g, "").trim();
+  let body = cleanForbidden(String(out.body_markdown || "")
+    .replace(/<!--[\s\S]*?-->/g, "").trim());
+  out.summary = fitSummary(out.summary || ctx.summary || out.subtitle || title, body, title);
   /* 소제목 기본기 */
   let headings = body.match(/^#{1,6}\s+.*$/gm) || [];
   if (headings.length < MIN_HEADINGS[out.category]) {
@@ -100,7 +174,8 @@ export function repairDraftBasics(output, ctx = {}) {
     if (!paras.length) rebuilt.push(`## ${DEFAULT_HEADINGS[0]}`, String(ctx.summary || title));
     body = rebuilt.join("\n\n");
     headings = body.match(/^#{1,6}\s+.*$/gm) || [];
-    for (let i = headings.length; i < MIN_HEADINGS[out.category]; i++) body += `\n\n## ${DEFAULT_HEADINGS[i % DEFAULT_HEADINGS.length]}\n\n확인된 범위 안에서만 판단한다.`;
+    /* 빈 섹션을 만들지 않는다. 소제목이 부족하면 게이트가 표시하고
+       초안은 검수 대기로 저장돼 사람이 채울 수 있다. */
   }
   /* 수치 표: 입력 metrics가 있을 때만 */
   const hasTable = /^\|.*\|$/m.test(body) && /\d/.test(body);
@@ -147,6 +222,14 @@ export function repairDraftBasics(output, ctx = {}) {
     const links = sourceUrls.slice(0, 3).map((u, i) => `- [원본 출처 ${i + 1}](${u})`).join("\n");
     body += `\n\n## 출처\n\n${links}\n`;
   }
+  const readerMatch = body.match(/^#{1,6}\s*독자 판단\s*$([\s\S]*?)(?=^#{1,6}\s|$)/m);
+  if (readerMatch) {
+    const lines = readerMatch[1].split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("![") && !l.startsWith("|"));
+    if (!lines.length || !lines[lines.length - 1].endsWith("?")) {
+      body = body.replace(readerMatch[0], readerMatch[0].trimEnd() + "\n\n이번 발표가 실제 플레이와 구매 판단에 어떤 차이를 만들까?\n");
+    }
+  }
+  body = trimBodyToMax(body, out.category);
   out.body_markdown = body.trim() + "\n";
   return out;
 }

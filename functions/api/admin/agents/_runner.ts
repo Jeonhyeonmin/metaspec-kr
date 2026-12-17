@@ -21,46 +21,54 @@ async function recordPromptVersion(db: any, def: any) {
 }
 
 async function callGemini(env: any, def: any, input: any) {
-  const models = [...new Set([env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash"])];
+  const models = [...new Set([env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.1-flash-lite"])];
   let lastError: any = null;
+  /* 한 단계 전체에 마감 시간을 둔다. 모델마다 30초씩 재시도하면
+     작성 단계가 화면 타임아웃(180초)을 넘겨 heartbeat만 남고 죽었다.
+     429에서 같은 모델을 다시 부르는 것도 할당량만 낭비하므로 바로
+     다음 모델로 넘어간다. JSON 파싱 실패(긴 출력 잘림 등)도 즉시
+     전체 실패로 던지지 않고 다음 모델로 폴백한다. */
+  const deadline = Date.now() + 120000;
   for (const model of models) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let response: Response;
-      try {
-        response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-          signal: AbortSignal.timeout(30000),
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: def.systemPrompt }] },
-            contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
-            generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens: 8192 },
-          }),
-        });
-      } catch (error: any) {
-        lastError = Object.assign(new Error(/timeout|aborted/i.test(String(error?.message || error))
-          ? "AI 응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요."
-          : "AI 서비스 연결에 실패했습니다. 잠시 후 다시 시도하세요."), { status: 502, code: "ai_unavailable" });
-        break;
-      }
-      const data: any = await response.json().catch(() => ({}));
-      if (response.ok) {
-        const text = data?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("") || "";
-        let output: any;
-        try { output = JSON.parse(text); } catch { throw Object.assign(new Error("AI 출력 형식이 올바르지 않습니다. 다시 시도하세요."), { status: 502, code: "ai_bad_output" }); }
-        return { output, model, usage: data?.usageMetadata || null };
-      }
-      const raw = String(data?.error?.message || "");
-      lastError = Object.assign(new Error(
-        response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw)
-          ? "AI 사용량 한도를 초과했습니다. 잠시 후 다시 시도하세요."
-          : response.status === 404
-            ? "AI 모델을 찾을 수 없습니다. 모델 설정을 확인하세요."
-            : "AI 서비스 오류로 실패했습니다. 잠시 후 다시 시도하세요."),
-        { status: response.status === 429 ? 429 : 502, code: response.status === 429 ? "ai_quota" : "ai_unavailable" });
-      if ((response.status === 429 || response.status === 503) && attempt < 1) { await new Promise((r) => setTimeout(r, 2000)); continue; }
-      break;
+    const remaining = deadline - Date.now();
+    if (remaining < 10000) break;
+    let response: Response;
+    try {
+      response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        signal: AbortSignal.timeout(Math.min(60000, remaining)),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: def.systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
+          generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens: 8192 },
+        }),
+      });
+    } catch (error: any) {
+      lastError = Object.assign(new Error(/timeout|aborted/i.test(String(error?.message || error))
+        ? "AI 응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요."
+        : "AI 서비스 연결에 실패했습니다. 잠시 후 다시 시도하세요."), { status: 502, code: "ai_unavailable" });
+      continue;
     }
+    const data: any = await response.json().catch(() => ({}));
+    if (response.ok) {
+      const text = data?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("") || "";
+      try {
+        const output = JSON.parse(text);
+        return { output, model, usage: data?.usageMetadata || null };
+      } catch {
+        lastError = Object.assign(new Error("AI 출력 형식이 올바르지 않습니다. 다시 시도하세요."), { status: 502, code: "ai_bad_output" });
+        continue;
+      }
+    }
+    const raw = String(data?.error?.message || "");
+    lastError = Object.assign(new Error(
+      response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw)
+        ? "AI 사용량 한도를 초과했습니다. 잠시 후 다시 시도하세요."
+        : response.status === 404
+          ? "AI 모델을 찾을 수 없습니다. 모델 설정을 확인하세요."
+          : "AI 서비스 오류로 실패했습니다. 잠시 후 다시 시도하세요."),
+      { status: response.status === 429 ? 429 : 502, code: response.status === 429 ? "ai_quota" : "ai_unavailable" });
   }
   throw lastError || new Error("AI 호출에 실패했습니다. 잠시 후 다시 시도하세요.");
 }
@@ -79,7 +87,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     } else {
       const baseSlug = englishSlug(output.slug_en);
       let inserted: any = null;
-      for (const slug of [baseSlug, baseSlug + "-update", baseSlug + "-analysis", baseSlug + "-report"]) {
+      for (const slug of [baseSlug, baseSlug + "-update", baseSlug + "-analysis", baseSlug + "-report", baseSlug + "-briefing", baseSlug + "-overview", baseSlug + "-details"]) {
         try {
           inserted = await db.prepare("INSERT INTO articles (candidate_id, created_by_run_id, slug, title, subtitle, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(opts.candidateId || null, runId, slug, output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), "ai-writing", "draft").run();
           break;
@@ -212,7 +220,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     // 최대 3회까지 재작성시키고, 끝까지 통과하지 못하면 저장하지 않는다.
     // mock은 스키마·기록 경로 테스트용이라 게이트를 적용하지 않는다.
     let gate = opts.mock ? null : gateForOutput(agent, output, input);
-    for (let attempt = 1; gate && !gate.ok && attempt < 3; attempt++) {
+    for (let attempt = 1; gate && !gate.ok && attempt < 2 && !input?._draft_context; attempt++) {
       const retryInput = {
         ...input,
         _gate_violations: gate.violations,
@@ -226,12 +234,10 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       if (retryErrors.length) throw new Error("AI 출력 스키마 검증 실패: " + retryErrors.join("; "));
       gate = gateForOutput(agent, output, input);
     }
-    if (gate && !gate.ok) {
-      throw Object.assign(
-        new Error("기계 검증 게이트 위반으로 저장하지 않습니다: " + gate.violations.map((v: any) => `[${v.code}] ${v.message}`).join("; ")),
-        { status: 422, code: "post_rules_blocked", violations: gate.violations },
-      );
-    }
+    /* 게이트 위반은 발행을 막는 것이지 초안 저장을 막는 것이 아니다.
+       예전에는 위반 시 초안을 버려 작성 단계가 오류로 끝나고 후보가
+       영원히 초안 없이 남았다. 초안은 검수 대기로 저장하고 위반은
+       품질 게이트 결과로 남겨 사람이 고칠 수 있게 한다. */
     const effects = db ? await applySideEffects(db, agent, output, opts, runId, input) : {};
     if (agent === "fact_check" && opts.articleId && !opts.dryRun && !opts.mock && !Number((effects as any).claimsInserted)) {
       throw Object.assign(new Error("사실 검증 주장을 한 건도 저장하지 못했습니다. 출처 재료와 본문을 확인하세요."), { status: 422, code: "fact_check_no_claims" });

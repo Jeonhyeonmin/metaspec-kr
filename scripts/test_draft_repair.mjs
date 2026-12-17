@@ -34,3 +34,16 @@ for (let n = 0; n < 30; n++) {
 const cleaned = repairDraftBasics({ title: "제목", category: "게임 소식", tags: ["a","b","c"], body_markdown: "## 핵심 사실\n\n" + "확인된 사실을 문장으로 설명한다. ".repeat(10) + "\n\n## 독자 판단\n\n![Dom Peppiatt avatar](https://cdn.example.com/portrait.jpg)\n*Dom Peppiatt avatar. 이미지 출처: Eurogamer*" }, { imageCandidates: images, sourceUrls: ["https://example.com/a"] });
 assert.ok(!cleaned.body_markdown.includes("avatar"), "avatar removed from body");
 console.log("draft repair tests passed (30 variations)");
+
+/* 게이트 기계 위반(제목 길이, summary 길이, 금지 표현, 본문 상한,
+   독자 판단 질문)이 결정적으로 수리되는지 검증한다. */
+const longBody = "## 핵심 사실\n\n" + "다양한 내용이 압도적인 규모로 확인됐다. ".repeat(120) + "\n\n## 독자 판단\n\n구매 전에 확인할 기준이 있다.";
+const fitted = repairDraftBasics(
+  { title: "짧은 제목", summary: "요약이다. ".repeat(40), category: "게임 소식", tags: ["a","b","c"], body_markdown: longBody },
+  { imageCandidates: images, sourceUrls: ["https://example.com/a", "https://other.com/b"], metrics: [{label:"용량",value:"250GB"},{label:"비교",value:"212GB"}] },
+);
+assert.ok(fitted.title.length >= 35 && fitted.title.length <= 48, "title fitted: " + fitted.title.length);
+assert.ok(fitted.summary.length >= 100 && fitted.summary.length <= 135, "summary fitted: " + fitted.summary.length);
+assert.ok(!fitted.body_markdown.includes("다양한") && !fitted.body_markdown.includes("압도적인"), "forbidden cleaned");
+assert.ok(fitted.body_markdown.trimEnd().endsWith("?") || fitted.body_markdown.includes("어떤 차이를 만들까?"), "reader question");
+console.log("draft repair gate-fit tests passed");

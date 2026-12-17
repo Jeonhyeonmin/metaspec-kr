@@ -173,20 +173,20 @@ export async function onRequestPost(context: any) {
         return fail(409, "draft_not_running", candidate.draft_error || "진행 중인 초안 생성이 없습니다. '기사 초안 만들기'를 다시 눌러주세요.");
       }
       const attemptId = crypto.randomUUID();
-      const claim = await db.prepare("UPDATE article_candidates SET draft_attempt_id = ?, draft_heartbeat_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'generating' AND (draft_attempt_id IS NULL OR draft_heartbeat_at IS NULL OR draft_heartbeat_at < datetime('now', '-150 seconds'))")
+      const claim = await db.prepare("UPDATE article_candidates SET draft_attempt_id = ?, draft_heartbeat_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'generating' AND (draft_attempt_id IS NULL OR draft_heartbeat_at IS NULL OR draft_heartbeat_at < datetime('now', '-180 seconds'))")
         .bind(attemptId, candidateId).run();
       if (!claim.meta?.changes) {
         return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
       }
-      const heartbeat = setInterval(() => {
-        db.prepare("UPDATE article_candidates SET draft_heartbeat_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
-          .bind(candidateId, attemptId).run().catch(() => null);
-      }, 20000);
+      /* heartbeat를 주기적으로 갱신하지 않는다. 예전에는 단계가 죽어도
+         interval이 살아 있어 stale 판정이 영원히 안 됐다. 단계 실행은
+         120초 마감으로 bounded라 claim 시각만으로 충분하다. */
       try {
         const next = await advanceDraftStage(context.env, db, candidate, session.sub, state);
         const done = next.stage === "done";
-        await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_started_at = CASE WHEN ? THEN NULL ELSE draft_started_at END, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
+        const saved = await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_started_at = CASE WHEN ? THEN NULL ELSE draft_started_at END, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
           .bind(done ? "done" : "generating", next.stage, done ? 1 : 0, JSON.stringify(next), candidateId, attemptId).run();
+        if (!saved.meta?.changes) return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
         if (done) return json({ ok: true, articleId: next.articleId, stage: "done", gate: next.gate?.outcome || null });
         return json({ ok: true, creating: true, candidateId, stage: next.stage, stageLabel: DRAFT_STAGE_LABELS[next.stage] || next.stage, message: "초안 생성 중: " + (DRAFT_STAGE_LABELS[next.stage] || next.stage) }, 202);
       } catch (error: any) {
@@ -197,8 +197,6 @@ export async function onRequestPost(context: any) {
         await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_error = ?, draft_heartbeat_at = NULL, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
           .bind(message, JSON.stringify(state), candidateId).run().catch(() => null);
         return fail(error?.status && error.status < 500 ? error.status : 502, error?.code || "draft_failed", message);
-      } finally {
-        clearInterval(heartbeat);
       }
     }
     const title = cleanString(body?.title, 300);

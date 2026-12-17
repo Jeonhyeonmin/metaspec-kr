@@ -34,8 +34,9 @@ const db = {
       async run() {
         const args = this.args || [];
         updates.push({ sql, args });
-        if (sql.includes("draft_status = 'generating'")) { candidate = { ...candidate, draft_status: "generating", draft_stage: args[0], draft_error: null, draft_started_at: "2026-12-17 10:00:00", draft_heartbeat_at: "2026-12-17 10:00:00", draft_attempt_id: null, draft_state_json: args[1] }; }
+        if (sql.includes("draft_status = 'generating'")) { candidate = { ...candidate, draft_status: "generating", draft_stage: args[0], draft_error: null, draft_started_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_heartbeat_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_attempt_id: null, draft_state_json: args[1] }; }
         if (sql.includes("draft_attempt_id = ?") && sql.includes("draft_status = 'generating' AND")) { candidate = { ...candidate, draft_attempt_id: args[0] }; }
+        if (sql.includes("draft_status = ?") && sql.includes("draft_stage = ?")) { candidate = { ...candidate, draft_status: args[0], draft_stage: args[1], draft_error: null, draft_attempt_id: null, draft_state_json: args[3] }; }
         if (sql.includes("draft_status = 'failed'") && sql.includes("draft_error = ?")) { candidate = { ...candidate, draft_status: "failed", draft_error: args[0], draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: args[1] ?? candidate.draft_state_json }; }
         if (sql.includes("draft_status = NULL")) { candidate = { ...candidate, draft_status: null, draft_stage: null, draft_error: null, draft_started_at: null, draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: null }; }
         return { meta: { changes: 1, last_row_id: 1 } };
@@ -52,9 +53,11 @@ let res = await post({ action: "create_draft", candidateId: 1 });
 assert.equal(res.status, 202, "create starts");
 assert.equal(candidate.draft_status, "generating");
 res = await post({ action: "advance_draft", candidateId: 1 });
+assert.equal(res.status, 202, "material stage proceeds even without enough images");
+res = await post({ action: "advance_draft", candidateId: 1 });
 const body = await res.json();
-assert.ok(res.status >= 400, "material stage fails without images: " + res.status);
-assert.match(body.detail, /이미지 후보/, "failure reason is shown");
+assert.ok(res.status >= 400, "research stage fails without AI key: " + res.status);
+assert.match(body.detail, /AI 키|이미지 후보/, "failure reason is shown");
 assert.equal(candidate.draft_status, "failed", "failure rolls back to failed, not generating");
 assert.ok(candidate.draft_error, "draft_error recorded");
 assert.ok(candidate.draft_state_json, "stage state preserved for resume");
