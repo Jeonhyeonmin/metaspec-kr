@@ -4,6 +4,8 @@
    claims/claim_evidence에 남긴다. 없는 사실을 만들지는 않는다:
    출처 재료와 겹치는 주장만 supported로 두고, 나머지는 unverified다. */
 
+import { ensureEditorialColumns, registryStatusFor } from "./agents/_editorial-contract.js";
+
 const CLAIM_TYPES = ["fact", "statistic", "quote", "opinion", "prediction", "other"];
 const STATUSES = ["unverified", "supported", "partially_true", "disputed", "false"];
 const STANCES = ["supports", "contradicts", "neutral", "context"];
@@ -169,6 +171,8 @@ export function extractFactCheckClaims(context = {}, options = {}) {
       claim_text: candidate.text,
       claim_type: claimType(candidate.text),
       verification_status: supported ? "supported" : "unverified",
+      registry_status: supported ? "VERIFIED" : "UNVERIFIED",
+      notes: supported ? "출처 재료와 겹치는 주장" : "출처 재료로 확인되지 않음",
       confidence: supported ? Math.min(0.85, 0.55 + evidence.ratio * 0.3) : 0.35,
       evidence: url ? [{
         url,
@@ -188,6 +192,7 @@ async function sha256Hex(value) {
 }
 
 export async function persistFactCheckClaims(db, articleId, claims, runId = null) {
+  await ensureEditorialColumns(db);
   let claimsInserted = 0;
   let evidenceInserted = 0;
   const seen = new Set();
@@ -203,9 +208,10 @@ export async function persistFactCheckClaims(db, articleId, claims, runId = null
     confidence = Math.min(1, Math.max(0, confidence));
     const type = CLAIM_TYPES.includes(claim.claim_type) ? claim.claim_type : "fact";
     const status = STATUSES.includes(claim.verification_status) ? claim.verification_status : "unverified";
+    const registry = claim.registry_status || registryStatusFor(claim, null).registry_status;
     await db.prepare(
-      "INSERT INTO claims (article_id, created_by_run_id, claim_text, normalized_claim_hash, claim_type, verification_status, confidence) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(article_id, normalized_claim_hash) DO UPDATE SET claim_type = excluded.claim_type, verification_status = excluded.verification_status, confidence = excluded.confidence, updated_at = CURRENT_TIMESTAMP",
-    ).bind(articleId, runId, text, hash, type, status, confidence).run();
+      "INSERT INTO claims (article_id, created_by_run_id, claim_text, normalized_claim_hash, claim_type, verification_status, confidence, registry_status, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(article_id, normalized_claim_hash) DO UPDATE SET claim_type = excluded.claim_type, verification_status = excluded.verification_status, confidence = excluded.confidence, registry_status = excluded.registry_status, notes = excluded.notes, updated_at = CURRENT_TIMESTAMP",
+    ).bind(articleId, runId, text, hash, type, status, confidence, registry, clean(claim.notes, 1000) || null).run();
     const row = await db.prepare("SELECT id FROM claims WHERE article_id = ? AND normalized_claim_hash = ?").bind(articleId, hash).first();
     claimsInserted += 1;
     for (const evidence of claim.evidence || []) {

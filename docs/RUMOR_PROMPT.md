@@ -96,3 +96,8 @@ credibility_score(0~100)와 한 문장 claim_summary를 프론트매터에 넣�
 - 리뷰, 사양, 구매가이드, 유출 검증 기사 작성 시 핵심 수치(`metrics`, `steamAppId`, `priceKrw`, `avgPlaytimeHours`, `pcPortScorecard`)를 확인 가능한 범위에서 누락 없이 채운다. 특히 `priceKrw`와 `avgPlaytimeHours`는 한쪽만 채우지 말고 둘 다 확인될 때 함께 기재하며, 확인되지 않은 값은 추측하지 말고 생략한다. 관리자 데이터 누락 점검 리포트에서 누락 건으로 집계되므로, 원자료에 있는 수치를 빠뜨리지 않는다. 본문과 라벨에서 가운데 점 사용을 억제한다.
 - 리뷰, 사양, 구매가이드, 유출 검증 기사 작성 시 실제 확인된 정보에 한해서만 `completionFunnel`(stage/rate/note, 스팀 공개 도전과제 달성률), `rumorSource`, `rumorSourceUrl`, `developer`, `publisher`, `subscriptionInfo`(services/monthlyPriceKrw/buyPriceKrw), `ownershipSpec`(drm/alwaysOnline/antiCheat/familyShareAndLoc/warnings) 프론트매터를 작성한다. 확인되지 않은 수치나 추측성 데이터는 절대 임의로 생성하지 말고 필드를 생략한다. 본문과 라벨에서 가운데 점 사용을 억제한다.
 - 공식 발표 문구 대비 출시 후 실측 근거가 본문이나 소스에 명확히 존재할 때만 `claimAudits`(claim/promisedAt/verdict/evidence/verifiedAt, verdict는 이행/부분 과장/미달/출시 후 변경 중 하나)를 작성하고, 확인되지 않은 약속이나 과장 판정을 임의로 지어내지 않는다. `reviewBombNote`(dateRange/reason/adjustedPositiveRate)와 `correctionLog`(date/target/before/after/reason) 역시 실제 확인된 단기 이슈나 정정 요청이 없는 신규 기사에서는 절대 생성하지 않으며, 가짜 검증 내역이나 가짜 수정 로그를 끼워 넣지 않는다. 본문과 라벨에서 가운데 점 사용을 억제한다.
+
+
+## 루머 검증 필수 확인 (TASK 04)
+
+루머 기사는 일반 기사보다 엄격하게 검증한다. 최초 유포 출처, 원본 게시물 또는 자료, 정보 제공자의 신뢰성, 과거 적중 이력, 독립적인 교차 검증, 공식 입장, 현재 확인 가능한 사실, 미확인 사항을 필수로 나눈다. 신뢰도를 수치로 표현할 때는 평가 근거를 공개하고, 근거가 부족하면 임의의 확률을 만들지 않는다. 확인되지 않았다는 점 자체가 기사 가치가 될 수 있다.

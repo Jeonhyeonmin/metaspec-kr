@@ -825,7 +825,25 @@ IMAGE_RULES = """
 """.strip()
 
 
-def common_rules() -> str:
+ARTICLE_TYPE_DOCS = {
+    "게임 소식": "prompts/writing/BREAKING_NEWS.md",
+    "게임 리뷰": "prompts/writing/REVIEW_BUYING_GUIDE.md",
+    "트렌드": "prompts/writing/INDUSTRY_ANALYSIS.md",
+    "유출 검증": "prompts/writing/RUMOR_VERIFICATION.md",
+}
+
+
+def article_type_rules(category: str) -> str:
+    """카테고리에 맞는 기사 유형별 작성 모듈을 실제로 프롬프트에 넣는다.
+
+    데이터·기술·오피니언 유형은 관리자 파이프라인의 기획 단계가
+    article_type으로 정해 주입하고, 수집기는 카테고리 기본 모듈을 쓴다.
+    """
+    doc = ARTICLE_TYPE_DOCS.get(category, "prompts/writing/BREAKING_NEWS.md")
+    return f"===== docs/{doc} (기사 유형별 작성 모듈) =====\n" + load_editorial_doc(doc)
+
+
+def common_rules(category: str = "게임 소식") -> str:
     """편집 문서 원문을 우선순위와 함께 프롬프트에 넣는다.
 
     EDITING_PROMPT는 생성 단계가 아니라 교정 단계(edit_article)에서
@@ -842,6 +860,7 @@ def common_rules() -> str:
             "===== docs/EDITORIAL_GUIDELINES.md =====\n" + load_editorial_doc("EDITORIAL_GUIDELINES.md"),
             "===== docs/WRITING_PROMPT.md =====\n" + load_editorial_doc("WRITING_PROMPT.md"),
             "===== docs/RUMOR_PROMPT.md =====\n" + load_editorial_doc("RUMOR_PROMPT.md"),
+            article_type_rules(category),
             ANALYSIS_DESIGN,
             IMAGE_RULES,
             _common_rules(),
@@ -1303,7 +1322,7 @@ spec_metrics는 null로 둬라.
 
 {image_candidate_block(image_candidates)}
 
-{common_rules()}
+{common_rules(category)}
 
 [원자료]
 제목: {item['title']}
@@ -1483,7 +1502,7 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
 
 {image_candidate_block(image_candidates)}
 
-{common_rules()}
+{common_rules('게임 리뷰')}
 
 [원자료 JSON]
 {json.dumps(source, ensure_ascii=False, indent=2)}

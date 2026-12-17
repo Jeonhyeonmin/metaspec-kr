@@ -5,6 +5,23 @@ import { validatePost } from "../_post-rules";
 import { repairDraftBasics } from "../_draft-repair.js";
 import { extractFactCheckClaims, MIN_FACT_CHECK_CLAIMS, persistFactCheckClaims } from "../_fact-check-repair.js";
 import type { AgentName } from "./_definitions";
+import { ARTICLE_TYPES, criticalReviewChecks, ensureEditorialColumns, inferArticleType, normalizeClaimRegistry, pipelineDepthFor } from "./_editorial-contract.js";
+
+/* 기사 유형별 작성 모듈을 실제 호출 시스템 프롬프트에 주입한다.
+   프롬프트 파일만 만들고 호출하지 않는 상태를 만들지 않기 위해서다.
+   유형은 기획 결과(article_type)를 우선하고 없으면 카테고리·제목으로 추론한다. */
+function effectiveDefinition(agent: AgentName, input: any) {
+  const def: any = AGENTS[agent];
+  if (agent === "writing") {
+    const articleType = inferArticleType(input || {});
+    const module = ARTICLE_TYPES[articleType];
+    return { ...def, systemPrompt: def.systemPrompt + `\n[기사 유형 모듈: ${articleType} ${module.label}, 파이프라인 깊이 ${pipelineDepthFor(articleType)}] ${module.prompt} 출력 article_type은 "${articleType}"로 반환하라.` };
+  }
+  if (agent === "fact_check" && (input?.draft?.category === "유출 검증" || input?.article?.category === "유출 검증")) {
+    return { ...def, systemPrompt: def.systemPrompt + "\n[루머 검증 엄격 모드] 최초 유포 출처, 원본 게시물, 정보 제공자 신뢰성, 과거 적중 이력, 독립 교차 검증, 공식 입장, 확인 가능한 사실, 미확인 사항을 필수로 나눠라. 근거가 부족하면 임의의 확률을 만들지 마라." };
+  }
+  return def;
+}
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -85,11 +102,12 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
       await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), opts.articleId).run();
       effects.articleUpdated = opts.articleId;
     } else {
+      await ensureEditorialColumns(db);
       const baseSlug = englishSlug(output.slug_en);
       let inserted: any = null;
       for (const slug of [baseSlug, baseSlug + "-update", baseSlug + "-analysis", baseSlug + "-report", baseSlug + "-briefing", baseSlug + "-overview", baseSlug + "-details"]) {
         try {
-          inserted = await db.prepare("INSERT INTO articles (candidate_id, created_by_run_id, slug, title, subtitle, summary, body_markdown, category, tags_json, author_name, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(opts.candidateId || null, runId, slug, output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), "ai-writing", "draft").run();
+          inserted = await db.prepare("INSERT INTO articles (candidate_id, created_by_run_id, slug, title, subtitle, summary, body_markdown, category, tags_json, author_name, status, article_type, editorial_state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(opts.candidateId || null, runId, slug, output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), "ai-writing", "draft", output.article_type || inferArticleType(input), "EDITING").run();
           break;
         } catch (error: any) {
           if (!/UNIQUE constraint/i.test(String(error?.message || error))) throw error;
@@ -104,7 +122,8 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     // AI가 claims를 비우거나 적게 줘도 사실 검증 기록 자체가 사라지면 안 된다.
     // 먼저 AI 주장을 저장하고, 최소 건수에 못 미치면 후보·조사·출처 재료에서
     // 검증 가능한 문장을 결정적으로 보충한다.
-    const aiClaims = Array.isArray(output.claims) ? output.claims : [];
+    const allowedUrls = new Set([...(input?.source_urls || []), ...(input?.sources || []).map((s: any) => s?.source_url || s?.canonical_url || s?.url)].filter(Boolean));
+    const aiClaims = normalizeClaimRegistry(Array.isArray(output.claims) ? output.claims : [], allowedUrls.size ? allowedUrls : null);
     const aiPersisted = await persistFactCheckClaims(db, opts.articleId, aiClaims, runId);
     let supplemented = { claimsInserted: 0, evidenceInserted: 0 };
     if (aiPersisted.claimsInserted < MIN_FACT_CHECK_CLAIMS) {
@@ -124,7 +143,8 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     effects.articleUpdated = opts.articleId;
   }
   if (agent === "planning" && opts.articleId) {
-    await db.prepare("UPDATE articles SET category = COALESCE(?, category), tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(cleanString(output.category, 100) || null, JSON.stringify(output.tags || []), opts.articleId).run();
+    await ensureEditorialColumns(db);
+    await db.prepare("UPDATE articles SET category = COALESCE(?, category), tags_json = ?, article_type = ?, editorial_state = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(cleanString(output.category, 100) || null, JSON.stringify(output.tags || []), output.article_type || inferArticleType({ plan: output }), output.hold_recommendation ? "EDITORIAL_REVIEW" : "WRITING", opts.articleId).run();
     effects.articleUpdated = opts.articleId;
   }
   return effects;
@@ -158,7 +178,7 @@ function gateForOutput(agent: AgentName, output: any, input: any) {
 export interface RunOptions { candidateId?: number; articleId?: number; input?: any; dryRun?: boolean; mock?: boolean; actor?: string; }
 
 export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
-  const def = AGENTS[agent];
+  let def: any = AGENTS[agent];
   const db = env.EDITORIAL_DB || null;
   let input = opts.input && typeof opts.input === "object" ? { ...opts.input } : {};
   if (db && opts.candidateId && !input.candidate) {
@@ -169,6 +189,8 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     const sources = await db.prepare("SELECT * FROM article_sources WHERE article_id = ?").bind(opts.articleId).all();
     input.sources = sources.results || [];
   }
+  def = effectiveDefinition(agent, input);
+  if (agent === "writing") input.article_type = inferArticleType(input);
   const inputHash = await sha256Hex(JSON.stringify(input));
   let runId: number | null = null;
   if (db) {
@@ -214,6 +236,15 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       output = { ...output, claims: [...(output.claims || []), ...extra].slice(0, 8), issues: [...(output.issues || []), ...(extra.length ? ["AI 주장 부족분을 출처 재료에서 결정적으로 보충했습니다."] : [])] };
     }
     if ((agent === "writing" || agent === "editing") && input?._draft_context) output = repairDraftBasics(output, input._draft_context);
+    if (agent === "editing" && output && typeof output === "object") {
+      /* Critical Editor AI 의견과 독립적인 결정적 검사를 합친다. */
+      const critical = criticalReviewChecks(output);
+      for (const key of ["factual_issues", "source_issues", "logical_issues", "redundancy_issues", "style_issues"] as const) {
+        output[key] = [...new Set([...(Array.isArray(output[key]) ? output[key] : []), ...critical[key]])];
+      }
+      output.required_changes = [...new Set([...(Array.isArray(output.required_changes) ? output.required_changes : []),
+        ...critical.source_issues, ...critical.logical_issues, ...critical.redundancy_issues])];
+    }
     const errors = validateAgainstSchema(output, def.outputSchema);
     if (errors.length) throw new Error("AI 출력 스키마 검증 실패: " + errors.join("; "));
     // 기계 검증 게이트: writing/editing 출력이 위반이면 위반 목록을 주고

@@ -290,3 +290,18 @@
 - 리뷰, 사양, 구매가이드, 유출 검증 기사 작성 시 핵심 수치(`metrics`, `steamAppId`, `priceKrw`, `avgPlaytimeHours`, `pcPortScorecard`)를 확인 가능한 범위에서 누락 없이 채운다. 특히 `priceKrw`와 `avgPlaytimeHours`는 한쪽만 채우지 말고 둘 다 확인될 때 함께 기재하며, 확인되지 않은 값은 추측하지 말고 생략한다. 관리자 데이터 누락 점검 리포트에서 누락 건으로 집계되므로, 원자료에 있는 수치를 빠뜨리지 않는다. 본문과 라벨에서 가운데 점 사용을 억제한다.
 - 리뷰, 사양, 구매가이드, 유출 검증 기사 작성 시 실제 확인된 정보에 한해서만 `completionFunnel`(stage/rate/note, 스팀 공개 도전과제 달성률), `rumorSource`, `rumorSourceUrl`, `developer`, `publisher`, `subscriptionInfo`(services/monthlyPriceKrw/buyPriceKrw), `ownershipSpec`(drm/alwaysOnline/antiCheat/familyShareAndLoc/warnings) 프론트매터를 작성한다. 확인되지 않은 수치나 추측성 데이터는 절대 임의로 생성하지 말고 필드를 생략한다. 본문과 라벨에서 가운데 점 사용을 억제한다.
 - 공식 발표 문구 대비 출시 후 실측 근거가 본문이나 소스에 명확히 존재할 때만 `claimAudits`(claim/promisedAt/verdict/evidence/verifiedAt, verdict는 이행/부분 과장/미달/출시 후 변경 중 하나)를 작성하고, 확인되지 않은 약속이나 과장 판정을 임의로 지어내지 않는다. `reviewBombNote`(dateRange/reason/adjustedPositiveRate)와 `correctionLog`(date/target/before/after/reason) 역시 실제 확인된 단기 이슈나 정정 요청이 없는 신규 기사에서는 절대 생성하지 않으며, 가짜 검증 내역이나 가짜 수정 로그를 끼워 넣지 않는다. 본문과 라벨에서 가운데 점 사용을 억제한다.
+
+
+## 기사 유형별 작성 모듈 (TASK 03)
+
+공통 규칙 위에 기사 유형별 모듈을 적용한다. 유형은 기획 단계가 정하고 작성 단계 시스템 프롬프트에 주입된다.
+
+- breaking_news: `docs/prompts/writing/BREAKING_NEWS.md`
+- industry_analysis: `docs/prompts/writing/INDUSTRY_ANALYSIS.md`
+- data_analysis: `docs/prompts/writing/DATA_ANALYSIS.md`
+- game_technology: `docs/prompts/writing/GAME_TECHNOLOGY.md`
+- review_buying_guide: `docs/prompts/writing/REVIEW_BUYING_GUIDE.md`
+- rumor_verification: `docs/prompts/writing/RUMOR_VERIFICATION.md`
+- opinion_editorial: `docs/prompts/writing/OPINION_EDITORIAL.md`
+
+정보는 Verified Fact, Reported Claim, Analysis, Speculation, Unknown으로 구분한다. Reported Claim을 확정 사실처럼 쓰지 않는다. 같은 내용을 요약·도입·본문에서 반복하지 않고, 각 문단은 새로운 정보나 논점을 제공한다. 근거가 부족하면 분석을 억지로 만들지 않는다. 모든 기사에 3줄 요약·같은 수의 소제목·표·독자 질문을 강제하지 않는다.

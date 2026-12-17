@@ -11,6 +11,7 @@ import { runAgent } from "./agents/_runner";
 import { runQualityGate } from "./quality-gate/_gate";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
 import { slugify } from "./_lib";
+import { editorialDecision } from "./agents/_editorial-contract.js";
 
 async function fetchPage(url: string) {
   try {
@@ -136,6 +137,13 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (stage === "planning") {
     const planning = await runAgent(env, "planning", { candidateId: candidate.id, input: { ...input, research: state.research }, actor });
     state.planning = planning.output;
+    /* Editorial Agent 판단: 재료와 확인된 사실이 모두 없으면 길게
+       쓰지 말고 보류 사유를 남기고 멈춘다. 그 외에는 판단 근거와
+       기사 유형·파이프라인 깊이를 상태에 남겨 작성·검수가 이어받는다. */
+    state.editorial = editorialDecision({ research: state.research, planning: state.planning, material: state.material });
+    if (state.editorial.hard_hold) {
+      throw Object.assign(new Error("기사 작성 보류: " + state.editorial.reasons.join(" ")), { status: 422, code: "editorial_hold" });
+    }
     state.stage = "writing";
     return state;
   }
@@ -157,7 +165,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     }
     const writing = await runAgent(env, "writing", {
       candidateId: candidate.id, articleId: state.existingArticleId || undefined,
-      input: { ...input, research: state.research, plan: state.planning, _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
+      input: { ...input, research: state.research, plan: state.planning, article_type: state.planning?.article_type, editorial: state.editorial, _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
       actor,
     });
     const articleId = Number((writing.effects as any)?.articleCreated || state.existingArticleId);

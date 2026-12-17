@@ -3,11 +3,17 @@
    25~29 보완 후 재평가, 24 이하 재작성. 여기에 post-rules-v1 기계 검증
    (분량·이미지·금지 표현·1인칭·표·출처 링크 등) 위반을 차단 사유로 더한다. */
 import { proseChars, validatePost } from "../_post-rules";
+import { criticalReviewChecks, qualityScore100 } from "../agents/_editorial-contract.js";
 export type GateOutcome = "publish_candidate" | "needs_revision" | "hold" | "rejected";
 export interface Blocker { code: string; severity: "block" | "hold" | "revise"; message: string; }
 export interface GateResult {
   fact_score: number; logic_score: number; editing_score: number; total_score: number;
   outcome: GateOutcome; blockers: Blocker[]; breakdown: Record<string, number>;
+  /* TASK 04 100점 평가. 기존 35점 outcome과 병행하며 발행 차단은
+     기존 게이트가 담당한다. 85+ 발행 후보, 70~84 수정 후 재검수,
+     70 미만 재작성 또는 폐기 권고. */
+  overall_score: number; score_breakdown_100: Record<string, number>;
+  publication_recommendation: string; critical_issues: Record<string, string[]>;
 }
 
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, Math.round(value)));
@@ -107,13 +113,29 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   breakdown.avatar_images = avatarImages;
   const logicAdjusted = clamp(logic - Math.min(6, emptySections * 2), 10);
   const editingAdjusted = clamp(editing - Math.min(4, avatarImages * 2 + emptySections), 10);
+  /* 치명 오류 차단 (TASK 04): 근거 URL이 등록 출처에 없으면 출처
+     조작 가능성으로 보고 점수와 무관하게 막는다. */
+  const registeredUrls = new Set(sourceUrls);
+  const fabricatedEvidence = evidence.filter((e: any) => {
+    const url = e?.evidence_url || e?.canonical_url || e?.url;
+    return url && registeredUrls.size && !registeredUrls.has(url);
+  });
+  if (fabricatedEvidence.length) {
+    blockers.push({ code: "fabricated_source", severity: "block", message: "등록된 출처에 없는 근거 URL이 " + fabricatedEvidence.length + "건 있습니다. 출처 조작 여부를 확인하세요." });
+  }
+  const critical = criticalReviewChecks({ title, summary, body_markdown: body });
+  for (const issue of critical.source_issues) {
+    if (!blockers.some((b) => b.message === issue)) blockers.push({ code: "source_mismatch", severity: "revise", message: issue });
+  }
   const total = fact + logicAdjusted + editingAdjusted;
   let outcome: GateOutcome;
   if (total < 15 || falseClaims > 0 || placeholder || blockers.some((b) => b.severity === "block")) outcome = "rejected";
   else if (blockers.some((b) => b.severity === "hold") || total < 25) outcome = "hold";
   else if (total < 30 || blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
   else outcome = "publish_candidate";
-  return { fact_score: fact, logic_score: logicAdjusted, editing_score: editingAdjusted, total_score: total, outcome, blockers, breakdown };
+  const score100 = qualityScore100({ factScore: fact, logicScore: logicAdjusted, editingScore: editingAdjusted, sources, claims, violations: postGate.violations, critical });
+  breakdown.overall_score_100 = score100.overall_score;
+  return { fact_score: fact, logic_score: logicAdjusted, editing_score: editingAdjusted, total_score: total, outcome, blockers, breakdown, overall_score: score100.overall_score, score_breakdown_100: score100.breakdown, publication_recommendation: outcome === "rejected" ? "rewrite_or_discard" : score100.publication_recommendation, critical_issues: critical };
 }
 
 export async function articleContentHash(article: any): Promise<string> {
