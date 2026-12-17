@@ -65,6 +65,16 @@ function topicLabel(c) {
   const keyword = proper.map((s) => s.trim()).filter((s) => !/^(The|A|An|New|This|That|How|Why|What|When|After|Before)$/i.test(s)).sort((a, b) => b.length - a.length)[0];
   return keyword ? "키워드 " + keyword : "";
 }
+const STAGE_LABELS = { material: "출처 재료 수집", research: "조사", planning: "기획", writing: "작성", fact_check: "사실 검증", editing: "편집과 품질 게이트", done: "완료" };
+/* 서버와 같은 기준: heartbeat가 180초 이상 멈춘 generating은 죽은 작업이다.
+   화면이 시작 시각만 보고 영원히 "생성 중"으로 표시하지 않게 한다. */
+function draftState(c) {
+  const status = c.draft_status || (c.draft_started_at && !c.draft_error ? "generating" : c.draft_error ? "failed" : "idle");
+  if (status !== "generating") return status === "failed" || c.draft_error ? "failed" : "idle";
+  const raw = c.draft_heartbeat_at || c.draft_started_at;
+  const heartbeat = raw ? Date.parse(String(raw).replace(" ", "T") + (String(raw).endsWith("Z") ? "" : "Z")) : 0;
+  return !heartbeat || Date.now() - heartbeat > 180000 ? "stale" : "generating";
+}
 async function load() {
   const el = document.getElementById("list");
   const qs = new URLSearchParams({ q: document.getElementById("q").value, status: document.getElementById("status").value, limit: "200" });
@@ -72,19 +82,21 @@ async function load() {
     const d = await A.api("/api/admin/candidates?" + qs);
     totalCount = d.total || d.candidates.length;
     if (!d.candidates.length) { el.innerHTML = "<section class=\"card\"><p class=\"empty\">후보가 없습니다.</p></section>"; refreshSel(); return; }
-    el.innerHTML = (d.translation && d.translation.error ? "<section class=\"card\" style=\"margin-bottom:14px\"><p class=\"empty\">" + A.esc(d.translation.error) + "</p></section>" : d.translation && d.translation.pending ? "<section class=\"card\" style=\"margin-bottom:14px\"><p class=\"empty\">아직 한글화되지 않은 후보가 " + d.translation.pending + "건 있습니다. 각 후보의 '한글 번역 다시 시도'로 바로 번역할 수 있습니다.</p></section>" : "") + "<section class=\"card\"><div class=\"list\">" + d.candidates.map((c) =>
-      "<div class=\"list-item\"><label class=\"meta\"><input type=\"checkbox\" data-check=\"" + c.id + "\" /> 선택</label> <a href=\"" + A.esc(c.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(c.title_ko || c.title) + "</a> " + A.badge(c.status) +
+    el.innerHTML = (d.translation && d.translation.error ? "<section class=\"card\" style=\"margin-bottom:14px\"><p class=\"empty\">" + A.esc(d.translation.error) + "</p></section>" : d.translation && d.translation.pending ? "<section class=\"card\" style=\"margin-bottom:14px\"><p class=\"empty\">아직 한글화되지 않은 후보가 " + d.translation.pending + "건 있습니다. 각 후보의 '한글 번역 다시 시도'로 바로 번역할 수 있습니다.</p></section>" : "") + "<section class=\"card candidate-card\"><div class=\"list\">" + d.candidates.map((c) =>
+      "<div class=\"list-item candidate-item\"><label class=\"meta\"><input type=\"checkbox\" data-check=\"" + c.id + "\" /> 선택</label> <a href=\"" + A.esc(c.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(c.title_ko || c.title) + "</a> " + A.badge(c.status) +
       (c.title_ko && c.title_ko !== c.title ? "<div class=\"meta\" title=\"" + A.esc(c.title) + "\" style=\"font-size:11px;opacity:.7;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">원문: " + A.esc(c.title) + "</div>" : "") +
       "<div class=\"meta\">" + [c.source_name || "출처 미상", topicLabel(c), "우선순위 " + (c.effective_priority ?? c.priority), A.fmtDate(c.discovered_at), c.single_source ? "단일 출처(우선순위 낮춤)" : "교차 출처 " + c.cross_source_count + "곳"].filter(Boolean).map((part) => A.esc(part)).join(" · ") + "</div>" +
       ((c.summary_ko || c.summary) ? "<p class=\"meta\" style=\"font-size:13px\">" + A.esc(c.summary_ko || c.summary) + "</p>" : "") +
       (c.analysis_angle ? "<p class=\"meta\" style=\"font-size:13px;border-left:3px solid var(--accent,#ea580c);padding-left:8px\">" + A.esc(c.analysis_angle) + "</p>" : "") +
-      (c.draft_error ? "<p class=\"meta\" style=\"font-size:13px;color:#f87171\">초안 생성 실패: " + A.esc(c.draft_error) + "</p>" : c.draft_started_at && !c.article_id ? "<p class=\"meta\" style=\"font-size:13px\">초안을 생성 중입니다…</p>" : "") +
+      (draftState(c) === "failed" ? "<p class=\"meta\" style=\"font-size:13px;color:#f87171\">초안 생성 실패: " + A.esc(c.draft_error || "알 수 없는 오류") + "</p>" : draftState(c) === "stale" ? "<p class=\"meta\" style=\"font-size:13px;color:#f87171\">초안 생성이 시간 초과로 중단됐습니다. 다시 만들기를 누르면 마지막 완료 단계부터 이어서 생성합니다.</p>" : draftState(c) === "generating" ? "<p class=\"meta\" style=\"font-size:13px\">초안을 생성 중입니다… (" + A.esc(STAGE_LABELS[c.draft_stage] || "준비") + " 단계)</p>" : "") +
       (c.cross_sources && c.cross_sources.length ? "<div class=\"meta\">같은 주제 다른 출처: " + c.cross_sources.map((x) => "<a href=\"" + A.esc(x.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(x.source_name || "출처") + "</a>").join(" · ") + "</div>" : "") +
       "<div class=\"row\" style=\"margin-top:8px\">" +
       ["reviewing", "approved", "rejected", "archived"].map((s) => "<button class=\"btn small\" data-status=\"" + s + "\" data-id=\"" + c.id + "\">" + A.label(s) + "</button>").join("") +
       "<button class=\"btn small\" data-prio=\"-10\" data-id=\"" + c.id + "\">우선순위 -10</button><button class=\"btn small\" data-prio=\"10\" data-id=\"" + c.id + "\">우선순위 +10</button>" +
       (!c.title_ko ? "<button class=\"btn small\" data-translate=\"" + c.id + "\">한글 번역 다시 시도</button>" : "") +
-      (c.article_id ? "<a class=\"btn small primary\" href=\"/admin/article/?id=" + c.article_id + "\">기사 열기</a>" : "<button class=\"btn small primary\" data-draft=\"" + c.id + "\">기사 초안 만들기</button>") +
+      (c.article_id && draftState(c) === "idle" ? "<a class=\"btn small primary\" href=\"/admin/article/?id=" + c.article_id + "\">기사 열기</a>" : draftState(c) === "generating" ? "<button class=\"btn small primary\" data-draft=\"" + c.id + "\" disabled>초안 생성 중… (" + A.esc(STAGE_LABELS[c.draft_stage] || "준비") + ")</button>" : "<button class=\"btn small primary\" data-draft=\"" + c.id + "\">" + (draftState(c) === "idle" ? "기사 초안 만들기" : "기사 초안 다시 만들기") + "</button>") +
+      (draftState(c) !== "idle" ? "<button class=\"btn small\" data-draft-reset=\"" + c.id + "\">생성 상태 초기화</button>" : "") +
+      (c.article_id && draftState(c) !== "idle" ? "<a class=\"btn small\" href=\"/admin/article/?id=" + c.article_id + "\">기사 열기</a>" : "") +
       "<button class=\"btn small danger\" data-delete=\"" + c.id + "\">삭제</button>" +
       "</div></div>"
     ).join("") + "</div></section>";
@@ -115,26 +127,37 @@ document.getElementById("list").addEventListener("click", async (event) => {
   const delBtn = event.target.closest("[data-delete]");
   const prioBtn = event.target.closest("[data-prio]");
   const translateBtn = event.target.closest("[data-translate]");
+  const resetBtn = event.target.closest("[data-draft-reset]");
   try {
     if (statusBtn) { await A.api("/api/admin/candidates", { method: "PATCH", body: { id: Number(statusBtn.dataset.id), status: statusBtn.dataset.status } }); A.toast("후보 상태를 변경했습니다."); load(); }
     if (prioBtn) { await A.api("/api/admin/control", { method: "POST", body: { action: "candidates_update", ids: [Number(prioBtn.dataset.id)], priorityDelta: Number(prioBtn.dataset.prio) } }); A.toast("우선순위를 조정했습니다."); load(); }
     if (delBtn) { if (await confirmModal("후보 삭제", "이 후보를 완전히 삭제합니다. 되돌릴 수 없습니다.")) { await A.api("/api/admin/control", { method: "POST", body: { action: "candidates_delete", ids: [Number(delBtn.dataset.delete)], confirm: true } }); A.toast("후보를 삭제했습니다."); load(); } }
     if (translateBtn) { translateBtn.disabled = true; translateBtn.textContent = "번역 중…"; const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "translate", id: Number(translateBtn.dataset.translate) } }); A.toast(d.translation && d.translation.error ? d.translation.error : "한글 번역을 완료했습니다."); load(); }
+    if (resetBtn) { if (await confirmModal("생성 상태 초기화", "멈춘 초안 생성 상태와 단계 기록을 지우고 대기 상태로 되돌립니다. 이미 만들어진 기사는 지워지지 않습니다.")) { await A.api("/api/admin/candidates", { method: "POST", body: { action: "reset_draft", candidateId: Number(resetBtn.dataset.draftReset) } }); A.toast("생성 상태를 초기화했습니다."); load(); } }
     if (draftBtn) {
       const candidateId = Number(draftBtn.dataset.draft);
       draftBtn.disabled = true; draftBtn.textContent = "초안 생성 중…";
       try {
-        const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "create_draft", candidateId } });
-        if (d.articleId) { location.href = "/admin/article/?id=" + d.articleId; return; }
-        A.toast(d.message || "초안을 생성 중입니다. 완료되면 자동으로 열립니다.");
-        for (let i = 0; i < 72; i++) {
-          await new Promise((r) => setTimeout(r, 5000));
-          const poll = await A.api("/api/admin/candidates?id=" + candidateId).catch(() => null);
-          const c = poll && poll.candidates && poll.candidates[0];
-          if (c && c.article_id) { location.href = "/admin/article/?id=" + c.article_id; return; }
-          if (c && c.draft_error) { A.toast(c.draft_error); load(); return; }
+        /* 단계별 실행: create로 시작하고 advance를 한 단계씩 호출한다.
+           각 요청에 타임아웃이 있고 반복 횟수에도 상한이 있어
+           무한 스피너가 되지 않는다. 실패하면 서버가 남긴 사유를
+           그대로 보여주고 버튼은 목록 재렌더로 풀린다. */
+        const started = await A.api("/api/admin/candidates", { method: "POST", body: { action: "create_draft", candidateId }, timeoutMs: 30000 });
+        if (started.articleId) { location.href = "/admin/article/?id=" + started.articleId; return; }
+        A.toast(started.resumed ? "마지막 완료 단계부터 이어서 생성합니다." : "초안 생성을 시작했습니다.");
+        for (let i = 0; i < 40; i++) {
+          const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "advance_draft", candidateId }, timeoutMs: 180000 });
+          if (d.articleId) { location.href = "/admin/article/?id=" + d.articleId; return; }
+          draftBtn.textContent = "초안 생성 중… (" + (d.stageLabel || STAGE_LABELS[d.stage] || "진행") + ")";
+          if (d.message && /다른 화면/.test(d.message)) {
+            await new Promise((r) => setTimeout(r, 5000));
+            const poll = await A.api("/api/admin/candidates?id=" + candidateId, { timeoutMs: 30000 }).catch(() => null);
+            const c = poll && poll.candidates && poll.candidates[0];
+            if (c && draftState(c) === "failed") { A.toast(c.draft_error || "초안 생성에 실패했습니다."); load(); return; }
+            if (c && c.article_id && draftState(c) === "idle") { location.href = "/admin/article/?id=" + c.article_id; return; }
+          }
         }
-        A.toast("초안 생성이 오래 걸리고 있습니다. 잠시 후 새로고침해 확인하거나 다시 시도하세요.");
+        A.toast("초안 생성이 오래 걸리고 있습니다. 상태가 자동으로 정리되니 잠시 후 다시 시도하세요.");
         load();
       } catch (err) { A.toast(err.message); load(); }
     }

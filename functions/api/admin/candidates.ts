@@ -1,6 +1,7 @@
 import { crossSourcesFor, effectivePriority, ensureCandidateColumns, translateCandidates } from "./_candidate-i18n";
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
-import { createDraftFromCandidate } from "./_draft-system";
+import { advanceDraftStage, initialDraftState } from "./_draft-system";
+import { DRAFT_STAGE_LABELS, isStaleDraft } from "./_draft-state.js";
 
 const STATUSES = ["discovered", "reviewing", "approved", "rejected", "drafted", "published", "archived"];
 
@@ -21,6 +22,26 @@ export function koreanDraftError(error: any): string {
   return "초안 생성 중 오류가 발생했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요.";
 }
 
+const STALE_ERROR = "초안 생성이 시간 초과로 중단됐습니다. '기사 초안 다시 만들기'를 누르면 마지막 완료 단계부터 이어서 생성합니다.";
+
+/* heartbeat가 180초 이상 멈춘 generating은 죽은 작업이다. 어떤 예외도
+   타지 않고 강제 종료된 경우까지 여기서 failed로 되돌려 영구 대기를 막는다.
+   저장된 단계 상태(draft_state_json)는 지우지 않아 재시도 시 재개된다. */
+async function reapStaleDrafts(db: any) {
+  await ensureCandidateColumns(db);
+  const rows = await db.prepare("SELECT id, draft_status, draft_started_at, draft_heartbeat_at, draft_error FROM article_candidates WHERE draft_started_at IS NOT NULL AND (draft_status = 'generating' OR draft_status IS NULL) AND draft_error IS NULL").all();
+  for (const row of rows.results || []) {
+    if (!isStaleDraft(row)) continue;
+    await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_error = ?, draft_heartbeat_at = NULL, draft_attempt_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (draft_status = 'generating' OR draft_status IS NULL)")
+      .bind(STALE_ERROR, row.id).run().catch(() => null);
+  }
+}
+
+function parseDraftState(candidate: any) {
+  try { const state = JSON.parse(candidate?.draft_state_json || "null"); return state && typeof state === "object" ? state : null; }
+  catch { return null; }
+}
+
 export async function onRequestGet(context: any) {
   try {
     const session = await authorize(context);
@@ -39,13 +60,14 @@ export async function onRequestGet(context: any) {
     if (STATUSES.includes(status)) { where.push("c.status = ?"); binds.push(status); }
     if (q) { where.push("(c.title LIKE ? OR c.summary LIKE ? OR c.topic LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%", "%" + q + "%"); }
     const clause = where.length ? " WHERE " + where.join(" AND ") : "";
-    await ensureCandidateColumns(db);
+    await reapStaleDrafts(db);
     const total = await db.prepare("SELECT COUNT(*) AS count FROM article_candidates c" + clause).bind(...binds).first();
     const rows = await db.prepare("SELECT c.*, s.name AS source_name, s.reliability_score, a.id AS article_id FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id LEFT JOIN articles a ON a.candidate_id = c.id" + clause + " ORDER BY c.priority DESC, c.discovered_at DESC LIMIT ? OFFSET ?").bind(...binds, limit, offset).all();
     const candidates = rows.results || [];
     const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
     const pool = poolRows.results || [];
     for (const c of candidates) {
+      delete c.draft_state_json;
       c.cross_sources = crossSourcesFor(c, pool);
       c.cross_source_count = 1 + c.cross_sources.length;
       c.effective_priority = effectivePriority(c, c.cross_source_count);
@@ -114,44 +136,69 @@ export async function onRequestPost(context: any) {
       const top = candidates[0] ? await db.prepare("SELECT id, title, title_ko, summary_ko, analysis_angle FROM article_candidates WHERE id = ?").bind(candidates[0].id).first() : null;
       return json({ ok: true, translation, top });
     }
-    if (body?.action === "create_draft") {
+    if (body?.action === "reset_draft") {
       const candidateId = Number(body.candidateId);
       if (!Number.isInteger(candidateId) || candidateId <= 0) return fail(400, "invalid_id", "후보 id가 올바르지 않습니다.");
+      await ensureCandidateColumns(db);
+      const result = await db.prepare("UPDATE article_candidates SET draft_status = NULL, draft_stage = NULL, draft_error = NULL, draft_started_at = NULL, draft_heartbeat_at = NULL, draft_attempt_id = NULL, draft_state_json = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidateId).run();
+      if (!result.meta?.changes) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
+      return json({ ok: true, candidateId, reset: true });
+    }
+    if (body?.action === "create_draft" || body?.action === "advance_draft") {
+      const candidateId = Number(body.candidateId);
+      if (!Number.isInteger(candidateId) || candidateId <= 0) return fail(400, "invalid_id", "후보 id가 올바르지 않습니다.");
+      await reapStaleDrafts(db);
       const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(candidateId).first();
       if (!candidate) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
       const existing = await db.prepare("SELECT id, body_markdown, category, tags_json FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
       const broken = existing && (!existing.category || String(existing.body_markdown || "").includes("편집 브리프") || String(existing.body_markdown || "").length < 500);
-      if (existing && !broken) return json({ ok: true, articleId: existing.id, alreadyExisted: true });
-      /* 초안 생성은 조사→기획→작성→사실 검증→편집→게이트까지 AI 호출이
-         많아 한 요청 안에서 끝내면 게이트웨이 502/524로 끊긴다(귀무자 후보).
-         백그라운드로 돌리고 화면이 완료·실패를 폴링하게 한다. */
-      await ensureCandidateColumns(db);
-      const startedAt = candidate.draft_started_at ? Date.parse(String(candidate.draft_started_at).replace(" ", "T") + "Z") : 0;
-      if (!candidate.draft_error && startedAt && Date.now() - startedAt < 10 * 60 * 1000) {
-        return json({ ok: true, creating: true, candidateId, message: "초안을 생성 중입니다. 완료되면 자동으로 열립니다." }, 202);
+      let state = parseDraftState(candidate);
+      if (existing && !broken && candidate.draft_status !== "generating" && (!state || state.stage === "done")) {
+        return json({ ok: true, articleId: existing.id, alreadyExisted: true });
       }
-      await db.prepare("UPDATE article_candidates SET draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, status = CASE WHEN status = 'discovered' THEN 'reviewing' ELSE status END, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidateId).run();
-      const job = (async () => {
-        try {
-          await createDraftFromCandidate(context.env, db, candidate, session.sub, broken ? existing.id : undefined);
-          await db.prepare("UPDATE article_candidates SET draft_error = NULL, draft_started_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidateId).run();
-        } catch (error: any) {
-          console.error("draft creation failed", candidateId, error);
-          await db.prepare("UPDATE article_candidates SET draft_error = ?, draft_started_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-            .bind(koreanDraftError(error), candidateId).run().catch(() => null);
-          throw error;
+      if (body.action === "create_draft") {
+        if (candidate.draft_status === "generating") {
+          return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state?.stage || "material", message: "초안을 생성 중입니다. 완료되면 자동으로 열립니다." }, 202);
         }
-      })();
-      if (context.waitUntil) {
-        context.waitUntil(job.catch(() => null));
-        return json({ ok: true, creating: true, candidateId, regenerated: Boolean(broken), message: "초안을 생성 중입니다. 완료되면 자동으로 열립니다." }, 202);
+        /* 실패·시간 초과로 멈춘 작업은 저장된 단계부터 재개한다.
+           상태가 없거나 완료된 상태면 처음부터 시작한다. */
+        if (!state || state.stage === "done") state = initialDraftState(broken ? existing.id : undefined);
+        await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, status = CASE WHEN status = 'discovered' THEN 'reviewing' ELSE status END, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+          .bind(state.stage, JSON.stringify(state), candidateId).run();
+        return json({ ok: true, creating: true, candidateId, stage: state.stage, resumed: state.stage !== "material", message: "초안 생성을 시작했습니다." }, 202);
       }
+      /* advance_draft: 한 단계만 실행한다. 단계 실행 중에는 heartbeat를
+         갱신해 살아 있음을 알리고, 다른 탭의 중복 실행은 claim으로 막는다. */
+      if (candidate.draft_status !== "generating" || !state) {
+        return fail(409, "draft_not_running", candidate.draft_error || "진행 중인 초안 생성이 없습니다. '기사 초안 만들기'를 다시 눌러주세요.");
+      }
+      const attemptId = crypto.randomUUID();
+      const claim = await db.prepare("UPDATE article_candidates SET draft_attempt_id = ?, draft_heartbeat_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'generating' AND (draft_attempt_id IS NULL OR draft_heartbeat_at IS NULL OR draft_heartbeat_at < datetime('now', '-150 seconds'))")
+        .bind(attemptId, candidateId).run();
+      if (!claim.meta?.changes) {
+        return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
+      }
+      const heartbeat = setInterval(() => {
+        db.prepare("UPDATE article_candidates SET draft_heartbeat_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
+          .bind(candidateId, attemptId).run().catch(() => null);
+      }, 20000);
       try {
-        await job;
-        const made = await db.prepare("SELECT id FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
-        return json({ ok: true, articleId: made?.id, regenerated: Boolean(broken) }, 201);
+        const next = await advanceDraftStage(context.env, db, candidate, session.sub, state);
+        const done = next.stage === "done";
+        await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_started_at = CASE WHEN ? THEN NULL ELSE draft_started_at END, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
+          .bind(done ? "done" : "generating", next.stage, done ? 1 : 0, JSON.stringify(next), candidateId, attemptId).run();
+        if (done) return json({ ok: true, articleId: next.articleId, stage: "done", gate: next.gate?.outcome || null });
+        return json({ ok: true, creating: true, candidateId, stage: next.stage, stageLabel: DRAFT_STAGE_LABELS[next.stage] || next.stage, message: "초안 생성 중: " + (DRAFT_STAGE_LABELS[next.stage] || next.stage) }, 202);
       } catch (error: any) {
-        return fail(error?.status && error.status < 500 ? error.status : 502, error?.code || "draft_failed", koreanDraftError(error));
+        console.error("draft stage failed", candidateId, state.stage, error);
+        const message = koreanDraftError(error);
+        /* 어떤 예외가 나도 generating으로 방치하지 않는다. 단계 상태는
+           보존해 재시도하면 이 단계부터 다시 실행한다. */
+        await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_error = ?, draft_heartbeat_at = NULL, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+          .bind(message, JSON.stringify(state), candidateId).run().catch(() => null);
+        return fail(error?.status && error.status < 500 ? error.status : 502, error?.code || "draft_failed", message);
+      } finally {
+        clearInterval(heartbeat);
       }
     }
     const title = cleanString(body?.title, 300);

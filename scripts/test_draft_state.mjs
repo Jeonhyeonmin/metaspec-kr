@@ -1,0 +1,13 @@
+import assert from "node:assert";
+import { draftUiState, isStaleDraft } from "../functions/api/admin/_draft-state.js";
+const now = Date.parse("2026-12-17T10:00:00Z");
+const fresh = { draft_status: "generating", draft_started_at: "2026-12-17 09:50:00", draft_heartbeat_at: "2026-12-17 09:59:30" };
+assert.equal(draftUiState(fresh, now), "generating", "heartbeat가 살아 있으면 오래 걸려도 생성 중");
+const dead = { draft_status: "generating", draft_started_at: "2026-12-17 09:50:00", draft_heartbeat_at: "2026-12-17 09:55:00" };
+assert.equal(draftUiState(dead, now), "stale");
+assert.equal(isStaleDraft(dead, now), true);
+const legacy = { draft_started_at: "2026-12-17 09:00:00", draft_error: null };
+assert.equal(draftUiState(legacy, now), "stale", "기존에 굳은 항목도 stale로 판정");
+assert.equal(draftUiState({ draft_status: "failed", draft_error: "실패" }, now), "failed");
+assert.equal(draftUiState({}, now), "idle");
+console.log("draft state tests ok");

@@ -77,3 +77,11 @@ th{color:var(--text-muted);font-size:11px;text-transform:uppercase}
 .panel-body{padding:14px 16px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* 후보 카드가 모바일 375px 밖으로 넘치지 않게 한다. */
+.admin-main{min-width:0}
+.candidate-card{overflow:hidden}
+.candidate-item{min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.candidate-item .row{flex-wrap:wrap;min-width:0}
+.candidate-item .btn{max-width:100%;white-space:normal}
+@media(max-width:760px){.admin-main{padding:14px}.candidate-item .meta{overflow-wrap:anywhere}}

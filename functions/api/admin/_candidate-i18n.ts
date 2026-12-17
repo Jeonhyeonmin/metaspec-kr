@@ -12,6 +12,11 @@ const COLUMNS: Record<string, string> = {
   cross_sources_json: "TEXT",
   draft_error: "TEXT",
   draft_started_at: "TEXT",
+  draft_status: "TEXT",
+  draft_stage: "TEXT",
+  draft_heartbeat_at: "TEXT",
+  draft_attempt_id: "TEXT",
+  draft_state_json: "TEXT",
 };
 
 export async function ensureCandidateColumns(db: any) {
