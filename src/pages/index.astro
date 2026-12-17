@@ -110,9 +110,9 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
     </section>
   )}
   </div>
-  <RecentReadsStrip />
+  <div id="recent-reads-zone"><RecentReadsStrip /></div>
 
-  <section class="mt-6 grid grid-cols-1 rounded-[4px] border border-[#E2E5EA] bg-white p-5 md:grid-cols-12" aria-label="인기 분석과 에디터 기획">
+  <section id="home-widgets" class="mt-6 grid grid-cols-1 rounded-[4px] border border-[#E2E5EA] bg-white p-5 md:grid-cols-12" aria-label="인기 분석과 에디터 기획">
     <div class="md:col-span-5 md:border-r md:border-[#E2E5EA] md:pr-7">
       <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">많이 본 분석 TOP 5</h2>
       <ol class="mt-1 divide-y divide-[#E2E5EA]">
@@ -216,7 +216,6 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
   </div>
 
   <script>
-    const categoryLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-category-link]'));
     const feedTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-feed-tab]'));
     const headerSearch = document.querySelector<HTMLInputElement>('#site-search');
     const cards = Array.from(document.querySelectorAll<HTMLElement>('.article-card'));
@@ -225,11 +224,6 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
     const coverZone = document.querySelector<HTMLElement>('#cover-zone');
     let activeCategory = '전체';
     const paint = () => {
-      for (const link of categoryLinks) {
-        const active = link.dataset.categoryLink === activeCategory;
-        link.classList.toggle('text-[#111827]', active);
-        link.classList.toggle('shadow-[inset_0_-2px_0_#FF5500]', active);
-      }
       for (const tab of feedTabs) {
         const active = tab.dataset.feedTab === activeCategory;
         tab.classList.toggle('text-[#111827]', active);
@@ -240,6 +234,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
       const query = (headerSearch?.value ?? '').trim().toLocaleLowerCase('ko-KR');
       const filtering = activeCategory !== '전체' || query.length > 0;
       if (coverZone) coverZone.style.display = filtering ? 'none' : '';
+      for (const id of ['recent-reads-zone', 'home-widgets']) { const el = document.getElementById(id); if (el) el.style.display = filtering ? 'none' : ''; }
       let visible = 0;
       for (const card of cards) {
         const categoryMatches = query ? true : activeCategory === '전체' || card.dataset.category === activeCategory;
@@ -260,13 +255,15 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
       history.replaceState(null, '', params.toString() ? `?${params}` : location.pathname);
     };
     const setCategory = (category: string) => { activeCategory = category; paint(); applyFilter(); };
-    for (const link of categoryLinks) link.addEventListener('click', (e) => { e.preventDefault(); setCategory(link.dataset.categoryLink ?? '전체'); });
+    // 상단 카테고리 메뉴는 전용 페이지로 이동한다. 홈 스크립트가 클릭을 가로채지 않는다.
     for (const tab of feedTabs) tab.addEventListener('click', () => {
       if (tab.dataset.feedTab === '유출 검증') { location.href = '/rumors/'; return; }
       setCategory(tab.dataset.feedTab ?? '전체');
     });
     headerSearch?.addEventListener('input', applyFilter);
     const params = new URLSearchParams(location.search);
+    const legacyCategory: Record<string, string> = { '게임 소식': '/category/news/', '게임 리뷰': '/category/reviews/', '트렌드': '/category/trends/', '유출 검증': '/rumors/' };
+    if (params.get('category') && legacyCategory[params.get('category')!]) { location.replace(legacyCategory[params.get('category')!]); }
     if (params.get('category')) activeCategory = params.get('category')!;
     if (params.get('q') && headerSearch) headerSearch.value = params.get('q')!;
     document.querySelectorAll<HTMLElement>('[data-dday]').forEach(el => {

@@ -252,13 +252,15 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 
  
 
- <div class="mt-2 flex" role="group" aria-label="읽기 모드">
+ <div class="relative mb-5 mt-2 flex flex-wrap items-center justify-between gap-2" role="group" aria-label="읽기 모드">
+  <span class="flex flex-wrap items-center">
   <button type="button" aria-pressed="true" data-read-mode="full" class="border border-[#111827] bg-[#111827] px-3 py-2 text-sm font-bold text-white">심층 분석 전문</button>
   <button type="button" aria-pressed="false" data-read-mode="brief" class="border border-l-0 border-[#E2E5EA] bg-white px-3 py-2 text-sm font-bold text-[#374151]">3줄 핵심 브리핑</button>
+  </span>
   {hubName && <a href={`/?q=${encodeURIComponent(hubName)}`} class="ml-auto border border-[#E2E5EA] bg-white px-3 py-2 text-sm font-bold text-[#111827] hover:border-[#FF5500]">관련 기사 →</a>}
  </div>
 {post.data.metrics && post.data.metrics.length > 0 && (
-  <section class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[4px] border border-[#E2E5EA] bg-white px-4 py-3" aria-label="핵심 지표 요약">
+  <section class="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[4px] border border-[#E2E5EA] bg-white px-4 py-3" aria-label="핵심 지표 요약">
     {post.data.metrics.map((m) => (
       <p class="flex items-baseline gap-1.5 text-[13px]"><span class="font-bold text-[#6B7280]">{m.label}</span><span class="text-[15px] font-extrabold tabular-nums tracking-[-0.02em] text-[#111827]">{m.value}</span></p>
     ))}
@@ -276,7 +278,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 
 
  {heroImage && (
- <figure>
+ <figure class="mt-5">
  <div class="relative aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-[4px]">
  <img width="616" height="353"
  src={heroImage}
