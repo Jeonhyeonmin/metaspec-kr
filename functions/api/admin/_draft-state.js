@@ -1,8 +1,18 @@
 /* 초안 생성 상태 판정. 서버(candidates.ts)와 테스트가 같은 기준을 쓴다.
-   generating인데 heartbeat가 180초 이상 멈추면 죽은 작업으로 본다.
-   단계 실행 중에는 heartbeat가 20초 간격으로 갱신되므로, 오래 걸리는
-   정상 단계가 stale로 오인되지 않는다. */
-export const DRAFT_STALE_MS = 180000;
+   한 advance 요청은 아래 단계 마감 안에 반드시 응답한다. 예전에는
+   첫 AI 호출 120초 뒤에 재작성 마감 150초를 새로 시작해 작성·편집
+   한 단계가 최대 270초까지 늘어났고, 화면 180초·stale 180초를
+   넘겨 시간 초과로 굳었다. 이제 초기 호출과 재작성이 같은 단계
+   예산을 나눠 쓴다. */
+export const DRAFT_STAGE_DEADLINE_MS = 90000;
+export const DRAFT_STALE_MS = 150000;
+export const AGENT_TIME_BUDGETS = {
+  research: { initialMs: 60000, rewriteMs: 0, maxOutputTokens: 2048 },
+  planning: { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 1536 },
+  writing: { initialMs: 45000, rewriteMs: 40000, maxOutputTokens: 6144 },
+  fact_check: { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 2048 },
+  editing: { initialMs: 45000, rewriteMs: 40000, maxOutputTokens: 6144 },
+};
 export const DRAFT_STAGE_LABELS = {
   material: "출처 재료 수집",
   research: "조사",

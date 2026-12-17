@@ -23,22 +23,22 @@ async function fetchPage(url: string) {
 }
 
 async function steamImages(title: string) {
-  const queries = [title.split(/[-:|]/)[0].trim(), title.split(/\s+/).slice(0, 4).join(" ")].filter(Boolean);
-  for (const q of [...new Set(queries)]) {
+  const queries = [...new Set([title.split(/[-:|]/)[0].trim(), title.split(/\s+/).slice(0, 4).join(" ")].filter(Boolean))];
+  const results = await Promise.all(queries.map(async (q) => {
     try {
       const search = await fetch("https://store.steampowered.com/api/storesearch/?term=" + encodeURIComponent(q) + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
       const data: any = await search.json().catch(() => null);
       const app = data?.items?.[0];
-      if (!app?.id) continue;
+      if (!app?.id) return [];
       const detail = await fetch("https://store.steampowered.com/api/appdetails?appids=" + app.id + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
       const detailData: any = await detail.json().catch(() => null);
       const info = detailData?.[app.id]?.data;
       const shots = (info?.screenshots || []).map((s: any) => ({ url: s.path_full, alt: `${app.name} 공식 스크린샷`, source: "Steam 공식 스토어" }));
       if (info?.header_image) shots.unshift({ url: info.header_image, alt: `${app.name} 공식 대표 이미지`, source: "Steam 공식 스토어" });
-      if (shots.length) return shots;
-    } catch { /* 다음 검색어로 */ }
-  }
-  return [];
+      return shots;
+    } catch { return []; }
+  }));
+  return results.find((shots) => shots.length) || [];
 }
 
 export async function gatherMaterial(db: any, candidate: any) {
@@ -46,13 +46,15 @@ export async function gatherMaterial(db: any, candidate: any) {
   const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
   const cross = crossSourcesFor(candidate, poolRows.results || []).slice(0, 3);
   const sourceUrls = [candidate.url, ...cross.map((c: any) => c.url)].filter((u: any) => /^https?:\/\//.test(u || ""));
+  /* 출처 페이지를 병렬로 가져온다. 순차 fetch는 페이지마다 8초씩
+     쌓여 재료 단계만으로 30초를 넘길 수 있었다. */
+  const pages = await Promise.all(sourceUrls.slice(0, 4).map(async (url) => ({ url, page: await fetchPage(url) })));
   const materials: any[] = [];
   let images: any[] = [];
-  for (const url of sourceUrls.slice(0, 4)) {
-    const page = await fetchPage(url);
+  for (const { url, page } of pages) {
     if (!page) continue;
     const host = (() => { try { return new URL(url).host; } catch { return url; } })();
-    materials.push({ url, host, excerpt: page.text.slice(0, 4500) });
+    materials.push({ url, host, excerpt: page.text.slice(0, 3500) });
     images.push(...extractImages(page.html, url, host));
   }
   /* 이미지 장수만이 아니라 출처 다양성도 본다. 한 출처가 75%를
@@ -67,10 +69,9 @@ export async function gatherMaterial(db: any, candidate: any) {
        인용된 게임명을 검색어로 쓴다. */
     if (selectImages(images, 4).length < 4 || new Set(selectImages(images, 4).map((i: any) => { try { return new URL(i.url).host; } catch { return ""; } })).size < 2) {
       const quoted = [...materials.map((m: any) => m.excerpt).join(" ").matchAll(/["“]([A-Z][A-Za-z0-9:' -]{3,40})["”]/g)].map((m: any) => m[1].trim());
-      for (const q of [...new Set(quoted)].slice(0, 3)) {
-        const found = await steamImages(q);
-        if (found.length) { images.push(...found.slice(0, 3)); break; }
-      }
+      const foundSets = await Promise.all([...new Set(quoted)].slice(0, 3).map((q) => steamImages(q)));
+      const found = foundSets.find((set) => set.length);
+      if (found) images.push(...found.slice(0, 3));
     }
   }
   const metrics: any[] = [];
@@ -94,12 +95,24 @@ export function initialDraftState(existingArticleId?: number) {
   return { stage: "material", round: 0, existingArticleId: existingArticleId || null, articleId: null };
 }
 
-function draftInput(candidate: any, state: any) {
+function slimCandidate(candidate: any) {
+  /* candidate 원본 행에는 draft_state_json(재료·조사·초안 전체)이
+     들어 있다. 그대로 AI 입력에 넣으면 단계가 진행될수록 같은
+     내용이 재귀적으로 중복돼 입력이 수만 자로 불어나고 응답이
+     느려져 시간 초과가 났다. 필요한 필드만 넘긴다. */
+  const { id, title, title_ko, url, summary, summary_ko, topic, category, analysis_angle } = candidate || {};
+  return { id, title, title_ko, url, summary: String(summary || "").slice(0, 1200), summary_ko: String(summary_ko || "").slice(0, 1200), topic, category, analysis_angle: String(analysis_angle || "").slice(0, 800) };
+}
+
+function draftInput(candidate: any, state: any, stage = "research") {
   const material = state.material;
+  const excerptLimit = stage === "research" ? 3500 : stage === "writing" ? 2200 : stage === "fact_check" ? 2500 : 0;
   return {
-    candidate, source_material: material.materials, cross_sources: material.cross,
-    image_candidates: material.imageCandidates, source_urls: material.sourceUrls,
-    _draft_context: state.draftContext,
+    candidate: slimCandidate(candidate),
+    ...(excerptLimit ? { source_material: material.materials.map((m: any) => ({ ...m, excerpt: String(m.excerpt || "").slice(0, excerptLimit) })) } : {}),
+    cross_sources: (material.cross || []).map((c: any) => ({ title: c.title, title_ko: c.title_ko, url: c.url, source_name: c.source_name })),
+    ...(["writing", "editing"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
+    source_urls: material.sourceUrls,
     _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량(게임 소식 산문 1,950~2,300자, 섹션마다 산문 필수, 표만 있는 섹션 금지)·소제목·수치 표(사양·출시일 미공개 신작은 전작 지표 대 확정 스펙 정량 표)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다.",
     ...(state.gateBlockers ? { _gate_blockers: state.gateBlockers } : {}),
   };
@@ -127,7 +140,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     state.stage = "research";
     return state;
   }
-  const input = draftInput(candidate, state);
+  const input = draftInput(candidate, state, stage);
   if (stage === "research") {
     const research = await runAgent(env, "research", { candidateId: candidate.id, input, actor });
     state.research = research.output;
@@ -196,7 +209,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     return state;
   }
   if (stage === "editing") {
-    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: state.research, plan: state.planning, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
     state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();

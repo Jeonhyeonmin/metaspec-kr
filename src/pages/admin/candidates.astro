@@ -66,14 +66,14 @@ function topicLabel(c) {
   return keyword ? "키워드 " + keyword : "";
 }
 const STAGE_LABELS = { material: "출처 재료 수집", research: "조사", planning: "기획", writing: "작성", fact_check: "사실 검증", editing: "편집과 품질 게이트", done: "완료" };
-/* 서버와 같은 기준: heartbeat가 180초 이상 멈춘 generating은 죽은 작업이다.
+/* 서버와 같은 기준: heartbeat가 150초 이상 멈춘 generating은 죽은 작업이다.
    화면이 시작 시각만 보고 영원히 "생성 중"으로 표시하지 않게 한다. */
 function draftState(c) {
   const status = c.draft_status || (c.draft_started_at && !c.draft_error ? "generating" : c.draft_error ? "failed" : "idle");
   if (status !== "generating") return status === "failed" || c.draft_error ? "failed" : "idle";
   const raw = c.draft_heartbeat_at || c.draft_started_at;
   const heartbeat = raw ? Date.parse(String(raw).replace(" ", "T") + (String(raw).endsWith("Z") ? "" : "Z")) : 0;
-  return !heartbeat || Date.now() - heartbeat > 180000 ? "stale" : "generating";
+  return !heartbeat || Date.now() - heartbeat > 150000 ? "stale" : "generating";
 }
 async function load() {
   const el = document.getElementById("list");
@@ -146,7 +146,7 @@ document.getElementById("list").addEventListener("click", async (event) => {
         if (started.articleId) { location.href = "/admin/article/?id=" + started.articleId; return; }
         A.toast(started.resumed ? "마지막 완료 단계부터 이어서 생성합니다." : "초안 생성을 시작했습니다.");
         for (let i = 0; i < 40; i++) {
-          const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "advance_draft", candidateId }, timeoutMs: 180000 });
+          const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "advance_draft", candidateId }, timeoutMs: 105000 });
           if (d.articleId) { location.href = "/admin/article/?id=" + d.articleId; return; }
           draftBtn.textContent = "초안 생성 중… (" + (d.stageLabel || STAGE_LABELS[d.stage] || "진행") + ")";
           if (d.message && /다른 화면/.test(d.message)) {

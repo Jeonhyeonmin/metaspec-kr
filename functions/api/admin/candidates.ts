@@ -24,7 +24,7 @@ export function koreanDraftError(error: any): string {
 
 const STALE_ERROR = "초안 생성이 시간 초과로 중단됐습니다. '기사 초안 다시 만들기'를 누르면 마지막 완료 단계부터 이어서 생성합니다.";
 
-/* heartbeat가 180초 이상 멈춘 generating은 죽은 작업이다. 어떤 예외도
+/* heartbeat가 150초 이상 멈춘 generating은 죽은 작업이다. 어떤 예외도
    타지 않고 강제 종료된 경우까지 여기서 failed로 되돌려 영구 대기를 막는다.
    저장된 단계 상태(draft_state_json)는 지우지 않아 재시도 시 재개된다. */
 async function reapStaleDrafts(db: any) {
@@ -173,14 +173,14 @@ export async function onRequestPost(context: any) {
         return fail(409, "draft_not_running", candidate.draft_error || "진행 중인 초안 생성이 없습니다. '기사 초안 만들기'를 다시 눌러주세요.");
       }
       const attemptId = crypto.randomUUID();
-      const claim = await db.prepare("UPDATE article_candidates SET draft_attempt_id = ?, draft_heartbeat_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'generating' AND (draft_attempt_id IS NULL OR draft_heartbeat_at IS NULL OR draft_heartbeat_at < datetime('now', '-180 seconds'))")
+      const claim = await db.prepare("UPDATE article_candidates SET draft_attempt_id = ?, draft_heartbeat_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'generating' AND (draft_attempt_id IS NULL OR draft_heartbeat_at IS NULL OR draft_heartbeat_at < datetime('now', '-150 seconds'))")
         .bind(attemptId, candidateId).run();
       if (!claim.meta?.changes) {
         return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
       }
       /* heartbeat를 주기적으로 갱신하지 않는다. 예전에는 단계가 죽어도
          interval이 살아 있어 stale 판정이 영원히 안 됐다. 단계 실행은
-         120초 마감으로 bounded라 claim 시각만으로 충분하다. */
+         90초 마감으로 bounded라 claim 시각만으로 충분하다. */
       try {
         const next = await advanceDraftStage(context.env, db, candidate, session.sub, state);
         const done = next.stage === "done";

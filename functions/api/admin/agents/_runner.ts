@@ -6,6 +6,7 @@ import { repairDraftBasics } from "../_draft-repair.js";
 import { extractFactCheckClaims, MIN_FACT_CHECK_CLAIMS, persistFactCheckClaims } from "../_fact-check-repair.js";
 import type { AgentName } from "./_definitions";
 import { ARTICLE_TYPES, criticalReviewChecks, ensureEditorialColumns, inferArticleType, normalizeClaimRegistry, pipelineDepthFor } from "./_editorial-contract.js";
+import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS } from "../_draft-state.js";
 
 /* 기사 유형별 작성 모듈을 실제 호출 시스템 프롬프트에 주입한다.
    프롬프트 파일만 만들고 호출하지 않는 상태를 만들지 않기 위해서다.
@@ -37,28 +38,27 @@ async function recordPromptVersion(db: any, def: any) {
   await db.prepare("INSERT OR IGNORE INTO agent_prompt_versions (agent_name, prompt_version, schema_version, prompt_hash, system_prompt, input_schema_json, output_schema_json) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(def.name, def.promptVersion, def.schemaVersion, await sha256Hex(def.systemPrompt), def.systemPrompt, JSON.stringify(def.inputSchema), JSON.stringify(def.outputSchema)).run();
 }
 
-async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number) {
+async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number, maxOutputTokens = 4096) {
   const models = [...new Set([env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.1-flash-lite"])];
   let lastError: any = null;
-  /* 한 단계 전체에 마감 시간을 둔다. 모델마다 30초씩 재시도하면
-     작성 단계가 화면 타임아웃(180초)을 넘겨 heartbeat만 남고 죽었다.
+  /* 호출자(runAgent)가 정한 단계 예산 안에서만 모델 폴백을 돈다.
      429에서 같은 모델을 다시 부르는 것도 할당량만 낭비하므로 바로
      다음 모델로 넘어간다. JSON 파싱 실패(긴 출력 잘림 등)도 즉시
      전체 실패로 던지지 않고 다음 모델로 폴백한다. */
-  const deadline = deadlineEpoch || Date.now() + 120000;
+  const deadline = deadlineEpoch || Date.now() + 60000;
   for (const model of models) {
     const remaining = deadline - Date.now();
-    if (remaining < 10000) break;
+    if (remaining < 8000) break;
     let response: Response;
     try {
       response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        signal: AbortSignal.timeout(Math.min(60000, remaining)),
+        signal: AbortSignal.timeout(remaining),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: def.systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
-          generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens: 8192 },
+          generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens },
         }),
       });
     } catch (error: any) {
@@ -182,10 +182,10 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
   const db = env.EDITORIAL_DB || null;
   let input = opts.input && typeof opts.input === "object" ? { ...opts.input } : {};
   if (db && opts.candidateId && !input.candidate) {
-    input.candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(opts.candidateId).first();
+    input.candidate = await db.prepare("SELECT id, title, title_ko, url, summary, summary_ko, topic, category, analysis_angle FROM article_candidates WHERE id = ?").bind(opts.candidateId).first();
   }
   if (db && opts.articleId && !input.article) {
-    input.article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(opts.articleId).first();
+    input.article = await db.prepare("SELECT id, slug, title, subtitle, summary, body_markdown, category, tags_json FROM articles WHERE id = ?").bind(opts.articleId).first();
     const sources = await db.prepare("SELECT * FROM article_sources WHERE article_id = ?").bind(opts.articleId).all();
     input.sources = sources.results || [];
   }
@@ -198,13 +198,15 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     const inserted = await db.prepare("INSERT INTO agent_runs (agent_name, run_type, status, model, prompt_version, input_hash, metadata_json, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)").bind(agent, opts.mock ? "test" : opts.dryRun ? "dry_run" : "manual", "running", opts.mock ? "mock" : env.GEMINI_MODEL || "gemini-3.5-flash-lite", def.promptVersion, inputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion })).run();
     runId = inserted.meta?.last_row_id || null;
   }
+  const stageStartedAt = Date.now();
+  const budget = AGENT_TIME_BUDGETS[agent] || { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 4096 };
   try {
     let output: any; let model = "mock"; let usage: any = null;
     if (opts.mock) { output = def.mockOutput; }
     else {
       if (!env.GEMINI_API_KEY) throw Object.assign(new Error("GEMINI_API_KEY 환경변수가 설정되지 않았습니다. mock 테스트를 사용하거나 키를 설정하세요."), { status: 503, code: "ai_not_configured" });
       try {
-        const result = await callGemini(env, def, input);
+        const result = await callGemini(env, def, input, stageStartedAt + budget.initialMs, budget.maxOutputTokens);
         output = result.output; model = result.model; usage = result.usage;
       } catch (error: any) {
         // 사실 검증 호출이 할당량·일시 오류로 죽어도 초안 전체를 버리지 않는다.
@@ -213,20 +215,9 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
         output = { verdict: "needs_revision", claims: [], issues: ["AI 사실 검증 호출 실패: " + String(error?.message || error)] };
         model = "deterministic-fact-check-fallback"; usage = null;
       }
-      if (agent === "fact_check" && opts.articleId && (!Array.isArray(output.claims) || output.claims.length < MIN_FACT_CHECK_CLAIMS)) {
-        try {
-          const retry = await callGemini(env, def, {
-            ...input,
-            _fact_check_instruction: "이전 출력의 claims가 부족했다. 본문에서 검증 가능한 핵심 주장을 최소 3건 추출하라. 각 주장에 source_urls 또는 sources 중 근거 URL을 evidence로 붙이고, 근거로 확인되면 supported, 아니면 unverified로 판정하라. claims를 빈 배열로 두지 마라.",
-            _previous_output: output,
-          });
-          if (Array.isArray(retry.output?.claims) && retry.output.claims.length > (output.claims?.length || 0)) {
-            output = retry.output; model = retry.model; usage = retry.usage;
-          }
-        } catch {
-          // 재호출 실패는 결정적 보충으로 처리한다. 원래 출력은 유지한다.
-        }
-      }
+      /* 주장 부족 시 AI를 한 번 더 부르지 않는다. 예전 재호출은
+         사실 검증 한 단계를 최대 240초로 늘린 시간 초과 원인이었다.
+         부족분은 아래 결정적 보충이 출처 재료에서 채운다. */
     }
     if (agent === "fact_check" && opts.articleId && (!Array.isArray(output.claims) || output.claims.length < MIN_FACT_CHECK_CLAIMS)) {
       const extra = extractFactCheckClaims(input, {
@@ -251,13 +242,13 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     // 최대 3회까지 재작성시키고, 끝까지 통과하지 못하면 저장하지 않는다.
     // mock은 스키마·기록 경로 테스트용이라 게이트를 적용하지 않는다.
     let gate = opts.mock ? null : gateForOutput(agent, output, input);
-    /* 초안 경로(_draft_context)에서도 반드시 재작성한다. 예전 조건
-       !input?._draft_context 때문에 후보 초안은 게이트 위반이 있어도
-       재작성 없이 그대로 저장돼 본문 667자 초안이 검수에 올라갔다.
-       단계 전체 마감(150초) 안에서 최대 2회 재작성하고, 더 나쁜
+    /* 초안 경로(_draft_context)에서도 반드시 재작성한다. 다만 재작성
+       마감은 첫 호출이 끝난 뒤 새로 시작하지 않는다. 단계 시작부터
+       초기 45초+재작성 40초, 합계 85초 안에 끝내야 화면·엣지
+       제한을 넘지 않는다. 재작성은 1회로 제한하고, 더 나쁜
        출력이면 이전 출력을 유지한다. */
-    const stageDeadline = Date.now() + 150000;
-    for (let attempt = 1; gate && !gate.ok && attempt < 3 && stageDeadline - Date.now() > 20000; attempt++) {
+    const stageDeadline = Math.min(stageStartedAt + DRAFT_STAGE_DEADLINE_MS - 5000, stageStartedAt + budget.initialMs + budget.rewriteMs);
+    for (let attempt = 1; gate && !gate.ok && attempt < 2 && stageDeadline - Date.now() > 15000; attempt++) {
       const retryInput = {
         ...input,
         _gate_violations: gate.violations,
@@ -266,7 +257,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
         _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. _gate_violations를 전부 고쳐 전체를 다시 써라. 본문이 짧으면 source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 게임 소식 산문 1,950~2,300자(표·캡션·소제목 제외), 트렌드 2,100~2,700자, 리뷰 3,200자 이상으로 맞춰라. 표만 있는 섹션에는 표 내용을 해석하는 산문 문단을 표 앞에 반드시 넣어라. 이미지는 image_candidates 안에서 한 출처가 75%를 넘지 않게 골라라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
       };
       let retry;
-      try { retry = await callGemini(env, def, retryInput, stageDeadline); }
+      try { retry = await callGemini(env, def, retryInput, stageDeadline, budget.maxOutputTokens); }
       catch { break; }
       let retryOutput = retry.output;
       if (input?._draft_context) retryOutput = repairDraftBasics(retryOutput, input._draft_context);
