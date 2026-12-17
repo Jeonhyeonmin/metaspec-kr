@@ -1,0 +1,78 @@
+{
+  "dataset": "steam-ccu-reviews",
+  "source": "Steam Web API (ISteamUserStats/GetNumberOfCurrentPlayers, IUserReviewsService/GetAppReviews)",
+  "sourceUrl": "https://partner.steamgames.com/doc/webapi",
+  "methodology": "기사 프론트매터와 라이브 게임 목록의 스팀 앱 ID를 대상으로 수집 시점 동시 접속자 수와 전체 기간 리뷰 긍정률, 최근 30일 리뷰 표본 긍정률을 기록한다. 리뷰 500개 미만 게임은 긍정률 집계에서 제외한다.",
+  "dataVersion": 1,
+  "limitations": [
+    "동시 접속자는 수집 시점의 순간값이라 시간대와 요일에 따라 크게 달라진다.",
+    "최근 긍정률은 최근 30일 리뷰 중 수집된 표본 기준이며 전체 최근 리뷰와 다를 수 있다.",
+    "스냅샷 간격이 일정하지 않으면 변화율을 기간 단위로 환산하지 않는다.",
+    "수치 변화의 원인은 이 데이터만으로 확정할 수 없다. 업데이트, 할인, 외부 이슈는 별도 출처로 확인해야 한다."
+  ],
+  "collectionDate": "2026-12-16T11:43:04.143Z",
+  "snapshots": [
+    {
+      "collectedAt": "2026-12-16T11:43:04.143Z",
+      "measurementPeriod": "수집 시점 순간값(동접), 전체 기간 누적(긍정률), 최근 30일 표본(최근 긍정률)",
+      "games": [
+        {
+          "steamAppId": "1599340",
+          "title": "로스트아크",
+          "ccu": 316,
+          "positivePercent": null,
+          "totalReviews": null,
+          "recentPositivePercent": null
+        },
+        {
+          "steamAppId": "2288340",
+          "title": "에이스 컴뱃 8: 시브의 날개",
+          "ccu": 5384,
+          "positivePercent": 90,
+          "totalReviews": 15471,
+          "recentPositivePercent": 75
+        },
+        {
+          "steamAppId": "2694490",
+          "title": "패스 오브 엑자일 2",
+          "ccu": 335229,
+          "positivePercent": 79,
+          "totalReviews": 102270,
+          "recentPositivePercent": 60
+        },
+        {
+          "steamAppId": "4150720",
+          "title": "PUKEY GODDESS SHOT TRICK",
+          "ccu": 33424,
+          "positivePercent": 96,
+          "totalReviews": 12217,
+          "recentPositivePercent": 90
+        },
+        {
+          "steamAppId": "4530370",
+          "title": "풋볼 매니저 27",
+          "ccu": 38636,
+          "positivePercent": 84,
+          "totalReviews": 1761,
+          "recentPositivePercent": 22
+        },
+        {
+          "steamAppId": "578080",
+          "title": "배틀그라운드",
+          "ccu": 558306,
+          "positivePercent": null,
+          "totalReviews": null,
+          "recentPositivePercent": null
+        },
+        {
+          "steamAppId": "730",
+          "title": "카운터스트라이크 2",
+          "ccu": 901579,
+          "positivePercent": 85,
+          "totalReviews": 1537803,
+          "recentPositivePercent": 40
+        }
+      ]
+    }
+  ]
+}

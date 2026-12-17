@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // 스팀 긍정률·핫딜을 수집해 src/data/steam-live.json에 저장한다.
 // API 실패 시 기존 JSON을 유지해 홈 위젯이 깨지지 않게 한다.
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { appendSnapshot, buildSnapshot } from '../src/utils/research-core.mjs';
 
 const root = process.cwd();
 const outPath = path.join(root, 'src/data/steam-live.json');
@@ -223,6 +224,24 @@ if (strip(next) === strip(existing)) {
 } else {
   await writeFile(outPath, JSON.stringify(next, null, 2) + '\n');
   console.log(`steam-live.json 갱신: 긍정률 ${next.ratings.length}건, 핫딜 ${next.deals.length}건, 에픽 ${next.epicFreebies.length}건`);
+}
+
+// 자체 데이터 연구: 스냅샷을 시계열로 누적한다. 같은 값이면 추가하지 않고,
+// 실패해도 기존 이력을 보존한다. 출처·방법론·한계는 research-core의 메타데이터가 함께 저장된다.
+try {
+  const historyPath = path.join(root, 'src/data/research/steam-history.json');
+  const history = JSON.parse(await readFile(historyPath, 'utf8').catch(() => 'null'));
+  const snapshot = buildSnapshot(next.ratings, next.updatedAt);
+  const result = appendSnapshot(history, snapshot);
+  if (result.added) {
+    await mkdir(path.dirname(historyPath), { recursive: true });
+    await writeFile(historyPath, JSON.stringify(result.history, null, 2) + '\n');
+    console.log(`steam-history.json 누적: 스냅샷 ${result.history.snapshots.length}개`);
+  } else {
+    console.log('steam-history.json 변경 없음 — 스냅샷 추가 생략');
+  }
+} catch (err) {
+  console.warn(`연구 시계열 누적 실패: ${err.message} (기존 이력 유지)`);
 }
 
 // 목표가 알림 대조: 핫딜이 목표 할인율에 닿은 등록 건은 로그로 남긴다.
