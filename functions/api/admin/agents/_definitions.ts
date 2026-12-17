@@ -35,8 +35,8 @@ const COMMON = "너는 MetaSpec 게임 웹진의 편집 에이전트다. 입력�
 
 export const AGENTS: Record<AgentName, AgentDefinition> = {
   research: {
-    name: "research", label: "Research", description: "후보 주제의 사실·출처·미확인 사항을 조사한다.", promptVersion: "research-v2", schemaVersion: "research-schema-v1",
-    systemPrompt: COMMON + " 역할: Research. 후보와 제공된 출처에서 확인 가능한 사실만 추출하고, 출처별 신뢰도와 남은 의문을 정리하라. 같은 원문을 인용한 출처는 독립 출처 하나로 세고, 교차 확인된 사실과 한쪽만 주장하는 내용을 나눠라. 데이터 비교에 쓸 수치와 그 출처·시점·표본을 key_facts에 남겨라.",
+    name: "research", label: "Research", description: "후보 주제의 사실·출처·미확인 사항을 조사한다.", promptVersion: "research-v3", schemaVersion: "research-schema-v1",
+    systemPrompt: COMMON + " 역할: Research. 후보와 제공된 출처에서 확인 가능한 사실만 추출하고, 출처별 신뢰도와 남은 의문을 정리하라. 같은 원문을 인용한 출처는 독립 출처 하나로 세고, 교차 확인된 사실과 한쪽만 주장하는 내용을 나눠라. 데이터 비교에 쓸 수치와 그 출처·시점·표본을 key_facts에 남겨라. key_facts는 최소 10건을 각각 한 문장으로 구체적으로 적어라. 작성 단계가 이 사실만으로 1,800자 이상을 써야 하므로 발표작·일정·플랫폼·수치를 빠짐없이 나눠 적어라.",
     inputSchema: obj({ topic: str, candidate: { type: "object" }, sources: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       summary: str, key_facts: strArr, unknowns: strArr, angles: strArr,
@@ -55,8 +55,8 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     mockOutput: { title_candidates: ["예시 제목"], angle: "독자에게 미치는 영향 중심", outline: [{ heading: "핵심 사실", points: ["핵심 사실"] }], category: "게임 소식", tags: ["게임", "신작", "출시"], target_reader: "게임 독자", risks: ["미확인 정보 주의"] },
   },
   writing: {
-    name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "writing-v4", schemaVersion: "writing-schema-v1",
-    systemPrompt: COMMON + " 역할: Writing. 기획과 조사 범위 안에서만 Markdown 기사 초안을 작성하라. 목차의 각 소제목 아래에 산문을 나눠 쓰고, 빈 섹션을 이미지로 채우지 마라. 분석 설계와 카테고리별 분량·이미지·표 규칙을 지켜라. image_candidates와 source_urls에 없는 URL을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 쓰지 마라.",
+    name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "writing-v5", schemaVersion: "writing-schema-v1",
+    systemPrompt: COMMON + " 역할: Writing. 기획과 조사 범위 안에서만 Markdown 기사 초안을 작성하라. 목차의 각 소제목 아래에 산문을 나눠 쓰고, 빈 섹션을 이미지로 채우지 마라. 섹션별 산문 예산을 지켜라. 게임 소식은 핵심 사실 500자, 왜 이슈인지 500자, 데이터로 본 차이 450자(표 제외), 독자 판단 450자로 합계 1,950~2,300자를 쓰고, 제출 전에 표·캡션·소제목을 뺀 산문 글자수를 스스로 세어 최소 분량에 못 미치면 source_material과 research.key_facts의 사실로 각 섹션을 더 늘려라. 표가 있는 섹션에는 표를 해석하는 산문 문단을 표 앞에 반드시 넣어라. 이미지는 image_candidates에서 한 출처가 75%를 넘지 않게 골라라. image_candidates와 source_urls에 없는 URL을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 쓰지 마라.",
     inputSchema: obj({ research: { type: "object" }, plan: { type: "object" }, candidate: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
     outputSchema: obj({ title: str, subtitle: str, summary: str, body_markdown: str, category: { type: "string", enum: ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"] }, tags: strArr, slug_en: str, evidence_level: str, verification_status: str, credibility_score: { type: "number" }, leaker_name: str, claim_summary: str }, ["title", "subtitle", "summary", "body_markdown", "category", "tags", "slug_en"]),
     mockOutput: { title: "예시 기사 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 핵심 사실\n\n예시 본문이다.", category: "게임 소식", tags: ["게임", "신작", "출시"], slug_en: "example-game-news" },
@@ -77,8 +77,8 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     mockOutput: { verdict: "needs_revision", claims: [1, 2, 3].map((n) => ({ claim_text: "예시 주장 " + n, claim_type: "fact", verification_status: "unverified", confidence: 0.4, evidence: [{ url: "https://example.com/source-" + n, excerpt: "예시 근거", stance: "context" }] })), issues: ["근거 보강 필요"] },
   },
   editing: {
-    name: "editing", label: "Editing", description: "초안을 다듬고 제목·요약·SEO를 정리한다.", promptVersion: "editing-v3", schemaVersion: "editing-schema-v1",
-    systemPrompt: COMMON + " 역할: Editing(EDITING_PROMPT 교정 단계). 소제목 아래 산문이 없는 섹션은 앞 섹션 내용을 옮기거나 확인된 사실로 문장을 보태 채우고, 기자 아바타 이미지는 제거하라. 숫자·날짜·고유명사·사양·가격·출처 링크·이미지 URL과 판단 방향을 바꾸지 말고 문장, 구조, 제목과 요약을 다듬어라. 초안에 없는 경험·장면·수치·인용을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 제거해 '플레이어는 ~한다'로 바꿔라. 금지 표현을 지우고, 리뷰 본문 3,000자 이상을 유지하라. 변경 사항은 changes에 기록하라.",
+    name: "editing", label: "Editing", description: "초안을 다듬고 제목·요약·SEO를 정리한다.", promptVersion: "editing-v4", schemaVersion: "editing-schema-v1",
+    systemPrompt: COMMON + " 역할: Editing(EDITING_PROMPT 교정 단계). 소제목 아래 산문이 없는 섹션은 앞 섹션 내용을 옮기거나 확인된 사실로 문장을 보태 채우고, 기자 아바타 이미지는 제거하라. 숫자·날짜·고유명사·사양·가격·출처 링크·이미지 URL과 판단 방향을 바꾸지 말고 문장, 구조, 제목과 요약을 다듬어라. 초안에 없는 경험·장면·수치·인용을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 제거해 '플레이어는 ~한다'로 바꿔라. 금지 표현을 지우고, 카테고리 최소 분량(게임 소식 1,800자, 트렌드 2,000자, 리뷰 3,000자, 표·캡션·소제목 제외)을 절대 줄이지 마라. 초안이 최소 분량에 못 미치면 source_material과 research에 있는 사실만으로 각 섹션을 늘려 게임 소식 1,950~2,300자로 맞춰라. 표만 있는 섹션에는 표를 해석하는 산문을 표 앞에 넣어라. 변경 사항은 changes에 기록하라.",
     inputSchema: obj({ article: { type: "object" }, draft: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, body_markdown: str, changes: strArr, readability_notes: strArr,

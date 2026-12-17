@@ -20,7 +20,7 @@ async function recordPromptVersion(db: any, def: any) {
   await db.prepare("INSERT OR IGNORE INTO agent_prompt_versions (agent_name, prompt_version, schema_version, prompt_hash, system_prompt, input_schema_json, output_schema_json) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(def.name, def.promptVersion, def.schemaVersion, await sha256Hex(def.systemPrompt), def.systemPrompt, JSON.stringify(def.inputSchema), JSON.stringify(def.outputSchema)).run();
 }
 
-async function callGemini(env: any, def: any, input: any) {
+async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number) {
   const models = [...new Set([env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.1-flash-lite"])];
   let lastError: any = null;
   /* 한 단계 전체에 마감 시간을 둔다. 모델마다 30초씩 재시도하면
@@ -28,7 +28,7 @@ async function callGemini(env: any, def: any, input: any) {
      429에서 같은 모델을 다시 부르는 것도 할당량만 낭비하므로 바로
      다음 모델로 넘어간다. JSON 파싱 실패(긴 출력 잘림 등)도 즉시
      전체 실패로 던지지 않고 다음 모델로 폴백한다. */
-  const deadline = Date.now() + 120000;
+  const deadline = deadlineEpoch || Date.now() + 120000;
   for (const model of models) {
     const remaining = deadline - Date.now();
     if (remaining < 10000) break;
@@ -220,19 +220,33 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     // 최대 3회까지 재작성시키고, 끝까지 통과하지 못하면 저장하지 않는다.
     // mock은 스키마·기록 경로 테스트용이라 게이트를 적용하지 않는다.
     let gate = opts.mock ? null : gateForOutput(agent, output, input);
-    for (let attempt = 1; gate && !gate.ok && attempt < 2 && !input?._draft_context; attempt++) {
+    /* 초안 경로(_draft_context)에서도 반드시 재작성한다. 예전 조건
+       !input?._draft_context 때문에 후보 초안은 게이트 위반이 있어도
+       재작성 없이 그대로 저장돼 본문 667자 초안이 검수에 올라갔다.
+       단계 전체 마감(150초) 안에서 최대 2회 재작성하고, 더 나쁜
+       출력이면 이전 출력을 유지한다. */
+    const stageDeadline = Date.now() + 150000;
+    for (let attempt = 1; gate && !gate.ok && attempt < 3 && stageDeadline - Date.now() > 20000; attempt++) {
       const retryInput = {
         ...input,
         _gate_violations: gate.violations,
+        _gate_stats: gate.stats,
         _previous_output: output,
-        _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. 위반 항목을 전부 고쳐 전체를 다시 써라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
+        _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. _gate_violations를 전부 고쳐 전체를 다시 써라. 본문이 짧으면 source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 게임 소식 산문 1,950~2,300자(표·캡션·소제목 제외), 트렌드 2,100~2,700자, 리뷰 3,200자 이상으로 맞춰라. 표만 있는 섹션에는 표 내용을 해석하는 산문 문단을 표 앞에 반드시 넣어라. 이미지는 image_candidates 안에서 한 출처가 75%를 넘지 않게 골라라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
       };
-      const retry = await callGemini(env, def, retryInput);
-      output = retry.output; model = retry.model; usage = retry.usage;
-      if (input?._draft_context) output = repairDraftBasics(output, input._draft_context);
-      const retryErrors = validateAgainstSchema(output, def.outputSchema);
-      if (retryErrors.length) throw new Error("AI 출력 스키마 검증 실패: " + retryErrors.join("; "));
-      gate = gateForOutput(agent, output, input);
+      let retry;
+      try { retry = await callGemini(env, def, retryInput, stageDeadline); }
+      catch { break; }
+      let retryOutput = retry.output;
+      if (input?._draft_context) retryOutput = repairDraftBasics(retryOutput, input._draft_context);
+      const retryErrors = validateAgainstSchema(retryOutput, def.outputSchema);
+      if (retryErrors.length) break;
+      const retryGate = gateForOutput(agent, retryOutput, input);
+      const better = retryGate && (retryGate.violations.length < gate.violations.length
+        || (retryGate.violations.length === gate.violations.length
+          && Math.abs(Number(retryGate.stats.proseChars) - 2100) < Math.abs(Number(gate.stats.proseChars) - 2100)));
+      if (better) { output = retryOutput; model = retry.model; usage = retry.usage; gate = retryGate; }
+      else if (retryGate?.ok) { output = retryOutput; gate = retryGate; }
     }
     /* 게이트 위반은 발행을 막는 것이지 초안 저장을 막는 것이 아니다.
        예전에는 위반 시 초안을 버려 작성 단계가 오류로 끝나고 후보가

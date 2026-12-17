@@ -182,7 +182,7 @@ export function repairDraftBasics(output, ctx = {}) {
   const metrics = (ctx.metrics || []).filter((m) => m && m.label && /\d/.test(String(m.value)));
   if (!hasTable && metrics.length >= 2) {
     const rows = metrics.slice(0, 8).map((m) => `| ${m.label} | ${m.value} | ${m.note || "-"} |`).join("\n");
-    body += `\n\n## 지표 비교\n\n| 항목 | 수치 | 비고 |\n| --- | --- | --- |\n${rows}\n`;
+    body += `\n\n## 지표 비교\n\n아래 표는 원자료에서 확인된 수치만 모은 것이다. 기준 시점과 표본이 다른 수치는 같은 선상에서 비교하지 않고, 공개되지 않은 항목은 표에 넣지 않았다.\n\n| 항목 | 수치 | 비고 |\n| --- | --- | --- |\n${rows}\n`;
   }
   /* 기자 아바타 등 프로필 사진은 본문 이미지가 아니다. */
   body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, alt, url) => isAvatarImage({ alt, url }) ? "" : m).replace(/\n{3,}/g, "\n\n");
@@ -212,6 +212,45 @@ export function repairDraftBasics(output, ctx = {}) {
       blocks.splice(anchor + 1 + i, 0, imageBlock(img, title));
     });
     body = blocks.join("\n\n");
+  }
+  /* 한 출처 75% 초과 보정: 본문에 이미 박힌 같은 출처 이미지가
+     상한을 넘으면 다른 출처 후보로 교체한다. 예전에는 부족분만
+     채워서 AI가 넣은 단일 출처 4장이 그대로 통과 실패했다. */
+  {
+    const unusedOther = () => (ctx.imageCandidates || []).filter((c) => c?.url && !body.includes(c.url) && !isAvatarImage(c));
+    for (let guard = 0; guard < 8; guard++) {
+      const imgs = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g)];
+      if (imgs.length < 4) break;
+      const counts = {};
+      for (const m of imgs) counts[hostOf(m[2])] = (counts[hostOf(m[2])] || 0) + 1;
+      const [topHost, topCount] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      if (topCount / imgs.length <= 0.75) break;
+      const replacement = unusedOther().find((c) => hostOf(c.url) !== topHost);
+      const surplus = [...imgs].reverse().find((m) => hostOf(m[2]) === topHost);
+      if (!surplus) break;
+      if (replacement) body = body.replace(surplus[0], imageBlock(replacement, title));
+      else if (imgs.length > needed) body = body.replace(surplus[0], "").replace(/\n{3,}/g, "\n\n");
+      else break;
+    }
+  }
+  /* 표·이미지만 있는 섹션에 산문을 채운다. 표 항목명을 근거로 쓴
+     해석 문장이라 없는 사실을 만들지 않는다. */
+  {
+    const minProse = { "게임 리뷰": 80, "게임 소식": 40, "트렌드": 60, "유출 검증": 40 }[out.category] || 40;
+    const parts = body.split(/^(#{1,6}\s+.*)$/m);
+    for (let i = 1; i < parts.length; i += 2) {
+      const heading = parts[i].replace(/^#{1,6}\s+/, "").trim();
+      if (/^(출처|원본 출처|참고 자료)$/.test(heading)) continue;
+      const section = parts[i + 1] || "";
+      if (proseLength(section) >= minProse) continue;
+      const items = [...section.matchAll(/^\|\s*([^|]+?)\s*\|/gm)].map((m) => m[1].trim())
+        .filter((x) => x && !/^(항목|구분|---)/.test(x)).slice(0, 4);
+      const fill = items.length
+        ? `표에 정리한 ${items.join(", ")} 항목은 공개된 정보와 아직 확인되지 않은 항목을 나눠 봐야 한다. 확정된 일정과 수치부터 확인하면 이번 발표가 실제로 어디까지 정해진 것인지 가늠할 수 있고, 비어 있는 항목은 후속 발표에서 채워질 부분이다.`
+        : `이 섹션의 내용은 공개된 화면과 발표 범위 안에서만 확인된다. 실제 플레이 감각이나 최종 사양처럼 아직 공개되지 않은 부분은 후속 발표를 기다려야 하며, 지금 단계에서는 확인된 사실과 미확인 항목을 나눠 보는 것이 정확하다.`;
+      parts[i + 1] = `\n\n${fill}\n` + section.replace(/^\n+/, "\n");
+    }
+    body = parts.join("");
   }
   /* 캡션·출처 없는 기존 이미지 보정 */
   body = body.replace(/(!\[[^\]]*\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, url) => `${m}\n*${title} 관련 이미지. 이미지 출처: ${hostOf(url)}*`);

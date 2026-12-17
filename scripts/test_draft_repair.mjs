@@ -47,3 +47,21 @@ assert.ok(fitted.summary.length >= 100 && fitted.summary.length <= 135, "summary
 assert.ok(!fitted.body_markdown.includes("다양한") && !fitted.body_markdown.includes("압도적인"), "forbidden cleaned");
 assert.ok(fitted.body_markdown.trimEnd().endsWith("?") || fitted.body_markdown.includes("어떤 차이를 만들까?"), "reader question");
 console.log("draft repair gate-fit tests passed");
+
+/* 스크린샷 회귀: 표만 있는 섹션 + 단일 출처 이미지 4장 */
+const shotBody = [
+  "## 핵심 사실", "", "확인된 발표 내용을 문장으로 설명한다. ".repeat(8), "",
+  "## 쇼케이스 공개작 정보 비교", "",
+  "| 게임 | 플랫폼 | 출시 |", "| --- | --- | --- |", "| 후트 | PC, 콘솔 | 미정 |", "| 예시작 | PC | 2027년 |", "",
+  "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(6),
+  ...Array.from({ length: 4 }, (_, i) => `\n![공개작 화면 장면 ${i}](https://assetsio.gnwcdn.com/a${i}.jpg)\n*공개작 화면. 이미지 출처: gnwcdn*`),
+].join("\n");
+const shot = repairDraftBasics(
+  { title: "12월 쇼케이스 인디 게임 라인업 발표와 공개작 정보 비교", category: "게임 소식", tags: ["a", "b", "c"], body_markdown: shotBody },
+  { imageCandidates: images, sourceUrls: ["https://example.com/a", "https://other.com/b"] },
+);
+const shotImgs = [...shot.body_markdown.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => new URL(m[1]).host);
+assert.ok(shotImgs.filter((h) => h.includes("gnwcdn")).length / shotImgs.length <= 0.75, "single host rebalanced: " + shotImgs.join(","));
+const compareSection = shot.body_markdown.split("## 쇼케이스 공개작 정보 비교")[1].split("##")[0];
+assert.ok(compareSection.replace(/^\|.*$/gm, "").trim().length >= 40, "table-only section filled with prose");
+console.log("draft repair screenshot regression passed");

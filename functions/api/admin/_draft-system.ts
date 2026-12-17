@@ -43,20 +43,37 @@ async function steamImages(title: string) {
 export async function gatherMaterial(db: any, candidate: any) {
   await ensureCandidateColumns(db);
   const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
-  const cross = crossSourcesFor(candidate, poolRows.results || []).slice(0, 2);
+  const cross = crossSourcesFor(candidate, poolRows.results || []).slice(0, 3);
   const sourceUrls = [candidate.url, ...cross.map((c: any) => c.url)].filter((u: any) => /^https?:\/\//.test(u || ""));
   const materials: any[] = [];
   let images: any[] = [];
-  for (const url of sourceUrls.slice(0, 3)) {
+  for (const url of sourceUrls.slice(0, 4)) {
     const page = await fetchPage(url);
     if (!page) continue;
     const host = (() => { try { return new URL(url).host; } catch { return url; } })();
-    materials.push({ url, host, excerpt: page.text.slice(0, 2200) });
+    materials.push({ url, host, excerpt: page.text.slice(0, 4500) });
     images.push(...extractImages(page.html, url, host));
   }
-  if (selectImages(images, 4).length < 4) images.push(...await steamImages(String(candidate.title || "")));
+  /* 이미지 장수만이 아니라 출처 다양성도 본다. 한 출처가 75%를
+     넘으면 게이트에서 막히므로 스팀 공식 이미지를 추가로 섞는다. */
+  const picked4 = selectImages(images, 4);
+  const hostCounts: Record<string, number> = {};
+  for (const img of picked4) { try { const h = new URL(img.url).host; hostCounts[h] = (hostCounts[h] || 0) + 1; } catch {} }
+  const topShare = picked4.length ? Math.max(...Object.values(hostCounts)) / picked4.length : 1;
+  if (picked4.length < 4 || topShare > 0.75) {
+    images.push(...await steamImages(String(candidate.title || "")));
+    /* 쇼케이스처럼 제목으로 스팀 검색이 안 되는 후보는 본문에
+       인용된 게임명을 검색어로 쓴다. */
+    if (selectImages(images, 4).length < 4 || new Set(selectImages(images, 4).map((i: any) => { try { return new URL(i.url).host; } catch { return ""; } })).size < 2) {
+      const quoted = [...materials.map((m: any) => m.excerpt).join(" ").matchAll(/["“]([A-Z][A-Za-z0-9:' -]{3,40})["”]/g)].map((m: any) => m[1].trim());
+      for (const q of [...new Set(quoted)].slice(0, 3)) {
+        const found = await steamImages(q);
+        if (found.length) { images.push(...found.slice(0, 3)); break; }
+      }
+    }
+  }
   const metrics: any[] = [];
-  const summaryText = `${candidate.summary_ko || ""} ${candidate.summary || ""} ${candidate.analysis_angle || ""}`;
+  const summaryText = `${candidate.summary_ko || ""} ${candidate.summary || ""} ${candidate.analysis_angle || ""} ${materials.map((m: any) => m.excerpt).join(" ")}`;
   for (const m of summaryText.matchAll(/(\d[\d,.]*\s*(?:GB|TB|%|명|개|달러|원|fps|FPS|시간|일|년))/g)) {
     if (metrics.length >= 6) break;
     if (!metrics.some((x) => x.value === m[1])) metrics.push({ label: "확인된 수치", value: m[1], note: "후보 원문 기준" });
@@ -82,7 +99,7 @@ function draftInput(candidate: any, state: any) {
     candidate, source_material: material.materials, cross_sources: material.cross,
     image_candidates: material.imageCandidates, source_urls: material.sourceUrls,
     _draft_context: state.draftContext,
-    _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량·소제목·수치 표(사양·출시일 미공개 신작은 전작 지표 대 확정 스펙 정량 표)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다.",
+    _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량(게임 소식 산문 1,950~2,300자, 섹션마다 산문 필수, 표만 있는 섹션 금지)·소제목·수치 표(사양·출시일 미공개 신작은 전작 지표 대 확정 스펙 정량 표)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다.",
     ...(state.gateBlockers ? { _gate_blockers: state.gateBlockers } : {}),
   };
 }
@@ -171,7 +188,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     return state;
   }
   if (stage === "editing") {
-    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: state.research, plan: state.planning, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
     state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();
