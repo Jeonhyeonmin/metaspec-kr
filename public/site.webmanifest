@@ -1,21 +1,21 @@
 {
   "name": "메타스펙",
   "short_name": "메타스펙",
-  "description": "게임 데이터 분석 웹진",
+  "description": "PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양, 프레임 안정성을 데이터로 분석하는 게임 웹진 메타스펙입니다.",
   "lang": "ko-KR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#16191E",
+  "background_color": "#FFFFFF",
   "theme_color": "#16191E",
   "icons": [
     {
-      "src": "/icon-192x192.png",
+      "src": "/favicon-192x192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512x512.png",
+      "src": "/icon-512x512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
