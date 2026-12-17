@@ -131,6 +131,58 @@ try {
   epicFreebies = epicFreebies.filter((f) => new Date(f.endsAt).getTime() > Date.now());
 }
 
+// 언어권 민심 비대칭: 스팀 상점 리뷰 API는 브라우저 CORS가 막히므로 수집 스크립트에서만 호출한다.
+// 언어별 표본 30건 미만은 컴포넌트에서 표본 부족으로 처리하고, 실패한 언어/게임은 기존 캐시를 보존한다.
+const regionalPath = path.join(root, 'src/data/steam-regional.json');
+const regionalExisting = JSON.parse(await readFile(regionalPath, 'utf8').catch(() => '{"updatedAt":null,"games":{}}'));
+const regionalGames = { ...(regionalExisting.games ?? {}) };
+const REGIONAL_LANGS = ['korean', 'english', 'japanese', 'schinese'];
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let regionalUpdated = false;
+let regionalRateLimited = false;
+for (const [appId] of games) {
+  if (regionalRateLimited) break; // 429를 받으면 이번 실행에서는 더 요청하지 않는다
+  const entry = { ...(regionalGames[appId] ?? {}) };
+  let changed = false;
+  for (const lang of REGIONAL_LANGS) {
+    try {
+      const res = await fetch(`https://store.steampowered.com/appreviews/${appId}?json=1&language=${lang}&filter=all&num_per_page=0`, {
+        headers: { 'user-agent': 'MetaSpecBot/1.0 (+https://metaspecdaily.com)', cookie: 'birthtime=0; mature_content=1; lastagecheckage=1-January-1990' },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.status === 429) { regionalRateLimited = true; throw new Error('429 rate limited, 이번 실행 중단'); }
+      if (!res.ok) throw new Error(`${res.status} appreviews ${appId} ${lang}`);
+      const data = await res.json();
+      const q = data.query_summary;
+      if (data.success && q && typeof q.total_reviews === 'number') {
+        entry[lang] = {
+          totalPositive: q.total_positive ?? 0,
+          totalNegative: q.total_negative ?? 0,
+          totalReviews: q.total_reviews,
+        };
+        changed = true;
+      }
+    } catch (err) {
+      console.warn(`언어권 리뷰 수집 실패 ${appId} ${lang}: ${err.message} (기존 캐시 유지)`);
+    }
+    await sleep(1200); // 스팀 요청 제한 회피용 지연
+    if (regionalRateLimited) break;
+  }
+  if (changed) { regionalGames[appId] = entry; regionalUpdated = true; }
+}
+if (regionalUpdated) {
+  const regionalNext = { updatedAt: new Date().toISOString(), games: regionalGames };
+  const stripRegional = ({ updatedAt, ...rest }) => JSON.stringify(rest);
+  if (stripRegional(regionalNext) !== stripRegional(regionalExisting)) {
+    await writeFile(regionalPath, JSON.stringify(regionalNext, null, 2) + '\n');
+    console.log(`steam-regional.json 갱신: ${Object.keys(regionalGames).length}개 게임 언어권 집계`);
+  } else {
+    console.log('언어권 집계 변경 없음 — steam-regional.json 유지');
+  }
+} else {
+  console.log('언어권 수집 전건 실패 또는 변경 없음 — 기존 steam-regional.json 유지');
+}
+
 // 도전과제 전역 달성률: 브라우저 CORS가 막히므로 수집 스크립트에서만 호출한다.
 // STEAM_API_KEY가 있을 때만 한글 도전과제명을 매칭하고, 없으면 내부 이름과 달성률만 캐시한다.
 const achievements = { ...(existing.achievements ?? {}) };

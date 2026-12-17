@@ -42,6 +42,9 @@ import DeveloperTrackRecord from '../../components/DeveloperTrackRecord.astro';
 import BuyVsSubCalculator from '../../components/BuyVsSubCalculator.astro';
 import OwnershipDrmSpec from '../../components/OwnershipDrmSpec.astro';
 import ReaderRigBenchmarkLog from '../../components/ReaderRigBenchmarkLog.astro';
+import RegionalConsensusDrift from '../../components/RegionalConsensusDrift.astro';
+import MarketingClaimAudit from '../../components/MarketingClaimAudit.astro';
+import CorrectionLog from '../../components/CorrectionLog.astro';
 import { buildRumorScoreboard, rumorSourceOf, sourceRecordLabel } from '../../utils/rumorScoreboard';
 import DataBlockCopy from '../../components/DataBlockCopy.astro';
 import { buildGameCatalog, developerTrackRecord } from '../../utils/gameCatalog';
@@ -243,7 +246,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  {post.data.description}
  </p>
 
- <p class="mb-7 mt-5 flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[11px] tracking-[-0.02em] sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span></p>
+ <p class="mb-7 mt-5 flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[11px] tracking-[-0.02em] sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span>{post.data.correctionLog && post.data.correctionLog.length > 0 && <a href="#correction-log" class="border-l border-[var(--border-hairline)] pl-1.5 font-bold text-[#FF5500] sm:pl-3">수정 기록 <span class="tabular-nums">{post.data.correctionLog.length}건</span> ↓</a>}</p>
  <ReadingHistory slug={post.id} title={post.data.title} category={post.data.category} />
 
  
@@ -295,6 +298,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <details open data-widget-slot="intro" class="not-prose my-8">
   <summary class="flex cursor-pointer items-center justify-between border-b-2 border-[#111827] pb-2 text-sm font-extrabold text-[#111827]">평가와 민심 데이터<span class="text-xs font-bold text-[#6B7280]">접기 / 펼치기</span></summary>
   {(post.data.category === '게임 리뷰') && <SteamReviewRadar appId={post.data.steamAppId ?? post.data.appId} fallback={post.data.steamReviewRadar} />}
+  <RegionalConsensusDrift appId={post.data.steamAppId ?? post.data.appId} reviewBombNote={post.data.reviewBombNote} />
   <CriticVsUserGap criticScore={post.data.criticScore} steamPositiveRate={post.data.steamPositiveRate ?? (approvalMatch ? Number.parseFloat(approvalMatch[1]) : undefined)} />
   <ReviewSentimentSplit data={post.data.sentimentSplit} />
   <CompletionDropoffCurve data={post.data.completionFunnel} />
@@ -348,6 +352,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   <PatchImpactTimeline data={post.data.patchHistory} />
   <PatchDeltaTracker data={post.data.patchDelta} />
   <DeveloperTrackRecord track={devTrack} />
+  <MarketingClaimAudit data={post.data.claimAudits} />
   {(post.data.category === '게임 리뷰' || post.data.tags?.some((t) => /사양/.test(t))) && <ReaderRigBenchmarkLog slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />}
  </details>
  <details open data-widget-slot="late" class="not-prose my-8">
@@ -403,6 +408,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <Reactions slug={post.id} category={post.data.category} labels={post.data.reactions} />
  {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} /></div>}
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}
+ <CorrectionLog data={post.data.correctionLog} />
  <ShareBar title={post.data.title} url={canonicalUrl} />
  {hubName && <RelatedGameTimeline gameName={cleanGameName(hubName)} items={sameGamePosts} />}
  <GameMentionPopover catalog={gameCatalog} currentSlug={hubName ? gameSlug(hubName) : ''} />
@@ -479,6 +485,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
     document.querySelector('#briefing-card')?.classList.toggle('hidden', !brief);
     document.querySelector('#article-body')?.classList.toggle('hidden', brief);
     document.querySelectorAll('[data-widget-slot]').forEach((el) => el.classList.toggle('hidden', brief));
+    document.querySelector('#correction-log')?.classList.toggle('hidden', brief);
     modeBtns.forEach(b => {
       const active = b === btn;
       b.classList.toggle('bg-[#111827]', active); b.classList.toggle('text-white', active);

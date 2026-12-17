@@ -1,0 +1,40 @@
+---
+interface Correction {
+  date: string;
+  target: string;
+  before: string;
+  after: string;
+  reason: string;
+}
+interface Props {
+  data?: Correction[];
+}
+const { data = [] } = Astro.props;
+const sorted = [...data].sort((a, b) => b.date.localeCompare(a.date));
+---
+{sorted.length > 0 && (
+  <details id="correction-log" class="my-8 rounded-[4px] border border-[#E2E5EA] bg-[#FFFFFF] p-4">
+    <summary class="flex cursor-pointer items-center justify-between text-sm font-extrabold tracking-[-0.02em] text-[#111827]">
+      <span>수정 및 정정 기록 <span class="tabular-nums text-[#FF5500]">{sorted.length}건</span></span>
+      <span class="text-xs font-bold text-[#6B7280]">접기 / 펼치기</span>
+    </summary>
+    <ul class="mt-2 divide-y divide-[#E2E5EA]">
+      {sorted.map((entry) => (
+        <li class="py-3 text-[13px] leading-[1.65]">
+          <p class="font-extrabold text-[#111827]">
+            <span class="tabular-nums">{entry.date}</span>, {entry.target}
+          </p>
+          <p class="mt-1 text-[#374151]">
+            <span class="font-bold text-[#6B7280]">변경 전</span> {entry.before}
+            <span aria-hidden="true"> → </span>
+            <span class="font-bold text-[#FF5500]">변경 후</span> {entry.after}
+          </p>
+          <p class="mt-1 text-[#374151]"><span class="font-bold text-[#6B7280]">사유</span> {entry.reason}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="border-t border-[#E2E5EA] pt-3 text-xs font-bold text-[#6B7280]">
+      전체 기록은 <a href="/corrections/" class="text-[#111827] hover:text-[#FF5500]">수정 및 정정 기록 원장</a>에서 볼 수 있습니다.
+    </p>
+  </details>
+)}

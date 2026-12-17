@@ -82,6 +82,21 @@ const posts = defineCollection({
     completionFunnel: z.array(z.object({ stage: z.string(), rate: z.number().min(0).max(100), note: z.string().optional() })).optional(),
     subscriptionInfo: z.object({ services: z.array(z.string()).min(1), monthlyPriceKrw: z.number().positive(), buyPriceKrw: z.number().positive().optional() }).optional(),
     ownershipSpec: z.object({ drm: z.string(), alwaysOnline: z.string(), antiCheat: z.string(), familyShareAndLoc: z.string(), warnings: z.array(z.string()).optional() }).optional(),
+    reviewBombNote: z.object({ dateRange: z.string(), reason: z.string(), adjustedPositiveRate: z.number().min(0).max(100) }).optional(),
+    claimAudits: z.array(z.object({
+      claim: z.string(),
+      promisedAt: z.string(),
+      verdict: z.enum(['이행', '부분 과장', '미달', '출시 후 변경']),
+      evidence: z.string(),
+      verifiedAt: z.string(),
+    })).optional(),
+    correctionLog: z.array(z.object({
+      date: z.string(),
+      target: z.string(),
+      before: z.string(),
+      after: z.string(),
+      reason: z.string(),
+    })).optional(),
     reactions: z.tuple([z.string(), z.string(), z.string()]).optional(),
     poll: z.object({ question: z.string(), options: z.tuple([z.string(), z.string()]) }).optional(),
     specMetrics: z

@@ -1,0 +1,41 @@
+---
+interface ClaimAudit {
+  claim: string;
+  promisedAt: string;
+  verdict: '이행' | '부분 과장' | '미달' | '출시 후 변경';
+  evidence: string;
+  verifiedAt: string;
+}
+interface Props {
+  data?: ClaimAudit[];
+}
+const { data = [] } = Astro.props;
+const badgeClass = (verdict: ClaimAudit['verdict']) =>
+  verdict === '이행'
+    ? 'border-[#16191E] bg-[#16191E] text-white'
+    : verdict === '출시 후 변경'
+      ? 'border-[#E2E5EA] bg-white text-[#6B7280]'
+      : 'border-[#FF5500] bg-white text-[#FF5500]';
+---
+{data.length > 0 && (
+  <section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-[#FFFFFF] p-4" aria-label="홍보 문구 검증">
+    <div class="flex flex-wrap items-baseline gap-2">
+      <h3 class="text-sm font-extrabold tracking-[-0.02em] text-[#111827]">홍보 문구 검증</h3>
+      <a href="/claims/" class="ml-auto text-xs font-bold text-[#6B7280] hover:text-[#FF5500]">검증 원장 전체 보기</a>
+    </div>
+    <ul class="mt-2 divide-y divide-[#E2E5EA]">
+      {data.map((audit) => (
+        <li class="py-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class:list={['rounded-[4px] border px-2 py-0.5 text-[11px] font-extrabold', badgeClass(audit.verdict)]}>{audit.verdict}</span>
+            <strong class="min-w-0 flex-1 text-sm font-extrabold leading-snug text-[#111827]">{audit.claim}</strong>
+          </div>
+          <p class="mt-1.5 text-[13px] leading-[1.65] text-[#374151]">{audit.evidence}</p>
+          <p class="mt-1 text-xs font-bold tabular-nums text-[#6B7280]">
+            약속 시점 {audit.promisedAt}, 검증일 {audit.verifiedAt}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
