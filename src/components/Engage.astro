@@ -22,7 +22,7 @@ const { kind, target, question, options } = Astro.props;
   <form data-gpu-form class="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
     <select name="gpu" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><option>{g}</option>)}</select>
     <select name="state" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['쾌적','보통','프레임 드랍'].map(s=><option>{s}</option>)}</select>
-    <input name="text" maxlength="100" required placeholder="100자 이내 한줄평" class="col-span-2 h-9 border border-[#E2E5EA] bg-white px-2 text-sm md:col-span-1" />
+    <input name="text" maxlength="100" required aria-label="GPU 한줄평" placeholder="100자 이내 한줄평" class="col-span-2 h-9 border border-[#E2E5EA] bg-white px-2 text-sm md:col-span-1" />
     <button class="h-9 bg-[#111827] text-sm font-bold text-white hover:bg-[#FF5500]">등록</button>
   </form>
   <div class="mt-3 flex flex-wrap gap-1.5" data-gpu-filters>{['전체','RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><button type="button" data-filter={g} class="border border-[#E2E5EA] px-2 py-1 text-xs font-bold text-[#374151]">{g}</button>)}</div>
@@ -30,22 +30,21 @@ const { kind, target, question, options } = Astro.props;
 </section>
 )}
 <script>
-  const seed = (key: string) => { let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) % 997; return [h % 40 + 12, h % 31 + 9]; };
   document.querySelectorAll<HTMLElement>('.engage').forEach((root) => {
     const key = `engage:${root.dataset.kind}:${root.dataset.target}`;
-    let counts = seed(key);
+    let counts = [0, 0];
     const paint = () => {
       const total = counts[0] + counts[1];
       root.querySelector('[data-result]')?.classList.remove('hidden');
       counts.forEach((c, i) => {
-        const pct = Math.round(c / total * 100);
+        const pct = total ? Math.round(c / total * 100) : 0;
         root.querySelector(`[data-pct="${i}"]`)!.textContent = `${pct}%`;
         (root.querySelector(`[data-bar="${i}"]`) as HTMLElement).style.width = `${pct}%`;
       });
       root.querySelector('[data-total]')!.textContent = `참여 ${total}명`;
     };
     fetch(`/api/engage?kind=${root.dataset.kind}&target=${encodeURIComponent(root.dataset.target!)}`)
-      .then(r => r.ok ? r.json() : null).then(d => { if (d?.counts?.length === 2 && d.counts[0] + d.counts[1] > 0) counts = d.counts; if (localStorage.getItem(key)) paint(); }).catch(() => { if (localStorage.getItem(key)) paint(); });
+      .then(r => r.ok ? r.json() : null).then(d => { if (d?.counts?.length === 2) counts = d.counts; if (localStorage.getItem(key)) paint(); }).catch(() => { if (localStorage.getItem(key)) paint(); });
     root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(btn => btn.addEventListener('click', () => {
       if (localStorage.getItem(key)) { paint(); return; }
       const choice = Number(btn.dataset.choice);
@@ -61,8 +60,15 @@ const { kind, target, question, options } = Astro.props;
     let filter = '전체';
     const paint = () => {
       const shown = items.filter(i => filter === '전체' || i.gpu === filter);
-      list.innerHTML = shown.length ? shown.map(i => `<li class="py-2"><strong class="text-[#FF5500]">[${i.gpu}]</strong> <span class="font-bold text-[#111827]">${i.state}</span> <span class="text-[#374151]"></span></li>`).join('') : '<li class="py-3 text-[#6B7280]">아직 등록된 한줄평이 없습니다. 첫 후기를 남겨 보세요.</li>';
-      shown.forEach((i, idx) => { list.children[idx].querySelector('span:last-child')!.textContent = i.text; });
+      list.replaceChildren();
+      if (!shown.length) { const li = document.createElement('li'); li.className = 'py-3 text-[#6B7280]'; li.textContent = '아직 등록된 한줄평이 없습니다. 첫 후기를 남겨 보세요.'; list.append(li); }
+      for (const i of shown) {
+        const li = document.createElement('li'); li.className = 'py-2';
+        const strong = document.createElement('strong'); strong.className = 'text-[#FF5500]'; strong.textContent = `[${i.gpu}]`;
+        const state = document.createElement('span'); state.className = 'font-bold text-[#111827]'; state.textContent = ` ${i.state} `;
+        const text = document.createElement('span'); text.className = 'text-[#374151]'; text.textContent = i.text;
+        li.append(strong, state, text); list.append(li);
+      }
     };
     fetch(`/api/engage?kind=gpu&target=${encodeURIComponent(target)}`).then(r => r.ok ? r.json() : null)
       .then(d => { if (d?.items?.length) { items = [...d.items, ...items.filter(l => !d.items.some((s: any) => s.text === l.text && s.gpu === l.gpu))]; paint(); } }).catch(() => {});

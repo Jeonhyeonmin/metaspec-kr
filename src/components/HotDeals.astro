@@ -7,7 +7,7 @@ const img = (id: string) => `https://shared.akamai.steamstatic.com/store_item_as
 const initialOf = (title: string) => (title.trim().match(/[A-Za-z0-9가-힣]/)?.[0] ?? 'M').toUpperCase();
 const onErr = "var s=+(this.dataset.step||0);var id=this.dataset.appid;var base='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/';var urls=[base+'capsule_sm_120.jpg',base+'capsule_231x87.jpg',this.dataset.thumb].filter(Boolean);if(s<urls.length){this.dataset.step=s+1;this.src=urls[s];}else{this.style.display='none';var f=this.nextElementSibling;if(f)f.style.display='flex';}";
 ---
-<section class="hotdeals-widget scroll-mt-24 border border-[#E2E5EA] bg-white p-4" aria-label="PC 스팀 핫딜 레이더">
+<section id="hotdeals" class="hotdeals-widget scroll-mt-24 border border-[#E2E5EA] bg-white p-4" aria-label="PC 스팀 핫딜 레이더">
   <FreebieRadarStrip />
   <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">PC/스팀 핫딜 레이더</h2>
   <ul class="mt-3 space-y-3" data-hotdeal-list>

@@ -2,7 +2,7 @@
 title: "PUKEY GODDESS SHOT TRICK, 리뷰 31,686개에서 긍정률 96%를 기록한 룰렛 게임"
 pubDate: 2026-12-12
 updatedDate: 2026-12-13T08:40:00+09:00
-description: "악마와 러시안룰렛 음주 대결을 벌이는 인디 게임 PUKEY GODDESS SHOT TRICK은 스팀 긍정률 96%, 정가 5,600원이다. 후반 반복성이 주요 비판 지점이다."
+description: "악마와 러시안룰렛 대결을 벌이는 PUKEY GODDESS SHOT TRICK은 스팀 리뷰 31,686개에서 긍정률 96%, 정가 5,600원이다. 짧은 판의 긴장과 후반 반복성, 5시간 기준 시간당 약 1,120원의 가치를 따졌다."
 category: "게임 리뷰"
 gameTitle: "PUKEY GODDESS SHOT TRICK"
 specScore: "긍정률 96%"

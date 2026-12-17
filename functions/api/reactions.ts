@@ -1,3 +1,4 @@
+import { sameOrigin, forbidden } from './_origin';
 // 무로그인 1클릭 쟁점 반응 API: 기사 슬러그별 3지선다 집계 (D1 DB, 테이블 자동 생성)
 interface Env { DB: D1Database }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -30,6 +31,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   return json({ counts });
 };
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  if (!sameOrigin(request)) return forbidden();
   const body = await request.json().catch(() => null) as any;
   const slug = String(body?.slug ?? '').slice(0, 200);
   if (!slug || ![0, 1, 2].includes(body?.choice)) return json({ error: 'invalid reaction' }, 400);

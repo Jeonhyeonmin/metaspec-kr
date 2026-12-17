@@ -1,3 +1,4 @@
+import { sameOrigin, forbidden } from './_origin';
 interface Env { DB?: D1Database }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 async function ensure(db: D1Database) {
@@ -8,6 +9,7 @@ async function ensure(db: D1Database) {
     UNIQUE(slug, webhook_url, target_percent))`).run();
 }
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  if (!sameOrigin(request)) return forbidden();
   let body: any; try { body = await request.json(); } catch { return json({ error: '잘못된 요청' }, 400); }
   const slug = String(body.slug ?? '').slice(0, 120);
   const gameName = String(body.gameName ?? '').slice(0, 160);

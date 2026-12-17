@@ -53,19 +53,15 @@ export async function onRequestPost({ request, env }: any) {
   if (recent) return json({ error: '댓글은 30초에 한 번만 작성할 수 있습니다.', retryAfter: 30 }, 429);
   await ensureVerifiedColumn(env);
   let verifiedHours: number | null = null;
-  const claimed = Number(body.verifiedPlaytimeHours);
-  if (Number.isFinite(claimed) && claimed >= 0 && claimed <= 100000) {
-    verifiedHours = Math.round(claimed * 10) / 10;
-    // 스팀 키가 있으면 서버에서 다시 조회해 위조를 막는다.
-    if (env.STEAM_API_KEY && body.steamId && body.appId) {
+  // 인증 배지는 서버 조회로 확인된 경우에만 붙인다. 클라이언트 주장값은 신뢰하지 않는다.
+  if (env.STEAM_API_KEY && body.steamId && body.appId) {
       try {
         const { resolveSteamId, fetchOwnedGames } = await import('./steam-playtime');
         const steamId64 = await resolveSteamId(env, String(body.steamId));
         const games = steamId64 ? await fetchOwnedGames(env, steamId64) : null;
         const target = games?.find((g: any) => Number(g.appid) === Number(body.appId));
         verifiedHours = target ? Math.round((target.playtime_forever ?? 0) / 6) / 10 : null;
-      } catch { verifiedHours = null; }
-    }
+    } catch { verifiedHours = null; }
   }
   const passwordHash = await sha256(password + slug + (env.COMMENT_SALT ?? 'metaspec'));
   const safeNickname = nickname.replace(/</g, '&lt;').replace(/>/g, '&gt;');

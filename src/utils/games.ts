@@ -30,11 +30,11 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
   }
   return [...map.values()].sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'ko'));
 }
-export function specRequirement(post: Post | null): { min: number; rec: number; vram: number; ram: number } {
+export function specRequirement(post: Post | null): { min: number; rec: number; vram: number; ram: number; known: boolean } {
   const text = `${post?.data.specMetrics?.optimizationTier ?? ''} ${post?.body ?? ''}`;
-  if (/RTX 3060|RTX 2060/.test(text)) return { min: 45, rec: 60, vram: 8, ram: 16 };
-  if (/GTX 1660|RX 5600/.test(text)) return { min: 38, rec: 52, vram: 6, ram: 16 };
-  if (/GTX 1060|RX 580/.test(text)) return { min: 28, rec: 42, vram: 4, ram: 16 };
-  if (/GTX 960/.test(text)) return { min: 18, rec: 30, vram: 2, ram: 12 };
-  return { min: 40, rec: 58, vram: 8, ram: 16 };
+  if (/RTX 3060|RTX 2060/.test(text)) return { min: 45, rec: 60, vram: 8, ram: 16, known: true };
+  if (/GTX 1660|RX 5600/.test(text)) return { min: 38, rec: 52, vram: 6, ram: 16, known: true };
+  if (/GTX 1060|RX 580/.test(text)) return { min: 28, rec: 42, vram: 4, ram: 16, known: true };
+  if (/GTX 960/.test(text)) return { min: 18, rec: 30, vram: 2, ram: 12, known: true };
+  return { min: 40, rec: 58, vram: 8, ram: 16, known: false };
 }

@@ -2,7 +2,7 @@
 title: "Dub Night Live, 3,300원에 친구들과 영상 클립을 재더빙하는 파티 게임"
 pubDate: 2026-12-12
 updatedDate: 2026-12-13T08:40:00+09:00
-description: "Dub Night Live는 스팀 긍정률 96%를 기록 중인 파티 더빙 게임으로 정가는 3,300원이다. 버그와 기본 콘텐츠 부족이 비판 지점으로 꼽힌다."
+description: "Dub Night Live는 스팀 긍정률 96%를 기록 중인 3,300원짜리 파티 더빙 게임이다. 친구들과 영상 클립을 재더빙하는 재미와 버그, 기본 콘텐츠 부족이라는 비판, 4시간 기준 시간당 약 825원의 가격 가치를 따졌다."
 category: "게임 리뷰"
 gameTitle: "Dub Night Live"
 specScore: "긍정률 96%"

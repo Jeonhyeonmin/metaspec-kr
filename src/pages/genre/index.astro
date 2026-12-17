@@ -4,7 +4,7 @@ import { getPublishedPosts } from '../../utils/posts';
 const posts = await getPublishedPosts();
 const tags = [...new Set(posts.flatMap((p) => p.data.tags ?? []))].sort();
 ---
-<BaseLayout title="장르 허브 | 메타스펙" description="태그별 기사 모음">
+<BaseLayout title="장르 허브 | 메타스펙" description="메타스펙 기사를 장르와 태그별로 모아 보는 허브입니다. 액션, RPG, 시뮬레이션 등 관심 장르의 리뷰와 트렌드 분석을 한곳에서 확인하세요.">
   <main class="mx-auto max-w-6xl px-5 py-10">
     <h1 class="text-3xl font-extrabold">장르 허브</h1>
     <ul class="mt-6 space-y-2">

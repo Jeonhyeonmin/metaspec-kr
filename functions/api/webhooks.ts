@@ -1,3 +1,4 @@
+import { sameOrigin, forbidden } from './_origin';
 // 디스코드 웹훅 속보 구독: 등록·해지 (D1 DB, 테이블 자동 생성)
 interface Env { DB: D1Database }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -12,6 +13,7 @@ export async function ensureWebhooks(db: D1Database) {
   )`).run();
 }
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  if (!sameOrigin(request)) return forbidden();
   const body = (await request.json().catch(() => null)) as any;
   const webhookUrl = String(body?.webhookUrl ?? '').trim();
   const categories = Array.isArray(body?.categories) ? body.categories.filter((c: unknown) => CATEGORIES.has(String(c))) : [];
@@ -43,6 +45,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   return json({ ok: true, categories, testSent });
 };
 export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
+  if (!sameOrigin(request)) return forbidden();
   const body = (await request.json().catch(() => null)) as any;
   const webhookUrl = String(body?.webhookUrl ?? '').trim();
   if (!WEBHOOK_RE.test(webhookUrl)) return json({ error: '디스코드 웹훅 URL 형식이 아닙니다.' }, 400);

@@ -3,6 +3,7 @@ import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
 import MyRigWidget from '../components/MyRigWidget.astro';
 import DiscordSubscribeModal from '../components/DiscordSubscribeModal.astro';
+import { categoryHref as seoCategoryHref } from '../utils/categories';
 
 interface Props {
  title: string;
@@ -15,6 +16,8 @@ interface Props {
  publishedTime?: string;
  modifiedTime?: string;
  noindex?: boolean;
+ articleSection?: string;
+ articleTags?: string[];
 }
 
 const {
@@ -28,10 +31,15 @@ const {
  publishedTime,
  modifiedTime,
  noindex = false,
+ articleSection,
+ articleTags = [],
 } = Astro.props;
-const canonical = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily.com');
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily.com');
+canonicalUrl.search = ''; canonicalUrl.hash = '';
+if (!canonicalUrl.pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(canonicalUrl.pathname)) canonicalUrl.pathname += '/';
+const canonical = canonicalUrl;
 const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 검증'];
-const categoryHref = (c: string) => c === '전체' ? '/' : c === '유출 검증' ? '/rumors/' : `/?category=${encodeURIComponent(c)}`;
+const categoryHref = (c: string) => c === '전체' ? '/' : seoCategoryHref(c);
 const pathname = Astro.url.pathname;
 ---
 
@@ -89,11 +97,15 @@ const pathname = Astro.url.pathname;
  <meta property="og:description" content={description} />
  <meta property="og:url" content={canonical} />
  <meta property="og:image" content={new URL(ogImage, canonical).href} />
- {noindex && <meta name="robots" content="noindex, follow" />}
+ <meta property="og:image:alt" content={title} />
+ <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+ {articleSection && <meta property="article:section" content={articleSection} />}
+ {articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
  {publishedTime && <meta property="article:published_time" content={publishedTime} />}
  {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
  <link rel="ard" href="/.well-known/ard.json" />
  <meta name="twitter:card" content="summary_large_image" />
+ <meta name="twitter:site" content="@metaspecdaily" />
  <meta name="twitter:image" content={new URL(ogImage, canonical).href} />
  {jsonLd.map((data) => (
  <script type="application/ld+json" set:html={JSON.stringify(data)} />
@@ -114,18 +126,18 @@ const pathname = Astro.url.pathname;
  href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
  />
  </head>
- {type === 'article' && <div id="reading-progress" style="position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent-primary);z-index:50"></div>}
 <body>
- <header class="border-b border-[#E2E5EA] bg-white text-[#111827]">
+ {type === 'article' && <div id="reading-progress" aria-hidden="true" style="position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent-primary);z-index:60;pointer-events:none"></div>}
+ <header class="relative z-30 border-b border-[#E2E5EA] bg-white text-[#111827]">
  <div class="mx-auto w-full max-w-[1200px] px-4 md:px-6">
-  <div class="flex h-14 items-center justify-between gap-3 md:h-16 md:gap-4">
+  <div class="flex h-14 items-center justify-between gap-3 overflow-visible md:h-16 md:gap-4">
    <div class="flex shrink-0 items-center gap-2.5">
     <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-expanded="false" class="flex h-9 w-9 items-center justify-center border border-[#E2E5EA] bg-white text-[#111827] hover:border-[#FF5500] hover:text-[#FF5500]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-    <a href="/" class="shrink-0" aria-label="메타스펙 홈"><BrandLogo size={28} /></a>
+    <a href="/" class="flex shrink-0 items-center py-1 leading-none" aria-label="메타스펙 홈"><BrandLogo size={28} /></a>
    </div>
    <nav class="hidden items-center gap-3 md:flex lg:gap-5 xl:gap-6" aria-label="카테고리">
     {categories.map((category) => (
-     <a href={categoryHref(category)} data-category-link={category === '유출 검증' ? undefined : category} class:list={['whitespace-nowrap py-2 text-sm font-bold lg:text-[15px] tracking-[-0.01em] transition-colors hover:text-[#FF5500]', category === '유출 검증' && pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
+     <a href={categoryHref(category)} data-category-link={category === '유출 검증' ? undefined : category} class:list={['flex h-10 items-center whitespace-nowrap px-0.5 text-sm font-bold leading-none lg:text-[15px] tracking-[-0.01em] transition-colors hover:text-[#FF5500]', ((pathname === categoryHref(category) && category !== '전체') || (category === '유출 검증' && pathname.startsWith('/rumors'))) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
     ))}
    </nav>
    <div class="flex shrink-0 items-center gap-2">
@@ -141,9 +153,9 @@ const pathname = Astro.url.pathname;
   <div id="mobile-search-bar" class="hidden border-b border-[#E2E5EA] bg-white px-4 py-2.5 md:hidden">
    <form action="/" method="get" role="search"><input id="mobile-search" name="q" type="search" placeholder="제목, 게임명 검색" autocomplete="off" class="h-9 w-full border border-[#E2E5EA] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#111827]" /></form>
   </div>
-  <nav class="grid h-10 grid-cols-5 border-t border-[#F0F2F5] md:hidden" aria-label="카테고리">
+  <nav class="grid h-11 grid-cols-5 border-t border-[#F0F2F5] md:hidden" aria-label="카테고리">
    {categories.map((category) => (
-    <a href={categoryHref(category)} data-category-link={category === '유출 검증' ? undefined : category} class:list={['flex items-center justify-center whitespace-nowrap text-center text-[13px] font-bold sm:text-sm', category === '유출 검증' && pathname.startsWith('/rumors') ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
+    <a href={categoryHref(category)} data-category-link={category === '유출 검증' ? undefined : category} class:list={['flex min-w-0 items-center justify-center whitespace-nowrap px-0.5 text-center text-[13px] font-bold leading-none tracking-[-0.02em] sm:text-sm', ((pathname === categoryHref(category) && category !== '전체') || (category === '유출 검증' && pathname.startsWith('/rumors'))) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
    ))}
   </nav>
  </div>
@@ -157,9 +169,9 @@ const pathname = Astro.url.pathname;
    <h2 class="text-[11px] font-extrabold tracking-[0.08em] text-[#FF5500]">뉴스와 분석 카테고리</h2>
    <ul class="mt-1 divide-y divide-[#E2E5EA]">
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/">전체 기사</a></li>
-    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/?category=%EA%B2%8C%EC%9E%84%20%EC%86%8C%EC%8B%9D">게임 소식</a></li>
-    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/?category=%EA%B2%8C%EC%9E%84%20%EB%A6%AC%EB%B7%B0">게임 리뷰</a></li>
-    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/?category=%ED%8A%B8%EB%A0%8C%EB%93%9C">트렌드</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/category/news/">게임 소식</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/category/reviews/">게임 리뷰</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/category/trends/">트렌드</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/rumors/">유출 검증</a></li>
    </ul>
    <h2 class="mt-6 text-[11px] font-extrabold tracking-[0.08em] text-[#FF5500]">데이터와 게이밍 도구</h2>

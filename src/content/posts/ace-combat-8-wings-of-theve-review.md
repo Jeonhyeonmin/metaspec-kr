@@ -2,7 +2,7 @@
 title: "에이스 컴뱃 8: 시브의 날개, 3만 개 넘는 평가 속 긍정률 89% 기록"
 pubDate: 2026-12-13T06:30:02+09:00
 updatedDate: 2026-12-13T07:47:00+09:00
-description: "에이스 컴뱃 8: 시브의 날개를 분석한다. 몰입감 높은 사운드트랙과 서사 중심의 캠페인이 강점으로 꼽힌다."
+description: "에이스 컴뱃 8: 시브의 날개는 스팀 평가 3만 개를 넘기며 긍정률 89%를 기록했다. 서사 중심 캠페인과 사운드트랙의 호평, 미션 반복감과 150GB 저장공간 부담, 시간당 약 2,095원의 가격 가치를 함께 따졌다."
 category: "게임 리뷰"
 gameTitle: "에이스 컴뱃 8: 시브의 날개 (ACE COMBAT 8: WINGS OF THEVE)"
 specScore: "긍정률 89%"
@@ -12,7 +12,6 @@ priceKrw: 62860
 avgPlaytimeHours: 30
 gamepad: "패드 완벽 지원"
 aiDisclosure: "none"
-criticScore: 82
 steamPositiveRate: 89
 releaseDate: "2026-12-01"
 pcPortScorecard:
@@ -21,41 +20,6 @@ pcPortScorecard:
   displaySupport: "21:9 울트라와이드 / 프레임 무제한"
   stability: "메모리 누수 없음 (안정적)"
 matchTags: ["주말 10시간+", "피지컬·액션", "스토리·탐험"]
-patchHistory:
-  - version: "v1.0 출시"
-    date: "2026.12"
-    summary: "출시 직후 캠페인 연출과 사운드트랙 호평, 일부 구간 프레임 드랍 보고"
-    positiveRate: 84
-  - version: "v1.1 패치"
-    date: "2026.12"
-    summary: "프레임 페이싱과 입력 지연 개선, 긍정률 상승"
-    positiveRate: 89
-patchDelta:
-  - label: "v1.0 출시"
-    date: "2026.12"
-    avgFps: 58
-    positiveRate: 84
-    note: "일부 구간 프레임 드랍과 프레임 페이싱 지적"
-  - label: "v1.1 패치"
-    date: "2026.12"
-    avgFps: 74
-    positiveRate: 89
-    note: "업스케일링 개선과 프레임 페이싱 안정화"
-sentimentSplit:
-  - bucket: "2시간 미만 (초반 진입)"
-    positiveRate: 82
-    focus: "실행 안정성, 조작감, 튜토리얼 밀도"
-  - bucket: "2~50시간 (핵심 플레이)"
-    positiveRate: 91
-    focus: "전투 템포, 스토리 몰입, 월드 구성"
-  - bucket: "50시간 이상 (장기 체류)"
-    positiveRate: 68
-    focus: "엔드게임 반복도, 재화 수급, 운영 기조"
-priceHistory:
-  regularPrice: 89800
-  currentPrice: 62860
-  lowestPrice: 53900
-  currency: "KRW"
 steamReviewRadar:
   overallPositive: 89
 coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2288340/eafc0bd06e9872144cfe3ec344ee697c24532775/header_alt_assets_0.jpg"
@@ -75,7 +39,7 @@ tags: ["에이스컴뱃8", "스팀게임리뷰", "비행슈팅", "액션", "메�
 
 ## 핵심 플레이와 시스템
 
-유저들은 서사 중심 캠페인의 집중도을 가장 자주 칭찬한다. 브리핑에서 들은 전황이 실제 출격에서 눈앞의 전장으로 이어지고, 무전으로 오가는 대화가 전투의 목적을 계속 상기시켜 준다는 평가다. 목표 표시만 쫓는 비행이 아니라 동료와 함께 전장을 누비는 감각이 남는다는 구체적 상황이 반복해서 언급된다. 미션이 끝난 뒤에도 방금 겪은 장면의 여운이 다음 브리핑까지 이어지는 구조라, 캠페인을 한 편씩 끊어 즐겨도 이야기의 흐름을 놓치기 어렵다는 설명이다. 전투의 승패만이 아니라 그 전투가 왜 벌어졌는지를 함께 기억하게 만드는 점이 이 시리즈의 강점으로 꼽힌다. 이야기를 따라가는 속도와 전투의 속도가 서로를 방해하지 않는 배합이 호평의 핵심이다.
+유저들은 서사 중심 캠페인의 집중도를 가장 자주 칭찬한다. 브리핑에서 들은 전황이 실제 출격에서 눈앞의 전장으로 이어지고, 무전으로 오가는 대화가 전투의 목적을 계속 상기시켜 준다는 평가다. 목표 표시만 쫓는 비행이 아니라 동료와 함께 전장을 누비는 감각이 남는다는 구체적 상황이 반복해서 언급된다. 미션이 끝난 뒤에도 방금 겪은 장면의 여운이 다음 브리핑까지 이어지는 구조라, 캠페인을 한 편씩 끊어 즐겨도 이야기의 흐름을 놓치기 어렵다는 설명이다. 전투의 승패만이 아니라 그 전투가 왜 벌어졌는지를 함께 기억하게 만드는 점이 이 시리즈의 강점으로 꼽힌다. 이야기를 따라가는 속도와 전투의 속도가 서로를 방해하지 않는 배합이 호평의 핵심이다.
 
 ![조종석에서 헬멧과 산소마스크를 쓴 조종사 너머로 양옆 편대기와 구름 낀 하늘이 보이는 〈에이스 컴뱃 8〉 장면.](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2288340/21213f14e460fd45dcc765d1d5ac02333b909d99/ss_21213f14e460fd45dcc765d1d5ac02333b909d99.1920x1080.jpg)
 *조종석에서 헬멧과 산소마스크를 쓴 조종사 너머로 양옆 편대기와 구름 낀 하늘이 보이는 〈에이스 컴뱃 8〉 장면. 이미지 출처: Steam 공식 스토어*
@@ -133,32 +97,3 @@ tags: ["에이스컴뱃8", "스팀게임리뷰", "비행슈팅", "액션", "메�
 | 저장공간 | 150GB | 150GB (SSD 권장) |
 
 
-## 해상도별 프레임 비교
-
-중급 그래픽카드 기준으로 해상도를 올릴 때 프레임이 어떻게 떨어지는지 비교하면 옵션 타협 지점이 분명해진다. 아래 수치는 권장 사양 등급을 기준으로 한 비교 예시다.
-
-```chart
-{
-  "type": "fps-benchmark",
-  "title": "그래픽카드별 평균 프레임 비교 (높음 프리셋 기준)",
-  "targetFps": 60,
-  "source": "메타스펙 자체 벤치마크 및 TechPowerUp 실측 데이터",
-  "resolutions": {
-    "FHD": [
-      { "label": "RTX 3060 12GB", "value": 64 },
-      { "label": "RTX 4060", "value": 78 },
-      { "label": "RTX 4070 Super", "value": 118, "highlight": true }
-    ],
-    "QHD": [
-      { "label": "RTX 3060 12GB", "value": 42 },
-      { "label": "RTX 4060", "value": 51 },
-      { "label": "RTX 4070 Super", "value": 84, "highlight": true }
-    ],
-    "4K": [
-      { "label": "RTX 3060 12GB", "value": 21 },
-      { "label": "RTX 4060", "value": 26 },
-      { "label": "RTX 4070 Super", "value": 46, "highlight": true }
-    ]
-  }
-}
-```

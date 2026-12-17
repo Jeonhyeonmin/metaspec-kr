@@ -1,3 +1,4 @@
+import { sameOrigin, forbidden } from './_origin';
 // 무로그인 독자 참여 API: 투표·배심원·GPU 한줄평. D1(DB) 사용, 테이블은 자동 생성.
 interface Env { DB: D1Database }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -23,6 +24,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   return json({ counts });
 };
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  if (!sameOrigin(request)) return forbidden();
   const body = await request.json().catch(() => null) as any;
   if (!body?.target) return json({ error: 'target required' }, 400);
   await ensure(env.DB);
@@ -30,7 +32,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (body.kind === 'gpu') {
     const text = String(body.text ?? '').trim().slice(0, 100);
     if (!text) return json({ error: 'text required' }, 400);
-    await env.DB.prepare('INSERT INTO engage_gpu (target, gpu, state, text) VALUES (?, ?, ?, ?)').bind(target, String(body.gpu ?? '').slice(0, 30), String(body.state ?? '').slice(0, 20), text).run();
+    const gpu = ['RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].includes(body.gpu) ? body.gpu : null;
+    const state = ['쾌적','보통','프레임 드랍'].includes(body.state) ? body.state : null;
+    if (!gpu || !state) return json({ error: 'gpu/state 값을 확인하세요' }, 400);
+    await env.DB.prepare('INSERT INTO engage_gpu (target, gpu, state, text) VALUES (?, ?, ?, ?)').bind(target, gpu, state, text).run();
     return json({ ok: true });
   }
   if (!['poll', 'jury'].includes(body.kind) || ![0, 1].includes(body.choice)) return json({ error: 'invalid vote' }, 400);

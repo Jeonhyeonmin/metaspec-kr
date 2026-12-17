@@ -2,6 +2,23 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
+import { readdirSync, readFileSync } from 'node:fs';
+
+// SEO: 기사별 lastmod(발행/수정일)와 얇은 기획전(<3편) 사이트맵 제외를 위해 프론트매터를 읽는다.
+const postFiles = readdirSync(new URL('./src/content/posts/', import.meta.url)).filter((f) => f.endsWith('.md'));
+const postMeta = new Map(); const collectionCounts = { 'steam-deck': 0, 'high-value': 0, 'no-ai': 0, 'pc-optimized': 0 };
+for (const file of postFiles) {
+  const text = readFileSync(new URL(`./src/content/posts/${file}`, import.meta.url), 'utf8');
+  if (/^status:\s*["']?(?!published)/m.test(text) && !/^status:\s*["']?published/m.test(text)) continue;
+  const date = text.match(/^updatedDate:\s*["']?([^"'\n]+)/m)?.[1] ?? text.match(/^pubDate:\s*["']?([^"'\n]+)/m)?.[1];
+  if (date && !Number.isNaN(Date.parse(date))) postMeta.set(file.replace(/\.md$/, ''), new Date(date).toISOString());
+  if (/steamDeck:.*(완벽|Verified)/.test(text)) collectionCounts['steam-deck']++;
+  if (/aiDisclosure:\s*["']?none/.test(text)) collectionCounts['no-ai']++;
+  if (/pcPortScorecard/.test(text) && Number(text.match(/steamPositiveRate:\s*(\d+)/)?.[1] ?? 0) >= 85) collectionCounts['pc-optimized']++;
+  const price = Number(text.match(/priceKrw:\s*(\d+)/)?.[1] ?? 0); const hours = Number(text.match(/avgPlaytimeHours:\s*([\d.]+)/)?.[1] ?? 0);
+  if (price && hours && price / hours <= 500) collectionCounts['high-value']++;
+}
+const thinCollections = new Set(Object.entries(collectionCounts).filter(([, n]) => n < 3).map(([k]) => `/collections/${k}/`));
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function chartHtml(raw) {
@@ -47,5 +64,8 @@ export default defineConfig({
   site: 'https://metaspecdaily.com',
   markdown: { processor: satteri({ mdastPlugins: [chartPlugin] }) },
   redirects: { '/posts/news-00f47ef0340497ee': '/posts/counter-strike-2-pgl-singapore-major-final/', '/posts/news-10bf825943c4c35d': '/posts/hp-omnibook-ultra-16-rtx-spark-laptop-review/', '/posts/news-23778f5bae63fc6e': '/posts/cd-projekt-ai-tools-human-developers-witcher/', '/posts/news-59a0f0f2c59e29f4': '/posts/half-life-3-missing-game-awards-again/', '/posts/news-6425b25f87272e39': '/posts/bioshock-remake-ken-levine-feedback/', '/posts/news-7eb94153072f271f': '/posts/queens-domain-devs-legend-of-melda-free-game/', '/posts/news-e37e3cdcc769a786': '/posts/injustice-3-official-reveal-trailer/', '/posts/news-e917de7de6664dbe': '/posts/mandrake-river-objects-overfishing-life-sim/', '/posts/review-2288340': '/posts/ace-combat-8-wings-of-theve-review/', '/posts/review-3384600': '/posts/professor-layton-new-world-of-steam-review/', '/posts/review-4150720': '/posts/pukey-goddess-shot-trick-review/', '/posts/review-4530370': '/posts/football-manager-27-review/', '/posts/review-5099290': '/posts/dub-night-live-review/', '/posts/pc-action-optimization-spec-2026': '/posts/pc-action-optimization-spec-guide/', '/posts/larian-divinity-gameplay-april-2027': '/posts/larian-divinity-gameplay-pax-east-2027/' },
-  integrations: [sitemap({ filter: (page) => page.indexOf("/admin/") === -1 && !/\/genre\/.+/.test(new URL(page).pathname) })],
+  integrations: [sitemap({
+    filter: (page) => { const path = new URL(page).pathname; return !path.startsWith('/admin/') && !path.startsWith('/sns/') && !path.startsWith('/og/') && !/^\/genre\/.+/.test(path) && !thinCollections.has(path); },
+    serialize: (item) => { const slug = new URL(item.url).pathname.match(/^\/posts\/([^/]+)\/$/)?.[1]; const lastmod = slug ? postMeta.get(slug) : undefined; return lastmod ? { ...item, lastmod } : item; },
+  })],
 });

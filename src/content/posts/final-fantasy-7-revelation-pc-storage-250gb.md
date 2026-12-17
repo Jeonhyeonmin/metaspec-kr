@@ -1,7 +1,7 @@
 ---
 title: "파이널 판타지 7 레벌레이션 PC 사양, SSD 250GB가 최소 조건이다"
 pubDate: 2026-12-15
-description: "스퀘어 에닉스가 공개한 파이널 판타지 7 레벌레이션 PC 사양은 모든 구간에서 SSD 250GB 이상을 요구한다. GTA 6 콘솔 설치 용량 212GB보다 38GB 많다."
+description: "스퀘어 에닉스가 공개한 파이널 판타지 7 레벌레이션 PC 사양은 최소부터 울트라까지 모든 구간에서 SSD 250GB 이상을 요구한다. GTA 6 콘솔 설치 용량 212GB보다 38GB 많은 수치라 구매 전 저장공간 확보가 먼저다."
 category: "게임 소식"
 gameTitle: "Final Fantasy VII Revelation"
 appId: 4354570

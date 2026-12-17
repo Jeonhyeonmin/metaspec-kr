@@ -41,6 +41,7 @@ export async function onRequestPost(context: any) {
   try {
     const body: any = await context.request.json().catch(() => ({}));
     const action = body.action ?? 'create';
+    if (['approve','schedule','publish','retry','publish_due'].includes(action) && auth.role !== 'admin') return reply({ ok: false, error: 'forbidden' }, 403);
     if (action === 'create') {
       const a = body.article ?? body;
       if (!a.slug || !a.title || !a.url) return reply({ ok: false, error: 'slug, title, url required' }, 400);

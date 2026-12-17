@@ -7,10 +7,10 @@ import PresetSlotAB from '../../components/PresetSlotAB.astro';
 import { CPUS, GPUS, RAMS, RESOLUTIONS } from '../../data/hardware';
 const hubs = buildGameHubs(await getPublishedPosts()).filter(h => h.spec);
 ---
-<BaseLayout title="사양 계산기 | 메타스펙" description="내 PC CPU·GPU·RAM으로 게임별 최소·권장 사양과 프레임 방어 가능 여부를 판독합니다.">
+<BaseLayout title="사양 계산기 | 메타스펙" description="내 PC의 CPU와 GPU, RAM을 입력하면 게임별 최소와 권장 사양, 목표 해상도와 프레임 방어 가능 여부를 한 번에 판독합니다. GPU 자동 감지도 지원합니다.">
   <section class="pb-16 pt-8">
     <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">사양 계산기</h1>
-    <p class="mt-1 text-sm text-[#374151]">내 PC 사양을 한 번 설정하면 등록된 게임 전체와 한눈에 대조합니다.</p>
+    <p class="mt-1 text-sm text-[#374151]">내 PC 사양을 한 번 설정하면 등록된 게임 전체와 한눈에 대조합니다. 요구 수준 숫자는 기사에 적힌 권장 그래픽카드를 내부 등급으로 환산한 값이며, 공식 사양이 확인되지 않은 게임은 미확인으로 표시합니다.</p>
     <div class="mt-4 border-b-2 border-[#111827]"></div>
     <div data-preset-root class="mt-6 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="내 PC 사양 설정">
       <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111827] pt-3"><h2 class="text-base font-extrabold text-[#111827]">내 PC 사양 설정</h2><AutoGpuDetector target="#rig-gpu" /></div>
@@ -30,9 +30,9 @@ const hubs = buildGameHubs(await getPublishedPosts()).filter(h => h.spec);
         <tbody>{hubs.map(hub => { const r = specRequirement(hub.spec); return (
           <tr data-spec-row data-min={r.min} data-rec={r.rec} data-vram={r.vram} data-ram={r.ram}>
             <td class="border border-[#E2E5EA] px-3 py-2.5 font-bold"><a class="hover:text-[#FF5500]" href={`/?q=${encodeURIComponent(hub.name)}`}>{hub.name}</a></td>
-            <td class="border border-[#E2E5EA] px-3 py-2.5 tabular-nums text-[#374151]">최소 {r.min} · 권장 {r.rec}</td>
-            <td class="border border-[#E2E5EA] px-3 py-2.5 tabular-nums text-[#374151]">VRAM {r.vram}GB · RAM {r.ram}GB</td>
-            <td data-verdict class="border border-[#E2E5EA] px-3 py-2.5 font-bold text-[#111827]"></td>
+            <td class="border border-[#E2E5EA] px-3 py-2.5 tabular-nums text-[#374151]">{r.known ? `최소 ${r.min}, 권장 ${r.rec}` : '공식 사양 미확인'}</td>
+            <td class="border border-[#E2E5EA] px-3 py-2.5 tabular-nums text-[#374151]">{r.known ? `VRAM ${r.vram}GB, RAM ${r.ram}GB` : '-'}</td>
+            <td data-verdict data-known={String(r.known)} class="border border-[#E2E5EA] px-3 py-2.5 font-bold text-[#111827]">{r.known ? '판정 중' : '공식 사양 공개 후 판정'}</td>
           </tr>); })}</tbody>
       </table>
     </div>
@@ -49,7 +49,7 @@ const hubs = buildGameHubs(await getPublishedPosts()).filter(h => h.spec);
       const vram = Number(get('#rig-gpu').selectedOptions[0].dataset.vram);
       const factor = Number(get('#rig-res').selectedOptions[0].dataset.factor);
       const resName = get('#rig-res').selectedOptions[0].textContent;
-      document.querySelectorAll<HTMLElement>('[data-spec-row]').forEach(row => {
+      document.querySelectorAll<HTMLElement>('[data-spec-row]').forEach(row => { if (row.querySelector('[data-verdict]')?.dataset.known === 'false') return;
         const need = Number(row.dataset.rec) * factor, minNeed = Number(row.dataset.min) * factor;
         row.querySelector('[data-verdict]')!.textContent =
           vram < Number(row.dataset.vram) ? `[주의] VRAM ${vram}GB 병목 예상` :

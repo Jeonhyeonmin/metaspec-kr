@@ -114,3 +114,8 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
   time, .tabular { font-variant-numeric: tabular-nums; }
 
 .no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}
+
+/* 본문 분산 배치 데이터 카드: 본문 소제목 스타일이 카드 제목에 겹치지 않게 한다 */
+#article-body [data-widget-slot] h2 { border-left: 0; padding-left: 0; }
+#article-body [data-widget-slot] summary { list-style: none; }
+#article-body [data-widget-slot] summary::-webkit-details-marker { display: none; }

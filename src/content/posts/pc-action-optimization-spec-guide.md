@@ -2,29 +2,11 @@
 title: "2026년 액션 게임 사양표, 해상도와 프레임 목표를 함께 읽어야 한다"
 pubDate: 2026-12-12
 updatedDate: 2026-12-13
-description: "액션 게임의 시스템 요구 사양은 해상도, 업스케일링, 프레임 타임 조건이 붙을 때만 의미가 있다. 유저 평가가 갈리는 지점까지 함께 정리했다."
+description: "2026년 액션 게임 사양표는 해상도와 프레임 목표, 업스케일링 조건이 붙을 때만 의미가 있다. 평균 프레임보다 프레임 타임과 입력 반응이 체감을 가르는 이유, 사양표를 읽는 순서를 정리했다. 구매 전 확인 순서를 제시했다."
 category: "트렌드"
 gameTitle: "2026 PC·콘솔 액션 게임"
-specScore: "긍정률 91%"
-specMetrics:
-  approvalRate: "91% (매우 긍정적)"
-  optimizationTier: "양호 · RTX 3060급 권장"
-  playtimeValue: "약 30시간 · 가성비 우수"
-  targetPlayer: "프레임 안정성을 중시하는 액션 게임 팬"
 coverImage: "https://cdn.akamai.steamstatic.com/steam/apps/1245620/header.jpg"
 imageCredit: "출처: Steam 공식 스토어"
-fpsCheatSheet:
-  recommendedPreset: "FHD 네이티브 높음 / QHD DLSS 품질 · 아래 3개 옵션 조정 시 평균 +28% FPS 확보"
-  options:
-    - setting: "볼류메트릭 포그"
-      change: "높음 → 보통"
-      gainPercent: 14
-    - setting: "레이트레이싱 반사"
-      change: "켜기 → 끄기"
-      gainPercent: 26
-    - setting: "그림자 품질"
-      change: "울트라 → 높음"
-      gainPercent: 9
 tags: ["PC", "콘솔", "액션", "최적화", "시스템 요구 사양"]
 ---
 

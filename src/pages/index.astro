@@ -48,9 +48,18 @@ const deepPool = posts.slice(3).filter((p) => !top5Ids.has(p.id) && (p.data.cate
 const editorPicks = [...deepPool, ...posts.slice(3).filter((p) => !top5Ids.has(p.id) && !deepPool.includes(p))].slice(0, 2);
 const homeHiddenIds = new Set([...coverIds, ...top5Ids, ...editorPicks.map(p=>p.id)]);
 const feedCount = posts.filter(p=>!homeHiddenIds.has(p.id)).length;
+const organizationJsonLd = {
+  '@context': 'https://schema.org', '@type': 'NewsMediaOrganization',
+  '@id': 'https://metaspecdaily.com/#organization',
+  name: '메타스펙', alternateName: 'MetaSpec', url: 'https://metaspecdaily.com/',
+  logo: { '@type': 'ImageObject', url: 'https://metaspecdaily.com/icon-512x512.png', width: 512, height: 512 },
+  sameAs: ['https://x.com/metaspecdaily'],
+};
 const websiteJsonLd = {
   '@context': 'https://schema.org', '@type': 'WebSite',
-  name: '메타스펙', alternateName: 'MetaSpec', url: 'https://metaspecdaily.com',
+  '@id': 'https://metaspecdaily.com/#website',
+  name: '메타스펙', alternateName: 'MetaSpec', url: 'https://metaspecdaily.com/',
+  inLanguage: 'ko-KR', publisher: { '@id': 'https://metaspecdaily.com/#organization' },
   potentialAction: { '@type': 'SearchAction',
     target: { '@type': 'EntryPoint', urlTemplate: 'https://metaspecdaily.com/?q={search_term_string}' },
     'query-input': 'required name=search_term_string' },
@@ -64,9 +73,10 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
 <BaseLayout
   title="메타스펙, 게임 데이터 분석 웹진"
   description="PC·콘솔·인디 전 장르의 게임 트렌드와 실제 유저 평가, 시스템 요구 사양과 프레임 안정성을 데이터로 분석합니다."
-  jsonLd={[websiteJsonLd]}
+  jsonLd={[organizationJsonLd, websiteJsonLd]}
   masthead
 >
+  <h1 class="sr-only">메타스펙, 게임 데이터 분석 웹진</h1>
   <div id="cover-zone">
   {cover && (
     <section class="my-6 grid grid-cols-1 gap-0 overflow-hidden rounded-[4px] bg-[#16191E] text-white md:grid-cols-12 md:gap-5 md:p-6" aria-label="프론트 커버">
@@ -137,7 +147,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
         <nav class="flex gap-5 overflow-x-auto whitespace-nowrap" aria-label="피드 카테고리">
           {tabs.map((tab) => <button type="button" class="feed-tab shrink-0 py-3 text-sm font-bold text-[#374151]" data-feed-tab={tab}>{tab}</button>)}
         </nav>
-        <p class="shrink-0 text-sm text-[#6B7280]"><strong id="result-count" class="tabular-nums text-[#111827]">{feedCount}</strong>개 기사</p>
+        <p class="shrink-0 text-sm text-[#6B7280]"><strong id="result-count" class="tabular-nums text-[#111827]">{feedCount}</strong><span id="result-count-label">개 기사 (상단 커버 제외)</span></p>
       </div>
       <h2 id="list-heading" class="sr-only">최신 기사</h2>
       <div class="divide-y divide-[#E2E5EA]" id="article-grid">
@@ -154,7 +164,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
               <p class="flex items-center gap-2"><DataBadge data={post.data} slug={post.id} /></p>
               <h3 class={`mt-1 line-clamp-2 text-[17px] md:text-xl ${headline}`}><a class="hover:text-[#FF5500]" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
               <p class="mt-1.5 line-clamp-2 text-sm leading-[1.55] text-[#374151]">{post.data.description}</p>
-              <p class="mt-2 flex items-baseline justify-between gap-3"><time class="text-xs tabular-nums text-[#6B7280]" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span class="text-xs tabular-nums text-[#6B7280]" data-counter={post.id}>투표 0, 댓글 0</span></p>
+              <p class="mt-2 flex items-baseline justify-between gap-3"><time class="text-xs tabular-nums text-[#6B7280]" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span class="text-xs tabular-nums text-[#6B7280]" data-counter={post.id}></span></p>
             </div>
           </article>
         ))}
@@ -244,7 +254,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
         card.style.display = show ? '' : 'none';
         if (show) visible += 1;
       }
-      if (resultCount) resultCount.textContent = String(visible);
+      if (resultCount) resultCount.textContent = String(visible); const rcl=document.querySelector('#result-count-label'); if (rcl) rcl.textContent = filtering ? '개 기사' : '개 기사 (상단 커버 제외)';
       const heading = document.querySelector('#list-heading');
       if (heading) heading.textContent = query ? '검색 결과' : activeCategory === '전체' ? '최신 기사' : activeCategory;
       emptyState?.classList.toggle('hidden', visible !== 0);
@@ -272,7 +282,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
     if (slugs.length) fetch(`/api/reactions?slugs=${encodeURIComponent(slugs.join(','))}`).then(r => r.ok ? r.json() : null).then(d => {
       if (!d?.totals) return;
       for (const [slug, t] of Object.entries<any>(d.totals)) {
-        document.querySelectorAll(`[data-counter="${slug}"]`).forEach(el => { el.textContent = `투표 ${t.votes}, 댓글 ${t.comments}`; });
+        document.querySelectorAll(`[data-counter="${slug}"]`).forEach(el => { el.textContent = t.votes + t.comments > 0 ? `투표 ${t.votes}, 댓글 ${t.comments}` : ''; });
         if (t.votes + t.comments >= 20) document.querySelectorAll(`[data-hot-badge="${slug}"]`).forEach(el => el.classList.remove('hidden'));
       }
     }).catch(() => {});

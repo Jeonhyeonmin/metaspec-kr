@@ -1,3 +1,4 @@
+import { sameOrigin, forbidden } from './_origin';
 // 실시간 서버 체감 레이더: 최근 30분 독자 신고 집계 (D1 DB, 테이블 자동 생성)
 interface Env { DB: D1Database }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -28,6 +29,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
   return json({ games: await countsFor(env.DB), windowMinutes: 30 });
 };
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  if (!sameOrigin(request)) return forbidden();
   const body = (await request.json().catch(() => null)) as any;
   const gameId = String(body?.gameId ?? '');
   const status = String(body?.status ?? '');

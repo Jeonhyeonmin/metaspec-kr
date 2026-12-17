@@ -22,3 +22,14 @@
 
 /api/*
   Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/search-index.json
+  X-Robots-Tag: noindex
+
+/og/*
+  X-Robots-Tag: noindex
+
+/sns/*
+  X-Robots-Tag: noindex
+

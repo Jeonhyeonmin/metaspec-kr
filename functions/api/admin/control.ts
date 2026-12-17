@@ -74,7 +74,7 @@ export async function onRequestPost(context: any) {
   try {
     const body = await readJson(context.request);
     const action = String(body?.action || "");
-    const isDelete = action.endsWith("_delete");
+    const isDelete = action.endsWith("_delete") || action === "cleanup";
     const session = await authorize(context, { minRole: isDelete ? "admin" : "editor" });
     if (isResponse(session)) return session;
     const db = editorialDb(context.env);
