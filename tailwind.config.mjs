@@ -9,7 +9,7 @@ export default {
       colors: {
         ink: '#111111',
         body: '#555555',
-        cobalt: '#FF5500',
+        cobalt: '#C2410C',
         night: '#111111',
         surface: '#FFFFFF',
         skyaccent: '#FF5500',
@@ -18,6 +18,7 @@ export default {
         sans: [
           'Pretendard Variable',
           'Pretendard',
+          'Pretendard Fallback',
           '-apple-system',
           'BlinkMacSystemFont',
           'system-ui',
@@ -30,7 +31,7 @@ export default {
           css: {
             '--tw-prose-body': '#222222',
             '--tw-prose-headings': '#111111',
-            '--tw-prose-links': '#FF5500',
+            '--tw-prose-links': '#C2410C',
             '--tw-prose-bold': '#111111',
             '--tw-prose-counters': '#525252',
             '--tw-prose-bullets': '#737373',

@@ -13,9 +13,9 @@ const fmt = (n: number) => new Intl.NumberFormat('ko-KR').format(n);
 <section aria-label="스팀 유저 긍정률과 동접 급변동" data-steam-trend>
   <div class="flex items-baseline justify-between gap-2 border-t-2 border-[#111827] pt-3">
     <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">스팀 트렌드 레이더</h2>
-    <div class="flex shrink-0" role="tablist" aria-label="스팀 지표 전환">
-      <button type="button" data-trend-tab="rating" class="border border-[#111827] bg-[#111827] px-2 py-1 text-xs font-bold text-white">긍정률 순위</button>
-      <button type="button" data-trend-tab="ccu" class="border border-l-0 border-[#E2E5EA] bg-white px-2 py-1 text-xs font-bold text-[#374151]">동접 급변동</button>
+    <div class="flex shrink-0" role="group" aria-label="스팀 지표 전환">
+      <button type="button" aria-pressed="true" data-trend-tab="rating" class="border border-[#111827] bg-[#111827] px-2 py-1 text-xs font-bold text-white">긍정률 순위</button>
+      <button type="button" aria-pressed="false" data-trend-tab="ccu" class="border border-l-0 border-[#E2E5EA] bg-white px-2 py-1 text-xs font-bold text-[#374151]">동접 급변동</button>
     </div>
   </div>
   <ol class="mt-1 divide-y divide-[#E2E5EA]" data-trend-panel="rating">
@@ -51,7 +51,7 @@ const fmt = (n: number) => new Intl.NumberFormat('ko-KR').format(n);
       tabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle('bg-[#111827]', active); t.classList.toggle('text-white', active);
-        t.classList.toggle('bg-white', !active); t.classList.toggle('text-[#374151]', !active);
+        t.setAttribute('aria-pressed', String(active)); t.classList.toggle('bg-white', !active); t.classList.toggle('text-[#374151]', !active);
       });
       root.querySelectorAll('[data-trend-panel]').forEach((p) => p.classList.toggle('hidden', (p as HTMLElement).dataset.trendPanel !== key));
     }));

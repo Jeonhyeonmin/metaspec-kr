@@ -251,9 +251,9 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 
  
 
- <div class="mt-2 flex" role="tablist" aria-label="읽기 모드">
-  <button type="button" data-read-mode="full" class="border border-[#111827] bg-[#111827] px-3 py-2 text-sm font-bold text-white">심층 분석 전문</button>
-  <button type="button" data-read-mode="brief" class="border border-l-0 border-[#E2E5EA] bg-white px-3 py-2 text-sm font-bold text-[#374151]">3줄 핵심 브리핑</button>
+ <div class="mt-2 flex" role="group" aria-label="읽기 모드">
+  <button type="button" aria-pressed="true" data-read-mode="full" class="border border-[#111827] bg-[#111827] px-3 py-2 text-sm font-bold text-white">심층 분석 전문</button>
+  <button type="button" aria-pressed="false" data-read-mode="brief" class="border border-l-0 border-[#E2E5EA] bg-white px-3 py-2 text-sm font-bold text-[#374151]">3줄 핵심 브리핑</button>
   {hubName && <a href={`/?q=${encodeURIComponent(hubName)}`} class="ml-auto border border-[#E2E5EA] bg-white px-3 py-2 text-sm font-bold text-[#111827] hover:border-[#FF5500]">관련 기사 →</a>}
  </div>
 {post.data.metrics && post.data.metrics.length > 0 && (

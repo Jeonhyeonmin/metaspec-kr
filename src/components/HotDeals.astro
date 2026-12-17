@@ -2,7 +2,7 @@
 import fallback from '../data/hotdeals-fallback.json';
 import steamLive from '../data/steam-live.json';
 import FreebieRadarStrip from './FreebieRadarStrip.astro';
-const deals = (steamLive.deals?.length ? steamLive.deals : fallback).slice(0, 4);
+const deals = (steamLive.deals?.length ? steamLive.deals : fallback).filter((d: any) => /^\d+$/.test(String(d.steamAppID ?? ''))).slice(0, 4);
 const img = (id: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`;
 const initialOf = (title: string) => (title.trim().match(/[A-Za-z0-9가-힣]/)?.[0] ?? 'M').toUpperCase();
 const onErr = "var s=+(this.dataset.step||0);var id=this.dataset.appid;var base='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/';var urls=[base+'capsule_sm_120.jpg',base+'capsule_231x87.jpg',this.dataset.thumb].filter(Boolean);if(s<urls.length){this.dataset.step=s+1;this.src=urls[s];}else{this.style.display='none';var f=this.nextElementSibling;if(f)f.style.display='flex';}";
@@ -29,11 +29,11 @@ const onErr = "var s=+(this.dataset.step||0);var id=this.dataset.appid;var base=
   if (!(window as any).__hotdealInit) {
     (window as any).__hotdealInit = true;
     const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-    fetch('https://www.cheapshark.com/api/1.0/deals?storeID=1&onSale=1&steamRating=80&minimumReviewCount=500&sortBy=DealRating&pageSize=4')
+    const loadDeals = () => fetch('https://www.cheapshark.com/api/1.0/deals?storeID=1&onSale=1&steamRating=80&minimumReviewCount=500&sortBy=DealRating&pageSize=4')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((deals: any[]) => {
         if (!Array.isArray(deals) || !deals.length) return;
-        const html = deals.slice(0, 4).map((d) => {
+        const html = deals.filter((d) => /^\d+$/.test(String(d.steamAppID ?? ''))).slice(0, 4).map((d) => {
           const saving = Math.round(Number(d.savings) || 0);
           const price = Number(d.salePrice);
           const badge = Number(d.dealRating) >= 8.5 ? '<span class="ml-1 border border-[#FF5500] px-1 py-px text-[11px] font-bold text-[#FF5500]">역대가 근접</span>' : '';
@@ -45,5 +45,10 @@ const onErr = "var s=+(this.dataset.step||0);var id=this.dataset.appid;var base=
         document.querySelectorAll('[data-hotdeal-list]').forEach((el) => { el.innerHTML = html; });
       })
       .catch(() => { /* 정적 폴백 유지 */ });
+    const target = document.querySelector('[data-hotdeal-list]');
+    if (target && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); loadDeals(); } }, { rootMargin: '400px' });
+      io.observe(target);
+    } else loadDeals();
   }
 </script>

@@ -58,11 +58,18 @@ function chartHtml(raw) {
   return `<figure class="chart-card" style="background:#FFFFFF;border:1px solid #DCDCD8;padding:20px;margin:24px 0;border-radius:0">${d.title ? `<figcaption style="font-weight:800;letter-spacing:-0.02em;margin-bottom:12px">${esc(d.title)}</figcaption>` : ''}${body}${d.source ? `<p style="font-size:12px;color:#767676;margin:12px 0 0">${esc(d.source)}</p>` : ''}</figure>`;
 }
 const chartPlugin = { name: 'metaspec-chart', code(node, ctx) { if (node.lang === 'chart') ctx.replaceNode(node, { raw: chartHtml(node.value), mdxExpressions: false }); } };
+// 본문 이미지: 표시 폭에 맞는 축소본 + width/height 예약 + 지연 로딩으로 LCP·CLS·용량을 줄인다.
+const shrinkImage = (url) => {
+  if (/steamstatic\.com/.test(url)) return url.replace(/\.1920x1080\.(jpg|png)/i, '.600x338.$1').replace('library_hero.jpg', 'header.jpg');
+  if (/img\.itch\.zone/.test(url) && url.includes('/original/')) return `https://images.weserv.nl/?url=${encodeURIComponent(url.replace(/^https:\/\//, ''))}&w=800&output=webp`;
+  try { const u = new URL(url); for (const k of ['width', 'w']) { const v = Number(u.searchParams.get(k)); if (v > 800) u.searchParams.set(k, '800'); } if (u.hostname === 'image.api.playstation.com' && !u.searchParams.has('w')) u.searchParams.set('w', '800'); return u.href; } catch { return url; }
+};
+const imagePlugin = { name: 'metaspec-image', image(node, ctx) { ctx.replaceNode(node, { raw: `<img src="${esc(shrinkImage(node.url))}" alt="${esc(node.alt ?? '')}" width="1280" height="720" loading="lazy" decoding="async" />`, mdxExpressions: false }); } };
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://metaspecdaily.com',
-  markdown: { processor: satteri({ mdastPlugins: [chartPlugin] }) },
+  markdown: { processor: satteri({ mdastPlugins: [chartPlugin, imagePlugin] }) },
   redirects: { '/posts/news-00f47ef0340497ee': '/posts/counter-strike-2-pgl-singapore-major-final/', '/posts/news-10bf825943c4c35d': '/posts/hp-omnibook-ultra-16-rtx-spark-laptop-review/', '/posts/news-23778f5bae63fc6e': '/posts/cd-projekt-ai-tools-human-developers-witcher/', '/posts/news-59a0f0f2c59e29f4': '/posts/half-life-3-missing-game-awards-again/', '/posts/news-6425b25f87272e39': '/posts/bioshock-remake-ken-levine-feedback/', '/posts/news-7eb94153072f271f': '/posts/queens-domain-devs-legend-of-melda-free-game/', '/posts/news-e37e3cdcc769a786': '/posts/injustice-3-official-reveal-trailer/', '/posts/news-e917de7de6664dbe': '/posts/mandrake-river-objects-overfishing-life-sim/', '/posts/review-2288340': '/posts/ace-combat-8-wings-of-theve-review/', '/posts/review-3384600': '/posts/professor-layton-new-world-of-steam-review/', '/posts/review-4150720': '/posts/pukey-goddess-shot-trick-review/', '/posts/review-4530370': '/posts/football-manager-27-review/', '/posts/review-5099290': '/posts/dub-night-live-review/', '/posts/pc-action-optimization-spec-2026': '/posts/pc-action-optimization-spec-guide/', '/posts/larian-divinity-gameplay-april-2027': '/posts/larian-divinity-gameplay-pax-east-2027/' },
   integrations: [sitemap({
     filter: (page) => { const path = new URL(page).pathname; return !path.startsWith('/admin/') && !path.startsWith('/sns/') && !path.startsWith('/og/') && !/^\/genre\/.+/.test(path) && !thinCollections.has(path); },

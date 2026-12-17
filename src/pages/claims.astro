@@ -49,12 +49,11 @@ const filters = ['전체', ...CLAIM_VERDICTS];
       </section>
     ) : (
       <>
-        <div class="mt-6 flex flex-wrap gap-1.5" role="tablist" aria-label="판정 필터">
+        <div class="mt-6 flex flex-wrap gap-1.5" role="group" aria-label="판정 필터">
           {filters.map((filter, index) => (
             <button
               type="button"
-              role="tab"
-              aria-selected={index === 0 ? 'true' : 'false'}
+              aria-pressed={index === 0 ? 'true' : 'false'}
               data-claim-filter={filter}
               class:list={[
                 'rounded-[4px] border px-3 py-1.5 text-[13px] font-extrabold',
@@ -104,7 +103,7 @@ const filters = ['전체', ...CLAIM_VERDICTS];
       empty?.classList.toggle('hidden', visible > 0);
       buttons.forEach((other) => {
         const active = other === button;
-        other.setAttribute('aria-selected', String(active));
+        other.setAttribute('aria-pressed', String(active));
         other.classList.toggle('border-[#111827]', active);
         other.classList.toggle('bg-[#111827]', active);
         other.classList.toggle('text-white', active);

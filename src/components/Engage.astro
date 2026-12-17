@@ -20,8 +20,8 @@ const { kind, target, question, options } = Astro.props;
 <section class="gpu-reviews mt-8 border border-[#E2E5EA] bg-white p-4" data-target={target} aria-label="GPU 태그 한줄 최적화 리뷰">
   <h3 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">GPU 태그 한줄 최적화 리뷰</h3>
   <form data-gpu-form class="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-    <select name="gpu" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><option>{g}</option>)}</select>
-    <select name="state" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['쾌적','보통','프레임 드랍'].map(s=><option>{s}</option>)}</select>
+    <select name="gpu" aria-label="GPU 종류" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><option>{g}</option>)}</select>
+    <select name="state" aria-label="플레이 상태" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['쾌적','보통','프레임 드랍'].map(s=><option>{s}</option>)}</select>
     <input name="text" maxlength="100" required aria-label="GPU 한줄평" placeholder="100자 이내 한줄평" class="col-span-2 h-9 border border-[#E2E5EA] bg-white px-2 text-sm md:col-span-1" />
     <button class="h-9 bg-[#111827] text-sm font-bold text-white hover:bg-[#FF5500]">등록</button>
   </form>
