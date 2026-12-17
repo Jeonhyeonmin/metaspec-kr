@@ -4,7 +4,7 @@ import DataBlockCopy from './DataBlockCopy.astro';
 interface Props { a: GameProfile; b: GameProfile; slug?: string }
 const { a, b, slug } = Astro.props;
 const tier = (s: number) => s <= 45 ? '보급형' : s <= 65 ? '중급형' : s <= 85 ? '상급형' : '하이엔드';
-const fmt = (v: number | null, unit: string) => v == null ? '정보 없음' : `${v.toLocaleString('ko-KR')}${unit}`;
+const fmt = (v: number | null, unit: string) => v == null ? null : `${v.toLocaleString('ko-KR')}${unit}`;
 const win = (x: number | null, y: number | null, lower = false) => x == null || y == null || x === y ? null : (lower ? x < y : x > y) ? 'a' : 'b';
 const rows = [
   { label: '스팀 긍정률', av: fmt(a.positiveRate, '%'), bv: fmt(b.positiveRate, '%'), win: win(a.positiveRate, b.positiveRate) },
@@ -13,14 +13,17 @@ const rows = [
   { label: '시간당 플레이 비용', av: fmt(a.costPerHour, '원/시간'), bv: fmt(b.costPerHour, '원/시간'), win: win(a.costPerHour, b.costPerHour, true) },
   { label: '권장 사양 등급', av: `${tier(a.recScore)} (${a.recScore}점)`, bv: `${tier(b.recScore)} (${b.recScore}점)`, win: win(a.recScore, b.recScore, true) },
 ];
+const visibleRows = rows.filter((r) => r.av != null || r.bv != null);
 ---
-<section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="핵심 지표 나란히 보기">
-  <div class="flex items-center justify-between gap-2 border-b-2 border-[#111827] px-4 py-3"><h2 class="text-base font-extrabold text-[#111827]">핵심 지표 나란히 보기</h2><DataBlockCopy title={`${a.name} 대 ${b.name} 핵심 지표`} slug={slug} lines={rows.map((r) => `${r.label}: ${a.name} ${r.av} / ${b.name} ${r.bv}`)} /></div>
-  {rows.map((r) => (
-    <div class="grid grid-cols-3 items-center border-b border-[#E2E5EA] last:border-b-0">
-      <div class={`p-3 font-bold tabular-nums ${r.win === 'a' ? 'text-[#FF5500]' : 'text-[#111827]'}`}>{r.av}</div>
-      <div class="p-3 text-center text-[13px] font-bold text-[#6B7280]">{r.label}</div>
-      <div class={`p-3 text-right font-bold tabular-nums ${r.win === 'b' ? 'text-[#FF5500]' : 'text-[#111827]'}`}>{r.bv}</div>
+<section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="핵심 지표 비교">
+  <div class="flex items-center justify-between gap-2 border-b-2 border-[#111827] px-4 py-3"><h2 class="text-base font-extrabold text-[#111827]">핵심 지표 비교</h2><DataBlockCopy title={`${a.name} 대 ${b.name} 핵심 지표`} slug={slug} lines={visibleRows.map((r) => `${r.label}: ${a.name} ${r.av ?? '미집계'} / ${b.name} ${r.bv ?? '미집계'}`)} /></div>
+  {visibleRows.map((r) => (
+    <div class="border-b border-[#E2E5EA] px-4 py-3 last:border-b-0 md:grid md:grid-cols-[1fr_150px_1fr] md:items-center md:gap-3">
+      <p class="text-[12px] font-bold text-[#6B7280] md:order-2 md:text-center md:text-[13px]">{r.label}</p>
+      <div class="mt-1 grid grid-cols-2 gap-3 md:contents">
+        <div class={`break-keep font-bold tabular-nums md:order-1 ${r.av == null ? 'text-[#9CA3AF]' : r.win === 'a' ? 'text-[#C2410C]' : 'text-[#111827]'}`}>{r.av ?? '—'}</div>
+        <div class={`break-keep text-right font-bold tabular-nums md:order-3 ${r.bv == null ? 'text-[#9CA3AF]' : r.win === 'b' ? 'text-[#C2410C]' : 'text-[#111827]'}`}>{r.bv ?? '—'}</div>
+      </div>
     </div>
   ))}
 </section>

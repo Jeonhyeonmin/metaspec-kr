@@ -8,12 +8,12 @@ const feeds = [
 ];
 const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 검증'];
 ---
-<div id="discord-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label="디스코드 봇 · 맞춤 RSS 구독">
+<div id="discord-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label="RSS 및 디스코드 알림">
   <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[4px] border border-[#E2E5EA] bg-white p-5">
     <div class="flex items-start justify-between gap-3">
       <div>
-        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[#111827]">디스코드 봇 · 맞춤 RSS 구독</h2>
-        <p class="mt-1 text-sm leading-relaxed text-[#374151]">새 기사가 나오면 디스코드 채널로 바로 받아보세요.</p>
+        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[#111827]">RSS 및 디스코드 알림</h2>
+        <p class="mt-1 text-sm leading-relaxed text-[#374151]">새 기사가 올라오면 RSS 리더나 디스코드 채널로 바로 받아볼 수 있습니다.</p>
       </div>
       <button type="button" data-discord-close aria-label="닫기" class="border border-[#E2E5EA] px-2.5 py-1 text-sm font-bold text-[#111827] hover:border-[#FF5500] hover:text-[#FF5500]">✕</button>
     </div>
@@ -24,15 +24,15 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드', '�
         <legend class="text-sm font-bold text-[#111827]">받을 카테고리</legend>
         <div class="mt-1.5 flex flex-wrap gap-1.5">
           {categories.map((c, i) => (
-            <label class="flex cursor-pointer items-center gap-1.5 border border-[#E2E5EA] px-2.5 py-1.5 text-sm font-semibold text-[#374151] has-[:checked]:border-[#FF5500] has-[:checked]:text-[#FF5500]">
-              <input type="checkbox" name="discord-category" value={c} checked={i === 0} class="accent-[#FF5500]" />{c}
+            <label class="flex cursor-pointer items-center gap-1.5 border border-[#E2E5EA] px-2.5 py-1.5 text-sm font-semibold text-[#374151] has-[:checked]:border-[#16191E] has-[:checked]:bg-[#16191E] has-[:checked]:text-white">
+              <input type="checkbox" name="discord-category" value={c} checked={i === 0} class="accent-[#16191E]" />{c}
             </label>
           ))}
         </div>
       </fieldset>
       <div class="mt-4 flex gap-2">
-        <button type="submit" class="flex-1 bg-[#FF5500] px-3 py-2.5 text-sm font-extrabold text-white">웹훅 등록</button>
-        <button type="button" id="discord-unsubscribe" class="border border-[#E2E5EA] px-3 py-2.5 text-sm font-bold text-[#374151]">해지</button>
+        <button type="submit" class="flex-1 rounded-[4px] bg-[#16191E] px-3 py-2.5 text-sm font-bold text-white">알림 등록</button>
+        <button type="button" id="discord-unsubscribe" class="rounded-[4px] border border-[#E2E5EA] bg-white px-3 py-2.5 text-sm font-bold text-[#374151]">해제</button>
       </div>
       <p id="discord-msg" class="mt-2 min-h-5 text-sm text-[#374151]" role="status"></p>
     </form>
@@ -42,7 +42,7 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드', '�
         {feeds.map((f) => (
           <li class="flex items-center justify-between gap-2 py-2">
             <span class="min-w-0"><span class="block text-sm font-bold text-[#111827]">{f.label}</span><span class="block truncate text-xs tabular-nums text-[#6B7280]">{f.url}</span></span>
-            <button type="button" data-copy-rss={f.url} class="shrink-0 border border-[#E2E5EA] px-2.5 py-1.5 text-xs font-bold text-[#111827] hover:border-[#FF5500] hover:text-[#FF5500]">복사</button>
+            <button type="button" data-copy-rss={f.url} class="shrink-0 border border-[#E2E5EA] px-2.5 py-1.5 text-xs font-bold text-[#111827] hover:border-[#111827]">복사</button>
           </li>
         ))}
       </ul>
@@ -80,12 +80,12 @@ const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드', '�
     } catch (err: any) { if (msg) msg.textContent = err.message || '등록에 실패했습니다.'; }
   });
   document.querySelector('#discord-unsubscribe')?.addEventListener('click', async () => {
-    if (!webhookValue()) { if (msg) msg.textContent = '해지할 웹훅 URL을 입력하세요.'; return; }
+    if (!webhookValue()) { if (msg) msg.textContent = '해제할 웹훅 URL을 입력하세요.'; return; }
     try {
       const res = await fetch('/api/webhooks', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ webhookUrl: webhookValue() }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || '해지에 실패했습니다.');
-      if (msg) msg.textContent = '구독을 해지했습니다.';
+      if (msg) msg.textContent = '알림을 해제했습니다.';
     } catch (err: any) { if (msg) msg.textContent = err.message || '해지에 실패했습니다.'; }
   });
 </script>

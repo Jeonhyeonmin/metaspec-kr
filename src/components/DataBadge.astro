@@ -5,8 +5,8 @@ const score = data.specScore?.match(/(\d+(?:\.\d+)?)%/)?.[1];
 const rumor = data.category === '유출 검증' || data.evidence_level || data.verification_status;
 const rumorLabel = data.verification_status === 'confirmed' ? '공식 확정' : data.verification_status === 'debunked' ? '루머 판명' : data.evidence_level === 'evidence' ? '물증 확보' : data.evidence_level === 'low' ? '신빙성 낮음' : '검증 중';
 const spec = /사양|벤치마크|최적화|프레임/.test(`${data.title} ${data.tags?.join(' ')}`);
-const label = data.category === '게임 리뷰' && score ? `리뷰 · ${score}%`
-  : rumor ? `유출 검증 · ${rumorLabel}`
+const label = data.category === '게임 리뷰' && score ? `리뷰 / ${score}%`
+  : rumor ? `유출 검증 / ${rumorLabel}`
   : spec ? '사양 분석'
   : data.category === '트렌드' ? '트렌드'
   : data.category === '게임 리뷰' ? '게임 리뷰' : '게임 소식';

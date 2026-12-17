@@ -15,11 +15,11 @@ const formatDate = (date: Date) =>
   noindex
 >
   <article class="article-shell">
-    <span class="badge">404 · 페이지를 찾을 수 없어요</span>
+    <span class="badge">404 / 페이지를 찾을 수 없어요</span>
     <h1>찾으시는 페이지가 없어요</h1>
     <p class="article-description">
       주소가 바뀌었거나, 삭제된 기사일 수 있어요. 기사 주소는 <code>/posts/슬러그/</code> 형식이고,
-      예전 숫자·해시 주소로 들어오셨다면 새 주소로 자동으로 연결해 드려요. 그래도 이 화면이 보인다면
+      예전 숫자/해시 주소로 들어오셨다면 새 주소로 자동으로 연결해 드려요. 그래도 이 화면이 보인다면
       없는 주소일 가능성이 큽니다. 아래 최신 기사나 검색에서 찾아보세요.
     </p>
 
@@ -31,7 +31,7 @@ const formatDate = (date: Date) =>
             <li>
               <a href={`/posts/${post.id}/`}>{post.data.title}</a>
               <span class="font-mono text-xs font-bold text-[var(--text-secondary)]">
-                {' '}· {post.data.category} · {formatDate(post.data.pubDate)}
+                {' '}/ {post.data.category} / {formatDate(post.data.pubDate)}
               </span>
             </li>
           ))}
@@ -61,7 +61,7 @@ const formatDate = (date: Date) =>
       class="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--border-hairline)] pt-6 font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)]"
       aria-label="사이트 안내"
     >
-      <a class="hover:text-[var(--accent-primary)]" href="/">홈 · 최신 기사 전체</a>
+      <a class="hover:text-[var(--accent-primary)]" href="/">홈 / 최신 기사 전체</a>
       <a class="hover:text-[var(--accent-primary)]" href="/genre/">장르 허브</a>
       <a class="hover:text-[var(--accent-primary)]" href="/rumors/">유출 검증</a>
       <a class="hover:text-[var(--accent-primary)]" href="/contact/">기사 오류 신고</a>

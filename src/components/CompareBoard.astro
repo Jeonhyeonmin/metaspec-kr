@@ -3,31 +3,33 @@ import type { GameProfile } from '../utils/gameCatalog';
 import MetricComparisonStrip from './MetricComparisonStrip.astro';
 interface Props { a: GameProfile; b: GameProfile }
 const { a, b } = Astro.props;
-const aiLabel = (v: string | null) => v === 'none' ? 'AI 미사용 / 자체 제작' : v === 'partial' ? '부분 AI 활용' : v === 'heavy' ? '주의: AI 에셋 다수 사용' : '미표기';
-type Row = { label: string; av: string; bv: string; win: 'a' | 'b' | null };
-const num = (v: number | null, suffix = '') => v == null ? '자료 없음' : `${v.toLocaleString('ko-KR')}${suffix}`;
+const aiLabel = (v: string | null) => v === 'none' ? 'AI 미사용' : v === 'partial' ? '부분 AI 활용' : v === 'heavy' ? 'AI 생성물 다수 사용' : null;
+type Row = { label: string; av: string | null; bv: string | null; win: 'a' | 'b' | null };
+const num = (v: number | null, suffix = '') => v == null ? null : `${v.toLocaleString('ko-KR')}${suffix}`;
 const better = (x: number | null, y: number | null, lower = false): 'a'|'b'|null => x == null || y == null || x === y ? null : (lower ? x < y : x > y) ? 'a' : 'b';
-const rows: Row[] = [
+const rows: Row[] = ([
   { label: '스팀 유저 긍정률', av: num(a.positiveRate, '%'), bv: num(b.positiveRate, '%'), win: better(a.positiveRate, b.positiveRate) },
-  { label: '평론가 점수 / 민심 격차', av: a.criticScore == null ? '자료 없음' : `${a.criticScore}점 (${a.gap == null ? '격차 자료 없음' : `${a.gap > 0 ? '+' : ''}${a.gap}%p`})`, bv: b.criticScore == null ? '자료 없음' : `${b.criticScore}점 (${b.gap == null ? '격차 자료 없음' : `${b.gap > 0 ? '+' : ''}${b.gap}%p`})`, win: better(a.criticScore, b.criticScore) },
-  { label: '평균 플레이타임 / 시간당 비용', av: a.avgPlaytimeHours == null ? '자료 없음' : `${a.avgPlaytimeHours}시간 / ${num(a.costPerHour, '원')}`, bv: b.avgPlaytimeHours == null ? '자료 없음' : `${b.avgPlaytimeHours}시간 / ${num(b.costPerHour, '원')}`, win: better(a.costPerHour, b.costPerHour, true) },
-  { label: 'PC 권장 사양 점수 / VRAM', av: `${a.recScore}점 / ${a.vram}GB`, bv: `${b.recScore}점 / ${b.vram}GB`, win: better(a.recScore, b.recScore, true) },
-  { label: '한국어 지원', av: a.koreanSupport ?? '자료 없음', bv: b.koreanSupport ?? '자료 없음', win: null },
-  { label: '스팀덱 호환', av: a.steamDeck ?? '자료 없음', bv: b.steamDeck ?? '자료 없음', win: null },
+  { label: '평론가 점수', av: a.criticScore == null ? null : `${a.criticScore}점${a.gap == null ? '' : ` (민심 격차 ${a.gap > 0 ? '+' : ''}${a.gap}%p)`}`, bv: b.criticScore == null ? null : `${b.criticScore}점${b.gap == null ? '' : ` (민심 격차 ${b.gap > 0 ? '+' : ''}${b.gap}%p)`}`, win: better(a.criticScore, b.criticScore) },
+  { label: '평균 플레이타임', av: num(a.avgPlaytimeHours, '시간'), bv: num(b.avgPlaytimeHours, '시간'), win: better(a.avgPlaytimeHours, b.avgPlaytimeHours) },
+  { label: '시간당 플레이 비용', av: num(a.costPerHour, '원'), bv: num(b.costPerHour, '원'), win: better(a.costPerHour, b.costPerHour, true) },
+  { label: 'PC 권장 사양', av: `${a.recScore}점, VRAM ${a.vram}GB`, bv: `${b.recScore}점, VRAM ${b.vram}GB`, win: better(a.recScore, b.recScore, true) },
+  { label: '한국어 지원', av: a.koreanSupport, bv: b.koreanSupport, win: null },
+  { label: '스팀덱 호환', av: a.steamDeck, bv: b.steamDeck, win: null },
   { label: 'AI 활용 여부', av: aiLabel(a.aiDisclosure), bv: aiLabel(b.aiDisclosure), win: a.aiDisclosure === 'none' && b.aiDisclosure !== 'none' ? 'a' : b.aiDisclosure === 'none' && a.aiDisclosure !== 'none' ? 'b' : null },
-];
+] as Row[]).filter((r) => r.av != null || r.bv != null);
 ---
-<section class="border border-[#E2E5EA] bg-white rounded-[4px]" aria-label="게임 1:1 비교 스코어보드">
-  <div class="grid grid-cols-3 border-b-2 border-[#111827]">
-    <div class="p-4 text-lg font-extrabold text-[#111827]">{a.name}</div>
-    <div class="p-4 text-center text-sm font-extrabold text-[#FF5500]">VS</div>
-    <div class="p-4 text-right text-lg font-extrabold text-[#111827]">{b.name}</div>
+<section class="rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="게임 비교 결과">
+  <div class="grid grid-cols-2 gap-3 border-b-2 border-[#111827] px-4 py-3">
+    <div class="min-w-0"><p class="text-[11px] font-bold text-[#6B7280]">게임 A</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">{a.name}</p></div>
+    <div class="min-w-0 text-right"><p class="text-[11px] font-bold text-[#6B7280]">게임 B</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">{b.name}</p></div>
   </div>
   {rows.map((r) => (
-    <div class="grid grid-cols-3 items-center border-b border-[#E2E5EA] last:border-b-0">
-      <div class="p-3.5 font-bold tabular-nums text-[#111827]">{r.av}{r.win === 'a' && <span class="ml-2 bg-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold text-white">우위</span>}</div>
-      <div class="p-3.5 text-center text-[13px] font-bold text-[#6B7280]">{r.label}</div>
-      <div class="p-3.5 text-right font-bold tabular-nums text-[#111827]">{r.win === 'b' && <span class="mr-2 bg-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold text-white">우위</span>}{r.bv}</div>
+    <div class="border-b border-[#E2E5EA] px-4 py-3 last:border-b-0 md:grid md:grid-cols-[1fr_150px_1fr] md:items-center md:gap-3">
+      <p class="text-[12px] font-bold text-[#6B7280] md:order-2 md:text-center md:text-[13px]">{r.label}</p>
+      <div class="mt-1 grid grid-cols-2 gap-3 md:contents">
+        <div class={`break-keep font-bold tabular-nums md:order-1 ${r.av == null ? 'text-[#9CA3AF]' : 'text-[#111827]'}`}>{r.av ?? '—'}{r.win === 'a' && <span class="ml-1.5 rounded-[4px] bg-[#16191E] px-1.5 py-0.5 align-middle text-[11px] font-bold text-white">우위</span>}</div>
+        <div class={`break-keep text-right font-bold tabular-nums md:order-3 ${r.bv == null ? 'text-[#9CA3AF]' : 'text-[#111827]'}`}>{r.bv ?? '—'}{r.win === 'b' && <span class="ml-1.5 rounded-[4px] bg-[#16191E] px-1.5 py-0.5 align-middle text-[11px] font-bold text-white">우위</span>}</div>
+      </div>
     </div>
   ))}
 </section>

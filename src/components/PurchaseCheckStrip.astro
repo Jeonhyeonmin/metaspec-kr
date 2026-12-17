@@ -3,8 +3,8 @@ interface Props { koreanSupport?: string; drm?: string; steamDeck?: string; game
 const p = Astro.props;
 const items = [
   { label: '한국어 지원', value: p.koreanSupport },
-  { label: 'DRM · 안티치트', value: p.drm },
-  { label: '스팀덱 · UMPC', value: p.steamDeck },
+  { label: 'DRM / 안티치트', value: p.drm },
+  { label: '스팀덱 / UMPC', value: p.steamDeck },
   { label: '컨트롤러', value: p.gamepad },
 ].filter((i) => i.value);
 ---

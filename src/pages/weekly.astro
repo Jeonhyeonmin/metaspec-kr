@@ -40,13 +40,13 @@ const h2 = 'border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[
 const card = 'rounded-[4px] border border-[#E2E5EA] bg-white p-5';
 ---
 <BaseLayout
-  title="주간 핵심 데이터 브리핑 | 메타스펙"
+  title="주간 요약 | 메타스펙"
   description="최근 일주일 메타스펙 기사와 스팀 데이터에서 핵심 수치, 평가 변화, 할인, 무료 배포, 출시 일정과 유출 검증 판정을 한 페이지로 정리합니다."
   canonicalPath="/weekly/"
 >
   <div class="py-10 sm:py-14">
-    <p class="text-[11px] font-extrabold tracking-[0.08em] text-[#FF5500]">주간 데이터 브리핑</p>
-    <h1 class="mt-2 text-3xl font-extrabold leading-[1.16] tracking-[-0.025em] break-keep text-[#111827] sm:text-4xl">이번 주 핵심 데이터 브리핑</h1>
+    <p class="text-[11px] font-semibold tracking-wide text-[#6B7280]">데이터</p>
+    <h1 class="mt-2 text-3xl font-extrabold leading-[1.16] tracking-[-0.025em] break-keep text-[#111827] sm:text-4xl">주간 요약</h1>
     <p class="mt-3 max-w-[680px] text-[15px] leading-[1.7] text-[#374151]">
       {period} 발행 기사 {briefPosts.length}건{updatedAt ? `과 ${updatedAt} 기준 스팀 수집 데이터` : ''}에서 판단에 필요한 수치만 추렸습니다.
     </p>
@@ -125,7 +125,7 @@ const card = 'rounded-[4px] border border-[#E2E5EA] bg-white p-5';
               ))}
             </ul>
           ) : <p class="mt-3 text-sm text-[#6B7280]">등록된 예정 일정이 없습니다.</p>}
-          <a href="/calendar/" class="mt-3 inline-block text-sm font-bold text-[#111827] underline decoration-[#FF5500] decoration-2 underline-offset-4">출시 캘린더 전체 보기</a>
+          <a href="/calendar/" class="mt-3 inline-block text-sm font-bold text-[#111827] underline decoration-[#FF5500] decoration-2 underline-offset-4">출시 일정 전체 보기</a>
         </section>
 
         <section class={card} aria-label="유출 검증 판정 요약">

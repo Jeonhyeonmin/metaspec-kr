@@ -2,10 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedPosts, type Post } from '../../utils/posts';
 const THEMES: Record<string, { title: string; desc: string; filter: (p: Post) => boolean; sort?: (a: Post, b: Post) => number }> = {
-  'steam-deck': { title: '스팀덱 / UMPC 검증작 모음', desc: '스팀덱 완벽 호환(Verified)으로 확인된 게임을 스팀 긍정률과 PC 사양 기준으로 모아 비교할 수 있는 메타스펙 기획전입니다.', filter: (p) => /완벽|Verified/i.test(p.data.steamDeck ?? '') },
-  'high-value': { title: '시간당 500원 이하 극가성비 타이틀', desc: '한국 가격을 평균 플레이타임으로 나눈 시간당 비용이 500원 이하인 극가성비 게임을 수치 순으로 정리한 메타스펙 기획전입니다.', filter: (p) => !!(p.data.priceKrw && p.data.avgPlaytimeHours && p.data.priceKrw / p.data.avgPlaytimeHours <= 500), sort: (a, b) => (a.data.priceKrw! / a.data.avgPlaytimeHours!) - (b.data.priceKrw! / b.data.avgPlaytimeHours!) },
-  'no-ai': { title: 'AI 에셋 0% 자체 제작 신작', desc: '생성형 AI 에셋을 사용하지 않았다고 공시된 자체 제작 게임을 스팀 평가와 함께 모아본 메타스펙 기획전입니다.', filter: (p) => p.data.aiDisclosure === 'none' },
-  'pc-optimized': { title: 'PC 이식 완성도 우수작', desc: 'PC 이식 성적표에서 좋은 평가를 받고 스팀 긍정률 85% 이상을 기록한 게임의 리뷰와 사양 분석을 모은 메타스펙 기획전입니다.', filter: (p) => !!p.data.pcPortScorecard && (p.data.steamPositiveRate ?? 0) >= 85 },
+  'steam-deck': { title: '스팀덱 / UMPC 지원작', desc: '스팀덱 완벽 호환으로 확인된 게임을 스팀 긍정률과 PC 사양 기준으로 모았습니다.', filter: (p) => /완벽|Verified/i.test(p.data.steamDeck ?? '') },
+  'high-value': { title: '시간당 500원 이하', desc: '한국 가격을 평균 플레이타임으로 나눈 시간당 비용이 500원 이하인 게임을 비용이 낮은 순으로 정리했습니다.', filter: (p) => !!(p.data.priceKrw && p.data.avgPlaytimeHours && p.data.priceKrw / p.data.avgPlaytimeHours <= 500), sort: (a, b) => (a.data.priceKrw! / a.data.avgPlaytimeHours!) - (b.data.priceKrw! / b.data.avgPlaytimeHours!) },
+  'no-ai': { title: 'AI 미사용 신작', desc: '생성형 AI를 사용하지 않았다고 공시된 게임을 스팀 평가와 함께 모았습니다.', filter: (p) => p.data.aiDisclosure === 'none' },
+  'pc-optimized': { title: 'PC 최적화 우수작', desc: 'PC 최적화 평가가 좋고 스팀 긍정률 85% 이상을 기록한 게임의 리뷰와 사양 분석을 모았습니다.', filter: (p) => !!p.data.pcPortScorecard && (p.data.steamPositiveRate ?? 0) >= 85 },
 };
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -25,7 +25,7 @@ const cost = (p: Post) => p.data.priceKrw && p.data.avgPlaytimeHours ? `시간�
       <ul class="mt-6 divide-y divide-[#E2E5EA] border border-[#E2E5EA] bg-white">
         {posts.map((p) => (
           <li><a href={`/posts/${p.id}/`} class="block px-4 py-3.5 hover:bg-[#F2F4F7]">
-            <span class="text-[11px] font-extrabold text-[#FF5500]">{p.data.category}</span>
+            <span class="text-[11px] font-bold text-[#6B7280]">{p.data.category}</span>
             <span class="mt-0.5 block font-bold text-[#111827]">{p.data.title}</span>
             <span class="mt-0.5 block text-[13px] tabular-nums text-[#6B7280]">{[p.data.steamDeck, cost(p), p.data.steamPositiveRate ? `스팀 긍정 ${p.data.steamPositiveRate}%` : null].filter(Boolean).join(', ')}</span>
           </a></li>

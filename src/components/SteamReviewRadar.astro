@@ -24,12 +24,12 @@ const show = Boolean(appId || fallback);
           <div class="h-full bg-[#222222]" data-radar-over style={`width:${fallback?.negativeOver50h ?? 0}%`}></div>
         </div>
         <p class="mt-1.5 flex flex-wrap gap-x-4 text-xs text-[#374151]">
-          <span>2시간 미만(실행·서버·최적화) <strong class="tabular-nums text-[#111827]" data-radar-under-label>{fallback?.negativeUnder2h != null ? `${fallback.negativeUnder2h}%` : '-'}</strong></span>
-          <span>50시간 이상(엔드게임·운영·밸런스) <strong class="tabular-nums text-[#111827]" data-radar-over-label>{fallback?.negativeOver50h != null ? `${fallback.negativeOver50h}%` : '-'}</strong></span>
+          <span>2시간 미만(실행/서버/최적화) <strong class="tabular-nums text-[#111827]" data-radar-under-label>{fallback?.negativeUnder2h != null ? `${fallback.negativeUnder2h}%` : '-'}</strong></span>
+          <span>50시간 이상(엔드게임/운영/밸런스) <strong class="tabular-nums text-[#111827]" data-radar-over-label>{fallback?.negativeOver50h != null ? `${fallback.negativeOver50h}%` : '-'}</strong></span>
         </p>
       </div>
     </div>
-    <p class="mt-3 text-xs text-[#6B7280]" data-radar-note>스팀 공개 리뷰 표본 기준 · 6시간 캐시</p>
+    <p class="mt-3 text-xs text-[#6B7280]" data-radar-note>스팀 공개 리뷰 표본 기준 / 6시간 캐시</p>
   </section>
   <script>
     document.querySelectorAll<HTMLElement>('[data-steam-radar]').forEach(async (root) => {
@@ -44,8 +44,8 @@ const show = Boolean(appId || fallback);
         if (d.negativeOver50h != null) { bar('[data-radar-over]', d.negativeOver50h); set('[data-radar-over-label]', `${d.negativeOver50h}%`); }
         const gap = d.recentPositive != null ? d.overallPositive - d.recentPositive : 0;
         const alert = root.querySelector<HTMLElement>('[data-radar-alert]');
-        if (alert && gap >= 15) { alert.textContent = `⚠ 최근 패치·최적화 이슈 경보 (-${gap}%p)`; alert.classList.remove('hidden'); }
-        if (d.totalReviews) set('[data-radar-note]', `스팀 공개 리뷰 ${Number(d.totalReviews).toLocaleString('ko-KR')}건 기준 · 6시간 캐시`);
+        if (alert && gap >= 15) { alert.textContent = `⚠ 최근 패치/최적화 이슈 경보 (-${gap}%p)`; alert.classList.remove('hidden'); }
+        if (d.totalReviews) set('[data-radar-note]', `스팀 공개 리뷰 ${Number(d.totalReviews).toLocaleString('ko-KR')}건 기준 / 6시간 캐시`);
       };
       try { render(JSON.parse(root.dataset.fallback || '{}')); } catch {}
       if (!appid) return;
