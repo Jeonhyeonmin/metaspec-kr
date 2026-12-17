@@ -14,6 +14,8 @@ const posts = defineCollection({
     status: z.enum(['pending_review', 'published']).default('published'),
     gameTitle: z.string(),
     game: z.string().optional(),
+    engine: z.string().optional(),
+    developer: z.string().optional(),
     metrics: z.array(z.object({ label: z.string(), value: z.string() })).max(4).optional(),
     specScore: z.string().optional(),
     tags: z.array(z.string()),

@@ -1,0 +1,47 @@
+---
+interface Props { slug: string; title: string; category: string }
+const { slug, title, category } = Astro.props;
+---
+<div id="resume-reading" class="mt-4 hidden items-center justify-between gap-3 rounded-[4px] border border-[#E2E5EA] bg-white px-4 py-3" role="status">
+  <p class="text-sm text-[#374151]">이전에 <strong class="tabular-nums text-[#111827]" data-resume-progress></strong>까지 읽었습니다.</p>
+  <button type="button" data-resume-btn class="shrink-0 rounded-[4px] bg-[#16191E] px-3 py-2 text-[13px] font-extrabold text-white hover:text-[#FF5500]">이전 읽기 위치로 이동</button>
+</div>
+<script define:vars={{ slug, title, category }}>
+  (() => {
+    const KEY = 'metaspec-recent-reads';
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(KEY) ?? '[]'); if (!Array.isArray(list)) list = []; } catch { list = []; }
+    const prior = list.find((x) => x && x.slug === slug);
+    const priorProgress = Number(prior?.progress) || 0;
+
+    const save = (progress) => {
+      const entry = { slug, title, category, visitedAt: new Date().toISOString(), progress: Math.max(0, Math.min(100, Math.round(progress))) };
+      list = [entry, ...list.filter((x) => x && x.slug !== slug)].slice(0, 6);
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {}
+    };
+    const progressNow = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      return max > 0 ? (scrollY / max) * 100 : 0;
+    };
+    save(Math.max(priorProgress, progressNow()));
+
+    if (priorProgress >= 15 && priorProgress < 95) {
+      const box = document.querySelector('#resume-reading');
+      box?.querySelector('[data-resume-progress]')?.replaceChildren(`${priorProgress}%`);
+      box?.classList.remove('hidden');
+      box?.classList.add('flex');
+      box?.querySelector('[data-resume-btn]')?.addEventListener('click', () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        scrollTo({ top: (max * priorProgress) / 100, behavior: 'smooth' });
+      });
+    }
+
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      setTimeout(() => { ticking = false; save(Math.max(progressNow(), Number(list.find((x) => x.slug === slug)?.progress) || 0)); }, 400);
+    }, { passive: true });
+    addEventListener('pagehide', () => save(Math.max(progressNow(), Number(list.find((x) => x.slug === slug)?.progress) || 0)));
+  })();
+</script>

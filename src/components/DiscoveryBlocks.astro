@@ -1,0 +1,32 @@
+---
+import type { DiscoveryItem } from '../utils/recommendations';
+interface Props { next: DiscoveryItem[]; cluster: DiscoveryItem[] }
+const { next, cluster } = Astro.props;
+const sections = [
+  { title: '다음에 읽을 분석', desc: '지금 읽은 글의 흐름을 이어가는 다음 단계 기사입니다.', items: next },
+  { title: '비슷한 기술 / 플레이 결의 분석', desc: '같은 엔진, 개발사 또는 장르를 공유하는 다른 게임의 분석입니다.', items: cluster },
+].filter((s) => s.items.length > 0);
+---
+{sections.map((section) => (
+  <section class="mt-10 rounded-[4px] border border-[#E2E5EA] bg-white p-5" aria-label={section.title}>
+    <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">{section.title}</h2>
+    <p class="mt-1 text-[13px] leading-[1.55] text-[#6B7280]">{section.desc}</p>
+    <ul class="mt-2 divide-y divide-[#E2E5EA]">
+      {section.items.map(({ post, reason, metric }) => (
+        <li>
+          <a href={`/posts/${post.id}/`} class="group flex items-start gap-3 py-3.5">
+            <span class="mt-0.5 shrink-0 rounded-[4px] border border-[#E2E5EA] bg-[#F2F4F7] px-2 py-1 text-[11px] font-extrabold text-[#374151]">{post.data.category}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[15px] font-extrabold leading-snug tracking-[-0.02em] text-[#111827] group-hover:text-[#FF5500]">{post.data.title}</span>
+              <span class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs text-[#6B7280]">
+                <span class="font-bold text-[#FF5500]">{reason}</span>
+                {metric && <span class="font-bold tabular-nums text-[#374151]">{metric}</span>}
+              </span>
+            </span>
+            <span aria-hidden="true" class="shrink-0 font-extrabold text-[#FF5500]">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}

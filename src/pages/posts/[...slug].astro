@@ -34,6 +34,9 @@ import PricePositionGauge from '../../components/PricePositionGauge.astro';
 import LibrarySyncBanner from '../../components/LibrarySyncBanner.astro';
 import WatchlistToggle from '../../components/WatchlistToggle.astro';
 import ClashResultBox from '../../components/ClashResultBox.astro';
+import DiscoveryBlocks from '../../components/DiscoveryBlocks.astro';
+import ReadingHistory from '../../components/ReadingHistory.astro';
+import { nextReads, clusterReads } from '../../utils/recommendations';
 import DataBlockCopy from '../../components/DataBlockCopy.astro';
 import { buildGameCatalog } from '../../utils/gameCatalog';
 import { categoryHref } from '../../utils/categories';
@@ -146,6 +149,9 @@ const relatedPosts = allPosts
  .slice(0, 3)
  .map(({ post: candidate }) => candidate);
 
+const nextItems = nextReads(post, allPosts);
+const clusterItems = clusterReads(post, allPosts, new Set(nextItems.map((x) => x.post.id)));
+const discoveryIds = new Set([...nextItems, ...clusterItems].map((x) => x.post.id));
 const gameCatalog = buildGameCatalog(allPosts);
 const relatedImage = (candidate: CollectionEntry<'posts'>) => postThumbnail(candidate);
 const sameGamePosts = hubNameForTimeline(post, allPosts);
@@ -229,6 +235,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </p>
 
  <p class="mb-7 mt-5 flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[11px] tracking-[-0.02em] sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span></p>
+ <ReadingHistory slug={post.id} title={post.data.title} category={post.data.category} />
 
  
 
@@ -385,6 +392,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <ShareBar title={post.data.title} url={canonicalUrl} />
  {hubName && <RelatedGameTimeline gameName={cleanGameName(hubName)} items={sameGamePosts} />}
  <GameMentionPopover catalog={gameCatalog} currentSlug={hubName ? gameSlug(hubName) : ''} />
+ <DiscoveryBlocks next={nextItems} cluster={clusterItems} />
  <CommentsBoard slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
@@ -405,7 +413,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </aside>
  </div>
 
- {relatedPosts.length > 0 && (
+ {relatedPosts.filter((c) => !discoveryIds.has(c.id)).length > 0 && (
  <section class="border-t border-[var(--border-hairline)] pb-16 pt-10 " aria-label="연관 기사">
  <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-cobalt">
  연관 기사
@@ -414,7 +422,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  연관 기사
  </h2>
  <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
- {relatedPosts.map((candidate) => {
+ {relatedPosts.filter((c) => !discoveryIds.has(c.id)).map((candidate) => {
  const image = relatedImage(candidate);
  return (
  <article class="group border-t-2 border-[var(--text-primary)] pt-4">

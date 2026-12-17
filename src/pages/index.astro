@@ -13,6 +13,7 @@ import steamLive from '../data/steam-live.json';
 import ServerPulseWidget from '../components/ServerPulseWidget.astro';
 import SteamTrendWidget from '../components/SteamTrendWidget.astro';
 import CommunityClashWidget from '../components/CommunityClashWidget.astro';
+import RecentReadsStrip from '../components/RecentReadsStrip.astro';
 
 const posts = await getPublishedPosts(); // 최신순 보장
 const formatDate = (date: Date) =>
@@ -108,9 +109,9 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
     </section>
   )}
   </div>
+  <RecentReadsStrip />
 
-
-  <section class="grid grid-cols-1 rounded-[4px] border border-[#E2E5EA] bg-white p-5 md:grid-cols-12" aria-label="인기 분석과 에디터 기획">
+  <section class="mt-6 grid grid-cols-1 rounded-[4px] border border-[#E2E5EA] bg-white p-5 md:grid-cols-12" aria-label="인기 분석과 에디터 기획">
     <div class="md:col-span-5 md:border-r md:border-[#E2E5EA] md:pr-7">
       <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">많이 본 분석 TOP 5</h2>
       <ol class="mt-1 divide-y divide-[#E2E5EA]">
