@@ -1,4 +1,4 @@
-import { crossSourcesFor, mergedCrossSources, effectivePriority, ensureCandidateColumns, translateCandidates } from "./_candidate-i18n";
+import { crossSourcesFor, mergedCrossSources, effectivePriority, ensureCandidateColumns, localizeCandidateRows, translateCandidates } from "./_candidate-i18n";
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
 import { advanceDraftStage, initialDraftState } from "./_draft-system";
 import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, isRetryableDraftError, isStaleDraft } from "./_draft-state.js";
@@ -122,6 +122,8 @@ export async function onRequestGet(context: any) {
       c.single_source = c.cross_source_count <= 1;
     }
     candidates.sort((a: any, b: any) => b.effective_priority - a.effective_priority || String(b.discovered_at).localeCompare(String(a.discovered_at)));
+    /* 해외 통화 기준이 남은 기존 후보는 응답 전에 원화 기준으로 교정한다. */
+    await localizeCandidateRows(db, candidates);
     /* 목록 응답을 막지 않는다. 맨 위 미번역 1건만 백그라운드로 번역해
        다음 새로고침에 반영한다(동기 번역은 524 타임아웃 원인). */
     const pending = candidates.filter((c: any) => !c.title_ko).length;

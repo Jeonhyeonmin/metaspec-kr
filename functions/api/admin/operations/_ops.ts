@@ -218,7 +218,7 @@ export async function collectCandidates(db: any, actor: string, force = false) {
         if (crossItems.length >= 4) break;
       }
       const independentAngle = crossItems.length
-        ? "메타스펙 독립 분석: 같은 이슈를 다룬 출처 " + (crossItems.length + 1) + "곳(" + [best.source.name, ...crossItems.map((c) => c.source_name)].join(", ") + ")의 보도 차이를 대조하고, 교차 확인된 사실과 한쪽 주장만 있는 내용을 나눈 뒤 수치·일정·플랫폼 지표를 표로 검증해 한국 독자 판단으로 연결한다. 단일 매체 번역이 아니라 메타스펙이 직접 분석한 뉴스로 쓴다."
+        ? "메타스펙 독립 분석: 같은 이슈를 다룬 출처 " + (crossItems.length + 1) + "곳(" + [best.source.name, ...crossItems.map((c) => c.source_name)].join(", ") + ")의 보도 차이를 대조하고, 교차 확인된 사실과 한쪽 주장만 있는 내용을 나눈 뒤 수치·일정·플랫폼 지표를 표로 검증해 한국 독자 판단으로 연결한다. 단일 매체 번역이 아니라 메타스펙이 직접 분석한 뉴스로 쓴다. 해외 통화·가격 기준(10파운드 이하 등)은 한국 독자 기준 원화 구간으로 바꿔 쓰고, 한국 스토어 가격과 한국 적용 여부를 우선 확인한다."
         : null;
       let inserted: any;
       try {

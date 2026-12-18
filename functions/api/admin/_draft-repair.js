@@ -4,6 +4,8 @@
    채울 수 있는 것만 채운다. 없는 사실·수치는 만들지 않는다:
    표는 입력 metrics에 있는 수치로만, 이미지는 후보 URL로만,
    출처 링크는 제공된 source_urls로만 채운다. */
+import { localizeForeignCurrency } from "./_localize.js";
+
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 const MIN_IMAGES = { "게임 리뷰": 7, "게임 소식": 4, "트렌드": 4, "유출 검증": 4 };
 const MIN_HEADINGS = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2 };
@@ -117,7 +119,8 @@ function cleanForbidden(text) {
     .replace(/해\s*봤다/g, "확인됐다").replace(/  +/g, " ");
 }
 function fitTitle(title, ctx) {
-  let t = cleanForbidden(title).trim().replace(/\s+/g, " ");
+  /* 해외 통화 문턱(10파운드 이하 등)은 한국 독자 기준 원화로 바꾼다. */
+  let t = localizeForeignCurrency(cleanForbidden(title)).trim().replace(/\s+/g, " ");
   if (t.length > 48) {
     const cut = t.slice(0, 48);
     const boundary = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf(","));
@@ -129,7 +132,7 @@ function fitTitle(title, ctx) {
   return t;
 }
 function fitSummary(summary, body, title) {
-  let text = cleanForbidden(summary).replace(/\s+/g, " ").trim();
+  let text = localizeForeignCurrency(cleanForbidden(summary)).replace(/\s+/g, " ").trim();
   if (text.length < 110) {
     const first = String(body || "").split(/\n\s*\n/).map((x) => x.trim())
       .filter((x) => x.length >= 40 && !x.startsWith("#") && !x.startsWith("|") && !x.startsWith("!["))[0] || "";
@@ -349,8 +352,10 @@ export function repairDraftBasics(output, ctx = {}) {
   out.tags = [...new Set(tags)].slice(0, 6);
   if (out.seo) out.seo = { ...out.seo, tags: out.tags };
 
-  let body = cleanForbidden(String(out.body_markdown || "")
-    .replace(/<!--[\s\S]*?-->/g, "").trim());
+  /* 본문은 해외 통화 문턱 표현만 원화로 바꾸고, 표의 정확한 해외
+     가격 수치는 데이터로 남긴다. */
+  let body = localizeForeignCurrency(cleanForbidden(String(out.body_markdown || "")
+    .replace(/<!--[\s\S]*?-->/g, "").trim()), { thresholdsOnly: true });
   out.summary = fitSummary(out.summary || ctx.summary || out.subtitle || title, body, title);
   /* 소제목 기본기 */
   let headings = body.match(/^#{1,6}\s+.*$/gm) || [];

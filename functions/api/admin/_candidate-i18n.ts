@@ -3,6 +3,7 @@
    번역하고 왜 이슈인지·데이터로 볼 각도를 함께 만든다. 번역 결과는
    article_candidates에 저장해 기존 후보도 한 번만 번역된다. */
 import { titleSimilarity } from "./operations/_ops";
+import { hasForeignCurrency, localizeForeignCurrency } from "./_localize.js";
 
 const COLUMNS: Record<string, string> = {
   title_ko: "TEXT",
@@ -134,7 +135,24 @@ async function geminiJson(env: any, prompt: string): Promise<{ value: any; error
 
 /* 미번역 후보를 3건씩 나눠 번역해 저장한다. 한 번에 많이 넣으면 출력이
    잘려 JSON 파싱이 실패하므로 작은 배치가 핵심이다. */
+/* 이미 번역됐지만 해외 통화 기준이 남은 후보(예: 10파운드 이하)는
+   AI 재번역 없이 결정적으로 원화 기준으로 교정해 저장한다. */
+export async function localizeCandidateRows(db: any, rows: any[]): Promise<number> {
+  let changed = 0;
+  for (const row of rows) {
+    if (![row.title_ko, row.summary_ko, row.analysis_angle].some((v) => hasForeignCurrency(v))) continue;
+    row.title_ko = row.title_ko ? localizeForeignCurrency(row.title_ko) : row.title_ko;
+    row.summary_ko = row.summary_ko ? localizeForeignCurrency(row.summary_ko) : row.summary_ko;
+    row.analysis_angle = row.analysis_angle ? localizeForeignCurrency(row.analysis_angle) : row.analysis_angle;
+    await db.prepare("UPDATE article_candidates SET title_ko = ?, summary_ko = ?, analysis_angle = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+      .bind(row.title_ko || null, row.summary_ko || null, row.analysis_angle || null, row.id).run();
+    changed += 1;
+  }
+  return changed;
+}
+
 export async function translateCandidates(db: any, env: any, rows: any[], max = 1): Promise<{ attempted: number; translated: number; error: string | null }> {
+  await localizeCandidateRows(db, rows);
   const pending = rows.filter((r) => !r.title_ko && !hasHangul(r.title)).slice(0, max);
   const missingAngle = rows.filter((r) => r.title_ko && !r.analysis_angle).slice(0, Math.max(0, max - pending.length));
   const targets = [...pending, ...missingAngle];
@@ -163,6 +181,7 @@ async function translateBatch(db: any, env: any, targets: any[], strict = false)
     "너는 게임 데이터 분석 웹진 메타스펙의 편집자다. 아래 해외 기사 후보들을 한국어로 옮기고 분석 각도를 붙여라.",
     ...(strict ? ["중요: title_ko, summary_ko, analysis_angle은 반드시 한글 문장으로 써라. 영어로 답하면 실패로 처리된다. 게임명만 원어 표기를 유지하라."] : []),
     "규칙: title_ko는 원문 제목을 자연스러운 한국어로 번역하되 게임명·고유명사는 원어 표기를 유지한다. summary_ko는 요약을 2문장 이내 한국어로 옮긴다(요약이 없으면 제목에서 확인되는 사실만).",
+    "현지화: 해외 웹진의 통화·가격 기준을 그대로 옮기지 마라. '10파운드 이하', 'under $20' 같은 해외 문턱은 한국 독자 기준 원화 구간으로 바꿔 쓴다(예: 10파운드 이하 -> 2만 원 이하, 20달러 이하 -> 3만 원 이하). 가격 금액도 원화 약값으로 쓰고, 한국 스토어 가격이 원문에 있으면 그 값을 우선한다. 날짜·시간은 한국 시간 기준으로, 해외 지역 한정 혜택은 한국 적용 여부를 밝혀라.",
     "analysis_angle은 세 항목을 한 문자열로 쓴다: '왜 이슈인가: ... / 데이터로 볼 각도: 수치·표·지표로 검증할 수 있는 지점(없으면 어떤 데이터를 모아야 하는지) / 흥미 요소: 한국 독자가 궁금해할 지점'. 원문에 없는 사실을 지어내지 마라. 단일 출처 주장이라는 한계가 있으면 밝혀라.",
     'JSON 배열만 출력하라: [{"id":숫자,"title_ko":"...","summary_ko":"...","analysis_angle":"..."}]',
     JSON.stringify(input),
@@ -173,12 +192,13 @@ async function translateBatch(db: any, env: any, targets: any[], strict = false)
   for (const item of parsed) {
     const row = targets.find((r) => Number(r.id) === Number(item?.id));
     if (!row || !item.title_ko || !hasHangul(item.title_ko)) continue;
-    row.title_ko = String(item.title_ko).slice(0, 300);
-    row.summary_ko = item.summary_ko ? String(item.summary_ko).slice(0, 1000) : row.summary_ko;
+    /* AI가 해외 통화 기준을 그대로 옮겨도 결정적으로 원화 기준으로 바꾼다. */
+    row.title_ko = localizeForeignCurrency(String(item.title_ko)).slice(0, 300);
+    row.summary_ko = item.summary_ko ? localizeForeignCurrency(String(item.summary_ko)).slice(0, 1000) : row.summary_ko;
     /* 수집 시점에 붙은 독립 분석 각도는 번역 각도로 덮지 않고 앞에 남긴다. */
     const presetAngle = String(row.analysis_angle || "").startsWith("메타스펙 독립 분석") ? String(row.analysis_angle) : "";
     row.analysis_angle = item.analysis_angle
-      ? (presetAngle ? presetAngle + " / " + String(item.analysis_angle) : String(item.analysis_angle)).slice(0, 1200)
+      ? localizeForeignCurrency(presetAngle ? presetAngle + " / " + String(item.analysis_angle) : String(item.analysis_angle)).slice(0, 1200)
       : row.analysis_angle;
     await db.prepare("UPDATE article_candidates SET title_ko = ?, summary_ko = ?, analysis_angle = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(row.title_ko, row.summary_ko || null, row.analysis_angle || null, row.id).run();

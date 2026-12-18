@@ -280,6 +280,13 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
       violations.push({ code: "source_duplicate", severity: "revise", message: "출처 목록에 같은 매체가 중복됩니다. 링크 있는 항목만 남기세요." });
     }
   }
+  /* 해외 통화 기준(10파운드 이하 등)은 한국 독자 기준 원화로 바꿔 쓴다.
+     제목의 해외 통화 금액과 본문의 이하·미만 문턱 표현을 차단한다.
+     표의 정확한 해외 가격 수치는 데이터라 허용한다. */
+  if (/\d[\d,]*(?:\.\d+)?\s*(파운드|달러|유로|엔|위안)|[£$€¥]\s*\d/.test(title)
+    || /\d[\d,]*(?:\.\d+)?\s*(파운드|달러|유로|엔|위안)\s*(이하|미만|이내)|[£$€¥]\s*\d[\d,]*(?:\.\d+)?\s*(이하|미만|이내)/.test(body)) {
+    violations.push({ code: "foreign_currency", severity: "revise", message: "해외 통화 기준이 남아 있습니다. 한국 독자 기준 원화 구간으로 바꿔 쓰세요(예: 10파운드 이하 -> 2만 원 이하)." });
+  }
   /* m 플래그 정규식의 $는 줄 끝에 걸려 캡처가 비므로 섹션을 줄 단위로 자른다. */
   const readerLines: string[] = [];
   let inReader = false; let hasReader = false;

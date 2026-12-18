@@ -400,6 +400,8 @@ def validate_article(
         v.append(Violation("description_too_long", f"description이 {len(description)}자로 135자를 초과합니다(기준 110~130자)."))
     elif not (110 <= len(description) <= 130):
         result.warnings.append(f"description이 {len(description)}자입니다(기준 110~130자).")
+    if re.search(r"\d[\d,]*(?:\.\d+)?\s*(파운드|달러|유로|엔|위안)|[£$€¥]\s*\d", title) or re.search(r"\d[\d,]*(?:\.\d+)?\s*(파운드|달러|유로|엔|위안)\s*(이하|미만|이내)|[£$€¥]\s*\d[\d,]*(?:\.\d+)?\s*(이하|미만|이내)", body):
+        v.append(Violation("foreign_currency", "해외 통화 기준이 남아 있습니다. 한국 독자 기준 원화 구간으로 바꿔 쓰세요(예: 10파운드 이하 -> 2만 원 이하)."))
     reader = re.search(r"^#{1,6}\s*독자 판단\s*$(.*?)(?=^#{1,6}\s|\Z)", body, re.MULTILINE|re.DOTALL)
     reader_lines=[l.strip() for l in reader.group(1).splitlines() if l.strip() and not l.strip().startswith(("![","|","*이미지"))] if reader else []
     if not reader_lines or not reader_lines[-1].endswith("?"):
