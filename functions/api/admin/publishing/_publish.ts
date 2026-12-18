@@ -1,6 +1,7 @@
 /* Approved Article Publishing Pipeline (stage 6). Only approved + quality-gate-passed articles. */
 import { slugify } from "../_lib";
 import { articleContentHash, assertPublishable } from "../quality-gate/_gate";
+import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js";
 
 export const PUBLISH_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 
@@ -19,7 +20,8 @@ export function buildMarkdown(article: any, contentHash: string, publishedAt = n
   let tags: string[] = [];
   try { tags = JSON.parse(article.tags_json || "[]"); } catch (e) { tags = []; }
   if (!Array.isArray(tags)) tags = [];
-  const gameTitle = tags[0] || String(article.title || "").split(":")[0].trim() || "MetaSpec";
+  const metadata = parseArticleMetadata(article);
+  const gameTitle = metadata.game || tags[0] || String(article.title || "").split(":")[0].trim() || "MetaSpec";
   const lines = [
     "---",
     "title: " + yamlString(article.title),
@@ -29,6 +31,9 @@ export function buildMarkdown(article: any, contentHash: string, publishedAt = n
     "status: \"published\"",
     "gameTitle: " + yamlString(gameTitle),
     "tags: " + JSON.stringify(tags),
+    /* 데이터 기능 위젯 필드(metrics·appId·가격·긍정률·투표 등).
+       예전에는 여기서 버려져 발행 글의 데이터 기능이 전부 비었다. */
+    ...frontmatterDataLines(metadata),
     "editorialArticleId: " + Number(article.id),
     "editorialContentHash: " + yamlString(contentHash),
     "---",

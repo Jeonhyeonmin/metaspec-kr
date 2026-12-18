@@ -54,6 +54,9 @@ const db = {
       async run() {
         const args = this.args || [];
         updates.push({ sql, args });
+        if (sql.startsWith("UPDATE articles SET metadata_json")) {
+          article = { ...article, metadata_json: args[0] };
+        }
         if (sql.startsWith("UPDATE articles SET title")) {
           article = { ...article, title: args[0], subtitle: args[1], summary: args[2], body_markdown: args[3], category: args[4], tags_json: args[5] };
         }
@@ -78,6 +81,7 @@ globalThis.fetch = async (url, init) => {
     seo: { slug: article.slug, tags: JSON.parse(article.tags_json) }, readability_notes: [],
     overall_score: 90, factual_issues: [], source_issues: [], logical_issues: [], redundancy_issues: [],
     style_issues: [], required_changes: [], publication_recommendation: "publish_candidate",
+    data_features: { metrics: [{ label: "번지 경력", value: "13년" }, { label: "신작 공개", value: "미정" }, { label: "영입 발표", value: "2026년" }], poll: { question: "신작 발표를 기다리겠는가?", options: ["그렇다", "아니다"] } },
   };
   return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(output) }] }, finishReason: "STOP" }] }), { status: 200, headers: { "content-type": "application/json" } });
 };

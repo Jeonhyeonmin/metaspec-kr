@@ -1,0 +1,88 @@
+import assert from "node:assert";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+/* 데이터 기능이 재료→메타데이터→발행 frontmatter까지 살아남고,
+   게이트가 누락을 잡는지 실제 코드로 검증한다. */
+const { sanitizeDataFeatures, deriveDataFeatures, mergeDataFeatures, dataFeatureBlockers, frontmatterDataLines } =
+  await import("../functions/api/admin/_data-features.js");
+
+/* 스키마 밖 값·범위 밖 값은 버리고 맞는 값만 남긴다. */
+const cleaned = sanitizeDataFeatures({
+  metrics: [{ label: "긍정률", value: "91%" }, { label: "", value: "x" }, { label: "가격", value: "66,000원" }],
+  appId: 12345, priceKrw: 66000, steamPositiveRate: 150, criticScore: 88,
+  poll: { question: "구매하겠는가?", options: ["그렇다", "아니다"] },
+  reactions: ["기대", "관망"],
+  patchHistory: [{ version: "1.1", date: "2026-12-01", summary: "안정화", positiveRate: 80 }, { version: "x" }],
+  bogusField: "drop",
+});
+assert.equal(cleaned.metrics.length, 2);
+assert.equal(cleaned.steamAppId, 12345, "appId에서 steamAppId 보완");
+assert.equal(cleaned.steamPositiveRate, undefined, "범위 밖 긍정률 제거");
+assert.equal(cleaned.reactions, undefined, "3개가 아닌 reactions 제거");
+assert.equal(cleaned.patchHistory.length, 1);
+assert.equal(cleaned.bogusField, undefined);
+
+/* 재료 실측 + 원문 수치 + 독자 질문으로 결정적 파생. */
+const derived = deriveDataFeatures({
+  material: {
+    steamData: { game: "Example Game", appId: 999, steamAppId: 999, priceKrw: 66000, steamPositiveRate: 91, releaseDate: "2026년 3월 1일", developer: "Example Studio" },
+    metrics: [{ label: "확인된 수치", value: "120GB" }, { label: "확인된 수치", value: "60fps" }],
+  },
+  draft: { body_markdown: "## 독자 판단\n\n출시일에 바로 구매하겠는가?\n" },
+});
+assert.ok(derived.metrics.length >= 3, "metrics 3개 이상: " + JSON.stringify(derived.metrics));
+assert.equal(derived.metrics[0].label, "스팀 긍정률");
+assert.ok(derived.poll?.question.includes("구매"), "독자 질문 투표 파생");
+assert.equal(dataFeatureBlockers(derived).length, 0, "채워진 메타데이터는 차단 없음");
+
+/* 비어 있으면 게이트 차단 사유가 나온다. */
+const emptyBlockers = dataFeatureBlockers({});
+assert.ok(emptyBlockers.some((b) => b.code === "data_metrics"));
+assert.ok(emptyBlockers.some((b) => b.code === "data_poll"));
+assert.ok(dataFeatureBlockers({ appId: 1, metrics: derived.metrics, poll: derived.poll })
+  .some((b) => b.code === "data_steam"), "appId만 있고 실측 없으면 차단");
+
+/* AI 문맥 선택이 재료 실측 위에 얹히고 metrics는 합쳐진다. */
+const merged = mergeDataFeatures(derived, {
+  sentimentSplit: [{ bucket: "최근", positiveRate: 88, focus: "최적화" }],
+  metrics: [{ label: "판매량", value: "200만 개" }],
+});
+assert.ok(merged.sentimentSplit?.length === 1);
+assert.ok(merged.metrics.some((m) => m.label === "판매량") && merged.metrics.length <= 4);
+assert.equal(merged.priceKrw, 66000, "재료 실측 유지");
+
+/* 발행 frontmatter 왕복: buildMarkdown이 데이터 필드를 내보낸다. */
+const out = mkdtempSync(join(tmpdir(), "metaspec-data-test-"));
+execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/publishing/_publish.ts", "--format", "esm", "--file", join(out, "publish.mjs")], { stdio: "ignore" });
+const { buildMarkdown } = await import(join(out, "publish.mjs"));
+const markdown = buildMarkdown({
+  id: 7, title: "예시 개발사 Example Game 출시일 확정과 가격 비교", summary: "요약 문장이다. ".repeat(8),
+  category: "게임 소식", tags_json: JSON.stringify(["Example Game", "출시", "가격"]),
+  body_markdown: "## 핵심 사실\n\n본문이다.", metadata_json: JSON.stringify(merged),
+}, "hash123");
+for (const key of ["metrics:", "appId:", "priceKrw:", "steamPositiveRate:", "poll:", "sentimentSplit:", "developer:"]) {
+  assert.ok(markdown.includes("\n" + key), "frontmatter에 " + key + " 포함");
+}
+assert.ok(markdown.includes('gameTitle: "Example Game"'), "gameTitle은 메타데이터 게임명");
+const lines = frontmatterDataLines(merged);
+assert.ok(lines.every((l) => /^[A-Za-z_]+: /.test(l)), "frontmatter 줄 형식");
+
+/* 게이트가 데이터 누락을 차단 사유로 잡는다. */
+execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/quality-gate/_gate.ts", "--format", "esm", "--file", join(out, "gate.mjs")], { stdio: "ignore" });
+const { evaluateQualityGate } = await import(join(out, "gate.mjs"));
+const article = {
+  title: "예시 개발사 Example Game 출시일 확정과 가격 비교", summary: "요약 문장이다. ".repeat(8),
+  subtitle: "부제", category: "게임 소식", slug: "example-game-release", author_name: "ai-writing",
+  tags_json: JSON.stringify(["Example Game", "출시", "가격"]),
+  body_markdown: "## 핵심 사실\n\n" + "확인된 사실을 전한다. ".repeat(80),
+};
+const sources = [{ url: "https://example.com/a", reliability_score: 0.9 }, { url: "https://example.org/b", reliability_score: 0.9 }];
+const claims = [{ verification_status: "supported" }, { verification_status: "supported" }, { verification_status: "supported" }];
+const withoutData = evaluateQualityGate(article, sources, claims, []);
+assert.ok(withoutData.blockers.some((b) => b.code === "data_metrics"), "데이터 없으면 게이트 차단");
+const withData = evaluateQualityGate({ ...article, metadata_json: JSON.stringify(merged) }, sources, claims, []);
+assert.ok(!withData.blockers.some((b) => ["data_metrics", "data_steam", "data_poll"].includes(b.code)), "데이터 채우면 차단 해소: " + JSON.stringify(withData.blockers));
+
+console.log("test_data_features ok:", Object.keys(merged).join(", "));

@@ -4,6 +4,7 @@ import { runAgent } from "../agents/_runner";
 import { ensureQualityGateTable, evaluateQualityGate, runQualityGate } from "./_gate";
 import { repairDraftBasics } from "../_draft-repair.js";
 import { proseChars } from "../_post-rules";
+import { deriveDataFeatures, parseArticleMetadata, saveArticleMetadata } from "../_data-features.js";
 
 export async function onRequestGet(context: any) {
   try {
@@ -104,7 +105,13 @@ async function deterministicRepair(db: any, articleId: number) {
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('draft', 'in_review', 'rejected')")
       .bind(repaired.title, repaired.subtitle || null, repaired.summary || null, repaired.body_markdown, repaired.category, JSON.stringify(repaired.tags || []), articleId).run();
   }
-  return { changed };
+  /* 데이터 기능도 결정적으로 채운다: 본문 수치 지표와 독자 판단
+     질문 투표를 기존 메타데이터에 얹는다(없는 수치는 만들지 않음). */
+  const beforeMeta = parseArticleMetadata(article);
+  const derived = deriveDataFeatures({ draft: repaired });
+  const savedMeta = await saveArticleMetadata(db, articleId, derived).catch(() => null);
+  const dataChanged = Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta);
+  return { changed: changed || dataChanged, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
 }
 
 async function evaluateNow(db: any, articleId: number) {

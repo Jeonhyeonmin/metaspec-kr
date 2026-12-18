@@ -79,6 +79,7 @@ async function load() {
       "<h2 style=\"margin-top:20px\">출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><a href=\"" + A.esc(s.source_url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(s.citation_title || s.source_url) + "</a><div class=\"meta\">신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div>" +
       "<h2 style=\"margin-top:20px\">검증 주장</h2><div class=\"list\">" + (d.claims.map((c) => "<div class=\"list-item\">" + A.esc(c.claim_text) + " " + A.badge(c.verification_status) + "</div>").join("") || "<p class=\"empty\">주장이 없습니다.</p>") + "</div></section>" +
       "<div class=\"grid\"><section class=\"card\" id=\"quality-card\"><h2>편집 품질 게이트 (35점)</h2><div id=\"quality\"><p class=\"empty\">확인 중…</p></div><div class=\"row\"><button class=\"btn primary\" id=\"quality-run\" type=\"button\">품질 게이트 실행</button><button class=\"btn\" id=\"quality-revise\" type=\"button\" style=\"display:none\">AI로 차단 사유 수정</button></div><p class=\"meta\" id=\"quality-note\"></p></section>" +
+      "<section class=\"card\"><h2>데이터 기능</h2>" + dataFeaturesHtml(a) + "</section>" +
       "<section class=\"card\"><h2>검수 결정</h2><form id=\"review-form\">" +
       CHECKS.map((c) => "<label class=\"check\"><input type=\"checkbox\" name=\"" + c[0] + "\" />" + c[1] + "</label>").join("") +
       "<div class=\"field\" style=\"margin-top:12px\"><label>점수 (0-100, 선택)</label><input name=\"score\" type=\"number\" min=\"0\" max=\"100\" /></div>" +
@@ -90,6 +91,20 @@ async function load() {
     document.getElementById("quality-revise").addEventListener("click", () => runRevise(""));
     loadQuality();
   } catch (err) { el.innerHTML = A.setupNotice(err); }
+}
+function dataFeaturesHtml(a) {
+  let meta = {};
+  try { meta = JSON.parse(a.metadata_json || "{}"); } catch (e) {}
+  const keys = Object.keys(meta);
+  if (!keys.length) return "<p class=\"empty\">아직 채워진 데이터 기능이 없습니다. 품질 게이트를 실행하면 본문 수치와 투표가 채워집니다.</p>";
+  const rows = [];
+  if (Array.isArray(meta.metrics)) rows.push("핵심 지표: " + meta.metrics.map((m) => m.label + " " + m.value).join(" · "));
+  if (meta.steamPositiveRate !== undefined) rows.push("스팀 긍정률 " + meta.steamPositiveRate + "%");
+  if (meta.priceKrw !== undefined) rows.push("가격 " + Number(meta.priceKrw).toLocaleString("ko-KR") + "원");
+  if (meta.poll) rows.push("독자 투표: " + meta.poll.question);
+  const rest = keys.filter((k) => !["metrics", "steamPositiveRate", "priceKrw", "poll"].includes(k));
+  if (rest.length) rows.push("그 외: " + rest.join(", "));
+  return "<div class=\"list\">" + rows.map((r) => "<div class=\"list-item\">" + A.esc(r) + "</div>").join("") + "</div>";
 }
 function renderQuality(q) {
   const el = document.getElementById("quality");

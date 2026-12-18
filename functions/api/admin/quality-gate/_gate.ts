@@ -4,6 +4,7 @@
    (분량·이미지·금지 표현·1인칭·표·출처 링크 등) 위반을 차단 사유로 더한다. */
 import { proseChars, validatePost } from "../_post-rules";
 import { criticalReviewChecks, qualityScore100 } from "../agents/_editorial-contract.js";
+import { dataFeatureBlockers, parseArticleMetadata } from "../_data-features.js";
 export type GateOutcome = "publish_candidate" | "needs_revision" | "hold" | "rejected";
 export interface Blocker { code: string; severity: "block" | "hold" | "revise"; message: string; }
 export interface GateResult {
@@ -123,6 +124,14 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   if (fabricatedEvidence.length) {
     blockers.push({ code: "fabricated_source", severity: "block", message: "등록된 출처에 없는 근거 URL이 " + fabricatedEvidence.length + "건 있습니다. 출처 조작 여부를 확인하세요." });
   }
+  /* 데이터 기능 검사: metrics·투표·스팀 실측이 비면 발행 글의
+     위젯이 전부 빈 상태가 되므로 차단 사유로 잡아 보강하게 한다. */
+  const metadata = parseArticleMetadata(article);
+  breakdown.data_metrics = metadata.metrics?.length || 0;
+  breakdown.data_features = Object.keys(metadata).length;
+  for (const blocker of dataFeatureBlockers(metadata)) {
+    if (!blockers.some((b) => b.code === blocker.code)) blockers.push(blocker);
+  }
   const critical = criticalReviewChecks({ title, summary, body_markdown: body });
   for (const issue of critical.source_issues) {
     if (!blockers.some((b) => b.message === issue)) blockers.push({ code: "source_mismatch", severity: "revise", message: issue });
@@ -139,7 +148,7 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
 }
 
 export async function articleContentHash(article: any): Promise<string> {
-  const value = [article?.title, article?.subtitle, article?.summary, article?.body_markdown, article?.category, article?.tags_json, article?.slug].join("\n");
+  const value = [article?.title, article?.subtitle, article?.summary, article?.body_markdown, article?.category, article?.tags_json, article?.slug, article?.metadata_json].join("\n");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }

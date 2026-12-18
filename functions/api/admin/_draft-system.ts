@@ -13,6 +13,7 @@ import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repai
 import { slugify } from "./_lib";
 import { editorialDecision } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
+import { deriveDataFeatures, mergeDataFeatures, metricLabelFor, saveArticleMetadata } from "./_data-features.js";
 
 async function fetchPage(url: string) {
   try {
@@ -23,23 +24,63 @@ async function fetchPage(url: string) {
   } catch { return null; }
 }
 
-async function steamImages(title: string) {
+/* 스팀 검색으로 이미지와 데이터 기능 실측값을 함께 가져온다.
+   데이터(가격·긍정률·한국어 지원·출시일 등)는 게임명이 실제로
+   맞는 경우에만 채운다. 제목 토큰이 겹치지 않는 첫 검색 결과를
+   다른 게임 데이터로 붙이면 가상 수치와 다름없다. */
+function steamNameMatches(query: string, appName: string) {
+  const norm = (s: string) => String(s || "").toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").trim();
+  const q = norm(query), a = norm(appName);
+  if (!q || !a) return false;
+  if (q.includes(a) || a.includes(q)) return true;
+  const qTokens = new Set(q.split(" ").filter((t) => t.length > 2));
+  const aTokens = a.split(" ").filter((t) => t.length > 2);
+  return aTokens.length > 0 && aTokens.filter((t) => qTokens.has(t)).length >= Math.ceil(aTokens.length / 2);
+}
+
+async function steamLookup(title: string) {
   const queries = [...new Set([title.split(/[-:|]/)[0].trim(), title.split(/\s+/).slice(0, 4).join(" ")].filter(Boolean))];
   const results = await Promise.all(queries.map(async (q) => {
     try {
       const search = await fetch("https://store.steampowered.com/api/storesearch/?term=" + encodeURIComponent(q) + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
       const data: any = await search.json().catch(() => null);
-      const app = data?.items?.[0];
-      if (!app?.id) return [];
+      const app = (data?.items || []).find((item: any) => steamNameMatches(title, item?.name || "")) || data?.items?.[0];
+      if (!app?.id) return { images: [], data: null };
       const detail = await fetch("https://store.steampowered.com/api/appdetails?appids=" + app.id + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
       const detailData: any = await detail.json().catch(() => null);
       const info = detailData?.[app.id]?.data;
       const shots = (info?.screenshots || []).map((s: any) => ({ url: s.path_full, alt: `${app.name} 공식 스크린샷`, source: "Steam 공식 스토어" }));
       if (info?.header_image) shots.unshift({ url: info.header_image, alt: `${app.name} 공식 대표 이미지`, source: "Steam 공식 스토어" });
-      return shots;
-    } catch { return []; }
+      let steamData: any = null;
+      if (info && steamNameMatches(title, info.name || app.name || "")) {
+        steamData = { game: info.name, appId: Number(app.id), steamAppId: Number(app.id) };
+        if (info.developers?.[0]) steamData.developer = info.developers[0];
+        if (info.publishers?.[0]) steamData.publisher = info.publishers[0];
+        if (info.is_free) steamData.priceKrw = 0;
+        else if (info.price_overview?.final) steamData.priceKrw = Math.round(info.price_overview.final / 100);
+        if (info.release_date?.date) steamData.releaseDate = info.release_date.date;
+        if (info.supported_languages) steamData.koreanSupport = /한국어/.test(info.supported_languages) ? "한국어 지원" : "한국어 미지원";
+        if (info.controller_support) steamData.gamepad = info.controller_support === "full" ? "게임패드 완전 지원" : "게임패드 부분 지원";
+        if (info.drm_notice) steamData.drm = String(info.drm_notice).replace(/<[^>]+>/g, "").slice(0, 80);
+        try {
+          const reviews = await fetch("https://store.steampowered.com/appreviews/" + app.id + "?json=1&language=all&purchase_type=all&num_per_page=0", { signal: AbortSignal.timeout(8000) });
+          const reviewData: any = await reviews.json().catch(() => null);
+          const summary = reviewData?.query_summary;
+          if (summary?.total_reviews > 0) {
+            const positive = Math.round((summary.total_positive / summary.total_reviews) * 100);
+            steamData.steamPositiveRate = positive;
+            steamData.steamReviewRadar = { overallPositive: positive, totalReviews: summary.total_reviews };
+          }
+        } catch {}
+      }
+      return { images: shots, data: steamData };
+    } catch { return { images: [], data: null }; }
   }));
-  return results.find((shots) => shots.length) || [];
+  return results.find((r) => r.data) || results.find((r) => r.images.length) || { images: [], data: null };
+}
+
+async function steamImages(title: string) {
+  return (await steamLookup(title)).images;
 }
 
 export async function gatherMaterial(db: any, candidate: any) {
@@ -49,7 +90,10 @@ export async function gatherMaterial(db: any, candidate: any) {
   const sourceUrls = [candidate.url, ...cross.map((c: any) => c.url)].filter((u: any) => /^https?:\/\//.test(u || ""));
   /* 출처 페이지를 병렬로 가져온다. 순차 fetch는 페이지마다 8초씩
      쌓여 재료 단계만으로 30초를 넘길 수 있었다. */
-  const pages = await Promise.all(sourceUrls.slice(0, 4).map(async (url) => ({ url, page: await fetchPage(url) })));
+  const [pages, steam] = await Promise.all([
+    Promise.all(sourceUrls.slice(0, 4).map(async (url) => ({ url, page: await fetchPage(url) }))),
+    steamLookup(String(candidate.title || "")),
+  ]);
   const materials: any[] = [];
   let images: any[] = [];
   for (const { url, page } of pages) {
@@ -65,7 +109,7 @@ export async function gatherMaterial(db: any, candidate: any) {
   for (const img of picked4) { try { const h = new URL(img.url).host; hostCounts[h] = (hostCounts[h] || 0) + 1; } catch {} }
   const topShare = picked4.length ? Math.max(...Object.values(hostCounts)) / picked4.length : 1;
   if (picked4.length < 4 || topShare > 0.75) {
-    images.push(...await steamImages(String(candidate.title || "")));
+    images.push(...steam.images);
     /* 쇼케이스처럼 제목으로 스팀 검색이 안 되는 후보는 본문에
        인용된 게임명을 검색어로 쓴다. */
     if (selectImages(images, 4).length < 4 || new Set(selectImages(images, 4).map((i: any) => { try { return new URL(i.url).host; } catch { return ""; } })).size < 2) {
@@ -79,9 +123,10 @@ export async function gatherMaterial(db: any, candidate: any) {
   const summaryText = `${candidate.summary_ko || ""} ${candidate.summary || ""} ${candidate.analysis_angle || ""} ${materials.map((m: any) => m.excerpt).join(" ")}`;
   for (const m of summaryText.matchAll(/(\d[\d,.]*\s*(?:GB|TB|%|명|개|달러|원|fps|FPS|시간|일|년))/g)) {
     if (metrics.length >= 6) break;
-    if (!metrics.some((x) => x.value === m[1])) metrics.push({ label: "확인된 수치", value: m[1], note: "후보 원문 기준" });
+    const value = m[1].replace(/\s+/g, "");
+    if (!metrics.some((x) => x.value === value)) metrics.push({ label: metricLabelFor(value), value, note: "후보 원문 기준" });
   }
-  return { cross, sourceUrls: [...new Set(sourceUrls)], materials, imageCandidates: selectImages(images, 8), metrics };
+  return { cross, sourceUrls: [...new Set(sourceUrls)], materials, imageCandidates: selectImages(images, 8), metrics, steamData: steam.data };
 }
 
 
@@ -114,7 +159,8 @@ function draftInput(candidate: any, state: any, stage = "research") {
     cross_sources: (material.cross || []).map((c: any) => ({ title: c.title, title_ko: c.title_ko, url: c.url, source_name: c.source_name })),
     ...(["writing", "editing", "expand"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
     source_urls: material.sourceUrls,
-    _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량(게임 소식 산문 1,950~2,300자, 섹션마다 산문 필수, 표만 있는 섹션 금지)·소제목·수치 표(사양·출시일 미공개 신작은 전작 지표 대 확정 스펙 정량 표)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다.",
+    ...(material.steamData ? { steam_data: material.steamData } : {}),
+    _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량(게임 소식 산문 1,950~2,300자, 섹션마다 산문 필수, 표만 있는 섹션 금지)·소제목·수치 표(사양·출시일 미공개 신작은 전작 지표 대 확정 스펙 정량 표)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다. 데이터 기능(data_features)도 문맥에 맞게 골고루 채운다: metrics 3~4개와 poll 또는 reactions는 모든 글, 패치 글이면 patchHistory/patchDelta, 가격·할인이면 priceHistory/subscriptionInfo, 사양·성능이면 pcPortScorecard/fpsCheatSheet, 리뷰면 sentimentSplit/completionFunnel, 발표 검증이면 claimAudits. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
     ...(state.gateBlockers ? { _gate_blockers: state.gateBlockers } : {}),
   };
 }
@@ -228,10 +274,15 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (stage === "editing" || stage === "expand") {
     const proseNow = proseChars(state.draft?.body_markdown || "");
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
-    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `이전 편집본 산문이 ${proseNow}자로 최소 ${proseMin}자에 ${Math.max(0, proseMin - proseNow)}자 모자랐다. source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 산문 ${proseMin + 150}~${proseMin + 450}자로 맞춰라. 같은 문장 반복, 없는 사실·수치 생성, 표·캡션으로 분량 채우기는 금지한다. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `이전 편집본 산문이 ${proseNow}자로 최소 ${proseMin}자에 ${Math.max(0, proseMin - proseNow)}자 모자랐다. source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 산문 ${proseMin + 150}~${proseMin + 450}자로 맞춰라. 같은 문장 반복, 없는 사실·수치 생성, 표·캡션으로 분량 채우기는 금지한다. 차단 사유에 data_metrics·data_steam·data_poll이 있으면 data_features의 metrics 3~4개, poll 또는 reactions, 문맥에 맞는 데이터 기능을 재료·steam_data 값만으로 채워라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
     state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();
+    /* 데이터 기능 저장: 재료 실측(스팀·원문 수치·투표)을 바닥으로
+       깔고 AI가 문맥에 맞게 고른 data_features를 얹는다. 발행 때
+       frontmatter로 그대로 나가 위젯이 뜬다. */
+    state.dataFeatures = await saveArticleMetadata(db, state.articleId,
+      mergeDataFeatures(deriveDataFeatures({ material: state.material, draft: state.draft }), state.draft.data_features)).catch(() => null);
     const toppedUp = await ensureFactCheckClaims(db, state.articleId, { ...input, draft: state.draft, research: state.research });
     state.factCheck = { ...state.factCheck, claimsTotal: toppedUp.after, claimsSupplemented: Number(state.factCheck?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(state.factCheck?.evidenceInserted || 0) + toppedUp.evidenceInserted };
     const gate = await runQualityGate(db, state.articleId, actor);
@@ -246,7 +297,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        단계 안에서 재작성을 욱여넣다 시간 초과로 포기하던 문제가 없다.
        최대 2회까지만 보강하고, 그래도 모자라면 차단 사유를 남긴 채
        검수 대기로 저장한다(통과한 척하지 않는다). */
-    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims"].includes(b.code));
+    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims", "data_metrics", "data_steam", "data_poll"].includes(b.code));
     if (fixable && Number(state.round || 0) < 2) {
       state.round = Number(state.round || 0) + 1;
       state.stage = "expand";

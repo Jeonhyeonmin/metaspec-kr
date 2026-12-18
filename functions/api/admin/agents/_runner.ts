@@ -7,6 +7,7 @@ import { extractFactCheckClaims, MIN_FACT_CHECK_CLAIMS, persistFactCheckClaims }
 import type { AgentName } from "./_definitions";
 import { ARTICLE_TYPES, criticalReviewChecks, ensureEditorialColumns, inferArticleType, normalizeClaimRegistry, pipelineDepthFor } from "./_editorial-contract.js";
 import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS } from "../_draft-state.js";
+import { saveArticleMetadata } from "../_data-features.js";
 
 /* 기사 유형별 작성 모듈을 실제 호출 시스템 프롬프트에 주입한다.
    프롬프트 파일만 만들고 호출하지 않는 상태를 만들지 않기 위해서다.
@@ -167,6 +168,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     if (opts.articleId) {
       await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), opts.articleId).run();
       effects.articleUpdated = opts.articleId;
+      if (output.data_features) effects.dataFeatures = await saveArticleMetadata(db, opts.articleId, output.data_features).catch(() => null);
     } else {
       await ensureEditorialColumns(db);
       const baseSlug = englishSlug(output.slug_en);
@@ -181,6 +183,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
       }
       if (!inserted) throw new Error("같은 슬러그의 기사가 있어 초안을 저장하지 못했습니다.");
       effects.articleCreated = inserted.meta?.last_row_id || (await db.prepare("SELECT id FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(opts.candidateId || null).first().catch(() => null))?.id;
+      if (output.data_features && effects.articleCreated) effects.dataFeatures = await saveArticleMetadata(db, effects.articleCreated, output.data_features).catch(() => null);
       /* 작성만 끝난 상태는 완료가 아니다. 후보를 drafted로 바꾸면
          사실 검증·편집 전에 끊겨도 복구 경로가 완성으로 오인해
          짧은 본문·빈 주장 목록인 채로 끝난다. drafted 전환은
@@ -210,6 +213,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
   if (agent === "editing" && opts.articleId) {
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = COALESCE(?, category), tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"in_review\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || output.seo?.tags || []), opts.articleId).run();
     effects.articleUpdated = opts.articleId;
+    if (output.data_features) effects.dataFeatures = await saveArticleMetadata(db, opts.articleId, output.data_features).catch(() => null);
   }
   if (agent === "planning" && opts.articleId) {
     await ensureEditorialColumns(db);

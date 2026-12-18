@@ -11,6 +11,32 @@ export interface AgentDefinition {
 const str = { type: "string" };
 const strArr = { type: "array", items: { type: "string" } };
 const obj = (properties: any, required: string[]) => ({ type: "object", properties, required });
+const num = { type: "number" };
+const objArr = (properties: any) => ({ type: "array", items: { type: "object", properties } });
+/* 게시물 데이터 기능(frontmatter 위젯). 스키마에 없으면 AI가 채워도
+   버려지므로 작성·편집 출력에 통로를 둔다. 값은 재료·steam_data에
+   있는 것만 쓰고, 문맥에 맞는 기능만 골라 채운다. */
+const DATA_FEATURES_SCHEMA = obj({
+  game: str, engine: str, developer: str, publisher: str,
+  metrics: objArr({ label: str, value: str }),
+  appId: num, steamAppId: num, priceKrw: num, avgPlaytimeHours: num,
+  criticScore: num, steamPositiveRate: num, releaseDate: str,
+  koreanSupport: str, drm: str, steamDeck: str, gamepad: str, subscription: str,
+  patchHistory: objArr({ version: str, date: str, summary: str, positiveRate: num }),
+  patchDelta: objArr({ label: str, date: str, avgFps: num, positiveRate: num, note: str }),
+  sentimentSplit: objArr({ bucket: str, positiveRate: num, focus: str }),
+  completionFunnel: objArr({ stage: str, rate: num, note: str }),
+  claimAudits: objArr({ claim: str, promisedAt: str, verdict: str, evidence: str, verifiedAt: str }),
+  priceHistory: obj({ regularPrice: num, currentPrice: num, lowestPrice: num, currency: str }, []),
+  steamReviewRadar: obj({ overallPositive: num, recentPositive: num, negativeUnder2h: num, negativeOver50h: num, totalReviews: num }, []),
+  pcPortScorecard: obj({ shaderStutter: str, upscaling: str, displaySupport: str, stability: str }, []),
+  fpsCheatSheet: obj({ recommendedPreset: str, options: objArr({ setting: str, change: str, gainPercent: num }) }, []),
+  subscriptionInfo: obj({ services: strArr, monthlyPriceKrw: num, buyPriceKrw: num }, []),
+  ownershipSpec: obj({ drm: str, alwaysOnline: str, antiCheat: str, familyShareAndLoc: str, warnings: strArr }, []),
+  specMetrics: obj({ approvalRate: str, optimizationTier: str, playtimeValue: str, targetPlayer: str }, []),
+  poll: obj({ question: str, options: strArr }, []),
+  reactions: strArr, matchTags: strArr,
+}, []);
 /* 편집 문서(docs/EDITORIAL_GUIDELINES.md 최상위, WRITING_PROMPT.md,
    EDITING_PROMPT.md, RUMOR_PROMPT.md)는 Pages Functions 런타임에서 파일을
    읽을 수 없어 핵심 규칙을 여기에 옮겨 적는다. 문서가 원본이며, 규칙을
@@ -23,6 +49,7 @@ const EDITORIAL_RULES = [
   "교차 출처: 같은 원문을 인용한 매체가 여럿이어도 독립 출처는 하나로 센다. 출처가 둘 이상 제공되면 서로 다른 경로로 확인된 내용과 한쪽만 주장하는 내용을 나눠 쓴다.",
   "데이터: 수치에는 출처·기준 시점·표본을 붙이고 비교 대상과 함께 제시한다. 증감·비율 계산은 원수치와 계산식을 함께 적는다. 기준이 다른 수치는 같은 선상에서 비교하지 않는다. 추정치는 추정이라고 밝히고 방법과 한계를 적는다. 데이터가 없으면 지어내지 않는다.",
   "표·지표 필수: 모든 기사에 수치가 든 비교표나 지표표를 최소 하나 넣는다. 표에 넣을 데이터가 없으면 수치를 만들지 말고 공개되지 않은 항목을 명시한다.",
+  "데이터 기능: 출력 data_features에 게시물 위젯 데이터를 문맥에 맞게 골고루 채운다. metrics 3~4개(label은 수치의 의미, value는 단위 포함)와 poll(question은 독자 판단 질문, options 2개) 또는 reactions 3개는 모든 기사에 넣는다. 패치·업데이트 글이면 patchHistory/patchDelta, 가격·할인·구독이면 priceHistory/subscriptionInfo/priceKrw, 사양·성능이면 pcPortScorecard/fpsCheatSheet, 리뷰면 sentimentSplit/completionFunnel/steamReviewRadar, 발표 검증이면 claimAudits, 소유 조건이 이슈면 ownershipSpec을 채운다. steam_data가 제공되면 appId·priceKrw·steamPositiveRate·releaseDate·koreanSupport·developer·publisher를 그대로 옮긴다. 재료에 없는 값은 지어내지 말고 해당 필드를 비워 둔다.",
   "독창성: 데이터 비교, 과거 사례 대조, 시장·유저 행동 해석, 사양·성능 평가 중 최소 하나를 본문에 녹인다. '업계가 주목한다' 같은 근거 없는 총평 대신 누가·어떤 수치로·어떤 행동을 보였는지 쓴다. 반대 해석과 한계도 함께 적는다.",
   "분량(본문 산문, 표·캡션·소제목 제외): 게임 리뷰 3,000자 이상·소제목 5개 이상, 게임 소식 1,800~2,500자, 트렌드 2,000~3,000자.",
   "리뷰 구성: 도입(긍정률·리뷰 수·확인 날짜·가격, 시간당 비용은 플레이타임 근거가 있을 때만 식과 함께) → 시스템·플레이 장면 → 긍정 → 부정(같은 비중) → 호평/비판 비교표 → 성능·사양 해석 → [구매 가이드 및 종합 평가] 통합 섹션, 마지막은 조건부 판단 하나로 끝낸다.",
@@ -70,8 +97,8 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "writing-v6", schemaVersion: "writing-schema-v2",
     systemPrompt: COMMON + " 역할: Writing. 기획의 article_type에 맞는 유형별 작성 모듈(시스템 프롬프트 뒤에 붙는다)을 따르고, 기획과 조사 범위 안에서만 Markdown 기사 초안을 작성하라. Verified Fact와 Reported Claim을 구분해 쓰고, 분석에는 근거와 한계를 붙여라. 목차의 각 소제목 아래에 산문을 나눠 쓰고, 빈 섹션을 이미지로 채우지 마라. 섹션별 산문 예산을 지켜라. 게임 소식은 핵심 사실 500자, 왜 이슈인지 500자, 데이터로 본 차이 450자(표 제외), 독자 판단 450자로 합계 1,950~2,300자를 쓰고, 제출 전에 표·캡션·소제목을 뺀 산문 글자수를 스스로 세어 최소 분량에 못 미치면 source_material과 research.key_facts의 사실로 각 섹션을 더 늘려라. 표가 있는 섹션에는 표를 해석하는 산문 문단을 표 앞에 반드시 넣어라. 이미지는 image_candidates에서 한 출처가 75%를 넘지 않게 골라라. image_candidates와 source_urls에 없는 URL을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 쓰지 마라.",
     inputSchema: obj({ research: { type: "object" }, plan: { type: "object" }, candidate: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
-    outputSchema: obj({ title: str, subtitle: str, summary: str, body_markdown: str, article_type: { type: "string", enum: Object.keys(ARTICLE_TYPES) }, category: { type: "string", enum: ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"] }, tags: strArr, slug_en: str, evidence_level: str, verification_status: str, credibility_score: { type: "number" }, leaker_name: str, claim_summary: str }, ["title", "subtitle", "summary", "body_markdown", "article_type", "category", "tags", "slug_en"]),
-    mockOutput: { title: "예시 기사 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 핵심 사실\n\n예시 본문이다.", article_type: "breaking_news", category: "게임 소식", tags: ["게임", "신작", "출시"], slug_en: "example-game-news" },
+    outputSchema: obj({ title: str, subtitle: str, summary: str, body_markdown: str, article_type: { type: "string", enum: Object.keys(ARTICLE_TYPES) }, category: { type: "string", enum: ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"] }, tags: strArr, slug_en: str, evidence_level: str, verification_status: str, credibility_score: { type: "number" }, leaker_name: str, claim_summary: str, data_features: DATA_FEATURES_SCHEMA }, ["title", "subtitle", "summary", "body_markdown", "article_type", "category", "tags", "slug_en", "data_features"]),
+    mockOutput: { title: "예시 기사 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 핵심 사실\n\n예시 본문이다.", article_type: "breaking_news", category: "게임 소식", tags: ["게임", "신작", "출시"], slug_en: "example-game-news", data_features: { metrics: [{ label: "출시일", value: "2026년" }, { label: "플랫폼", value: "PC" }, { label: "가격", value: "미공개" }], poll: { question: "출시일에 바로 구매하겠는가?", options: ["그렇다", "아니다"] } } },
   },
   fact_check: {
     name: "fact_check", label: "Fact-check", description: "기사 주장을 추출하고 근거와 대조한다.", promptVersion: "fact-check-v4", schemaVersion: "fact-check-schema-v2",
@@ -91,7 +118,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   editing: {
     name: "editing", label: "Critical Editor", description: "초안을 비판적으로 검수하고 구조화된 편집 결과를 반환한다.", promptVersion: "editing-v5", schemaVersion: "editing-schema-v2",
-    systemPrompt: COMMON + " 역할: Critical Editor(EDITING_PROMPT 교정 단계). Writer의 의견을 그대로 받아들이지 말고 독립적으로 평가하라. 도입·요약 중복, 정보 반복, 문단 논리 연결, 소제목과 내용 일치, 결론 도출, 원문 재구성 이상의 정보, 분석 근거, 균일한 문단 길이·반복 접속어·상투적 전망·내용 없는 수사적 질문, 제목 과장·낚시·미확정 내용의 확정 표현을 검수하고 factual_issues, source_issues, logical_issues, redundancy_issues, style_issues, required_changes, overall_score(100점), publication_recommendation으로 반환하라. 문체를 자연스럽게 만든다는 이유로 사실·논리를 바꾸지 말고, 원래 핵심 논지를 임의로 변경하지 마라. 근거 없는 부분은 삭제하거나 불확실성을 명시하라. 소제목 아래 산문이 없는 섹션은 앞 섹션 내용을 옮기거나 확인된 사실로 문장을 보태 채우고, 기자 아바타 이미지는 제거하라. 숫자·날짜·고유명사·사양·가격·출처 링크·이미지 URL과 판단 방향을 바꾸지 말고 문장, 구조, 제목과 요약을 다듬어라. 초안에 없는 경험·장면·수치·인용을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 제거해 '플레이어는 ~한다'로 바꿔라. 금지 표현을 지우고, 카테고리 최소 분량(게임 소식 1,800자, 트렌드 2,000자, 리뷰 3,000자, 표·캡션·소제목 제외)을 절대 줄이지 마라. 초안이 최소 분량에 못 미치면 source_material과 research에 있는 사실만으로 각 섹션을 늘려 게임 소식 1,950~2,300자로 맞춰라. 표만 있는 섹션에는 표를 해석하는 산문을 표 앞에 넣어라. 변경 사항은 changes에 기록하라.",
+    systemPrompt: COMMON + " 역할: Critical Editor(EDITING_PROMPT 교정 단계). Writer의 의견을 그대로 받아들이지 말고 독립적으로 평가하라. 도입·요약 중복, 정보 반복, 문단 논리 연결, 소제목과 내용 일치, 결론 도출, 원문 재구성 이상의 정보, 분석 근거, 균일한 문단 길이·반복 접속어·상투적 전망·내용 없는 수사적 질문, 제목 과장·낚시·미확정 내용의 확정 표현을 검수하고 factual_issues, source_issues, logical_issues, redundancy_issues, style_issues, required_changes, overall_score(100점), publication_recommendation으로 반환하라. 문체를 자연스럽게 만든다는 이유로 사실·논리를 바꾸지 말고, 원래 핵심 논지를 임의로 변경하지 마라. 근거 없는 부분은 삭제하거나 불확실성을 명시하라. 소제목 아래 산문이 없는 섹션은 앞 섹션 내용을 옮기거나 확인된 사실로 문장을 보태 채우고, 기자 아바타 이미지는 제거하라. 숫자·날짜·고유명사·사양·가격·출처 링크·이미지 URL과 판단 방향을 바꾸지 말고 문장, 구조, 제목과 요약을 다듬어라. 초안에 없는 경험·장면·수치·인용을 만들지 마라. play_memo가 없으면 1인칭 체험 표현을 제거해 '플레이어는 ~한다'로 바꿔라. 금지 표현을 지우고, 카테고리 최소 분량(게임 소식 1,800자, 트렌드 2,000자, 리뷰 3,000자, 표·캡션·소제목 제외)을 절대 줄이지 마라. 초안이 최소 분량에 못 미치면 source_material과 research에 있는 사실만으로 각 섹션을 늘려 게임 소식 1,950~2,300자로 맞춰라. 표만 있는 섹션에는 표를 해석하는 산문을 표 앞에 넣어라. 초안의 data_features는 버리지 말고 유지하며, metrics 3~4개와 poll 또는 reactions, 문맥에 맞는 데이터 기능이 비어 있으면 재료·steam_data 값으로 채워 data_features로 반환하라. 변경 사항은 changes에 기록하라.",
     inputSchema: obj({ article: { type: "object" }, draft: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, body_markdown: str, changes: strArr, readability_notes: strArr,
@@ -99,8 +126,9 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
       redundancy_issues: strArr, style_issues: strArr, required_changes: strArr,
       publication_recommendation: { type: "string", enum: ["publish_candidate", "revise_and_recheck", "rewrite_or_discard", "hold"] },
       seo: obj({ slug: str, tags: strArr }, ["slug", "tags"]),
-    }, ["title", "subtitle", "summary", "body_markdown", "changes", "seo", "readability_notes", "overall_score", "factual_issues", "source_issues", "logical_issues", "redundancy_issues", "style_issues", "required_changes", "publication_recommendation"]),
-    mockOutput: { title: "다듬은 예시 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 핵심 사실\n\n다듬은 예시 본문이다.", changes: ["제목 정리"], seo: { slug: "example-article", tags: ["게임", "신작", "출시"] }, readability_notes: ["문단 길이 적절"], overall_score: 72, factual_issues: [], source_issues: [], logical_issues: [], redundancy_issues: [], style_issues: [], required_changes: ["근거 보강"], publication_recommendation: "revise_and_recheck" },
+      data_features: DATA_FEATURES_SCHEMA,
+    }, ["title", "subtitle", "summary", "body_markdown", "changes", "seo", "readability_notes", "overall_score", "factual_issues", "source_issues", "logical_issues", "redundancy_issues", "style_issues", "required_changes", "publication_recommendation", "data_features"]),
+    mockOutput: { title: "다듬은 예시 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", body_markdown: "## 핵심 사실\n\n다듬은 예시 본문이다.", changes: ["제목 정리"], seo: { slug: "example-article", tags: ["게임", "신작", "출시"] }, readability_notes: ["문단 길이 적절"], overall_score: 72, factual_issues: [], source_issues: [], logical_issues: [], redundancy_issues: [], style_issues: [], required_changes: ["근거 보강"], publication_recommendation: "revise_and_recheck", data_features: { metrics: [{ label: "출시일", value: "2026년" }, { label: "플랫폼", value: "PC" }, { label: "가격", value: "미공개" }], poll: { question: "출시일에 바로 구매하겠는가?", options: ["그렇다", "아니다"] } } },
   },
 };
 
@@ -131,4 +159,4 @@ export function validateAgainstSchema(value: any, schema: any, path = "$"): stri
 }
 
 // fpsCheatSheet, maintenanceEnd, aiDisclosure, pcPortScorecard, criticScore, releaseDate, patchHistory, patchDelta, sentimentSplit, priceHistory, completionFunnel, rumorSource, rumorSourceUrl, developer, publisher, subscriptionInfo, ownershipSpec, reviewBombNote, claimAudits, correctionLog, fps-benchmark 차트 규칙은 docs/WRITING_PROMPT.md를 따른다. 확인되지 않은 수치는 임의로 생성하지 않는다.
-// 핵심 수치(metrics, steamAppId, priceKrw, avgPlaytimeHours, pcPortScorecard)는 확인 가능한 범위에서 누락 없이 채우고, priceKrw와 avgPlaytimeHours는 한쪽만 채우지 않는다. 확인되지 않은 값은 추측하지 말고 생략한다. 가운데 점 사용을 억제한다.
+// 데이터 기능은 작성·편집 출력 data_features로 받아 articles.metadata_json에 저장하고 발행 frontmatter로 내보낸다(_data-features.js). 확인되지 않은 값은 추측하지 말고 생략한다.
