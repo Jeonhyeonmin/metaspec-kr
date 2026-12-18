@@ -106,6 +106,7 @@ export async function onRequestPost(context: any) {
       if (!["published", "pending_review"].includes(status)) return fail(400, "invalid_status", "상태는 발행됨 또는 비공개만 가능합니다.");
       fm = setFm(fm, "status", JSON.stringify(status));
     } else if (action === "update") {
+      const oldTitle = fmValue(fm, "title");
       const title = cleanString(body?.title, 300);
       if (!title) return fail(400, "invalid_title", "제목이 필요합니다.");
       fm = setFm(fm, "title", JSON.stringify(title));
@@ -113,6 +114,22 @@ export async function onRequestPost(context: any) {
       if (body?.category !== undefined && CATEGORIES.includes(body.category)) fm = setFm(fm, "category", JSON.stringify(body.category));
       if (Array.isArray(body?.tags)) fm = setFm(fm, "tags", JSON.stringify(body.tags.map((t: unknown) => cleanString(t, 50)).filter(Boolean).slice(0, 10)));
       fm = setFm(fm, "updatedDate", new Date().toISOString());
+      /* 발행 후 수정은 조용히 덮어쓰지 않는다. correctionLog에
+         날짜·변경 전후·사유를 남겨 기사와 /corrections/에 공개한다. */
+      {
+        let log: any[] = [];
+        try { log = JSON.parse(fmValue(fm, "correctionLog") || "[]"); } catch { log = []; }
+        if (!Array.isArray(log)) log = [];
+        const corr = body?.correction && typeof body.correction === "object" ? body.correction : {};
+        log.push({
+          date: new Date().toISOString().slice(0, 10),
+          target: cleanString(corr.target, 120) || "기사 내용",
+          before: cleanString(corr.before, 300) || oldTitle,
+          after: cleanString(corr.after, 300) || title,
+          reason: cleanString(corr.reason, 300) || "발행 후 내용 수정",
+        });
+        fm = setFm(fm, "correctionLog", JSON.stringify(log.slice(-20)));
+      }
       if (typeof body?.body === "string" && body.body.trim()) newBody = "\n" + body.body.trim() + "\n";
     } else {
       return fail(400, "invalid_action", "알 수 없는 작업입니다.");

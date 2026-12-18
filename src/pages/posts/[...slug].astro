@@ -68,6 +68,7 @@ const { post } = Astro.props;
 const multiplayer = isGameReview(post.data) && post.data.tags?.some((t) => /멀티|협동|PvP|MMO|Multiplayer|Co-op/i.test(t));
 const copyText = `[메타스펙 요약] ${post.data.gameTitle}\n• 스팀 민심: ${post.data.specMetrics?.approvalRate ?? ''}\n• 한줄 결론: ${post.data.description}\n▶ 상세 분석: https://metaspecdaily.com/posts/${post.id}/`;
 const { Content, headings } = await render(post);
+const dateFmt = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' });
 const formattedDate = new Intl.DateTimeFormat('ko-KR', {
  year: 'numeric',
  month: 'long',
@@ -78,6 +79,9 @@ const readingMinutes = Math.max(1, Math.ceil((post.body?.length ?? 0) / 600));
 
 const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
 const heroImage = postThumbnail(post);
+const firstImageMatch = (post.body ?? '').match(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*\n\*([^*]+)\*/);
+const heroAlt = firstImageMatch?.[1]?.trim() || post.data.title;
+const heroCaption = firstImageMatch?.[3]?.trim() || post.data.imageCredit;
 const heroFallback = appId
  ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
  : heroImage?.replace('library_hero.jpg', 'capsule_616x353.jpg').replace('header.jpg', 'capsule_616x353.jpg');
@@ -248,7 +252,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  {post.data.description}
  </p>
 
- <p class="mb-7 mt-5 flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[11px] tracking-[-0.02em] sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span>{post.data.correctionLog && post.data.correctionLog.length > 0 && <a href="#correction-log" class="border-l border-[var(--border-hairline)] pl-1.5 font-bold text-[#FF5500] sm:pl-3">수정 기록 <span class="tabular-nums">{post.data.correctionLog.length}건</span> ↓</a>}</p>
+ <p class="mb-7 mt-5 flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[11px] tracking-[-0.02em] sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span>{modifiedDate.valueOf() > post.data.pubDate.valueOf() && <span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">수정 {dateFmt.format(modifiedDate)}</span>}<span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span>{post.data.correctionLog && post.data.correctionLog.length > 0 && <a href="#correction-log" class="border-l border-[var(--border-hairline)] pl-1.5 font-bold text-[#FF5500] sm:pl-3">수정 기록 <span class="tabular-nums">{post.data.correctionLog.length}건</span> ↓</a>}</p>
  <ReadingHistory slug={post.id} title={post.data.title} category={post.data.category} />
 
  
@@ -283,14 +287,14 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <div class="relative aspect-[16/9] max-h-[500px] w-full overflow-hidden rounded-[4px]">
  <img width="616" height="353"
  src={heroImage}
- alt={post.data.gameTitle}
+ alt={heroAlt}
  loading="eager" fetchpriority="high" decoding="async"
  class="h-full w-full object-cover"
  data-fallback={heroFallback}
  onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.parentElement.style.display='none'}"
  />
  </div>
- {post.data.imageCredit && <figcaption class="mt-2 text-right text-xs text-[var(--text-secondary)]">{post.data.imageCredit}</figcaption>}
+ {heroCaption && <figcaption class="mt-2 text-xs leading-[1.6] text-[var(--text-secondary)]">{heroCaption}</figcaption>}
  </figure>
  )}
 
@@ -407,6 +411,17 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 
  <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
  <Engage kind="poll" target={post.id} question={poll.question} options={poll.options as [string, string]} />
+<script define:vars={{ pollQuestion: poll.question }}>
+  // 독자 판단 마지막 질문과 투표 질문이 같으면 투표를 그 자리로 옮겨
+  // 같은 질문이 본문과 출처 아래에서 두 번 보이지 않게 한다.
+  (() => {
+    const pollEl = document.querySelector('.engage[data-kind="poll"]');
+    const body = document.querySelector('#article-body');
+    if (!pollEl || !body) return;
+    const q = [...body.querySelectorAll(':scope > p')].find((el) => el.textContent.trim() === pollQuestion.trim());
+    if (q) q.replaceWith(pollEl);
+  })();
+</script>
  <Reactions slug={post.id} category={post.data.category} labels={post.data.reactions} />
  {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} /></div>}
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}

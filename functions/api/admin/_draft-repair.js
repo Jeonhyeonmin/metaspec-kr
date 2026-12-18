@@ -345,7 +345,7 @@ export function numericChartRows(body) {
       if (cells.length < 2 || !cells[0]) continue;
       const m = String(cells[1]).replace(/,/g, "").match(/(-?\d+(?:\.\d+)?)\s*(억\s*대|만\s*대|억\s*명|만\s*명|%|달러|원|fps|GB|TB|시간|개|건|명|대|위|점)?/i);
       if (!m) continue;
-      rows.push({ label: cells[0].slice(0, 40), value: Number(m[1]), unit: (m[2] || "").replace(/\s+/g, " ").trim() });
+      const qualifier = String(cells[1]).match(/(돌파|이상|초과|미만|이하)/)?.[1] || ""; rows.push({ label: cells[0].slice(0, 40), value: Number(m[1]), unit: (m[2] || "").replace(/\s+/g, " ").trim(), qualifier });
     }
     if (rows.length < 2) continue;
     const units = [...new Set(rows.map((r) => r.unit))];
@@ -356,7 +356,24 @@ export function numericChartRows(body) {
 }
 export function ensureChartBlock(body) {
   const out = String(body || "");
-  if (/```chart/.test(out)) return out;
+  if (/```chart/.test(out)) {
+    /* 기존 차트라도 표의 돌파·이상 한정어를 display에 붙여
+       확정값처럼 보이지 않게 한다. */
+    return out.replace(/```chart\s*\n([\s\S]*?)```/g, (whole, raw) => {
+      let chart; try { chart = JSON.parse(raw.trim()); } catch { return whole; }
+      if (!Array.isArray(chart?.items)) return whole;
+      let changed = false;
+      for (const item of chart.items) {
+        const core = String(item?.label || "").replace(/\s+/g, "");
+        const line = out.split("\n").find((l) => core && l.replace(/\s+/g, "").includes(core) && /(돌파|이상|초과|미만|이하)/.test(l) && !l.includes("```"));
+        const qualifier = line?.match(/(돌파|이상|초과|미만|이하)/)?.[1];
+        if (qualifier && !String(item.display || "").includes(qualifier)) {
+          item.display = `${item.value} ${qualifier}`; changed = true;
+        }
+      }
+      return changed ? "```chart\n" + JSON.stringify(chart) + "\n```" : whole;
+    });
+  }
   const price = priceTableRows(out);
   if (price && price.rows.length >= 2) {
     const sorted = [...price.rows].sort((a, b) => b.rate - a.rate);
@@ -374,7 +391,7 @@ export function ensureChartBlock(body) {
   const sorted = [...found.rows].sort((a, b) => b.value - a.value);
   const chart = {
     type: "bar", title: "표 수치 비교", ...(found.unit ? { unit: found.unit } : {}),
-    items: sorted.map((r, idx) => ({ label: r.label, value: r.value, ...(idx === 0 ? { highlight: true } : {}) })),
+    items: sorted.map((r, idx) => ({ label: r.label, value: r.value, ...(r.qualifier ? { display: `${r.value} ${r.qualifier}` } : {}), ...(idx === 0 ? { highlight: true } : {}) })),
     source: "본문 표의 수치 그대로 표시",
   };
   const lines = out.split("\n");

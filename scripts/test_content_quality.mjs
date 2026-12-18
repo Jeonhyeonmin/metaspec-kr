@@ -4,7 +4,7 @@
    모호한 표 출처, 투표 전제 오류가 발행됐다. 전부 차단돼야 한다. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { repairDraftBasics, relocateDataBlocks, redistributeClusteredImages } from "../functions/api/admin/_draft-repair.js";
+import { repairDraftBasics, relocateDataBlocks, redistributeClusteredImages, ensureChartBlock } from "../functions/api/admin/_draft-repair.js";
 import { dataFeatureBlockers, deriveDataFeatures } from "../functions/api/admin/_data-features.js";
 
 /* _post-rules.ts는 TS라 번들 없이 직접 import할 수 없어, 게이트
@@ -14,8 +14,9 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const out = mkdtempSync(join(tmpdir(), "metaspec-content-"));
-writeFileSync(join(out, "entry.mjs"), 'export { validatePost } from "/tmp/metaspec-fix/functions/api/admin/_post-rules.ts";\n');
-execFileSync("npx", ["rolldown", join(out, "entry.mjs"), "--file", join(out, "bundle.mjs"), "--format", "esm"], { cwd: "/tmp/metaspec-fix", stdio: "pipe" });
+const repoRoot = new URL("..", import.meta.url).pathname;
+writeFileSync(join(out, "entry.mjs"), `export { validatePost } from "${repoRoot}functions/api/admin/_post-rules.ts";\n`);
+execFileSync("npx", ["rolldown", join(out, "entry.mjs"), "--file", join(out, "bundle.mjs"), "--format", "esm"], { cwd: repoRoot, stdio: "pipe" });
 const { validatePost } = await import(join(out, "bundle.mjs"));
 
 const prose = (n, seed) => Array.from({ length: n }, (_, i) => `확인된 발표 내용 ${seed + i}번 항목을 수치와 함께 문장으로 설명한다.`).join(" ");
@@ -92,5 +93,17 @@ const fixedTitle = frontmatter.match(/title: "(.*)"/)[1];
 const fixedDesc = frontmatter.match(/description: "(.*)"/)[1];
 const fixedResult = validatePost({ category: "게임 소식", title: fixedTitle, description: fixedDesc, body: fixedBody, tags: ["소니", "PS5", "PS6"] });
 assert.deepEqual(fixedResult.violations, [], "fixed sony article passes: " + JSON.stringify(fixedResult.violations));
+
+/* 남은 문제: 차트 한정어 누락·캡션-alt 불일치 차단, 수리 보장 */
+const remainderBody = fixedBody
+  .replace('"display":"100 돌파",', "").replace('"display":"125 이상"', '"value":125')
+  .replace("*방향 패드와 터치패드 옆 파란 조명이 보이는 듀얼센스 왼쪽 클로즈업.", "*방향 패드와 아날로그 스틱이 보이는 듀얼센스 클로즈업.");
+const remainderCodes = new Set(validatePost({ category: "게임 소식", title: fixedTitle, description: fixedDesc, body: remainderBody, tags: ["소니", "PS5", "PS6"] }).violations.map((v) => v.code));
+assert.ok(remainderCodes.has("chart_qualifier"), "chart qualifier blocked: " + [...remainderCodes].join(","));
+assert.ok(remainderCodes.has("caption_alt_mismatch"), "caption alt mismatch blocked: " + [...remainderCodes].join(","));
+assert.ok(ensureChartBlock(remainderBody).includes('"display":"100 돌파"'), "repair adds chart qualifier");
+assert.ok(fixed.includes("correctionLog:"), "correction log recorded");
+assert.ok(fixed.includes("updatedDate:"), "updated date recorded");
+assert.ok(fixed.includes('"display":"125 이상"'), "chart display qualifier in article");
 
 console.log("content quality tests ok:", [...codes].join(","));

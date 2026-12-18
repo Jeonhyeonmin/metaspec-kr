@@ -442,15 +442,37 @@ def validate_article(
         max_run=max(max_run,run)
     if max_run>=3:
         v.append(Violation("image_cluster", f"이미지가 산문 없이 {max_run}장 연속으로 몰려 있습니다. 섹션 산문 뒤에 나눠 배치하세요."))
+    body_lines=body.splitlines()
     for m in re.finditer(r"!\[([^\]]*)\]\((https?://[^)\s]+)\)", body):
-        if re.search(r"(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지)\s*\.?$", m.group(1).strip()):
+        alt=m.group(1).strip()
+        if re.search(r"(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지)\s*\.?$", alt):
             v.append(Violation("caption_generic", f"이미지 캡션이 장면을 말하지 않는 상투 문구입니다: {m.group(1)}. 실제 장면으로 다시 쓰세요."))
+        idx=next((i for i,l in enumerate(body_lines) if m.group(2) in l), -1)
+        caption=""
+        if idx>=0:
+            for l in body_lines[idx+1:idx+3]:
+                if "이미지 출처" in l: caption=l.lstrip("*").split(". 이미지 출처")[0].strip(); break
+        for part in ["아날로그 스틱","방향 패드","터치패드","트리거","범퍼","측면 패널","디스크 슬롯","로고","버튼","조명","화면","키보드","마우스","헤드셋","본체"]:
+            if caption and part in caption.split(".")[0] and part not in alt:
+                v.append(Violation("caption_alt_mismatch", f"캡션이 alt에 없는 '{part}'을 말합니다. 이미지를 직접 확인해 alt와 캡션을 실제 장면으로 맞추세요."))
+                break
     for line in body.splitlines():
         if line.strip().startswith("|"):
             cells=[c.strip() for c in line.split("|") if c.strip()]
             if any(re.match(r"^(연구 조사 데이터|조사 데이터|자료|보도|언론 보도|해외 보도|공식 발표|업계 자료|통계 자료|리서치 데이터)$", c) for c in cells):
                 v.append(Violation("table_source_vague", "표 출처가 모호합니다. 매체명이나 발표 주체와 기준 시점을 적으세요."))
                 break
+
+    import json as _json
+    for cm in re.finditer(r"```chart\s*\n(.*?)```", body, re.DOTALL):
+        try: chart=_json.loads(cm.group(1).strip())
+        except Exception: continue
+        for item in chart.get("items", []) if isinstance(chart, dict) else []:
+            label=str(item.get("label","")); core=re.sub(r"\s+","",label)
+            qline=next((l for l in body.splitlines() if core and core in re.sub(r"\s+","",l) and re.search(r"(돌파|이상|초과|미만|이하)", l) and "```" not in l), "")
+            qm=re.search(r"(돌파|이상|초과|미만|이하)", qline) if qline else None
+            if qm and qm.group(1) not in str(item.get("display") or item.get("qualifier") or ""):
+                v.append(Violation("chart_qualifier", f"차트 {label} 수치에 '{qm.group(1)}' 한정어가 빠져 확정값처럼 보입니다. display에 붙이세요."))
 
     # --- 유출 검증 전용 (RUMOR_PROMPT) ---
     if category == "유출 검증":

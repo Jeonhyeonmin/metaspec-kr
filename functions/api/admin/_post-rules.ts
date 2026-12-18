@@ -40,6 +40,9 @@ const TITLE_FILLER_RE = /(핵심 발표와 데이터 비교|발표 내용과 확
    통과시키고, 후보 alt를 그대로 베낀 일반 캡션은 보강으로 돌린다. */
 const GENERIC_CAPTION_RE = /(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지)\s*\.?$/;
 /* 표 출처 셀의 모호한 표기. 매체명·공식 발표 주체가 있어야 한다. */
+/* 캡션이 alt에 없는 구체 부위를 말하면 이미지를 확인하지 않고 쓴 캡션이다.
+   예: alt는 방향 패드·터치패드인데 캡션에 아날로그 스틱이 보이는 경우. */
+const CAPTION_PARTS = ["아날로그 스틱", "방향 패드", "터치패드", "트리거", "범퍼", "측면 패널", "디스크 슬롯", "로고", "버튼", "조명", "화면", "키보드", "마우스", "헤드셋", "본체"];
 const VAGUE_TABLE_SOURCE_RE = /^(연구 조사 데이터|조사 데이터|자료|보도|언론 보도|해외 보도|공식 발표|업계 자료|통계 자료|리서치 데이터)$/;
 /* description 마지막 문장이 술어로 끝나는지 본다. 글자수에 맞춰
    문장 중간을 자르면 "…애널리스트 나카다." 같은 파편이 남는다. */
@@ -391,6 +394,10 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
       const idx = bodyLines.findIndex((line) => line.includes(url));
       const captionLine = idx >= 0 ? (bodyLines.slice(idx + 1, idx + 3).find((l) => l.includes("이미지 출처")) || "") : "";
       const captionText = captionLine.replace(/^\*/, "").split(/\.\s*이미지 출처/)[0].trim();
+      const captionScene = captionText.split(".")[0] || ""; const unseenPart = captionScene ? CAPTION_PARTS.find((part) => captionScene.includes(part) && !alt.includes(part)) : "";
+      if (unseenPart) {
+        violations.push({ code: "caption_alt_mismatch", severity: "revise", message: `캡션이 alt에 없는 '${unseenPart}'을 말합니다. 이미지를 직접 확인해 alt와 캡션을 실제 장면으로 맞추세요.` });
+      }
       if (GENERIC_CAPTION_RE.test(alt.trim()) || (captionText && GENERIC_CAPTION_RE.test(captionText))) {
         violations.push({ code: "caption_generic", severity: "revise", message: `이미지 캡션이 장면을 말하지 않는 상투 문구입니다: ${captionText || alt}. 이미지를 직접 확인한 대상·장면으로 다시 쓰세요.` });
       }
@@ -428,6 +435,15 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
         const found = bodyNumbers.some((n) => Math.abs(n - scaled) <= Math.max(1, scaled * 0.01) || n === value);
         if (!found) {
           violations.push({ code: "chart_value_mismatch", severity: "revise", message: `차트 수치 ${item?.label || ""} ${value}가 본문 표·산문 수치와 맞지 않습니다. 표 수치 그대로 차트를 다시 만드세요.` });
+        }
+        /* 표·본문이 '1억 대 돌파'·'1억 2,500만 명 이상'이면 차트도
+           display에 돌파·이상을 붙여야 확정값처럼 보이지 않는다. */
+        const labelCore = String(item?.label || "").replace(/\s+/g, "");
+        const qualifierLine = body.split("\n").find((l) => l.replace(/\s+/g, "").includes(labelCore) && /(돌파|이상|넘|초과|미만|이하|약\s*\d|최대|최소)/.test(l) && !l.includes("```"));
+        const qualifier = qualifierLine?.match(/(돌파|이상|초과|미만|이하)/)?.[1];
+        const displayText = String(item?.display || item?.qualifier || "");
+        if (qualifier && !displayText.includes(qualifier)) {
+          violations.push({ code: "chart_qualifier", severity: "revise", message: `차트 ${item?.label || ""} 수치에 '${qualifier}' 한정어가 빠져 확정값처럼 보입니다. display에 "${value} ${qualifier}"처럼 붙이세요.` });
         }
       }
     }

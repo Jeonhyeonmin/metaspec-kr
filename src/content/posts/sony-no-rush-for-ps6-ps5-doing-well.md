@@ -6,10 +6,12 @@ category: "게임 소식"
 status: "published"
 gameTitle: "소니"
 tags: ["소니","PS5","PS6","콘솔","토토키히로키"]
-metrics: [{"label":"PS5 누적 판매량","value":"1억 대"},{"label":"PS Plus 월간 활성 이용자","value":"1억 2,500만 명 이상"},{"label":"인터뷰 공개일","value":"2026년 12월 17일"}]
+metrics: [{"label":"PS5 누적 판매량","value":"1억 대 돌파"},{"label":"PS Plus 월간 활성 이용자","value":"1억 2,500만 명 이상"},{"label":"인터뷰 공개일","value":"2026년 12월 17일"}]
 reactions: ["유용함","관망 중","아쉽다"]
 poll: {"question":"PS5를 지금 사도 PS6 세대교체 전에 충분히 쓸 수 있는가?","options":["그렇다","아니다"]}
 editorialArticleId: 22
+updatedDate: 2026-12-18T21:27:23+09:00
+correctionLog: [{"date":"2026-12-18","target":"제목·본문·표·차트·이미지·투표","before":"제목 상투 꼬리와 잘린 요약, 표와 차트 위치 오류, 중복·무관 이미지와 상투 캡션, 중복 독자 질문, 차트 한정어 누락","after":"제목과 요약을 완결 문장으로 고치고 표와 차트를 데이터로 본 차이로 옮겼으며 이미지와 캡션을 실제 장면으로 교체하고 독자 질문을 하나로 통일해 차트에 돌파·이상 표기를 붙였다","reason":"발행 후 내용 검수에서 형식만 통과한 AI 글의 문제점이 확인돼 전면 수정했다"}]
 editorialContentHash: "6fa4c1d3b0c258193a89fb3182d08fc92a1ee1ca1e56061083de39caed5883ec"
 ---
 
@@ -45,11 +47,11 @@ editorialContentHash: "6fa4c1d3b0c258193a89fb3182d08fc92a1ee1ca1e56061083de39cae
 | PS6 출시일 | 확정되지 않았다 | 코타쿠 Kotaku, 소니 투자자 설명 인용 | 개발은 일정대로 진행 중이라는 설명만 있음 |
 
 ```chart
-{"type":"bar","title":"PS5 누적 판매량과 PS Plus 월간 활성 이용자 (단위: 백만)","items":[{"label":"PS5 누적 판매량","value":100,"highlight":true},{"label":"PS Plus 월간 활성 이용자","value":125}],"source":"게임스팟 보도 수치. 판매량은 대, 이용자는 명 기준이라 같은 축 비교는 규모 감각용이다"}
+{"type":"bar","title":"PS5 누적 판매량과 PS Plus 월간 활성 이용자 (단위: 백만)","items":[{"label":"PS5 누적 판매량","value":100,"display":"100 돌파","highlight":true},{"label":"PS Plus 월간 활성 이용자","value":125,"display":"125 이상"}],"source":"게임스팟 보도 수치. 판매량은 대, 이용자는 명 기준이라 같은 축 비교는 규모 감각용이다"}
 ```
 
 ![방향 패드와 터치패드 옆 파란 조명이 보이는 듀얼센스 컨트롤러 왼쪽 부분 클로즈업](https://blog.playstation.com/tachyon/2020/04/DualSense-Controller-for-PS5-1.jpg?resize=1088%2C612&crop_strategy=smart)
-*방향 패드와 아날로그 스틱이 보이는 듀얼센스 클로즈업. 입력 장치까지 포함해 PS5 생태계가 유지되는지가 구매 판단의 한 축이다. 이미지 출처: PlayStation Blog 공식*
+*방향 패드와 터치패드 옆 파란 조명이 보이는 듀얼센스 왼쪽 클로즈업. 입력 장치까지 포함해 PS5 생태계가 유지되는지가 구매 판단의 한 축이다. 이미지 출처: PlayStation Blog 공식*
 
 ## 독자 판단
 
