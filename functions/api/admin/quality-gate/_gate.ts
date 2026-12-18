@@ -2,7 +2,7 @@
    발행 기준은 EDITORIAL_GUIDELINES 35점 평가와 맞춘다: 30~35 발행,
    25~29 보완 후 재평가, 24 이하 재작성. 여기에 post-rules-v1 기계 검증
    (분량·이미지·금지 표현·1인칭·표·출처 링크 등) 위반을 차단 사유로 더한다. */
-import { proseChars, validatePost } from "../_post-rules";
+import { normalizeSourceUrl, proseChars, validatePost } from "../_post-rules";
 import { criticalReviewChecks, qualityScore100 } from "../agents/_editorial-contract.js";
 import { dataFeatureBlockers, parseArticleMetadata } from "../_data-features.js";
 export type GateOutcome = "publish_candidate" | "needs_revision" | "hold" | "rejected";
@@ -116,10 +116,10 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   const editingAdjusted = clamp(editing - Math.min(4, avatarImages * 2 + emptySections), 10);
   /* 치명 오류 차단 (TASK 04): 근거 URL이 등록 출처에 없으면 출처
      조작 가능성으로 보고 점수와 무관하게 막는다. */
-  const registeredUrls = new Set(sourceUrls);
+  const registeredUrls = new Set(sourceUrls.map(normalizeSourceUrl));
   const fabricatedEvidence = evidence.filter((e: any) => {
     const url = e?.evidence_url || e?.canonical_url || e?.url;
-    return url && registeredUrls.size && !registeredUrls.has(url);
+    return url && registeredUrls.size && !registeredUrls.has(normalizeSourceUrl(url));
   });
   if (fabricatedEvidence.length) {
     blockers.push({ code: "fabricated_source", severity: "block", message: "등록된 출처에 없는 근거 URL이 " + fabricatedEvidence.length + "건 있습니다. 출처 조작 여부를 확인하세요." });

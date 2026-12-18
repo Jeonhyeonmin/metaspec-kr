@@ -141,6 +141,17 @@ export function initialDraftState(existingArticleId?: number) {
   return { stage: "material", round: 0, existingArticleId: existingArticleId || null, articleId: null };
 }
 
+
+/* 재료 출처를 article_sources에 등록한다. 등록이 빠진 경로는 본문
+   출처 링크가 전부 "원자료에 없는 링크"로 차단되고 게이트 재실행
+   수리 컨텍스트에도 없어 차단이 사라지지 않았다. */
+async function registerArticleSources(db: any, candidate: any, articleId: number, sourceUrls: string[]) {
+  for (const url of sourceUrls || []) {
+    await db.prepare("INSERT OR IGNORE INTO article_sources (article_id, source_id, relation_type, source_url, canonical_url, citation_title) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(articleId, candidate.source_id || null, "supporting", url, url, candidate.title).run().catch(() => null);
+  }
+}
+
 function slimCandidate(candidate: any) {
   /* candidate 원본 행에는 draft_state_json(재료·조사·초안 전체)이
      들어 있다. 그대로 AI 입력에 넣으면 단계가 진행될수록 같은
@@ -235,6 +246,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
           body_markdown: existing.body_markdown, category: existing.category,
           tags: (() => { try { return JSON.parse(existing.tags_json || "[]"); } catch { return []; } })(),
         }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
+        await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls);
         state.stage = "fact_check";
         return state;
       }
@@ -250,10 +262,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     /* 수리가 본문 출처 목록에 넣는 링크(최대 4곳)가 전부 등록 출처여야
        게이트가 원자료에 없는 링크로 반려하지 않는다. 예전에는 3곳만
        등록해 네 번째 교차 출처 링크가 항상 차단됐다. */
-    for (const url of state.material.sourceUrls) {
-      await db.prepare("INSERT OR IGNORE INTO article_sources (article_id, source_id, relation_type, source_url, canonical_url, citation_title) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(articleId, candidate.source_id || null, "primary", url, url, candidate.title).run().catch(() => null);
-    }
+    await registerArticleSources(db, candidate, articleId, state.material.sourceUrls);
     state.draft = repairDraftBasics(writing.output, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
     state.stage = "fact_check";
     return state;
@@ -288,6 +297,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       mergeDataFeatures(deriveDataFeatures({ material: state.material, draft: state.draft }), state.draft.data_features)).catch(() => null);
     const toppedUp = await ensureFactCheckClaims(db, state.articleId, { ...input, draft: state.draft, research: state.research });
     state.factCheck = { ...state.factCheck, claimsTotal: toppedUp.after, claimsSupplemented: Number(state.factCheck?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(state.factCheck?.evidenceInserted || 0) + toppedUp.evidenceInserted };
+    await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls);
     const gate = await runQualityGate(db, state.articleId, actor);
     state.gate = gate;
     /* 게이트 결과와 무관하게 초안은 완성된 것으로 저장한다. 예전에는
@@ -300,7 +310,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        단계 안에서 재작성을 욱여넣다 시간 초과로 포기하던 문제가 없다.
        최대 2회까지만 보강하고, 그래도 모자라면 차단 사유를 남긴 채
        검수 대기로 저장한다(통과한 척하지 않는다). */
-    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims", "data_metrics", "data_steam", "data_poll", "source_not_in_candidates", "source_link", "cross_source", "reader_question", "source_mismatch"].includes(b.code));
+    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims", "data_metrics", "data_steam", "data_poll", "source_not_in_candidates", "fabricated_source", "source_link", "cross_source", "reader_question", "source_mismatch"].includes(b.code));
     if (fixable && Number(state.round || 0) < 2) {
       state.round = Number(state.round || 0) + 1;
       state.stage = "expand";

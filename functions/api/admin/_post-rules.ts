@@ -93,7 +93,21 @@ function normalizeImageUrl(url: string): string {
 }
 
 function hostOf(url: string): string {
-  try { return new URL(url).host.toLowerCase(); } catch { return ""; }
+  try { return new URL(url).host.toLowerCase().replace(/^www\./, ""); } catch { return ""; }
+}
+
+/* 등록 출처와 www·추적 파라미터·끝 슬래시만 다른 링크는 같은 출처다.
+   문자열 정확 대조만 하면 수리가 맞춰 놓은 링크도, 근거 URL 변형도
+   원자료에 없는 링크로 영원히 차단된다(_draft-repair normalizeSourceUrl과 동일 규칙). */
+export function normalizeSourceUrl(url: string): string {
+  try {
+    const u = new URL(String(url));
+    const params = [...u.searchParams.entries()]
+      .filter(([k]) => !/^(utm_|fbclid$|gclid$|ref$|source$)/i.test(k))
+      .sort(([a], [b]) => a.localeCompare(b));
+    const query = params.length ? "?" + new URLSearchParams(params).toString() : "";
+    return hostOf(url) + u.pathname.replace(/\/+$/, "") + query;
+  } catch { return String(url || ""); }
 }
 
 function hasDataTable(body: string): boolean {
@@ -213,8 +227,9 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     violations.push({ code: "source_link", severity: "revise", message: "본문에 원본 출처 링크가 없습니다." });
   }
   if (input.allowedSourceUrls) {
+    const allowedNormalized = new Set([...input.allowedSourceUrls].map(normalizeSourceUrl));
     for (const url of links) {
-      if (!input.allowedSourceUrls.has(url)) {
+      if (!allowedNormalized.has(normalizeSourceUrl(url))) {
         violations.push({ code: "source_not_in_candidates", severity: "block", message: `원자료에 없는 출처 링크입니다: ${url}` });
       }
     }

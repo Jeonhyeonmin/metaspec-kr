@@ -34,6 +34,8 @@ const sources = [
   { id: 2, article_id: 19, source_url: "https://example.com/other", canonical_url: "https://example.com/other", source_name: "Example", reliability_score: 0.9 },
 ];
 const claims = [1, 2, 3].map((i) => ({ id: i, article_id: 19, claim_text: "주장 " + i, verification_status: "supported" }));
+let evidence = [];
+let candidateRow = { id: 7, title: "Halo candidate", url: sources[0].source_url, source_id: 1, cross_sources_json: "[]" };
 const updates = [];
 const db = {
   prepare(sql) {
@@ -42,12 +44,12 @@ const db = {
       async first() {
         if (sql.includes("COUNT(*)") && sql.includes("claims")) return { count: claims.length };
         if (sql.includes("FROM articles WHERE id")) return article;
-        if (sql.includes("FROM article_candidates")) return { id: 7, title: "Halo candidate", url: sources[0].source_url };
+        if (sql.includes("FROM article_candidates")) return candidateRow;
         return null;
       },
       async all() {
         if (sql.includes("article_sources")) return { results: sources };
-        if (sql.includes("claim_evidence")) return { results: [] };
+        if (sql.includes("claim_evidence")) return { results: evidence };
         if (sql.includes("FROM claims")) return { results: claims };
         return { results: [] };
       },
@@ -57,6 +59,11 @@ const db = {
         if (sql.startsWith("UPDATE articles SET metadata_json")) {
           article = { ...article, metadata_json: args[0] };
         }
+        if (sql.includes("INSERT OR IGNORE INTO article_sources")) {
+          if (!sources.some((x) => x.canonical_url === args[4])) sources.push({ id: sources.length + 1, article_id: args[0], source_url: args[3], canonical_url: args[4], source_name: null, reliability_score: 0.9 });
+        }
+        if (sql.startsWith("DELETE FROM claim_evidence")) evidence = evidence.filter((e) => e.id !== args[0]);
+        if (sql.startsWith("UPDATE claim_evidence")) { const row = evidence.find((e) => e.id === args[2]); if (row) { row.evidence_url = args[0]; row.canonical_url = args[1]; } }
         if (sql.startsWith("UPDATE articles SET title")) {
           article = { ...article, title: args[0], subtitle: args[1], summary: args[2], body_markdown: args[3], category: args[4], tags_json: args[5] };
         }
@@ -111,3 +118,45 @@ assert.equal(article.id, 19);
 assert.equal(article.status, "in_review", "still unpublished after AI revision");
 assert.ok(data.revision.attempts.some((a) => a.type === "ai" && !a.reverted), "ai attempt recorded");
 console.log("quality gate revise tests ok");
+
+/* 3) 회귀(id=20): 35/35인데 원자료에 없는 출처 링크로 반려되고,
+   게이트를 다시 눌러도 차단이 사라지지 않던 경우. 본문에는 등록
+   3곳 외 교차 출처(후보에 저장됨)와 AI가 지어 넣은 스토어 링크가
+   있고, 주장 근거에도 미등록 URL과 추적 파라미터 변형이 섞여 있다.
+   게이트 실행만으로 교차 출처는 등록돼 살아남고, 지어낸 링크·근거는
+   제거돼 차단 사유가 사라져야 한다. */
+sources.splice(0, sources.length,
+  { id: 1, article_id: 19, source_url: "https://www.pcgamer.com/games/example", canonical_url: "https://www.pcgamer.com/games/example", source_name: "PC Gamer", reliability_score: 0.9 },
+  { id: 2, article_id: 19, source_url: "https://www.polygon.com/example", canonical_url: "https://www.polygon.com/example", source_name: "Polygon", reliability_score: 0.9 },
+  { id: 3, article_id: 19, source_url: "https://www.gamespot.com/example", canonical_url: "https://www.gamespot.com/example", source_name: "GameSpot", reliability_score: 0.9 });
+candidateRow = { id: 7, title: "Steam winter sale", url: "https://www.pcgamer.com/games/example", source_id: 1,
+  cross_sources_json: JSON.stringify([{ title: "Eurogamer sale", url: "https://www.eurogamer.net/example", source_name: "Eurogamer" }]) };
+evidence = [
+  { id: 1, claim_id: 1, evidence_url: "https://store.steampowered.com/sale/winter", canonical_url: "https://store.steampowered.com/sale/winter" },
+  { id: 2, claim_id: 2, evidence_url: "https://pcgamer.com/games/example/?utm_source=feed", canonical_url: "https://pcgamer.com/games/example/?utm_source=feed" },
+  { id: 3, claim_id: 3, evidence_url: "https://www.polygon.com/example", canonical_url: "https://www.polygon.com/example" },
+];
+article = { ...article, status: "rejected", metadata_json: JSON.stringify({ metrics: [{ label: "할인 기간", value: "2026년" }, { label: "긍정률", value: "90%" }, { label: "리뷰 수", value: "100,000건" }], poll: { question: "할인 때 사겠는가?", options: ["그렇다", "아니다"] } }),
+  body_markdown: [
+    "## 핵심 사실", "", "PC 게이머 보도에 따르면 겨울 할인이 시작됐다. " + prose(45),
+    "[스팀 상점 페이지](https://store.steampowered.com/sale/winter)에서 가격을 확인할 수 있다.", "", images, "",
+    "## 데이터로 본 차이", "", prose(18), "",
+    "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| 할인 기간 | 2026년 | 보도 기준 |", "| 긍정률 | 90% | 스팀 기준 |", "",
+    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "할인 기간에 구매하겠는가?", "",
+    "## 출처", "", "- [PC 게이머 PC Gamer](https://www.pcgamer.com/games/example)",
+    "- [폴리곤 Polygon](https://www.polygon.com/example)", "- [게임스팟 GameSpot](https://www.gamespot.com/example)",
+    "- [유로게이머 Eurogamer](https://www.eurogamer.net/example)", "- [스팀 공식](https://store.steampowered.com/)",
+  ].join("\n") };
+res = await post({ articleId: 19 });
+assert.equal(res.status, 201);
+data = await res.json();
+const codes3 = data.result.blockers.map((b) => b.code);
+assert.ok(!codes3.includes("source_not_in_candidates"), "source_not_in_candidates cleared: " + codes3.join(","));
+assert.ok(!codes3.includes("fabricated_source"), "fabricated_source cleared: " + codes3.join(","));
+assert.ok(!codes3.includes("cross_source"), "cross_source cleared: " + codes3.join(","));
+assert.ok(article.body_markdown.includes("(https://www.eurogamer.net/example)"), "cross source link kept and registered");
+assert.ok(!article.body_markdown.includes("store.steampowered.com"), "invented store link stripped");
+assert.ok(evidence.every((e) => !e.evidence_url.includes("steampowered")), "invented evidence pruned");
+assert.ok(evidence.some((e) => e.evidence_url === "https://www.pcgamer.com/games/example"), "evidence variant canonicalized");
+assert.equal(article.status, "rejected", "gate rerun does not publish");
+console.log("quality gate source blocker regression ok");

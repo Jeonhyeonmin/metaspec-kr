@@ -5,6 +5,7 @@
    출처 재료와 겹치는 주장만 supported로 두고, 나머지는 unverified다. */
 
 import { ensureEditorialColumns, registryStatusFor } from "./agents/_editorial-contract.js";
+import { normalizeSourceUrl } from "./_draft-repair.js";
 
 const CLAIM_TYPES = ["fact", "statistic", "quote", "opinion", "prediction", "other"];
 const STATUSES = ["unverified", "supported", "partially_true", "disputed", "false"];
@@ -202,7 +203,12 @@ async function sha256Hex(value) {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function persistFactCheckClaims(db, articleId, claims, runId = null) {
+export async function persistFactCheckClaims(db, articleId, claims, runId = null, allowedUrls = null) {
+  /* AI가 지어 넣은 근거 URL을 그대로 저장하면 게이트 fabricated_source
+     차단이 본문 수정으로도 사라지지 않는다. 허용 출처가 주어지면
+     그 밖의 근거는 저장하지 않고, 변형은 등록 URL로 맞춘다. */
+  const allowedByNormalized = allowedUrls && allowedUrls.size
+    ? new Map([...allowedUrls].map((u) => [normalizeSourceUrl(u), u])) : null;
   await ensureEditorialColumns(db);
   let claimsInserted = 0;
   let evidenceInserted = 0;
@@ -226,8 +232,12 @@ export async function persistFactCheckClaims(db, articleId, claims, runId = null
     const row = await db.prepare("SELECT id FROM claims WHERE article_id = ? AND normalized_claim_hash = ?").bind(articleId, hash).first();
     claimsInserted += 1;
     for (const evidence of claim.evidence || []) {
-      const url = clean(evidence?.url, 2000);
+      let url = clean(evidence?.url, 2000);
       if (!row?.id || !/^https?:\/\//.test(url)) continue;
+      if (allowedByNormalized) {
+        url = allowedByNormalized.get(normalizeSourceUrl(url)) || "";
+        if (!url) continue;
+      }
       const stance = STANCES.includes(evidence.stance) ? evidence.stance : "neutral";
       const excerpt = clean(evidence.excerpt, 2000) || null;
       const result = await db.prepare(
@@ -253,7 +263,8 @@ export async function ensureFactCheckClaims(db, articleId, context = {}, options
     limit: Math.max(minimum, 5),
     excludeTexts: (existing.results || []).map((row) => row.claim_text),
   });
-  const persisted = await persistFactCheckClaims(db, articleId, claims, options.runId || null);
+  const allowed = new Set(sourceUrlsFrom(context));
+  const persisted = await persistFactCheckClaims(db, articleId, claims, options.runId || null, allowed.size ? allowed : null);
   const after = await countFactCheckClaims(db, articleId);
   return { before, after, ...persisted, supplemented: persisted.claimsInserted, claims };
 }

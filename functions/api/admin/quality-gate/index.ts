@@ -2,7 +2,8 @@ import { authorize, editorialDb, fail, isResponse, json, readJson, serverError }
 import { countFactCheckClaims, ensureFactCheckClaims, MIN_FACT_CHECK_CLAIMS } from "../_fact-check-repair.js";
 import { runAgent } from "../agents/_runner";
 import { ensureQualityGateTable, evaluateQualityGate, runQualityGate } from "./_gate";
-import { repairDraftBasics } from "../_draft-repair.js";
+import { normalizeSourceUrl, repairDraftBasics } from "../_draft-repair.js";
+import { storedCrossSources } from "../_candidate-i18n";
 import { proseChars } from "../_post-rules";
 import { deriveDataFeatures, parseArticleMetadata, saveArticleMetadata } from "../_data-features.js";
 
@@ -89,11 +90,55 @@ function draftContextFor(article: any, sources: any[]) {
    제목·요약 길이, 금지 표현 등)는 평가만 하지 않고 같은 기사 id에
    직접 적용한 뒤 평가한다. "수정 필요"만 띄우고 끝나지 않는다. */
 async function deterministicRepair(db: any, articleId: number) {
-  const inputs = await loadGateInputs(db, articleId);
+  let inputs = await loadGateInputs(db, articleId);
   if (!inputs) return null;
-  const { article, sources } = inputs;
+  const { article } = inputs;
   if (!REVISABLE_STATUSES.includes(article.status)) return { changed: false, skipped: article.status };
+  /* 후보 원본·교차 출처가 article_sources에 등록되지 않은 초안은
+     본문 출처 링크가 전부 "원자료에 없는 링크"로 차단되고, 수리
+     컨텍스트에도 없어 게이트를 다시 눌러도 사라지지 않았다.
+     후보에 저장된 출처를 먼저 등록하고 그 목록으로 수리한다. */
+  let sourcesRegistered = 0;
+  if (article.candidate_id) {
+    const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(article.candidate_id).first().catch(() => null);
+    if (candidate) {
+      const known = new Set(inputs.sources.map((x: any) => normalizeSourceUrl(x.source_url || x.canonical_url || "")));
+      const wanted = [
+        ...(candidate.url ? [{ url: candidate.url, title: candidate.title, source_name: null }] : []),
+        ...storedCrossSources(candidate),
+      ];
+      for (const item of wanted) {
+        if (!/^https?:\/\//.test(item.url || "") || known.has(normalizeSourceUrl(item.url))) continue;
+        const inserted = await db.prepare("INSERT OR IGNORE INTO article_sources (article_id, source_id, relation_type, source_url, canonical_url, citation_title) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(articleId, candidate.source_id || null, "supporting", item.url, item.url, item.title || candidate.title).run().catch(() => null);
+        if (inserted) { sourcesRegistered++; known.add(normalizeSourceUrl(item.url)); }
+      }
+      if (sourcesRegistered) inputs = await loadGateInputs(db, articleId) || inputs;
+    }
+  }
+  const { sources } = inputs;
   const ctx = draftContextFor(article, sources);
+  /* 주장 근거(claim_evidence)에 AI가 지어 넣은 미등록 URL이 남으면
+     fabricated_source 차단이 본문을 고쳐도 영원히 사라지지 않는다.
+     등록 출처의 변형(www·추적 파라미터)은 등록 URL로 맞추고,
+     등록 출처에 없는 근거는 제거한다. 주장은 남으므로 검수자는
+     근거 없는 주장으로 확인할 수 있다. */
+  let evidencePruned = 0; let evidenceCanonicalized = 0;
+  const allowedByNormalized = new Map(ctx.sourceUrls.map((u: string) => [normalizeSourceUrl(u), u]));
+  if (allowedByNormalized.size) {
+    for (const row of inputs.evidence || []) {
+      const url = row.evidence_url || row.canonical_url || row.url;
+      if (!url || !row.id) continue;
+      const canonical = allowedByNormalized.get(normalizeSourceUrl(url));
+      if (!canonical) {
+        await db.prepare("DELETE FROM claim_evidence WHERE id = ?").bind(row.id).run().catch(() => null);
+        evidencePruned++;
+      } else if (canonical !== url) {
+        await db.prepare("UPDATE claim_evidence SET evidence_url = ?, canonical_url = ? WHERE id = ?").bind(canonical, canonical, row.id).run().catch(() => null);
+        evidenceCanonicalized++;
+      }
+    }
+  }
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
     body_markdown: article.body_markdown, category: article.category, tags: ctx.tags,
@@ -111,7 +156,7 @@ async function deterministicRepair(db: any, articleId: number) {
   const derived = deriveDataFeatures({ draft: repaired });
   const savedMeta = await saveArticleMetadata(db, articleId, derived).catch(() => null);
   const dataChanged = Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta);
-  return { changed: changed || dataChanged, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
+  return { changed: changed || dataChanged || sourcesRegistered > 0 || evidencePruned > 0 || evidenceCanonicalized > 0, sourcesRegistered, evidencePruned, evidenceCanonicalized, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
 }
 
 async function evaluateNow(db: any, articleId: number) {

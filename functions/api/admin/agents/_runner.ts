@@ -196,14 +196,14 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     // 검증 가능한 문장을 결정적으로 보충한다.
     const allowedUrls = new Set([...(input?.source_urls || []), ...(input?.sources || []).map((s: any) => s?.source_url || s?.canonical_url || s?.url)].filter(Boolean));
     const aiClaims = normalizeClaimRegistry(Array.isArray(output.claims) ? output.claims : [], allowedUrls.size ? allowedUrls : null);
-    const aiPersisted = await persistFactCheckClaims(db, opts.articleId, aiClaims, runId);
+    const aiPersisted = await persistFactCheckClaims(db, opts.articleId, aiClaims, runId, allowedUrls.size ? allowedUrls : null);
     let supplemented = { claimsInserted: 0, evidenceInserted: 0 };
     if (aiPersisted.claimsInserted < MIN_FACT_CHECK_CLAIMS) {
       const extra = extractFactCheckClaims(input || opts.input || {}, {
         limit: Math.max(MIN_FACT_CHECK_CLAIMS, 5),
         excludeTexts: aiClaims.map((claim: any) => claim?.claim_text),
       });
-      supplemented = await persistFactCheckClaims(db, opts.articleId, extra, runId);
+      supplemented = await persistFactCheckClaims(db, opts.articleId, extra, runId, allowedUrls.size ? allowedUrls : null);
     }
     effects.claimsInserted = aiPersisted.claimsInserted + supplemented.claimsInserted;
     effects.claimsFromAi = aiPersisted.claimsInserted;
