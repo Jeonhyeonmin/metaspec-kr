@@ -180,3 +180,34 @@ data = await res.json();
 assert.ok(data.result.blockers.some((b) => b.code === "unverified_majority"), "majority unverified still holds");
 assert.equal(data.result.outcome, "hold");
 console.log("quality gate unverified minority regression ok");
+
+/* 5) 회귀(id=22): 승인됐지만 연도·기간 지표로 게이트에 막힌 기사는
+   게이트 재실행 때 본문을 건드리지 않고 지표만 교체돼야 한다. */
+claims.splice(3);
+article = { ...article, status: "approved",
+  metadata_json: JSON.stringify({ metrics: [
+    { label: "연도", value: "2026년" }, { label: "기간", value: "26일" },
+    { label: "가격", value: "1,000달러" }, { label: "PS5 누적 판매량", value: "1억 대 이상" },
+  ], poll: { question: "PS5를 더 오래 쓰는 선택이 합리적인가?", options: ["그렇다", "아니다"] }, reactions: ["유용함", "관망 중", "아쉽다"] }),
+  body_markdown: [
+    "## 핵심 사실", "", "2026년 12월 18일 소니는 차세대 기기 출시를 서두르지 않겠다고 밝혔다. 행사 기간은 26일이다. " + prose(45), "", images, "",
+    "PS5 누적 판매량은 1억 대 이상으로 집계됐고, PS Plus 활성 이용자는 1억 2,500만 명 수준이다.",
+    "일부 전망에서는 PS6 예상 가격이 1,000달러에 이를 수 있다고 본다.", "",
+    "## 데이터로 본 차이", "", prose(18), "",
+    "```chart", JSON.stringify([{ label: "PS5 누적 판매량", value: 100 }, { label: "PS Plus 활성 이용자", value: 125 }]), "```", "",
+    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "PS5를 더 오래 쓰는 선택이 합리적인가?", "",
+    "## 출처", "", "- [PC 게이머 PC Gamer](https://www.pcgamer.com/games/example)",
+    "- [폴리곤 Polygon](https://www.polygon.com/example)", "- [게임스팟 GameSpot](https://www.gamespot.com/example)",
+  ].join("\n") };
+const approvedBody = article.body_markdown;
+res = await post({ articleId: 19 });
+assert.equal(res.status, 201);
+data = await res.json();
+const codes5 = data.result.blockers.map((b) => b.code);
+assert.ok(!codes5.includes("data_metrics_quality"), "approved metrics repaired: " + codes5.join(","));
+assert.equal(article.body_markdown, approvedBody, "approved body untouched");
+assert.equal(article.status, "approved", "still approved, not published by gate");
+const repairedMetrics = JSON.parse(article.metadata_json).metrics;
+assert.ok(!repairedMetrics.some((m) => /^(연도|기간)$/.test(m.label)), "generic metrics replaced: " + JSON.stringify(repairedMetrics));
+assert.ok(repairedMetrics.some((m) => m.label === "PS Plus 활성 이용자"), "context metric derived: " + JSON.stringify(repairedMetrics));
+console.log("quality gate approved metrics regression ok");

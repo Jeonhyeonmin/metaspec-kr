@@ -2,8 +2,10 @@ import { authorize, editorialDb, fail, isResponse, json, readJson, serverError }
 import { countFactCheckClaims, ensureFactCheckClaims, MIN_FACT_CHECK_CLAIMS } from "../_fact-check-repair.js";
 import { runAgent } from "../agents/_runner";
 import { ensureQualityGateTable, evaluateQualityGate, runQualityGate } from "./_gate";
-import { deterministicRepair, draftContextFor, loadGateInputs } from "../_deterministic-repair";
+import { normalizeSourceUrl, repairDraftBasics } from "../_draft-repair.js";
+import { storedCrossSources } from "../_candidate-i18n";
 import { proseChars } from "../_post-rules";
+import { deriveDataFeatures, parseArticleMetadata, saveArticleMetadata } from "../_data-features.js";
 
 export async function onRequestGet(context: any) {
   try {
@@ -59,6 +61,112 @@ async function repairMissingFactCheck(context: any, db: any, articleId: number, 
 }
 
 const REVISABLE_STATUSES = ["draft", "in_review", "rejected"];
+
+async function loadGateInputs(db: any, articleId: number) {
+  const article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first();
+  if (!article) return null;
+  const sourceRows = await db.prepare("SELECT a.*, s.name AS source_name, s.reliability_score FROM article_sources a LEFT JOIN sources s ON s.id = a.source_id WHERE a.article_id = ? ORDER BY a.created_at").bind(articleId).all();
+  const claims = await db.prepare("SELECT * FROM claims WHERE article_id = ?").bind(articleId).all();
+  const evidence = await db.prepare("SELECT e.* FROM claim_evidence e JOIN claims c ON c.id = e.claim_id WHERE c.article_id = ?").bind(articleId).all();
+  const sources = sourceRows.results || [];
+  return { article, sources, claims: claims.results || [], evidence: evidence.results || [] };
+}
+
+function draftContextFor(article: any, sources: any[]) {
+  const sourceUrls = [...new Set(sources.map((s: any) => s.source_url || s.canonical_url).filter((u: any) => /^https?:\/\//.test(u || "")))];
+  const sourceNames: Record<string, string> = {};
+  for (const s of sources) {
+    const url = s.source_url || s.canonical_url;
+    if (url && s.source_name) sourceNames[url] = s.source_name;
+  }
+  const imageCandidates = [...String(article.body_markdown || "").matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g)]
+    .map((m: any) => ({ url: m[2], alt: m[1], source: (() => { try { return new URL(m[2]).host; } catch { return ""; } })() }));
+  let tags: any[] = [];
+  try { tags = JSON.parse(article.tags_json || "[]"); } catch { tags = []; }
+  return { sourceUrls, sourceNames, imageCandidates, tags };
+}
+
+/* 결정적으로 고칠 수 있는 차단 사유(독자 판단 질문, 출처 매체명,
+   제목·요약 길이, 금지 표현 등)는 평가만 하지 않고 같은 기사 id에
+   직접 적용한 뒤 평가한다. "수정 필요"만 띄우고 끝나지 않는다. */
+async function deterministicRepair(db: any, articleId: number) {
+  let inputs = await loadGateInputs(db, articleId);
+  if (!inputs) return null;
+  const { article } = inputs;
+  /* 승인됐지만 게이트에 막힌 기사(id=22)는 본문을 건드리지 않고
+     지표 메타데이터만 본문 수치로 교체한다. 승인 상태라 수리를
+     건너뛰면 연도·기간 지표 차단이 영원히 풀리지 않는다. */
+  if (article.status === "approved") {
+    const beforeMeta = parseArticleMetadata(article);
+    const derived = deriveDataFeatures({ draft: article });
+    const savedMeta = await saveArticleMetadata(db, articleId, derived).catch(() => null);
+    return { changed: Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta), metadataOnly: true, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
+  }
+  if (!REVISABLE_STATUSES.includes(article.status)) return { changed: false, skipped: article.status };
+  /* 후보 원본·교차 출처가 article_sources에 등록되지 않은 초안은
+     본문 출처 링크가 전부 "원자료에 없는 링크"로 차단되고, 수리
+     컨텍스트에도 없어 게이트를 다시 눌러도 사라지지 않았다.
+     후보에 저장된 출처를 먼저 등록하고 그 목록으로 수리한다. */
+  let sourcesRegistered = 0;
+  if (article.candidate_id) {
+    const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(article.candidate_id).first().catch(() => null);
+    if (candidate) {
+      const known = new Set(inputs.sources.map((x: any) => normalizeSourceUrl(x.source_url || x.canonical_url || "")));
+      const wanted = [
+        ...(candidate.url ? [{ url: candidate.url, title: candidate.title, source_name: null }] : []),
+        ...storedCrossSources(candidate),
+      ];
+      for (const item of wanted) {
+        if (!/^https?:\/\//.test(item.url || "") || known.has(normalizeSourceUrl(item.url))) continue;
+        const inserted = await db.prepare("INSERT OR IGNORE INTO article_sources (article_id, source_id, relation_type, source_url, canonical_url, citation_title) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(articleId, candidate.source_id || null, "supporting", item.url, item.url, item.title || candidate.title).run().catch(() => null);
+        if (inserted) { sourcesRegistered++; known.add(normalizeSourceUrl(item.url)); }
+      }
+      if (sourcesRegistered) inputs = await loadGateInputs(db, articleId) || inputs;
+    }
+  }
+  const { sources } = inputs;
+  const ctx = draftContextFor(article, sources);
+  /* 주장 근거(claim_evidence)에 AI가 지어 넣은 미등록 URL이 남으면
+     fabricated_source 차단이 본문을 고쳐도 영원히 사라지지 않는다.
+     등록 출처의 변형(www·추적 파라미터)은 등록 URL로 맞추고,
+     등록 출처에 없는 근거는 제거한다. 주장은 남으므로 검수자는
+     근거 없는 주장으로 확인할 수 있다. */
+  let evidencePruned = 0; let evidenceCanonicalized = 0;
+  const allowedByNormalized = new Map(ctx.sourceUrls.map((u: string) => [normalizeSourceUrl(u), u]));
+  if (allowedByNormalized.size) {
+    for (const row of inputs.evidence || []) {
+      const url = row.evidence_url || row.canonical_url || row.url;
+      if (!url || !row.id) continue;
+      const canonical = allowedByNormalized.get(normalizeSourceUrl(url));
+      if (!canonical) {
+        await db.prepare("DELETE FROM claim_evidence WHERE id = ?").bind(row.id).run().catch(() => null);
+        evidencePruned++;
+      } else if (canonical !== url) {
+        await db.prepare("UPDATE claim_evidence SET evidence_url = ?, canonical_url = ? WHERE id = ?").bind(canonical, canonical, row.id).run().catch(() => null);
+        evidenceCanonicalized++;
+      }
+    }
+  }
+  const repaired = repairDraftBasics({
+    title: article.title, subtitle: article.subtitle, summary: article.summary,
+    body_markdown: article.body_markdown, category: article.category, tags: ctx.tags,
+  }, { title: article.title, summary: article.summary || "", category: article.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [] });
+  const changed = repaired.title !== article.title || repaired.summary !== article.summary
+    || repaired.body_markdown !== String(article.body_markdown || "").trimEnd() + "\n"
+    || JSON.stringify(repaired.tags) !== JSON.stringify(ctx.tags);
+  if (changed) {
+    await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('draft', 'in_review', 'rejected')")
+      .bind(repaired.title, repaired.subtitle || null, repaired.summary || null, repaired.body_markdown, repaired.category, JSON.stringify(repaired.tags || []), articleId).run();
+  }
+  /* 데이터 기능도 결정적으로 채운다: 본문 수치 지표와 독자 판단
+     질문 투표를 기존 메타데이터에 얹는다(없는 수치는 만들지 않음). */
+  const beforeMeta = parseArticleMetadata(article);
+  const derived = deriveDataFeatures({ draft: repaired });
+  const savedMeta = await saveArticleMetadata(db, articleId, derived).catch(() => null);
+  const dataChanged = Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta);
+  return { changed: changed || dataChanged || sourcesRegistered > 0 || evidencePruned > 0 || evidenceCanonicalized > 0, sourcesRegistered, evidencePruned, evidenceCanonicalized, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
+}
 
 async function evaluateNow(db: any, articleId: number) {
   const inputs = await loadGateInputs(db, articleId);
