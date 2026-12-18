@@ -8,6 +8,7 @@ export interface AdminEnv {
   ADMIN_EMAIL?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  GEMINI_DRAFT_MODEL?: string;
 }
 export interface Session { sub: string; role: AdminRole; exp: number; jti: string; }
 export const SESSION_COOKIE = "metaspec_admin_session";

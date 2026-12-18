@@ -32,7 +32,7 @@ Research → Planning → Writing → Fact-check → Editing 에이전트를 분
 
 - `mock: true`로 실행하면 AI를 호출하지 않고 스키마를 만족하는 샘플 출력으로 검증·기록 경로를 테스트할 수 있습니다. `GEMINI_API_KEY`가 없어도 동작합니다.
 - `dryRun: true`는 실제 AI를 호출하되 기사·후보·주장 등 부수효과를 적용하지 않습니다.
-- 실제 실행에는 Cloudflare Pages 환경변수 `GEMINI_API_KEY`가 필요합니다. 모델은 `GEMINI_MODEL`로 바꿀 수 있고 기본값은 기존 수집 스크립트와 같은 `gemini-3.5-flash-lite`입니다.
+- 실제 실행에는 Cloudflare Pages 환경변수 `GEMINI_API_KEY`가 필요합니다. 초안 생성 모델은 `GEMINI_DRAFT_MODEL`로 바꿀 수 있고 기본값은 무료 등급 최상위인 `gemini-4-hydrogen`이며, 할당량을 넘기면 `gemini-3.8-flash`·`gemini-3.6-flash`·Flash-Lite 순으로 폴백합니다. 후보 번역·SNS 같은 단순 작업은 `GEMINI_MODEL`(기본 `gemini-3.5-flash-lite`)에 남아 Hydrogen의 하루 할당량(약 20회)을 초안에 아낍니다.
 - `EDITORIAL_DB` 바인딩이 없으면 실행 결과는 반환되지만 `stored: false`로 기록되지 않습니다.
 
 

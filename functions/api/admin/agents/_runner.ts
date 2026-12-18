@@ -38,8 +38,32 @@ async function recordPromptVersion(db: any, def: any) {
   await db.prepare("INSERT OR IGNORE INTO agent_prompt_versions (agent_name, prompt_version, schema_version, prompt_hash, system_prompt, input_schema_json, output_schema_json) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(def.name, def.promptVersion, def.schemaVersion, await sha256Hex(def.systemPrompt), def.systemPrompt, JSON.stringify(def.inputSchema), JSON.stringify(def.outputSchema)).run();
 }
 
+/* 초안 생성 전용 모델. 무료 등급 최상위인 Gemini 4 Hydrogen을 먼저 쓰고,
+   하루 할당량(약 20회)을 넘기면 Flash 계열로 폴백한다. 후보 번역·SNS 같은
+   단순 작업은 GEMINI_MODEL(경량)에 남겨 Hydrogen 할당량을 초안에 아낀다.
+   하루 1~2건이면 조사·기획·작성·사실 검증·편집 호출로도 할당량 안에 든다. */
+export const DRAFT_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+export function draftModels(env: any): string[] {
+  return [...new Set([env.GEMINI_DRAFT_MODEL || DRAFT_MODELS[0], ...DRAFT_MODELS])];
+}
+/* Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후 오류로 바뀐다.
+   대신 thinkingLevel로 추론 깊이를 정한다. 작성·편집은 깊게, 나머지는
+   단계 시간 예산을 지키도록 중간으로 둔다. Hydrogen은 사고 토큰도
+   maxOutputTokens에 포함되므로 출력 상한을 넉넉히 잡아 JSON 잘림을 막는다. */
+export function generationConfigFor(model: string, def: any, maxOutputTokens: number) {
+  const base: any = { responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens };
+  if (/^gemini-(4|3\.[6-9])/.test(model)) {
+    const deep = def.name === "writing" || def.name === "editing";
+    base.thinkingConfig = { thinkingLevel: deep ? "HIGH" : "MEDIUM" };
+    if (model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep ? 16384 : 8192);
+    return base;
+  }
+  base.temperature = 0.4;
+  return base;
+}
+
 async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number, maxOutputTokens = 4096) {
-  const models = [...new Set([env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.1-flash-lite"])];
+  const models = draftModels(env);
   let lastError: any = null;
   /* 호출자(runAgent)가 정한 단계 예산 안에서만 모델 폴백을 돈다.
      429에서 같은 모델을 다시 부르는 것도 할당량만 낭비하므로 바로
@@ -58,7 +82,7 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: def.systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
-          generationConfig: { temperature: 0.4, responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens },
+          generationConfig: generationConfigFor(model, def, maxOutputTokens),
         }),
       });
     } catch (error: any) {
@@ -198,7 +222,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
   let runId: number | null = null;
   if (db) {
     await recordPromptVersion(db, def);
-    const inserted = await db.prepare("INSERT INTO agent_runs (agent_name, run_type, status, model, prompt_version, input_hash, metadata_json, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)").bind(agent, opts.mock ? "test" : opts.dryRun ? "dry_run" : "manual", "running", opts.mock ? "mock" : env.GEMINI_MODEL || "gemini-3.5-flash-lite", def.promptVersion, inputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion })).run();
+    const inserted = await db.prepare("INSERT INTO agent_runs (agent_name, run_type, status, model, prompt_version, input_hash, metadata_json, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)").bind(agent, opts.mock ? "test" : opts.dryRun ? "dry_run" : "manual", "running", opts.mock ? "mock" : draftModels(env)[0], def.promptVersion, inputHash, JSON.stringify({ candidateId: opts.candidateId || null, articleId: opts.articleId || null, actor: opts.actor || null, schemaVersion: def.schemaVersion })).run();
     runId = inserted.meta?.last_row_id || null;
   }
   const stageStartedAt = Date.now();

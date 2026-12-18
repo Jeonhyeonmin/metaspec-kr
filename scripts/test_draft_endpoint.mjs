@@ -110,3 +110,13 @@ assert.match(candidatesApi, /isDraftComplete/, "completion requires prose and cl
 assert.match(candidatesApi, /MIN_FACT_CHECK_CLAIMS/, "completion requires claims");
 const runner = readFileSync("functions/api/admin/agents/_runner.ts", "utf8");
 assert.doesNotMatch(runner, /UPDATE article_candidates SET status = "drafted"/, "writing alone does not mark candidate drafted");
+
+/* 모델 회귀: 초안은 무료 최상위 Hydrogen 먼저, 번역·SNS는 경량 유지. */
+assert.match(runner, /DRAFT_MODELS = \["gemini-4-hydrogen", "gemini-3.8-flash"/, "draft starts with hydrogen");
+assert.match(runner, /env\.GEMINI_DRAFT_MODEL/, "draft model is configurable separately");
+assert.match(runner, /thinkingLevel: deep \? "HIGH" : "MEDIUM"/, "gemini 4 uses thinking level");
+assert.doesNotMatch(runner, /generationConfig: \{ temperature/, "no temperature sent to gemini 4");
+const wrangler = readFileSync("wrangler.toml", "utf8");
+assert.match(wrangler, /GEMINI_DRAFT_MODEL = "gemini-4-hydrogen"/);
+assert.match(wrangler, /GEMINI_MODEL = "gemini-3.5-flash-lite"/, "light tasks keep lite model");
+console.log("draft model tests ok");
