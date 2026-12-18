@@ -1,0 +1,109 @@
+import assert from "node:assert";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+/* 품질 게이트 수정 흐름: 차단 사유를 평가만 하지 않고 같은 기사 id에
+   결정적 수정 + AI 편집 수정을 직접 적용하는지 검증한다. */
+const out = mkdtempSync(join(tmpdir(), "metaspec-gate-test-"));
+execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/quality-gate/index.ts", "--format", "esm", "--file", join(out, "gate.mjs")], { stdio: "ignore" });
+execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/_lib.ts", "--format", "esm", "--file", join(out, "lib.mjs")], { stdio: "ignore" });
+const { onRequestPost } = await import(join(out, "gate.mjs"));
+const { createSession } = await import(join(out, "lib.mjs"));
+
+const prose = (n) => "확인된 발표 내용을 수치와 함께 문장으로 설명한다. ".repeat(n);
+const images = [0, 1].map((i) => `![공식 스크린샷 장면 ${i}](https://cdn.example.com/a${i}.jpg)\n*공식 스크린샷 장면 ${i}. 이미지 출처: example.com*`)
+  .concat([0, 1].map((i) => `![보도 이미지 장면 ${i}](https://media.other.com/b${i}.jpg)\n*보도 이미지 장면 ${i}. 이미지 출처: other.com*`)).join("\n\n");
+let article = {
+  id: 19, candidate_id: 7, slug: "cj-cowan-joins-methodical-games-halo",
+  title: "Methodical Games, 번지 출신 13년 경력자 영입 발표와 핵심 내용",
+  subtitle: "스토리 리드 영입", category: "게임 소식", status: "in_review",
+  author_name: "ai-writing", tags_json: JSON.stringify(["헤일로", "Methodical Games", "게임 소식"]),
+  summary: "번지에서 13년 근무한 개발자가 Methodical Games에 합류해 미공개 신작의 스토리를 이끈다는 발표가 나왔다. 확인된 경력과 아직 공개되지 않은 항목을 나눠 정리했다.",
+  body_markdown: [
+    "## 핵심 사실", "", "유로게이머 보도에 따르면 번지 출신 개발자가 합류했다. " + prose(45), "", images, "",
+    "## 데이터로 본 차이", "", prose(18), "",
+    "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| 번지 경력 | 13년 | 보도 기준 |", "| 신작 공개 | 미정 | 후속 발표 필요 |", "",
+    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "",
+    "## 출처", "", "- [원본 출처 1](https://www.eurogamer.net/news/example)", "- [원본 출처 2](https://example.com/other)",
+  ].join("\n"),
+};
+const sources = [
+  { id: 1, article_id: 19, source_url: "https://www.eurogamer.net/news/example", canonical_url: "https://www.eurogamer.net/news/example", source_name: "Eurogamer", reliability_score: 0.9 },
+  { id: 2, article_id: 19, source_url: "https://example.com/other", canonical_url: "https://example.com/other", source_name: "Example", reliability_score: 0.9 },
+];
+const claims = [1, 2, 3].map((i) => ({ id: i, article_id: 19, claim_text: "주장 " + i, verification_status: "supported" }));
+const updates = [];
+const db = {
+  prepare(sql) {
+    return {
+      bind(...args) { this.args = args; return this; },
+      async first() {
+        if (sql.includes("COUNT(*)") && sql.includes("claims")) return { count: claims.length };
+        if (sql.includes("FROM articles WHERE id")) return article;
+        if (sql.includes("FROM article_candidates")) return { id: 7, title: "Halo candidate", url: sources[0].source_url };
+        return null;
+      },
+      async all() {
+        if (sql.includes("article_sources")) return { results: sources };
+        if (sql.includes("claim_evidence")) return { results: [] };
+        if (sql.includes("FROM claims")) return { results: claims };
+        return { results: [] };
+      },
+      async run() {
+        const args = this.args || [];
+        updates.push({ sql, args });
+        if (sql.startsWith("UPDATE articles SET title")) {
+          article = { ...article, title: args[0], subtitle: args[1], summary: args[2], body_markdown: args[3], category: args[4], tags_json: args[5] };
+        }
+        return { meta: { changes: 1, last_row_id: 1 } };
+      },
+    };
+  },
+};
+
+/* AI 편집 응답 스텁: 검수 코멘트를 반영한 본문을 돌려준다. */
+let aiCalls = 0;
+globalThis.fetch = async (url, init) => {
+  assert.match(String(url), /generativelanguage/);
+  aiCalls++;
+  const input = JSON.parse(JSON.parse(init.body).contents[0].parts[0].text);
+  assert.ok(input.required_changes.length, "required_changes passed to editing agent");
+  const body = article.body_markdown.replace("구매 전에 확인할 기준이 있다.",
+    "검수 코멘트를 반영해 판단 기준을 구체화했다. 구매 전에 확인할 기준이 있다.");
+  const output = {
+    title: article.title, subtitle: article.subtitle, summary: article.summary, body_markdown: body,
+    category: article.category, tags: JSON.parse(article.tags_json), changes: ["검수 코멘트 반영"],
+    seo: { slug: article.slug, tags: JSON.parse(article.tags_json) }, readability_notes: [],
+    overall_score: 90, factual_issues: [], source_issues: [], logical_issues: [], redundancy_issues: [],
+    style_issues: [], required_changes: [], publication_recommendation: "publish_candidate",
+  };
+  return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(output) }] }, finishReason: "STOP" }] }), { status: 200, headers: { "content-type": "application/json" } });
+};
+
+const env = { ADMIN_PASSWORD: "test-password", EDITORIAL_DB: db, GEMINI_API_KEY: "test-key" };
+const { token, csrfToken } = await createSession(env, "admin@test", "admin");
+const post = (body) => onRequestPost({ env, request: new Request("https://metaspecdaily.com/api/admin/quality-gate", { method: "POST", headers: { "content-type": "application/json", cookie: "metaspec_admin_session=" + token, "x-csrf-token": csrfToken, origin: "https://metaspecdaily.com" }, body: JSON.stringify(body) }) });
+
+/* 1) 게이트 실행만으로 독자 판단 질문·출처 매체명이 결정적으로 고쳐진다 */
+let res = await post({ articleId: 19 });
+assert.equal(res.status, 201);
+let data = await res.json();
+const codes = data.result.blockers.map((b) => b.code);
+assert.ok(!codes.includes("reader_question"), "reader_question repaired: " + codes.join(","));
+assert.ok(!codes.includes("source_mismatch"), "source_mismatch repaired: " + codes.join(","));
+assert.ok(article.body_markdown.includes("[유로게이머 Eurogamer]"), "media label in source list");
+assert.ok(article.body_markdown.split("## 독자 판단")[1].split(/\n## /)[0].trimEnd().endsWith("?"), "reader section ends with question");
+assert.equal(article.status, "in_review", "not published");
+
+/* 2) 수정 요청 코멘트는 AI가 같은 기사 id를 직접 고친다 */
+res = await post({ articleId: 19, action: "revise", comment: "판단 기준을 구체화해줘" });
+assert.equal(res.status, 201);
+data = await res.json();
+assert.equal(aiCalls, 1, "editing agent called once");
+assert.ok(article.body_markdown.includes("검수 코멘트를 반영해"), "AI revision applied to same article");
+assert.equal(article.id, 19);
+assert.equal(article.status, "in_review", "still unpublished after AI revision");
+assert.ok(data.revision.attempts.some((a) => a.type === "ai" && !a.reverted), "ai attempt recorded");
+console.log("quality gate revise tests ok");

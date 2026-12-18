@@ -1111,12 +1111,21 @@ def repair_article(
     }
     cited_hosts = {urllib.parse.urlparse(url).netloc for url in cited}
     allowed_hosts = {urllib.parse.urlparse(url).netloc for url in source_urls}
+    media_labels = {"eurogamer": "유로게이머 Eurogamer", "bloomberg": "블룸버그 Bloomberg",
+                    "reuters": "로이터 Reuters", "ign.com": "IGN", "polygon": "폴리곤 Polygon"}
+    def _source_label(url: str) -> str:
+        host = urllib.parse.urlparse(url).netloc.lower()
+        return next((label for key, label in media_labels.items() if key in host), host)
+    for url in source_urls:
+        body = re.sub(r"\[원본 출처\s*\d*\]\(" + re.escape(url) + r"\)", f"[{_source_label(url)}]({url})", body)
     if source_urls and (not cited or (len(allowed_hosts) >= 2 and len(cited_hosts) < 2)):
         missing = [url for url in sorted(source_urls) if url not in cited]
         if missing:
-            body = body.rstrip() + "\n\n## 출처\n\n" + "\n".join(
-                f"- [{urllib.parse.urlparse(url).netloc}]({url})" for url in missing
-            )
+            additions = "\n".join(f"- [{_source_label(url)}]({url})" for url in missing)
+            if re.search(r"^#{1,6}\s*(출처|원본 출처|참고 자료)\s*$", body, re.MULTILINE):
+                body = body.rstrip() + "\n" + additions
+            else:
+                body = body.rstrip() + "\n\n## 출처\n\n" + additions
 
     # 독자 판단 마지막 줄이 질문이 아니면 게임명으로 질문을 닫는다.
     reader = re.search(
@@ -1130,12 +1139,13 @@ def repair_article(
             for line in reader.group(1).splitlines()
             if line.strip() and not line.strip().startswith(("![", "|", "*이미지"))
         ]
-        if section_lines and not section_lines[-1].endswith("?"):
+        if not section_lines or not section_lines[-1].endswith("?"):
             game = article.game_title.strip() or "이 게임"
-            body = (
-                body.rstrip()
-                + f"\n\n{game}의 이번 변화가 실제 플레이 판단까지 바꿀 수 있을까?"
-            )
+            question = f"{game}의 이번 변화가 실제 플레이 판단까지 바꿀 수 있을까?"
+            # 질문은 본문 맨 끝(출처 섹션 뒤)이 아니라 독자 판단 섹션
+            # 맨 끝에 넣어야 게이트가 마지막 줄로 인정한다.
+            insert_at = reader.start(1) + len(reader.group(1).rstrip())
+            body = body[:insert_at] + f"\n\n{question}" + body[insert_at:]
 
     article.body_markdown = body
     return article

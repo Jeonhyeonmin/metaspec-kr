@@ -383,10 +383,9 @@ def validate_article(
     elif not (110 <= len(description) <= 130):
         result.warnings.append(f"description이 {len(description)}자입니다(기준 110~130자).")
     reader = re.search(r"^#{1,6}\s*독자 판단\s*$(.*?)(?=^#{1,6}\s|\Z)", body, re.MULTILINE|re.DOTALL)
-    if reader:
-        lines=[l.strip() for l in reader.group(1).splitlines() if l.strip() and not l.strip().startswith(("![","|","*이미지"))]
-        if not lines or not lines[-1].endswith("?"):
-            v.append(Violation("reader_question", "'독자 판단' 마지막 줄에 핵심 쟁점을 짚는 구체적인 1줄 질문이 없습니다."))
+    reader_lines=[l.strip() for l in reader.group(1).splitlines() if l.strip() and not l.strip().startswith(("![","|","*이미지"))] if reader else []
+    if not reader_lines or not reader_lines[-1].endswith("?"):
+        v.append(Violation("reader_question", "'독자 판단' 마지막 줄에 핵심 쟁점을 짚는 구체적인 1줄 질문이 없습니다."))
     if tags is not None and not (3 <= len(tags) <= 6):
         v.append(Violation("tags", f"태그가 {len(tags)}개로 기준 3~6개를 벗어납니다."))
 

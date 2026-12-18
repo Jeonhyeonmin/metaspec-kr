@@ -78,7 +78,7 @@ async function load() {
       "<div class=\"prose\">" + renderMarkdown(a.body_markdown) + "</div>" +
       "<h2 style=\"margin-top:20px\">출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><a href=\"" + A.esc(s.source_url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(s.citation_title || s.source_url) + "</a><div class=\"meta\">신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div>" +
       "<h2 style=\"margin-top:20px\">검증 주장</h2><div class=\"list\">" + (d.claims.map((c) => "<div class=\"list-item\">" + A.esc(c.claim_text) + " " + A.badge(c.verification_status) + "</div>").join("") || "<p class=\"empty\">주장이 없습니다.</p>") + "</div></section>" +
-      "<div class=\"grid\"><section class=\"card\" id=\"quality-card\"><h2>편집 품질 게이트 (35점)</h2><div id=\"quality\"><p class=\"empty\">확인 중…</p></div><button class=\"btn primary\" id=\"quality-run\" type=\"button\">품질 게이트 실행</button></section>" +
+      "<div class=\"grid\"><section class=\"card\" id=\"quality-card\"><h2>편집 품질 게이트 (35점)</h2><div id=\"quality\"><p class=\"empty\">확인 중…</p></div><div class=\"row\"><button class=\"btn primary\" id=\"quality-run\" type=\"button\">품질 게이트 실행</button><button class=\"btn\" id=\"quality-revise\" type=\"button\" style=\"display:none\">AI로 차단 사유 수정</button></div><p class=\"meta\" id=\"quality-note\"></p></section>" +
       "<section class=\"card\"><h2>검수 결정</h2><form id=\"review-form\">" +
       CHECKS.map((c) => "<label class=\"check\"><input type=\"checkbox\" name=\"" + c[0] + "\" />" + c[1] + "</label>").join("") +
       "<div class=\"field\" style=\"margin-top:12px\"><label>점수 (0-100, 선택)</label><input name=\"score\" type=\"number\" min=\"0\" max=\"100\" /></div>" +
@@ -87,6 +87,7 @@ async function load() {
       "<section class=\"card\"><h2>검수 이력</h2><div class=\"list\">" + (d.reviews.map((r) => "<div class=\"list-item\">" + A.badge(r.decision) + " " + A.esc(r.reviewer_name) + "<div class=\"meta\">" + A.fmtDate(r.reviewed_at) + "</div></div>").join("") || "<p class=\"empty\">이력이 없습니다.</p>") + "</div></section></div></div>";
     document.getElementById("review-form").addEventListener("submit", submitReview);
     document.getElementById("quality-run").addEventListener("click", runQuality);
+    document.getElementById("quality-revise").addEventListener("click", () => runRevise(""));
     loadQuality();
   } catch (err) { el.innerHTML = A.setupNotice(err); }
 }
@@ -108,6 +109,20 @@ async function runQuality() {
   try { const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id } }); renderQuality(d.result); A.toast("품질 게이트 결과: " + A.label(d.result.outcome) + " (" + d.result.total_score + "/35)"); }
   catch (err) { A.toast(err.message); }
 }
+async function runRevise(comment) {
+  const btn = document.getElementById("quality-revise");
+  const note = document.getElementById("quality-note");
+  if (btn) { btn.disabled = true; btn.textContent = "AI 수정 중…"; }
+  if (note) note.textContent = "차단 사유를 AI가 기존 초안에 직접 반영하고 있습니다. 후보를 다시 만들지 않습니다.";
+  try {
+    const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id, action: "revise", comment: comment || "" }, timeoutMs: 180000 });
+    const before = d.revision && d.revision.before;
+    renderQuality(d.result);
+    A.toast("AI 수정 완료: " + (before ? before.total_score + "/35 → " : "") + d.result.total_score + "/35" + (d.revision && d.revision.aiError ? " (AI 호출 실패, 결정적 수정만 적용)" : ""));
+    load();
+  } catch (err) { A.toast(err.message); if (note) note.textContent = ""; }
+  finally { if (btn) { btn.disabled = false; btn.textContent = "AI로 차단 사유 수정"; } }
+}
 async function submitReview(event) {
   event.preventDefault();
   const decision = event.submitter?.value;
@@ -116,7 +131,9 @@ async function submitReview(event) {
   for (const c of CHECKS) checklist[c[0]] = form.get(c[0]) === "on";
   try {
     const d = await A.api("/api/admin/articles/" + id + "/review", { method: "POST", body: { decision, score: form.get("score") ? Number(form.get("score")) : null, comment: form.get("comment"), checklist } });
-    A.toast("검수 완료: " + A.label(d.decision) + " → " + A.label(d.articleStatus)); load();
+    A.toast("검수 완료: " + A.label(d.decision) + " → " + A.label(d.articleStatus));
+    if (decision === "changes_requested") { await runRevise(String(form.get("comment") || "")); return; }
+    load();
   } catch (err) { A.toast(err.message); }
 }
 A.ready.then(load).catch(() => {});

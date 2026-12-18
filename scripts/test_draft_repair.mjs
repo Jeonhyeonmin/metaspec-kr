@@ -45,7 +45,8 @@ const fitted = repairDraftBasics(
 assert.ok(fitted.title.length >= 35 && fitted.title.length <= 48, "title fitted: " + fitted.title.length);
 assert.ok(fitted.summary.length >= 100 && fitted.summary.length <= 135, "summary fitted: " + fitted.summary.length);
 assert.ok(!fitted.body_markdown.includes("다양한") && !fitted.body_markdown.includes("압도적인"), "forbidden cleaned");
-assert.ok(fitted.body_markdown.trimEnd().endsWith("?") || fitted.body_markdown.includes("어떤 차이를 만들까?"), "reader question");
+const fittedReader = fitted.body_markdown.split("## 독자 판단")[1].split(/\n## /)[0];
+assert.ok(fittedReader.trimEnd().endsWith("?"), "reader question is last line of section: " + fittedReader.slice(-80));
 console.log("draft repair gate-fit tests passed");
 
 /* 스크린샷 회귀: 표만 있는 섹션 + 단일 출처 이미지 4장 */
@@ -65,3 +66,28 @@ assert.ok(shotImgs.filter((h) => h.includes("gnwcdn")).length / shotImgs.length 
 const compareSection = shot.body_markdown.split("## 쇼케이스 공개작 정보 비교")[1].split("##")[0];
 assert.ok(compareSection.replace(/^\|.*$/gm, "").trim().length >= 40, "table-only section filled with prose");
 console.log("draft repair screenshot regression passed");
+
+/* 스크린샷 회귀(33/35): 유로게이머 인용 + generic 출처 라벨 +
+   독자 판단 질문 없음. 수리 후 두 차단 사유가 모두 사라져야 한다. */
+const { criticalReviewChecks } = await import("../functions/api/admin/agents/_editorial-contract.js");
+const gateBody = [
+  "## 핵심 사실", "", "유로게이머 보도에 따르면 번지 출신 개발자가 합류했다. " + "확인된 사실을 문장으로 설명한다. ".repeat(40), "",
+  "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(6), "",
+  "## 출처", "", "- [원본 출처 1](https://www.eurogamer.net/news/example)",
+].join("\n");
+const gateFixed = repairDraftBasics(
+  { title: "Methodical Games, 번지 출신 13년 경력자 영입 발표와 핵심 내용", category: "게임 소식", tags: ["a", "b", "c"], summary: "요약 문장이다. ".repeat(12), body_markdown: gateBody },
+  { imageCandidates: images, sourceUrls: ["https://www.eurogamer.net/news/example"] },
+);
+const gateReader = gateFixed.body_markdown.split("## 독자 판단")[1].split("## 출처")[0];
+assert.ok(gateReader.trimEnd().endsWith("?"), "reader question before source section");
+assert.ok(gateFixed.body_markdown.includes("[유로게이머 Eurogamer](https://www.eurogamer.net/news/example)"), "source media label");
+assert.equal(criticalReviewChecks(gateFixed).source_issues.length, 0, "no source_mismatch after repair");
+/* 독자 판단 섹션 자체가 없어도 만들어진다 */
+const noReader = repairDraftBasics(
+  { title: "Methodical Games, 번지 출신 13년 경력자 영입 발표와 핵심 내용", category: "게임 소식", tags: ["a", "b", "c"], summary: "요약 문장이다. ".repeat(12), body_markdown: "## 핵심 사실\n\n" + "확인된 사실을 문장으로 설명한다. ".repeat(60) },
+  { imageCandidates: images, sourceUrls: ["https://www.eurogamer.net/news/example"] },
+);
+assert.ok(noReader.body_markdown.includes("## 독자 판단"), "reader section created");
+assert.ok(noReader.body_markdown.split("## 독자 판단")[1].split("## 출처")[0].trimEnd().endsWith("?"), "created reader ends with question");
+console.log("draft repair gate blockers regression passed");

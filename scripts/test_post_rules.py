@@ -27,7 +27,8 @@ def news_body(prose_target=1950):
     body = (
         f"## 발표 내용\n\n{prose}\n\n{imgs}\n\n"
         "## 수치 비교\n\n| 구분 | 이전 | 이번 |\n|---|---|---|\n| 가격 | 10000원 | 12000원 |\n| 플랫폼 | 2종 | 3종 |\n\n"
-        "가격이 오른 만큼 플랫폼별 혜택 차이를 함께 봐야 하며, 원본은 [공식 발표](https://example.com/news)와 [교차 보도](https://example.org/report)에서 확인했다.\n"
+        "가격이 오른 만큼 플랫폼별 혜택 차이를 함께 봐야 하며, 원본은 [공식 발표](https://example.com/news)와 [교차 보도](https://example.org/report)에서 확인했다.\n\n"
+        "## 독자 판단\n\n확정된 일정과 가격을 기준으로 지금 판단할 부분과 후속 발표를 기다릴 부분을 나눠 봐야 한다. 이번 공개 범위가 구매 판단을 바꿀 만큼 충분한가?\n"
     )
     return body, urls
 

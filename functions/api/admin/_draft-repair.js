@@ -146,6 +146,39 @@ function trimBodyToMax(body, category) {
   return blocks.join("\n\n");
 }
 
+
+/* 출처 매체명: 본문이 "유로게이머 보도"처럼 인용하면 출처 목록에도
+   매체명이 있어야 게이트(source_mismatch)를 통과한다. generic한
+   "원본 출처 1" 라벨만 넣으면 항상 차단됐다. */
+const SOURCE_MEDIA = [
+  [/eurogamer/i, "유로게이머 Eurogamer"], [/bloomberg/i, "블룸버그 Bloomberg"],
+  [/reuters/i, "로이터 Reuters"], [/(^|\.)ign\.com$/i, "IGN"],
+  [/polygon/i, "폴리곤 Polygon"], [/gamespot/i, "게임스팟 GameSpot"],
+  [/pcgamer/i, "PC 게이머 PC Gamer"], [/kotaku/i, "코타쿠 Kotaku"],
+  [/theverge/i, "더 버지 The Verge"], [/gamesindustry/i, "게임스인더스트리 GamesIndustry.biz"],
+  [/steampowered|steamcommunity/i, "Steam 공식 스토어"], [/khgames/i, "경향게임스"],
+  [/inven/i, "인벤"], [/ruliweb/i, "루리웹"], [/gamemeca/i, "게임메카"],
+];
+export function sourceLabel(url, name) {
+  const host = hostOf(url);
+  /* 알려진 매체는 한글+영문 라벨을 우선한다. 등록 이름이 "Eurogamer"뿐이면
+     본문의 "유로게이머" 인용과 대조되지 않아 source_mismatch가 남는다. */
+  for (const [re, label] of SOURCE_MEDIA) if (re.test(host)) return label;
+  if (name && String(name).trim() && !/^(원본 출처|출처)\s*\d*$/.test(String(name).trim())) return String(name).trim();
+  return host || "원본 출처";
+}
+function sectionRange(body, headingRe) {
+  const lines = String(body).split("\n");
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^#{1,6}\s+/.test(lines[i]) && headingRe.test(lines[i].replace(/^#{1,6}\s+/, "").trim())) { start = i; break; }
+  }
+  if (start < 0) return null;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) if (/^#{1,6}\s+/.test(lines[i])) { end = i; break; }
+  return { lines, start, end };
+}
+
 export function repairDraftBasics(output, ctx = {}) {
   const out = { ...(output || {}) };
   if (!DRAFT_CATEGORIES.includes(out.category)) out.category = DRAFT_CATEGORIES.includes(ctx.category) ? ctx.category : "게임 소식";
@@ -254,18 +287,59 @@ export function repairDraftBasics(output, ctx = {}) {
   }
   /* 캡션·출처 없는 기존 이미지 보정 */
   body = body.replace(/(!\[[^\]]*\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, url) => `${m}\n*${title} 관련 이미지. 이미지 출처: ${hostOf(url)}*`);
-  /* 원본 출처 링크 기본기 */
-  const sourceUrls = (ctx.sourceUrls || []).filter((u) => /^https?:\/\//.test(u));
-  const cited = sourceUrls.filter((u) => body.includes(u));
-  if (sourceUrls.length && cited.length < Math.min(2, sourceUrls.length)) {
-    const links = sourceUrls.slice(0, 3).map((u, i) => `- [원본 출처 ${i + 1}](${u})`).join("\n");
-    body += `\n\n## 출처\n\n${links}\n`;
+  /* 원본 출처 링크 기본기: 링크만이 아니라 매체명까지 출처 목록에
+     넣는다. 기존 generic 라벨은 매체명으로 교체하고, 본문이 인용한
+     매체가 목록에 없으면 기존 출처 섹션에도 항목을 추가한다. */
+  const sourceUrls = [...new Set((ctx.sourceUrls || []).filter((u) => /^https?:\/\//.test(u)))];
+  const sourceNames = ctx.sourceNames || {};
+  for (const u of sourceUrls) {
+    body = body.replace(new RegExp("\\[원본 출처\\s*\\d*\\]\\(" + u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\)", "g"), `[${sourceLabel(u, sourceNames[u])}](${u})`);
   }
-  const readerMatch = body.match(/^#{1,6}\s*독자 판단\s*$([\s\S]*?)(?=^#{1,6}\s|$)/m);
-  if (readerMatch) {
-    const lines = readerMatch[1].split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("![") && !l.startsWith("|"));
-    if (!lines.length || !lines[lines.length - 1].endsWith("?")) {
-      body = body.replace(readerMatch[0], readerMatch[0].trimEnd() + "\n\n이번 발표가 실제 플레이와 구매 판단에 어떤 차이를 만들까?\n");
+  if (sourceUrls.length) {
+    const range = sectionRange(body, /^(출처|원본 출처|참고 자료)$/);
+    const sectionText = range ? range.lines.slice(range.start, range.end).join("\n") : "";
+    const missing = sourceUrls.slice(0, 4).filter((u) => !sectionText.includes(u) || !sectionText.includes(sourceLabel(u, sourceNames[u]).split(" ")[0]));
+    const additions = missing.filter((u) => !sectionText.includes(u)).map((u) => `- [${sourceLabel(u, sourceNames[u])}](${u})`);
+    if (additions.length) {
+      if (range) {
+        const lines = [...range.lines];
+        let insertAt = range.end;
+        while (insertAt > range.start + 1 && !lines[insertAt - 1].trim()) insertAt--;
+        lines.splice(insertAt, 0, ...additions);
+        body = lines.join("\n");
+      } else {
+        body += `\n\n## 출처\n\n${additions.join("\n")}\n`;
+      }
+    }
+  }
+  /* 독자 판단 마지막 줄 질문. 예전 정규식은 m 플래그의 $가 줄 끝에
+     걸려 캡처가 항상 비었고, 질문이 제목 바로 뒤에 박히거나 출처
+     섹션 뒤에 붙어 게이트를 영원히 통과하지 못했다. 섹션 범위를
+     줄 단위로 잡아 섹션 맨 끝(출처 섹션 앞)에 질문을 보장한다. */
+  {
+    const question = "이번 발표에서 확인된 내용과 아직 공개되지 않은 항목 중, 실제 플레이와 구매 판단을 바꿀 기준은 무엇인가?";
+    let range = sectionRange(body, /^독자 판단$/);
+    if (!range) {
+      const prose = "확인된 발표 내용만으로 판단할 부분과 후속 발표를 기다려야 할 부분을 나눠 봐야 한다. 확정된 일정과 수치는 지금 기준으로 삼을 수 있지만, 공개되지 않은 항목은 실제 플레이와 구매 판단이 달라질 수 있는 변수로 남는다.";
+      const block = `## 독자 판단\n\n${prose}\n\n${question}`;
+      const src = sectionRange(body, /^(출처|원본 출처|참고 자료)$/);
+      if (src) {
+        const lines = [...src.lines];
+        lines.splice(src.start, 0, block, "");
+        body = lines.join("\n");
+      } else body += `\n\n${block}\n`;
+      range = sectionRange(body, /^독자 판단$/);
+    }
+    if (range) {
+      const proseLines = range.lines.slice(range.start + 1, range.end)
+        .map((l) => l.trim()).filter((l) => l && !l.startsWith("![") && !l.startsWith("|") && !/^\*.*\*$/.test(l));
+      if (!proseLines.length || !proseLines[proseLines.length - 1].endsWith("?")) {
+        const lines = [...range.lines];
+        let insertAt = range.end;
+        while (insertAt > range.start + 1 && !lines[insertAt - 1].trim()) insertAt--;
+        lines.splice(insertAt, 0, "", question);
+        body = lines.join("\n");
+      }
     }
   }
   body = trimBodyToMax(body, out.category);
