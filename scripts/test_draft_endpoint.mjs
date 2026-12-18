@@ -121,7 +121,7 @@ console.log("draft endpoint tests ok");
    별도 보강 단계로 이어지며, 편집 단계는 원문 재료를 받는다. */
 const draftSystem = readFileSync("functions/api/admin/_draft-system.ts", "utf8");
 assert.match(draftSystem, /stage === "expand"/, "expand stage exists");
-assert.match(draftSystem, /body_too_short/, "short prose triggers expansion");
+assert.match(draftSystem, /gate\?\.outcome !== "publish_candidate"/, "gate failure triggers expansion");
 assert.match(draftSystem, /stage === "editing" \|\| stage === "expand" \? 2200/, "editing receives source material");
 const candidatesApi = readFileSync("functions/api/admin/candidates.ts", "utf8");
 assert.match(candidatesApi, /isDraftComplete/, "completion requires prose and claims");

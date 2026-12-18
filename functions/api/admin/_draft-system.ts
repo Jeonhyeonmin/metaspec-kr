@@ -13,7 +13,7 @@ import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repai
 import { slugify } from "./_lib";
 import { editorialDecision } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
-import { deriveDataFeatures, mergeDataFeatures, metricLabelFor, saveArticleMetadata } from "./_data-features.js";
+import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveArticleMetadata } from "./_data-features.js";
 
 async function fetchPage(url: string) {
   try {
@@ -119,13 +119,10 @@ export async function gatherMaterial(db: any, candidate: any) {
       if (found) images.push(...found.slice(0, 3));
     }
   }
-  const metrics: any[] = [];
+  /* 재료 지표도 연도·기간 나열이 아니라 판매량·이용자·가격처럼
+     판단에 쓰는 수치만 문맥 라벨과 함께 뽑는다. */
   const summaryText = `${candidate.summary_ko || ""} ${candidate.summary || ""} ${candidate.analysis_angle || ""} ${materials.map((m: any) => m.excerpt).join(" ")}`;
-  for (const m of summaryText.matchAll(/(\d[\d,.]*\s*(?:GB|TB|%|명|개|달러|원|fps|FPS|시간|일|년))/g)) {
-    if (metrics.length >= 6) break;
-    const value = m[1].replace(/\s+/g, "");
-    if (!metrics.some((x) => x.value === value)) metrics.push({ label: metricLabelFor(value), value, note: "후보 원문 기준" });
-  }
+  const metrics: any[] = extractContextMetrics(summaryText, 6).map((m: any) => ({ ...m, note: "후보 원문 기준" }));
   return { cross, sourceUrls: [...new Set(sourceUrls)], materials, imageCandidates: selectImages(images, 8), metrics, steamData: steam.data };
 }
 

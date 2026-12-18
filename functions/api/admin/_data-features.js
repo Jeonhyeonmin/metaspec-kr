@@ -145,24 +145,100 @@ export function parseArticleMetadata(article) {
   } catch { return {}; }
 }
 
+/* 연도·기간·확인된 수치 같은 일반 라벨 지표는 판단 근거가 아니므로
+   병합 때 버린다. 이미 저장된 초안(id=22)에 이런 지표가 들어 있어도
+   게이트 수리에서 본문 기반 지표로 교체돼야 차단이 풀린다. */
+export function isGenericMetric(metric) {
+  const label = String(metric?.label || "").trim();
+  const value = String(metric?.value || "").trim();
+  return /^(연도|기간|날짜|확인된 수치)$/.test(label) || /^\d{4}년$/.test(value) || /^\d+(일|개월|주|년)$/.test(value);
+}
+
 /* 뒤 값이 앞 값을 덮되 metrics는 합쳐서 4개까지 채운다. */
 export function mergeDataFeatures(base, extra) {
   const a = sanitizeDataFeatures(base);
   const b = sanitizeDataFeatures(extra);
   const merged = { ...a, ...b };
-  const metrics = cleanMetrics([...(b.metrics || []), ...(a.metrics || [])]);
+  const metrics = cleanMetrics([...(b.metrics || []), ...(a.metrics || [])].filter((m) => !isGenericMetric(m)));
   if (metrics) merged.metrics = metrics; else delete merged.metrics;
   return merged;
 }
 
 const UNIT_LABELS = [
   [/(GB|TB)$/i, "용량"], [/%$/, "비율"], [/명$/, "인원"], [/(달러|원)$/, "가격"],
-  [/fps$/i, "프레임"], [/시간$/, "플레이 시간"], [/일$/, "기간"], [/년$/, "연도"], [/개$/, "수량"],
+  [/fps$/i, "프레임"], [/개$/, "수량"],
 ];
 export function metricLabelFor(value) {
   const v = String(value || "").trim();
   for (const [pattern, label] of UNIT_LABELS) if (pattern.test(v)) return label;
   return "확인된 수치";
+}
+
+/* 본문·원문에서 판단에 쓰는 수치만 문맥 라벨과 함께 뽑는다.
+   맨 연도(2026년)·날짜·기간(26일)은 단위 자체를 제외해 핵심
+   지표에 들어가지 않는다. 판매량·활성 이용자·동접·긍정률·
+   할인율·예상 가격처럼 문맥이 확인되는 수치를 우선한다. */
+export function extractContextMetrics(text, limit = 4) {
+  const body = String(text || "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");
+  const candidates = [];
+  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:대|명|개|건|%|달러|원|GB|TB|fps|FPS|위|점|시간))/g;
+  for (const match of body.matchAll(pattern)) {
+    const raw = match[1].replace(/\s+/g, " ").trim();
+    const tail = body.slice(match.index + match[0].length, match.index + match[0].length + 4);
+    const value = raw + (/^\s*(이상|이하)/.test(tail) ? " " + tail.trim().slice(0, 2) : "");
+    /* 수치가 속한 문장(또는 줄)만 문맥으로 본다. */
+    let start = match.index;
+    while (start > 0 && match.index - start < 140 && !/[.\n]/.test(body[start - 1])) start--;
+    let end = match.index + match[0].length;
+    while (end < body.length && end - match.index < 140 && !/[.\n]/.test(body[end])) end++;
+    const context = body.slice(start, end);
+    const unit = raw.match(/(대|명|개|건|%|달러|원|GB|TB|fps|FPS|위|점|시간)$/i)[1];
+    let label = null;
+    let score = 1;
+    if (/판매|팔렸|출하/.test(context) && /^(대|개)$/.test(unit)) { label = /누적/.test(context) ? "누적 판매량" : "판매량"; score = 3; }
+    else if (/활성 이용자|월간 활성|MAU/i.test(context) && unit === "명") { label = "활성 이용자"; score = 3; }
+    else if (/동시 접속|동접/.test(context) && unit === "명") { label = /최고|최대/.test(context) ? "최고 동접" : "동접"; score = 3; }
+    else if (/구독자/.test(context) && unit === "명") { label = "구독자 수"; score = 3; }
+    else if (/이용자|플레이어|유저/.test(context) && unit === "명") { label = "이용자 수"; score = 2; }
+    else if (unit === "%" && /긍정/.test(context)) { label = "긍정률"; score = 3; }
+    else if (unit === "%" && /할인/.test(context)) { label = "할인율"; score = 3; }
+    else if (unit === "%" && /점유/.test(context)) { label = "점유율"; score = 3; }
+    else if (unit === "%" && /증가|상승|성장/.test(context)) { label = "증가율"; score = 2; }
+    else if (unit === "%" && /감소|하락/.test(context)) { label = "감소율"; score = 2; }
+    else if (/^(달러|원)$/.test(unit) && /예상|전망/.test(context)) { label = "예상 가격"; score = 3; }
+    else if (/^(달러|원)$/.test(unit) && /가격|인상|인하/.test(context)) { label = "가격 수준"; score = 2; }
+    else if (unit === "건" && /리뷰/.test(context)) { label = "리뷰 수"; score = 3; }
+    else if (unit === "위" && /순위|랭킹|차트|매출/.test(context)) { label = "순위"; score = 2; }
+    else if (unit === "점" && /평점|점수|메타스코어/.test(context)) { label = "평점"; score = 2; }
+    else if (unit === "시간" && /플레이|평균|소요/.test(context)) { label = "플레이 시간"; score = 2; }
+    else if (/^(GB|TB)$/i.test(unit)) { label = "용량"; score = 2; }
+    else if (/^fps$/i.test(unit)) { label = "프레임"; score = 2; }
+    else if (unit === "대") { label = "판매량"; score = 2; }
+    else if (unit === "%") label = "비율";
+    else if (unit === "명") label = "인원";
+    else if (unit === "개") label = "수량";
+    else if (unit === "건") label = "건수";
+    if (!label) continue;
+    /* PS5 누적 판매량처럼 대상이 문맥에 있으면 라벨에 붙인다.
+       수치와 가장 가까운 플랫폼 표기를 고른다. */
+    if (/^(누적 판매량|판매량|활성 이용자|예상 가격)$/.test(label)) {
+      const platforms = [...context.matchAll(/(PS Plus|PS5|PS6|PlayStation 5|PlayStation 6|스위치 2|스팀)/g)];
+      if (platforms.length) {
+        const at = match.index - start;
+        const nearest = platforms.sort((a, b) => Math.abs(a.index - at) - Math.abs(b.index - at))[0][1];
+        label = nearest + " " + label;
+      }
+    }
+    candidates.push({ label, value, score, order: candidates.length });
+  }
+  const out = [];
+  for (const c of candidates.sort((a, b) => b.score - a.score || a.order - b.order)) {
+    const core = c.value.replace(/\s*(이상|이하)$/, "");
+    if (out.some((x) => x.label === c.label || x.value.replace(/\s*(이상|이하)$/, "") === core)) continue;
+    out.push({ label: c.label, value: c.value });
+    if (out.length >= limit) break;
+  }
+  return out;
 }
 
 /* 재료 단계에서 결정적으로 채우는 데이터 기능.
@@ -198,17 +274,18 @@ export function deriveDataFeatures({ material, draft } = {}) {
   if (derived.releaseDate) metrics.push({ label: "출시일", value: String(derived.releaseDate).slice(0, 30) });
   for (const m of material?.metrics || []) {
     const value = cleanStr(m?.value, 60);
-    if (!value) continue;
+    if (!value || isGenericMetric(m)) continue;
     const label = m.label && m.label !== "확인된 수치" ? m.label : metricLabelFor(value);
-    if (!metrics.some((x) => x.value === value)) metrics.push({ label, value });
+    if (isGenericMetric({ label, value })) continue;
+    if (!metrics.some((x) => x.value === value || x.label === label)) metrics.push({ label, value });
     if (metrics.length >= 4) break;
   }
   /* 재료가 없는 기존 초안(게이트 재실행·수정 흐름)은 본문에 이미
-     쓰인 수치에서 지표를 뽑는다. 본문에 없는 수치는 만들지 않는다. */
-  if (metrics.length < 3) {
-    for (const m of String(draft?.body_markdown || "").matchAll(/(\d[\d,.]*\s*(?:GB|TB|%|명|개|달러|원|fps|FPS|시간|일|년))/g)) {
-      const value = m[1].replace(/\s+/g, "");
-      if (!metrics.some((x) => x.value === value)) metrics.push({ label: metricLabelFor(value), value });
+     쓰인 수치에서 문맥 라벨과 함께 지표를 뽑는다. 본문에 없는
+     수치는 만들지 않고, 연도·기간 수치는 지표로 쓰지 않는다. */
+  if (metrics.length < 4) {
+    for (const m of extractContextMetrics(draft?.body_markdown, 4)) {
+      if (!metrics.some((x) => x.value === m.value || x.label === m.label)) metrics.push(m);
       if (metrics.length >= 4) break;
     }
   }

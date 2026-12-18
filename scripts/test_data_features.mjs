@@ -100,3 +100,31 @@ assert.ok(dataFeatureBlockers({ metrics: [{ label: "연도", value: "2026년" },
 assert.ok(dataFeatureBlockers(saleDerived, { body_markdown: "| A | $40 | $4 |\n| B | $25 | $7 |" })
   .some((b) => b.code === "data_chart"), "table without chart blocked");
 console.log("test_data_features sale regression ok");
+
+/* id=22 회귀: 연도·기간 나열 본문에서도 판단 지표가 나오고,
+   이미 저장된 일반 지표는 병합 때 교체돼 차단이 풀린다. */
+const sonyBody = [
+  "## 핵심 사실", "",
+  "2026년 12월 18일 발표에서 소니는 차세대 기기 출시를 서두르지 않겠다고 밝혔다. 행사 기간은 26일이다.",
+  "PS5 누적 판매량은 1억 대 이상으로 집계됐고, PS Plus 활성 이용자는 1억 2,500만 명 수준이다.",
+  "일부 전망에서는 PS6 예상 가격이 1,000달러에 이를 수 있다고 본다.",
+  "", "## 독자 판단", "", "PS5를 더 오래 쓰는 선택이 합리적인가?",
+].join("\n");
+const sonyDerived = deriveDataFeatures({ draft: { body_markdown: sonyBody } });
+assert.ok(sonyDerived.metrics.length >= 3, "sony metrics 3개 이상: " + JSON.stringify(sonyDerived.metrics));
+assert.ok(sonyDerived.metrics.some((m) => m.label === "PS5 누적 판매량" && m.value === "1억 대 이상"), "판매량 지표: " + JSON.stringify(sonyDerived.metrics));
+assert.ok(sonyDerived.metrics.some((m) => m.label === "PS Plus 활성 이용자"), "활성 이용자 지표: " + JSON.stringify(sonyDerived.metrics));
+assert.ok(sonyDerived.metrics.some((m) => m.label === "PS6 예상 가격" && m.value === "1,000달러"), "예상 가격 지표: " + JSON.stringify(sonyDerived.metrics));
+assert.ok(!sonyDerived.metrics.some((m) => /^(연도|기간|확인된 수치)$/.test(m.label)), "일반 라벨 없음: " + JSON.stringify(sonyDerived.metrics));
+const storedGeneric = {
+  metrics: [
+    { label: "연도", value: "2026년" }, { label: "기간", value: "26일" },
+    { label: "가격", value: "1,000달러" }, { label: "PS5 누적 판매량", value: "1억 대 이상" },
+  ],
+  poll: sonyDerived.poll, reactions: sonyDerived.reactions,
+};
+assert.ok(dataFeatureBlockers(storedGeneric).some((b) => b.code === "data_metrics_quality"), "저장된 일반 지표는 차단됨");
+const repairedMeta = mergeDataFeatures(storedGeneric, sonyDerived);
+assert.ok(!repairedMeta.metrics.some((m) => /^(연도|기간|확인된 수치)$/.test(m.label)), "병합 후 일반 지표 제거: " + JSON.stringify(repairedMeta.metrics));
+assert.ok(!dataFeatureBlockers(repairedMeta).some((b) => b.code === "data_metrics_quality"), "교체 후 품질 차단 해소: " + JSON.stringify(repairedMeta.metrics));
+console.log("test_data_features sony metrics regression ok");
