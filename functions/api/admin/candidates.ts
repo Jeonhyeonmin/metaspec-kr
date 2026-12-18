@@ -2,6 +2,8 @@ import { crossSourcesFor, effectivePriority, ensureCandidateColumns, translateCa
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
 import { advanceDraftStage, initialDraftState } from "./_draft-system";
 import { DRAFT_STAGE_LABELS, isStaleDraft } from "./_draft-state.js";
+import { BODY_CHARS, proseChars } from "./_post-rules";
+import { MIN_FACT_CHECK_CLAIMS } from "./_fact-check-repair.js";
 
 const STATUSES = ["discovered", "reviewing", "approved", "rejected", "drafted", "published", "archived"];
 
@@ -47,11 +49,23 @@ function parseDraftState(candidate: any) {
    품질 게이트 뒤처리에서 예외가 나면, 완성된 초안을 실패로 표시하지
    않는다. 후보가 drafted이거나 기사가 검수 대기로 넘어간 상태면
    완료로 확정하는 멱등 복구 경로다. */
-async function reconcileCompletedDraft(db: any, candidate: any, existing: any) {
-  if (!existing || !existing.category) return null;
+/* 완성 판정: 편집까지 끝나 검수 대기로 넘어갔고, 카테고리 최소
+   분량과 검증 주장을 갖춘 경우만 완료다. 작성만 끝난 짧은 본문이나
+   주장 없는 초안을 완료로 확정하면 다시 만들기를 눌러도 영원히
+   같은 상태로 돌아온다. */
+export async function isDraftComplete(db: any, existing: any) {
+  if (!existing || !existing.category) return false;
   const body = String(existing.body_markdown || "");
-  if (body.length < 500 || body.includes("편집 브리프")) return null;
-  if (candidate?.status !== "drafted" && existing.status !== "in_review") return null;
+  if (body.length < 500 || body.includes("편집 브리프")) return false;
+  if (existing.status !== "in_review") return false;
+  const proseMin = (BODY_CHARS[existing.category] || BODY_CHARS["게임 소식"])[0];
+  if (proseChars(body) < proseMin) return false;
+  const row = await db.prepare("SELECT COUNT(*) AS count FROM claims WHERE article_id = ?").bind(existing.id).first().catch(() => null);
+  return Number(row?.count || 0) >= MIN_FACT_CHECK_CLAIMS;
+}
+
+async function reconcileCompletedDraft(db: any, candidate: any, existing: any) {
+  if (!(await isDraftComplete(db, existing))) return null;
   await db.prepare("UPDATE article_candidates SET status = 'drafted', draft_status = 'done', draft_stage = 'done', draft_error = NULL, draft_started_at = NULL, draft_heartbeat_at = NULL, draft_attempt_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
     .bind(candidate.id).run().catch(() => null);
   return existing.id;
@@ -170,7 +184,7 @@ export async function onRequestPost(context: any) {
       let state = parseDraftState(candidate);
       const recoveredId = await reconcileCompletedDraft(db, candidate, existing);
       if (recoveredId) return json({ ok: true, articleId: recoveredId, stage: "done", recovered: true });
-      if (existing && !broken && candidate.draft_status !== "generating" && (!state || state.stage === "done")) {
+      if (existing && !broken && candidate.draft_status !== "generating" && (!state || state.stage === "done") && (await isDraftComplete(db, existing))) {
         return json({ ok: true, articleId: existing.id, alreadyExisted: true });
       }
       if (body.action === "create_draft") {
@@ -179,7 +193,10 @@ export async function onRequestPost(context: any) {
         }
         /* 실패·시간 초과로 멈춘 작업은 저장된 단계부터 재개한다.
            상태가 없거나 완료된 상태면 처음부터 시작한다. */
-        if (!state || state.stage === "done") state = initialDraftState(broken ? existing.id : undefined);
+        /* 미완성 기존 기사(짧은 본문·주장 없음)는 완료 상태 기록이
+           남아 있어도 처음 단계부터 다시 돌려 보강한다. 기존 기사 id를
+           넘겨 새 기사를 만들지 않고 같은 초안을 고친다. */
+        if (!state || state.stage === "done") state = initialDraftState(existing && !broken ? existing.id : broken ? existing.id : undefined);
         await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, status = CASE WHEN status = 'discovered' THEN 'reviewing' ELSE status END, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
           .bind(state.stage, JSON.stringify(state), candidateId).run();
         return json({ ok: true, creating: true, candidateId, stage: state.stage, resumed: state.stage !== "material", message: "초안 생성을 시작했습니다." }, 202);

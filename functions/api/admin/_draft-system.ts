@@ -12,6 +12,7 @@ import { runQualityGate } from "./quality-gate/_gate";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
 import { slugify } from "./_lib";
 import { editorialDecision } from "./agents/_editorial-contract.js";
+import { BODY_CHARS, proseChars } from "./_post-rules";
 
 async function fetchPage(url: string) {
   try {
@@ -106,12 +107,12 @@ function slimCandidate(candidate: any) {
 
 function draftInput(candidate: any, state: any, stage = "research") {
   const material = state.material;
-  const excerptLimit = stage === "research" ? 3500 : stage === "writing" ? 2200 : stage === "fact_check" ? 2500 : 0;
+  const excerptLimit = stage === "research" ? 3500 : stage === "writing" || stage === "editing" || stage === "expand" ? 2200 : stage === "fact_check" ? 2500 : 0;
   return {
     candidate: slimCandidate(candidate),
     ...(excerptLimit ? { source_material: material.materials.map((m: any) => ({ ...m, excerpt: String(m.excerpt || "").slice(0, excerptLimit) })) } : {}),
     cross_sources: (material.cross || []).map((c: any) => ({ title: c.title, title_ko: c.title_ko, url: c.url, source_name: c.source_name })),
-    ...(["writing", "editing"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
+    ...(["writing", "editing", "expand"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
     source_urls: material.sourceUrls,
     _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량(게임 소식 산문 1,950~2,300자, 섹션마다 산문 필수, 표만 있는 섹션 금지)·소제목·수치 표(사양·출시일 미공개 신작은 전작 지표 대 확정 스펙 정량 표)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다.",
     ...(state.gateBlockers ? { _gate_blockers: state.gateBlockers } : {}),
@@ -208,8 +209,10 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     state.stage = "editing";
     return state;
   }
-  if (stage === "editing") {
-    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+  if (stage === "editing" || stage === "expand") {
+    const proseNow = proseChars(state.draft?.body_markdown || "");
+    const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
+    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `이전 편집본 산문이 ${proseNow}자로 최소 ${proseMin}자에 ${Math.max(0, proseMin - proseNow)}자 모자랐다. source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 산문 ${proseMin + 150}~${proseMin + 450}자로 맞춰라. 같은 문장 반복, 없는 사실·수치 생성, 표·캡션으로 분량 채우기는 금지한다. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
     state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();
@@ -222,6 +225,17 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        시간을 소모하고 그 과정에서 실패하면 초안이 사라졌다. 발행
        차단은 품질 게이트와 사람 승인이 담당한다. */
     state.gateBlockers = gate?.blockers;
+    /* 분량·빈 섹션·주장 누락은 여기서 끝내지 않는다. 보강을 별도
+       단계로 돌리면 advance 요청마다 90초 예산이 새로 주어져, 한
+       단계 안에서 재작성을 욱여넣다 시간 초과로 포기하던 문제가 없다.
+       최대 2회까지만 보강하고, 그래도 모자라면 차단 사유를 남긴 채
+       검수 대기로 저장한다(통과한 척하지 않는다). */
+    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims"].includes(b.code));
+    if (fixable && Number(state.round || 0) < 2) {
+      state.round = Number(state.round || 0) + 1;
+      state.stage = "expand";
+      return state;
+    }
     await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
     state.stage = "done";
     return state;

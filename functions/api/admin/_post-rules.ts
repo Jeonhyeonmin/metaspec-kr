@@ -7,7 +7,7 @@
 export const GATE_VERSION = "post-rules-v1";
 export const CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 
-const BODY_CHARS: Record<string, [number, number | null]> = {
+export const BODY_CHARS: Record<string, [number, number | null]> = {
   "게임 리뷰": [3000, null],
   "게임 소식": [1800, 2500],
   "트렌드": [2000, 3000],

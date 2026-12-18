@@ -23,6 +23,7 @@ const db = {
       async first() {
         if (sql.includes("FROM article_candidates WHERE id")) return candidate;
         if (sql.includes("FROM articles WHERE candidate_id")) return article;
+        if (sql.includes("COUNT(*)") && sql.includes("FROM claims")) return { count: 3 };
         if (sql.includes("COUNT(*)")) return { count: 1 };
         return null;
       },
@@ -78,7 +79,7 @@ assert.equal(candidate.draft_state_json, null);
 /* 회귀: 초안 저장 후 응답이 502로 끊겨 draft_status가 generating/failed로
    남아도, 후보가 drafted이고 기사가 완성돼 있으면 실패로 표시하지 않고
    완료로 복구해 기사 id를 돌려준다. */
-article = { id: 14, category: "게임 소식", tags_json: "[]", status: "in_review", body_markdown: "본문 ".repeat(200) };
+article = { id: 14, category: "게임 소식", tags_json: "[]", status: "in_review", body_markdown: "본문 문장이다. ".repeat(220) };
 candidate = { ...candidate, status: "drafted", draft_status: "generating", draft_stage: "editing", draft_error: null, draft_started_at: "2026-12-17 00:00:00", draft_heartbeat_at: new Date().toISOString().slice(0,19).replace("T"," ") };
 res = await post({ action: "advance_draft", candidateId: 1 });
 assert.equal(res.status, 200, "saved draft recovers instead of 502");
@@ -97,3 +98,15 @@ assert.match(candidatesPage, /err\.status >= 500/);
 assert.match(candidatesPage, /c\.status === "drafted"/);
 console.log("draft endpoint tests ok");
 
+
+/* 분량·주장 회귀: 작성만 끝난 초안은 완료가 아니고, 분량 미달은
+   별도 보강 단계로 이어지며, 편집 단계는 원문 재료를 받는다. */
+const draftSystem = readFileSync("functions/api/admin/_draft-system.ts", "utf8");
+assert.match(draftSystem, /stage === "expand"/, "expand stage exists");
+assert.match(draftSystem, /body_too_short/, "short prose triggers expansion");
+assert.match(draftSystem, /stage === "editing" \|\| stage === "expand" \? 2200/, "editing receives source material");
+const candidatesApi = readFileSync("functions/api/admin/candidates.ts", "utf8");
+assert.match(candidatesApi, /isDraftComplete/, "completion requires prose and claims");
+assert.match(candidatesApi, /MIN_FACT_CHECK_CLAIMS/, "completion requires claims");
+const runner = readFileSync("functions/api/admin/agents/_runner.ts", "utf8");
+assert.doesNotMatch(runner, /UPDATE article_candidates SET status = "drafted"/, "writing alone does not mark candidate drafted");

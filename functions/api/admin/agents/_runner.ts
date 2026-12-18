@@ -115,7 +115,10 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
       }
       if (!inserted) throw new Error("같은 슬러그의 기사가 있어 초안을 저장하지 못했습니다.");
       effects.articleCreated = inserted.meta?.last_row_id;
-      if (opts.candidateId) await db.prepare("UPDATE article_candidates SET status = \"drafted\", updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(opts.candidateId).run();
+      /* 작성만 끝난 상태는 완료가 아니다. 후보를 drafted로 바꾸면
+         사실 검증·편집 전에 끊겨도 복구 경로가 완성으로 오인해
+         짧은 본문·빈 주장 목록인 채로 끝난다. drafted 전환은
+         편집과 품질 게이트를 마친 draft-system만 한다. */
     }
   }
   if (agent === "fact_check" && opts.articleId) {
@@ -264,9 +267,12 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       const retryErrors = validateAgainstSchema(retryOutput, def.outputSchema);
       if (retryErrors.length) break;
       const retryGate = gateForOutput(agent, retryOutput, input);
-      const better = retryGate && (retryGate.violations.length < gate.violations.length
-        || (retryGate.violations.length === gate.violations.length
-          && Math.abs(Number(retryGate.stats.proseChars) - 2100) < Math.abs(Number(gate.stats.proseChars) - 2100)));
+      /* 위반 개수만 세면 분량을 채운 재작성이 다른 위반 1개 때문에
+         버려진다. 분량 부족분을 벌점에 넣어 실제로 나아진 쪽을 고른다. */
+      const penalty = (g: any) => g.violations.length * 1000
+        + Math.max(0, 1800 - Number(g.stats.proseChars || 0))
+        + g.violations.filter((v: any) => v.code === "empty_section").length * 300;
+      const better = retryGate && penalty(retryGate) < penalty(gate);
       if (better) { output = retryOutput; model = retry.model; usage = retry.usage; gate = retryGate; }
       else if (retryGate?.ok) { output = retryOutput; gate = retryGate; }
     }

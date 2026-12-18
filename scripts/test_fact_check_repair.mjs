@@ -107,3 +107,12 @@ assert.equal(aiDb.claims[0].confidence, 0.85);
 assert.equal(aiDb.evidence.length, 1);
 
 console.log("fact check repair tests passed");
+
+/* 핵심 주장 필터에 걸리는 문장이 없어도 본문 선언문을 미확인
+   주장으로 남겨 주장 목록이 비지 않는다. */
+const fallback = extractFactCheckClaims({
+  draft: { body_markdown: "## 핵심 사실\n\n새로운 캐릭터의 배경 이야기가 이번 발표의 중심에 놓였다. 시리즈 특유의 격투 흐름은 그대로 유지되는 방향으로 보인다. 팬들의 반응은 공개 직후부터 엇갈리는 모습을 보였다." },
+  source_urls: ["https://example.com/injustice"],
+});
+assert.ok(fallback.length >= 3, "fallback claims fill the registry");
+assert.ok(fallback.every((claim) => claim.verification_status === "unverified"), "fallback claims are not inflated to supported");

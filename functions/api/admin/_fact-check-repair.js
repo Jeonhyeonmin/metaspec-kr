@@ -146,6 +146,17 @@ export function extractFactCheckClaims(context = {}, options = {}) {
   add(context?.draft?.body_markdown || context?.article?.body_markdown, 58, "draft_body");
   add(context?.draft?.title || context?.article?.title, 52, "draft_title");
 
+  /* 핵심 주장 필터에 걸리는 문장이 부족하면 본문의 선언문이라도
+     미확인 주장으로 남긴다. 주장 목록이 비어 검수자가 검증 자체를
+     못 보는 상태가 더 나쁘다. supported로 부풀리지는 않는다. */
+  if (candidates.length < limit) {
+    for (const sentence of splitClaimSentences(context?.draft?.body_markdown || context?.article?.body_markdown)) {
+      if (sentence.length < 18 || sentence.length > 260 || /[?？]\s*$/.test(sentence)) continue;
+      const key = normalized(sentence);
+      if (!key || excluded.has(key) || candidates.some((c) => normalized(c.text) === key)) continue;
+      candidates.push({ text: sentence, score: 10, origin: "draft_body", order: order++ });
+    }
+  }
   candidates.sort((a, b) => b.score - a.score || a.order - b.order);
   const urls = sourceUrlsFrom(context);
   const texts = evidenceTexts(context);
