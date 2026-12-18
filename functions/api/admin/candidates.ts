@@ -42,6 +42,21 @@ function parseDraftState(candidate: any) {
   catch { return null; }
 }
 
+
+/* 편집 단계가 기사와 후보 상태를 이미 저장했는데 응답만 끊기거나
+   품질 게이트 뒤처리에서 예외가 나면, 완성된 초안을 실패로 표시하지
+   않는다. 후보가 drafted이거나 기사가 검수 대기로 넘어간 상태면
+   완료로 확정하는 멱등 복구 경로다. */
+async function reconcileCompletedDraft(db: any, candidate: any, existing: any) {
+  if (!existing || !existing.category) return null;
+  const body = String(existing.body_markdown || "");
+  if (body.length < 500 || body.includes("편집 브리프")) return null;
+  if (candidate?.status !== "drafted" && existing.status !== "in_review") return null;
+  await db.prepare("UPDATE article_candidates SET status = 'drafted', draft_status = 'done', draft_stage = 'done', draft_error = NULL, draft_started_at = NULL, draft_heartbeat_at = NULL, draft_attempt_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+    .bind(candidate.id).run().catch(() => null);
+  return existing.id;
+}
+
 export async function onRequestGet(context: any) {
   try {
     const session = await authorize(context);
@@ -150,9 +165,11 @@ export async function onRequestPost(context: any) {
       await reapStaleDrafts(db);
       const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(candidateId).first();
       if (!candidate) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
-      const existing = await db.prepare("SELECT id, body_markdown, category, tags_json FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
+      const existing = await db.prepare("SELECT id, body_markdown, category, tags_json, status FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
       const broken = existing && (!existing.category || String(existing.body_markdown || "").includes("편집 브리프") || String(existing.body_markdown || "").length < 500);
       let state = parseDraftState(candidate);
+      const recoveredId = await reconcileCompletedDraft(db, candidate, existing);
+      if (recoveredId) return json({ ok: true, articleId: recoveredId, stage: "done", recovered: true });
       if (existing && !broken && candidate.draft_status !== "generating" && (!state || state.stage === "done")) {
         return json({ ok: true, articleId: existing.id, alreadyExisted: true });
       }
@@ -186,10 +203,15 @@ export async function onRequestPost(context: any) {
         const done = next.stage === "done";
         const saved = await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_started_at = CASE WHEN ? THEN NULL ELSE draft_started_at END, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
           .bind(done ? "done" : "generating", next.stage, done ? 1 : 0, JSON.stringify(next), candidateId, attemptId).run();
-        if (!saved.meta?.changes) return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
+        if (!saved.meta?.changes && !done) return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
         if (done) return json({ ok: true, articleId: next.articleId, stage: "done", gate: next.gate?.outcome || null });
         return json({ ok: true, creating: true, candidateId, stage: next.stage, stageLabel: DRAFT_STAGE_LABELS[next.stage] || next.stage, message: "초안 생성 중: " + (DRAFT_STAGE_LABELS[next.stage] || next.stage) }, 202);
       } catch (error: any) {
+        /* 저장 뒤 예외·응답 유실이면 완성된 초안을 실패로 덮지 않는다. */
+        const freshCandidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(candidateId).first().catch(() => null);
+        const freshArticle = await db.prepare("SELECT id, body_markdown, category, tags_json, status FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first().catch(() => null);
+        const recoveredId = freshCandidate ? await reconcileCompletedDraft(db, freshCandidate, freshArticle) : null;
+        if (recoveredId) return json({ ok: true, articleId: recoveredId, stage: "done", recovered: true });
         console.error("draft stage failed", candidateId, state.stage, error);
         const message = koreanDraftError(error);
         /* 어떤 예외가 나도 generating으로 방치하지 않는다. 단계 상태는

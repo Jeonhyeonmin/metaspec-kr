@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 /* Pages Functions TS를 번들링해 실제 핸들러를 그대로 실행한다. */
@@ -15,13 +15,14 @@ const { createSession } = await import(join(out, "lib.mjs"));
 const columns = ["id","title","url","summary","topic","category","status","priority","source_id","discovered_at","title_ko","summary_ko","analysis_angle","cross_source_count","cross_sources_json","draft_error","draft_started_at","draft_status","draft_stage","draft_heartbeat_at","draft_attempt_id","draft_state_json"];
 let candidate = { id: 1, title: "Test Game Update", title_ko: "테스트 게임 업데이트", url: "https://example.com/news", summary: "요약", topic: null, category: "게임 소식", status: "reviewing", priority: 50, source_id: null, discovered_at: "2026-12-17 00:00:00", draft_status: null, draft_stage: null, draft_error: null, draft_started_at: null, draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: null };
 const updates = [];
+let article = null;
 const db = {
   prepare(sql) {
     return {
       bind(...args) { this.args = args; return this; },
       async first() {
         if (sql.includes("FROM article_candidates WHERE id")) return candidate;
-        if (sql.includes("FROM articles WHERE candidate_id")) return null;
+        if (sql.includes("FROM articles WHERE candidate_id")) return article;
         if (sql.includes("COUNT(*)")) return { count: 1 };
         return null;
       },
@@ -38,6 +39,7 @@ const db = {
         if (sql.includes("draft_attempt_id = ?") && sql.includes("draft_status = 'generating' AND")) { candidate = { ...candidate, draft_attempt_id: args[0] }; }
         if (sql.includes("draft_status = ?") && sql.includes("draft_stage = ?")) { candidate = { ...candidate, draft_status: args[0], draft_stage: args[1], draft_error: null, draft_attempt_id: null, draft_state_json: args[3] }; }
         if (sql.includes("draft_status = 'failed'") && sql.includes("draft_error = ?")) { candidate = { ...candidate, draft_status: "failed", draft_error: args[0], draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: args[1] ?? candidate.draft_state_json }; }
+        if (sql.includes("draft_status = 'done'")) { candidate = { ...candidate, status: "drafted", draft_status: "done", draft_stage: "done", draft_error: null, draft_started_at: null, draft_heartbeat_at: null, draft_attempt_id: null }; }
         if (sql.includes("draft_status = NULL")) { candidate = { ...candidate, draft_status: null, draft_stage: null, draft_error: null, draft_started_at: null, draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: null }; }
         return { meta: { changes: 1, last_row_id: 1 } };
       },
@@ -73,5 +75,25 @@ res = await post({ action: "reset_draft", candidateId: 1 });
 assert.equal(res.status, 200);
 assert.equal(candidate.draft_status, null);
 assert.equal(candidate.draft_state_json, null);
+/* 회귀: 초안 저장 후 응답이 502로 끊겨 draft_status가 generating/failed로
+   남아도, 후보가 drafted이고 기사가 완성돼 있으면 실패로 표시하지 않고
+   완료로 복구해 기사 id를 돌려준다. */
+article = { id: 14, category: "게임 소식", tags_json: "[]", status: "in_review", body_markdown: "본문 ".repeat(200) };
+candidate = { ...candidate, status: "drafted", draft_status: "generating", draft_stage: "editing", draft_error: null, draft_started_at: "2026-12-17 00:00:00", draft_heartbeat_at: new Date().toISOString().slice(0,19).replace("T"," ") };
+res = await post({ action: "advance_draft", candidateId: 1 });
+assert.equal(res.status, 200, "saved draft recovers instead of 502");
+assert.equal((await res.json()).articleId, 14);
+assert.equal(candidate.draft_status, "done");
+candidate = { ...candidate, draft_status: "failed", draft_error: "요청 실패 502" };
+res = await post({ action: "create_draft", candidateId: 1 });
+assert.equal(res.status, 200, "failed display state also recovers");
+assert.equal((await res.json()).articleId, 14);
+assert.equal(candidate.draft_error, null);
+
+/* 화면도 5xx 뒤에는 저장 상태를 재확인하고서야 실패를 띄운다. */
+const candidatesPage = readFileSync("src/pages/admin/candidates.astro", "utf8");
+assert.match(candidatesPage, /recoverCompletedDraft/);
+assert.match(candidatesPage, /err\.status >= 500/);
+assert.match(candidatesPage, /c\.status === "drafted"/);
 console.log("draft endpoint tests ok");
 
