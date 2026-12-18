@@ -22,4 +22,9 @@ assert.ok(system.includes("Promise.all(sourceUrls"), "출처 수집 병렬화");
 
 const page = readFileSync(new URL("../src/pages/admin/candidates.astro", import.meta.url), "utf8");
 assert.ok(page.includes("timeoutMs: 105000"), "화면 타임아웃은 단계 마감보다 조금 길게");
+/* 속도 회귀 방지: 순차 단계 예산 합계(보강 1회 포함)가 5분을 넘지 않는다. */
+const sequentialMs = Object.values(AGENT_TIME_BUDGETS).reduce((sum, b) => sum + b.initialMs + b.rewriteMs, 0);
+assert.ok(sequentialMs <= 255000, "순차 단계 예산 합계 과다: " + sequentialMs);
+assert.ok(!runner.includes('"HIGH"'), "thinking HIGH 금지");
+assert.ok(runner.includes("modelIndex === 0"), "첫 모델 대기 상한");
 console.log("draft timeout tests passed");

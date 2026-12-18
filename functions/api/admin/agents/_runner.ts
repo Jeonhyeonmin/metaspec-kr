@@ -59,15 +59,14 @@ export function draftModels(env: any): string[] {
   return [...models.slice(rotate), ...models.slice(0, rotate)];
 }
 /* Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후 오류로 바뀐다.
-   대신 thinkingLevel로 추론 깊이를 정한다. 작성·편집은 깊게, 나머지는
-   단계 시간 예산을 지키도록 중간으로 둔다. Hydrogen은 사고 토큰도
+   대신 thinkingLevel로 추론 깊이를 정한다. 작성·편집은 중간, 나머지는 낮게 둔다. HIGH는 호출 자체를 수십 초로 늘렸다. Hydrogen은 사고 토큰도
    maxOutputTokens에 포함되므로 출력 상한을 넉넉히 잡아 JSON 잘림을 막는다. */
 export function generationConfigFor(model: string, def: any, maxOutputTokens: number) {
   const base: any = { responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens };
   if (/^gemini-(4|3\.[6-9])/.test(model)) {
     const deep = def.name === "writing" || def.name === "editing";
-    base.thinkingConfig = { thinkingLevel: deep ? "HIGH" : "MEDIUM", includeThoughts: false };
-    if (model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep ? 16384 : 8192);
+    base.thinkingConfig = { thinkingLevel: deep ? "MEDIUM" : "LOW", includeThoughts: false };
+    if (model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep ? 8192 : 4096);
     return base;
   }
   base.temperature = 0.4;
@@ -107,7 +106,10 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
          호출이 fetch 전에 RangeError로 죽고, reserve가 0인 마지막
          모델만 실제로 호출됐다. 그래서 오류 화면에는 항상 마지막
          모델(Flash-Lite) 503만 남았다. 반드시 정수로 내린다. */
-      const attemptMs = Math.max(12000, Math.floor(remaining - reserve));
+      let attemptMs = Math.max(12000, Math.floor(remaining - reserve));
+      /* 첫 모델이 느리면 오래 붙잡지 않는다. 작성·편집 30초, 그 외
+         20초 안에 답이 없으면 다음 모델로 넘어간다. */
+      if (modelIndex === 0) attemptMs = Math.min(attemptMs, (def.name === "writing" || def.name === "editing") ? 30000 : 20000);
       const fullConfig = generationConfigFor(model, def, maxOutputTokens);
       const config = variant === 0 ? fullConfig : {
         responseMimeType: "application/json",
@@ -342,7 +344,8 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
        제한을 넘지 않는다. 재작성은 1회로 제한하고, 더 나쁜
        출력이면 이전 출력을 유지한다. */
     const stageDeadline = Math.min(stageStartedAt + DRAFT_STAGE_DEADLINE_MS - 5000, stageStartedAt + budget.initialMs + budget.rewriteMs);
-    for (let attempt = 1; gate && !gate.ok && attempt < 2 && stageDeadline - Date.now() > 15000; attempt++) {
+    const majorGate = gate && !gate.ok && gate.violations.some((v: any) => ["body_too_short", "empty_section", "placeholder", "description_missing", "data_section_empty"].includes(v.code));
+    for (let attempt = 1; majorGate && attempt < 2 && stageDeadline - Date.now() > 15000; attempt++) {
       const retryInput = {
         ...input,
         _gate_violations: gate.violations,

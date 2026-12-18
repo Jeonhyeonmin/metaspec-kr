@@ -7,11 +7,11 @@
 export const DRAFT_STAGE_DEADLINE_MS = 90000;
 export const DRAFT_STALE_MS = 150000;
 export const AGENT_TIME_BUDGETS = {
-  research: { initialMs: 60000, rewriteMs: 0, maxOutputTokens: 2048 },
-  planning: { initialMs: 55000, rewriteMs: 0, maxOutputTokens: 1536 },
-  writing: { initialMs: 65000, rewriteMs: 20000, maxOutputTokens: 6144 },
-  fact_check: { initialMs: 55000, rewriteMs: 0, maxOutputTokens: 2048 },
-  editing: { initialMs: 65000, rewriteMs: 20000, maxOutputTokens: 6144 },
+  research: { initialMs: 40000, rewriteMs: 0, maxOutputTokens: 2048 },
+  planning: { initialMs: 35000, rewriteMs: 0, maxOutputTokens: 1536 },
+  writing: { initialMs: 50000, rewriteMs: 20000, maxOutputTokens: 6144 },
+  fact_check: { initialMs: 40000, rewriteMs: 0, maxOutputTokens: 2048 },
+  editing: { initialMs: 50000, rewriteMs: 20000, maxOutputTokens: 6144 },
 };
 export const DRAFT_STAGE_LABELS = {
   material: "출처 재료 수집",
@@ -66,13 +66,12 @@ export function isRetryableDraftError(error) {
 }
 /* 재시도 전 대기 시간. 한도 초과와 모델 과부하(503)는 길게 쉬고,
    그 외 일시 오류는 짧게 쉬었다가 같은 단계를 다시 실행한다.
-   과부하에 2초·5초·12초로 붙으면 풀리기 전에 재시도 3회를 다
-   써버려 초안 전체가 실패로 굳는다. attempt는 1부터 센다. */
+   모델 회전이 함께 걸리므로 길게 쉴 필요가 없다. 예전 15초·30초·60초 대기는 재시도 한 번에 1분 이상을 버렸다. attempt는 1부터 센다. */
 export function draftRetryDelayMs(error, attempt = 1) {
   const raw = String(error?.message || error || "");
   const slowRecovery = error?.code === "ai_quota" || error?.code === "ai_overloaded"
     || error?.status === 429 || error?.status === 503
     || /429|quota|rate.?limit|resource.?exhausted|사용량 한도|503|high demand|overloaded|과부하/i.test(raw);
-  const table = slowRecovery ? [15000, 30000, 60000] : [2000, 5000, 12000];
+  const table = slowRecovery ? [5000, 10000, 20000] : [1000, 3000, 6000];
   return table[Math.min(Math.max(attempt, 1), table.length) - 1];
 }

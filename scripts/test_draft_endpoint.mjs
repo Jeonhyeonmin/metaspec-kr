@@ -132,7 +132,7 @@ assert.doesNotMatch(runner, /UPDATE article_candidates SET status = "drafted"/, 
 /* 모델 회귀: 초안은 무료 최상위 Hydrogen 먼저, 번역·SNS는 경량 유지. */
 assert.match(runner, /DRAFT_MODELS = \["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"\]/, "draft fallback chain matches docs and collector models");
 assert.match(runner, /env\.GEMINI_DRAFT_MODEL/, "draft model is configurable separately");
-assert.match(runner, /thinkingLevel: deep \? "HIGH" : "MEDIUM"/, "gemini 4 uses thinking level");
+assert.match(runner, /thinkingLevel: deep \? "MEDIUM" : "LOW"/, "gemini 4 uses thinking level");
 assert.doesNotMatch(runner, /generationConfig: \{ temperature/, "no temperature sent to gemini 4");
 const wrangler = readFileSync("wrangler.toml", "utf8");
 assert.match(wrangler, /GEMINI_DRAFT_MODEL = "gemini-4-hydrogen"/);
@@ -170,7 +170,7 @@ assert.ok(draftRetryDelayMs(Object.assign(new Error("quota"), { code: "ai_quota"
    재시도를 소진하지 않게 한도 초과와 같은 긴 대기를 쓴다. */
 const overloaded = Object.assign(new Error("AI 모델 과부하로 실패했습니다. [gemini-3.5-flash-lite HTTP 503: This model is currently experiencing high demand]"), { code: "ai_overloaded", status: 503 });
 assert.ok(isRetryableDraftError(overloaded), "overloaded retries");
-assert.deepEqual([1, 2, 3].map((attempt) => draftRetryDelayMs(overloaded, attempt)), [15000, 30000, 60000], "overloaded waits like quota");
+assert.deepEqual([1, 2, 3].map((attempt) => draftRetryDelayMs(overloaded, attempt)), [5000, 10000, 20000], "overloaded waits like quota");
 assert.match(runner, /ai_overloaded/, "runner classifies 503 as overloaded, not generic");
 assert.match(candidatesApi, /AI 모델 과부하로 초안 생성에 실패/, "admin error names overload");
 assert.match(candidatesApi, /retrying: true/, "server returns retrying instead of failing transient errors");
@@ -215,7 +215,7 @@ try {
     assert.equal(res.status, 202, "overloaded failure returns retrying, not failed (attempt " + attempt + ")");
     assert.equal(retryBody.retrying, true);
     assert.equal(retryBody.attempt, attempt);
-    assert.equal(retryBody.retryAfterMs, [15000, 30000, 60000][attempt - 1], "overload retry waits long enough to recover");
+    assert.equal(retryBody.retryAfterMs, [5000, 10000, 20000][attempt - 1], "overload retry waits long enough to recover");
     assert.equal(candidate.draft_status, "generating", "candidate stays generating during auto-retry");
     assert.equal(candidate.draft_error, null);
     assert.deepEqual(geminiModels.slice(before), rotated(attempt - 1), "full fallback chain tried, order rotates on retry (attempt " + attempt + ")");

@@ -320,17 +320,16 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     /* 분량·빈 섹션·주장 누락은 여기서 끝내지 않는다. 보강을 별도
        단계로 돌리면 advance 요청마다 90초 예산이 새로 주어져, 한
        단계 안에서 재작성을 욱여넣다 시간 초과로 포기하던 문제가 없다.
-       최대 2회까지만 보강하고, 그래도 모자라면 차단 사유를 남긴 채
+       최대 1회까지만 보강하고, 그래도 모자라면 차단 사유를 남긴 채
        검수 대기로 저장한다(통과한 척하지 않는다). */
     /* 차단 코드 목록에 없는 사유(제목 길이·이미지 수·금지 표현 등)나
        차단 없이 점수만 30점 미만인 경우도 보강 단계를 타야 한다.
        목록 방식으로 거르면 그 초안은 needs_revision으로 굳어 발행이
-       막힌다(id=22). 편집으로 못 고치는 사실 판정(거짓·논쟁·출처
-       없음·미확인 과반)만 제외하고, 최대 2회로 제한한다. */
+       막힌다(id=22). 편집으로 못 고치는 사실 판정만 제외하고, 최대 1회로 제한한다. */
     const unfixable = new Set(["false_claim", "disputed_claim", "no_sources", "unverified_majority"]);
     const fixable = gate?.outcome !== "publish_candidate"
       && !(gate?.blockers || []).some((b: any) => unfixable.has(b.code));
-    if (fixable && Number(state.round || 0) < 2) {
+    if (fixable && Number(state.round || 0) < 1) {
       state.round = Number(state.round || 0) + 1;
       state.stage = "expand";
       return state;
