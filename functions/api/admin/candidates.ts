@@ -15,6 +15,7 @@ export function koreanDraftError(error: any): string {
     return raw + " 후보 화면에서 '기사 초안 만들기'를 다시 눌러 재시도할 수 있습니다.";
   }
   if (/429|quota|rate.?limit|resource.?exhausted|사용량 한도/i.test(raw)) return "AI 사용량 한도를 초과해 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요.";
+  if (error?.code === "ai_overloaded" || /503|high demand|overloaded|과부하/i.test(raw)) return "AI 모델 과부하로 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + raw.slice(0, 260);
   if (/timeout|timed out|aborted|시간 초과/i.test(raw)) return "AI 응답 시간이 초과돼 초안 생성에 실패했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요.";
   if (/404|model.*not found|모델/i.test(raw)) return "AI 모델 설정 문제로 초안 생성에 실패했습니다. 모델 설정을 확인한 뒤 다시 시도하세요.";
   if (/GEMINI_API_KEY|ai_not_configured|설정되지/i.test(raw)) return "AI 키가 설정되지 않아 초안 생성에 실패했습니다. 환경변수를 확인한 뒤 다시 시도하세요.";
@@ -240,11 +241,13 @@ export async function onRequestPost(context: any) {
          interval이 살아 있어 stale 판정이 영원히 안 됐다. 단계 실행은
          90초 마감으로 bounded라 claim 시각만으로 충분하다. */
       try {
-        /* 자동 재시도에서는 첫 모델(Hydrogen HIGH)을 건너뛰고 Flash부터
-           시도한다. 같은 모델·같은 설정으로 반복하면 같은 시간 초과·
-           출력 형식 오류를 그대로 반복하기 때문이다. */
+        /* 자동 재시도에서는 모델 순서를 회전한다. 첫 모델을 아예
+           건너뛰면 과부하인 폴백 모델들만 반복하게 되고, 같은
+           순서로 반복하면 같은 시간 초과·과부하를 그대로 반복한다.
+           재시도 횟수를 넘겨 시작 모델을 바꿔 각 모델이 단계
+           시간 예산의 큰 몫을 한 번씩 받게 한다. */
         const retryAttempt = state.retryStage === state.stage ? Number(state.retryCount || 0) : 0;
-        const stageEnv = retryAttempt > 0 ? { ...context.env, GEMINI_DRAFT_SKIP_FIRST: "1" } : context.env;
+        const stageEnv = retryAttempt > 0 ? { ...context.env, GEMINI_DRAFT_RETRY_ATTEMPT: String(retryAttempt) } : context.env;
         const next = await advanceDraftStage(stageEnv, db, candidate, session.sub, state);
         const done = next.stage === "done";
         /* 단계를 넘겼으면 재시도·복구 횟수는 다음 단계 기준으로 초기화한다. */

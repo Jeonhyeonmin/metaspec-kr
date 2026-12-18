@@ -43,12 +43,20 @@ async function recordPromptVersion(db: any, def: any) {
    하루 할당량(약 20회)을 넘기면 Flash 계열로 폴백한다. 후보 번역·SNS 같은
    단순 작업은 GEMINI_MODEL(경량)에 남겨 Hydrogen 할당량을 초안에 아낀다.
    하루 1~2건이면 조사·기획·작성·사실 검증·편집 호출로도 할당량 안에 든다. */
-export const DRAFT_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+export const DRAFT_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 export function draftModels(env: any): string[] {
   const models = [...new Set([env.GEMINI_DRAFT_MODEL || DRAFT_MODELS[0], ...DRAFT_MODELS])];
-  /* 자동 재시도에서는 첫 모델을 건너뛴다. Hydrogen HIGH 시간 초과나
-     출력 형식 오류를 같은 설정으로 반복하지 않고 Flash부터 시도한다. */
-  return env.GEMINI_DRAFT_SKIP_FIRST === "1" && models.length > 1 ? models.slice(1) : models;
+  /* 자동 재시도에서는 모델 순서를 돌린다. 예전에는 Hydrogen을 아예
+     건너뛰어, 앞 모델이 할당량·과부하로 죽고 Flash-Lite까지 503인
+     상황에서는 정작 회복됐을 수 있는 모델을 빼고 같은 과부하
+     모델들만 반복했다. 첫 모델이 단계 시간 예산의 가장 큰 몫을
+     받으므로, 재시도마다 시작 모델을 바꿔 각 모델이 큰 몫을 한 번씩
+     받게 한다. GEMINI_DRAFT_SKIP_FIRST는 옛 호출 호환용으로 회전
+     1회와 같게 취급한다. */
+  const retryAttempt = Number(env.GEMINI_DRAFT_RETRY_ATTEMPT || (env.GEMINI_DRAFT_SKIP_FIRST === "1" ? 1 : 0));
+  if (!Number.isFinite(retryAttempt) || retryAttempt <= 0 || models.length < 2) return models;
+  const rotate = ((Math.trunc(retryAttempt) % models.length) + models.length) % models.length;
+  return [...models.slice(rotate), ...models.slice(0, rotate)];
 }
 /* Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후 오류로 바뀐다.
    대신 thinkingLevel로 추론 깊이를 정한다. 작성·편집은 깊게, 나머지는
@@ -94,7 +102,12 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
          폴백 몫을 남겨 단순 설정 실패가 전체 예산을 먹지 않게 한다. */
       const modelsLeft = models.length - modelIndex - 1;
       const reserve = modelsLeft > 0 ? Math.min(30000, Math.max(18000, remaining * 0.38)) : 0;
-      const attemptMs = Math.max(12000, remaining - reserve);
+      /* AbortSignal.timeout은 정수만 받는다. remaining * 0.38이
+         소수라 attemptMs가 소수가 되면 뒤 모델 몫이 있는 모든
+         호출이 fetch 전에 RangeError로 죽고, reserve가 0인 마지막
+         모델만 실제로 호출됐다. 그래서 오류 화면에는 항상 마지막
+         모델(Flash-Lite) 503만 남았다. 반드시 정수로 내린다. */
+      const attemptMs = Math.max(12000, Math.floor(remaining - reserve));
       const fullConfig = generationConfigFor(model, def, maxOutputTokens);
       const config = variant === 0 ? fullConfig : {
         responseMimeType: "application/json",
@@ -106,7 +119,7 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
         response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-          signal: AbortSignal.timeout(Math.min(attemptMs, remaining)),
+          signal: AbortSignal.timeout(Math.floor(Math.min(attemptMs, remaining))),
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: def.systemPrompt + (variant ? "\n반드시 JSON 객체 하나만 반환하라." : "") }] },
             contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
@@ -142,13 +155,21 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
         }
       }
       const raw = String(data?.error?.message || data?.error?.status || "");
+      /* 503 과부하는 한도 초과와 같은 일시 장애다. generic 오류로
+         뭉개면 재시도 대기가 짧아 과부하가 풀리기 전에 재시도
+         횟수를 다 써버린다. 코드와 문구를 따로 남겨 긴 대기와
+         모델 회전이 걸리게 한다. */
+      const quota = response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw);
+      const overloaded = response.status === 503 || /high demand|overloaded|temporarily unavailable/i.test(raw);
       lastError = Object.assign(new Error(
-        (response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw)
+        (quota
           ? "AI 사용량 한도를 초과했습니다. 잠시 후 다시 시도하세요."
-          : response.status === 404
-            ? "AI 모델을 찾을 수 없습니다. 모델 설정을 확인하세요."
-            : "AI 서비스 오류로 실패했습니다. 잠시 후 다시 시도하세요.") + ` [${model} HTTP ${response.status}: ${raw.slice(0, 240)}]`),
-        { status: response.status === 429 ? 429 : 502, code: response.status === 429 ? "ai_quota" : "ai_unavailable" });
+          : overloaded
+            ? "AI 모델 과부하로 실패했습니다. 잠시 후 다시 시도하세요."
+            : response.status === 404
+              ? "AI 모델을 찾을 수 없습니다. 모델 설정을 확인하세요."
+              : "AI 서비스 오류로 실패했습니다. 잠시 후 다시 시도하세요.") + ` [${model} HTTP ${response.status}: ${raw.slice(0, 240)}]`),
+        { status: quota ? 429 : overloaded ? 503 : 502, code: quota ? "ai_quota" : overloaded ? "ai_overloaded" : "ai_unavailable" });
       /* 400은 스키마·설정 비호환일 수 있어 단순 설정으로 한 번 더. */
       if (!(response.status === 400 && variant === 0 && deadline - Date.now() > 12000)) break;
     }

@@ -130,7 +130,7 @@ const runner = readFileSync("functions/api/admin/agents/_runner.ts", "utf8");
 assert.doesNotMatch(runner, /UPDATE article_candidates SET status = "drafted"/, "writing alone does not mark candidate drafted");
 
 /* 모델 회귀: 초안은 무료 최상위 Hydrogen 먼저, 번역·SNS는 경량 유지. */
-assert.match(runner, /DRAFT_MODELS = \["gemini-4-hydrogen", "gemini-3.8-flash"/, "draft starts with hydrogen");
+assert.match(runner, /DRAFT_MODELS = \["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"\]/, "draft fallback chain matches docs and collector models");
 assert.match(runner, /env\.GEMINI_DRAFT_MODEL/, "draft model is configurable separately");
 assert.match(runner, /thinkingLevel: deep \? "HIGH" : "MEDIUM"/, "gemini 4 uses thinking level");
 assert.doesNotMatch(runner, /generationConfig: \{ temperature/, "no temperature sent to gemini 4");
@@ -166,20 +166,28 @@ assert.ok(!isRetryableDraftError(Object.assign(new Error("GEMINI_API_KEY 환경�
 assert.ok(!isRetryableDraftError(Object.assign(new Error("기사 작성 보류: 재료 부족"), { code: "editorial_hold", status: 422 })), "editorial hold is terminal");
 assert.ok(!isRetryableDraftError(Object.assign(new Error("사실 검증 주장을 저장하지 못했습니다"), { code: "fact_check_no_claims", status: 422 })), "no claims is terminal");
 assert.ok(draftRetryDelayMs(Object.assign(new Error("quota"), { code: "ai_quota" }), 1) > draftRetryDelayMs(new Error("timeout"), 1), "quota waits longer");
+/* 503 과부하 회귀: Flash-Lite high demand로 끝난 실패가 짧은 대기로
+   재시도를 소진하지 않게 한도 초과와 같은 긴 대기를 쓴다. */
+const overloaded = Object.assign(new Error("AI 모델 과부하로 실패했습니다. [gemini-3.5-flash-lite HTTP 503: This model is currently experiencing high demand]"), { code: "ai_overloaded", status: 503 });
+assert.ok(isRetryableDraftError(overloaded), "overloaded retries");
+assert.deepEqual([1, 2, 3].map((attempt) => draftRetryDelayMs(overloaded, attempt)), [15000, 30000, 60000], "overloaded waits like quota");
+assert.match(runner, /ai_overloaded/, "runner classifies 503 as overloaded, not generic");
+assert.match(candidatesApi, /AI 모델 과부하로 초안 생성에 실패/, "admin error names overload");
 assert.match(candidatesApi, /retrying: true/, "server returns retrying instead of failing transient errors");
 assert.match(candidatesApi, /isRetryableDraftError\(error\) && retriesUsed < DRAFT_STAGE_MAX_RETRIES/, "retry is bounded per stage");
-assert.match(candidatesApi, /GEMINI_DRAFT_SKIP_FIRST/, "retry skips first model");
+assert.match(candidatesApi, /GEMINI_DRAFT_RETRY_ATTEMPT/, "retry passes attempt for model rotation");
 assert.match(candidatesApi, /staleRecoveries/, "stale recovery is counted and bounded");
-assert.match(runner, /GEMINI_DRAFT_SKIP_FIRST === "1"/, "runner honors skip-first on retry");
+assert.match(runner, /GEMINI_DRAFT_RETRY_ATTEMPT/, "runner rotates model order on retry instead of dropping hydrogen");
 assert.match(draftSystem, /state\.articleId && state\.draft\?\.body_markdown/, "writing retry does not duplicate article");
 assert.match(candidatesPage, /driveDraft\(resumable\.id, false\)/, "page auto-resumes stuck drafts on load");
 assert.match(candidatesPage, /d\.retrying/, "page waits and continues on retrying response");
 assert.match(candidatesPage, /자동 재시도 중/, "page shows auto-retry state");
 console.log("draft auto-retry tests ok");
 
-/* 자동 재시도 엔드포인트 실동작: AI가 계속 500을 주면 advance는
-   failed가 아니라 retrying 202를 돌려주고, 재시도에서는 Hydrogen을
-   건너뛰며, 3회 소진 뒤에만 failed로 남는다. */
+/* 자동 재시도 엔드포인트 실동작: 모든 모델이 503 과부하를 주면
+   advance는 failed가 아니라 retrying 202를 돌려주고, 폴백 체인
+   전체를 거치며, 재시도마다 모델 순서가 회전하고 대기는
+   15초·30초·60초로 길어진다. 3회 소진 뒤에만 failed로 남는다. */
 article = null;
 candidate = { ...candidate, status: "reviewing", draft_status: null, draft_stage: null, draft_error: null, draft_started_at: null, draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: null };
 const realFetch = globalThis.fetch;
@@ -187,7 +195,7 @@ const geminiModels = [];
 globalThis.fetch = async (url, opts) => {
   if (String(url).includes("generativelanguage.googleapis.com")) {
     geminiModels.push(decodeURIComponent(String(url).split("/models/")[1].split(":")[0]));
-    return new Response(JSON.stringify({ error: { message: "backend unavailable" } }), { status: 500, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify({ error: { message: "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later." } }), { status: 503, headers: { "content-type": "application/json" } });
   }
   return realFetch(url, opts);
 };
@@ -198,21 +206,26 @@ try {
   res = await post({ action: "advance_draft", candidateId: 1 });
   assert.equal(res.status, 202, "material stage proceeds");
   assert.equal(candidate.draft_stage, "research");
+  const chain = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+  const rotated = (n) => [...chain.slice(n), ...chain.slice(0, n)];
   for (let attempt = 1; attempt <= 3; attempt++) {
     const before = geminiModels.length;
     res = await post({ action: "advance_draft", candidateId: 1 });
     const retryBody = await res.json();
-    assert.equal(res.status, 202, "transient failure returns retrying, not failed (attempt " + attempt + ")");
+    assert.equal(res.status, 202, "overloaded failure returns retrying, not failed (attempt " + attempt + ")");
     assert.equal(retryBody.retrying, true);
     assert.equal(retryBody.attempt, attempt);
-    assert.ok(retryBody.retryAfterMs > 0);
+    assert.equal(retryBody.retryAfterMs, [15000, 30000, 60000][attempt - 1], "overload retry waits long enough to recover");
     assert.equal(candidate.draft_status, "generating", "candidate stays generating during auto-retry");
     assert.equal(candidate.draft_error, null);
-    assert.ok(geminiModels.length > before, "AI was actually called on attempt " + attempt);
+    assert.deepEqual(geminiModels.slice(before), rotated(attempt - 1), "full fallback chain tried, order rotates on retry (attempt " + attempt + ")");
   }
+  const beforeFinal = geminiModels.length;
   res = await post({ action: "advance_draft", candidateId: 1 });
   assert.ok(res.status >= 400, "retries exhausted eventually fails");
+  assert.deepEqual(geminiModels.slice(beforeFinal), rotated(3), "final retry also rotates instead of dropping hydrogen");
   assert.equal(candidate.draft_status, "failed");
+  assert.match(candidate.draft_error, /AI 모델 과부하/);
   assert.match(candidate.draft_error, /자동 재시도 3회/);
 } finally {
   globalThis.fetch = realFetch;
