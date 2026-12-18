@@ -1,5 +1,5 @@
 import { authorize, cleanString, editorialDb, fail, isResponse, json, readJson, serverError, timingSafeEqual } from "../_lib";
-import { collectCandidates, dedupeScan, ensureDefaultSources, ensureOpsTables } from "./_ops";
+import { collectCandidates, dedupeScan, ensureDefaultSources, ensureOpsTables, reapStaleCollectRuns } from "./_ops";
 import { isAgentName } from "../agents/_definitions";
 import { runAgent } from "../agents/_runner";
 import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n";
@@ -16,7 +16,7 @@ export async function onRequestGet(context: any) {
     if (isResponse(session)) return session;
     const db = editorialDb(context.env);
     if (isResponse(db)) return db;
-    await ensureOpsTables(db);
+    await reapStaleCollectRuns(db);
     await ensureDefaultSources(db).catch(() => 0);
     const totals = await db.prepare("SELECT (SELECT COUNT(*) FROM article_candidates) AS candidates, (SELECT COUNT(*) FROM article_candidates WHERE status = \"discovered\") AS discovered, (SELECT COUNT(*) FROM articles) AS articles, (SELECT COUNT(*) FROM articles WHERE status = \"in_review\") AS in_review, (SELECT COUNT(*) FROM articles WHERE status = \"published\") AS published, (SELECT COUNT(*) FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL) AS active_feeds, (SELECT COUNT(*) FROM agent_runs WHERE status = \"succeeded\") AS agent_succeeded, (SELECT COUNT(*) FROM agent_runs WHERE status = \"failed\") AS agent_failed").first();
     const ops = await db.prepare("SELECT COUNT(*) AS runs, SUM(collected) AS collected, SUM(duplicates) AS duplicates, SUM(failures) AS failures, AVG(duration_ms) AS avg_duration_ms FROM ops_runs WHERE run_type = \"collect\"").first();

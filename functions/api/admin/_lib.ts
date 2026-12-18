@@ -138,5 +138,9 @@ export function serverError(error: unknown): Response {
   else if (/timeout|timed out|aborted/i.test(message)) detail = "응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요.";
   else if (/D1_|SQLITE|no such table|no such column/i.test(message)) detail = "데이터베이스 처리 중 오류가 발생했습니다. 잠시 후 다시 시도하세요.";
   else if (/fetch failed|network/i.test(message)) detail = "외부 서비스 연결에 실패했습니다. 잠시 후 다시 시도하세요.";
+  else if (/subrequest|cpu|exceeded/i.test(message)) detail = "처리 한도를 초과했습니다. 잠시 후 다시 시도하세요.";
+  /* 관리자 화면이라 원인을 숨기지 않는다. 정체불명 오류 문구만으로는
+     운영자가 원인을 알 수 없다. */
+  if (message) detail += " (원인: " + message.slice(0, 200) + ")";
   return fail(500, "server_error", detail);
 }

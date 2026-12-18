@@ -16,13 +16,19 @@ export function normalizeTitle(title: string): string {
   return String(title || "").toLowerCase().replace(/[^a-z0-9\uAC00-\uD7A3\s]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-export function titleSimilarity(a: string, b: string): number {
-  const setA = new Set(normalizeTitle(a).split(" ").filter(Boolean));
-  const setB = new Set(normalizeTitle(b).split(" ").filter(Boolean));
+export function titleTokenSet(title: string): Set<string> {
+  return new Set(normalizeTitle(title).split(" ").filter(Boolean));
+}
+
+export function titleSimilaritySets(setA: Set<string>, setB: Set<string>): number {
   if (!setA.size || !setB.size) return 0;
   let intersection = 0;
   for (const token of setA) if (setB.has(token)) intersection += 1;
   return intersection / (setA.size + setB.size - intersection);
+}
+
+export function titleSimilarity(a: string, b: string): number {
+  return titleSimilaritySets(titleTokenSet(a), titleTokenSet(b));
 }
 
 /* 주제 단위 중복 판정. 제목 유사도(Jaccard) 0.85만으로는
@@ -51,15 +57,17 @@ export function topicTokens(title: string): Set<string> {
   return tokens;
 }
 
-export function isSameTopic(a: string, b: string): boolean {
-  const setA = topicTokens(a);
-  const setB = topicTokens(b);
+export function isSameTopicSets(setA: Set<string>, setB: Set<string>): boolean {
   if (!setA.size || !setB.size) return false;
   let intersection = 0;
   for (const token of setA) if (setB.has(token)) intersection += 1;
   if (intersection < 2) return false;
   const containment = intersection / Math.min(setA.size, setB.size);
   return containment >= 0.6 || (intersection >= 3 && containment >= 0.5);
+}
+
+export function isSameTopic(a: string, b: string): boolean {
+  return isSameTopicSets(topicTokens(a), topicTokens(b));
 }
 
 export async function sha256Hex(value: string): Promise<string> {
@@ -75,7 +83,9 @@ export interface FeedItem { title: string; url: string; summary: string; publish
 
 export function parseFeed(xml: string): FeedItem[] {
   const items: FeedItem[] = [];
-  const blocks = xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || [];
+  /* 큰 피드(수백 KB)를 통째로 정규식 파싱하면 CPU 한도에 걸린다.
+     최신 항목은 앞에 있으므로 앞부분만 본다. */
+  const blocks = String(xml || "").slice(0, 600000).match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || [];
   for (const block of blocks.slice(0, 100)) {
     const pick = (tag: string) => {
       const match = block.match(new RegExp("<" + tag + "[^>]*>([\\s\\S]*?)</" + tag + ">", "i"));
@@ -93,11 +103,13 @@ export function parseFeed(xml: string): FeedItem[] {
   return items;
 }
 
-export async function fetchWithRetry(url: string, attempts = 3, fetchFn: typeof fetch = fetch): Promise<{ response: Response; attemptsUsed: number }> {
+export async function fetchWithRetry(url: string, attempts = 2, fetchFn: typeof fetch = fetch, timeoutMs = 8000): Promise<{ response: Response; attemptsUsed: number }> {
   let lastError: any = null;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      const response = await fetchFn(url, { headers: { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspec-kr.pages.dev)" } });
+      /* 시간 제한이 없으면 느린 피드 하나가 수집 전체를 붙잡고,
+         플랫폼이 요청을 죽이면 기록이 "실행 중"으로 굳는다. */
+      const response = await fetchFn(url, { headers: { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspec-kr.pages.dev)" }, signal: AbortSignal.timeout(timeoutMs) });
       if (response.ok) return { response, attemptsUsed: attempt };
       lastError = new Error("HTTP " + response.status);
       if (response.status < 500 && response.status !== 429) break;
@@ -110,6 +122,13 @@ export async function fetchWithRetry(url: string, attempts = 3, fetchFn: typeof 
 export async function ensureOpsTables(db: any) {
   await db.prepare("CREATE TABLE IF NOT EXISTS ops_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, run_type TEXT NOT NULL, status TEXT NOT NULL, idempotency_key TEXT UNIQUE, actor TEXT, collected INTEGER NOT NULL DEFAULT 0, duplicates INTEGER NOT NULL DEFAULT 0, failures INTEGER NOT NULL DEFAULT 0, duration_ms INTEGER, metadata_json TEXT, error_message TEXT, started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, finished_at TEXT)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS cost_records (id INTEGER PRIMARY KEY AUTOINCREMENT, agent_run_id INTEGER, agent_name TEXT, model TEXT, prompt_tokens INTEGER NOT NULL DEFAULT 0, completion_tokens INTEGER NOT NULL DEFAULT 0, total_tokens INTEGER NOT NULL DEFAULT 0, estimated_cost_usd REAL NOT NULL DEFAULT 0, rate_note TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+}
+
+/* 플랫폼이 수집 요청을 중간에 죽이면(CPU·시간 한도) catch가 돌지 않아
+   기록이 "실행 중"으로 영원히 남는다. 오래 멈춘 기록은 실패로 정리한다. */
+export async function reapStaleCollectRuns(db: any) {
+  await ensureOpsTables(db);
+  await db.prepare("UPDATE ops_runs SET status = \"failed\", error_message = \"수집이 중단돼 자동 정리했습니다. 다시 수집해 주세요.\", finished_at = CURRENT_TIMESTAMP WHERE run_type = \"collect\" AND status = \"running\" AND started_at < datetime(\"now\", \"-3 minutes\")").run().catch(() => {});
 }
 
 export function estimateCostUsd(env: any, usage: any): { promptTokens: number; completionTokens: number; totalTokens: number; estimatedCostUsd: number; rateNote: string } {
@@ -173,8 +192,8 @@ export async function ensureDefaultSources(db: any) {
   return added;
 }
 
-export async function collectCandidates(db: any, actor: string, force = false) {
-  await ensureOpsTables(db);
+export async function collectCandidates(db: any, actor: string, force = false, options: { feedTimeoutMs?: number; concurrency?: number } = {}) {
+  await reapStaleCollectRuns(db);
   const started = Date.now();
   const hourBucket = new Date().toISOString().slice(0, 13);
   const idempotencyKey = "collect:" + hourBucket;
@@ -209,23 +228,44 @@ export async function collectCandidates(db: any, actor: string, force = false) {
     /* 수집 한 번에 후보는 1건만. 전체 피드를 모아 교차 출처·이슈성·
        데이터 각도·신뢰도로 점수를 매기고 가장 좋은 1건만 등록한다. */
     const pool: any[] = [];
-    for (const source of sources) {
+    /* 기존 후보 토큰은 한 번만 만든다. 예전에는 피드 항목마다 기존
+       후보 500건의 제목을 다시 토큰화해 CPU 한도에 걸렸고, 플랫폼이
+       요청을 죽이면 화면에는 정체불명 "외부 서비스 오류"만 떴다. */
+    const existingTitleSets = existing.map((r: any) => titleTokenSet(r.title));
+    const recentTopicSets = recentTopics.flatMap((r: any) => [topicTokens(r.title), ...(r.title_ko ? [topicTokens(r.title_ko)] : [])]);
+    /* 출처를 병렬로 받는다. 순차 수집은 21곳 기준 수십 초가 걸리고
+       느린 피드 하나가 전체를 붙잡는다. 동시성은 하위 요청 한도를
+       넘지 않게 제한한다. */
+    const processSource = async (source: any) => {
+      const entries: any[] = [];
       try {
-        const fetched = await fetchWithRetry(source.feed_url, 3);
+        const fetched = await fetchWithRetry(source.feed_url, 2, fetch, options.feedTimeoutMs || 8000);
         const items = parseFeed(await fetched.response.text());
-        let sourceDuplicates = 0;
+        let sourceDuplicates = 0; let sourceTopicDuplicates = 0;
         for (const item of items.slice(0, 25)) {
           const canonical = canonicalizeUrl(item.url);
           const hash = await sha256Hex(normalizeTitle(item.title) + "|" + canonical);
-          const similar = existing.some((r: any) => titleSimilarity(r.title, item.title) >= 0.85);
-          const sameTopic = !similar && recentTopics.some((r: any) => isSameTopic(r.title, item.title) || (r.title_ko && isSameTopic(r.title_ko, item.title)));
-          if (seenCanonical.has(canonical) || seenHash.has(hash) || similar || sameTopic) { duplicates += 1; sourceDuplicates += 1; if (sameTopic) topicDuplicates += 1; continue; }
-          pool.push({ source, item, canonical, hash });
+          const titleSet = titleTokenSet(item.title);
+          const topicSet = topicTokens(item.title);
+          const similar = existingTitleSets.some((set: Set<string>) => titleSimilaritySets(set, titleSet) >= 0.85);
+          const sameTopic = !similar && recentTopicSets.some((set: Set<string>) => isSameTopicSets(set, topicSet));
+          if (seenCanonical.has(canonical) || seenHash.has(hash) || similar || sameTopic) { sourceDuplicates += 1; if (sameTopic) sourceTopicDuplicates += 1; continue; }
+          entries.push({ source, item, canonical, hash, titleSet, topicSet });
         }
-        sourceResults.push({ source: source.name, attempts: fetched.attemptsUsed, items: items.length, collected: 0, duplicates: sourceDuplicates });
+        return { entries, duplicates: sourceDuplicates, topicDuplicates: sourceTopicDuplicates, result: { source: source.name, attempts: fetched.attemptsUsed, items: items.length, collected: 0, duplicates: sourceDuplicates } };
       } catch (error: any) {
-        failures += 1;
-        sourceResults.push({ source: source.name, error: String(error?.message || error).slice(0, 300) });
+        return { entries, duplicates: 0, topicDuplicates: 0, failed: true, result: { source: source.name, error: String(error?.message || error).slice(0, 300) } };
+      }
+    };
+    const concurrency = Math.max(1, Math.min(10, options.concurrency || 7));
+    for (let i = 0; i < sources.length; i += concurrency) {
+      const batch = await Promise.all(sources.slice(i, i + concurrency).map(processSource));
+      for (const part of batch) {
+        pool.push(...part.entries);
+        duplicates += part.duplicates;
+        topicDuplicates += part.topicDuplicates;
+        if ((part as any).failed) failures += 1;
+        sourceResults.push(part.result);
       }
     }
     const dataWords = /(sales|sold|million|billion|concurrent|players|revenue|price|discount|%|record|chart|steam|review score|metacritic|fps|performance|benchmark|update|patch|release date|delay|leak|announc)/i;
@@ -234,7 +274,7 @@ export async function collectCandidates(db: any, actor: string, force = false) {
       /* 교차 출처는 이번 수집 풀 안에서만 센다. 이미 뽑힌 후보와
          비슷하다는 이유로 가산점을 주면 같은 주제가 계속 이긴다. */
       for (const other of pool) {
-        if (other.source.id !== entry.source.id && (isSameTopic(other.item.title, entry.item.title) || titleSimilarity(other.item.title, entry.item.title) >= 0.3)) crossSources.add(String(other.source.id));
+        if (other.source.id !== entry.source.id && (isSameTopicSets(other.topicSet, entry.topicSet) || titleSimilaritySets(other.titleSet, entry.titleSet) >= 0.3)) crossSources.add(String(other.source.id));
       }
       const cross = crossSources.size;
       const reliability = Number(entry.source.reliability_score ?? 0.5);
@@ -261,7 +301,7 @@ export async function collectCandidates(db: any, actor: string, force = false) {
       const crossSeen = new Set<string>();
       for (const other of pool) {
         if (other.source.id === best.source.id || crossSeen.has(String(other.source.id))) continue;
-        if (!isSameTopic(other.item.title, best.item.title) && titleSimilarity(other.item.title, best.item.title) < 0.3) continue;
+        if (!isSameTopicSets(other.topicSet, best.topicSet) && titleSimilaritySets(other.titleSet, best.titleSet) < 0.3) continue;
         crossSeen.add(String(other.source.id));
         crossItems.push({ title: other.item.title, url: other.item.url, source_name: other.source.name, summary: String(other.item.summary || "").slice(0, 600) });
         if (crossItems.length >= 4) break;
