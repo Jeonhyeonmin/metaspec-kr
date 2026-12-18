@@ -65,7 +65,7 @@ export function generationConfigFor(model: string, def: any, maxOutputTokens: nu
   const base: any = { responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens };
   if (/^gemini-(4|3\.[6-9])/.test(model)) {
     const deep = def.name === "writing" || def.name === "editing";
-    base.thinkingConfig = { thinkingLevel: deep ? "MEDIUM" : "LOW", includeThoughts: false };
+    base.thinkingConfig = { thinkingLevel: def._thinkingLevel || (deep ? "MEDIUM" : "LOW"), includeThoughts: false };
     if (model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep ? 8192 : 4096);
     return base;
   }
@@ -109,7 +109,7 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
       let attemptMs = Math.max(12000, Math.floor(remaining - reserve));
       /* 첫 모델이 느리면 오래 붙잡지 않는다. 작성·편집 30초, 그 외
          20초 안에 답이 없으면 다음 모델로 넘어간다. */
-      if (modelIndex === 0) attemptMs = Math.min(attemptMs, (def.name === "writing" || def.name === "editing") ? 30000 : 20000);
+      if (modelIndex === 0) attemptMs = Math.min(attemptMs, def._firstModelMs || ((def.name === "writing" || def.name === "editing") ? 30000 : 20000));
       const fullConfig = generationConfigFor(model, def, maxOutputTokens);
       const config = variant === 0 ? fullConfig : {
         responseMimeType: "application/json",
@@ -271,7 +271,7 @@ function gateForOutput(agent: AgentName, output: any, input: any) {
   });
 }
 
-export interface RunOptions { candidateId?: number; articleId?: number; input?: any; dryRun?: boolean; mock?: boolean; actor?: string; }
+export interface RunOptions { candidateId?: number; articleId?: number; input?: any; dryRun?: boolean; mock?: boolean; actor?: string; budgetOverride?: { initialMs: number; rewriteMs: number; maxOutputTokens: number }; thinkingLevel?: string; firstModelMs?: number; }
 
 export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
   let def: any = AGENTS[agent];
@@ -280,12 +280,15 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
   if (db && opts.candidateId && !input.candidate) {
     input.candidate = await db.prepare("SELECT id, title, title_ko, url, summary, summary_ko, topic, category, analysis_angle FROM article_candidates WHERE id = ?").bind(opts.candidateId).first();
   }
-  if (db && opts.articleId && !input.article) {
+  /* 수정 경로는 draft에 본문을 이미 실어 보낸다. article을 또
+     채우면 같은 본문이 입력에 두 번 들어간다. */
+  if (db && opts.articleId && !input.article && !input.draft) {
     input.article = await db.prepare("SELECT id, slug, title, subtitle, summary, body_markdown, category, tags_json FROM articles WHERE id = ?").bind(opts.articleId).first();
     const sources = await db.prepare("SELECT * FROM article_sources WHERE article_id = ?").bind(opts.articleId).all();
     input.sources = sources.results || [];
   }
   def = effectiveDefinition(agent, input);
+  if (opts.thinkingLevel || opts.firstModelMs) def = { ...def, _thinkingLevel: opts.thinkingLevel, _firstModelMs: opts.firstModelMs };
   if (agent === "writing") input.article_type = inferArticleType(input);
   const inputHash = await sha256Hex(JSON.stringify(input));
   let runId: number | null = null;
@@ -295,7 +298,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     runId = inserted.meta?.last_row_id || null;
   }
   const stageStartedAt = Date.now();
-  const budget = AGENT_TIME_BUDGETS[agent] || { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 4096 };
+  const budget = opts.budgetOverride || AGENT_TIME_BUDGETS[agent] || { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 4096 };
   try {
     let output: any; let model = "mock"; let usage: any = null;
     if (opts.mock) { output = def.mockOutput; }

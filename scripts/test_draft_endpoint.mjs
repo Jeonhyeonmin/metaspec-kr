@@ -132,7 +132,7 @@ assert.doesNotMatch(runner, /UPDATE article_candidates SET status = "drafted"/, 
 /* 모델 회귀: 초안은 무료 최상위 Hydrogen 먼저, 번역·SNS는 경량 유지. */
 assert.match(runner, /DRAFT_MODELS = \["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"\]/, "draft fallback chain matches docs and collector models");
 assert.match(runner, /env\.GEMINI_DRAFT_MODEL/, "draft model is configurable separately");
-assert.match(runner, /thinkingLevel: deep \? "MEDIUM" : "LOW"/, "gemini 4 uses thinking level");
+assert.match(runner, /thinkingLevel: def\._thinkingLevel \|\| \(deep \? "MEDIUM" : "LOW"\)/, "gemini 4 uses thinking level, revise can lower it");
 assert.doesNotMatch(runner, /generationConfig: \{ temperature/, "no temperature sent to gemini 4");
 const wrangler = readFileSync("wrangler.toml", "utf8");
 assert.match(wrangler, /GEMINI_DRAFT_MODEL = "gemini-4-hydrogen"/);

@@ -178,6 +178,7 @@ async function evaluateNow(db: any, articleId: number) {
    검수 코멘트를 required_changes로 편집 에이전트에 넘겨 같은 기사 id를
    고친다. 수정본이 더 나빠지면 이전 본문으로 되돌린다. 발행하지 않는다. */
 async function reviseArticle(context: any, db: any, articleId: number, actor: string, comment: string) {
+  const startedAt = Date.now();
   const first = await evaluateNow(db, articleId);
   if (!first) return null;
   if (!REVISABLE_STATUSES.includes(first.article.status)) {
@@ -200,28 +201,47 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
         candidateId: snapshot.candidate_id || undefined,
         articleId,
         input: {
-          article: { id: snapshot.id, title: snapshot.title, subtitle: snapshot.subtitle, summary: snapshot.summary, body_markdown: snapshot.body_markdown, category: snapshot.category, tags: ctx.tags },
-          draft: { title: snapshot.title, subtitle: snapshot.subtitle, summary: snapshot.summary, body_markdown: snapshot.body_markdown, category: snapshot.category, tags: ctx.tags },
-          sources: current.sources,
-          source_urls: ctx.sourceUrls,
-          image_candidates: ctx.imageCandidates,
+          /* 검수 코멘트를 맨 앞에 둔다. 예전에는 본문이 article·draft로
+             두 번, 출처 행 전체가 함께 들어가 입력이 부풀고 정작
+             코멘트는 뒤에 묻혔다. */
           required_changes: requiredChanges,
           _gate_blockers: current.gate.blockers,
-          _revise_instruction: "아래 required_changes와 _gate_blockers를 전부 고쳐 같은 기사의 제목·요약·본문을 직접 수정하라. 후보를 다시 만들거나 새 기사를 쓰지 마라. 없는 사실·수치·인용·이미지·링크를 만들지 말고, 등록 출처(source_urls)와 본문에 있는 재료만으로 고쳐라. 카테고리 최소 분량을 줄이지 말고, 독자 판단 마지막 줄은 구체적인 1줄 질문으로 끝내며, 본문이 인용한 매체는 출처 목록에 매체명과 함께 남겨라.",
+          _revise_instruction: "required_changes를 최우선으로 전부 반영해 같은 기사의 제목·요약·본문을 직접 수정하라. 검수 코멘트 항목은 다른 어떤 다듬기보다 먼저 반영하고, 반영 내용을 changes에 항목별로 적어라. 후보를 다시 만들거나 새 기사를 쓰지 마라. 없는 사실·수치·인용·이미지·링크를 만들지 말고, 등록 출처(source_urls)와 본문에 있는 재료만으로 고쳐라. 카테고리 최소 분량을 줄이지 말고, 독자 판단 마지막 줄은 구체적인 1줄 질문으로 끝내며, 본문이 인용한 매체는 출처 목록에 매체명과 함께 남겨라.",
+          draft: { title: snapshot.title, subtitle: snapshot.subtitle, summary: snapshot.summary, body_markdown: snapshot.body_markdown, category: snapshot.category, tags: ctx.tags },
+          sources: current.sources.map((x: any) => ({ source_name: x.source_name || null, source_url: x.source_url || x.canonical_url })),
+          source_urls: ctx.sourceUrls,
+          image_candidates: ctx.imageCandidates,
           _draft_context: { title: snapshot.title, summary: snapshot.summary || "", category: snapshot.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [] },
         },
         actor,
+        /* 수정 전용 빠른 편집: 전체 초안 편집 예산(50+20초, MEDIUM)을
+           그대로 쓰면 수정 한 번이 1~2분씩 걸렸다. */
+        budgetOverride: { initialMs: 35000, rewriteMs: 15000, maxOutputTokens: 6144 },
+        thinkingLevel: "LOW",
+        firstModelMs: 20000,
       });
       await deterministicRepair(db, articleId);
       const after = await evaluateNow(db, articleId);
-      const worse = after.gate.blockers.length > current.gate.blockers.length
-        || proseChars(after.article.body_markdown || "") < Math.min(proseChars(snapshot.body_markdown || ""), 1800);
-      if (worse) {
+      /* 코멘트를 반영한 수정이 차단 사유 1개 증가만으로 조용히
+         버려지면 화면에는 완료라고 뜨는데 본문은 그대로였다.
+         분량 붕괴나 차단 사유 2개 이상 증가일 때만 되돌리고,
+         되돌림 사유는 응답에 남겨 화면에 그대로 보여준다. */
+      const proseAfter = proseChars(after.article.body_markdown || "");
+      const proseBefore = proseChars(snapshot.body_markdown || "");
+      const blockerDelta = after.gate.blockers.length - current.gate.blockers.length;
+      const revertReason = proseAfter < Math.min(proseBefore, 1800)
+        ? `수정본 산문이 ${proseAfter}자로 최소 분량에 못 미쳐 이전 본문으로 되돌렸습니다.`
+        : blockerDelta >= 2 || (!comment && blockerDelta > 0)
+          ? `수정본 차단 사유가 ${current.gate.blockers.length}개에서 ${after.gate.blockers.length}개로 늘어 이전 본문으로 되돌렸습니다.`
+          : "";
+      const unchanged = after.article.title === snapshot.title && after.article.summary === snapshot.summary
+        && String(after.article.body_markdown || "").trim() === String(snapshot.body_markdown || "").trim();
+      if (revertReason) {
         await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
           .bind(snapshot.title, snapshot.subtitle, snapshot.summary, snapshot.body_markdown, snapshot.category, snapshot.tags_json, articleId).run();
-        attempts.push({ type: "ai", model: editing.model, reverted: true, blockers: after.gate.blockers.length });
+        attempts.push({ type: "ai", model: editing.model, reverted: true, revertReason, blockers: after.gate.blockers.length, changes: editing.output?.changes || [] });
       } else {
-        attempts.push({ type: "ai", model: editing.model, reverted: false, blockers: after.gate.blockers.length, changes: editing.output?.changes || [] });
+        attempts.push({ type: "ai", model: editing.model, reverted: false, unchanged, blockers: after.gate.blockers.length, changes: editing.output?.changes || [] });
         current = after;
       }
     } catch (error: any) {
@@ -230,7 +250,7 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
     }
   }
   const result = await runQualityGate(db, articleId, actor);
-  return { before, result, attempts, ...(aiError ? { aiError } : {}) };
+  return { before, result, attempts, elapsedMs: Date.now() - startedAt, ...(aiError ? { aiError } : {}) };
 }
 
 export async function onRequestPost(context: any) {
@@ -242,16 +262,30 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     const articleId = Number(body?.articleId);
     if (!Number.isInteger(articleId) || articleId <= 0) return fail(400, "invalid_id", "articleId가 올바르지 않습니다.");
+    if (body?.action === "revise") {
+      /* 수정 요청은 수정부터 바로 시작한다. 예전에는 사실 검증
+         주장 복구 AI 호출(최대 40초)이 먼저 돌아 정작 수정이
+         한참 뒤에야 시작했고, 화면은 무반응처럼 보였다. 주장
+         보충은 수정 뒤 결정적 추출로만 한다(AI 호출 없음). */
+      const revision = await reviseArticle(context, db, articleId, session.sub, String(body?.comment || "").slice(0, 5000));
+      if (!revision) return fail(404, "not_found", "기사를 찾을 수 없습니다.");
+      if ((revision as any).error) return fail(409, "not_revisable", (revision as any).error);
+      let factCheckRepair: any = null;
+      const claimCount = await countFactCheckClaims(db, articleId).catch(() => MIN_FACT_CHECK_CLAIMS);
+      if (claimCount < MIN_FACT_CHECK_CLAIMS) {
+        const inputs = await loadGateInputs(db, articleId);
+        if (inputs) {
+          const ctx = draftContextFor(inputs.article, inputs.sources);
+          const repaired = await ensureFactCheckClaims(db, articleId, { article: inputs.article, draft: inputs.article, sources: inputs.sources, source_urls: ctx.sourceUrls }).catch(() => null);
+          if (repaired) factCheckRepair = { before: claimCount, after: repaired.after, repaired: repaired.after > claimCount, deterministicOnly: true };
+        }
+      }
+      return json({ ok: true, result: revision.result, revision, factCheckRepair }, 201);
+    }
     // 기존 초안(id=11처럼 주장 0건으로 남은 기사)도 게이트를 다시 누르면
     // 사실 검증 주장·근거를 먼저 복구하고 그 상태로 점수를 다시 매긴다.
     const factCheckRepair = await repairMissingFactCheck(context, db, articleId, session.sub);
     if (!factCheckRepair) return fail(404, "not_found", "기사를 찾을 수 없습니다.");
-    if (body?.action === "revise") {
-      const revision = await reviseArticle(context, db, articleId, session.sub, String(body?.comment || "").slice(0, 5000));
-      if (!revision) return fail(404, "not_found", "기사를 찾을 수 없습니다.");
-      if ((revision as any).error) return fail(409, "not_revisable", (revision as any).error);
-      return json({ ok: true, result: revision.result, revision, factCheckRepair }, 201);
-    }
     const repair = await deterministicRepair(db, articleId);
     const result = await runQualityGate(db, articleId, session.sub);
     if (!result) return fail(404, "not_found", "기사를 찾을 수 없습니다.");

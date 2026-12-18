@@ -75,10 +75,13 @@ const db = {
 
 /* AI 편집 응답 스텁: 검수 코멘트를 반영한 본문을 돌려준다. */
 let aiCalls = 0;
+const aiRequests = [];
 globalThis.fetch = async (url, init) => {
   assert.match(String(url), /generativelanguage/);
   aiCalls++;
-  const input = JSON.parse(JSON.parse(init.body).contents[0].parts[0].text);
+  const payload = JSON.parse(init.body);
+  const input = JSON.parse(payload.contents[0].parts[0].text);
+  aiRequests.push({ input, config: payload.generationConfig, system: payload.systemInstruction.parts[0].text });
   assert.ok(input.required_changes.length, "required_changes passed to editing agent");
   const body = article.body_markdown.replace("구매 전에 확인할 기준이 있다.",
     "검수 코멘트를 반영해 판단 기준을 구체화했다. 구매 전에 확인할 기준이 있다.");
@@ -211,3 +214,22 @@ const repairedMetrics = JSON.parse(article.metadata_json).metrics;
 assert.ok(!repairedMetrics.some((m) => /^(연도|기간)$/.test(m.label)), "generic metrics replaced: " + JSON.stringify(repairedMetrics));
 assert.ok(repairedMetrics.some((m) => m.label === "PS Plus 활성 이용자"), "context metric derived: " + JSON.stringify(repairedMetrics));
 console.log("quality gate approved metrics regression ok");
+
+/* 6) 수정 요청은 사실 검증 AI를 먼저 돌리지 않고 바로 수정한다.
+   주장이 0건이어도 AI 호출은 편집 1회뿐이고, 입력은 본문 중복
+   없이 코멘트가 맨 앞이며, thinking은 LOW다. */
+claims.splice(0, claims.length);
+article = { ...article, status: "in_review" };
+const callsBefore = aiCalls;
+res = await post({ articleId: 19, action: "revise", comment: "제목을 더 구체적으로" });
+assert.equal(res.status, 201);
+data = await res.json();
+assert.equal(aiCalls - callsBefore, 1, "revise calls editing once, no fact-check AI first");
+const lastReq = aiRequests[aiRequests.length - 1];
+assert.equal(Object.keys(lastReq.input)[0], "required_changes", "comment first in input");
+assert.ok(!("article" in lastReq.input), "body not duplicated in input");
+assert.ok(lastReq.input.required_changes.some((c) => c.includes("제목을 더 구체적으로")), "comment in required_changes");
+assert.match(lastReq.system, /required_changes가 있으면 그것이 최우선/, "comment priority in prompt");
+assert.ok(Number.isFinite(data.revision.elapsedMs), "elapsed reported");
+assert.equal(article.status, "in_review", "revise does not publish");
+console.log("quality gate revise fast-path regression ok");

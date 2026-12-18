@@ -115,6 +115,8 @@ function renderQuality(q) {
   el.innerHTML = "<div class=\"row\"><span class=\"stat-num\">" + q.total_score + "<span class=\"meta\">/35</span></span>" + A.badge(q.outcome) + "</div>" +
     sections.map((s) => "<div style=\"margin:10px 0\"><div class=\"row\" style=\"justify-content:space-between\"><span>" + s[0] + "</span><strong>" + s[1] + "/" + s[2] + "</strong></div><div class=\"scorebar\"><i style=\"width:" + Math.round((s[1] / s[2]) * 100) + "%\"></i></div></div>").join("") +
     (blockers.length ? "<div class=\"notice error\"><strong>발행 차단 사유</strong><ul>" + blockers.map((b) => "<li>" + A.esc(b.message || b) + "</li>").join("") + "</ul></div>" : "<p class=\"meta\">차단 사유 없음 · " + A.fmtDate(q.created_at) + "</p>");
+  const reviseBtn = document.getElementById("quality-revise");
+  if (reviseBtn) reviseBtn.style.display = blockers.length ? "" : "none";
 }
 async function loadQuality() {
   try { const d = await A.api("/api/admin/quality-gate?articleId=" + id); renderQuality(d.latest); }
@@ -127,16 +129,30 @@ async function runQuality() {
 async function runRevise(comment) {
   const btn = document.getElementById("quality-revise");
   const note = document.getElementById("quality-note");
+  const formBtns = document.querySelectorAll("#review-form button, #quality-run");
+  const startedAt = Date.now();
   if (btn) { btn.disabled = true; btn.textContent = "AI 수정 중…"; }
-  if (note) note.textContent = "차단 사유를 AI가 기존 초안에 직접 반영하고 있습니다. 후보를 다시 만들지 않습니다.";
+  formBtns.forEach((b) => { b.disabled = true; });
+  if (note) note.textContent = "AI가 기존 초안을 직접 수정하고 있습니다. 보통 30초 안팎 걸립니다. 후보를 다시 만들지 않습니다.";
   try {
     const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id, action: "revise", comment: comment || "" }, timeoutMs: 180000 });
     const before = d.revision && d.revision.before;
+    const ai = ((d.revision && d.revision.attempts) || []).find((a) => a.type === "ai");
+    const secs = Math.max(1, Math.round(((d.revision && d.revision.elapsedMs) || (Date.now() - startedAt)) / 1000));
     renderQuality(d.result);
-    A.toast("AI 수정 완료: " + (before ? before.total_score + "/35 → " : "") + d.result.total_score + "/35" + (d.revision && d.revision.aiError ? " (AI 호출 실패, 결정적 수정만 적용)" : ""));
+    let message = "AI 수정 완료 (" + secs + "초): " + (before ? before.total_score + "/35 → " : "") + d.result.total_score + "/35";
+    if (d.revision && d.revision.aiError) message = "AI 호출 실패로 결정적 수정만 적용됐습니다: " + d.revision.aiError;
+    else if (ai && ai.reverted) message = ai.revertReason || "수정본이 더 나빠 이전 본문으로 되돌렸습니다.";
+    else if (ai && ai.unchanged) message = "AI가 본문을 바꾸지 않았습니다. 코멘트를 더 구체적으로 적어 다시 요청하세요.";
+    else if (ai && ai.changes && ai.changes.length) message += " · 변경: " + ai.changes.join(" / ");
+    if (note) note.textContent = message;
+    A.toast(message);
     load();
-  } catch (err) { A.toast(err.message); if (note) note.textContent = ""; }
-  finally { if (btn) { btn.disabled = false; btn.textContent = "AI로 차단 사유 수정"; } }
+  } catch (err) { A.toast(err.message); if (note) note.textContent = "수정 실패: " + err.message; }
+  finally {
+    if (btn) { btn.disabled = false; btn.textContent = "AI로 차단 사유 수정"; }
+    formBtns.forEach((b) => { b.disabled = false; });
+  }
 }
 async function submitReview(event) {
   event.preventDefault();
@@ -144,12 +160,18 @@ async function submitReview(event) {
   const form = new FormData(event.target);
   const checklist = {};
   for (const c of CHECKS) checklist[c[0]] = form.get(c[0]) === "on";
+  const btns = event.target.querySelectorAll("button");
+  btns.forEach((b) => { b.disabled = true; if (b.value === decision) b.textContent = decision === "changes_requested" ? "수정 요청 중…" : "처리 중…"; });
   try {
     const d = await A.api("/api/admin/articles/" + id + "/review", { method: "POST", body: { decision, score: form.get("score") ? Number(form.get("score")) : null, comment: form.get("comment"), checklist } });
     A.toast("검수 완료: " + A.label(d.decision) + " → " + A.label(d.articleStatus));
     if (decision === "changes_requested") { await runRevise(String(form.get("comment") || "")); return; }
     load();
-  } catch (err) { A.toast(err.message); }
+  } catch (err) {
+    A.toast(err.message);
+    btns.forEach((b) => { b.disabled = false; });
+    load();
+  }
 }
 A.ready.then(load).catch(() => {});
 </script>
