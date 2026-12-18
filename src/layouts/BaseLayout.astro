@@ -71,14 +71,14 @@ const pathname = Astro.url.pathname;
         } catch (e) {}
       })();
     </script>
- <!-- 구글 검색은 홈페이지의 PNG/ICO 아이콘을 읽으므로 큰 PNG를 먼저 선언하고 SVG는 뒤에 둔다. URL은 바꾸지 않는다. -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=2" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=2" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2" />
-    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-    <link rel="manifest" href="/site.webmanifest" />
+ <!-- 구글 검색은 홈페이지의 PNG/ICO 아이콘을 읽으므로 큰 PNG를 먼저 선언하고 SVG는 뒤에 둔다. ?v=3는 옛 로고 캐시를 끊기 위한 버전이다. -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=3" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=3" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=3" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="manifest" href="/site.webmanifest?v=3" />
     <meta name="theme-color" content="#F2F4F7" />
     <meta name="apple-mobile-web-app-title" content="메타스펙" />
  <link rel="alternate" type="application/rss+xml" title="메타스펙 RSS 피드" href="/rss.xml" />
