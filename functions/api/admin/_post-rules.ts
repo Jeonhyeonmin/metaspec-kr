@@ -98,7 +98,7 @@ function isUsableImageUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
     return /\.(jpe?g|png|webp|avif)(\?|$)/i.test(parsed.pathname + parsed.search)
-      || /(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)/i.test(parsed.host + parsed.pathname);
+      || /(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|\/is\/image\/|images?\.|cdn\.)/i.test(parsed.host + parsed.pathname);
   } catch { return false; }
 }
 

@@ -21,7 +21,7 @@ export function isUsableImageUrl(url) {
     const parsed = new URL(u);
     if (/(^|\.)(scorecardresearch|doubleclick)\.com$/i.test(parsed.host)) return false;
     return /\.(jpe?g|png|webp|avif)(\?|$)/i.test(parsed.pathname + parsed.search)
-      || /(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)/i.test(parsed.host + parsed.pathname);
+      || /(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|\/is\/image\/|images?\.|cdn\.)/i.test(parsed.host + parsed.pathname);
   } catch { return false; }
 }
 /* 같은 장면의 크기 변형(-2560-80 / -1200-80, .1920x1080 등)을 하나로 본다. */
