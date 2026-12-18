@@ -32,7 +32,7 @@ function cleanMetrics(raw) {
     const label = cleanStr(m?.label, 40);
     const value = cleanStr(m?.value, 60);
     if (!label || !value) continue;
-    if (out.some((x) => x.label === label && x.value === value)) continue;
+    if (out.some((x) => x.label === label || x.value === value)) continue;
     out.push({ label, value });
     if (out.length >= 4) break;
   }
@@ -173,6 +173,26 @@ export function deriveDataFeatures({ material, draft } = {}) {
   const steam = material?.steamData;
   if (steam && typeof steam === "object") Object.assign(derived, steam);
   const metrics = [];
+  /* 가격 표가 있으면 표 자체에서 의미 있는 지표를 계산한다.
+     연도·기간 같은 원문 숫자 나열은 핵심 지표가 아니다. */
+  const tableRows = [];
+  for (const line of String(draft?.body_markdown || "").split("\n")) {
+    if (!line.trim().startsWith("|")) continue;
+    const cells = line.split("|").map((c) => c.trim()).filter(Boolean);
+    const money = cells.map((c) => Number(c.replace(/[^0-9.]/g, ""))).filter((n) => Number.isFinite(n) && n > 0);
+    if (cells.length >= 3 && money.length >= 2 && !/게임명|정가/.test(cells[0])) {
+      const [regular, sale] = money;
+      if (sale <= regular) tableRows.push({ name: cells[0], regular, sale, rate: Math.round((1 - sale / regular) * 100), saving: regular - sale });
+    }
+  }
+  if (tableRows.length >= 3) {
+    const totalRegular = tableRows.reduce((a, r) => a + r.regular, 0);
+    const totalSale = tableRows.reduce((a, r) => a + r.sale, 0);
+    metrics.push({ label: "비교 대상", value: tableRows.length + "종" });
+    metrics.push({ label: "최고 할인율", value: Math.max(...tableRows.map((r) => r.rate)) + "%" });
+    metrics.push({ label: "합산 할인율", value: Math.round((1 - totalSale / totalRegular) * 100) + "%" });
+    metrics.push({ label: "최대 절약액", value: "$" + Math.max(...tableRows.map((r) => r.saving)).toFixed(2) });
+  }
   if (derived.steamPositiveRate !== undefined) metrics.push({ label: "스팀 긍정률", value: derived.steamPositiveRate + "%" });
   if (derived.priceKrw !== undefined && derived.priceKrw > 0) metrics.push({ label: "스팀 가격", value: derived.priceKrw.toLocaleString("ko-KR") + "원" });
   if (derived.releaseDate) metrics.push({ label: "출시일", value: String(derived.releaseDate).slice(0, 30) });
@@ -196,13 +216,14 @@ export function deriveDataFeatures({ material, draft } = {}) {
   const body = String(draft?.body_markdown || "");
   const question = body.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10 && l.length <= 140).pop();
   if (question) derived.poll = { question, options: ["그렇다", "아니다"] };
+  derived.reactions = ["유용함", "관망 중", "아쉽다"];
   return sanitizeDataFeatures(derived);
 }
 
 /* 데이터 기능 누락을 품질 게이트 차단 사유로 잡는다.
    데이터가 정말 없는 글까지 억지 수치를 만들게 하지는 않으므로
    severity는 revise로 두고 보강 단계가 채우게 한다. */
-export function dataFeatureBlockers(metadata) {
+export function dataFeatureBlockers(metadata, article = null) {
   const meta = sanitizeDataFeatures(metadata);
   const blockers = [];
   if (!meta.metrics || meta.metrics.length < 3) {
@@ -211,8 +232,16 @@ export function dataFeatureBlockers(metadata) {
   if ((meta.appId || meta.steamAppId) && meta.steamPositiveRate === undefined && meta.priceKrw === undefined) {
     blockers.push({ code: "data_steam", severity: "revise", message: "스팀 앱이 확인됐는데 긍정률·가격 데이터가 비어 있습니다." });
   }
-  if (!meta.poll && !meta.reactions) {
-    blockers.push({ code: "data_poll", severity: "revise", message: "독자 투표(poll)나 반응(reactions) 데이터 기능이 없습니다." });
+  if (!meta.poll || !meta.reactions) {
+    blockers.push({ code: "data_poll", severity: "revise", message: "독자 투표(poll)와 반응(reactions) 데이터 기능을 모두 채우세요." });
+  }
+  const labels = (meta.metrics || []).map((m) => m.label);
+  if (new Set(labels).size !== labels.length || labels.filter((l) => /^(연도|기간|가격|확인된 수치)$/.test(l)).length >= 2) {
+    blockers.push({ code: "data_metrics_quality", severity: "revise", message: "핵심 지표 라벨이 중복되거나 연도·기간 같은 일반 수치 나열입니다. 비교 대상·할인율·긍정률처럼 판단에 쓰는 지표로 바꾸세요." });
+  }
+  const body = String(article?.body_markdown || "");
+  if (body && /^\|.*\d/m.test(body) && !/```chart/.test(body)) {
+    blockers.push({ code: "data_chart", severity: "revise", message: "수치 표가 있는데 차트 데이터 기능이 없습니다. 표 수치로 chart 블록을 넣으세요." });
   }
   return blockers;
 }

@@ -129,7 +129,7 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   const metadata = parseArticleMetadata(article);
   breakdown.data_metrics = metadata.metrics?.length || 0;
   breakdown.data_features = Object.keys(metadata).length;
-  for (const blocker of dataFeatureBlockers(metadata)) {
+  for (const blocker of dataFeatureBlockers(metadata, article)) {
     if (!blockers.some((b) => b.code === blocker.code)) blockers.push(blocker);
   }
   const critical = criticalReviewChecks({ title, summary, body_markdown: body });

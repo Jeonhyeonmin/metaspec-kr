@@ -10,6 +10,31 @@ const MIN_HEADINGS = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "
 const DEFAULT_HEADINGS = ["핵심 사실", "왜 이슈인가", "데이터로 본 차이", "독자 판단", "남은 확인 사항"];
 
 export function hostOf(url) { try { return new URL(url).host.toLowerCase(); } catch { return ""; } }
+/* 추적 픽셀·자리표시자·확장자 없는 수집 엔드포인트는 본문 이미지가 아니다.
+   scorecardresearch 픽셀과 SPONSORED_IMAGE_URL 같은 템플릿 잔재가
+   이미지 장수를 채우는 데 쓰여 깨진 이미지로 발행됐다. */
+const UNUSABLE_IMAGE_RE = /(scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|\.svg(\?|$)|\.gif(\?|$))/i;
+export function isUsableImageUrl(url) {
+  const u = String(url || "");
+  if (!/^https?:\/\//.test(u) || UNUSABLE_IMAGE_RE.test(u)) return false;
+  try {
+    const parsed = new URL(u);
+    if (/(^|\.)(scorecardresearch|doubleclick)\.com$/i.test(parsed.host)) return false;
+    return /\.(jpe?g|png|webp|avif)(\?|$)/i.test(parsed.pathname + parsed.search)
+      || /(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)/i.test(parsed.host + parsed.pathname);
+  } catch { return false; }
+}
+/* 같은 장면의 크기 변형(-2560-80 / -1200-80, .1920x1080 등)을 하나로 본다. */
+export function normalizedImageKey(url) {
+  try {
+    const u = new URL(String(url));
+    const path = u.pathname.toLowerCase()
+      .replace(/-\d{3,4}-\d{1,3}(?=\.(?:jpe?g|png|webp|avif)$)/, "")
+      .replace(/\.\d+x\d+(?=\.\w+$)/, "")
+      .replace(/_(small|medium|large|thumb\w*|capsule\w*|header\w*)(?=\.\w+$)/, "");
+    return u.host.toLowerCase() + path;
+  } catch { return String(url || "").toLowerCase(); }
+}
 const AVATAR_RE = /(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|기자\s*(사진|프로필)|작성자\s*(사진|프로필))/i;
 export function isAvatarImage(img) { return AVATAR_RE.test(String(img?.alt || "")) || AVATAR_RE.test(String(img?.url || "")); }
 
@@ -18,10 +43,10 @@ export function extractImages(html, baseUrl, sourceName) {
   const push = (raw, alt) => {
     if (!raw) return;
     let url; try { url = new URL(String(raw).replace(/&amp;/g, "&"), baseUrl).toString(); } catch { return; }
-    if (!/^https?:\/\//.test(url) || /\.(svg|gif)(\?|$)/i.test(url)) return;
-    if (/(logo|icon|avatar|sprite|pixel|tracking|badge)/i.test(url)) return;
+    if (!isUsableImageUrl(url)) return;
+    if (/(logo|icon|avatar|sprite|badge)/i.test(url)) return;
     if (AVATAR_RE.test(String(alt || ""))) return;
-    const key = url.split("?")[0].toLowerCase();
+    const key = normalizedImageKey(url);
     if (seen.has(key)) return; seen.add(key);
     out.push({ url, alt: String(alt || "").trim(), source: sourceName || hostOf(url) });
   };
@@ -51,8 +76,8 @@ export function extractText(html, limit = 6000) {
 export function selectImages(candidates, needed) {
   const uniq = []; const seen = new Set();
   for (const c of candidates || []) {
-    if (!c?.url || isAvatarImage(c)) continue;
-    const key = String(c.url).split("?")[0].toLowerCase();
+    if (!c?.url || !isUsableImageUrl(c.url) || isAvatarImage(c)) continue;
+    const key = normalizedImageKey(c.url);
     if (seen.has(key)) continue; seen.add(key); uniq.push(c);
   }
   const cap = Math.max(1, Math.floor(needed * 0.75));
@@ -119,7 +144,7 @@ function fitSummary(summary, body, title) {
   return text || title;
 }
 function proseLength(body) {
-  return String(body || "").split("\n").filter((line) => {
+  return String(body || "").replace(/```[\s\S]*?```/g, "").split("\n").filter((line) => {
     const t = line.trim();
     return t && !t.startsWith("#") && !t.startsWith("|") && !/^!\[/.test(t) && !t.includes("이미지 출처") && !t.startsWith("출처:");
   }).join("\n").length;
@@ -217,6 +242,100 @@ function sectionRange(body, headingRe) {
   return { lines, start, end };
 }
 
+
+/* 가격 표 결정적 보강: 정가·할인가가 있으면 할인율과 절약액을 계산해
+   비고 열을 행마다 다르게 채운다. 전 행 "GameSpot 추천 목록"처럼
+   같은 문구만 반복되는 표는 데이터 분석이 아니다. */
+function parseMoney(cell) {
+  const n = Number(String(cell || "").replace(/[^0-9.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+export function priceTableRows(body) {
+  const lines = String(body || "").split("\n");
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (!lines[i].trim().startsWith("|") || !/^\|?[\s:|-]+\|/.test(lines[i + 1].trim())) continue;
+    const headers = lines[i].split("|").map((c) => c.trim()).filter(Boolean);
+    const regularIdx = headers.findIndex((h) => /정가|원가|regular|normal/i.test(h));
+    const saleIdx = headers.findIndex((h) => /할인가|판매가|현재가|sale|current/i.test(h));
+    if (regularIdx < 0 || saleIdx < 0) continue;
+    const rows = [];
+    for (let j = i + 2; j < lines.length && lines[j].trim().startsWith("|"); j++) {
+      const cells = lines[j].split("|").map((c) => c.trim()).filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === ""));
+      const regular = parseMoney(cells[regularIdx]);
+      const sale = parseMoney(cells[saleIdx]);
+      if (cells[0] && regular && sale !== null && sale <= regular) {
+        rows.push({ name: cells[0], regular, sale, rate: Math.round((1 - sale / regular) * 100), saving: Math.round((regular - sale) * 100) / 100, lineIndex: j, cells });
+      }
+    }
+    if (rows.length >= 2) return { headers, rows, headerIndex: i };
+  }
+  return null;
+}
+export function repairPriceTables(body) {
+  const found = priceTableRows(body);
+  if (!found) return body;
+  const lines = String(body).split("\n");
+  const noteIdx = found.headers.findIndex((h) => /할인율|비고|note/i.test(h));
+  const tier = (rate) => rate >= 85 ? "최대 할인 구간" : rate >= 65 ? "큰 폭 할인" : rate >= 45 ? "절반 안팎 할인" : rate >= 25 ? "중간 폭 할인" : "얕은 할인이라 찜 목록 대조 필요";
+  for (const row of found.rows) {
+    const cells = [...row.cells];
+    while (cells.length < found.headers.length) cells.push("");
+    const note = `${row.rate}% 할인, $${row.saving.toFixed(2)} 절약, ${tier(row.rate)}`;
+    if (noteIdx >= 0) cells[noteIdx] = note;
+    else cells.push(note);
+    lines[row.lineIndex] = `| ${cells.join(" | ")} |`;
+  }
+  if (noteIdx < 0) {
+    const headers = [...found.headers, "할인율 및 비고"];
+    lines[found.headerIndex] = `| ${headers.join(" | ")} |`;
+    lines[found.headerIndex + 1] = `| ${headers.map(() => "---").join(" | ")} |`;
+  }
+  let out = lines.join("\n");
+  /* 수치 표가 있으면 같은 수치로 차트를 만들어 본문에 분산한다.
+     표만 있고 차트·지표가 없으면 데이터 웹진으로 보이지 않는다. */
+  if (!/```chart/.test(out) && found.rows.length >= 3) {
+    const sorted = [...found.rows].sort((a, b) => b.rate - a.rate);
+    const chart = {
+      type: "bar", title: "게임별 할인율 비교", unit: "%",
+      items: sorted.map((r, idx) => ({ label: r.name, value: r.rate, ...(idx === 0 ? { highlight: true } : {}) })),
+      source: "표의 정가와 할인가로 계산한 할인율",
+    };
+    const lastRow = found.rows[found.rows.length - 1].lineIndex;
+    const outLines = out.split("\n");
+    outLines.splice(lastRow + 1, 0, "", "```chart", JSON.stringify(chart), "```");
+    out = outLines.join("\n");
+  }
+  return out;
+}
+/* 출처 목록 중복 제거: 같은 매체명이 링크 있는 항목과 없는 항목으로
+   두 번 나오면 링크 있는 쪽만 남긴다. */
+export function dedupeSourceList(body) {
+  const range = sectionRange(body, /^(출처|원본 출처|참고 자료)$/);
+  if (!range) return body;
+  const lines = [...range.lines];
+  const items = [];
+  for (let i = range.start + 1; i < range.end; i++) {
+    const m = lines[i].match(/^\s*[-*]\s+(?:\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(.+?))\s*$/);
+    if (m) items.push({ index: i, label: (m[1] || m[3] || "").trim(), url: m[2] || "" });
+  }
+  const keep = new Set();
+  const byLabel = new Map();
+  for (const item of items) {
+    const key = item.label.toLowerCase().replace(/\s+/g, " ");
+    const prev = byLabel.get(key);
+    if (!prev) { byLabel.set(key, item); keep.add(item.index); }
+    else if (!prev.url && item.url) { keep.delete(prev.index); byLabel.set(key, item); keep.add(item.index); }
+  }
+  const byUrl = new Map();
+  for (const item of items) {
+    if (!item.url || !keep.has(item.index)) continue;
+    const key = normalizeSourceUrl(item.url);
+    if (byUrl.has(key)) keep.delete(item.index); else byUrl.set(key, item);
+  }
+  const remove = new Set(items.map((i) => i.index).filter((i) => !keep.has(i)));
+  return lines.filter((_, i) => !remove.has(i)).join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
 export function repairDraftBasics(output, ctx = {}) {
   const out = { ...(output || {}) };
   if (!DRAFT_CATEGORIES.includes(out.category)) out.category = DRAFT_CATEGORIES.includes(ctx.category) ? ctx.category : "게임 소식";
@@ -256,12 +375,12 @@ export function repairDraftBasics(output, ctx = {}) {
     body += `\n\n## 지표 비교\n\n아래 표는 원자료에서 확인된 수치만 모은 것이다. 기준 시점과 표본이 다른 수치는 같은 선상에서 비교하지 않고, 공개되지 않은 항목은 표에 넣지 않았다.\n\n| 항목 | 수치 | 비고 |\n| --- | --- | --- |\n${rows}\n`;
   }
   /* 기자 아바타 등 프로필 사진은 본문 이미지가 아니다. */
-  body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, alt, url) => isAvatarImage({ alt, url }) ? "" : m).replace(/\n{3,}/g, "\n\n");
+  body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, alt, url) => isAvatarImage({ alt, url }) || !isUsableImageUrl(url) ? "" : m).replace(/\n{3,}/g, "\n\n");
   /* 같은 이미지 중복 제거: 첫 등장만 남기고 뒤 중복과 그 캡션 줄 제거 */
   {
     const seenImg = new Set();
     body = body.replace(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, url) => {
-      const key = url.split("?")[0].toLowerCase();
+      const key = normalizedImageKey(url);
       if (seenImg.has(key)) return "";
       seenImg.add(key); return m;
     }).replace(/\n{3,}/g, "\n\n");
@@ -288,7 +407,7 @@ export function repairDraftBasics(output, ctx = {}) {
      상한을 넘으면 다른 출처 후보로 교체한다. 예전에는 부족분만
      채워서 AI가 넣은 단일 출처 4장이 그대로 통과 실패했다. */
   {
-    const unusedOther = () => (ctx.imageCandidates || []).filter((c) => c?.url && !body.includes(c.url) && !isAvatarImage(c));
+    const unusedOther = () => (ctx.imageCandidates || []).filter((c) => c?.url && isUsableImageUrl(c.url) && !body.includes(c.url) && !isAvatarImage(c));
     for (let guard = 0; guard < 8; guard++) {
       const imgs = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g)];
       if (imgs.length < 4) break;
@@ -323,6 +442,7 @@ export function repairDraftBasics(output, ctx = {}) {
     }
     body = parts.join("");
   }
+  body = repairPriceTables(body);
   /* 캡션·출처 없는 기존 이미지 보정 */
   body = body.replace(/(!\[[^\]]*\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, url) => `${m}\n*${title} 관련 이미지. 이미지 출처: ${hostOf(url)}*`);
   /* 원본 출처 링크 기본기: 링크만이 아니라 매체명까지 출처 목록에
@@ -353,6 +473,7 @@ export function repairDraftBasics(output, ctx = {}) {
       }
     }
   }
+  body = dedupeSourceList(body);
   /* 독자 판단 마지막 줄 질문. 예전 정규식은 m 플래그의 $가 줄 끝에
      걸려 캡처가 항상 비었고, 질문이 제목 바로 뒤에 박히거나 출처
      섹션 뒤에 붙어 게이트를 영원히 통과하지 못했다. 섹션 범위를

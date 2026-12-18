@@ -64,7 +64,7 @@ const LINK_RE = /(?<!!)\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g;
 
 export function proseChars(body: string): number {
   const lines: string[] = [];
-  for (const raw of String(body || "").split("\n")) {
+  for (const raw of String(body || "").replace(/```[\s\S]*?```/g, "").split("\n")) {
     const line = raw.trim();
     if (!line || line.startsWith("#") || line.startsWith("|")) continue;
     if (/!\[[^\]]*\]\(https?:\/\/[^)\s]+\)/.test(line)) continue;
@@ -84,12 +84,22 @@ function normalizeImageUrl(url: string): string {
   try {
     const parsed = new URL(url);
     const path = parsed.pathname
+      .replace(/-\d{3,4}-\d{1,3}(?=\.(?:jpe?g|png|webp|avif)$)/i, "")
       .replace(/\.\d+x\d+(?=\.\w+$)/, "")
       .replace(/_(small|medium|large|thumb\w*|capsule\w*|header\w*)(?=\.\w+$)/, "");
     return (parsed.host + path).toLowerCase();
   } catch {
     return url.toLowerCase();
   }
+}
+const UNUSABLE_IMAGE_RE = /(scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url)/i;
+function isUsableImageUrl(url: string): boolean {
+  if (UNUSABLE_IMAGE_RE.test(url)) return false;
+  try {
+    const parsed = new URL(url);
+    return /\.(jpe?g|png|webp|avif)(\?|$)/i.test(parsed.pathname + parsed.search)
+      || /(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)/i.test(parsed.host + parsed.pathname);
+  } catch { return false; }
 }
 
 function hostOf(url: string): string {
@@ -196,6 +206,7 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   const seen = new Set<string>();
   const hosts: Record<string, number> = {};
   for (const { alt, url } of images) {
+    if (!isUsableImageUrl(url)) violations.push({ code: "image_invalid_url", severity: "block", message: `추적 픽셀·자리표시자 등 실제 이미지가 아닌 URL입니다: ${url}` });
     if (alt.trim().length < 8) violations.push({ code: "image_alt", severity: "revise", message: `이미지 alt가 비었거나 너무 짧습니다: ${url}` });
     if (AVATAR_IMAGE_RE.test(alt) || AVATAR_IMAGE_RE.test(url)) violations.push({ code: "image_avatar", severity: "block", message: `기자·작성자 프로필 사진은 본문 이미지가 아닙니다: ${alt || url}` });
     const normalized = normalizeImageUrl(url);
@@ -246,6 +257,29 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   const description = String(input.description || "");
   if (!description) violations.push({ code: "description_missing", severity: "block", message: "description 프론트매터가 없습니다. 110~130자 완결 문장으로 필수 생성하세요." });
   else if (description.length > 135) violations.push({ code: "description_too_long", severity: "revise", message: `description이 ${description.length}자로 135자를 초과합니다(기준 110~130자).` });
+  /* 가격 표: 할인율이 비었거나 비고가 전 행 동일하면 데이터 분석이 아니다. */
+  {
+    const tableLines = body.split("\n").filter((l) => l.trim().startsWith("|"));
+    const header = tableLines.find((l) => /정가/.test(l) && /할인가/.test(l));
+    if (header && /할인율|비고/.test(header)) {
+      const rows = tableLines.filter((l) => !/정가/.test(l) && !/^[|\s:-]+$/.test(l.trim()));
+      const notes = rows.map((l) => l.split("|").map((c) => c.trim()).filter(Boolean).pop() || "");
+      if (rows.length >= 3 && notes.some((n) => !/\d+%/.test(n))) {
+        violations.push({ code: "table_discount", severity: "revise", message: "가격 표 비고에 계산된 할인율(%)이 없습니다. 정가와 할인가로 할인율·절약액을 채우세요." });
+      }
+      if (rows.length >= 3 && new Set(notes).size === 1) {
+        violations.push({ code: "table_note_repeat", severity: "revise", message: "가격 표 비고가 전 행 같은 문구입니다. 행마다 할인율·절약액·구간을 다르게 쓰세요." });
+      }
+    }
+  }
+  /* 출처 목록 중복 */
+  {
+    const sourceSection = body.split(/^#{1,6}\s+/m).find((part) => /^(출처|원본 출처|참고 자료)\s*\n/.test(part)) || "";
+    const labels = [...sourceSection.matchAll(/^\s*[-*]\s+(?:\[([^\]]+)\]\([^)]+\)|(.+?))\s*$/gm)].map((m) => (m[1] || m[2] || "").trim().toLowerCase());
+    if (labels.length !== new Set(labels).size) {
+      violations.push({ code: "source_duplicate", severity: "revise", message: "출처 목록에 같은 매체가 중복됩니다. 링크 있는 항목만 남기세요." });
+    }
+  }
   /* m 플래그 정규식의 $는 줄 끝에 걸려 캡처가 비므로 섹션을 줄 단위로 자른다. */
   const readerLines: string[] = [];
   let inReader = false; let hasReader = false;

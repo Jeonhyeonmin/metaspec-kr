@@ -118,3 +118,33 @@ const inventedLinks = [...inventedFixed.body_markdown.matchAll(/(?<!!)\[[^\]]*\]
 const allowedSet = new Set(["https://www.pcgamer.com/games/example", "https://www.polygon.com/example", "https://www.gamespot.com/example", "https://www.eurogamer.net/example"]);
 assert.ok(inventedLinks.every((u) => allowedSet.has(u)), "all body links registered: " + inventedLinks.join(","));
 console.log("draft repair unregistered source link regression passed");
+
+/* 스크린샷 회귀: 추적 픽셀·자리표시자 이미지, 크기 변형 중복,
+   할인율 없는 표와 전 행 동일 비고, 출처 중복. */
+const saleBody = [
+  "## 핵심 사실", "", "겨울 할인이 시작됐다. " + "확인된 사실을 문장으로 설명한다. ".repeat(40), "",
+  "![겨울 할인 메인 배너 화면](https://cdn.example.com/banner-2560-80.jpg)", "*메인 배너. 이미지 출처: example.com*", "",
+  "![겨울 할인 추천 이미지 화면](https://cdn.example.com/banner-1200-80.jpg)", "*추천 이미지. 이미지 출처: example.com*", "",
+  "![통계 지표 화면](https://sb.scorecardresearch.com/p/?c1=2&c2=1)", "*트래픽 측정. 이미지 출처: example.com*", "",
+  "![행사 안내 이미지 화면](https://www.example.com/SPONSORED_IMAGE_URL)", "*행사 안내. 이미지 출처: example.com*", "",
+  "| 게임명 | 정가 (USD) | 할인가 (USD) | 할인율 및 비고 |", "| --- | --- | --- | --- |",
+  "| A Game | $40.00 | $4.00 | GameSpot 추천 목록 |",
+  "| B Game | $25.00 | $7.49 | GameSpot 추천 목록 |",
+  "| C Game | $25.00 | $20.00 | GameSpot 추천 목록 |", "",
+  "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(6), "",
+  "## 출처", "", "- [GameSpot](https://www.gamespot.com/example)", "- Steam 공식 스토어", "- [Steam 공식 스토어](https://store.steampowered.com/news/example)",
+].join("\n");
+assert.equal(extractImages('<img src="https://sb.scorecardresearch.com/p/?c1=2"><img src="https://a.com/SPONSORED_IMAGE_URL"><img src="https://a.com/real.jpg" alt="실제 장면 설명">', "https://site.com/post", "site").length, 1, "tracking/placeholder images excluded");
+const saleFixed = repairDraftBasics(
+  { title: "2026 Steam 겨울 할인 개막 주요 게임 가격 비교와 핵심 내용", category: "게임 소식", tags: ["a", "b", "c"], summary: "요약 문장이다. ".repeat(12), body_markdown: saleBody },
+  { imageCandidates: images, sourceUrls: ["https://www.gamespot.com/example", "https://store.steampowered.com/news/example"] },
+);
+assert.ok(!saleFixed.body_markdown.includes("scorecardresearch"), "tracking pixel removed");
+assert.ok(!saleFixed.body_markdown.includes("SPONSORED_IMAGE_URL"), "placeholder image removed");
+assert.equal((saleFixed.body_markdown.match(/banner-/g) || []).length, 1, "size variant duplicate removed");
+assert.ok(saleFixed.body_markdown.includes("90% 할인, $36.00 절약"), "discount rate computed");
+assert.ok(saleFixed.body_markdown.includes("70% 할인, $17.51 절약"), "discount rate computed 2");
+assert.ok(!saleFixed.body_markdown.includes("GameSpot 추천 목록"), "repeated note replaced");
+assert.ok(/```chart/.test(saleFixed.body_markdown), "chart inserted from table");
+assert.equal((saleFixed.body_markdown.match(/Steam 공식 스토어/g) || []).length, 1, "source deduped");
+console.log("draft repair sale screenshot regression passed");

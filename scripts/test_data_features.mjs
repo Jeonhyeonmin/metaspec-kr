@@ -86,3 +86,17 @@ const withData = evaluateQualityGate({ ...article, metadata_json: JSON.stringify
 assert.ok(!withData.blockers.some((b) => ["data_metrics", "data_steam", "data_poll"].includes(b.code)), "데이터 채우면 차단 해소: " + JSON.stringify(withData.blockers));
 
 console.log("test_data_features ok:", Object.keys(merged).join(", "));
+
+/* 가격 표에서 의미 있는 지표 파생 + 지표 품질·차트 차단 */
+const saleDerived = deriveDataFeatures({ draft: { body_markdown: [
+  "| 게임명 | 정가 | 할인가 | 비고 |", "| --- | --- | --- | --- |",
+  "| A | $40.00 | $4.00 | 90% 할인 |", "| B | $25.00 | $7.49 | 70% 할인 |", "| C | $25.00 | $20.00 | 20% 할인 |",
+  "", "## 독자 판단", "", "할인 때 구매하겠는가?",
+].join("\n") } });
+assert.ok(saleDerived.metrics.some((m) => m.label === "최고 할인율" && m.value === "90%"), "table metrics derived: " + JSON.stringify(saleDerived.metrics));
+assert.ok(saleDerived.poll && saleDerived.reactions?.length === 3, "poll and reactions both derived");
+assert.ok(dataFeatureBlockers({ metrics: [{ label: "연도", value: "2026년" }, { label: "연도", value: "2027년" }, { label: "기간", value: "4일" }], poll: saleDerived.poll, reactions: saleDerived.reactions })
+  .some((b) => b.code === "data_metrics_quality"), "generic metrics blocked");
+assert.ok(dataFeatureBlockers(saleDerived, { body_markdown: "| A | $40 | $4 |\n| B | $25 | $7 |" })
+  .some((b) => b.code === "data_chart"), "table without chart blocked");
+console.log("test_data_features sale regression ok");

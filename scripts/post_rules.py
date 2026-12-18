@@ -168,7 +168,7 @@ def prose_text(body: str) -> str:
     WRITING_PROMPT 리뷰 분량 규칙: 제목, 소제목, 스펙 카드, 사양표,
     가격 표, 이미지 캡션·출처, 태그, 에디터 메모는 본문에 포함하지 않는다.
     """
-    text = _strip_frontmatter(body or "")
+    text = re.sub(r"```[\s\S]*?```", "", _strip_frontmatter(body or ""))
     lines: list[str] = []
     for raw in text.splitlines():
         line = raw.strip()
@@ -202,7 +202,8 @@ def prose_chars(body: str) -> int:
 def _normalize_image_url(url: str) -> str:
     """같은 장면의 크기·쿼리 변형을 중복으로 잡기 위한 정규화."""
     parsed = urlparse(url)
-    path = re.sub(r"\.\d+x\d+(?=\.\w+$)", "", parsed.path)
+    path = re.sub(r"-\d{3,4}-\d{1,3}(?=\.(?:jpe?g|png|webp|avif)$)", "", parsed.path, flags=re.I)
+    path = re.sub(r"\.\d+x\d+(?=\.\w+$)", "", path)
     path = re.sub(r"_(small|medium|large|thumb\w*|capsule\w*|header\w*)(?=\.\w+$)", "", path)
     return f"{parsed.netloc.lower()}{path.lower()}"
 
@@ -331,6 +332,8 @@ def validate_article(
     seen: dict[str, str] = {}
     hosts: dict[str, int] = {}
     for alt, url in images:
+        if re.search(r"(scorecardresearch|doubleclick|googlesyndication|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url)", url, re.I) or not (re.search(r"\.(jpe?g|png|webp|avif)(\?|$)", url, re.I) or re.search(r"(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)", url, re.I)):
+            v.append(Violation("image_invalid_url", f"추적 픽셀·자리표시자 등 실제 이미지가 아닌 URL입니다: {url}", "block"))
         if len(alt.strip()) < 8:
             v.append(Violation("image_alt", f"이미지 alt가 비었거나 너무 짧습니다: {url}"))
         if AVATAR_IMAGE_RE.search(alt) or AVATAR_IMAGE_RE.search(url):
@@ -372,6 +375,21 @@ def validate_article(
             v.append(Violation("cross_source", "교차 확인할 수 있는 독립 출처가 둘 이상 제공됐는데 본문이 한 출처만 인용합니다. 같은 원문 재인용은 독립 출처로 세지 않습니다."))
     else:
         result.warnings.append("원자료 링크 목록이 없어 지어낸 출처 링크 검사를 건너뛰었습니다.")
+
+    # --- 가격 표·출처 중복 ---
+    table_lines = [l for l in body.splitlines() if l.strip().startswith("|")]
+    header = next((l for l in table_lines if "정가" in l and "할인가" in l), None)
+    if header and ("할인율" in header or "비고" in header):
+        rows = [l for l in table_lines if "정가" not in l and not re.match(r"^[|\s:-]+$", l.strip())]
+        notes = [([c.strip() for c in l.split("|") if c.strip()] or [""])[-1] for l in rows]
+        if len(rows) >= 3 and any(not re.search(r"\d+%", n) for n in notes):
+            v.append(Violation("table_discount", "가격 표 비고에 계산된 할인율(%)이 없습니다. 정가와 할인가로 할인율·절약액을 채우세요."))
+        if len(rows) >= 3 and len(set(notes)) == 1:
+            v.append(Violation("table_note_repeat", "가격 표 비고가 전 행 같은 문구입니다. 행마다 할인율·절약액·구간을 다르게 쓰세요."))
+    source_section = next((part for part in re.split(r"^#{1,6}\s+", body, flags=re.MULTILINE) if re.match(r"^(출처|원본 출처|참고 자료)\s*\n", part)), "")
+    labels = [(m.group(1) or m.group(2) or "").strip().lower() for m in re.finditer(r"^\s*[-*]\s+(?:\[([^\]]+)\]\([^)]+\)|(.+?))\s*$", source_section, re.MULTILINE)]
+    if len(labels) != len(set(labels)):
+        v.append(Violation("source_duplicate", "출처 목록에 같은 매체가 중복됩니다. 링크 있는 항목만 남기세요."))
 
     # --- 메타·태그 ---
     if not (35 <= len(title) <= 48):

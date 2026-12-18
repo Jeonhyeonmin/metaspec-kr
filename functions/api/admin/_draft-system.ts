@@ -310,7 +310,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        단계 안에서 재작성을 욱여넣다 시간 초과로 포기하던 문제가 없다.
        최대 2회까지만 보강하고, 그래도 모자라면 차단 사유를 남긴 채
        검수 대기로 저장한다(통과한 척하지 않는다). */
-    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims", "data_metrics", "data_steam", "data_poll", "source_not_in_candidates", "fabricated_source", "source_link", "cross_source", "reader_question", "source_mismatch"].includes(b.code));
+    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims", "data_metrics", "data_metrics_quality", "data_chart", "data_steam", "data_poll", "source_not_in_candidates", "fabricated_source", "source_link", "cross_source", "reader_question", "source_mismatch"].includes(b.code));
     if (fixable && Number(state.round || 0) < 2) {
       state.round = Number(state.round || 0) + 1;
       state.stage = "expand";

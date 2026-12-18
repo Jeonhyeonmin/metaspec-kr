@@ -300,7 +300,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </div>
 
  <DataAccordion title="평가와 민심 데이터" slotKind="intro">
-  {(post.data.category === '게임 리뷰') && <SteamReviewRadar appId={post.data.steamAppId ?? post.data.appId} fallback={post.data.steamReviewRadar} />}
+  {(post.data.category === '게임 리뷰' || post.data.steamReviewRadar || post.data.steamAppId || post.data.appId) && <SteamReviewRadar appId={post.data.steamAppId ?? post.data.appId} fallback={post.data.steamReviewRadar} />}
   <RegionalConsensusDrift appId={post.data.steamAppId ?? post.data.appId} reviewBombNote={post.data.reviewBombNote} />
   <CriticVsUserGap criticScore={post.data.criticScore} steamPositiveRate={post.data.steamPositiveRate ?? (approvalMatch ? Number.parseFloat(approvalMatch[1]) : undefined)} />
   <ReviewSentimentSplit data={post.data.sentimentSplit} />
@@ -406,6 +406,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 </script>
 
  <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
+ <Engage kind="poll" target={post.id} question={poll.question} options={poll.options as [string, string]} />
  <Reactions slug={post.id} category={post.data.category} labels={post.data.reactions} />
  {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} /></div>}
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}
