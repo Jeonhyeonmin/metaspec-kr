@@ -59,7 +59,7 @@ const out = mkdtempSync(join(tmpdir(), "metaspec-stability-test-"));
 execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/publishing/_publish.ts", "--format", "esm", "--file", join(out, "publish.mjs")], { stdio: "ignore" });
 const { publishArticle } = await import(join(out, "publish.mjs"));
 
-const prose = (n) => "확인된 발표 내용을 수치와 함께 문장으로 설명한다. ".repeat(n);
+const prose = (n, seed = 0) => Array.from({ length: n }, (_, i) => `확인된 발표 내용 ${n * 100 + seed + i}번 항목을 수치와 함께 문장으로 설명한다.`).join(" ");
 const images = [0, 1].map((i) => `![공식 스크린샷 장면 ${i}](https://cdn.example.com/a${i}.jpg)\n*공식 스크린샷 장면 ${i}. 이미지 출처: example.com*`)
   .concat([0, 1].map((i) => `![보도 이미지 장면 ${i}](https://media.other.com/b${i}.jpg)\n*보도 이미지 장면 ${i}. 이미지 출처: other.com*`)).join("\n\n");
 let article = {
@@ -80,7 +80,7 @@ let article = {
     "| PS5 누적 판매량 | 1억 대 이상 | 보도 기준 |",
     "| PS Plus 활성 이용자 | 1억 2,300만 명 | 보도 기준 |",
     "| PS6 예상 가격 | 1,000달러 | 전망 기준 |", "",
-    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "",
+    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "", "지금 PS5를 사도 되는가?", "",
     "## 출처", "", "- [게임스팟 GameSpot](https://www.gamespot.com/example)", "- [예시 Example](https://example.com/other)",
   ].join("\n"),
 };

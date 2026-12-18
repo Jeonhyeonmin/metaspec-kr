@@ -409,6 +409,49 @@ def validate_article(
     if tags is not None and not (3 <= len(tags) <= 6):
         v.append(Violation("tags", f"태그가 {len(tags)}개로 기준 3~6개를 벗어납니다."))
 
+
+    # --- 내용 검사 (TS 게이트와 동일): 형식만 맞는 AI 글 차단 ---
+    if re.search(r"(핵심 발표와 데이터 비교|발표 내용과 확인된 수치|핵심 내용과 독자 판단 기준|핵심 발표 내용과 확인된 데이터 비교|핵심 발표|데이터 비교)\s*$", title.strip()):
+        v.append(Violation("title_filler", "제목이 상투 꼬리로 끝나 글자수를 채운 형태입니다. 수치·규모 또는 대비·인용구 훅으로 다시 쓰세요."))
+    if description and 110 <= len(description) <= 135:
+        sentences=[x.strip() for x in re.split(r"(?<=[.!?。])\s+", description) if x.strip()]
+        last=sentences[-1] if sentences else ""
+        if not re.search(r"[.!?。][\"\'”’)]?$", description.strip()) or not re.search(r"(했다|한다|이다|됐다|되었다|있다|없다|였다|겠다|는다|진다|온다|간다|된다|난다|본다|준다|받는다|넘는다|보인다|달라진다|시작된다|공개된다|예정이다|전망이다|수준이다|상태다|것이다|점이다|때문이다|중이다|셈이다|편이다|쪽이다|기준이다|이상이다|이하이다|가능하다|필요하다|어렵다|쉽다|많다|적다|높다|낮다|같다|다르다|크다|작다|빠르다|느리다|강하다|약하다|새롭다|합리적이다|타당하다|유리하다|불리하다|중요하다|분명하다|확실하다|변수다|과제다|핵심이다|쟁점이다|봤다|썼다|다뤘다|모았다|담았다|높였다|낮췄다|늘렸다|줄였다|바꿨다|지켰다|이어갔다|넘어섰다|미뤘다|앞당겼다|밝혔다|전했다|나왔다|시작됐다|공개됐다|넘었다|기록했다|이어진다|나타났다|확인됐다|알려졌다)\.?[\"\'”’)]?$", last):
+            v.append(Violation("description_incomplete", "description 마지막 문장이 술어로 끝나지 않아 문장 중간이 잘린 형태입니다. 110~130자 완결 문장으로 다시 쓰세요."))
+    elif description and len(description) < 110:
+        v.append(Violation("description_too_short", f"description이 {len(description)}자로 기준 110~130자에 못 미칩니다. 완결 문장으로 채우세요."))
+    chart_at=body.find("```chart")
+    source_heading=re.search(r"^#{1,6}\s+(출처|원본 출처|참고 자료)\s*$", body, re.MULTILINE)
+    if chart_at>=0 and source_heading and chart_at>source_heading.start():
+        v.append(Violation("chart_after_sources", "차트가 출처 섹션 뒤에 떨어져 있습니다. 표 바로 아래, 데이터로 본 차이 섹션 안에 넣으세요."))
+    sections={}
+    for part in re.split(r"^#{1,6}\s+", body, flags=re.MULTILINE)[1:]:
+        heading=part.split("\n",1)[0].strip(); sections[heading]=part
+    if "데이터로 본 차이" in sections and "독자 판단" in sections:
+        if not re.search(r"^\|", sections["데이터로 본 차이"], re.MULTILINE) and re.search(r"^\|", sections["독자 판단"], re.MULTILINE):
+            v.append(Violation("table_misplaced", "수치 표가 데이터로 본 차이가 아니라 독자 판단에 들어가 있습니다."))
+        if not re.search(r"^\|", sections["데이터로 본 차이"], re.MULTILINE) and "```chart" not in sections["데이터로 본 차이"] and re.search(r"^\|", body, re.MULTILINE):
+            v.append(Violation("data_section_empty", "데이터로 본 차이 섹션에 표도 차트도 없습니다."))
+    question_lines=[l.strip() for l in body.splitlines() if l.strip().endswith("?") and len(l.strip())>=10 and not l.strip().startswith("|")]
+    if len(question_lines)>1:
+        v.append(Violation("duplicate_question", f"독자 질문이 {len(question_lines)}개입니다. 독자 판단 마지막 줄 질문 하나만 남기세요."))
+    blocks=[b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]
+    run=max_run=0
+    for b in blocks:
+        run=run+1 if b.startswith("![") else 0
+        max_run=max(max_run,run)
+    if max_run>=3:
+        v.append(Violation("image_cluster", f"이미지가 산문 없이 {max_run}장 연속으로 몰려 있습니다. 섹션 산문 뒤에 나눠 배치하세요."))
+    for m in re.finditer(r"!\[([^\]]*)\]\((https?://[^)\s]+)\)", body):
+        if re.search(r"(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지)\s*\.?$", m.group(1).strip()):
+            v.append(Violation("caption_generic", f"이미지 캡션이 장면을 말하지 않는 상투 문구입니다: {m.group(1)}. 실제 장면으로 다시 쓰세요."))
+    for line in body.splitlines():
+        if line.strip().startswith("|"):
+            cells=[c.strip() for c in line.split("|") if c.strip()]
+            if any(re.match(r"^(연구 조사 데이터|조사 데이터|자료|보도|언론 보도|해외 보도|공식 발표|업계 자료|통계 자료|리서치 데이터)$", c) for c in cells):
+                v.append(Violation("table_source_vague", "표 출처가 모호합니다. 매체명이나 발표 주체와 기준 시점을 적으세요."))
+                break
+
     # --- 유출 검증 전용 (RUMOR_PROMPT) ---
     if category == "유출 검증":
         rumor = rumor or {}

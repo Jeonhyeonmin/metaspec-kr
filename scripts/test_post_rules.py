@@ -24,8 +24,11 @@ def news_body(prose_target=1950):
     sentence = "개발사는 출시 일정을 공식 채널에 공지했고 플랫폼별 가격도 함께 공개했다. "
     prose = sentence * (prose_target // len(sentence) + 1)
     imgs, urls = images(4)
+    img_blocks = imgs.split("\n\n")
     body = (
-        f"## 발표 내용\n\n{prose}\n\n{imgs}\n\n"
+        f"## 발표 내용\n\n{prose}\n\n{img_blocks[0]}\n\n{img_blocks[1]}\n\n"
+        "공개 화면에서 확인되는 범위와 아직 공개되지 않은 항목을 나눠 봐야 한다. "
+        f"{img_blocks[2]}\n\n{img_blocks[3]}\n\n"
         "## 수치 비교\n\n| 구분 | 이전 | 이번 |\n|---|---|---|\n| 가격 | 10000원 | 12000원 |\n| 플랫폼 | 2종 | 3종 |\n\n"
         "가격이 오른 만큼 플랫폼별 혜택 차이를 함께 봐야 하며, 원본은 [공식 발표](https://example.com/news)와 [교차 보도](https://example.org/report)에서 확인했다.\n\n"
         "## 독자 판단\n\n확정된 일정과 가격을 기준으로 지금 판단할 부분과 후속 발표를 기다릴 부분을 나눠 봐야 한다. 이번 공개 범위가 구매 판단을 바꿀 만큼 충분한가?\n"
@@ -37,7 +40,7 @@ class PostRulesTest(unittest.TestCase):
     def test_valid_news_passes(self):
         body, urls = news_body()
         result = validate_article(
-            category="게임 소식", title="라리안 디비니티, 90분 무편집 게임플레이 첫 공개 일정이 확정됐다", body=body, description="라리안은 디비니티의 90분 무편집 게임플레이를 처음 공개하며 전작과의 규모 차이를 수치로 제시했다. 출시일과 사양은 아직 확정되지 않아 이번 공개 범위가 구매 판단의 핵심 기준이다.",
+            category="게임 소식", title="라리안 디비니티, 90분 무편집 게임플레이 첫 공개 일정이 확정됐다", body=body, description="라리안은 디비니티의 90분 무편집 게임플레이를 처음 공개하며 전작과의 규모 차이를 수치로 제시했다. 출시일과 사양은 아직 확정되지 않아 이번 공개 범위가 구매 판단의 핵심 기준이다. 확인된 일정과 미확인 항목을 나눠 정리했다.",
             tags=["신작", "출시", "가격"], allowed_image_urls=urls,
             allowed_source_urls={"https://example.com/news", "https://example.org/report"},
         )
@@ -117,7 +120,7 @@ class EmptySectionTest(unittest.TestCase):
     def test_image_only_sections_and_avatar_blocked(self):
         body, urls = news_body()
         body += "\n## 왜 이슈인가\n\n![Dom Peppiatt avatar](https://cdn.example.com/portrait.jpg)\n*Dom Peppiatt avatar. 이미지 출처: Eurogamer*\n"
-        result = validate_article(category="게임 소식", title="라리안 디비니티, 90분 무편집 게임플레이 첫 공개 일정이 확정됐다", body=body, description="라리안은 디비니티의 90분 무편집 게임플레이를 처음 공개하며 전작과의 규모 차이를 수치로 제시했다. 출시일과 사양은 아직 확정되지 않아 이번 공개 범위가 구매 판단의 핵심 기준이다.", tags=["신작", "출시", "가격"])
+        result = validate_article(category="게임 소식", title="라리안 디비니티, 90분 무편집 게임플레이 첫 공개 일정이 확정됐다", body=body, description="라리안은 디비니티의 90분 무편집 게임플레이를 처음 공개하며 전작과의 규모 차이를 수치로 제시했다. 출시일과 사양은 아직 확정되지 않아 이번 공개 범위가 구매 판단의 핵심 기준이다. 확인된 일정과 미확인 항목을 나눠 정리했다.", tags=["신작", "출시", "가격"])
         codes = {v.code for v in result.violations}
         self.assertIn("empty_section", codes)
         self.assertIn("image_avatar", codes)

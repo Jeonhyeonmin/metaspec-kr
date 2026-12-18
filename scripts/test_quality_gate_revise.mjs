@@ -12,7 +12,7 @@ execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/_lib.ts", "--
 const { onRequestPost } = await import(join(out, "gate.mjs"));
 const { createSession } = await import(join(out, "lib.mjs"));
 
-const prose = (n) => "확인된 발표 내용을 수치와 함께 문장으로 설명한다. ".repeat(n);
+const prose = (n, seed = 0) => Array.from({ length: n }, (_, i) => `확인된 발표 내용 ${n * 100 + seed + i}번 항목을 수치와 함께 문장으로 설명한다.`).join(" ");
 const images = [0, 1].map((i) => `![공식 스크린샷 장면 ${i}](https://cdn.example.com/a${i}.jpg)\n*공식 스크린샷 장면 ${i}. 이미지 출처: example.com*`)
   .concat([0, 1].map((i) => `![보도 이미지 장면 ${i}](https://media.other.com/b${i}.jpg)\n*보도 이미지 장면 ${i}. 이미지 출처: other.com*`)).join("\n\n");
 let article = {
@@ -25,7 +25,7 @@ let article = {
     "## 핵심 사실", "", "유로게이머 보도에 따르면 번지 출신 개발자가 합류했다. " + prose(45), "", images, "",
     "## 데이터로 본 차이", "", prose(18), "",
     "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| 번지 경력 | 13년 | 보도 기준 |", "| 신작 공개 | 미정 | 후속 발표 필요 |", "",
-    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "",
+    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "", "신작 발표를 기다리겠는가?", "",
     "## 출처", "", "- [원본 출처 1](https://www.eurogamer.net/news/example)", "- [원본 출처 2](https://example.com/other)",
   ].join("\n"),
 };
@@ -97,7 +97,7 @@ const env = { ADMIN_PASSWORD: "test-password", EDITORIAL_DB: db, GEMINI_API_KEY:
 const { token, csrfToken } = await createSession(env, "admin@test", "admin");
 const post = (body) => onRequestPost({ env, request: new Request("https://metaspecdaily.com/api/admin/quality-gate", { method: "POST", headers: { "content-type": "application/json", cookie: "metaspec_admin_session=" + token, "x-csrf-token": csrfToken, origin: "https://metaspecdaily.com" }, body: JSON.stringify(body) }) });
 
-/* 1) 게이트 실행만으로 독자 판단 질문·출처 매체명이 결정적으로 고쳐진다 */
+/* 1) 게이트 실행으로 출처 매체명이 결정적으로 고쳐진다 */
 let res = await post({ articleId: 19 });
 assert.equal(res.status, 201);
 let data = await res.json();

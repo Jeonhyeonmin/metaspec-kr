@@ -95,7 +95,10 @@ export function selectImages(candidates, needed) {
 }
 
 function imageBlock(img, title) {
-  const alt = (img.alt && img.alt.length >= 8 ? img.alt : `${title} 관련 공식 이미지`).slice(0, 120);
+  /* 후보 alt가 없으면 장면을 지어내지 않는다. 제목을 임시 alt로만
+     두고 캡션은 게이트(caption_generic·caption_duplicate)가 막아
+     작성·편집 AI가 실제 장면 캡션을 쓰게 한다. */
+  const alt = (img.alt && img.alt.length >= 8 ? img.alt : title).slice(0, 120);
   return `![${alt}](${img.url})\n*${alt}. 이미지 출처: ${img.source || hostOf(img.url)}*`;
 }
 
@@ -126,24 +129,37 @@ function fitTitle(title, ctx) {
     const boundary = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf(","));
     t = (boundary >= 35 ? cut.slice(0, boundary) : cut).trim().replace(/[,·\s]+$/, "");
   }
-  const pads = [" 핵심 발표와 데이터 비교", " 발표 내용과 확인된 수치", " 핵심 내용과 독자 판단 기준"];
-  for (const pad of pads) { if (t.length >= 35) break; if (t.length + pad.length <= 48) t += pad; }
-  if (t.length < 35) t = (t + " 핵심 발표 내용과 확인된 데이터 비교").slice(0, 48).trim();
+  /* 글자수를 상투 꼬리로 채우지 않는다. 짧으면 게이트 title_length가
+     막고 작성·편집 AI가 수치·대비·인용구 훅으로 다시 쓴다.
+     이미 붙은 상투 꼬리는 떼어낸다. */
+  t = t.replace(/\s*(핵심 발표와 데이터 비교|발표 내용과 확인된 수치|핵심 내용과 독자 판단 기준|핵심 발표 내용과 확인된 데이터 비교)\s*$/, "").trim();
   return t;
 }
+const SUMMARY_PREDICATE_RE = /(했다|한다|이다|됐다|되었다|있다|없다|였다|겠다|는다|진다|온다|간다|된다|난다|본다|준다|받는다|넘는다|보인다|달라진다|시작된다|공개된다|예정이다|전망이다|수준이다|상태다|것이다|점이다|때문이다|중이다|셈이다|편이다|쪽이다|기준이다|이상이다|이하이다|가능하다|필요하다|어렵다|쉽다|많다|적다|높다|낮다|같다|다르다|크다|작다|빠르다|느리다|강하다|약하다|새롭다|합리적이다|타당하다|유리하다|불리하다|중요하다|분명하다|확실하다|변수다|과제다|핵심이다|쟁점이다|봤다|썼다|다뤘다|모았다|담았다|높였다|낮췄다|늘렸다|줄였다|바꿨다|지켰다|이어갔다|넘어섰다|미뤘다|앞당겼다|밝혔다|전했다|나왔다|시작됐다|공개됐다|넘었다|기록했다|이어진다|나타났다|확인됐다|알려졌다)\.?["'”’)]?$/;
+function completeSentences(text) {
+  /* 마침표만으로 완결이 아니다. 술어로 끝나지 않는 파편 문장은
+     요약에서 버린다("…애널리스트 나카다." 같은 잘린 문장). */
+  return String(text || "").replace(/\s+/g, " ").trim()
+    .split(/(?<=[.!?。])\s+/).map((x) => x.trim())
+    .filter((x) => /[.!?。]["'”’)]?$/.test(x) && SUMMARY_PREDICATE_RE.test(x));
+}
 function fitSummary(summary, body, title) {
-  let text = localizeForeignCurrency(cleanForbidden(summary)).replace(/\s+/g, " ").trim();
+  /* 문장 중간을 잘라 글자수를 맞추지 않는다. 완결 문장만 모아
+     110~130자에 넣고, 모자라면 짧은 채로 두어 게이트가 막고
+     작성·편집 AI가 완결 문장으로 다시 쓰게 한다. */
+  let sentences = completeSentences(localizeForeignCurrency(cleanForbidden(summary)));
+  let text = sentences.join(" ");
   if (text.length < 110) {
     const first = String(body || "").split(/\n\s*\n/).map((x) => x.trim())
       .filter((x) => x.length >= 40 && !x.startsWith("#") && !x.startsWith("|") && !x.startsWith("!["))[0] || "";
-    text = (text + " " + cleanForbidden(first).replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/[*_`#]/g, "")).replace(/\s+/g, " ").trim();
+    const extra = completeSentences(cleanForbidden(first).replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/[*_`#]/g, ""));
+    for (const sentence of extra) {
+      if (text.length >= 110) break;
+      if (sentences.includes(sentence)) continue;
+      if ((text + " " + sentence).trim().length <= 130) { sentences.push(sentence); text = sentences.join(" "); }
+    }
   }
-  if (text.length > 130) {
-    const cut = text.slice(0, 130);
-    const sentence = Math.max(cut.lastIndexOf("다."), cut.lastIndexOf("요."), cut.lastIndexOf("."));
-    text = sentence >= 100 ? cut.slice(0, sentence + 2) : cut.slice(0, 127).trim() + "다.";
-  }
-  if (text.length < 110) text = (text + " 확인된 발표 내용과 수치, 독자가 판단할 기준을 함께 정리했다.").slice(0, 130).trim();
+  while (text.length > 130 && sentences.length > 1) { sentences.pop(); text = sentences.join(" "); }
   return text || title;
 }
 function proseLength(body) {
@@ -395,6 +411,79 @@ export function dedupeSourceList(body) {
   return lines.filter((_, i) => !remove.has(i)).join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
+
+/* 표·차트 위치 수리: 표가 독자 판단에만 있고 데이터로 본 차이가
+   비었으면 표를 데이터 섹션으로 옮기고, 출처 뒤 차트도 표 아래로
+   옮긴다. 내용 자체는 바꾸지 않는다. */
+export function relocateDataBlocks(body) {
+  let out = String(body || "");
+  const dataRange = sectionRange(out, /^데이터로 본 차이$/);
+  const readerRange = sectionRange(out, /^독자 판단$/);
+  if (dataRange && readerRange) {
+    const dataText = out.split("\n").slice(dataRange.start, dataRange.end).join("\n");
+    if (!/^\|/m.test(dataText)) {
+      const lines = out.split("\n");
+      const tableStart = lines.findIndex((l, i) => i > readerRange.start && i < readerRange.end && l.trim().startsWith("|"));
+      if (tableStart >= 0) {
+        let tableEnd = tableStart;
+        while (tableEnd < readerRange.end && lines[tableEnd].trim().startsWith("|")) tableEnd++;
+        const table = lines.splice(tableStart, tableEnd - tableStart);
+        const newData = sectionRange(lines.join("\n"), /^데이터로 본 차이$/);
+        let insertAt = newData.end;
+        while (insertAt > newData.start + 1 && !lines[insertAt - 1].trim()) insertAt--;
+        lines.splice(insertAt, 0, "", ...table, "");
+        out = lines.join("\n").replace(/\n{3,}/g, "\n\n");
+      }
+    }
+  }
+  const chartMatch = out.match(/```chart\s*\n[\s\S]*?```/);
+  const sourceRange = sectionRange(out, /^(출처|원본 출처|참고 자료)$/);
+  if (chartMatch && sourceRange) {
+    const chartAt = out.indexOf(chartMatch[0]);
+    const sourceAt = out.split("\n").slice(0, sourceRange.start).join("\n").length;
+    if (chartAt > sourceAt) {
+      out = out.replace(chartMatch[0], "").replace(/\n{3,}/g, "\n\n");
+      const data2 = sectionRange(out, /^데이터로 본 차이$/);
+      if (data2) {
+        const lines = out.split("\n");
+        let insertAt = data2.end;
+        while (insertAt > data2.start + 1 && !lines[insertAt - 1].trim()) insertAt--;
+        lines.splice(insertAt, 0, "", chartMatch[0], "");
+        out = lines.join("\n");
+      } else {
+        const src2 = sectionRange(out, /^(출처|원본 출처|참고 자료)$/);
+        const lines = out.split("\n");
+        lines.splice(src2 ? src2.start : lines.length, 0, chartMatch[0], "");
+        out = lines.join("\n");
+      }
+    }
+  }
+  return out;
+}
+
+/* 이미지 몰림 수리: 산문 없이 연속된 이미지 블록을 섹션 산문 뒤로
+   나눠 배치한다. 순서와 캡션은 그대로 둔다. */
+export function redistributeClusteredImages(body) {
+  const blocks = String(body || "").split(/\n\s*\n/);
+  const isImage = (b) => /^!\[[^\]]*\]\(https?:\/\/[^)\s]+\)/.test(b.trim());
+  let run = 0; let clustered = false;
+  for (const b of blocks) { run = isImage(b) ? run + 1 : 0; if (run >= 3) clustered = true; }
+  if (!clustered) return body;
+  const images = blocks.filter(isImage);
+  const rest = blocks.filter((b) => !isImage(b));
+  const proseIdx = rest.map((b, i) => ({ b, i })).filter(({ b }) => {
+    const t = b.trim();
+    return t.length >= 40 && !t.startsWith("#") && !t.startsWith("|") && !t.startsWith("*") && !t.startsWith("```");
+  }).map(({ i }) => i);
+  if (!proseIdx.length) return body;
+  const out = [...rest];
+  images.forEach((img, i) => {
+    const anchor = proseIdx[Math.min(proseIdx.length - 1, Math.floor(((i + 1) * proseIdx.length) / (images.length + 1)))];
+    out.splice(anchor + 1 + i, 0, img);
+  });
+  return out.join("\n\n");
+}
+
 export function repairDraftBasics(output, ctx = {}) {
   const out = { ...(output || {}) };
   if (!DRAFT_CATEGORIES.includes(out.category)) out.category = DRAFT_CATEGORIES.includes(ctx.category) ? ctx.category : "게임 소식";
@@ -433,7 +522,7 @@ export function repairDraftBasics(output, ctx = {}) {
   const metrics = (ctx.metrics || []).filter((m) => m && m.label && /\d/.test(String(m.value)));
   if (!hasTable && metrics.length >= 2) {
     const rows = metrics.slice(0, 8).map((m) => `| ${m.label} | ${m.value} | ${m.note || "-"} |`).join("\n");
-    body += `\n\n## 지표 비교\n\n아래 표는 원자료에서 확인된 수치만 모은 것이다. 기준 시점과 표본이 다른 수치는 같은 선상에서 비교하지 않고, 공개되지 않은 항목은 표에 넣지 않았다.\n\n| 항목 | 수치 | 비고 |\n| --- | --- | --- |\n${rows}\n`;
+    body += `\n\n## 지표 비교\n\n| 항목 | 수치 | 비고 |\n| --- | --- | --- |\n${rows}\n`;
   }
   /* 기자 아바타 등 프로필 사진은 본문 이미지가 아니다. */
   body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, alt, url) => isAvatarImage({ alt, url }) || !isUsableImageUrl(url) ? "" : m).replace(/\n{3,}/g, "\n\n");
@@ -484,28 +573,11 @@ export function repairDraftBasics(output, ctx = {}) {
       else break;
     }
   }
-  /* 표·이미지만 있는 섹션에 산문을 채운다. 표 항목명을 근거로 쓴
-     해석 문장이라 없는 사실을 만들지 않는다. */
-  {
-    const minProse = { "게임 리뷰": 80, "게임 소식": 40, "트렌드": 60, "유출 검증": 40 }[out.category] || 40;
-    const parts = body.split(/^(#{1,6}\s+.*)$/m);
-    for (let i = 1; i < parts.length; i += 2) {
-      const heading = parts[i].replace(/^#{1,6}\s+/, "").trim();
-      if (/^(출처|원본 출처|참고 자료)$/.test(heading)) continue;
-      const section = parts[i + 1] || "";
-      if (proseLength(section) >= minProse) continue;
-      const items = [...section.matchAll(/^\|\s*([^|]+?)\s*\|/gm)].map((m) => m[1].trim())
-        .filter((x) => x && !/^(항목|구분|---)/.test(x)).slice(0, 4);
-      const fill = items.length
-        ? `표에 정리한 ${items.join(", ")} 항목은 공개된 정보와 아직 확인되지 않은 항목을 나눠 봐야 한다. 확정된 일정과 수치부터 확인하면 이번 발표가 실제로 어디까지 정해진 것인지 가늠할 수 있고, 비어 있는 항목은 후속 발표에서 채워질 부분이다.`
-        : `이 섹션의 내용은 공개된 화면과 발표 범위 안에서만 확인된다. 실제 플레이 감각이나 최종 사양처럼 아직 공개되지 않은 부분은 후속 발표를 기다려야 하며, 지금 단계에서는 확인된 사실과 미확인 항목을 나눠 보는 것이 정확하다.`;
-      parts[i + 1] = `\n\n${fill}\n` + section.replace(/^\n+/, "\n");
-    }
-    body = parts.join("");
-  }
+  /* 표·이미지만 있는 섹션에 상투 산문을 채워 넣지 않는다.
+     게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
   body = ensureChartBlock(repairPriceTables(body));
   /* 캡션·출처 없는 기존 이미지 보정 */
-  body = body.replace(/(!\[[^\]]*\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, url) => `${m}\n*${title} 관련 이미지. 이미지 출처: ${hostOf(url)}*`);
+  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${hostOf(url)}*`);
   /* 원본 출처 링크 기본기: 링크만이 아니라 매체명까지 출처 목록에
      넣는다. 기존 generic 라벨은 매체명으로 교체하고, 본문이 인용한
      매체가 목록에 없으면 기존 출처 섹션에도 항목을 추가한다. */
@@ -535,36 +607,34 @@ export function repairDraftBasics(output, ctx = {}) {
     }
   }
   body = dedupeSourceList(body);
-  /* 독자 판단 마지막 줄 질문. 예전 정규식은 m 플래그의 $가 줄 끝에
-     걸려 캡처가 항상 비었고, 질문이 제목 바로 뒤에 박히거나 출처
-     섹션 뒤에 붙어 게이트를 영원히 통과하지 못했다. 섹션 범위를
-     줄 단위로 잡아 섹션 맨 끝(출처 섹션 앞)에 질문을 보장한다. */
+  /* 독자 판단 질문을 상투 문구로 만들어 넣지 않는다. 질문이 없거나
+     섹션이 없으면 게이트 reader_question이 막고 작성·편집 AI가
+     쟁점에 맞는 구체적 질문을 쓴다. 다른 섹션의 중복 질문은
+     독자 판단 질문만 남기고 판단 문장으로 바꾼다. */
   {
-    const question = "이번 발표에서 확인된 내용과 아직 공개되지 않은 항목 중, 실제 플레이와 구매 판단을 바꿀 기준은 무엇인가?";
-    let range = sectionRange(body, /^독자 판단$/);
-    if (!range) {
-      const prose = "확인된 발표 내용만으로 판단할 부분과 후속 발표를 기다려야 할 부분을 나눠 봐야 한다. 확정된 일정과 수치는 지금 기준으로 삼을 수 있지만, 공개되지 않은 항목은 실제 플레이와 구매 판단이 달라질 수 있는 변수로 남는다.";
-      const block = `## 독자 판단\n\n${prose}\n\n${question}`;
-      const src = sectionRange(body, /^(출처|원본 출처|참고 자료)$/);
-      if (src) {
-        const lines = [...src.lines];
-        lines.splice(src.start, 0, block, "");
-        body = lines.join("\n");
-      } else body += `\n\n${block}\n`;
-      range = sectionRange(body, /^독자 판단$/);
-    }
+    const range = sectionRange(body, /^독자 판단$/);
     if (range) {
-      const proseLines = range.lines.slice(range.start + 1, range.end)
-        .map((l) => l.trim()).filter((l) => l && !l.startsWith("![") && !l.startsWith("|") && !/^\*.*\*$/.test(l));
-      if (!proseLines.length || !proseLines[proseLines.length - 1].endsWith("?")) {
-        const lines = [...range.lines];
-        let insertAt = range.end;
-        while (insertAt > range.start + 1 && !lines[insertAt - 1].trim()) insertAt--;
-        lines.splice(insertAt, 0, "", question);
-        body = lines.join("\n");
+      const readerQuestions = range.lines.slice(range.start + 1, range.end)
+        .map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10);
+      if (readerQuestions.length) {
+        const keep = readerQuestions[readerQuestions.length - 1];
+        const lines = body.split("\n");
+        let inReader = false;
+        body = lines.map((line) => {
+          const heading = line.match(/^#{1,6}\s+(.*)$/);
+          if (heading) inReader = heading[1].trim() === "독자 판단";
+          const t = line.trim();
+          if (!inReader && t.endsWith("?") && t.length >= 10 && t !== keep) {
+            /* 중복 질문 문장만 지운다. 앞 문장은 그대로 남는다. */
+            return line.replace(/[^.!?。]*\?\s*$/, "").trimEnd();
+          }
+          return line;
+        }).join("\n");
       }
     }
   }
+  body = relocateDataBlocks(body);
+  body = redistributeClusteredImages(body);
   body = trimBodyToMax(body, out.category);
   out.body_markdown = body.trim() + "\n";
   return out;

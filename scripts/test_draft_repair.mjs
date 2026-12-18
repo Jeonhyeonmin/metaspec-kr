@@ -35,18 +35,18 @@ const cleaned = repairDraftBasics({ title: "제목", category: "게임 소식", 
 assert.ok(!cleaned.body_markdown.includes("avatar"), "avatar removed from body");
 console.log("draft repair tests passed (30 variations)");
 
-/* 게이트 기계 위반(제목 길이, summary 길이, 금지 표현, 본문 상한,
-   독자 판단 질문)이 결정적으로 수리되는지 검증한다. */
+/* 제목·요약·독자 질문은 상투 문구로 채우지 않는다. 짧은 제목과
+   질문 없는 독자 판단은 그대로 남아 게이트가 막고 AI가 다시 쓴다. */
 const longBody = "## 핵심 사실\n\n" + "다양한 내용이 압도적인 규모로 확인됐다. ".repeat(120) + "\n\n## 독자 판단\n\n구매 전에 확인할 기준이 있다.";
 const fitted = repairDraftBasics(
   { title: "짧은 제목", summary: "요약이다. ".repeat(40), category: "게임 소식", tags: ["a","b","c"], body_markdown: longBody },
   { imageCandidates: images, sourceUrls: ["https://example.com/a", "https://other.com/b"], metrics: [{label:"용량",value:"250GB"},{label:"비교",value:"212GB"}] },
 );
-assert.ok(fitted.title.length >= 35 && fitted.title.length <= 48, "title fitted: " + fitted.title.length);
+assert.equal(fitted.title, "짧은 제목", "title not padded with filler: " + fitted.title);
 assert.ok(fitted.summary.length >= 100 && fitted.summary.length <= 135, "summary fitted: " + fitted.summary.length);
 assert.ok(!fitted.body_markdown.includes("다양한") && !fitted.body_markdown.includes("압도적인"), "forbidden cleaned");
 const fittedReader = fitted.body_markdown.split("## 독자 판단")[1].split(/\n## /)[0];
-assert.ok(fittedReader.trimEnd().endsWith("?"), "reader question is last line of section: " + fittedReader.slice(-80));
+assert.ok(!fittedReader.trimEnd().endsWith("?"), "reader question not invented: " + fittedReader.slice(-80));
 console.log("draft repair gate-fit tests passed");
 
 /* 스크린샷 회귀: 표만 있는 섹션 + 단일 출처 이미지 4장 */
@@ -64,11 +64,11 @@ const shot = repairDraftBasics(
 const shotImgs = [...shot.body_markdown.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => new URL(m[1]).host);
 assert.ok(shotImgs.filter((h) => h.includes("gnwcdn")).length / shotImgs.length <= 0.75, "single host rebalanced: " + shotImgs.join(","));
 const compareSection = shot.body_markdown.split("## 쇼케이스 공개작 정보 비교")[1].split("##")[0];
-assert.ok(compareSection.replace(/^\|.*$/gm, "").trim().length >= 40, "table-only section filled with prose");
+assert.ok(compareSection.replace(/^\|.*$/gm, "").trim().length < 40, "table-only section not filled with generic prose");
 console.log("draft repair screenshot regression passed");
 
-/* 스크린샷 회귀(33/35): 유로게이머 인용 + generic 출처 라벨 +
-   독자 판단 질문 없음. 수리 후 두 차단 사유가 모두 사라져야 한다. */
+/* 스크린샷 회귀(33/35): 유로게이머 인용 + generic 출처 라벨.
+   출처 라벨은 수리되고, 독자 질문은 지어내지 않는다. */
 const { criticalReviewChecks } = await import("../functions/api/admin/agents/_editorial-contract.js");
 const gateBody = [
   "## 핵심 사실", "", "유로게이머 보도에 따르면 번지 출신 개발자가 합류했다. " + "확인된 사실을 문장으로 설명한다. ".repeat(40), "",
@@ -80,16 +80,15 @@ const gateFixed = repairDraftBasics(
   { imageCandidates: images, sourceUrls: ["https://www.eurogamer.net/news/example"] },
 );
 const gateReader = gateFixed.body_markdown.split("## 독자 판단")[1].split("## 출처")[0];
-assert.ok(gateReader.trimEnd().endsWith("?"), "reader question before source section");
+assert.ok(!gateReader.trimEnd().endsWith("?"), "reader question not invented before source section");
 assert.ok(gateFixed.body_markdown.includes("[유로게이머 Eurogamer](https://www.eurogamer.net/news/example)"), "source media label");
 assert.equal(criticalReviewChecks(gateFixed).source_issues.length, 0, "no source_mismatch after repair");
-/* 독자 판단 섹션 자체가 없어도 만들어진다 */
+/* 독자 판단 섹션이 없으면 상투 섹션을 만들지 않는다 */
 const noReader = repairDraftBasics(
   { title: "Methodical Games, 번지 출신 13년 경력자 영입 발표와 핵심 내용", category: "게임 소식", tags: ["a", "b", "c"], summary: "요약 문장이다. ".repeat(12), body_markdown: "## 핵심 사실\n\n" + "확인된 사실을 문장으로 설명한다. ".repeat(60) },
   { imageCandidates: images, sourceUrls: ["https://www.eurogamer.net/news/example"] },
 );
-assert.ok(noReader.body_markdown.includes("## 독자 판단"), "reader section created");
-assert.ok(noReader.body_markdown.split("## 독자 판단")[1].split("## 출처")[0].trimEnd().endsWith("?"), "created reader ends with question");
+assert.ok(!noReader.body_markdown.includes("## 독자 판단"), "reader section not invented");
 console.log("draft repair gate blockers regression passed");
 
 /* 회귀(35/35 반려): AI가 재료에 없던 스토어 링크를 지어 넣고, 등록

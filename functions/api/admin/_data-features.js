@@ -302,7 +302,11 @@ export function deriveDataFeatures({ material, draft } = {}) {
   }
   if (metrics.length) derived.metrics = metrics.slice(0, 4);
   const body = String(draft?.body_markdown || "");
-  const question = body.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10 && l.length <= 140).pop();
+  /* 투표 질문은 독자 판단 마지막 질문과 같아야 한다. 본문 끝의
+     다른 질문을 집으면 투표와 본문이 서로 다른 쟁점을 묻는다. */
+  const readerSection = body.split(/^#{1,6}\s+/m).find((part) => /^독자 판단\s*\n/.test(part)) || "";
+  const question = readerSection.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10 && l.length <= 140).pop()
+    || body.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10 && l.length <= 140).pop();
   if (question) derived.poll = { question, options: ["그렇다", "아니다"] };
   derived.reactions = ["유용함", "관망 중", "아쉽다"];
   return sanitizeDataFeatures(derived);
@@ -328,6 +332,33 @@ export function dataFeatureBlockers(metadata, article = null) {
     blockers.push({ code: "data_metrics_quality", severity: "revise", message: "핵심 지표 라벨이 중복되거나 연도·기간 같은 일반 수치 나열입니다. 비교 대상·할인율·긍정률처럼 판단에 쓰는 지표로 바꾸세요." });
   }
   const body = String(article?.body_markdown || "");
+  /* 투표 전제 검사: 본문이 미확정이라고 쓴 사안을 투표가 확정된
+     발표처럼 전제하면 독자를 오도한다(예: 연기 발표가 없는데
+     "출시 연기 발표 이후"로 묻는 투표). */
+  if (meta.poll?.question && /(연기|취소|확정|출시|발표)\s*(발표|이후|확정)/.test(meta.poll.question)
+    && /(공식 발표 없음|확인되지 않았다|미확정|아직[^.\n]*(없|미정)|공식화되지 않았다)/.test(body)) {
+    blockers.push({ code: "poll_premise", severity: "revise", message: "투표 질문이 본문에서 미확정이라고 쓴 사안을 확정된 발표처럼 전제합니다. 확인된 사실만 전제로 질문을 다시 쓰세요." });
+  }
+  if (meta.poll?.question && body) {
+    const readerSection = body.split(/^#{1,6}\s+/m).find((part) => /^독자 판단\s*\n/.test(part)) || "";
+    const readerQuestion = readerSection.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?")).pop();
+    if (readerQuestion && readerQuestion !== meta.poll.question.trim()) {
+      blockers.push({ code: "poll_question_mismatch", severity: "revise", message: "투표 질문이 독자 판단 마지막 질문과 다릅니다. 같은 쟁점 하나로 맞추세요." });
+    }
+  }
+  /* 핵심 지표 수치는 본문(표 포함)에 실제로 있어야 한다. 지표만
+     따로 놀면 위젯과 본문이 서로 다른 수치를 보여준다. */
+  if (body && meta.metrics?.length) {
+    const bodyText = body.replace(/,/g, "");
+    for (const metric of meta.metrics) {
+      const core = String(metric.value).replace(/,/g, "").replace(/\s*(이상|이하)$/, "").trim();
+      const numeric = core.match(/\d[\d.]*/)?.[0];
+      if (numeric && !bodyText.includes(core) && !bodyText.includes(numeric)) {
+        blockers.push({ code: "metric_not_in_body", severity: "revise", message: `핵심 지표 ${metric.label} ${metric.value}가 본문에 없습니다. 본문 수치와 지표를 맞추세요.` });
+        break;
+      }
+    }
+  }
   /* 차트 차단은 수리가 실제로 차트로 만들 수 있는 표에만 건다.
      단위가 섞인 표까지 막으면 수리로 풀 수 없는 차단이 된다. */
   const chartable = numericChartRows(body)?.chartable || (priceTableRows(body)?.rows.length || 0) >= 2;

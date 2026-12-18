@@ -33,6 +33,45 @@ const FORBIDDEN_TITLE_PATTERNS = [
   "의 실체", "보다 먼저 봐야 할", "분석 기준", "총정리", "완벽 가이드",
   "메타 분석", "스펙 분석", "에서 갈린다",
 ];
+/* 제목 글자수를 채우려고 수리가 붙이던 상투 꼬리. 제목은 수치·대비·
+   인용구 훅으로 길이를 채워야지 이런 꼬리로 채우면 AI 티가 난다. */
+const TITLE_FILLER_RE = /(핵심 발표와 데이터 비교|발표 내용과 확인된 수치|핵심 내용과 독자 판단 기준|핵심 발표 내용과 확인된 데이터 비교|핵심 발표|데이터 비교)\s*$/;
+/* 캡션이 장면을 말하지 않는 상투 문구. 이미지를 직접 확인한 캡션만
+   통과시키고, 후보 alt를 그대로 베낀 일반 캡션은 보강으로 돌린다. */
+const GENERIC_CAPTION_RE = /(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지)\s*\.?$/;
+/* 표 출처 셀의 모호한 표기. 매체명·공식 발표 주체가 있어야 한다. */
+const VAGUE_TABLE_SOURCE_RE = /^(연구 조사 데이터|조사 데이터|자료|보도|언론 보도|해외 보도|공식 발표|업계 자료|통계 자료|리서치 데이터)$/;
+/* description 마지막 문장이 술어로 끝나는지 본다. 글자수에 맞춰
+   문장 중간을 자르면 "…애널리스트 나카다." 같은 파편이 남는다. */
+const DESCRIPTION_PREDICATE_RE = /(했다|한다|이다|됐다|되었다|있다|없다|였다|겠다|는다|진다|온다|간다|된다|난다|본다|준다|받는다|넘는다|보인다|달라진다|시작된다|공개된다|예정이다|전망이다|수준이다|상태다|것이다|점이다|때문이다|중이다|셈이다|편이다|쪽이다|기준이다|이상이다|이하이다|가능하다|필요하다|어렵다|쉽다|많다|적다|높다|낮다|같다|다르다|크다|작다|빠르다|느리다|강하다|약하다|새롭다|합리적이다|타당하다|유리하다|불리하다|중요하다|분명하다|확실하다|변수다|과제다|핵심이다|쟁점이다|봤다|썼다|다뤘다|모았다|담았다|높였다|낮췄다|늘렸다|줄였다|바꿨다|지켰다|이어갔다|넘어섰다|미뤘다|앞당겼다|밝혔다|전했다|나왔다|시작됐다|공개됐다|넘었다|기록했다|이어진다|나타났다|확인됐다|알려졌다)\.?["'”’)]?$/;
+
+function sectionBodies(body: string): { heading: string; text: string }[] {
+  const parts = body.split(/^(#{1,6}\s+.*)$/m);
+  const out: { heading: string; text: string }[] = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    out.push({ heading: parts[i].replace(/^#{1,6}\s+/, "").trim(), text: parts[i + 1] || "" });
+  }
+  return out;
+}
+function koreanNumberValue(raw: string): number | null {
+  /* "1억 2,500만" 같은 복합 표기를 합산한다. */
+  const text = String(raw || "").replace(/,/g, "");
+  let total = 0; let found = false;
+  for (const m of text.matchAll(/(\d+(?:\.\d+)?)\s*(억|만|천)?/g)) {
+    const mult = m[2] === "억" ? 1e8 : m[2] === "만" ? 1e4 : m[2] === "천" ? 1e3 : 1;
+    total += Number(m[1]) * mult; found = true;
+  }
+  return found ? total : null;
+}
+export function bodyNumberValues(body: string): number[] {
+  const values: number[] = [];
+  const text = String(body || "").replace(/```[\s\S]*?```/g, "");
+  for (const m of text.matchAll(/\d[\d,]*(?:\.\d+)?\s*(?:억|만|천)?(?:\s*\d[\d,]*(?:\.\d+)?\s*(?:만|천))?/g)) {
+    const v = koreanNumberValue(m[0]);
+    if (v !== null) values.push(v);
+  }
+  return values;
+}
 const FIRST_PERSON_PATTERNS = [
   /직접\s*플레이/, /플레이해\s*보니/, /플레이해\s*봤/, /해\s*보니/, /해\s*봤다/,
   /내\s*PC에서는/, /제\s*PC에서는/, /내가\s*(직접\s*)?플레이/,
@@ -301,6 +340,116 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   }
   if (input.tags && !(input.tags.length >= 3 && input.tags.length <= 6)) {
     violations.push({ code: "tags", severity: "revise", message: `태그가 ${input.tags.length}개로 기준 3~6개를 벗어납니다.` });
+  }
+
+  /* ---- 내용 검사: 형식만 맞는 AI 글을 막는다 ---- */
+  if (TITLE_FILLER_RE.test(title.trim())) {
+    violations.push({ code: "title_filler", severity: "revise", message: "제목이 '핵심 발표와 데이터 비교' 같은 상투 꼬리로 끝나 글자수를 채운 형태입니다. 수치·규모 또는 대비·인용구 훅으로 제목을 다시 쓰세요." });
+  }
+  if (description && description.length >= 110 && description.length <= 135) {
+    const sentences = description.split(/(?<=[.!?。])\s+/).map((x) => x.trim()).filter(Boolean);
+    const last = sentences[sentences.length - 1] || "";
+    if (!/[.!?。]["'”’)]?$/.test(description.trim()) || !DESCRIPTION_PREDICATE_RE.test(last)) {
+      violations.push({ code: "description_incomplete", severity: "revise", message: "description 마지막 문장이 술어로 끝나지 않아 문장 중간이 잘린 형태입니다. 110~130자 완결 문장으로 다시 쓰세요." });
+    }
+  } else if (description && description.length < 110) {
+    violations.push({ code: "description_too_short", severity: "revise", message: `description이 ${description.length}자로 기준 110~130자에 못 미칩니다. 완결 문장으로 채우세요.` });
+  }
+  {
+    const sections = sectionBodies(body);
+    const sourceIdx = sections.findIndex((x) => /^(출처|원본 출처|참고 자료)$/.test(x.heading));
+    const dataSection = sections.find((x) => x.heading === "데이터로 본 차이");
+    const readerSection = sections.find((x) => x.heading === "독자 판단");
+    const chartAt = body.indexOf("```chart");
+    const sourceHeadingAt = body.search(/^#{1,6}\s+(출처|원본 출처|참고 자료)\s*$/m);
+    if (chartAt >= 0 && sourceHeadingAt >= 0 && chartAt > sourceHeadingAt) {
+      violations.push({ code: "chart_after_sources", severity: "revise", message: "차트가 출처 섹션 뒤에 떨어져 있습니다. 표 바로 아래, 데이터로 본 차이 섹션 안에 넣으세요." });
+    }
+    if (dataSection && readerSection && !/^\|/m.test(dataSection.text) && /^\|/m.test(readerSection.text)) {
+      violations.push({ code: "table_misplaced", severity: "revise", message: "수치 표가 데이터로 본 차이가 아니라 독자 판단에 들어가 있습니다. 표와 차트는 데이터로 본 차이에 두고 독자 판단은 판단 문장과 질문만 남기세요." });
+    }
+    if (dataSection && hasDataTable(body) && !/^\|/m.test(dataSection.text) && !/```chart/.test(dataSection.text)) {
+      violations.push({ code: "data_section_empty", severity: "revise", message: "데이터로 본 차이 섹션에 표도 차트도 없습니다. 매체 시각 차이만 나열하지 말고 수치 표를 이 섹션에 넣으세요." });
+    }
+    /* 독자 질문은 독자 판단 마지막 줄 하나만. 남은 확인 사항 등
+       다른 섹션에 또 질문이 있으면 같은 쟁점을 두 번 묻는 글이다. */
+    const questionLines = body.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10 && !l.startsWith("|"));
+    if (questionLines.length > 1) {
+      violations.push({ code: "duplicate_question", severity: "revise", message: `독자 질문이 ${questionLines.length}개입니다. 독자 판단 마지막 줄 질문 하나만 남기고 나머지는 판단 문장으로 바꾸세요.` });
+    }
+    /* 이미지 몰림: 산문 없이 이미지 블록만 연속되거나 본문 끝
+       섹션 뒤에 전부 몰리면 장식이다. 섹션마다 분산한다. */
+    const blocks = body.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+    let run = 0; let maxRun = 0;
+    for (const b of blocks) {
+      if (/^!\[/.test(b)) { run++; maxRun = Math.max(maxRun, run); } else if (!/^\*.*이미지 출처/.test(b)) run = 0;
+    }
+    if (maxRun >= 3) {
+      violations.push({ code: "image_cluster", severity: "revise", message: `이미지가 산문 없이 ${maxRun}장 연속으로 몰려 있습니다. 각 섹션 산문 뒤에 나눠 배치하세요.` });
+    }
+    for (const { alt, url } of images) {
+      const idx = bodyLines.findIndex((line) => line.includes(url));
+      const captionLine = idx >= 0 ? (bodyLines.slice(idx + 1, idx + 3).find((l) => l.includes("이미지 출처")) || "") : "";
+      const captionText = captionLine.replace(/^\*/, "").split(/\.\s*이미지 출처/)[0].trim();
+      if (GENERIC_CAPTION_RE.test(alt.trim()) || (captionText && GENERIC_CAPTION_RE.test(captionText))) {
+        violations.push({ code: "caption_generic", severity: "revise", message: `이미지 캡션이 장면을 말하지 않는 상투 문구입니다: ${captionText || alt}. 이미지를 직접 확인한 대상·장면으로 다시 쓰세요.` });
+      }
+    }
+    const captionTexts = images.map(({ url }) => {
+      const idx = bodyLines.findIndex((line) => line.includes(url));
+      const line = idx >= 0 ? (bodyLines.slice(idx + 1, idx + 3).find((l) => l.includes("이미지 출처")) || "") : "";
+      return line.replace(/^\*/, "").split(/\.\s*이미지 출처/)[0].trim();
+    }).filter(Boolean);
+    if (captionTexts.length >= 2 && new Set(captionTexts).size < captionTexts.length) {
+      violations.push({ code: "caption_duplicate", severity: "revise", message: "같은 캡션이 여러 이미지에 반복됩니다. 이미지마다 실제 장면으로 다르게 쓰세요." });
+    }
+    /* 표 출처 셀 모호 표기 */
+    for (const line of body.split("\n")) {
+      if (!line.trim().startsWith("|")) continue;
+      const cells = line.split("|").map((c) => c.trim()).filter(Boolean);
+      if (cells.some((c) => VAGUE_TABLE_SOURCE_RE.test(c))) {
+        violations.push({ code: "table_source_vague", severity: "revise", message: "표 출처가 '연구 조사 데이터'처럼 모호합니다. 매체명이나 발표 주체와 기준 시점을 적으세요." });
+        break;
+      }
+    }
+    /* 차트 수치가 본문 표·산문 수치와 맞는지 본다. 단위가 백만이면
+       125는 1억 2,500만과 같아야 한다. */
+    for (const m of body.matchAll(/```chart\s*\n([\s\S]*?)```/g)) {
+      let chart: any = null;
+      try { chart = JSON.parse(m[1].trim()); } catch { chart = null; }
+      if (!chart || !Array.isArray(chart.items)) continue;
+      const unitText = String(chart.unit || chart.title || "");
+      const scale = /백만/.test(unitText) ? 1e6 : /억/.test(unitText) ? 1e8 : /만/.test(unitText) ? 1e4 : 1;
+      const bodyNumbers = bodyNumberValues(body);
+      for (const item of chart.items) {
+        const value = Number(item?.value);
+        if (!Number.isFinite(value)) continue;
+        const scaled = value * scale;
+        const found = bodyNumbers.some((n) => Math.abs(n - scaled) <= Math.max(1, scaled * 0.01) || n === value);
+        if (!found) {
+          violations.push({ code: "chart_value_mismatch", severity: "revise", message: `차트 수치 ${item?.label || ""} ${value}가 본문 표·산문 수치와 맞지 않습니다. 표 수치 그대로 차트를 다시 만드세요.` });
+        }
+      }
+    }
+    /* 섹션 간 문장 반복: 같은 문장이 두 섹션에 나오면 동어반복이다. */
+    const seenSentences = new Map<string, string>();
+    let repeated = "";
+    for (const section of sections) {
+      if (/^(출처|원본 출처|참고 자료)$/.test(section.heading)) continue;
+      const prose = section.text.replace(/```[\s\S]*?```/g, "").split("\n")
+        .filter((l) => { const t = l.trim(); return t && !t.startsWith("|") && !t.startsWith("![") && !t.includes("이미지 출처"); }).join(" ");
+      for (const rawSentence of prose.split(/(?<=[.!?。])\s+/)) {
+        const sentence = rawSentence.trim().replace(/\s+/g, " ");
+        if (sentence.length < 30) continue;
+        const prev = seenSentences.get(sentence);
+        if (prev && prev !== section.heading) { repeated = sentence; break; }
+        seenSentences.set(sentence, section.heading);
+      }
+      if (repeated) break;
+    }
+    if (repeated) {
+      violations.push({ code: "section_repetition", severity: "revise", message: "같은 문장이 여러 섹션에 반복됩니다. 섹션마다 새 정보나 논점만 남기세요." });
+    }
   }
 
   if (category === "유출 검증") {

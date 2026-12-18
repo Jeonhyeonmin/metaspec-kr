@@ -1,0 +1,96 @@
+/* 내용 품질 회귀: 2026-12-18 소니 PS6 발행 기사 문제 재현.
+   형식(분량·이미지·표·출처)은 맞췄지만 제목 상투 꼬리, description
+   문장 잘림, 표·차트 위치, 이미지 몰림·상투 캡션, 질문 중복,
+   모호한 표 출처, 투표 전제 오류가 발행됐다. 전부 차단돼야 한다. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { repairDraftBasics, relocateDataBlocks, redistributeClusteredImages } from "../functions/api/admin/_draft-repair.js";
+import { dataFeatureBlockers, deriveDataFeatures } from "../functions/api/admin/_data-features.js";
+
+/* _post-rules.ts는 TS라 번들 없이 직접 import할 수 없어, 게이트
+   검사는 rolldown 번들로 실행한다(test_stability와 같은 방식). */
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const out = mkdtempSync(join(tmpdir(), "metaspec-content-"));
+writeFileSync(join(out, "entry.mjs"), 'export { validatePost } from "/tmp/metaspec-fix/functions/api/admin/_post-rules.ts";\n');
+execFileSync("npx", ["rolldown", join(out, "entry.mjs"), "--file", join(out, "bundle.mjs"), "--format", "esm"], { cwd: "/tmp/metaspec-fix", stdio: "pipe" });
+const { validatePost } = await import(join(out, "bundle.mjs"));
+
+const prose = (n, seed) => Array.from({ length: n }, (_, i) => `확인된 발표 내용 ${seed + i}번 항목을 수치와 함께 문장으로 설명한다.`).join(" ");
+const oldBody = [
+  "## 핵심 사실", "", prose(30, 0), "",
+  "## 왜 이슈인가", "", prose(25, 100), "",
+  "## 데이터로 본 차이", "", prose(25, 200), "",
+  "## 독자 판단", "", prose(10, 300), "",
+  "| 항목 | 수치 | 출처 | 비고 |", "| --- | --- | --- | --- |",
+  "| PS5 누적 판매량 | 1억 대 돌파 | GameSpot 보도 | 가격 인상 뒤에도 유지 |",
+  "| PS Plus 활성 이용자 수 | 1억 2,500만 명 이상 | 연구 조사 데이터 | 플랫폼 참여도 지표 |",
+  "| PS6 공식 출시일 | 확인되지 않았다 | 공식 발표 없음 | 미확정 |", "",
+  "PS6 출시 연기 발표 이후 현재 플레이스테이션 5를 더 오래 사용할 것인가?", "",
+  "## 남은 확인 사항", "", prose(20, 400), " 플레이스테이션 5를 유지하는 선택이 합리적인가?", "",
+  "![플레이스테이션 5 본체 기기 모습](https://www.gamespot.com/wp-content/uploads/2026/12/PS5.png)\n*플레이스테이션 5 본체 기기 모습. 이미지 출처: GameSpot*", "",
+  "![플레이스테이션 관련 하드웨어 홍보 이미지](https://www.gamespot.com/wp-content/uploads/2026/12/PS5-1.png)\n*플레이스테이션 관련 하드웨어 홍보 이미지. 이미지 출처: GameSpot*", "",
+  "![플레이스테이션 플랫폼에서 구동되는 게임 화면](https://www.gamespot.com/wp-content/uploads/2026/12/outlastgame.png)\n*플레이스테이션 플랫폼에서 구동되는 게임 화면. 이미지 출처: GameSpot*", "",
+  "![소니 콘솔 관련 공식 이미지](https://cdn.mos.cms.futurecdn.net/example-1920-80.jpg)\n*소니 콘솔 관련 공식 이미지. 이미지 출처: GamesRadar+*", "",
+  "## 출처", "", "- [게임스팟 GameSpot](https://www.gamespot.com/example)", "- [게임스레이더 GamesRadar+](https://www.gamesradar.com/example)", "- [코타쿠 Kotaku](https://kotaku.com/example)", "",
+  "```chart", JSON.stringify({ type: "bar", title: "PS5 누적 판매량과 PS Plus 활성 이용자 (단위: 백만)", items: [{ label: "PS5 누적 판매량", value: 100 }, { label: "PS Plus 활성 이용자", value: 125 }] }), "```",
+].join("\n");
+const old = validatePost({
+  category: "게임 소식",
+  title: "소니, PS5 판매 호조로 PS6 서두르지 않는다 핵심 발표와 데이터 비교",
+  description: "소니 CEO 토토키 히로키는 플레이스테이션 5가 가격 인상에도 불구하고 높은 판매량과 유저 참여도를 기록하고 있어 차세대기 출시를 서두를 필요가 없다고 공식 밝혔다. 소니의 최고경영자 토토키 히로키는 미즈호 증권 애널리스트 나카다.",
+  body: oldBody, tags: ["소니", "PS5", "PS6"],
+});
+const codes = new Set(old.violations.map((v) => v.code));
+for (const code of ["title_filler", "description_incomplete", "chart_after_sources", "table_misplaced", "data_section_empty", "duplicate_question", "image_cluster", "caption_generic", "table_source_vague"]) {
+  assert.ok(codes.has(code), `old sony article blocked by ${code}: ${[...codes].join(",")}`);
+}
+assert.equal(old.ok, false, "old sony article must not pass");
+
+/* 투표 전제·질문 불일치·지표 본문 불일치 */
+const pollCodes = new Set(dataFeatureBlockers({
+  metrics: [{ label: "PS5 누적 판매량", value: "1억 대" }, { label: "PS Plus 활성 이용자", value: "1억 2,300만 명" }, { label: "가격", value: "9,999달러" }],
+  poll: { question: "PS6 출시 연기 발표 이후 PS5를 더 오래 사용할 것인가?", options: ["그렇다", "아니다"] },
+  reactions: ["유용함", "관망 중", "아쉽다"],
+}, { body_markdown: oldBody }).map((b) => b.code));
+assert.ok(pollCodes.has("poll_premise"), "poll premise blocked: " + [...pollCodes].join(","));
+assert.ok(pollCodes.has("poll_question_mismatch"), "poll mismatch blocked");
+assert.ok(pollCodes.has("metric_not_in_body"), "metric not in body blocked");
+
+/* 수리: 제목 꼬리 제거, description 파편 제거, 표·차트 이동,
+   이미지 분산, 중복 질문 제거. 상투 문구를 새로 만들지 않는다. */
+const repaired = repairDraftBasics({
+  title: "소니, PS5 판매 호조로 PS6 서두르지 않는다 핵심 발표와 데이터 비교",
+  summary: "소니 CEO 토토키 히로키는 플레이스테이션 5가 가격 인상에도 불구하고 높은 판매량과 유저 참여도를 기록하고 있어 차세대기 출시를 서두를 필요가 없다고 공식 밝혔다. 소니의 최고경영자 토토키 히로키는 미즈호 증권 애널리스트 나카다.",
+  category: "게임 소식", tags: ["소니", "PS5", "PS6"], body_markdown: oldBody,
+}, { sourceUrls: ["https://www.gamespot.com/example", "https://www.gamesradar.com/example", "https://kotaku.com/example"] });
+assert.ok(!repaired.title.endsWith("핵심 발표와 데이터 비교"), "title filler stripped: " + repaired.title);
+assert.ok(!repaired.summary.includes("나카다"), "summary fragment dropped: " + repaired.summary);
+const dataSection = repaired.body_markdown.split("## 데이터로 본 차이")[1].split("## 독자 판단")[0];
+assert.ok(/^\|/m.test(dataSection), "table relocated to data section");
+assert.ok(dataSection.includes("```chart"), "chart relocated into data section");
+assert.ok(repaired.body_markdown.indexOf("```chart") < repaired.body_markdown.indexOf("## 출처"), "chart before sources");
+const questionLines = repaired.body_markdown.split("\n").filter((l) => l.trim().endsWith("?") && l.trim().length >= 10);
+assert.equal(questionLines.length, 1, "duplicate question removed: " + questionLines.join(" / "));
+const blocks = repaired.body_markdown.split(/\n\s*\n/);
+let run = 0, maxRun = 0;
+for (const b of blocks) { run = b.trim().startsWith("![") ? run + 1 : 0; maxRun = Math.max(maxRun, run); }
+assert.ok(maxRun < 3, "images redistributed, max run " + maxRun);
+
+/* 투표 질문은 독자 판단 질문을 따른다 */
+const derived = deriveDataFeatures({ draft: { body_markdown: repaired.body_markdown } });
+assert.equal(derived.poll?.question, questionLines[0].trim(), "poll follows reader question");
+
+/* 고친 발행 기사는 게이트를 통과한다 */
+const fixed = readFileSync(new URL("../src/content/posts/sony-no-rush-for-ps6-ps5-doing-well.md", import.meta.url), "utf8");
+const fmEnd = fixed.indexOf("\n---", 3);
+const frontmatter = fixed.slice(3, fmEnd);
+const fixedBody = fixed.slice(fmEnd + 4);
+const fixedTitle = frontmatter.match(/title: "(.*)"/)[1];
+const fixedDesc = frontmatter.match(/description: "(.*)"/)[1];
+const fixedResult = validatePost({ category: "게임 소식", title: fixedTitle, description: fixedDesc, body: fixedBody, tags: ["소니", "PS5", "PS6"] });
+assert.deepEqual(fixedResult.violations, [], "fixed sony article passes: " + JSON.stringify(fixedResult.violations));
+
+console.log("content quality tests ok:", [...codes].join(","));
