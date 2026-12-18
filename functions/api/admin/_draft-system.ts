@@ -247,7 +247,10 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     const articleId = Number((writing.effects as any)?.articleCreated || state.existingArticleId);
     if (!articleId) throw new Error("초안 기사 생성에 실패했습니다.");
     state.articleId = articleId;
-    for (const url of state.material.sourceUrls.slice(0, 3)) {
+    /* 수리가 본문 출처 목록에 넣는 링크(최대 4곳)가 전부 등록 출처여야
+       게이트가 원자료에 없는 링크로 반려하지 않는다. 예전에는 3곳만
+       등록해 네 번째 교차 출처 링크가 항상 차단됐다. */
+    for (const url of state.material.sourceUrls) {
       await db.prepare("INSERT OR IGNORE INTO article_sources (article_id, source_id, relation_type, source_url, canonical_url, citation_title) VALUES (?, ?, ?, ?, ?, ?)")
         .bind(articleId, candidate.source_id || null, "primary", url, url, candidate.title).run().catch(() => null);
     }
@@ -297,7 +300,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        단계 안에서 재작성을 욱여넣다 시간 초과로 포기하던 문제가 없다.
        최대 2회까지만 보강하고, 그래도 모자라면 차단 사유를 남긴 채
        검수 대기로 저장한다(통과한 척하지 않는다). */
-    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims", "data_metrics", "data_steam", "data_poll"].includes(b.code));
+    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims", "data_metrics", "data_steam", "data_poll", "source_not_in_candidates", "source_link", "cross_source", "reader_question", "source_mismatch"].includes(b.code));
     if (fixable && Number(state.round || 0) < 2) {
       state.round = Number(state.round || 0) + 1;
       state.stage = "expand";

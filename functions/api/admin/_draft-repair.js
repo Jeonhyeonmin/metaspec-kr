@@ -171,6 +171,40 @@ export function sourceLabel(url, name) {
   if (name && String(name).trim() && !/^(원본 출처|출처)\s*\d*$/.test(String(name).trim())) return String(name).trim();
   return host || "원본 출처";
 }
+/* 원자료에 없는 출처 링크 차단(source_not_in_candidates) 방지.
+   AI는 스토어 상품 페이지·공식 사이트처럼 재료에 없던 링크를 본문에
+   지어 넣고, 게이트는 등록 출처와 문자열을 정확히 대조해 35/35여도
+   반려한다. 허용 목록(sourceUrls)에 없는 마크다운 링크는 생성 단계
+   수리에서 링크만 벗기고 텍스트는 남긴다. 추적 파라미터·www·끝
+   슬래시만 다른 같은 출처 링크는 등록 URL로 맞춰 살린다. */
+export function normalizeSourceUrl(url) {
+  try {
+    const u = new URL(String(url));
+    const host = u.host.toLowerCase().replace(/^www\./, "");
+    const params = [...u.searchParams.entries()]
+      .filter(([k]) => !/^(utm_|fbclid$|gclid$|ref$|source$)/i.test(k))
+      .sort(([a], [b]) => a.localeCompare(b));
+    const query = params.length ? "?" + new URLSearchParams(params).toString() : "";
+    return host + u.pathname.replace(/\/+$/, "") + query;
+  } catch { return String(url || ""); }
+}
+export function stripUnregisteredSourceLinks(body, sourceUrls) {
+  const allowed = new Map();
+  for (const u of sourceUrls || []) if (/^https?:\/\//.test(u)) allowed.set(normalizeSourceUrl(u), u);
+  if (!allowed.size) return body;
+  let out = String(body).replace(/(?<!!)\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g, (m, text, url) => {
+    const canonical = allowed.get(normalizeSourceUrl(url));
+    if (canonical) return `[${text}](${canonical})`;
+    const label = String(text || "").trim();
+    /* 링크 텍스트 자체가 URL·호스트·generic 출처 라벨이면 통째로 지운다. */
+    if (!label || /^https?:\/\//.test(label) || /^[\w-]+(\.[\w-]+)+$/.test(label)
+      || /^(원본 출처|출처|참고 자료|링크|여기|공식 사이트|공식 페이지)\s*\d*$/.test(label)) return "";
+    return label;
+  });
+  /* 링크를 벗긴 뒤 남은 빈 목록 항목·빈 괄호 줄 정리 */
+  out = out.replace(/^[ \t]*[-*][ \t]*$/gm, "").replace(/\n{3,}/g, "\n\n");
+  return out;
+}
 function sectionRange(body, headingRe) {
   const lines = String(body).split("\n");
   let start = -1;
@@ -296,6 +330,9 @@ export function repairDraftBasics(output, ctx = {}) {
      매체가 목록에 없으면 기존 출처 섹션에도 항목을 추가한다. */
   const sourceUrls = [...new Set((ctx.sourceUrls || []).filter((u) => /^https?:\/\//.test(u)))];
   const sourceNames = ctx.sourceNames || {};
+  /* AI가 지어 넣은 미등록 링크를 먼저 벗긴다. 아래 출처 목록 보강이
+     등록 출처 링크를 다시 넣으므로 본문에 출처 링크가 사라지지 않는다. */
+  body = stripUnregisteredSourceLinks(body, sourceUrls);
   for (const u of sourceUrls) {
     body = body.replace(new RegExp("\\[원본 출처\\s*\\d*\\]\\(" + u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\)", "g"), `[${sourceLabel(u, sourceNames[u])}](${u})`);
   }

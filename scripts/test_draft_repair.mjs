@@ -91,3 +91,30 @@ const noReader = repairDraftBasics(
 assert.ok(noReader.body_markdown.includes("## 독자 판단"), "reader section created");
 assert.ok(noReader.body_markdown.split("## 독자 판단")[1].split("## 출처")[0].trimEnd().endsWith("?"), "created reader ends with question");
 console.log("draft repair gate blockers regression passed");
+
+/* 회귀(35/35 반려): AI가 재료에 없던 스토어 링크를 지어 넣고, 등록
+   출처 링크에는 추적 파라미터를 붙인 경우. 수리 후 미등록 링크는
+   텍스트만 남고, 등록 링크는 정확한 등록 URL로 맞춰져야 한다. */
+const inventedBody = [
+  "## 핵심 사실", "",
+  "PC 게이머 보도에 따르면 겨울 할인이 시작됐다. " + "확인된 사실을 문장으로 설명한다. ".repeat(40),
+  "[스팀 상점 페이지](https://store.steampowered.com/sale/winter)에서 가격을 확인할 수 있고, [PC 게이머 원문](https://www.pcgamer.com/games/example/?utm_source=feed)도 같은 내용을 전한다.",
+  "", "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(6), "",
+  "## 출처", "", "- [스팀 공식](https://store.steampowered.com/)", "- [원본 출처 2](https://invented.example.com/fake)",
+].join("\n");
+const inventedFixed = repairDraftBasics(
+  { title: "2026 Steam 겨울 할인 개막 주요 게임 가격 비교와 핵심 내용", category: "게임 소식", tags: ["a", "b", "c"], summary: "요약 문장이다. ".repeat(12), body_markdown: inventedBody },
+  { imageCandidates: images, sourceUrls: ["https://www.pcgamer.com/games/example", "https://www.polygon.com/example", "https://www.gamespot.com/example", "https://www.eurogamer.net/example"] },
+);
+assert.ok(!inventedFixed.body_markdown.includes("store.steampowered.com"), "invented store link stripped");
+assert.ok(!inventedFixed.body_markdown.includes("invented.example.com"), "invented source list link stripped");
+assert.ok(inventedFixed.body_markdown.includes("스팀 상점 페이지"), "link text preserved");
+assert.ok(!inventedFixed.body_markdown.includes("utm_source"), "tracking param normalized to registered url");
+assert.ok(inventedFixed.body_markdown.includes("(https://www.pcgamer.com/games/example)"), "registered url exact");
+for (const u of ["https://www.polygon.com/example", "https://www.gamespot.com/example", "https://www.eurogamer.net/example"]) {
+  assert.ok(inventedFixed.body_markdown.includes(`(${u})`), "cross source listed: " + u);
+}
+const inventedLinks = [...inventedFixed.body_markdown.matchAll(/(?<!!)\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
+const allowedSet = new Set(["https://www.pcgamer.com/games/example", "https://www.polygon.com/example", "https://www.gamespot.com/example", "https://www.eurogamer.net/example"]);
+assert.ok(inventedLinks.every((u) => allowedSet.has(u)), "all body links registered: " + inventedLinks.join(","));
+console.log("draft repair unregistered source link regression passed");
