@@ -36,7 +36,9 @@ const db = {
       async run() {
         const args = this.args || [];
         updates.push({ sql, args });
-        if (sql.includes("draft_status = 'generating'")) { candidate = { ...candidate, draft_status: "generating", draft_stage: args[0], draft_error: null, draft_started_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_heartbeat_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_attempt_id: null, draft_state_json: args[1] }; }
+        if (sql.includes("draft_status = 'generating'") && sql.includes("draft_started_at = CURRENT_TIMESTAMP")) { candidate = { ...candidate, draft_status: "generating", draft_stage: args[0], draft_error: null, draft_started_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_heartbeat_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_attempt_id: null, draft_state_json: args[1] }; }
+        else if (sql.includes("draft_status = 'generating'") && sql.includes("draft_stage = ?")) { candidate = { ...candidate, draft_status: "generating", draft_stage: args[0], draft_error: null, draft_heartbeat_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_attempt_id: null, draft_state_json: args[1] }; }
+        else if (sql.includes("draft_status = 'generating'") && sql.includes("draft_error = NULL")) { candidate = { ...candidate, draft_status: "generating", draft_error: null, draft_heartbeat_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_attempt_id: null, draft_state_json: args[0] }; }
         if (sql.includes("draft_attempt_id = ?") && sql.includes("draft_status = 'generating' AND")) { candidate = { ...candidate, draft_attempt_id: args[0] }; }
         if (sql.includes("draft_status = ?") && sql.includes("draft_stage = ?")) { candidate = { ...candidate, draft_status: args[0], draft_stage: args[1], draft_error: null, draft_attempt_id: null, draft_state_json: args[3] }; }
         if (sql.includes("draft_status = 'failed'") && sql.includes("draft_error = ?")) { candidate = { ...candidate, draft_status: "failed", draft_error: args[0], draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: args[1] ?? candidate.draft_state_json }; }
@@ -65,11 +67,27 @@ assert.equal(candidate.draft_status, "failed", "failure rolls back to failed, no
 assert.ok(candidate.draft_error, "draft_error recorded");
 assert.ok(candidate.draft_state_json, "stage state preserved for resume");
 
-/* stale: heartbeat가 오래된 generating은 GET에서 failed로 정리된다 */
-candidate = { ...candidate, draft_status: "generating", draft_error: null, draft_started_at: "2026-12-17 00:00:00", draft_heartbeat_at: "2026-12-17 00:01:00" };
+/* stale 자동 복구: heartbeat가 오래된 generating은 GET에서 failed로
+   굳지 않고 claim만 해제돼 자동 재개 가능 상태로 돌아온다.
+   사람이 초기화·다시 만들기를 누를 필요가 없다. */
+candidate = { ...candidate, draft_status: "generating", draft_stage: "material", draft_error: null, draft_started_at: "2026-12-17 00:00:00", draft_heartbeat_at: "2026-12-17 00:01:00", draft_attempt_id: "dead-claim", draft_state_json: JSON.stringify({ stage: "material", round: 0 }) };
 res = await get();
 assert.equal(res.status, 200);
-assert.equal(candidate.draft_status, "failed", "stale generating reaped on GET");
+assert.equal(candidate.draft_status, "generating", "stale generating auto-recovers instead of failing");
+assert.equal(candidate.draft_error, null);
+assert.equal(candidate.draft_attempt_id, null, "dead claim released");
+assert.equal(JSON.parse(candidate.draft_state_json).staleRecoveries, 1);
+/* 멈춘 상태에서도 advance가 같은 요청에서 이어서 실행된다. */
+candidate = { ...candidate, draft_heartbeat_at: "2026-12-17 00:01:00", draft_attempt_id: "dead-claim" };
+res = await post({ action: "advance_draft", candidateId: 1 });
+assert.equal(res.status, 202, "stale draft advances without manual reset");
+assert.equal(candidate.draft_stage, "research");
+assert.equal(JSON.parse(candidate.draft_state_json).staleRecoveries, 0, "stage progress resets recovery count");
+/* 같은 단계에서 반복해서 멈추면 상한을 넘긴 뒤에만 failed가 된다. */
+candidate = { ...candidate, draft_status: "generating", draft_error: null, draft_started_at: "2026-12-17 00:00:00", draft_heartbeat_at: "2026-12-17 00:01:00", draft_state_json: JSON.stringify({ stage: "research", staleRecoveries: 3 }) };
+res = await get();
+assert.equal(res.status, 200);
+assert.equal(candidate.draft_status, "failed", "repeated stale eventually fails");
 assert.match(candidate.draft_error, /시간 초과/);
 
 res = await post({ action: "reset_draft", candidateId: 1 });
@@ -134,3 +152,70 @@ assert.match(runner, /HTTP \$\{response\.status\}/, "upstream status preserved")
 assert.match(candidatesApi, /원인: /, "admin error shows cause, not generic only");
 assert.match(draftSystem, /!state\.material/, "missing material recovers to material stage");
 console.log("draft error recovery tests ok");
+
+/* 자동 재시도 회귀: 일시 오류는 사람이 다시 누르지 않아도 같은
+   단계를 자동으로 다시 실행하고, 재시도해도 결과가 같은 오류만
+   즉시 실패로 남는다. */
+const { isRetryableDraftError, draftRetryDelayMs, DRAFT_STAGE_MAX_RETRIES } = await import("../functions/api/admin/_draft-state.js");
+assert.equal(DRAFT_STAGE_MAX_RETRIES, 3);
+assert.ok(isRetryableDraftError(Object.assign(new Error("AI 사용량 한도"), { code: "ai_quota", status: 429 })), "quota retries");
+assert.ok(isRetryableDraftError(Object.assign(new Error("AI 응답 시간이 초과됐습니다"), { code: "ai_unavailable", status: 502 })), "timeout retries");
+assert.ok(isRetryableDraftError(Object.assign(new Error("AI 출력 형식이 올바르지 않습니다"), { code: "ai_bad_output", status: 502 })), "bad json retries");
+assert.ok(isRetryableDraftError(new Error("fetch failed")), "network retries");
+assert.ok(!isRetryableDraftError(Object.assign(new Error("GEMINI_API_KEY 환경변수가 설정되지 않았습니다"), { code: "ai_not_configured", status: 503 })), "missing key is terminal");
+assert.ok(!isRetryableDraftError(Object.assign(new Error("기사 작성 보류: 재료 부족"), { code: "editorial_hold", status: 422 })), "editorial hold is terminal");
+assert.ok(!isRetryableDraftError(Object.assign(new Error("사실 검증 주장을 저장하지 못했습니다"), { code: "fact_check_no_claims", status: 422 })), "no claims is terminal");
+assert.ok(draftRetryDelayMs(Object.assign(new Error("quota"), { code: "ai_quota" }), 1) > draftRetryDelayMs(new Error("timeout"), 1), "quota waits longer");
+assert.match(candidatesApi, /retrying: true/, "server returns retrying instead of failing transient errors");
+assert.match(candidatesApi, /isRetryableDraftError\(error\) && retriesUsed < DRAFT_STAGE_MAX_RETRIES/, "retry is bounded per stage");
+assert.match(candidatesApi, /GEMINI_DRAFT_SKIP_FIRST/, "retry skips first model");
+assert.match(candidatesApi, /staleRecoveries/, "stale recovery is counted and bounded");
+assert.match(runner, /GEMINI_DRAFT_SKIP_FIRST === "1"/, "runner honors skip-first on retry");
+assert.match(draftSystem, /state\.articleId && state\.draft\?\.body_markdown/, "writing retry does not duplicate article");
+assert.match(candidatesPage, /driveDraft\(resumable\.id, false\)/, "page auto-resumes stuck drafts on load");
+assert.match(candidatesPage, /d\.retrying/, "page waits and continues on retrying response");
+assert.match(candidatesPage, /자동 재시도 중/, "page shows auto-retry state");
+console.log("draft auto-retry tests ok");
+
+/* 자동 재시도 엔드포인트 실동작: AI가 계속 500을 주면 advance는
+   failed가 아니라 retrying 202를 돌려주고, 재시도에서는 Hydrogen을
+   건너뛰며, 3회 소진 뒤에만 failed로 남는다. */
+article = null;
+candidate = { ...candidate, status: "reviewing", draft_status: null, draft_stage: null, draft_error: null, draft_started_at: null, draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: null };
+const realFetch = globalThis.fetch;
+const geminiModels = [];
+globalThis.fetch = async (url, opts) => {
+  if (String(url).includes("generativelanguage.googleapis.com")) {
+    geminiModels.push(decodeURIComponent(String(url).split("/models/")[1].split(":")[0]));
+    return new Response(JSON.stringify({ error: { message: "backend unavailable" } }), { status: 500, headers: { "content-type": "application/json" } });
+  }
+  return realFetch(url, opts);
+};
+env.GEMINI_API_KEY = "test-key";
+try {
+  res = await post({ action: "create_draft", candidateId: 1 });
+  assert.equal(res.status, 202);
+  res = await post({ action: "advance_draft", candidateId: 1 });
+  assert.equal(res.status, 202, "material stage proceeds");
+  assert.equal(candidate.draft_stage, "research");
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const before = geminiModels.length;
+    res = await post({ action: "advance_draft", candidateId: 1 });
+    const retryBody = await res.json();
+    assert.equal(res.status, 202, "transient failure returns retrying, not failed (attempt " + attempt + ")");
+    assert.equal(retryBody.retrying, true);
+    assert.equal(retryBody.attempt, attempt);
+    assert.ok(retryBody.retryAfterMs > 0);
+    assert.equal(candidate.draft_status, "generating", "candidate stays generating during auto-retry");
+    assert.equal(candidate.draft_error, null);
+    assert.ok(geminiModels.length > before, "AI was actually called on attempt " + attempt);
+  }
+  res = await post({ action: "advance_draft", candidateId: 1 });
+  assert.ok(res.status >= 400, "retries exhausted eventually fails");
+  assert.equal(candidate.draft_status, "failed");
+  assert.match(candidate.draft_error, /자동 재시도 3회/);
+} finally {
+  globalThis.fetch = realFetch;
+  delete env.GEMINI_API_KEY;
+}
+console.log("draft auto-retry endpoint tests ok");

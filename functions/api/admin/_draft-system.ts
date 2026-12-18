@@ -171,6 +171,13 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     return state;
   }
   if (stage === "writing") {
+    /* 자동 재시도: 이전 시도가 기사 저장과 본문 확보까지 마치고 그
+       뒤에서 끊겼으면 다시 쓰지 않고 사실 검증으로 넘긴다. 그대로
+       재실행하면 같은 후보로 기사가 하나 더 생긴다. */
+    if (state.articleId && state.draft?.body_markdown) {
+      state.stage = "fact_check";
+      return state;
+    }
     /* 이전 시도가 기사 INSERT 직후 끊겼으면 다시 쓰지 않고 그 기사를
        이어받는다. 빈 껍데기(편집 브리프·500자 미만)는 이어받지 않는다. */
     if (!state.articleId && !state.existingArticleId) {

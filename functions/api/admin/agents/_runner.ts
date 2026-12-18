@@ -44,7 +44,10 @@ async function recordPromptVersion(db: any, def: any) {
    하루 1~2건이면 조사·기획·작성·사실 검증·편집 호출로도 할당량 안에 든다. */
 export const DRAFT_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
 export function draftModels(env: any): string[] {
-  return [...new Set([env.GEMINI_DRAFT_MODEL || DRAFT_MODELS[0], ...DRAFT_MODELS])];
+  const models = [...new Set([env.GEMINI_DRAFT_MODEL || DRAFT_MODELS[0], ...DRAFT_MODELS])];
+  /* 자동 재시도에서는 첫 모델을 건너뛴다. Hydrogen HIGH 시간 초과나
+     출력 형식 오류를 같은 설정으로 반복하지 않고 Flash부터 시도한다. */
+  return env.GEMINI_DRAFT_SKIP_FIRST === "1" && models.length > 1 ? models.slice(1) : models;
 }
 /* Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후 오류로 바뀐다.
    대신 thinkingLevel로 추론 깊이를 정한다. 작성·편집은 깊게, 나머지는

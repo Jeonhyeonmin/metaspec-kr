@@ -79,15 +79,90 @@ function draftState(c) {
 /* 서버가 초안을 저장한 뒤 응답만 502·시간 초과로 끊길 수 있다.
    실패로 단정하기 전에 저장된 후보 상태를 다시 읽어, 완성됐으면
    기사 화면으로 이동한다. 진짜 실패(failed)는 즉시 중단한다. */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function checkCandidate(candidateId) {
+  const poll = await A.api("/api/admin/candidates?id=" + candidateId, { timeoutMs: 30000 }).catch(() => null);
+  return (poll && poll.candidates && poll.candidates[0]) || null;
+}
 async function recoverCompletedDraft(candidateId) {
   for (let i = 0; i < 18; i++) {
-    const poll = await A.api("/api/admin/candidates?id=" + candidateId, { timeoutMs: 30000 }).catch(() => null);
-    const c = poll && poll.candidates && poll.candidates[0];
+    const c = await checkCandidate(candidateId);
     if (c && c.article_id && (c.status === "drafted" || draftState(c) === "idle")) return c.article_id;
     if (c && draftState(c) === "failed") return null;
-    if (i < 17) await new Promise((r) => setTimeout(r, 5000));
+    if (i < 17) await sleep(5000);
   }
   return null;
+}
+/* 초안 생성 드라이버. 클릭으로 시작하든, 새로고침 뒤 멈춰 있던
+   생성을 자동 재개하든 같은 루프를 쓴다. 서버가 일시 오류를
+   retrying으로 돌려주면 대기 후 같은 단계를 자동으로 다시 실행하고,
+   응답이 끊기면 저장 상태를 확인해 생성 중이면 계속 이어간다.
+   사람이 다시 누르거나 초기화해야 하는 경우는 재시도를 소진한
+   최종 실패뿐이다. 한 번에 1건만 진행한다. */
+const drivingDrafts = new Set();
+function setDraftButton(candidateId, text) {
+  const btn = document.querySelector("[data-draft=\"" + candidateId + "\"]");
+  if (btn) { btn.disabled = true; btn.textContent = text; }
+}
+async function driveDraft(candidateId, start) {
+  if (drivingDrafts.has(candidateId)) return;
+  drivingDrafts.add(candidateId);
+  try {
+    if (start) {
+      setDraftButton(candidateId, "초안 생성 중…");
+      const started = await A.api("/api/admin/candidates", { method: "POST", body: { action: "create_draft", candidateId }, timeoutMs: 30000 });
+      if (started.articleId) { location.href = "/admin/article/?id=" + started.articleId; return; }
+      A.toast(started.resumed ? "마지막 완료 단계부터 이어서 생성합니다." : "초안 생성을 시작했습니다.");
+    } else {
+      A.toast("멈춰 있던 초안 생성을 자동으로 이어서 진행합니다.");
+    }
+    let transientWaits = 0;
+    for (let i = 0; i < 80; i++) {
+      let d;
+      try {
+        d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "advance_draft", candidateId }, timeoutMs: 105000 });
+      } catch (err) {
+        if (err.status && err.status < 500 && err.status !== 409 && err.status !== 429) { A.toast(err.message); load(); return; }
+        /* 5xx·네트워크·시간 초과는 응답만 끊긴 것일 수 있다. 저장
+           상태를 확인해 완성됐으면 이동하고, 생성 중이면 실패로
+           단정하지 않고 루프를 이어간다. */
+        setDraftButton(candidateId, "완료 확인 중…");
+        const c = await checkCandidate(candidateId);
+        if (c && c.article_id && (c.status === "drafted" || draftState(c) === "idle")) { location.href = "/admin/article/?id=" + c.article_id; return; }
+        if (c && draftState(c) === "failed") { A.toast(c.draft_error || err.message); load(); return; }
+        if (++transientWaits > 12) { A.toast(err.message); load(); return; }
+        await sleep(5000);
+        continue;
+      }
+      transientWaits = 0;
+      if (d.articleId) { location.href = "/admin/article/?id=" + d.articleId; return; }
+      if (d.retrying) {
+        setDraftButton(candidateId, "자동 재시도 중… (" + (d.stageLabel || STAGE_LABELS[d.stage] || "진행") + " " + d.attempt + "/" + d.maxRetries + ")");
+        await sleep(Math.min(d.retryAfterMs || 3000, 65000));
+        continue;
+      }
+      setDraftButton(candidateId, "초안 생성 중… (" + (d.stageLabel || STAGE_LABELS[d.stage] || "진행") + ")");
+      if (d.message && /다른 화면/.test(d.message)) {
+        await sleep(5000);
+        const c = await checkCandidate(candidateId);
+        if (c && draftState(c) === "failed") { A.toast(c.draft_error || "초안 생성에 실패했습니다."); load(); return; }
+        if (c && c.article_id && (c.status === "drafted" || draftState(c) === "idle")) { location.href = "/admin/article/?id=" + c.article_id; return; }
+      }
+    }
+    const recoveredAfterLoop = await recoverCompletedDraft(candidateId);
+    if (recoveredAfterLoop) { location.href = "/admin/article/?id=" + recoveredAfterLoop; return; }
+    A.toast("초안 생성이 오래 걸리고 있습니다. 후보 화면을 다시 열면 자동으로 이어서 진행합니다.");
+    load();
+  } catch (err) {
+    if (!err.status || err.status >= 500) {
+      setDraftButton(candidateId, "완료 확인 중…");
+      const recovered = await recoverCompletedDraft(candidateId);
+      if (recovered) { location.href = "/admin/article/?id=" + recovered; return; }
+    }
+    A.toast(err.message); load();
+  } finally {
+    drivingDrafts.delete(candidateId);
+  }
 }
 async function load() {
   const el = document.getElementById("list");
@@ -102,7 +177,7 @@ async function load() {
       "<div class=\"meta\">" + [c.source_name || "출처 미상", topicLabel(c), "우선순위 " + (c.effective_priority ?? c.priority), A.fmtDate(c.discovered_at), c.single_source ? "단일 출처(우선순위 낮춤)" : "교차 출처 " + c.cross_source_count + "곳"].filter(Boolean).map((part) => A.esc(part)).join(" · ") + "</div>" +
       ((c.summary_ko || c.summary) ? "<p class=\"meta\" style=\"font-size:13px\">" + A.esc(c.summary_ko || c.summary) + "</p>" : "") +
       (c.analysis_angle ? "<p class=\"meta\" style=\"font-size:13px;border-left:3px solid var(--accent,#ea580c);padding-left:8px\">" + A.esc(c.analysis_angle) + "</p>" : "") +
-      (draftState(c) === "failed" ? "<p class=\"meta\" style=\"font-size:13px;color:#f87171\">초안 생성 실패: " + A.esc(c.draft_error || "알 수 없는 오류") + "</p>" : draftState(c) === "stale" ? "<p class=\"meta\" style=\"font-size:13px;color:#f87171\">초안 생성이 시간 초과로 중단됐습니다. 다시 만들기를 누르면 마지막 완료 단계부터 이어서 생성합니다.</p>" : draftState(c) === "generating" ? "<p class=\"meta\" style=\"font-size:13px\">초안을 생성 중입니다… (" + A.esc(STAGE_LABELS[c.draft_stage] || "준비") + " 단계)</p>" : "") +
+      (draftState(c) === "failed" ? "<p class=\"meta\" style=\"font-size:13px;color:#f87171\">초안 생성 실패: " + A.esc(c.draft_error || "알 수 없는 오류") + "</p>" : draftState(c) === "stale" ? "<p class=\"meta\" style=\"font-size:13px;color:#f87171\">초안 생성이 멈춰 있어 마지막 완료 단계부터 자동으로 이어서 생성합니다.</p>" : draftState(c) === "generating" ? "<p class=\"meta\" style=\"font-size:13px\">초안을 생성 중입니다… (" + A.esc(STAGE_LABELS[c.draft_stage] || "준비") + " 단계)</p>" : "") +
       (c.cross_sources && c.cross_sources.length ? "<div class=\"meta\">같은 주제 다른 출처: " + c.cross_sources.map((x) => "<a href=\"" + A.esc(x.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(x.source_name || "출처") + "</a>").join(" · ") + "</div>" : "") +
       "<div class=\"row\" style=\"margin-top:8px\">" +
       ["reviewing", "approved", "rejected", "archived"].map((s) => "<button class=\"btn small\" data-status=\"" + s + "\" data-id=\"" + c.id + "\">" + A.label(s) + "</button>").join("") +
@@ -115,6 +190,10 @@ async function load() {
       "</div></div>"
     ).join("") + "</div></section>";
     refreshSel();
+    /* 새로고침·탭 종료로 멈춰 있던 생성은 목록을 여는 것만으로
+       자동으로 이어진다. 초기화 버튼을 누를 필요가 없다. */
+    const resumable = d.candidates.find((c) => draftState(c) === "generating" || draftState(c) === "stale");
+    if (resumable && drivingDrafts.size === 0) driveDraft(resumable.id, false);
   } catch (err) { el.innerHTML = A.setupNotice(err); }
 }
 document.getElementById("check-all").addEventListener("change", (e) => { document.querySelectorAll("[data-check]").forEach((el) => { el.checked = e.target.checked; }); refreshSel(); });
@@ -148,42 +227,7 @@ document.getElementById("list").addEventListener("click", async (event) => {
     if (delBtn) { if (await confirmModal("후보 삭제", "이 후보를 완전히 삭제합니다. 되돌릴 수 없습니다.")) { await A.api("/api/admin/control", { method: "POST", body: { action: "candidates_delete", ids: [Number(delBtn.dataset.delete)], confirm: true } }); A.toast("후보를 삭제했습니다."); load(); } }
     if (translateBtn) { translateBtn.disabled = true; translateBtn.textContent = "번역 중…"; const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "translate", id: Number(translateBtn.dataset.translate) } }); A.toast(d.translation && d.translation.error ? d.translation.error : "한글 번역을 완료했습니다."); load(); }
     if (resetBtn) { if (await confirmModal("생성 상태 초기화", "멈춘 초안 생성 상태와 단계 기록을 지우고 대기 상태로 되돌립니다. 이미 만들어진 기사는 지워지지 않습니다.")) { await A.api("/api/admin/candidates", { method: "POST", body: { action: "reset_draft", candidateId: Number(resetBtn.dataset.draftReset) } }); A.toast("생성 상태를 초기화했습니다."); load(); } }
-    if (draftBtn) {
-      const candidateId = Number(draftBtn.dataset.draft);
-      draftBtn.disabled = true; draftBtn.textContent = "초안 생성 중…";
-      try {
-        /* 단계별 실행: create로 시작하고 advance를 한 단계씩 호출한다.
-           각 요청에 타임아웃이 있고 반복 횟수에도 상한이 있어
-           무한 스피너가 되지 않는다. 실패하면 서버가 남긴 사유를
-           그대로 보여주고 버튼은 목록 재렌더로 풀린다. */
-        const started = await A.api("/api/admin/candidates", { method: "POST", body: { action: "create_draft", candidateId }, timeoutMs: 30000 });
-        if (started.articleId) { location.href = "/admin/article/?id=" + started.articleId; return; }
-        A.toast(started.resumed ? "마지막 완료 단계부터 이어서 생성합니다." : "초안 생성을 시작했습니다.");
-        for (let i = 0; i < 40; i++) {
-          const d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "advance_draft", candidateId }, timeoutMs: 105000 });
-          if (d.articleId) { location.href = "/admin/article/?id=" + d.articleId; return; }
-          draftBtn.textContent = "초안 생성 중… (" + (d.stageLabel || STAGE_LABELS[d.stage] || "진행") + ")";
-          if (d.message && /다른 화면/.test(d.message)) {
-            await new Promise((r) => setTimeout(r, 5000));
-            const poll = await A.api("/api/admin/candidates?id=" + candidateId, { timeoutMs: 30000 }).catch(() => null);
-            const c = poll && poll.candidates && poll.candidates[0];
-            if (c && draftState(c) === "failed") { A.toast(c.draft_error || "초안 생성에 실패했습니다."); load(); return; }
-            if (c && c.article_id && draftState(c) === "idle") { location.href = "/admin/article/?id=" + c.article_id; return; }
-          }
-        }
-        const recoveredAfterLoop = await recoverCompletedDraft(candidateId);
-        if (recoveredAfterLoop) { location.href = "/admin/article/?id=" + recoveredAfterLoop; return; }
-        A.toast("초안 생성이 오래 걸리고 있습니다. 상태가 자동으로 정리되니 잠시 후 다시 시도하세요.");
-        load();
-      } catch (err) {
-        if (!err.status || err.status >= 500) {
-          draftBtn.textContent = "완료 확인 중…";
-          const recovered = await recoverCompletedDraft(candidateId);
-          if (recovered) { location.href = "/admin/article/?id=" + recovered; return; }
-        }
-        A.toast(err.message); load();
-      }
-    }
+    if (draftBtn) { await driveDraft(Number(draftBtn.dataset.draft), true); }
   } catch (err) { A.toast(err.message); }
 });
 document.getElementById("add-form").addEventListener("submit", async (event) => {

@@ -1,7 +1,7 @@
 import { crossSourcesFor, effectivePriority, ensureCandidateColumns, translateCandidates } from "./_candidate-i18n";
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
 import { advanceDraftStage, initialDraftState } from "./_draft-system";
-import { DRAFT_STAGE_LABELS, isStaleDraft } from "./_draft-state.js";
+import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, isRetryableDraftError, isStaleDraft } from "./_draft-state.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { MIN_FACT_CHECK_CLAIMS } from "./_fact-check-repair.js";
 
@@ -29,22 +29,38 @@ export function koreanDraftError(error: any): string {
 
 const STALE_ERROR = "초안 생성이 시간 초과로 중단됐습니다. '기사 초안 다시 만들기'를 누르면 마지막 완료 단계부터 이어서 생성합니다.";
 
-/* heartbeat가 150초 이상 멈춘 generating은 죽은 작업이다. 어떤 예외도
-   타지 않고 강제 종료된 경우까지 여기서 failed로 되돌려 영구 대기를 막는다.
-   저장된 단계 상태(draft_state_json)는 지우지 않아 재시도 시 재개된다. */
-async function reapStaleDrafts(db: any) {
-  await ensureCandidateColumns(db);
-  const rows = await db.prepare("SELECT id, draft_status, draft_started_at, draft_heartbeat_at, draft_error FROM article_candidates WHERE draft_started_at IS NOT NULL AND (draft_status = 'generating' OR draft_status IS NULL) AND draft_error IS NULL").all();
-  for (const row of rows.results || []) {
-    if (!isStaleDraft(row)) continue;
-    await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_error = ?, draft_heartbeat_at = NULL, draft_attempt_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (draft_status = 'generating' OR draft_status IS NULL)")
-      .bind(STALE_ERROR, row.id).run().catch(() => null);
-  }
-}
-
 function parseDraftState(candidate: any) {
   try { const state = JSON.parse(candidate?.draft_state_json || "null"); return state && typeof state === "object" ? state : null; }
   catch { return null; }
+}
+
+/* heartbeat가 150초 이상 멈춘 generating은 죽은 작업이다. 예전에는
+   여기서 failed로 바꿔 사람이 "생성 상태 초기화"나 다시 만들기를
+   눌러야 풀렸다. 이제는 죽은 claim만 해제해 generating인 채로
+   자동 재개 가능 상태로 되돌린다. 화면의 재개 드라이버나 다음
+   advance 요청이 마지막 완료 단계부터 이어서 실행한다. 같은
+   단계에서 반복해서 멈추면 상한을 넘긴 뒤에만 failed로 남긴다. */
+async function reapStaleDrafts(db: any, onlyId?: number) {
+  await ensureCandidateColumns(db);
+  /* 특정 후보를 진행·조회할 때는 그 후보만 정리한다. 전체를 매번
+     정리하면 다른 후보가 드라이버를 기다리는 동안 복구 횟수만
+     소모해 상한을 넘겨 실패로 굳을 수 있다. */
+  const scope = onlyId ? " AND id = ?" : "";
+  const query = db.prepare("SELECT id, draft_status, draft_started_at, draft_heartbeat_at, draft_error, draft_state_json FROM article_candidates WHERE draft_started_at IS NOT NULL AND (draft_status = 'generating' OR draft_status IS NULL) AND draft_error IS NULL" + scope);
+  const rows = await (onlyId ? query.bind(onlyId) : query).all();
+  for (const row of rows.results || []) {
+    if (!isStaleDraft(row)) continue;
+    const state = parseDraftState(row) || { stage: "material" };
+    const recoveries = Number(state.staleRecoveries || 0) + 1;
+    state.staleRecoveries = recoveries;
+    if (recoveries > DRAFT_STALE_MAX_RECOVERIES) {
+      await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_error = ?, draft_heartbeat_at = NULL, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (draft_status = 'generating' OR draft_status IS NULL)")
+        .bind(STALE_ERROR, JSON.stringify(state), row.id).run().catch(() => null);
+    } else {
+      await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_error = NULL, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (draft_status = 'generating' OR draft_status IS NULL)")
+        .bind(JSON.stringify(state), row.id).run().catch(() => null);
+    }
+  }
 }
 
 
@@ -92,7 +108,7 @@ export async function onRequestGet(context: any) {
     if (STATUSES.includes(status)) { where.push("c.status = ?"); binds.push(status); }
     if (q) { where.push("(c.title LIKE ? OR c.summary LIKE ? OR c.topic LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%", "%" + q + "%"); }
     const clause = where.length ? " WHERE " + where.join(" AND ") : "";
-    await reapStaleDrafts(db);
+    await reapStaleDrafts(db, Number.isInteger(idFilter) && idFilter > 0 ? idFilter : undefined);
     const total = await db.prepare("SELECT COUNT(*) AS count FROM article_candidates c" + clause).bind(...binds).first();
     const rows = await db.prepare("SELECT c.*, s.name AS source_name, s.reliability_score, a.id AS article_id FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id LEFT JOIN articles a ON a.candidate_id = c.id" + clause + " ORDER BY c.priority DESC, c.discovered_at DESC LIMIT ? OFFSET ?").bind(...binds, limit, offset).all();
     const candidates = rows.results || [];
@@ -179,7 +195,7 @@ export async function onRequestPost(context: any) {
     if (body?.action === "create_draft" || body?.action === "advance_draft") {
       const candidateId = Number(body.candidateId);
       if (!Number.isInteger(candidateId) || candidateId <= 0) return fail(400, "invalid_id", "후보 id가 올바르지 않습니다.");
-      await reapStaleDrafts(db);
+      await reapStaleDrafts(db, candidateId);
       const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(candidateId).first();
       if (!candidate) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
       const existing = await db.prepare("SELECT id, body_markdown, category, tags_json, status FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
@@ -200,6 +216,9 @@ export async function onRequestPost(context: any) {
            남아 있어도 처음 단계부터 다시 돌려 보강한다. 기존 기사 id를
            넘겨 새 기사를 만들지 않고 같은 초안을 고친다. */
         if (!state || state.stage === "done") state = initialDraftState(existing && !broken ? existing.id : broken ? existing.id : undefined);
+        /* 사람이 다시 누른 시작은 자동 재시도·복구 횟수를 새로 준다.
+           자동 재개(advance 직접 호출)는 횟수를 이어받아 무한 재시도를 막는다. */
+        state.retryStage = null; state.retryCount = 0; state.staleRecoveries = 0; state.lastRetryError = null;
         await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, status = CASE WHEN status = 'discovered' THEN 'reviewing' ELSE status END, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
           .bind(state.stage, JSON.stringify(state), candidateId).run();
         return json({ ok: true, creating: true, candidateId, stage: state.stage, resumed: state.stage !== "material", message: "초안 생성을 시작했습니다." }, 202);
@@ -219,8 +238,15 @@ export async function onRequestPost(context: any) {
          interval이 살아 있어 stale 판정이 영원히 안 됐다. 단계 실행은
          90초 마감으로 bounded라 claim 시각만으로 충분하다. */
       try {
-        const next = await advanceDraftStage(context.env, db, candidate, session.sub, state);
+        /* 자동 재시도에서는 첫 모델(Hydrogen HIGH)을 건너뛰고 Flash부터
+           시도한다. 같은 모델·같은 설정으로 반복하면 같은 시간 초과·
+           출력 형식 오류를 그대로 반복하기 때문이다. */
+        const retryAttempt = state.retryStage === state.stage ? Number(state.retryCount || 0) : 0;
+        const stageEnv = retryAttempt > 0 ? { ...context.env, GEMINI_DRAFT_SKIP_FIRST: "1" } : context.env;
+        const next = await advanceDraftStage(stageEnv, db, candidate, session.sub, state);
         const done = next.stage === "done";
+        /* 단계를 넘겼으면 재시도·복구 횟수는 다음 단계 기준으로 초기화한다. */
+        next.retryStage = null; next.retryCount = 0; next.staleRecoveries = 0; next.lastRetryError = null;
         const saved = await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_started_at = CASE WHEN ? THEN NULL ELSE draft_started_at END, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
           .bind(done ? "done" : "generating", next.stage, done ? 1 : 0, JSON.stringify(next), candidateId, attemptId).run();
         if (!saved.meta?.changes && !done) return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
@@ -234,11 +260,35 @@ export async function onRequestPost(context: any) {
         if (recoveredId) return json({ ok: true, articleId: recoveredId, stage: "done", recovered: true });
         console.error("draft stage failed", candidateId, state.stage, error);
         const message = koreanDraftError(error);
-        /* 어떤 예외가 나도 generating으로 방치하지 않는다. 단계 상태는
-           보존해 재시도하면 이 단계부터 다시 실행한다. */
+        /* 일시 오류는 failed로 확정하지 않는다. generating을 유지하고
+           claim만 해제한 뒤 재시도 응답을 돌려주면 화면 드라이버가
+           대기 후 같은 단계를 자동으로 다시 실행한다. 단계 상태는
+           보존되므로 완료된 앞 단계는 반복하지 않는다. */
+        const retriesUsed = state.retryStage === state.stage ? Number(state.retryCount || 0) : 0;
+        if (isRetryableDraftError(error) && retriesUsed < DRAFT_STAGE_MAX_RETRIES) {
+          state.retryStage = state.stage;
+          state.retryCount = retriesUsed + 1;
+          state.lastRetryError = message;
+          await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
+            .bind(state.stage, JSON.stringify(state), candidateId, attemptId).run().catch(() => null);
+          const stageLabel = DRAFT_STAGE_LABELS[state.stage] || state.stage;
+          return json({
+            ok: true, creating: true, retrying: true, candidateId,
+            stage: state.stage, stageLabel,
+            attempt: state.retryCount, maxRetries: DRAFT_STAGE_MAX_RETRIES,
+            retryAfterMs: draftRetryDelayMs(error, state.retryCount),
+            message: stageLabel + " 단계 일시 오류로 자동 재시도합니다 (" + state.retryCount + "/" + DRAFT_STAGE_MAX_RETRIES + ")",
+          }, 202);
+        }
+        /* 재시도해도 결과가 같은 오류이거나 재시도를 소진한 경우만
+           failed로 남긴다. 단계 상태는 보존해 사람이 다시 누르면
+           이 단계부터 재개된다. */
+        const finalMessage = retriesUsed > 0
+          ? message + " (자동 재시도 " + retriesUsed + "회 후에도 실패했습니다.)"
+          : message;
         await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_error = ?, draft_heartbeat_at = NULL, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-          .bind(message, JSON.stringify(state), candidateId).run().catch(() => null);
-        return fail(error?.status && error.status < 500 ? error.status : 502, error?.code || "draft_failed", message);
+          .bind(finalMessage, JSON.stringify(state), candidateId).run().catch(() => null);
+        return fail(error?.status && error.status < 500 ? error.status : 502, error?.code || "draft_failed", finalMessage);
       }
     }
     const title = cleanString(body?.title, 300);

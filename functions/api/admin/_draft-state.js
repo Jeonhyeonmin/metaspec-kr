@@ -39,3 +39,36 @@ export function draftUiState(row, now = Date.now()) {
 export function isStaleDraft(row, now = Date.now()) {
   return draftUiState(row, now) === "stale";
 }
+
+/* 자동 재시도 정책. 단계 상태(draft_state_json)가 보존되므로 일시
+   오류는 같은 단계부터 다시 실행하면 된다. 예전에는 오류 종류를
+   가리지 않고 즉시 failed로 바꿔, 429·시간 초과·JSON 파싱 실패
+   같은 일시 오류까지 사람이 매번 다시 눌러야 했다. 재시도해도
+   결과가 같은 오류(편집 보류, 키 미설정, 모델 없음, 주장 없음)는
+   즉시 실패로 남겨 할당량과 시간을 낭비하지 않는다. */
+export const DRAFT_STAGE_MAX_RETRIES = 3;
+export const DRAFT_STALE_MAX_RECOVERIES = 3;
+const TERMINAL_DRAFT_CODES = new Set([
+  "editorial_hold",
+  "ai_not_configured",
+  "fact_check_no_claims",
+  "image_candidates_short",
+  "post_rules_blocked",
+]);
+export function isRetryableDraftError(error) {
+  if (!error) return false;
+  if (TERMINAL_DRAFT_CODES.has(error.code)) return false;
+  const raw = String(error.message || error || "");
+  if (/GEMINI_API_KEY|ai_not_configured|설정되지|기사 작성 보류|editorial_hold/i.test(raw)) return false;
+  if (error.code === "ai_quota" || error.code === "ai_unavailable" || error.code === "ai_bad_output") return true;
+  if (error.status === 429 || (error.status >= 500 && error.status !== 503)) return true;
+  return /429|quota|rate.?limit|resource.?exhausted|사용량 한도|timeout|timed out|aborted|시간 초과|fetch failed|network|연결|스키마|JSON|출력 형식|AI 서비스 오류|AI 호출|HTTP 5\d\d|D1_|SQLITE|UNIQUE constraint|슬러그|초안 기사 생성/i.test(raw);
+}
+/* 재시도 전 대기 시간. 한도 초과는 길게 쉬고, 그 외 일시 오류는
+   짧게 쉬었다가 같은 단계를 다시 실행한다. attempt는 1부터 센다. */
+export function draftRetryDelayMs(error, attempt = 1) {
+  const raw = String(error?.message || error || "");
+  const quota = error?.code === "ai_quota" || error?.status === 429 || /429|quota|rate.?limit|resource.?exhausted|사용량 한도/i.test(raw);
+  const table = quota ? [15000, 30000, 60000] : [2000, 5000, 12000];
+  return table[Math.min(Math.max(attempt, 1), table.length) - 1];
+}
