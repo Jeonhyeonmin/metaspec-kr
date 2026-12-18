@@ -160,3 +160,23 @@ assert.ok(evidence.every((e) => !e.evidence_url.includes("steampowered")), "inve
 assert.ok(evidence.some((e) => e.evidence_url === "https://www.pcgamer.com/games/example"), "evidence variant canonicalized");
 assert.equal(article.status, "rejected", "gate rerun does not publish");
 console.log("quality gate source blocker regression ok");
+
+/* 4) 회귀(id=22): 미확인 주장이 소수(1/4)면 사실 점수 감점으로만
+   반영하고 needs_revision 차단으로 걸지 않는다. 과반이면 hold다. */
+claims.push({ id: 4, article_id: 19, claim_text: "미확인 주장", verification_status: "unverified" });
+res = await post({ articleId: 19 });
+assert.equal(res.status, 201);
+data = await res.json();
+const codes4 = data.result.blockers.map((b) => b.code);
+assert.ok(!codes4.includes("unverified_claims"), "minority unverified is not a blocker: " + codes4.join(","));
+assert.equal(data.result.breakdown.unverified_claims, 1, "unverified count kept in breakdown");
+claims.push(
+  { id: 5, article_id: 19, claim_text: "미확인 주장 2", verification_status: "unverified" },
+  { id: 6, article_id: 19, claim_text: "미확인 주장 3", verification_status: "unverified" },
+  { id: 7, article_id: 19, claim_text: "미확인 주장 4", verification_status: "unverified" },
+);
+res = await post({ articleId: 19 });
+data = await res.json();
+assert.ok(data.result.blockers.some((b) => b.code === "unverified_majority"), "majority unverified still holds");
+assert.equal(data.result.outcome, "hold");
+console.log("quality gate unverified minority regression ok");

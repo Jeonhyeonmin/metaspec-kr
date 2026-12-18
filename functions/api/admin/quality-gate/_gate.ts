@@ -52,7 +52,12 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   fact = breakdown.sources + breakdown.source_reliability + breakdown.claims;
   if (falseClaims) { fact -= 6; blockers.push({ code: "false_claim", severity: "block", message: "거짓으로 판정된 주장이 " + falseClaims + "건 있습니다." }); }
   if (disputed) { fact -= 3; blockers.push({ code: "disputed_claim", severity: "hold", message: "논쟁 중인 주장이 " + disputed + "건 있습니다." }); }
-  if (unverified > 0 && unverified / claims.length <= 0.5) blockers.push({ code: "unverified_claims", severity: "revise", message: "미확인 주장이 남아 있습니다." });
+  /* 미확인 주장이 소수면 사실 점수(claims 비율)로 이미 감점된다.
+     이를 revise 차단으로 또 걸면 30점 이상이어도 영원히
+     needs_revision이 되고, 본문을 고쳐도 주장 행은 그대로라
+     수정 버튼으로도 풀리지 않는다(id=22). 문서 기준대로
+     과반일 때만 hold로 막고, 소수는 breakdown에 남긴다. */
+  breakdown.unverified_claims = unverified;
   if (claims.length && unverified / claims.length > 0.5) blockers.push({ code: "unverified_majority", severity: "hold", message: "미확인 주장이 절반을 넘습니다." });
   fact = clamp(fact, 15);
 

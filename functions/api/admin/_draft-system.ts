@@ -286,7 +286,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (stage === "editing" || stage === "expand") {
     const proseNow = proseChars(state.draft?.body_markdown || "");
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
-    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `이전 편집본 산문이 ${proseNow}자로 최소 ${proseMin}자에 ${Math.max(0, proseMin - proseNow)}자 모자랐다. source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 산문 ${proseMin + 150}~${proseMin + 450}자로 맞춰라. 같은 문장 반복, 없는 사실·수치 생성, 표·캡션으로 분량 채우기는 금지한다. 차단 사유에 data_metrics·data_steam·data_poll이 있으면 data_features의 metrics 3~4개, poll 또는 reactions, 문맥에 맞는 데이터 기능을 재료·steam_data 값만으로 채워라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `품질 게이트를 통과하지 못했다. 아래 차단 사유를 전부 고쳐라. 이전 편집본 산문은 ${proseNow}자, 최소 ${proseMin}자다. 분량이 모자라면 source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 산문 ${proseMin + 150}~${proseMin + 450}자로 맞추고, 이미 충분하면 분량을 줄이지 마라. 같은 문장 반복, 없는 사실·수치·이미지·링크 생성, 표·캡션으로 분량 채우기는 금지한다. 차단 사유에 data_metrics·data_steam·data_poll이 있으면 data_features의 metrics 3~4개, poll 또는 reactions, 문맥에 맞는 데이터 기능을 재료·steam_data 값만으로 채워라. 제목 길이·이미지 alt·캡션·금지 표현·출처 표기 같은 형식 사유는 본문 안에서 직접 고쳐라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
     state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();
@@ -310,7 +310,14 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        단계 안에서 재작성을 욱여넣다 시간 초과로 포기하던 문제가 없다.
        최대 2회까지만 보강하고, 그래도 모자라면 차단 사유를 남긴 채
        검수 대기로 저장한다(통과한 척하지 않는다). */
-    const fixable = (gate?.blockers || []).some((b: any) => ["body_too_short", "empty_section", "no_claims", "data_metrics", "data_metrics_quality", "data_chart", "data_steam", "data_poll", "source_not_in_candidates", "fabricated_source", "source_link", "cross_source", "reader_question", "source_mismatch"].includes(b.code));
+    /* 차단 코드 목록에 없는 사유(제목 길이·이미지 수·금지 표현 등)나
+       차단 없이 점수만 30점 미만인 경우도 보강 단계를 타야 한다.
+       목록 방식으로 거르면 그 초안은 needs_revision으로 굳어 발행이
+       막힌다(id=22). 편집으로 못 고치는 사실 판정(거짓·논쟁·출처
+       없음·미확인 과반)만 제외하고, 최대 2회로 제한한다. */
+    const unfixable = new Set(["false_claim", "disputed_claim", "no_sources", "unverified_majority"]);
+    const fixable = gate?.outcome !== "publish_candidate"
+      && !(gate?.blockers || []).some((b: any) => unfixable.has(b.code));
     if (fixable && Number(state.round || 0) < 2) {
       state.round = Number(state.round || 0) + 1;
       state.stage = "expand";
