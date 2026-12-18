@@ -8,10 +8,10 @@ export const DRAFT_STAGE_DEADLINE_MS = 90000;
 export const DRAFT_STALE_MS = 150000;
 export const AGENT_TIME_BUDGETS = {
   research: { initialMs: 60000, rewriteMs: 0, maxOutputTokens: 2048 },
-  planning: { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 1536 },
-  writing: { initialMs: 45000, rewriteMs: 40000, maxOutputTokens: 6144 },
-  fact_check: { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 2048 },
-  editing: { initialMs: 45000, rewriteMs: 40000, maxOutputTokens: 6144 },
+  planning: { initialMs: 55000, rewriteMs: 0, maxOutputTokens: 1536 },
+  writing: { initialMs: 65000, rewriteMs: 20000, maxOutputTokens: 6144 },
+  fact_check: { initialMs: 55000, rewriteMs: 0, maxOutputTokens: 2048 },
+  editing: { initialMs: 65000, rewriteMs: 20000, maxOutputTokens: 6144 },
 };
 export const DRAFT_STAGE_LABELS = {
   material: "출처 재료 수집",

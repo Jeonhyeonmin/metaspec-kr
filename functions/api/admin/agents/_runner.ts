@@ -42,7 +42,7 @@ async function recordPromptVersion(db: any, def: any) {
    하루 할당량(약 20회)을 넘기면 Flash 계열로 폴백한다. 후보 번역·SNS 같은
    단순 작업은 GEMINI_MODEL(경량)에 남겨 Hydrogen 할당량을 초안에 아낀다.
    하루 1~2건이면 조사·기획·작성·사실 검증·편집 호출로도 할당량 안에 든다. */
-export const DRAFT_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+export const DRAFT_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
 export function draftModels(env: any): string[] {
   return [...new Set([env.GEMINI_DRAFT_MODEL || DRAFT_MODELS[0], ...DRAFT_MODELS])];
 }
@@ -84,8 +84,13 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
     for (let variant = 0; variant < 2; variant++) {
       const remaining = deadline - Date.now();
       if (remaining < 8000) break;
-      const reserve = variant === 0 ? (models.length - modelIndex - 1) * 10000 : 0;
-      const attemptMs = Math.max(8000, remaining - reserve);
+      /* 뒤 모델 몫을 남기되, 남은 시간의 38%만 예약한다. 예전처럼
+         모델 수 x 10초를 예약하면 45초 예산에서 모든 모델이 8초씩만
+         받아 작성·편집이 전부 시간 초과로 끝났다. 400 재시도(variant 1)도
+         폴백 몫을 남겨 단순 설정 실패가 전체 예산을 먹지 않게 한다. */
+      const modelsLeft = models.length - modelIndex - 1;
+      const reserve = modelsLeft > 0 ? Math.min(30000, Math.max(18000, remaining * 0.38)) : 0;
+      const attemptMs = Math.max(12000, remaining - reserve);
       const fullConfig = generationConfigFor(model, def, maxOutputTokens);
       const config = variant === 0 ? fullConfig : {
         responseMimeType: "application/json",
@@ -99,8 +104,7 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
           headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
           signal: AbortSignal.timeout(Math.min(attemptMs, remaining)),
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: def.systemPrompt + (variant ? "
-반드시 JSON 객체 하나만 반환하라." : "") }] },
+            systemInstruction: { parts: [{ text: def.systemPrompt + (variant ? "\n반드시 JSON 객체 하나만 반환하라." : "") }] },
             contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
             generationConfig: config,
           }),
@@ -119,6 +123,14 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
         const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "";
         try {
           const output = parseAiJson(text);
+          /* 작성·편집은 repairDraftBasics가 기본기를 채운 뒤 검증하므로
+             여기서 막지 않는다. 그 외 단계는 스키마를 어긴 출력을
+             전체 실패로 던지지 않고 다음 모델로 폴백한다. */
+          const schemaErrors = (def.name === "writing" || def.name === "editing") ? [] : validateAgainstSchema(output, def.outputSchema);
+          if (schemaErrors.length) {
+            lastError = Object.assign(new Error(`AI 출력 스키마 검증 실패: ${schemaErrors.join("; ")} [${model}]`), { status: 502, code: "ai_bad_output" });
+            break;
+          }
           return { output, model, usage: data?.usageMetadata || null };
         } catch {
           lastError = Object.assign(new Error(`AI 출력 형식이 올바르지 않습니다. 다시 시도하세요. [${model} finishReason=${finishReason || "unknown"} textLength=${text.length}]`), { status: 502, code: "ai_bad_output" });

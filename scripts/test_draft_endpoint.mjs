@@ -128,6 +128,8 @@ assert.match(runner, /filter\(\(part: any\) => !part\.thought\)/, "thought parts
 assert.match(runner, /parseAiJson/, "json extraction tolerates fences/prose");
 assert.match(runner, /response\.status === 400 && variant === 0/, "400 retries with simplified config");
 assert.match(runner, /models\.length - modelIndex - 1/, "fallback time reserved");
+assert.doesNotMatch(runner, /variant \? "\n/, "no literal newline inside string literal (syntax error broke deployment)");
+assert.match(runner, /remaining \* 0\.38/, "fallback reserve is proportional, not 10s per model");
 assert.match(runner, /HTTP \$\{response\.status\}/, "upstream status preserved");
 assert.match(candidatesApi, /원인: /, "admin error shows cause, not generic only");
 assert.match(draftSystem, /!state\.material/, "missing material recovers to material stage");
