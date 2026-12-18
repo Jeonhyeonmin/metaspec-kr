@@ -20,8 +20,11 @@ export function koreanDraftError(error: any): string {
   if (/GEMINI_API_KEY|ai_not_configured|설정되지/i.test(raw)) return "AI 키가 설정되지 않아 초안 생성에 실패했습니다. 환경변수를 확인한 뒤 다시 시도하세요.";
   if (/D1_|SQLITE|UNIQUE constraint|no such/i.test(raw)) return "데이터베이스 저장 중 오류가 발생해 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 다시 시도하세요.";
   if (/fetch failed|network|연결/i.test(raw)) return "외부 서비스 연결에 실패해 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 다시 시도하세요.";
-  if (/스키마|JSON/i.test(raw)) return "AI 출력 형식이 올바르지 않아 초안 생성에 실패했습니다. 후보 화면에서 다시 시도하세요.";
-  return "초안 생성 중 오류가 발생했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요.";
+  if (/스키마|JSON|출력 형식/i.test(raw)) return "AI 출력 형식이 올바르지 않아 초안 생성에 실패했습니다. 후보 화면에서 다시 시도하세요. 원인: " + raw.slice(0, 260);
+  if (/기사 작성 보류|editorial_hold/i.test(raw)) return raw + " 후보 화면에서 다른 후보를 고르거나 재료를 보강한 뒤 다시 시도하세요.";
+  if (/슬러그|초안 기사 생성/i.test(raw)) return "초안 기사 저장에 실패했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + raw.slice(0, 260);
+  if (/AI 서비스 오류|AI 호출|HTTP \d{3}/i.test(raw)) return "AI 서비스 오류로 초안 생성에 실패했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + raw.slice(0, 260);
+  return "초안 생성 중 오류가 발생했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + (raw.slice(0, 260) || "알 수 없음");
 }
 
 const STALE_ERROR = "초안 생성이 시간 초과로 중단됐습니다. '기사 초안 다시 만들기'를 누르면 마지막 완료 단계부터 이어서 생성합니다.";

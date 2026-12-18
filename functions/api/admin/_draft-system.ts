@@ -141,6 +141,15 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     state.stage = "research";
     return state;
   }
+  /* 저장된 상태에 재료·초안이 없으면(중간 저장 유실 등) 죽지 않고
+     해당 단계부터 다시 수집·작성한다. */
+  if (!state.material) { state.stage = "material"; return state; }
+  if ((stage === "fact_check" || stage === "editing" || stage === "expand") && !state.draft) {
+    const existing = state.articleId ? await db.prepare("SELECT * FROM articles WHERE id = ?").bind(state.articleId).first().catch(() => null) : null;
+    if (existing?.body_markdown) {
+      state.draft = { title: existing.title, subtitle: existing.subtitle, summary: existing.summary, body_markdown: existing.body_markdown, category: existing.category || candidate.category || "게임 소식", tags: (() => { try { return JSON.parse(existing.tags_json || "[]"); } catch { return []; } })() };
+    } else { state.stage = "writing"; return state; }
+  }
   const input = draftInput(candidate, state, stage);
   if (stage === "research") {
     const research = await runAgent(env, "research", { candidateId: candidate.id, input, actor });

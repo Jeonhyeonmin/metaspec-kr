@@ -120,3 +120,15 @@ const wrangler = readFileSync("wrangler.toml", "utf8");
 assert.match(wrangler, /GEMINI_DRAFT_MODEL = "gemini-4-hydrogen"/);
 assert.match(wrangler, /GEMINI_MODEL = "gemini-3.5-flash-lite"/, "light tasks keep lite model");
 console.log("draft model tests ok");
+
+/* GTA 6 회귀: 상류 오류 원문이 generic 문구로 사라지지 않고,
+   사고 파트·400 설정 비호환·첫 모델 시간 독점을 견딘다. */
+assert.match(runner, /includeThoughts: false/, "thought summaries off");
+assert.match(runner, /filter\(\(part: any\) => !part\.thought\)/, "thought parts excluded from JSON");
+assert.match(runner, /parseAiJson/, "json extraction tolerates fences/prose");
+assert.match(runner, /response\.status === 400 && variant === 0/, "400 retries with simplified config");
+assert.match(runner, /models\.length - modelIndex - 1/, "fallback time reserved");
+assert.match(runner, /HTTP \$\{response\.status\}/, "upstream status preserved");
+assert.match(candidatesApi, /원인: /, "admin error shows cause, not generic only");
+assert.match(draftSystem, /!state\.material/, "missing material recovers to material stage");
+console.log("draft error recovery tests ok");

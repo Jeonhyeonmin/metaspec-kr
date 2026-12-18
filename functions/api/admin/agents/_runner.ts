@@ -54,7 +54,7 @@ export function generationConfigFor(model: string, def: any, maxOutputTokens: nu
   const base: any = { responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens };
   if (/^gemini-(4|3\.[6-9])/.test(model)) {
     const deep = def.name === "writing" || def.name === "editing";
-    base.thinkingConfig = { thinkingLevel: deep ? "HIGH" : "MEDIUM" };
+    base.thinkingConfig = { thinkingLevel: deep ? "HIGH" : "MEDIUM", includeThoughts: false };
     if (model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep ? 16384 : 8192);
     return base;
   }
@@ -62,54 +62,81 @@ export function generationConfigFor(model: string, def: any, maxOutputTokens: nu
   return base;
 }
 
+export function parseAiJson(text: string) {
+  const cleaned = String(text || "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  try { return JSON.parse(cleaned); } catch {}
+  const start = cleaned.indexOf("{"); const end = cleaned.lastIndexOf("}");
+  if (start >= 0 && end > start) return JSON.parse(cleaned.slice(start, end + 1));
+  throw new Error("no json object");
+}
+
 async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number, maxOutputTokens = 4096) {
   const models = draftModels(env);
   let lastError: any = null;
-  /* 호출자(runAgent)가 정한 단계 예산 안에서만 모델 폴백을 돈다.
-     429에서 같은 모델을 다시 부르는 것도 할당량만 낭비하므로 바로
-     다음 모델로 넘어간다. JSON 파싱 실패(긴 출력 잘림 등)도 즉시
-     전체 실패로 던지지 않고 다음 모델로 폴백한다. */
+  /* 단계 예산 안에서 모델 폴백이 실제로 일어나게 한다. 예전에는 첫
+     모델(Hydrogen HIGH)이 예산 전체를 먹으면 폴백 없이 끝나고,
+     상류 오류 원문도 버려져 화면에는 generic 오류만 남았다.
+     모델마다 뒤 모델 몫 10초씩을 남기고, 400이면 스키마·temperature를
+     뺀 단순 설정으로 같은 모델을 한 번 더 시도한다. */
   const deadline = deadlineEpoch || Date.now() + 60000;
-  for (const model of models) {
-    const remaining = deadline - Date.now();
-    if (remaining < 8000) break;
-    let response: Response;
-    try {
-      response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        signal: AbortSignal.timeout(remaining),
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: def.systemPrompt }] },
-          contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
-          generationConfig: generationConfigFor(model, def, maxOutputTokens),
-        }),
-      });
-    } catch (error: any) {
-      lastError = Object.assign(new Error(/timeout|aborted/i.test(String(error?.message || error))
-        ? "AI 응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요."
-        : "AI 서비스 연결에 실패했습니다. 잠시 후 다시 시도하세요."), { status: 502, code: "ai_unavailable" });
-      continue;
-    }
-    const data: any = await response.json().catch(() => ({}));
-    if (response.ok) {
-      const text = data?.candidates?.[0]?.content?.parts?.map((part: any) => part.text || "").join("") || "";
+  for (let modelIndex = 0; modelIndex < models.length; modelIndex++) {
+    const model = models[modelIndex];
+    for (let variant = 0; variant < 2; variant++) {
+      const remaining = deadline - Date.now();
+      if (remaining < 8000) break;
+      const reserve = variant === 0 ? (models.length - modelIndex - 1) * 10000 : 0;
+      const attemptMs = Math.max(8000, remaining - reserve);
+      const fullConfig = generationConfigFor(model, def, maxOutputTokens);
+      const config = variant === 0 ? fullConfig : {
+        responseMimeType: "application/json",
+        maxOutputTokens: fullConfig.maxOutputTokens,
+        ...(fullConfig.thinkingConfig ? { thinkingConfig: fullConfig.thinkingConfig } : {}),
+      };
+      let response: Response;
       try {
-        const output = JSON.parse(text);
-        return { output, model, usage: data?.usageMetadata || null };
-      } catch {
-        lastError = Object.assign(new Error("AI 출력 형식이 올바르지 않습니다. 다시 시도하세요."), { status: 502, code: "ai_bad_output" });
-        continue;
+        response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          signal: AbortSignal.timeout(Math.min(attemptMs, remaining)),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: def.systemPrompt + (variant ? "
+반드시 JSON 객체 하나만 반환하라." : "") }] },
+            contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
+            generationConfig: config,
+          }),
+        });
+      } catch (error: any) {
+        const raw = String(error?.name || "") + " " + String(error?.message || error);
+        lastError = Object.assign(new Error((/timeout|timed out|aborted/i.test(raw)
+          ? "AI 응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요."
+          : "AI 서비스 연결에 실패했습니다. 잠시 후 다시 시도하세요.") + ` [${model}: ${raw.slice(0, 200)}]`), { status: 502, code: "ai_unavailable" });
+        break;
       }
+      const data: any = await response.json().catch(() => ({}));
+      if (response.ok) {
+        /* 사고 요약 파트(thought:true)가 섞이면 JSON 파싱이 깨진다. */
+        const text = data?.candidates?.[0]?.content?.parts?.filter((part: any) => !part.thought).map((part: any) => part.text || "").join("") || "";
+        const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "";
+        try {
+          const output = parseAiJson(text);
+          return { output, model, usage: data?.usageMetadata || null };
+        } catch {
+          lastError = Object.assign(new Error(`AI 출력 형식이 올바르지 않습니다. 다시 시도하세요. [${model} finishReason=${finishReason || "unknown"} textLength=${text.length}]`), { status: 502, code: "ai_bad_output" });
+          break;
+        }
+      }
+      const raw = String(data?.error?.message || data?.error?.status || "");
+      lastError = Object.assign(new Error(
+        (response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw)
+          ? "AI 사용량 한도를 초과했습니다. 잠시 후 다시 시도하세요."
+          : response.status === 404
+            ? "AI 모델을 찾을 수 없습니다. 모델 설정을 확인하세요."
+            : "AI 서비스 오류로 실패했습니다. 잠시 후 다시 시도하세요.") + ` [${model} HTTP ${response.status}: ${raw.slice(0, 240)}]`),
+        { status: response.status === 429 ? 429 : 502, code: response.status === 429 ? "ai_quota" : "ai_unavailable" });
+      /* 400은 스키마·설정 비호환일 수 있어 단순 설정으로 한 번 더. */
+      if (!(response.status === 400 && variant === 0 && deadline - Date.now() > 12000)) break;
     }
-    const raw = String(data?.error?.message || "");
-    lastError = Object.assign(new Error(
-      response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw)
-        ? "AI 사용량 한도를 초과했습니다. 잠시 후 다시 시도하세요."
-        : response.status === 404
-          ? "AI 모델을 찾을 수 없습니다. 모델 설정을 확인하세요."
-          : "AI 서비스 오류로 실패했습니다. 잠시 후 다시 시도하세요."),
-      { status: response.status === 429 ? 429 : 502, code: response.status === 429 ? "ai_quota" : "ai_unavailable" });
+    if (deadline - Date.now() < 8000) break;
   }
   throw lastError || new Error("AI 호출에 실패했습니다. 잠시 후 다시 시도하세요.");
 }
@@ -129,7 +156,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
       await ensureEditorialColumns(db);
       const baseSlug = englishSlug(output.slug_en);
       let inserted: any = null;
-      for (const slug of [baseSlug, baseSlug + "-update", baseSlug + "-analysis", baseSlug + "-report", baseSlug + "-briefing", baseSlug + "-overview", baseSlug + "-details"]) {
+      for (const slug of [baseSlug, baseSlug + "-update", baseSlug + "-analysis", baseSlug + "-report", baseSlug + "-briefing", baseSlug + "-overview", baseSlug + "-details", ...(opts.candidateId ? [baseSlug + "-" + opts.candidateId, baseSlug + "-update-" + opts.candidateId] : [])]) {
         try {
           inserted = await db.prepare("INSERT INTO articles (candidate_id, created_by_run_id, slug, title, subtitle, summary, body_markdown, category, tags_json, author_name, status, article_type, editorial_state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(opts.candidateId || null, runId, slug, output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), "ai-writing", "draft", output.article_type || inferArticleType(input), "EDITING").run();
           break;
@@ -138,7 +165,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
         }
       }
       if (!inserted) throw new Error("같은 슬러그의 기사가 있어 초안을 저장하지 못했습니다.");
-      effects.articleCreated = inserted.meta?.last_row_id;
+      effects.articleCreated = inserted.meta?.last_row_id || (await db.prepare("SELECT id FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(opts.candidateId || null).first().catch(() => null))?.id;
       /* 작성만 끝난 상태는 완료가 아니다. 후보를 drafted로 바꾸면
          사실 검증·편집 전에 끊겨도 복구 경로가 완성으로 오인해
          짧은 본문·빈 주장 목록인 채로 끝난다. drafted 전환은
