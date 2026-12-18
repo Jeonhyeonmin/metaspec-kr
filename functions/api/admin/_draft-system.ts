@@ -14,6 +14,7 @@ import { slugify } from "./_lib";
 import { editorialDecision } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveArticleMetadata } from "./_data-features.js";
+import { deterministicRepair } from "./_deterministic-repair";
 
 async function fetchPage(url: string) {
   try {
@@ -295,7 +296,21 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     const toppedUp = await ensureFactCheckClaims(db, state.articleId, { ...input, draft: state.draft, research: state.research });
     state.factCheck = { ...state.factCheck, claimsTotal: toppedUp.after, claimsSupplemented: Number(state.factCheck?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(state.factCheck?.evidenceInserted || 0) + toppedUp.evidenceInserted };
     await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls);
-    const gate = await runQualityGate(db, state.articleId, actor);
+    let gate = await runQualityGate(db, state.articleId, actor);
+    /* 초안 완료 판정은 품질 게이트 통과와 같아야 한다. 결정적으로
+       풀 수 있는 차단(지표·출처·차트·기본기)은 AI 보강으로 토큰을
+       쓰기 전에 같은 수리 경로로 풀고 게이트를 다시 평가한다. */
+    const unfixableEarly = new Set(["false_claim", "disputed_claim", "no_sources", "unverified_majority"]);
+    if (gate?.outcome !== "publish_candidate" && !(gate?.blockers || []).some((b: any) => unfixableEarly.has(b.code))) {
+      const repair = await deterministicRepair(db, state.articleId).catch(() => null);
+      if (repair?.changed) {
+        const repairedArticle = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(state.articleId).first().catch(() => null);
+        if (repairedArticle?.body_markdown) {
+          state.draft = { ...state.draft, title: repairedArticle.title, subtitle: repairedArticle.subtitle, summary: repairedArticle.summary, body_markdown: repairedArticle.body_markdown, category: repairedArticle.category, tags: (() => { try { return JSON.parse(repairedArticle.tags_json || "[]"); } catch { return state.draft.tags; } })() };
+        }
+        gate = await runQualityGate(db, state.articleId, actor) || gate;
+      }
+    }
     state.gate = gate;
     /* 게이트 결과와 무관하게 초안은 완성된 것으로 저장한다. 예전에는
        게이트 미통과 시 사실 검증과 편집을 한 번 더 돌려 할당량과

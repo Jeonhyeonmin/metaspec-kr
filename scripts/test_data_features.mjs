@@ -95,10 +95,14 @@ const saleDerived = deriveDataFeatures({ draft: { body_markdown: [
 ].join("\n") } });
 assert.ok(saleDerived.metrics.some((m) => m.label === "최고 할인율" && m.value === "90%"), "table metrics derived: " + JSON.stringify(saleDerived.metrics));
 assert.ok(saleDerived.poll && saleDerived.reactions?.length === 3, "poll and reactions both derived");
+/* 일반 지표는 저장 입구에서 버려져 품질 차단이 아니라 지표 부족으로
+   잡히고, 수리가 본문 판단 지표로 채워야 한다. */
 assert.ok(dataFeatureBlockers({ metrics: [{ label: "연도", value: "2026년" }, { label: "연도", value: "2027년" }, { label: "기간", value: "4일" }], poll: saleDerived.poll, reactions: saleDerived.reactions })
-  .some((b) => b.code === "data_metrics_quality"), "generic metrics blocked");
-assert.ok(dataFeatureBlockers(saleDerived, { body_markdown: "| A | $40 | $4 |\n| B | $25 | $7 |" })
-  .some((b) => b.code === "data_chart"), "table without chart blocked");
+  .some((b) => b.code === "data_metrics"), "generic metrics dropped at sanitize");
+assert.ok(dataFeatureBlockers(saleDerived, { body_markdown: "| 항목 | 긍정률 |\n| --- | --- |\n| 전체 | 91% |\n| 최근 | 88% |" })
+  .some((b) => b.code === "data_chart"), "chartable table without chart blocked");
+assert.ok(!dataFeatureBlockers(saleDerived, { body_markdown: "| 항목 | 수치 |\n| --- | --- |\n| 판매량 | 1억 대 |\n| 이용자 | 2,300만 명 |" })
+  .some((b) => b.code === "data_chart"), "mixed-unit table is not chart-blocked");
 console.log("test_data_features sale regression ok");
 
 /* id=22 회귀: 연도·기간 나열 본문에서도 판단 지표가 나오고,
@@ -123,7 +127,7 @@ const storedGeneric = {
   ],
   poll: sonyDerived.poll, reactions: sonyDerived.reactions,
 };
-assert.ok(dataFeatureBlockers(storedGeneric).some((b) => b.code === "data_metrics_quality"), "저장된 일반 지표는 차단됨");
+assert.ok(dataFeatureBlockers(storedGeneric).some((b) => b.code === "data_metrics"), "저장된 일반 지표는 버려져 지표 부족으로 잡힘");
 const repairedMeta = mergeDataFeatures(storedGeneric, sonyDerived);
 assert.ok(!repairedMeta.metrics.some((m) => /^(연도|기간|확인된 수치)$/.test(m.label)), "병합 후 일반 지표 제거: " + JSON.stringify(repairedMeta.metrics));
 assert.ok(!dataFeatureBlockers(repairedMeta).some((b) => b.code === "data_metrics_quality"), "교체 후 품질 차단 해소: " + JSON.stringify(repairedMeta.metrics));

@@ -310,6 +310,62 @@ export function repairPriceTables(body) {
   }
   return out;
 }
+
+/* 수치 표 차트 보장: 가격 표가 아니어도 같은 단위 수치가 2행 이상이면
+   표 수치 그대로 chart 블록을 만든다. 표만 있고 차트가 없어 게이트
+   data_chart에 막히는 자기 모순을 수리 단계에서 없앤다. 단위가 섞인
+   표는 같은 축에 그릴 수 없으므로 차트로 만들지 않는다. */
+export function numericChartRows(body) {
+  const lines = String(body || "").split("\n");
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (!lines[i].trim().startsWith("|") || !/^\|?[\s:|-]+\|/.test(lines[i + 1].trim())) continue;
+    const headers = lines[i].split("|").map((c) => c.trim()).filter(Boolean);
+    if (headers.some((h) => /정가|할인가/.test(h))) continue;
+    const rows = [];
+    let lastRow = i + 1;
+    for (let j = i + 2; j < lines.length && lines[j].trim().startsWith("|"); j++) {
+      lastRow = j;
+      const cells = lines[j].split("|").map((c) => c.trim()).filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === ""));
+      if (cells.length < 2 || !cells[0]) continue;
+      const m = String(cells[1]).replace(/,/g, "").match(/(-?\d+(?:\.\d+)?)\s*(억\s*대|만\s*대|억\s*명|만\s*명|%|달러|원|fps|GB|TB|시간|개|건|명|대|위|점)?/i);
+      if (!m) continue;
+      rows.push({ label: cells[0].slice(0, 40), value: Number(m[1]), unit: (m[2] || "").replace(/\s+/g, " ").trim() });
+    }
+    if (rows.length < 2) continue;
+    const units = [...new Set(rows.map((r) => r.unit))];
+    if (units.length !== 1) return { rows, unit: null, lastRow, chartable: false };
+    return { rows, unit: units[0], lastRow, chartable: true };
+  }
+  return null;
+}
+export function ensureChartBlock(body) {
+  const out = String(body || "");
+  if (/```chart/.test(out)) return out;
+  const price = priceTableRows(out);
+  if (price && price.rows.length >= 2) {
+    const sorted = [...price.rows].sort((a, b) => b.rate - a.rate);
+    const chart = {
+      type: "bar", title: "게임별 할인율 비교", unit: "%",
+      items: sorted.map((r, idx) => ({ label: r.name, value: r.rate, ...(idx === 0 ? { highlight: true } : {}) })),
+      source: "표의 정가와 할인가로 계산한 할인율",
+    };
+    const lines = out.split("\n");
+    lines.splice(price.rows[price.rows.length - 1].lineIndex + 1, 0, "", "```chart", JSON.stringify(chart), "```");
+    return lines.join("\n");
+  }
+  const found = numericChartRows(out);
+  if (!found?.chartable) return out;
+  const sorted = [...found.rows].sort((a, b) => b.value - a.value);
+  const chart = {
+    type: "bar", title: "표 수치 비교", ...(found.unit ? { unit: found.unit } : {}),
+    items: sorted.map((r, idx) => ({ label: r.label, value: r.value, ...(idx === 0 ? { highlight: true } : {}) })),
+    source: "본문 표의 수치 그대로 표시",
+  };
+  const lines = out.split("\n");
+  lines.splice(found.lastRow + 1, 0, "", "```chart", JSON.stringify(chart), "```");
+  return lines.join("\n");
+}
+
 /* 출처 목록 중복 제거: 같은 매체명이 링크 있는 항목과 없는 항목으로
    두 번 나오면 링크 있는 쪽만 남긴다. */
 export function dedupeSourceList(body) {
@@ -447,7 +503,7 @@ export function repairDraftBasics(output, ctx = {}) {
     }
     body = parts.join("");
   }
-  body = repairPriceTables(body);
+  body = ensureChartBlock(repairPriceTables(body));
   /* 캡션·출처 없는 기존 이미지 보정 */
   body = body.replace(/(!\[[^\]]*\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, url) => `${m}\n*${title} 관련 이미지. 이미지 출처: ${hostOf(url)}*`);
   /* 원본 출처 링크 기본기: 링크만이 아니라 매체명까지 출처 목록에

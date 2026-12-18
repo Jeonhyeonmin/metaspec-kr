@@ -1,6 +1,7 @@
 /* Approved Article Publishing Pipeline (stage 6). Only approved + quality-gate-passed articles. */
 import { slugify } from "../_lib";
-import { articleContentHash, assertPublishable } from "../quality-gate/_gate";
+import { articleContentHash, assertPublishable, runQualityGate } from "../quality-gate/_gate";
+import { deterministicRepair } from "../_deterministic-repair";
 import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js";
 
 export const PUBLISH_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
@@ -67,11 +68,20 @@ function githubHeaders(env: any) {
 
 export async function publishArticle(env: any, db: any, articleId: number, actor: string, dryRun = false) {
   await ensurePublishTable(db);
-  const article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first();
+  let article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first();
   if (!article) throw Object.assign(new Error("기사를 찾을 수 없습니다."), { status: 404, code: "not_found" });
   const reviewsRows = await db.prepare("SELECT * FROM editorial_reviews WHERE article_id = ? ORDER BY id DESC").bind(articleId).all();
   const approval = verifyApproval(article, reviewsRows.results || []);
   if (!approval.ok) throw Object.assign(new Error(approval.reason), { status: 409, code: "not_approved" });
+  /* 발행 시점에도 결정적 수리 후 게이트를 다시 평가한다.
+     승인 뒤 남은 기본기 차단(지표·출처·차트 등)은 수동 수정 없이
+     시스템이 풀고, 사실 판정처럼 못 푸는 사유만 발행 오류로 남긴다.
+     dryRun은 DB를 바꾸지 않는다. */
+  if (!dryRun) {
+    await deterministicRepair(db, articleId).catch(() => null);
+    await runQualityGate(db, articleId, actor).catch(() => null);
+    article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first() || article;
+  }
   const gate = await assertPublishable(db, article);
   if (!gate.ok) throw Object.assign(new Error(gate.reason), { status: 409, code: "quality_gate_blocked" });
   const slug = slugify(article.slug || article.title);

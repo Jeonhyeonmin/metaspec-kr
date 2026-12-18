@@ -6,6 +6,7 @@
    이제 재료 단계의 결정적 수집(스팀·원문 수치)과 AI의 문맥 선택
    (data_features)을 articles.metadata_json에 모아 발행 때 그대로
    frontmatter로 내보낸다. 확인되지 않은 값은 만들지 않는다. */
+import { numericChartRows, priceTableRows } from "./_draft-repair.js";
 
 const STR_FIELDS = ["game", "engine", "developer", "publisher", "koreanSupport", "drm", "steamDeck", "gamepad", "subscription", "releaseDate", "specScore", "steamDeckStatus", "steamDeckNote", "refundWindowStatus", "maintenanceEnd", "leaker_name", "rumorSource", "claim_summary"];
 const NUM_FIELDS = { appId: [1, 1e9], steamAppId: [1, 1e9], priceKrw: [0, 1e8], avgPlaytimeHours: [0, 1e5], criticScore: [0, 100], steamPositiveRate: [0, 100], credibility_score: [0, 100], rumor_score: [0, 100] };
@@ -25,15 +26,25 @@ const cleanNum = (v, [min, max]) => {
 };
 const cleanRate = (v) => cleanNum(v, [0, 100]);
 
+/* 지표 품질 불변식은 저장 입구에서 강제한다. 수리·AI·기존 저장값이
+   어떤 경로로 들어와도 맨 연도·기간 같은 일반 지표가 게이트까지
+   살아남아 다시 차단되는 일이 없게 한다. 구체 라벨을 일반 라벨보다
+   먼저 둬 같은 값이면 구체 라벨이 남는다. */
 function cleanMetrics(raw) {
   if (!Array.isArray(raw)) return null;
-  const out = [];
+  const rows = [];
   for (const m of raw) {
     const label = cleanStr(m?.label, 40);
     const value = cleanStr(m?.value, 60);
-    if (!label || !value) continue;
-    if (out.some((x) => x.label === label || x.value === value)) continue;
-    out.push({ label, value });
+    if (!label || !value || isGenericMetric({ label, value })) continue;
+    rows.push({ label, value });
+  }
+  rows.sort((a, b) => Number(/^(가격|비율|인원|수량|용량|프레임)$/.test(a.label)) - Number(/^(가격|비율|인원|수량|용량|프레임)$/.test(b.label)));
+  const out = [];
+  const coreValue = (v) => v.replace(/\s*(이상|이하)$/, "");
+  for (const row of rows) {
+    if (out.some((x) => x.label === row.label || coreValue(x.value) === coreValue(row.value))) continue;
+    out.push(row);
     if (out.length >= 4) break;
   }
   return out.length ? out : null;
@@ -222,12 +233,12 @@ export function extractContextMetrics(text, limit = 4) {
     /* PS5 누적 판매량처럼 대상이 문맥에 있으면 라벨에 붙인다.
        수치와 가장 가까운 플랫폼 표기를 고른다. */
     if (/^(누적 판매량|판매량|활성 이용자|예상 가격)$/.test(label)) {
-      const platforms = [...context.matchAll(/(PS Plus|PS5|PS6|PlayStation 5|PlayStation 6|스위치 2|스팀)/g)];
-      if (platforms.length) {
-        const at = match.index - start;
-        const nearest = platforms.sort((a, b) => Math.abs(a.index - at) - Math.abs(b.index - at))[0][1];
-        label = nearest + " " + label;
-      }
+      const at = match.index - start;
+      /* 수치 뒤에 나오는 다음 항목의 플랫폼(예: PS5 판매량 뒤 PS Plus
+         이용자)을 붙이지 않는다. 수치 앞에 있는 표기만 대상으로 본다. */
+      const platforms = [...context.matchAll(/(PS Plus|PS5|PS6|PlayStation 5|PlayStation 6|스위치 2|스팀)/g)]
+        .filter((m) => m.index < at);
+      if (platforms.length) label = platforms[platforms.length - 1][1] + " " + label;
     }
     candidates.push({ label, value, score, order: candidates.length });
   }
@@ -317,7 +328,10 @@ export function dataFeatureBlockers(metadata, article = null) {
     blockers.push({ code: "data_metrics_quality", severity: "revise", message: "핵심 지표 라벨이 중복되거나 연도·기간 같은 일반 수치 나열입니다. 비교 대상·할인율·긍정률처럼 판단에 쓰는 지표로 바꾸세요." });
   }
   const body = String(article?.body_markdown || "");
-  if (body && /^\|.*\d/m.test(body) && !/```chart/.test(body)) {
+  /* 차트 차단은 수리가 실제로 차트로 만들 수 있는 표에만 건다.
+     단위가 섞인 표까지 막으면 수리로 풀 수 없는 차단이 된다. */
+  const chartable = numericChartRows(body)?.chartable || (priceTableRows(body)?.rows.length || 0) >= 2;
+  if (body && chartable && !/```chart/.test(body)) {
     blockers.push({ code: "data_chart", severity: "revise", message: "수치 표가 있는데 차트 데이터 기능이 없습니다. 표 수치로 chart 블록을 넣으세요." });
   }
   return blockers;

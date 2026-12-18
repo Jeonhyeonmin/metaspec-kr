@@ -183,7 +183,12 @@ export async function assertPublishable(db: any, article: any): Promise<{ ok: bo
   await ensureQualityGateTable(db);
   const latest = await db.prepare("SELECT * FROM quality_gate_results WHERE article_id = ? ORDER BY id DESC LIMIT 1").bind(article.id).first();
   if (!latest) return { ok: false, reason: "품질 게이트가 실행되지 않았습니다. Review 화면에서 먼저 실행하세요." };
-  if (latest.outcome !== "publish_candidate") return { ok: false, reason: "품질 게이트 결과 " + latest.outcome + " (" + latest.total_score + "/35)로는 발행할 수 없습니다.", latest };
+  if (latest.outcome !== "publish_candidate") {
+    let blockers: any[] = [];
+    try { blockers = JSON.parse(latest.blockers_json || "[]"); } catch { blockers = []; }
+    const detail = blockers.slice(0, 3).map((b: any) => b.message).filter(Boolean).join(" ");
+    return { ok: false, reason: "품질 게이트 결과 " + latest.outcome + " (" + latest.total_score + "/35)로는 발행할 수 없습니다." + (detail ? " 차단 사유: " + detail : ""), latest };
+  }
   const currentHash = await articleContentHash(article);
   if (currentHash !== latest.content_hash) return { ok: false, reason: "품질 게이트 이후 기사가 수정되었습니다. 게이트를 다시 실행하세요.", latest };
   return { ok: true, latest };
