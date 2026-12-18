@@ -102,7 +102,9 @@ export async function deterministicRepair(db: any, articleId: number) {
      질문 투표를 기존 메타데이터에 얹는다(없는 수치는 만들지 않음). */
   const beforeMeta = parseArticleMetadata(article);
   const derived = deriveDataFeatures({ draft: repaired });
-  const savedMeta = await saveArticleMetadata(db, articleId, derived).catch(() => null);
+  /* 저장 실패를 조용히 삼키면 투표·반응이 안 채워진 채 차단
+     사유만 남아 이유를 알 수 없다. 실패는 그대로 드러낸다. */
+  const savedMeta = await saveArticleMetadata(db, articleId, derived);
   const dataChanged = Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta);
   return { changed: changed || dataChanged || sourcesRegistered > 0 || evidencePruned > 0 || evidenceCanonicalized > 0, sourcesRegistered, evidencePruned, evidenceCanonicalized, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
 }

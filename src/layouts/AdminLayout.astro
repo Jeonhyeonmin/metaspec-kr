@@ -66,7 +66,20 @@ window.MSAdmin = (() => {
       try {
         const res = await fetch(path, { method, headers, body: options.body ? JSON.stringify(options.body) : undefined, credentials: "same-origin", signal: controller.signal });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { const err = new Error(data.detail || data.error || ("요청 실패 " + res.status)); err.status = res.status; err.data = data; throw err; }
+        if (!res.ok) {
+          /* 세션 만료(401)를 토스트 한 줄로 숨기지 않는다. 로그인
+             창을 바로 띄워야 수정 요청이 왜 안 됐는지 알 수 있다.
+             로그인하면 같은 화면이 새로고침돼 다시 누를 수 있다. */
+          if (res.status === 401) {
+            document.getElementById("login-wrap").classList.remove("hidden");
+            if (user) {
+              const errorEl = document.getElementById("login-error");
+              errorEl.textContent = "세션이 만료됐습니다. 다시 로그인하면 이 화면에서 이어서 작업할 수 있습니다.";
+              errorEl.classList.remove("hidden");
+            }
+          }
+          const err = new Error(data.detail || data.error || ("요청 실패 " + res.status)); err.status = res.status; err.data = data; throw err;
+        }
         return data;
       } catch (err) {
         lastErr = err && err.name === "AbortError"
@@ -106,6 +119,14 @@ window.MSAdmin = (() => {
     }
   })();
   ready.catch(() => {});
+  /* 열어 둔 화면도 만료되지 않게 주기적으로 세션을 연장한다.
+     서버가 슬라이딩 갱신으로 만료를 다시 8시간 뒤로 민다. */
+  const refreshSession = async () => {
+    if (!user) return;
+    try { const data = await api("/api/admin/session"); csrfToken = data.csrfToken; } catch (e) {}
+  };
+  setInterval(refreshSession, 30 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshSession(); });
   document.getElementById("login-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const errorEl = document.getElementById("login-error");

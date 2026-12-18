@@ -58,6 +58,17 @@ export async function createSession(env: AdminEnv, sub: string, role: AdminRole)
   const token = payload + "." + (await hmac(secretOf(env), payload));
   return { token, csrfToken: await csrfFor(env, session), session };
 }
+/* 슬라이딩 갱신: 관리자 페이지를 열거나 열어 둔 채 주기적으로
+   확인할 때 만료를 다시 8시간 뒤로 민다. jti를 유지하므로 CSRF
+   토큰이 바뀌지 않아 진행 중인 화면이 깨지지 않는다. 예전에는
+   로그인 시점부터 8시간 고정이라 밤에 로그인하고 아침에 수정
+   요청을 누르면 인증에서 막혀 차단 사유가 그대로 남았다. */
+export async function refreshSession(env: AdminEnv, current: Session) {
+  const session: Session = { ...current, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS };
+  const payload = b64url(encoder.encode(JSON.stringify(session)));
+  const token = payload + "." + (await hmac(secretOf(env), payload));
+  return { token, csrfToken: await csrfFor(env, session), session };
+}
 export function sessionCookie(token: string): string {
   return SESSION_COOKIE + "=" + token + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" + SESSION_TTL_SECONDS;
 }

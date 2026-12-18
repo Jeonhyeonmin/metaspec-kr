@@ -99,7 +99,7 @@ async function deterministicRepair(db: any, articleId: number) {
   if (article.status === "approved") {
     const beforeMeta = parseArticleMetadata(article);
     const derived = deriveDataFeatures({ draft: article });
-    const savedMeta = await saveArticleMetadata(db, articleId, derived).catch(() => null);
+    const savedMeta = await saveArticleMetadata(db, articleId, derived);
     return { changed: Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta), metadataOnly: true, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
   }
   if (!REVISABLE_STATUSES.includes(article.status)) return { changed: false, skipped: article.status };
@@ -163,7 +163,7 @@ async function deterministicRepair(db: any, articleId: number) {
      질문 투표를 기존 메타데이터에 얹는다(없는 수치는 만들지 않음). */
   const beforeMeta = parseArticleMetadata(article);
   const derived = deriveDataFeatures({ draft: repaired });
-  const savedMeta = await saveArticleMetadata(db, articleId, derived).catch(() => null);
+  const savedMeta = await saveArticleMetadata(db, articleId, derived);
   const dataChanged = Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta);
   return { changed: changed || dataChanged || sourcesRegistered > 0 || evidencePruned > 0 || evidenceCanonicalized > 0, sourcesRegistered, evidencePruned, evidenceCanonicalized, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
 }

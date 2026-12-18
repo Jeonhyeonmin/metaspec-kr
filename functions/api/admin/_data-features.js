@@ -379,7 +379,9 @@ export async function ensureArticleMetadataColumn(db) {
 export async function saveArticleMetadata(db, articleId, features) {
   if (!db || !articleId) return null;
   await ensureArticleMetadataColumn(db);
-  const row = await db.prepare("SELECT metadata_json FROM articles WHERE id = ?").bind(articleId).first().catch(() => null);
+  /* 조회 실패를 빈 메타데이터로 취급하면 기존 데이터 기능을
+     덮어쓴다. 실패는 호출자에게 그대로 알린다. */
+  const row = await db.prepare("SELECT metadata_json FROM articles WHERE id = ?").bind(articleId).first();
   const merged = mergeDataFeatures(parseArticleMetadata(row || {}), features);
   await db.prepare("UPDATE articles SET metadata_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
     .bind(JSON.stringify(merged), articleId).run();

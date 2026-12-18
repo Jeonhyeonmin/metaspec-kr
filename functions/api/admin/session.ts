@@ -1,4 +1,4 @@
-import { authorize, clearSessionCookie, createSession, csrfFor, fail, isResponse, json, readJson, serverError, sessionCookie, timingSafeEqual } from "./_lib";
+import { authorize, clearSessionCookie, createSession, fail, isResponse, json, readJson, refreshSession, serverError, sessionCookie, timingSafeEqual } from "./_lib";
 import type { AdminRole } from "./_lib";
 
 function emailList(value: unknown): string[] {
@@ -14,13 +14,15 @@ export async function onRequestGet(context: any) {
   try {
     const session = await authorize(context);
     if (isResponse(session)) return session;
+    /* 페이지 로드·주기 확인 때마다 만료를 연장한다(슬라이딩 갱신). */
+    const refreshed = await refreshSession(context.env, session);
     return json({
       ok: true,
       user: { email: session.sub, role: session.role },
-      csrfToken: await csrfFor(context.env, session),
+      csrfToken: refreshed.csrfToken,
       editorialDbBound: Boolean(context.env.EDITORIAL_DB),
       aiConfigured: Boolean(context.env.GEMINI_API_KEY),
-    });
+    }, 200, { "set-cookie": sessionCookie(refreshed.token) });
   } catch (error) { return serverError(error); }
 }
 
