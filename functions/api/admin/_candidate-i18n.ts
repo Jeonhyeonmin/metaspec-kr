@@ -45,6 +45,32 @@ export function crossSourcesFor(candidate: any, pool: any[]): any[] {
   return out;
 }
 
+
+/* 수집 시점에 후보에 저장된 교차 출처(cross_sources_json)와, 이미
+   쌓인 후보 풀에서 찾은 교차 출처를 합친다. 수집 풀의 다른 매체
+   기사는 후보로 등록되지 않으므로 저장분이 없으면 초안이 단일
+   매체 재료만 받는다. */
+export function storedCrossSources(candidate: any): any[] {
+  try {
+    const parsed = JSON.parse(candidate?.cross_sources_json || "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((c: any) => c && /^https?:\/\//.test(c.url || ""))
+      .map((c: any) => ({ id: null, title: c.title, title_ko: null, url: c.url, source_name: c.source_name || null, summary: c.summary || "" }));
+  } catch { return []; }
+}
+
+export function mergedCrossSources(candidate: any, pool: any[]): any[] {
+  const out: any[] = [];
+  const seen = new Set<string>();
+  for (const item of [...storedCrossSources(candidate), ...crossSourcesFor(candidate, pool)]) {
+    const key = String(item.url || item.source_name || item.title || "");
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
 /* 단일 출처 번역 후보는 낮게, 교차 출처가 붙을수록 높게. */
 export function effectivePriority(candidate: any, crossCount: number): number {
   const base = Number(candidate.priority || 50);
@@ -149,7 +175,11 @@ async function translateBatch(db: any, env: any, targets: any[], strict = false)
     if (!row || !item.title_ko || !hasHangul(item.title_ko)) continue;
     row.title_ko = String(item.title_ko).slice(0, 300);
     row.summary_ko = item.summary_ko ? String(item.summary_ko).slice(0, 1000) : row.summary_ko;
-    row.analysis_angle = item.analysis_angle ? String(item.analysis_angle).slice(0, 1200) : row.analysis_angle;
+    /* 수집 시점에 붙은 독립 분석 각도는 번역 각도로 덮지 않고 앞에 남긴다. */
+    const presetAngle = String(row.analysis_angle || "").startsWith("메타스펙 독립 분석") ? String(row.analysis_angle) : "";
+    row.analysis_angle = item.analysis_angle
+      ? (presetAngle ? presetAngle + " / " + String(item.analysis_angle) : String(item.analysis_angle)).slice(0, 1200)
+      : row.analysis_angle;
     await db.prepare("UPDATE article_candidates SET title_ko = ?, summary_ko = ?, analysis_angle = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(row.title_ko, row.summary_ko || null, row.analysis_angle || null, row.id).run();
     translated += 1;

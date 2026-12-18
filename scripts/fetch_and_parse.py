@@ -55,10 +55,30 @@ STEAM_DETAILS_API = (
     "https://store.steampowered.com/api/appdetails"
     "?appids={appid}&cc=kr&l=korean"
 )
+# 후보 수집 출처는 한 매체에 기대지 않는다. 해외 웹진·공식 블로그·
+# 국내 매체를 함께 모아 교차 확인과 메타스펙 독립 분석 재료를 만든다.
+# functions/api/admin/operations/_ops.ts의 DEFAULT_FEED_SOURCES와 맞춘다.
 EXTERNAL_RSS_FEEDS = (
+    ("Eurogamer", "https://www.eurogamer.net/feed"),
+    ("IGN", "https://feeds.ign.com/ign/all"),
+    ("Polygon", "https://www.polygon.com/rss/index.xml"),
+    ("GameSpot", "https://www.gamespot.com/feeds/mashup/"),
     ("PC Gamer", "https://www.pcgamer.com/rss/"),
     ("Rock Paper Shotgun", "https://www.rockpapershotgun.com/feed"),
+    ("VG247", "https://www.vg247.com/feed"),
+    ("GamesRadar+", "https://www.gamesradar.com/rss/"),
+    ("Kotaku", "https://kotaku.com/rss"),
+    ("GamesIndustry.biz", "https://www.gamesindustry.biz/feed"),
     ("Gematsu", "https://www.gematsu.com/feed"),
+    ("Siliconera", "https://www.siliconera.com/feed/"),
+    ("Automaton", "https://automaton-media.com/en/feed/"),
+    ("Nintendo Life", "https://www.nintendolife.com/feeds/latest"),
+    ("Push Square", "https://www.pushsquare.com/feeds/latest"),
+    ("Pure Xbox", "https://www.purexbox.com/feeds/latest"),
+    ("PlayStation Blog", "https://blog.playstation.com/feed/"),
+    ("Xbox Wire", "https://news.xbox.com/en-us/feed/"),
+    ("인벤", "https://webzine.inven.co.kr/news/rss.php"),
+    ("디스이즈게임", "https://www.thisisgame.com/main/RSS.php"),
 )
 MAX_NEWS_PER_RUN = 3
 MAX_REVIEWS_PER_RUN = 2
@@ -1112,7 +1132,17 @@ def repair_article(
     cited_hosts = {urllib.parse.urlparse(url).netloc for url in cited}
     allowed_hosts = {urllib.parse.urlparse(url).netloc for url in source_urls}
     media_labels = {"eurogamer": "유로게이머 Eurogamer", "bloomberg": "블룸버그 Bloomberg",
-                    "reuters": "로이터 Reuters", "ign.com": "IGN", "polygon": "폴리곤 Polygon"}
+                    "reuters": "로이터 Reuters", "ign.com": "IGN", "polygon": "폴리곤 Polygon",
+                    "gamespot": "게임스팟 GameSpot", "pcgamer": "PC 게이머 PC Gamer",
+                    "kotaku": "코타쿠 Kotaku", "vg247": "VG247",
+                    "gamesradar": "게임스레이더 GamesRadar+",
+                    "rockpapershotgun": "록 페이퍼 샷건 Rock Paper Shotgun",
+                    "gematsu": "게마츠 Gematsu", "siliconera": "실리코네라 Siliconera",
+                    "automaton": "오토마톤 Automaton", "nintendolife": "닌텐도 라이프 Nintendo Life",
+                    "pushsquare": "푸시 스퀘어 Push Square", "purexbox": "퓨어 엑스박스 Pure Xbox",
+                    "blog.playstation": "PlayStation Blog 공식", "news.xbox": "Xbox Wire 공식",
+                    "gamesindustry": "게임스인더스트리 GamesIndustry.biz",
+                    "inven": "인벤", "thisisgame": "디스이즈게임"}
     def _source_label(url: str) -> str:
         host = urllib.parse.urlparse(url).netloc.lower()
         return next((label for key, label in media_labels.items() if key in host), host)

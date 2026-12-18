@@ -85,6 +85,57 @@ export function estimateCostUsd(env: any, usage: any): { promptTokens: number; c
   return { promptTokens, completionTokens, totalTokens, estimatedCostUsd, rateNote: inputRate || outputRate ? "env rates per 1M tokens" : "rates not configured; tokens only" };
 }
 
+
+/* 기본 수집 출처. 예전에는 운영 DB에 손으로 넣은 유로게이머 한 곳에
+   사실상 의존해 후보가 단일 매체 번역으로 기울었다. 수집 때마다
+   없는 출처만 채워 넣으므로(idempotent) 운영자가 끈 출처는 되살리지
+   않는다. 공식 블로그(PlayStation·Xbox·Steam)는 1차 출처라 신뢰도를
+   높게 둬, 같은 이슈면 2차 보도보다 공식 발표가 후보의 기준이 된다. */
+export const DEFAULT_FEED_SOURCES = [
+  { name: "Eurogamer", domain: "eurogamer.net", feedUrl: "https://www.eurogamer.net/feed", reliability: 0.85, language: "en" },
+  { name: "IGN", domain: "ign.com", feedUrl: "https://feeds.ign.com/ign/all", reliability: 0.8, language: "en" },
+  { name: "Polygon", domain: "polygon.com", feedUrl: "https://www.polygon.com/rss/index.xml", reliability: 0.8, language: "en" },
+  { name: "GameSpot", domain: "gamespot.com", feedUrl: "https://www.gamespot.com/feeds/mashup/", reliability: 0.8, language: "en" },
+  { name: "PC Gamer", domain: "pcgamer.com", feedUrl: "https://www.pcgamer.com/rss/", reliability: 0.85, language: "en" },
+  { name: "Rock Paper Shotgun", domain: "rockpapershotgun.com", feedUrl: "https://www.rockpapershotgun.com/feed", reliability: 0.8, language: "en" },
+  { name: "VG247", domain: "vg247.com", feedUrl: "https://www.vg247.com/feed", reliability: 0.75, language: "en" },
+  { name: "GamesRadar+", domain: "gamesradar.com", feedUrl: "https://www.gamesradar.com/rss/", reliability: 0.75, language: "en" },
+  { name: "Kotaku", domain: "kotaku.com", feedUrl: "https://kotaku.com/rss", reliability: 0.7, language: "en" },
+  { name: "GamesIndustry.biz", domain: "gamesindustry.biz", feedUrl: "https://www.gamesindustry.biz/feed", reliability: 0.9, language: "en" },
+  { name: "Gematsu", domain: "gematsu.com", feedUrl: "https://www.gematsu.com/feed", reliability: 0.85, language: "en" },
+  { name: "Siliconera", domain: "siliconera.com", feedUrl: "https://www.siliconera.com/feed/", reliability: 0.75, language: "en" },
+  { name: "Automaton", domain: "automaton-media.com", feedUrl: "https://automaton-media.com/en/feed/", reliability: 0.75, language: "en" },
+  { name: "Nintendo Life", domain: "nintendolife.com", feedUrl: "https://www.nintendolife.com/feeds/latest", reliability: 0.8, language: "en" },
+  { name: "Push Square", domain: "pushsquare.com", feedUrl: "https://www.pushsquare.com/feeds/latest", reliability: 0.8, language: "en" },
+  { name: "Pure Xbox", domain: "purexbox.com", feedUrl: "https://www.purexbox.com/feeds/latest", reliability: 0.8, language: "en" },
+  { name: "PlayStation Blog", domain: "blog.playstation.com", feedUrl: "https://blog.playstation.com/feed/", reliability: 0.95, language: "en" },
+  { name: "Xbox Wire", domain: "news.xbox.com", feedUrl: "https://news.xbox.com/en-us/feed/", reliability: 0.95, language: "en" },
+  { name: "Steam 공식 뉴스", domain: "store.steampowered.com", feedUrl: "https://store.steampowered.com/feeds/news/collection/featured/", reliability: 0.95, language: "ko" },
+  { name: "인벤", domain: "inven.co.kr", feedUrl: "https://webzine.inven.co.kr/news/rss.php", reliability: 0.8, language: "ko" },
+  { name: "디스이즈게임", domain: "thisisgame.com", feedUrl: "https://www.thisisgame.com/main/RSS.php", reliability: 0.8, language: "ko" },
+];
+
+export async function ensureDefaultSources(db: any) {
+  let added = 0;
+  const existingRows = await db.prepare("SELECT name, domain, feed_url, canonical_url FROM sources").all().catch(() => ({ results: [] }));
+  const existing = existingRows.results || [];
+  const known = new Set<string>();
+  for (const row of existing) {
+    for (const value of [row.feed_url, row.canonical_url]) if (value) known.add(String(value).replace(/\/+$/, ""));
+    if (row.domain) known.add("domain:" + String(row.domain).replace(/^www\./, ""));
+    if (row.name) known.add("name:" + String(row.name).toLowerCase());
+  }
+  for (const source of DEFAULT_FEED_SOURCES) {
+    if (known.has(source.feedUrl.replace(/\/+$/, "")) || known.has("domain:" + source.domain) || known.has("name:" + source.name.toLowerCase())) continue;
+    try {
+      await db.prepare("INSERT OR IGNORE INTO sources (name, publisher, base_url, canonical_url, domain, feed_url, source_type, language, reliability_score, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)")
+        .bind(source.name, source.name, "https://" + source.domain, source.feedUrl, source.domain, source.feedUrl, "rss", source.language, source.reliability).run();
+      added += 1;
+    } catch { /* 출처 하나가 막혀도 수집 전체를 죽이지 않는다. */ }
+  }
+  return added;
+}
+
 export async function collectCandidates(db: any, actor: string, force = false) {
   await ensureOpsTables(db);
   const started = Date.now();
@@ -101,6 +152,7 @@ export async function collectCandidates(db: any, actor: string, force = false) {
   let collected = 0; let duplicates = 0; let failures = 0;
   const sourceResults: any[] = [];
   try {
+    await ensureDefaultSources(db);
     const sourcesRows = await db.prepare("SELECT * FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL AND feed_url != \"\"").all();
     const sources = sourcesRows.results || [];
     const existingRows = await db.prepare("SELECT id, source_id, title, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
@@ -115,7 +167,7 @@ export async function collectCandidates(db: any, actor: string, force = false) {
         const fetched = await fetchWithRetry(source.feed_url, 3);
         const items = parseFeed(await fetched.response.text());
         let sourceDuplicates = 0;
-        for (const item of items) {
+        for (const item of items.slice(0, 25)) {
           const canonical = canonicalizeUrl(item.url);
           const hash = await sha256Hex(normalizeTitle(item.title) + "|" + canonical);
           const similar = existing.some((r: any) => titleSimilarity(r.title, item.title) >= 0.85);
@@ -152,9 +204,31 @@ export async function collectCandidates(db: any, actor: string, force = false) {
     if (scored.length) {
       const best = scored[0];
       const priority = Math.min(95, Math.max(35, Math.round(best.score)));
-      const inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt).run();
+      /* 교차 출처 원문을 후보에 함께 저장한다. 예전에는 수집 풀에서
+         점수만 매기고 버려서, 초안 단계가 단일 매체 재료만 받았다.
+         이제 같은 이슈를 다룬 다른 매체 링크·요약이 후보에 남아
+         조사 단계가 보도 차이를 대조하는 메타스펙 독립 분석이 된다. */
+      const crossItems: any[] = [];
+      const crossSeen = new Set<string>();
+      for (const other of pool) {
+        if (other.source.id === best.source.id || crossSeen.has(String(other.source.id))) continue;
+        if (titleSimilarity(other.item.title, best.item.title) < 0.3) continue;
+        crossSeen.add(String(other.source.id));
+        crossItems.push({ title: other.item.title, url: other.item.url, source_name: other.source.name, summary: String(other.item.summary || "").slice(0, 600) });
+        if (crossItems.length >= 4) break;
+      }
+      const independentAngle = crossItems.length
+        ? "메타스펙 독립 분석: 같은 이슈를 다룬 출처 " + (crossItems.length + 1) + "곳(" + [best.source.name, ...crossItems.map((c) => c.source_name)].join(", ") + ")의 보도 차이를 대조하고, 교차 확인된 사실과 한쪽 주장만 있는 내용을 나눈 뒤 수치·일정·플랫폼 지표를 표로 검증해 한국 독자 판단으로 연결한다. 단일 매체 번역이 아니라 메타스펙이 직접 분석한 뉴스로 쓴다."
+        : null;
+      let inserted: any;
+      try {
+        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, cross_source_count, cross_sources_json, analysis_angle) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, crossItems.length + 1, crossItems.length ? JSON.stringify(crossItems) : null, independentAngle).run();
+      } catch {
+        /* 교차 출처 컬럼이 아직 없는 DB에서는 기존 형태로 넣는다. */
+        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt).run();
+      }
       collected = 1;
-      selected = { id: inserted.meta?.last_row_id || null, title: best.item.title, source: best.source.name, score: Math.round(best.score), crossSources: best.cross, considered: scored.length };
+      selected = { id: inserted.meta?.last_row_id || null, title: best.item.title, source: best.source.name, score: Math.round(best.score), crossSources: crossItems.length, crossSourceNames: crossItems.map((c: any) => c.source_name), independentAnalysis: crossItems.length > 0, considered: scored.length };
       const row = sourceResults.find((r) => r.source === best.source.name);
       if (row) row.collected = 1;
     }

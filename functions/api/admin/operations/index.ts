@@ -1,5 +1,5 @@
 import { authorize, cleanString, editorialDb, fail, isResponse, json, readJson, serverError, timingSafeEqual } from "../_lib";
-import { collectCandidates, dedupeScan, ensureOpsTables } from "./_ops";
+import { collectCandidates, dedupeScan, ensureDefaultSources, ensureOpsTables } from "./_ops";
 import { isAgentName } from "../agents/_definitions";
 import { runAgent } from "../agents/_runner";
 import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n";
@@ -17,6 +17,7 @@ export async function onRequestGet(context: any) {
     const db = editorialDb(context.env);
     if (isResponse(db)) return db;
     await ensureOpsTables(db);
+    await ensureDefaultSources(db).catch(() => 0);
     const totals = await db.prepare("SELECT (SELECT COUNT(*) FROM article_candidates) AS candidates, (SELECT COUNT(*) FROM article_candidates WHERE status = \"discovered\") AS discovered, (SELECT COUNT(*) FROM articles) AS articles, (SELECT COUNT(*) FROM articles WHERE status = \"in_review\") AS in_review, (SELECT COUNT(*) FROM articles WHERE status = \"published\") AS published, (SELECT COUNT(*) FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL) AS active_feeds, (SELECT COUNT(*) FROM agent_runs WHERE status = \"succeeded\") AS agent_succeeded, (SELECT COUNT(*) FROM agent_runs WHERE status = \"failed\") AS agent_failed").first();
     const ops = await db.prepare("SELECT COUNT(*) AS runs, SUM(collected) AS collected, SUM(duplicates) AS duplicates, SUM(failures) AS failures, AVG(duration_ms) AS avg_duration_ms FROM ops_runs WHERE run_type = \"collect\"").first();
     const costs = await db.prepare("SELECT COUNT(*) AS records, SUM(total_tokens) AS total_tokens, SUM(estimated_cost_usd) AS estimated_cost_usd FROM cost_records").first();
@@ -45,6 +46,7 @@ export async function onRequestPost(context: any) {
     if (isResponse(db)) return db;
     await ensureOpsTables(db);
     if (action === "collect") {
+      await ensureCandidateColumns(db).catch(() => null);
       const result: any = await collectCandidates(db, actor, Boolean(body?.force));
       /* 수집 시점에 선별된 1건을 바로 한글화해 저장한다.
          나중에 번역 버튼으로 바꾸는 방식은 쓰지 않는다. */
@@ -68,7 +70,7 @@ export async function onRequestPost(context: any) {
       if (!name || !/^https?:\/\//.test(feedUrl)) return fail(400, "invalid_source", "출처 이름과 http(s) 피드 URL이 필요합니다.");
       const reliability = Math.min(1, Math.max(0, Number(body?.reliability) || 0.5));
       const domain = (() => { try { return new URL(feedUrl).hostname; } catch (e) { return null; } })();
-      const inserted = await db.prepare("INSERT INTO sources (name, domain, feed_url, source_type, reliability_score, is_active) VALUES (?, ?, ?, ?, ?, 1)").bind(name, domain, feedUrl, "rss", reliability).run();
+      const inserted = await db.prepare("INSERT INTO sources (name, publisher, base_url, canonical_url, domain, feed_url, source_type, reliability_score, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)").bind(name, name, domain ? "https://" + domain : feedUrl, feedUrl, domain, feedUrl, "rss", reliability).run();
       return json({ ok: true, id: inserted.meta?.last_row_id }, 201);
     }
     if (action === "retry_agent") {

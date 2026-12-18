@@ -5,7 +5,7 @@
    편집 → 품질 게이트까지 한 번에 돌리고, 기본기는 결정적 수리로
    보장한다. 게이트를 통과하지 못하면 통과한 척 저장하지 않고
    차단 사유를 그대로 돌려준다. */
-import { crossSourcesFor, ensureCandidateColumns } from "./_candidate-i18n";
+import { ensureCandidateColumns, mergedCrossSources } from "./_candidate-i18n";
 import { extractImages, extractText, repairDraftBasics, selectImages } from "./_draft-repair.js";
 import { runAgent } from "./agents/_runner";
 import { runQualityGate } from "./quality-gate/_gate";
@@ -45,7 +45,7 @@ async function steamImages(title: string) {
 export async function gatherMaterial(db: any, candidate: any) {
   await ensureCandidateColumns(db);
   const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
-  const cross = crossSourcesFor(candidate, poolRows.results || []).slice(0, 3);
+  const cross = mergedCrossSources(candidate, poolRows.results || []).slice(0, 4);
   const sourceUrls = [candidate.url, ...cross.map((c: any) => c.url)].filter((u: any) => /^https?:\/\//.test(u || ""));
   /* 출처 페이지를 병렬로 가져온다. 순차 fetch는 페이지마다 8초씩
      쌓여 재료 단계만으로 30초를 넘길 수 있었다. */

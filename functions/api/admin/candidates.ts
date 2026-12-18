@@ -1,4 +1,4 @@
-import { crossSourcesFor, effectivePriority, ensureCandidateColumns, translateCandidates } from "./_candidate-i18n";
+import { crossSourcesFor, mergedCrossSources, effectivePriority, ensureCandidateColumns, translateCandidates } from "./_candidate-i18n";
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
 import { advanceDraftStage, initialDraftState } from "./_draft-system";
 import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, isRetryableDraftError, isStaleDraft } from "./_draft-state.js";
@@ -116,7 +116,7 @@ export async function onRequestGet(context: any) {
     const pool = poolRows.results || [];
     for (const c of candidates) {
       delete c.draft_state_json;
-      c.cross_sources = crossSourcesFor(c, pool);
+      c.cross_sources = mergedCrossSources(c, pool);
       c.cross_source_count = 1 + c.cross_sources.length;
       c.effective_priority = effectivePriority(c, c.cross_source_count);
       c.single_source = c.cross_source_count <= 1;
@@ -175,7 +175,7 @@ export async function onRequestPost(context: any) {
       const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
       const pool = poolRows.results || [];
       for (const c of candidates) {
-        c.cross_sources = crossSourcesFor(c, pool);
+        c.cross_sources = mergedCrossSources(c, pool);
         c.cross_source_count = 1 + c.cross_sources.length;
         c.effective_priority = effectivePriority(c, c.cross_source_count);
       }

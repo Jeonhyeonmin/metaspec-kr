@@ -158,6 +158,10 @@ const SOURCE_MEDIA = [
   [/theverge/i, "더 버지 The Verge"], [/gamesindustry/i, "게임스인더스트리 GamesIndustry.biz"],
   [/steampowered|steamcommunity/i, "Steam 공식 스토어"], [/khgames/i, "경향게임스"],
   [/inven/i, "인벤"], [/ruliweb/i, "루리웹"], [/gamemeca/i, "게임메카"],
+  [/vg247/i, "VG247"], [/gamesradar/i, "게임스레이더 GamesRadar+"], [/rockpapershotgun/i, "록 페이퍼 샷건 Rock Paper Shotgun"],
+  [/gematsu/i, "게마츠 Gematsu"], [/siliconera/i, "실리코네라 Siliconera"], [/automaton/i, "오토마톤 Automaton"],
+  [/nintendolife/i, "닌텐도 라이프 Nintendo Life"], [/pushsquare/i, "푸시 스퀘어 Push Square"], [/purexbox/i, "퓨어 엑스박스 Pure Xbox"],
+  [/blog\.playstation/i, "PlayStation Blog 공식"], [/news\.xbox/i, "Xbox Wire 공식"], [/thisisgame/i, "디스이즈게임"],
 ];
 export function sourceLabel(url, name) {
   const host = hostOf(url);
