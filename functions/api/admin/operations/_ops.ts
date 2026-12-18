@@ -25,6 +25,43 @@ export function titleSimilarity(a: string, b: string): number {
   return intersection / (setA.size + setB.size - intersection);
 }
 
+/* 주제 단위 중복 판정. 제목 유사도(Jaccard) 0.85만으로는
+   "The Steam Winter Sale returns for 2026"와 "Steam Winter Sale 2026
+   is live - here's our picks for under £10"처럼 표현만 다른 같은
+   주제가 통과했고, 교차 출처 가산점까지 받아 겨울 할인 후보가
+   연속으로 뽑혔다. 핵심 토큰만 남긴 뒤 작은 쪽 기준 포함률로
+   같은 주제인지 본다. */
+const TOPIC_STOPWORDS = new Set([
+  "the", "a", "an", "is", "are", "was", "were", "be", "been", "for", "of", "to", "in", "on", "at", "by", "with", "from", "and", "or", "as", "it", "its", "this", "that", "here", "heres", "our", "your", "you", "we", "now", "live", "returns", "return", "back", "new", "latest", "best", "top", "picks", "pick", "under", "over", "more", "than", "after", "before", "will", "has", "have", "had", "get", "gets", "got", "just", "all", "every", "how", "why", "what", "when",
+  "시작", "개최", "공개", "발표", "추천", "모음", "이하", "이상", "올해", "이번", "최신", "새로운", "관련", "위한", "통해", "대해", "에서", "으로", "까지", "부터",
+]);
+const TOPIC_SYNONYMS: Record<string, string> = {
+  "스팀": "steam", "겨울": "winter", "여름": "summer", "봄": "spring", "가을": "autumn", "할인": "sale", "세일": "sale", "출시": "release", "업데이트": "update", "패치": "patch", "판매": "sales", "매출": "revenue", "동접": "concurrent", "유출": "leak", "루머": "rumor", "가격": "price", "무료": "free", "닌텐도": "nintendo", "플레이스테이션": "playstation", "엑스박스": "xbox",
+};
+
+export function topicTokens(title: string): Set<string> {
+  const tokens = new Set<string>();
+  for (const raw of normalizeTitle(title).split(" ").filter(Boolean)) {
+    const token = TOPIC_SYNONYMS[raw] || raw;
+    if (TOPIC_STOPWORDS.has(raw) || TOPIC_STOPWORDS.has(token)) continue;
+    if (/^(19|20)\d{2}$/.test(token)) continue; /* 연도는 주제를 가르지 않는다 */
+    if (token.length < 2 && !/^\d$/.test(token)) continue;
+    tokens.add(token);
+  }
+  return tokens;
+}
+
+export function isSameTopic(a: string, b: string): boolean {
+  const setA = topicTokens(a);
+  const setB = topicTokens(b);
+  if (!setA.size || !setB.size) return false;
+  let intersection = 0;
+  for (const token of setA) if (setB.has(token)) intersection += 1;
+  if (intersection < 2) return false;
+  const containment = intersection / Math.min(setA.size, setB.size);
+  return containment >= 0.6 || (intersection >= 3 && containment >= 0.5);
+}
+
 export async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -155,8 +192,18 @@ export async function collectCandidates(db: any, actor: string, force = false) {
     await ensureDefaultSources(db);
     const sourcesRows = await db.prepare("SELECT * FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL AND feed_url != \"\"").all();
     const sources = sourcesRows.results || [];
-    const existingRows = await db.prepare("SELECT id, source_id, title, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
+    let existingRows: any;
+    try {
+      existingRows = await db.prepare("SELECT id, source_id, title, title_ko, status, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
+    } catch {
+      existingRows = await db.prepare("SELECT id, source_id, title, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
+    }
     const existing = existingRows.results || [];
+    /* 최근 후보 30건과 같은 주제는 제목 표현이 달라도 중복으로 막는다.
+       발행·초안·검토 중 어느 상태든 최근에 다룬 주제면 다음 수집은
+       다른 주제를 골라야 한다. */
+    const recentTopics = existing.slice(0, 30);
+    let topicDuplicates = 0;
     const seenCanonical = new Set(existing.map((r: any) => r.canonical_url));
     const seenHash = new Set(existing.map((r: any) => r.content_hash));
     /* 수집 한 번에 후보는 1건만. 전체 피드를 모아 교차 출처·이슈성·
@@ -171,7 +218,8 @@ export async function collectCandidates(db: any, actor: string, force = false) {
           const canonical = canonicalizeUrl(item.url);
           const hash = await sha256Hex(normalizeTitle(item.title) + "|" + canonical);
           const similar = existing.some((r: any) => titleSimilarity(r.title, item.title) >= 0.85);
-          if (seenCanonical.has(canonical) || seenHash.has(hash) || similar) { duplicates += 1; sourceDuplicates += 1; continue; }
+          const sameTopic = !similar && recentTopics.some((r: any) => isSameTopic(r.title, item.title) || (r.title_ko && isSameTopic(r.title_ko, item.title)));
+          if (seenCanonical.has(canonical) || seenHash.has(hash) || similar || sameTopic) { duplicates += 1; sourceDuplicates += 1; if (sameTopic) topicDuplicates += 1; continue; }
           pool.push({ source, item, canonical, hash });
         }
         sourceResults.push({ source: source.name, attempts: fetched.attemptsUsed, items: items.length, collected: 0, duplicates: sourceDuplicates });
@@ -183,11 +231,10 @@ export async function collectCandidates(db: any, actor: string, force = false) {
     const dataWords = /(sales|sold|million|billion|concurrent|players|revenue|price|discount|%|record|chart|steam|review score|metacritic|fps|performance|benchmark|update|patch|release date|delay|leak|announc)/i;
     const scored = pool.map((entry) => {
       const crossSources = new Set<string>();
+      /* 교차 출처는 이번 수집 풀 안에서만 센다. 이미 뽑힌 후보와
+         비슷하다는 이유로 가산점을 주면 같은 주제가 계속 이긴다. */
       for (const other of pool) {
-        if (other.source.id !== entry.source.id && titleSimilarity(other.item.title, entry.item.title) >= 0.3) crossSources.add(String(other.source.id));
-      }
-      for (const other of existing) {
-        if (other.source_id !== entry.source.id && titleSimilarity(other.title, entry.item.title) >= 0.3) crossSources.add(String(other.source_id));
+        if (other.source.id !== entry.source.id && (isSameTopic(other.item.title, entry.item.title) || titleSimilarity(other.item.title, entry.item.title) >= 0.3)) crossSources.add(String(other.source.id));
       }
       const cross = crossSources.size;
       const reliability = Number(entry.source.reliability_score ?? 0.5);
@@ -197,7 +244,9 @@ export async function collectCandidates(db: any, actor: string, force = false) {
       const published = entry.item.publishedAt ? Date.parse(entry.item.publishedAt) : NaN;
       const ageHours = Number.isFinite(published) ? Math.max(0, (Date.now() - published) / 3600000) : 72;
       const recency = Math.max(0, 1 - ageHours / 96);
-      const score = cross * 35 + reliability * 25 + dataAngle * 20 + summaryScore * 10 + recency * 10;
+      /* 교차 출처 가산점은 3곳까지만. 상한이 없으면 온 매체가
+         다루는 한 주제(겨울 할인 등)가 점수를 독식한다. */
+      const score = Math.min(cross, 3) * 12 + reliability * 25 + dataAngle * 15 + summaryScore * 10 + recency * 10;
       return { ...entry, cross, score };
     }).sort((a, b) => b.score - a.score);
     let selected: any = null;
@@ -212,7 +261,7 @@ export async function collectCandidates(db: any, actor: string, force = false) {
       const crossSeen = new Set<string>();
       for (const other of pool) {
         if (other.source.id === best.source.id || crossSeen.has(String(other.source.id))) continue;
-        if (titleSimilarity(other.item.title, best.item.title) < 0.3) continue;
+        if (!isSameTopic(other.item.title, best.item.title) && titleSimilarity(other.item.title, best.item.title) < 0.3) continue;
         crossSeen.add(String(other.source.id));
         crossItems.push({ title: other.item.title, url: other.item.url, source_name: other.source.name, summary: String(other.item.summary || "").slice(0, 600) });
         if (crossItems.length >= 4) break;
@@ -234,7 +283,7 @@ export async function collectCandidates(db: any, actor: string, force = false) {
     }
     const status = failures && !collected && sources.length ? "failed" : "succeeded";
     if (runId) await db.prepare("UPDATE ops_runs SET status = ?, collected = ?, duplicates = ?, failures = ?, duration_ms = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind(status, collected, duplicates, failures, Date.now() - started, JSON.stringify({ sources: sourceResults }), runId).run();
-    return { runId, status, collected, duplicates, failures, selected, sources: sourceResults, durationMs: Date.now() - started, note: sources.length ? undefined : "활성 RSS 출처가 없습니다. Operations 화면에서 출처를 추가하세요." };
+    return { runId, status, collected, duplicates, topicDuplicates, failures, selected, sources: sourceResults, durationMs: Date.now() - started, note: sources.length ? undefined : "활성 RSS 출처가 없습니다. Operations 화면에서 출처를 추가하세요." };
   } catch (error: any) {
     if (runId) await db.prepare("UPDATE ops_runs SET status = \"failed\", error_message = ?, duration_ms = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind(String(error?.message || error).slice(0, 1000), Date.now() - started, runId).run().catch(() => {});
     throw error;
@@ -252,7 +301,7 @@ export async function dedupeScan(db: any) {
     for (let j = i + 1; j < candidates.length; j += 1) {
       const sameUrl = candidates[i].canonical_url && candidates[i].canonical_url === candidates[j].canonical_url;
       const sameHash = candidates[i].content_hash && candidates[i].content_hash === candidates[j].content_hash;
-      if (sameUrl || sameHash || titleSimilarity(candidates[i].title, candidates[j].title) >= 0.85) { group.push(candidates[j]); used.add(candidates[j].id); }
+      if (sameUrl || sameHash || titleSimilarity(candidates[i].title, candidates[j].title) >= 0.85 || isSameTopic(candidates[i].title, candidates[j].title)) { group.push(candidates[j]); used.add(candidates[j].id); }
     }
     if (group.length > 1) groups.push(group.map((c: any) => ({ id: c.id, title: c.title, status: c.status })));
   }
