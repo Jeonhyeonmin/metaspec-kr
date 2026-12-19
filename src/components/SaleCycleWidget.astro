@@ -11,8 +11,9 @@ const saleLabel = nextSale ? `${new Date(nextSale.at).getFullYear()}년 ${new Da
 const hasPrice = Boolean((priceKrw && priceKrw > 0) || hasPriceHistory);
 const hasSchedule = Boolean(nextSale);
 const hasRelease = days != null;
-// 가격, 출시일, 세일 일정 중 판단 근거가 없는 일반 기사에는 빈 카드를 띄우지 않는다.
-const showWidget = (hasRelease && (hasSchedule || hasPrice)) || Boolean(appId && hasPrice && hasSchedule);
+// 출시일과 다음 세일 일정만으로는 가격 정보가 아니다. 실제 가격
+// 데이터와 세일 일정이 함께 있을 때만 할인 판단 위젯을 띄운다.
+const showWidget = Boolean(hasPrice && hasSchedule);
 const releaseText = days == null ? null : days >= 0 ? `출시 후 ${days}일 경과` : `출시까지 ${Math.abs(days)}일`;
 ---
 {showWidget && (

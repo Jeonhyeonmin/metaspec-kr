@@ -278,7 +278,7 @@
 이 항목들은 게이트 통과로 보장되지 않는다.
 
 ## 데이터·유틸리티 프론트매터 메타데이터 (필수 동기화)
-- `게임 리뷰`·사양·구매가이드 기사 작성 시 확인 가능한 범위에서 `steamAppId`, `koreanSupport`, `drm`, `steamDeck`, `gamepad`, `subscription`, `priceKrw`, `avgPlaytimeHours`, `matchTags`, 그리고 확인된 경우 `engine`(예: 언리얼 엔진 5)과 `developer`(개발사) 프론트매터 필드를 함께 채워 출력한다. 확인되지 않은 값은 추측하지 말고 필드를 생략한다.
+- `게임 리뷰`·사양·구매가이드 기사 작성 시 확인 가능한 범위에서 `steamAppId`, `koreanSupport`, `drm`, `steamDeck`, `gamepad`, `priceKrw`, `avgPlaytimeHours`, `matchTags`, 그리고 확인된 경우 `engine`(예: 언리얼 엔진 5)과 `developer`(개발사) 프론트매터 필드를 함께 채워 출력한다. 확인되지 않은 값은 추측하지 말고 필드를 생략한다.
 - `matchTags`는 다음 값 중에서만 고른다: `30분 짬짬이`, `주말 10시간+`, `100시간 이상 몰입`, `피지컬·액션`, `전략·빌드`, `스토리·탐험`.
 - `유출 검증` 기사 작성 시 초기 판정 기록을 `editLog` 첫 번째 항목(`date`, `status`, `note`)으로 자동 생성한다.
 - `게임 리뷰`·사양 기사 작성 시 옵션별 프레임 최적화 데이터가 확인된 경우 `fpsCheatSheet`(`recommendedPreset`, `options[{setting, change, gainPercent}]`) 프론트매터를 자동 생성한다. 확인되지 않은 상승폭은 추측하지 말고 생략한다.
@@ -287,7 +287,7 @@
 - 출시 이후 업데이트/패치 이력이 다뤄지는 리뷰 또는 분석 기사 작성 시 확인된 버전별 변경사항과 긍정률 변화가 있으면 `patchHistory`(`version`, `date`, `summary`, `positiveRate`) 프론트매터를 생성한다. 확인되지 않은 버전과 수치는 추측하지 말고 생략한다.
 - 리뷰, 사양, 구매가이드 기사 작성 시 버전별 프레임/긍정률 변화가 확인되면 `patchDelta`(`label`, `date`, `avgFps`, `positiveRate`, `note`), 구간별 평가 차이가 확인되면 `sentimentSplit`(`bucket`, `positiveRate`, `focus`), 정가/할인가/역대최저가 정보가 확인되면 `priceHistory`(`regularPrice`, `currentPrice`, `lowestPrice`, `currency`) 프론트매터를 생성한다. 확인되지 않은 수치는 추측하지 말고 생략한다. 본문과 라벨에서 가운데 점 사용을 억제한다.
 - 리뷰, 사양, 구매가이드, 유출 검증 기사 작성 시 핵심 수치(`metrics`, `steamAppId`, `priceKrw`, `avgPlaytimeHours`, `pcPortScorecard`)를 확인 가능한 범위에서 누락 없이 채운다. 특히 `priceKrw`와 `avgPlaytimeHours`는 한쪽만 채우지 말고 둘 다 확인될 때 함께 기재하며, 확인되지 않은 값은 추측하지 말고 생략한다. 관리자 데이터 누락 점검 리포트에서 누락 건으로 집계되므로, 원자료에 있는 수치를 빠뜨리지 않는다. 본문과 라벨에서 가운데 점 사용을 억제한다.
-- 리뷰, 사양, 구매가이드, 유출 검증 기사 작성 시 실제 확인된 정보에 한해서만 `completionFunnel`(stage/rate/note, 스팀 공개 도전과제 달성률), `rumorSource`, `rumorSourceUrl`, `developer`, `publisher`, `subscriptionInfo`(services/monthlyPriceKrw/buyPriceKrw), `ownershipSpec`(drm/alwaysOnline/antiCheat/familyShareAndLoc/warnings) 프론트매터를 작성한다. 확인되지 않은 수치나 추측성 데이터는 절대 임의로 생성하지 말고 필드를 생략한다. 본문과 라벨에서 가운데 점 사용을 억제한다.
+- 리뷰, 사양, 구매가이드, 유출 검증 기사 작성 시 실제 확인된 정보에 한해서만 `completionFunnel`(stage/rate/note, 스팀 공개 도전과제 달성률), `rumorSource`, `rumorSourceUrl`, `developer`, `publisher`, `subscriptionInfo`(services/monthlyPriceKrw/buyPriceKrw, 월 구독료·구매가·평균 플레이타임이 모두 확인돼 손익 비교가 가능할 때만), `ownershipSpec`(drm/alwaysOnline/antiCheat/familyShareAndLoc/warnings) 프론트매터를 작성한다. 확인되지 않은 수치나 추측성 데이터는 절대 임의로 생성하지 말고 필드를 생략한다. 본문과 라벨에서 가운데 점 사용을 억제한다.
 - 공식 발표 문구 대비 출시 후 실측 근거가 본문이나 소스에 명확히 존재할 때만 `claimAudits`(claim/promisedAt/verdict/evidence/verifiedAt, verdict는 이행/부분 과장/미달/출시 후 변경 중 하나)를 작성하고, 확인되지 않은 약속이나 과장 판정을 임의로 지어내지 않는다. `reviewBombNote`(dateRange/reason/adjustedPositiveRate)와 `correctionLog`(date/target/before/after/reason) 역시 실제 확인된 단기 이슈나 정정 요청이 없는 신규 기사에서는 절대 생성하지 않으며, 가짜 검증 내역이나 가짜 수정 로그를 끼워 넣지 않는다. 본문과 라벨에서 가운데 점 사용을 억제한다.
 
 
@@ -330,3 +330,5 @@
 - "전례 없는", "성공적으로 이끌고 있다", "본격적으로 예고했다", "긴밀하게 협력" 같은 근거 없는 수식으로 성과를 부풀리지 않는다. 수치가 있으면 수치로 쓴다.
 
 - 출력 계약(article-contract-v1): 본문은 자유 마크다운이 아니라 구조화 sections(heading·paragraphs·선택 image/table/chart)와 reader_question, sources로 반환하고 마크다운 조립은 시스템(_article-contract.js)이 한다. 허용 목록 밖 이미지·출처, 내부 표기, 채우기 캡션, 쓸모없는 표·차트는 조립 단계에서 버려진다. poll·reactions와 지표·표·차트 개수는 강제하지 않으며 판단 가치가 있을 때만 넣는다.
+
+- 가격 정보는 실제 가격 수치가 판단에 쓰일 때만 넣는다. 구독 서비스명만으로 `subscription`을 채우지 말고, 가격 수치가 없으면 가격 관련 필드와 위젯을 비운다.

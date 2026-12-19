@@ -8,12 +8,12 @@ gameTitle: "XboxGamePass"
 tags: ["XboxGamePass","Bethesda","Starfield","GamePass","DLC"]
 developer: "Bethesda Game Studios"
 publisher: "Xbox Game Studios"
-subscription: "Xbox Game Pass"
 releaseDate: "2026년 12일 17일"
 metrics: [{"label":"출시일","value":"2026년 12월 17일"}]
 reactions: ["유용함","관망 중","아쉽다"]
 poll: {"question":"미공개된 5종의 라인업을 확인한 후에 구독 유지 여부를 결정하는 것이 바람직하다고 보는가?","options":["그렇다","아니다"]}
 editorialArticleId: 32
+correctionLog: [{"date":"2026-12-19","target":"가격 정보 위젯","before":"실제 가격 수치 없이 구독 서비스명만으로 가격 정보 아코디언과 구독 카탈로그 확인 배너가 표시됐다","after":"구독 메타데이터를 제거하고 가격 수치가 있을 때만 가격 정보가 표시되게 했다","reason":"판단에 쓰이지 않는 데이터가 구성 요소 채우기로 들어간 것을 확인했다"}]
 editorialContentHash: "72f1487f58f7e51b960a587119f612769fcb4772aa5ea2542a49cbac3521086a"
 ---
 

@@ -383,3 +383,28 @@ console.log("test_data_features sony metrics regression ok");
   assert.equal(release.metrics[0].label, "스위치 2 출시일");
   console.log("test_data_features metric label mismatch regression ok");
 }
+
+/* 회귀(Xbox Game Pass DLC 발행본): 실제 가격 수치 없이 구독
+   서비스명만으로 "가격 정보" 아코디언과 카탈로그 확인 배너가
+   표시됐다. 구독명과 불완전한 구독 손익 데이터는 저장 입구에서
+   버리고, 계산 가능한 가격 데이터만 남겨야 한다. */
+{
+  const lone = sanitizeDataFeatures({ subscription: "Xbox Game Pass" });
+  assert.equal(lone.subscription, undefined, "구독 서비스명만 있는 메타데이터 제거");
+  const incomplete = sanitizeDataFeatures({
+    subscriptionInfo: { services: ["Xbox Game Pass"], monthlyPriceKrw: 15000 },
+  });
+  assert.equal(incomplete.subscriptionInfo, undefined, "구매가·플레이타임 없는 구독 손익 데이터 제거");
+  const complete = sanitizeDataFeatures({
+    avgPlaytimeHours: 20,
+    subscriptionInfo: { services: ["Xbox Game Pass"], monthlyPriceKrw: 15000, buyPriceKrw: 60000 },
+  });
+  assert.deepEqual(complete.subscriptionInfo, {
+    services: ["Xbox Game Pass"], monthlyPriceKrw: 15000, buyPriceKrw: 60000,
+  }, "계산 가능한 구독 손익 데이터 유지");
+  const invalidHistory = sanitizeDataFeatures({
+    priceHistory: { regularPrice: 60000, currentPrice: 0, lowestPrice: 30000 },
+  });
+  assert.equal(invalidHistory.priceHistory, undefined, "현재가 없는 가격 이력 제거");
+  console.log("test_data_features price filler regression ok");
+}

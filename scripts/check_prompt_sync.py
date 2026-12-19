@@ -36,6 +36,7 @@ CHECKS = [
     ("docs/EDITING_PROMPT.md", ["functions/api/admin/_article-contract.js"], "article-contract-v1"),
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts", "scripts/fetch_and_parse.py"], "독자·단독 표기는 다른 매체 보도를 인용하지 않고"),
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "할인 종료일은 출시일이 아니다"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "구독 서비스명만으로"),
 ]
 
 failed = []

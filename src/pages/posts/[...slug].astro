@@ -359,7 +359,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   <PurchaseCheckStrip koreanSupport={post.data.koreanSupport} drm={post.data.drm} steamDeck={post.data.steamDeck} gamepad={post.data.gamepad} />
   <OwnershipDrmSpec data={post.data.ownershipSpec} />
   <BuyVsSubCalculator data={post.data.subscriptionInfo} priceKrw={post.data.priceKrw} currentPrice={post.data.priceHistory?.currentPrice} avgPlaytimeHours={post.data.avgPlaytimeHours} />
-  <ValueIndexBanner subscription={post.data.subscription} priceKrw={post.data.priceKrw} avgPlaytimeHours={post.data.avgPlaytimeHours} />
+  <ValueIndexBanner priceKrw={post.data.priceKrw} avgPlaytimeHours={post.data.avgPlaytimeHours} />
   <PricePositionGauge data={post.data.priceHistory} slug={post.id} />
   <SaleCycleWidget releaseDate={post.data.releaseDate} gameName={post.data.gameTitle} slug={post.id} appId={post.data.steamAppId ?? post.data.appId} priceKrw={post.data.priceKrw} hasPriceHistory={Boolean(post.data.priceHistory)} />
   {isGameReview(post.data) && <RefundWindowCard status={post.data.refundWindowStatus} />}

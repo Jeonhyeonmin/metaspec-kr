@@ -8,7 +8,7 @@
    frontmatter로 내보낸다. 확인되지 않은 값은 만들지 않는다. */
 import { cleanReaderQuestion, numericChartRows, OPEN_QUESTION_RE, priceTableRows, readerQuestionOf, toYesNoQuestion } from "./_draft-repair.js";
 
-const STR_FIELDS = ["game", "engine", "developer", "publisher", "koreanSupport", "drm", "steamDeck", "gamepad", "subscription", "releaseDate", "specScore", "steamDeckStatus", "steamDeckNote", "refundWindowStatus", "maintenanceEnd", "leaker_name", "rumorSource", "claim_summary"];
+const STR_FIELDS = ["game", "engine", "developer", "publisher", "koreanSupport", "drm", "steamDeck", "gamepad", "releaseDate", "specScore", "steamDeckStatus", "steamDeckNote", "refundWindowStatus", "maintenanceEnd", "leaker_name", "rumorSource", "claim_summary"];
 const NUM_FIELDS = { appId: [1, 1e9], steamAppId: [1, 1e9], priceKrw: [0, 1e8], avgPlaytimeHours: [0, 1e5], criticScore: [0, 100], steamPositiveRate: [0, 100], credibility_score: [0, 100], rumor_score: [0, 100] };
 const ENUM_FIELDS = {
   evidence_level: ["evidence", "reviewing", "low"],
@@ -24,7 +24,7 @@ const NULLISH_RE = /^(none|null|undefined|nan|n\/a|\[object object\])$/i;
    필드에 그대로 저장되면 "[확인되지 않았다 등록작]"처럼 독자에게
    노출된다(젤다 영화 기사). 사실 필드는 없는 값으로 버린다. */
 const UNKNOWN_VALUE_RE = /^(확인되지 않았다|확인되지 않음|미확인|미공개|미정|알 수 없다|해당 없음|없음|없다|정보 없음|-)$/;
-const UNKNOWN_VALUE_FIELDS = new Set(["subscription", "releaseDate", "koreanSupport", "drm", "steamDeck", "steamDeckStatus", "gamepad", "engine", "developer", "publisher"]);
+const UNKNOWN_VALUE_FIELDS = new Set(["releaseDate", "koreanSupport", "drm", "steamDeck", "steamDeckStatus", "gamepad", "engine", "developer", "publisher"]);
 const cleanStr = (v, max = 200) => {
   const s = String(v ?? "").trim();
   return s && !NULLISH_RE.test(s) ? s.slice(0, max) : null;
@@ -240,6 +240,15 @@ export function sanitizeDataFeatures(raw) {
       : rawQuestion;
     if (question && options.length === 2) out.poll = { question, options };
   }
+  /* 구독 서비스명만 있는 값은 가격 정보가 아니다. subscription
+     필드는 저장하지 않고, subscriptionInfo도 월 구독료와 구매가,
+     평균 플레이타임이 모두 있어 손익 비교를 실제로 계산할 수
+     있을 때만 남긴다. 그렇지 않으면 "가격 정보" 아코디언에
+     구독 카탈로그 확인 같은 일반 안내만 채우기로 노출된다
+     (Xbox Game Pass DLC 기사). */
+  const subscriptionBuyPrice = out.subscriptionInfo?.buyPriceKrw ?? out.priceKrw ?? out.priceHistory?.currentPrice;
+  if (out.subscriptionInfo && !(subscriptionBuyPrice > 0 && out.avgPlaytimeHours > 0)) delete out.subscriptionInfo;
+  if (out.priceHistory && !(out.priceHistory.regularPrice > 0 && out.priceHistory.currentPrice > 0 && out.priceHistory.lowestPrice > 0)) delete out.priceHistory;
   /* 리뷰 0건 레이더와 근거 없는 긍정률 0%는 실측이 아니라 AI가
      채운 빈 값이다. 그대로 두면 0% 위젯이 데이터처럼 렌더링된다.
      스팀 앱이 확인되지 않은 글(GTA 6 등 콘솔 전용)에서는 버린다. */
