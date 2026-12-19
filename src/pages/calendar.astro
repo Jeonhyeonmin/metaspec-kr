@@ -208,72 +208,105 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       </article>`;
     };
 
-    // HOT 순위: 기념일을 빼고 앞으로 90일 안의 일정만, 수집 신호 점수(priority:
-    // 플랫폼 수·주요 배급사·게임 DB 인기 신호)와 실제 동접·리뷰 수로 매긴다.
-    // 가상 조회수나 임의 순위는 만들지 않는다.
+    // HOT 순위: 동접이 아니라 MetaSpec 안 활동(게시판·갤러리 글, 좋아요, 댓글,
+    // 기사 투표·반응·조회)으로만 매긴다. 활동이 없으면 순위를 만들지 않는다.
+    // 영역은 한 줄로 접어 두고, 펼치면 순위 목록이 나온다. 기준은 i 버튼으로만 본다.
     const hotEl = document.querySelector('[data-cal-hot]');
     let hotTimer = null;
+    let activity = null;
+    const articleSlug = (item) => item.link?.match(/^\/posts\/([^/]+)\//)?.[1] ?? null;
+    function itemActivity(item) {
+      if (!activity) return null;
+      const g = item.gameSlug ? activity.games?.[item.gameSlug] : null;
+      const slug = articleSlug(item);
+      const a = {
+        posts: g?.posts ?? 0, gallery: g?.gallery ?? 0, likes: g?.likes ?? 0,
+        comments: (g?.comments ?? 0) + (slug ? activity.comments?.[slug] ?? 0 : 0),
+        votes: slug ? activity.votes?.[slug] ?? 0 : 0,
+        reactions: slug ? activity.reactions?.[slug] ?? 0 : 0,
+        views: slug ? activity.views?.[slug] ?? 0 : 0,
+      };
+      a.score = a.posts * 3 + a.gallery * 3 + a.likes + a.comments * 2 + a.votes * 2 + a.reactions + a.views * 0.1;
+      a.label = [
+        a.posts ? `게시판 ${a.posts}건` : '', a.gallery ? `갤러리 ${a.gallery}장` : '',
+        a.likes ? `좋아요 ${a.likes}` : '', a.comments ? `댓글 ${a.comments}` : '',
+        a.votes ? `투표 ${a.votes}표` : '', a.reactions ? `반응 ${a.reactions}` : '',
+        a.views ? `조회 ${a.views}` : '',
+      ].filter(Boolean).join(' ');
+      return a;
+    }
     function hotItems() {
       const horizon = new Date(today); horizon.setDate(horizon.getDate() + 90);
       const horizonStr = `${horizon.getFullYear()}-${String(horizon.getMonth() + 1).padStart(2, '0')}-${String(horizon.getDate()).padStart(2, '0')}`;
       const seen = new Set();
       return schedule
         .filter((item) => item.type !== '기념일' && (item.until ?? item.date) >= todayStr && item.date <= horizonStr)
-        .map((item) => ({ item, score: (item.priority ?? 0) + Math.log10((item.popularity ?? 0) + 1) * 10 }))
-        .sort((a, b) => b.score - a.score || a.item.date.localeCompare(b.item.date))
+        .map((item) => ({ item, act: itemActivity(item) }))
+        .filter(({ act }) => act && act.score > 0)
+        .sort((a, b) => b.act.score - a.act.score || a.item.date.localeCompare(b.item.date))
         .filter(({ item }) => {
           const key = (item.gameSlug ?? item.title).toLocaleLowerCase('ko-KR');
           if (seen.has(key)) return false;
           seen.add(key);
           return true;
         })
-        .slice(0, 10)
-        .map(({ item }) => item);
+        .slice(0, 10);
     }
     function renderHot() {
       const hot = hotItems();
-      if (!hot.length) { hotEl.innerHTML = ''; return; }
-      const top = hot[0];
+      // 활동이 없으면 타이머는 가장 가까운 일정으로 두되 인기 일정이라고 부르지 않는다.
+      const nearest = schedule.filter((i) => i.type !== '기념일' && (i.until ?? i.date) >= todayStr)
+        .sort((a, b) => a.date.localeCompare(b.date))[0];
+      const top = hot[0]?.item ?? nearest;
+      if (!top) { hotEl.innerHTML = ''; return; }
       const ongoing = isToday(top);
       const targetDate = ongoing ? (top.until ?? top.date) : top.date;
-      // 날짜만 확인된 일정이라 한국시간 자정을 기준으로 센다. 진행 중이면 종료일 다음 날 자정까지.
       const target = new Date(`${targetDate}T00:00:00+09:00`).getTime() + (ongoing ? 86400000 : 0);
       const href = top.link ?? top.official ?? (top.gameSlug ? `/games/${esc(top.gameSlug)}/` : '/calendar/');
       const ext = !top.link && top.official ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const topTitle = esc(splitTitle(top.title).main);
       hotEl.innerHTML = `
-      <div class="grid grid-cols-1 items-stretch gap-3 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <article class="border border-line bg-white">
-          ${top.image ? `<a href="${href}"${ext} class="block aspect-[16/9] overflow-hidden bg-dark"><img src="${esc(top.image)}" alt="${esc(splitTitle(top.title).main)} 이미지" class="block h-full w-full ${thumbCls(top)}" onerror="this.parentElement.style.display='none'" /></a>` : ''}
-          <div class="p-4">
-            <p class="flex items-center gap-1.5">${typeChip(top.type)}<span class="text-[11px] font-extrabold tabular-nums text-faint">${top.date.slice(5).replace('-', '/')}${top.until && top.until !== top.date ? ` ~${top.until.slice(5).replace('-', '/')}` : ''}</span>${platformChips(top)}</p>
-            <h2 class="mt-1.5 truncate text-lg font-extrabold tracking-[-0.02em] text-ink"><a class="hover:text-accent" href="${href}"${ext}>${esc(splitTitle(top.title).main)}</a></h2>
-            <p class="mt-2 text-[13px] font-bold text-faint">${ongoing ? '종료까지 남은 시간' : '시작까지 남은 시간'}</p>
-            <div class="mt-1.5 grid grid-cols-4 gap-1.5 text-center" role="timer" aria-label="${esc(splitTitle(top.title).main)} ${ongoing ? '종료' : '시작'}까지 남은 시간">
-              ${[['일', 'd'], ['시간', 'h'], ['분', 'm'], ['초', 's']].map(([label, key]) => `<div class="bg-canvas py-2"><p data-hot-${key} class="text-xl font-extrabold tabular-nums leading-none text-ink">--</p><p class="mt-1 text-[11px] font-bold text-faint">${label}</p></div>`).join('')}
-            </div>
-          </div>
-        </article>
-        <section class="border border-line bg-white p-4" aria-label="HOT 일정 순위">
-          <div class="flex items-baseline gap-2">
-            <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">HOT 일정 순위</h2>
-            <p class="ml-auto text-[11px] font-bold text-faint">동접과 리뷰 수, 배급 규모 신호 기준</p>
-          </div>
-          <ol class="mt-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-            ${hot.map((item, i) => {
+      <div class="border border-line bg-white">
+        <div class="flex min-h-[44px] items-center gap-2 px-3 py-1.5">
+          <span class="shrink-0 text-[13px] font-extrabold text-ink">${hot.length ? 'HOT 일정' : '가장 가까운 일정'}</span>
+          <a href="${href}"${ext} class="min-w-0 truncate text-[13px] font-bold text-ink hover:text-accent">${topTitle}</a>
+          <span class="ml-auto shrink-0 text-[12px] font-extrabold tabular-nums text-faint" role="timer" aria-label="${topTitle} ${ongoing ? '종료' : '시작'}까지 남은 시간"><span data-hot-d>--</span>일 <span data-hot-h>--</span>:<span data-hot-m>--</span>:<span data-hot-s>--</span></span>
+          <button type="button" data-hot-info aria-expanded="false" aria-label="HOT 순위 기준" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line text-[11px] font-extrabold text-faint hover:border-ink hover:text-ink">i</button>
+          <button type="button" data-hot-toggle aria-expanded="false" aria-label="HOT 일정 순위 펼치기" class="flex h-6 w-6 shrink-0 items-center justify-center text-[11px] font-extrabold text-faint hover:text-ink">▾</button>
+        </div>
+        <p data-hot-criteria hidden class="border-t border-line px-3 py-2 text-[12px] font-semibold leading-relaxed text-faint">MetaSpec 안 활동 기준입니다. 해당 게임 게시판과 갤러리 글, 좋아요, 댓글, 연결 기사 투표와 반응, 최근 30일 조회를 합산합니다. 기념일은 제외합니다.</p>
+        <div data-hot-panel hidden class="border-t border-line px-3 py-2">
+          ${hot.length ? `<ol class="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+            ${hot.map(({ item, act }, i) => {
               const itemHref = item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/');
               const itemExt = !item.link && item.official ? ' target="_blank" rel="noopener noreferrer"' : '';
               return `<li class="flex min-w-0 items-baseline gap-2.5 border-b border-line py-2 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
                 <span class="w-5 shrink-0 text-sm font-extrabold tabular-nums ${i < 3 ? 'text-accent-text' : 'text-faint'}">${i + 1}</span>
                 <span class="min-w-0 flex-1">
                   <a href="${itemHref}"${itemExt} class="block truncate text-sm font-bold text-ink hover:text-accent">${esc(splitTitle(item.title).main)}</a>
-                  <span class="block truncate text-[11px] font-semibold text-faint">${item.type} ${item.date.slice(5).replace('-', '/')}${item.popularityLabel ? ` ${esc(item.popularityLabel)}` : ''}</span>
+                  <span class="block truncate text-[11px] font-semibold text-faint">${item.type} ${item.date.slice(5).replace('-', '/')} ${esc(act.label)}</span>
                 </span>
                 <span class="shrink-0 text-[11px] font-extrabold tabular-nums text-faint">${isToday(item) ? '진행 중' : dday(item)}</span>
               </li>`;
             }).join('')}
-          </ol>
-        </section>
+          </ol>` : `<p class="py-1 text-[13px] font-semibold text-faint">아직 사이트 내 활동이 없어 순위를 매기지 않았습니다.</p>`}
+        </div>
       </div>`;
+      const panel = hotEl.querySelector('[data-hot-panel]');
+      const toggle = hotEl.querySelector('[data-hot-toggle]');
+      toggle.addEventListener('click', () => {
+        const open = panel.hidden;
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? '▴' : '▾';
+      });
+      const criteria = hotEl.querySelector('[data-hot-criteria]');
+      const info = hotEl.querySelector('[data-hot-info]');
+      info.addEventListener('click', () => {
+        const open = criteria.hidden;
+        criteria.hidden = !open;
+        info.setAttribute('aria-expanded', String(open));
+      });
       const tick = () => {
         let remain = Math.max(0, Math.floor((target - Date.now()) / 1000));
         const values = { d: Math.floor(remain / 86400), h: Math.floor(remain % 86400 / 3600), m: Math.floor(remain % 3600 / 60), s: remain % 60 };
@@ -286,6 +319,10 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       clearInterval(hotTimer);
       hotTimer = setInterval(tick, 1000);
     }
+    // 활동 집계가 오면 순위를 다시 매긴다. 실패하면 활동 없음으로 정직하게 둔다.
+    fetch('/api/calendar-activity').then((r) => r.ok ? r.json() : null)
+      .then((d) => { activity = d ?? {}; renderHot(); })
+      .catch(() => { activity = {}; renderHot(); });
 
     function renderUpcoming() {
       const next = visible().filter((item) => isToday(item));

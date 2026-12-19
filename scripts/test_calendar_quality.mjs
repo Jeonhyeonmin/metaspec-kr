@@ -144,11 +144,13 @@ console.log('calendar status separator ok');
 assert(!calendar.includes('isToday(item)).slice(0, 3)'), '진행 중인 일정 3건 제한 잔존');
 console.log('calendar ongoing all ok');
 
-// 상단 HOT 순위와 타이머: 기념일 제외, 실제 신호 지표로만 매긴다
+// 상단 HOT 순위와 타이머: 기념일 제외, MetaSpec 안 활동으로만 매기고 한 줄로 접는다
 assert(calendar.includes('data-cal-hot'), 'HOT 순위 영역 없음');
-assert(calendar.includes('HOT 일정 순위'), 'HOT 일정 순위 제목 없음');
 assert(calendar.includes("item.type !== '기념일'"), '기념일이 HOT 순위·타이머에서 제외되지 않음');
-assert(calendar.includes('Math.log10((item.popularity ?? 0) + 1)'), '동접·리뷰 인기 지표가 순위에 반영되지 않음');
-assert(calendar.includes('setInterval(tick, 1000)'), '남은 시간 타이머가 매초 갱신되지 않음');
-assert(calendar.includes('동접과 리뷰 수, 배급 규모 신호 기준'), '순위 산정 기준 표시 없음');
+assert(calendar.includes('/api/calendar-activity'), '사이트 내 활동 집계 API 연결 없음');
+assert(!calendar.includes('item.popularity'), '동접 지표가 HOT 순위에 남아 있음');
+assert(calendar.includes('아직 사이트 내 활동이 없어 순위를 매기지 않았습니다'), '활동 없음 정직 표시 없음');
+assert(calendar.includes('data-hot-panel hidden'), 'HOT 영역이 접힌 상태로 시작하지 않음');
+assert(calendar.includes('data-hot-info'), '순위 기준 i 버튼 없음');
+assert(calendar.includes('data-hot-criteria hidden'), '순위 기준이 펼쳐진 채 표시됨');
 console.log('calendar hot ranking ok');
