@@ -13,8 +13,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       <div>
         <h1 class="text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink md:text-[34px]">게임 캘린더</h1>
         <p class="mt-2 text-sm text-faint">출시와 할인, 이벤트, 행사를 날짜별로 모았습니다.</p>
-        <a href="mailto:contact@metaspecdaily.com?subject=%5B%EC%9D%BC%EC%A0%95%20%EC%B6%94%EA%B0%80%20%EC%9A%94%EC%B2%AD%5D%20%EC%9D%B8%EB%94%94%EA%B2%8C%EC%9E%84%20%EC%9D%BC%EC%A0%95%20%EB%93%B1%EB%A1%9D&body=%EA%B2%8C%EC%9E%84%20%EC%9D%B4%EB%A6%84%3A%0A%EA%B0%9C%EB%B0%9C%EC%82%AC%3A%0A%EC%9D%BC%EC%A0%95%20%EC%9C%A0%ED%98%95%28%EC%B6%9C%EC%8B%9C/%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8/%ED%85%8C%EC%8A%A4%ED%8A%B8/%ED%96%89%EC%82%AC/%ED%95%A0%EC%9D%B8%29%3A%0A%EB%82%A0%EC%A7%9C%28%ED%95%9C%EA%B5%AD%EC%8B%9C%EA%B0%84%29%3A%0A%ED%94%8C%EB%9E%AB%ED%8F%BC%28PC/%ED%94%8C%EB%A0%88%EC%9D%B4%EC%8A%A4%ED%85%8C%EC%9D%B4%EC%85%98/%EC%97%91%EC%8A%A4%EB%B0%95%EC%8A%A4/%EB%8B%8C%ED%85%90%EB%8F%84/%EB%AA%A8%EB%B0%94%EC%9D%BC%29%3A%0A%EA%B3%B5%EC%8B%9D%20%EB%A7%81%ED%81%AC%28%EC%8A%A4%ED%86%A0%EC%96%B4%C2%B7%EA%B3%B5%EC%8B%9D%20%ED%8E%98%EC%9D%B4%EC%A7%80%29%3A%0A%EB%8C%80%ED%91%9C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%20%EB%A7%81%ED%81%AC%3A%0A%EC%86%8C%EA%B0%9C%20%ED%95%9C%20%EC%A4%84%3A%0A" class="mt-3 inline-flex min-h-[38px] items-center border border-dark bg-dark px-3 text-sm font-extrabold text-white shadow-[inset_0_3px_0_#FF5500] hover:bg-ink">인디게임 일정 추가 요청</a>
-        <span class="ml-2 text-[13px] text-faint">개발사·퍼블리셔는 공식 링크와 함께 보내주세요. 확인 후 등록합니다.</span>
+        <a href="mailto:contact@metaspecdaily.com?subject=%5B%EC%9D%BC%EC%A0%95%20%EC%B6%94%EA%B0%80%20%EC%9A%94%EC%B2%AD%5D%20%EC%9D%B8%EB%94%94%EA%B2%8C%EC%9E%84%20%EC%9D%BC%EC%A0%95%20%EB%93%B1%EB%A1%9D&body=%EA%B2%8C%EC%9E%84%20%EC%9D%B4%EB%A6%84%3A%0A%EA%B0%9C%EB%B0%9C%EC%82%AC%3A%0A%EC%9D%BC%EC%A0%95%20%EC%9C%A0%ED%98%95%28%EC%B6%9C%EC%8B%9C/%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8/%ED%85%8C%EC%8A%A4%ED%8A%B8/%ED%96%89%EC%82%AC/%ED%95%A0%EC%9D%B8%29%3A%0A%EB%82%A0%EC%A7%9C%28%ED%95%9C%EA%B5%AD%EC%8B%9C%EA%B0%84%29%3A%0A%ED%94%8C%EB%9E%AB%ED%8F%BC%28PC/%ED%94%8C%EB%A0%88%EC%9D%B4%EC%8A%A4%ED%85%8C%EC%9D%B4%EC%85%98/%EC%97%91%EC%8A%A4%EB%B0%95%EC%8A%A4/%EB%8B%8C%ED%85%90%EB%8F%84/%EB%AA%A8%EB%B0%94%EC%9D%BC%29%3A%0A%EA%B3%B5%EC%8B%9D%20%EB%A7%81%ED%81%AC%28%EC%8A%A4%ED%86%A0%EC%96%B4%C2%B7%EA%B3%B5%EC%8B%9D%20%ED%8E%98%EC%9D%B4%EC%A7%80%29%3A%0A%EB%8C%80%ED%91%9C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%20%EB%A7%81%ED%81%AC%3A%0A%EC%86%8C%EA%B0%9C%20%ED%95%9C%20%EC%A4%84%3A%0A" class="mt-1.5 inline-block text-[13px] font-bold text-faint underline decoration-line underline-offset-4 hover:text-accent">인디게임 일정 추가 요청</a>
       </div>
       <form class="flex w-full max-w-[420px] gap-2" role="search" data-cal-search-form>
         <label class="sr-only" for="cal-search">일정 검색</label>
@@ -34,23 +33,6 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
     </div>
 
 
-    <details class="mt-3 border border-line bg-white" data-cal-settings>
-      <summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold text-ink">자세히 설정</summary>
-      <div class="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line px-3 py-3 text-sm text-body sm:grid-cols-3">
-        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="korean" class="h-4 w-4 accent-[#FF5500]" />한국 게임만 보기</label>
-        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="indie" class="h-4 w-4 accent-[#FF5500]" />인디게임만 보기</label>
-        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="interest" class="h-4 w-4 accent-[#FF5500]" />관심 게임만 보기</label>
-        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="koreanSupport" class="h-4 w-4 accent-[#FF5500]" />한국어 지원 표시</label>
-        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="discount" class="h-4 w-4 accent-[#FF5500]" />할인율 표시</label>
-        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="hideMemorial" class="h-4 w-4 accent-[#FF5500]" />기념일 숨기기</label>
-        <label class="flex items-center gap-2">플랫폼
-          <select data-cal-opt-platform class="border border-line bg-white px-2 py-1 text-sm font-bold text-ink">
-            <option value="">전체</option><option value="PC">PC</option><option value="PS">플레이스테이션</option>
-            <option value="Xbox">엑스박스</option><option value="Nintendo">닌텐도</option><option value="Mobile">모바일</option>
-          </select>
-        </label>
-      </div>
-    </details>
     <div class="mt-5 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div class="lg:sticky lg:top-20">
         <div aria-label="월 선택">
