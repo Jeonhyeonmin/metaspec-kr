@@ -169,5 +169,23 @@ class BondArticleRegressionTest(unittest.TestCase):
             self.assertIn(code, codes, f"{code} not in {codes}")
 
 
+class OriginClaimTest(unittest.TestCase):
+    def test_cited_exclusive_claim_blocked_own_data_allowed(self):
+        cited = validate_article(
+            category="게임 소식", title="[단독] 예시 게임 판매량 200만 장 돌파",
+            description="예시 게임이 출시 첫 주 200만 장을 팔았다고 IGN이 보도했다.",
+            body="## 핵심 사실\n\nIGN 보도에 따르면 예시 게임은 출시 첫 주 200만 장을 팔았다.\n\n![예시 게임 전투 장면](https://cdn.example.com/a.jpg)\n*예시 게임 전투 장면. 이미지 출처: IGN*\n",
+            tags=["예시게임"],
+        )
+        self.assertIn("exclusive_claim_mismatch", {v.code for v in cited.violations})
+        own = validate_article(
+            category="트렌드", title="메타스펙 독자 데이터, 예시 게임 스팀 긍정률 92%",
+            description="메타스펙이 스팀 유저 평가 10만 건을 직접 집계한 결과 긍정률은 92%였다.",
+            body="## 핵심 사실\n\n메타스펙이 스팀 유저 평가 10만 건을 직접 집계한 결과 긍정률은 92%였다. 데이터 원천은 스팀이다.\n\n![예시 게임 전투 장면](https://cdn.example.com/a.jpg)\n*예시 게임 전투 장면. 이미지 출처: Steam*\n",
+            tags=["예시게임"],
+        )
+        self.assertNotIn("exclusive_claim_mismatch", {v.code for v in own.violations})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -205,4 +205,20 @@ const bondMetrics = JSON.parse(bondFm.match(/metrics: (\[.*\])/)[1]);
 const bondPoll = JSON.parse(bondFm.match(/poll: ({.*})/)[1]);
 assert.deepEqual(dataFeatureBlockers({ metrics: bondMetrics, poll: bondPoll, reactions: ["유용함", "관망 중", "아쉽다"], steamPositiveRate: 90, steamReviewRadar: { overallPositive: 90, totalReviews: 15000 } }, { body_markdown: bondBody }), [], "fixed 007 metrics supported by body");
 
+/* 기사 기원: 인용하면서 단독·독자라고 쓰면 차단, 자체 집계만 허용. */
+const citedExclusiveCodes = new Set(validatePost({
+  category: "게임 소식", title: "[단독] 예시 게임 판매량 200만 장 돌파",
+  description: "예시 게임이 출시 첫 주 200만 장을 팔았다고 IGN이 보도했다.",
+  body: "## 핵심 사실\n\nIGN 보도에 따르면 예시 게임은 출시 첫 주 200만 장을 팔았다.\n\n![예시 게임 전투 장면](https://cdn.example.com/a.jpg)\n*예시 게임 전투 장면. 이미지 출처: IGN*\n",
+  tags: ["예시게임"],
+}).violations.map((v) => v.code));
+assert.ok(citedExclusiveCodes.has("exclusive_claim_mismatch"), "cited exclusive claim blocked: " + [...citedExclusiveCodes].join(","));
+const ownDataCodes = new Set(validatePost({
+  category: "트렌드", title: "메타스펙 독자 데이터, 예시 게임 스팀 긍정률 92%",
+  description: "메타스펙이 스팀 유저 평가 10만 건을 직접 집계한 결과 긍정률은 92%였다.",
+  body: "## 핵심 사실\n\n메타스펙이 스팀 유저 평가 10만 건을 직접 집계한 결과 긍정률은 92%였다. 데이터 원천은 스팀이다.\n\n![예시 게임 전투 장면](https://cdn.example.com/a.jpg)\n*예시 게임 전투 장면. 이미지 출처: Steam*\n",
+  tags: ["예시게임"],
+}).violations.map((v) => v.code));
+assert.ok(!ownDataCodes.has("exclusive_claim_mismatch"), "own data claim allowed: " + [...ownDataCodes].join(","));
+
 console.log("content quality tests ok:", [...codes].join(","));

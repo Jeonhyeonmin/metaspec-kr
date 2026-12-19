@@ -315,6 +315,20 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     violations.push({ code: "foreign_currency", severity: "revise", message: "해외 통화 기준이 남아 있습니다. 한국 독자 기준 원화 구간으로 바꿔 쓰세요(예: 10파운드 이하 -> 2만 원 이하)." });
   }
 
+  /* 독자·단독 표기는 메타스펙이 직접 집계한 데이터에서 주제가
+     나온 경우에만 허용한다. 다른 매체 보도를 인용하면서 단독·독자·
+     독립 기사라고 쓰거나, 자체 집계 근거 없이 표기만 붙이면 막는다. */
+  {
+    const claimText = title + "\n" + description + "\n" + body;
+    const exclusiveClaim = /(\[단독\]|메타스펙\s*(단독|독자)|단독\s*(보도|기사|취재)|독자\s*(보도|기사|취재|데이터)|독립\s*분석)/.test(claimText)
+      && !/(독자|단독|독립)\s*(기사|보도)?\s*(가|는|이)?\s*아니/.test(claimText);
+    const citesMedia = /(보도에 따르면|인용해|인용한|매체 보도|(IGN|Eurogamer|유로게이머|Polygon|폴리곤|GameSpot|게임스팟|PC Gamer|GamesRadar|인벤|디스이즈게임)[^\n]{0,24}(보도|인용|전했|밝혔))/.test(body);
+    const ownAggregation = /메타스펙(이|은|에서)[^\n]{0,40}(직접\s*)?(집계|측정|조사|수집)/.test(body);
+    if (exclusiveClaim && (citesMedia || !ownAggregation)) {
+      violations.push({ code: "exclusive_claim_mismatch", severity: "revise", message: "독자·단독 표기는 다른 매체 보도를 인용하지 않고 메타스펙이 직접 집계한 데이터에서 주제가 나온 경우에만 쓸 수 있습니다. 인용 기반 기사면 표기를 지우고 인용 매체나 발표 주체를 밝히세요." });
+    }
+  }
+
   /* ---- 내용 검사: 형식만 맞는 AI 글을 막는다 ---- */
   if (TITLE_FILLER_RE.test(title.trim())) {
     violations.push({ code: "title_filler", severity: "revise", message: "제목이 '핵심 발표와 데이터 비교' 같은 상투 꼬리로 끝나 글자수를 채운 형태입니다. 수치·규모 또는 대비·인용구 훅으로 제목을 다시 쓰세요." });

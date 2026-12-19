@@ -2,7 +2,7 @@
    후보는 해외 RSS 원문 그대로 쌓이므로, 표시 전에 제목·요약을 한국어로
    번역하고 왜 이슈인지·데이터로 볼 각도를 함께 만든다. 번역 결과는
    article_candidates에 저장해 기존 후보도 한 번만 번역된다. */
-import { titleSimilarity } from "./operations/_ops";
+import { classifyCandidateOrigin, isOfficialSource, isOwnDataCandidate, titleSimilarity } from "./operations/_ops";
 import { hasForeignCurrency, localizeForeignCurrency } from "./_localize.js";
 
 const COLUMNS: Record<string, string> = {
@@ -72,6 +72,33 @@ export function mergedCrossSources(candidate: any, pool: any[]): any[] {
   return out;
 }
 
+/* 옛 "메타스펙 독립 분석" 각도는 인용 기반 후보까지 독자 기사처럼
+   보이게 했다. 저장된 후보를 읽을 때 실제 기원으로 다시 적어
+   화면과 초안 입력에 옛 표기가 남지 않게 한다. */
+export function candidateOrigin(row: any, crossCount = 0) {
+  return classifyCandidateOrigin({
+    candidate: row,
+    source: { name: row?.source_name, domain: row?.source_domain },
+    official: isOfficialSource({ name: row?.source_name, domain: row?.source_domain }),
+    crossCount,
+  });
+}
+
+export function normalizeCandidateAnalysisAngle(row: any, crossCount = 0): string | null {
+  const angle = String(row?.analysis_angle || "").trim();
+  if (!angle) return row?.analysis_angle || null;
+  if (/^메타스펙 자체 실측/.test(angle)) {
+    return angle.replace(/^메타스펙 자체 실측 (리뷰|트렌드):/, "메타스펙 독자 데이터(자체 실측 $1):");
+  }
+  if (!angle.startsWith("메타스펙 독립 분석")) return angle;
+  const rest = angle.replace(/^메타스펙 독립 분석:\s*/, "");
+  if (isOwnDataCandidate(row)) return "메타스펙 독자 데이터: " + rest;
+  if (/공식 1차 발표/.test(rest) && crossCount === 0) {
+    return "공식 발표 기반 분석(독자 기사 아님): " + rest.replace(/다른 웹진 보도를 따라가지 않는다\.?/, "제목·본문에 단독·독자·독립 기사라고 쓰지 않고 발표 주체를 밝힌다.");
+  }
+  return "보도 인용 분석(독자 기사 아님): " + rest.replace(/단일 매체 번역이 아니라 메타스펙이 직접 분석한 뉴스로 쓴다\.?/, "다른 매체 보도를 인용한 기사이므로 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다.");
+}
+
 /* 교차 출처가 많을수록 높게 매기던 옛 규칙은 이미 여러 웹진이
    다룬 주제를 후행하게 만들었다. 총 출처 2곳까지는 사실 확인
    가치로 인정하고, 3곳 이상은 포화된 주제로 감점한다. 공식·자체
@@ -139,14 +166,16 @@ async function geminiJson(env: any, prompt: string): Promise<{ value: any; error
 /* 미번역 후보를 3건씩 나눠 번역해 저장한다. 한 번에 많이 넣으면 출력이
    잘려 JSON 파싱이 실패하므로 작은 배치가 핵심이다. */
 /* 이미 번역됐지만 해외 통화 기준이 남은 후보(예: 10파운드 이하)는
-   AI 재번역 없이 결정적으로 원화 기준으로 교정해 저장한다. */
+   AI 재번역 없이 결정적으로 원화 기준으로 교정해 저장한다.
+   옛 독립 분석 표기도 실제 기원으로 함께 바로잡는다. */
 export async function localizeCandidateRows(db: any, rows: any[]): Promise<number> {
   let changed = 0;
   for (const row of rows) {
-    if (![row.title_ko, row.summary_ko, row.analysis_angle].some((v) => hasForeignCurrency(v))) continue;
+    const normalizedAngle = normalizeCandidateAnalysisAngle(row, Math.max(0, Number(row.cross_source_count || 1) - 1));
+    if (![row.title_ko, row.summary_ko, row.analysis_angle].some((v) => hasForeignCurrency(v)) && normalizedAngle === row.analysis_angle) continue;
     row.title_ko = row.title_ko ? localizeForeignCurrency(row.title_ko) : row.title_ko;
     row.summary_ko = row.summary_ko ? localizeForeignCurrency(row.summary_ko) : row.summary_ko;
-    row.analysis_angle = row.analysis_angle ? localizeForeignCurrency(row.analysis_angle) : row.analysis_angle;
+    row.analysis_angle = normalizedAngle ? localizeForeignCurrency(normalizedAngle) : normalizedAngle;
     await db.prepare("UPDATE article_candidates SET title_ko = ?, summary_ko = ?, analysis_angle = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(row.title_ko || null, row.summary_ko || null, row.analysis_angle || null, row.id).run();
     changed += 1;
@@ -185,7 +214,7 @@ async function translateBatch(db: any, env: any, targets: any[], strict = false)
     ...(strict ? ["중요: title_ko, summary_ko, analysis_angle은 반드시 한글 문장으로 써라. 영어로 답하면 실패로 처리된다. 게임명만 원어 표기를 유지하라."] : []),
     "규칙: title_ko는 원문 제목을 자연스러운 한국어로 번역하되 게임명·고유명사는 원어 표기를 유지한다. summary_ko는 요약을 2문장 이내 한국어로 옮긴다(요약이 없으면 제목에서 확인되는 사실만).",
     "현지화: 해외 웹진의 통화·가격 기준을 그대로 옮기지 마라. '10파운드 이하', 'under $20' 같은 해외 문턱은 한국 독자 기준 원화 구간으로 바꿔 쓴다(예: 10파운드 이하 -> 2만 원 이하, 20달러 이하 -> 3만 원 이하). 가격 금액도 원화 약값으로 쓰고, 한국 스토어 가격이 원문에 있으면 그 값을 우선한다. 날짜·시간은 한국 시간 기준으로, 해외 지역 한정 혜택은 한국 적용 여부를 밝혀라.",
-    "analysis_angle은 세 항목을 한 문자열로 쓴다: '왜 이슈인가: ... / 데이터로 볼 각도: 수치·표·지표로 검증할 수 있는 지점(없으면 어떤 데이터를 모아야 하는지) / 흥미 요소: 한국 독자가 궁금해할 지점'. 원문에 없는 사실을 지어내지 마라. 단일 출처 주장이라는 한계가 있으면 밝혀라.",
+    "analysis_angle은 세 항목을 한 문자열로 쓴다: '왜 이슈인가: ... / 데이터로 볼 각도: 수치·표·지표로 검증할 수 있는 지점(없으면 어떤 데이터를 모아야 하는지) / 흥미 요소: 한국 독자가 궁금해할 지점'. 원문에 없는 사실을 지어내지 마라. 단일 출처 주장이라는 한계가 있으면 밝혀라. 다른 매체 보도를 인용하는 후보를 독자·단독·독립 기사라고 부르지 마라. 독자 표기는 메타스펙이 직접 집계한 데이터에서 주제가 나온 경우에만 쓴다.",
     'JSON 배열만 출력하라: [{"id":숫자,"title_ko":"...","summary_ko":"...","analysis_angle":"..."}]',
     JSON.stringify(input),
   ].join("\n");
@@ -198,8 +227,10 @@ async function translateBatch(db: any, env: any, targets: any[], strict = false)
     /* AI가 해외 통화 기준을 그대로 옮겨도 결정적으로 원화 기준으로 바꾼다. */
     row.title_ko = localizeForeignCurrency(String(item.title_ko)).slice(0, 300);
     row.summary_ko = item.summary_ko ? localizeForeignCurrency(String(item.summary_ko)).slice(0, 1000) : row.summary_ko;
-    /* 수집 시점에 붙은 독립 분석 각도는 번역 각도로 덮지 않고 앞에 남긴다. */
-    const presetAngle = String(row.analysis_angle || "").startsWith("메타스펙 독립 분석") ? String(row.analysis_angle) : "";
+    /* 수집 시점에 붙은 기원 표기는 번역 각도로 덮지 않고 앞에 남긴다.
+       옛 독립 분석 표기는 실제 기원으로 바꾼 뒤 보존한다. */
+    const normalized = normalizeCandidateAnalysisAngle(row, Math.max(0, Number(row.cross_source_count || 1) - 1)) || "";
+    const presetAngle = /^(메타스펙 독자 데이터|보도 인용 분석|공식 발표 기반 분석|단일 매체 인용)/.test(normalized) ? normalized : "";
     row.analysis_angle = item.analysis_angle
       ? localizeForeignCurrency(presetAngle ? presetAngle + " / " + String(item.analysis_angle) : String(item.analysis_angle)).slice(0, 1200)
       : row.analysis_angle;

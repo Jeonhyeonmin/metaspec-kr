@@ -400,6 +400,15 @@ def validate_article(
     last_reader=re.sub(r"(\*\*|__|\*|_|`|“|”|\"|')+$", "", reader_lines[-1].replace("？", "?")) if reader_lines else ""
 
 
+    # 독자·단독 표기는 메타스펙이 직접 집계한 데이터에서 주제가
+    # 나온 경우에만 허용한다 (TS 게이트와 동일).
+    claim_text = title + "\n" + description + "\n" + body
+    exclusive_claim = bool(re.search(r"(\[단독\]|메타스펙\s*(단독|독자)|단독\s*(보도|기사|취재)|독자\s*(보도|기사|취재|데이터)|독립\s*분석)", claim_text)) and not re.search(r"(독자|단독|독립)\s*(기사|보도)?\s*(가|는|이)?\s*아니", claim_text)
+    cites_media = bool(re.search(r"(보도에 따르면|인용해|인용한|매체 보도|(IGN|Eurogamer|유로게이머|Polygon|폴리곤|GameSpot|게임스팟|PC Gamer|GamesRadar|인벤|디스이즈게임)[^\n]{0,24}(보도|인용|전했|밝혔))", body))
+    own_aggregation = bool(re.search(r"메타스펙(이|은|에서)[^\n]{0,40}(직접\s*)?(집계|측정|조사|수집)", body))
+    if exclusive_claim and (cites_media or not own_aggregation):
+        v.append(Violation("exclusive_claim_mismatch", "독자·단독 표기는 다른 매체 보도를 인용하지 않고 메타스펙이 직접 집계한 데이터에서 주제가 나온 경우에만 쓸 수 있습니다. 인용 기반 기사면 표기를 지우고 인용 매체나 발표 주체를 밝히세요."))
+
     # --- 내용 검사 (TS 게이트와 동일): 형식만 맞는 AI 글 차단 ---
     if re.search(r"(핵심 발표와 데이터 비교|발표 내용과 확인된 수치|핵심 내용과 독자 판단 기준|핵심 발표 내용과 확인된 데이터 비교|핵심 발표|데이터 비교)\s*$", title.strip()):
         v.append(Violation("title_filler", "제목이 상투 꼬리로 끝나 글자수를 채운 형태입니다. 수치·규모 또는 대비·인용구 훅으로 다시 쓰세요."))

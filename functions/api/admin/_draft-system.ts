@@ -5,7 +5,8 @@
    편집 → 품질 게이트까지 한 번에 돌리고, 기본기는 결정적 수리로
    보장한다. 게이트를 통과하지 못하면 통과한 척 저장하지 않고
    차단 사유를 그대로 돌려준다. */
-import { ensureCandidateColumns, mergedCrossSources } from "./_candidate-i18n";
+import { ensureCandidateColumns, mergedCrossSources, normalizeCandidateAnalysisAngle } from "./_candidate-i18n";
+import { isOwnDataCandidate } from "./operations/_ops";
 import { extractImages, extractText, repairDraftBasics, selectImages } from "./_draft-repair.js";
 import { runAgent } from "./agents/_runner";
 import { runQualityGate } from "./quality-gate/_gate";
@@ -84,7 +85,9 @@ async function steamLookup(title: string) {
 export async function gatherMaterial(db: any, candidate: any) {
   await ensureCandidateColumns(db);
   const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
-  const cross = mergedCrossSources(candidate, poolRows.results || []).slice(0, 4);
+  /* 독자 데이터 후보에 다른 매체 기사를 재료로 붙이면 인용 기반
+     기사가 된다. 자체 집계 주제는 자체 데이터와 공식 자료만 쓴다. */
+  const cross = isOwnDataCandidate(candidate) ? [] : mergedCrossSources(candidate, poolRows.results || []).slice(0, 4);
   const sourceUrls = [candidate.url, ...cross.map((c: any) => c.url)].filter((u: any) => /^https?:\/\//.test(u || ""));
   /* 출처 페이지를 병렬로 가져온다. 순차 fetch는 페이지마다 8초씩
      쌓여 재료 단계만으로 30초를 넘길 수 있었다. */
@@ -141,7 +144,7 @@ function slimCandidate(candidate: any) {
      내용이 재귀적으로 중복돼 입력이 수만 자로 불어나고 응답이
      느려져 시간 초과가 났다. 필요한 필드만 넘긴다. */
   const { id, title, title_ko, url, summary, summary_ko, topic, category, analysis_angle } = candidate || {};
-  return { id, title, title_ko, url, summary: String(summary || "").slice(0, 1200), summary_ko: String(summary_ko || "").slice(0, 1200), topic, category, analysis_angle: String(analysis_angle || "").slice(0, 800) };
+  return { id, title, title_ko, url, summary: String(summary || "").slice(0, 1200), summary_ko: String(summary_ko || "").slice(0, 1200), topic, category, analysis_angle: String(normalizeCandidateAnalysisAngle(candidate) || "").slice(0, 800) };
 }
 
 function draftInput(candidate: any, state: any, stage = "research") {
@@ -156,8 +159,11 @@ function draftInput(candidate: any, state: any, stage = "research") {
     ...(material.steamData ? { steam_data: material.steamData } : {}),
     _basics_checklist: "길이·구성 요소 제한 없음. 확인된 데이터와 구체적 사실만으로 쓰고 재료가 적으면 짧게 끝낸다. 제목·description은 게임명·개발사·핵심 수치·날짜·가격을 정확히 담은 SEO 완결 문장으로 쓴다. 표·차트·지표·이미지·질문은 판단 가치가 있을 때만 넣고 없으면 비운다. 캡션은 실제 장면만, 출처는 매체명으로 쓴다. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
     _category_instruction: candidate?.category
-      ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 기획·작성·편집 어느 단계에서도 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "다른 웹진이 이미 낸 주제를 번역해 따라 내지 말고, 공식 발표와 수치 검증으로 독립 분석한다.")
+      ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 기획·작성·편집 어느 단계에서도 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "공식 발표나 다른 매체 보도를 인용하면 인용 출처를 밝히고, 단독·독자·독립 기사라고 쓰지 않는다.")
       : undefined,
+    _origin_instruction: isOwnDataCandidate(candidate)
+      ? "이 후보는 메타스펙이 직접 집계한 데이터에서 나온 독자 데이터 기사다. 다른 매체 보도를 인용하지 말고, 데이터 원천(스팀 등)과 집계 시점을 밝혀라. 독자 표기는 이 경우에만 허용한다."
+      : "이 후보는 독자·단독 기사가 아니다. 공식 발표나 다른 매체 보도를 인용하는 기사이므로 제목·본문·요약에 단독, 독자 보도, 독자 기사, 독립 분석이라고 쓰지 말고 인용 매체나 발표 주체를 밝혀라. 분석 관점이 독창적이어도 기사 기원은 인용 기반이다.",
     ...(state.gateBlockers ? { _gate_blockers: state.gateBlockers } : {}),
   };
 }

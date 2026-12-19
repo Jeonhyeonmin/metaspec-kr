@@ -1,4 +1,5 @@
-import { crossSourcesFor, mergedCrossSources, effectivePriority, ensureCandidateColumns, localizeCandidateRows, translateCandidates } from "./_candidate-i18n";
+import { candidateOrigin, mergedCrossSources, effectivePriority, ensureCandidateColumns, localizeCandidateRows, normalizeCandidateAnalysisAngle, translateCandidates } from "./_candidate-i18n";
+import { isOwnDataCandidate } from "./operations/_ops";
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
 import { advanceDraftStage, initialDraftState } from "./_draft-system";
 import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, isRetryableDraftError, isStaleDraft } from "./_draft-state.js";
@@ -126,17 +127,22 @@ export async function onRequestGet(context: any) {
     const clause = where.length ? " WHERE " + where.join(" AND ") : "";
     await reapStaleDrafts(db, Number.isInteger(idFilter) && idFilter > 0 ? idFilter : undefined);
     const total = await db.prepare("SELECT COUNT(*) AS count FROM article_candidates c" + clause).bind(...binds).first();
-    const rows = await db.prepare("SELECT c.*, s.name AS source_name, s.reliability_score, a.id AS article_id FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id LEFT JOIN articles a ON a.candidate_id = c.id" + clause + " ORDER BY c.priority DESC, c.discovered_at DESC LIMIT ? OFFSET ?").bind(...binds, limit, offset).all();
+    const rows = await db.prepare("SELECT c.*, s.name AS source_name, s.domain AS source_domain, s.reliability_score, a.id AS article_id FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id LEFT JOIN articles a ON a.candidate_id = c.id" + clause + " ORDER BY c.priority DESC, c.discovered_at DESC LIMIT ? OFFSET ?").bind(...binds, limit, offset).all();
     const candidates = rows.results || [];
     const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
     const pool = poolRows.results || [];
     for (const c of candidates) {
       await normalizeCandidateCategory(db, c);
       delete c.draft_state_json;
-      c.cross_sources = mergedCrossSources(c, pool);
+      c.cross_sources = isOwnDataCandidate(c) ? [] : mergedCrossSources(c, pool);
       c.cross_source_count = 1 + c.cross_sources.length;
       c.effective_priority = effectivePriority(c, c.cross_source_count);
       c.single_source = c.cross_source_count <= 1;
+      const origin = candidateOrigin(c, c.cross_sources.length);
+      c.origin_type = origin.originType;
+      c.origin_label = origin.originLabel;
+      c.is_exclusive_own_data = origin.isExclusiveOwnData;
+      c.analysis_angle = normalizeCandidateAnalysisAngle(c, c.cross_sources.length);
     }
     candidates.sort((a: any, b: any) => b.effective_priority - a.effective_priority || String(b.discovered_at).localeCompare(String(a.discovered_at)));
     /* 해외 통화 기준이 남은 기존 후보는 응답 전에 원화 기준으로 교정한다. */
@@ -194,9 +200,14 @@ export async function onRequestPost(context: any) {
       const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
       const pool = poolRows.results || [];
       for (const c of candidates) {
-        c.cross_sources = mergedCrossSources(c, pool);
+        c.cross_sources = isOwnDataCandidate(c) ? [] : mergedCrossSources(c, pool);
         c.cross_source_count = 1 + c.cross_sources.length;
         c.effective_priority = effectivePriority(c, c.cross_source_count);
+        const origin = candidateOrigin(c, c.cross_sources.length);
+        c.origin_type = origin.originType;
+        c.origin_label = origin.originLabel;
+        c.is_exclusive_own_data = origin.isExclusiveOwnData;
+        c.analysis_angle = normalizeCandidateAnalysisAngle(c, c.cross_sources.length);
       }
       candidates.sort((a: any, b: any) => b.effective_priority - a.effective_priority || String(b.discovered_at).localeCompare(String(a.discovered_at)));
       const translation = await translateCandidates(db, context.env, candidates, 1);
