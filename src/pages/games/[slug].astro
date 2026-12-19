@@ -51,7 +51,7 @@ const groups = [
 const canonical = `https://metaspecdaily.com/games/${hub.slug}/`;
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${hub.name} 소식·리뷰·분석`, description: `${hub.name} 관련 메타스펙 기사 ${hub.posts.length}편과 확인된 게임 데이터를 모은 허브입니다.`, url: canonical, inLanguage: 'ko-KR',
-    about: { '@type': 'VideoGame', name: hub.name, ...(developer ? { author: { '@type': 'Organization', name: developer } } : {}) },
+    about: { '@type': 'VideoGame', name: hub.name, alternateName: [hub.nameKo, ...hub.aliases].filter(Boolean), ...(developer ? { author: { '@type': 'Organization', name: developer } } : {}) },
     mainEntity: { '@type': 'ItemList', numberOfItems: hub.posts.length, itemListElement: hub.posts.map((post, i) => ({ '@type': 'ListItem', position: i + 1, name: post.data.title, url: `https://metaspecdaily.com/posts/${post.id}/` })) } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '홈', item: 'https://metaspecdaily.com/' },
@@ -59,7 +59,7 @@ const jsonLd = [
     { '@type': 'ListItem', position: 3, name: hub.name, item: canonical } ] },
 ];
 ---
-<BaseLayout title={`${hub.name} 소식·리뷰·분석 | 메타스펙 게임 허브`} description={`${hub.name} 관련 소식, 리뷰, 분석 기사 ${hub.posts.length}편과 스팀 평가·가격 등 확인된 데이터를 한곳에 모았습니다.`} canonicalPath={`/games/${hub.slug}/`} jsonLd={jsonLd} activeCategory="게임" ogImage={thumb ?? undefined}>
+<BaseLayout title={`${hub.name}${hub.nameKo && hub.nameKo !== hub.name ? ` (${hub.nameKo})` : ''} 소식·리뷰·분석 | 메타스펙 게임 허브`} description={`${hub.name} 관련 소식, 리뷰, 분석 기사 ${hub.posts.length}편과 스팀 평가·가격 등 확인된 데이터를 한곳에 모았습니다.`} canonicalPath={`/games/${hub.slug}/`} jsonLd={jsonLd} activeCategory="게임" ogImage={thumb ?? undefined}>
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">{hub.name}</span></nav>
     <div class="mt-5">

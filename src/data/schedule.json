@@ -5,6 +5,7 @@
     "type": "이벤트",
     "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
     "source": "Epic Games",
+    "gameSlug": "plateup",
     "image": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
     "link": "/posts/epic-games-store-plateup-free-distribution/"
   },
@@ -30,6 +31,7 @@
     "type": "이벤트",
     "detail": "에픽게임즈 스토어 무료 배포 마감",
     "source": "Epic Games",
+    "gameSlug": "plateup",
     "image": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
     "link": "/posts/epic-games-store-plateup-free-distribution/"
   },
@@ -47,7 +49,7 @@
     "type": "출시",
     "detail": "스팀 출시 예정",
     "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5673600/45f1c42a502de088ae4c9ec3619b66c204c11b75/header.jpg?t=1797597095"
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5673600/3f28503a791045cd92b281936d8f2cd3ed5f4976/header.jpg?t=1797678356"
   },
   {
     "date": "2026-12-20",
@@ -87,6 +89,7 @@
     "type": "출시",
     "detail": "스팀 출시 예정",
     "source": "Steam",
+    "gameSlug": "steam-1189490",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5638320/673166d08e3f7654506c4e654f13367f2d96c691/header.jpg?t=1797391135"
   },
   {
@@ -119,6 +122,7 @@
     "type": "할인",
     "detail": "스팀 35% 할인 종료",
     "source": "Steam",
+    "gameSlug": "baldur-s-gate-3",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1797422384"
   },
   {
@@ -127,6 +131,7 @@
     "type": "할인",
     "detail": "스팀 30% 할인 종료",
     "source": "Steam",
+    "gameSlug": "call-of-duty-modern-warfare-4",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4435490/1b43b29d30d31ec134f876d30ed1a13706875a25/header_koreana.jpg?t=1797360964"
   },
   {
@@ -135,6 +140,7 @@
     "type": "할인",
     "detail": "스팀 70% 할인 종료",
     "source": "Steam",
+    "gameSlug": "cyberpunk-2077",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/26b96fa9c8af43189cbecbbc329ade29d9c9cf3e/header_koreana.jpg?t=1794474878"
   },
   {
@@ -143,6 +149,7 @@
     "type": "할인",
     "detail": "스팀 25% 할인 종료",
     "source": "Steam",
+    "gameSlug": "dub-night-live",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099290/3e685d2a2a8486df03dd001edf581a792597ff5a/header.jpg?t=1797259176",
     "link": "/posts/dub-night-live-review/"
   },
@@ -161,6 +168,7 @@
     "type": "할인",
     "detail": "스팀 20% 할인 종료",
     "source": "Steam",
+    "gameSlug": "football-manager-27",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4530370/32b41d18ffaac3d2e1dc1a9c3915538db0ba3fca/header.jpg?t=1796173149"
   },
   {

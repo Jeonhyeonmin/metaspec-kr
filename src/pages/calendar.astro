@@ -15,7 +15,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       <p class="mt-2 text-sm text-white/80">출시와 이벤트, 테스트, 업데이트, 행사를 월별로 봅니다. 매일 크롤링해 등록합니다.</p>
       <form class="mt-4 flex max-w-[520px] gap-2" role="search" data-cal-search-form>
         <label class="sr-only" for="cal-search">일정 검색</label>
-        <input id="cal-search" type="search" placeholder="게임 이름, 일정 검색" autocomplete="off"
+        <input id="cal-search" type="search" placeholder="게임 이름(한글·영어), 일정 검색" autocomplete="off"
           class="min-h-[44px] min-w-0 flex-1 border border-white/25 bg-white/10 px-3 text-sm font-bold text-white placeholder:text-white/50 focus:border-accent focus:outline-none" />
         <button type="submit" class="min-h-[44px] shrink-0 bg-accent px-4 text-sm font-extrabold text-white">검색</button>
       </form>
@@ -68,7 +68,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
     };
     const visible = () => schedule.filter((item) =>
       (activeType === '전체' || item.type === activeType) &&
-      (!query || `${item.title} ${item.detail ?? ''} ${item.type}`.toLocaleLowerCase('ko-KR').includes(query)));
+      (!query || (item.search ?? '').includes(query)));
 
     function render() {
       const year = cursor.getFullYear(), month = cursor.getMonth();
@@ -145,11 +145,11 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       document.querySelectorAll('[data-cal-type]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       render();
     }));
-    const applySearch = () => { selectedDay = null; query = searchInput.value.trim().toLocaleLowerCase('ko-KR'); render(); };
+    const applySearch = () => { selectedDay = null; query = searchInput.value.trim().toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, ''); render(); };
     searchInput.addEventListener('input', applySearch);
     document.querySelector('[data-cal-search-form]').addEventListener('submit', (e) => { e.preventDefault(); applySearch(); });
     const initialQuery = new URLSearchParams(location.search).get('q');
-    if (initialQuery) { searchInput.value = initialQuery; query = initialQuery.toLocaleLowerCase('ko-KR'); }
+    if (initialQuery) { searchInput.value = initialQuery; query = initialQuery.toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, ''); }
     render();
   </script>
 </BaseLayout>

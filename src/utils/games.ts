@@ -5,6 +5,10 @@ import gamesDb from '../data/games-db.json';
 /** 매일 크롤링으로 등록되는 주요 게임 DB 항목. 실제 확인된 값만 담는다. */
 export interface SeedGame {
   slug: string; name: string; steamAppId: number;
+  /** 한국어 이름(공식 상점명·통용 표기). 없으면 표시하지 않는다. */
+  nameKo?: string;
+  /** 한·영 별칭. 한국어/영어 어느 쪽으로 검색해도 찾게 한다. */
+  aliases?: string[];
   developer?: string; publisher?: string; genres?: string[]; platforms?: string[];
   releaseDate?: string; headerImage?: string; description?: string;
   positiveRate?: number | null; reviewCount?: number; priceKrw?: number; ccu?: number;
@@ -34,14 +38,31 @@ export function gameNameOf(post: Post): string | null {
   if (!name || GENRE_OR_DEV.test(name)) return null;
   return name;
 }
-export interface GameHub { key: string; slug: string; name: string; posts: Post[]; approval: number | null; rumor: Post | null; spec: Post | null; seed?: SeedGame }
+export interface GameHub { key: string; slug: string; name: string; nameKo?: string; aliases: string[]; posts: Post[]; approval: number | null; rumor: Post | null; spec: Post | null; seed?: SeedGame }
+/** 기사에서 파생된 허브의 한·영 별칭. 시드 DB에 없는 게임도 양쪽으로 찾게 한다. */
+const HUB_ALIASES: Record<string, string[]> = {
+  'gta-6': ['그랜드 테프트 오토 6', 'GTA6', '지티에이6', '그타6', 'Grand Theft Auto VI', 'Grand Theft Auto 6'],
+  'plateup': ['플레이트업', 'Plate Up'],
+};
+const addAlias = (hub: GameHub, value?: string | null) => {
+  const v = (value ?? '').trim();
+  if (v && v !== hub.name && !hub.aliases.includes(v)) hub.aliases.push(v);
+};
+/** 검색어 정규화: 띄어쓰기·구두점·대소문자를 무시한다. '도타2'와 '도타 2', 'eldenring'과 'ELDEN RING'을 같게 본다. */
+export const normalizeSearch = (value: string) => value.toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
+export const gameSearchText = (hub: GameHub) =>
+  normalizeSearch([hub.name, hub.nameKo ?? '', ...hub.aliases, hub.seed?.developer ?? '', hub.slug].join(' '));
+export const matchesGameQuery = (hub: GameHub, query: string) => {
+  const q = normalizeSearch(query);
+  return !q || gameSearchText(hub).includes(q);
+};
 export function buildGameHubs(posts: Post[]): GameHub[] {
   const map = new Map<string, GameHub>();
   for (const post of posts) {
     const gameName = gameNameOf(post);
     if (!gameName) continue;
     const key = gameIdentityKey(gameName);
-    if (!map.has(key)) map.set(key, { key, slug: gameSlug(gameName), name: canonicalGameName(gameName), posts: [], approval: null, rumor: null, spec: null });
+    if (!map.has(key)) map.set(key, { key, slug: gameSlug(gameName), name: canonicalGameName(gameName), aliases: [], posts: [], approval: null, rumor: null, spec: null });
     const hub = map.get(key)!;
     // 대표 표기는 띄어쓰기가 있는 쪽을 우선해 GTA6보다 GTA 6를 남긴다.
     const candidateName = canonicalGameName(gameName);
@@ -50,6 +71,7 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
       hub.slug = gameSlug(gameName);
     }
     hub.posts.push(post);
+    addAlias(hub, gameName);
     // 수집 파일 값이 있으면 그게 기준이다. 기사별 옛 수치가 먼저 잡혀도 덮는다.
     const live = steamPositiveRate(post.data.steamAppId ?? post.data.appId);
     const rate = positiveRateOf(post.data);
@@ -65,14 +87,18 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
     const existing = map.get(key);
     if (existing) {
       existing.seed = seed;
+      existing.nameKo = seed.nameKo;
+      addAlias(existing, seed.name);
+      for (const alias of seed.aliases ?? []) addAlias(existing, alias);
       if (existing.approval == null && seed.positiveRate != null) existing.approval = seed.positiveRate;
       continue;
     }
     let slug = seed.slug;
     if (usedSlugs.has(slug)) slug = `${slug}-${seed.steamAppId}`;
     usedSlugs.add(slug);
-    map.set(key, { key, slug, name: seed.name, posts: [], approval: seed.positiveRate ?? null, rumor: null, spec: null, seed });
+    map.set(key, { key, slug, name: seed.name, nameKo: seed.nameKo, aliases: [...(seed.aliases ?? [])], posts: [], approval: seed.positiveRate ?? null, rumor: null, spec: null, seed });
   }
+  for (const hub of map.values()) for (const alias of HUB_ALIASES[hub.slug] ?? []) addAlias(hub, alias);
   return [...map.values()].sort((a, b) =>
     b.posts.length - a.posts.length
     || (b.seed?.ccu ?? 0) - (a.seed?.ccu ?? 0)

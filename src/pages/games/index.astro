@@ -30,7 +30,7 @@ const filters = [
 ];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '게임 허브', description: '메타스펙이 다룬 게임별 소식, 리뷰, 분석과 데이터를 한곳에 모은 게임 허브 목록입니다.', url: 'https://metaspecdaily.com/games/', inLanguage: 'ko-KR',
-    mainEntity: { '@type': 'ItemList', numberOfItems: hubs.length, itemListElement: hubs.map(({ hub }, i) => ({ '@type': 'ListItem', position: i + 1, name: hub.name, url: `https://metaspecdaily.com/games/${hub.slug}/` })) } },
+    mainEntity: { '@type': 'ItemList', numberOfItems: hubs.length, itemListElement: hubs.slice(0, 100).map(({ hub }, i) => ({ '@type': 'ListItem', position: i + 1, name: hub.name, url: `https://metaspecdaily.com/games/${hub.slug}/` })) } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '홈', item: 'https://metaspecdaily.com/' },
     { '@type': 'ListItem', position: 2, name: '게임', item: 'https://metaspecdaily.com/games/' } ] },
@@ -46,7 +46,7 @@ const jsonLd = [
     </div>
     <div class="filter-bar mt-2" role="search">
       <label class="sr-only" for="game-filter">게임 이름 검색</label>
-      <input id="game-filter" type="search" placeholder="게임 이름, 개발사 검색" class="portal-input max-w-[280px]" />
+      <input id="game-filter" type="search" placeholder="게임 이름(한글·영어), 개발사 검색" class="portal-input max-w-[280px]" />
       <label class="sr-only" for="game-sort">정렬</label>
       <select id="game-sort" class="portal-input max-w-[180px]">
         <option value="activity">최근 활동순</option>
@@ -59,11 +59,12 @@ const jsonLd = [
     <nav class="filter-bar" aria-label="게임 필터">
       {filters.map(([key, label], i) => <button type="button" class="filter-chip" data-game-filter={key} aria-current={i === 0 ? 'page' : undefined}>{label}</button>)}
     </nav>
+    <div id="game-related" class="mt-3 hidden flex-wrap items-center gap-1.5" aria-label="연관 검색어"></div>
     <p class="mt-2 text-[13px] leading-relaxed text-faint">스팀 긍정률은 수집 기준이며 기사 제목의 수치는 발행 시점 기록이라 다를 수 있습니다. 확인되지 않은 장르·플랫폼 정보는 표시하지 않습니다.</p>
     {hubs.length === 0
       ? <EmptyState message="아직 허브를 열 만큼 기사와 데이터가 쌓인 게임이 없습니다." />
-      : <ul id="game-grid" class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-          {hubs.map(({ hub, latest, thumb, hasReview, hasAnalysis, hasData }) => (
+      : <ul id="game-grid" data-total={hubs.length} class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+          {hubs.slice(0, 60).map(({ hub, latest, thumb, hasReview, hasAnalysis, hasData }) => (
             <li data-review={hasReview ? '1' : ''} data-analysis={hasAnalysis ? '1' : ''} data-data={hasData ? '1' : ''}>
               <GameCard hub={hub} thumb={thumb} latestTitle={latest?.data.title ?? hub.seed?.description} />
             </li>
@@ -83,7 +84,7 @@ const jsonLd = [
       const more = document.querySelector<HTMLButtonElement>('#game-more');
       const apply = () => {
         if (!grid) return;
-        const q = (input?.value ?? '').trim().toLocaleLowerCase('ko-KR');
+        const q = (input?.value ?? '').trim().toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
         const items = Array.from(grid.children) as HTMLElement[];
         const key = sort?.value ?? 'activity';
         items.sort((a, b) => {
@@ -97,7 +98,7 @@ const jsonLd = [
         let matched = 0;
         for (const li of items) {
           const card = li.querySelector<HTMLElement>('[data-game-card]');
-          const okQuery = !q || `${card?.dataset.name ?? ''} ${card?.dataset.developer ?? ''}`.includes(q);
+          const okQuery = !q || (card?.dataset.search ?? '').includes(q);
           const okFilter = !filter || li.dataset[filter] === '1';
           const show = okQuery && okFilter;
           if (show) matched += 1;
@@ -120,6 +121,53 @@ const jsonLd = [
       });
       more?.addEventListener('click', () => { shown += PAGE; apply(); });
       apply();
+      // 나머지 게임은 검색 색인에서 불러온다. 3,000개를 HTML에 다 실으면 모바일이 무거워진다.
+      const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+      let indexGames: any[] = [];
+      const relatedBox = document.querySelector<HTMLElement>('#game-related');
+      const renderRelated = () => {
+        if (!relatedBox) return;
+        const q = (input?.value ?? '').trim().toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+        if (!q || !indexGames.length) { relatedBox.classList.add('hidden'); relatedBox.classList.remove('flex'); return; }
+        const matched = indexGames.filter((g) => g.search.includes(q));
+        const seen = new Set(matched.map((g) => g.slug));
+        const scored = indexGames.filter((g) => !seen.has(g.slug)).map((g) => {
+          let score = 0;
+          for (const m of matched.slice(0, 3)) {
+            if (g.developer && g.developer === m.developer) score += 3;
+            score += (g.genres ?? []).filter((x: string) => (m.genres ?? []).includes(x)).length * 2;
+            if (g.name.split(/[:\s]/)[0] === m.name.split(/[:\s]/)[0]) score += 2;
+          }
+          return { g, score };
+        }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || (b.g.ccu ?? 0) - (a.g.ccu ?? 0)).slice(0, 6);
+        if (!scored.length) { relatedBox.classList.add('hidden'); relatedBox.classList.remove('flex'); return; }
+        relatedBox.innerHTML = '<span class="text-[13px] font-extrabold text-ink">연관 게임</span>' + scored.map(({ g }) =>
+          `<a class="border border-line bg-white px-2.5 py-1 text-[13px] font-bold text-body hover:border-ink hover:text-ink" href="/games/${g.slug}/">${esc(g.nameKo && g.nameKo !== g.name ? `${g.name} · ${g.nameKo}` : g.name)}</a>`).join('');
+        relatedBox.classList.remove('hidden'); relatedBox.classList.add('flex');
+      };
+      input?.addEventListener('input', renderRelated);
+      fetch('/search-index.json').then((r) => r.json()).then((index) => {
+        indexGames = index.games ?? [];
+        if (!grid) return;
+        const existing = new Set(Array.from(grid.querySelectorAll<HTMLElement>('[data-game-card]')).map((el) => el.dataset.slug));
+        const frag = document.createDocumentFragment();
+        for (const g of indexGames) {
+          if (existing.has(g.slug)) continue;
+          const li = document.createElement('li');
+          li.dataset.review = g.hasReview ? '1' : '';
+          li.dataset.analysis = g.hasAnalysis ? '1' : '';
+          li.dataset.data = g.approval != null ? '1' : '';
+          li.innerHTML = `<article data-game-card data-slug="${esc(g.slug)}" data-name="${esc(g.name.toLowerCase())}" data-search="${esc(g.search)}" data-developer="${esc((g.developer ?? '').toLowerCase())}" data-articles="${g.count}" data-latest="${g.latest ? Date.parse(g.latest) : 0}" data-approval="${g.approval ?? ''}">
+            <a href="/games/${esc(g.slug)}/" aria-label="${esc(g.name)} 허브" class="block aspect-video overflow-hidden rounded-[4px] bg-dark">${g.thumb ? `<img width="616" height="353" src="${esc(g.thumb)}" alt="${esc(g.name)} 대표 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" />` : `<span class="flex h-full items-center justify-center px-4 text-center text-lg font-extrabold text-white">${esc(g.name)}</span>`}</a>
+            <h2 class="mt-3 line-clamp-2 min-h-[44px] text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent-text" href="/games/${esc(g.slug)}/">${esc(g.name)}</a></h2>
+            ${g.nameKo && g.nameKo !== g.name ? `<p class="mt-0.5 text-[13px] font-semibold text-faint">${esc(g.nameKo)}</p>` : ''}
+            <p class="mt-1 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-faint">${g.developer ? `<span>${esc(g.developer)}</span>` : ''}<span>관련 기사 ${g.count}편</span>${g.approval != null ? `<span>스팀 긍정률 ${g.approval}%</span>` : ''}</p>
+          </article>`;
+          frag.append(li);
+        }
+        grid.append(frag);
+        apply(); renderRelated();
+      }).catch(() => {});
     </script>
   </section>
 </BaseLayout>

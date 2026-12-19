@@ -1,6 +1,8 @@
 import calendarData from '../data/calendar.json';
 import eventsData from '../data/events.json';
 import scheduleData from '../data/schedule.json';
+import gamesDb from '../data/games-db.json';
+import { normalizeSearch } from './games';
 
 export interface ScheduleItem {
   date: string;
@@ -12,6 +14,8 @@ export interface ScheduleItem {
   image?: string;
   source?: string;
   gameSlug?: string;
+  /** 한·영 별칭 검색 색인 */
+  search?: string;
 }
 
 /**
@@ -59,6 +63,11 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
     }
   }
   const slugs = new Set(posts.map((post) => post.id));
+  const seedBySlug = new Map(((gamesDb as any).games ?? []).map((g: any) => [g.slug, g]));
+  for (const item of all) {
+    const seed = item.gameSlug ? seedBySlug.get(item.gameSlug) : null;
+    item.search = normalizeSearch([item.title, item.detail, item.type, seed?.name ?? '', seed?.nameKo ?? '', ...(seed?.aliases ?? [])].join(' '));
+  }
   return all
     .filter((item) => !item.title.includes('종료'))
     .map((item) => ({

@@ -2,8 +2,9 @@
 """게임 캘린더·주요 게임 DB를 매일 크롤링해 등록한다. 기사 중심이 아니다.
 
 출처(전부 실제 응답에 있는 값만 쓴다):
-- SteamSpy request=all: 소유자 규모 상위 주요 게임 약 500개
-  (이름·개발사·퍼블리셔·긍정/부정 리뷰 수·가격·동접)
+- SteamSpy request=all: 소유자 규모 상위 주요 게임 (이름·개발사·리뷰 수·동접)
+- Steam 상점 검색(관련도순): SteamSpy만으로 모자란 만큼을 채워 약 3,000개까지 등록
+  (스팀 전체 앱 목록 API는 키가 필요하고 게임/DLC 구분이 없어 순위 원천으로 쓰지 않는다)
 - Steam appdetails: 회전 배치로 장르·플랫폼·출시일·헤더 이미지·소개 보강
 - Steam featuredcategories: 할인 종료 시각, 출시 예정작 출시일
 - Epic 무료 배포 프로모션: 시작·종료 날짜
@@ -22,9 +23,13 @@ import os
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from game_aliases import aliases_for, korean_name  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 GAMES_DB = ROOT / "src" / "data" / "games-db.json"
@@ -33,8 +38,8 @@ POSTS = ROOT / "src" / "content" / "posts"
 MIGRATION = ROOT / "migrations" / "0007_games_calendar.sql"
 KST = timezone(timedelta(hours=9))
 UA = {"User-Agent": "MetaSpecBot/1.0 (+https://metaspecdaily.com)"}
-TARGET_GAMES = int(os.environ.get("GAMES_DB_TARGET", "500"))
-ENRICH_LIMIT = int(os.environ.get("GAMES_ENRICH_LIMIT", "60"))
+TARGET_GAMES = int(os.environ.get("GAMES_DB_TARGET", "3000"))
+ENRICH_LIMIT = int(os.environ.get("GAMES_ENRICH_LIMIT", "150"))
 
 
 def get_json(url: str, timeout: int = 30):
@@ -45,7 +50,8 @@ def get_json(url: str, timeout: int = 30):
 
 def slugify(name: str, appid: int) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    return slug or f"steam-{appid}"
+    # 한국어 제목은 영문자가 숫자만 남아 '2' 같은 주소가 되므로 앱ID 주소로 둔다.
+    return slug if len(slug) >= 3 and not slug.isdigit() else f"steam-{appid}"
 
 
 def owners_lower(value: str) -> int:
@@ -63,24 +69,80 @@ def load_existing_games() -> dict[int, dict]:
         return {}
 
 
+def steam_search_games(needed: int, exclude: set[int]) -> list[dict]:
+    """Steam 상점 검색 관련도순으로 게임을 더 가져온다. 한·영 이름을 함께 받는다.
+
+    상점 검색은 비공식 엔드포인트라 실패하면 그만큼만 등록하고 계속한다.
+    """
+    found: dict[int, dict] = {}
+    for lang in ("koreana", "english"):
+        start = 0
+        while len(found) < needed + 500 and start <= 12000:
+            url = "https://store.steampowered.com/search/results/?" + urllib.parse.urlencode({
+                "json": 1, "count": 25, "start": start, "sort_by": "_ASC",
+                "category1": 998, "cc": "KR", "l": lang})
+            try:
+                payload = get_json(url, timeout=30)
+            except Exception as exc:
+                print(f"Steam 상점 검색 {lang} {start} 건너뜀: {exc}", file=sys.stderr)
+                break
+            items = payload.get("items") or []
+            if not items:
+                break
+            for item in items:
+                m = re.search(r"/apps/(\d+)/", item.get("logo") or "")
+                if not m:
+                    continue
+                appid = int(m.group(1))
+                if appid in exclude:
+                    continue
+                entry = found.setdefault(appid, {"appid": appid})
+                entry["nameKo" if lang == "koreana" else "nameEn"] = (item.get("name") or "").strip()
+            start += 25
+            time.sleep(0.2)
+        if lang == "koreana" and len(found) >= needed:
+            # 영어 이름까지 받아야 영어 검색이 되므로 english도 같은 구간을 돈다.
+            needed = len(found)
+    return list(found.values())
+
+
 def crawl_games(existing: dict[int, dict]) -> list[dict]:
-    """SteamSpy 소유자 상위 약 500개. 기존 보강 정보는 보존한다."""
-    raw = get_json("https://steamspy.com/api.php?request=all&page=0", timeout=60)
-    rows = [r for r in raw.values() if r.get("name") and r.get("appid")]
-    rows.sort(key=lambda r: owners_lower(r.get("owners", "")), reverse=True)
+    """주요 게임 약 3,000개. SteamSpy 소유자 순위를 먼저 쓰고 모자라면 상점 검색으로 채운다."""
+    rows: list[dict] = []
+    seen_appids: set[int] = set()
+    for page in range(3):
+        try:
+            raw = get_json(f"https://steamspy.com/api.php?request=all&page={page}", timeout=60)
+        except Exception as exc:
+            print(f"SteamSpy page {page} 건너뜀: {exc}", file=sys.stderr)
+            break
+        page_rows = [r for r in raw.values() if r.get("name") and r.get("appid")]
+        for row in page_rows:
+            if int(row["appid"]) not in seen_appids:
+                seen_appids.add(int(row["appid"]))
+                rows.append(row)
+        if len(page_rows) < 1000:
+            break
+    rows.sort(key=lambda r: (owners_lower(r.get("owners", "")),
+                             int(r.get("positive") or 0) + int(r.get("negative") or 0)), reverse=True)
     games: list[dict] = []
     used_slugs: set[str] = set()
+
+    def push(game: dict) -> None:
+        slug = game["slug"]
+        if slug in used_slugs:
+            slug = f"{slug}-{game['steamAppId']}"
+            game["slug"] = slug
+        used_slugs.add(slug)
+        games.append(game)
+
     for row in rows[:TARGET_GAMES]:
         appid = int(row["appid"])
         old = existing.get(appid, {})
         pos, neg = int(row.get("positive") or 0), int(row.get("negative") or 0)
-        slug = old.get("slug") or slugify(row["name"], appid)
-        if slug in used_slugs:
-            slug = f"{slug}-{appid}"
-        used_slugs.add(slug)
-        games.append({
-            **{k: old[k] for k in ("genres", "platforms", "releaseDate", "headerImage", "description", "enrichedAt") if old.get(k)},
-            "slug": slug,
+        game = {
+            **{k: old[k] for k in ("genres", "platforms", "releaseDate", "headerImage", "description", "enrichedAt", "nameKo") if old.get(k)},
+            "slug": old.get("slug") or slugify(row["name"], appid),
             "name": row["name"],
             "steamAppId": appid,
             "developer": row.get("developer") or old.get("developer") or "",
@@ -91,7 +153,44 @@ def crawl_games(existing: dict[int, dict]) -> list[dict]:
             "ccu": int(row.get("ccu") or 0),
             "headerImage": old.get("headerImage") or f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg",
             "source": "SteamSpy·Steam",
-        })
+            # 한·영 어느 쪽으로 검색해도 찾게 별칭을 함께 등록한다.
+            "aliases": aliases_for(row["name"], appid, old.get("nameKo")),
+        }
+        ko = korean_name(row["name"], appid, old.get("nameKo"))
+        if ko:
+            game["nameKo"] = ko
+        push(game)
+
+    if len(games) < TARGET_GAMES:
+        have = {g["steamAppId"] for g in games}
+        for entry in steam_search_games(TARGET_GAMES - len(games), have):
+            if len(games) >= TARGET_GAMES:
+                break
+            appid = entry["appid"]
+            old = existing.get(appid, {})
+            name = entry.get("nameEn") or old.get("name") or entry.get("nameKo") or ""
+            if not name:
+                continue
+            store_ko = entry.get("nameKo") if entry.get("nameKo") and entry["nameKo"] != name else old.get("nameKo")
+            game = {
+                **{k: old[k] for k in ("genres", "platforms", "releaseDate", "headerImage", "description", "enrichedAt") if old.get(k)},
+                "slug": old.get("slug") or slugify(name, appid),
+                "name": name,
+                "steamAppId": appid,
+                "developer": old.get("developer") or "",
+                "publisher": old.get("publisher") or "",
+                "owners": old.get("owners") or "",
+                "positiveRate": old.get("positiveRate"),
+                "reviewCount": old.get("reviewCount") or 0,
+                "ccu": old.get("ccu") or 0,
+                "headerImage": old.get("headerImage") or f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg",
+                "source": "Steam",
+                "aliases": aliases_for(name, appid, store_ko),
+            }
+            ko = korean_name(name, appid, store_ko)
+            if ko:
+                game["nameKo"] = ko
+            push(game)
     return games
 
 
@@ -111,6 +210,11 @@ def enrich_games(games: list[dict]) -> int:
                 game["enrichedAt"] = today.isoformat()
                 continue
             d = data["data"]
+            # 한국어 상점명(예: 검은 신화: 오공, 팰월드)을 별칭 원천으로 저장한다.
+            store_name = (d.get("name") or "").strip()
+            if store_name:
+                game["nameKo"] = korean_name(game["name"], appid, store_name) or game.get("nameKo")
+                game["aliases"] = aliases_for(game["name"], appid, store_name)
             if d.get("type") not in (None, "game"):
                 game["enrichedAt"] = today.isoformat()
                 continue

@@ -7,7 +7,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <p class="mt-2 text-sm leading-relaxed text-body">기사 본문, 게임 허브와 커뮤니티 게시글을 함께 검색합니다. 게임명, 개발사, 플랫폼, 주제로 찾아보세요.</p>
     <form class="mt-5 flex gap-2" role="search" data-search-form>
       <label class="sr-only" for="full-search">검색어</label>
-      <input id="full-search" name="q" type="search" autocomplete="off" maxlength="80" placeholder="예: 스팀 할인, 레이튼, 밸브" class="h-11 min-w-0 flex-1 border border-line bg-white px-3 text-[15px] text-ink outline-none placeholder:text-faint focus:border-ink" />
+      <input id="full-search" name="q" type="search" autocomplete="off" maxlength="80" placeholder="예: 배틀그라운드, PUBG, 엘든 링, Elden Ring" class="h-11 min-w-0 flex-1 border border-line bg-white px-3 text-[15px] text-ink outline-none placeholder:text-faint focus:border-ink" />
       <button type="submit" class="h-11 shrink-0 bg-dark px-4 text-sm font-bold text-white hover:bg-accent">검색</button>
     </form>
     <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" data-search-controls hidden>
@@ -29,6 +29,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p class="mt-4 text-[13px] font-extrabold text-ink">자주 다룬 주제</p>
       <div class="mt-2 flex flex-wrap gap-1.5" data-suggestions></div>
     </div>
+    <div class="mt-4 hidden flex-wrap items-center gap-1.5" data-related aria-label="연관 검색어"></div>
     <p class="mt-4 text-sm text-faint" data-search-status aria-live="polite"></p>
     <ul class="mt-2 divide-y divide-line" data-search-results></ul>
     <button type="button" data-more hidden class="mt-4 w-full border border-line bg-white py-3 text-sm font-bold text-ink hover:border-ink">결과 더 보기</button>
@@ -41,6 +42,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const controls = document.querySelector('[data-search-controls]');
     const emptyBox = document.querySelector('[data-search-empty]');
     const moreBtn = document.querySelector('[data-more]');
+    const relatedBox = document.querySelector('[data-related]');
     const PAGE = 10;
     let pagefind = null;
     let indexPromise = null;
@@ -50,9 +52,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       return r.json();
     }));
     const fmtDate = (iso) => iso ? iso.slice(0, 10).replaceAll('-', '.') : '';
+    const renderRelated = (index) => {
+      // 연관 검색: 찾은 게임과 개발사·장르·시리즈가 겹치는 게임을 제안한다.
+      const matched = state.games;
+      if (!matched.length) { relatedBox.hidden = true; relatedBox.classList.add('hidden'); return; }
+      const seen = new Set(matched.map((g) => g.slug));
+      const scored = (index.games ?? []).filter((g) => !seen.has(g.slug)).map((g) => {
+        let score = 0;
+        for (const m of matched.slice(0, 3)) {
+          if (g.developer && g.developer === m.developer) score += 3;
+          score += (g.genres ?? []).filter((x) => (m.genres ?? []).includes(x)).length * 2;
+          if (g.name.split(/[:\s]/)[0] === m.name.split(/[:\s]/)[0]) score += 2;
+        }
+        return { g, score };
+      }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || (b.g.ccu ?? 0) - (a.g.ccu ?? 0)).slice(0, 8);
+      if (!scored.length) { relatedBox.classList.add('hidden'); return; }
+      relatedBox.innerHTML = '';
+      const label = document.createElement('span');
+      label.className = 'text-[13px] font-extrabold text-ink'; label.textContent = '연관 검색어';
+      relatedBox.appendChild(label);
+      for (const { g } of scored) {
+        const a = document.createElement('a');
+        a.href = `/search/?q=${encodeURIComponent(g.nameKo && g.nameKo !== g.name ? g.nameKo : g.name)}`;
+        a.className = 'border border-line bg-white px-2.5 py-1 text-[13px] font-bold text-body hover:border-ink hover:text-ink';
+        a.textContent = g.nameKo && g.nameKo !== g.name ? `${g.name} · ${g.nameKo}` : g.name;
+        relatedBox.appendChild(a);
+      }
+      relatedBox.classList.remove('hidden'); relatedBox.classList.add('flex');
+    };
     const render = () => {
       const items = [];
-      if (state.scope === 'all' || state.scope === 'games') for (const g of state.games) items.push({ kind: '게임', url: `/games/${g.slug}/`, title: g.name, excerpt: `관련 기사 ${g.count}편이 모인 게임 허브`, date: g.latest });
+      if (state.scope === 'all' || state.scope === 'games') for (const g of state.games) items.push({ kind: '게임', url: `/games/${g.slug}/`, title: g.nameKo && g.nameKo !== g.name ? `${g.name} · ${g.nameKo}` : g.name, excerpt: `관련 기사 ${g.count}편이 모인 게임 허브`, date: g.latest });
       if (state.scope === 'all' || state.scope === 'posts') for (const p of state.posts) items.push({ kind: p.category || '기사', url: p.url, title: p.title, excerpt: p.excerpt, date: p.date });
       if (state.scope === 'all' || state.scope === 'board') for (const p of state.board) items.push({ kind: '게시글', url: `/community/posts/${p.id}/`, title: p.title, excerpt: p.excerpt ?? '', date: p.created_at });
       const ordered = state.sort === 'latest'
@@ -88,7 +118,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const query = q.trim().slice(0, 80);
       state = { ...state, q: query, shown: PAGE, posts: [], games: [], board: [] };
       if (!query) {
-        controls.hidden = true; emptyBox.hidden = false; list.innerHTML = ''; status.textContent = ''; moreBtn.hidden = true;
+        controls.hidden = true; emptyBox.hidden = false; list.innerHTML = ''; status.textContent = ''; moreBtn.hidden = true; relatedBox.classList.add('hidden');
         history.replaceState(null, '', location.pathname);
         return;
       }
@@ -96,9 +126,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       status.textContent = '검색 중입니다.';
       history.replaceState(null, '', `?q=${encodeURIComponent(query)}`);
       const needle = query.toLowerCase();
+      const compact = (v) => String(v ?? '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+      const needleCompact = compact(query);
       try {
         const index = await loadIndex();
-        state.games = (index.games ?? []).filter((g) => g.name.toLowerCase().includes(needle));
+        state.games = (index.games ?? []).filter((g) => (g.search ?? compact(`${g.name} ${(g.aliases ?? []).join(' ')}`)).includes(needleCompact));
         const byId = new Map((index.posts ?? []).map((p) => [p.id, p]));
         try {
           if (!pagefind) {
@@ -116,14 +148,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           }
         } catch {
           state.posts = (index.posts ?? [])
-            .filter((p) => `${p.title} ${p.game ?? ''} ${(p.tags ?? []).join(' ')}`.toLowerCase().includes(needle))
+            .filter((p) => `${p.title} ${p.game ?? ''} ${(p.gameAliases ?? []).join(' ')} ${(p.tags ?? []).join(' ')}`.toLowerCase().includes(needle) || compact(`${p.game ?? ''} ${(p.gameAliases ?? []).join(' ')}`).includes(needleCompact))
             .map((p) => ({ url: `/posts/${p.id}/`, title: p.title, category: p.category, date: p.date, excerpt: p.description }));
         }
         try {
           const boardRes = await fetch(`/api/portal/posts?q=${encodeURIComponent(query)}`);
           if (boardRes.ok) state.board = (await boardRes.json()).posts ?? [];
         } catch {}
-        render();
+        render(); renderRelated(index);
       } catch {
         status.textContent = '검색 색인을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
       }

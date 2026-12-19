@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedPosts } from '../../utils/posts';
 import { eligibleHubs } from '../../utils/games';
-const hubs = eligibleHubs(await getPublishedPosts());
+const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.length > 0 || i < 100);
 ---
 <BaseLayout title="글쓰기 | 메타스펙 커뮤니티" description="메타스펙 커뮤니티에 게시글과 갤러리 이미지를 올리는 글쓰기 화면입니다." canonicalPath="/community/write/" activeCategory="커뮤니티" noindex>
   <section class="mx-auto max-w-[760px] pb-20 pt-8">
@@ -15,7 +15,7 @@ const hubs = eligibleHubs(await getPublishedPosts());
           <label class="portal-label" for="write-game">게임</label>
           <select id="write-game" name="game" class="portal-input">
             <option value="">공통 게시판</option>
-            {hubs.map((h) => <option value={h.slug}>{h.name}</option>)}
+            {hubs.map((h) => <option value={h.slug}>{h.name}{h.nameKo && h.nameKo !== h.name ? ` · ${h.nameKo}` : ''}</option>)}
           </select>
         </div>
         <div>
@@ -74,6 +74,26 @@ const hubs = eligibleHubs(await getPublishedPosts());
     const type = document.querySelector<HTMLSelectElement>('#write-type')!;
     const category = document.querySelector<HTMLSelectElement>('#write-category')!;
     if (params.get('game')) game.value = params.get('game')!;
+    // 게임이 수천 개라 선택지는 열 때 검색 색인에서 채운다(페이지 비대화 방지).
+    let gameOptionsLoaded = false;
+    const loadGameOptions = async () => {
+      if (gameOptionsLoaded) return; gameOptionsLoaded = true;
+      try {
+        const index = await fetch('/search-index.json').then((r) => r.json());
+        const current = game.value;
+        const have = new Set(Array.from(game.options).map((o) => o.value));
+        for (const g of index.games ?? []) {
+          if (have.has(g.slug)) continue;
+          const option = document.createElement('option');
+          option.value = g.slug;
+          option.textContent = g.nameKo && g.nameKo !== g.name ? `${g.name} · ${g.nameKo}` : g.name;
+          game.appendChild(option);
+        }
+        game.value = params.get('game') || current;
+      } catch {}
+    };
+    game.addEventListener('focus', loadGameOptions);
+    if (params.get('game')) loadGameOptions();
     if (params.get('type')) type.value = params.get('type')!;
     if (params.get('category')) category.value = params.get('category')!;
     const syncCategory = () => { category.disabled = type.value === 'gallery'; };
