@@ -28,7 +28,7 @@ const TYPE_ICON: Record<string, string> = { '전체': '◎', '출시': '▶', '�
     <div class="mt-6 flex flex-wrap items-center gap-1.5" role="group" aria-label="일정 유형">
       {types.map((type) => (
         <button type="button" data-cal-type={type} aria-pressed={type === '전체' ? 'true' : 'false'}
-          class="flex min-h-[38px] items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm font-bold text-body aria-pressed:border-dark aria-pressed:bg-dark aria-pressed:text-white"><span aria-hidden="true" class="text-accent-text">{TYPE_ICON[type] ?? '◆'}</span>{type}</button>
+          class="flex min-h-[38px] items-center gap-1.5 border border-line bg-white px-3 text-sm font-bold text-body hover:border-ink aria-pressed:border-dark aria-pressed:bg-dark aria-pressed:text-white aria-pressed:shadow-[inset_0_3px_0_#FF5500]"><span aria-hidden="true" class="text-accent-text">{TYPE_ICON[type] ?? '◆'}</span>{type}</button>
       ))}
     </div>
 
@@ -133,7 +133,7 @@ const TYPE_ICON: Record<string, string> = { '전체': '◎', '출시': '▶', '�
         const count = items.filter((item) => item.date.startsWith(`${year}-${String(m + 1).padStart(2, '0')}`)).length;
         const active = m === month && !query;
         return `<button type="button" role="tab" aria-selected="${active}" data-cal-month="${m}"
-          class="min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-1 text-[13px] font-extrabold tabular-nums sm:px-2.5 sm:text-sm ${active ? 'bg-dark text-white' : 'text-body hover:text-accent'}"><span>${m + 1}월</span>${count ? `<span aria-label="일정 ${count}건" class="ml-1 inline-flex min-w-[18px] items-center justify-center rounded-full px-1 align-middle text-[11px] font-extrabold leading-[18px] tabular-nums ${active ? 'bg-accent text-white' : 'bg-[#FFF1E8] text-accent-text'}">${count}</span>` : ''}</button>`;
+          class="min-h-[40px] shrink-0 whitespace-nowrap border-b-2 px-2 text-[13px] font-extrabold tabular-nums sm:px-2.5 sm:text-sm ${active ? 'border-accent text-ink' : 'border-transparent text-body hover:text-ink'}"><span>${m + 1}월</span>${count ? `<span aria-label="일정 ${count}건" class="ml-1 align-middle text-[11px] font-extrabold tabular-nums text-accent-text">${count}</span>` : ''}</button>`;
       }).join('');
       const activeMonthBtn = monthsEl.querySelector('[data-cal-month][aria-selected="true"]');
       if (activeMonthBtn) monthsEl.scrollLeft = Math.max(0, activeMonthBtn.offsetLeft - (monthsEl.clientWidth - activeMonthBtn.offsetWidth) / 2);
@@ -155,9 +155,9 @@ const TYPE_ICON: Record<string, string> = { '전체': '◎', '출시': '▶', '�
         const weekday = new Date(year, month, d).getDay();
         cells.push(`<button type="button" data-cal-day="${dateStr}" aria-pressed="${isSelected}" aria-label="${month + 1}월 ${d}일 일정 ${dayItems.length}건"
           class="min-h-[58px] border-b border-r border-line p-1.5 text-left align-top sm:min-h-[76px] sm:p-2 ${isSelected ? 'bg-dark text-white' : 'bg-white text-ink hover:bg-canvas'}">
-          <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-sm font-extrabold tabular-nums ${isToday && !isSelected ? 'bg-accent text-white' : weekday === 0 && !isSelected ? 'text-accent-text' : weekday === 6 && !isSelected ? 'text-[#2563EB]' : ''}">${d}</span>
+          <span class="inline-flex h-6 min-w-6 items-center justify-center px-1 text-sm font-extrabold tabular-nums ${isToday && !isSelected ? 'bg-accent text-white' : weekday === 0 && !isSelected ? 'text-accent-text' : weekday === 6 && !isSelected ? 'text-[#2563EB]' : ''}">${d}</span>
           ${dayItems.length ? `<span class="mt-1 hidden space-y-0.5 sm:block">${dayItems.slice(0, 2).map((item) => `<span class="block truncate text-[11px] font-bold leading-tight ${isSelected ? 'text-white/85' : 'text-body'}">${esc(item.title)}</span>`).join('')}${dayItems.length > 2 ? `<span class="block text-[11px] font-bold ${isSelected ? 'text-accent' : 'text-accent-text'}">+${dayItems.length - 2}건</span>` : ''}</span>
-          <span class="mt-1 flex items-center gap-1 text-[11px] font-extrabold leading-none tabular-nums sm:hidden ${isSelected ? 'text-accent' : 'text-accent-text'}"><span class="h-1.5 w-1.5 rounded-full bg-accent"></span>${dayItems.length}건</span>` : ''}
+          <span class="mt-1 flex items-center gap-1 text-[11px] font-extrabold leading-none tabular-nums sm:hidden ${isSelected ? 'text-accent' : 'text-accent-text'}"><span class="h-1.5 w-1.5 bg-accent"></span>${dayItems.length}건</span>` : ''}
         </button>`);
       }
       gridEl.innerHTML = cells.join('');
