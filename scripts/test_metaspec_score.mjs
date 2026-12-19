@@ -26,4 +26,4 @@ assert(util.includes('hub.seed?.metascoreEnabled'), '홈·전용 페이지 순�
 const publicApi = readFileSync('functions/api/score.ts', 'utf8');
 assert(publicApi.includes("searchParams.get('slug')") && hubHeader.includes('/api/score?slug='), '관리자 활성화가 허브에 동기화되지 않습니다');
 assert(util.includes('positiveRate') || util.includes('approval'), '스코어 계산에서 스팀 긍정률이 빠졌습니다');
-assert(hubHeader.includes('aspect-[460/215]') && hubHeader.includes('object-contain') && hubHeader.includes('blur-2xl') && hubHeader.includes('md:min-h-full'), '허브 썸네일이 잘리거나 여백이 비어 있습니다');
+assert(hubHeader.includes('aspect-[460/215]') && hubHeader.includes('object-cover') && !hubHeader.includes('blur-2xl') && !hubHeader.includes('object-contain') && hubHeader.includes('md:min-h-full') && hubHeader.includes('mask-image:linear-gradient(to_right,transparent'), '모바일 비율 프레임·PC 그라데이션 썸네일이 아닙니다');

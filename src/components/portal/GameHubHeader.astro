@@ -55,11 +55,10 @@ const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'num
     <div class="relative aspect-[460/215] w-full overflow-hidden bg-dark md:col-span-5 md:aspect-auto md:min-h-full">
       {thumb ? (
         <>
-          {/* 같은 이미지를 흐리게 깔아 빈 여백 없이 패널을 채우고, 원본은 잘리지 않게 위에 얹는다. */}
-          <img src={thumb} alt="" aria-hidden="true" loading="eager" decoding="async" class="absolute inset-0 block h-full w-full scale-110 object-cover opacity-45 blur-2xl saturate-150" onerror="this.style.display='none'" />
-          <span class="absolute inset-0 bg-gradient-to-r from-dark via-dark/25 to-transparent md:via-transparent" aria-hidden="true"></span>
-          <span class="absolute inset-0 bg-gradient-to-t from-dark/45 via-transparent to-dark/10" aria-hidden="true"></span>
-          <img width="460" height="215" src={thumb} alt={`${hub.displayName} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="relative block h-full w-full object-contain p-3 drop-shadow-[0_18px_36px_rgba(0,0,0,0.45)] sm:p-4 md:p-7" onerror="this.style.display='none'" />
+          {/* 모바일: 썸네일 비율(460/215) 프레임에 그대로 채운다.
+              PC: 어두운 배경 높이만큼 키우고 왼쪽으로 갈수록 그라데이션으로 사라지게 한다. */}
+          <img width="460" height="215" src={thumb} alt={`${hub.displayName} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="block h-full w-full object-cover object-center md:absolute md:inset-0 md:object-right md:[mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.55)_22%,black_45%)]" onerror="this.style.display='none'" />
+          <span class="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-dark via-dark/20 to-transparent md:block" aria-hidden="true"></span>
         </>
       ) : <span class="flex h-full min-h-[180px] items-center justify-center px-6 text-center text-xl font-extrabold text-white/70">{hub.displayName}</span>}
     </div>
