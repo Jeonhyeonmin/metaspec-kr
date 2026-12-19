@@ -25,7 +25,8 @@ for (let n = 0; n < 30; n++) {
   assert.equal(out.category, "게임 소식");
   assert.ok(out.tags.length >= 3 && out.tags.length <= 6, "tags");
   assert.ok((out.body_markdown.match(/^## /gm) || []).length >= 2, "headings");
-  assert.ok((out.body_markdown.match(/!\[/g) || []).length >= 4, "images");
+  assert.equal((out.body_markdown.match(/!\[/g) || []).length, 1, "only representative image inserted, count not filled");
+  assert.ok(!out.body_markdown.includes("기사에서 다룬 발표와 함께 공개된 자료다"), "no caption filler");
   assert.ok(out.body_markdown.includes("| 용량 | 250GB |"), "table");
   assert.ok(out.body_markdown.includes("https://example.com/a"), "source link");
   assert.ok(out.body_markdown.includes("이미지 출처"), "caption");
@@ -62,7 +63,7 @@ const shot = repairDraftBasics(
   { imageCandidates: images, sourceUrls: ["https://example.com/a", "https://other.com/b"] },
 );
 const shotImgs = [...shot.body_markdown.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => new URL(m[1]).host);
-assert.ok(shotImgs.filter((h) => h.includes("gnwcdn")).length / shotImgs.length <= 0.75, "single host rebalanced: " + shotImgs.join(","));
+assert.equal(shotImgs.length, 3, "single host surplus dropped, not replaced with other-source filler: " + shotImgs.join(","));
 const compareSection = shot.body_markdown.split("## 쇼케이스 공개작 정보 비교")[1].split("##")[0];
 assert.ok(compareSection.replace(/^\|.*$/gm, "").trim().length < 40, "table-only section not filled with generic prose");
 console.log("draft repair screenshot regression passed");
@@ -250,8 +251,8 @@ console.log("draft repair sale screenshot regression passed");
     await import("../functions/api/admin/_draft-repair.js");
   const captionBody = "![영화 제작 현장과 관련된 초기 시각 자료의 한 장면](https://cdn.example.com/zelda.jpg)\n*영화 제작 현장과 관련된 초기 시각 자료의 한 장면. 이미지 출처: Eurogamer*";
   const captionFixed = repairCaptionAltSame(captionBody);
-  assert.ok(captionFixed.includes("기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: Eurogamer"),
-    "caption alt same repaired: " + captionFixed);
+  assert.ok(!captionFixed.includes("기사에서 다룬 발표와 함께 공개된 자료다"),
+    "caption filler not added: " + captionFixed);
   const dateBody = [
     "닌텐도는 2026년 12월 18일 예고편 공개 일정을 발표했다.",
     "2026년 12월 18일 발표에 따르면 전용 다이렉트에서 공개된다.",
@@ -284,8 +285,8 @@ console.log("draft repair sale screenshot regression passed");
     `  ![${alt}](https://cdn.example.com/a.jpg "제목")\n> *${alt}. 이미지 출처: Eurogamer*`,
     `본문 문장 ![${alt}](https://cdn.example.com/a.jpg) 뒤 문장\n\n*${alt}. 이미지 출처: [Eurogamer](https://eurogamer.net/x)*`,
   ]) {
-    assert.ok(repairCaptionAltSame(variant).includes("기사에서 다룬 발표와 함께 공개된 자료다"),
-      "caption variant repaired: " + variant);
+    assert.ok(!repairCaptionAltSame(variant).includes("기사에서 다룬 발표와 함께 공개된 자료다"),
+      "caption variant filler not added: " + variant);
   }
   const dateBody = [
     "## 2026년 12월 18일 발표 내용", "",
@@ -323,4 +324,30 @@ console.log("draft repair sale screenshot regression passed");
   assert.ok(fixed.includes("https://cdn.example.com/2026-12-18/zelda.jpg"), "image URL date untouched");
   assert.ok(fixed.includes("https://www.eurogamer.net/news/2026-12-18-zelda-trailer"), "source URL date untouched");
   console.log("draft repair id27 url-date regression passed");
+}
+
+/* 회귀(2026-12-19 Valve·젤다 기사): 출처 페이지 추천 썸네일·메뉴
+   아이콘·뉴스레터 그림이 후보에 섞이고 장수 강제가 본문에 넣었다.
+   og:image와 주제 단어가 걸리는 이미지만 후보로 남아야 한다. */
+{
+  const { repairCaptionAltSame } = await import("../functions/api/admin/_draft-repair.js");
+  const html = [
+    '<meta property="og:image" content="https://cdn.example.com/valve-next-fest.jpg">',
+    '<header><img src="https://cdn.example.com/menu-icon.png" alt="menu"></header>',
+    '<aside><img src="https://cdn.mos.cms.futurecdn.net/gta6.jpg" alt="Grand Theft Auto 6 artwork"></aside>',
+    '<img src="https://www.eurogamer.net/static/abc/vendor/img/smart-slot-signup.png" alt="cartoon planet">',
+    '<img src="https://cdn.example.com/ps5-xbox.jpg" alt="PS5 and Xbox consoles">',
+    '<img src="https://cdn.example.com/steam-next-fest-demo.jpg" alt="Steam Next Fest demo page">',
+    '<img class="related-thumb" src="https://cdn.example.com/zelda.jpg" alt="Zelda artwork">',
+  ].join("");
+  const picked = extractImages(html, "https://www.gamesradar.com/valve-steam-next-fest/", "gamesradar.com", "Valve cancels Steam Next Fest replacement event");
+  assert.deepEqual(picked.map((i) => i.url), [
+    "https://cdn.example.com/valve-next-fest.jpg",
+    "https://cdn.example.com/steam-next-fest-demo.jpg",
+  ], "only topic images extracted: " + JSON.stringify(picked));
+  const dupCaption = repairCaptionAltSame("*스토어 정책 변경 소식 화면. 이미지 출처: GamesRadar+. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: cdn.mos.cms.futurecdn.net*");
+  assert.equal((dupCaption.match(/이미지 출처/g) || []).length, 1, "duplicate credit removed: " + dupCaption);
+  assert.ok(!dupCaption.includes("futurecdn"), "domain credit removed: " + dupCaption);
+  assert.ok(!dupCaption.includes("기사에서 다룬 발표"), "filler removed: " + dupCaption);
+  console.log("draft repair image relevance regression passed");
 }

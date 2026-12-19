@@ -46,12 +46,12 @@ class PostRulesTest(unittest.TestCase):
         )
         self.assertTrue(result.ok, result.describe())
 
-    def test_review_needs_3000_chars_and_7_images(self):
+    def test_review_needs_3000_chars_not_image_count(self):
         body, urls = news_body()
         result = validate_article(category="게임 리뷰", title="신작 리뷰", body=body, tags=["a", "b", "c"])
         codes = {v.code for v in result.violations}
         self.assertIn("body_too_short", codes)
-        self.assertIn("image_count", codes)
+        self.assertNotIn("image_count", codes)  # 장수는 강제하지 않는다
         self.assertIn("review_section", codes)
 
     def test_table_and_caption_do_not_count_as_prose(self):
@@ -153,7 +153,7 @@ class BondArticleRegressionTest(unittest.TestCase):
             "| 판매 | 500만 장 | 확인되지 않았다 |\n"
             "| 수상 | 10개 부문 | 확인되지 않았다 |\n"
             "| 출시 | 2026년 | 확인되지 않았다 |\n\n"
-            "![007의 핵심 아트워크](https://cdn.example.com/keyart.jpg)\n*007의 핵심 아트워크. 이미지 출처: 폴리곤*\n"
+            "![007의 핵심 아트워크](https://cdn.example.com/keyart.jpg)\n*007의 핵심 아트워크. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: 폴리곤*\n"
         )
         result = validate_article(
             category="게임 소식",
@@ -162,7 +162,7 @@ class BondArticleRegressionTest(unittest.TestCase):
         )
         codes = {v.code for v in result.violations}
         for code in ("internal_label_in_body", "nullish_in_body", "date_repeat",
-                     "table_unknown_column", "caption_generic", "caption_alt_same",
+                     "table_unknown_column", "caption_generic", "caption_filler",
                      "generic_heading", "title_date"):
             self.assertIn(code, codes, f"{code} not in {codes}")
 

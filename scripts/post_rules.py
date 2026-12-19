@@ -36,8 +36,9 @@ BODY_CHARS = {
     "유출 검증": (500, None),
 }
 
-# WRITING_PROMPT 7절: 리뷰 본문 최소 7장, 나머지 최소 4장.
-MIN_IMAGES = {"게임 리뷰": 7, "게임 소식": 4, "트렌드": 4, "유출 검증": 4}
+# 이미지 장수는 강제하지 않는다(2026-12-19). 장수 채우기가 추천
+# 썸네일·메뉴 아이콘·무관한 게임 사진을 본문에 넣었다. 대표 1장만 요구.
+MIN_IMAGES = {"게임 리뷰": 1, "게임 소식": 1, "트렌드": 1, "유출 검증": 1}
 
 # WRITING_PROMPT: 리뷰 소제목 5개 이상. 나머지 카테고리는 구조 확인용 최소치.
 MIN_HEADINGS = {"게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2}
@@ -335,12 +336,12 @@ def validate_article(
     images = extract_images(body)
     result.stats["images"] = len(images)
     if len(images) < MIN_IMAGES[category]:
-        v.append(Violation("image_count", f"본문 이미지가 {len(images)}장으로 {category} 최소 {MIN_IMAGES[category]}장에 못 미칩니다. 후보에 없는 이미지를 지어내지 않습니다."))
+        v.append(Violation("image_count", "본문에 대표 이미지가 없습니다. 주제와 맞는 이미지 1장을 넣으세요. 장수를 채우려고 무관한 이미지를 넣지 않습니다."))
     lines = body.splitlines()
     seen: dict[str, str] = {}
     hosts: dict[str, int] = {}
     for alt, url in images:
-        if re.search(r"(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url)", url, re.I) or not (re.search(r"\.(jpe?g|png|webp|avif)(\?|$)", url, re.I) or re.search(r"(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)", url, re.I)):
+        if re.search(r"(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|signup|newsletter|smart[-_]?slot|hamburger|menu[-_]?icon|[-_/]icon[-_.]|[-_/]pattern[-_.]|[-_/]sprite|social[-_]?share|share[-_]?button)", url, re.I) or not (re.search(r"\.(jpe?g|png|webp|avif)(\?|$)", url, re.I) or re.search(r"(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)", url, re.I)):
             v.append(Violation("image_invalid_url", f"추적 픽셀·자리표시자 등 실제 이미지가 아닌 URL입니다: {url}", "block"))
         if len(alt.strip()) < 8:
             v.append(Violation("image_alt", f"이미지 alt가 비었거나 너무 짧습니다: {url}"))
@@ -364,7 +365,7 @@ def validate_article(
         top_host, top_count = max(hosts.items(), key=lambda kv: kv[1])
         result.stats["image_hosts"] = hosts
         if len(images) >= 4 and top_count / len(images) > MAX_SINGLE_HOST_SHARE:
-            v.append(Violation("image_single_source", f"이미지 {len(images)}장 중 {top_count}장이 한 출처({top_host})입니다. 스팀 공식만 반복하지 말고 개발사·퍼블리셔·대회·공식 SNS 등 다른 공식 출처를 섞습니다."))
+            v.append(Violation("image_single_source", f"이미지 {len(images)}장 중 {top_count}장이 한 출처({top_host})입니다. 다른 출처로 채우지 말고 같은 출처 surplus 이미지를 걷어내세요."))
     if allowed_image_urls is None:
         result.warnings.append("이미지 후보 목록이 없어 지어낸 이미지 URL 검사를 건너뛰었습니다.")
 
@@ -473,8 +474,9 @@ def validate_article(
             v.append(Violation("caption_source_domain", f"이미지 출처가 도메인 그대로입니다: {credit_m.group(1)}. CDN 호스트가 아니라 보도 매체명으로 적으세요."))
         if caption and re.search(r"(핵심 아트워크|인게임 장면|인터뷰 장면|게임 로고|공식 아트워크)\s*\.?$", caption):
             v.append(Violation("caption_generic", f"이미지 캡션이 장면을 말하지 않는 상투 문구입니다: {caption}. 실제 장면으로 다시 쓰세요."))
-        if caption and re.sub(r"\s+", "", caption).rstrip(".") == re.sub(r"\s+", "", alt).rstrip("."):
-            v.append(Violation("caption_alt_same", f"캡션이 alt와 똑같습니다: {caption}. 이미지를 직접 확인한 장면과 기사 맥락으로 캡션을 다시 쓰세요."))
+        caption_line = body_lines[idx+1] if 0 <= idx < len(body_lines)-1 else ""
+        if caption and re.search(r"(기사에서 다룬 발표와 함께 공개된 자료|함께 공개된 자료다|보도와 연계된 미디어 자료|관련된 초기 시각 자료|메인 메뉴 탐색 화면|가이드라인 안내 화면|토론 플랫폼 인터페이스 화면|미디어 기사 아카이브 화면|정책 변경 소식 화면)", caption) or caption_line.count("이미지 출처") > 1:
+            v.append(Violation("caption_filler", f"캡션에 장면과 무관한 채우기 문구나 중복 출처가 있습니다: {caption_line.strip()}. 실제 장면 설명과 출처 한 번만 남기세요."))
         for part in ["아날로그 스틱","방향 패드","터치패드","트리거","범퍼","측면 패널","디스크 슬롯","로고","버튼","조명","화면","키보드","마우스","헤드셋","본체"]:
             if caption and part in caption.split(".")[0] and part not in alt:
                 v.append(Violation("caption_alt_mismatch", f"캡션이 alt에 없는 '{part}'을 말합니다. 이미지를 직접 확인해 alt와 캡션을 실제 장면으로 맞추세요."))

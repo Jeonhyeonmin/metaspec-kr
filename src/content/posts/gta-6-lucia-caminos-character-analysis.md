@@ -8,8 +8,8 @@ gameTitle: "GTA6"
 tags: ["GTA6","루시아카미노스","락스타게임즈","캐릭터분석","유로게이머"]
 editorialArticleId: 18
 editorialContentHash: "2965805629bcc22d81dd9d17d1d260ce37e4f8a29d9f3121eff2cafd653e7222"
-updatedDate: 2026-12-19T12:15:00+09:00
-correctionLog: [{"date": "2026-12-19", "target": "전수 점검 수정", "before": "발행 기사 전수 점검에서 확인된 표기·구조 문제", "after": "캡션 출처 도메인을 매체명으로 교체", "reason": "에픽게임즈 기사와 같은 기준으로 전수 점검해 확인된 문제점을 수정했다"}]
+updatedDate: 2026-12-19T13:50:00+09:00
+correctionLog: [{"date": "2026-12-19", "target": "전수 점검 수정", "before": "발행 기사 전수 점검에서 확인된 표기·구조 문제", "after": "캡션 출처 도메인을 매체명으로 교체", "reason": "에픽게임즈 기사와 같은 기준으로 전수 점검해 확인된 문제점을 수정했다"},{"date": "2026-12-19", "target": "본문 이미지", "before": "유로게이머 뉴스레터 가입 안내 일러스트가 본문 이미지로 들어 있었다", "after": "무관한 이미지를 제거했다", "reason": "이미지 장수 채우기로 출처 페이지의 가입 안내 그림이 들어간 것을 확인했다"}]
 ---
 
 ## 산업적 맥락과 캐릭터 빌드업의 구조
@@ -43,9 +43,6 @@ Grand Theft Auto 6의 주인공 루시아 카미노스는 락스타 게임즈가
 | 틱톡 영상 좋아요 | 250만 개 이상 | 유로게이머 인용, 2026년 12월 17일 | 확인되지 않았다 (일부 수치 미공개) |
 | 미국 반라티노 범죄 | 최고치 기록 | 통계 인용, 2025년 | 사회적 배경 지표 |
 | 유저 행동 데이터 | 확인되지 않았다 | 미출시 신작 | 출시 후 수집 필요 |
-
-![A line drawing of a cartoon planet with a smiley face, surrounded by a couple of stars and a ring.](https://www.eurogamer.net/static/477b0580a52cea4b9459e11480454e63/vendor/img/smart-slot-signup.png)
-*A line drawing of a cartoon planet with a smiley face, surrounded by a couple of stars and a ring.. 이미지 출처: Eurogamer*
 
 ## 독자 판단과 관망 포인트
 

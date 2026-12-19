@@ -169,7 +169,7 @@ const bondOldBody = [
   "이번 개발 계획은 핵심 지표 발표일인 2026년 12월 18일에 공식화됐다. 핵심 지표 발표일인 2026년 12월 18일 공개된 자료에 따르면 전례 없는 성과다. 핵심 지표 발표일인 2026년 12월 18일 이후 정보를 기다려야 한다.", "",
   "![007 First Light의 핵심 아트워크](https://static0.polygonimages.com/example-keyart.jpeg)\n*007 First Light의 핵심 아트워크. 이미지 출처: 폴리곤*", "",
   "## 교차 출처 및 추가 발언 분석", "", prose(25, 900), "",
-  "![IO Interactive CEO 인터뷰 장면](https://assets-prd.ignimgs.com/example.jpg)\n*IO Interactive CEO 인터뷰 장면. 이미지 출처: IGN*", "",
+  "![IO Interactive CEO 인터뷰 장면](https://assets-prd.ignimgs.com/example.jpg)\n*IO Interactive CEO 인터뷰 장면. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: IGN*", "",
   "## 데이터로 본 차이 및 미확정 요소", "", prose(20, 1000), "",
   "| 구분 | 전작 성과 | 후속작 정보 |", "| --- | --- | --- |",
   "| 판매 속도 | 스튜디오 역대 최고 | 확인되지 않았다 |",
@@ -187,7 +187,7 @@ const bondCodes = new Set(validatePost({
   description: "IO Interactive와 Amazon MGM Studios가 2026년 12월 18일 발표를 통해 007 First Light 후속작 개발을 공식화하며 시네마틱 첩보 액션 확장을 본격적으로 예고했다.",
   body: bondOldBody, tags: ["IOInteractive", "007", "JamesBond"],
 }).violations.map((v) => v.code));
-for (const code of ["internal_label_in_body", "nullish_in_body", "date_repeat", "table_unknown_column", "caption_generic", "caption_alt_same", "generic_heading", "title_date", "forbidden_phrase"]) {
+for (const code of ["internal_label_in_body", "nullish_in_body", "date_repeat", "table_unknown_column", "caption_generic", "caption_filler", "generic_heading", "title_date", "forbidden_phrase"]) {
   assert.ok(bondCodes.has(code), `old 007 article blocked by ${code}: ${[...bondCodes].join(",")}`);
 }
 /* 고친 007 기사도 게이트를 통과하고, 지표가 본문 수치와 맞는다 */

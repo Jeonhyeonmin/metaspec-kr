@@ -13,7 +13,8 @@ export const BODY_CHARS: Record<string, [number, number | null]> = {
   "트렌드": [2000, 3000],
   "유출 검증": [500, null],
 };
-const MIN_IMAGES: Record<string, number> = { "게임 리뷰": 7, "게임 소식": 4, "트렌드": 4, "유출 검증": 4 };
+/* 이미지 장수는 강제하지 않는다. 장수 채우기가 무관한 이미지를 넣었다.
+   대표 이미지 1장만 요구한다(post_rules.py와 동일). */
 const MIN_HEADINGS: Record<string, number> = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2 };
 const MAX_SINGLE_HOST_SHARE = 0.75;
 /* 소제목만 있고 이미지·표로 채운 빈 섹션 차단. 전체 분량만 보면
@@ -46,6 +47,9 @@ const GENERIC_CAPTION_RE = /(관련\s*(공식\s*)?이미지|공식 이미지|기
 /* 내부 시스템 표기가 본문에 새면 독자에게 그대로 노출된다.
    차단 사유 문구를 베껴 "핵심 지표 발표일인 2026년 12월 18일"을
    다섯 번 반복한 기사(id=26)가 발행됐다. */
+/* 장면을 확인하지 않고 붙이는 채우기 캡션. 수리가 만들던 문구와
+   AI가 지어낸 "탐색 화면·안내 화면"류가 발행 기사까지 나갔다. */
+const FILLER_CAPTION_RE = /(기사에서 다룬 발표와 함께 공개된 자료|함께 공개된 자료다|보도와 연계된 미디어 자료|관련된 초기 시각 자료|메인 메뉴 탐색 화면|가이드라인 안내 화면|토론 플랫폼 인터페이스 화면|미디어 기사 아카이브 화면|정책 변경 소식 화면)/;
 const INTERNAL_LABEL_RE = /(핵심 지표|data_features|metric_not_in_body|data_metrics|품질 게이트|차단 사유)/;
 const NULLISH_TEXT_RE = /\b(None|null|undefined|NaN)\b/;
 /* 소제목이 기사 내용이 아니라 작성 과정·상투 틀이면 차단한다. */
@@ -149,7 +153,7 @@ function normalizeImageUrl(url: string): string {
    SPOILER-WARNING-672x74.png 같은 가로 배너가 이미지 장수를
    채우는 데 쓰인 사례가 있어 URL·alt 양쪽에서 막는다.
    images.purexbox.com은 독자 기기에서 불러오지 못해 깨져 보인 사례가 있어 막는다. */
-const UNUSABLE_IMAGE_RE = /(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner)/i;
+const UNUSABLE_IMAGE_RE = /(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|signup|newsletter|smart[-_]?slot|hamburger|menu[-_]?icon|[-_/]icon[-_.]|[-_/]pattern[-_.]|[-_/]sprite|social[-_]?share|share[-_]?button)/i;
 const BANNER_IMAGE_RE = /(spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|스포일러\s*경고)/i;
 function isUsableImageUrl(url: string): boolean {
   if (UNUSABLE_IMAGE_RE.test(url)) return false;
@@ -257,8 +261,8 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   }
 
   const images = [...body.matchAll(IMAGE_RE)].map((m) => ({ alt: m[1], url: m[2] }));
-  if (images.length < MIN_IMAGES[category]) {
-    violations.push({ code: "image_count", severity: "revise", message: `본문 이미지가 ${images.length}장으로 ${category} 최소 ${MIN_IMAGES[category]}장에 못 미칩니다.` });
+  if (!images.length) {
+    violations.push({ code: "image_count", severity: "revise", message: "본문에 대표 이미지가 없습니다. 주제와 맞는 이미지 1장을 넣으세요. 장수를 채우려고 무관한 이미지를 넣지 않습니다." });
   }
   const bodyLines = body.split("\n");
   const seen = new Set<string>();
@@ -287,7 +291,7 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   if (images.length >= 4) {
     const [topHost, topCount] = Object.entries(hosts).sort((a, b) => b[1] - a[1])[0];
     if (topCount / images.length > MAX_SINGLE_HOST_SHARE) {
-      violations.push({ code: "image_single_source", severity: "revise", message: `이미지 ${images.length}장 중 ${topCount}장이 한 출처(${topHost})입니다. 스팀 공식만 반복하지 않습니다.` });
+      violations.push({ code: "image_single_source", severity: "revise", message: `이미지 ${images.length}장 중 ${topCount}장이 한 출처(${topHost})입니다. 다른 출처로 채우지 말고 같은 출처 surplus 이미지를 걷어내세요.` });
     }
   }
 
@@ -437,12 +441,8 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
       if (GENERIC_CAPTION_RE.test(alt.trim()) || (captionText && GENERIC_CAPTION_RE.test(captionText))) {
         violations.push({ code: "caption_generic", severity: "revise", message: `이미지 캡션이 장면을 말하지 않는 상투 문구입니다: ${captionText || alt}. 이미지를 직접 확인한 대상·장면으로 다시 쓰세요.` });
       }
-      /* alt를 그대로 베낀 캡션은 장면을 확인했다는 증거가 아니다.
-         캡션은 alt와 다른 문장으로, 기사 맥락과 연결해 쓴다. */
-      const normCaption = captionText.replace(/\s+/g, "").replace(/\.+$/, "");
-      const normAlt = alt.trim().replace(/\s+/g, "").replace(/\.+$/, "");
-      if (normCaption && normCaption === normAlt) {
-        violations.push({ code: "caption_alt_same", severity: "revise", message: `캡션이 alt와 똑같습니다: ${captionText}. 이미지를 직접 확인한 장면과 기사 맥락으로 캡션을 다시 쓰세요.` });
+      if (FILLER_CAPTION_RE.test(captionText) || (captionLine.match(/이미지 출처/g) || []).length > 1) {
+        violations.push({ code: "caption_filler", severity: "revise", message: `캡션에 장면과 무관한 채우기 문구나 중복 출처가 있습니다: ${captionLine.trim()}. 실제 장면 설명과 출처 한 번만 남기세요.` });
       }
     }
     const captionTexts = images.map(({ url }) => {

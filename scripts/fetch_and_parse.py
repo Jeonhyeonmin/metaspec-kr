@@ -894,8 +894,8 @@ def _common_rules() -> str:
 - 모든 문장은 자연스러운 한국어로 쓴다.
 - 제공된 원자료에 없는 출시일, 가격, 수치, 인용을 지어내지 않는다.
 - 원자료가 부족한 항목은 단정하지 말고 확인할 수 없다고 밝힌다.
-- 리뷰는 디스이즈게임식 장문으로 쓴다: 본문 산문 3,000자 이상(표·캡션·소제목 제외), 소제목 5개 이상, 본문 이미지 7장 이상(캡션·출처), 도입-시스템·플레이 장면-긍정-부정-성능·사양-[구매 가이드 및 종합 평가] 순서.
-- 게임 소식은 본문 산문 1,800~2,500자, 트렌드는 2,000~3,000자, 나머지 카테고리도 본문 이미지 4장 이상이다. 분량은 표·캡션으로 채우지 않는다.
+- 리뷰는 디스이즈게임식 장문으로 쓴다: 본문 산문 3,000자 이상(표·캡션·소제목 제외), 소제목 5개 이상, 이미지는 장수가 아니라 관련성으로 고른다(대표 1장 필수, 주제와 맞는 장면만, 캡션·출처), 도입-시스템·플레이 장면-긍정-부정-성능·사양-[구매 가이드 및 종합 평가] 순서.
+- 게임 소식은 본문 산문 1,800~2,500자, 트렌드는 2,000~3,000자, 이미지는 장수를 채우지 말고 주제와 맞는 것만 넣는다. 분량은 표·캡션으로 채우지 않는다.
 - 이 자동 생성에는 에디터 플레이 메모가 없다. 1인칭 체험 표현("해 보니", "내 PC에서는", "직접 플레이했다")을 쓰지 않는다. 제공된 스팀 리뷰·영상·커뮤니티·공식 설명을 근거로 "플레이어는 ~한 상황을 겪는다", "유저들은 ~한 장면을 가장 자주 언급한다"는 시점으로 쓰고, 근거 출처를 본문에 밝힌다.
 - 플레이하지 않은 게임을 플레이한 것처럼 쓰지 않는다. 유저 리뷰 내용과 공식 설명이 어긋나면 어긋난 그대로 쓴다.
 - 확인되지 않은 미션·보스·무기 명칭, 조작 키, 프레임 수치, 버그를 창작하지 않는다. 장면 묘사는 상황-대응-체감 3단으로 쓴다.
@@ -1328,13 +1328,13 @@ def create_news_articles(
                 steam_details=steam_details, cover_image=cover_image, extra=extra
             )
             hosts = {urllib.parse.urlparse(c["url"]).netloc for c in image_candidates}
-            if len(image_candidates) < MIN_IMAGES[category] or len(hosts) < 2:
+            if len(image_candidates) < MIN_IMAGES[category]:
                 # 이미지 장수·출처 다양성을 채울 공식 후보가 없으면 지어내지
                 # 않고 이 건을 건너뛴다. processed에 넣지 않아 다음 실행에서
                 # 후보가 보강되면 다시 시도한다.
                 log(
                     f"작업 A: 공식 이미지 후보 부족으로 건너뜀 "
-                    f"(후보 {len(image_candidates)}장, 출처 {len(hosts)}곳, 필요 {MIN_IMAGES[category]}장·2곳 이상): {item['title']}"
+                    f"(후보 {len(image_candidates)}장, 필요 대표 {MIN_IMAGES[category]}장): {item['title']}"
                 )
                 editorial_failures += 1
                 continue
@@ -1491,11 +1491,11 @@ def create_review_articles(
         steam_details=merged_details, cover_image=cover_image
     )
     hosts = {urllib.parse.urlparse(c["url"]).netloc for c in image_candidates}
-    if len(image_candidates) < MIN_IMAGES["게임 리뷰"] or len(hosts) < 2:
+    if len(image_candidates) < MIN_IMAGES["게임 리뷰"]:
         raise GateBlocked(
             f"공식 이미지 후보 부족으로 리뷰를 만들지 않습니다 "
-            f"(후보 {len(image_candidates)}장, 출처 {len(hosts)}곳, 필요 7장·2곳 이상): {game['name']}. "
-            "개발사·퍼블리셔·공식 SNS 이미지를 보강한 뒤 다시 시도하세요.",
+            f"(후보 {len(image_candidates)}장, 필요 대표 1장): {game['name']}. "
+            "주제와 맞는 대표 이미지를 보강한 뒤 다시 시도하세요.",
             app_id=app_id,
         )
     source_urls = {f"https://store.steampowered.com/app/{app_id}/"}

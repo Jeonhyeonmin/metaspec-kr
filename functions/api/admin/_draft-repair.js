@@ -7,7 +7,10 @@
 import { localizeForeignCurrency } from "./_localize.js";
 
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
-const MIN_IMAGES = { "게임 리뷰": 7, "게임 소식": 4, "트렌드": 4, "유출 검증": 4 };
+/* 이미지 장수는 강제하지 않는다(2026-12-19). 최소 4장·리뷰 7장을
+   채우려고 출처 페이지의 추천 기사 썸네일·메뉴 아이콘·무관한 게임
+   사진이 본문에 들어갔다. 대표 이미지 1장만 보장하고, 나머지는
+   주제와 맞는 이미지가 있을 때만 AI가 넣는다. */
 const MIN_HEADINGS = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2 };
 const DEFAULT_HEADINGS = ["핵심 사실", "왜 이슈인가", "데이터로 본 차이", "독자 판단", "남은 확인 사항"];
 
@@ -29,13 +32,14 @@ export function creditName(source, url) {
   const raw = String(source || "").trim();
   const host = (raw.includes(".") && !raw.includes(" ") ? raw : hostOf(url)).toLowerCase().replace(/^www\./, "");
   if (OUTLET_BY_HOST[host]) return OUTLET_BY_HOST[host];
+  if (/(^|\.)steamstatic\.com$/.test(host)) return "Steam";
   return raw || hostOf(url);
 }
 /* 추적 픽셀·자리표시자·확장자 없는 수집 엔드포인트는 본문 이미지가 아니다.
    scorecardresearch 픽셀과 SPONSORED_IMAGE_URL 같은 템플릿 잔재가
    이미지 장수를 채우는 데 쓰여 깨진 이미지로 발행됐다.
    images.purexbox.com은 독자 기기에서 불러오지 못해 깨져 보인 사례가 있어 막는다. */
-const UNUSABLE_IMAGE_RE = /(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|\.svg(\?|$)|\.gif(\?|$))/i;
+const UNUSABLE_IMAGE_RE = /(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|signup|newsletter|smart[-_]?slot|hamburger|menu[-_]?icon|[-_/]icon[-_.]|[-_/]pattern[-_.]|[-_/]sprite|social[-_]?share|share[-_]?button|\.svg(\?|$)|\.gif(\?|$))/i;
 export function isUsableImageUrl(url) {
   const u = String(url || "");
   if (!/^https?:\/\//.test(u) || UNUSABLE_IMAGE_RE.test(u)) return false;
@@ -60,27 +64,46 @@ export function normalizedImageKey(url) {
 const AVATAR_RE = /(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|기자\s*(사진|프로필)|작성자\s*(사진|프로필))/i;
 export function isAvatarImage(img) { return AVATAR_RE.test(String(img?.alt || "")) || AVATAR_RE.test(String(img?.url || "")); }
 
-export function extractImages(html, baseUrl, sourceName) {
+/* 출처 페이지 전체를 긁으면 추천 기사 썸네일·뉴스레터 가입 그림·
+   메뉴 아이콘이 후보에 섞이고, 장수 강제가 그걸 본문에 넣었다
+   (Valve 기사에 GTA 6·PS5 사진, 젤다 기사에 GTA 6 이미지).
+   og:image와 주제 단어가 alt·URL에 걸리는 본문 이미지만 후보로 둔다. */
+const TOPIC_STOPWORDS = new Set(["the", "and", "with", "from", "this", "that", "will", "has", "have", "its", "for", "are", "was", "were", "after", "before", "over", "into", "about", "says", "said", "new", "game", "games", "video", "first", "more", "than", "then", "when", "what", "how", "why", "who", "all", "not", "but", "you", "your"]);
+function topicTokens(text) {
+  return [...new Set((String(text || "").toLowerCase().match(/[a-z][a-z0-9]{2,}/g) || [])
+    .filter((t) => !TOPIC_STOPWORDS.has(t)))];
+}
+export function extractImages(html, baseUrl, sourceName, topicText = "") {
   const out = []; const seen = new Set();
-  const push = (raw, alt) => {
+  const tokens = topicTokens(topicText);
+  const push = (raw, alt, isOg = false) => {
     if (!raw) return;
     let url; try { url = new URL(String(raw).replace(/&amp;/g, "&"), baseUrl).toString(); } catch { return; }
     if (!isUsableImageUrl(url)) return;
     if (/(logo|icon|avatar|sprite|badge)/i.test(url)) return;
     if (AVATAR_RE.test(String(alt || ""))) return;
+    if (!isOg && tokens.length >= 2) {
+      const hay = `${alt || ""} ${url}`.toLowerCase();
+      if (!tokens.some((t) => hay.includes(t))) return;
+    }
     const key = normalizedImageKey(url);
     if (seen.has(key)) return; seen.add(key);
     out.push({ url, alt: String(alt || "").trim(), source: creditName(sourceName, url) });
   };
   const text = String(html || "");
-  for (const m of text.matchAll(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/gi)) push(m[1], "");
-  for (const m of text.matchAll(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["']/gi)) push(m[1], "");
-  for (const m of text.matchAll(/<img[^>]+>/gi)) {
+  for (const m of text.matchAll(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/gi)) push(m[1], "", true);
+  for (const m of text.matchAll(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["']/gi)) push(m[1], "", true);
+  /* 헤더·내비·푸터·사이드바 안 이미지는 본문 장면이 아니다. */
+  const bodyHtml = text.replace(/<(header|nav|footer|aside)\b[\s\S]*?<\/\1>/gi, " ");
+  for (const m of bodyHtml.matchAll(/<img[^>]+>/gi)) {
     const tag = m[0];
     const src = (tag.match(/\bsrc=["']([^"']+)["']/i) || [])[1];
     const srcset = (tag.match(/\bsrcset=["']([^"']+)["']/i) || [])[1];
     const alt = (tag.match(/\balt=["']([^"']*)["']/i) || [])[1] || "";
-    if (/(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture))/i.test(tag)) continue;
+    if (/(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|related|recommend|sidebar|newsletter|signup|most[-_ ]?read|popular|trending|social|share|menu|hamburger)/i.test(tag)) continue;
+    const w = Number((tag.match(/\bwidth=["']?(\d+)/i) || [])[1] || 0);
+    const h = Number((tag.match(/\bheight=["']?(\d+)/i) || [])[1] || 0);
+    if ((w && w < 300) || (h && h < 200)) continue;
     if (srcset) { const parts = srcset.split(",").map((s) => s.trim().split(/\s+/)[0]).filter(Boolean); push(parts[parts.length - 1], alt); }
     push(src, alt);
   }
@@ -119,10 +142,10 @@ function imageBlock(img, title) {
      두고 캡션은 게이트(caption_generic·caption_duplicate)가 막아
      작성·편집 AI가 실제 장면 캡션을 쓰게 한다. */
   const alt = (img.alt && img.alt.length >= 8 ? img.alt : title).slice(0, 120);
-  /* 캡션을 alt와 똑같이 만들면 게이트(caption_alt_same)가 수리
-     결과를 다시 막는다. 장면을 지어내지 않는 범위에서 공개
-     맥락을 붙여 alt와 다른 문장으로 만든다. */
-  return `![${alt}](${img.url})\n*${alt}. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: ${creditName(img.source, img.url)}*`;
+  /* 캡션에 없는 맥락을 지어내지 않는다. 예전에는 alt와 다르게
+     만들려고 "기사에서 다룬 발표와 함께 공개된 자료다"를 붙였고
+     그 상투 문구가 발행 기사까지 나갔다. alt 장면 설명과 출처만 둔다. */
+  return `![${alt}](${img.url})\n*${alt}. 이미지 출처: ${creditName(img.source, img.url)}*`;
 }
 
 const FORBIDDEN_REPLACEMENTS = [
@@ -296,38 +319,31 @@ export function normalizeMajorHeadings(body) {
   }).join("\n");
 }
 
-/* 캡션이 alt와 똑같으면 게이트(caption_alt_same)가 막는데, 기존
-   캡션 줄이 있으면 수리는 캡션을 새로 붙이지 않아 차단이 그대로
-   남았다(id=27). 장면을 지어내지 않는 범위에서 공개 맥락 문장을
-   붙여 alt와 다른 캡션으로 만든다(imageBlock과 같은 방식). */
+/* 캡션 상투 문구와 중복 출처를 걷어낸다. 예전 수리는 alt와 같은
+   캡션을 피하려고 "기사에서 다룬 발표와 함께 공개된 자료다"를
+   붙였고, AI 캡션에 이미 출처가 있는데도 도메인 출처를 또 붙여
+   "이미지 출처: GamesRadar+. … 이미지 출처: cdn…futurecdn.net"이
+   됐다. 장면을 지어내지 않고 채우기 문장과 두 번째 출처만 지운다. */
+const CAPTION_FILLER_RE = /\s*기사에서 다룬 발표와 함께 공개된 자료다\.?/g;
 export function repairCaptionAltSame(body) {
-  const lines = String(body || "").split("\n");
-  const norm = (s) => String(s || "").replace(/[*_`>]/g, "").replace(/\s+/g, "").replace(/\.+$/, "");
-  for (let i = 0; i < lines.length; i++) {
-    /* 게이트는 줄 전체가 이미지인 경우만이 아니라 본문에 박힌
-       이미지 마크다운을 전부 본다. 수리도 같은 범위를 봐야
-       링크로 감싼 이미지·문장 속 이미지의 캡션 차단이 풀린다. */
-    const images = [...lines[i].matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g)];
-    if (!images.length) continue;
-    for (let j = i + 1; j < Math.min(lines.length, i + 3); j++) {
-      if (!lines[j].includes("이미지 출처")) continue;
-      /* 게이트와 같은 방식으로 캡션 문장을 뽑는다. 캡션 줄의
-         이탤릭·인용·굵은 글씨 표기가 조금 달라도 alt와 같은
-         캡션을 놓치지 않는다(id=27 재발). */
-      const captionText = lines[j].replace(/^\s*(?:>\s*)?\*+/, "").split(/\.\s*이미지 출처/)[0].trim();
-      const alt = images.map((m) => m[1].trim()).find((a) => a && norm(a) === norm(captionText));
-      if (alt) {
-        lines[j] = lines[j].replace(/(\.\s*)(이미지 출처)/,
-          ". 기사에서 다룬 발표와 함께 공개된 자료다. $2");
-        if (!lines[j].includes("기사에서 다룬 발표와 함께 공개된 자료다")) {
-          lines[j] = lines[j].replace(/(이미지 출처)/,
-            "기사에서 다룬 발표와 함께 공개된 자료다. $1");
-        }
-      }
-      break;
+  return String(body || "").split("\n").map((line) => {
+    if (!line.includes("이미지 출처")) return line;
+    let out = line.replace(CAPTION_FILLER_RE, "");
+    const first = out.indexOf("이미지 출처");
+    const second = out.indexOf("이미지 출처", first + 1);
+    if (second >= 0) {
+      /* 두 번째 출처부터 줄 끝 이탤릭 표기까지 버린다. */
+      const tail = out.slice(second);
+      const closing = tail.match(/\*+\s*$/);
+      out = out.slice(0, second).replace(/[\s.]+$/, "") + (closing ? closing[0] : "");
+      if (!/\.\s*\*?\s*$/.test(out) && closing) out = out.replace(/\*+\s*$/, (m) => "." + m);
     }
-  }
-  return lines.join("\n");
+    out = out.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
+      const name = creditName(domain, "");
+      return name !== domain ? `이미지 출처: ${name}` : m;
+    });
+    return out.replace(/\.\./g, ".");
+  }).join("\n");
 }
 
 /* 같은 날짜가 본문에 3회 이상 반복되면 게이트(date_repeat)가
@@ -910,29 +926,28 @@ export function repairDraftBasics(output, ctx = {}) {
       seenImg.add(key); return m;
     }).replace(/\n{3,}/g, "\n\n");
   }
-  /* 이미지 기본기: 후보에서만, 부족분만 본문에 분산 삽입 */
-  const needed = MIN_IMAGES[out.category];
-  const existing = [...body.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
-  const selected = selectImages(ctx.imageCandidates || [], needed);
-  const missing = selected.filter((img) => !existing.includes(img.url)).slice(0, Math.max(0, needed - existing.length));
-  if (missing.length) {
-    const blocks = body.split(/\n\s*\n/);
-    // 빈 섹션에 이미지를 넣어 채운 것처럼 만들지 않는다. 산문 문단 뒤에만 붙인다.
-    const proseIdx = blocks.map((b, i) => ({ b, i })).filter(({ b }) => {
-      const t = b.trim();
-      return t.length >= 40 && !t.startsWith("#") && !t.startsWith("|") && !t.startsWith("![") && !t.startsWith("*");
-    }).map(({ i }) => i);
-    missing.forEach((img, i) => {
-      const anchor = proseIdx.length ? proseIdx[Math.min(proseIdx.length - 1, Math.floor(((i + 1) * proseIdx.length) / (missing.length + 1)))] : blocks.length - 1;
-      blocks.splice(anchor + 1 + i, 0, imageBlock(img, title));
-    });
-    body = blocks.join("\n\n");
-  }
-  /* 한 출처 75% 초과 보정: 본문에 이미 박힌 같은 출처 이미지가
-     상한을 넘으면 다른 출처 후보로 교체한다. 예전에는 부족분만
-     채워서 AI가 넣은 단일 출처 4장이 그대로 통과 실패했다. */
+  /* 이미지 기본기: 장수를 채우지 않는다. 본문에 이미지가 하나도
+     없을 때만 대표 이미지 1장을 첫 산문 문단 뒤에 넣는다. 나머지는
+     주제와 맞는 이미지를 작성 AI가 골랐을 때만 본문에 있다. */
   {
-    const unusedOther = () => (ctx.imageCandidates || []).filter((c) => c?.url && isUsableImageUrl(c.url) && !body.includes(c.url) && !isAvatarImage(c));
+    const existing = [...body.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)];
+    if (!existing.length) {
+      const first = selectImages(ctx.imageCandidates || [], 1)[0];
+      if (first) {
+        const blocks = body.split(/\n\s*\n/);
+        const anchor = blocks.findIndex((b) => {
+          const t = b.trim();
+          return t.length >= 40 && !t.startsWith("#") && !t.startsWith("|") && !t.startsWith("![") && !t.startsWith("*");
+        });
+        blocks.splice((anchor >= 0 ? anchor : blocks.length - 1) + 1, 0, imageBlock(first, title));
+        body = blocks.join("\n\n");
+      }
+    }
+  }
+  /* 한 출처 75% 초과 보정: 다른 출처 이미지로 바꿔 채우지 않는다.
+     그 교체가 무관한 게임 사진을 본문에 넣었다. 같은 출처가
+     상한을 넘으면 뒤쪽 surplus 이미지를 걷어낸다. */
+  {
     for (let guard = 0; guard < 8; guard++) {
       const imgs = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g)];
       if (imgs.length < 4) break;
@@ -940,19 +955,16 @@ export function repairDraftBasics(output, ctx = {}) {
       for (const m of imgs) counts[hostOf(m[2])] = (counts[hostOf(m[2])] || 0) + 1;
       const [topHost, topCount] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
       if (topCount / imgs.length <= 0.75) break;
-      const replacement = unusedOther().find((c) => hostOf(c.url) !== topHost);
       const surplus = [...imgs].reverse().find((m) => hostOf(m[2]) === topHost);
       if (!surplus) break;
-      if (replacement) body = body.replace(surplus[0], imageBlock(replacement, title));
-      else if (imgs.length > needed) body = body.replace(surplus[0], "").replace(/\n{3,}/g, "\n\n");
-      else break;
+      body = body.replace(surplus[0], "").replace(/\n{3,}/g, "\n\n");
     }
   }
   /* 표·이미지만 있는 섹션에 상투 산문을 채워 넣지 않는다.
      게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
   body = ensureChartBlock(repairPriceTables(body));
   /* 캡션·출처 없는 기존 이미지 보정 */
-  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: ${creditName("", url)}*`);
+  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${creditName("", url)}*`);
   /* 이미 적힌 도메인 출처(eurogamer.net 등)는 매체명으로 바꾼다. */
   body = body.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
     const name = creditName(domain, "");
