@@ -3,7 +3,7 @@ interface Props { kind: 'poll' | 'jury' | 'gpu'; target: string; question?: stri
 const { kind, target, question, options } = Astro.props;
 ---
 {kind !== 'gpu' ? (
-<section class="engage mt-8 border border-[#E2E5EA] bg-white p-4" data-kind={kind} data-target={target} aria-label={question}>
+<section class="engage mt-8 border-t border-[#E2E5EA] pt-5" data-kind={kind} data-target={target} aria-label={question}>
   <h3 class="text-base font-extrabold text-[#111827]">{question}</h3>
   <div class="mt-3 grid grid-cols-2 gap-2">
     {options!.map((opt, i) => <button type="button" data-choice={i} class="border border-[#E2E5EA] bg-[#F2F4F7] px-3 py-2.5 text-sm font-bold text-[#111827] hover:border-[#FF5500]">{opt}</button>)}
@@ -17,8 +17,8 @@ const { kind, target, question, options } = Astro.props;
   </div>
 </section>
 ) : (
-<section class="gpu-reviews mt-8 border border-[#E2E5EA] bg-white p-4" data-target={target} aria-label="GPU 태그 한줄 최적화 리뷰">
-  <h3 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">GPU 태그 한줄 최적화 리뷰</h3>
+<section class="gpu-reviews mt-8 border-t border-[#E2E5EA] pt-5" data-target={target} aria-label="GPU별 한줄평">
+  <h3 class="text-base font-extrabold text-[#111827]">GPU별 한줄평</h3>
   <form data-gpu-form class="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
     <select name="gpu" aria-label="GPU 종류" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><option>{g}</option>)}</select>
     <select name="state" aria-label="플레이 상태" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['쾌적','보통','프레임 드랍'].map(s=><option>{s}</option>)}</select>

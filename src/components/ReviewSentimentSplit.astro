@@ -5,10 +5,10 @@ const rates = items.map((i) => i.positiveRate);
 const diff = rates.length ? Math.max(...rates) - Math.min(...rates) : 0;
 ---
 {items.length > 0 && (
-<section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="플레이타임 구간별 민심 온도차">
+<section class="mt-4 pt-1" aria-label="플레이 시간별 평가">
   <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111827] pt-3">
-    <h2 class="text-base font-extrabold text-[#111827]">플레이타임 구간별 민심 온도차</h2>
-    {diff >= 20 && <span class="bg-[#FF5500] px-2 py-1 text-xs font-extrabold tabular-nums text-white">구간별 민심 편차 큼 (최대 {diff}%p)</span>}
+    <h2 class="text-base font-extrabold text-[#111827]">플레이 시간별 평가</h2>
+    {diff >= 20 && <span class="bg-[#FF5500] px-2 py-1 text-xs font-extrabold tabular-nums text-white">구간별 차이 큼 (최대 {diff}%p)</span>}
   </div>
   <div class="mt-3 space-y-3">
     {items.map((item) => (

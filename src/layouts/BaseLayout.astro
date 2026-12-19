@@ -150,7 +150,7 @@ const pathname = Astro.url.pathname;
  <div class="mx-auto w-full max-w-[1200px] px-4 md:px-6">
   <div class="flex h-14 items-center justify-between gap-3 overflow-visible md:h-16 md:gap-4">
    <div class="flex shrink-0 items-center gap-2.5">
-    <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-expanded="false" class="flex h-9 w-9 items-center justify-center border border-[#E2E5EA] bg-white text-[#111827] hover:border-[#FF5500] hover:text-[#FF5500]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-expanded="false" class="flex h-9 w-9 items-center justify-center text-[#111827] hover:text-[#C2410C]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <a href="/" class="flex shrink-0 items-center py-1 leading-none" aria-label="METASPEC 메타스펙 홈"><BrandLogo size={28} /></a>
    </div>
    <nav class="hidden items-center gap-3 md:flex lg:gap-5 xl:gap-6" aria-label="카테고리">
@@ -164,8 +164,8 @@ const pathname = Astro.url.pathname;
      <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#6B7280]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
      <input id="site-search" name="q" type="search" placeholder="검색" autocomplete="off" class="h-9 w-40 rounded-[4px] lg:w-64 border border-[#E2E5EA] bg-white pl-7 pr-2 text-sm text-[#111827] outline-none placeholder:text-[#6B7280] focus:border-[#111827]" />
      <div id="search-results" class="absolute right-0 top-full z-40 hidden w-80 border border-[#E2E5EA] bg-white"></div>
-    </form><a href="/admin/" aria-label="관리자" class="hidden text-[#4B5563] hover:text-[#111827] md:block">⚙</a>
-    <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="border border-[#E2E5EA] bg-white p-2 text-[#111827] md:hidden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    </form>
+    <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="p-2 text-[#111827] md:hidden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
    </div>
   </div>
   <div id="mobile-search-bar" class="hidden border-b border-[#E2E5EA] bg-white px-4 py-2.5 md:hidden">
@@ -179,9 +179,9 @@ const pathname = Astro.url.pathname;
  </div>
  <div id="menu-overlay" class="fixed inset-0 z-40 hidden bg-black/50" aria-hidden="true"></div>
  <aside id="menu-drawer" class="invisible fixed inset-y-0 left-0 z-50 flex h-full w-[280px] max-w-[82vw] -translate-x-full flex-col border-r border-[#E2E5EA] bg-white transition-[transform,visibility] duration-300" role="dialog" aria-modal="true" aria-label="전체 메뉴" aria-hidden="true" inert>
-  <div class="flex items-center justify-between bg-[#16191E] px-4 py-4 text-white" style="--text-primary:#FFFFFF;--accent-primary:#FF5500">
-   <div><BrandLogo size={24} variant="dark" /><p class="mt-1.5 text-xs text-white/70">게임 데이터 분석 웹진</p></div>
-   <button type="button" id="menu-close" aria-label="메뉴 닫기" class="border border-white/25 px-2.5 py-1 text-sm font-bold text-white hover:border-[#FF5500] hover:text-[#FF5500]">✕</button>
+  <div class="flex items-center justify-between border-b border-[#E2E5EA] px-4 py-4">
+   <div><BrandLogo size={24} /><p class="mt-1.5 text-xs text-[#4B5563]">게임 데이터 분석 웹진</p></div>
+   <button type="button" id="menu-close" aria-label="메뉴 닫기" class="px-2 py-1 text-sm font-bold text-[#374151] hover:text-[#C2410C]">닫기</button>
   </div>
   <nav class="flex-1 overflow-y-auto px-4 py-4" aria-label="전체 메뉴">
    <h2 class="text-[11px] font-semibold tracking-wide text-[#6B7280]">카테고리</h2>
@@ -217,7 +217,7 @@ const pathname = Astro.url.pathname;
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/terms/">이용약관</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/admin/">관리자</a></li>
    </ul>
-   <button type="button" data-discord-open class="mt-6 w-full bg-[#16191E] px-3 py-2.5 text-left text-[15px] font-extrabold text-white hover:text-[#FF5500]">RSS 및 디스코드 알림</button>
+   <button type="button" data-discord-open class="mt-6 w-full border-t border-[#E2E5EA] px-0 py-3 text-left text-[15px] font-bold text-[#111827] hover:text-[#C2410C]">RSS 및 디스코드 알림</button>
   </nav>
  </aside>
 </header>
@@ -241,16 +241,16 @@ const pathname = Astro.url.pathname;
  </p>
  </div>
  <nav class="flex flex-wrap gap-x-6 gap-y-3" aria-label="사이트 안내">
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/about/">사이트 소개</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/privacy/">개인정보처리방침</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/terms/">이용약관</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/contact/">문의하기</a>
- <a class="font-mono text-xs font-bold uppercase tracking-normal text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/corrections/">수정 및 정정 기록</a>
- <a class="font-mono text-xs font-bold text-[var(--text-secondary)]" href="/admin/">관리자</a>
- <button type="button" data-discord-open class="font-mono text-xs font-bold text-[var(--text-secondary)] hover:text-[#FF5500]">RSS 및 디스코드 알림</button>
+ <a class="text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/about/">사이트 소개</a>
+ <a class="text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/privacy/">개인정보처리방침</a>
+ <a class="text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/terms/">이용약관</a>
+ <a class="text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/contact/">문의하기</a>
+ <a class="text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/corrections/">수정 및 정정 기록</a>
+ <a class="text-sm font-bold text-[var(--text-secondary)]" href="/admin/">관리자</a>
+ <button type="button" data-discord-open class="text-sm font-bold text-[var(--text-secondary)] hover:text-[#FF5500]">RSS 및 디스코드 알림</button>
  </nav>
  </div>
- <p class="mt-10 border-t border-[var(--border-hairline)] pt-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-[var(--text-secondary)] ">
+ <p class="mt-10 border-t border-[var(--border-hairline)] pt-6 text-xs leading-relaxed text-[var(--text-secondary)] ">
  © 2026 메타스펙. 편집인 전현민. 게임명, 상표와 원천 데이터의 권리는 각 개발사, 퍼블리셔 및 Valve(Steam)에 있습니다.
  </p>
  </div>

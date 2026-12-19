@@ -4,7 +4,7 @@ const { data } = Astro.props as { data?: Stage[] };
 const items = Array.isArray(data) ? data.filter((s) => s && typeof s.rate === 'number') : [];
 ---
 {items.length >= 2 && (
-<section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="도전과제 기반 엔딩 달성률과 중도 하차 곡선">
+<section class="mt-4 pt-1" aria-label="도전과제 기반 엔딩 달성률과 중도 하차 곡선">
   <div class="border-t-2 border-[#111827] pt-3">
     <h2 class="text-base font-extrabold text-[#111827]">진짜 엔딩 달성률, 중도 하차 곡선</h2>
     <p class="mt-1 text-[13px] leading-snug text-[#6B7280]">스팀 공개 도전과제 달성률 기준입니다. 단계 사이 이탈폭이 큰 구간이 실제 하차 지점입니다.</p>

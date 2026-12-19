@@ -10,7 +10,7 @@ const cells = data ? [
 ].map((c) => ({ ...c, warn: Boolean(data.warnings?.includes(c.key)) || WARN.test(c.value) })) : [];
 ---
 {data && (
-<section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="DRM과 소유권 제약 스펙">
+<section class="mt-4 pt-1" aria-label="DRM과 소유권 제약 스펙">
   <div class="border-t-2 border-[#111827] pt-3">
     <h2 class="text-base font-extrabold text-[#111827]">소유권과 실행 환경 제약</h2>
     <p class="mt-1 text-[13px] leading-snug text-[#6B7280]">구매 전에 확인해야 할 DRM, 상시 온라인, 안티치트, 가족 공유 조건입니다.</p>

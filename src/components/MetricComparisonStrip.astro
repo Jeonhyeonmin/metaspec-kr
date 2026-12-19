@@ -16,7 +16,7 @@ const rows = [
 const visibleRows = rows.filter((r) => r.av != null || r.bv != null);
 ---
 <section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="핵심 지표 비교">
-  <div class="flex items-center justify-between gap-2 border-b-2 border-[#111827] px-4 py-3"><h2 class="text-base font-extrabold text-[#111827]">핵심 지표 비교</h2><DataBlockCopy title={`${a.name} 대 ${b.name} 핵심 지표`} slug={slug} lines={visibleRows.map((r) => `${r.label}: ${a.name} ${r.av ?? '미집계'} / ${b.name} ${r.bv ?? '미집계'}`)} /></div>
+  <div class="flex items-center justify-between gap-2 border-b border-[#E2E5EA] px-4 py-3"><h2 class="text-base font-extrabold text-[#111827]">핵심 지표 비교</h2><DataBlockCopy title={`${a.name} 대 ${b.name} 핵심 지표`} slug={slug} lines={visibleRows.map((r) => `${r.label}: ${a.name} ${r.av ?? '미집계'} / ${b.name} ${r.bv ?? '미집계'}`)} /></div>
   {visibleRows.map((r) => (
     <div class="border-b border-[#E2E5EA] px-4 py-3 last:border-b-0 md:grid md:grid-cols-[1fr_150px_1fr] md:items-center md:gap-3">
       <p class="text-[12px] font-bold text-[#6B7280] md:order-2 md:text-center md:text-[13px]">{r.label}</p>

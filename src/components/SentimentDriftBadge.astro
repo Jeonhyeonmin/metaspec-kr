@@ -13,10 +13,10 @@ const { appId, approval } = Astro.props;
           const base = Number(el.dataset.approval);
           const diff = data.approval - base;
           el.textContent = diff >= 5
-            ? `발행 당시 대비 민심 상승 (+${diff}%p, 현재 ${data.approval}%)`
+            ? `발행 당시보다 긍정률 상승 (+${diff}%p, 현재 ${data.approval}%)`
             : diff <= -5
-              ? `발행 당시 대비 민심 하락 (${diff}%p, 현재 ${data.approval}%)`
-              : `발행 당시 민심 유지 (현재 ${data.approval}%)`;
+              ? `발행 당시보다 긍정률 하락 (${diff}%p, 현재 ${data.approval}%)`
+              : `발행 당시와 긍정률 비슷함 (현재 ${data.approval}%)`;
           el.classList.remove('hidden');
         })
         .catch(() => {});

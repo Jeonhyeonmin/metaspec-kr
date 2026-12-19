@@ -18,7 +18,7 @@ const badgeClass = (verdict: ClaimAudit['verdict']) =>
       : 'border-[#FF5500] bg-white text-[#FF5500]';
 ---
 {data.length > 0 && (
-  <section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-[#FFFFFF] p-4" aria-label="공식 발표 검증">
+  <section class="mt-4 pt-1" aria-label="공식 발표 검증">
     <div class="flex flex-wrap items-baseline gap-2">
       <h3 class="text-sm font-extrabold tracking-[-0.02em] text-[#111827]">공식 발표 검증</h3>
       <a href="/claims/" class="ml-auto text-xs font-bold text-[#6B7280] hover:text-[#FF5500]">전체 보기</a>

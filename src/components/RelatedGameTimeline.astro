@@ -6,8 +6,8 @@ const { gameName, items } = Astro.props;
 const fmt = (d: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(d).replaceAll('-', '.');
 ---
 {items.length > 0 && (
-  <section class="mt-10 rounded-[4px] border border-[#E2E5EA] bg-white p-5" aria-label="이 게임의 이전 분석 기록">
-    <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">이 게임의 이전 분석 기록</h2>
+  <section class="mt-10 pt-1" aria-label="이 게임의 이전 분석 기록">
+    <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">이 게임의 이전 분석 기록</h2>
     <p class="mt-1 text-xs text-[#6B7280]">{gameName} 관련 메타스펙 분석을 시간순으로 모았습니다.</p>
     <ol class="relative mt-4 space-y-4 border-l border-[#E2E5EA] pl-5">
       {items.map((item, i) => (

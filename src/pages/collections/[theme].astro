@@ -20,7 +20,7 @@ const cost = (p: Post) => p.data.priceKrw && p.data.avgPlaytimeHours ? `시간�
   <section class="pb-16 pt-8">
     <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">{theme.title}</h1>
     <p class="mt-1 text-sm text-[#374151]">{theme.desc}</p>
-    <div class="mt-4 border-b-2 border-[#111827]"></div>
+    <div class="mt-4 border-b border-[#E2E5EA]"></div>
     {posts.length === 0 ? <p class="mt-6 border border-[#E2E5EA] bg-white p-5 text-sm text-[#374151]">조건에 맞는 기사가 아직 없습니다. 새 분석이 쌓이면 자동으로 채워집니다.</p> : (
       <ul class="mt-6 divide-y divide-[#E2E5EA] border border-[#E2E5EA] bg-white">
         {posts.map((p) => (

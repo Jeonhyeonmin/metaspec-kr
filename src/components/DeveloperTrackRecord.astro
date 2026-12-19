@@ -3,7 +3,7 @@ import type { DeveloperTrack } from '../utils/gameCatalog';
 const { track } = Astro.props as { track: DeveloperTrack | null };
 ---
 {track && track.otherTitles > 0 && (
-<section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="개발사와 퍼블리셔 과거작 타율">
+<section class="mt-4 pt-1" aria-label="개발사와 퍼블리셔 과거작 타율">
   <div class="border-t-2 border-[#111827] pt-3">
     <h2 class="text-base font-extrabold text-[#111827]">과거작 타율과 예구 참고</h2>
     <p class="mt-1 text-[13px] leading-snug text-[#6B7280]">{track.label}의 다른 타이틀 분석 기록 기준입니다. 표본이 적으면 수치보다 링크된 과거 분석을 먼저 확인하세요.</p>
@@ -14,7 +14,7 @@ const { track } = Astro.props as { track: DeveloperTrack | null };
     <div class="border border-[#E2E5EA] p-3"><dt class="text-xs font-bold text-[#6B7280]">최적화 이슈 언급</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-[#111827]">{track.issueRate === null ? '정보 없음' : `${track.issueRate}%`}</dd></div>
     <div class="border border-[#E2E5EA] p-3"><dt class="text-xs font-bold text-[#6B7280]">과거 분석 기사</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-[#111827]">{track.articles.length}건</dd></div>
   </dl>
-  {track.issueSample > 0 && <p class="mt-2 text-[13px] text-[#6B7280]">최적화 이슈 비율은 이식 성적표나 패치 델타가 기록된 {track.issueSample}개 타이틀 중 스터터, 안정성 문제가 언급된 비율입니다.</p>}
+  {track.issueSample > 0 && <p class="mt-2 text-[13px] text-[#6B7280]">최적화 이슈 비율은 PC 이식 평가나 패치 기록이 기록된 {track.issueSample}개 타이틀 중 스터터, 안정성 문제가 언급된 비율입니다.</p>}
   <ul class="mt-3 space-y-1.5">
     {track.articles.slice(0, 4).map((a) => (
       <li class="text-sm"><span class="mr-2 border border-[#E2E5EA] px-1.5 py-0.5 text-xs font-bold text-[#374151]">{a.category}</span><a class="font-bold text-[#111827] hover:text-[#FF5500]" href={a.url}>{a.title}</a></li>

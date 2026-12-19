@@ -4,7 +4,7 @@ import steamLive from '../data/steam-live.json';
 const ccuDrop = new Map((steamLive.ratings ?? []).map((r: any) => [String(r.steamAppID), r.ccuChangePercent ?? null]));
 const statusOf = (g: any) => {
   const total = g.seed.ok + g.seed.lag + g.seed.down;
-  if (!total) return '신고 집계 대기';
+  if (!total) return '신고 없음';
   const bad = (g.seed.lag + g.seed.down) / total;
   const drop = g.steamAppId ? ccuDrop.get(String(g.steamAppId)) : null;
   if (g.seed.down / total >= 0.35 || (drop != null && drop <= -40 && bad >= 0.3)) return '접속 장애';
@@ -12,15 +12,15 @@ const statusOf = (g: any) => {
   return '원활';
 };
 ---
-<section class="rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="실시간 서버 체감 레이더" id="server-pulse">
-  <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">실시간 서버 체감 레이더</h2>
-  <p class="mt-1 text-xs leading-relaxed text-[#6B7280]">최근 30분 독자 체감 신고 기준. 지금 상태를 한 번 눌러 알려주세요.</p>
+<section class="border-t border-[#E2E5EA] pt-5" aria-label="서버 상태 신고" id="server-pulse">
+  <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">서버 상태 신고</h2>
+  <p class="mt-1 text-xs leading-relaxed text-[#6B7280]">최근 30분 동안 접수된 독자 신고입니다.</p>
   <ul class="mt-2 divide-y divide-[#E2E5EA]">
     {liveGames.map((g: any) => (
       <li class="py-2.5" data-pulse-game={g.id} data-ccu-drop={g.steamAppId ? (ccuDrop.get(String(g.steamAppId)) ?? '') : ''}>
         <div class="flex items-baseline justify-between gap-2">
           <span class="min-w-0 truncate text-sm font-bold text-[#111827]">{g.name}</span>
-          <span class="shrink-0 text-xs font-extrabold tabular-nums text-[#FF5500]" data-pulse-badge>{statusOf(g)}</span>
+          <span class="shrink-0 text-xs font-bold tabular-nums text-[#4B5563]" data-pulse-badge>{statusOf(g)}</span>
         </div>
         <div class="mt-1.5 flex items-center gap-1.5">
           {(['ok', 'lag', 'down'] as const).map((s) => (
@@ -43,7 +43,7 @@ const statusOf = (g: any) => {
       const dropRaw = (row as HTMLElement).dataset.ccuDrop;
       const drop = dropRaw === '' || dropRaw == null ? null : Number(dropRaw);
       const badge = row.querySelector('[data-pulse-badge]');
-      if (badge) badge.textContent = !total ? '신고 집계 대기' : (counts.down || 0) / total >= 0.35 || (drop != null && drop <= -40 && bad >= 0.3) ? '접속 장애' : bad >= 0.3 || (drop != null && drop <= -40) ? '지연 감지' : '원활';
+      if (badge) badge.textContent = !total ? '신고 없음' : (counts.down || 0) / total >= 0.35 || (drop != null && drop <= -40 && bad >= 0.3) ? '접속 장애' : bad >= 0.3 || (drop != null && drop <= -40) ? '지연 감지' : '원활';
       for (const s of ['ok', 'lag', 'down']) {
         const el = row.querySelector(`[data-pulse-count="${s}"]`);
         if (el && counts[s] != null) el.textContent = String(counts[s]);

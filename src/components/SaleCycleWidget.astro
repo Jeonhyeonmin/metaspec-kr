@@ -16,8 +16,8 @@ const showWidget = (hasRelease && (hasSchedule || hasPrice)) || Boolean(appId &&
 const releaseText = days == null ? null : days >= 0 ? `출시 후 ${days}일 경과` : `출시까지 ${Math.abs(days)}일`;
 ---
 {showWidget && (
-  <section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-[#FFFFFF] p-4" aria-label="할인 주기 예측과 목표가 알림" data-sale-widget data-slug={slug} data-game={gameName} data-app-id={appId ?? ''}>
-    <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">할인 주기 예측</h2>
+  <section class="mt-4 pt-1" aria-label="할인 주기 예측과 목표가 알림" data-sale-widget data-slug={slug} data-game={gameName} data-app-id={appId ?? ''}>
+    <h2 class="text-base font-extrabold text-[#111827]">할인 주기 예측</h2>
     <p class="mt-1.5 text-[13px] leading-relaxed text-[#6B7280]">출시 경과일과 세일 일정을 기준으로 예상 할인 시기를 안내하고, 원하는 할인율 도달 시 알림을 등록합니다.</p>
     <p class="mt-2 text-sm leading-relaxed text-[#374151]">
       {releaseText && <>{releaseText.split(/(\d+)/).map((part) => /^\d+$/.test(part) ? <strong class="tabular-nums text-[#111827]">{part}</strong> : part)}</>}

@@ -9,7 +9,7 @@ const num = (v: number | null, suffix = '') => v == null ? null : `${v.toLocaleS
 const better = (x: number | null, y: number | null, lower = false): 'a'|'b'|null => x == null || y == null || x === y ? null : (lower ? x < y : x > y) ? 'a' : 'b';
 const rows: Row[] = ([
   { label: '스팀 유저 긍정률', av: num(a.positiveRate, '%'), bv: num(b.positiveRate, '%'), win: better(a.positiveRate, b.positiveRate) },
-  { label: '평론가 점수', av: a.criticScore == null ? null : `${a.criticScore}점${a.gap == null ? '' : ` (민심 격차 ${a.gap > 0 ? '+' : ''}${a.gap}%p)`}`, bv: b.criticScore == null ? null : `${b.criticScore}점${b.gap == null ? '' : ` (민심 격차 ${b.gap > 0 ? '+' : ''}${b.gap}%p)`}`, win: better(a.criticScore, b.criticScore) },
+  { label: '평론가 점수', av: a.criticScore == null ? null : `${a.criticScore}점${a.gap == null ? '' : ` (평가 차이 ${a.gap > 0 ? '+' : ''}${a.gap}%p)`}`, bv: b.criticScore == null ? null : `${b.criticScore}점${b.gap == null ? '' : ` (평가 차이 ${b.gap > 0 ? '+' : ''}${b.gap}%p)`}`, win: better(a.criticScore, b.criticScore) },
   { label: '평균 플레이타임', av: num(a.avgPlaytimeHours, '시간'), bv: num(b.avgPlaytimeHours, '시간'), win: better(a.avgPlaytimeHours, b.avgPlaytimeHours) },
   { label: '시간당 플레이 비용', av: num(a.costPerHour, '원'), bv: num(b.costPerHour, '원'), win: better(a.costPerHour, b.costPerHour, true) },
   { label: 'PC 권장 사양', av: `${a.recScore}점, VRAM ${a.vram}GB`, bv: `${b.recScore}점, VRAM ${b.vram}GB`, win: better(a.recScore, b.recScore, true) },
@@ -19,7 +19,7 @@ const rows: Row[] = ([
 ] as Row[]).filter((r) => r.av != null || r.bv != null);
 ---
 <section class="rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="게임 비교 결과">
-  <div class="grid grid-cols-2 gap-3 border-b-2 border-[#111827] px-4 py-3">
+  <div class="grid grid-cols-2 gap-3 border-b border-[#E2E5EA] px-4 py-3">
     <div class="min-w-0"><p class="text-[11px] font-bold text-[#6B7280]">게임 A</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">{a.name}</p></div>
     <div class="min-w-0 text-right"><p class="text-[11px] font-bold text-[#6B7280]">게임 B</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">{b.name}</p></div>
   </div>
@@ -27,8 +27,8 @@ const rows: Row[] = ([
     <div class="border-b border-[#E2E5EA] px-4 py-3 last:border-b-0 md:grid md:grid-cols-[1fr_150px_1fr] md:items-center md:gap-3">
       <p class="text-[12px] font-bold text-[#6B7280] md:order-2 md:text-center md:text-[13px]">{r.label}</p>
       <div class="mt-1 grid grid-cols-2 gap-3 md:contents">
-        <div class={`break-keep font-bold tabular-nums md:order-1 ${r.av == null ? 'text-[#9CA3AF]' : 'text-[#111827]'}`}>{r.av ?? '—'}{r.win === 'a' && <span class="ml-1.5 rounded-[4px] bg-[#16191E] px-1.5 py-0.5 align-middle text-[11px] font-bold text-white">우위</span>}</div>
-        <div class={`break-keep text-right font-bold tabular-nums md:order-3 ${r.bv == null ? 'text-[#9CA3AF]' : 'text-[#111827]'}`}>{r.bv ?? '—'}{r.win === 'b' && <span class="ml-1.5 rounded-[4px] bg-[#16191E] px-1.5 py-0.5 align-middle text-[11px] font-bold text-white">우위</span>}</div>
+        <div class={`break-keep font-bold tabular-nums md:order-1 ${r.av == null ? 'text-[#9CA3AF]' : 'text-[#111827]'}`}>{r.av ?? '—'}{r.win === 'a' && <span class="ml-1.5 text-[11px] font-bold text-[#C2410C]">더 높음</span>}</div>
+        <div class={`break-keep text-right font-bold tabular-nums md:order-3 ${r.bv == null ? 'text-[#9CA3AF]' : 'text-[#111827]'}`}>{r.bv ?? '—'}{r.win === 'b' && <span class="ml-1.5 text-[11px] font-bold text-[#C2410C]">더 높음</span>}</div>
       </div>
     </div>
   ))}

@@ -36,7 +36,7 @@ const upcoming = [
   ...calendar.filter((c) => new Date(`${c.date}T00:00:00+09:00`).valueOf() > now).map((c) => ({ name: c.game, type: c.type, date: `${c.date}T00:00:00+09:00`, link: c.link, note: c.platform })),
 ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
 const updatedAt = steamLive.updatedAt ? fmt(new Date(steamLive.updatedAt)) : null;
-const h2 = 'border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]';
+const h2 = 'text-base font-extrabold tracking-[-0.02em] text-[#111827]';
 const card = 'rounded-[4px] border border-[#E2E5EA] bg-white p-5';
 ---
 <BaseLayout

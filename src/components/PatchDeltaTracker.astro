@@ -8,7 +8,7 @@ const dRate = last && prev ? last.positiveRate - prev.positiveRate : 0;
 const badge = (d: number) => d > 0 ? 'bg-[#FF5500] text-white' : 'bg-[#EEF1F5] text-[#374151]';
 ---
 {items.length >= 2 && (
-<section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="패치 후 프레임과 긍정률 변화">
+<section class="mt-4 pt-1" aria-label="패치 후 프레임과 긍정률 변화">
   <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111827] pt-3">
     <h2 class="text-base font-extrabold text-[#111827]">패치 후 프레임과 긍정률 변화</h2>
     <p class="flex gap-1.5 text-xs font-extrabold tabular-nums">

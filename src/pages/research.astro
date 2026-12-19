@@ -6,7 +6,7 @@ import { analysisFacts, summarizeHistory } from '../utils/research-core.mjs';
 const summary = summarizeHistory(history as never);
 const facts = analysisFacts(summary);
 const fmt = (iso: string) => new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' }).format(new Date(iso));
-const h2 = 'border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]';
+const h2 = 'text-base font-extrabold tracking-[-0.02em] text-[#111827]';
 const card = 'rounded-[4px] border border-[#E2E5EA] bg-white p-5';
 const gapGames = summary.games.filter((g) => g.recentGapPp != null);
 ---

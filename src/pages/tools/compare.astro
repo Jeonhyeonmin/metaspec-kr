@@ -14,7 +14,7 @@ const pickers = [
   <section class="pb-16 pt-8">
     <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">게임 비교</h1>
     <p class="mt-1 text-sm text-[#374151]">두 게임을 검색해 스팀 평가, 플레이타임, 가격, PC 요구 사양을 나란히 비교합니다.</p>
-    <div class="mt-4 border-b-2 border-[#111827]"></div>
+    <div class="mt-4 border-b border-[#E2E5EA]"></div>
     <div class="mt-6 grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
       {pickers.map((p) => (
         <div class="relative" data-picker={p.key}>
@@ -28,7 +28,7 @@ const pickers = [
       )).flatMap((el, i) => i === 0 ? [el, <button type="button" id="cmp-swap" class="mx-auto h-10 shrink-0 rounded-[4px] border border-[#E2E5EA] bg-white px-3 text-sm font-bold text-[#374151] hover:border-[#111827]">맞바꾸기</button>] : [el])}
     </div>
     <div id="cmp-board" class="mt-4">{catalog.length >= 2 && <CompareBoard a={catalog[0]} b={catalog[1]} />}</div>
-    <h2 class="mt-10 border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">많이 찾는 비교</h2>
+    <h2 class="mt-10 text-base font-extrabold text-[#111827]">자주 비교하는 게임</h2>
     <ul class="mt-2 grid gap-2 sm:grid-cols-2">{matchups.map((m) => <li><a class="block break-keep border border-[#E2E5EA] bg-white px-3.5 py-2.5 text-sm font-bold text-[#111827] hover:text-[#C2410C]" href={`/compare/${m.pair}/`}>{m.a.name} 대 {m.b.name}</a></li>)}</ul>
   </section>
   <script define:vars={{ catalog }}>
@@ -46,7 +46,7 @@ const pickers = [
       const url = new URL(location.href); url.searchParams.set('a', a.slug); url.searchParams.set('b', b.slug); history.replaceState(null, '', url);
       const rows = [
         ['스팀 유저 긍정률', num(a.positiveRate, '%'), num(b.positiveRate, '%'), better(a.positiveRate, b.positiveRate)],
-        ['평론가 점수', a.criticScore == null ? null : `${a.criticScore}점${a.gap == null ? '' : ` (민심 격차 ${a.gap > 0 ? '+' : ''}${a.gap}%p)`}`, b.criticScore == null ? null : `${b.criticScore}점${b.gap == null ? '' : ` (민심 격차 ${b.gap > 0 ? '+' : ''}${b.gap}%p)`}`, better(a.criticScore, b.criticScore)],
+        ['평론가 점수', a.criticScore == null ? null : `${a.criticScore}점${a.gap == null ? '' : ` (평가 차이 ${a.gap > 0 ? '+' : ''}${a.gap}%p)`}`, b.criticScore == null ? null : `${b.criticScore}점${b.gap == null ? '' : ` (평가 차이 ${b.gap > 0 ? '+' : ''}${b.gap}%p)`}`, better(a.criticScore, b.criticScore)],
         ['평균 플레이타임', num(a.avgPlaytimeHours, '시간'), num(b.avgPlaytimeHours, '시간'), better(a.avgPlaytimeHours, b.avgPlaytimeHours)],
         ['시간당 플레이 비용', num(a.costPerHour, '원'), num(b.costPerHour, '원'), better(a.costPerHour, b.costPerHour, true)],
         ['PC 권장 사양', `${a.recScore}점, VRAM ${a.vram}GB`, `${b.recScore}점, VRAM ${b.vram}GB`, better(a.recScore, b.recScore, true)],
@@ -54,10 +54,10 @@ const pickers = [
         ['스팀덱 호환', a.steamDeck, b.steamDeck, null],
         ['AI 활용 여부', ai(a.aiDisclosure), ai(b.aiDisclosure), a.aiDisclosure === 'none' && b.aiDisclosure !== 'none' ? 'a' : b.aiDisclosure === 'none' && a.aiDisclosure !== 'none' ? 'b' : null],
       ].filter((r) => r[1] != null || r[2] != null);
-      const badge = '<span class="ml-1.5 rounded-[4px] bg-[#16191E] px-1.5 py-0.5 align-middle text-[11px] font-bold text-white">우위</span>';
+      const badge = '<span class="ml-1.5 text-[11px] font-bold text-[#C2410C]">더 높음</span>';
       const cell = (v, win, right) => `<div class="break-keep font-bold tabular-nums ${v == null ? 'text-[#9CA3AF]' : 'text-[#111827]'} ${right ? 'text-right' : ''}">${v == null ? '—' : esc(v)}${win ? badge : ''}</div>`;
       board.innerHTML = `<section class="rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="게임 비교 결과">
-        <div class="grid grid-cols-2 gap-3 border-b-2 border-[#111827] px-4 py-3">
+        <div class="grid grid-cols-2 gap-3 border-b border-[#E2E5EA] px-4 py-3">
           <div class="min-w-0"><p class="text-[11px] font-bold text-[#6B7280]">게임 A</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">${esc(a.name)}</p></div>
           <div class="min-w-0 text-right"><p class="text-[11px] font-bold text-[#6B7280]">게임 B</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">${esc(b.name)}</p></div>
         </div>` +

@@ -8,7 +8,7 @@ const ready = Boolean(data?.services?.length && data.monthlyPriceKrw > 0 && buyP
 const won = (n: number) => `${Math.round(n).toLocaleString('ko-KR')}원`;
 ---
 {ready && data && buyPrice && avgPlaytimeHours && (
-<section class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="구매와 구독제 손익분기점 계산기"
+<section class="mt-4 pt-1" aria-label="구매와 구독제 손익분기점 계산기"
   data-buy-vs-sub data-monthly={data.monthlyPriceKrw} data-buy={buyPrice} data-playtime={avgPlaytimeHours}>
   <div class="border-t-2 border-[#111827] pt-3">
     <h2 class="text-base font-extrabold text-[#111827]">구매 vs 구독제 손익분기점</h2>

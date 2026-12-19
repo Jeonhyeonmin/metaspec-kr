@@ -6,8 +6,8 @@ const { appId, fallback } = Astro.props;
 const show = Boolean(appId || (fallback?.totalReviews ?? 0) > 0);
 ---
 {show && (
-  <section class="mt-4 border border-[#E2E5EA] bg-white p-4" aria-label="스팀 리뷰 진정성 레이더" data-steam-radar data-appid={appId ?? ''} data-fallback={JSON.stringify(fallback ?? {})}>
-    <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">스팀 리뷰 진정성 레이더</h2>
+  <section class="mt-4" aria-label="스팀 리뷰" data-steam-radar data-appid={appId ?? ''} data-fallback={JSON.stringify(fallback ?? {})}>
+    <h2 class="text-base font-extrabold text-[#111827]">스팀 리뷰</h2>
     <p class="mt-2 hidden border border-[#FF5500] px-3 py-2 text-sm font-bold text-[#FF5500]" data-radar-alert></p>
     <div class="mt-3 space-y-3 text-sm">
       <div>

@@ -1,8 +1,8 @@
 ---
 const { slug, appId } = Astro.props as { slug: string; appId?: number };
 ---
-<details class="mt-4 rounded-[4px] border border-[#E2E5EA] bg-white p-4" data-rig-log data-slug={slug} data-app-id={appId ?? ''}>
-  <summary class="flex cursor-pointer items-center justify-between border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">
+<details class="mt-4 pt-1" data-rig-log data-slug={slug} data-app-id={appId ?? ''}>
+  <summary class="flex cursor-pointer items-center justify-between text-base font-extrabold text-[#111827]">
     독자 실측 프레임 제보판
     <span class="text-xs font-bold tabular-nums text-[#6B7280]" data-rig-count>0건</span>
   </summary>
