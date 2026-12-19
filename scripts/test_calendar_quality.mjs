@@ -133,3 +133,9 @@ const home = fs.readFileSync('src/pages/index.astro', 'utf8');
 assert(home.includes('bg-[#F2F4F7] px-2 py-0.5 text-xs font-extrabold tabular-nums text-faint" data-dday'), '홈 진행 중 표시가 연한 색상이 아님');
 assert(home.includes('<span class="text-xs font-extrabold text-faint">{item.type}</span>'), '홈 유형 색상이 연한 색상이 아님');
 console.log('calendar horizon/light/home-color ok');
+
+// 카드 상태 구분은 가운데 점이 아니라 공백이다 (예: D-177 ~06/21)
+assert(calendar.includes(".join(' ')"), '카드 상태 공백 구분 없음');
+assert(!calendar.includes(".join(' · ')"), '카드 상태 가운데 점 구분 잔존');
+assert(!home.includes('장 · 좋아요'), '홈 갤러리 가운데 점 구분 잔존');
+console.log('calendar status separator ok');

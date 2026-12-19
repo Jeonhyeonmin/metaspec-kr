@@ -197,7 +197,7 @@ const webpageJsonLd = {
             <h3 class="truncate text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-[18px]"><a class="hover:text-accent" href="/games/${esc(g.slug)}/gallery/">${esc(g.name)}</a></h3>
             ${(g.recent ?? []).length ? `<ul class="mt-2 space-y-1">${g.recent.slice(0, 5).map((t) =>
               `<li class="truncate text-sm leading-snug text-body"><span class="mr-1.5 text-faint">·</span><a class="hover:text-accent" href="/community/posts/${t.id}/">${esc(t.title)}</a>${t.comments ? ` <span class="text-xs font-bold tabular-nums text-accent-text">[${t.comments}]</span>` : ''}</li>`).join('')}</ul>` : ''}
-            ${g.count ? `<p class="mt-2 text-[13px] tabular-nums text-faint">갤러리 ${g.count}장 · 좋아요 ${g.likes} · 댓글 ${g.comments}</p>` : ''}
+            ${g.count ? `<p class="mt-2 text-[13px] tabular-nums text-faint">갤러리 ${g.count}장 좋아요 ${g.likes} 댓글 ${g.comments}</p>` : ''}
           </div>
         </article>`).join('');
       return true;
