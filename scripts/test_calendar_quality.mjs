@@ -38,7 +38,8 @@ assert(schedule.every((e) => e.image), `이미지 없는 수집 일정: ${schedu
 assert(events.every((e) => e.image || e.gameSlug), `이미지 없는 수동 일정: ${events.filter((e) => !e.image && !e.gameSlug).map((e) => e.name)}`);
 assert(crawler.includes('def find_image'), '크롤러 이미지 보강 없음');
 // 플랫폼은 텍스트 박스가 아니라 실제 로고 아이콘(단색), 행 오른쪽 끝
-for (const bad of ['>PC<', '>PS<', '>XBOX<', '>NS<']) assert(!calendar.includes(bad), `플랫폼 텍스트 박스 잔존: ${bad}`);
+for (const bad of ['>PS<', '>XBOX<', '>NS<']) assert(!calendar.includes(bad), `플랫폼 텍스트 박스 잔존: ${bad}`);
+assert(!/>\s*PC\s*<\/span>/.test(calendar), '플랫폼 텍스트 박스 잔존: PC');
 assert(calendar.includes('ml-auto flex shrink-0 items-center gap-2 text-faint'), '플랫폼 아이콘 위치가 행 오른쪽이 아님');
 assert((calendar.match(/fill="currentColor"/g) ?? []).length >= 5, '플랫폼 로고 단색 아이콘 부족');
 console.log('calendar thumbnail/platform ok');
@@ -66,3 +67,31 @@ assert(calendar.includes('item.date <= selectedDay && (item.until ?? item.date) 
 assert(!calendar.includes('진행 중 · ${item.type}'), '태그에 유형 중복');
 assert(!calendar.includes('오늘 · ${item.type}'), '오늘 태그에 유형 중복');
 console.log('calendar past-events ok');
+
+// 추측 헤더(해시 없는 .../apps/{appid}/header.jpg)가 하나도 남으면 안 된다.
+// 신규 앱은 404라 썸네일이 사라진다. 11월 6건이 이 경우였다.
+const guessed = /\/apps\/\d+\/header(_koreana)?\.jpg$/;
+for (const item of [...schedule, ...events]) {
+  assert(!guessed.test(item.image ?? ''), `추측 썸네일 잔존: ${item.title ?? item.name} ${item.image}`);
+}
+for (const name of ['Hull Rupture', 'Football Manager 27', 'Warhammer Survivors', 'Barbie Rewind', 'Sonic Pico Park']) {
+  const item = schedule.find((e) => e.title === name);
+  assert(item && /\/apps\/\d+\/[0-9a-f]{32,}\//.test(item.image ?? ''), `11월 실제 썸네일 아님: ${name}`);
+}
+// 기념일 태극기는 열리는 주소여야 한다 (640px 썸네일은 400)
+const scheduleTs = fs.readFileSync('src/utils/schedule.ts', 'utf8');
+assert(scheduleTs.includes('commons/0/09/Flag_of_South_Korea.svg'), '기념일 태극기 주소 오류');
+assert(!scheduleTs.includes('640px-Flag_of_South_Korea'), '기념일 태극기 깨진 주소 잔존');
+// 날짜 안내 문구는 두지 않는다
+assert(!calendar.includes('날짜를 누르면 그날 일정만 봅니다'), '날짜 안내 문구 잔존');
+console.log('calendar guessed-thumbnail ok');
+
+// 유형 필터는 다섯 묶음, 복잡한 필터는 상세 필터 안에 숨긴다
+assert(calendar.includes("const types = ['전체', '출시', '업데이트', '행사', '할인', '기념일']"), '유형 필터가 간추려지지 않음');
+assert(calendar.includes('TYPE_GROUP'), '유형 묶음 매핑 없음');
+assert(calendar.includes('data-cal-detail-filter') && calendar.includes('상세 필터'), '상세 필터 없음');
+for (const key of ['korean', 'indie', 'interest', 'hideMemorial', 'discount', 'koreanSupport']) {
+  assert(calendar.includes(`'${key}'`), `상세 필터 항목 없음: ${key}`);
+}
+assert(calendar.includes('data-cal-opt-platform'), '플랫폼 상세 필터 없음');
+console.log('calendar filter ok');

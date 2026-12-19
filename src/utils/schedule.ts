@@ -93,7 +93,7 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
   const years = new Set([...map.values()].map((item) => Number(item.date.slice(0, 4))));
   for (const year of years) {
     for (const [md, title, detail] of MEMORIAL_DAYS) {
-      add({ date: `${year}-${md}`, title, type: '기념일', detail, platforms: [], priority: 85, image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Flag_of_South_Korea.svg/640px-Flag_of_South_Korea.svg.png', imageFit: 'contain' });
+      add({ date: `${year}-${md}`, title, type: '기념일', detail, platforms: [], priority: 85, image: 'https://upload.wikimedia.org/wikipedia/commons/0/09/Flag_of_South_Korea.svg', imageFit: 'contain' });
     }
   }
   const all = [...map.values()].sort((a, b) => a.date.localeCompare(b.date) || (b.priority ?? 0) - (a.priority ?? 0) || a.title.localeCompare(b.title, 'ko'));

@@ -66,14 +66,19 @@ def steam_header_image(appid: int) -> str:
     if appid in _STEAM_HEADER_CACHE:
         return _STEAM_HEADER_CACHE[appid]
     found = ""
-    try:
-        payload = get_json(
-            f"https://store.steampowered.com/api/appdetails?appids={appid}&cc=KR&l=koreana",
-            timeout=15)
-        data = (payload.get(str(appid)) or {}).get("data") or {}
-        found = data.get("header_image") or ""
-    except Exception:
-        found = ""
+    # 한국 상점에서 안 열리는 게임(패스 오브 엑자일 2 등)은 success:false라
+    # 미국 상점으로 한 번 더 조회한다. 이미지는 같고 썸네일만 확보한다.
+    for cc, lang in (("KR", "koreana"), ("US", "english")):
+        try:
+            payload = get_json(
+                f"https://store.steampowered.com/api/appdetails?appids={appid}&cc={cc}&l={lang}",
+                timeout=15)
+            data = (payload.get(str(appid)) or {}).get("data") or {}
+            found = data.get("header_image") or ""
+        except Exception:
+            found = ""
+        if found:
+            break
     _STEAM_HEADER_CACHE[appid] = found
     time.sleep(0.1)
     return found
