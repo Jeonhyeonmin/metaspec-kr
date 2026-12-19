@@ -73,6 +73,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
     let activeType = '전체';
     let query = '';
     let selectedDay = null;
+    let monthsPositioned = false;
     const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const dday = (item) => {
       const diff = Math.round((new Date(item.date + 'T00:00:00') - today) / 86400000);
@@ -151,7 +152,28 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
         return `<button type="button" role="tab" aria-selected="${active}" aria-label="${m + 1}월${count ? ` 일정 ${count}건` : ''}" data-cal-month="${m}"
           class="-mb-px min-h-[44px] shrink-0 snap-start whitespace-nowrap border-b-2 px-4 text-center text-[15px] tabular-nums sm:px-4 ${active ? 'border-accent font-extrabold text-accent-text' : 'border-transparent font-semibold text-faint hover:text-ink'}">${m + 1}월</button>`;
       }).join('');
-      monthsEl.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+      // 첫 진입에서는 부드러운 스크롤 애니메이션이 초기 레이아웃과 겹쳐 선택 월이
+      // 오른쪽 끝에 붙은 채 시작할 수 있어, 컨테이너 안에서만 즉시 가운데로 맞춘다.
+      // 페이지 전체는 움직이지 않고, 이후 월을 바꿀 때는 기존 부드러운 이동을 유지한다.
+      const activeMonthBtn = monthsEl.querySelector('[aria-selected="true"]');
+      if (activeMonthBtn) {
+        if (!monthsPositioned) {
+          monthsPositioned = true;
+          const centerActiveMonth = () => {
+            const btnRect = activeMonthBtn.getBoundingClientRect();
+            const boxRect = monthsEl.getBoundingClientRect();
+            const max = monthsEl.scrollWidth - monthsEl.clientWidth;
+            const target = monthsEl.scrollLeft + (btnRect.left - boxRect.left) - (monthsEl.clientWidth - btnRect.width) / 2;
+            monthsEl.style.scrollBehavior = 'auto';
+            monthsEl.scrollLeft = Math.max(0, Math.min(max, target));
+            monthsEl.style.scrollBehavior = '';
+          };
+          centerActiveMonth();
+          requestAnimationFrame(centerActiveMonth);
+        } else {
+          activeMonthBtn.scrollIntoView({ block: 'nearest', inline: 'center' });
+        }
+      }
       monthsEl.querySelectorAll('[data-cal-month]').forEach((btn) => btn.addEventListener('click', () => {
         cursor = new Date(year, Number(btn.dataset.calMonth), 1);
         query = ''; searchInput.value = ''; selectedDay = null;

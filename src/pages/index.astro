@@ -80,11 +80,15 @@ const webpageJsonLd = {
       <a class="ms-text-link shrink-0 text-sm" href="/community/gallery/">갤러리 전체 보기</a>
     </div>
     <div id="home-gallery-items" class="mt-2 grid grid-cols-1 md:grid-cols-2 md:gap-x-10"></div>
-    <div id="home-gallery-empty" class="mt-4 border border-line bg-white px-5 py-8 text-center">
+    <div id="home-gallery-loading" class="mt-4 border border-line bg-white px-5 py-8 text-center" role="status">
+      <p class="text-sm font-bold text-faint">갤러리를 불러오는 중입니다.</p>
+    </div>
+    <div id="home-gallery-empty" class="mt-4 border border-line bg-white px-5 py-8 text-center" hidden>
       <p class="text-[15px] font-bold text-ink">아직 올라온 갤러리 이미지가 없습니다.</p>
       <p class="mt-1 text-sm text-faint">회원 기능이 열리면 갤러리가 활발한 게임이 이곳에 모입니다.</p>
       <a href="/community/gallery/" class="btn-secondary mt-4 inline-flex">갤러리 보러 가기</a>
     </div>
+    <noscript><style is:inline>#home-gallery-loading{display:none}#home-gallery-empty{display:block}</style></noscript>
   </section>
 
   {schedule.length > 0 && (
@@ -171,9 +175,15 @@ const webpageJsonLd = {
     }).catch(() => {});
     // 갤러리 목록은 즐겨찾기 느낌으로: 방문한 게임 갤러리가 있으면 그 목록을,
     // 한 번도 안 들어갔으면 추천 목록(활발한 갤러리, 없으면 인기 게임)을 보여준다.
+    // 로딩 중에는 빈 상태를 보여주지 않는다. 실제로 보여줄 갤러리가 없을 때만 빈 상태를 연다.
+    const showGalleryEmpty = () => {
+      document.querySelector('#home-gallery-loading').hidden = true;
+      document.querySelector('#home-gallery-empty').hidden = false;
+    };
     const renderGalleryGames = (games, title) => {
       if (!games.length) return false;
       document.querySelector('#home-gallery-title').textContent = title;
+      document.querySelector('#home-gallery-loading').hidden = true;
       document.querySelector('#home-gallery-empty').hidden = true;
       // 격자가 아니라 자세히 보기 목록: 썸네일·순위·게임명·지표·갤러리 보기 링크를 한 행에 나열한다.
       document.querySelector('#home-gallery-items').innerHTML = games.map((g, i) =>
@@ -208,8 +218,8 @@ const webpageJsonLd = {
         const index = await fetch('/search-index.json').then((r) => r.json()).catch(() => null);
         const recommended = (index?.games ?? []).filter((g) => g.thumb).sort((a, b) => (b.ccu ?? 0) - (a.ccu ?? 0)).slice(0, 8)
           .map((g) => ({ slug: g.slug, name: g.name, image: g.thumb, meta: '추천 갤러리' }));
-        renderGalleryGames(recommended, '추천 갤러리');
-      }).catch(() => {});
+        if (!renderGalleryGames(recommended, '추천 갤러리')) showGalleryEmpty();
+      }).catch(() => showGalleryEmpty());
     }
     const params = new URLSearchParams(location.search);
     const legacyCategory = { '게임 소식': '/category/news/', '게임 리뷰': '/category/reviews/', '트렌드': '/category/trends/', '분석': '/category/trends/', '유출 검증': '/category/news/', '게임': '/games/' };
