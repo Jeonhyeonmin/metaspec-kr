@@ -567,7 +567,7 @@ export function deriveDataFeatures({ material, draft } = {}) {
      다른 질문을 집으면 투표와 본문이 서로 다른 쟁점을 묻는다. */
   /* 굵은 글씨·따옴표·전각 물음표 질문도 투표로 뽑는다. 예전에는
      줄이 정확히 ?로 끝나고 10~140자일 때만 뽑아, 본문에 질문이
-     있어도 data_poll 차단이 남았다. */
+     있어도 옛 투표가 남았다. */
   /* 개방형 질문에 그렇다/아니다를 붙이면 poll_option_mismatch로
      막힌다. 본문 수리와 같은 변환을 거쳐 질문을 예/아니오 형태로
      맞춘다. 바꿀 수 없는 질문은 그대로 둬 게이트가 막게 한다. */
@@ -641,9 +641,8 @@ export function dataFeatureBlockers(metadata, article = null) {
   if ((meta.appId || meta.steamAppId) && meta.steamPositiveRate === undefined && meta.priceKrw === undefined) {
     blockers.push({ code: "data_steam", severity: "revise", message: "스팀 앱이 확인됐는데 긍정률·가격 데이터가 비어 있습니다." });
   }
-  if (!meta.poll || !meta.reactions) {
-    blockers.push({ code: "data_poll", severity: "revise", message: "독자 투표와 반응 데이터 기능을 모두 채우세요." });
-  }
+  /* poll·reactions는 강제하지 않는다. 모든 기사에 투표를 채우라고
+     막으면 억지 질문이 생긴다. 있으면 품질만 아래에서 검사한다. */
   const labels = (meta.metrics || []).map((m) => m.label);
   if (new Set(labels).size !== labels.length || (meta.metrics || []).some((m) => isGenericMetric(m))) {
     blockers.push({ code: "data_metrics_quality", severity: "revise", message: "판단 지표 라벨이 중복되거나 연도·기간·발표일 같은 일반 수치 나열입니다. 판매량·할인율·긍정률처럼 판단에 쓰는 지표로 바꾸세요." });

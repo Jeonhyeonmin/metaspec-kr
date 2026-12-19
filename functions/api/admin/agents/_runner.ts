@@ -8,6 +8,7 @@ import type { AgentName } from "./_definitions";
 import { ARTICLE_TYPES, criticalReviewChecks, ensureEditorialColumns, inferArticleType, normalizeClaimRegistry, pipelineDepthFor } from "./_editorial-contract.js";
 import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS } from "../_draft-state.js";
 import { saveReconciledArticleMetadata } from "../_data-features.js";
+import { normalizeArticleOutput } from "../_article-contract.js";
 
 /* 기사 유형별 작성 모듈을 실제 호출 시스템 프롬프트에 주입한다.
    프롬프트 파일만 만들고 호출하지 않는 상태를 만들지 않기 위해서다.
@@ -142,10 +143,10 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
         const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "";
         try {
           const output = parseAiJson(text);
-          /* 작성·편집은 repairDraftBasics가 기본기를 채운 뒤 검증하므로
-             여기서 막지 않는다. 그 외 단계는 스키마를 어긴 출력을
-             전체 실패로 던지지 않고 다음 모델로 폴백한다. */
-          const schemaErrors = (def.name === "writing" || def.name === "editing") ? [] : validateAgainstSchema(output, def.outputSchema);
+          /* 작성·편집도 예외 없이 스키마를 검증한다. 예전에는 이 둘만
+             면제해 자유 마크다운이 그대로 저장 경로로 흘렀다. 스키마를
+             어긴 출력은 전체 실패가 아니라 다음 모델로 폴백한다. */
+          const schemaErrors = validateAgainstSchema(output, def.outputSchema);
           if (schemaErrors.length) {
             lastError = Object.assign(new Error(`AI 출력 스키마 검증 실패: ${schemaErrors.join("; ")} [${model}]`), { status: 502, code: "ai_bad_output" });
             break;
@@ -264,6 +265,23 @@ function englishSlug(value: unknown): string {
   return "metaspec-article-update";
 }
 
+/* 구조화 섹션을 계약대로 조립한다. 허용 목록 밖 이미지·출처, 내부
+   표기, 채우기 캡션, 쓸모없는 표·차트는 여기서 버려지고, 남은
+   계약 오류는 게이트 위반으로 합쳐 재작성 대상이 된다. */
+function normalizeOutput(agent: AgentName, output: any, input: any) {
+  if (agent !== "writing" && agent !== "editing") return { output, contractErrors: [] as any[] };
+  const imageCandidates = Array.isArray(input?.image_candidates) ? input.image_candidates
+    : Array.isArray(input?._draft_context?.imageCandidates) ? input._draft_context.imageCandidates : null;
+  const sourceUrls = Array.isArray(input?.source_urls) ? input.source_urls
+    : Array.isArray(input?._draft_context?.sourceUrls) ? input._draft_context.sourceUrls : null;
+  const result = normalizeArticleOutput(output, {
+    allowedImageUrls: imageCandidates ? new Set(imageCandidates.map((c: any) => c?.url).filter(Boolean)) : null,
+    allowedSourceUrls: sourceUrls ? new Set(sourceUrls) : null,
+    imageCandidates: imageCandidates || [],
+  });
+  return { output: result.output, contractErrors: result.errors.map((e: any) => ({ ...e, severity: "revise" })) };
+}
+
 function gateForOutput(agent: AgentName, output: any, input: any) {
   if (agent !== "writing" && agent !== "editing") return null;
   const category = output.category || input?.article?.category || input?.draft?.category || input?.plan?.category;
@@ -336,6 +354,9 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       }).map(({ _origin, _evidence_ratio, ...claim }: any) => claim);
       output = { ...output, claims: [...(output.claims || []), ...extra].slice(0, 8), issues: [...(output.issues || []), ...(extra.length ? ["AI 주장 부족분을 출처 재료에서 결정적으로 보충했습니다."] : [])] };
     }
+    const normalized = normalizeOutput(agent, output, input);
+    output = normalized.output;
+    let contractErrors = normalized.contractErrors;
     if ((agent === "writing" || agent === "editing") && input?._draft_context) output = repairDraftBasics(output, input._draft_context);
     if (agent === "editing" && output && typeof output === "object") {
       /* Critical Editor AI 의견과 독립적인 결정적 검사를 합친다. */
@@ -352,6 +373,9 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     // 최대 3회까지 재작성시키고, 끝까지 통과하지 못하면 저장하지 않는다.
     // mock은 스키마·기록 경로 테스트용이라 게이트를 적용하지 않는다.
     let gate = opts.mock ? null : gateForOutput(agent, output, input);
+    if (gate && contractErrors.length) {
+      gate = { ...gate, ok: false, violations: [...contractErrors, ...gate.violations] };
+    }
     /* 초안 경로(_draft_context)에서도 반드시 재작성한다. 다만 재작성
        마감은 첫 호출이 끝난 뒤 새로 시작하지 않는다. 단계 시작부터
        초기 45초+재작성 40초, 합계 85초 안에 끝내야 화면·엣지
@@ -361,7 +385,12 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     /* 독자 판단 질문이 아예 없으면 결정적 수리로 만들 수 없다.
    예전에는 재작성 대상이 아니라 AI 수정 1회로 끝나고
    reader_question·data_poll 차단이 그대로 남았다. */
-    const majorGate = gate && !gate.ok && gate.violations.some((v: any) => ["body_too_short", "empty_section", "placeholder", "description_missing", "data_section_empty", "reader_question", "duplicate_question"].includes(v.code));
+    /* 위반 종류를 골라 재작성하면 목록 밖 위반은 영원히 남는다.
+       게이트 위반이 있으면 종류와 무관하게 1회 재작성한다. */
+    /* 수정 요청(required_changes)과 보강 단계(_expand_instruction)는
+       이미 두 번째 패스라 여기서 또 재작성하면 호출만 중복된다. */
+    const majorGate = gate && !gate.ok && gate.violations.length > 0
+      && !input?.required_changes?.length && !input?._expand_instruction;
     for (let attempt = 1; majorGate && attempt < 2 && stageDeadline - Date.now() > 15000; attempt++) {
       const retryInput = {
         ...input,
@@ -373,19 +402,23 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       let retry;
       try { retry = await callGemini(env, def, retryInput, stageDeadline, budget.maxOutputTokens); }
       catch { break; }
-      let retryOutput = retry.output;
+      const retryNormalized = normalizeOutput(agent, retry.output, input);
+      let retryOutput = retryNormalized.output;
       if (input?._draft_context) retryOutput = repairDraftBasics(retryOutput, input._draft_context);
       const retryErrors = validateAgainstSchema(retryOutput, def.outputSchema);
       if (retryErrors.length) break;
-      const retryGate = gateForOutput(agent, retryOutput, input);
+      let retryGate = gateForOutput(agent, retryOutput, input);
+      if (retryGate && retryNormalized.contractErrors.length) {
+        retryGate = { ...retryGate, ok: false, violations: [...retryNormalized.contractErrors, ...retryGate.violations] };
+      }
       /* 위반 개수만 세면 분량을 채운 재작성이 다른 위반 1개 때문에
          버려진다. 분량 부족분을 벌점에 넣어 실제로 나아진 쪽을 고른다. */
       const penalty = (g: any) => g.violations.length * 1000
         + Math.max(0, 1800 - Number(g.stats.proseChars || 0))
         + g.violations.filter((v: any) => v.code === "empty_section").length * 300;
       const better = retryGate && penalty(retryGate) < penalty(gate);
-      if (better) { output = retryOutput; model = retry.model; usage = retry.usage; gate = retryGate; }
-      else if (retryGate?.ok) { output = retryOutput; gate = retryGate; }
+      if (better) { output = retryOutput; model = retry.model; usage = retry.usage; gate = retryGate; contractErrors = retryNormalized.contractErrors; }
+      else if (retryGate?.ok) { output = retryOutput; gate = retryGate; contractErrors = retryNormalized.contractErrors; }
     }
     /* 게이트 위반은 발행을 막는 것이지 초안 저장을 막는 것이 아니다.
        예전에는 위반 시 초안을 버려 작성 단계가 오류로 끝나고 후보가

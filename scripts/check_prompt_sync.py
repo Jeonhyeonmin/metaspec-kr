@@ -32,6 +32,8 @@ CHECKS = [
     ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "REVIEW_BUYING_GUIDE.md"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "내부 표기"),
     ("docs/EDITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "내부 표기"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/_article-contract.js"], "article-contract-v1"),
+    ("docs/EDITING_PROMPT.md", ["functions/api/admin/_article-contract.js"], "article-contract-v1"),
 ]
 
 failed = []

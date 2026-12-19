@@ -4,22 +4,14 @@
    캡션-이미지 일치, 분석 독창성, 번역 복사 여부는 기계 판정 불가라
    여기서 통과로 간주하지 않는다(프롬프트 지시 + 사람 검수 영역). */
 
+/* 규칙 상수는 _article-contract.js가 단일 원천이다. 게이트·수리·
+   프롬프트가 각자 값을 들고 있으면 자기 모순이 반복된다. */
+import { BODY_CHARS, CATEGORIES, FILLER_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE } from "./_article-contract.js";
+export { BODY_CHARS, CATEGORIES };
 export const GATE_VERSION = "post-rules-v1";
-export const CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
-
-export const BODY_CHARS: Record<string, [number, number | null]> = {
-  "게임 리뷰": [3000, null],
-  "게임 소식": [1800, 2500],
-  "트렌드": [2000, 3000],
-  "유출 검증": [500, null],
-};
 /* 이미지 장수는 강제하지 않는다. 장수 채우기가 무관한 이미지를 넣었다.
    대표 이미지 1장만 요구한다(post_rules.py와 동일). */
-const MIN_HEADINGS: Record<string, number> = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2 };
 const MAX_SINGLE_HOST_SHARE = 0.75;
-/* 소제목만 있고 이미지·표로 채운 빈 섹션 차단. 전체 분량만 보면
-   첫 섹션에 글을 몰고 나머지를 이미지로 채우는 편법이 통과한다. */
-const MIN_SECTION_PROSE: Record<string, number> = { "게임 리뷰": 80, "게임 소식": 40, "트렌드": 60, "유출 검증": 40 };
 const AVATAR_IMAGE_RE = /(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|기자\s*(사진|프로필)|작성자\s*(사진|프로필))/i;
 
 export const FORBIDDEN_PHRASES = [
@@ -49,9 +41,6 @@ const GENERIC_CAPTION_RE = /(관련\s*(공식\s*)?이미지|공식 이미지|기
    다섯 번 반복한 기사(id=26)가 발행됐다. */
 /* 장면을 확인하지 않고 붙이는 채우기 캡션. 수리가 만들던 문구와
    AI가 지어낸 "탐색 화면·안내 화면"류가 발행 기사까지 나갔다. */
-const FILLER_CAPTION_RE = /(기사에서 다룬 발표와 함께 공개된 자료|함께 공개된 자료다|보도와 연계된 미디어 자료|관련된 초기 시각 자료|메인 메뉴 탐색 화면|가이드라인 안내 화면|토론 플랫폼 인터페이스 화면|미디어 기사 아카이브 화면|정책 변경 소식 화면)/;
-const INTERNAL_LABEL_RE = /(핵심 지표|data_features|metric_not_in_body|data_metrics|품질 게이트|차단 사유)/;
-const NULLISH_TEXT_RE = /\b(None|null|undefined|NaN)\b/;
 /* 소제목이 기사 내용이 아니라 작성 과정·상투 틀이면 차단한다. */
 const GENERIC_HEADING_RE = /(교차 출처|추가 발언|프랜차이즈의 미래|시장의 기대와 성과|개발 공식 발표와|왜 이슈인가:)/;
 /* 표 출처 셀의 모호한 표기. 매체명·공식 발표 주체가 있어야 한다. */

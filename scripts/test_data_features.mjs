@@ -40,7 +40,7 @@ assert.equal(dataFeatureBlockers(derived).length, 0, "채워진 메타데이터�
 /* 비어 있으면 게이트 차단 사유가 나온다. */
 const emptyBlockers = dataFeatureBlockers({});
 assert.ok(!emptyBlockers.some((b) => b.code === "data_metrics"), "지표 개수는 강제하지 않는다");
-assert.ok(emptyBlockers.some((b) => b.code === "data_poll"));
+assert.ok(!emptyBlockers.some((b) => b.code === "data_poll"), "투표는 강제하지 않는다");
 assert.ok(dataFeatureBlockers({ appId: 1, metrics: derived.metrics, poll: derived.poll })
   .some((b) => b.code === "data_steam"), "appId만 있고 실측 없으면 차단");
 

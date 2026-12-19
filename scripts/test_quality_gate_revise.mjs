@@ -85,8 +85,12 @@ globalThis.fetch = async (url, init) => {
   assert.ok(input.required_changes.length, "required_changes passed to editing agent");
   const body = article.body_markdown.replace("구매 전에 확인할 기준이 있다.",
     "검수 코멘트를 반영해 판단 기준을 구체화했다. 구매 전에 확인할 기준이 있다.");
+  const { parseMarkdownSections } = await import("../functions/api/admin/_article-contract.js");
   const output = {
-    title: article.title, subtitle: article.subtitle, summary: article.summary, body_markdown: body,
+    title: article.title, subtitle: article.subtitle, summary: article.summary,
+    sections: parseMarkdownSections(body),
+    reader_question: "신작 발표를 기다리겠는가?",
+    sources: [{ name: "유로게이머 Eurogamer", url: "https://www.eurogamer.net/example" }],
     category: article.category, tags: JSON.parse(article.tags_json), changes: ["검수 코멘트 반영"],
     seo: { slug: article.slug, tags: JSON.parse(article.tags_json) }, readability_notes: [],
     overall_score: 90, factual_issues: [], source_issues: [], logical_issues: [], redundancy_issues: [],
