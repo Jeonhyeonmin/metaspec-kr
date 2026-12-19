@@ -60,8 +60,9 @@ assert(crawler.includes('썸네일 없어 일정 제외'), '썸네일 없는 일
 assert(calendar.includes("const status = isToday(item) ? '' : dday(item)"), '진행 중 중복 표시 잔존');
 console.log('calendar thumbnail repair ok');
 
-// 월 첫 진입에서는 끝난 일정을 숨기고, 날짜를 눌러야 지난 일정이 보인다
-assert(calendar.includes('(item.until ?? item.date) >= todayStr'), '월 목록에서 지난 일정 제외 없음');
+// 이번 달은 오늘 기준 남은 일정만, 이전 달은 전체 일정을 보여준다
+assert(calendar.includes("const isCurrentMonth = monthPrefix === todayStr.slice(0, 7)"), '이번 달 판정 없음');
+assert(calendar.includes('(!isCurrentMonth || (item.until ?? item.date) >= todayStr)'), '이전 달 전체 표시·이번 달 오늘 기준 없음');
 assert(calendar.includes('item.date <= selectedDay && (item.until ?? item.date) >= selectedDay'), '날짜 클릭 시 지난 일정 표시 없음');
 // 진행 중·오늘 태그는 유형을 반복하지 않는다
 assert(!calendar.includes('진행 중 · ${item.type}'), '태그에 유형 중복');

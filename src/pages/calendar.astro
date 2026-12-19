@@ -275,19 +275,21 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
         query = ''; searchInput.value = '';
         render();
       }));
-      // 월을 처음 열면 오늘 이전에 끝난 일정은 숨긴다. 지난 일정은 날짜를 눌러야 보인다.
+      // 이번 달은 오늘 기준으로 남은 일정만, 이전 달은 전체 일정을 보여준다.
+      // 이번 달 지난 일정은 날짜를 눌러야 보인다.
+      const isCurrentMonth = monthPrefix === todayStr.slice(0, 7);
       const shown = query
         ? items
         : selectedDay
           ? items.filter((item) => item.date <= selectedDay && (item.until ?? item.date) >= selectedDay)
-          : items.filter((item) => item.date.startsWith(monthPrefix) && (item.until ?? item.date) >= todayStr);
+          : items.filter((item) => item.date.startsWith(monthPrefix) && (!isCurrentMonth || (item.until ?? item.date) >= todayStr));
       listTitle.textContent = query
         ? `검색 결과 ${shown.length}건`
         : selectedDay
           ? `${Number(selectedDay.slice(5, 7))}월 ${Number(selectedDay.slice(8, 10))}일 일정 ${shown.length}건`
           : `${year}년 ${month + 1}월 일정 ${shown.length}건`;
       empty.classList.toggle('hidden', shown.length > 0);
-      empty.textContent = query ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : selectedDay ? '이 날에 등록된 일정이 없습니다. 날짜를 다시 누르면 월 전체를 봅니다.' : '남은 일정이 없습니다. 지난 일정은 날짜를 누르면 볼 수 있습니다.';
+      empty.textContent = query ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : selectedDay ? '이 날에 등록된 일정이 없습니다. 날짜를 다시 누르면 월 전체를 봅니다.' : isCurrentMonth ? '남은 일정이 없습니다. 지난 일정은 날짜를 누르면 볼 수 있습니다.' : '등록된 일정이 없습니다.';
       // 날짜별로 묶어 한눈에 훑을 수 있게 한다.
       const groups = new Map();
       for (const item of shown) {
