@@ -349,7 +349,7 @@ console.log("draft repair sale screenshot regression passed");
     "https://cdn.example.com/steam-next-fest-demo.jpg",
   ], "only topic images extracted: " + JSON.stringify(picked));
   const dupCaption = repairCaptionAltSame("*스토어 정책 변경 소식 화면. 이미지 출처: GamesRadar+. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: cdn.mos.cms.futurecdn.net*");
-  assert.equal((dupCaption.match(/이미지 출처/g) || []).length, 1, "duplicate credit removed: " + dupCaption);
+  assert.equal((dupCaption.match(/이미지 출처/g) || []).length, 0, "orphan caption dropped: " + dupCaption);
   assert.ok(!dupCaption.includes("futurecdn"), "domain credit removed: " + dupCaption);
   assert.ok(!dupCaption.includes("기사에서 다룬 발표"), "filler removed: " + dupCaption);
   console.log("draft repair image relevance regression passed");
@@ -404,4 +404,26 @@ console.log("draft repair sale screenshot regression passed");
   const again = repairDraftBasics(fixed, { imageCandidates: images, sourceUrls: ["https://www.ign.com/articles/layton-review"] });
   assert.ok(!again.body_markdown.includes("대표 이미지"), "repair idempotent for generic caption");
   console.log("empty section / generic caption / cited media regression passed");
+}
+
+/* 밸브 기사 회귀: 제목 복사 캡션 두 줄 중 하나는 이미지 없이 홀로
+   남아 발행됐다. 수리가 고아 캡션을 지우고 제목 복사 장면을 버려
+   출처 표기만 남겨야 한다. */
+{
+  const { normalizeImageMetadata } = await import("../functions/api/admin/_draft-repair.js");
+  const title = "밸브, AI 생성 게임 범람으로 2027년 2월 Steam Next Fest 취소";
+  const body = [
+    "## 핵심 사실", "",
+    "밸브가 행사를 취소한다고 발표했다. ".repeat(6), "",
+    `![${title}](https://cdn.mos.cms.futurecdn.net/valve.jpg)`,
+    `*${title}. 이미지 출처: GamesRadar+*`, "",
+    `*${title}. 이미지 출처: Steam 공식 뉴스*`, "",
+    "## 독자 판단", "", "대체 행사가 허용될 것인가?",
+  ].join("\n");
+  const fixed = normalizeImageMetadata(body, { title });
+  assert.ok(!fixed.includes("Steam 공식 뉴스"), "orphan caption gone: " + fixed);
+  assert.equal((fixed.match(/이미지 출처/g) || []).length, 1, "one credit left: " + fixed);
+  assert.ok(fixed.includes("*이미지 출처: GamesRadar+*"), "title-copy scene dropped, credit kept: " + fixed);
+  assert.equal(normalizeImageMetadata(fixed, { title }), fixed, "idempotent");
+  console.log("orphan/title-copy caption regression passed");
 }

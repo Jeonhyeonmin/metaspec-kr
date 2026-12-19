@@ -405,6 +405,29 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
         violations.push({ code: "caption_filler", severity: "revise", message: `캡션에 장면과 무관한 채우기 문구나 중복 출처가 있습니다: ${captionLine.trim()}. 실제 장면 설명과 출처 한 번만 남기세요.` });
       }
     }
+    /* 고아 캡션: 이미지 없이 홀로 남은 캡션 줄. 중복 이미지 제거에서
+       이미지만 지워지고 캡션이 남아 발행됐다(밸브 기사). 이미지 줄
+       바로 아래(빈 줄 1개 허용)가 아닌 캡션 줄은 차단한다. */
+    bodyLines.forEach((line, i) => {
+      if (!/^\*[^*].*이미지 출처:.*\*$/.test(line.trim())) return;
+      const prev = [bodyLines[i - 1] || "", bodyLines[i - 2] || ""].map((x) => x.trim());
+      const attached = /^!\[/.test(prev[0]) || (!prev[0] && /^!\[/.test(prev[1]))
+        || /^\*[^*].*이미지 출처:/.test(prev[0]);
+      if (!attached) violations.push({ code: "orphan_caption", severity: "revise", message: `이미지 없이 캡션만 홀로 남아 있습니다: ${line.trim()}. 붙을 이미지가 없으면 캡션 줄을 지우세요.` });
+    });
+    /* 제목 복사 캡션: 기사 제목을 그대로 옮긴 캡션은 장면 설명이 아니다. */
+    {
+      const titleKey = title.toLowerCase().replace(/[^0-9a-z가-힣]+/g, "");
+      for (const { url } of images) {
+        const idx = bodyLines.findIndex((line) => line.includes(url));
+        const line = idx >= 0 ? (bodyLines.slice(idx + 1, idx + 3).find((l) => l.includes("이미지 출처")) || "") : "";
+        const scene = line.replace(/^\*/, "").split(/\.\s*이미지 출처/)[0].trim();
+        if (scene && scene.toLowerCase().replace(/[^0-9a-z가-힣]+/g, "") === titleKey) {
+          violations.push({ code: "caption_title_copy", severity: "revise", message: "이미지 캡션이 기사 제목을 그대로 복사한 형태입니다. 실제 장면을 설명하거나 출처 표기만 남기세요." });
+          break;
+        }
+      }
+    }
     const captionTexts = images.map(({ url }) => {
       const idx = bodyLines.findIndex((line) => line.includes(url));
       const line = idx >= 0 ? (bodyLines.slice(idx + 1, idx + 3).find((l) => l.includes("이미지 출처")) || "") : "";

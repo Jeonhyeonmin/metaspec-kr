@@ -14,6 +14,7 @@ metrics: [{"label":"출시일","value":"2027년 1월 15일"},{"label":"프롤로
 reactions: ["유용함","관망 중","아쉽다"]
 poll: {"question":"프롤로그 데모를 먼저 해 보고 구매를 결정하겠는가?","options":["그렇다","아니다"]}
 editorialArticleId: 38
+correctionLog: [{"date": "2026-12-19", "target": "이미지 캡션", "before": "같은 캡션이 이미지 아래와 그 다음 줄에 중복으로 표시됐다", "after": "중복 캡션 줄을 제거했다", "reason": "이미지 없는 캡션 줄은 표시 오류다"}]
 editorialContentHash: "c9d6b9e8cdd4ef9efa44f42527400ef08504ddd2250e88f01f5e8b6c9ae71385"
 correctionLog: [{"date": "2026-12-19", "target": "스팀 긍정률 지표와 평가 위젯", "before": "리뷰가 없는 미출시작에 근거 없는 긍정률 지표와 빈 평가 위젯 표시", "after": "긍정률 지표 제거, 본문 구체화", "reason": "리뷰 표본이 없는 게임의 0%는 실측이 아니며, 재료에 있는 사실을 요약으로 뭉개지 않기 위해 본문을 구체적으로 풀었다"}]
 ---

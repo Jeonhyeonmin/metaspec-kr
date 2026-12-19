@@ -221,4 +221,16 @@ const ownDataCodes = new Set(validatePost({
 }).violations.map((v) => v.code));
 assert.ok(!ownDataCodes.has("exclusive_claim_mismatch"), "own data claim allowed: " + [...ownDataCodes].join(","));
 
+/* 밸브 기사 회귀: 고아 캡션과 제목 복사 캡션은 게이트가 막아야 한다. */
+{
+  const title = "밸브, AI 생성 게임 범람으로 2027년 2월 Steam Next Fest 취소";
+  const body = ["## 핵심 사실", "", prose(10, 500), "",
+    `![${title}](https://cdn.example.com/valve.jpg)`,
+    `*${title}. 이미지 출처: GamesRadar+*`, "",
+    `*${title}. 이미지 출처: Steam 공식 뉴스*`, "",
+    "## 출처", "", "- [GamesRadar+](https://www.gamesradar.com/example)"].join("\n");
+  const codes2 = new Set(validatePost({ category: "게임 소식", title, description: "밸브가 2027년 2월 Steam Next Fest를 취소했다고 발표했다.", body, tags: ["스팀"] }).violations.map((v) => v.code));
+  assert.ok(codes2.has("orphan_caption"), "orphan caption blocked: " + [...codes2].join(","));
+  assert.ok(codes2.has("caption_title_copy"), "title copy caption blocked: " + [...codes2].join(","));
+}
 console.log("content quality tests ok:", [...codes].join(","));

@@ -328,6 +328,7 @@ const CAPTION_FILLER_RE = /\s*기사에서 다룬 발표와 함께 공개된 자
    - 이미지 아래 중복 캡션 줄은 하나로 합치고 도메인 출처 버전 제거
    - 도메인 출처는 매체명으로, 모르면 등록 출처 매체명(fallback)으로
    - 캡션 장면이 파일명이면 alt와 같은 기준으로 교체 */
+const normCaptionKey = (v) => String(v || "").toLowerCase().replace(/[^0-9a-z가-힣]+/g, "");
 export function normalizeImageMetadata(body, ctx = {}) {
   const text = String(body || "");
   const candidateByUrl = new Map((ctx.imageCandidates || []).map((c) => [c?.url, c]));
@@ -342,7 +343,11 @@ export function normalizeImageMetadata(body, ctx = {}) {
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*$/);
     if (!m) {
-      /* 이미지 줄과 떨어진 캡션 줄도 채우기 문구·중복·도메인 출처를 걷어낸다. */
+      /* 이미지 없이 홀로 남은 캡션 줄(고아 캡션)은 지운다. 중복 이미지
+         제거에서 이미지만 지워지고 캡션이 남아 발행된 사례(밸브 기사)가
+         있었다. 이미지 바로 아래 캡션은 아래 이미지 분기가 수집하므로,
+         여기로 오는 캡션 줄은 붙을 이미지가 없는 것이다. */
+      if (/^\*[^*].*이미지 출처:.*\*$/.test(lines[i].trim())) continue;
       let line = lines[i];
       if (line.includes("이미지 출처")) {
         line = line.replace(CAPTION_FILLER_RE, "");
@@ -376,7 +381,10 @@ export function normalizeImageMetadata(body, ctx = {}) {
       if (name && !credit) credit = name;
     }
     if (!credit) credit = creditName(candidateByUrl.get(url)?.source || "", url, fallback);
-    let scene = scenes.find((x) => !isFilenameAlt(x, url) && x.length >= 8) || "";
+    /* 기사 제목을 그대로 복사한 캡션은 장면 설명이 아니다. 제목과 같은
+       장면 문구는 버리고 출처 표기만 남긴다(장면을 지어내지 않는다). */
+    const titleKey = normCaptionKey(ctx.title);
+    let scene = scenes.find((x) => !isFilenameAlt(x, url) && x.length >= 8 && normCaptionKey(x) !== titleKey) || "";
     let alt = String(rawAlt || "").trim();
     const altTokens = alt.toLowerCase().match(/[a-z][a-z0-9]{2,}/g) || [];
     const sceneLower = scene.toLowerCase();
@@ -385,7 +393,7 @@ export function normalizeImageMetadata(body, ctx = {}) {
     if (isFilenameAlt(alt, url) || alt.length < 8 || unrelatedAlt) {
       alt = scene || humanizeFilenameAlt(alt, url) || String(ctx.title || "").trim() || alt;
     }
-    if (!scene) scene = alt;
+    if (!scene && normCaptionKey(alt) !== titleKey) scene = alt;
     out.push(`![${alt}](${url})`);
     if (scene || credit) out.push(`*${[scene, credit ? `이미지 출처: ${credit}` : ""].filter(Boolean).join(". ")}*`);
     i = j - 1;
