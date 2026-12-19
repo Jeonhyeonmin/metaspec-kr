@@ -10,31 +10,31 @@
 export const ARTICLE_TYPES = {
   breaking_news: {
     label: "Breaking News", category: "게임 소식", depth: "fast",
-    prompt: "속보다. 가장 중요한 사실부터 전달하고 사건 발생 시점과 보도 시점을 구분하라. 공식 발표와 언론 보도를 나눠 쓰고, 확인되지 않은 정보는 제외하거나 미확인으로 명시하라. 불필요한 산업 분석을 붙이지 말고 후속 보도가 필요한 사항을 마지막에 명시하라. 분량을 채우려고 배경 설명을 늘리지 마라.",
+    prompt: "게임 소식이다. 발표 내용 요약에서 끝내지 말고 확인된 사실과 업계·독자 영향을 나눠 써라. 누가 무엇을 언제 어디서 발표했는지, 한국 독자의 구매·플레이·관망 판단이 어떻게 달라지는지, 후속으로 확인할 일정·조건이 무엇인지 구체적으로 적어라. 공식 발표와 언론 보도를 구분하고, 확인되지 않은 정보는 제외하거나 미확인으로 명시하라. 영향 분석은 근거 있는 범위에서만 하고 불필요한 산업 분석으로 분량을 채우지 마라.",
   },
   industry_analysis: {
     label: "Game Industry Analysis", category: "트렌드", depth: "deep",
-    prompt: "산업 분석이다. 사건을 발생시킨 구조적 요인과 기업의 전략·이해관계, 시장·경쟁 환경을 탐색하라. 과거 유사 사례와 비교하되 단순 사건 요약으로 끝내지 마라. 분석은 현상→확인된 사실→데이터·맥락→관계→해석→한계 순서로 쓰고, 사실과 분석을 문장 단위로 구분하라.",
+    prompt: "트렌드·산업 분석이다. 개념 설명에서 끝내지 말고 데이터와 실제 사례 비교, 그 해석을 함께 써라. 사건을 발생시킨 구조적 요인과 기업의 전략·이해관계, 시장·경쟁 환경을 탐색하고 과거 유사 사례와 비교하라. 현상→확인된 사실→데이터·사례→관계→해석→한계 순서로 쓰되 사실과 분석을 문장 단위로 구분하라. 숫자는 많이 나열하는 게 아니라 어떤 의미인지, 비교 대상과 기준이 무엇인지 설명하라.",
   },
   data_analysis: {
     label: "Data Analysis", category: "트렌드", depth: "deep",
-    prompt: "데이터 분석이다. 데이터 출처·측정 기준·기간·표본을 명시하고 비교 대상의 기준을 통일하라. 수치에서 확인되는 사실과 해석을 구분하고, 표본의 한계를 설명하라. 데이터가 뒷받침하지 않는 결론을 쓰지 마라. 계산은 원수치와 계산식을 함께 적어라.",
+    prompt: "데이터 분석이다. Steam 리뷰·동시 접속자 변화와 게임 수명, 가격 대비 플레이 가치처럼 메타스펙이 직접 집계할 수 있는 데이터를 우선하라. 데이터 출처·측정 기준·기간·표본을 명시하고 비교 대상의 기준을 통일하라. 수치에서 확인되는 사실과 해석을 구분하고 표본의 한계를 설명하라. 숫자의 개수가 아니라 숫자가 갖는 의미를 설명하고, 데이터가 뒷받침하지 않는 결론을 쓰지 마라. 계산은 원수치와 계산식을 함께 적어라.",
   },
   game_technology: {
     label: "Game Technology", category: "트렌드", depth: "deep",
-    prompt: "게임 기술 기사다. 기술의 원리와 기존 기술과의 차이, 실제 게임에서의 활용, 성능·품질 영향, 장점과 한계를 설명하라. 개발자 관점과 일반 이용자 관점의 차이를 나눠라. 기술적으로 부정확한 단순화를 피하고, 확인되지 않은 성능 수치를 만들지 마라.",
+    prompt: "게임 기술·최적화 기사다. 기술의 원리와 기존 기술과의 차이, 실제 게임에서의 활용, 성능·품질 영향, 장점과 한계를 설명하라. PC 최적화와 하드웨어 성능은 해상도·프레임·설정 같은 측정 조건과 함께 쓰고, 조건 없는 성능 수치를 만들지 마라. 개발자 관점과 일반 이용자 관점의 차이를 나눠라.",
   },
   review_buying_guide: {
     label: "Review & Buying Guide", category: "게임 리뷰", depth: "standard",
-    prompt: "리뷰·구매 가이드다. 실제 플레이 여부와 테스트 환경·버전을 명시하라. play_memo가 없으면 플레이한 것처럼 쓰지 말고 유저 평가·공식 설명 근거로 써라. 장단점을 구체적 장면·시스템으로 설명하고 성능·최적화 정보와 적합·부적합한 이용자를 구분하라.",
+    prompt: "게임 리뷰다. 장단점 나열에서 끝내지 말고 플레이 경험의 근거와 비평을 함께 써라. 실제 플레이 여부와 테스트 환경·버전을 명시하고, play_memo가 없으면 플레이한 것처럼 쓰지 말고 유저 평가·공식 설명 근거로 써라. 게임 시스템과 밸런스 설계, 가격 대비 플레이 가치, Steam 리뷰 데이터의 실제 분석(긍정률·리뷰 수·표본·시점), 성능·최적화를 확인된 범위에서 구체적 장면·시스템으로 설명하고 적합·부적합한 이용자를 구분하라.",
   },
   rumor_verification: {
     label: "Rumor & Verification", category: "유출 검증", depth: "deep",
-    prompt: "루머 검증이다. 최초 유포 출처와 원본 자료, 정보 제공자의 과거 적중 이력, 독립 교차 검증, 공식 입장, 현재 확인 가능한 사실과 미확인 사항을 분리하라. 전적이 없으면 미검증 출처로 명시하고, 근거가 부족하면 임의의 확률을 만들지 마라. 신뢰도 점수에는 평가 근거를 함께 공개하라.",
+    prompt: "유출 검증이다. 루머 정리에서 끝내지 말고 출처 추적과 신뢰도 평가를 본문에 드러내라. 최초 유포 출처와 원본 자료, 정보 제공자의 과거 적중 이력, 독립 교차 검증, 공식 입장, 현재 확인 가능한 사실과 미확인 사항을 분리하라. 전적이 없으면 미검증 출처로 명시하고, 근거가 부족하면 임의의 확률을 만들지 마라. 신뢰도 점수에는 평가 근거를 함께 공개하라.",
   },
   opinion_editorial: {
     label: "Opinion & Editorial", category: "트렌드", depth: "deep",
-    prompt: "오피니언이다. 핵심 주장을 먼저 명시하고 근거를 제시한 뒤 반대 관점을 검토하라. 논리적 비약을 피하고 사실과 가치 판단을 구분하라. 결론에 도달하는 논리를 독자가 따라올 수 있게 써라.",
+    prompt: "오피니언이다. 핵심 주장과 그 주장이 답하는 질문을 먼저 명시하고 근거를 제시한 뒤 반대 관점을 검토하라. 논리적 비약을 피하고 사실과 가치 판단을 구분하라. 결론에 도달하는 논리를 독자가 따라올 수 있게 써라.",
   },
 };
 
@@ -210,32 +210,58 @@ export function criticalReviewChecks(article = {}) {
   return { factual_issues, source_issues, logical_issues, redundancy_issues, style_issues };
 }
 
-/* 100점 품질 평가 (TASK 04). 기존 35점 게이트 점수와 기계 검증
-   결과를 입력으로 받아 항목별 점수를 만든다. 발행 차단은 기존
-   게이트 outcome이 담당하고, 이 점수는 검수 우선순위와 재작성
-   판단에 쓴다. */
-export function qualityScore100({ factScore = 0, logicScore = 0, editingScore = 0, sources = [], claims = [], violations = [], critical = {} } = {}) {
+/* 100점 품질 평가 (2026-12-19 개편). 사실 정확성 25, 분석 깊이 25,
+   구체적인 사례와 근거 20, 논리적 완성도 15, 문체와 가독성 15.
+   80점 미만은 자동 게시하지 않는다(게이트가 needs_revision으로 막는다).
+   분석 깊이는 문장 자연스러움이 아니라 본문에 실제로 있는 비교·계산·
+   해석·사례 신호로만 센다. 신호가 없으면 요약 기사로 보고 감점한다. */
+const ANALYSIS_SIGNALS = [
+  /비교하면|대비|반면|차이는|보다 (높|낮|많|적|빠르|느리)/,
+  /계산하면|환산하면|나누면|비율로|증가율|감소율|전년|전월|지난달|작년/,
+  /의미는|시사|보여준다|뜻이다|영향을|판단이 달라|결정해야|선택지/,
+  /때문이다|이유는|원인은|배경에는|구조적/,
+  /사례|전작|이전 작품|과거에는|업계에서는|경쟁작/,
+  /한계|주의할|다만|반대로|예외/,
+];
+const CATEGORY_SIGNALS = {
+  "게임 소식": [/영향|일정|조건|후속|한국|구매|예약|출시일/],
+  "게임 리뷰": [/시스템|밸런스|플레이|조작|난이도|최적화|프레임|가격|가치|긍정률/],
+  "트렌드": [/데이터|동시 접속|판매량|매출|긍정률|비교|사례|변화/],
+  "유출 검증": [/출처|전적|교차|공식 입장|신뢰|미확인|원본/],
+};
+export function qualityScore100({ factScore = 0, logicScore = 0, editingScore = 0, sources = [], claims = [], violations = [], critical = {}, body = "", category = "" } = {}) {
   const supported = claims.filter((c) => c.verification_status === "supported").length;
-  const claimRatio = claims.length ? supported / claims.length : 0;
-  const factual = Math.round(Math.min(25, (factScore / 15) * 20 + claimRatio * 5));
+  const partially = claims.filter((c) => c.verification_status === "partially_true").length;
+  const claimRatio = claims.length ? (supported + partially * 0.5) / claims.length : 0;
+  const factual = Math.round(Math.min(25, (factScore / 15) * 17 + claimRatio * 8));
+  const text = String(body || "");
+  const paragraphs = text.split(/\n\s*\n/).filter((p) => { const s = p.trim(); return s.length > 20 && !s.startsWith("#") && !s.startsWith("|") && !s.startsWith("![") && !s.startsWith("*"); });
+  const signalHits = ANALYSIS_SIGNALS.filter((re) => re.test(text)).length;
+  const categoryHits = (CATEGORY_SIGNALS[category] || []).filter((re) => re.test(text)).length;
+  const numericFacts = (text.match(/\d[\d,.]*\s*(%|원|달러|장|건|명|시간|분|개|위|배|GB|fps)/g) || []).length;
+  let analysis = Math.min(25, signalHits * 3 + categoryHits * 2 + Math.min(5, paragraphs.length) + (numericFacts >= 3 ? 3 : numericFacts));
+  if (paragraphs.length < 3) analysis = Math.min(analysis, 10);
+  analysis = Math.round(Math.max(0, analysis));
   const reliabilities = sources.map((s) => Number(s.reliability_score ?? s.reliability)).filter((v) => Number.isFinite(v) && v > 0);
   const avgRel = reliabilities.length ? reliabilities.reduce((a, b) => a + b, 0) / reliabilities.length : 0;
   const relNorm = avgRel > 1 ? avgRel / 100 : avgRel;
-  const source = Math.round(Math.min(20, (sources.length >= 2 ? 10 : sources.length === 1 ? 6 : 0) + relNorm * 10));
-  const readerValue = Math.round(Math.min(20, (logicScore / 10) * 14 + (violations.length === 0 ? 6 : Math.max(0, 6 - violations.length))));
-  const redundancyCount = (critical.redundancy_issues || []).length;
-  const originality = Math.round(Math.max(0, Math.min(15, 12 - redundancyCount * 3 + (sources.length >= 2 ? 3 : 0))));
-  const logic = Math.round(Math.max(0, Math.min(10, logicScore - (critical.logical_issues || []).length)));
-  const style = Math.round(Math.max(0, Math.min(10, editingScore - (critical.style_issues || []).length)));
+  // 근거 없는 수치는 사례·근거 점수를 주지 않는다: 검증 주장이 있을 때만 수치 구체성을 인정한다.
+  const evidence = Math.round(Math.min(20,
+    (sources.length >= 2 ? 6 : sources.length === 1 ? 3 : 0) + relNorm * 4 +
+    claimRatio * 5 + (claims.length ? Math.min(5, numericFacts) : 0)));
+  const logic = Math.round(Math.max(0, Math.min(15, (logicScore / 10) * 13 + (paragraphs.length >= 4 ? 2 : paragraphs.length >= 2 ? 1 : 0) - (critical.logical_issues || []).length * 2)));
+  const style = Math.round(Math.max(0, Math.min(15,
+    (editingScore / 10) * 11 + Math.max(0, 4 - violations.length) -
+    (critical.redundancy_issues || []).length * 2 - (critical.style_issues || []).length)));
   const breakdown = {
-    factual_accuracy: factual, source_reliability: source, reader_value: readerValue,
-    originality, logic_structure: logic, style_editing: style,
+    factual_accuracy: factual, analysis_depth: analysis, evidence_cases: evidence,
+    logic_structure: logic, style_readability: style,
   };
   const total = Object.values(breakdown).reduce((a, b) => a + b, 0);
   return {
     overall_score: total,
     breakdown,
-    publication_recommendation: total >= 85 ? "publish_candidate" : total >= 70 ? "revise_and_recheck" : "rewrite_or_discard",
+    publication_recommendation: total >= 80 ? "publish_candidate" : total >= 65 ? "revise_and_recheck" : "rewrite_or_discard",
   };
 }
 

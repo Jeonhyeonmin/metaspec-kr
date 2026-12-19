@@ -10,9 +10,8 @@ export interface Blocker { code: string; severity: "block" | "hold" | "revise"; 
 export interface GateResult {
   fact_score: number; logic_score: number; editing_score: number; total_score: number;
   outcome: GateOutcome; blockers: Blocker[]; breakdown: Record<string, number>;
-  /* TASK 04 100점 평가. 기존 35점 outcome과 병행하며 발행 차단은
-     기존 게이트가 담당한다. 85+ 발행 후보, 70~84 수정 후 재검수,
-     70 미만 재작성 또는 폐기 권고. */
+  /* 100점 평가(2026-12-19 개편): 사실 25·분석 25·사례/근거 20·
+     논리 15·문체 15. 80점 미만은 자동 게시하지 않는다. */
   overall_score: number; score_breakdown_100: Record<string, number>;
   publication_recommendation: string; critical_issues: Record<string, string[]>;
 }
@@ -142,13 +141,18 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
     if (!blockers.some((b) => b.message === issue)) blockers.push({ code: "source_mismatch", severity: "revise", message: issue });
   }
   const total = fact + logicAdjusted + editingAdjusted;
+  const score100 = qualityScore100({ factScore: fact, logicScore: logicAdjusted, editingScore: editingAdjusted, sources, claims, violations: postGate.violations, critical, body, category: article?.category || "" });
+  breakdown.overall_score_100 = score100.overall_score;
+  breakdown.score_breakdown_100 = score100.breakdown;
+  if (score100.overall_score < 80 && !blockers.some((b) => b.code === "quality_below_80")) {
+    const weak = Object.entries(score100.breakdown).sort((a: any, b: any) => a[1] - b[1]).slice(0, 2).map(([k, v]: any) => k + " " + v).join(", ");
+    blockers.push({ code: "quality_below_80", severity: "revise", message: "품질 점수 " + score100.overall_score + "/100으로 80점 미만이라 자동 게시하지 않습니다. 약한 항목: " + weak + ". 재료에 있는 구체 사실과 비교·해석을 보강하거나 근거 없는 부분을 지우세요." });
+  }
   let outcome: GateOutcome;
   if (total < 15 || falseClaims > 0 || placeholder || blockers.some((b) => b.severity === "block")) outcome = "rejected";
   else if (blockers.some((b) => b.severity === "hold") || total < 25) outcome = "hold";
-  else if (total < 30 || blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
+  else if (total < 30 || score100.overall_score < 80 || blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
   else outcome = "publish_candidate";
-  const score100 = qualityScore100({ factScore: fact, logicScore: logicAdjusted, editingScore: editingAdjusted, sources, claims, violations: postGate.violations, critical });
-  breakdown.overall_score_100 = score100.overall_score;
   return { fact_score: fact, logic_score: logicAdjusted, editing_score: editingAdjusted, total_score: total, outcome, blockers, breakdown, overall_score: score100.overall_score, score_breakdown_100: score100.breakdown, publication_recommendation: outcome === "rejected" ? "rewrite_or_discard" : score100.publication_recommendation, critical_issues: critical };
 }
 

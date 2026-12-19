@@ -55,12 +55,23 @@ assert.ok(critical.style_issues.some((i) => i.includes("관련 공식 이미지"
 assert.ok(critical.logical_issues.some((i) => i.includes("완결 문장")));
 assert.ok(critical.source_issues.some((i) => i.includes("블룸버그")));
 
-// 100점 평가 경계
-const good = qualityScore100({ factScore: 15, logicScore: 10, editingScore: 10, sources: [{ reliability_score: 0.9 }, { reliability_score: 0.9 }], claims: [{ verification_status: "supported" }], violations: [], critical: {} });
-assert.ok(good.overall_score >= 85, String(good.overall_score));
+// 100점 평가 경계 (2026-12-19 개편: 사실25·분석25·근거20·논리15·문체15, 80 미만 차단)
+const richBody = [
+  "스팀 긍정률은 리뷰 12,000건 기준 90%로, 전작의 82%와 비교하면 8%포인트 높다. 가격 39,800원을 평균 플레이 40시간으로 나누면 시간당 약 995원으로 계산된다.",
+  "동시 접속자는 출시 첫 주 50,000명에서 한 달 뒤 20,000명으로 줄었다. 감소율만 보면 약해 보이지만 전작 사례와 대비하면 수명 곡선은 오히려 완만하다는 의미다.",
+  "시스템과 밸런스 설계는 난이도 선택지를 넓혔고, 다만 후반부 반복 구간은 한계로 남는다. 반대로 최적화는 프레임 유지가 안정적이라 구매 판단이 달라진다.",
+  "따라서 지금 구매할 독자와 할인을 기다릴 독자의 선택지가 갈리며, 이 차이는 가격 대비 가치에서 나온다.",
+].join("\n\n");
+const good = qualityScore100({ factScore: 15, logicScore: 10, editingScore: 10, sources: [{ reliability_score: 0.9 }, { reliability_score: 0.9 }], claims: [{ verification_status: "supported" }, { verification_status: "supported" }], violations: [], critical: {}, body: richBody, category: "게임 리뷰" });
+assert.ok(good.overall_score >= 80, String(good.overall_score) + JSON.stringify(good.breakdown));
 assert.equal(good.publication_recommendation, "publish_candidate");
+assert.deepEqual(Object.keys(good.breakdown), ["factual_accuracy", "analysis_depth", "evidence_cases", "logic_structure", "style_readability"]);
+// 요약식 글은 형식 점수가 높아도 분석 깊이가 없어 80점 미만이 된다
+const summaryOnly = qualityScore100({ factScore: 15, logicScore: 10, editingScore: 10, sources: [{ reliability_score: 0.9 }, { reliability_score: 0.9 }], claims: [{ verification_status: "supported" }], violations: [], critical: {}, body: "개발사가 새 소식을 발표했다. 자세한 내용은 공식 채널에서 확인할 수 있다.", category: "게임 소식" });
+assert.ok(summaryOnly.overall_score < 80, String(summaryOnly.overall_score) + JSON.stringify(summaryOnly.breakdown));
+assert.notEqual(summaryOnly.publication_recommendation, "publish_candidate");
 const bad = qualityScore100({ factScore: 2, logicScore: 2, editingScore: 2, sources: [], claims: [], violations: [{}, {}, {}], critical: { redundancy_issues: ["x"], logical_issues: ["y"], style_issues: ["z"] } });
-assert.ok(bad.overall_score < 70, String(bad.overall_score));
+assert.ok(bad.overall_score < 65, String(bad.overall_score));
 assert.equal(bad.publication_recommendation, "rewrite_or_discard");
 assert.equal(Object.values(good.breakdown).reduce((a, b) => a + b, 0), good.overall_score);
 

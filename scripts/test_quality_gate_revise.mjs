@@ -12,7 +12,18 @@ execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/_lib.ts", "--
 const { onRequestPost } = await import(join(out, "gate.mjs"));
 const { createSession } = await import(join(out, "lib.mjs"));
 
-const prose = (n, seed = 0) => Array.from({ length: n }, (_, i) => `확인된 발표 내용 ${n * 100 + seed + i}번 항목을 수치와 함께 문장으로 설명한다.`).join(" ");
+/* 발행 가능한 분석 본문 픽스처: 비교·계산·해석·사례·한계가 실제로 있는 문장만 쓴다. */
+const ANALYSIS_POOL = [
+  "전작 사례와 비교하면 이번 수치는 같은 기준에서 8%포인트 높으며, 이 차이는 독자 판단이 달라지는 근거다.",
+  "가격을 평균 플레이 시간으로 나누면 시간당 비용으로 계산할 수 있고, 비율로 보면 구매 부담의 의미가 분명해진다.",
+  "동시 접속자 변화는 게임 수명을 보여주는 지표이며, 감소율이 완만하다는 점이 핵심 해석이다.",
+  "다만 표본의 한계가 있어 단정할 수 없고, 반대로 후속 데이터가 나오면 결론이 달라질 수 있다.",
+  "업계에서는 과거에도 비슷한 사례가 있었으며, 경쟁작과 대비하면 구조적 요인이 드러난다.",
+  "이 변화의 배경에는 플랫폼 정책이 있고, 그 영향은 한국 독자의 구매 일정과 가격 조건에 직접 닿는다.",
+  "스팀 긍정률 90%와 리뷰 12,000건을 함께 보면 표본 규모까지 감안한 평가가 가능하다.",
+  "따라서 지금 선택할 독자와 기다릴 독자의 선택지가 갈리며, 판단 기준은 일정과 조건이다.",
+];
+const prose = (n, seed = 0) => Array.from({ length: n }, (_, i) => ANALYSIS_POOL[(seed + i) % ANALYSIS_POOL.length].replace(/\d[\d,.]*/g, (m) => String(Number(m.replace(/,/g, "")) + seed + i)).replace(/다\.$/, `며, 이는 ${["공식 발표","교차 출처","과거 사례","수치 비교","독자 조건","일정 확인","가격 조건","후속 발표"][(seed + i) % 8]} ${seed + i}번째 근거와 연결된다.`)).join(" ");
 const images = [0, 1].map((i) => `![경기장 전광판과 관중석이 보이는 장면 ${i}](https://cdn.example.com/a${i}.jpg)\n*전광판 아래 관중석이 가득 찬 경기장 전경 ${i}. 이미지 출처: Example*`)
   .concat([0, 1].map((i) => `![보도 이미지 장면 ${i}](https://media.other.com/b${i}.jpg)\n*보도 이미지 장면 ${i}. 이미지 출처: other.com*`)).join("\n\n");
 let article = {
@@ -23,7 +34,7 @@ let article = {
   summary: "번지에서 13년 근무한 개발자가 Methodical Games에 합류해 미공개 신작의 스토리를 이끈다는 발표가 나왔다. 확인된 경력과 아직 공개되지 않은 항목을 나눠 정리했다.",
   body_markdown: [
     "## 핵심 사실", "", "유로게이머 보도에 따르면 번지 출신 개발자가 합류했다. " + prose(45), "", images, "",
-    "## 데이터로 본 차이", "", prose(18), "",
+    "## 데이터로 본 차이", "", prose(18, 100), "",
     "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| 번지 경력 | 13년 | 보도 기준 |", "| 신작 공개 | 미정 | 후속 발표 필요 |", "",
     "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "", "신작 발표를 기다리겠는가?", "",
     "## 출처", "", "- [원본 출처 1](https://www.eurogamer.net/news/example)", "- [원본 출처 2](https://example.com/other)",
@@ -147,7 +158,7 @@ article = { ...article, status: "rejected", metadata_json: JSON.stringify({ metr
   body_markdown: [
     "## 핵심 사실", "", "PC 게이머 보도에 따르면 겨울 할인이 시작됐다. " + prose(45),
     "[스팀 상점 페이지](https://store.steampowered.com/sale/winter)에서 가격을 확인할 수 있다.", "", images, "",
-    "## 데이터로 본 차이", "", prose(18), "",
+    "## 데이터로 본 차이", "", prose(18, 100), "",
     "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| 할인 기간 | 2026년 | 보도 기준 |", "| 긍정률 | 90% | 스팀 기준 |", "",
     "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "할인 기간에 구매하겠는가?", "",
     "## 출처", "", "- [PC 게이머 PC Gamer](https://www.pcgamer.com/games/example)",
@@ -200,7 +211,7 @@ article = { ...article, status: "approved",
     "## 핵심 사실", "", "2026년 12월 18일 소니는 차세대 기기 출시를 서두르지 않겠다고 밝혔다. 행사 기간은 26일이다. " + prose(45), "", images, "",
     "PS5 누적 판매량은 1억 대 이상으로 집계됐고, PS Plus 활성 이용자는 1억 2,500만 명 수준이다.",
     "일부 전망에서는 PS6 예상 가격이 1,000달러에 이를 수 있다고 본다.", "",
-    "## 데이터로 본 차이", "", prose(18), "",
+    "## 데이터로 본 차이", "", prose(18, 100), "",
     "```chart", JSON.stringify([{ label: "PS5 누적 판매량", value: 100 }, { label: "PS Plus 활성 이용자", value: 125 }]), "```", "",
     "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "PS5를 더 오래 쓰는 선택이 합리적인가?", "",
     "## 출처", "", "- [PC 게이머 PC Gamer](https://www.pcgamer.com/games/example)",
@@ -248,7 +259,7 @@ console.log("quality gate revise fast-path regression ok");
 claims.push(...[1, 2, 3].map((i) => ({ id: i, article_id: 19, claim_text: "주장 " + i, verification_status: "supported" })));
 const readerGateBody = (extra) => [
   "## 핵심 사실", "", "PC 게이머 보도에 따르면 신작 발표가 나왔다. " + prose(45), "", images, "",
-  "## 데이터로 본 차이", "", prose(18), "",
+  "## 데이터로 본 차이", "", prose(18, 100), "",
   "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| 판매량 | 100만 대 | 보도 기준 |", "| 긍정률 | 90% | 스팀 기준 |", "",
   "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "", extra,
   "## 출처", "", "- [PC 게이머 PC Gamer](https://www.pcgamer.com/games/example)",
@@ -295,7 +306,7 @@ article = { ...article, status: "in_review",
   ], poll: { question: "후속작을 기다리겠는가?", options: ["그렇다", "아니다"] }, reactions: ["유용함", "관망 중", "아쉽다"] }),
   body_markdown: [
     "## 핵심 사실", "", "IO Interactive는 2026년 12월 18일 후속작 개발을 발표했다. 전작은 500만 장 이상 팔렸고 BAFTA 후보 10개 부문에 올랐다. 담당 개발자는 번지에서 13년 경력을 쌓았다. " + prose(45), "", images, "",
-    "## 데이터로 본 차이", "", prose(18), "",
+    "## 데이터로 본 차이", "", prose(18, 100), "",
     "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| BAFTA 후보 | 10개 부문 | 전작 기준 |", "| 경력 | 13년 | 보도 기준 |", "",
     "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "후속작을 기다리겠는가?", "",
     "## 출처", "", "- [PC 게이머 PC Gamer](https://www.pcgamer.com/games/example)",

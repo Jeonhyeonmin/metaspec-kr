@@ -39,6 +39,9 @@ CHECKS = [
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "구독 서비스명만으로"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts", "scripts/fetch_and_parse.py"], "요약으로 뭉개지 않는다"),
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "있는 재료를 버리고 짧게 끝내는 것은 금지다"),
+    ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts", "docs/EDITING_PROMPT.md", "docs/WRITING_PROMPT.md"], "80점 미만은 자동 게시하지 않는다"),
+    ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "데이터를 근거로 게임을 비평하고 분석하는 전문 매체"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "core_question"),
 ]
 
 failed = []

@@ -209,7 +209,10 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
   /* 편집 AI가 본문을 고쳐 풀 수 있는 차단만 재시도 대상이다.
      주장 검증 미실행·미확인 과반 같은 hold 차단은 본문 수정으로
      안 풀리므로 AI를 반복 호출하지 않는다. */
-  const editableBlockers = () => current.gate.blockers.filter((b: any) => b.severity === "revise");
+  /* quality_below_80은 종합 점수라 단독으로는 재시도 사유가 아니다.
+     코멘트 수정 1회나 다른 차단 수정 과정에서 함께 오르지 않으면
+     차단으로 남겨 표시하고, 편집 AI를 반복 호출하지 않는다. */
+  const editableBlockers = () => current.gate.blockers.filter((b: any) => b.severity === "revise" && b.code !== "quality_below_80");
   for (let pass = 1; pass <= 2; pass++) {
     if (!editableBlockers().length && !(comment && pass === 1)) break;
     const snapshot = current.article;

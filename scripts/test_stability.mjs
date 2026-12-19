@@ -59,7 +59,18 @@ const out = mkdtempSync(join(tmpdir(), "metaspec-stability-test-"));
 execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/publishing/_publish.ts", "--format", "esm", "--file", join(out, "publish.mjs")], { stdio: "ignore" });
 const { publishArticle } = await import(join(out, "publish.mjs"));
 
-const prose = (n, seed = 0) => Array.from({ length: n }, (_, i) => `확인된 발표 내용 ${n * 100 + seed + i}번 항목을 수치와 함께 문장으로 설명한다.`).join(" ");
+/* 발행 가능한 분석 본문 픽스처: 비교·계산·해석·사례·한계가 실제로 있는 문장만 쓴다. */
+const ANALYSIS_POOL = [
+  "전작 사례와 비교하면 이번 수치는 같은 기준에서 8%포인트 높으며, 이 차이는 독자 판단이 달라지는 근거다.",
+  "가격을 평균 플레이 시간으로 나누면 시간당 비용으로 계산할 수 있고, 비율로 보면 구매 부담의 의미가 분명해진다.",
+  "동시 접속자 변화는 게임 수명을 보여주는 지표이며, 감소율이 완만하다는 점이 핵심 해석이다.",
+  "다만 표본의 한계가 있어 단정할 수 없고, 반대로 후속 데이터가 나오면 결론이 달라질 수 있다.",
+  "업계에서는 과거에도 비슷한 사례가 있었으며, 경쟁작과 대비하면 구조적 요인이 드러난다.",
+  "이 변화의 배경에는 플랫폼 정책이 있고, 그 영향은 한국 독자의 구매 일정과 가격 조건에 직접 닿는다.",
+  "스팀 긍정률 90%와 리뷰 12,000건을 함께 보면 표본 규모까지 감안한 평가가 가능하다.",
+  "따라서 지금 선택할 독자와 기다릴 독자의 선택지가 갈리며, 판단 기준은 일정과 조건이다.",
+];
+const prose = (n, seed = 0) => Array.from({ length: n }, (_, i) => ANALYSIS_POOL[(seed + i) % ANALYSIS_POOL.length].replace(/\d[\d,.]*/g, (m) => String(Number(m.replace(/,/g, "")) + seed + i)).replace(/다\.$/, `며, 이는 ${["공식 발표","교차 출처","과거 사례","수치 비교","독자 조건","일정 확인","가격 조건","후속 발표"][(seed + i) % 8]} ${seed + i}번째 근거와 연결된다.`)).join(" ");
 const images = [0, 1].map((i) => `![경기장 전광판과 관중석이 보이는 장면 ${i}](https://cdn.example.com/a${i}.jpg)\n*전광판 아래 관중석이 가득 찬 경기장 전경 ${i}. 이미지 출처: Example*`)
   .concat([0, 1].map((i) => `![선수들이 터널에서 걸어 나오는 장면 ${i}](https://media.other.com/b${i}.jpg)\n*터널을 빠져나와 경기장으로 향하는 선수들 ${i}. 이미지 출처: Other*`)).join("\n\n");
 let article = {
@@ -75,7 +86,7 @@ let article = {
   body_markdown: [
     "## 핵심 사실", "",
     "게임스팟 보도에 따르면 소니는 PS5 누적 판매량이 1억 대를 돌파했고 PS Plus 활성 이용자는 1억 2,300만 명이라고 밝혔다. " + prose(42), "", images, "",
-    "## 데이터로 본 차이", "", prose(16), "",
+    "## 데이터로 본 차이", "", prose(16, 100), "",
     "| 항목 | 수치 | 비고 |", "| --- | --- | --- |",
     "| PS5 누적 판매량 | 1억 대 이상 | 보도 기준 |",
     "| PS Plus 활성 이용자 | 1억 2,300만 명 | 보도 기준 |",
