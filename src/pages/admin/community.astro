@@ -10,7 +10,12 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 ---
 <AdminLayout title="커뮤니티 관리" active="community">
 <div class="admin-head"><div><h1>커뮤니티 관리</h1><p>포털 게시판 신고와 회원 관리는 회원 기능이 연결되는 단계에서 이 화면에 붙습니다. 아래는 기존 서버 체감·구독 관리입니다.</p></div></div>
-<section class="card"><h2>포털 커뮤니티</h2><p class="meta">신고 목록, 게시글·댓글 숨김과 복원, 회원 정지는 게시판 데이터가 생긴 뒤 여기서 처리합니다. 지금은 처리할 신고가 없습니다.</p>
+<div class="queue-grid" aria-label="포털 커뮤니티 처리 큐">
+<section class="queue-card"><h2>신고 관리</h2><p class="queue-state">처리할 신고가 없습니다.</p><p class="queue-note">게시판 데이터가 연결되면 서로 다른 회원 3명의 신고로 자동 숨김된 글부터 여기에 쌓입니다. 복원과 기각은 조치 이력에 남습니다.</p></section>
+<section class="queue-card"><h2>게시글·댓글 관리</h2><p class="queue-state">숨김·복원할 게시글이 없습니다.</p><p class="queue-note">회원 게시글이 생긴 뒤 숨김, 복원, 삭제를 여기서 처리합니다. 지금은 실제 데이터가 없어 조치를 실행할 수 없습니다.</p></section>
+<section class="queue-card"><h2>회원 관리</h2><p class="queue-state">정지·차단할 회원이 없습니다.</p><p class="queue-note">회원 인증이 연결된 뒤 정지 기간과 해제, 기존 세션 폐기를 여기서 처리합니다.</p></section>
+</div>
+<section class="card"><h2>포털 바로가기</h2>
 <p class="meta"><a href="/community/" target="_blank" rel="noopener">커뮤니티 열기</a> · <a href="/community/gallery/" target="_blank" rel="noopener">갤러리 열기</a> · <a href="/admin/games/">게임 관리</a></p></section>
 <section class="card" style="margin-top:16px"><h2>서버·구독 현황</h2><div id="community-status" class="meta">불러오는 중…</div>
 <button class="btn primary" id="broadcast-test" style="margin-top:12px">디스코드 수동 테스트 발송</button> <span id="broadcast-msg" class="meta"></span></section>

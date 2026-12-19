@@ -85,3 +85,43 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .candidate-item .row{flex-wrap:wrap;min-width:0}
 .candidate-item .btn{max-width:100%;white-space:normal}
 @media(max-width:760px){.admin-main{padding:14px}.candidate-item .meta{overflow-wrap:anywhere}}
+
+/* ===== Section 10 관리자 =====
+   --text-muted가 다크 존용 연회색(#B6BEC9)으로 매핑돼 흰 표면 위
+   메타 텍스트 대비가 무너져 있었다. 본문용 뮤트로 되돌리고
+   사이드바만 다크 존으로 분리한다. */
+:root{--text-muted:#5B6472;--border-strong:#C9D0DA}
+.admin-side{background:var(--dark-zone);border-right:0;box-shadow:inset 0 3px 0 var(--accent-primary)}
+.admin-side .admin-sub{color:#8A94A3}
+.admin-nav a{color:#B6BEC9;min-height:40px;display:flex;align-items:center}
+.admin-nav a:hover{background:var(--dark-zone-soft);color:#fff}
+.admin-nav a.active{background:var(--dark-zone-soft);color:#fff;box-shadow:inset 3px 0 0 var(--accent-primary)}
+.admin-side-foot{border-top-color:#2B3038;color:#8A94A3}
+.admin-side-foot .btn{background:transparent;border-color:#2B3038;color:#B6BEC9}
+.admin-side-foot .btn:hover{color:#fff;border-color:#5B6472}
+.admin-head{border-top:3px solid var(--accent-primary);padding-top:20px}
+.admin-head h1{font-size:30px;font-weight:800}
+.admin-head p{line-height:1.6;max-width:760px}
+.card{border-radius:0}
+.btn{border-radius:4px;min-height:38px}
+.btn.primary{background:var(--accent-text);border-color:var(--accent-text)}
+.btn.primary:hover{background:#9A3412}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{border-radius:4px;border-color:var(--border-strong)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent-text);outline-offset:1px}
+.badge.good{background:#E6F4EA;color:var(--success)}
+.badge.warn{background:#FBF3E2;color:var(--warning)}
+.badge.bad{background:#FDECEA;color:var(--danger)}
+.login-wrap{background:var(--bg-canvas)}
+.login-card{border-top:3px solid var(--accent-primary);border-radius:0;box-shadow:var(--shadow-overlay)}
+/* 처리 큐: 신고·게시글·회원처럼 조치 단위로 나눈 표 */
+.queue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px}
+.queue-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--text-primary);padding:16px}
+.queue-card h2{margin:0;font-size:15px}
+.queue-card .queue-state{margin-top:8px;font-size:14px;line-height:1.65;color:var(--text-secondary)}
+.queue-card .queue-note{margin-top:6px;font-size:12px;line-height:1.6;color:var(--text-muted)}
+.admin-table-wrap{overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.admin-table th{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--text-muted);text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--border-strong);white-space:nowrap}
+.admin-table td{padding:12px 12px 12px 0;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
+.admin-table tr:hover td{background:var(--bg-subtle)}
+@media(max-width:760px){.admin-side{box-shadow:inset 0 3px 0 var(--accent-primary)}.admin-nav a{min-height:44px}.admin-head h1{font-size:26px}}

@@ -2,11 +2,20 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="회원가입 | 메타스펙" description="메타스펙 회원 가입 화면입니다." canonicalPath="/signup/" noindex>
-  <section class="mx-auto max-w-[420px] pb-20 pt-12">
-    <p class="ms-kicker">Member</p>
-    <h1 class="mt-1 text-[28px] font-extrabold tracking-[-0.03em] text-ink">회원가입</h1>
-    <p class="mt-2 text-[15px] leading-relaxed text-body">회원 기능은 준비 중입니다. 가입이 열리면 이메일과 닉네임으로 계정을 만들 수 있습니다.</p>
-    <form class="mt-8 space-y-5" novalidate>
+  <section class="account-shell">
+    <div class="account-masthead">
+      <p class="ms-kicker">Member</p>
+      <h1>회원가입</h1>
+      <p class="mt-3 text-[15px] leading-relaxed text-body">가입이 열리면 이메일과 닉네임으로 계정을 만들어 게임별 게시판과 갤러리에 참여할 수 있습니다.</p>
+    </div>
+    <nav class="account-switch" aria-label="회원 화면 전환">
+      <a href="/login/">로그인</a>
+      <a href="/signup/" aria-current="page">회원가입</a>
+    </nav>
+    <div class="account-status" role="status">
+      <p><strong>회원 기능은 아직 연결되지 않았습니다.</strong> 지금 입력해도 계정이 만들어지지 않으며, 입력란은 인증이 붙기 전까지 비활성 상태입니다.</p>
+    </div>
+    <form class="account-panel space-y-5" novalidate>
       <div>
         <label class="portal-label" for="signup-email">이메일</label>
         <input id="signup-email" type="email" autocomplete="email" class="portal-input" placeholder="you@example.com" disabled aria-describedby="signup-disabled-note" />
@@ -14,15 +23,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div>
         <label class="portal-label" for="signup-nickname">닉네임 (2~12자)</label>
         <input id="signup-nickname" autocomplete="nickname" maxlength="12" class="portal-input" disabled aria-describedby="signup-disabled-note" />
+        <p class="mt-1 text-[13px] text-muted">닉네임은 게시글과 댓글에 표시되며, 변경은 30일에 1회만 가능합니다.</p>
       </div>
       <div>
         <label class="portal-label" for="signup-password">비밀번호</label>
         <input id="signup-password" type="password" autocomplete="new-password" class="portal-input" disabled aria-describedby="signup-disabled-note" />
       </div>
-      <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status">비밀번호 재설정 메일은 아직 제공되지 않습니다. 비밀번호를 잊으면 운영자 문의로만 처리하며, 본인 확인이 어려우면 재설정이 제한될 수 있습니다.</p>
+      <p class="text-sm leading-relaxed text-muted">비밀번호 재설정 메일은 아직 제공되지 않습니다. 비밀번호를 잊으면 운영자 문의로만 처리하며, 본인 확인이 어려우면 재설정이 제한될 수 있습니다.</p>
       <button type="submit" class="btn-primary w-full" disabled aria-describedby="signup-disabled-note">회원가입 준비 중</button>
-      <p id="signup-disabled-note" class="text-center text-sm text-muted">회원 기능이 열리면 입력할 수 있습니다.</p>
-      <p class="text-center text-sm text-muted">이미 계정이 있다면 <a class="font-bold text-accent-text underline underline-offset-4" href="/login/">로그인</a></p>
+      <p id="signup-disabled-note" class="text-center text-sm text-muted">이미 계정이 있다면 <a class="font-bold text-accent-text underline underline-offset-4" href="/login/">로그인</a> 화면을 확인하세요.</p>
     </form>
   </section>
 </BaseLayout>
