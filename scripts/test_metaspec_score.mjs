@@ -28,3 +28,7 @@ const publicApi = readFileSync('functions/api/score.ts', 'utf8');
 assert(publicApi.includes("searchParams.get('slug')") && hubHeader.includes('/api/score?slug='), '관리자 활성화가 허브에 동기화되지 않습니다');
 assert(util.includes('positiveRate') || util.includes('approval'), '스코어 계산에서 스팀 긍정률이 빠졌습니다');
 assert(hubHeader.includes('aspect-[460/215]') && hubHeader.includes('object-cover') && !hubHeader.includes('blur-2xl') && !hubHeader.includes('object-contain') && hubHeader.includes('md:min-h-full') && hubHeader.includes('mask-image:linear-gradient(to_right,transparent'), '모바일 비율 프레임·PC 그라데이션 썸네일이 아닙니다');
+const scorePage = readFileSync('src/pages/score.astro', 'utf8');
+assert(scorePage.includes('holo-logos') && ['steam','epic-games','google','apple','metacritic','opencritic'].every((n) => scorePage.includes(`name: '${n}'`)), '홀로그램 띠 평가 로고 6종이 없습니다');
+assert(scorePage.includes('M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z') && !scorePage.includes('<span class="holo-mark">M'), 'M 마크가 공식 지오메트릭 로고 패스가 아닙니다');
+assert(scorePage.includes('제휴나 보증을 의미하지 않습니다') && !scorePage.includes('>출처<'), '로고 구분 문구가 없거나 출처 단어가 띠에 있습니다');
