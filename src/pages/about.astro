@@ -1,11 +1,47 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const description = '메타스펙(METASPEC)은 PC, 콘솔, 인디 전 장르의 게임 트렌드와 실제 스팀 플레이어 데이터, 시스템 요구 사양을 분석하는 게임 데이터 웹진입니다.';
+const organization = {
+  '@type': 'NewsMediaOrganization',
+  '@id': 'https://metaspecdaily.com/#organization',
+  name: '메타스펙',
+  alternateName: ['METASPEC', 'MetaSpec', '메타스펙 웹진', 'MetaSpec Daily'],
+  url: 'https://metaspecdaily.com/',
+  description,
+  foundingDate: '2026-12-12',
+  email: 'contact@metaspecdaily.com',
+  logo: { '@type': 'ImageObject', url: 'https://metaspecdaily.com/icon-512x512.png', width: 512, height: 512 },
+  sameAs: ['https://x.com/metaspecdaily', 'https://github.com/Jeonhyeonmin/metaspec-kr'],
+};
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': 'https://metaspecdaily.com/about/#about',
+    url: 'https://metaspecdaily.com/about/',
+    name: '메타스펙 (METASPEC) 소개',
+    description,
+    inLanguage: 'ko-KR',
+    isPartOf: { '@id': 'https://metaspecdaily.com/#website' },
+    mainEntity: organization,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '메타스펙', item: 'https://metaspecdaily.com/' },
+      { '@type': 'ListItem', position: 2, name: '사이트 소개', item: 'https://metaspecdaily.com/about/' },
+    ],
+  },
+];
 ---
 
 <BaseLayout
  title="메타스펙 (METASPEC) 소개 - 게임 데이터 분석 웹진"
- description="메타스펙(METASPEC)은 PC, 콘솔, 인디 전 장르의 게임 트렌드와 실제 스팀 플레이어 데이터, 시스템 요구 사양을 분석하는 게임 데이터 웹진입니다."
+ description={description}
  canonicalPath="/about/"
+ jsonLd={jsonLd}
 >
  <article class="article-shell">
  <span class="badge">사이트 소개</span>
@@ -27,9 +63,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
  <h2>다루는 콘텐츠</h2>
  <ul>
- <li><strong>게임 소식</strong> — 신작, 업데이트, 행사 등 전 장르의 주요 소식을 맥락과 함께 정리합니다.</li>
- <li><strong>게임 리뷰</strong> — 실제 플레이어 리뷰의 호평, 비판 경향과 긍정 비율, 핵심 스펙을 근거로 평가합니다.</li>
- <li><strong>트렌드</strong> — 가격 대비 가치와 장르별 메타 변화, 구매 시점을 판단할 기준을 제시합니다.</li>
+ <li><strong><a href="/category/news/">게임 소식</a></strong> — 신작, 업데이트, 행사 등 전 장르의 주요 소식을 맥락과 함께 정리합니다.</li>
+ <li><strong><a href="/category/reviews/">게임 리뷰</a></strong> — 실제 플레이어 리뷰의 호평, 비판 경향과 긍정 비율, 핵심 스펙을 근거로 평가합니다.</li>
+ <li><strong><a href="/category/trends/">트렌드</a></strong> — 가격 대비 가치와 장르별 메타 변화, 구매 시점을 판단할 기준을 제시합니다.</li>
+ <li><strong><a href="/rumors/">유출 검증</a></strong> — 출처 전적과 교차 물증, 기술적 타당성을 나눠 루머의 신빙성을 판독합니다.</li>
  </ul>
 
  <h2>콘텐츠 작성 기준</h2>
@@ -51,7 +88,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
  <h2>공식 채널</h2>
  <ul>
- <li>공식 사이트: <a href="https://metaspecdaily.com">metaspecdaily.com</a></li>
+ <li>공식 사이트: <a href="https://metaspecdaily.com/">메타스펙 공식 사이트 (metaspecdaily.com)</a></li>
  <li>X: <a rel="me" href="https://x.com/metaspecdaily">@metaspecdaily</a></li>
  <li>소스 코드: <a rel="me" href="https://github.com/Jeonhyeonmin/metaspec-kr">GitHub 저장소</a></li>
  <li>RSS: <a href="/rss.xml">metaspecdaily.com/rss.xml</a></li>
