@@ -40,7 +40,6 @@ const sourceLogos = [
       <p class="ms-kicker">Metaspec Score</p>
       <h1 class="mt-1 text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink md:text-[34px]">메타스펙 스코어</h1>
       <p class="mt-2 max-w-[720px] text-sm leading-relaxed text-body">검증한 평가를 하나의 점수로 정리한 게임 추천입니다.</p>
-      <p class="mt-1 text-[11px] leading-relaxed text-faint">각 로고는 평가 데이터 제공처를 나타내며, 해당 기업과의 제휴나 보증을 의미하지 않습니다.</p>
     </div>
     <ol class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {ranked.map((item, i) => <li><MetaspecScoreCard item={item} rank={i + 1} /></li>)}

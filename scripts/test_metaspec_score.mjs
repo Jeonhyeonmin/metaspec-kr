@@ -20,6 +20,7 @@ assert(util.includes('if (v == null'), '평점 없는 매체 제외가 없습니
 console.log('test_metaspec_score 통과');
 
 const hubHeader = readFileSync('src/components/portal/GameHubHeader.astro', 'utf8');
+assert(hubHeader.includes('md:absolute md:right-6 md:top-6'), 'PC에서 스코어가 이미지 오른쪽 상단에 있지 않습니다');
 assert(hubHeader.includes('metascoreEnabled') && !hubHeader.includes('absolute right-4 top-4') && hubHeader.includes('justify-between') && hubHeader.includes('메타스펙 스코어'), '허브 오른쪽 위 스코어가 없습니다');
 const hubPage = readFileSync('src/pages/games/[slug].astro', 'utf8');
 assert(hubPage.includes("'steam-approval'") && hubHeader.includes("key === 'steam-approval' && scoreEnabled"), '스코어 켜진 게임에서 긍정률을 숨기지 않습니다');
@@ -31,4 +32,5 @@ assert(hubHeader.includes('aspect-[460/215]') && hubHeader.includes('object-cove
 const scorePage = readFileSync('src/pages/score.astro', 'utf8');
 assert(scorePage.includes('holo-logos') && ['steam','epic-games','google','apple','metacritic','opencritic'].every((n) => scorePage.includes(`name: '${n}'`)), '홀로그램 띠 평가 로고 6종이 없습니다');
 assert(scorePage.includes('M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z') && !scorePage.includes('<span class="holo-mark">M'), 'M 마크가 공식 지오메트릭 로고 패스가 아닙니다');
-assert(scorePage.includes('제휴나 보증을 의미하지 않습니다') && !scorePage.includes('>출처<'), '로고 구분 문구가 없거나 출처 단어가 띠에 있습니다');
+const termsPage = readFileSync('src/pages/terms.astro', 'utf8');
+assert(!scorePage.includes('제휴나 보증을 의미하지 않습니다') && termsPage.includes('각 로고는 평가 데이터 제공처를 나타내며, 해당') && termsPage.includes('기업과의 제휴나 보증을 의미하지 않습니다') && !scorePage.includes('>출처<'), '로고 구분 문구가 이용약관에 없거나 스코어 페이지에 남아 있습니다');
