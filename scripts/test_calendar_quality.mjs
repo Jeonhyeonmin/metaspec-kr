@@ -97,3 +97,11 @@ assert(calendar.includes('data-cal-opt-platform'), '플랫폼 상세 필터 없�
 assert(!calendar.includes('hideMemorial') && !calendar.includes('기념일 숨기기'), '기념일 필터 잔존');
 assert(scheduleTs.includes("type: '기념일'"), '기념일 일정이 사라짐');
 console.log('calendar filter ok');
+
+// 월 탭 줄은 가로 스와이프만 받고 세로 스크롤은 페이지로 통과해야 한다.
+// overflow-y를 비워두면 auto로 계산돼 세로 스크롤까지 잡아 화면이 끊긴다.
+const monthsTag = calendar.match(/<div data-cal-months class="([^"]+)"/)?.[1] ?? '';
+assert(monthsTag.includes('overflow-x-auto'), '월 탭 가로 스크롤 없음');
+assert(monthsTag.includes('overflow-y-hidden'), '월 탭 세로 스크롤 차단 없음');
+assert(monthsTag.includes('touch-pan-x'), '월 탭 touch-action pan-x 없음');
+console.log('calendar month-scroll ok');
