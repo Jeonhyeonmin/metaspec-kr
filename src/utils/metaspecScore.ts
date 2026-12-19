@@ -3,8 +3,8 @@ import type { GameHub } from './games';
 /**
  * 메타스펙 스코어: 확인 가능한 실제 점수만 100점 기준으로 환산해 평균 낸다.
  * 수집되지 않은 출처는 없는 것으로 두고 지어내지 않는다.
- * 현재 DB에 실제로 있는 출처는 스팀 긍정률과 애플 앱스토어 평점이며,
- * 나머지 출처 필드가 수집되면 자동으로 평균에 포함된다.
+ * 스팀, 에픽게임즈, 구글 플레이, 애플 앱스토어, 갤럭시 스토어,
+ * 오픈크리틱, 메타크리틱 중 확인된 점수만 평균에 포함된다.
  */
 export interface ScoreSource { key: string; label: string; score: number; raw: string }
 export interface MetaspecScore { score: number; display: string; sources: ScoreSource[]; sample: number }
@@ -28,7 +28,7 @@ export function metaspecScore(hub: GameHub): MetaspecScore | null {
   add('metacritic', '메타크리틱', seed.metacriticScore, 100, (v) => `${Math.round(v)} / 100`);
   if (!sources.length) return null;
   const score = sources.reduce((sum, s) => sum + s.score, 0) / sources.length;
-  const sample = (seed.reviewCount ?? 0) + (seed.appStoreRatingCount ?? 0);
+  const sample = [seed.reviewCount, seed.epicRatingCount, seed.googlePlayRatingCount, seed.appStoreRatingCount, seed.galaxyRatingCount, seed.opencriticReviewCount].reduce((sum, v) => sum + (typeof v === 'number' ? v : 0), 0);
   return { score, display: (score / 10).toFixed(1), sources, sample };
 }
 

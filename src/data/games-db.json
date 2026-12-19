@@ -537,7 +537,23 @@
     "스타듀"
    ],
    "descriptionEn": "You've inherited your grandfather's old farm plot in Stardew Valley. Armed with hand-me-down tools and a few coins, you set out to begin your new life. Can you learn to live off the land and turn these overgrown fields into a thriving home?",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 9600,
+   "koreanSupport": true,
+   "appStoreId": 1406710800,
+   "appStoreRating": 4.73,
+   "appStoreRatingCount": 24871,
+   "bundleId": "com.chucklefish.stardewvalley",
+   "googlePlayRating": 4.37,
+   "googlePlayRatingCount": 204970,
+   "googlePlayPackageId": "com.chucklefish.stardewvalley",
+   "metacriticScore": 89,
+   "metacriticSlug": "stardew-valley",
+   "metascoreCollectedAt": "2026-12-19",
+   "opencriticScore": 90.0,
+   "opencriticReviewCount": 77,
+   "opencriticId": 2242,
+   "opencriticSlug": "stardew-valley"
   },
   {
    "genres": [
@@ -623,7 +639,16 @@
    "aliases": [
     "엘든 링"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 42120,
+   "koreanSupport": true,
+   "metacriticScore": 96,
+   "metacriticSlug": "elden-ring",
+   "metascoreCollectedAt": "2026-12-19",
+   "opencriticScore": 95.0,
+   "opencriticReviewCount": 219,
+   "opencriticId": 12090,
+   "opencriticSlug": "elden-ring"
   },
   {
    "genres": [
@@ -1855,7 +1880,10 @@
     "그랜드 테프트 오토 브 인핸스드",
     "Grand Theft Auto 5 Enhanced"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 18390,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -2862,7 +2890,16 @@
    "aliases": [
     "하데스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6750,
+   "koreanSupport": true,
+   "metacriticScore": 93,
+   "metacriticSlug": "hades",
+   "metascoreCollectedAt": "2026-12-19",
+   "opencriticScore": 94.0,
+   "opencriticReviewCount": 191,
+   "opencriticId": 10181,
+   "opencriticSlug": "hades"
   },
   {
    "genres": [
@@ -4628,7 +4665,17 @@
     "폴 아너"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 5100,
+   "koreanSupport": true,
+   "epicNamespace": "sundrop",
+   "epicSlug": "for-honor",
+   "opencriticScore": 77.0,
+   "opencriticReviewCount": 137,
+   "opencriticId": 2863,
+   "opencriticSlug": "for-honor",
+   "metacriticScore": 78,
+   "metacriticSlug": "for-honor"
   },
   {
    "genres": [
@@ -4658,7 +4705,11 @@
     "스플릿게이트"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "metacriticScore": 71,
+   "metacriticSlug": "splitgate"
   },
   {
    "genres": [
@@ -4688,7 +4739,17 @@
    ],
    "descriptionEn": "Red Barrels invites you to experience mind-numbing terror, this time with friends. Whether you go through the trials alone or in teams, if you survive long enough and complete the therapy, Murkoff will happily let you leave… but will you be the same?",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 12600,
+   "koreanSupport": true,
+   "epicNamespace": "6504cc61472e498796e0b4963a201438",
+   "epicSlug": "the-outlast-trials",
+   "opencriticScore": 73.0,
+   "opencriticReviewCount": 69,
+   "opencriticId": 14938,
+   "opencriticSlug": "the-outlast-trials",
+   "metacriticScore": 75,
+   "metacriticSlug": "the-outlast-trials"
   },
   {
    "genres": [
@@ -4718,7 +4779,9 @@
     "슈퍼마켓 투게더"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": true
   },
   {
    "genres": [
@@ -4748,7 +4811,17 @@
     "와치독스"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 9750,
+   "koreanSupport": true,
+   "epicNamespace": "angelonia",
+   "epicSlug": "watch-dogs-2",
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 137,
+   "opencriticId": 2846,
+   "opencriticSlug": "watch-dogs-2",
+   "metacriticScore": 82,
+   "metacriticSlug": "watch-dogs-2"
   },
   {
    "genres": [
@@ -4778,7 +4851,9 @@
    ],
    "descriptionEn": "Stick Fight is a physics-based couch/online fighting game where you battle it out as the iconic stick figures from the golden age of the internet.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 2160,
+   "koreanSupport": false
   },
   {
    "genres": [
@@ -4809,7 +4884,17 @@
     "메트로 2033 리덕스"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 2030,
+   "koreanSupport": false,
+   "epicNamespace": "petunia",
+   "epicSlug": "metro-2033-redux",
+   "opencriticScore": 84.0,
+   "opencriticReviewCount": 16,
+   "opencriticId": 957,
+   "opencriticSlug": "metro-2033-redux",
+   "metacriticScore": 90,
+   "metacriticSlug": "metro-2033-redux"
   },
   {
    "genres": [
@@ -4842,7 +4927,19 @@
     "알비온"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "appStoreId": 1202788573,
+   "appStoreRating": 4.74,
+   "appStoreRatingCount": 6173,
+   "bundleId": "com.sandboxinteractive.albiononline",
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 10,
+   "opencriticId": 1780,
+   "opencriticSlug": "albion-online",
+   "metacriticScore": 72,
+   "metacriticSlug": "albion-online"
   },
   {
    "genres": [
@@ -4874,7 +4971,9 @@
    ],
    "descriptionEn": "Blender is the free and open source 3D creation suite. Free to use for everyone, for any purpose.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": true
   },
   {
    "genres": [
@@ -4907,7 +5006,9 @@
     "룻시안 피싱 4"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": true
   },
   {
    "genres": [
@@ -4940,7 +5041,13 @@
     "Europa Universalis 4"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 13200,
+   "koreanSupport": false,
+   "epicNamespace": "80d3aeb1d7c3434981e0bcbc47700a83",
+   "epicSlug": "europa-universalis-iv",
+   "metacriticScore": 87,
+   "metacriticSlug": "europa-universalis-iv"
   },
   {
    "genres": [
@@ -4968,7 +5075,17 @@
     "모드하우"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 3200,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 21,
+   "opencriticId": 7677,
+   "opencriticSlug": "mordhau",
+   "metacriticScore": 81,
+   "metacriticSlug": "mordhau",
+   "epicNamespace": "2bda08f9230144a19e98373cc4a6ac2d",
+   "epicSlug": "mordhau"
   },
   {
    "genres": [
@@ -4999,7 +5116,15 @@
     "버민타이드"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 3200,
+   "koreanSupport": false,
+   "opencriticScore": 83.0,
+   "opencriticReviewCount": 69,
+   "opencriticId": 5673,
+   "opencriticSlug": "warhammer-vermintide-2",
+   "metacriticScore": 82,
+   "metacriticSlug": "warhammer-vermintide-2"
   },
   {
    "genres": [
@@ -5028,7 +5153,9 @@
    ],
    "descriptionEn": "Cry of Fear is a psychological single-player and co-op horror game set in a deserted town filled with horrific creatures and nightmarish delusions. You play as a young man desperately searching for answers in the cold Scandinavian night, finding his way through the city as he slowly descends into ma",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false
   },
   {
    "genres": [
@@ -5057,7 +5184,15 @@
     "미들 어스 섀도우 오브 워"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 5300,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 161,
+   "opencriticId": 4213,
+   "opencriticSlug": "middle-earth-shadow-of-war",
+   "metacriticScore": 80,
+   "metacriticSlug": "middle-earth-shadow-of-war"
   },
   {
    "genres": [
@@ -5088,7 +5223,11 @@
    ],
    "descriptionEn": "Take to the streets for intense close quarters combat, where a team's survival depends upon securing crucial strongholds and destroying enemy supply in this multiplayer and cooperative Source Engine based experience.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 1550,
+   "koreanSupport": false,
+   "metacriticScore": 74,
+   "metacriticSlug": "insurgency"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221380/header.jpg",
@@ -5138,7 +5277,15 @@
    ],
    "descriptionEn": "Fallout Shelter puts you in control of a state-of-the-art underground Vault from Vault-Tec. Build the perfect Vault, keep your Dwellers happy, and protect them from the dangers of the Wasteland.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "appStoreId": 991153141,
+   "appStoreRating": 4.77,
+   "appStoreRatingCount": 7443,
+   "bundleId": "com.bethsoft.falloutshelter",
+   "metacriticScore": 71,
+   "metacriticSlug": "fallout-shelter"
   },
   {
    "genres": [
@@ -5172,7 +5319,9 @@
    ],
    "descriptionEn": "&quot;Business Tour&quot; is a free to play multiplayer tabletop game. Play with up to 3 friends in online mode. Or single player in offline mode. Complete daily tasks, compete against the other players and receive trade items rewards!",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": true
   },
   {
    "genres": [
@@ -5203,7 +5352,17 @@
     "엑스컴"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 3670,
+   "koreanSupport": true,
+   "epicNamespace": "7ec453d446194b8f8afe82aaa9561211",
+   "epicSlug": "xcom-2",
+   "opencriticScore": 87.0,
+   "opencriticReviewCount": 126,
+   "opencriticId": 1776,
+   "opencriticSlug": "xcom-2",
+   "metacriticScore": 88,
+   "metacriticSlug": "xcom-2"
   },
   {
    "genres": [
@@ -5235,7 +5394,9 @@
    ],
    "descriptionEn": "The chances of you surviving this all out war of society and the undead are slim to none. Already, there are millions of the walking dead shambling about, searching for food to eat. There's no known cure. One bite can possibly end it all for you. However, you aren't alone in this nightmare.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": true
   },
   {
    "genres": [
@@ -5264,7 +5425,11 @@
     "스타 워즈 올드 리퍼블릭"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metacriticScore": 85,
+   "metacriticSlug": "star-wars-the-old-republic"
   },
   {
    "genres": [
@@ -5296,7 +5461,9 @@
     "게팅 오버 잇 위드 벤넷트 폳드으"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 1700,
+   "koreanSupport": true
   },
   {
    "genres": [
@@ -5327,7 +5494,15 @@
    ],
    "descriptionEn": "PlanetSide 2 is an all-out planetary war, where thousands of players battle as one across enormous continents. Utilize infantry, ground and air vehicles, and teamwork to destroy your enemies in this revolutionary first-person shooter on a massive scale.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "opencriticScore": 78.0,
+   "opencriticReviewCount": 16,
+   "opencriticId": 696,
+   "opencriticSlug": "planetside-2",
+   "metacriticScore": 84,
+   "metacriticSlug": "planetside-2"
   },
   {
    "genres": [
@@ -5358,7 +5533,11 @@
     "크로스아웃"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metacriticScore": 68,
+   "metacriticSlug": "crossout"
   },
   {
    "genres": [
@@ -5387,7 +5566,11 @@
    ],
    "descriptionEn": "Experience the ultimate WWII RTS platform with COH2 and its standalone expansions. This package includes the base game, which you can then upgrade by purchasing The Western Front Armies, Ardennes Assault and/or The British Forces. More info in the &quot;About This Game&quot; section below.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 5370,
+   "koreanSupport": false,
+   "metacriticScore": 80,
+   "metacriticSlug": "company-of-heroes-2"
   },
   {
    "genres": [
@@ -5420,7 +5603,9 @@
    ],
    "descriptionEn": "An addictive fast-paced hybrid of Card games &amp; Tower-Defense. Play 1v1 - or bring a friend for 2v2 - and engage in epic online multiplayer battles full of innovative strategy and awesome plays! Collect 200+ cards with unique mechanics, all free!",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false
   },
   {
    "platforms": [
@@ -5444,7 +5629,15 @@
    ],
    "descriptionEn": "Fight through Mordor and uncover the truth of the spirit that compels you, discover the origins of the Rings of Power, build your legend and ultimately confront the evil of Sauron in this new chronicle of Middle-earth.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 4200,
+   "koreanSupport": false,
+   "opencriticScore": 85.0,
+   "opencriticReviewCount": 115,
+   "opencriticId": 201,
+   "opencriticSlug": "middle-earth-shadow-of-mordor",
+   "metacriticScore": 84,
+   "metacriticSlug": "middle-earth-shadow-of-mordor"
   },
   {
    "genres": [
@@ -5477,7 +5670,17 @@
     "오버쿡"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 6500,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 109,
+   "opencriticId": 6225,
+   "opencriticSlug": "overcooked-2",
+   "metacriticScore": 81,
+   "metacriticSlug": "overcooked-2",
+   "epicNamespace": "2d94b7b33d7f4d02a8fff6fbf71ac7ab",
+   "epicSlug": "overcooked-2"
   },
   {
    "genres": [
@@ -5511,7 +5714,9 @@
     "클리커 히어로즈"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": true
   },
   {
    "genres": [
@@ -5541,7 +5746,15 @@
     "보더랜드 4"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 27980,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 146,
+   "opencriticId": 18111,
+   "opencriticSlug": "borderlands-4",
+   "metacriticScore": 81,
+   "metacriticSlug": "borderlands-4"
   },
   {
    "genres": [
@@ -5573,7 +5786,15 @@
     "프리즌 아키텍트"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 3300,
+   "koreanSupport": true,
+   "opencriticScore": 80.0,
+   "opencriticReviewCount": 62,
+   "opencriticId": 1942,
+   "opencriticSlug": "prison-architect",
+   "metacriticScore": 83,
+   "metacriticSlug": "prison-architect"
   },
   {
    "genres": [
@@ -5602,7 +5823,11 @@
     "레포데"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 2200,
+   "koreanSupport": true,
+   "metacriticScore": 89,
+   "metacriticSlug": "left-4-dead"
   },
   {
    "genres": [
@@ -5632,7 +5857,15 @@
     "Saints Row 4: Re-Elected"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 3040,
+   "koreanSupport": false,
+   "opencriticScore": 75.0,
+   "opencriticReviewCount": 62,
+   "opencriticId": 129,
+   "opencriticSlug": "saints-row-iv-re-elected",
+   "metacriticScore": 71,
+   "metacriticSlug": "saints-row-iv-re-elected"
   },
   {
    "genres": [
@@ -5660,7 +5893,15 @@
     "더티 밤"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "opencriticScore": 67.0,
+   "opencriticReviewCount": 10,
+   "opencriticId": 885,
+   "opencriticSlug": "dirty-bomb",
+   "metacriticScore": 63,
+   "metacriticSlug": "dirty-bomb"
   },
   {
    "genres": [
@@ -5691,7 +5932,11 @@
     "배틀 브록 시어터"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 4650,
+   "koreanSupport": true,
+   "metacriticScore": 85,
+   "metacriticSlug": "battleblock-theater"
   },
   {
    "genres": [
@@ -5719,7 +5964,11 @@
    ],
    "descriptionEn": "Get ready for the most out-landish gameplay scenarios ever seen as the Third Street Saints take on the Syndicate!",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 2550,
+   "koreanSupport": false,
+   "metacriticScore": 84,
+   "metacriticSlug": "saints-row-the-third"
   },
   {
    "genres": [
@@ -5749,7 +5998,11 @@
     "시벌리 메디벌 워페어"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 5400,
+   "koreanSupport": false,
+   "metacriticScore": 79,
+   "metacriticSlug": "chivalry-medieval-warfare"
   },
   {
    "genres": [
@@ -5777,7 +6030,9 @@
    ],
    "descriptionEn": "Feel the excitement of flying the Su-25T &quot;Frogfoot&quot; attack jet and the TF-51D &quot;Mustang&quot; in the free-to-play Digital Combat Simulator World!",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false
   },
   {
    "genres": [
@@ -5808,7 +6063,15 @@
    ],
    "descriptionEn": "Neverwinter is a free, action MMORPG based on the acclaimed Dungeons &amp; Dragons fantasy roleplaying game. Epic stories, action combat and classic roleplaying await those heroes courageous enough to enter the fantastic world of Neverwinter!",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "opencriticScore": 73.0,
+   "opencriticReviewCount": 34,
+   "opencriticId": 471,
+   "opencriticSlug": "neverwinter",
+   "metacriticScore": 74,
+   "metacriticSlug": "neverwinter"
   },
   {
    "genres": [
@@ -5837,7 +6100,11 @@
    ],
    "descriptionEn": "The world’s first and premier Action MMO Third Person Shooter allows you to choose between two sides of the law. Play as Enforcer or Criminal, customize your gear for the task at hand and hit the streets and play how you want in a city filled with more action this side of a Hollywood blockbuster.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metacriticScore": 56,
+   "metacriticSlug": "apb-reloaded"
   },
   {
    "genres": [
@@ -5868,7 +6135,9 @@
     "인페스테이션 뉴 즈"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false
   },
   {
    "genres": [
@@ -5897,7 +6166,9 @@
     "쿨트즈 펠"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": true
   },
   {
    "genres": [
@@ -5928,7 +6199,9 @@
    ],
    "descriptionEn": "Sven Co-op is a co-operative game originally based around Valve Software's Half-Life. In this game players must work together against computer controlled enemies and solve puzzles as a team.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false
   },
   {
    "genres": [
@@ -5958,7 +6231,9 @@
     "락 룸 레이싱 익스피리언스"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false
   },
   {
    "genres": [
@@ -5988,7 +6263,9 @@
    ],
    "descriptionEn": "BioShock is a shooter unlike any you've ever played, loaded with weapons and tactics never seen. You'll have a complete arsenal at your disposal from simple revolvers to grenade launchers and chemical throwers, but you'll also be forced to genetically modify your DNA to create an even more deadly we",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 4200,
+   "koreanSupport": false
   },
   {
    "genres": [
@@ -6016,7 +6293,9 @@
     "에일리언 스웜"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false
   },
   {
    "genres": [
@@ -6046,7 +6325,11 @@
     "대 오브 데핏 소스"
    ],
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 2200,
+   "koreanSupport": false,
+   "metacriticScore": 80,
+   "metacriticSlug": "day-of-defeat-source"
   },
   {
    "genres": [
@@ -6076,7 +6359,11 @@
    ],
    "descriptionEn": "Take control of The POSTAL Dude in his infamous first outing as he battles to survive in a world gone mad! POSTAL is a classic isometric shooter filled to the brim with fast-paced explosive action.",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metacriticScore": 56,
+   "metacriticSlug": "postal"
   },
   {
    "genres": [
@@ -6107,7 +6394,15 @@
    ],
    "descriptionEn": "A Story About My Uncle is a first person platforming adventure game about a boy who searches for his lost uncle, and ends up in a world he couldn’t imagine existed. The movement is a crucial part of the games core gameplay – focusing on swinging through the world with a grappling hook that gives the",
    "metascoreEnabled": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-19",
+   "priceKrw": 3400,
+   "koreanSupport": false,
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 17,
+   "opencriticId": 974,
+   "opencriticSlug": "a-story-about-my-uncle",
+   "metacriticScore": 73,
+   "metacriticSlug": "a-story-about-my-uncle"
   },
   {
    "genres": [
@@ -59903,7 +60198,17 @@
    ],
    "nameKo": "원신",
    "appStoreRating": 4.11,
-   "appStoreRatingCount": 44645
+   "appStoreRatingCount": 44648,
+   "googlePlayRating": 3.94,
+   "googlePlayRatingCount": 5257742,
+   "googlePlayPackageId": "com.miHoYo.GenshinImpact",
+   "opencriticScore": 81.0,
+   "opencriticReviewCount": 42,
+   "opencriticId": 10217,
+   "opencriticSlug": "genshin-impact",
+   "metacriticScore": 81,
+   "metacriticSlug": "genshin-impact",
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "slug": "soccer-career-sim-be-a-pro",

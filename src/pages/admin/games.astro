@@ -24,7 +24,7 @@ const unlinked = posts.filter((p) => !linkedIds.has(p.id));
     <td>{hub.approval != null ? hub.approval + '%' : '—'}</td>
 {defaultScoreSlugs.has(hub.slug)
       ? <td><span class="badge good">기본 활성화</span></td>
-      : <td><button type="button" class="btn small" data-score-toggle data-slug={hub.slug} data-name={hub.displayName} data-steam={hub.seed?.steamAppId ?? ''} data-apple={(hub.seed as any)?.appStoreId ?? ''}>메타스코어 활성화</button></td>}
+      : <td><button type="button" class="btn small" data-score-toggle data-slug={hub.slug} data-name={hub.displayName} data-steam={hub.seed?.steamAppId ?? ''} data-apple={(hub.seed as any)?.appStoreId ?? ''} data-english={hub.seed?.name ?? hub.name} data-korean={(hub.seed as any)?.nameKo ?? ''} data-bundle={(hub.seed as any)?.bundleId ?? ''} data-release={hub.seed?.releaseDate ?? ''}>메타스코어 활성화</button></td>}
     <td>{hubEligible(hub) ? <span class="meta"><a href={`/games/${hub.slug}/`} target="_blank" rel="noopener">허브</a> · <a href={`/games/${hub.slug}/board/`} target="_blank" rel="noopener">게시판</a> · <a href={`/games/${hub.slug}/gallery/`} target="_blank" rel="noopener">갤러리</a></span> : <span class="meta">기사·데이터 부족</span>}</td>
   </tr>
 ))}
@@ -74,7 +74,7 @@ const unlinked = posts.filter((p) => !linkedIds.has(p.id));
         const data = await window.MSAdmin.api('/api/admin/score', { method: 'POST', body: {
           slug: btn.dataset.slug, name: btn.dataset.name,
           steamAppId: Number(btn.dataset.steam) || null,
-          appStoreId: Number(btn.dataset.apple) || null, enabled,
+          appStoreId: Number(btn.dataset.apple) || null, englishName: btn.dataset.english, koreanName: btn.dataset.korean, bundleId: btn.dataset.bundle, releaseDate: btn.dataset.release, enabled,
         }});
         setBtn(btn, enabled, data.score);
         window.MSAdmin.toast(enabled ? '메타스코어 수집을 마쳤습니다.' : '메타스코어를 껐습니다.');

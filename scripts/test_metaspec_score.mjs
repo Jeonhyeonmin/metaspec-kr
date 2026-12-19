@@ -42,3 +42,16 @@ assert(scorePage.includes("'ms-gallery-visits'") && scorePage.includes("'metaspe
 
 assert(home.includes('id="home-score-list"') && home.includes('data-home-score-item') && home.includes('rankLabel={`추천 ${i + 1}`}') && home.includes("'ms-interest-games'") && home.includes("'ms-gallery-visits'") && home.includes("'metaspec-recent-reads'") && home.includes('dataset.personal'), '홈 메타스펙 스코어 개인 추천순이 없습니다');
 assert(util.includes('recommendationBase') && util.includes('추천 기본 점수순'), '홈 추천 기본 정렬이 점수순으로 남아 있습니다');
+
+const card = readFileSync('src/components/MetaspecScoreCard.astro', 'utf8');
+assert(home.includes('MetaspecScoreCard') && page.includes('MetaspecScoreCard'), '홈·스코어 카드가 같은 컴포넌트가 아닙니다');
+assert(!card.includes('긍정률') && !card.includes('출처 평균') && !card.includes('score.sources'), '카드 하단에 긍정률·출처 평균이 남아 있습니다');
+for (const label of ['출시일', '플랫폼', '가격', '한국어']) assert(card.includes(`>${label}<`), `카드 하단 정보 누락: ${label}`);
+for (const fn of ['collect_apple_search', 'collect_package_store', 'collect_epic', 'collect_opencritic', 'collect_metacritic', 'collect_steam_details']) {
+  assert(collect.includes(`def ${fn}`), `수집기 출처 누락: ${fn}`);
+}
+for (const fn of ['collectApple', 'collectPackageStore', 'collectEpic', 'collectOpencritic', 'collectMetacritic']) {
+  assert(api.includes(`function ${fn}`), `관리자 API 출처 누락: ${fn}`);
+}
+assert(collect.includes('exact_name') && api.includes('function exact'), '정확한 제목 검증이 없습니다');
+assert(admin.includes('data-english') && admin.includes('englishName: btn.dataset.english'), '관리자 다중 출처 매칭 정보가 없습니다');
