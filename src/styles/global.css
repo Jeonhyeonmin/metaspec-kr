@@ -305,6 +305,7 @@ article[data-article-type="review"] #article-body>h2::before{content:"";display:
 article[data-article-type="fact-check"] #article-body blockquote{background:var(--bg-subtle);border:1px solid var(--border-hairline);border-left:3px solid var(--accent-primary);padding:16px 18px;font-size:17px}
 .pagination-link{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--border-hairline);background:#fff;font-size:14px;font-weight:700;color:var(--text-secondary)}
 .pagination-link[aria-current="page"]{background:var(--ink,#16191E);color:#fff;border-color:var(--ink,#16191E)}
-.write-preview{border:1px solid var(--border-hairline);background:#fff;padding:20px}
-.write-preview h2{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
-.write-preview .wp-body{margin-top:12px;font-size:15px;line-height:1.7;color:var(--text-secondary);white-space:pre-wrap;word-break:break-word}
+.write-preview{border:1px solid var(--border-hairline);background:#fff;padding:20px;min-width:0;overflow:hidden}
+.write-preview h2{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
+.write-preview .ms-kicker{overflow-wrap:anywhere}
+.write-preview .wp-body{margin-top:12px;font-size:15px;line-height:1.7;color:var(--text-secondary);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
