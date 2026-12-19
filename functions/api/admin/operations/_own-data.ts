@@ -88,10 +88,10 @@ export async function fetchEpicFreeGameEntries(source: any, fetchFn: typeof fetc
       item: {
         title: "에픽게임즈 스토어, " + el.title + " 무료 배포" + (endLabel ? " " + endLabel + "까지" : ""),
         url,
-        summary: "메타스펙이 에픽게임즈 스토어 공식 배포 데이터를 직접 조회한 단독 후보다. " + el.title + "을 기간 한정 무료로 받을 수 있다" + (facts ? " (" + facts + ")" : "") + ". 라이브러리에 등록하면 배포 종료 뒤에도 보유할 수 있는지, 한국어 지원과 사양을 함께 확인한다.",
+        summary: "메타스펙이 에픽게임즈 스토어 공식 배포 데이터를 직접 조회한 독자 데이터 후보다. " + el.title + "을 기간 한정 무료로 받을 수 있다" + (facts ? " (" + facts + ")" : "") + ". 라이브러리에 등록하면 배포 종료 뒤에도 보유할 수 있는지, 한국어 지원과 사양을 함께 확인한다.",
         publishedAt: free.startDate || new Date().toISOString(),
       },
-      analysisAngle: "메타스펙 단독 데이터 후보: 에픽게임즈 스토어 공식 무료 배포 데이터를 직접 조회했다. 다른 웹진 기사를 인용하지 않고 배포 기간·정가·한국어 지원·사양을 스토어에서 직접 확인해 쓴다.",
+      analysisAngle: "메타스펙 독자 데이터 후보: 에픽게임즈 스토어 공식 무료 배포 데이터를 직접 조회했다. 다른 웹진 기사를 인용하지 않고 배포 기간·정가·한국어 지원·사양을 스토어에서 직접 확인해 쓴다.",
     });
   }
   return entries.slice(0, 3);
@@ -159,10 +159,10 @@ export async function fetchEdgarFinancialEntries(source: any, fetchFn: typeof fe
           title: company.name + " 분기 매출 " + usdEok(latest.val)
             + (change !== null ? ", 전년 동기 대비 " + (change >= 0 ? "+" : "") + change.toFixed(1) + "%" : ""),
           url,
-          summary: "메타스펙이 SEC EDGAR 재무 공시를 직접 조회한 단독 후보다. " + company.name + "의 " + latest.start + "~" + latest.end + " 분기 실적은 " + facts + "다. 재무제표 수치만으로 성장 동력과 리스크를 분석한다.",
+          summary: "메타스펙이 SEC EDGAR 재무 공시를 직접 조회한 독자 데이터 후보다. " + company.name + "의 " + latest.start + "~" + latest.end + " 분기 실적은 " + facts + "다. 재무제표 수치만으로 성장 동력과 리스크를 분석한다.",
           publishedAt: latest.filed ? latest.filed + "T00:00:00Z" : new Date().toISOString(),
         },
-        analysisAngle: "메타스펙 단독 데이터 후보: SEC EDGAR 재무제표 공시(" + facts + ")를 직접 조회했다. 다른 웹진 실적 기사를 인용하지 않고 공시 수치와 전년 동기 비교만으로 쓴다. 수치는 달러 원본을 억 달러로 환산했고 환율 환산은 하지 않는다.",
+        analysisAngle: "메타스펙 독자 데이터 후보: SEC EDGAR 재무제표 공시(" + facts + ")를 직접 조회했다. 다른 웹진 실적 기사를 인용하지 않고 공시 수치와 전년 동기 비교만으로 쓴다. 수치는 달러 원본을 억 달러로 환산했고 환율 환산은 하지 않는다.",
         _filed: String(latest.filed || ""),
       };
     } catch { return null; }
@@ -212,10 +212,10 @@ export async function fetchWikipediaPageviewEntries(source: any, fetchFn: typeof
         item: {
           title: game.name + " 위키피디아 조회수 " + change.toFixed(0) + "% 급증, 관심 지표로 본 트렌드",
           url,
-          summary: "메타스펙이 위키피디아 조회수를 직접 집계한 단독 후보다. " + game.name + " 문서 조회수는 최근 7일 " + fmt(recent) + "회로, 그 전 7일 " + fmt(prior) + "회보다 " + change.toFixed(1) + "% 늘었다. 조회수 급증이 실제 관심인지, 어떤 사건과 겹치는지 데이터로 검증한다.",
+          summary: "메타스펙이 위키피디아 조회수를 직접 집계한 독자 데이터 후보다. " + game.name + " 문서 조회수는 최근 7일 " + fmt(recent) + "회로, 그 전 7일 " + fmt(prior) + "회보다 " + change.toFixed(1) + "% 늘었다. 조회수 급증이 실제 관심인지, 어떤 사건과 겹치는지 데이터로 검증한다.",
           publishedAt: now.toISOString(),
         },
-        analysisAngle: "메타스펙 단독 데이터 후보: 위키미디어 조회수 API를 직접 집계했다(최근 7일 " + fmt(recent) + "회, 전 7일 " + fmt(prior) + "회). 다른 웹진 기사를 인용하지 않고 조회수 변화 자체를 주제로 쓰며, 급증 원인은 확인된 사실만 연결한다.",
+        analysisAngle: "메타스펙 독자 데이터 후보: 위키미디어 조회수 API를 직접 집계했다(최근 7일 " + fmt(recent) + "회, 전 7일 " + fmt(prior) + "회). 다른 웹진 기사를 인용하지 않고 조회수 변화 자체를 주제로 쓰며, 급증 원인은 확인된 사실만 연결한다.",
         _change: change,
       };
     } catch { return null; }
@@ -264,10 +264,10 @@ export async function fetchPolymarketEntries(source: any, fetchFn: typeof fetch 
         item: {
           title: best.event.title + ", 예측시장이 매긴 확률과 거래량으로 본 트렌드",
           url,
-          summary: "메타스펙이 폴리마켓 예측시장 데이터를 직접 조회한 단독 후보다. " + facts + "." + (marketQuestion ? " 대표 시장은 \"" + marketQuestion + "\"이다." : "") + " 시장 확률이 실제 전망과 얼마나 벌어져 있는지 데이터로 검증한다.",
+          summary: "메타스펙이 폴리마켓 예측시장 데이터를 직접 조회한 독자 데이터 후보다. " + facts + "." + (marketQuestion ? " 대표 시장은 \"" + marketQuestion + "\"이다." : "") + " 시장 확률이 실제 전망과 얼마나 벌어져 있는지 데이터로 검증한다.",
           publishedAt: new Date().toISOString(),
         },
-        analysisAngle: "메타스펙 단독 데이터 후보: 폴리마켓 공개 API를 직접 조회했다(" + facts + "). 예측시장 확률은 사실이 아니라 시장 참여자의 베팅 가격임을 명시하고, 다른 웹진 전망 기사를 인용하지 않는다.",
+        analysisAngle: "메타스펙 독자 데이터 후보: 폴리마켓 공개 API를 직접 조회했다(" + facts + "). 예측시장 확률은 사실이 아니라 시장 참여자의 베팅 가격임을 명시하고, 다른 웹진 전망 기사를 인용하지 않는다.",
         _volume: best.volume,
       };
     } catch { return null; }

@@ -87,6 +87,9 @@ export function candidateOrigin(row: any, crossCount = 0) {
 export function normalizeCandidateAnalysisAngle(row: any, crossCount = 0): string | null {
   const angle = String(row?.analysis_angle || "").trim();
   if (!angle) return row?.analysis_angle || null;
+  if (/^메타스펙 단독 데이터 후보:/.test(angle)) {
+    return angle.replace(/^메타스펙 단독 데이터 후보:/, "메타스펙 독자 데이터 후보:");
+  }
   if (/^메타스펙 자체 실측/.test(angle)) {
     return angle.replace(/^메타스펙 자체 실측 (리뷰|트렌드):/, "메타스펙 독자 데이터(자체 실측 $1):");
   }

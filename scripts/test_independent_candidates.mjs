@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-/* 독립 주제 선정 회귀 테스트: 교차 출처 포화 감점, 공식·자체 실측
+/* 주제 선정·기사 기원 회귀 테스트: 교차 출처 포화 감점, 공식·자체 실측
    가산, 카테고리 로테이션, 스팀 실측 리뷰 후보 생성을 검증한다. */
 const out = mkdtempSync(join(tmpdir(), "metaspec-independent-test-"));
 execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/operations/_ops.ts", "--format", "esm", "--file", join(out, "ops.mjs")], { stdio: "ignore" });
@@ -16,6 +16,13 @@ assert.ok(ops.crossSaturationScore(2) >= ops.crossSaturationScore(1), "교차 2�
 assert.ok(ops.crossSaturationScore(5) < 0, "교차 5곳은 포화 감점");
 assert.ok(ops.isOfficialSource({ domain: "blog.playstation.com", name: "PlayStation Blog" }), "공식 블로그 판정");
 assert.ok(!ops.isOfficialSource({ domain: "eurogamer.net", name: "Eurogamer" }), "웹진은 공식 아님");
+/* 기원 정의: 독자·단독은 자체 집계뿐이다. 공식 발표와 보도 인용은 아니다. */
+assert.deepEqual(ops.classifyCandidateOrigin({ ownData: true, crossCount: 0 }), { originType: "own_data", originLabel: "독자 데이터", isExclusiveOwnData: true });
+assert.equal(ops.classifyCandidateOrigin({ ownData: true, crossCount: 2 }).originType, "cited_media", "매체 인용이 붙으면 독자 아님");
+assert.equal(ops.classifyCandidateOrigin({ official: true, crossCount: 0 }).originType, "official", "공식 발표는 독자 아님");
+assert.equal(ops.classifyCandidateOrigin({ official: false, crossCount: 0 }).originType, "single_media", "단일 매체 인용은 독자 아님");
+assert.ok(ops.candidateAnalysisAngle({ official: true, sourceName: "Xbox Wire" }).startsWith("공식 발표 기반 분석(독자 기사 아님)"));
+assert.ok(ops.candidateAnalysisAngle({ sourceName: "IGN" }).startsWith("단일 매체 인용(독자 기사 아님)"));
 assert.equal(ops.desiredCategoryFromHistory([]), "게임 리뷰", "이력이 없으면 리뷰부터");
 assert.equal(ops.desiredCategoryFromHistory(["게임 리뷰", "트렌드", "게임 소식"]), "게임 소식", "목표 비율상 소식 차례");
 assert.equal(ops.classifyCandidateCategory("Example Game review: a verdict"), "게임 리뷰");
@@ -70,6 +77,7 @@ assert.equal(entries[0].category, "게임 리뷰");
 assert.ok(entries[0].item.title.includes("긍정률 92%"), "실측 긍정률이 제목에 들어간다");
 assert.ok(entries[0].item.summary.includes("42,120원"), "한국 스토어 가격 환산");
 assert.ok(entries[0].ownData && entries[0].official, "자체 실측·공식 표시");
+assert.ok(entries[0].analysisAngle.startsWith("메타스펙 독자 데이터(자체 실측 리뷰)"), "자체 집계만 독자 데이터 표기");
 
 /* 수집 통합: 포화된 웹진 주제보다 스팀 실측 리뷰가 뽑힌다. */
 let inserted = null;
@@ -115,6 +123,9 @@ const result = await ops.collectCandidates(db, "test", true);
 assert.equal(result.desiredCategory, "게임 리뷰", "리뷰가 밀려 로테이션 목표가 리뷰");
 assert.equal(result.selected.category, "게임 리뷰", "실측 리뷰 후보 선정: " + JSON.stringify(result.selected));
 assert.ok(result.selected.ownData, "자체 실측 후보 표시");
+assert.equal(result.selected.originType, "own_data", "자체 집계 후보만 독자 데이터");
+assert.equal(result.selected.independentAnalysis, true, "자체 집계 후보만 독자 표시");
+assert.equal(result.selected.crossSources, 0, "독자 후보에 다른 매체 인용을 붙이지 않는다");
 assert.ok(inserted.sql.includes("category"), "후보에 카테고리 저장");
 assert.equal(inserted.args[inserted.args.length - 1], "게임 리뷰", "저장된 카테고리도 리뷰");
 
@@ -169,5 +180,8 @@ const rotationA = ops.publicDataSourcesForHour(new Date("2026-12-19T00:00:00Z"))
 const rotationB = ops.publicDataSourcesForHour(new Date("2026-12-19T01:00:00Z")).map((d) => d.key);
 assert.equal(rotationA.length, 2, "수집마다 공개 데이터 두 곳");
 assert.ok(rotationA.some((k) => !rotationB.includes(k)), "시간대마다 출처가 번갈아 돈다");
+
+assert.equal(ops.classifyCandidateOrigin({ candidate: { analysis_angle: "메타스펙 독자 데이터 후보: SEC 공시를 직접 조회했다." }, crossCount: 0 }).originType, "own_data", "공개 데이터 후보도 독자 데이터로 인식");
+assert.equal(ops.classifyCandidateOrigin({ candidate: { summary: "메타스펙이 SEC EDGAR 재무 공시를 직접 조회한 독자 데이터 후보다." }, crossCount: 0 }).originType, "own_data", "직접 조회 요약도 독자 데이터로 인식");
 
 console.log("test_independent_candidates ok:", result.selected.title, "| desired", result.desiredCategory);
