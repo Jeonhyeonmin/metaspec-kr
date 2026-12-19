@@ -1,0 +1,405 @@
+// 회원 인증 서버 공통 로직.
+//
+// 구조(보고서 3.1·3.7, 0단계 결정): Supabase Auth가 회원 원본이고,
+// 브라우저는 Supabase 공개 API를 직접 부르지 않는다. 모든 가입·로그인은
+// 이 서버를 거쳐 연령·일회용 이메일·캡차·속도 제한을 강제하고,
+// 토큰은 HttpOnly 쿠키로만 내려간다(localStorage 저장 금지, XSS 탈취 축소).
+// SUPABASE_* 환경 변수가 없으면 fail-closed로 회원 기능을 열지 않는다.
+// 서버 전용 키(service_role)는 이 서버 환경 변수에만 두고 클라이언트
+// 코드·저장소·빌드 산출물에 넣지 않는다.
+
+import { sameOrigin } from '../_origin';
+import {
+  AGE_CONFIRMATION_VERSION,
+  MARKETING_CONSENT_VERSION,
+  PRIVACY_VERSION,
+  TERMS_VERSION,
+  emailNormalizationKey,
+} from '../../../src/lib/auth-policy.js';
+
+export interface AuthEnv {
+  DB?: any;
+  SUPABASE_URL?: string;
+  SUPABASE_ANON_KEY?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  AUTH_RATE_LIMIT_SECRET?: string;
+  AUTH_ENABLED?: string;
+  AUTH_SITE_ORIGIN?: string;
+  AUTH_SIGNUP_PROOF_SECRET?: string;
+}
+
+const ACCESS_COOKIE = '__Host-ms_access';
+const REFRESH_COOKIE = 'ms_refresh';
+const REFRESH_MAX_AGE = 60 * 60 * 24 * 30;
+
+export function authConfigured(env: AuthEnv): boolean {
+  // 자격 증명이 있어도 AUTH_ENABLED를 켜기 전에는 열리지 않는다.
+  // 방침 고지 확정과 끝단 시험이 끝난 뒤에만 운영자가 켠다.
+  let supabaseHostOk = false;
+  try {
+    const url = new URL(env.SUPABASE_URL ?? '');
+    supabaseHostOk = url.protocol === 'https:' && url.hostname.endsWith('.supabase.co');
+  } catch { supabaseHostOk = false; }
+  return Boolean(
+    env.AUTH_ENABLED === '1'
+    && supabaseHostOk
+    && env.SUPABASE_ANON_KEY
+    && env.SUPABASE_SERVICE_ROLE_KEY
+    && env.TURNSTILE_SECRET_KEY
+    && env.AUTH_SIGNUP_PROOF_SECRET
+    && env.DB,
+  );
+}
+
+export function authSiteOrigin(env: AuthEnv): string {
+  const allowed = ['https://metaspecdaily.com', 'https://www.metaspecdaily.com'];
+  return env.AUTH_SITE_ORIGIN && allowed.includes(env.AUTH_SITE_ORIGIN)
+    ? env.AUTH_SITE_ORIGIN
+    : 'https://metaspecdaily.com';
+}
+
+export function json(data: unknown, status = 200, extraHeaders: HeadersInit = []): Response {
+  const headers = new Headers(extraHeaders);
+  headers.set('content-type', 'application/json; charset=utf-8');
+  headers.set('cache-control', 'no-store');
+  return new Response(JSON.stringify(data), { status, headers });
+}
+
+export function notConfigured(): Response {
+  return json({ error: '회원 기능은 아직 열리지 않았습니다.', code: 'auth_not_configured' }, 503);
+}
+
+export function requireSameOrigin(request: Request): Response | null {
+  // 인증 POST는 출처 헤더가 없으면 거부한다(브라우저 fetch는 항상 보낸다).
+  const origin = request.headers.get('origin');
+  if (!origin || !sameOrigin(request)) {
+    return json({ error: '허용되지 않은 요청 출처입니다.' }, 403);
+  }
+  return null;
+}
+
+export async function readJson(request: Request): Promise<Record<string, any> | null> {
+  const type = request.headers.get('content-type') ?? '';
+  if (!type.includes('application/json')) return null;
+  const length = Number(request.headers.get('content-length') ?? 0);
+  if (length > 16384) return null;
+  try {
+    const text = await request.text();
+    if (text.length > 16384) return null;
+    const body = JSON.parse(text);
+    return body && typeof body === 'object' && !Array.isArray(body) ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+function cookieValue(request: Request, name: string): string | null {
+  const header = request.headers.get('cookie') ?? '';
+  for (const part of header.split(';')) {
+    const [key, ...rest] = part.trim().split('=');
+    if (key === name) {
+      try { return decodeURIComponent(rest.join('=')); } catch { return null; }
+    }
+  }
+  return null;
+}
+
+function sessionCookie(name: string, value: string, maxAge: number, path = '/'): string {
+  return `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+}
+
+export function sessionHeaders(session: { access_token: string; refresh_token: string; expires_in?: number }): Array<[string, string]> {
+  const accessMaxAge = Math.max(60, Math.min(Number(session.expires_in ?? 3600), 60 * 60 * 24));
+  return [
+    ['set-cookie', sessionCookie(ACCESS_COOKIE, session.access_token, accessMaxAge)],
+    ['set-cookie', sessionCookie(REFRESH_COOKIE, session.refresh_token, REFRESH_MAX_AGE, '/api/auth')],
+  ];
+}
+
+export function clearSessionHeaders(): Array<[string, string]> {
+  return [
+    ['set-cookie', sessionCookie(ACCESS_COOKIE, '', 0)],
+    ['set-cookie', sessionCookie(REFRESH_COOKIE, '', 0, '/api/auth')],
+  ];
+}
+
+async function supabaseFetch(env: AuthEnv, path: string, init: RequestInit & { serviceRole?: boolean; accessToken?: string } = {}): Promise<Response> {
+  const key = init.serviceRole ? env.SUPABASE_SERVICE_ROLE_KEY! : env.SUPABASE_ANON_KEY!;
+  const headers = new Headers(init.headers);
+  headers.set('apikey', key);
+  headers.set('authorization', `Bearer ${init.accessToken ?? key}`);
+  if (init.body) headers.set('content-type', 'application/json');
+  const { serviceRole: _ignored, accessToken: _ignored2, ...rest } = init;
+  return fetch(`${env.SUPABASE_URL!.replace(/\/$/, '')}${path}`, { ...rest, headers, signal: AbortSignal.timeout(10000) });
+}
+
+export async function supabaseJson(env: AuthEnv, path: string, init: RequestInit & { serviceRole?: boolean; accessToken?: string } = {}): Promise<{ status: number; data: any }> {
+  const response = await supabaseFetch(env, path, init);
+  const text = await response.text();
+  let data: any = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  return { status: response.status, data };
+}
+
+export async function verifyTurnstile(env: AuthEnv, request: Request, token: unknown, expectedAction?: string): Promise<boolean> {
+  if (!env.TURNSTILE_SECRET_KEY || typeof token !== 'string' || !token || token.length > 4096) return false;
+  const form = new FormData();
+  form.append('secret', env.TURNSTILE_SECRET_KEY);
+  form.append('response', token);
+  const ip = request.headers.get('cf-connecting-ip');
+  if (ip) form.append('remoteip', ip);
+  try {
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form, signal: AbortSignal.timeout(10000) });
+    const data: any = await response.json();
+    if (data?.success !== true) return false;
+    if (expectedAction && data.action !== expectedAction) return false;
+    const hostname = String(data.hostname ?? '');
+    return ['metaspecdaily.com', 'www.metaspecdaily.com', 'localhost'].includes(hostname);
+  } catch {
+    return false;
+  }
+}
+
+// 속도 제한: IP·계정 병행(보고서 4장). 키는 원문이 아니라 HMAC 해시로 저장하고
+// 짧게 보관한다. D1이 없으면 제한을 강제할 수 없으므로 fail-closed 한다.
+async function rateKey(env: AuthEnv, scope: string, value: string): Promise<string> {
+  const secret = env.AUTH_RATE_LIMIT_SECRET || env.SUPABASE_SERVICE_ROLE_KEY || 'metaspec-auth';
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${scope}:${value}`));
+  return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function ensureRateTable(env: AuthEnv): Promise<boolean> {
+  if (!env.DB) return false;
+  try {
+    await env.DB.prepare(
+      'CREATE TABLE IF NOT EXISTS auth_rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, window_start INTEGER NOT NULL)',
+    ).run();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// 원자적 소비: 먼저 증가시키고 판정해 병렬 요청 경합으로 한도를 넘지 못하게 한다.
+export async function consumeRateLimit(
+  env: AuthEnv,
+  entries: Array<{ scope: string; value: string; limit: number; windowSeconds: number }>,
+): Promise<{ ok: boolean; unavailable?: boolean }> {
+  if (!(await ensureRateTable(env))) return { ok: false, unavailable: true };
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    await env.DB.prepare('DELETE FROM auth_rate_limits WHERE window_start < ?').bind(now - 86400).run();
+    for (const entry of entries) {
+      const key = await rateKey(env, entry.scope, entry.value);
+      const row = await env.DB.prepare(
+        `INSERT INTO auth_rate_limits (key, count, window_start) VALUES (?, 1, ?)
+         ON CONFLICT(key) DO UPDATE SET
+           count = CASE WHEN window_start <= ? THEN 1 ELSE count + 1 END,
+           window_start = CASE WHEN window_start <= ? THEN ? ELSE window_start END
+         RETURNING count`,
+      ).bind(key, now, now - entry.windowSeconds, now - entry.windowSeconds, now).first();
+      if (!row || Number(row.count) > entry.limit) return { ok: false };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, unavailable: true };
+  }
+}
+
+export async function peekRateCount(env: AuthEnv, scope: string, value: string, windowSeconds: number): Promise<number> {
+  if (!(await ensureRateTable(env))) return Number.MAX_SAFE_INTEGER;
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    const key = await rateKey(env, scope, value);
+    const row = await env.DB.prepare('SELECT count, window_start FROM auth_rate_limits WHERE key = ?').bind(key).first();
+    if (!row || now - Number(row.window_start) >= windowSeconds) return 0;
+    return Number(row.count);
+  } catch {
+    return Number.MAX_SAFE_INTEGER;
+  }
+}
+
+export async function clearRateLimit(
+  env: AuthEnv,
+  entries: Array<{ scope: string; value: string }>,
+): Promise<void> {
+  if (!(await ensureRateTable(env))) return;
+  for (const entry of entries) {
+    const key = await rateKey(env, entry.scope, entry.value);
+    await env.DB.prepare('DELETE FROM auth_rate_limits WHERE key = ?').bind(key).run().catch(() => null);
+  }
+}
+
+export function clientIp(request: Request): string {
+  return request.headers.get('cf-connecting-ip') ?? 'unknown';
+}
+
+export interface MemberSession {
+  user: { id: string; email: string; emailVerified: boolean; createdAt: string | null; lastSignInAt: string | null };
+  profile: { nickname: string; status: string } | null;
+  role: string;
+  refreshed?: { access_token: string; refresh_token: string; expires_in?: number };
+}
+
+async function fetchUser(env: AuthEnv, accessToken: string): Promise<any | null> {
+  const { status, data } = await supabaseJson(env, '/auth/v1/user', { accessToken });
+  return status === 200 && data?.id ? data : null;
+}
+
+export async function refreshSession(env: AuthEnv, refreshToken: string): Promise<any | null> {
+  const { status, data } = await supabaseJson(env, '/auth/v1/token?grant_type=refresh_token', {
+    method: 'POST',
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  });
+  return status === 200 && data?.access_token ? data : null;
+}
+
+// 쿠키 세션을 검증한다. 만료된 액세스 토큰은 리프레시 토큰 회전으로 갱신한다.
+export async function currentMember(env: AuthEnv, request: Request): Promise<MemberSession | null> {
+  if (!authConfigured(env)) return null;
+  let accessToken = cookieValue(request, ACCESS_COOKIE);
+  let refreshed: MemberSession['refreshed'];
+  let user = accessToken ? await fetchUser(env, accessToken) : null;
+  if (!user) {
+    const refreshToken = cookieValue(request, REFRESH_COOKIE);
+    if (!refreshToken) return null;
+    const session = await refreshSession(env, refreshToken);
+    if (!session) return null;
+    accessToken = session.access_token;
+    refreshed = session;
+    user = session.user ?? (await fetchUser(env, accessToken));
+    if (!user?.id) return null;
+  }
+  const profileResult = await supabaseJson(
+    env,
+    `/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=nickname,status`,
+    { serviceRole: true },
+  );
+  if (profileResult.status >= 300 || !Array.isArray(profileResult.data)) return null;
+  const profile = profileResult.data[0]
+    ? { nickname: String(profileResult.data[0].nickname), status: String(profileResult.data[0].status) }
+    : null;
+  if (profile && profile.status !== 'active') return null;
+  const roleResult = await supabaseJson(
+    env,
+    `/rest/v1/user_roles?user_id=eq.${encodeURIComponent(user.id)}&select=role`,
+    { serviceRole: true },
+  );
+  if (roleResult.status >= 300 || !Array.isArray(roleResult.data)) return null;
+  const role = roleResult.data[0]?.role ? String(roleResult.data[0].role) : 'member';
+  return {
+    user: {
+      id: String(user.id),
+      email: String(user.email ?? ''),
+      emailVerified: Boolean(user.email_confirmed_at),
+      createdAt: user.created_at ?? null,
+      lastSignInAt: user.last_sign_in_at ?? null,
+    },
+    profile,
+    role,
+    refreshed,
+  };
+}
+
+// 주요 행동(글쓰기·사전예약·이벤트) 서버 강제 지점. 화면 숨김에 의존하지 않는다.
+export async function requireMember(
+  env: AuthEnv,
+  request: Request,
+  options: { emailVerified?: boolean } = {},
+): Promise<{ member: MemberSession } | { response: Response }> {
+  const member = await currentMember(env, request);
+  if (!member) return { response: json({ error: '로그인이 필요합니다.', code: 'login_required' }, 401) };
+  if (!member.profile) return { response: json({ error: '회원 정보가 완성되지 않았습니다. 운영자에게 문의하세요.', code: 'profile_incomplete' }, 403) };
+  if (options.emailVerified && !member.user.emailVerified) {
+    return { response: json({ error: '이메일 인증을 마친 회원만 할 수 있습니다.', code: 'email_verification_required' }, 403) };
+  }
+  return { member };
+}
+
+export async function createMemberRecords(
+  env: AuthEnv,
+  userId: string,
+  input: { email: string; nickname: string; marketingConsent: boolean },
+): Promise<boolean> {
+  const now = new Date().toISOString();
+  const profile = await supabaseJson(env, '/rest/v1/profiles', {
+    method: 'POST',
+    serviceRole: true,
+    headers: { prefer: 'return=minimal' },
+    body: JSON.stringify({
+      id: userId,
+      nickname: input.nickname,
+      nickname_key: input.nickname.toLowerCase(),
+      email_normalization_key: emailNormalizationKey(input.email),
+      status: 'active',
+    }),
+  });
+  if (profile.status >= 300) return false;
+  const age = await supabaseJson(env, '/rest/v1/age_checks', {
+    method: 'POST',
+    serviceRole: true,
+    headers: { prefer: 'return=minimal' },
+    body: JSON.stringify({
+      user_id: userId,
+      minimum_age: 14,
+      confirmed: true,
+      confirmation_version: AGE_CONFIRMATION_VERSION,
+      checked_at: now,
+    }),
+  });
+  const consents = await supabaseJson(env, '/rest/v1/consents', {
+    method: 'POST',
+    serviceRole: true,
+    headers: { prefer: 'return=minimal' },
+    body: JSON.stringify([
+      { user_id: userId, consent_type: 'terms', version: TERMS_VERSION, agreed: true, agreed_at: now },
+      { user_id: userId, consent_type: 'privacy', version: PRIVACY_VERSION, agreed: true, agreed_at: now },
+      {
+        user_id: userId,
+        consent_type: 'marketing_email',
+        version: MARKETING_CONSENT_VERSION,
+        agreed: input.marketingConsent,
+        agreed_at: input.marketingConsent ? now : null,
+        withdrawn_at: input.marketingConsent ? null : now,
+      },
+    ]),
+  });
+  return age.status < 300 && consents.status < 300;
+}
+
+export async function deleteAuthUser(env: AuthEnv, userId: string): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const result = await supabaseJson(env, `/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+      method: 'DELETE',
+      serviceRole: true,
+    }).catch(() => null);
+    if (result && result.status < 300) return true;
+  }
+  return false;
+}
+
+// 가입 전 훅이 검증하는 서버 서명. 공개 API 직접 가입은 이 서명을 만들 수 없다.
+export async function signupProof(env: AuthEnv, email: string, nickname: string): Promise<string> {
+  const message = `${email}|${nickname}|${AGE_CONFIRMATION_VERSION}|${TERMS_VERSION}`;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(env.AUTH_SIGNUP_PROOF_SECRET!),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
+  return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function auditLog(env: AuthEnv, action: string, userId: string | null, result: string): Promise<void> {
+  // 비밀번호·토큰·이메일 원문은 남기지 않는다.
+  await supabaseJson(env, '/rest/v1/audit_logs', {
+    method: 'POST',
+    serviceRole: true,
+    headers: { prefer: 'return=minimal' },
+    body: JSON.stringify({ action, user_id: userId, result }),
+  }).catch(() => null);
+}

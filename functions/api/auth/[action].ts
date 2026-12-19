@@ -1,0 +1,378 @@
+// /api/auth/* 회원 인증 엔드포인트.
+// 계정 존재 여부를 알려주는 응답을 만들지 않는다(가입·재설정 열거 방지).
+import {
+  auditLog,
+  authConfigured,
+  clearRateLimit,
+  consumeRateLimit,
+  clearSessionHeaders,
+  clientIp,
+  createMemberRecords,
+  currentMember,
+  deleteAuthUser,
+  json,
+  notConfigured,
+  peekRateCount,
+  readJson,
+  requireMember,
+  requireSameOrigin,
+  sessionHeaders,
+  signupProof,
+  authSiteOrigin,
+  refreshSession,
+  supabaseJson,
+  verifyTurnstile,
+  type AuthEnv,
+} from './_lib';
+import {
+  emailNormalizationKey,
+  isDisposableEmail,
+  isValidEmail,
+  koreaYearMonth,
+  meetsAgeByBirthYearMonth,
+  normalizeEmail,
+  validateNickname,
+  validatePassword,
+} from '../../../src/lib/auth-policy.js';
+
+const SIGNUP_GENERIC = '가입 안내를 이메일로 보냈습니다. 메일함에서 인증을 마쳐 주세요.';
+const RESET_GENERIC = '비밀번호 재설정 안내를 이메일로 보냈습니다. 가입된 이메일이면 메일함에서 확인할 수 있습니다.';
+
+
+
+async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
+  const body = await readJson(request);
+  if (!body) return json({ error: '요청 형식을 확인하세요.' }, 400);
+  const email = normalizeEmail(body.email);
+  const password = String(body.password ?? '');
+  const nicknameResult = validateNickname(body.nickname);
+  if (!isValidEmail(email)) return json({ error: '이메일 형식을 확인하세요.' }, 400);
+  if (isDisposableEmail(email)) return json({ error: '사용할 수 없는 이메일입니다.', code: 'disposable_email' }, 400);
+  if (!nicknameResult.ok) return json({ error: nicknameResult.error }, 400);
+  const passwordResult = validatePassword(password, { email, nickname: nicknameResult.nickname });
+  if (!passwordResult.ok) return json({ error: passwordResult.error }, 400);
+  if (body.termsAgreed !== true || body.privacyAgreed !== true) {
+    return json({ error: '이용약관과 개인정보 수집·이용에 동의해야 가입할 수 있습니다.' }, 400);
+  }
+  // 만 14세 이상 자기 신고 + 경계월 보수 판정을 서버에서 강제한다.
+  if (!meetsAgeByBirthYearMonth(body.birthYear, body.birthMonth, 14, koreaYearMonth())) {
+    return json({ error: '만 14세 이상만 가입할 수 있습니다.', code: 'age_restricted' }, 400);
+  }
+  const ip = clientIp(request);
+  const limits = [
+    { scope: 'signup-ip', value: ip, limit: 5, windowSeconds: 3600 },
+    { scope: 'signup-email', value: email, limit: 3, windowSeconds: 3600 },
+  ];
+  if (!(await verifyTurnstile(env, request, body.turnstileToken, 'signup'))) {
+    return json({ error: '자동 가입 방지 확인을 마쳐 주세요.', code: 'captcha_required' }, 400);
+  }
+  const rate = await consumeRateLimit(env, limits);
+  if (!rate.ok) return json({ error: '가입 시도가 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+
+  // 닉네임 중복은 가입 전에 확인하되, 최종 판정은 DB 고유 제약이다.
+  const nicknameCheck = await supabaseJson(
+    env,
+    `/rest/v1/profiles?nickname_key=eq.${encodeURIComponent(nicknameResult.nickname!.toLowerCase())}&select=id`,
+    { serviceRole: true },
+  );
+  if (Array.isArray(nicknameCheck.data) && nicknameCheck.data.length > 0) {
+    return json({ error: '이미 사용 중인 닉네임입니다.', code: 'nickname_taken' }, 409);
+  }
+  // 별칭 변형 다중 계정 차단. 응답은 일반 문구로 유지한다.
+  const aliasCheck = await supabaseJson(
+    env,
+    `/rest/v1/profiles?email_normalization_key=eq.${encodeURIComponent(emailNormalizationKey(email))}&select=id`,
+    { serviceRole: true },
+  );
+  if (Array.isArray(aliasCheck.data) && aliasCheck.data.length > 0) {
+    await auditLog(env, 'signup', null, 'alias_duplicate');
+    return json({ message: SIGNUP_GENERIC });
+  }
+
+  const redirectTo = `${authSiteOrigin(env)}/auth/callback/`;
+  const signup = await supabaseJson(env, `/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, {
+    method: 'POST',
+    body: JSON.stringify({
+      email,
+      password,
+      data: {
+        nickname: nicknameResult.nickname,
+        ms_age_version: 'age14-v1-2026-12-20',
+        ms_terms_version: 'terms-v2-2026-12-20',
+        ms_proof: await signupProof(env, email, nicknameResult.nickname!),
+      },
+    }),
+  });
+  const user = signup.data?.user ?? signup.data;
+  // 이미 가입된 이메일이면 제공자가 가짜 사용자(identities 없음)를 돌려준다.
+  // 이 경우 기록을 만들지 않고 신규 가입과 같은 문구로 답한다(열거 방지).
+  const isExisting = !user?.id || (Array.isArray(user.identities) && user.identities.length === 0);
+  if (signup.status >= 300) {
+    const code = String(signup.data?.code ?? signup.data?.error_code ?? '');
+    await auditLog(env, 'signup', null, 'provider_error');
+    // 유출·약한 비밀번호처럼 계정 존재 여부와 무관한 오류만 구체적으로 알린다.
+    if (code.includes('weak_password') || code.includes('password')) {
+      return json({ error: '사용할 수 없는 비밀번호입니다. 다른 비밀번호를 입력하세요.' }, 400);
+    }
+    return json({ message: SIGNUP_GENERIC });
+  }
+  if (isExisting) {
+    await auditLog(env, 'signup', null, 'existing_or_obfuscated');
+    return json({ message: SIGNUP_GENERIC });
+  }
+  const recorded = await createMemberRecords(env, String(user.id), {
+    email,
+    nickname: nicknameResult.nickname!,
+    marketingConsent: body.marketingAgreed === true,
+  });
+  if (!recorded) {
+    // 프로필·연령·동의 기록 없는 계정을 남기지 않는다.
+    const rolledBack = await deleteAuthUser(env, String(user.id));
+    await auditLog(env, 'signup', null, rolledBack ? 'record_failed_rolled_back' : 'record_failed_rollback_failed');
+    return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
+  }
+  await auditLog(env, 'signup', String(user.id), 'created');
+  return json({ message: SIGNUP_GENERIC });
+}
+
+async function handleLogin(env: AuthEnv, request: Request): Promise<Response> {
+  const body = await readJson(request);
+  if (!body) return json({ error: '요청 형식을 확인하세요.' }, 400);
+  const email = normalizeEmail(body.email);
+  const password = String(body.password ?? '');
+  if (!isValidEmail(email) || !password) return json({ error: '이메일 또는 비밀번호를 확인하세요.' }, 400);
+  const ip = clientIp(request);
+  const pair = `${email}|${ip}`;
+  const pairAttempts = await peekRateCount(env, 'login-pair', pair, 900);
+  if (pairAttempts >= 5 && !(await verifyTurnstile(env, request, body.turnstileToken, 'login'))) {
+    return json({ error: '자동 로그인 방지 확인을 마쳐 주세요.', code: 'captcha_required' }, 400);
+  }
+  const rate = await consumeRateLimit(env, [
+    { scope: 'login-pair', value: pair, limit: 10, windowSeconds: 900 },
+    { scope: 'login-ip', value: ip, limit: 30, windowSeconds: 900 },
+  ]);
+  if (!rate.ok) return json({ error: '로그인 시도가 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+  const login = await supabaseJson(env, '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+  if (login.status >= 300 || !login.data?.access_token) {
+    await auditLog(env, 'login', null, 'failed');
+    return json({ error: '이메일 또는 비밀번호를 확인하세요.' }, 401);
+  }
+  const profileCheck = await supabaseJson(
+    env,
+    `/rest/v1/profiles?id=eq.${encodeURIComponent(String(login.data.user?.id ?? ''))}&select=nickname,status`,
+    { serviceRole: true },
+  );
+  const profileRow = Array.isArray(profileCheck.data) ? profileCheck.data[0] : null;
+  if (profileCheck.status >= 300 || (profileRow && profileRow.status !== 'active')) {
+    await supabaseJson(env, '/auth/v1/logout', {
+      method: 'POST',
+      accessToken: login.data.access_token,
+      body: JSON.stringify({}),
+    }).catch(() => null);
+    await auditLog(env, 'login', String(login.data.user?.id ?? ''), 'blocked_status');
+    return json({ error: '이용이 제한된 계정입니다. 운영자에게 문의하세요.' }, 403);
+  }
+  await clearRateLimit(env, [{ scope: 'login-pair', value: pair }]);
+  await auditLog(env, 'login', String(login.data.user?.id ?? ''), 'succeeded');
+  return json(
+    {
+      user: {
+        nickname: profileRow?.nickname ?? null,
+        emailVerified: Boolean(login.data.user?.email_confirmed_at),
+      },
+    },
+    200,
+    sessionHeaders(login.data),
+  );
+}
+
+async function handleLogout(env: AuthEnv, request: Request): Promise<Response> {
+  const member = await currentMember(env, request);
+  const cookieToken = request.headers.get('cookie')?.match(/(?:^|;\s*)__Host-ms_access=([^;]+)/)?.[1];
+  const accessToken = member?.refreshed?.access_token ?? (cookieToken ? decodeURIComponent(cookieToken) : null);
+  if (accessToken) {
+    await supabaseJson(env, '/auth/v1/logout', {
+      method: 'POST',
+      accessToken,
+      body: JSON.stringify({}),
+    }).catch(() => null);
+  }
+  if (member) await auditLog(env, 'logout', member.user.id, 'succeeded');
+  return json({ message: '로그아웃했습니다.' }, 200, clearSessionHeaders());
+}
+
+async function handleSession(env: AuthEnv, request: Request): Promise<Response> {
+  const member = await currentMember(env, request);
+  if (!member) return json({ user: null });
+  const headers = member.refreshed ? sessionHeaders(member.refreshed) : [];
+  return json(
+    {
+      user: {
+        nickname: member.profile?.nickname ?? null,
+        emailVerified: member.user.emailVerified,
+        role: member.role,
+        profileComplete: Boolean(member.profile),
+      },
+    },
+    200,
+    headers,
+  );
+}
+
+async function handlePasswordReset(env: AuthEnv, request: Request): Promise<Response> {
+  const body = await readJson(request);
+  if (!body) return json({ error: '요청 형식을 확인하세요.' }, 400);
+  const email = normalizeEmail(body.email);
+  if (!isValidEmail(email)) return json({ message: RESET_GENERIC });
+  const ip = clientIp(request);
+  const limits = [
+    { scope: 'reset-email', value: email, limit: 3, windowSeconds: 3600 },
+    { scope: 'reset-ip', value: ip, limit: 10, windowSeconds: 3600 },
+  ];
+  if (!(await verifyTurnstile(env, request, body.turnstileToken, 'login'))) {
+    return json({ error: '자동 요청 방지 확인을 마쳐 주세요.', code: 'captcha_required' }, 400);
+  }
+  const rate = await consumeRateLimit(env, limits);
+  if (!rate.ok) return json({ message: RESET_GENERIC });
+  const redirectTo = `${authSiteOrigin(env)}/auth/callback/?type=recovery`;
+  await supabaseJson(env, `/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  }).catch(() => null);
+  await auditLog(env, 'password_reset_request', null, 'accepted');
+  return json({ message: RESET_GENERIC });
+}
+
+async function handleResendVerification(env: AuthEnv, request: Request): Promise<Response> {
+  const body = await readJson(request);
+  if (!body) return json({ error: '요청 형식을 확인하세요.' }, 400);
+  const email = normalizeEmail(body.email);
+  if (!isValidEmail(email)) return json({ message: SIGNUP_GENERIC });
+  const limits = [
+    { scope: 'resend-email', value: email, limit: 3, windowSeconds: 3600 },
+    { scope: 'resend-ip', value: clientIp(request), limit: 10, windowSeconds: 3600 },
+  ];
+  if (!(await verifyTurnstile(env, request, body.turnstileToken, 'signup'))) {
+    return json({ error: '자동 요청 방지 확인을 마쳐 주세요.', code: 'captcha_required' }, 400);
+  }
+  const rate = await consumeRateLimit(env, limits);
+  if (!rate.ok) return json({ message: SIGNUP_GENERIC });
+  await supabaseJson(env, '/auth/v1/resend', {
+    method: 'POST',
+    body: JSON.stringify({ type: 'signup', email }),
+  }).catch(() => null);
+  return json({ message: SIGNUP_GENERIC });
+}
+
+// 이메일 인증·재설정 링크가 돌려준 토큰을 HttpOnly 쿠키로 바꾼다.
+// 토큰은 URL 해시로만 오고 서버 로그·저장소에 남기지 않는다.
+async function handleCallback(env: AuthEnv, request: Request): Promise<Response> {
+  const body = await readJson(request);
+  const accessToken = String(body?.accessToken ?? '');
+  const refreshToken = String(body?.refreshToken ?? '');
+  if (!accessToken || !refreshToken || accessToken.length > 4096 || refreshToken.length > 4096) {
+    return json({ error: '인증 링크가 만료됐거나 올바르지 않습니다.' }, 400);
+  }
+  const rate = await consumeRateLimit(env, [
+    { scope: 'callback-ip', value: clientIp(request), limit: 20, windowSeconds: 3600 },
+  ]);
+  if (!rate.ok) return json({ error: '요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+  const userResult = await supabaseJson(env, '/auth/v1/user', { accessToken });
+  if (userResult.status >= 300 || !userResult.data?.id) {
+    return json({ error: '인증 링크가 만료됐거나 올바르지 않습니다.' }, 400);
+  }
+  // 리프레시 토큰을 교환·회전해 액세스 토큰과 같은 계정인지 확인하고
+  // 회전된 쌍만 쿠키로 내려간다(토큰 섞기 방지).
+  const rotated = await refreshSession(env, refreshToken);
+  if (!rotated?.access_token || String(rotated.user?.id ?? '') !== String(userResult.data.id)) {
+    return json({ error: '인증 링크가 만료됐거나 올바르지 않습니다.' }, 400);
+  }
+  await auditLog(env, 'email_link_callback', String(userResult.data.id), 'succeeded');
+  return json(
+    { user: { emailVerified: Boolean(userResult.data.email_confirmed_at) } },
+    200,
+    sessionHeaders(rotated),
+  );
+}
+
+async function handlePasswordChange(env: AuthEnv, request: Request): Promise<Response> {
+  const required = await requireMember(env, request);
+  if ('response' in required) return required.response;
+  const body = await readJson(request);
+  const currentPassword = String(body?.currentPassword ?? '');
+  const lastSignIn = required.member.user.lastSignInAt ? Date.parse(required.member.user.lastSignInAt) : 0;
+  const recentSignIn = Date.now() - lastSignIn < 10 * 60 * 1000;
+  if (!recentSignIn) {
+    if (!currentPassword) {
+      return json({ error: '현재 비밀번호를 입력하세요.', code: 'current_password_required' }, 400);
+    }
+    const verify = await supabaseJson(env, '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      body: JSON.stringify({ email: required.member.user.email, password: currentPassword }),
+    });
+    if (verify.status >= 300 || !verify.data?.access_token) {
+      return json({ error: '현재 비밀번호를 확인하세요.' }, 401);
+    }
+  }
+  const password = String(body?.password ?? '');
+  const check = validatePassword(password, {
+    email: required.member.user.email,
+    nickname: required.member.profile?.nickname ?? '',
+  });
+  if (!check.ok) return json({ error: check.error }, 400);
+  const cookieToken = request.headers.get('cookie')?.match(/(?:^|;\s*)__Host-ms_access=([^;]+)/)?.[1];
+  const accessToken = required.member.refreshed?.access_token ?? (cookieToken ? decodeURIComponent(cookieToken) : null);
+  if (!accessToken) return json({ error: '로그인이 필요합니다.' }, 401);
+  const updated = await supabaseJson(env, '/auth/v1/user', {
+    method: 'PUT',
+    accessToken,
+    body: JSON.stringify({ password }),
+  });
+  if (updated.status >= 300) return json({ error: '비밀번호를 바꾸지 못했습니다. 다시 로그인한 뒤 시도하세요.' }, 400);
+  // 다른 기기 세션 종료(현재 세션 유지).
+  const others = await supabaseJson(env, '/auth/v1/logout?scope=others', {
+    method: 'POST',
+    accessToken,
+    body: JSON.stringify({}),
+  }).catch(() => null);
+  if (!others || others.status >= 300) {
+    await auditLog(env, 'password_change', required.member.user.id, 'changed_others_logout_failed');
+    return json(
+      { message: '비밀번호를 바꿨지만 다른 기기 로그아웃을 확인하지 못했습니다. 설정에서 다시 확인하세요.' },
+      200,
+      required.member.refreshed ? sessionHeaders(required.member.refreshed) : [],
+    );
+  }
+  await auditLog(env, 'password_change', required.member.user.id, 'succeeded');
+  return json(
+    { message: '비밀번호를 바꿨습니다. 다른 기기에서는 다시 로그인해야 합니다.' },
+    200,
+    required.member.refreshed ? sessionHeaders(required.member.refreshed) : [],
+  );
+}
+
+export async function onRequest(context: { request: Request; env: AuthEnv; params: { action: string } }): Promise<Response> {
+  const { request, env } = context;
+  const action = context.params.action;
+  if (action === 'status') {
+    return json({ configured: authConfigured(env) });
+  }
+  if (!authConfigured(env)) return notConfigured();
+  if (action === 'session' && request.method === 'GET') return handleSession(env, request);
+  if (request.method !== 'POST') return json({ error: '허용되지 않은 요청입니다.' }, 405);
+  const originError = requireSameOrigin(request);
+  if (originError) return originError;
+  switch (action) {
+    case 'signup': return handleSignup(env, request);
+    case 'login': return handleLogin(env, request);
+    case 'logout': return handleLogout(env, request);
+    case 'password-reset': return handlePasswordReset(env, request);
+    case 'resend-verification': return handleResendVerification(env, request);
+    case 'callback': return handleCallback(env, request);
+    case 'password-change': return handlePasswordChange(env, request);
+    default: return json({ error: '찾을 수 없는 요청입니다.' }, 404);
+  }
+}

@@ -1,0 +1,90 @@
+import fs from 'node:fs';
+import assert from 'node:assert';
+import {
+  DISPOSABLE_EMAIL_DOMAINS,
+  emailNormalizationKey,
+  isDisposableEmail,
+  isValidEmail,
+  meetsAgeByBirthYearMonth,
+  safeNextPath,
+  validateNickname,
+  validatePassword,
+} from '../src/lib/auth-policy.js';
+
+const read = (p) => fs.readFileSync(p, 'utf8');
+
+// 연령 경계월 보수 판정: 2012년 12월생은 2026년 12월 불가, 2027년 1월 가능.
+assert.equal(meetsAgeByBirthYearMonth(2012, 12, 14, { year: 2026, month: 12 }), false);
+assert.equal(meetsAgeByBirthYearMonth(2012, 12, 14, { year: 2027, month: 1 }), true);
+assert.equal(meetsAgeByBirthYearMonth(2012, 11, 14, { year: 2026, month: 12 }), true);
+assert.equal(meetsAgeByBirthYearMonth(2013, 1, 14, { year: 2026, month: 12 }), false);
+assert.equal(meetsAgeByBirthYearMonth('x', 1, 14, { year: 2026, month: 12 }), false);
+assert.equal(meetsAgeByBirthYearMonth(2007, 12, 19, { year: 2026, month: 12 }), false);
+assert.equal(meetsAgeByBirthYearMonth(2007, 12, 19, { year: 2027, month: 1 }), true);
+
+// 일회용 이메일과 별칭 정규화.
+assert.equal(isDisposableEmail('a@mailinator.com'), true);
+assert.equal(isDisposableEmail('a@sub.mailinator.com'), true);
+assert.equal(isDisposableEmail('a@gmail.com'), false);
+assert.equal(emailNormalizationKey('First.Last+promo@GoogleMail.com'), 'firstlast@gmail.com');
+assert.equal(emailNormalizationKey('user+tag@example.com'), 'user@example.com');
+assert.equal(isValidEmail('user@example.com'), true);
+assert.equal(isValidEmail('user@'), false);
+assert.equal(isValidEmail('us er@example.com'), false);
+
+// 비밀번호·닉네임 정책.
+assert.equal(validatePassword('short').ok, false);
+assert.equal(validatePassword('password123').ok, false);
+assert.equal(validatePassword('myname-2026!', { email: 'myname@example.com' }).ok, false);
+assert.equal(validatePassword('correct-horse-9', { email: 'a@example.com', nickname: '길동' }).ok, true);
+assert.equal(validateNickname('관리자').ok, false);
+assert.equal(validateNickname('길동이').ok, true);
+assert.equal(validateNickname('a').ok, false);
+
+// 오픈 리다이렉트 방지.
+assert.equal(safeNextPath('/community/'), '/community/');
+assert.equal(safeNextPath('//evil.example'), '/');
+assert.equal(safeNextPath('https://evil.example'), '/');
+assert.equal(safeNextPath('/\\evil'), '/');
+
+// 서버 강제 지점 존재와 비밀 키 비노출.
+const lib = read('functions/api/auth/_lib.ts');
+const action = read('functions/api/auth/[action].ts');
+assert.ok(lib.includes('authConfigured') && lib.includes('HttpOnly'), 'fail-closed + HttpOnly cookie');
+assert.ok(!lib.includes('localStorage.') && !action.includes('localStorage.'), 'no token in localStorage');
+assert.ok(action.includes('meetsAgeByBirthYearMonth'), 'server age check');
+assert.ok(action.includes('isDisposableEmail'), 'server disposable check');
+assert.ok(action.includes('verifyTurnstile'), 'captcha enforced');
+assert.ok(action.includes('consumeRateLimit'), 'atomic rate limit enforced');
+assert.ok(lib.includes("AUTH_ENABLED === '1'"), 'opening flag required');
+assert.ok(lib.includes('__Host-ms_access'), 'host cookie prefix');
+assert.ok(action.includes('signupProof'), 'server signup proof');
+assert.ok(lib.includes('requireMember') && lib.includes('email_verification_required'), 'verified-only gate');
+for (const page of ['src/pages/login.astro', 'src/pages/signup.astro', 'src/pages/settings.astro', 'src/pages/auth/callback.astro']) {
+  const source = read(page);
+  assert.ok(!source.includes('SUPABASE_SERVICE_ROLE_KEY'), `${page} must not reference service role key`);
+  assert.ok(!source.includes('SUPABASE_ANON_KEY'), `${page} must not reference anon key`);
+}
+
+// Supabase 스키마: RLS 전체 활성화, 본인 행 정책, 훅 목록 동기화.
+const sql = read('supabase/migrations/20261220000000_account_security.sql');
+for (const table of ['profiles', 'age_checks', 'consents', 'user_roles', 'audit_logs']) {
+  assert.ok(sql.includes(`alter table public.${table} enable row level security`), `${table} RLS`);
+}
+assert.ok(sql.includes('auth.uid() = id') && sql.includes('auth.uid() = user_id'), 'own-row policies');
+assert.ok(!/create policy .* for (insert|update|delete)/i.test(sql), 'no client write policies');
+for (const domain of DISPOSABLE_EMAIL_DOMAINS) {
+  assert.ok(sql.includes(`'${domain}'`), `hook domain sync: ${domain}`);
+}
+assert.ok(sql.includes('supabase_auth_admin'), 'hook grant');
+assert.ok(sql.includes('ms_proof') && sql.includes('auth_hook_config'), 'hook proof verification');
+assert.ok(!sql.includes('grant select on public.profiles'), 'no authenticated table grants');
+
+// 방침·약관이 회원 기능을 전제한다.
+const privacy = read('src/pages/privacy.astro');
+const terms = read('src/pages/terms.astro');
+assert.ok(!privacy.includes('회원가입 기능을 제공하지 않으며'), 'privacy no longer denies signup');
+assert.ok(privacy.includes('만 14세') && privacy.includes('국외 이전'), 'privacy age + transfer');
+assert.ok(terms.includes('만 14세 이상만') && terms.includes('다중 계정'), 'terms member rules');
+
+console.log('auth security ok');

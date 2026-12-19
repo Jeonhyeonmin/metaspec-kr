@@ -8,37 +8,95 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h1>회원 설정</h1>
       <p class="mt-3 text-[15px] leading-relaxed text-body">계정 정보와 개인정보, 보안 설정을 구분해 관리합니다.</p>
     </div>
-    <div class="account-status" role="status">
-      <p><strong>로그인한 회원만 설정을 바꿀 수 있습니다.</strong> 회원 기능이 열리기 전에는 아래 항목을 변경할 수 없으며, 입력값은 저장되지 않습니다.</p>
+    <div class="account-status" role="status" id="settings-status">
+      <p><strong>로그인 상태를 확인하고 있습니다.</strong></p>
     </div>
     <div class="mt-10">
       <section class="account-section" aria-labelledby="set-profile-h">
         <h2 id="set-profile-h">프로필</h2>
         <p class="desc">게시글과 댓글, 프로필 페이지에 표시되는 정보입니다.</p>
         <div class="mt-5 space-y-5">
-          <div><label class="portal-label" for="set-nickname">닉네임</label><input id="set-nickname" class="portal-input" disabled placeholder="로그인 후 변경할 수 있습니다" /><p class="mt-1 text-[13px] text-muted">닉네임 변경은 30일에 1회만 가능합니다. 프로필 주소는 닉네임과 무관하게 유지됩니다.</p></div>
-          <div><label class="portal-label" for="set-bio">자기소개</label><textarea id="set-bio" class="portal-input min-h-[96px]" disabled></textarea></div>
+          <div><label class="portal-label" for="set-nickname">닉네임</label><input id="set-nickname" class="portal-input" disabled placeholder="로그인 후 확인할 수 있습니다" /><p class="mt-1 text-[13px] text-muted">닉네임 변경은 30일에 1회만 가능합니다. 변경 기능은 준비 중입니다.</p></div>
         </div>
       </section>
       <section class="account-section" aria-labelledby="set-account-h">
         <h2 id="set-account-h">계정 정보</h2>
-        <p class="desc">로그인에 쓰는 이메일입니다. 다른 회원에게 공개되지 않습니다.</p>
-        <div class="mt-5"><label class="portal-label" for="set-email">이메일</label><input id="set-email" type="email" class="portal-input" disabled placeholder="로그인 후 확인할 수 있습니다" /></div>
+        <p class="desc">로그인에 쓰는 이메일 인증 상태입니다. 이메일 주소는 다른 회원에게 공개되지 않습니다.</p>
+        <p class="mt-4 text-[15px] font-bold text-body" id="set-email-state">확인 중</p>
       </section>
       <section class="account-section" aria-labelledby="set-security-h">
         <h2 id="set-security-h">비밀번호와 세션</h2>
-        <p class="desc">비밀번호를 바꾸면 현재 기기를 제외한 모든 기기에서 로그아웃됩니다. 비밀번호 재설정 메일은 아직 제공되지 않습니다.</p>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <button type="button" class="btn-secondary" disabled>비밀번호 변경</button>
-          <button type="button" class="btn-secondary" disabled>전체 기기 로그아웃</button>
-        </div>
+        <p class="desc">비밀번호를 바꾸면 현재 기기를 제외한 모든 기기에서 로그아웃됩니다.</p>
+        <form id="set-password-form" class="mt-5 space-y-3">
+          <div>
+            <label class="portal-label" for="set-current-password">현재 비밀번호</label>
+            <input id="set-current-password" type="password" autocomplete="current-password" class="portal-input" disabled />
+            <p class="mt-1 text-[13px] text-muted">재설정 메일로 들어온 경우 최근 로그인으로 대신할 수 있습니다.</p>
+          </div>
+          <div>
+            <label class="portal-label" for="set-password">새 비밀번호 (10자 이상)</label>
+            <input id="set-password" type="password" autocomplete="new-password" class="portal-input" disabled minlength="10" />
+          </div>
+          <p id="set-message" class="text-sm leading-relaxed" role="alert" hidden></p>
+          <div class="flex flex-wrap gap-3">
+            <button type="submit" id="set-password-submit" class="btn-secondary" disabled>비밀번호 변경</button>
+            <button type="button" id="set-logout" class="btn-secondary" disabled>로그아웃</button>
+          </div>
+        </form>
       </section>
       <section class="account-section" aria-labelledby="set-privacy-h">
         <h2 id="set-privacy-h">개인정보와 탈퇴</h2>
-        <p class="desc">탈퇴하면 이메일과 닉네임이 익명화되고, 남긴 글과 댓글은 작성자가 탈퇴한 회원으로 표시됩니다. 이 동작은 되돌릴 수 없습니다.</p>
-        <button type="button" class="btn-danger mt-5" disabled>회원 탈퇴</button>
+        <p class="desc">개인정보 열람·정정·삭제와 광고 수신 동의 철회는 <a class="font-bold underline underline-offset-4" href="/contact/">문의하기</a>로 접수할 수 있습니다. 회원 탈퇴 기능은 준비 중이며, 열리기 전에는 문의를 통해 처리합니다.</p>
+        <button type="button" class="btn-danger mt-5" disabled>회원 탈퇴 준비 중</button>
       </section>
     </div>
     <p class="mt-8"><a class="btn-primary" href="/login/">로그인 화면으로</a></p>
   </section>
+  <script>
+    import { postAuth, showMessage } from '../lib/auth-client.js';
+
+    const statusBox = document.getElementById('settings-status');
+    const message = document.getElementById('set-message');
+
+    fetch('/api/auth/session', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const user = data?.user;
+        if (!user) {
+          statusBox.innerHTML = '<p><strong>로그인한 회원만 설정을 바꿀 수 있습니다.</strong> 먼저 로그인해 주세요.</p>';
+          document.getElementById('set-email-state').textContent = '로그인하지 않았습니다.';
+          return;
+        }
+        statusBox.hidden = true;
+        document.getElementById('set-nickname').value = user.nickname ?? '';
+        document.getElementById('set-email-state').textContent = user.emailVerified ? '이메일 인증 완료' : '이메일 인증 전입니다. 글쓰기·사전예약·이벤트 참여 전에 인증을 마쳐 주세요.';
+        document.getElementById('set-password').disabled = false;
+        document.getElementById('set-current-password').disabled = false;
+        document.getElementById('set-password-submit').disabled = false;
+        document.getElementById('set-logout').disabled = false;
+        if (new URLSearchParams(location.search).get('password') === '1') {
+          document.getElementById('set-password').focus();
+          showMessage(message, '새 비밀번호를 입력해 재설정을 마쳐 주세요.');
+        }
+      })
+      .catch(() => {
+        statusBox.innerHTML = '<p><strong>로그인 상태를 확인하지 못했습니다.</strong> 잠시 뒤 다시 시도해 주세요.</p>';
+      });
+
+    document.getElementById('set-password-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const result = await postAuth('password-change', {
+        password: document.getElementById('set-password').value,
+        currentPassword: document.getElementById('set-current-password').value,
+      }).catch(() => null);
+      showMessage(message, result?.data?.message ?? result?.data?.error ?? '비밀번호를 바꾸지 못했습니다.', !result?.ok);
+      if (result?.ok) { document.getElementById('set-password').value = ''; document.getElementById('set-current-password').value = ''; }
+    });
+
+    document.getElementById('set-logout').addEventListener('click', async () => {
+      await postAuth('logout', {}).catch(() => null);
+      try { localStorage.removeItem('ms_member'); } catch {}
+      location.href = '/';
+    });
+  </script>
 </BaseLayout>

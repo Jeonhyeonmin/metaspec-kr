@@ -1,34 +1,96 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 ---
 <BaseLayout title="로그인 | 메타스펙" description="메타스펙 회원 로그인 화면입니다." canonicalPath="/login/" noindex>
   <section class="account-shell">
     <div class="account-masthead">
       <p class="ms-kicker">Member</p>
       <h1>로그인</h1>
-      <p class="mt-3 text-[15px] leading-relaxed text-body">가입이 열리면 커뮤니티 글쓰기와 댓글, 관심 게임 활동을 계정에 연결할 수 있습니다.</p>
+      <p class="mt-3 text-[15px] leading-relaxed text-body">커뮤니티 글쓰기와 댓글, 관심 게임, 사전예약과 이벤트 참여를 계정에 연결합니다.</p>
     </div>
     <nav class="account-switch" aria-label="회원 화면 전환">
       <a href="/login/" aria-current="page">로그인</a>
       <a href="/signup/">회원가입</a>
     </nav>
-    <div class="account-status" role="status">
-      <p><strong>회원 기능은 아직 연결되지 않았습니다.</strong> 입력란과 버튼은 실제 인증이 붙기 전까지 비활성 상태이며, 비밀번호를 입력해도 어디에도 전송되지 않습니다.</p>
+    <div class="account-status" role="status" id="login-status">
+      <p><strong>회원 기능 연결을 확인하고 있습니다.</strong> 연결이 끝나기 전에는 입력란이 비활성 상태이며, 비밀번호를 입력해도 어디에도 전송되지 않습니다.</p>
     </div>
-    <form id="login-form" class="account-panel space-y-5" novalidate>
+    <form id="login-form" class="account-panel space-y-5" novalidate data-turnstile-site-key={turnstileSiteKey}>
       <div>
         <label class="portal-label" for="login-email">이메일</label>
-        <input id="login-email" type="email" autocomplete="email" class="portal-input" placeholder="you@example.com" disabled aria-describedby="login-disabled-note" />
-        <p class="portal-error" id="login-email-error" hidden>이메일 형식을 확인하세요.</p>
+        <input id="login-email" type="email" autocomplete="email" class="portal-input" placeholder="you@example.com" disabled required />
       </div>
       <div>
         <label class="portal-label" for="login-password">비밀번호</label>
-        <input id="login-password" type="password" autocomplete="current-password" class="portal-input" disabled aria-describedby="login-disabled-note" />
-        <p class="portal-error" id="login-password-error" hidden>비밀번호를 입력하세요.</p>
+        <input id="login-password" type="password" autocomplete="current-password" class="portal-input" disabled required />
       </div>
-      <p class="text-sm leading-relaxed text-muted">비밀번호 재설정 메일은 아직 제공되지 않습니다. 가입이 열린 뒤 비밀번호를 잊으면 운영자 문의로만 처리하며, 본인 확인이 어려우면 재설정이 제한될 수 있습니다.</p>
-      <button type="submit" class="btn-primary w-full" disabled aria-describedby="login-disabled-note">로그인 준비 중</button>
-      <p id="login-disabled-note" class="text-center text-sm text-muted">아직 계정이 없다면 <a class="font-bold text-accent-text underline underline-offset-4" href="/signup/">회원가입 안내</a>를 확인하세요.</p>
+      <div id="login-captcha" class="min-h-[65px]" hidden></div>
+      <p id="login-message" class="text-sm leading-relaxed" role="alert" hidden></p>
+      <button type="submit" id="login-submit" class="btn-primary w-full" disabled>로그인</button>
+      <p class="text-center text-sm text-muted">비밀번호를 잊었다면 <button type="button" id="login-reset" class="font-bold text-accent-text underline underline-offset-4" disabled>재설정 메일 받기</button>를 눌러 주세요. 아직 계정이 없다면 <a class="font-bold text-accent-text underline underline-offset-4" href="/signup/">회원가입</a>하세요.</p>
     </form>
   </section>
+  <script>
+    import { authStatus, postAuth, renderCaptcha, resetCaptcha, safeNextPath, setFormEnabled, showMessage } from '../lib/auth-client.js';
+
+    const form = document.getElementById('login-form');
+    const statusBox = document.getElementById('login-status');
+    const message = document.getElementById('login-message');
+    const captchaBox = document.getElementById('login-captcha');
+    let captchaToken = '';
+    let captchaWidget = null;
+    let captchaShown = false;
+
+    async function showCaptcha() {
+      if (captchaShown) return;
+      captchaShown = true;
+      captchaBox.hidden = false;
+      captchaWidget = await renderCaptcha(captchaBox, form.dataset.turnstileSiteKey, (token) => { captchaToken = token; }, 'login');
+    }
+
+    authStatus().then((configured) => {
+      if (!configured) {
+        statusBox.innerHTML = '<p><strong>회원 기능은 아직 연결되지 않았습니다.</strong> 입력란과 버튼은 실제 인증이 붙기 전까지 비활성 상태이며, 비밀번호를 입력해도 어디에도 전송되지 않습니다.</p>';
+        return;
+      }
+      statusBox.hidden = true;
+      setFormEnabled(form, true);
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      showMessage(message, '');
+      const submit = document.getElementById('login-submit');
+      submit.disabled = true;
+      const result = await postAuth('login', {
+        email: document.getElementById('login-email').value,
+        password: document.getElementById('login-password').value,
+        turnstileToken: captchaToken,
+      }).catch(() => null);
+      submit.disabled = false;
+      resetCaptcha(captchaWidget);
+      captchaToken = '';
+      if (!result) { showMessage(message, '네트워크 오류로 로그인하지 못했습니다. 다시 시도하세요.', true); return; }
+      if (result.ok) {
+        try { localStorage.setItem('ms_member', '1'); } catch {}
+        const next = safeNextPath(new URLSearchParams(location.search).get('next'), '/');
+        location.href = next;
+        return;
+      }
+      if (result.data?.code === 'captcha_required') await showCaptcha();
+      showMessage(message, result.data?.error ?? '이메일 또는 비밀번호를 확인하세요.', true);
+    });
+
+    document.getElementById('login-reset').addEventListener('click', async () => {
+      const email = document.getElementById('login-email').value;
+      if (!email) { showMessage(message, '이메일을 먼저 입력하세요.', true); return; }
+      await showCaptcha();
+      if (!captchaToken) { showMessage(message, '자동 요청 방지 확인을 마친 뒤 다시 눌러 주세요.', true); return; }
+      const result = await postAuth('password-reset', { email, turnstileToken: captchaToken }).catch(() => null);
+      resetCaptcha(captchaWidget);
+      captchaToken = '';
+      showMessage(message, result?.data?.message ?? result?.data?.error ?? '다시 시도하세요.', !result?.ok);
+    });
+  </script>
 </BaseLayout>

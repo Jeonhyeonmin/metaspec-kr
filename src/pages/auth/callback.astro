@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="이메일 인증 | 메타스펙" description="메타스펙 이메일 인증을 마치는 화면입니다." canonicalPath="/auth/callback/" noindex>
+  <section class="account-shell">
+    <div class="account-masthead">
+      <p class="ms-kicker">Member</p>
+      <h1>이메일 인증</h1>
+      <p class="mt-3 text-[15px] leading-relaxed text-body" id="callback-message" role="status">인증 링크를 확인하고 있습니다.</p>
+    </div>
+    <p class="mt-8"><a class="btn-primary" href="/login/">로그인 화면으로</a></p>
+  </section>
+  <script>
+    import { postAuth } from '../../lib/auth-client.js';
+
+    // 제공자 링크는 토큰을 URL 해시로 돌려준다. 서버에 전달해 HttpOnly
+    // 쿠키로 바꾼 뒤 해시를 즉시 지워 기록·공유에 남지 않게 한다.
+    (async () => {
+      const message = document.getElementById('callback-message');
+      const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+      const query = new URLSearchParams(location.search);
+      const accessToken = params.get('access_token') ?? '';
+      const refreshToken = params.get('refresh_token') ?? '';
+      const type = params.get('type') ?? query.get('type') ?? '';
+      history.replaceState(null, '', location.pathname);
+      if (!accessToken || !refreshToken) {
+        message.textContent = '인증 링크가 만료됐거나 올바르지 않습니다. 로그인 화면에서 다시 요청해 주세요.';
+        return;
+      }
+      const result = await postAuth('callback', {
+        accessToken,
+        refreshToken,
+        expiresIn: Number(params.get('expires_in') ?? 3600),
+      }).catch(() => null);
+      if (!result?.ok) {
+        message.textContent = result?.data?.error ?? '인증 링크가 만료됐거나 올바르지 않습니다. 로그인 화면에서 다시 요청해 주세요.';
+        return;
+      }
+      try { localStorage.setItem('ms_member', '1'); } catch {}
+      if (type === 'recovery') {
+        location.href = '/settings/?password=1';
+        return;
+      }
+      message.textContent = '이메일 인증을 마쳤습니다. 잠시 뒤 홈으로 이동합니다.';
+      setTimeout(() => { location.href = '/'; }, 800);
+    })();
+  </script>
+</BaseLayout>
