@@ -143,3 +143,12 @@ console.log('calendar status separator ok');
 // 진행 중인 일정은 전부 표시한다
 assert(!calendar.includes('isToday(item)).slice(0, 3)'), '진행 중인 일정 3건 제한 잔존');
 console.log('calendar ongoing all ok');
+
+// 상단 HOT 순위와 타이머: 기념일 제외, 실제 신호 지표로만 매긴다
+assert(calendar.includes('data-cal-hot'), 'HOT 순위 영역 없음');
+assert(calendar.includes('HOT 일정 순위'), 'HOT 일정 순위 제목 없음');
+assert(calendar.includes("item.type !== '기념일'"), '기념일이 HOT 순위·타이머에서 제외되지 않음');
+assert(calendar.includes('Math.log10((item.popularity ?? 0) + 1)'), '동접·리뷰 인기 지표가 순위에 반영되지 않음');
+assert(calendar.includes('setInterval(tick, 1000)'), '남은 시간 타이머가 매초 갱신되지 않음');
+assert(calendar.includes('동접과 리뷰 수, 배급 규모 신호 기준'), '순위 산정 기준 표시 없음');
+console.log('calendar hot ranking ok');
