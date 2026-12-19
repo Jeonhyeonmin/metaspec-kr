@@ -37,6 +37,8 @@ CHECKS = [
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts", "scripts/fetch_and_parse.py"], "독자·단독 표기는 다른 매체 보도를 인용하지 않고"),
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "할인 종료일은 출시일이 아니다"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "구독 서비스명만으로"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts", "scripts/fetch_and_parse.py"], "요약으로 뭉개지 않는다"),
+    ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "있는 재료를 버리고 짧게 끝내는 것은 금지다"),
 ]
 
 failed = []

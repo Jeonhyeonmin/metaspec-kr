@@ -168,7 +168,7 @@ function draftInput(candidate: any, state: any, stage = "research") {
     ...(["writing", "editing", "expand"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
     source_urls: material.sourceUrls,
     ...(material.steamData ? { steam_data: material.steamData } : {}),
-    _basics_checklist: "길이·구성 요소 제한 없음. 확인된 데이터와 구체적 사실만으로 쓰고 재료가 적으면 짧게 끝낸다. 제목·description은 게임명·개발사·핵심 수치·날짜·가격을 정확히 담은 SEO 완결 문장으로 쓴다. 표·차트·지표·이미지·질문은 판단 가치가 있을 때만 넣고 없으면 비운다. 캡션은 실제 장면만, 출처는 매체명으로 쓴다. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
+    _basics_checklist: "길이·구성 요소 제한 없음. 확인된 데이터와 구체적 사실만으로 쓴다. 구체성 원칙: 길이와 구성 요소에 제한은 없지만 요약으로 뭉개지 않는다. 재료에 있는 구체 사실(누가·언제·어디서·플랫폼·가격·수치·비교 대상·계산식·독자가 할 행동과 마감)은 빠짐없이 본문에 풀어 쓰고, 각 사실이 독자 판단에 무슨 의미인지 해석한다. 재료가 적을 때만 짧아지며, 있는 재료를 버리고 짧게 끝내는 것은 금지다. '확인되지 않았다' 나열로 섹션을 채우지 말고 미확인 항목은 독자 판단에 꼭 필요할 때만 한 번 짧게 밝히며, 빈 독자 판단 섹션과 막연한 투표 질문을 만들지 않는다. 제목·description은 게임명·개발사·핵심 수치·날짜·가격을 정확히 담은 SEO 완결 문장으로 쓴다. 표·차트·지표·이미지·질문은 판단 가치가 있을 때만 넣고 없으면 비운다. 캡션은 실제 장면만, 출처는 매체명으로 쓴다. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
     _category_instruction: candidate?.category
       ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 기획·작성·편집 어느 단계에서도 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "공식 발표나 다른 매체 보도를 인용하면 인용 출처를 밝히고, 단독·독자·독립 기사라고 쓰지 않는다.")
       : undefined,

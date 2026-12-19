@@ -14,10 +14,17 @@ const visible = html
   .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
 const visibleText = visible.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').trim();
 const hasMeaningfulElement = /<(img|input|button|select|textarea|table|canvas|video|a)\b/i.test(visible);
-const hasContent = visibleText.length > 0 || hasMeaningfulElement;
+/* 조회 성공 전에는 숨겨 둔 위젯(data-radar-pending)은 보이는 내용으로
+   세지 않는다. 그런 위젯만 있으면 아코디언도 숨긴 채 렌더링해,
+   조회가 성공하면 위젯 스크립트가 함께 드러내고 실패하면 지운다.
+   '평가' 제목과 '조회 중'만 남는 빈 아코디언을 만들지 않는다. */
+const withoutPending = visible.replace(/<section\b[^>]*data-radar-pending[^>]*>[\s\S]*?<\/section>/gi, '');
+const settledText = withoutPending.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').trim();
+const hasContent = settledText.length > 0 || /<(img|input|button|select|textarea|table|canvas|video|a)\b/i.test(withoutPending);
+const hasPending = /data-radar-pending/.test(visible);
 ---
-{hasContent && (
-  <details open data-widget-slot={slotKind} class="group not-prose my-8 border-y border-[#E2E5EA]">
+{(hasContent || hasPending) && (
+  <details open data-widget-slot={slotKind} style={hasContent ? undefined : 'display:none'} class="group not-prose my-8 border-y border-[#E2E5EA]">
     <summary class="flex min-h-[44px] cursor-pointer select-none list-none items-center justify-between gap-3 py-3 text-sm font-extrabold text-[#111827] [&::-webkit-details-marker]:hidden">
       <span>{title}</span>
       <span class="shrink-0 text-xs font-bold text-[#4B5563]">

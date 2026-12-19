@@ -408,3 +408,21 @@ console.log("test_data_features sony metrics regression ok");
   assert.equal(invalidHistory.priceHistory, undefined, "현재가 없는 가격 이력 제거");
   console.log("test_data_features price filler regression ok");
 }
+
+/* 회귀(STRANGER THAN HEAVEN 발행본): 리뷰가 없는 미출시작에
+   스팀 긍정률 0% 지표가 붙고 평가 위젯이 '조회 중'으로 남았다.
+   표본 없는 0%는 appId가 있어도 빈 값이라 저장 입구에서 버린다. */
+{
+  const unreleased = sanitizeDataFeatures({
+    appId: 4260840, steamAppId: 4260840, steamPositiveRate: 0,
+    metrics: [{ label: "출시일", value: "2027년 1월 15일" }, { label: "스팀 긍정률", value: "0%" }],
+  });
+  assert.equal(unreleased.steamPositiveRate, undefined, "표본 없는 긍정률 0% 제거");
+  assert.deepEqual(unreleased.metrics, [{ label: "출시일", value: "2027년 1월 15일" }], "긍정률 0% 지표 제거");
+  const sampled = sanitizeDataFeatures({
+    appId: 123, steamPositiveRate: 0,
+    steamReviewRadar: { overallPositive: 0, totalReviews: 500 },
+  });
+  assert.equal(sampled.steamPositiveRate, 0, "리뷰 표본 있는 0%는 실측으로 유지");
+  console.log("test_data_features zero positive rate regression ok");
+}

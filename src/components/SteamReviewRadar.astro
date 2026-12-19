@@ -2,23 +2,29 @@
 interface Radar { overallPositive?: number; recentPositive?: number; negativeUnder2h?: number; negativeOver50h?: number; totalReviews?: number; }
 interface Props { appId?: number; fallback?: Radar; }
 const { appId, fallback } = Astro.props;
-/* 리뷰 0건 fallback은 실측이 아니다. 0% 레이더를 데이터처럼 보여주지 않는다. */
-const show = Boolean(appId || (fallback?.totalReviews ?? 0) > 0);
+/* 리뷰 실측이 있을 때만 보여준다. 미출시작·리뷰 0건은 평가 데이터가
+   없으므로 위젯을 만들지 않는다. fallback이 없고 appId만 있으면
+   조회가 성공해 리뷰가 확인될 때까지 숨겨 두고, 실패하거나 리뷰가
+   없으면 통째로 지운다. '조회 중'이 영원히 남는 화면은 만들지 않는다. */
+const hasFallback = (fallback?.totalReviews ?? 0) > 0 && fallback?.overallPositive != null;
+const show = Boolean(hasFallback || appId);
+const hasRecent = fallback?.recentPositive != null;
+const hasDist = fallback?.negativeUnder2h != null || fallback?.negativeOver50h != null;
 ---
 {show && (
-  <section class="mt-4" aria-label="스팀 리뷰" data-steam-radar data-appid={appId ?? ''} data-fallback={JSON.stringify(fallback ?? {})}>
+  <section class="mt-4" aria-label="스팀 리뷰" data-steam-radar data-appid={appId ?? ''} data-fallback={JSON.stringify(fallback ?? {})} data-radar-pending={hasFallback ? undefined : ''} style={hasFallback ? undefined : 'display:none'}>
     <h2 class="text-base font-extrabold text-[#111827]">스팀 리뷰</h2>
     <p class="mt-2 hidden border border-[#FF5500] px-3 py-2 text-sm font-bold text-[#FF5500]" data-radar-alert></p>
     <div class="mt-3 space-y-3 text-sm">
       <div>
-        <p class="flex justify-between"><span class="font-bold text-[#374151]">전체 긍정률</span><strong class="tabular-nums text-[#111827]" data-radar-overall>{fallback?.overallPositive != null ? `${fallback.overallPositive}%` : '조회 중'}</strong></p>
+        <p class="flex justify-between"><span class="font-bold text-[#374151]">전체 긍정률</span><strong class="tabular-nums text-[#111827]" data-radar-overall>{fallback?.overallPositive != null ? `${fallback.overallPositive}%` : '-'}</strong></p>
         <div class="mt-1 h-4 bg-[#E5E5E0]"><div class="h-full bg-[#222222]" data-radar-overall-bar style={`width:${fallback?.overallPositive ?? 0}%`}></div></div>
       </div>
-      <div>
-        <p class="flex justify-between"><span class="font-bold text-[#374151]">최근 30일 긍정률</span><strong class="tabular-nums text-[#FF5500]" data-radar-recent>{fallback?.recentPositive != null ? `${fallback.recentPositive}%` : '조회 중'}</strong></p>
+      <div data-radar-recent-row style={hasRecent ? undefined : 'display:none'}>
+        <p class="flex justify-between"><span class="font-bold text-[#374151]">최근 30일 긍정률</span><strong class="tabular-nums text-[#FF5500]" data-radar-recent>{fallback?.recentPositive != null ? `${fallback.recentPositive}%` : '-'}</strong></p>
         <div class="mt-1 h-4 bg-[#E5E5E0]"><div class="h-full bg-[#FF5500]" data-radar-recent-bar style={`width:${fallback?.recentPositive ?? 0}%`}></div></div>
       </div>
-      <div>
+      <div data-radar-dist-row style={hasDist ? undefined : 'display:none'}>
         <p class="font-bold text-[#374151]">비추천 리뷰 플레이타임 분포</p>
         <div class="mt-1 flex h-4 w-full bg-[#E5E5E0]">
           <div class="h-full bg-[#FF5500]" data-radar-under style={`width:${fallback?.negativeUnder2h ?? 0}%`}></div>
@@ -35,26 +41,49 @@ const show = Boolean(appId || (fallback?.totalReviews ?? 0) > 0);
   <script>
     document.querySelectorAll<HTMLElement>('[data-steam-radar]').forEach(async (root) => {
       const appid = root.dataset.appid;
+      const pending = root.hasAttribute('data-radar-pending');
+      const reveal = () => {
+        root.removeAttribute('data-radar-pending');
+        root.style.display = '';
+        const details = root.closest('details');
+        if (details) details.style.display = '';
+      };
+      const discard = () => {
+        if (!pending) return;
+        const details = root.closest('details');
+        root.remove();
+        if (details) {
+          const clone = details.cloneNode(true) as HTMLElement;
+          clone.querySelector('summary')?.remove();
+          if (!clone.textContent?.trim()) details.remove();
+        }
+      };
       const render = (d:any) => {
-        if (!d || d.overallPositive == null) return;
+        if (!d || d.overallPositive == null || !(Number(d.totalReviews) > 0)) return false;
         const set = (sel:string, txt:string) => { const el = root.querySelector(sel); if (el) el.textContent = txt; };
         const bar = (sel:string, v:number) => { const el = root.querySelector<HTMLElement>(sel); if (el) el.style.width = `${Math.max(0,Math.min(100,v))}%`; };
+        const row = (sel:string, on:boolean) => { const el = root.querySelector<HTMLElement>(sel); if (el) el.style.display = on ? '' : 'none'; };
         set('[data-radar-overall]', `${d.overallPositive}%`); bar('[data-radar-overall-bar]', d.overallPositive);
+        row('[data-radar-recent-row]', d.recentPositive != null);
         if (d.recentPositive != null) { set('[data-radar-recent]', `${d.recentPositive}%`); bar('[data-radar-recent-bar]', d.recentPositive); }
+        row('[data-radar-dist-row]', d.negativeUnder2h != null || d.negativeOver50h != null);
         if (d.negativeUnder2h != null) { bar('[data-radar-under]', d.negativeUnder2h); set('[data-radar-under-label]', `${d.negativeUnder2h}%`); }
         if (d.negativeOver50h != null) { bar('[data-radar-over]', d.negativeOver50h); set('[data-radar-over-label]', `${d.negativeOver50h}%`); }
         const gap = d.recentPositive != null ? d.overallPositive - d.recentPositive : 0;
         const alert = root.querySelector<HTMLElement>('[data-radar-alert]');
         if (alert && gap >= 15) { alert.textContent = `⚠ 최근 패치/최적화 이슈 경보 (-${gap}%p)`; alert.classList.remove('hidden'); }
-        if (d.totalReviews) set('[data-radar-note]', `스팀 공개 리뷰 ${Number(d.totalReviews).toLocaleString('ko-KR')}건 기준 / 6시간 캐시`);
+        set('[data-radar-note]', `스팀 공개 리뷰 ${Number(d.totalReviews).toLocaleString('ko-KR')}건 기준 / 6시간 캐시`);
+        reveal();
+        return true;
       };
-      try { render(JSON.parse(root.dataset.fallback || '{}')); } catch {}
-      if (!appid) return;
+      let shown = false;
+      try { shown = render(JSON.parse(root.dataset.fallback || '{}')); } catch {}
+      if (!appid) { if (!shown) discard(); return; }
       try {
         const res = await fetch(`/api/steam-reviews?appid=${encodeURIComponent(appid)}`);
         const data = await res.json();
-        if (data?.ok) render(data);
-      } catch {}
+        if (!(data?.ok && render(data)) && !shown) discard();
+      } catch { if (!shown) discard(); }
     });
   </script>
 )}

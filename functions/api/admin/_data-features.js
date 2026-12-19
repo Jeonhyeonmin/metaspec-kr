@@ -119,6 +119,8 @@ function cleanMetrics(raw) {
     const label = cleanStr(m?.label, 40);
     const value = cleanStr(m?.value, 60);
     if (!label || !value || isGenericMetric({ label, value })) continue;
+    /* 긍정률 0% 지표는 리뷰 표본 없는 빈 값이다. 지표 바에 올리지 않는다. */
+    if (/(긍정률|평점|점수)$/.test(label) && /^0(\.0+)?\s*(%|점)?$/.test(value)) continue;
     rows.push({ label, value });
   }
   rows.sort((a, b) => Number(/^(가격|비율|인원|수량|용량|프레임)$/.test(a.label)) - Number(/^(가격|비율|인원|수량|용량|프레임)$/.test(b.label)));
@@ -253,7 +255,10 @@ export function sanitizeDataFeatures(raw) {
      채운 빈 값이다. 그대로 두면 0% 위젯이 데이터처럼 렌더링된다.
      스팀 앱이 확인되지 않은 글(GTA 6 등 콘솔 전용)에서는 버린다. */
   if (out.steamReviewRadar && !(out.steamReviewRadar.totalReviews > 0)) delete out.steamReviewRadar;
-  if (out.steamPositiveRate === 0 && !out.appId && !out.steamAppId && !out.steamReviewRadar) delete out.steamPositiveRate;
+  /* 긍정률 0%는 리뷰 표본이 확인될 때만 실측이다. 미출시작처럼
+     리뷰가 없는 게임의 0%는 빈 값이므로 appId가 있어도 버린다
+     (STRANGER THAN HEAVEN 지표 바에 "스팀 긍정률 0%" 노출). */
+  if (out.steamPositiveRate === 0 && !(out.steamReviewRadar?.totalReviews > 0)) delete out.steamPositiveRate;
   if (out.priceKrw === 0 && !out.appId && !out.steamAppId) delete out.priceKrw;
   /* 이미 지난 해의 "예정" 출시일은 낡은 AI 값이다. */
   const staleRelease = String(out.releaseDate || "").match(/(\d{4})년\s*예정/);
@@ -553,10 +558,10 @@ export function extractContextMetrics(text, limit = 4) {
 export function fieldMetrics(metadata) {
   const meta = sanitizeDataFeatures(metadata);
   const out = [];
-  if (meta.steamPositiveRate !== undefined) out.push({ label: "스팀 긍정률", value: meta.steamPositiveRate + "%" });
+  if (meta.steamPositiveRate > 0) out.push({ label: "스팀 긍정률", value: meta.steamPositiveRate + "%" });
   const radar = meta.steamReviewRadar;
   if (radar?.totalReviews > 0) out.push({ label: "스팀 리뷰 수", value: radar.totalReviews.toLocaleString("ko-KR") + "건" });
-  if (radar?.recentPositive !== undefined) out.push({ label: "최근 긍정률", value: radar.recentPositive + "%" });
+  if (radar?.totalReviews > 0 && radar?.recentPositive !== undefined) out.push({ label: "최근 긍정률", value: radar.recentPositive + "%" });
   if (radar?.overallPositive !== undefined && meta.steamPositiveRate === undefined) out.push({ label: "스팀 긍정률", value: radar.overallPositive + "%" });
   if (meta.priceKrw !== undefined && meta.priceKrw > 0) out.push({ label: "스팀 가격", value: meta.priceKrw.toLocaleString("ko-KR") + "원" });
   if (meta.criticScore !== undefined) out.push({ label: "리뷰 평점", value: meta.criticScore + "점" });
