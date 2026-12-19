@@ -50,7 +50,7 @@ function dateKey(parts) {
 function koreanDate(parts) {
   return parts.day ? `${parts.year}년 ${parts.month}월 ${parts.day}일` : `${parts.year}년 ${parts.month}월`;
 }
-const METRIC_UNITS = ["개 부문", "퍼센트", "%", "달러", "원", "명", "대", "장", "부", "부문", "개", "건", "종", "위", "점", "시간", "개월", "년", "일", "주", "GB", "TB", "fps"];
+const METRIC_UNITS = ["개 부문", "퍼센트", "%", "달러", "원", "명", "대", "장", "부", "부문", "개", "건", "종", "곳", "분", "편", "회", "위", "점", "시간", "개월", "년", "일", "주", "GB", "TB", "fps"];
 function parseMetricNumber(value) {
   let text = String(value || "").trim().replace(/,/g, "").replace(/\s+/g, " ");
   text = text.replace(/\s*(돌파|이상|이하|초과|미만)$/, "").trim();
@@ -58,7 +58,7 @@ function parseMetricNumber(value) {
   if (/^[$]/.test(text)) { currency = "달러"; text = text.slice(1).trim(); }
   if (/^[₩]/.test(text)) { currency = "원"; text = text.slice(1).trim(); }
   const compact = text.replace(/\s+/g, "");
-  const m = compact.match(/^((?:\d+(?:\.\d+)?(?:억|만|천)?)+)(개부문|퍼센트|%|달러|원|명|대|장|부|부문|개|건|종|위|점|시간|개월|년|일|주|GB|TB|fps)?$/i);
+  const m = compact.match(/^((?:\d+(?:\.\d+)?(?:억|만|천)?)+)(개부문|퍼센트|%|달러|원|명|대|장|부|부문|개|건|종|곳|분|편|회|위|점|시간|개월|년|일|주|GB|TB|fps)?$/i);
   if (!m) return null;
   let amount = 0;
   for (const segment of m[1].matchAll(/(\d+(?:\.\d+)?)(억|만|천)?/g)) {
@@ -272,7 +272,7 @@ export function isGenericMetric(metric) {
   if (/^\d{4}년?$/.test(value)) return true;
   /* "번지 경력 13년", "할인 기간 18일"처럼 대상이 있는 기간은
      판단 지표다. 대상 없는 기간 나열만 일반 지표로 본다. */
-  return /^\d+(일|개월|주|년)$/.test(value) && !/(경력|근무|개발 기간|할인 기간|행사 기간|지원 기간|플레이 시간)/.test(label);
+  return /^\d+(일|개월|주|년)$/.test(value) && !/(경력|근무|개발 기간|촬영 기간|제작 기간|할인 기간|행사 기간|지원 기간|플레이 시간)/.test(label);
 }
 
 /* 뒤 값이 앞 값을 덮되 metrics는 합쳐서 4개까지 채운다. */
@@ -355,7 +355,10 @@ export function extractContextMetrics(text, limit = 4) {
     let end = match.index + match[0].length;
     while (end < body.length && end - match.index < 100 && !/[.\n]/.test(body[end])) end++;
     const context = body.slice(start, end);
-    const label = /개봉/.test(context) ? "개봉일" : /출시|발매|론칭/.test(context) ? "출시일" : null;
+    const label = /개봉/.test(context) ? "개봉일"
+      : /출시|발매|론칭/.test(context) ? "출시일"
+      : /공개/.test(context) && /예정|공개한다|공개된다/.test(context) ? "공개 예정"
+      : null;
     if (!label) continue;
     candidates.push({ label, value: `${match[1]}년 ${Number(match[2])}월`, score: 2, order: candidates.length });
   }
@@ -365,22 +368,36 @@ export function extractContextMetrics(text, limit = 4) {
      미확인 값과 발표·공개 시점 행은 지표로 만들지 않는다. */
   {
     const lines = body.split("\n");
+    const splitCells = (line) => line.split("|").map((c) => c.trim())
+      .filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === ""));
     for (let i = 0; i + 1 < lines.length; i++) {
       if (!lines[i].trim().startsWith("|") || !/^\|?[\s:|-]+\|/.test(lines[i + 1].trim())) continue;
+      const headers = splitCells(lines[i]).map((c) => c.replace(/\*+/g, "").trim());
       for (let j = i + 2; j < lines.length && lines[j].trim().startsWith("|"); j++) {
-        const cells = lines[j].split("|").map((c) => c.trim()).filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === ""));
+        const cells = splitCells(lines[j]);
         if (cells.length < 2) continue;
-        const label = cells[0].replace(/\*+/g, "").trim().slice(0, 40);
-        const value = cells[1].replace(/\*+/g, "").trim().slice(0, 40);
-        if (!label || !/\d/.test(value) || value.length > 30) continue;
-        if (/^(확인되지 않았다|미공개|미정|알 수 없다|해당 없음|없다|-)$/.test(value)) continue;
-        if (/(발표|공개|보도)(일| 시점)?$/.test(label)) continue;
-        if (isGenericMetric({ label, value })) continue;
-        candidates.push({ label, value, score: 2, order: candidates.length });
+        const rowLabel = cells[0].replace(/\*+/g, "").trim().slice(0, 40);
+        if (!rowLabel || /(발표|공개|보도)(일| 시점)?$/.test(rowLabel)) continue;
+        /* 수치가 두 번째 열이 아니라 비고 열에 있는 표도 있다.
+           행의 모든 셀에서 수치를 찾고, 라벨은 행 항목에 열
+           제목을 붙여 어느 수치인지 알 수 있게 한다(id=27 재발). */
+        for (let col = 1; col < cells.length; col++) {
+          const cell = cells[col].replace(/\*+/g, "").trim();
+          if (!/\d/.test(cell)) continue;
+          if (/^(확인되지 않았다|미공개|미정|알 수 없다|해당 없음|없다|-)$/.test(cell)) continue;
+          const token = cell.length <= 30 ? cell
+            : cell.match(/\d[\d,.]*\s*(?:억|만|천)?\s*(?:개\s*부문|대|장|부|명|개|건|종|곳|%|달러|원|위|점|시간|분|편|회|개월|년)/)?.[0]?.trim();
+          if (!token) continue;
+          const header = (headers[col] || "").slice(0, 20);
+          const label = (col === 1 || !header || /^(수치|값|내용|비고|기준)$/.test(header)
+            ? rowLabel : `${rowLabel} ${header}`).slice(0, 40);
+          if (isGenericMetric({ label, value: token })) continue;
+          candidates.push({ label, value: token, score: 2, order: candidates.length });
+        }
       }
     }
   }
-  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|분|년))/g;
+  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|분|편|회|개월|주|년))/g;
   for (const match of body.matchAll(pattern)) {
     const raw = match[1].replace(/\s+/g, " ").trim();
     const tail = body.slice(match.index + match[0].length, match.index + match[0].length + 5);
@@ -392,7 +409,7 @@ export function extractContextMetrics(text, limit = 4) {
     let end = match.index + match[0].length;
     while (end < body.length && end - match.index < 140 && !/[.\n]/.test(body[end])) end++;
     const context = body.slice(start, end);
-    const unit = raw.match(/(개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|분|년)$/i)[1].replace(/\s+/g, "").replace("퍼센트", "%");
+    const unit = raw.match(/(개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|분|편|회|개월|주|년)$/i)[1].replace(/\s+/g, "").replace("퍼센트", "%");
     let label = null;
     let score = 1;
     /* "500만 장을 넘겼다"처럼 판매라는 단어가 없어도 장·부는
@@ -422,12 +439,19 @@ export function extractContextMetrics(text, limit = 4) {
     /* 가격 수준 같은 대상 없는 라벨은 만들지 않는다. 현지화 예시
        문구의 원화 문턱이 지표로 새어 들어가는 경로였다. */
     else if (unit === "건" && /리뷰/.test(context)) { label = "리뷰 수"; score = 3; }
-    else if ((unit === "곳" || unit === "개") && /교차 출처|출처|매체/.test(context)) { label = "교차 출처"; score = 2; }
+    else if ((unit === "곳" || unit === "개") && /교차 출처|출처|매체|보도|전했/.test(context)) { label = "교차 출처"; score = 2; }
+    else if (unit === "곳" && /상영|극장|영화관/.test(context)) { label = "상영관 수"; score = 2; }
+    else if (unit === "편" && /영화|작품|시리즈|후속작|속편/.test(context)) { label = "영화 편수"; score = 2; }
+    else if (unit === "회" && /다이렉트|발표|공개|행사|시사회/.test(context)) { label = "공개 행사 횟수"; score = 1; }
+    else if ((unit === "개월" || unit === "주") && /촬영|제작|개발/.test(context)) { label = /촬영/.test(context) ? "촬영 기간" : "제작 기간"; score = 2; }
+    else if (unit === "개" && /예고편|영상/.test(context)) { label = "공개 영상 수"; score = 1; }
+    else if (unit === "개" && /작품|영화|게임|시리즈/.test(context)) { label = "작품 수"; score = 1; }
     else if (unit === "위" && /순위|랭킹|차트|매출/.test(context)) { label = "차트 순위"; score = 2; }
     else if (unit === "점" && /평점|점수|메타스코어/.test(context)) { label = "리뷰 평점"; score = 2; }
     else if (unit === "시간" && /플레이|평균|소요/.test(context)) { label = "플레이 시간"; score = 2; }
     else if (unit === "분" && /예고편/.test(context)) { label = "예고편 길이"; score = 2; }
     else if (unit === "분" && /상영|러닝타임/.test(context)) { label = "상영 시간"; score = 2; }
+    else if (unit === "분" && /영상|다이렉트|공개|발표/.test(context)) { label = "공개 영상 길이"; score = 1; }
     else if (/^(GB|TB)$/i.test(unit) && /용량|설치|저장/.test(context)) { label = "설치 용량"; score = 2; }
     else if (/^fps$/i.test(unit)) { label = "평균 프레임"; score = 2; }
     /* 문맥이 확인되지 않은 맨 수치는 지표로 만들지 않는다. */

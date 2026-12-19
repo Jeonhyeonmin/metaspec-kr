@@ -296,3 +296,29 @@ console.log("test_data_features sony metrics regression ok");
   assert.ok(!codes.includes("poll_option_mismatch"), "no poll mismatch: " + codes.join(","));
   console.log("test_data_features id27 metrics regression ok");
 }
+
+/* 회귀(id=27 재발): 지표 수치가 표 비고 열에 있거나 곳·분·편
+   단위이면 추출이 놓쳐 지표 2개 차단이 남았다. 표의 모든 수치
+   셀과 곳·분·편 문맥까지 본문 수치로 채워야 한다. */
+{
+  const body = [
+    "## 핵심 사실", "",
+    "닌텐도는 2027년 4월 개봉하는 실사 영화 예고편을 공개한다고 발표했다. 해외 매체 4곳이 같은 일정을 전했고, 공개 영상은 2분 분량으로 알려졌다. 원작 시리즈는 영화 1편으로 처음 실사화된다.", "",
+    "## 데이터로 본 차이", "",
+    "| 항목 | 내용 | 비고 |", "| --- | --- | --- |",
+    "| 개봉 예정 | 실사 영화 | 2027년 4월 |",
+    "| 교차 출처 | 해외 보도 | 4곳 |",
+    "| 예고편 길이 | 공개 영상 | 2분 |", "",
+    "## 독자 판단", "", "예고편이 기대를 충족할 것으로 보는가?",
+  ].join("\n");
+  const derived = deriveDataFeatures({ draft: { body_markdown: body } });
+  assert.ok(derived.metrics.length >= 3, "metrics from note column filled: " + JSON.stringify(derived.metrics));
+  assert.ok(derived.metrics.every((m) => !/비고$/.test(m.label)), "no 비고 label: " + JSON.stringify(derived.metrics));
+  const codes = dataFeatureBlockers(derived, { body_markdown: body }).map((b) => b.code);
+  assert.ok(!codes.includes("data_metrics"), "no data_metrics: " + codes.join(","));
+  assert.ok(!codes.includes("metric_not_in_body"), "metrics supported: " + codes.join(","));
+  const reconciled = reconcileDataFeatures(
+    { metrics: [{ label: "개봉일", value: "2027년 4월" }, { label: "교차 출처", value: "4곳" }] }, body);
+  assert.ok(reconciled.metrics.length >= 3, "existing 2 metrics topped up: " + JSON.stringify(reconciled.metrics));
+  console.log("test_data_features id27 variant metrics regression ok");
+}

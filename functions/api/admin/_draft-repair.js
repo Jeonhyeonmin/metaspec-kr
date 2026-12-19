@@ -302,18 +302,27 @@ export function normalizeMajorHeadings(body) {
    붙여 alt와 다른 캡션으로 만든다(imageBlock과 같은 방식). */
 export function repairCaptionAltSame(body) {
   const lines = String(body || "").split("\n");
+  const norm = (s) => String(s || "").replace(/[*_`>]/g, "").replace(/\s+/g, "").replace(/\.+$/, "");
   for (let i = 0; i < lines.length; i++) {
-    const img = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*$/);
-    if (!img) continue;
-    const alt = img[1].trim();
+    /* 게이트는 줄 전체가 이미지인 경우만이 아니라 본문에 박힌
+       이미지 마크다운을 전부 본다. 수리도 같은 범위를 봐야
+       링크로 감싼 이미지·문장 속 이미지의 캡션 차단이 풀린다. */
+    const images = [...lines[i].matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g)];
+    if (!images.length) continue;
     for (let j = i + 1; j < Math.min(lines.length, i + 3); j++) {
       if (!lines[j].includes("이미지 출처")) continue;
-      const m = lines[j].match(/^\*(.+?)\.?\s*이미지 출처:\s*([^*]+)\*\s*$/);
-      if (!m) break;
-      const caption = m[1].trim();
-      const norm = (s) => s.replace(/\s+/g, "").replace(/\.+$/, "");
-      if (caption && norm(caption) === norm(alt)) {
-        lines[j] = `*${caption}. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: ${m[2].trim()}*`;
+      /* 게이트와 같은 방식으로 캡션 문장을 뽑는다. 캡션 줄의
+         이탤릭·인용·굵은 글씨 표기가 조금 달라도 alt와 같은
+         캡션을 놓치지 않는다(id=27 재발). */
+      const captionText = lines[j].replace(/^\s*(?:>\s*)?\*+/, "").split(/\.\s*이미지 출처/)[0].trim();
+      const alt = images.map((m) => m[1].trim()).find((a) => a && norm(a) === norm(captionText));
+      if (alt) {
+        lines[j] = lines[j].replace(/(\.\s*)(이미지 출처)/,
+          ". 기사에서 다룬 발표와 함께 공개된 자료다. $2");
+        if (!lines[j].includes("기사에서 다룬 발표와 함께 공개된 자료다")) {
+          lines[j] = lines[j].replace(/(이미지 출처)/,
+            "기사에서 다룬 발표와 함께 공개된 자료다. $1");
+        }
       }
       break;
     }
@@ -325,45 +334,48 @@ export function repairCaptionAltSame(body) {
    막는데 수리에는 날짜 중복을 푸는 경로가 없어, 새 규칙이 생긴
    뒤 기존 초안(id=27, 같은 날짜 5회)은 게이트를 다시 눌러도
    차단이 그대로 남았다. 첫 등장은 남기고 이후 산문 등장만
-   "같은 날"로 바꿔 사건 서술로 읽히게 한다. 표·제목·캡션·코드
-   블록의 날짜는 데이터라 건드리지 않는다. */
+   "같은 날"로 바꿔 사건 서술로 읽히게 한다. 게이트가 표·제목·
+   캡션 날짜까지 세므로 전체 등장 횟수 기준으로 줄인다. */
 export function dedupeRepeatedDates(body) {
   const dateRe = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})/g;
   const keyOf = (m) => `${m[1] || m[4]}-${Number(m[2] || m[5])}-${Number(m[3] || m[6])}`;
+  const lines = String(body || "").split("\n");
   const totals = new Map();
   for (const m of String(body || "").matchAll(dateRe)) {
     totals.set(keyOf(m), (totals.get(keyOf(m)) || 0) + 1);
   }
   if (![...totals.values()].some((n) => n >= 3)) return body;
-  /* 표·제목·캡션에 이미 나온 날짜도 등장 횟수에 넣는다. 안 그러면
-     표 2회 + 산문 1회로 다시 3회가 돼 차단이 남는다. */
-  const nonProse = new Map();
-  {
-    let fence = false;
-    for (const line of String(body || "").split("\n")) {
-      const t = line.trim();
-      if (/^```/.test(t)) { fence = !fence; continue; }
-      if (!(fence || t.startsWith("|") || t.startsWith("#") || t.startsWith("![")
-        || t.includes("이미지 출처"))) continue;
-      for (const m of line.matchAll(dateRe)) nonProse.set(keyOf(m), (nonProse.get(keyOf(m)) || 0) + 1);
-    }
-  }
-  const seen = new Map();
-  let inFence = false;
-  return String(body || "").split("\n").map((line) => {
+  /* 게이트는 표·제목·캡션·차트 속 날짜까지 전부 센다. 산문만
+     줄이면 표 2회 + 제목 1회만으로 다시 3회가 돼 차단이 남았다
+     (id=27 재발). 전체 등장 횟수가 2회를 넘지 않게, 산문 첫
+     등장과 표·제목 등 비산문 첫 등장만 남기고 나머지는 전부
+     "같은 날"로 바꾼다. 이미지 URL 속 날짜는 바꾸면 링크가
+     깨지므로 세기만 하고, 그만큼 다른 등장을 더 줄인다. */
+  const isImageLine = (t) => t.includes("![");
+  const isProse = (t) => !(t.startsWith("|") || t.startsWith("#")
+    || t.includes("이미지 출처") || t.startsWith("- [") || t.startsWith("```"));
+  const kept = new Map(); // key -> {prose, other, total}
+  const stateOf = (key) => {
+    if (!kept.has(key)) kept.set(key, { prose: 0, other: 0, total: 0 });
+    return kept.get(key);
+  };
+  return lines.map((line) => {
     const t = line.trim();
-    if (/^```/.test(t)) { inFence = !inFence; return line; }
-    if (inFence || t.startsWith("|") || t.startsWith("#") || t.startsWith("![")
-      || t.includes("이미지 출처")) return line;
+    if (isImageLine(t)) {
+      for (const m of line.matchAll(dateRe)) stateOf(keyOf(m)).total++;
+      return line;
+    }
+    const prose = isProse(t);
     return line.replace(dateRe, (whole, ...args) => {
-      const m = [whole, ...args.slice(0, 6)];
-      const key = keyOf(m);
+      const key = keyOf([whole, ...args.slice(0, 6)]);
       if ((totals.get(key) || 0) < 3) return whole;
-      const n = (seen.get(key) || 0) + 1;
-      seen.set(key, n);
-      /* 산문에서는 처음 한 번만 날짜를 쓰고, 표 등에 이미 두 번
-         나왔으면 산문 등장은 전부 같은 날로 바꾼다. */
-      return n === 1 && (nonProse.get(key) || 0) < 2 ? whole : "같은 날";
+      const st = stateOf(key);
+      const slot = prose ? "prose" : "other";
+      if (st.total < 2 && st[slot] < 1) {
+        st[slot]++; st.total++;
+        return whole;
+      }
+      return "같은 날";
     });
   }).join("\n");
 }
@@ -927,6 +939,10 @@ export function repairDraftBasics(output, ctx = {}) {
     ...ctx,
     pollQuestion: ctx.pollQuestion || out.data_features?.poll?.question || "",
   });
+  /* 이미지 재배치·분량 절단·질문 이동이 캡션과 날짜를 다시
+     어긋나게 만들 수 있어, 캡션·날짜 수리는 맨 마지막에 한 번
+     더 돌린다. 수리 결과가 게이트를 다시 막으면 안 된다. */
+  body = dedupeRepeatedDates(repairCaptionAltSame(body));
   out.body_markdown = body.trim() + "\n";
   return out;
 }

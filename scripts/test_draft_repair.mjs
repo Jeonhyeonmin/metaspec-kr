@@ -270,3 +270,34 @@ console.log("draft repair sale screenshot regression passed");
     "compound word 왜곡 is not an open question");
   console.log("draft repair id27 blockers regression passed");
 }
+
+/* 회귀(id=27 재발): 캡션 형식이 조금만 달라도(링크 이미지·제목
+   속성·인용 캡션) 수리가 건너뛰었고, 날짜는 표·제목·캡션까지
+   합치면 산문만 줄여도 3회가 남아 차단이 반복됐다. 게이트와
+   같은 범위로 캡션을 찾고, 날짜는 전체 등장 횟수로 줄인다. */
+{
+  const { dedupeRepeatedDates, repairCaptionAltSame } =
+    await import("../functions/api/admin/_draft-repair.js");
+  const alt = "영화 제작 현장과 관련된 초기 시각 자료의 한 장면";
+  for (const variant of [
+    `[![${alt}](https://cdn.example.com/a.jpg)](https://example.com)\n*${alt}. 이미지 출처: Eurogamer*`,
+    `  ![${alt}](https://cdn.example.com/a.jpg "제목")\n> *${alt}. 이미지 출처: Eurogamer*`,
+    `본문 문장 ![${alt}](https://cdn.example.com/a.jpg) 뒤 문장\n\n*${alt}. 이미지 출처: [Eurogamer](https://eurogamer.net/x)*`,
+  ]) {
+    assert.ok(repairCaptionAltSame(variant).includes("기사에서 다룬 발표와 함께 공개된 자료다"),
+      "caption variant repaired: " + variant);
+  }
+  const dateBody = [
+    "## 2026년 12월 18일 발표 내용", "",
+    "닌텐도는 2026년 12월 18일 예고편 공개 일정을 발표했다.",
+    "2026년 12월 18일 발표에 따르면 전용 다이렉트에서 공개된다.", "",
+    "| 항목 | 수치 |", "| --- | --- |",
+    "| 발표 | 2026년 12월 18일 |", "| 보도 | 2026-12-18 |",
+    "![장면](https://cdn.example.com/a.jpg)",
+    "*2026년 12월 18일 공개된 장면. 이미지 출처: Eurogamer*",
+  ].join("\n");
+  const fixed = dedupeRepeatedDates(dateBody);
+  const remaining = (fixed.match(/2026년 12월 18일|2026-12-18/g) || []).length;
+  assert.ok(remaining < 3, "date total incl table/heading/caption below threshold: " + remaining + "\n" + fixed);
+  console.log("draft repair id27 variant regression passed");
+}
