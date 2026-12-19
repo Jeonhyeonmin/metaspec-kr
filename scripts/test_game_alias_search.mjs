@@ -29,8 +29,8 @@ assert.ok(find('poe2').includes('path-of-exile-2'));
 // 검색 화면 연결
 for (const [file, tokens] of Object.entries({
   'src/utils/games.ts': ['aliases', 'normalizeSearch', 'gameSearchText', '그랜드 테프트 오토 6'],
-  'src/pages/search-index.json.ts': ['aliases', 'gameAliases', 'gameSearchText'],
-  'src/pages/search.astro': ['needleCompact', 'g.search', '연관 검색어', 'renderRelated'],
+  'src/pages/search-index.json.ts': ['aliases', 'gameAliases', 'gameSearchText', 'registerAliases', 'seedGames'],
+  'src/pages/search.astro': ['needleCompact', 'g.search', '연관 검색어', 'renderRelated', 'seenPost', 'gameAliases'],
   'src/layouts/BaseLayout.astro': ['compactQ', 'g.search', '연관 게임'],
   'src/components/portal/GameCard.astro': ['data-search', 'hub.nameKo'],
   'src/pages/games/index.astro': ['dataset.search', '한글·영어', '연관 게임', 'slice(0, 60)'],

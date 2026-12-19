@@ -125,7 +125,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       controls.hidden = false; emptyBox.hidden = true;
       status.textContent = '검색 중입니다.';
       history.replaceState(null, '', `?q=${encodeURIComponent(query)}`);
-      const needle = query.toLowerCase();
       const compact = (v) => String(v ?? '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
       const needleCompact = compact(query);
       try {
@@ -146,10 +145,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             if (!meta) continue;
             state.posts.push({ url: data.url, title: meta.title, category: meta.category, date: meta.date, excerpt: (data.excerpt ?? '').replace(/<[^>]+>/g, '') || meta.description });
           }
-        } catch {
-          state.posts = (index.posts ?? [])
-            .filter((p) => `${p.title} ${p.game ?? ''} ${(p.gameAliases ?? []).join(' ')} ${(p.tags ?? []).join(' ')}`.toLowerCase().includes(needle) || compact(`${p.game ?? ''} ${(p.gameAliases ?? []).join(' ')}`).includes(needleCompact))
-            .map((p) => ({ url: `/posts/${p.id}/`, title: p.title, category: p.category, date: p.date, excerpt: p.description }));
+        } catch {}
+        // 본문 검색(Pagefind)은 한국어 기사에 영문 게임명이 없으면 놓친다.
+        // 게임명·한영 별칭·제목·태그가 맞는 기사를 항상 합쳐 영문명으로도 관련 기사가 나오게 한다.
+        const seenPost = new Set(state.posts.map((p) => p.url));
+        for (const p of index.posts ?? []) {
+          const url = `/posts/${p.id}/`;
+          if (seenPost.has(url)) continue;
+          const haystack = compact(`${p.title} ${p.game ?? ''} ${(p.gameAliases ?? []).join(' ')} ${(p.tags ?? []).join(' ')}`);
+          if (haystack.includes(needleCompact)) {
+            state.posts.push({ url, title: p.title, category: p.category, date: p.date, excerpt: p.description });
+            seenPost.add(url);
+          }
         }
         try {
           const boardRes = await fetch(`/api/portal/posts?q=${encodeURIComponent(query)}`);
