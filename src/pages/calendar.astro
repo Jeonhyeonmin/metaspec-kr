@@ -104,8 +104,8 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       if (!isToday(item)) return '';
       const end = item.until ?? item.date;
       const label = item.date === todayStr && end === todayStr
-        ? `오늘 · ${item.type}`
-        : `진행 중 · ${item.type} · ${end.slice(5).replace('-', '/')}까지`;
+        ? '오늘'
+        : `진행 중 · ~${end.slice(5).replace('-', '/')}`;
       return `<span class="bg-accent px-1.5 py-0.5 text-[11px] font-extrabold leading-none text-white">${label}</span>`;
     };
     const typeChip = (type) => `<span class="shrink-0 px-1.5 py-0.5 text-[11px] font-extrabold ${TYPE_STYLE[type] ?? 'bg-dark text-white'}">${esc(type)}</span>`;
@@ -153,11 +153,10 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
         <div class="min-w-0 flex-1">
           <p class="flex items-center gap-1.5">
             ${typeChip(item.type)}
-            ${status || discount || period ? `<span class="text-[11px] font-extrabold tabular-nums text-faint">${status}${discount && calOpts.discount ? `${status ? ' · ' : ''}${discount}% 할인` : ''}${calOpts.koreanSupport && item.koreanSupport ? `${status || discount ? ' · ' : ''}한국어 지원` : ''}${period ? ` ${period}` : ''}</span>` : ''}
+            ${[status, discount && calOpts.discount ? `${discount}% 할인` : '', calOpts.koreanSupport && item.koreanSupport ? '한국어 지원' : '', period].filter(Boolean).length ? `<span class="text-[11px] font-extrabold tabular-nums text-faint">${[status, discount && calOpts.discount ? `${discount}% 할인` : '', calOpts.koreanSupport && item.koreanSupport ? '한국어 지원' : '', period].filter(Boolean).join(' · ')}</span>` : ''}
             ${todayTag(item)}${platformChips(item)}
           </p>
           <h3 class="mt-1 truncate text-[15px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-base"><a class="hover:text-accent" href="${href}"${ext}>${esc(main)}</a></h3>
-          ${isToday(item) && item.detail ? `<p class="mt-1 line-clamp-2 text-[13px] leading-snug text-body">${esc(item.detail)}</p>` : ''}
           ${links.length ? `<p class="mt-1.5 flex flex-wrap gap-x-3">${links.join('')}</p>` : ''}
         </div>
       </article>`;
@@ -231,18 +230,19 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
         query = ''; searchInput.value = '';
         render();
       }));
+      // 월을 처음 열면 오늘 이전에 끝난 일정은 숨긴다. 지난 일정은 날짜를 눌러야 보인다.
       const shown = query
         ? items
         : selectedDay
-          ? items.filter((item) => item.date === selectedDay)
-          : items.filter((item) => item.date.startsWith(monthPrefix));
+          ? items.filter((item) => item.date <= selectedDay && (item.until ?? item.date) >= selectedDay)
+          : items.filter((item) => item.date.startsWith(monthPrefix) && (item.until ?? item.date) >= todayStr);
       listTitle.textContent = query
         ? `검색 결과 ${shown.length}건`
         : selectedDay
           ? `${Number(selectedDay.slice(5, 7))}월 ${Number(selectedDay.slice(8, 10))}일 일정 ${shown.length}건`
           : `${year}년 ${month + 1}월 일정 ${shown.length}건`;
       empty.classList.toggle('hidden', shown.length > 0);
-      empty.textContent = query ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : selectedDay ? '이 날에 등록된 일정이 없습니다. 날짜를 다시 누르면 월 전체를 봅니다.' : '이 달에 등록된 일정이 없습니다.';
+      empty.textContent = query ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : selectedDay ? '이 날에 등록된 일정이 없습니다. 날짜를 다시 누르면 월 전체를 봅니다.' : '남은 일정이 없습니다. 지난 일정은 날짜를 누르면 볼 수 있습니다.';
       // 날짜별로 묶어 한눈에 훑을 수 있게 한다.
       const groups = new Map();
       for (const item of shown) {
@@ -252,7 +252,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       const weekdayLabel = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
       list.innerHTML = [...groups.entries()].map(([date, dayItems]) => {
         const d = new Date(date + 'T00:00:00');
-        const label = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}(${weekdayLabel[d.getDay()][0]})${date === todayStr ? ' · 오늘' : ''}`;
+        const label = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}(${weekdayLabel[d.getDay()][0]})`;
         return `<section class="mt-5 first:mt-2" aria-label="${label}">
           <h3 class="flex items-baseline gap-2 bg-canvas px-2.5 py-1.5 text-sm font-extrabold tabular-nums ${date === todayStr ? 'text-accent-text' : 'text-ink'}">${label}<span class="ml-auto text-xs font-bold text-faint">${dayItems.length}건</span></h3>
           <div>${dayItems.map(card).join('')}</div>

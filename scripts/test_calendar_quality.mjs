@@ -58,3 +58,11 @@ assert(crawler.includes('썸네일 없어 일정 제외'), '썸네일 없는 일
 // 진행 중 상태는 태그 하나로만
 assert(calendar.includes("const status = isToday(item) ? '' : dday(item)"), '진행 중 중복 표시 잔존');
 console.log('calendar thumbnail repair ok');
+
+// 월 첫 진입에서는 끝난 일정을 숨기고, 날짜를 눌러야 지난 일정이 보인다
+assert(calendar.includes('(item.until ?? item.date) >= todayStr'), '월 목록에서 지난 일정 제외 없음');
+assert(calendar.includes('item.date <= selectedDay && (item.until ?? item.date) >= selectedDay'), '날짜 클릭 시 지난 일정 표시 없음');
+// 진행 중·오늘 태그는 유형을 반복하지 않는다
+assert(!calendar.includes('진행 중 · ${item.type}'), '태그에 유형 중복');
+assert(!calendar.includes('오늘 · ${item.type}'), '오늘 태그에 유형 중복');
+console.log('calendar past-events ok');
