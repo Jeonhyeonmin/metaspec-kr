@@ -187,7 +187,9 @@ console.log("draft repair sale screenshot regression passed");
    heading_level 차단이 수리로 풀리지 않았고, 개방형 독자 질문에
    그렇다/아니다 투표가 붙어 poll_option_mismatch가 남았다.
    소제목은 ##로 올리고 질문은 예/아니오 형태로 바꿔야 한다.
-   바꿀 수 없는 질문(왜·언제)은 지어내지 않고 그대로 둔다. */
+   왜·언제·누가 같은 의문 부사가 든 질문도 의문사만 걷어내고
+   술어를 맞춰 변환한다. 그대로 두면 AI가 그 형태로 다시 쓸
+   때마다 차단이 반복된다. */
 {
   const { normalizeMajorHeadings, toYesNoQuestion, relocateDataBlocks } =
     await import("../functions/api/admin/_draft-repair.js");
@@ -215,7 +217,14 @@ console.log("draft repair sale screenshot regression passed");
   assert.equal(toYesNoQuestion("어떠한 변화를 가져올 것인가?"), "변화를 가져올 것으로 보는가?");
   assert.equal(toYesNoQuestion("팬들은 어떻게 반응할 것인가?"), "팬들은 반응할 것으로 보는가?");
   assert.equal(toYesNoQuestion("무엇을 기대할 수 있는가?"), "기대할 수 있는가?");
-  assert.equal(toYesNoQuestion("왜 지금 공개하는가?"), "왜 지금 공개하는가?", "unconvertible question kept");
+  assert.equal(toYesNoQuestion("왜 지금 예고편을 공개하는가?"), "지금 예고편을 공개할 것으로 보는가?");
+  assert.equal(toYesNoQuestion("언제 예고편이 공개될 것인가?"), "예고편이 공개될 것으로 보는가?");
+  assert.equal(toYesNoQuestion("누가 링크를 맡을 것인가?"), "링크를 맡을 것으로 보는가?");
+  assert.equal(toYesNoQuestion("얼마나 흥행할 것인가?"), "흥행할 것으로 보는가?");
+  assert.equal(toYesNoQuestion("무엇이 달라질 것인가?"), "달라질 것으로 보는가?");
+  assert.equal(toYesNoQuestion("주목할 점은 무엇인가?"), "주목할 점은 있다고 보는가?");
+  assert.equal(toYesNoQuestion("예고편은 어떤 반응을 얻을 수 있을까?"), "예고편은 반응을 얻을 수 있다고 보는가?");
+  assert.equal(toYesNoQuestion("팬들은 어떤 반응을 보일까?"), "팬들은 반응을 보일 것으로 보는가?");
   assert.equal(toYesNoQuestion("지금 사도 되는가?"), "지금 사도 되는가?", "yes/no question untouched");
   /* 부제 붙은 데이터 섹션도 표 재배치 대상이다. */
   const misplaced = [

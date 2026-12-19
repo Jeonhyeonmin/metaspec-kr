@@ -6,7 +6,7 @@
    이제 재료 단계의 결정적 수집(스팀·원문 수치)과 AI의 문맥 선택
    (data_features)을 articles.metadata_json에 모아 발행 때 그대로
    frontmatter로 내보낸다. 확인되지 않은 값은 만들지 않는다. */
-import { cleanReaderQuestion, numericChartRows, priceTableRows, readerQuestionOf, toYesNoQuestion } from "./_draft-repair.js";
+import { cleanReaderQuestion, numericChartRows, OPEN_QUESTION_RE, priceTableRows, readerQuestionOf, toYesNoQuestion } from "./_draft-repair.js";
 
 const STR_FIELDS = ["game", "engine", "developer", "publisher", "koreanSupport", "drm", "steamDeck", "gamepad", "subscription", "releaseDate", "specScore", "steamDeckStatus", "steamDeckNote", "refundWindowStatus", "maintenanceEnd", "leaker_name", "rumorSource", "claim_summary"];
 const NUM_FIELDS = { appId: [1, 1e9], steamAppId: [1, 1e9], priceKrw: [0, 1e8], avgPlaytimeHours: [0, 1e5], criticScore: [0, 100], steamPositiveRate: [0, 100], credibility_score: [0, 100], rumor_score: [0, 100] };
@@ -220,8 +220,16 @@ export function sanitizeDataFeatures(raw) {
     if (reactions.length === 3) out.reactions = reactions;
   }
   if (src.poll && typeof src.poll === "object") {
-    const question = cleanStr(src.poll.question, 160);
+    const rawQuestion = cleanStr(src.poll.question, 160);
     const options = Array.isArray(src.poll.options) ? src.poll.options.map((o) => cleanStr(o, 60)).filter(Boolean) : [];
+    /* 그렇다/아니다 투표에 개방형 질문이 붙은 값은 저장 입구에서
+       예/아니오 형태로 맞춘다. AI 출력·옛 저장값이 어떤 경로로
+       들어와도 poll_option_mismatch가 게이트까지 살아남지 않는다
+       (id=27). 본문 질문도 같은 변환을 거치므로 서로 어긋나지 않는다. */
+    const question = rawQuestion && options.length === 2
+      && options.every((o) => /^(그렇다|아니다|예|아니오|맞다)$/.test(o.trim()))
+      ? (toYesNoQuestion(rawQuestion) || rawQuestion)
+      : rawQuestion;
     if (question && options.length === 2) out.poll = { question, options };
   }
   /* 리뷰 0건 레이더와 근거 없는 긍정률 0%는 실측이 아니라 AI가
@@ -579,7 +587,7 @@ export function dataFeatureBlockers(metadata, article = null) {
   /* 개방형 질문(어떠한 변화를 가져올 것인가?)에 그렇다/아니다
      선택지를 붙이면 투표가 성립하지 않는다. 질문을 예/아니오로
      답할 수 있는 형태로 다시 쓰게 한다. */
-  if (meta.poll?.question && /(어떠한|어떤|무엇|어떻게|왜|언제|어디|누가|얼마나)/.test(meta.poll.question)
+  if (meta.poll?.question && OPEN_QUESTION_RE.test(meta.poll.question)
     && (meta.poll.options || []).every((o) => /^(그렇다|아니다|예|아니오|맞다|아니다)$/.test(String(o).trim()))) {
     blockers.push({ code: "poll_option_mismatch", severity: "revise", message: "투표 질문은 개방형인데 선택지가 그렇다/아니다입니다. 질문을 예/아니오로 답할 수 있게 다시 쓰거나 선택지를 질문에 맞게 바꾸세요." });
   }

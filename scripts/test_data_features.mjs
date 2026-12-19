@@ -263,5 +263,15 @@ console.log("test_data_features sony metrics regression ok");
     "## 핵심 사실\n\n발표 내용을 확인했다. ".repeat(10));
   assert.equal(stalePoll.poll?.question, "반응을 얻을 것으로 보는가?",
     "stale open poll converted: " + JSON.stringify(stalePoll.poll));
+  /* 왜·언제 형태도 저장 입구(sanitize)에서 변환돼 게이트까지
+     개방형 질문이 살아남지 않는다. */
+  const whyPoll = sanitizeDataFeatures({
+    poll: { question: "왜 지금 예고편을 공개하는가?", options: ["그렇다", "아니다"] },
+    reactions: ["유용함", "관망 중", "아쉽다"],
+  });
+  assert.equal(whyPoll.poll?.question, "지금 예고편을 공개할 것으로 보는가?",
+    "why poll converted at sanitize: " + JSON.stringify(whyPoll.poll));
+  const whyCodes = dataFeatureBlockers(whyPoll, { body_markdown: openBody }).map((b) => b.code);
+  assert.ok(!whyCodes.includes("poll_option_mismatch"), "no poll_option_mismatch for why poll: " + whyCodes.join(","));
   console.log("test_data_features poll question regression ok");
 }

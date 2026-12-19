@@ -137,7 +137,12 @@ const epicDataCodes = new Set(dataFeatureBlockers({
   poll: { question: "생성형 AI가 향후 대작 게임 제작에 실제로 어떠한 실질적 변화를 가져올 것인가?", options: ["그렇다", "아니다"] },
   reactions: ["유용함", "관망 중", "아쉽다"],
 }, { body_markdown: epicOldBody }).map((b) => b.code));
-assert.ok(epicDataCodes.has("poll_option_mismatch"), "open question with yes/no options blocked: " + [...epicDataCodes].join(","));
+/* 개방형 투표 질문은 저장 입구에서 예/아니오로 변환되므로
+   poll_option_mismatch는 남지 않는다. 본문 질문을 아직 고치지
+   않은 상태에서는 본문과 투표가 어긋나 poll_question_mismatch로
+   막히고, 결정적 수리가 본문도 같은 변환을 거쳐 둘을 맞춘다. */
+assert.ok(!epicDataCodes.has("poll_option_mismatch"), "open poll converted at sanitize: " + [...epicDataCodes].join(","));
+assert.ok(epicDataCodes.has("poll_question_mismatch"), "unrepaired body question mismatches converted poll: " + [...epicDataCodes].join(","));
 assert.ok(epicDataCodes.has("data_metrics"), "generic metrics dropped at sanitize: " + [...epicDataCodes].join(","));
 /* 스팀 빈 값은 저장 입구에서 버려진다 */
 const zeroSteam = sanitizeDataFeatures({ steamPositiveRate: 0, steamReviewRadar: { overallPositive: 0, recentPositive: 0, totalReviews: 0 }, releaseDate: "2025년 예정" });
