@@ -3,28 +3,28 @@ import events from '../data/events.json';
 const sorted = [...events].sort((a, b) => a.at.localeCompare(b.at));
 const mmdd = (iso: string) => iso.slice(5, 10).replace('-', '.');
 ---
-<section class="countdown-widget border-t border-[#E2E5EA] pt-5" aria-label="다가오는 일정" data-events={JSON.stringify(sorted)}>
-  <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">다가오는 일정</h2>
-  <a data-cd-link href={sorted[0]?.link ?? '/'} class="mt-2 block text-sm font-extrabold leading-snug text-[#111827] hover:text-[#FF5500]" data-cd-name>{sorted[0]?.name}</a>
-  <p class="mt-0.5 text-xs text-[#6B7280]" data-cd-desc>{sorted[0]?.desc}</p>
+<section class="countdown-widget border-t border-line pt-5" aria-label="다가오는 일정" data-events={JSON.stringify(sorted)}>
+  <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">다가오는 일정</h2>
+  <a data-cd-link href={sorted[0]?.link ?? '/'} class="mt-2 block text-sm font-extrabold leading-snug text-ink hover:text-accent" data-cd-name>{sorted[0]?.name}</a>
+  <p class="mt-0.5 text-xs text-faint" data-cd-desc>{sorted[0]?.desc}</p>
   <div class="mt-3 grid grid-cols-4 text-center">
     {['일', '시간', '분', '초'].map((u, i) => (
       <div class="py-1">
-        <p class="text-lg font-extrabold tabular-nums text-[#111827]" data-cd-unit={i}>--</p>
-        <p class="text-[11px] text-[#6B7280]">{u}</p>
+        <p class="text-lg font-extrabold tabular-nums text-ink" data-cd-unit={i}>--</p>
+        <p class="text-[11px] text-faint">{u}</p>
       </div>
     ))}
   </div>
-  <p class="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-xs tabular-nums text-[#6B7280]">
+  <p class="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-xs tabular-nums text-faint">
     <span data-cd-target></span>
-    <span class="shrink-0 font-bold text-[#374151]" data-cd-type></span>
+    <span class="shrink-0 font-bold text-body" data-cd-type></span>
   </p>
   <ul class="mt-3 space-y-2 border-t border-[#ECECE8] pt-3">
     {sorted.slice(0, 4).map((e) => (
       <li class="flex items-baseline gap-2 text-sm" data-cd-item={e.at}>
-        <span class="shrink-0 text-[11px] font-bold text-[#6B7280]">{e.type}</span>
-        <a href={e.link} class="min-w-0 flex-1 line-clamp-1 break-keep font-semibold text-[#111827] hover:text-[#FF5500]">{e.name}</a>
-        <span class="w-12 shrink-0 text-right text-xs tabular-nums text-[#6B7280]">{mmdd(e.at)}</span>
+        <span class="shrink-0 text-[11px] font-bold text-faint">{e.type}</span>
+        <a href={e.link} class="min-w-0 flex-1 line-clamp-1 break-keep font-semibold text-ink hover:text-accent">{e.name}</a>
+        <span class="w-12 shrink-0 text-right text-xs tabular-nums text-faint">{mmdd(e.at)}</span>
       </li>
     ))}
   </ul>

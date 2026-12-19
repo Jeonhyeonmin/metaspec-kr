@@ -1,0 +1,43 @@
+---
+interface HubItem { slug: string; name: string; latestTitle: string; latestUrl: string; count: number }
+interface Props { hubs: HubItem[] }
+const { hubs } = Astro.props;
+---
+{/* 관심 게임은 로그인 없이 이 기기에만 저장한다. 등록한 게임이 없으면 섹션이 보이지 않는다. */}
+<section class="hidden border-t border-line pt-8" aria-label="관심 게임" data-interest-games>
+  <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">관심 게임</h2>
+  <p class="mt-1 text-xs text-faint">이 기기에 저장한 게임입니다. 게임 허브에서 등록하고 해제할 수 있습니다.</p>
+  <ul class="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3" data-interest-list></ul>
+</section>
+<script define:vars={{ hubs }}>
+  (() => {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem('ms-interest-games') ?? '[]'); } catch { saved = []; }
+    if (!Array.isArray(saved) || !saved.length) return;
+    const mine = hubs.filter((h) => saved.includes(h.slug));
+    if (!mine.length) return;
+    const root = document.querySelector('[data-interest-games]');
+    const list = root?.querySelector('[data-interest-list]');
+    if (!root || !list) return;
+    for (const h of mine) {
+      const li = document.createElement('li');
+      li.className = 'border-b border-line py-4';
+      const title = document.createElement('h3');
+      title.className = 'text-[15px] font-extrabold leading-snug text-ink';
+      const a = document.createElement('a');
+      a.href = `/games/${h.slug}/`; a.className = 'hover:text-accent'; a.textContent = h.name;
+      title.appendChild(a);
+      const meta = document.createElement('p');
+      meta.className = 'mt-1 text-[13px] tabular-nums text-faint';
+      meta.textContent = `관련 기사 ${h.count}편`;
+      const latest = document.createElement('p');
+      latest.className = 'mt-1.5 line-clamp-1 text-sm text-body';
+      const la = document.createElement('a');
+      la.href = h.latestUrl; la.className = 'hover:text-accent'; la.textContent = h.latestTitle;
+      latest.appendChild(la);
+      li.append(title, meta, latest);
+      list.appendChild(li);
+    }
+    root.classList.remove('hidden');
+  })();
+</script>

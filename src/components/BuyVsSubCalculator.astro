@@ -10,30 +10,30 @@ const won = (n: number) => `${Math.round(n).toLocaleString('ko-KR')}원`;
 {ready && data && buyPrice && avgPlaytimeHours && (
 <section class="mt-4 pt-1" aria-label="구매와 구독제 손익분기점 계산기"
   data-buy-vs-sub data-monthly={data.monthlyPriceKrw} data-buy={buyPrice} data-playtime={avgPlaytimeHours}>
-  <div class="border-t-2 border-[#111827] pt-3">
-    <h2 class="text-base font-extrabold text-[#111827]">구매 vs 구독제 손익분기점</h2>
-    <p class="mt-1 text-[13px] leading-snug text-[#6B7280]">{data.services.join(', ')} 월 {won(data.monthlyPriceKrw)} 기준입니다. 평균 플레이타임 {avgPlaytimeHours}시간을 완주 목표로 계산합니다.</p>
+  <div class="border-t-2 border-ink pt-3">
+    <h2 class="text-base font-extrabold text-ink">구매 vs 구독제 손익분기점</h2>
+    <p class="mt-1 text-[13px] leading-snug text-faint">{data.services.join(', ')} 월 {won(data.monthlyPriceKrw)} 기준입니다. 평균 플레이타임 {avgPlaytimeHours}시간을 완주 목표로 계산합니다.</p>
   </div>
   <div class="mt-3 grid gap-3 sm:grid-cols-2">
-    <label class="block text-sm font-bold text-[#111827]">
-      주당 플레이 시간 <span class="tabular-nums text-[#FF5500]" data-bvs-hours>10시간</span>
-      <input type="range" min="2" max="40" step="1" value="10" data-bvs-range class="mt-2 w-full accent-[#FF5500]" aria-label="주당 플레이 시간" />
-      <span class="mt-1 flex justify-between text-xs tabular-nums text-[#6B7280]"><span>2시간</span><span>40시간</span></span>
+    <label class="block text-sm font-bold text-ink">
+      주당 플레이 시간 <span class="tabular-nums text-accent" data-bvs-hours>10시간</span>
+      <input type="range" min="2" max="40" step="1" value="10" data-bvs-range class="mt-2 w-full accent-accent" aria-label="주당 플레이 시간" />
+      <span class="mt-1 flex justify-between text-xs tabular-nums text-faint"><span>2시간</span><span>40시간</span></span>
     </label>
     <div>
-      <p class="text-sm font-bold text-[#111827]">플레이 방식</p>
+      <p class="text-sm font-bold text-ink">플레이 방식</p>
       <div class="mt-2 flex" role="group" aria-label="플레이 방식">
-        <button type="button" data-bvs-mode="1" class="border border-[#111827] bg-[#111827] px-3 py-2 text-sm font-bold text-white">스토리 1회차</button>
-        <button type="button" data-bvs-mode="2" class="border border-l-0 border-[#E2E5EA] bg-white px-3 py-2 text-sm font-bold text-[#374151]">다회차 및 파밍</button>
+        <button type="button" data-bvs-mode="1" class="border border-ink bg-ink px-3 py-2 text-sm font-bold text-white">스토리 1회차</button>
+        <button type="button" data-bvs-mode="2" class="border border-l-0 border-line bg-white px-3 py-2 text-sm font-bold text-body">다회차 및 파밍</button>
       </div>
-      <p class="mt-1 text-xs text-[#6B7280]">다회차는 평균 플레이타임의 2배를 목표로 봅니다.</p>
+      <p class="mt-1 text-xs text-faint">다회차는 평균 플레이타임의 2배를 목표로 봅니다.</p>
     </div>
   </div>
   <div class="mt-3 grid grid-cols-2 gap-2 text-center">
-    <div class="border border-[#E2E5EA] p-3"><p class="text-xs font-bold text-[#6B7280]">구독 완주 비용</p><p class="mt-1 text-lg font-extrabold tabular-nums text-[#111827]" data-bvs-sub-cost>-</p><p class="text-xs tabular-nums text-[#6B7280]" data-bvs-period>-</p></div>
-    <div class="border border-[#E2E5EA] p-3"><p class="text-xs font-bold text-[#6B7280]">구매 비용</p><p class="mt-1 text-lg font-extrabold tabular-nums text-[#111827]">{won(buyPrice)}</p><p class="text-xs text-[#6B7280]">영구 소장</p></div>
+    <div class="border border-line p-3"><p class="text-xs font-bold text-faint">구독 완주 비용</p><p class="mt-1 text-lg font-extrabold tabular-nums text-ink" data-bvs-sub-cost>-</p><p class="text-xs tabular-nums text-faint" data-bvs-period>-</p></div>
+    <div class="border border-line p-3"><p class="text-xs font-bold text-faint">구매 비용</p><p class="mt-1 text-lg font-extrabold tabular-nums text-ink">{won(buyPrice)}</p><p class="text-xs text-faint">영구 소장</p></div>
   </div>
-  <p class="mt-3 inline-block bg-[#FF5500] px-2.5 py-1.5 text-sm font-extrabold tabular-nums text-white" data-bvs-verdict>계산 중</p>
+  <p class="mt-3 inline-block bg-accent px-2.5 py-1.5 text-sm font-extrabold tabular-nums text-white" data-bvs-verdict>계산 중</p>
   <script>
     document.querySelectorAll('[data-buy-vs-sub]').forEach((root) => {
       const monthly = Number(root.dataset.monthly); const buy = Number(root.dataset.buy); const playtime = Number(root.dataset.playtime);
@@ -58,8 +58,8 @@ const won = (n: number) => `${Math.round(n).toLocaleString('ko-KR')}원`;
         multiplier = Number(btn.dataset.bvsMode);
         root.querySelectorAll('[data-bvs-mode]').forEach((b) => {
           const active = b === btn;
-          b.classList.toggle('bg-[#111827]', active); b.classList.toggle('text-white', active);
-          b.classList.toggle('bg-white', !active); b.classList.toggle('text-[#374151]', !active);
+          b.classList.toggle('bg-ink', active); b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-white', !active); b.classList.toggle('text-body', !active);
         });
         calc();
       }));

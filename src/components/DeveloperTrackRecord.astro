@@ -4,20 +4,20 @@ const { track } = Astro.props as { track: DeveloperTrack | null };
 ---
 {track && track.otherTitles > 0 && (
 <section class="mt-4 pt-1" aria-label="개발사와 퍼블리셔 과거작 타율">
-  <div class="border-t-2 border-[#111827] pt-3">
-    <h2 class="text-base font-extrabold text-[#111827]">과거작 타율과 예구 참고</h2>
-    <p class="mt-1 text-[13px] leading-snug text-[#6B7280]">{track.label}의 다른 타이틀 분석 기록 기준입니다. 표본이 적으면 수치보다 링크된 과거 분석을 먼저 확인하세요.</p>
+  <div class="border-t-2 border-ink pt-3">
+    <h2 class="text-base font-extrabold text-ink">과거작 타율과 예구 참고</h2>
+    <p class="mt-1 text-[13px] leading-snug text-faint">{track.label}의 다른 타이틀 분석 기록 기준입니다. 표본이 적으면 수치보다 링크된 과거 분석을 먼저 확인하세요.</p>
   </div>
   <dl class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-    <div class="border border-[#E2E5EA] p-3"><dt class="text-xs font-bold text-[#6B7280]">등록 타이틀</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-[#111827]">{track.otherTitles}개</dd></div>
-    <div class="border border-[#E2E5EA] p-3"><dt class="text-xs font-bold text-[#6B7280]">평균 스팀 긍정률</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-[#111827]">{track.avgPositiveRate === null ? '정보 없음' : `${track.avgPositiveRate}%`}</dd></div>
-    <div class="border border-[#E2E5EA] p-3"><dt class="text-xs font-bold text-[#6B7280]">최적화 이슈 언급</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-[#111827]">{track.issueRate === null ? '정보 없음' : `${track.issueRate}%`}</dd></div>
-    <div class="border border-[#E2E5EA] p-3"><dt class="text-xs font-bold text-[#6B7280]">과거 분석 기사</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-[#111827]">{track.articles.length}건</dd></div>
+    <div class="border border-line p-3"><dt class="text-xs font-bold text-faint">등록 타이틀</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-ink">{track.otherTitles}개</dd></div>
+    <div class="border border-line p-3"><dt class="text-xs font-bold text-faint">평균 스팀 긍정률</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-ink">{track.avgPositiveRate === null ? '정보 없음' : `${track.avgPositiveRate}%`}</dd></div>
+    <div class="border border-line p-3"><dt class="text-xs font-bold text-faint">최적화 이슈 언급</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-ink">{track.issueRate === null ? '정보 없음' : `${track.issueRate}%`}</dd></div>
+    <div class="border border-line p-3"><dt class="text-xs font-bold text-faint">과거 분석 기사</dt><dd class="mt-1 text-lg font-extrabold tabular-nums text-ink">{track.articles.length}건</dd></div>
   </dl>
-  {track.issueSample > 0 && <p class="mt-2 text-[13px] text-[#6B7280]">최적화 이슈 비율은 PC 이식 평가나 패치 기록이 기록된 {track.issueSample}개 타이틀 중 스터터, 안정성 문제가 언급된 비율입니다.</p>}
+  {track.issueSample > 0 && <p class="mt-2 text-[13px] text-faint">최적화 이슈 비율은 PC 이식 평가나 패치 기록이 기록된 {track.issueSample}개 타이틀 중 스터터, 안정성 문제가 언급된 비율입니다.</p>}
   <ul class="mt-3 space-y-1.5">
     {track.articles.slice(0, 4).map((a) => (
-      <li class="text-sm"><span class="mr-2 border border-[#E2E5EA] px-1.5 py-0.5 text-xs font-bold text-[#374151]">{a.category}</span><a class="font-bold text-[#111827] hover:text-[#FF5500]" href={a.url}>{a.title}</a></li>
+      <li class="text-sm"><span class="mr-2 border border-line px-1.5 py-0.5 text-xs font-bold text-body">{a.category}</span><a class="font-bold text-ink hover:text-accent" href={a.url}>{a.title}</a></li>
     ))}
   </ul>
 </section>)}

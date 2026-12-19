@@ -10,12 +10,12 @@ const items = data ? [
 ---
 {data && (
   <section class="mt-4 pt-1" aria-label="PC 이식 평가">
-    <h2 class="text-base font-extrabold text-[#111827]">PC 이식 평가</h2>
-    <dl class="mt-3 grid grid-cols-2 gap-px border border-[#E2E5EA] bg-[#E2E5EA] md:grid-cols-4">
+    <h2 class="text-base font-extrabold text-ink">PC 이식 평가</h2>
+    <dl class="mt-3 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
       {items.map((i) => (
         <div class="bg-white px-3 py-3">
-          <dt class="text-xs font-bold text-[#6B7280]">{i.label}</dt>
-          <dd class="mt-1 text-sm font-extrabold leading-snug text-[#111827]">{i.value}</dd>
+          <dt class="text-xs font-bold text-faint">{i.label}</dt>
+          <dd class="mt-1 text-sm font-extrabold leading-snug text-ink">{i.value}</dd>
         </div>
       ))}
     </dl>

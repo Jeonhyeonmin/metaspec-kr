@@ -10,9 +10,12 @@ import HotDeals from '../components/HotDeals.astro';
 import QuickGameMatcher from '../components/QuickGameMatcher.astro';
 import AdSlot from '../components/AdSlot.astro';
 import steamLive from '../data/steam-live.json';
+import { positiveRateOf } from '../utils/steamRating';
 import ServerPulseWidget from '../components/ServerPulseWidget.astro';
 import SteamTrendWidget from '../components/SteamTrendWidget.astro';
 import CommunityClashWidget from '../components/CommunityClashWidget.astro';
+import PopularArticles from '../components/PopularArticles.astro';
+import InterestGames from '../components/InterestGames.astro';
 import RecentReadsStrip from '../components/RecentReadsStrip.astro';
 
 const posts = await getPublishedPosts(); // 최신순 보장
@@ -44,7 +47,7 @@ const ranking = posts
 
 const metricOf = (post: CollectionEntry<'posts'>) => post.data.specScore?.match(/(\d+(?:\.\d+)?)%/)?.[1] ? `${post.data.specScore.match(/(\d+(?:\.\d+)?)%/)![1]}%` : (post.data.credibility_score ?? post.data.rumor_score) != null ? `${post.data.credibility_score ?? post.data.rumor_score}/100` : post.data.category;
 // 순위표는 한 가지 지표로만 만든다. 긍정률(%)과 신빙성(/100)을 섞어 정렬하면 오도한다.
-const positiveRate = (post: CollectionEntry<'posts'>) => { const m = post.data.specScore?.match(/긍정률\s*(\d+(?:\.\d+)?)%/); return m ? Number(m[1]) : null; };
+const positiveRate = (post: CollectionEntry<'posts'>) => positiveRateOf(post.data);
 const top5 = posts.slice(3).filter((post) => positiveRate(post) != null)
   .sort((a, b) => positiveRate(b)! - positiveRate(a)! || b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 5);
 const top5Ids = new Set(top5.map(p=>p.id));
@@ -81,7 +84,7 @@ const websiteJsonLd = {
   description: brandDescription,
   inLanguage: 'ko-KR', publisher: { '@id': 'https://metaspecdaily.com/#organization' },
   potentialAction: { '@type': 'SearchAction',
-    target: { '@type': 'EntryPoint', urlTemplate: 'https://metaspecdaily.com/?q={search_term_string}' },
+    target: { '@type': 'EntryPoint', urlTemplate: 'https://metaspecdaily.com/search/?q={search_term_string}' },
     'query-input': 'required name=search_term_string' },
 };
 const webpageJsonLd = {
@@ -95,8 +98,8 @@ const webpageJsonLd = {
   about: { '@id': 'https://metaspecdaily.com/#organization' },
   publisher: { '@id': 'https://metaspecdaily.com/#organization' },
 };
-const kicker = 'text-[11px] font-extrabold tracking-[0.02em] text-[#FF5500]';
-const headline = 'font-extrabold leading-[1.2] tracking-[-0.03em] break-keep text-[#111827]';
+const kicker = 'text-[11px] font-extrabold tracking-[0.02em] text-accent';
+const headline = 'font-extrabold leading-[1.2] tracking-[-0.03em] break-keep text-ink';
 const matcherItems = posts.filter((post) => post.data.category !== '게임 소식').slice(0, 12).map((post) => ({ title: post.data.title, url: `/posts/${post.id}/`, category: post.data.category, gameTitle: post.data.gameTitle, tags: post.data.tags, matchTags: post.data.matchTags, priceKrw: post.data.priceKrw, metric: metricOf(post) }));
 ---
 
@@ -107,16 +110,16 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
   masthead
   preloadImage={cover ? thumb(cover) ?? undefined : undefined}
 >
-  <h1 class="sr-only"><strong class="font-extrabold text-[#111827]">메타스펙(METASPEC)</strong>은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 게임 웹진입니다.</h1>
+  <h1 class="sr-only"><strong class="font-extrabold text-ink">메타스펙(METASPEC)</strong>은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 게임 웹진입니다.</h1>
   <div id="cover-zone">
   {cover && (
-    <section class="mb-6 mt-3 grid grid-cols-1 gap-0 overflow-hidden rounded-[4px] bg-[#16191E] text-white md:grid-cols-12 md:gap-5 md:p-6" aria-label="주요 기사">
+    <section class="mb-6 mt-3 grid grid-cols-1 gap-0 overflow-hidden rounded-[4px] bg-dark text-white md:grid-cols-12 md:gap-5 md:p-6" aria-label="주요 기사">
       <article class="relative overflow-hidden md:col-span-7 md:rounded-[4px]">
         <a href={`/posts/${cover.id}/`} class="relative block aspect-video overflow-hidden bg-[#1F232B]">
           {thumb(cover) && <img width="616" height="353" src={thumb(cover)} alt={cover.data.gameTitle} loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />}
-          <span class="absolute inset-0 bg-gradient-to-t from-[#16191E] via-[#16191E]/75 to-transparent" aria-hidden="true"></span>
+          <span class="absolute inset-0 bg-gradient-to-t from-dark via-dark/75 to-transparent" aria-hidden="true"></span>
           <span class="absolute inset-x-0 bottom-0 block p-4 md:p-5">
-            <span class="flex items-center gap-2 [&>span:first-child]:bg-white/90"><span class="bg-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold text-white">{coverIsEditorsPick ? '에디터 추천' : '대표 기사'}</span><DataBadge data={cover.data} slug={cover.id} /></span>
+            <span class="flex items-center gap-2 [&>span:first-child]:bg-white/90"><span class="bg-accent px-1.5 py-0.5 text-[11px] font-extrabold text-white">{coverIsEditorsPick ? '에디터 추천' : '대표 기사'}</span><DataBadge data={cover.data} slug={cover.id} /></span>
             <span class="mt-1.5 line-clamp-3 block text-[20px] font-extrabold leading-snug tracking-[-0.03em] text-white md:text-[30px] md:leading-[1.2]">{cover.data.title}</span>
             <span class="mt-2 hidden text-[15px] text-white/80 md:line-clamp-1">{cover.data.description}</span>
             <time class="mt-2 block text-xs tabular-nums text-white/60" datetime={cover.data.pubDate.toISOString()}>{formatDate(cover.data.pubDate)}</time>
@@ -128,7 +131,7 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
           <article class="flex flex-1 items-center gap-3 py-3 md:gap-4 md:rounded-[4px] md:border md:border-white/10 md:bg-[#1F232B] md:p-3.5">
             <div class="min-w-0 flex-1">
               <p class="flex items-center gap-2 [&>span:first-child]:bg-white/90"><DataBadge data={post.data} slug={post.id} /></p>
-              <h2 class="mt-1 line-clamp-2 text-[15px] font-extrabold leading-[1.25] text-white md:text-lg md:leading-[1.2]"><a class="hover:text-[#FF5500]" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+              <h2 class="mt-1 line-clamp-2 text-[15px] font-extrabold leading-[1.25] text-white md:text-lg md:leading-[1.2]"><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
               <p class="mt-1 hidden text-[13px] text-white/70 md:line-clamp-1">{post.data.description}</p>
               <time class="mt-1.5 block text-xs tabular-nums text-white/50" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
             </div>
@@ -141,29 +144,29 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
   </div>
   <div id="recent-reads-zone"><RecentReadsStrip /></div>
 
-  <section id="home-widgets" class="mt-8 grid grid-cols-1 border-t border-[#E2E5EA] pt-6 md:grid-cols-12" aria-label="주요 기사와 기획 기사">
-    <div class="md:col-span-5 md:border-r md:border-[#E2E5EA] md:pr-7">
-      <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">스팀 긍정률 높은 기사</h2>
-      <ol class="mt-1 divide-y divide-[#E2E5EA]">
+  <section id="home-widgets" class="mt-8 grid grid-cols-1 border-t border-line pt-6 md:grid-cols-12" aria-label="주요 기사와 기획 기사">
+    <div class="md:col-span-5 md:border-r md:border-line md:pr-7">
+      <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">스팀 긍정률 높은 기사</h2>
+      <ol class="mt-1 divide-y divide-line">
         {top5.map((post, i) => (
           <li><a href={`/posts/${post.id}/`} class="flex items-baseline gap-3 py-2.5">
-            <span class="w-5 shrink-0 text-sm font-bold tabular-nums text-[#6B7280]">{i + 1}</span>
-            <span class="min-w-0 flex-1 truncate text-sm font-semibold text-[#111827]">{post.data.title}</span>
-            <span class="shrink-0 text-xs font-bold tabular-nums text-[#4B5563]">긍정률 {positiveRate(post)}%</span>
+            <span class="w-5 shrink-0 text-sm font-bold tabular-nums text-faint">{i + 1}</span>
+            <span class="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{post.data.title}</span>
+            <span class="shrink-0 text-xs font-bold tabular-nums text-muted">긍정률 {positiveRate(post)}%</span>
           </a></li>
         ))}
       </ol>
     </div>
     <div class="mt-7 md:col-span-7 md:mt-0 md:pl-7">
-      <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">심층 분석</h2>
-      <p class="mt-1 text-[13px] text-[#6B7280]">데이터와 사례로 현상을 해석하는 메타스펙의 관점입니다. <a class="font-bold text-[#111827] underline decoration-[#FF5500] decoration-2 underline-offset-4" href="/category/trends/">분석 전체 보기</a></p>
+      <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">심층 분석</h2>
+      <p class="mt-1 text-[13px] text-faint">데이터와 사례로 현상을 해석하는 메타스펙의 관점입니다. <a class="font-bold text-ink underline decoration-accent decoration-2 underline-offset-4" href="/category/trends/">분석 전체 보기</a></p>
       <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
         {editorPicks.map((post) => (
           <article>
-            {thumb(post) && <a href={`/posts/${post.id}/`} class="block aspect-video overflow-hidden rounded-[4px] bg-[#EEF1F5]"><img width="616" height="353" src={thumb(post)} alt={post.data.gameTitle} loading="lazy" fetchpriority="low" decoding="async" class="h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+            {thumb(post) && <a href={`/posts/${post.id}/`} class="block aspect-video overflow-hidden rounded-[4px] bg-subtle"><img width="616" height="353" src={thumb(post)} alt={post.data.gameTitle} loading="lazy" fetchpriority="low" decoding="async" class="h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
             <p class="mt-3 flex items-center gap-2"><DataBadge data={post.data} slug={post.id} /></p>
-            <h3 class={`mt-1 line-clamp-2 text-[17px] ${headline}`}><a class="hover:text-[#FF5500]" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
-            <p class="mt-1 line-clamp-1 text-[13px] text-[#374151]">{post.data.description}</p>
+            <h3 class={`mt-1 line-clamp-2 text-[17px] ${headline}`}><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+            <p class="mt-1 line-clamp-1 text-[13px] text-body">{post.data.description}</p>
           </article>
         ))}
       </div>
@@ -172,11 +175,11 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
   <AdSlot />
   <div class="grid grid-cols-1 gap-6 pb-10 pt-6 md:grid-cols-12">
     <section class="md:col-span-8" aria-label="기사 목록">
-      <div class="flex items-baseline justify-between gap-4 border-b border-[#E2E5EA] pb-3">
-        <h2 id="list-heading" class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">최신 기사</h2>
-        <p class="shrink-0 text-sm text-[#6B7280]"><strong id="result-count" class="tabular-nums text-[#111827]">{feedCount}</strong><span id="result-count-label">개 기사</span></p>
+      <div class="flex items-baseline justify-between gap-4 border-b border-line pb-3">
+        <h2 id="list-heading" class="text-base font-extrabold tracking-[-0.02em] text-ink">최신 기사</h2>
+        <p class="shrink-0 text-sm text-faint"><strong id="result-count" class="tabular-nums text-ink">{feedCount}</strong><span id="result-count-label">개 기사</span></p>
       </div>
-      <div class="divide-y divide-[#E2E5EA]" id="article-grid">
+      <div class="divide-y divide-line" id="article-grid">
         {posts.map((post) => (
           <article class:list={["article-card flex items-start gap-4 py-5 md:gap-6", homeHiddenIds.has(post.id) && "hidden"]}
             data-category={post.data.category} data-search={searchText(post)}
@@ -188,14 +191,14 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
             )}
             <div class="min-w-0 flex-1">
               <p class="flex items-center gap-2"><DataBadge data={post.data} slug={post.id} /></p>
-              <h3 class={`mt-1 line-clamp-2 text-[17px] md:text-xl ${headline}`}><a class="hover:text-[#FF5500]" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
-              <p class="mt-1.5 line-clamp-2 text-sm leading-[1.55] text-[#374151]">{post.data.description}</p>
-              <p class="mt-2 flex items-baseline justify-between gap-3"><time class="text-xs tabular-nums text-[#6B7280]" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span class="text-xs tabular-nums text-[#6B7280]" data-counter={post.id}></span></p>
+              <h3 class={`mt-1 line-clamp-2 text-[17px] md:text-xl ${headline}`}><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+              <p class="mt-1.5 line-clamp-2 text-sm leading-[1.55] text-body">{post.data.description}</p>
+              <p class="mt-2 flex items-baseline justify-between gap-3"><time class="text-xs tabular-nums text-faint" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span class="text-xs tabular-nums text-faint" data-counter={post.id}></span></p>
             </div>
           </article>
         ))}
       </div>
-      <div class="hidden border border-[#E2E5EA] bg-white px-6 py-14 text-center text-[#374151]" id="empty-state">
+      <div class="hidden border border-line bg-white px-6 py-14 text-center text-body" id="empty-state">
         조건에 맞는 기사가 없습니다. 검색어나 카테고리를 바꿔 보세요.
       </div>
     </section>
@@ -205,16 +208,17 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
         <HotDeals />
         <SteamTrendWidget fallback={ranking.map(({ post, score }) => ({ title: post.data.gameTitle, score }))} />
         <CommunityClashWidget />
+        <PopularArticles titles={Object.fromEntries(posts.map((post) => [post.id, post.data.title]))} />
         {latestRumor && (
           <section class="mt-8" aria-label="유출 검증 현황">
-            <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">유출 검증 현황</h2>
+            <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">유출 검증 현황</h2>
             <a href={`/posts/${latestRumor.id}/`} class="mt-3 block">
               <p class="flex items-baseline justify-between gap-2">
-                <span class="text-sm font-extrabold text-[#111827]">{rumorLabel(latestRumor)}</span>
-                <span class="text-sm font-bold tabular-nums text-[#111827]">{latestRumor.data.credibility_score ?? latestRumor.data.rumor_score ?? '-'}<span class="text-[#6B7280]">/100</span></span>
+                <span class="text-sm font-extrabold text-ink">{rumorLabel(latestRumor)}</span>
+                <span class="text-sm font-bold tabular-nums text-ink">{latestRumor.data.credibility_score ?? latestRumor.data.rumor_score ?? '-'}<span class="text-faint">/100</span></span>
               </p>
-              <p class="mt-2.5 line-clamp-2 text-sm font-semibold leading-snug text-[#111827]">{latestRumor.data.claim_summary ?? latestRumor.data.title}</p>
-              <span class="mt-3 block text-sm font-bold text-[#111827] underline decoration-[#FF5500] decoration-2 underline-offset-4">유출 검증 전체 보기</span>
+              <p class="mt-2.5 line-clamp-2 text-sm font-semibold leading-snug text-ink">{latestRumor.data.claim_summary ?? latestRumor.data.title}</p>
+              <span class="mt-3 block text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4">유출 검증 전체 보기</span>
             </a>
           </section>
         )}
@@ -222,23 +226,24 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
     </aside>
   </div>
   {gameSpotlight.length > 0 && (
-    <section class="border-t border-[#E2E5EA] pt-8" aria-label="게임으로 탐색">
+    <section class="border-t border-line pt-8" aria-label="게임으로 탐색">
       <div class="flex items-baseline justify-between gap-4">
-        <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">게임으로 탐색</h2>
-        <a class="shrink-0 text-sm font-bold text-[#111827] underline decoration-[#FF5500] decoration-2 underline-offset-4" href="/games/">게임 허브 전체 보기</a>
+        <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">게임으로 탐색</h2>
+        <a class="shrink-0 text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4" href="/games/">게임 허브 전체 보기</a>
       </div>
       <ul class="mt-4 grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
         {gameSpotlight.map(({ hub, latest }) => (
-          <li class="border-b border-[#E2E5EA] py-4">
-            <h3 class="text-[15px] font-extrabold leading-snug text-[#111827]"><a class="hover:text-[#FF5500]" href={`/games/${hub.slug}/`}>{hub.name}</a></h3>
-            <p class="mt-1 text-[13px] tabular-nums text-[#6B7280]">관련 기사 {hub.posts.length}편{hub.approval != null ? `, 스팀 긍정률 ${hub.approval}%` : ''}</p>
-            <p class="mt-1.5 line-clamp-1 text-sm text-[#374151]"><a class="hover:text-[#FF5500]" href={`/posts/${latest.id}/`}>{latest.data.title}</a></p>
+          <li class="border-b border-line py-4">
+            <h3 class="text-[15px] font-extrabold leading-snug text-ink"><a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.name}</a></h3>
+            <p class="mt-1 text-[13px] tabular-nums text-faint">관련 기사 {hub.posts.length}편{hub.approval != null ? `, 스팀 긍정률 ${hub.approval}%` : ''}</p>
+            <p class="mt-1.5 line-clamp-1 text-sm text-body"><a class="hover:text-accent" href={`/posts/${latest.id}/`}>{latest.data.title}</a></p>
           </li>
         ))}
       </ul>
     </section>
   )}
-  <section class="grid grid-cols-1 gap-8 border-t border-[#E2E5EA] pb-16 pt-8 md:grid-cols-3" aria-label="일정과 독자 도구">
+  <InterestGames hubs={eligibleHubs(posts).map((hub) => ({ slug: hub.slug, name: hub.name, latestTitle: hub.posts[0].data.title, latestUrl: `/posts/${hub.posts[0].id}/`, count: hub.posts.length }))} />
+  <section class="grid grid-cols-1 gap-8 border-t border-line pb-16 pt-8 md:grid-cols-3" aria-label="일정과 독자 도구">
     <Countdown />
     <ServerPulseWidget />
     <QuickGameMatcher items={matcherItems} />

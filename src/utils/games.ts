@@ -1,4 +1,5 @@
 import type { Post } from './posts';
+import { positiveRateOf, steamPositiveRate } from './steamRating';
 export const cleanGameName = (name: string) => name.replace(/\s*\([^)]*\)\s*$/, '').trim();
 export function gameSlug(name: string): string {
   const cleaned = cleanGameName(name);
@@ -23,8 +24,11 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
     if (!map.has(slug)) map.set(slug, { slug, name: cleanGameName(gameName), posts: [], approval: null, rumor: null, spec: null });
     const hub = map.get(slug)!;
     hub.posts.push(post);
-    const score = Number.parseFloat(post.data.specScore?.match(/(\d+(?:\.\d+)?)/)?.[1] ?? '');
-    if (score > 0) hub.approval = score;
+    // 수집 파일 값이 있으면 그게 기준이다. 기사별 옛 수치가 먼저 잡혀도 덮는다.
+    const live = steamPositiveRate(post.data.steamAppId ?? post.data.appId);
+    const rate = positiveRateOf(post.data);
+    if (live != null) hub.approval = live;
+    else if (hub.approval == null && rate != null && rate > 0) hub.approval = rate;
     if (post.data.category === '유출 검증') hub.rumor = post;
     if (post.data.specMetrics) hub.spec = post;
   }

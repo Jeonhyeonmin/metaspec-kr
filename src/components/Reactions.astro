@@ -7,18 +7,18 @@ const preset: [string, string, string] = labels ?? (category === '유출 검증'
     ? ['구매 추천', '세일 대기', '최적화 아쉽다']
     : ['기대 이상', '지켜보자', '아쉬운 발표']);
 ---
-<section class="reactions-widget mt-8 border-t border-[#E2E5EA] pt-5" data-slug={slug} aria-label="독자 반응">
-  <h3 class="text-base font-extrabold text-[#111827]">독자 반응</h3>
+<section class="reactions-widget mt-8 border-t border-line pt-5" data-slug={slug} aria-label="독자 반응">
+  <h3 class="text-base font-extrabold text-ink">독자 반응</h3>
   <div class="mt-3 grid grid-cols-3 gap-2">
-    {preset.map((label, i) => <button type="button" data-react={i} class="border border-[#E2E5EA] bg-[#F2F4F7] px-2 py-2.5 text-sm font-bold text-[#111827] hover:border-[#FF5500]">{label}</button>)}
+    {preset.map((label, i) => <button type="button" data-react={i} class="border border-line bg-canvas px-2 py-2.5 text-sm font-bold text-ink hover:border-accent">{label}</button>)}
   </div>
   <div data-react-result class="mt-3 hidden">
     {preset.map((label, i) => (
-      <div class="mt-2"><p class="flex justify-between text-sm font-bold text-[#111827]"><span>{label}</span><span class="tabular-nums" data-react-pct={i}>0%</span></p>
-      <div class="mt-1 h-[6px] bg-[#E5E5E0]"><div data-react-bar={i} class="h-full bg-[#FF5500] transition-all duration-500" style="width:0%"></div></div></div>
+      <div class="mt-2"><p class="flex justify-between text-sm font-bold text-ink"><span>{label}</span><span class="tabular-nums" data-react-pct={i}>0%</span></p>
+      <div class="mt-1 h-[6px] bg-[#E5E5E0]"><div data-react-bar={i} class="h-full bg-accent transition-all duration-500" style="width:0%"></div></div></div>
     ))}
-    <p class="mt-2 text-xs tabular-nums text-[#6B7280]" data-react-total></p>
-    <p class="mt-1 text-xs font-bold text-[#C2410C]" data-react-status role="status" aria-live="polite"></p>
+    <p class="mt-2 text-xs tabular-nums text-faint" data-react-total></p>
+    <p class="mt-1 text-xs font-bold text-accent-text" data-react-status role="status" aria-live="polite"></p>
   </div>
 </section>
 <script>
@@ -40,8 +40,8 @@ const preset: [string, string, string] = labels ?? (category === '유출 검증'
       const mine = localStorage.getItem(key);
       root.querySelectorAll<HTMLButtonElement>('[data-react]').forEach((b) => {
         const active = mine !== null && Number(mine) === Number(b.dataset.react);
-        b.classList.toggle('border-[#FF5500]', active);
-        b.classList.toggle('text-[#FF5500]', active);
+        b.classList.toggle('border-accent', active);
+        b.classList.toggle('text-accent', active);
       });
     };
     const status = root.querySelector('[data-react-status]')!;

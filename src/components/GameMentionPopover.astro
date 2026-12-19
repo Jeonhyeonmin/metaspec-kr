@@ -8,7 +8,7 @@ const data = catalog.filter((g) => g.slug !== currentSlug).map((g) => ({ slug: g
   const body = document.querySelector('[data-article-body]');
   if (body && data.length) {
     const pop = document.createElement('div');
-    pop.className = 'fixed z-40 hidden w-64 border border-[#111827] bg-white p-3 rounded-[4px]';
+    pop.className = 'fixed z-40 hidden w-64 border border-ink bg-white p-3 rounded-[4px]';
     pop.setAttribute('role', 'tooltip');
     document.body.appendChild(pop);
     let hideTimer;
@@ -17,12 +17,12 @@ const data = catalog.filter((g) => g.slug !== currentSlug).map((g) => ({ slug: g
       if (!g) return;
       clearTimeout(hideTimer);
       pop.innerHTML = '';
-      const title = document.createElement('p'); title.className = 'font-extrabold text-[#111827]'; title.textContent = g.name;
-      const meta = document.createElement('p'); meta.className = 'mt-1 text-[13px] tabular-nums text-[#374151]';
+      const title = document.createElement('p'); title.className = 'font-extrabold text-ink'; title.textContent = g.name;
+      const meta = document.createElement('p'); meta.className = 'mt-1 text-[13px] tabular-nums text-body';
       meta.textContent = [g.positiveRate != null ? `스팀 긍정 ${g.positiveRate}%` : null, g.costPerHour != null ? `시간당 ${g.costPerHour.toLocaleString('ko-KR')}원` : null].filter(Boolean).join(', ') || '데이터 수집 중';
       const links = document.createElement('p'); links.className = 'mt-2 flex flex-col gap-1 text-sm font-bold';
-      const a1 = document.createElement('a'); a1.href = g.url; a1.className = 'text-[#111827] hover:text-[#FF5500]'; a1.textContent = '분석 기사 보기 →';
-      const a2 = document.createElement('a'); a2.href = `/tools/compare/?a=${currentSlug}&b=${g.slug}`; a2.className = 'text-[#111827] hover:text-[#FF5500]'; a2.textContent = '현재 게임과 1:1 비교 →';
+      const a1 = document.createElement('a'); a1.href = g.url; a1.className = 'text-ink hover:text-accent'; a1.textContent = '분석 기사 보기 →';
+      const a2 = document.createElement('a'); a2.href = `/tools/compare/?a=${currentSlug}&b=${g.slug}`; a2.className = 'text-ink hover:text-accent'; a2.textContent = '현재 게임과 1:1 비교 →';
       links.append(a1, a2); pop.append(title, meta, links);
       const r = el.getBoundingClientRect();
       pop.classList.remove('hidden');
@@ -43,7 +43,7 @@ const data = catalog.filter((g) => g.slug !== currentSlug).map((g) => ({ slug: g
           const idx = node.textContent.indexOf(g.name);
           if (idx < 0) continue;
           const span = document.createElement('span');
-          span.className = 'ms-game-mention cursor-pointer font-bold text-[#111827] underline decoration-[#FF5500] decoration-2 underline-offset-2';
+          span.className = 'ms-game-mention cursor-pointer font-bold text-ink underline decoration-accent decoration-2 underline-offset-2';
           span.dataset.gameSlug = g.slug; span.tabIndex = 0; span.textContent = g.name;
           const after = node.splitText(idx); after.textContent = after.textContent.slice(g.name.length);
           node.parentNode.insertBefore(span, after);

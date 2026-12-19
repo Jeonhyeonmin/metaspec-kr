@@ -3,31 +3,31 @@ interface Props { kind: 'poll' | 'jury' | 'gpu'; target: string; question?: stri
 const { kind, target, question, options } = Astro.props;
 ---
 {kind !== 'gpu' ? (
-<section class="engage mt-8 border-t border-[#E2E5EA] pt-5" data-kind={kind} data-target={target} aria-label={question}>
-  <h3 class="text-base font-extrabold text-[#111827]">{question}</h3>
+<section class="engage mt-8 border-t border-line pt-5" data-kind={kind} data-target={target} aria-label={question}>
+  <h3 class="text-base font-extrabold text-ink">{question}</h3>
   <div class="mt-3 grid grid-cols-2 gap-2">
-    {options!.map((opt, i) => <button type="button" data-choice={i} class="border border-[#E2E5EA] bg-[#F2F4F7] px-3 py-2.5 text-sm font-bold text-[#111827] hover:border-[#FF5500]">{opt}</button>)}
+    {options!.map((opt, i) => <button type="button" data-choice={i} class="border border-line bg-canvas px-3 py-2.5 text-sm font-bold text-ink hover:border-accent">{opt}</button>)}
   </div>
   <div data-result class="mt-3 hidden">
     {options!.map((opt, i) => (
-      <div class="mt-2"><p class="flex justify-between text-sm font-bold text-[#111827]"><span>{opt}</span><span class="tabular-nums" data-pct={i}>0%</span></p>
-      <div class="mt-1 h-[6px] bg-[#E5E5E0]"><div data-bar={i} class="h-full bg-[#FF5500] transition-all duration-500" style="width:0%"></div></div></div>
+      <div class="mt-2"><p class="flex justify-between text-sm font-bold text-ink"><span>{opt}</span><span class="tabular-nums" data-pct={i}>0%</span></p>
+      <div class="mt-1 h-[6px] bg-[#E5E5E0]"><div data-bar={i} class="h-full bg-accent transition-all duration-500" style="width:0%"></div></div></div>
     ))}
-    <p class="mt-2 text-xs tabular-nums text-[#6B7280]" data-total></p>
-    <p class="mt-1 text-xs font-bold text-[#C2410C]" data-vote-status role="status" aria-live="polite"></p>
+    <p class="mt-2 text-xs tabular-nums text-faint" data-total></p>
+    <p class="mt-1 text-xs font-bold text-accent-text" data-vote-status role="status" aria-live="polite"></p>
   </div>
 </section>
 ) : (
-<section class="gpu-reviews mt-8 border-t border-[#E2E5EA] pt-5" data-target={target} aria-label="GPU별 한줄평">
-  <h3 class="text-base font-extrabold text-[#111827]">GPU별 한줄평</h3>
+<section class="gpu-reviews mt-8 border-t border-line pt-5" data-target={target} aria-label="GPU별 한줄평">
+  <h3 class="text-base font-extrabold text-ink">GPU별 한줄평</h3>
   <form data-gpu-form class="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
-    <select name="gpu" aria-label="GPU 종류" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><option>{g}</option>)}</select>
-    <select name="state" aria-label="플레이 상태" class="h-9 border border-[#E2E5EA] bg-white px-2 text-sm">{['쾌적','보통','프레임 드랍'].map(s=><option>{s}</option>)}</select>
-    <input name="text" maxlength="100" required aria-label="GPU 한줄평" placeholder="100자 이내 한줄평" class="col-span-2 h-9 border border-[#E2E5EA] bg-white px-2 text-sm md:col-span-1" />
-    <button class="h-9 bg-[#111827] text-sm font-bold text-white hover:bg-[#FF5500]">등록</button>
+    <select name="gpu" aria-label="GPU 종류" class="h-9 border border-line bg-white px-2 text-sm">{['RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><option>{g}</option>)}</select>
+    <select name="state" aria-label="플레이 상태" class="h-9 border border-line bg-white px-2 text-sm">{['쾌적','보통','프레임 드랍'].map(s=><option>{s}</option>)}</select>
+    <input name="text" maxlength="100" required aria-label="GPU 한줄평" placeholder="100자 이내 한줄평" class="col-span-2 h-9 border border-line bg-white px-2 text-sm md:col-span-1" />
+    <button class="h-9 bg-ink text-sm font-bold text-white hover:bg-accent">등록</button>
   </form>
-  <div class="mt-3 flex flex-wrap gap-1.5" data-gpu-filters>{['전체','RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><button type="button" data-filter={g} class="border border-[#E2E5EA] px-2 py-1 text-xs font-bold text-[#374151]">{g}</button>)}</div>
-  <ul data-gpu-list class="mt-2 divide-y divide-[#E2E5EA] text-sm"></ul>
+  <div class="mt-3 flex flex-wrap gap-1.5" data-gpu-filters>{['전체','RTX 3060','RTX 4060','RTX 4070+','라데온','스팀덱/UMPC','콘솔'].map(g=><button type="button" data-filter={g} class="border border-line px-2 py-1 text-xs font-bold text-body">{g}</button>)}</div>
+  <ul data-gpu-list class="mt-2 divide-y divide-line text-sm"></ul>
 </section>
 )}
 <script>
@@ -48,8 +48,8 @@ const { kind, target, question, options } = Astro.props;
       root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) => {
         const active = mine !== null && Number(b.dataset.choice) === mine;
         b.disabled = pending;
-        b.classList.toggle('border-[#FF5500]', active);
-        b.classList.toggle('text-[#C2410C]', active);
+        b.classList.toggle('border-accent', active);
+        b.classList.toggle('text-accent-text', active);
         b.setAttribute('aria-pressed', String(active));
       });
     };
@@ -86,12 +86,12 @@ const { kind, target, question, options } = Astro.props;
     const paint = () => {
       const shown = items.filter(i => filter === '전체' || i.gpu === filter);
       list.replaceChildren();
-      if (!shown.length) { const li = document.createElement('li'); li.className = 'py-3 text-[#6B7280]'; li.textContent = '아직 등록된 한줄평이 없습니다. 첫 후기를 남겨 보세요.'; list.append(li); }
+      if (!shown.length) { const li = document.createElement('li'); li.className = 'py-3 text-faint'; li.textContent = '아직 등록된 한줄평이 없습니다. 첫 후기를 남겨 보세요.'; list.append(li); }
       for (const i of shown) {
         const li = document.createElement('li'); li.className = 'py-2';
-        const strong = document.createElement('strong'); strong.className = 'text-[#FF5500]'; strong.textContent = `[${i.gpu}]`;
-        const state = document.createElement('span'); state.className = 'font-bold text-[#111827]'; state.textContent = ` ${i.state} `;
-        const text = document.createElement('span'); text.className = 'text-[#374151]'; text.textContent = i.text;
+        const strong = document.createElement('strong'); strong.className = 'text-accent'; strong.textContent = `[${i.gpu}]`;
+        const state = document.createElement('span'); state.className = 'font-bold text-ink'; state.textContent = ` ${i.state} `;
+        const text = document.createElement('span'); text.className = 'text-body'; text.textContent = i.text;
         li.append(strong, state, text); list.append(li);
       }
     };

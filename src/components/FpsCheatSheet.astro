@@ -3,23 +3,23 @@ interface Props { data?: { recommendedPreset: string; options: { setting: string
 const { data } = Astro.props;
 ---
 {data && (
-  <section class="mt-6 rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="그래픽 옵션별 프레임 확보 치트시트">
-    <div class="border-b border-[#E2E5EA] px-4 py-3">
-      <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">프레임 확보 치트시트</h2>
-      <p class="mt-1 text-sm leading-relaxed text-[#374151]">{data.recommendedPreset}</p>
+  <section class="mt-6 rounded-[4px] border border-line bg-white" aria-label="그래픽 옵션별 프레임 확보 치트시트">
+    <div class="border-b border-line px-4 py-3">
+      <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">프레임 확보 치트시트</h2>
+      <p class="mt-1 text-sm leading-relaxed text-body">{data.recommendedPreset}</p>
     </div>
     <table class="w-full border-collapse text-sm">
-      <thead><tr class="bg-[#EEF1F5] text-left">
-        <th class="border-b border-[#E2E5EA] px-4 py-2 font-bold text-[#111827]">옵션 항목</th>
-        <th class="border-b border-[#E2E5EA] px-4 py-2 font-bold text-[#111827]">권장 조정</th>
-        <th class="border-b border-[#E2E5EA] px-4 py-2 text-right font-bold text-[#111827]">프레임 상승폭</th>
+      <thead><tr class="bg-subtle text-left">
+        <th class="border-b border-line px-4 py-2 font-bold text-ink">옵션 항목</th>
+        <th class="border-b border-line px-4 py-2 font-bold text-ink">권장 조정</th>
+        <th class="border-b border-line px-4 py-2 text-right font-bold text-ink">프레임 상승폭</th>
       </tr></thead>
       <tbody>
         {data.options.map((o) => (
-          <tr class="border-b border-[#E2E5EA] last:border-b-0">
-            <td class="px-4 py-2.5 font-semibold text-[#111827]">{o.setting}</td>
-            <td class="px-4 py-2.5 tabular-nums text-[#374151]">{o.change}</td>
-            <td class="px-4 py-2.5 text-right font-extrabold tabular-nums text-[#FF5500]">+{o.gainPercent}% FPS</td>
+          <tr class="border-b border-line last:border-b-0">
+            <td class="px-4 py-2.5 font-semibold text-ink">{o.setting}</td>
+            <td class="px-4 py-2.5 tabular-nums text-body">{o.change}</td>
+            <td class="px-4 py-2.5 text-right font-extrabold tabular-nums text-accent">+{o.gainPercent}% FPS</td>
           </tr>
         ))}
       </tbody>

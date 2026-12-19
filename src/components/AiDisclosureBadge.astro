@@ -3,8 +3,8 @@ interface Props { value?: string }
 const { value } = Astro.props;
 const map: Record<string, { label: string; cls: string }> = {
   none: { label: 'AI 미사용 / 자체 제작', cls: 'border-[#94A3B8] text-[#475569] bg-white' },
-  partial: { label: '부분 AI 활용 (번역/UI)', cls: 'border-[#6B7280] text-[#374151] bg-[#F2F4F7]' },
-  heavy: { label: '주의: AI 에셋 다수 사용', cls: 'border-[#FF5500] text-[#FF5500] bg-white' },
+  partial: { label: '부분 AI 활용 (번역/UI)', cls: 'border-faint text-body bg-canvas' },
+  heavy: { label: '주의: AI 에셋 다수 사용', cls: 'border-accent text-accent bg-white' },
 };
 const item = value ? map[value] : undefined;
 ---

@@ -9,14 +9,14 @@ const tags = [...counts.entries()].filter(([, n]) => n >= 3).sort((a, b) => b[1]
 ---
 <BaseLayout title="장르와 태그 | 메타스펙" description="메타스펙 기사를 장르와 태그별로 모아 보는 허브입니다. 기사 세 편 이상이 모인 태그만 보여줍니다.">
   <section class="pb-16 pt-8">
-    <nav aria-label="브레드크럼" class="text-[13px] text-[#6B7280]"><a class="hover:text-[#C2410C]" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-[#111827]" aria-current="page">장르와 태그</span></nav>
-    <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">장르와 태그</h1>
-    <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-[#374151]">기사 세 편 이상이 모인 태그만 보여줍니다. 한 편뿐인 주제는 검색으로 찾는 편이 빠릅니다.</p>
-    <ul class="mt-6 divide-y divide-[#E2E5EA] border-y border-[#E2E5EA]">
+    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent-text" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">장르와 태그</span></nav>
+    <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-ink">장르와 태그</h1>
+    <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">기사 세 편 이상이 모인 태그만 보여줍니다. 한 편뿐인 주제는 검색으로 찾는 편이 빠릅니다.</p>
+    <ul class="mt-6 divide-y divide-line border-y border-line">
       {tags.map(([tag, n]) => (
         <li><a class="flex items-baseline justify-between gap-4 py-3" href={`/genre/${encodeURIComponent(tag)}/`}>
-          <span class="text-[15px] font-extrabold text-[#111827] hover:text-[#C2410C]">{tag}</span>
-          <span class="shrink-0 text-[13px] font-bold tabular-nums text-[#6B7280]">기사 {n}편</span>
+          <span class="text-[15px] font-extrabold text-ink hover:text-accent-text">{tag}</span>
+          <span class="shrink-0 text-[13px] font-bold tabular-nums text-faint">기사 {n}편</span>
         </a></li>
       ))}
     </ul>

@@ -24,14 +24,14 @@ const hasContent = settledText.length > 0 || /<(img|input|button|select|textarea
 const hasPending = /data-radar-pending/.test(visible);
 ---
 {(hasContent || hasPending) && (
-  <details open data-widget-slot={slotKind} style={hasContent ? undefined : 'display:none'} class="group not-prose my-8 border-y border-[#E2E5EA]">
-    <summary class="flex min-h-[44px] cursor-pointer select-none list-none items-center justify-between gap-3 py-3 text-sm font-extrabold text-[#111827] [&::-webkit-details-marker]:hidden">
+  <details open data-widget-slot={slotKind} style={hasContent ? undefined : 'display:none'} class="group not-prose my-8 border-y border-line">
+    <summary class="flex min-h-[44px] cursor-pointer select-none list-none items-center justify-between gap-3 py-3 text-sm font-extrabold text-ink [&::-webkit-details-marker]:hidden">
       <span>{title}</span>
-      <span class="shrink-0 text-xs font-bold text-[#4B5563]">
+      <span class="shrink-0 text-xs font-bold text-muted">
         <span class="group-open:hidden">펼치기</span>
         <span class="hidden group-open:inline">접기</span>
       </span>
     </summary>
-    <div class="space-y-4 border-t border-[#E2E5EA] pb-4" set:html={html} />
+    <div class="space-y-4 border-t border-line pb-4" set:html={html} />
   </details>
 )}

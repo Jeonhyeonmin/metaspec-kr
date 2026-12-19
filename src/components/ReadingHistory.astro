@@ -2,9 +2,9 @@
 interface Props { slug: string; title: string; category: string }
 const { slug, title, category } = Astro.props;
 ---
-<div id="resume-reading" class="mt-4 hidden items-center justify-between gap-3 rounded-[4px] border border-[#E2E5EA] bg-white px-4 py-3" role="status">
-  <p class="text-sm text-[#374151]">이전에 <strong class="tabular-nums text-[#111827]" data-resume-progress></strong>까지 읽었습니다.</p>
-  <button type="button" data-resume-btn class="shrink-0 rounded-[4px] bg-[#16191E] px-3 py-2 text-[13px] font-extrabold text-white hover:text-[#FF5500]">이전 읽기 위치로 이동</button>
+<div id="resume-reading" class="mt-4 hidden items-center justify-between gap-3 rounded-[4px] border border-line bg-white px-4 py-3" role="status">
+  <p class="text-sm text-body">이전에 <strong class="tabular-nums text-ink" data-resume-progress></strong>까지 읽었습니다.</p>
+  <button type="button" data-resume-btn class="shrink-0 rounded-[4px] bg-dark px-3 py-2 text-[13px] font-extrabold text-white hover:text-accent">이전 읽기 위치로 이동</button>
 </div>
 <script define:vars={{ slug, title, category }}>
   (() => {

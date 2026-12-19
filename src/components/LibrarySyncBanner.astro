@@ -3,14 +3,14 @@ const { gameTitle, category } = Astro.props;
 ---
 <section class="mt-4 pt-1" aria-label="내 스팀 라이브러리 맞춤 브리핑" data-library-sync data-game={gameTitle} data-category={category}>
   <div class="flex flex-wrap items-center gap-2">
-    <h2 class="text-sm font-extrabold text-[#111827]">내 스팀 ID로 맞춤 비교</h2>
-    <span class="text-xs text-[#6B7280]">서버에 저장하지 않고 이 브라우저 세션에만 보관합니다.</span>
+    <h2 class="text-sm font-extrabold text-ink">내 스팀 ID로 맞춤 비교</h2>
+    <span class="text-xs text-faint">서버에 저장하지 않고 이 브라우저 세션에만 보관합니다.</span>
   </div>
   <form data-library-form class="mt-2.5 flex gap-2" novalidate>
-    <input name="steamId" placeholder="스팀 ID 또는 프로필 URL" class="min-w-0 flex-1 rounded-[4px] border border-[#E2E5EA] bg-[#FFFFFF] px-3 py-2 text-sm text-[#111827]" autocomplete="off" />
-    <button type="submit" data-library-submit class="shrink-0 rounded-[4px] border border-[#111827] bg-[#FFFFFF] px-3 py-2 text-sm font-bold text-[#111827] hover:bg-[#111827] hover:text-white disabled:cursor-not-allowed disabled:opacity-50">맞춤 브리핑 보기</button>
+    <input name="steamId" placeholder="스팀 ID 또는 프로필 URL" class="min-w-0 flex-1 rounded-[4px] border border-line bg-surface px-3 py-2 text-sm text-ink" autocomplete="off" />
+    <button type="submit" data-library-submit class="shrink-0 rounded-[4px] border border-ink bg-surface px-3 py-2 text-sm font-bold text-ink hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-50">맞춤 브리핑 보기</button>
   </form>
-  <p data-library-result class="mt-2.5 hidden rounded-[4px] border-l-4 border-[#FF5500] bg-[#F8FAFC] px-3.5 py-2.5 text-sm leading-relaxed text-[#111827]" role="status" aria-live="polite"></p>
+  <p data-library-result class="mt-2.5 hidden rounded-[4px] border-l-4 border-accent bg-[#F8FAFC] px-3.5 py-2.5 text-sm leading-relaxed text-ink" role="status" aria-live="polite"></p>
 </section>
 <script>
   document.querySelectorAll('[data-library-sync]').forEach((root) => {

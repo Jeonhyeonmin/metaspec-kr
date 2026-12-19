@@ -13,30 +13,30 @@ const hasDist = fallback?.negativeUnder2h != null || fallback?.negativeOver50h !
 ---
 {show && (
   <section class="mt-4" aria-label="스팀 리뷰" data-steam-radar data-appid={appId ?? ''} data-fallback={JSON.stringify(fallback ?? {})} data-radar-pending={hasFallback ? undefined : ''} style={hasFallback ? undefined : 'display:none'}>
-    <h2 class="text-base font-extrabold text-[#111827]">스팀 리뷰</h2>
-    <p class="mt-2 hidden border border-[#FF5500] px-3 py-2 text-sm font-bold text-[#FF5500]" data-radar-alert></p>
+    <h2 class="text-base font-extrabold text-ink">스팀 리뷰</h2>
+    <p class="mt-2 hidden border border-accent px-3 py-2 text-sm font-bold text-accent" data-radar-alert></p>
     <div class="mt-3 space-y-3 text-sm">
       <div>
-        <p class="flex justify-between"><span class="font-bold text-[#374151]">전체 긍정률</span><strong class="tabular-nums text-[#111827]" data-radar-overall>{fallback?.overallPositive != null ? `${fallback.overallPositive}%` : '-'}</strong></p>
+        <p class="flex justify-between"><span class="font-bold text-body">전체 긍정률</span><strong class="tabular-nums text-ink" data-radar-overall>{fallback?.overallPositive != null ? `${fallback.overallPositive}%` : '-'}</strong></p>
         <div class="mt-1 h-4 bg-[#E5E5E0]"><div class="h-full bg-[#222222]" data-radar-overall-bar style={`width:${fallback?.overallPositive ?? 0}%`}></div></div>
       </div>
       <div data-radar-recent-row style={hasRecent ? undefined : 'display:none'}>
-        <p class="flex justify-between"><span class="font-bold text-[#374151]">최근 30일 긍정률</span><strong class="tabular-nums text-[#FF5500]" data-radar-recent>{fallback?.recentPositive != null ? `${fallback.recentPositive}%` : '-'}</strong></p>
-        <div class="mt-1 h-4 bg-[#E5E5E0]"><div class="h-full bg-[#FF5500]" data-radar-recent-bar style={`width:${fallback?.recentPositive ?? 0}%`}></div></div>
+        <p class="flex justify-between"><span class="font-bold text-body">최근 30일 긍정률</span><strong class="tabular-nums text-accent" data-radar-recent>{fallback?.recentPositive != null ? `${fallback.recentPositive}%` : '-'}</strong></p>
+        <div class="mt-1 h-4 bg-[#E5E5E0]"><div class="h-full bg-accent" data-radar-recent-bar style={`width:${fallback?.recentPositive ?? 0}%`}></div></div>
       </div>
       <div data-radar-dist-row style={hasDist ? undefined : 'display:none'}>
-        <p class="font-bold text-[#374151]">비추천 리뷰 플레이타임 분포</p>
+        <p class="font-bold text-body">비추천 리뷰 플레이타임 분포</p>
         <div class="mt-1 flex h-4 w-full bg-[#E5E5E0]">
-          <div class="h-full bg-[#FF5500]" data-radar-under style={`width:${fallback?.negativeUnder2h ?? 0}%`}></div>
+          <div class="h-full bg-accent" data-radar-under style={`width:${fallback?.negativeUnder2h ?? 0}%`}></div>
           <div class="h-full bg-[#222222]" data-radar-over style={`width:${fallback?.negativeOver50h ?? 0}%`}></div>
         </div>
-        <p class="mt-1.5 flex flex-wrap gap-x-4 text-xs text-[#374151]">
-          <span>2시간 미만(실행/서버/최적화) <strong class="tabular-nums text-[#111827]" data-radar-under-label>{fallback?.negativeUnder2h != null ? `${fallback.negativeUnder2h}%` : '-'}</strong></span>
-          <span>50시간 이상(엔드게임/운영/밸런스) <strong class="tabular-nums text-[#111827]" data-radar-over-label>{fallback?.negativeOver50h != null ? `${fallback.negativeOver50h}%` : '-'}</strong></span>
+        <p class="mt-1.5 flex flex-wrap gap-x-4 text-xs text-body">
+          <span>2시간 미만(실행/서버/최적화) <strong class="tabular-nums text-ink" data-radar-under-label>{fallback?.negativeUnder2h != null ? `${fallback.negativeUnder2h}%` : '-'}</strong></span>
+          <span>50시간 이상(엔드게임/운영/밸런스) <strong class="tabular-nums text-ink" data-radar-over-label>{fallback?.negativeOver50h != null ? `${fallback.negativeOver50h}%` : '-'}</strong></span>
         </p>
       </div>
     </div>
-    <p class="mt-3 text-xs text-[#6B7280]" data-radar-note>스팀 공개 리뷰 표본 기준 / 6시간 캐시</p>
+    <p class="mt-3 text-xs text-faint" data-radar-note>스팀 공개 리뷰 표본 기준 / 6시간 캐시</p>
   </section>
   <script>
     document.querySelectorAll<HTMLElement>('[data-steam-radar]').forEach(async (root) => {

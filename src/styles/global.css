@@ -25,11 +25,11 @@
 
 @layer components {
   .badge {
-    @apply inline-flex items-center text-[11px] font-extrabold tracking-[0.02em] text-[#C2410C];
+    @apply inline-flex items-center text-[11px] font-extrabold tracking-[0.02em] text-accent-text;
   }
 
   .spec-badge {
-    @apply inline-flex items-center border border-[#E2E5EA] bg-white px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#111827];
+    @apply inline-flex items-center border border-line bg-white px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-ink;
   }
 
   .article-shell {
@@ -49,15 +49,15 @@
   }
 
   .back-link {
-    @apply mt-14 inline-flex border-t border-[var(--border-hairline)] pt-6 text-sm font-bold text-[var(--text-primary)] transition-colors hover:text-[#FF5500];
+    @apply mt-14 inline-flex border-t border-[var(--border-hairline)] pt-6 text-sm font-bold text-[var(--text-primary)] transition-colors hover:text-accent;
   }
 
   .headline-link {
-    @apply transition-colors hover:text-[#FF5500];
+    @apply transition-colors hover:text-accent;
   }
 
   .prose table {
-    @apply w-full border border-[#E2E5EA] bg-white tabular-nums;
+    @apply w-full border border-line bg-white tabular-nums;
     display: block;
     max-width: 100%;
     overflow-x: auto;
@@ -121,7 +121,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .text-\[\#FF5500\] { color: #C2410C; }
 .bg-\[\#16191E\] .text-\[\#FF5500\],
 .bg-\[\#1F232B\] .text-\[\#FF5500\],
-[class*="bg-[#16191E]"] .text-\[\#FF5500\] { color: #FF5500; }
+[class*="bg-dark"] .text-\[\#FF5500\] { color: #FF5500; }
 .bg-\[\#FF5500\].text-white { background-color: #C2410C; }
 .text-\[\#6B7280\] { color: #4B5563; }
 .text-white\/50 { color: rgb(255 255 255 / 0.72); }

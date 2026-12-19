@@ -3,8 +3,8 @@ interface Props { target?: string }
 const { target = '[data-sc="gpu"]' } = Astro.props;
 ---
 <span class="inline-flex flex-wrap items-center gap-2">
-  <button type="button" data-gpu-detect data-target={target} class="rounded-[4px] border border-[#111827] px-3 py-1.5 text-[12px] font-semibold text-[#111827] hover:bg-[#111827] hover:text-white">내 그래픽카드 자동 감지</button>
-  <span data-gpu-status class="text-xs font-bold text-[#374151]" role="status"></span>
+  <button type="button" data-gpu-detect data-target={target} class="rounded-[4px] border border-ink px-3 py-1.5 text-[12px] font-semibold text-ink hover:bg-ink hover:text-white">내 그래픽카드 자동 감지</button>
+  <span data-gpu-status class="text-xs font-bold text-body" role="status"></span>
 </span>
 <script>
   import { detectGpu } from '../utils/detectGpu';
@@ -24,7 +24,7 @@ const { target = '[data-sc="gpu"]' } = Astro.props;
       rig.gpu = found.id;
       localStorage.setItem('metaspec-rig', JSON.stringify(rig));
       select.dispatchEvent(new Event('change', { bubbles: true }));
-      if (status) status.innerHTML = '감지됨: <strong class="text-[#FF5500]">' + found.name + '</strong>';
+      if (status) status.innerHTML = '감지됨: <strong class="text-accent">' + found.name + '</strong>';
     });
   });
 </script>

@@ -12,26 +12,26 @@ interface Props {
 const { data = [] } = Astro.props;
 const badgeClass = (verdict: ClaimAudit['verdict']) =>
   verdict === '이행'
-    ? 'border-[#16191E] bg-[#16191E] text-white'
+    ? 'border-dark bg-dark text-white'
     : verdict === '출시 후 변경'
-      ? 'border-[#E2E5EA] bg-white text-[#6B7280]'
-      : 'border-[#FF5500] bg-white text-[#FF5500]';
+      ? 'border-line bg-white text-faint'
+      : 'border-accent bg-white text-accent';
 ---
 {data.length > 0 && (
   <section class="mt-4 pt-1" aria-label="공식 발표 검증">
     <div class="flex flex-wrap items-baseline gap-2">
-      <h3 class="text-sm font-extrabold tracking-[-0.02em] text-[#111827]">공식 발표 검증</h3>
-      <a href="/claims/" class="ml-auto text-xs font-bold text-[#6B7280] hover:text-[#FF5500]">전체 보기</a>
+      <h3 class="text-sm font-extrabold tracking-[-0.02em] text-ink">공식 발표 검증</h3>
+      <a href="/claims/" class="ml-auto text-xs font-bold text-faint hover:text-accent">전체 보기</a>
     </div>
-    <ul class="mt-2 divide-y divide-[#E2E5EA]">
+    <ul class="mt-2 divide-y divide-line">
       {data.map((audit) => (
         <li class="py-3">
           <div class="flex flex-wrap items-center gap-2">
             <span class:list={['rounded-[4px] border px-2 py-0.5 text-[11px] font-extrabold', badgeClass(audit.verdict)]}>{audit.verdict}</span>
-            <strong class="min-w-0 flex-1 text-sm font-extrabold leading-snug text-[#111827]">{audit.claim}</strong>
+            <strong class="min-w-0 flex-1 text-sm font-extrabold leading-snug text-ink">{audit.claim}</strong>
           </div>
-          <p class="mt-1.5 text-[13px] leading-[1.65] text-[#374151]">{audit.evidence}</p>
-          <p class="mt-1 text-xs font-bold tabular-nums text-[#6B7280]">
+          <p class="mt-1.5 text-[13px] leading-[1.65] text-body">{audit.evidence}</p>
+          <p class="mt-1 text-xs font-bold tabular-nums text-faint">
             약속 시점 {audit.promisedAt}, 검증일 {audit.verifiedAt}
           </p>
         </li>

@@ -17,17 +17,17 @@ const rows: Row[] = ([
   { label: 'AI 활용 여부', av: aiLabel(a.aiDisclosure), bv: aiLabel(b.aiDisclosure), win: a.aiDisclosure === 'none' && b.aiDisclosure !== 'none' ? 'a' : b.aiDisclosure === 'none' && a.aiDisclosure !== 'none' ? 'b' : null },
 ] as Row[]).filter((r) => r.av != null || r.bv != null);
 ---
-<section class="rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="게임 비교 결과">
-  <div class="grid grid-cols-2 gap-3 border-b border-[#E2E5EA] px-4 py-3">
-    <div class="min-w-0"><p class="text-[11px] font-bold text-[#6B7280]">게임 A</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">{a.name}</p></div>
-    <div class="min-w-0 text-right"><p class="text-[11px] font-bold text-[#6B7280]">게임 B</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">{b.name}</p></div>
+<section class="rounded-[4px] border border-line bg-white" aria-label="게임 비교 결과">
+  <div class="grid grid-cols-2 gap-3 border-b border-line px-4 py-3">
+    <div class="min-w-0"><p class="text-[11px] font-bold text-faint">게임 A</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-ink md:text-lg">{a.name}</p></div>
+    <div class="min-w-0 text-right"><p class="text-[11px] font-bold text-faint">게임 B</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-ink md:text-lg">{b.name}</p></div>
   </div>
   {rows.map((r) => (
-    <div class="border-b border-[#E2E5EA] px-4 py-3 last:border-b-0 md:grid md:grid-cols-[1fr_150px_1fr] md:items-center md:gap-3">
-      <p class="text-[12px] font-bold text-[#6B7280] md:order-2 md:text-center md:text-[13px]">{r.label}</p>
+    <div class="border-b border-line px-4 py-3 last:border-b-0 md:grid md:grid-cols-[1fr_150px_1fr] md:items-center md:gap-3">
+      <p class="text-[12px] font-bold text-faint md:order-2 md:text-center md:text-[13px]">{r.label}</p>
       <div class="mt-1 grid grid-cols-2 gap-3 md:contents">
-        <div class={`break-keep font-bold tabular-nums md:order-1 ${r.av == null ? 'text-[#9CA3AF]' : 'text-[#111827]'}`}>{r.av ?? '—'}{r.win === 'a' && <span class="ml-1.5 text-[11px] font-bold text-[#C2410C]">더 높음</span>}</div>
-        <div class={`break-keep text-right font-bold tabular-nums md:order-3 ${r.bv == null ? 'text-[#9CA3AF]' : 'text-[#111827]'}`}>{r.bv ?? '—'}{r.win === 'b' && <span class="ml-1.5 text-[11px] font-bold text-[#C2410C]">더 높음</span>}</div>
+        <div class={`break-keep font-bold tabular-nums md:order-1 ${r.av == null ? 'text-[#9CA3AF]' : 'text-ink'}`}>{r.av ?? '—'}{r.win === 'a' && <span class="ml-1.5 text-[11px] font-bold text-accent-text">더 높음</span>}</div>
+        <div class={`break-keep text-right font-bold tabular-nums md:order-3 ${r.bv == null ? 'text-[#9CA3AF]' : 'text-ink'}`}>{r.bv ?? '—'}{r.win === 'b' && <span class="ml-1.5 text-[11px] font-bold text-accent-text">더 높음</span>}</div>
       </div>
     </div>
   ))}

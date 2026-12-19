@@ -11,15 +11,15 @@ const cells = data ? [
 ---
 {data && (
 <section class="mt-4 pt-1" aria-label="DRM과 소유권 제약 스펙">
-  <div class="border-t-2 border-[#111827] pt-3">
-    <h2 class="text-base font-extrabold text-[#111827]">소유권과 실행 환경 제약</h2>
-    <p class="mt-1 text-[13px] leading-snug text-[#6B7280]">구매 전에 확인해야 할 DRM, 상시 온라인, 안티치트, 가족 공유 조건입니다.</p>
+  <div class="border-t-2 border-ink pt-3">
+    <h2 class="text-base font-extrabold text-ink">소유권과 실행 환경 제약</h2>
+    <p class="mt-1 text-[13px] leading-snug text-faint">구매 전에 확인해야 할 DRM, 상시 온라인, 안티치트, 가족 공유 조건입니다.</p>
   </div>
   <dl class="mt-3 grid grid-cols-2 gap-2">
     {cells.map((cell) => (
-      <div class={`border p-3 ${cell.warn ? 'border-[#FF5500]' : 'border-[#E2E5EA]'}`}>
-        <dt class="text-xs font-bold text-[#6B7280]">{cell.label}{cell.warn && <span class="ml-1.5 font-extrabold text-[#FF5500]">주의</span>}</dt>
-        <dd class={`mt-1 text-sm font-bold leading-snug ${cell.warn ? 'text-[#FF5500]' : 'text-[#111827]'}`}>{cell.value}</dd>
+      <div class={`border p-3 ${cell.warn ? 'border-accent' : 'border-line'}`}>
+        <dt class="text-xs font-bold text-faint">{cell.label}{cell.warn && <span class="ml-1.5 font-extrabold text-accent">주의</span>}</dt>
+        <dd class={`mt-1 text-sm font-bold leading-snug ${cell.warn ? 'text-accent' : 'text-ink'}`}>{cell.value}</dd>
       </div>
     ))}
   </dl>

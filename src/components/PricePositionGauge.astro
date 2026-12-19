@@ -10,14 +10,14 @@ const won = (v: number) => `${v.toLocaleString('ko-KR')}원`;
 ---
 {valid && (
 <section class="mt-4 pt-1" aria-label="세일 이력과 최저가 대비 현재가 위치">
-  <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111827] pt-3">
-    <h2 class="text-base font-extrabold text-[#111827]">현재가 위치</h2>
-    <span class="flex items-center gap-2"><span class={`px-2 py-1 text-xs font-extrabold ${nearLow ? 'bg-[#FF5500] text-white' : 'bg-[#EEF1F5] text-[#374151]'}`}>{label}</span><DataBlockCopy title="현재가 위치" slug={slug} lines={[`역대 최저가: ${won(data.lowestPrice)}`, `현재가: ${won(data.currentPrice)}`, `정가: ${won(data.regularPrice)}`, `상태: ${label}`]} /></span>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink pt-3">
+    <h2 class="text-base font-extrabold text-ink">현재가 위치</h2>
+    <span class="flex items-center gap-2"><span class={`px-2 py-1 text-xs font-extrabold ${nearLow ? 'bg-accent text-white' : 'bg-subtle text-body'}`}>{label}</span><DataBlockCopy title="현재가 위치" slug={slug} lines={[`역대 최저가: ${won(data.lowestPrice)}`, `현재가: ${won(data.currentPrice)}`, `정가: ${won(data.regularPrice)}`, `상태: ${label}`]} /></span>
   </div>
-  <div class="relative mt-8 h-2 bg-[#EEF1F5]">
-    <div class="absolute inset-y-0 left-0 bg-[#111827]" style={`width:${pos}%`}></div>
-    <span class="absolute -top-1.5 h-5 w-[3px] bg-[#FF5500]" style={`left:calc(${pos}% - 1px)`}></span>
-    <span class="absolute -top-7 -translate-x-1/2 whitespace-nowrap text-sm font-extrabold tabular-nums text-[#FF5500]" style={`left:${Math.min(92, Math.max(8, pos))}%`}>{won(data.currentPrice)}</span>
+  <div class="relative mt-8 h-2 bg-subtle">
+    <div class="absolute inset-y-0 left-0 bg-ink" style={`width:${pos}%`}></div>
+    <span class="absolute -top-1.5 h-5 w-[3px] bg-accent" style={`left:calc(${pos}% - 1px)`}></span>
+    <span class="absolute -top-7 -translate-x-1/2 whitespace-nowrap text-sm font-extrabold tabular-nums text-accent" style={`left:${Math.min(92, Math.max(8, pos))}%`}>{won(data.currentPrice)}</span>
   </div>
-  <p class="mt-2 flex justify-between text-[13px] tabular-nums text-[#6B7280]"><span>역대 최저가 {won(data.lowestPrice)}</span><span>정가 {won(data.regularPrice)}</span></p>
+  <p class="mt-2 flex justify-between text-[13px] tabular-nums text-faint"><span>역대 최저가 {won(data.lowestPrice)}</span><span>정가 {won(data.regularPrice)}</span></p>
 </section>)}

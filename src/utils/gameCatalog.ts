@@ -1,6 +1,6 @@
 import type { Post } from './posts';
 import { buildGameHubs, specRequirement } from './games';
-import steamLive from '../data/steam-live.json';
+import { steamPositiveRate } from './steamRating';
 
 export interface GameProfile {
   slug: string; name: string;
@@ -12,12 +12,10 @@ export interface GameProfile {
   richness: number;
 }
 export function buildGameCatalog(posts: Post[]): GameProfile[] {
-  const ratings = (steamLive as any).ratings ?? [];
   return buildGameHubs(posts).map((hub) => {
     const first = hub.posts.find((p) => p.data.priceKrw) ?? hub.posts[0];
     const appId = hub.posts.map((p) => p.data.steamAppId ?? p.data.appId).find(Boolean);
-    const live = ratings.find((r: any) => String(r.steamAppID) === String(appId)) ?? ratings.find((r: any) => hub.name.includes(r.title) || r.title.includes(hub.name));
-    const liveRate = live?.positivePercent > 0 ? live.positivePercent : null;
+    const liveRate = steamPositiveRate(appId);
     const positiveRate = liveRate ?? hub.posts.map((p) => p.data.steamPositiveRate).find((v) => v != null && v > 0) ?? (hub.approval && hub.approval > 0 ? hub.approval : null);
     const criticScore = hub.posts.map((p) => p.data.criticScore).find((v) => v != null) ?? null;
     const priceKrw = first?.data.priceKrw ?? null;

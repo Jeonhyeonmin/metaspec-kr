@@ -7,14 +7,14 @@ const fmt = (d: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', mon
 ---
 {items.length > 0 && (
   <section class="mt-10 pt-1" aria-label="이 게임의 이전 분석 기록">
-    <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">이 게임의 이전 분석 기록</h2>
-    <p class="mt-1 text-xs text-[#6B7280]">{gameName} 관련 메타스펙 분석을 시간순으로 모았습니다.</p>
-    <ol class="relative mt-4 space-y-4 border-l border-[#E2E5EA] pl-5">
+    <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">이 게임의 이전 분석 기록</h2>
+    <p class="mt-1 text-xs text-faint">{gameName} 관련 메타스펙 분석을 시간순으로 모았습니다.</p>
+    <ol class="relative mt-4 space-y-4 border-l border-line pl-5">
       {items.map((item, i) => (
         <li class="relative">
-          <span class={`absolute -left-[25px] top-1.5 h-2 w-2 ${i === 0 ? 'bg-[#FF5500]' : 'bg-[#D1D5DB]'}`} aria-hidden="true"></span>
-          <p class="flex flex-wrap items-center gap-2"><time class="text-xs tabular-nums text-[#6B7280]" datetime={item.pubDate.toISOString()}>{fmt(item.pubDate)}</time><DataBadge data={item.data} slug={item.id} /></p>
-          <a href={`/posts/${item.id}/`} class="mt-1 block text-[15px] font-bold leading-snug text-[#111827] hover:text-[#FF5500]">{item.title}</a>
+          <span class={`absolute -left-[25px] top-1.5 h-2 w-2 ${i === 0 ? 'bg-accent' : 'bg-[#D1D5DB]'}`} aria-hidden="true"></span>
+          <p class="flex flex-wrap items-center gap-2"><time class="text-xs tabular-nums text-faint" datetime={item.pubDate.toISOString()}>{fmt(item.pubDate)}</time><DataBadge data={item.data} slug={item.id} /></p>
+          <a href={`/posts/${item.id}/`} class="mt-1 block text-[15px] font-bold leading-snug text-ink hover:text-accent">{item.title}</a>
         </li>
       ))}
     </ol>

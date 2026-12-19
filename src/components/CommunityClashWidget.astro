@@ -2,39 +2,39 @@
 import clash from '../data/clash.json';
 import clashArchive from '../data/clash-archive.json';
 ---
-<section class="border-t border-[#E2E5EA] pt-5" aria-label="독자 투표" data-clash data-clash-id={clash.id}>
-  <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">독자 투표</h2>
-  <p class="mt-2 text-sm font-semibold leading-snug text-[#111827]">{clash.question}</p>
+<section class="border-t border-line pt-5" aria-label="독자 투표" data-clash data-clash-id={clash.id}>
+  <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">독자 투표</h2>
+  <p class="mt-2 text-sm font-semibold leading-snug text-ink">{clash.question}</p>
   <div class="mt-3 grid grid-cols-2 gap-2">
-    <button type="button" data-clash-side="A" class="border border-[#E2E5EA] bg-white px-3 py-2.5 text-left text-[13px] font-bold leading-snug text-[#111827] hover:border-[#FF5500]">
+    <button type="button" data-clash-side="A" class="border border-line bg-white px-3 py-2.5 text-left text-[13px] font-bold leading-snug text-ink hover:border-accent">
 {clash.sideA.label}
-      <span class="mt-1 block tabular-nums text-[#6B7280]" data-clash-pct="A"></span>
+      <span class="mt-1 block tabular-nums text-faint" data-clash-pct="A"></span>
     </button>
-    <button type="button" data-clash-side="B" class="border border-[#E2E5EA] bg-white px-3 py-2.5 text-left text-[13px] font-bold leading-snug text-[#111827] hover:border-[#FF5500]">
+    <button type="button" data-clash-side="B" class="border border-line bg-white px-3 py-2.5 text-left text-[13px] font-bold leading-snug text-ink hover:border-accent">
 {clash.sideB.label}
-      <span class="mt-1 block tabular-nums text-[#6B7280]" data-clash-pct="B"></span>
+      <span class="mt-1 block tabular-nums text-faint" data-clash-pct="B"></span>
     </button>
   </div>
-  <div class="mt-3 flex h-1 overflow-hidden bg-[#EEF1F5]" aria-hidden="true">
-    <div data-clash-bar="A" class="h-full bg-[#FF5500] transition-all duration-500" style="width:0%"></div>
-    <div data-clash-bar="B" class="h-full bg-[#111827] transition-all duration-500" style="width:0%"></div>
+  <div class="mt-3 flex h-1 overflow-hidden bg-subtle" aria-hidden="true">
+    <div data-clash-bar="A" class="h-full bg-accent transition-all duration-500" style="width:0%"></div>
+    <div data-clash-bar="B" class="h-full bg-ink transition-all duration-500" style="width:0%"></div>
   </div>
-  <p class="mt-2 text-xs tabular-nums text-[#6B7280]" data-clash-total></p>
-  <div class="mt-3 hidden space-y-2 border-t border-[#ECECE8] pt-3 text-[13px] leading-snug text-[#374151]" data-clash-comments>
+  <p class="mt-2 text-xs tabular-nums text-faint" data-clash-total></p>
+  <div class="mt-3 hidden space-y-2 border-t border-[#ECECE8] pt-3 text-[13px] leading-snug text-body" data-clash-comments>
     <p class="hidden" data-clash-comment="A"><strong>대표 의견</strong> <span></span></p>
     <p class="hidden" data-clash-comment="B"><strong>대표 의견</strong> <span></span></p>
   </div>
   <details class="mt-3 border-t border-[#ECECE8] pt-3">
-    <summary class="cursor-pointer text-[13px] font-extrabold text-[#374151] hover:text-[#FF5500]">지난 투표 보기</summary>
+    <summary class="cursor-pointer text-[13px] font-extrabold text-body hover:text-accent">지난 투표 보기</summary>
     {clashArchive.length === 0
-      ? <p class="mt-2 text-[13px] leading-snug text-[#6B7280]">아직 마감된 투표가 없습니다.</p>
+      ? <p class="mt-2 text-[13px] leading-snug text-faint">아직 마감된 투표가 없습니다.</p>
       : <ul class="mt-2 space-y-3">{clashArchive.map((a: any) => (
-          <li class="border-t border-[#E2E5EA] pt-3">
-            <p class="text-xs tabular-nums text-[#6B7280]">{a.period}</p>
-            <p class="mt-1 text-[13px] font-bold leading-snug text-[#111827]">{a.relatedSlug ? <a class="hover:text-[#FF5500]" href={`/posts/${a.relatedSlug}/`}>{a.question}</a> : a.question}</p>
-            <div class="mt-2 flex h-1.5 overflow-hidden bg-[#EEF1F5]" aria-hidden="true"><div class="h-full bg-[#FF5500]" style={`width:${a.sideA.percent}%`}></div><div class="h-full bg-[#16191E]" style={`width:${a.sideB.percent}%`}></div></div>
-            <p class="mt-1.5 text-xs leading-snug text-[#374151]"><strong class="tabular-nums">{a.sideA.percent}%</strong> {a.sideA.label}{a.sideA.bestComment && <span class="block text-[#6B7280]">“{a.sideA.bestComment}”</span>}</p>
-            <p class="mt-1 text-xs leading-snug text-[#374151]"><strong class="tabular-nums">{a.sideB.percent}%</strong> {a.sideB.label}{a.sideB.bestComment && <span class="block text-[#6B7280]">“{a.sideB.bestComment}”</span>}</p>
+          <li class="border-t border-line pt-3">
+            <p class="text-xs tabular-nums text-faint">{a.period}</p>
+            <p class="mt-1 text-[13px] font-bold leading-snug text-ink">{a.relatedSlug ? <a class="hover:text-accent" href={`/posts/${a.relatedSlug}/`}>{a.question}</a> : a.question}</p>
+            <div class="mt-2 flex h-1.5 overflow-hidden bg-subtle" aria-hidden="true"><div class="h-full bg-accent" style={`width:${a.sideA.percent}%`}></div><div class="h-full bg-dark" style={`width:${a.sideB.percent}%`}></div></div>
+            <p class="mt-1.5 text-xs leading-snug text-body"><strong class="tabular-nums">{a.sideA.percent}%</strong> {a.sideA.label}{a.sideA.bestComment && <span class="block text-faint">“{a.sideA.bestComment}”</span>}</p>
+            <p class="mt-1 text-xs leading-snug text-body"><strong class="tabular-nums">{a.sideB.percent}%</strong> {a.sideB.label}{a.sideB.bestComment && <span class="block text-faint">“{a.sideB.bestComment}”</span>}</p>
           </li>))}</ul>}
   </details>
 </section>
@@ -70,7 +70,7 @@ import clashArchive from '../data/clash-archive.json';
         : `총 ${total.toLocaleString()}표${mine ? ', 참여했습니다' : ''}`;
       root.querySelectorAll('[data-clash-side]').forEach((btn) => {
         const active = btn.dataset.clashSide === mine;
-        btn.classList.toggle('border-[#FF5500]', active);
+        btn.classList.toggle('border-accent', active);
         btn.classList.toggle('bg-[#FFF4EC]', active);
       });
     };
@@ -86,7 +86,27 @@ import clashArchive from '../data/clash-archive.json';
       counts = { ...e.detail.counts }; mine = e.detail.mine; render();
     });
     render();
-    fetch(`/api/clash?id=${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.counts) applyServer(d); else root.querySelector('[data-clash-total]').textContent = '집계를 불러오지 못했습니다.'; }).catch(() => { root.querySelector('[data-clash-total]').textContent = '집계를 불러오지 못했습니다.'; });
+    const loadCounts = async (attempt = 0) => {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 6000);
+        const r = await fetch(`/api/clash?id=${encodeURIComponent(id)}`, { signal: ctrl.signal });
+        clearTimeout(timer);
+        const d = r.ok ? await r.json().catch(() => null) : null;
+        if (d?.counts) { applyServer(d); return; }
+        throw new Error('no counts');
+      } catch {
+        if (attempt < 1) { setTimeout(() => loadCounts(attempt + 1), 1500); return; }
+        const total = root.querySelector('[data-clash-total]');
+        total.textContent = '집계를 불러오지 못했습니다. ';
+        const retry = document.createElement('button');
+        retry.type = 'button'; retry.textContent = '다시 시도';
+        retry.className = 'font-bold underline underline-offset-2';
+        retry.addEventListener('click', () => { total.textContent = '집계를 불러오는 중입니다.'; loadCounts(); });
+        total.appendChild(retry);
+      }
+    };
+    loadCounts();
     root.querySelectorAll('[data-clash-side]').forEach((btn) => btn.addEventListener('click', async () => {
       const side = btn.dataset.clashSide;
       if (pending || !counts || mine === side) return;

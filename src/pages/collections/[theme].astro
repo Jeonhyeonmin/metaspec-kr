@@ -18,16 +18,16 @@ const cost = (p: Post) => p.data.priceKrw && p.data.avgPlaytimeHours ? `시간�
 ---
 <BaseLayout title={`${theme.title} | 메타스펙`} description={theme.desc} noindex={posts.length < 3}>
   <section class="pb-16 pt-8">
-    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">{theme.title}</h1>
-    <p class="mt-1 text-sm text-[#374151]">{theme.desc}</p>
-    <div class="mt-4 border-b border-[#E2E5EA]"></div>
-    {posts.length === 0 ? <p class="mt-6 border border-[#E2E5EA] bg-white p-5 text-sm text-[#374151]">조건에 맞는 기사가 아직 없습니다. 새 분석이 쌓이면 자동으로 채워집니다.</p> : (
-      <ul class="mt-6 divide-y divide-[#E2E5EA] border border-[#E2E5EA] bg-white">
+    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-ink">{theme.title}</h1>
+    <p class="mt-1 text-sm text-body">{theme.desc}</p>
+    <div class="mt-4 border-b border-line"></div>
+    {posts.length === 0 ? <p class="mt-6 border border-line bg-white p-5 text-sm text-body">조건에 맞는 기사가 아직 없습니다. 새 분석이 쌓이면 자동으로 채워집니다.</p> : (
+      <ul class="mt-6 divide-y divide-line border border-line bg-white">
         {posts.map((p) => (
-          <li><a href={`/posts/${p.id}/`} class="block px-4 py-3.5 hover:bg-[#F2F4F7]">
-            <span class="text-[11px] font-bold text-[#6B7280]">{p.data.category}</span>
-            <span class="mt-0.5 block font-bold text-[#111827]">{p.data.title}</span>
-            <span class="mt-0.5 block text-[13px] tabular-nums text-[#6B7280]">{[p.data.steamDeck, cost(p), p.data.steamPositiveRate ? `스팀 긍정 ${p.data.steamPositiveRate}%` : null].filter(Boolean).join(', ')}</span>
+          <li><a href={`/posts/${p.id}/`} class="block px-4 py-3.5 hover:bg-canvas">
+            <span class="text-[11px] font-bold text-faint">{p.data.category}</span>
+            <span class="mt-0.5 block font-bold text-ink">{p.data.title}</span>
+            <span class="mt-0.5 block text-[13px] tabular-nums text-faint">{[p.data.steamDeck, cost(p), p.data.steamPositiveRate ? `스팀 긍정 ${p.data.steamPositiveRate}%` : null].filter(Boolean).join(', ')}</span>
           </a></li>
         ))}
       </ul>

@@ -10,6 +10,6 @@ const perHour = priceKrw && priceKrw > 0 && avgPlaytimeHours && avgPlaytimeHours
 ---
 {perHour && (
   <div class="mt-4 space-y-2">
-    <p class="border border-[#E2E5EA] bg-white px-4 py-3 text-sm text-[#374151]">시간당 플레이 비용: <strong class="tabular-nums text-[#FF5500]">{perHour.toLocaleString('ko-KR')}원</strong> <span class="tabular-nums">(평균 {avgPlaytimeHours}시간 기준 / {priceKrw!.toLocaleString('ko-KR')}원)</span></p>
+    <p class="border border-line bg-white px-4 py-3 text-sm text-body">시간당 플레이 비용: <strong class="tabular-nums text-accent">{perHour.toLocaleString('ko-KR')}원</strong> <span class="tabular-nums">(평균 {avgPlaytimeHours}시간 기준 / {priceKrw!.toLocaleString('ko-KR')}원)</span></p>
   </div>
 )}

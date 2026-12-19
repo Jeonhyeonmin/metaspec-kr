@@ -3,7 +3,7 @@ interface Props { slug: string; title: string; category: string; date: string; m
 const { slug, title, category, date, metrics = [], scoreLabel, scoreValue } = Astro.props;
 const payload = JSON.stringify({ slug, title, category, date, metrics: metrics.slice(0,4), scoreLabel: scoreLabel ?? null, scoreValue: scoreValue ?? null });
 ---
-<button type="button" class="rounded-[4px] border border-[#111827] bg-[#111827] px-4 py-2 text-sm font-bold text-white hover:bg-[#FF5500]" data-summary-card data-payload={payload}>요약 카드 저장</button>
+<button type="button" class="rounded-[4px] border border-ink bg-ink px-4 py-2 text-sm font-bold text-white hover:bg-accent" data-summary-card data-payload={payload}>요약 카드 저장</button>
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-summary-card]').forEach((btn) => {
     btn.addEventListener('click', () => {

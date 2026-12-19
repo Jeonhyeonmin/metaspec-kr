@@ -2,29 +2,31 @@
 import fallback from '../data/hotdeals-fallback.json';
 import steamLive from '../data/steam-live.json';
 import FreebieRadarStrip from './FreebieRadarStrip.astro';
+import { steamPositiveRate, steamRatingByAppId, steamCollectedLabel } from '../utils/steamRating';
 const deals = (steamLive.deals?.length ? steamLive.deals : fallback).filter((d: any) => /^\d+$/.test(String(d.steamAppID ?? '')) && d.savings != null && Number(d.savings) > 0).slice(0, 4);
 const img = (id: string) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`;
 const initialOf = (title: string) => (title.trim().match(/[A-Za-z0-9가-힣]/)?.[0] ?? 'M').toUpperCase();
 const onErr = "var s=+(this.dataset.step||0);var id=this.dataset.appid;var base='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/';var urls=[base+'capsule_sm_120.jpg',base+'capsule_231x87.jpg',this.dataset.thumb].filter(Boolean);if(s<urls.length){this.dataset.step=s+1;this.src=urls[s];}else{this.style.display='none';var f=this.nextElementSibling;if(f)f.style.display='flex';}";
 ---
-<section id="hotdeals" class:list={["hotdeals-widget scroll-mt-24 border-t border-[#E2E5EA] pt-5", deals.length === 0 && "hidden"]} aria-label="스팀 할인">
+<section id="hotdeals" class:list={["hotdeals-widget scroll-mt-24 border-t border-line pt-5", deals.length === 0 && "hidden"]} aria-label="스팀 할인">
   <FreebieRadarStrip />
-  <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">스팀 할인</h2>
+  <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">스팀 할인</h2>
+  {steamCollectedLabel && <p class="mt-1 text-xs text-faint">긍정률은 {steamCollectedLabel} 기준입니다.</p>}
   <ul class="mt-3 space-y-3" data-hotdeal-list>
     {deals.map((d: any) => (
       <li>
         <a href={`https://store.steampowered.com/app/${d.steamAppID}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer" class="flex items-start gap-3">
-          <span class="relative block aspect-video w-20 shrink-0 self-start overflow-hidden rounded-[4px] bg-[#16191E]"><img width="616" height="353" src={img(String(d.steamAppID))} data-appid={String(d.steamAppID)} data-thumb={d.thumb ?? ''} data-step="0" alt={d.title} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror={onErr} /><span class="absolute inset-0 hidden flex-col items-center justify-center bg-[#16191E] text-white"><span class="text-lg font-extrabold">{initialOf(d.title)}</span>{d.savings != null && <span class="text-[11px] font-extrabold tabular-nums text-[#FF5500]">-{Math.round(Number(d.savings))}%</span>}</span></span>
+          <span class="relative block aspect-video w-20 shrink-0 self-start overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={img(String(d.steamAppID))} data-appid={String(d.steamAppID)} data-thumb={d.thumb ?? ''} data-step="0" alt={d.title} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror={onErr} /><span class="absolute inset-0 hidden flex-col items-center justify-center bg-dark text-white"><span class="text-lg font-extrabold">{initialOf(d.title)}</span>{d.savings != null && <span class="text-[11px] font-extrabold tabular-nums text-accent">-{Math.round(Number(d.savings))}%</span>}</span></span>
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm font-bold text-[#111827]">{d.title}</span>
-            <span class="mt-0.5 block text-xs tabular-nums text-[#6B7280]"><strong class="text-[#FF5500]">-{Math.round(Number(d.savings))}%</strong>, 스팀 긍정률 {d.steamRatingPercent}%</span>
+            <span class="block truncate text-sm font-bold text-ink">{d.title}</span>
+            <span class="mt-0.5 block text-xs tabular-nums text-faint"><strong class="text-accent">-{Math.round(Number(d.savings))}%</strong>, {steamPositiveRate(d.steamAppID) != null && <span>, 스팀 긍정률 {steamPositiveRate(d.steamAppID)}%</span>}</span>
           </span>
         </a>
       </li>
     ))}
   </ul>
 </section>
-<script>
+<script define:vars={{ ratingMap: steamRatingByAppId }}>
   if (!(window as any).__hotdealInit) {
     (window as any).__hotdealInit = true;
     const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -37,9 +39,9 @@ const onErr = "var s=+(this.dataset.step||0);var id=this.dataset.appid;var base=
           const price = Number(d.salePrice);
           const badge = '';
           return `<li><a href="https://store.steampowered.com/app/${esc(String(d.steamAppID))}/?cc=kr&l=korean" target="_blank" rel="noopener noreferrer" class="flex items-start gap-3">
-            <span class="relative block aspect-video w-20 shrink-0 self-start overflow-hidden rounded-[4px] bg-[#16191E]"><img width="616" height="353" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${esc(String(d.steamAppID))}/header.jpg" data-appid="${esc(String(d.steamAppID))}" data-thumb="${esc(String(d.thumb || ''))}" data-step="0" alt="" loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="var s=+(this.dataset.step||0);var id=this.dataset.appid;var base='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/';var urls=[base+'capsule_sm_120.jpg',base+'capsule_231x87.jpg',this.dataset.thumb].filter(Boolean);if(s<urls.length){this.dataset.step=s+1;this.src=urls[s];}else{this.style.display='none';var f=this.nextElementSibling;if(f)f.style.display='flex';}"><span class="absolute inset-0 hidden flex-col items-center justify-center bg-[#16191E] text-white"><span class="text-lg font-extrabold">${esc((d.title.trim().match(/[A-Za-z0-9가-힣]/) || ['M'])[0].toUpperCase())}</span><span class="text-[11px] font-extrabold tabular-nums text-[#FF5500]">-${saving}%</span></span></span>
-            <span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold text-[#111827]">${esc(d.title)}${badge}</span>
-            <span class="mt-0.5 block text-xs tabular-nums text-[#6B7280]"><strong class="text-[#FF5500]">-${saving}%</strong>, 스팀 긍정률 ${esc(String(d.steamRatingPercent))}%</span></span></a></li>`;
+            <span class="relative block aspect-video w-20 shrink-0 self-start overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${esc(String(d.steamAppID))}/header.jpg" data-appid="${esc(String(d.steamAppID))}" data-thumb="${esc(String(d.thumb || ''))}" data-step="0" alt="" loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="var s=+(this.dataset.step||0);var id=this.dataset.appid;var base='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/';var urls=[base+'capsule_sm_120.jpg',base+'capsule_231x87.jpg',this.dataset.thumb].filter(Boolean);if(s<urls.length){this.dataset.step=s+1;this.src=urls[s];}else{this.style.display='none';var f=this.nextElementSibling;if(f)f.style.display='flex';}"><span class="absolute inset-0 hidden flex-col items-center justify-center bg-dark text-white"><span class="text-lg font-extrabold">${esc((d.title.trim().match(/[A-Za-z0-9가-힣]/) || ['M'])[0].toUpperCase())}</span><span class="text-[11px] font-extrabold tabular-nums text-accent">-${saving}%</span></span></span>
+            <span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold text-ink">${esc(d.title)}${badge}</span>
+            <span class="mt-0.5 block text-xs tabular-nums text-faint"><strong class="text-accent">-${saving}%</strong>${ratingMap[String(d.steamAppID)] ? `, 스팀 긍정률 ${ratingMap[String(d.steamAppID)]}%` : ''}</span></span></a></li>`;
         }).join('');
         document.querySelectorAll('[data-hotdeal-list]').forEach((el) => { el.innerHTML = html; el.closest('#hotdeals')?.classList.remove('hidden'); });
       })

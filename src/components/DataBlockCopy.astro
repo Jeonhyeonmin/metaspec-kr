@@ -3,7 +3,7 @@ interface Props { title: string; lines: string[]; slug?: string }
 const { title, lines, slug } = Astro.props;
 const payload = JSON.stringify({ title, lines, slug: slug ?? null });
 ---
-<button type="button" data-data-copy={payload} class="rounded-[4px] border border-[#E2E5EA] bg-white px-2 py-1 text-xs font-extrabold text-[#374151] hover:border-[#FF5500] hover:text-[#FF5500]">수치 복사</button>
+<button type="button" data-data-copy={payload} class="rounded-[4px] border border-line bg-white px-2 py-1 text-xs font-extrabold text-body hover:border-accent hover:text-accent">수치 복사</button>
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-data-copy]').forEach((b) => {
     if ((b as any)._copyBound) return;
@@ -22,7 +22,7 @@ const payload = JSON.stringify({ title, lines, slug: slug ?? null });
       if (!toast) {
         toast = document.createElement('div');
         toast.dataset.copyToast = 'true';
-        toast.className = 'fixed bottom-5 right-5 z-[70] rounded-[4px] bg-[#16191E] px-3.5 py-2 text-[12px] font-bold text-white';
+        toast.className = 'fixed bottom-5 right-5 z-[70] rounded-[4px] bg-dark px-3.5 py-2 text-[12px] font-bold text-white';
         document.body.appendChild(toast);
       }
       toast.textContent = '수치와 출처 링크가 복사되었습니다';

@@ -7,18 +7,18 @@ const item = (archive as any[]).find((a) => a.relatedSlug === slug)
 ---
 {item && (
   <section class="mt-4 pt-1" aria-label="독자 투표 결과">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111827] pt-3">
-      <h2 class="text-base font-extrabold text-[#111827]">독자 투표 결과</h2>
-      <span class="text-xs tabular-nums text-[#6B7280]">{item.period}</span>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink pt-3">
+      <h2 class="text-base font-extrabold text-ink">독자 투표 결과</h2>
+      <span class="text-xs tabular-nums text-faint">{item.period}</span>
     </div>
-    <p class="mt-2 text-sm font-semibold leading-snug text-[#111827]">{item.question}</p>
-    <div class="mt-3 flex h-2 overflow-hidden bg-[#EEF1F5]" aria-hidden="true">
-      <div class="h-full bg-[#FF5500]" style={`width:${item.sideA.percent}%`}></div>
-      <div class="h-full bg-[#16191E]" style={`width:${item.sideB.percent}%`}></div>
+    <p class="mt-2 text-sm font-semibold leading-snug text-ink">{item.question}</p>
+    <div class="mt-3 flex h-2 overflow-hidden bg-subtle" aria-hidden="true">
+      <div class="h-full bg-accent" style={`width:${item.sideA.percent}%`}></div>
+      <div class="h-full bg-dark" style={`width:${item.sideB.percent}%`}></div>
     </div>
-    <div class="mt-2 grid grid-cols-2 gap-2 text-[13px] leading-snug text-[#374151]">
-      <p><strong class="tabular-nums">{item.sideA.percent}%</strong> {item.sideA.label}{item.sideA.bestComment && <span class="mt-1 block text-[#6B7280]">“{item.sideA.bestComment}”</span>}</p>
-      <p class="text-right"><strong class="tabular-nums">{item.sideB.percent}%</strong> {item.sideB.label}{item.sideB.bestComment && <span class="mt-1 block text-[#6B7280]">“{item.sideB.bestComment}”</span>}</p>
+    <div class="mt-2 grid grid-cols-2 gap-2 text-[13px] leading-snug text-body">
+      <p><strong class="tabular-nums">{item.sideA.percent}%</strong> {item.sideA.label}{item.sideA.bestComment && <span class="mt-1 block text-faint">“{item.sideA.bestComment}”</span>}</p>
+      <p class="text-right"><strong class="tabular-nums">{item.sideB.percent}%</strong> {item.sideB.label}{item.sideB.bestComment && <span class="mt-1 block text-faint">“{item.sideB.bestComment}”</span>}</p>
     </div>
   </section>
 )}

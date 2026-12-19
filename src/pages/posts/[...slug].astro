@@ -257,16 +257,16 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  {post.data.description}
  </p>
 
- <p class="mb-7 mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] tracking-[-0.02em] [&>*]:whitespace-nowrap sm:flex-nowrap sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span>{modifiedDate.valueOf() > post.data.pubDate.valueOf() && <span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">수정 {dateFmt.format(modifiedDate)}</span>}<span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span>{post.data.correctionLog && post.data.correctionLog.length > 0 && <a href="#correction-log" class="border-l border-[var(--border-hairline)] pl-1.5 font-bold text-[#FF5500] sm:pl-3">수정 기록 <span class="tabular-nums">{post.data.correctionLog.length}건</span> ↓</a>}</p>
+ <p class="mb-7 mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] tracking-[-0.02em] [&>*]:whitespace-nowrap sm:flex-nowrap sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span>{modifiedDate.valueOf() > post.data.pubDate.valueOf() && <span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">수정 {dateFmt.format(modifiedDate)}</span>}<span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span>{post.data.correctionLog && post.data.correctionLog.length > 0 && <a href="#correction-log" class="border-l border-[var(--border-hairline)] pl-1.5 font-bold text-accent sm:pl-3">수정 기록 <span class="tabular-nums">{post.data.correctionLog.length}건</span> ↓</a>}</p>
  <ReadingHistory slug={post.id} title={post.data.title} category={post.data.category} />
 
  
 
- {hubName && <p class="mb-5 mt-2 border-b border-[#E2E5EA] pb-2 text-right"><a href={gameHub ? `/games/${gameHub.slug}/` : `/?q=${encodeURIComponent(hubName)}`} class="text-sm font-bold text-[#374151] hover:text-[#C2410C]">{gameHub ? `${cleanGameName(hubName)} 허브에서 소식·리뷰·분석 모아보기` : '같은 게임 기사 보기'}</a></p>}
+ {hubName && <p class="mb-5 mt-2 border-b border-line pb-2 text-right"><a href={gameHub ? `/games/${gameHub.slug}/` : `/?q=${encodeURIComponent(hubName)}`} class="text-sm font-bold text-body hover:text-accent-text">{gameHub ? `${cleanGameName(hubName)} 허브에서 소식·리뷰·분석 모아보기` : '같은 게임 기사 보기'}</a></p>}
 {post.data.metrics && post.data.metrics.length > 0 && (
-  <section class="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-[#E2E5EA] py-3" aria-label="주요 수치">
+  <section class="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-3" aria-label="주요 수치">
     {post.data.metrics.map((m) => (
-      <p class="text-[13px]"><span class="flex items-baseline gap-1.5"><span class="font-bold text-[#6B7280]">{m.label}</span><span class="text-[15px] font-extrabold tabular-nums tracking-[-0.02em] text-[#111827]">{m.value}</span></span>{(m.source || m.asOf) && <span class="mt-0.5 block text-[11px] leading-snug text-[#6B7280]">{[m.source, m.asOf ? `${m.asOf} 기준` : ''].filter(Boolean).join(', ')}</span>}</p>
+      <p class="text-[13px]"><span class="flex items-baseline gap-1.5"><span class="font-bold text-faint">{m.label}</span><span class="text-[15px] font-extrabold tabular-nums tracking-[-0.02em] text-ink">{m.value}</span></span>{(m.source || m.asOf) && <span class="mt-0.5 block text-[11px] leading-snug text-faint">{[m.source, m.asOf ? `${m.asOf} 기준` : ''].filter(Boolean).join(', ')}</span>}</p>
     ))}
   </section>
  )}
@@ -292,10 +292,10 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 
  {isGameReview(post.data) && <div class="mt-4"><CopySummaryButton text={copyText} /></div>}
  {headings.filter((h) => h.depth === 2).length >= 3 && (
- <details class="mt-8 border-y border-[#E2E5EA] py-3 lg:hidden">
-  <summary class="cursor-pointer text-sm font-extrabold text-[#111827]">목차</summary>
+ <details class="mt-8 border-y border-line py-3 lg:hidden">
+  <summary class="cursor-pointer text-sm font-extrabold text-ink">목차</summary>
   <ol class="mt-3 space-y-2">
-   {headings.filter((h) => h.depth === 2).map((h) => <li><a class="text-sm font-semibold leading-snug text-[#374151] hover:text-[#C2410C]" href={`#${h.slug}`}>{h.text}</a></li>)}
+   {headings.filter((h) => h.depth === 2).map((h) => <li><a class="text-sm font-semibold leading-snug text-body hover:text-accent-text" href={`#${h.slug}`}>{h.text}</a></li>)}
   </ol>
  </details>
  )}
@@ -321,13 +321,13 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  aria-label="메타스펙 벤치마크"
  >
  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3 ">
- <p class="text-sm font-extrabold text-[#111827]">사양 요약</p>
+ <p class="text-sm font-extrabold text-ink">사양 요약</p>
  {post.data.appId && (
  <a
  href={`https://store.steampowered.com/app/${post.data.appId}/?cc=kr&l=korean`}
  target="_blank"
  rel="noopener noreferrer"
- class="rounded-[4px] border border-[#E2E5EA] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-cobalt transition-colors hover:border-cobalt hover:bg-[#EEF1F5]"
+ class="rounded-[4px] border border-line bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-bold text-cobalt transition-colors hover:border-cobalt hover:bg-subtle"
  >
  스팀 상점에서 가격과 사양 보기
  </a>
@@ -427,21 +427,21 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <DiscoveryBlocks next={nextItems} cluster={clusterItems} />
  <CommentsBoard slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />
  {post.data.tags.length > 0 && (
- <nav class="mt-10 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E2E5EA] pt-5" aria-label="기사 태그">
-  {post.data.tags.map((tag) => <a class="text-[13px] font-bold text-[#374151] hover:text-[#C2410C]" href={`/?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}
+ <nav class="mt-10 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-5" aria-label="기사 태그">
+  {post.data.tags.map((tag) => <a class="text-[13px] font-bold text-body hover:text-accent-text" href={`/?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}
  </nav>
  )}
  {(newerPost || olderPost) && (
- <nav class="mt-8 grid grid-cols-1 gap-4 border-t border-[#E2E5EA] pt-5 sm:grid-cols-2" aria-label="이전 다음 기사">
-  {olderPost ? <a href={`/posts/${olderPost.id}/`} class="block"><span class="text-xs font-extrabold text-[#6B7280]">이전 기사</span><span class="mt-1 block text-[15px] font-extrabold leading-snug text-[#111827] hover:text-[#C2410C]">{olderPost.data.title}</span></a> : <span></span>}
-  {newerPost && <a href={`/posts/${newerPost.id}/`} class="block sm:text-right"><span class="text-xs font-extrabold text-[#6B7280]">다음 기사</span><span class="mt-1 block text-[15px] font-extrabold leading-snug text-[#111827] hover:text-[#C2410C]">{newerPost.data.title}</span></a>}
+ <nav class="mt-8 grid grid-cols-1 gap-4 border-t border-line pt-5 sm:grid-cols-2" aria-label="이전 다음 기사">
+  {olderPost ? <a href={`/posts/${olderPost.id}/`} class="block"><span class="text-xs font-extrabold text-faint">이전 기사</span><span class="mt-1 block text-[15px] font-extrabold leading-snug text-ink hover:text-accent-text">{olderPost.data.title}</span></a> : <span></span>}
+  {newerPost && <a href={`/posts/${newerPost.id}/`} class="block sm:text-right"><span class="text-xs font-extrabold text-faint">다음 기사</span><span class="mt-1 block text-[15px] font-extrabold leading-snug text-ink hover:text-accent-text">{newerPost.data.title}</span></a>}
  </nav>
  )}
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
  <aside class="hidden lg:col-span-4 lg:block">
  <div class="sticky top-20 border-l border-[var(--border-hairline)] pl-8">
- <p class="text-sm font-extrabold text-[#111827]">목차</p>
+ <p class="text-sm font-extrabold text-ink">목차</p>
  <ol class="mt-4 space-y-2.5">
  {headings.filter((h) => h.depth === 2).map((h) => (
  <li><a class="text-sm font-bold leading-snug text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href={`#${h.slug}`}>{h.text}</a></li>
@@ -449,7 +449,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </ol>
  {post.data.appId && (
  <a href={`https://store.steampowered.com/app/${post.data.appId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer"
- class="mt-8 block border-t border-[#E2E5EA] pt-3 text-sm font-bold text-[#111827] hover:text-[#C2410C]">
+ class="mt-8 block border-t border-line pt-3 text-sm font-bold text-ink hover:text-accent-text">
  스팀 상점 바로가기</a>
  )}
  </div>
@@ -556,11 +556,20 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
       toast = document.createElement('div');
       toast.dataset.copyToast = 'true';
       toast.textContent = '출처 링크가 함께 복사되었습니다';
-      toast.className = 'fixed bottom-5 right-5 z-[70] rounded-[4px] bg-[#16191E] px-3.5 py-2 text-[12px] font-bold text-white';
+      toast.className = 'fixed bottom-5 right-5 z-[70] rounded-[4px] bg-dark px-3.5 py-2 text-[12px] font-bold text-white';
       document.body.appendChild(toast);
     }
     toast.classList.remove('hidden');
     setTimeout(() => toast.classList.add('hidden'), 2000);
   });
+</script>
+
+<script define:vars={{ slug: post.id }}>
+  // 조회수 수집: 인기 순위는 실제 표본이 쌓인 뒤에만 연다.
+  try {
+    const body = JSON.stringify({ slug });
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/views', new Blob([body], { type: 'application/json' }));
+    else fetch('/api/views', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {});
+  } catch { /* 수집 실패가 읽기를 막지 않는다 */ }
 </script>
 </BaseLayout>

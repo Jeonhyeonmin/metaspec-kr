@@ -14,10 +14,10 @@ const items = [...epic, ...freebies]
       {items.map((f) => (
         <li>
           <a href={f.url} target="_blank" rel="noopener noreferrer" class="flex items-baseline gap-2">
-            <span class="shrink-0 bg-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold text-white">{f.platform.includes('무료 주말') ? '무료 주말' : f.platform.includes('할인') ? '에픽 할인' : '0원 배포'}</span>
+            <span class="shrink-0 bg-accent px-1.5 py-0.5 text-[11px] font-extrabold text-white">{f.platform.includes('무료 주말') ? '무료 주말' : f.platform.includes('할인') ? '에픽 할인' : '0원 배포'}</span>
             <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-bold text-[#111827]">{f.title}</span>
-              <span class="block text-xs tabular-nums text-[#6B7280]">{f.platform}, <span data-freebie-ends={f.endsAt}>종료 시간 계산 중</span></span>
+              <span class="block truncate text-sm font-bold text-ink">{f.title}</span>
+              <span class="block text-xs tabular-nums text-faint">{f.platform}, <span data-freebie-ends={f.endsAt}>종료 시간 계산 중</span></span>
             </span>
           </a>
         </li>

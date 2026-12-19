@@ -9,40 +9,40 @@ const feeds = [
 const categories = ['전체', '게임 소식', '게임 리뷰', '분석', '유출 검증'];
 ---
 <div id="discord-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 px-4" role="dialog" aria-modal="true" aria-label="RSS 및 디스코드 등록">
-  <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[4px] border border-[#E2E5EA] bg-white p-5">
+  <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[4px] border border-line bg-white p-5">
     <div class="flex items-start justify-between gap-3">
       <div>
-        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-[#111827]">RSS 및 디스코드 등록</h2>
-        <p class="mt-1 text-sm leading-relaxed text-[#374151]">RSS는 지금 바로 구독할 수 있습니다. 디스코드는 웹훅 등록만 먼저 받으며, 새 기사 자동 발송은 아직 연결되지 않았습니다.</p>
+        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">RSS 및 디스코드 등록</h2>
+        <p class="mt-1 text-sm leading-relaxed text-body">RSS는 지금 바로 구독할 수 있습니다. 디스코드는 웹훅 등록만 먼저 받으며, 새 기사 자동 발송은 아직 연결되지 않았습니다.</p>
       </div>
-      <button type="button" data-discord-close aria-label="닫기" class="border border-[#E2E5EA] px-2.5 py-1 text-sm font-bold text-[#111827] hover:border-[#FF5500] hover:text-[#FF5500]">✕</button>
+      <button type="button" data-discord-close aria-label="닫기" class="border border-line px-2.5 py-1 text-sm font-bold text-ink hover:border-accent hover:text-accent">✕</button>
     </div>
     <form id="discord-form" class="mt-4">
-      <label class="block text-sm font-bold text-[#111827]" for="discord-webhook">디스코드 웹훅 URL</label>
-      <input id="discord-webhook" type="url" required placeholder="https://discord.com/api/webhooks/…" autocomplete="off" class="mt-1.5 h-10 w-full rounded-[4px] border border-[#E2E5EA] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#111827]" />
+      <label class="block text-sm font-bold text-ink" for="discord-webhook">디스코드 웹훅 URL</label>
+      <input id="discord-webhook" type="url" required placeholder="https://discord.com/api/webhooks/…" autocomplete="off" class="mt-1.5 h-10 w-full rounded-[4px] border border-line bg-white px-3 text-sm text-ink outline-none focus:border-ink" />
       <fieldset class="mt-3">
-        <legend class="text-sm font-bold text-[#111827]">자동 발송이 연결되면 받을 카테고리</legend>
+        <legend class="text-sm font-bold text-ink">자동 발송이 연결되면 받을 카테고리</legend>
         <div class="mt-1.5 flex flex-wrap gap-1.5">
           {categories.map((c, i) => (
-            <label class="flex cursor-pointer items-center gap-1.5 border border-[#E2E5EA] px-2.5 py-1.5 text-sm font-semibold text-[#374151] has-[:checked]:border-[#16191E] has-[:checked]:bg-[#16191E] has-[:checked]:text-white">
-              <input type="checkbox" name="discord-category" value={c} checked={i === 0} class="accent-[#16191E]" />{c}
+            <label class="flex cursor-pointer items-center gap-1.5 border border-line px-2.5 py-1.5 text-sm font-semibold text-body has-[:checked]:border-dark has-[:checked]:bg-dark has-[:checked]:text-white">
+              <input type="checkbox" name="discord-category" value={c} checked={i === 0} class="accent-dark" />{c}
             </label>
           ))}
         </div>
       </fieldset>
       <div class="mt-4 flex gap-2">
-        <button type="submit" class="flex-1 rounded-[4px] bg-[#16191E] px-3 py-2.5 text-sm font-bold text-white">웹훅 등록</button>
-        <button type="button" id="discord-unsubscribe" class="rounded-[4px] border border-[#E2E5EA] bg-white px-3 py-2.5 text-sm font-bold text-[#374151]">해제</button>
+        <button type="submit" class="flex-1 rounded-[4px] bg-dark px-3 py-2.5 text-sm font-bold text-white">웹훅 등록</button>
+        <button type="button" id="discord-unsubscribe" class="rounded-[4px] border border-line bg-white px-3 py-2.5 text-sm font-bold text-body">해제</button>
       </div>
-      <p id="discord-msg" class="mt-2 min-h-5 text-sm text-[#374151]" role="status"></p>
+      <p id="discord-msg" class="mt-2 min-h-5 text-sm text-body" role="status"></p>
     </form>
-    <div class="mt-4 border-t border-[#E2E5EA] pt-4">
-      <h3 class="text-sm font-extrabold text-[#111827]">카테고리별 RSS</h3>
-      <ul class="mt-2 divide-y divide-[#E2E5EA]">
+    <div class="mt-4 border-t border-line pt-4">
+      <h3 class="text-sm font-extrabold text-ink">카테고리별 RSS</h3>
+      <ul class="mt-2 divide-y divide-line">
         {feeds.map((f) => (
           <li class="flex items-center justify-between gap-2 py-2">
-            <span class="min-w-0"><span class="block text-sm font-bold text-[#111827]">{f.label}</span><span class="block truncate text-xs tabular-nums text-[#6B7280]">{f.url}</span></span>
-            <button type="button" data-copy-rss={f.url} class="shrink-0 border border-[#E2E5EA] px-2.5 py-1.5 text-xs font-bold text-[#111827] hover:border-[#111827]">복사</button>
+            <span class="min-w-0"><span class="block text-sm font-bold text-ink">{f.label}</span><span class="block truncate text-xs tabular-nums text-faint">{f.url}</span></span>
+            <button type="button" data-copy-rss={f.url} class="shrink-0 border border-line px-2.5 py-1.5 text-xs font-bold text-ink hover:border-ink">복사</button>
           </li>
         ))}
       </ul>

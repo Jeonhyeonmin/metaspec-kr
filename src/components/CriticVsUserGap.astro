@@ -4,25 +4,25 @@ const { criticScore, steamPositiveRate } = Astro.props;
 const show = criticScore != null && steamPositiveRate != null;
 const gap = show ? steamPositiveRate! - criticScore! : 0;
 const badge = !show ? '' : gap <= -20
-  ? { text: `평론가 평가는 높지만 이용자 평가는 낮음 (${gap}%p)`, cls: 'border-[#FF5500] text-[#FF5500]' }
+  ? { text: `평론가 평가는 높지만 이용자 평가는 낮음 (${gap}%p)`, cls: 'border-accent text-accent' }
   : gap >= 15
-    ? { text: `평단 저평가 / 실구매자 극찬 숨은 명작 (+${gap}%p)`, cls: 'border-[#FF5500] text-[#FF5500]' }
+    ? { text: `평단 저평가 / 실구매자 극찬 숨은 명작 (+${gap}%p)`, cls: 'border-accent text-accent' }
     : { text: '평단과 실구매자 평가 일치', cls: 'border-[#94A3B8] text-[#475569]' };
 ---
 {show && (
   <section class="mt-4 pt-1" aria-label="평론가와 이용자 평가 차이">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111827] pt-3">
-      <h2 class="text-base font-extrabold text-[#111827]">평론가와 이용자 평가</h2>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink pt-3">
+      <h2 class="text-base font-extrabold text-ink">평론가와 이용자 평가</h2>
       <span class={`rounded-[4px] border px-2 py-1 text-[11px] font-extrabold ${badge.cls}`}>{badge.text}</span>
     </div>
     <div class="mt-3 space-y-3">
       <div>
-        <p class="flex justify-between text-sm font-bold text-[#374151]"><span>평론가 점수</span><strong class="tabular-nums text-[#111827]">{criticScore}점</strong></p>
-        <div class="mt-1 h-3 bg-[#EEF1F5]"><div class="h-full bg-[#374151]" style={`width:${criticScore}%`}></div></div>
+        <p class="flex justify-between text-sm font-bold text-body"><span>평론가 점수</span><strong class="tabular-nums text-ink">{criticScore}점</strong></p>
+        <div class="mt-1 h-3 bg-subtle"><div class="h-full bg-body" style={`width:${criticScore}%`}></div></div>
       </div>
       <div>
-        <p class="flex justify-between text-sm font-bold text-[#374151]"><span>스팀 실구매자 긍정률</span><strong class="tabular-nums text-[#FF5500]">{steamPositiveRate}%</strong></p>
-        <div class="mt-1 h-3 bg-[#EEF1F5]"><div class="h-full bg-[#FF5500]" style={`width:${steamPositiveRate}%`}></div></div>
+        <p class="flex justify-between text-sm font-bold text-body"><span>스팀 실구매자 긍정률</span><strong class="tabular-nums text-accent">{steamPositiveRate}%</strong></p>
+        <div class="mt-1 h-3 bg-subtle"><div class="h-full bg-accent" style={`width:${steamPositiveRate}%`}></div></div>
       </div>
     </div>
   </section>

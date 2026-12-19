@@ -6,8 +6,8 @@ import { analysisFacts, summarizeHistory } from '../utils/research-core.mjs';
 const summary = summarizeHistory(history as never);
 const facts = analysisFacts(summary);
 const fmt = (iso: string) => new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' }).format(new Date(iso));
-const h2 = 'text-base font-extrabold tracking-[-0.02em] text-[#111827]';
-const card = 'rounded-[4px] border border-[#E2E5EA] bg-white p-5';
+const h2 = 'text-base font-extrabold tracking-[-0.02em] text-ink';
+const card = 'rounded-[4px] border border-line bg-white p-5';
 const gapGames = summary.games.filter((g) => g.recentGapPp != null);
 ---
 <BaseLayout
@@ -16,17 +16,17 @@ const gapGames = summary.games.filter((g) => g.recentGapPp != null);
   canonicalPath="/research/"
 >
   <div class="py-10 sm:py-14">
-    <p class="text-[11px] font-semibold tracking-wide text-[#6B7280]">데이터</p>
-    <h1 class="mt-2 text-3xl font-extrabold leading-[1.16] tracking-[-0.025em] break-keep text-[#111827] sm:text-4xl">연구 데이터</h1>
-    <p class="mt-3 max-w-[680px] text-[15px] leading-[1.7] text-[#374151]">
+    <p class="text-[11px] font-semibold tracking-wide text-faint">데이터</p>
+    <h1 class="mt-2 text-3xl font-extrabold leading-[1.16] tracking-[-0.025em] break-keep text-ink sm:text-4xl">연구 데이터</h1>
+    <p class="mt-3 max-w-[680px] text-[15px] leading-[1.7] text-body">
       메타스펙이 직접 수집해 누적하는 스팀 동시 접속자와 리뷰 긍정률입니다. 수집하지 않은 수치는 만들지 않고,
       표본이 부족하면 추세를 판단하지 않습니다.
     </p>
     <dl class="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-      <div class={card}><dt class="text-xs font-bold text-[#6B7280]">스냅샷</dt><dd class="mt-1 text-xl font-extrabold tabular-nums text-[#111827]">{summary.snapshotCount}회</dd></div>
-      <div class={card}><dt class="text-xs font-bold text-[#6B7280]">추적 게임</dt><dd class="mt-1 text-xl font-extrabold tabular-nums text-[#111827]">{summary.games.length}개</dd></div>
-      <div class={card}><dt class="text-xs font-bold text-[#6B7280]">수집 시작</dt><dd class="mt-1 text-sm font-extrabold tabular-nums text-[#111827]">{summary.period ? fmt(summary.period.from) : '없음'}</dd></div>
-      <div class={card}><dt class="text-xs font-bold text-[#6B7280]">최근 수집</dt><dd class="mt-1 text-sm font-extrabold tabular-nums text-[#111827]">{summary.period ? fmt(summary.period.to) : '없음'}</dd></div>
+      <div class={card}><dt class="text-xs font-bold text-faint">스냅샷</dt><dd class="mt-1 text-xl font-extrabold tabular-nums text-ink">{summary.snapshotCount}회</dd></div>
+      <div class={card}><dt class="text-xs font-bold text-faint">추적 게임</dt><dd class="mt-1 text-xl font-extrabold tabular-nums text-ink">{summary.games.length}개</dd></div>
+      <div class={card}><dt class="text-xs font-bold text-faint">수집 시작</dt><dd class="mt-1 text-sm font-extrabold tabular-nums text-ink">{summary.period ? fmt(summary.period.from) : '없음'}</dd></div>
+      <div class={card}><dt class="text-xs font-bold text-faint">최근 수집</dt><dd class="mt-1 text-sm font-extrabold tabular-nums text-ink">{summary.period ? fmt(summary.period.to) : '없음'}</dd></div>
     </dl>
 
     <section class={`${card} mt-6`} aria-label="게임별 수집 수치">
@@ -34,7 +34,7 @@ const gapGames = summary.games.filter((g) => g.recentGapPp != null);
       <div class="mt-3 overflow-x-auto">
         <table class="w-full min-w-[640px] text-sm">
           <thead>
-            <tr class="border-b border-[#E2E5EA] text-left text-xs text-[#6B7280]">
+            <tr class="border-b border-line text-left text-xs text-faint">
               <th class="py-2 pr-3 font-bold">게임</th>
               <th class="py-2 pr-3 text-right font-bold">동시 접속자(명)</th>
               <th class="py-2 pr-3 text-right font-bold">전체 긍정률</th>
@@ -43,21 +43,21 @@ const gapGames = summary.games.filter((g) => g.recentGapPp != null);
               <th class="py-2 text-right font-bold">표본</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-[#E2E5EA]">
+          <tbody class="divide-y divide-line">
             {summary.games.map((g) => (
               <tr>
-                <td class="py-2.5 pr-3 font-bold text-[#111827]">{g.title}</td>
-                <td class="py-2.5 pr-3 text-right tabular-nums text-[#374151]">{g.latest.ccu?.toLocaleString('ko-KR') ?? '결측'}</td>
-                <td class="py-2.5 pr-3 text-right tabular-nums text-[#374151]">{g.latest.positivePercent != null ? `${g.latest.positivePercent}%` : '결측'}</td>
-                <td class="py-2.5 pr-3 text-right tabular-nums text-[#374151]">{g.latest.recentPositivePercent != null ? `${g.latest.recentPositivePercent}%` : '결측'}</td>
-                <td class="py-2.5 pr-3 text-right font-extrabold tabular-nums text-[#FF5500]">{g.ccuChangePercent == null ? '판단 불가' : `${g.ccuChangePercent > 0 ? '+' : ''}${g.ccuChangePercent}%`}</td>
-                <td class="py-2.5 text-right tabular-nums text-[#6B7280]">{g.samples}회</td>
+                <td class="py-2.5 pr-3 font-bold text-ink">{g.title}</td>
+                <td class="py-2.5 pr-3 text-right tabular-nums text-body">{g.latest.ccu?.toLocaleString('ko-KR') ?? '결측'}</td>
+                <td class="py-2.5 pr-3 text-right tabular-nums text-body">{g.latest.positivePercent != null ? `${g.latest.positivePercent}%` : '결측'}</td>
+                <td class="py-2.5 pr-3 text-right tabular-nums text-body">{g.latest.recentPositivePercent != null ? `${g.latest.recentPositivePercent}%` : '결측'}</td>
+                <td class="py-2.5 pr-3 text-right font-extrabold tabular-nums text-accent">{g.ccuChangePercent == null ? '판단 불가' : `${g.ccuChangePercent > 0 ? '+' : ''}${g.ccuChangePercent}%`}</td>
+                <td class="py-2.5 text-right tabular-nums text-faint">{g.samples}회</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="mt-3 text-xs leading-[1.6] text-[#6B7280]">
+      <p class="mt-3 text-xs leading-[1.6] text-faint">
         단위: 동시 접속자는 명, 긍정률은 %. 기준 기간: {summary.period ? `${fmt(summary.period.from)} ~ ${fmt(summary.period.to)}` : '없음'}.
         출처: {history.source}. 스냅샷이 2회 미만인 게임은 기간 변화를 판단 불가로 표시합니다.
       </p>
@@ -70,37 +70,37 @@ const gapGames = summary.games.filter((g) => g.recentGapPp != null);
           {gapGames.map((g) => (
             <li>
               <div class="flex items-baseline justify-between gap-3 text-sm">
-                <span class="min-w-0 truncate font-bold text-[#111827]">{g.title}</span>
-                <span class="shrink-0 tabular-nums text-[#374151]">전체 {g.latest.positivePercent}% / 최근 {g.latest.recentPositivePercent}%</span>
+                <span class="min-w-0 truncate font-bold text-ink">{g.title}</span>
+                <span class="shrink-0 tabular-nums text-body">전체 {g.latest.positivePercent}% / 최근 {g.latest.recentPositivePercent}%</span>
               </div>
               <div class="mt-1.5 space-y-1" aria-hidden="true">
-                <div class="h-2.5 bg-[#EEF1F5]"><div class="h-full bg-[#16191E]" style={`width:${g.latest.positivePercent}%`}></div></div>
-                <div class="h-2.5 bg-[#EEF1F5]"><div class="h-full bg-[#FF5500]" style={`width:${g.latest.recentPositivePercent}%`}></div></div>
+                <div class="h-2.5 bg-subtle"><div class="h-full bg-dark" style={`width:${g.latest.positivePercent}%`}></div></div>
+                <div class="h-2.5 bg-subtle"><div class="h-full bg-accent" style={`width:${g.latest.recentPositivePercent}%`}></div></div>
               </div>
             </li>
           ))}
         </ul>
-        <p class="mt-3 text-xs leading-[1.6] text-[#6B7280]">축: 0~100%. 검은 막대는 전체 기간, 오렌지 막대는 최근 30일 리뷰 표본입니다. 최근 표본이 전체 최근 리뷰와 다를 수 있습니다.</p>
+        <p class="mt-3 text-xs leading-[1.6] text-faint">축: 0~100%. 검은 막대는 전체 기간, 오렌지 막대는 최근 30일 리뷰 표본입니다. 최근 표본이 전체 최근 리뷰와 다를 수 있습니다.</p>
       </section>
     )}
 
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section class={card} aria-label="데이터에서 확인되는 사실">
         <h2 class={h2}>데이터에서 확인되는 사실</h2>
-        {facts.length ? <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-[1.7] text-[#374151]">{facts.map((f) => <li>{f}</li>)}</ul>
-          : <p class="mt-3 text-sm text-[#6B7280]">아직 기준을 넘는 변화가 없습니다.</p>}
-        <p class="mt-3 text-xs leading-[1.6] text-[#6B7280]">수치 변화의 원인은 이 데이터만으로 확정하지 않습니다. 상관관계를 인과관계로 표현하지 않습니다.</p>
+        {facts.length ? <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-[1.7] text-body">{facts.map((f) => <li>{f}</li>)}</ul>
+          : <p class="mt-3 text-sm text-faint">아직 기준을 넘는 변화가 없습니다.</p>}
+        <p class="mt-3 text-xs leading-[1.6] text-faint">수치 변화의 원인은 이 데이터만으로 확정하지 않습니다. 상관관계를 인과관계로 표현하지 않습니다.</p>
       </section>
       <section class={card} aria-label="수집 방법론과 한계">
         <h2 class={h2}>수집 방법론과 한계</h2>
-        <p class="mt-3 text-sm leading-[1.7] text-[#374151]">{history.methodology}</p>
-        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-[1.7] text-[#374151]">
+        <p class="mt-3 text-sm leading-[1.7] text-body">{history.methodology}</p>
+        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-[1.7] text-body">
           {history.limitations.map((l) => <li>{l}</li>)}
         </ul>
         {summary.anomalies.length > 0 && (
           <>
-            <h3 class="mt-5 text-sm font-extrabold text-[#111827]">결측과 이상치 기록 {summary.anomalies.length}건</h3>
-            <ul class="mt-2 space-y-1 text-xs leading-[1.6] text-[#6B7280]">
+            <h3 class="mt-5 text-sm font-extrabold text-ink">결측과 이상치 기록 {summary.anomalies.length}건</h3>
+            <ul class="mt-2 space-y-1 text-xs leading-[1.6] text-faint">
               {summary.anomalies.slice(0, 8).map((a) => <li>{fmt(a.collectedAt)} {a.title}: {a.detail}</li>)}
             </ul>
           </>

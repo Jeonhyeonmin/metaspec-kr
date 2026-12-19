@@ -16,18 +16,18 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span data-length class="text-xs text-[var(--text-secondary)]">0 / 600</span>
       <div class="flex flex-wrap items-center justify-end gap-2">
-        {appId && <span data-verify-badge class="hidden rounded-[4px] border border-[#FF5500] px-2 py-1 text-[11px] font-extrabold tabular-nums text-[#FF5500]"></span>}
-        {appId && <button type="button" data-verify-toggle aria-expanded="false" aria-controls="steam-verify-panel" class="rounded-[4px] border border-[#111827] bg-[#FFFFFF] px-3 py-1.5 text-[12px] font-semibold text-[#111827] hover:bg-[#111827] hover:text-white">스팀 플레이타임 인증</button>}
+        {appId && <span data-verify-badge class="hidden rounded-[4px] border border-accent px-2 py-1 text-[11px] font-extrabold tabular-nums text-accent"></span>}
+        {appId && <button type="button" data-verify-toggle aria-expanded="false" aria-controls="steam-verify-panel" class="rounded-[4px] border border-ink bg-surface px-3 py-1.5 text-[12px] font-semibold text-ink hover:bg-ink hover:text-white">스팀 플레이타임 인증</button>}
         <button class="rounded-[4px] bg-[var(--text-primary)] px-4 py-2 text-sm font-bold text-[var(--bg-canvas)]">댓글 등록</button>
       </div>
     </div>
     {appId && (
-      <div id="steam-verify-panel" data-verify-box class="hidden rounded-[4px] border border-[#E2E5EA] bg-[#FFFFFF] p-3">
+      <div id="steam-verify-panel" data-verify-box class="hidden rounded-[4px] border border-line bg-surface p-3">
         <div class="flex gap-2">
-          <input name="steamId" aria-label="스팀 ID 또는 프로필 URL" placeholder="스팀 ID 또는 프로필 URL" class="min-w-0 flex-1 rounded-[4px] border border-[#E2E5EA] px-3 py-2 text-sm" autocomplete="off" />
-          <button type="button" data-verify-run class="shrink-0 rounded-[4px] border border-[#FF5500] px-3 py-2 text-sm font-bold text-[#FF5500] disabled:cursor-not-allowed disabled:opacity-50">인증하기</button>
+          <input name="steamId" aria-label="스팀 ID 또는 프로필 URL" placeholder="스팀 ID 또는 프로필 URL" class="min-w-0 flex-1 rounded-[4px] border border-line px-3 py-2 text-sm" autocomplete="off" />
+          <button type="button" data-verify-run class="shrink-0 rounded-[4px] border border-accent px-3 py-2 text-sm font-bold text-accent disabled:cursor-not-allowed disabled:opacity-50">인증하기</button>
         </div>
-        <p data-verify-status class="mt-1.5 text-xs text-[#6B7280]" role="status" aria-live="polite">인증하면 댓글에 실제 플레이 시간 배지가 붙고 목록 상단에 우선 표시됩니다.</p>
+        <p data-verify-status class="mt-1.5 text-xs text-faint" role="status" aria-live="polite">인증하면 댓글에 실제 플레이 시간 배지가 붙고 목록 상단에 우선 표시됩니다.</p>
       </div>
     )}
     {siteKey && <div class="cf-turnstile min-h-[65px]" data-sitekey={siteKey}></div>}
@@ -85,7 +85,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         });
         if (c.verified_playtime_hours != null) {
           const badge = document.createElement('span');
-          badge.className = 'border border-[#FF5500] px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums text-[#FF5500]';
+          badge.className = 'border border-accent px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums text-accent';
           badge.textContent = `스팀 인증 (${c.verified_playtime_hours}시간 플레이)`;
           head.append(name, badge, del);
         } else head.append(name, del);

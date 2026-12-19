@@ -12,24 +12,24 @@ const pickers = [
 ---
 <BaseLayout title="게임 비교 | 메타스펙" description="두 게임을 검색해 스팀 평가, 플레이타임, 가격, PC 요구 사양을 나란히 비교합니다.">
   <section class="pb-16 pt-8">
-    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">게임 비교</h1>
-    <p class="mt-1 text-sm text-[#374151]">두 게임을 검색해 스팀 평가, 플레이타임, 가격, PC 요구 사양을 나란히 비교합니다.</p>
-    <div class="mt-4 border-b border-[#E2E5EA]"></div>
+    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-ink">게임 비교</h1>
+    <p class="mt-1 text-sm text-body">두 게임을 검색해 스팀 평가, 플레이타임, 가격, PC 요구 사양을 나란히 비교합니다.</p>
+    <div class="mt-4 border-b border-line"></div>
     <div class="mt-6 grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
       {pickers.map((p) => (
         <div class="relative" data-picker={p.key}>
-          <label class="text-xs font-bold text-[#374151]" for={`cmp-${p.key}-input`}>{p.label} 검색</label>
+          <label class="text-xs font-bold text-body" for={`cmp-${p.key}-input`}>{p.label} 검색</label>
           <div class="relative mt-1">
-            <input id={`cmp-${p.key}-input`} type="text" role="combobox" aria-expanded="false" aria-controls={`cmp-${p.key}-list`} aria-autocomplete="list" autocomplete="off" placeholder="게임명을 입력하세요" value={p.game?.name ?? ''} class="h-10 w-full rounded-[4px] border border-[#E2E5EA] bg-white pl-3 pr-9 text-sm font-bold text-[#111827] outline-none focus:border-[#111827]" />
-            <button type="button" data-picker-clear aria-label={`${p.label} 검색어 지우기`} class="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-base font-bold text-[#6B7280] hover:text-[#111827]">×</button>
+            <input id={`cmp-${p.key}-input`} type="text" role="combobox" aria-expanded="false" aria-controls={`cmp-${p.key}-list`} aria-autocomplete="list" autocomplete="off" placeholder="게임명을 입력하세요" value={p.game?.name ?? ''} class="h-10 w-full rounded-[4px] border border-line bg-white pl-3 pr-9 text-sm font-bold text-ink outline-none focus:border-ink" />
+            <button type="button" data-picker-clear aria-label={`${p.label} 검색어 지우기`} class="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-base font-bold text-faint hover:text-ink">×</button>
           </div>
-          <ul id={`cmp-${p.key}-list`} role="listbox" aria-label={`${p.label} 후보`} class="absolute left-0 right-0 top-full z-40 mt-1 hidden max-h-72 overflow-y-auto rounded-[4px] border border-[#E2E5EA] bg-white shadow-sm"></ul>
+          <ul id={`cmp-${p.key}-list`} role="listbox" aria-label={`${p.label} 후보`} class="absolute left-0 right-0 top-full z-40 mt-1 hidden max-h-72 overflow-y-auto rounded-[4px] border border-line bg-white shadow-sm"></ul>
         </div>
-      )).flatMap((el, i) => i === 0 ? [el, <button type="button" id="cmp-swap" class="mx-auto h-10 shrink-0 rounded-[4px] border border-[#E2E5EA] bg-white px-3 text-sm font-bold text-[#374151] hover:border-[#111827]">맞바꾸기</button>] : [el])}
+      )).flatMap((el, i) => i === 0 ? [el, <button type="button" id="cmp-swap" class="mx-auto h-10 shrink-0 rounded-[4px] border border-line bg-white px-3 text-sm font-bold text-body hover:border-ink">맞바꾸기</button>] : [el])}
     </div>
     <div id="cmp-board" class="mt-4">{catalog.length >= 2 && <CompareBoard a={catalog[0]} b={catalog[1]} />}</div>
-    <h2 class="mt-10 text-base font-extrabold text-[#111827]">비교해 볼 만한 게임</h2>
-    <ul class="mt-2 grid gap-2 sm:grid-cols-2">{matchups.map((m) => <li><a class="block break-keep border border-[#E2E5EA] bg-white px-3.5 py-2.5 text-sm font-bold text-[#111827] hover:text-[#C2410C]" href={`/compare/${m.pair}/`}>{m.a.name} 대 {m.b.name}</a></li>)}</ul>
+    <h2 class="mt-10 text-base font-extrabold text-ink">비교해 볼 만한 게임</h2>
+    <ul class="mt-2 grid gap-2 sm:grid-cols-2">{matchups.map((m) => <li><a class="block break-keep border border-line bg-white px-3.5 py-2.5 text-sm font-bold text-ink hover:text-accent-text" href={`/compare/${m.pair}/`}>{m.a.name} 대 {m.b.name}</a></li>)}</ul>
   </section>
   <script define:vars={{ catalog }}>
     const board = document.querySelector('#cmp-board');
@@ -54,15 +54,15 @@ const pickers = [
         ['스팀덱 호환', a.steamDeck, b.steamDeck, null],
         ['AI 활용 여부', ai(a.aiDisclosure), ai(b.aiDisclosure), a.aiDisclosure === 'none' && b.aiDisclosure !== 'none' ? 'a' : b.aiDisclosure === 'none' && a.aiDisclosure !== 'none' ? 'b' : null],
       ].filter((r) => r[1] != null || r[2] != null);
-      const badge = '<span class="ml-1.5 text-[11px] font-bold text-[#C2410C]">더 높음</span>';
-      const cell = (v, win, right) => `<div class="break-keep font-bold tabular-nums ${v == null ? 'text-[#9CA3AF]' : 'text-[#111827]'} ${right ? 'text-right' : ''}">${v == null ? '—' : esc(v)}${win ? badge : ''}</div>`;
-      board.innerHTML = `<section class="rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="게임 비교 결과">
-        <div class="grid grid-cols-2 gap-3 border-b border-[#E2E5EA] px-4 py-3">
-          <div class="min-w-0"><p class="text-[11px] font-bold text-[#6B7280]">게임 A</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">${esc(a.name)}</p></div>
-          <div class="min-w-0 text-right"><p class="text-[11px] font-bold text-[#6B7280]">게임 B</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-[#111827] md:text-lg">${esc(b.name)}</p></div>
+      const badge = '<span class="ml-1.5 text-[11px] font-bold text-accent-text">더 높음</span>';
+      const cell = (v, win, right) => `<div class="break-keep font-bold tabular-nums ${v == null ? 'text-[#9CA3AF]' : 'text-ink'} ${right ? 'text-right' : ''}">${v == null ? '—' : esc(v)}${win ? badge : ''}</div>`;
+      board.innerHTML = `<section class="rounded-[4px] border border-line bg-white" aria-label="게임 비교 결과">
+        <div class="grid grid-cols-2 gap-3 border-b border-line px-4 py-3">
+          <div class="min-w-0"><p class="text-[11px] font-bold text-faint">게임 A</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-ink md:text-lg">${esc(a.name)}</p></div>
+          <div class="min-w-0 text-right"><p class="text-[11px] font-bold text-faint">게임 B</p><p class="mt-0.5 break-keep text-base font-extrabold leading-snug text-ink md:text-lg">${esc(b.name)}</p></div>
         </div>` +
-        rows.map((r) => `<div class="border-b border-[#E2E5EA] px-4 py-3 last:border-b-0 md:grid md:grid-cols-[1fr_150px_1fr] md:items-center md:gap-3">
-          <p class="text-[12px] font-bold text-[#6B7280] md:order-2 md:text-center md:text-[13px]">${r[0]}</p>
+        rows.map((r) => `<div class="border-b border-line px-4 py-3 last:border-b-0 md:grid md:grid-cols-[1fr_150px_1fr] md:items-center md:gap-3">
+          <p class="text-[12px] font-bold text-faint md:order-2 md:text-center md:text-[13px]">${r[0]}</p>
           <div class="mt-1 grid grid-cols-2 gap-3 md:contents">
             <div class="md:order-1">${cell(r[1], r[3] === 'a', false)}</div>
             <div class="md:order-3">${cell(r[2], r[3] === 'b', true)}</div>
@@ -86,7 +86,7 @@ const pickers = [
       let active = -1;
       const close = () => { list.classList.add('hidden'); input.setAttribute('aria-expanded', 'false'); active = -1; };
       const paint = () => list.querySelectorAll('[role="option"]').forEach((el, i) => {
-        el.classList.toggle('bg-[#F2F4F7]', i === active);
+        el.classList.toggle('bg-canvas', i === active);
         el.setAttribute('aria-selected', String(i === active));
       });
       const choose = (g) => { selected[key] = g.slug; input.value = g.name; close(); render(); };
@@ -94,10 +94,10 @@ const pickers = [
         const q = input.value.trim();
         const isCurrent = catalog.some((g) => g.slug === selected[key] && g.name === q);
         items = catalog.filter((g) => matches(g, isCurrent ? '' : q)).slice(0, 8);
-        list.innerHTML = items.length ? items.map((g) => `<li role="option" aria-selected="false" data-slug="${esc(g.slug)}" class="cursor-pointer border-b border-[#F0F2F5] px-3 py-2.5 last:border-b-0 hover:bg-[#F2F4F7]">
-          <span class="block break-keep text-sm font-bold text-[#111827]">${esc(g.name)}</span>
-          <span class="mt-0.5 block text-xs tabular-nums text-[#6B7280]">${[g.positiveRate != null ? `긍정률 ${g.positiveRate}%` : '', g.articles?.[0]?.category ?? ''].filter(Boolean).join(' / ')}</span>
-        </li>`).join('') : '<li class="px-3 py-3 text-sm text-[#6B7280]">일치하는 게임이 없습니다.</li>';
+        list.innerHTML = items.length ? items.map((g) => `<li role="option" aria-selected="false" data-slug="${esc(g.slug)}" class="cursor-pointer border-b border-[#F0F2F5] px-3 py-2.5 last:border-b-0 hover:bg-canvas">
+          <span class="block break-keep text-sm font-bold text-ink">${esc(g.name)}</span>
+          <span class="mt-0.5 block text-xs tabular-nums text-faint">${[g.positiveRate != null ? `긍정률 ${g.positiveRate}%` : '', g.articles?.[0]?.category ?? ''].filter(Boolean).join(' / ')}</span>
+        </li>`).join('') : '<li class="px-3 py-3 text-sm text-faint">일치하는 게임이 없습니다.</li>';
         list.classList.remove('hidden');
         input.setAttribute('aria-expanded', 'true');
         active = -1;

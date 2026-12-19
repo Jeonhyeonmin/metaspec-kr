@@ -21,23 +21,23 @@ const jsonLd = [
 ---
 <BaseLayout title="게임 허브, 게임별 소식·리뷰·분석 모음 | 메타스펙" description="메타스펙이 다룬 게임별 최신 소식, 리뷰, 분석 기사와 평가·가격 데이터를 한곳에서 탐색하는 게임 허브입니다." canonicalPath="/games/" jsonLd={jsonLd} activeCategory="게임">
   <section class="pb-16 pt-8">
-    <nav aria-label="브레드크럼" class="text-[13px] text-[#6B7280]"><a class="hover:text-[#FF5500]" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-[#111827]" aria-current="page">게임</span></nav>
-    <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">게임</h1>
-    <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-[#374151]">게임을 중심으로 소식, 리뷰, 분석이 쌓이는 공간입니다. 관련 기사와 확인된 데이터가 있는 게임만 허브를 엽니다.</p>
-    <p class="mt-3 text-[13px] font-bold tabular-nums text-[#6B7280]">게임 {hubs.length}개</p>
-    <div class="mt-4 border-b border-[#E2E5EA]"></div>
-    {hubs.length === 0 && <p class="border-b border-[#E2E5EA] py-14 text-center text-sm text-[#374151]">아직 허브를 열 만큼 기사와 데이터가 쌓인 게임이 없습니다.</p>}
+    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">게임</span></nav>
+    <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-ink">게임</h1>
+    <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">게임을 중심으로 소식, 리뷰, 분석이 쌓이는 공간입니다. 관련 기사와 확인된 데이터가 있는 게임만 허브를 엽니다.</p>
+    <p class="mt-3 text-[13px] font-bold tabular-nums text-faint">게임 {hubs.length}개</p>
+    <div class="mt-4 border-b border-line"></div>
+    {hubs.length === 0 && <p class="border-b border-line py-14 text-center text-sm text-body">아직 허브를 열 만큼 기사와 데이터가 쌓인 게임이 없습니다.</p>}
     <ul class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
       {hubs.map(({ hub, latest, thumb }) => (
-        <li class="border-b border-[#E2E5EA] py-5">
-          {thumb && <a href={`/games/${hub.slug}/`} aria-label={`${hub.name} 허브`} class="block aspect-video overflow-hidden rounded-[4px] bg-[#16191E]"><img width="616" height="353" src={thumb} alt={`${hub.name} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
-          <h2 class="mt-3 text-lg font-extrabold leading-snug tracking-[-0.02em] text-[#111827]"><a class="hover:text-[#FF5500]" href={`/games/${hub.slug}/`}>{hub.name}</a></h2>
-          <p class="mt-1 flex flex-wrap items-baseline gap-x-3 text-[13px] tabular-nums text-[#6B7280]">
+        <li class="border-b border-line py-5">
+          {thumb && <a href={`/games/${hub.slug}/`} aria-label={`${hub.name} 허브`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={thumb} alt={`${hub.name} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+          <h2 class="mt-3 text-lg font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.name}</a></h2>
+          <p class="mt-1 flex flex-wrap items-baseline gap-x-3 text-[13px] tabular-nums text-faint">
             <span>관련 기사 {hub.posts.length}편</span>
             {hub.approval != null && <span>스팀 긍정률 {hub.approval}%</span>}
           </p>
-          <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[#374151]"><DataBadge data={latest.data} slug={latest.id} /> <a class="font-semibold text-[#111827] hover:text-[#FF5500]" href={`/posts/${latest.id}/`}>{latest.data.title}</a></p>
-          <time class="mt-1.5 block text-xs tabular-nums text-[#6B7280]" datetime={latest.data.pubDate.toISOString()}>{formatDate(latest.data.pubDate)}</time>
+          <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-body"><DataBadge data={latest.data} slug={latest.id} /> <a class="font-semibold text-ink hover:text-accent" href={`/posts/${latest.id}/`}>{latest.data.title}</a></p>
+          <time class="mt-1.5 block text-xs tabular-nums text-faint" datetime={latest.data.pubDate.toISOString()}>{formatDate(latest.data.pubDate)}</time>
         </li>
       ))}
     </ul>

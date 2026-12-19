@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="기사 검색 | 메타스펙" description="메타스펙 기사 제목과 본문에서 게임명, 개발사, 주제를 검색합니다." canonicalPath="/search/" noindex={true}>
+  <section class="mx-auto max-w-3xl pb-16 pt-8" data-pagefind-ignore>
+    <h1 class="text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink">기사 검색</h1>
+    <p class="mt-2 text-sm leading-relaxed text-body">제목만이 아니라 기사 본문까지 검색합니다. 게임명, 개발사, 플랫폼, 주제로 찾아보세요.</p>
+    <form class="mt-5 flex gap-2" role="search" data-search-form>
+      <label class="sr-only" for="full-search">검색어</label>
+      <input id="full-search" name="q" type="search" autocomplete="off" placeholder="예: 스팀 할인, 레이튼, 밸브" class="h-11 min-w-0 flex-1 border border-line bg-white px-3 text-[15px] text-ink outline-none placeholder:text-faint focus:border-ink" />
+      <button type="submit" class="h-11 shrink-0 bg-dark px-4 text-sm font-bold text-white hover:bg-accent">검색</button>
+    </form>
+    <p class="mt-4 text-sm text-faint" data-search-status aria-live="polite"></p>
+    <ul class="mt-2 divide-y divide-line" data-search-results></ul>
+  </section>
+  <script>
+    const form = document.querySelector('[data-search-form]');
+    const input = document.querySelector('#full-search');
+    const status = document.querySelector('[data-search-status]');
+    const list = document.querySelector('[data-search-results]');
+    let pagefind = null;
+
+    const render = (items, q) => {
+      list.innerHTML = '';
+      if (!items.length) { status.textContent = `“${q}”에 맞는 기사가 없습니다. 게임명이나 개발사명으로 다시 검색해 보세요.`; return; }
+      status.textContent = `“${q}” 검색 결과 ${items.length}건`;
+      for (const item of items) {
+        const li = document.createElement('li');
+        li.className = 'py-4';
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.className = 'text-[17px] font-extrabold leading-snug text-ink hover:text-accent';
+        a.textContent = item.title;
+        const p = document.createElement('p');
+        p.className = 'mt-1.5 line-clamp-2 text-sm leading-relaxed text-body';
+        p.textContent = item.excerpt;
+        li.append(a, p);
+        list.appendChild(li);
+      }
+    };
+
+    const fallbackSearch = async (q) => {
+      const r = await fetch('/search-index.json');
+      if (!r.ok) throw new Error('index');
+      const index = await r.json();
+      const needle = q.toLowerCase();
+      return (Array.isArray(index) ? index : index.posts ?? [])
+        .filter((i) => `${i.title ?? ''} ${i.game ?? ''} ${(i.tags ?? []).join(' ')}`.toLowerCase().includes(needle))
+        .slice(0, 20)
+        .map((i) => ({ url: `/posts/${i.id}/`, title: i.title, excerpt: i.game ?? '' }));
+    };
+
+    const run = async (q) => {
+      const query = q.trim();
+      if (!query) { status.textContent = '검색어를 입력하세요.'; list.innerHTML = ''; return; }
+      status.textContent = '검색 중입니다.';
+      history.replaceState(null, '', `?q=${encodeURIComponent(query)}`);
+      try {
+        if (!pagefind) {
+          const pagefindUrl = '/pagefind/pagefind.js';
+          pagefind = await import(/* @vite-ignore */ pagefindUrl);
+          await pagefind.init();
+        }
+        const search = await pagefind.search(query);
+        const items = [];
+        for (const result of search.results.slice(0, 20)) {
+          const data = await result.data();
+          items.push({
+            url: data.url,
+            title: data.meta?.title?.replace(/\s*\|\s*메타스펙.*$/, '') || data.url,
+            excerpt: (data.excerpt ?? '').replace(/<[^>]+>/g, ''),
+          });
+        }
+        render(items, query);
+      } catch {
+        try { render(await fallbackSearch(query), query); }
+        catch { status.textContent = '검색 색인을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
+      }
+    };
+
+    form?.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
+    const initial = new URLSearchParams(location.search).get('q');
+    if (initial) { input.value = initial; run(initial); }
+  </script>
+</BaseLayout>

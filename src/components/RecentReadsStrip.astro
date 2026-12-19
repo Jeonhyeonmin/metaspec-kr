@@ -1,11 +1,11 @@
 ---
 ---
-<section id="recent-reads" class="mt-6 hidden border-t border-[#E2E5EA] pt-5" aria-label="최근 본 기사">
+<section id="recent-reads" class="mt-6 hidden border-t border-line pt-5" aria-label="최근 본 기사">
   <div class="flex items-baseline justify-between gap-3">
-    <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">최근 본 기사</h2>
-    <button type="button" data-recent-clear class="shrink-0 text-xs font-bold text-[#6B7280] hover:text-[#FF5500]">기록 지우기</button>
+    <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">최근 본 기사</h2>
+    <button type="button" data-recent-clear class="shrink-0 text-xs font-bold text-faint hover:text-accent">기록 지우기</button>
   </div>
-  <ul data-recent-list class="mt-2 divide-y divide-[#E2E5EA]"></ul>
+  <ul data-recent-list class="mt-2 divide-y divide-line"></ul>
 </section>
 <script>
   (() => {
@@ -23,13 +23,13 @@
       a.href = `/posts/${item.slug}/`;
       a.className = 'group flex items-center gap-3 py-3';
       const badge = document.createElement('span');
-      badge.className = 'shrink-0 text-[11px] font-bold text-[#6B7280]';
+      badge.className = 'shrink-0 text-[11px] font-bold text-faint';
       badge.textContent = item.category || '기사';
       const title = document.createElement('span');
-      title.className = 'min-w-0 flex-1 truncate text-sm font-bold text-[#111827] group-hover:text-[#FF5500]';
+      title.className = 'min-w-0 flex-1 truncate text-sm font-bold text-ink group-hover:text-accent';
       title.textContent = item.title;
       const progress = document.createElement('span');
-      progress.className = 'shrink-0 text-xs font-bold tabular-nums text-[#6B7280]';
+      progress.className = 'shrink-0 text-xs font-bold tabular-nums text-faint';
       const pct = Math.max(0, Math.min(100, Math.round(Number(item.progress) || 0)));
       progress.textContent = pct >= 95 ? '다 읽음' : `${pct}% 읽음`;
       a.append(badge, title, progress);

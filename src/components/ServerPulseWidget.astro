@@ -15,23 +15,23 @@ const statusOf = (g: any) => {
   return '원활';
 };
 ---
-<section class="border-t border-[#E2E5EA] pt-5" aria-label="서버 상태 신고" id="server-pulse">
-  <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">서버 상태 신고</h2>
-  <p class="mt-1 text-xs leading-relaxed text-[#6B7280]">최근 30분 동안 접수된 독자 신고입니다.</p>
-  <ul class="mt-2 divide-y divide-[#E2E5EA]">
+<section class="border-t border-line pt-5" aria-label="서버 상태 신고" id="server-pulse">
+  <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">서버 상태 신고</h2>
+  <p class="mt-1 text-xs leading-relaxed text-faint">최근 30분 동안 접수된 독자 신고입니다.</p>
+  <ul class="mt-2 divide-y divide-line">
     {liveGames.map((g: any) => (
       <li class="py-2.5" data-pulse-game={g.id} data-ccu-drop={g.steamAppId ? (ccuDrop.get(String(g.steamAppId)) ?? '') : ''}>
         <div class="flex items-baseline justify-between gap-2">
-          <span class="min-w-0 truncate text-sm font-bold text-[#111827]">{g.name}</span>
-          <span class="shrink-0 text-xs font-bold tabular-nums text-[#4B5563]" data-pulse-badge>{statusOf(g)}</span>
+          <span class="min-w-0 truncate text-sm font-bold text-ink">{g.name}</span>
+          <span class="shrink-0 text-xs font-bold tabular-nums text-muted" data-pulse-badge>{statusOf(g)}</span>
         </div>
         <div class="mt-1.5 flex items-center gap-1.5">
           {(['ok', 'lag', 'down'] as const).map((s) => (
-            <button type="button" data-pulse-btn={s} class="border border-[#E2E5EA] bg-white px-2 py-1 text-xs font-bold text-[#374151] hover:border-[#FF5500] hover:text-[#FF5500]">
-              {s === 'ok' ? '원활' : s === 'lag' ? '랙' : '불가'} <span class="tabular-nums text-[#6B7280]" data-pulse-count={s}>{g.seed[s]}</span>
+            <button type="button" data-pulse-btn={s} class="border border-line bg-white px-2 py-1 text-xs font-bold text-body hover:border-accent hover:text-accent">
+              {s === 'ok' ? '원활' : s === 'lag' ? '랙' : '불가'} <span class="tabular-nums text-faint" data-pulse-count={s}>{g.seed[s]}</span>
             </button>
           ))}
-          <span class="ml-auto text-[11px] tabular-nums text-[#6B7280]" data-pulse-msg></span>
+          <span class="ml-auto text-[11px] tabular-nums text-faint" data-pulse-msg></span>
         </div>
       </li>
     ))}

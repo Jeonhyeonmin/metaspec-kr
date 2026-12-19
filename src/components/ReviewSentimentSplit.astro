@@ -6,16 +6,16 @@ const diff = rates.length ? Math.max(...rates) - Math.min(...rates) : 0;
 ---
 {items.length > 0 && (
 <section class="mt-4 pt-1" aria-label="플레이 시간별 평가">
-  <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111827] pt-3">
-    <h2 class="text-base font-extrabold text-[#111827]">플레이 시간별 평가</h2>
-    {diff >= 20 && <span class="bg-[#FF5500] px-2 py-1 text-xs font-extrabold tabular-nums text-white">구간별 차이 큼 (최대 {diff}%p)</span>}
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink pt-3">
+    <h2 class="text-base font-extrabold text-ink">플레이 시간별 평가</h2>
+    {diff >= 20 && <span class="bg-accent px-2 py-1 text-xs font-extrabold tabular-nums text-white">구간별 차이 큼 (최대 {diff}%p)</span>}
   </div>
   <div class="mt-3 space-y-3">
     {items.map((item) => (
       <div>
-        <p class="flex flex-wrap justify-between gap-2 text-sm"><strong class="text-[#111827]">{item.bucket}</strong><span class="font-extrabold tabular-nums text-[#111827]">{item.positiveRate}%</span></p>
-        <div class="mt-1 h-2 bg-[#EEF1F5]"><div class={`h-full ${item.positiveRate >= 75 ? 'bg-[#FF5500]' : 'bg-[#374151]'}`} style={`width:${item.positiveRate}%`}></div></div>
-        {item.focus && <p class="mt-1 text-[13px] text-[#6B7280]">{item.focus}</p>}
+        <p class="flex flex-wrap justify-between gap-2 text-sm"><strong class="text-ink">{item.bucket}</strong><span class="font-extrabold tabular-nums text-ink">{item.positiveRate}%</span></p>
+        <div class="mt-1 h-2 bg-subtle"><div class={`h-full ${item.positiveRate >= 75 ? 'bg-accent' : 'bg-body'}`} style={`width:${item.positiveRate}%`}></div></div>
+        {item.focus && <p class="mt-1 text-[13px] text-faint">{item.focus}</p>}
       </div>
     ))}
   </div>

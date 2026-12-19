@@ -11,6 +11,7 @@ export default {
         ink: '#111827',
         body: '#374151',
         muted: '#4B5563',
+        faint: '#6B7280',
         line: '#E2E5EA',
         canvas: '#F2F4F7',
         subtle: '#EEF1F5',
