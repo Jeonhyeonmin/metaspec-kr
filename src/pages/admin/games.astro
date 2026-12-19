@@ -1,33 +1,88 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
 import { getPublishedPosts } from "../../utils/posts";
-import { buildGameHubs, hubEligible } from "../../utils/games";
+import { buildGameHubs, hubEligible, seedGames } from "../../utils/games";
+const defaultScoreSlugs = new Set(seedGames.slice(0, 500).map((g) => g.slug));
 const posts = await getPublishedPosts();
 const hubs = buildGameHubs(posts);
 const linkedIds = new Set(hubs.flatMap((h) => h.posts.map((p) => p.id)));
 const unlinked = posts.filter((p) => !linkedIds.has(p.id));
 ---
 <AdminLayout title="게임 관리" active="games">
-<div class="admin-head"><div><h1>게임 관리</h1><p>기사에서 파생된 게임 허브 현황입니다. 게임 등록과 허브 공개 전환은 회원·게시판 데이터가 연결되는 단계에서 이 화면에 붙습니다.</p></div></div>
+<div class="admin-head"><div><h1>게임 관리</h1><p>게임을 검색해 메타스코어 활성화를 누르면 그때 점수 수집에 들어갑니다. 주요 게임 500개는 기본 활성화돼 자동으로 나눠 수집합니다.</p></div></div>
 <section class="card"><h2>게임 허브 현황</h2>
+<div class="row" style="margin-bottom:12px"><input id="game-search" type="search" placeholder="게임 이름 검색 (한글/영어)" style="flex:1;min-width:200px" /><span class="meta" id="game-count"></span></div>
 <div class="admin-table-wrap"><table class="admin-table">
-<thead><tr><th>게임</th><th>주소</th><th>관련 기사</th><th>상태</th><th>스팀 긍정률</th><th>바로가기</th></tr></thead>
+<thead><tr><th>게임</th><th>주소</th><th>관련 기사</th><th>상태</th><th>스팀 긍정률</th><th>메타스코어</th><th>바로가기</th></tr></thead>
 <tbody>
 {hubs.map((hub) => (
-  <tr>
+  <tr data-search={`${hub.displayName} ${hub.name} ${(hub.aliases ?? []).join(' ')}`.toLocaleLowerCase('ko-KR')}>
     <td><strong>{hub.displayName}</strong></td>
     <td class="meta">/games/{hub.slug}/</td>
     <td>{hub.posts.length}편</td>
     <td>{hubEligible(hub) ? <span class="badge good">허브 공개</span> : <span class="badge warn">미공개</span>}</td>
     <td>{hub.approval != null ? hub.approval + '%' : '—'}</td>
+{defaultScoreSlugs.has(hub.slug)
+      ? <td><span class="badge good">기본 활성화</span></td>
+      : <td><button type="button" class="btn small" data-score-toggle data-slug={hub.slug} data-name={hub.displayName} data-steam={hub.seed?.steamAppId ?? ''} data-apple={(hub.seed as any)?.appStoreId ?? ''}>메타스코어 활성화</button></td>}
     <td>{hubEligible(hub) ? <span class="meta"><a href={`/games/${hub.slug}/`} target="_blank" rel="noopener">허브</a> · <a href={`/games/${hub.slug}/board/`} target="_blank" rel="noopener">게시판</a> · <a href={`/games/${hub.slug}/gallery/`} target="_blank" rel="noopener">갤러리</a></span> : <span class="meta">기사·데이터 부족</span>}</td>
   </tr>
 ))}
 </tbody></table></div>
-<p class="meta" style="margin-top:10px">허브 공개 전환과 게임 등록은 회원·게시판 데이터가 연결되는 단계에서 이 표에 조치 열로 붙습니다. 지금은 현황 확인만 가능합니다.</p>
+<p class="meta" style="margin-top:10px">활성화한 게임만 수집합니다. 24시간 안에 수집한 게임은 다시 부르지 않습니다.</p>
 </section>
 <section class="card" style="margin-top:16px"><h2>게임 미연결 기사 {unlinked.length}편</h2>
 <p class="meta">단일 게임으로 연결되지 않은 기사입니다. 장르·플랫폼·기업 주제 기사는 억지로 연결하지 않습니다.</p>
 <div class="list">{unlinked.map((post) => <div class="list-item"><a href={`/posts/${post.id}/`} target="_blank" rel="noopener">{post.data.title}</a><div class="meta">{post.data.category} · {post.data.gameTitle}</div></div>)}</div>
 </section>
+<script is:inline>
+  const rows = [...document.querySelectorAll('tr[data-search]')];
+  const count = document.getElementById('game-count');
+  const applySearch = () => {
+    const q = document.getElementById('game-search').value.trim().toLocaleLowerCase('ko-KR').replace(/\s+/g, '');
+    let shown = 0;
+    for (const row of rows) {
+      const hit = !q || row.dataset.search.replace(/\s+/g, '').includes(q);
+      row.hidden = !hit;
+      if (hit) shown += 1;
+    }
+    count.textContent = shown + '개';
+  };
+  document.getElementById('game-search').addEventListener('input', applySearch);
+  applySearch();
+  const setBtn = (btn, enabled, score) => {
+    btn.dataset.enabled = enabled ? '1' : '';
+    btn.textContent = enabled ? ('활성화됨' + (score != null ? ' ' + (score / 10).toFixed(1) : '') + ' · 끄기') : '메타스코어 활성화';
+  };
+  window.MSAdmin.ready.then(async () => {
+    try {
+      const data = await window.MSAdmin.api('/api/admin/score');
+      const bySlug = new Map((data.games ?? []).map((g) => [g.slug, g]));
+      document.querySelectorAll('[data-score-toggle]').forEach((btn) => {
+        const row = bySlug.get(btn.dataset.slug);
+        if (row) setBtn(btn, Boolean(row.enabled), row.score);
+      });
+    } catch (e) { /* 목록 실패 시 버튼은 그대로 둔다 */ }
+  }).catch(() => {});
+  document.querySelectorAll('[data-score-toggle]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const enabled = !btn.dataset.enabled;
+      btn.disabled = true;
+      btn.textContent = enabled ? '수집 중…' : '끄는 중…';
+      try {
+        await window.MSAdmin.ready;
+        const data = await window.MSAdmin.api('/api/admin/score', { method: 'POST', body: {
+          slug: btn.dataset.slug, name: btn.dataset.name,
+          steamAppId: Number(btn.dataset.steam) || null,
+          appStoreId: Number(btn.dataset.apple) || null, enabled,
+        }});
+        setBtn(btn, enabled, data.score);
+        window.MSAdmin.toast(enabled ? '메타스코어 수집을 마쳤습니다.' : '메타스코어를 껐습니다.');
+      } catch (e) {
+        setBtn(btn, !enabled, null);
+        window.MSAdmin.toast(e.message);
+      } finally { btn.disabled = false; }
+    });
+  });
+</script>
 </AdminLayout>

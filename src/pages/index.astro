@@ -8,6 +8,9 @@ import AdSlot from '../components/AdSlot.astro';
 import LeadStory from '../components/editorial/LeadStory.astro';
 import SectionHeading from '../components/editorial/SectionHeading.astro';
 import { buildSchedule } from '../utils/schedule';
+import { buildGameHubs } from '../utils/games';
+import { recommendedByScore } from '../utils/metaspecScore';
+import MetaspecScoreCard from '../components/MetaspecScoreCard.astro';
 
 // Section 5 홈: 편집 신호. 섹션 상한 5개, 같은 기사 반복 금지, 데이터 없는 섹션은 숨김.
 // 1 대표 기사 2 핫한 갤러리 3 게임 일정 4 최신 기사 썸네일 (+커뮤니티 조건부)
@@ -34,6 +37,7 @@ const latest = take(posts, 8);
 
 
 const todayKst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+const scorePicks = recommendedByScore(buildGameHubs(posts), 8);
 const schedule = buildSchedule(posts).filter((i) => (i.until ?? i.date) >= todayKst).slice(0, 8);
 const PLATFORM_ICON: Record<string, string> = {
   PC: '<svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>',
@@ -97,6 +101,15 @@ const webpageJsonLd = {
     </div>
     <noscript><style is:inline>#home-gallery-loading{display:none}#home-gallery-empty{display:block}</style></noscript>
   </section>
+
+  {scorePicks.length > 0 && (
+    <section class="ms-section mt-10" aria-label="메타스펙 스코어">
+      <SectionHeading eyebrow="Metaspec Score" title="메타스펙 스코어" href="/score/" linkLabel="스코어 전체 보기" />
+      <ol class="mt-4 flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-no-swipe>
+        {scorePicks.map((item, i) => <li class="w-[280px] shrink-0 snap-start sm:w-[320px]"><MetaspecScoreCard item={item} rank={i + 1} /></li>)}
+      </ol>
+    </section>
+  )}
 
   {schedule.length > 0 && (
     <section class="ms-section mt-10" aria-label="게임 일정">

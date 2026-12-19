@@ -1762,9 +1762,12 @@ def main() -> int:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             import crawl_calendar
             crawl_calendar.light_calendar_check()
+            # 메타스코어: 주요 500개 기본 활성화, 하루 50개만 회전 수집한다.
+            import collect_metaspec_scores
+            collect_metaspec_scores.main()
         if os.environ.get("GITHUB_ACTIONS"):
             import subprocess
-            paths = ["src/data/schedule.json"]
+            paths = ["src/data/schedule.json", "src/data/games-db.json"]
             changed = subprocess.run(["git", "status", "--porcelain", "--", *paths],
                                      capture_output=True, text=True).stdout.strip()
             if changed:
@@ -1772,7 +1775,7 @@ def main() -> int:
                 subprocess.run(["git", "config", "user.email",
                                 "41898282+github-actions[bot]@users.noreply.github.com"], check=False)
                 subprocess.run(["git", "add", *paths], check=False)
-                subprocess.run(["git", "commit", "-m", "chore: 게임 캘린더 일정 갱신"], check=False)
+                subprocess.run(["git", "commit", "-m", "chore: 게임 캘린더 일정과 메타스코어 갱신"], check=False)
                 subprocess.run(["git", "push", "origin", "HEAD:main"], check=False)
     except Exception as exc:  # 크롤링 실패가 기사 수집을 막지 않는다
         log(f"캘린더 크롤링 실패(기사 수집은 계속): {exc}")

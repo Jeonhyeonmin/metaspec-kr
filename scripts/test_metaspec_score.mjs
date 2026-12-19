@@ -1,0 +1,19 @@
+import { readFileSync } from 'node:fs';
+const assert = (cond, msg) => { if (!cond) { console.error(msg); process.exit(1); } };
+const util = readFileSync('src/utils/metaspecScore.ts', 'utf8');
+const home = readFileSync('src/pages/index.astro', 'utf8');
+const page = readFileSync('src/pages/score.astro', 'utf8');
+for (const label of ['스팀', '에픽게임즈', '구글 플레이', '애플 앱스토어', '갤럭시 스토어', '오픈크리틱', '메타크리틱']) {
+  assert(util.includes(label), `출처 누락: ${label}`);
+}
+assert(util.includes('sources.length'), '평균 계산이 없습니다');
+assert(home.includes('메타스펙 스코어') && home.includes('snap-x') && home.includes('/score/'), '홈 스와이프 섹션이 없습니다');
+assert(page.includes('rankedByScore') && page.includes('확인되지 않은 출처는 평균에서 빼고'), '전용 페이지가 없습니다');
+const admin = readFileSync('src/pages/admin/games.astro', 'utf8');
+const api = readFileSync('functions/api/admin/score.ts', 'utf8');
+const collect = readFileSync('scripts/collect_metaspec_scores.py', 'utf8');
+assert(admin.includes('game-search') && admin.includes('메타스코어 활성화') && admin.includes('기본 활성화'), '관리자 검색/활성화가 없습니다');
+assert(api.includes("datetime('now', '-1 day')"), '24시간 재수집 방지가 없습니다');
+assert(collect.includes('DEFAULT_ENABLED = 500') && collect.includes('DAILY_BATCH = 50'), '기본 500개 회전 수집이 없습니다');
+assert(util.includes('if (v == null'), '평점 없는 매체 제외가 없습니다');
+console.log('test_metaspec_score 통과');

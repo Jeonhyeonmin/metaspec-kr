@@ -34,7 +34,8 @@
     "CS2",
     "글옵",
     "카운터 스트라이크 글로벌 오펜시브"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -65,7 +66,8 @@
    "aliases": [
     "도타 2",
     "도타"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -98,7 +100,8 @@
     "PUBG",
     "펍지",
     "풉그 배틀그라운드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -128,7 +131,8 @@
     "팀 포트리스 2",
     "팀포2",
     "팀포"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -158,7 +162,8 @@
     "에이펙스 레전드",
     "에이펙스",
     "에펙"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -189,7 +194,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "러스트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -220,7 +226,8 @@
     "검은신화",
     "오공",
     "블랙 신화 우콘그"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -249,7 +256,8 @@
    "aliases": [
     "워프레임",
     "와르프람"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -282,7 +290,8 @@
     "언턴드",
     "운툴넫"
    ],
-   "descriptionEn": "Unturned is an open-world zombie survival sandbox game. As one of the few not yet turned, you must fight to remain among the living."
+   "descriptionEn": "Unturned is an open-world zombie survival sandbox game. As one of the few not yet turned, you must fight to remain among the living.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -313,7 +322,8 @@
     "팰월드",
     "팔월드",
     "팔워르르드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -346,7 +356,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "마블 라이벌즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599340/header.jpg?t=1763571534",
@@ -365,7 +376,8 @@
    "aliases": [
     "로스트아크",
     "로아"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -395,7 +407,8 @@
     "레식",
     "시즈",
     "톰 크란크으 스 레인보우 식스 시즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -426,7 +439,8 @@
    "aliases": [
     "테라리아"
    ],
-   "descriptionEn": "Dig, fight, explore, build! Nothing is impossible in this action-packed adventure game. Four Pack also available!"
+   "descriptionEn": "Dig, fight, explore, build! Nothing is impossible in this action-packed adventure game. Four Pack also available!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -457,7 +471,8 @@
     "게리모드",
     "갈르으 스 몯"
    ],
-   "descriptionEn": "Garry's Mod is a physics sandbox. There aren't any predefined aims or goals. We give you the tools and leave you to play."
+   "descriptionEn": "Garry's Mod is a physics sandbox. There aren't any predefined aims or goals. We give you the tools and leave you to play.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -489,7 +504,8 @@
    "aliases": [
     "월페이퍼 엔진",
     "배경화면 엔진"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -520,7 +536,8 @@
     "스타듀 밸리",
     "스타듀"
    ],
-   "descriptionEn": "You've inherited your grandfather's old farm plot in Stardew Valley. Armed with hand-me-down tools and a few coins, you set out to begin your new life. Can you learn to live off the land and turn these overgrown fields into a thriving home?"
+   "descriptionEn": "You've inherited your grandfather's old farm plot in Stardew Valley. Armed with hand-me-down tools and a few coins, you set out to begin your new life. Can you learn to live off the land and turn these overgrown fields into a thriving home?",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -547,7 +564,8 @@
    "aliases": [
     "헬다이버즈 2",
     "헬다이버즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -576,7 +594,8 @@
     "더 위쳐 3",
     "위처3",
     "위쳐 3 와일드 헌트 리마스터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -603,7 +622,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "엘든 링"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -632,7 +652,8 @@
     "레포데2",
     "레포데"
    ],
-   "descriptionEn": "Set in the zombie apocalypse, Left 4 Dead 2 is a co-operative action horror FPS takes you and your friends through the cities, swamps and cemeteries of the Deep South, from Savannah to New Orleans across five expansive campaigns."
+   "descriptionEn": "Set in the zombie apocalypse, Left 4 Dead 2 is a co-operative action horror FPS takes you and your friends through the cities, swamps and cemeteries of the Deep South, from Savannah to New Orleans across five expansive campaigns.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -663,7 +684,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워 썬더"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -693,7 +715,8 @@
     "더 포레스트",
     "포레스트"
    ],
-   "descriptionEn": "As the lone survivor of a passenger jet crash, you find yourself in a mysterious forest battling to stay alive against a society of cannibalistic mutants. Build, explore, survive in this terrifying first person survival horror simulator."
+   "descriptionEn": "As the lone survivor of a passenger jet crash, you find yourself in a mysterious forest battling to stay alive against a society of cannibalistic mutants. Build, explore, survive in this terrifying first person survival horror simulator.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -723,7 +746,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "할로우 나이트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -753,7 +777,8 @@
     "브롤할라",
     "브라으르할라"
    ],
-   "descriptionEn": "An epic platform fighter for up to 8 players online or local. Try casual free-for-alls, ranked matches, or invite friends to a private room. And it's free! Play cross-platform with millions of players on PlayStation, Xbox, Nintendo Switch, iOS, Android &amp; Steam! Frequent updates. Over sixty Legen"
+   "descriptionEn": "An epic platform fighter for up to 8 players online or local. Try casual free-for-alls, ranked matches, or invite friends to a private room. And it's free! Play cross-platform with millions of players on PlayStation, Xbox, Nintendo Switch, iOS, Android &amp; Steam! Frequent updates. Over sixty Legen",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -787,7 +812,8 @@
     "VR챗",
     "브르 크핫"
    ],
-   "descriptionEn": "Join our growing community as you explore, play, and help craft the future of social VR. Create worlds and custom avatars. Welcome to VRChat."
+   "descriptionEn": "Join our growing community as you explore, play, and help craft the future of social VR. Create worlds and custom avatars. Welcome to VRChat.",
+   "metascoreEnabled": true
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/header.jpg",
@@ -807,7 +833,8 @@
     "패스 오브 엑자일",
     "POE",
     "포이"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/header.jpg",
@@ -827,7 +854,8 @@
     "패스 오브 엑자일 2",
     "POE2",
     "포이2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -857,7 +885,8 @@
     "몬스터 헌터 와일즈",
     "몬헌 와일즈",
     "몬스터헌터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -886,7 +915,8 @@
    "aliases": [
     "카운터스트라이크",
     "카스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -920,7 +950,8 @@
    "aliases": [
     "월드 오브 워쉽",
     "워쉽"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -948,7 +979,8 @@
    "aliases": [
     "팬텀 블레이드 제로",
     "팬텀블레이드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -979,7 +1011,8 @@
     "유희왕",
     "마듀",
     "우 기 오흐 마스터 듀얼"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1019,7 +1052,8 @@
     "free": 63
    },
    "appStoreRating": 4.37,
-   "appStoreRatingCount": 7831
+   "appStoreRatingCount": 7831,
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1048,7 +1082,8 @@
     "레드 데드 리뎀션 2",
     "레데리2",
     "레데리"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1079,7 +1114,8 @@
     "유로 트럭 시뮬레이터 2",
     "유로트럭",
     "ETS2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1108,7 +1144,8 @@
     "파스모포비아",
     "파스모"
    ],
-   "descriptionEn": "Phasmophobia is a 4 player online co-op psychological horror. Paranormal activity is on the rise and it’s up to you and your team to use all the ghost-hunting equipment at your disposal in order to gather as much evidence as you can."
+   "descriptionEn": "Phasmophobia is a 4 player online co-op psychological horror. Paranormal activity is on the rise and it’s up to you and your team to use all the ghost-hunting equipment at your disposal in order to gather as much evidence as you can.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1137,7 +1174,8 @@
     "데바데",
     "DBD",
     "데드 브으 데이라이트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1164,7 +1202,8 @@
    "aliases": [
     "지오메트리 대시"
    ],
-   "descriptionEn": "Jump and fly your way through danger in this rhythm-based action platformer!"
+   "descriptionEn": "Jump and fly your way through danger in this rhythm-based action platformer!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1196,7 +1235,8 @@
     "아크 서바이벌 이볼브드",
     "아크"
    ],
-   "descriptionEn": "Stranded on the shores of a mysterious island, you must learn to survive. Use your cunning to kill or tame the primeval creatures roaming the land, and encounter other players to survive, dominate... and escape!"
+   "descriptionEn": "Stranded on the shores of a mysterious island, you must learn to survive. Use your cunning to kill or tame the primeval creatures roaming the land, and encounter other players to survive, dominate... and escape!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1224,7 +1264,8 @@
    "aliases": [
     "페이데이 2",
     "페이데이"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1254,7 +1295,8 @@
     "아이작",
     "바인딩 오브 아이작 리버스"
    ],
-   "descriptionEn": "The Binding of Isaac: Rebirth is a randomly generated action RPG shooter with heavy Rogue-like elements. Following Isaac on his journey players will find bizarre treasures that change Isaac’s form giving him super human abilities and enabling him to fight off droves of mysterious creatures, discover"
+   "descriptionEn": "The Binding of Isaac: Rebirth is a randomly generated action RPG shooter with heavy Rogue-like elements. Following Isaac on his journey players will find bizarre treasures that change Isaac’s form giving him super human abilities and enabling him to fight off droves of mysterious creatures, discover",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1283,7 +1325,8 @@
    "aliases": [
     "리썰 컴퍼니"
    ],
-   "descriptionEn": "A co-op horror about scavenging at abandoned moons to sell scrap to the Company."
+   "descriptionEn": "A co-op horror about scavenging at abandoned moons to sell scrap to the Company.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1310,7 +1353,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "빔 드립"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1339,7 +1383,8 @@
    "aliases": [
     "포탈 2",
     "포탈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1369,7 +1414,8 @@
     "데이즈",
     "데이즈고",
     "대"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1405,7 +1451,8 @@
     "굶지마",
     "돈스타브",
     "돈 트 스타브 투게더"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1438,7 +1485,8 @@
     "좀보이드",
     "프로젝트 좀보읻"
    ],
-   "descriptionEn": "Project Zomboid is the ultimate in zombie survival. Alone or in MP: you loot, build, craft, fight, farm and fish in a struggle to survive. A hardcore RPG skillset, a vast map, massively customisable sandbox and a cute tutorial raccoon await the unwary. So how will you die? All it takes is a bite.."
+   "descriptionEn": "Project Zomboid is the ultimate in zombie survival. Alone or in MP: you loot, build, craft, fight, farm and fish in a struggle to survive. A hardcore RPG skillset, a vast map, massively customisable sandbox and a cute tutorial raccoon await the unwary. So how will you die? All it takes is a bite..",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1468,7 +1516,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "다잉 라이트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1496,7 +1545,8 @@
     "레포",
     "르 에 프 오"
    ],
-   "descriptionEn": "An online co-op horror game with up to 6 players. Locate valuable, fully physics-based objects and handle them with care as you retrieve and extract to satisfy your creator's desires."
+   "descriptionEn": "An online co-op horror game with up to 6 players. Locate valuable, fully physics-based objects and handle them with care as you retrieve and extract to satisfy your creator's desires.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1527,7 +1577,8 @@
     "팔라딘스",
     "파라딘스"
    ],
-   "descriptionEn": "Paladins is the ultimate fantasy team-based shooter experience, with over 50 customizable Champions fighting in 5v5 action across a diverse Realm of modes and maps!"
+   "descriptionEn": "Paladins is the ultimate fantasy team-based shooter experience, with over 50 customizable Champions fighting in 5v5 action across a diverse Realm of modes and maps!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1555,7 +1606,8 @@
    "aliases": [
     "래프트"
    ],
-   "descriptionEn": "Raft™ throws you and your friends into an epic oceanic adventure! Alone or together, players battle to survive a perilous voyage across a vast sea! Gather debris, scavenge reefs and build your own floating home, but be wary of the man-eating sharks!"
+   "descriptionEn": "Raft™ throws you and your friends into an epic oceanic adventure! Alone or together, players battle to survive a perilous voyage across a vast sea! Gather debris, scavenge reefs and build your own floating home, but be wary of the man-eating sharks!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1583,7 +1635,8 @@
     "몬스터 헌터 월드",
     "몬헌 월드",
     "몬스터헌터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1610,7 +1663,8 @@
    "aliases": [
     "딥 락 갤럭틱",
     "딥락"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1641,7 +1695,8 @@
     "나라카 블레이드포인트",
     "나라카",
     "나라카 브라데포인트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1673,7 +1728,8 @@
     "스케줄원",
     "스케줄 이"
    ],
-   "descriptionEn": "From small-time dope pusher to kingpin - manufacture and distribute a range of drugs throughout the grungy city of Hyland Point. Expand your empire with properties, businesses, employees and more."
+   "descriptionEn": "From small-time dope pusher to kingpin - manufacture and distribute a range of drugs throughout the grungy city of Hyland Point. Expand your empire with properties, businesses, employees and more.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1704,7 +1760,8 @@
     "선즈 오브 더 포레스트",
     "포레스트2",
     "선즈 오브 포레스트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1733,7 +1790,8 @@
     "세키로",
     "세키로 섀도우 다이 트와이스",
     "세키로 섀도우 다이 트와이스 곳으 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1762,7 +1820,8 @@
    "aliases": [
     "배틀필드 2042",
     "배필"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1795,7 +1854,8 @@
     "그타5",
     "그랜드 테프트 오토 브 인핸스드",
     "Grand Theft Auto 5 Enhanced"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1824,7 +1884,8 @@
    "aliases": [
     "새티스팩토리"
    ],
-   "descriptionEn": "Satisfactory is a first-person open-world factory building game with a dash of exploration and combat. Play alone or with friends, explore an alien planet, create multi-story factories, and enter conveyor belt heaven!"
+   "descriptionEn": "Satisfactory is a first-person open-world factory building game with a dash of exploration and combat. Play alone or with friends, explore an alien planet, create multi-story factories, and enter conveyor belt heaven!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1858,7 +1919,8 @@
     "마블2",
     "마운트 블레이드 이이 배너로드",
     "Mount & Blade 2: Bannerlord"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1885,7 +1947,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "잇 테이크스 투"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1915,7 +1978,8 @@
    "aliases": [
     "보더랜드 2",
     "보더랜드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1942,7 +2006,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "하프 라이프 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -1972,7 +2037,8 @@
    "aliases": [
     "심즈 4",
     "심즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2000,7 +2066,8 @@
    "aliases": [
     "즈 1 배틀 로알"
    ],
-   "descriptionEn": "Z1 Battle Royale is a Free to Play, fast-paced, action arcade, competitive Battle Royale. Staying true to its &quot;King of the Kill&quot; roots, the game has been revamped and restored to the classic feel, look, and gameplay everyone fell in love with. Play solo, duos, or fives and be the last ones"
+   "descriptionEn": "Z1 Battle Royale is a Free to Play, fast-paced, action arcade, competitive Battle Royale. Staying true to its &quot;King of the Kill&quot; roots, the game has been revamped and restored to the classic feel, look, and gameplay everyone fell in love with. Play solo, duos, or fives and be the last ones",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2029,7 +2096,8 @@
     "바이오하자드 RE4",
     "레지던트 이블 4",
     "바하4"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2059,7 +2127,8 @@
    "aliases": [
     "롭 룬"
    ],
-   "descriptionEn": "ROB RUN is a brutal crime sandbox featuring thousands of players. Rise above everyone through the grit, the grime, and the struggle. Break free and take yourself from squalor by any means."
+   "descriptionEn": "ROB RUN is a brutal crime sandbox featuring thousands of players. Rise above everyone through the grit, the grime, and the struggle. Break free and take yourself from squalor by any means.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2087,7 +2156,8 @@
    "aliases": [
     "헤일로 인피니트",
     "헤일로"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2116,7 +2186,8 @@
     "스카이림",
     "엘더 스크롤 브 스카이림",
     "The Elder Scrolls 5: Skyrim"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2146,7 +2217,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "휴먼 폴 플랫"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2178,7 +2250,8 @@
    "aliases": [
     "월드 오브 탱크 블리츠",
     "월탱 블리츠"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2207,7 +2280,8 @@
     "플랜츠 vs 좀비",
     "카운터 스트라이크 소스"
    ],
-   "descriptionEn": "Counter-Strike: Source blends Counter-Strike's award-winning teamplay action with the advanced technology of Source™ technology."
+   "descriptionEn": "Counter-Strike: Source blends Counter-Strike's award-winning teamplay action with the advanced technology of Source™ technology.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2237,7 +2311,8 @@
     "엘든링 나이트레인",
     "나이트레인",
     "엘든 링 닉흐트레익느"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2276,7 +2351,8 @@
     "grossing": 22
    },
    "appStoreRating": 3.9,
-   "appStoreRatingCount": 53450
+   "appStoreRatingCount": 53450,
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2310,7 +2386,8 @@
    "aliases": [
     "스마이트"
    ],
-   "descriptionEn": "Join 40+ million players in SMITE, the Battleground of the Gods! Wield Thor’s hammer, turn your foes to stone as Medusa, or flex your divine power as one of 100+ other mythological icons. Become a God and play FREE today!"
+   "descriptionEn": "Join 40+ million players in SMITE, the Battleground of the Gods! Wield Thor’s hammer, turn your foes to stone as Medusa, or flex your divine power as one of 100+ other mythological icons. Become a God and play FREE today!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2338,7 +2415,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "하프 라이프"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2369,7 +2447,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "캐슬 크래셔즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2399,7 +2478,8 @@
    "aliases": [
     "월드 오브 탱크",
     "월탱"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2428,7 +2508,8 @@
    "aliases": [
     "그림 던"
    ],
-   "descriptionEn": "Enter an apocalyptic fantasy world where humanity is on the brink of extinction, iron is valued above gold and trust is hard earned. This ARPG features complex character development, hundreds of unique items, crafting and quests with choice &amp; consequence."
+   "descriptionEn": "Enter an apocalyptic fantasy world where humanity is on the brink of extinction, iron is valued above gold and trust is hard earned. This ARPG features complex character development, hundreds of unique items, crafting and quests with choice &amp; consequence.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2459,7 +2540,8 @@
    "aliases": [
     "트로브"
    ],
-   "descriptionEn": "Grab your friends, hone your blades, and set off for an epic procedurally generated adventure in Trove! Battle the Shadow in realms filled with dungeons and items created by your fellow players. Whether hunting treasure or building realms of your own, it’s never been this good to be square!"
+   "descriptionEn": "Grab your friends, hone your blades, and set off for an epic procedurally generated adventure in Trove! Battle the Shadow in realms filled with dungeons and items created by your fellow players. Whether hunting treasure or building realms of your own, it’s never been this good to be square!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2487,7 +2569,8 @@
     "블랙 스쿼드",
     "블스"
    ],
-   "descriptionEn": "Black Squad is a free-to-play military first-person-shooter. Players can master their skills and show off their strategies with a wide range of game maps, modes, and weapons to choose from. Join thousands of FPS players worldwide in one of the most played games on Steam!"
+   "descriptionEn": "Black Squad is a free-to-play military first-person-shooter. Players can master their skills and show off their strategies with a wide range of game maps, modes, and weapons to choose from. Join thousands of FPS players worldwide in one of the most played games on Steam!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2516,7 +2599,8 @@
     "라이프 이즈 스트레인지 2",
     "라이프 잇 스트레인지 2"
    ],
-   "descriptionEn": "After a tragic incident, brothers Sean and Daniel Diaz run away from home. Fearing the police, and dealing with Daniel's new telekinetic power, the boys head to Mexico. Each stop on their journey brings new friends and new challenges."
+   "descriptionEn": "After a tragic incident, brothers Sean and Daniel Diaz run away from home. Fearing the police, and dealing with Daniel's new telekinetic power, the boys head to Mexico. Each stop on their journey brings new friends and new challenges.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2543,7 +2627,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워 로봇"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2570,7 +2655,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "카운터 스트라이크 콘딧훈 제로"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2598,7 +2684,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "서브노티카"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2627,7 +2714,8 @@
    "aliases": [
     "노 맨즈 스카이",
     "노 맨 스 스카이"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2655,7 +2743,8 @@
    "aliases": [
     "씨 오브 시브즈",
     "씨 오브 시브즈 2026 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2684,7 +2773,8 @@
    "aliases": [
     "언더테일"
    ],
-   "descriptionEn": "UNDERTALE! The RPG game where you don't have to destroy anyone."
+   "descriptionEn": "UNDERTALE! The RPG game where you don't have to destroy anyone.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2713,7 +2803,8 @@
    "aliases": [
     "피플 플레이그라운드"
    ],
-   "descriptionEn": "Shoot, stab, burn, poison, tear, vaporise, or crush ragdolls in a large open space."
+   "descriptionEn": "Shoot, stab, burn, poison, tear, vaporise, or crush ragdolls in a large open space.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2740,7 +2831,8 @@
    "aliases": [
     "폴아웃 4",
     "폴아웃"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2769,7 +2861,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "하데스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2797,7 +2890,8 @@
     "다크 소울 3",
     "다크 소울 이이이",
     "DARK SOULS 3"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2829,7 +2923,8 @@
     "문명",
     "싣 메이엘 스 문명 비",
     "Sid Meier’s Civilization 6"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2863,7 +2958,8 @@
     "7 데이즈 투 다이",
     "7 데이즈 토 다이"
    ],
-   "descriptionEn": "『7 Days to Dir』は、FPS、サバイバルホラー、タワーディフェンス、ロールプレイングゲームをユニークに組み合わせたオープンワールド型のゲームです。元祖ゾンビサバイバルなサンドボックスRPGゲームをプレイしましょう。ネーブズジェーンがあなたを待っています！"
+   "descriptionEn": "『7 Days to Dir』は、FPS、サバイバルホラー、タワーディフェンス、ロールプレイングゲームをユニークに組み合わせたオープンワールド型のゲームです。元祖ゾンビサバイバルなサンドボックスRPGゲームをプレイしましょう。ネーブズジェーンがあなたを待っています！",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2892,7 +2988,8 @@
    "aliases": [
     "레디 오어 낫",
     "레디올낫"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2924,7 +3021,8 @@
     "하츠 오브 아이언 입",
     "Hearts of Iron 4"
    ],
-   "descriptionEn": "Victory is at your fingertips! Your ability to lead your nation is your supreme weapon, the strategy game Hearts of Iron IV lets you take command of any nation in World War II; the most engaging conflict in world history."
+   "descriptionEn": "Victory is at your fingertips! Your ability to lead your nation is your supreme weapon, the strategy game Hearts of Iron IV lets you take command of any nation in World War II; the most engaging conflict in world history.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2955,7 +3053,8 @@
    "aliases": [
     "포르자 호라이즌 5",
     "포르자"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -2980,7 +3079,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "타이탄폴 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3011,7 +3111,8 @@
    "aliases": [
     "뱀파이어 서바이버즈",
     "뱀서"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3039,7 +3140,8 @@
    "aliases": [
     "리스크 오브 레인 2",
     "리스오레"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3068,7 +3170,8 @@
     "배필5",
     "배틀필드 브",
     "Battlefield 5"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3096,7 +3199,8 @@
    "aliases": [
     "디트로이트 비컴 휴먼",
     "디트로이트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3125,7 +3229,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스크프 시크릿 래버러토리"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3156,7 +3261,8 @@
     "도키도키",
     "도키 도키 문예 클럽"
    ],
-   "descriptionEn": "The Literature Club is full of cute girls! Will you write the way into their heart? This game is not suitable for children or those who are easily disturbed."
+   "descriptionEn": "The Literature Club is full of cute girls! Will you write the way into their heart? This game is not suitable for children or those who are easily disturbed.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3186,7 +3292,8 @@
    "aliases": [
     "아르마 3",
     "아르마"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3215,7 +3322,8 @@
     "스카이림",
     "엘더 스크롤 브 스카이림 스페셜 에디션",
     "The Elder Scrolls 5: Skyrim Special Edition"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3242,7 +3350,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "울트라킬"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3272,7 +3381,8 @@
     "시티즈 스카이라인",
     "시티즈"
    ],
-   "descriptionEn": "Cities: Skylines is a modern take on the classic city simulation. The game introduces new game play elements to realize the thrill and hardships of creating and maintaining a real city whilst expanding on some well-established tropes of the city building experience."
+   "descriptionEn": "Cities: Skylines is a modern take on the classic city simulation. The game introduces new game play elements to realize the thrill and hardships of creating and maintaining a real city whilst expanding on some well-established tropes of the city building experience.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3300,7 +3410,8 @@
     "헌트 쇼다운",
     "헌트",
     "헌트 쇼다운 1896"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3326,7 +3437,8 @@
    "aliases": [
     "폴아웃 뉴 베가스"
    ],
-   "descriptionEn": "Welcome to Vegas. New Vegas. Enjoy your stay!"
+   "descriptionEn": "Welcome to Vegas. New Vegas. Enjoy your stay!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3354,7 +3466,8 @@
    "aliases": [
     "배틀필드 1",
     "배필1"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3382,7 +3495,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "컵헤드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3413,7 +3527,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "팩토리오"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3444,7 +3559,8 @@
     "슬레이 더 스파이어",
     "슬더스",
     "슬레이 스파이어"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3473,7 +3589,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "탈 오브 임몰탈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3503,7 +3620,8 @@
     "GTA4",
     "그랜드 테프트 오토 입 컴플리트 에디션",
     "Grand Theft Auto 4: The Complete Edition"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3529,7 +3647,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "둠 이터널"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3559,7 +3678,8 @@
     "33원정대",
     "클레르 옵스퀴르",
     "클레르 옵스퀴르 원정대 33"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3588,7 +3708,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스쿼드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3619,7 +3740,8 @@
     "디비니티",
     "디비니티 오리지널 신 2 디피니티브 에디션"
    ],
-   "descriptionEn": "The critically acclaimed RPG that raised the bar, from the creators of Baldur's Gate 3. Gather your party. Master deep, tactical combat. Venture as a party of up to four - but know that only one of you will have the chance to become a God."
+   "descriptionEn": "The critically acclaimed RPG that raised the bar, from the creators of Baldur's Gate 3. Gather your party. Master deep, tactical combat. Venture as a party of up to four - but know that only one of you will have the chance to become a God.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3649,7 +3771,8 @@
     "워해머 40K 스페이스 마린 2",
     "스페이스 마린 2",
     "워해머 40 000 스페이스 마린 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3679,7 +3802,8 @@
     "라이프 이즈 스트레인지",
     "라이프 잇 스트레인지 에피소드 1"
    ],
-   "descriptionEn": "Episode 1 now FREE! Life is Strange is an award-winning and critically acclaimed episodic adventure game that allows the player to rewind time and affect the past, present and future."
+   "descriptionEn": "Episode 1 now FREE! Life is Strange is an award-winning and critically acclaimed episodic adventure game that allows the player to rewind time and affect the past, present and future.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3708,7 +3832,8 @@
    "aliases": [
     "툼 레이더",
     "툼 레이더 게임 오브 일"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3735,7 +3860,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "포탈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3764,7 +3890,8 @@
    "aliases": [
     "더헌터",
     "헌터 콜 오브 와일드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3791,7 +3918,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "다잉 라이트 2 스테이 휴먼 리로디드 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3821,7 +3949,8 @@
     "에오엠",
     "에이지 오브 엠파이어 이이 디피니티브 에디션",
     "Age of Empires 2: Definitive Edition"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3849,7 +3978,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스트레이"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3880,7 +4010,8 @@
     "콜 오브 듀티 블랙 옵스 이이이",
     "Call of Duty: Black Ops 3"
    ],
-   "descriptionEn": "Call of Duty®: Black Ops III Zombies Chronicles Edition includes the full base game plus the Zombies Chronicles content expansion."
+   "descriptionEn": "Call of Duty®: Black Ops III Zombies Chronicles Edition includes the full base game plus the Zombies Chronicles content expansion.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3911,7 +4042,8 @@
    "aliases": [
     "데드 셀즈",
     "데드셀"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3942,7 +4074,8 @@
     "킹덤컴2",
     "킹덤 컴 딜리버런스 이이",
     "Kingdom Come: Deliverance 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -3974,7 +4107,8 @@
    "aliases": [
     "크랩 게임"
    ],
-   "descriptionEn": "Crab Game is a First-Person Multiplayer game where you play through several different minigames based on children's games, until only one player stands victorious."
+   "descriptionEn": "Crab Game is a First-Person Multiplayer game where you play through several different minigames based on children's games, until only one player stands victorious.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4006,7 +4140,8 @@
     "데이브 더 다이버",
     "데더다",
     "데이브 다이버"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4036,7 +4171,8 @@
     "탭스",
     "토탈리 어큐레이트 배틀 시뮬레이터"
    ],
-   "descriptionEn": "Be the leader of wobblers from ancient lands, spooky places, and fantasy worlds. Watch them fight in simulations made with the wobbliest physics system ever created, make your own wobblers in the unit creator and send your army off to fight your friends in multiplayer."
+   "descriptionEn": "Be the leader of wobblers from ancient lands, spooky places, and fantasy worlds. Watch them fight in simulations made with the wobbliest physics system ever created, make your own wobblers in the unit creator and send your army off to fight your friends in multiplayer.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4064,7 +4200,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파피 플레이타임"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4094,7 +4231,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "다키스트 던전"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4123,7 +4261,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스텔라리스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4154,7 +4293,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스텀블 가이즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4184,7 +4324,8 @@
    "aliases": [
     "아세토 코르사",
     "아세토"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4215,7 +4356,8 @@
    "aliases": [
     "엘더스크롤 온라인",
     "테소"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4243,7 +4385,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "갓 오브 워"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4271,7 +4414,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "라이즈 오브 툼 레이더"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4302,7 +4446,8 @@
     "싣 메이엘 스 문명 브",
     "Sid Meier's Civilization 5"
    ],
-   "descriptionEn": "Create, discover, and download new player-created maps, scenarios, interfaces, and more!"
+   "descriptionEn": "Create, discover, and download new player-created maps, scenarios, interfaces, and more!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4329,7 +4474,8 @@
    "aliases": [
     "데빌 메이 크라이 5",
     "데메크5"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4360,7 +4506,8 @@
     "하데스 2",
     "하데스 이이",
     "Hades 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4390,7 +4537,8 @@
    "aliases": [
     "아일"
    ],
-   "descriptionEn": "Experience fierce open world survival gameplay as you attempt to stay alive on an unforgiving island inhabited by dinosaurs! Hunt. Grow. Survive."
+   "descriptionEn": "Experience fierce open world survival gameplay as you attempt to stay alive on an unforgiving island inhabited by dinosaurs! Hunt. Grow. Survive.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4419,7 +4567,8 @@
    "aliases": [
     "스크랩 메카닉"
    ],
-   "descriptionEn": "Enter the creative paradise of Scrap Mechanic! Build fantastic machines, go on adventures with your friends and defend against waves of evil Farmbots in this imaginative multiplayer survival sandbox. With Scrap Mechanic’s powerful creation tools you can engineer your own adventures!"
+   "descriptionEn": "Enter the creative paradise of Scrap Mechanic! Build fantastic machines, go on adventures with your friends and defend against waves of evil Farmbots in this imaginative multiplayer survival sandbox. With Scrap Mechanic’s powerful creation tools you can engineer your own adventures!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4449,7 +4598,8 @@
     "바이오쇼크 인피니트",
     "바이오쇼크",
     "비오 스혹 인피니트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -4476,7 +4626,9 @@
    "aliases": [
     "포 아너",
     "폴 아너"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4504,7 +4656,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스플릿게이트"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4532,7 +4686,9 @@
    "aliases": [
     "아웃라스트 트라이얼"
    ],
-   "descriptionEn": "Red Barrels invites you to experience mind-numbing terror, this time with friends. Whether you go through the trials alone or in teams, if you survive long enough and complete the therapy, Murkoff will happily let you leave… but will you be the same?"
+   "descriptionEn": "Red Barrels invites you to experience mind-numbing terror, this time with friends. Whether you go through the trials alone or in teams, if you survive long enough and complete the therapy, Murkoff will happily let you leave… but will you be the same?",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4560,7 +4716,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "슈퍼마켓 투게더"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4588,7 +4746,9 @@
    "aliases": [
     "와치 독스 2",
     "와치독스"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4616,7 +4776,9 @@
    "aliases": [
     "스틱 파이트 게임"
    ],
-   "descriptionEn": "Stick Fight is a physics-based couch/online fighting game where you battle it out as the iconic stick figures from the golden age of the internet."
+   "descriptionEn": "Stick Fight is a physics-based couch/online fighting game where you battle it out as the iconic stick figures from the golden age of the internet.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4645,7 +4807,9 @@
    "aliases": [
     "메트로 2033",
     "메트로 2033 리덕스"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4676,7 +4840,9 @@
    "aliases": [
     "알비온 온라인",
     "알비온"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4706,7 +4872,9 @@
    "aliases": [
     "블렌더"
    ],
-   "descriptionEn": "Blender is the free and open source 3D creation suite. Free to use for everyone, for any purpose."
+   "descriptionEn": "Blender is the free and open source 3D creation suite. Free to use for everyone, for any purpose.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4737,7 +4905,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "룻시안 피싱 4"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4768,7 +4938,9 @@
     "유로파 유니버설리스 4",
     "유로파 유니버설리스 입",
     "Europa Universalis 4"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4794,7 +4966,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "모드하우"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4823,7 +4997,9 @@
    "aliases": [
     "워해머 버민타이드 2",
     "버민타이드"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4850,7 +5026,9 @@
    "aliases": [
     "크라이 오브 피어"
    ],
-   "descriptionEn": "Cry of Fear is a psychological single-player and co-op horror game set in a deserted town filled with horrific creatures and nightmarish delusions. You play as a young man desperately searching for answers in the cold Scandinavian night, finding his way through the city as he slowly descends into ma"
+   "descriptionEn": "Cry of Fear is a psychological single-player and co-op horror game set in a deserted town filled with horrific creatures and nightmarish delusions. You play as a young man desperately searching for answers in the cold Scandinavian night, finding his way through the city as he slowly descends into ma",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4877,7 +5055,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "미들 어스 섀도우 오브 워"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4906,7 +5086,9 @@
    "aliases": [
     "인서전시"
    ],
-   "descriptionEn": "Take to the streets for intense close quarters combat, where a team's survival depends upon securing crucial strongholds and destroying enemy supply in this multiplayer and cooperative Source Engine based experience."
+   "descriptionEn": "Take to the streets for intense close quarters combat, where a team's survival depends upon securing crucial strongholds and destroying enemy supply in this multiplayer and cooperative Source Engine based experience.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221380/header.jpg",
@@ -4924,7 +5106,9 @@
    "aliases": [
     "에이지 오브 엠파이어 이이 레티렏",
     "Age of Empires 2 (Retired)"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4952,7 +5136,9 @@
    "aliases": [
     "폴아웃 셸터"
    ],
-   "descriptionEn": "Fallout Shelter puts you in control of a state-of-the-art underground Vault from Vault-Tec. Build the perfect Vault, keep your Dwellers happy, and protect them from the dangers of the Wasteland."
+   "descriptionEn": "Fallout Shelter puts you in control of a state-of-the-art underground Vault from Vault-Tec. Build the perfect Vault, keep your Dwellers happy, and protect them from the dangers of the Wasteland.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -4984,7 +5170,9 @@
    "aliases": [
     "비즈니스 투어 보드 게임 위드 온라인 멀티플레이어"
    ],
-   "descriptionEn": "&quot;Business Tour&quot; is a free to play multiplayer tabletop game. Play with up to 3 friends in online mode. Or single player in offline mode. Complete daily tasks, compete against the other players and receive trade items rewards!"
+   "descriptionEn": "&quot;Business Tour&quot; is a free to play multiplayer tabletop game. Play with up to 3 friends in online mode. Or single player in offline mode. Complete daily tasks, compete against the other players and receive trade items rewards!",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5013,7 +5201,9 @@
    "aliases": [
     "엑스컴 2",
     "엑스컴"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5043,7 +5233,9 @@
     "노 모어 룸 인 헬",
     "노 몰 룸 인 헬"
    ],
-   "descriptionEn": "The chances of you surviving this all out war of society and the undead are slim to none. Already, there are millions of the walking dead shambling about, searching for food to eat. There's no known cure. One bite can possibly end it all for you. However, you aren't alone in this nightmare."
+   "descriptionEn": "The chances of you surviving this all out war of society and the undead are slim to none. Already, there are millions of the walking dead shambling about, searching for food to eat. There's no known cure. One bite can possibly end it all for you. However, you aren't alone in this nightmare.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5070,7 +5262,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스타 워즈 올드 리퍼블릭"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5100,7 +5294,9 @@
     "항아리 게임",
     "게팅 오버 잇",
     "게팅 오버 잇 위드 벤넷트 폳드으"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5129,7 +5325,9 @@
     "플래닛사이드 2",
     "플래닛 싣 2"
    ],
-   "descriptionEn": "PlanetSide 2 is an all-out planetary war, where thousands of players battle as one across enormous continents. Utilize infantry, ground and air vehicles, and teamwork to destroy your enemies in this revolutionary first-person shooter on a massive scale."
+   "descriptionEn": "PlanetSide 2 is an all-out planetary war, where thousands of players battle as one across enormous continents. Utilize infantry, ground and air vehicles, and teamwork to destroy your enemies in this revolutionary first-person shooter on a massive scale.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5158,7 +5356,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "크로스아웃"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5185,7 +5385,9 @@
    "aliases": [
     "컴퍼니 오브 히어로즈 2"
    ],
-   "descriptionEn": "Experience the ultimate WWII RTS platform with COH2 and its standalone expansions. This package includes the base game, which you can then upgrade by purchasing The Western Front Armies, Ardennes Assault and/or The British Forces. More info in the &quot;About This Game&quot; section below."
+   "descriptionEn": "Experience the ultimate WWII RTS platform with COH2 and its standalone expansions. This package includes the base game, which you can then upgrade by purchasing The Western Front Armies, Ardennes Assault and/or The British Forces. More info in the &quot;About This Game&quot; section below.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5216,7 +5418,9 @@
    "aliases": [
     "미니언 마스터즈"
    ],
-   "descriptionEn": "An addictive fast-paced hybrid of Card games &amp; Tower-Defense. Play 1v1 - or bring a friend for 2v2 - and engage in epic online multiplayer battles full of innovative strategy and awesome plays! Collect 200+ cards with unique mechanics, all free!"
+   "descriptionEn": "An addictive fast-paced hybrid of Card games &amp; Tower-Defense. Play 1v1 - or bring a friend for 2v2 - and engage in epic online multiplayer battles full of innovative strategy and awesome plays! Collect 200+ cards with unique mechanics, all free!",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "platforms": [
@@ -5238,7 +5442,9 @@
    "aliases": [
     "미들 어스 섀도우 오브 모르도르"
    ],
-   "descriptionEn": "Fight through Mordor and uncover the truth of the spirit that compels you, discover the origins of the Rings of Power, build your legend and ultimately confront the evil of Sauron in this new chronicle of Middle-earth."
+   "descriptionEn": "Fight through Mordor and uncover the truth of the spirit that compels you, discover the origins of the Rings of Power, build your legend and ultimately confront the evil of Sauron in this new chronicle of Middle-earth.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5269,7 +5475,9 @@
    "aliases": [
     "오버쿡드 2",
     "오버쿡"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5301,7 +5509,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "클리커 히어로즈"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5329,7 +5539,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "보더랜드 4"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5359,7 +5571,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "프리즌 아키텍트"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5386,7 +5600,9 @@
    "aliases": [
     "레프트 4 데드",
     "레포데"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5414,7 +5630,9 @@
    "aliases": [
     "세인츠 로우 입 레 에렉텓",
     "Saints Row 4: Re-Elected"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5440,7 +5658,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "더티 밤"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5469,7 +5689,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배틀 브록 시어터"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5495,7 +5717,9 @@
    "aliases": [
     "세인츠 로우 서드"
    ],
-   "descriptionEn": "Get ready for the most out-landish gameplay scenarios ever seen as the Third Street Saints take on the Syndicate!"
+   "descriptionEn": "Get ready for the most out-landish gameplay scenarios ever seen as the Third Street Saints take on the Syndicate!",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5523,7 +5747,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "시벌리 메디벌 워페어"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5549,7 +5775,9 @@
    "aliases": [
     "드크스 월드 스팀 에디션"
    ],
-   "descriptionEn": "Feel the excitement of flying the Su-25T &quot;Frogfoot&quot; attack jet and the TF-51D &quot;Mustang&quot; in the free-to-play Digital Combat Simulator World!"
+   "descriptionEn": "Feel the excitement of flying the Su-25T &quot;Frogfoot&quot; attack jet and the TF-51D &quot;Mustang&quot; in the free-to-play Digital Combat Simulator World!",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5578,7 +5806,9 @@
    "aliases": [
     "네버윈터"
    ],
-   "descriptionEn": "Neverwinter is a free, action MMORPG based on the acclaimed Dungeons &amp; Dragons fantasy roleplaying game. Epic stories, action combat and classic roleplaying await those heroes courageous enough to enter the fantastic world of Neverwinter!"
+   "descriptionEn": "Neverwinter is a free, action MMORPG based on the acclaimed Dungeons &amp; Dragons fantasy roleplaying game. Epic stories, action combat and classic roleplaying await those heroes courageous enough to enter the fantastic world of Neverwinter!",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5605,7 +5835,9 @@
    "aliases": [
     "압브 리로디드"
    ],
-   "descriptionEn": "The world’s first and premier Action MMO Third Person Shooter allows you to choose between two sides of the law. Play as Enforcer or Criminal, customize your gear for the task at hand and hit the streets and play how you want in a city filled with more action this side of a Hollywood blockbuster."
+   "descriptionEn": "The world’s first and premier Action MMO Third Person Shooter allows you to choose between two sides of the law. Play as Enforcer or Criminal, customize your gear for the task at hand and hit the streets and play how you want in a city filled with more action this side of a Hollywood blockbuster.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5634,7 +5866,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "인페스테이션 뉴 즈"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5661,7 +5895,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "쿨트즈 펠"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5690,7 +5926,9 @@
    "aliases": [
     "스벤 코 옵"
    ],
-   "descriptionEn": "Sven Co-op is a co-operative game originally based around Valve Software's Half-Life. In this game players must work together against computer controlled enemies and solve puzzles as a team."
+   "descriptionEn": "Sven Co-op is a co-operative game originally based around Valve Software's Half-Life. In this game players must work together against computer controlled enemies and solve puzzles as a team.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5718,7 +5956,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "락 룸 레이싱 익스피리언스"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5746,7 +5986,9 @@
     "바이오쇼크",
     "비오 스혹"
    ],
-   "descriptionEn": "BioShock is a shooter unlike any you've ever played, loaded with weapons and tactics never seen. You'll have a complete arsenal at your disposal from simple revolvers to grenade launchers and chemical throwers, but you'll also be forced to genetically modify your DNA to create an even more deadly we"
+   "descriptionEn": "BioShock is a shooter unlike any you've ever played, loaded with weapons and tactics never seen. You'll have a complete arsenal at your disposal from simple revolvers to grenade launchers and chemical throwers, but you'll also be forced to genetically modify your DNA to create an even more deadly we",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5772,7 +6014,9 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "에일리언 스웜"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5800,7 +6044,9 @@
    "aliases": [
     "파티 애니멀즈",
     "대 오브 데핏 소스"
-   ]
+   ],
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5828,7 +6074,9 @@
    "aliases": [
     "포스탈"
    ],
-   "descriptionEn": "Take control of The POSTAL Dude in his infamous first outing as he battles to survive in a world gone mad! POSTAL is a classic isometric shooter filled to the brim with fast-paced explosive action."
+   "descriptionEn": "Take control of The POSTAL Dude in his infamous first outing as he battles to survive in a world gone mad! POSTAL is a classic isometric shooter filled to the brim with fast-paced explosive action.",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5857,7 +6105,9 @@
    "aliases": [
     "스토리 어바웃 마이 엉클"
    ],
-   "descriptionEn": "A Story About My Uncle is a first person platforming adventure game about a boy who searches for his lost uncle, and ends up in a world he couldn’t imagine existed. The movement is a crucial part of the games core gameplay – focusing on swinging through the world with a grappling hook that gives the"
+   "descriptionEn": "A Story About My Uncle is a first person platforming adventure game about a boy who searches for his lost uncle, and ends up in a world he couldn’t imagine existed. The movement is a crucial part of the games core gameplay – focusing on swinging through the world with a grappling hook that gives the",
+   "metascoreEnabled": true,
+   "metascoreCollectedAt": "2026-12-19"
   },
   {
    "genres": [
@@ -5887,7 +6137,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "림월드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -5914,7 +6165,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파 크라이 5"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -5943,7 +6195,8 @@
    "aliases": [
     "어쌔신 크리드 오디세이",
     "앗삿신 스 크리드 오디세이"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -5971,7 +6224,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "아메리칸 트럭 시뮬레이터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6000,7 +6254,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "발라트로"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6026,7 +6281,8 @@
    "aliases": [
     "둠"
    ],
-   "descriptionEn": "Now includes all three premium DLC packs (Unto the Evil, Hell Followed, and Bloodfall), maps, modes, and weapons, as well as all feature updates including Arcade Mode, Photo Mode, and the latest Update 6.66, which brings further multiplayer improvements as well as revamps multiplayer progression."
+   "descriptionEn": "Now includes all three premium DLC packs (Unto the Evil, Hell Followed, and Bloodfall), maps, modes, and weapons, as well as all feature updates including Arcade Mode, Photo Mode, and the latest Update 6.66, which brings further multiplayer improvements as well as revamps multiplayer progression.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6053,7 +6309,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스타워즈 제다이 폴른 오더"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6081,7 +6338,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "킹덤 컴 딜리버런스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6109,7 +6367,8 @@
    "aliases": [
     "식물 vs 좀비",
     "플랜츠 브스 좀비 곳으 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6135,7 +6394,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "이스케이프 백룸"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6165,7 +6425,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "슬라임 랜처"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6195,7 +6456,8 @@
    "aliases": [
     "산소 미포함",
     "옥시전 낫 인클루디드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6223,7 +6485,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "블랙 메사"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6251,7 +6514,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "마운트 블레이드 워밴드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6281,7 +6545,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "셀레스트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6309,7 +6574,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "니드 폴 스피드 히트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6339,7 +6605,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "티어다운"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6366,7 +6633,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "보더랜드 3"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6395,7 +6663,8 @@
    "aliases": [
     "헬테이커"
    ],
-   "descriptionEn": "Helltaker is a short game about sharply dressed demon girls."
+   "descriptionEn": "Helltaker is a short game about sharply dressed demon girls.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6422,7 +6691,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배틀 빗 리마스터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6449,7 +6719,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파 크라이 3"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6477,7 +6748,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "미 싣"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6505,7 +6777,8 @@
    "aliases": [
     "커벌 스페이스 프로그램"
    ],
-   "descriptionEn": "In Kerbal Space Program, take charge of the space program for the alien race known as the Kerbals. You have access to an array of parts to assemble fully-functional spacecraft that flies (or doesn’t) based on realistic aerodynamic and orbital physics."
+   "descriptionEn": "In Kerbal Space Program, take charge of the space program for the alien race known as the Kerbals. You have access to an array of parts to assemble fully-functional spacecraft that flies (or doesn’t) based on realistic aerodynamic and orbital physics.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6534,7 +6807,8 @@
    "aliases": [
     "어쌔신 크리드 오리진",
     "앗삿신 스 크리드 오리진"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6560,7 +6834,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "아스트로니어"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6588,7 +6863,8 @@
    "aliases": [
     "디스코 엘리시움",
     "디스코 엘리시움 파이널 컷"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6616,7 +6892,8 @@
    "aliases": [
     "메트로 엑소더스"
    ],
-   "descriptionEn": "Flee the shattered ruins of the Moscow Metro and embark on an epic, continent-spanning journey across the post-apocalyptic Russian wilderness. Explore vast, non-linear levels, lose yourself in an immersive, sandbox survival experience, and follow a thrilling story-line that spans an entire year in t"
+   "descriptionEn": "Flee the shattered ruins of the Moscow Metro and embark on an epic, continent-spanning journey across the post-apocalyptic Russian wilderness. Explore vast, non-linear levels, lose yourself in an immersive, sandbox survival experience, and follow a thrilling story-line that spans an entire year in t",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6644,7 +6921,8 @@
    "aliases": [
     "포스탈 2"
    ],
-   "descriptionEn": "Live a week in the life of &quot;The POSTAL Dude&quot;; a hapless everyman just trying to check off some chores. Buying milk, returning an overdue library book, getting Gary Coleman's autograph, what could possibly go wrong?"
+   "descriptionEn": "Live a week in the life of &quot;The POSTAL Dude&quot;; a hapless everyman just trying to check off some chores. Buying milk, returning an overdue library book, getting Gary Coleman's autograph, what could possibly go wrong?",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6672,7 +6950,8 @@
    "aliases": [
     "니어 오토마타",
     "니에 오토마타"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6703,7 +6982,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "브로테이토"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6730,7 +7010,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "프로스트펑크"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6756,7 +7037,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스타필드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6787,7 +7069,8 @@
    "aliases": [
     "컬트 오브 더 램",
     "컬트 오브 램"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6816,7 +7099,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "벅샷 룰렛"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6845,7 +7129,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "뮤즈 대시"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6872,7 +7157,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배트맨 아캄 나이트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6902,7 +7188,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "롱 다크"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6932,7 +7219,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "아크 서바이벌 어센디드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6960,7 +7248,8 @@
    "aliases": [
     "핫라인 마이애미"
    ],
-   "descriptionEn": "Hotline Miami is a high-octane action game overflowing with raw brutality, hard-boiled gunplay and skull crushing close combat."
+   "descriptionEn": "Hotline Miami is a high-octane action game overflowing with raw brutality, hard-boiled gunplay and skull crushing close combat.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -6987,7 +7276,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워해머 40 000 다크타이드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7017,7 +7307,8 @@
     "브이 라이징",
     "브 라이징",
     "5 Rising"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7044,7 +7335,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스 트 르 크 에 르 2 하트 오브 초르노빌"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7073,7 +7365,8 @@
    "aliases": [
     "미러 2 프로젝트 크스",
     "Mirror 2: Project 10"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7100,7 +7393,8 @@
    "aliases": [
     "바이오하자드 빌리지",
     "레지던트 이블 빌리지"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7127,7 +7421,8 @@
    "aliases": [
     "마이 섬머 카"
    ],
-   "descriptionEn": "My Summer Car is the ultimate car owning, building, fixing, tuning, maintenance AND permadeath life survival simulator. You start the game with hundreds of loose parts and assemble both car and engine."
+   "descriptionEn": "My Summer Car is the ultimate car owning, building, fixing, tuning, maintenance AND permadeath life survival simulator. You start the game with hundreds of loose parts and assemble both car and engine.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7156,7 +7451,8 @@
    "aliases": [
     "토탈 워 워해머 이이이",
     "Total War: WARHAMMER 3"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7185,7 +7481,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "인슈라우디드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7215,7 +7512,8 @@
    "aliases": [
     "아웃라스트"
    ],
-   "descriptionEn": "Hell is an experiment you can't survive in Outlast, a first-person survival horror game developed by veterans of some of the biggest game franchises in history. As investigative journalist Miles Upshur, explore Mount Massive Asylum and try to survive long enough to discover its terrible secret... if"
+   "descriptionEn": "Hell is an experiment you can't survive in Outlast, a first-person survival horror game developed by veterans of some of the biggest game franchises in history. As investigative journalist Miles Upshur, explore Mount Massive Asylum and try to survive long enough to discover its terrible secret... if",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7244,7 +7542,8 @@
    "aliases": [
     "마블 스파이더맨",
     "마블 스 스파이더 맨 리마스터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7270,7 +7569,8 @@
    "aliases": [
     "저스트 코즈 3"
    ],
-   "descriptionEn": "With over 1000 km² of complete freedom from sky to seabed, Rico Rodriguez returns to unleash chaos in the most creative and explosive ways imaginable."
+   "descriptionEn": "With over 1000 km² of complete freedom from sky to seabed, Rico Rodriguez returns to unleash chaos in the most creative and explosive ways imaginable.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7295,7 +7595,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "인서전시 샌드스톰"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7320,7 +7621,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "다크 소울 리마스터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7346,7 +7648,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "톰 크란크으 스 고스트 리콘 와일드랜드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7374,7 +7677,8 @@
    "aliases": [
     "스페이스 엔지니어"
    ],
-   "descriptionEn": "Space Engineers is a sandbox engineering game where you design and build ships, stations, and planetary bases in a fully destructible environment. Explore planets and space, mine resources, survive hazards, and engage in combat alone or with friends in Creative or Survival modes."
+   "descriptionEn": "Space Engineers is a sandbox engineering game where you design and build ships, stations, and planetary bases in a fully destructible environment. Explore planets and space, mine resources, survive hazards, and engage in combat alone or with friends in Creative or Survival modes.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7403,7 +7707,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "헬 렛 루스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7432,7 +7737,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "켄시"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7459,7 +7765,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "서브노티카 빌로우 제로"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7487,7 +7794,8 @@
    "aliases": [
     "스컴"
    ],
-   "descriptionEn": "Welcome to SCUM, a ruthless open-world survival game where deep character customization defines the prisoner you become. Loot, craft, hunt, build, and fight to outlast a hostile island where every choice can change your fate. Stay alive. Stay dangerous. Become harder to kill."
+   "descriptionEn": "Welcome to SCUM, a ruthless open-world survival game where deep character customization defines the prisoner you become. Loot, craft, hunt, build, and fight to outlast a hostile island where every choice can change your fate. Stay alive. Stay dangerous. Become harder to kill.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7517,7 +7825,8 @@
    "aliases": [
     "크루세이더 킹즈 이이이",
     "Crusader Kings 3"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7543,7 +7852,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "사운드패드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7572,7 +7882,8 @@
    "aliases": [
     "돈 트 스타브"
    ],
-   "descriptionEn": "Don’t Starve is an uncompromising wilderness survival game full of science and magic. Enter a strange and unexplored world full of strange creatures, dangers, and surprises. Gather resources to craft items and structures that match your survival style."
+   "descriptionEn": "Don’t Starve is an uncompromising wilderness survival game full of science and magic. Enter a strange and unexplored world full of strange creatures, dangers, and surprises. Gather resources to craft items and structures that match your survival style.",
+   "metascoreEnabled": true
   },
   {
    "slug": "persona-5-royal",
@@ -7600,7 +7911,8 @@
    "releaseDate": "2022-10-20",
    "description": "빼앗아라, 그 의지로.",
    "priceKrw": 20940,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7628,7 +7940,8 @@
    "aliases": [
     "파이어워치"
    ],
-   "descriptionEn": "Firewatch is a single-player first-person mystery set in the Wyoming wilderness, where your only emotional lifeline is the person on the other end of a handheld radio."
+   "descriptionEn": "Firewatch is a single-player first-person mystery set in the Wyoming wilderness, where your only emotional lifeline is the person on the other end of a handheld radio.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7655,7 +7968,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "하프 라이프 알릭스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7687,7 +8001,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "하우스 플리퍼"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "outer-wilds",
@@ -7715,7 +8030,8 @@
    "releaseDate": "2020-06-18",
    "description": "Giant Bomb, Polygon, Eurogamer, The Guardian에 의해 2019년 올해의 게임에 이름을 올리며 냉정한 호평과 수상 실적이 있는 Outer Wilds는 무한 시간 루프에 갇힌 태양계에 관한 공개된 세계의 미스터리 게임입니다.",
    "priceKrw": 14750,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7741,7 +8057,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "레지던트 이블 7 바이오하자드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7770,7 +8087,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "쿠키 클리커"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7798,7 +8116,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "건파이어 리본"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7825,7 +8144,8 @@
    "aliases": [
     "스타 워즈 배틀프론트 이이",
     "STAR WARS Battlefront 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7852,7 +8172,8 @@
    "aliases": [
     "토탈리 어큐레이트 배틀그라운드"
    ],
-   "descriptionEn": "Grab your balloon crossbow and trusty inflatable hammer, because things are about to get wobbly! Be the last weirdo standing in the world-leading physics-based Battle Royale game."
+   "descriptionEn": "Grab your balloon crossbow and trusty inflatable hammer, because things are about to get wobbly! Be the last weirdo standing in the world-leading physics-based Battle Royale game.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7883,7 +8204,8 @@
    "aliases": [
     "스타바운드"
    ],
-   "descriptionEn": "You’ve fled your home, only to find yourself lost in space with a damaged ship. Your only option is to beam down to the planet below, repair your ship and set off to explore the universe..."
+   "descriptionEn": "You’ve fled your home, only to find yourself lost in space with a damaged ship. Your only option is to beam down to the planet below, repair your ship and set off to explore the universe...",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7908,7 +8230,8 @@
    "aliases": [
     "킬링 플로어 2"
    ],
-   "descriptionEn": "In KILLING FLOOR 2, players descend into continental Europe after it has been overrun by horrific, murderous clones called Zeds that were created by rogue elements of the Horzine Corporation. 6-player Co-Op &amp; 12-player VS Zed-slaughtering mayhem."
+   "descriptionEn": "In KILLING FLOOR 2, players descend into continental Europe after it has been overrun by horrific, murderous clones called Zeds that were created by rogue elements of the Horzine Corporation. 6-player Co-Op &amp; 12-player VS Zed-slaughtering mayhem.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7935,7 +8258,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "크루 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7962,7 +8286,8 @@
    "aliases": [
     "다크 소울 이이 스칼라 오브 퍼스트 신",
     "DARK SOULS 2: Scholar of the First Sin"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -7991,7 +8316,8 @@
    "aliases": [
     "토탈 워 워해머 이이",
     "Total War: WARHAMMER 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "gris",
@@ -8020,7 +8346,8 @@
    "releaseDate": "2018-12-13",
    "description": "Gris는 인생에서 고통스러운 경험을 가지며 자신의 세계에서 길을 잃은 희망에 찬 어린 소녀입니다.",
    "priceKrw": 3300,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8046,7 +8373,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "데이즈 곤"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8074,7 +8402,8 @@
    "aliases": [
     "다이슨 스피어 프로그램"
    ],
-   "descriptionEn": "Build the most efficient intergalactic factory in space simulation strategy game Dyson Sphere Program! Harness the power of stars, collect resources, plan and design production lines and develop your interstellar factory from a small space workshop to a galaxy-wide industrial empire."
+   "descriptionEn": "Build the most efficient intergalactic factory in space simulation strategy game Dyson Sphere Program! Harness the power of stars, collect resources, plan and design production lines and develop your interstellar factory from a small space workshop to a galaxy-wide industrial empire.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8104,7 +8433,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "엘리트 데인저러스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8134,7 +8464,8 @@
    "aliases": [
     "카 드리프트 레이싱 온라인"
    ],
-   "descriptionEn": "Master realistic drift physics, tune 120+ cars and drift online with up to 16 players across platforms. Compete in TOP-32, build unique setups and explore hundreds of community-made Workshop maps."
+   "descriptionEn": "Master realistic drift physics, tune 120+ cars and drift online with up to 16 players across platforms. Compete in TOP-32, build unique setups and explore hundreds of community-made Workshop maps.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8161,7 +8492,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "위쳐 인핸스드 에디션 디렉톨 스 컷"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8189,7 +8521,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "그린 헬"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8215,7 +8548,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "몬스터 헌터 라이즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8245,7 +8579,8 @@
    "aliases": [
     "디스 워 오브 마인",
     "트힛 워 오브 마인"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8272,7 +8607,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "플래닛 주"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8299,7 +8635,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "위쳐 2 어쌔신 오브 킹즈 인핸스드 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8329,7 +8666,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "코난 엑자일즈 인핸스드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8356,7 +8694,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스플릿 픽션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8384,7 +8723,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "슈퍼마켓 시뮬레이터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8410,7 +8750,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "앗삿신 스 크리드 유니티"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8436,7 +8777,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "레지던트 이블 4 2005"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8464,7 +8806,8 @@
    "aliases": [
     "드래곤즈 도그마 2",
     "드래곤 스 도그마 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8492,7 +8835,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "엔터 건전"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8517,7 +8861,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "폴아웃 76"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/header.jpg",
@@ -8538,7 +8883,8 @@
     "파판14",
     "FF14",
     "파이널 판타지 크십 온라인"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8565,7 +8911,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "웨이 아웃"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8592,7 +8939,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "매너 로드즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8622,7 +8970,8 @@
    "aliases": [
     "피싱 플래닛"
    ],
-   "descriptionEn": "Fishing Planet® is a highly realistic first-person online multiplayer fishing simulator. Developed by avid fishing enthusiasts to bring you the full thrill of actual angling on your PC. Free-to-Play and just a download away!"
+   "descriptionEn": "Fishing Planet® is a highly realistic first-person online multiplayer fishing simulator. Developed by avid fishing enthusiasts to bring you the full thrill of actual angling on your PC. Free-to-Play and just a download away!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8652,7 +9001,8 @@
    "aliases": [
     "에버라스팅 섬머"
    ],
-   "descriptionEn": "Visual novel loved by many – Everlasting Summer – now on Steam!"
+   "descriptionEn": "Visual novel loved by many – Everlasting Summer – now on Steam!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8682,7 +9032,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "바디캠"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8711,7 +9062,8 @@
    "aliases": [
     "디비전",
     "톰 크란크으 스 디비전"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "ravenfield",
@@ -8742,7 +9094,8 @@
    "releaseDate": "2017-05-18",
    "priceKrw": 11700,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "Fight upon the Ravenfield together with your Eagle allies! Take down those pesky Ravens using helicopters, tanks, guns, and active ragdoll physics!"
+   "descriptionEn": "Fight upon the Ravenfield together with your Eagle allies! Take down those pesky Ravens using helicopters, tanks, guns, and active ragdoll physics!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8773,7 +9126,8 @@
     "크루세이더 킹즈 이이",
     "Crusader Kings 2"
    ],
-   "descriptionEn": "Explore one of the defining periods in world history in an experience crafted by the masters of Grand Strategy."
+   "descriptionEn": "Explore one of the defining periods in world history in an experience crafted by the masters of Grand Strategy.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8799,7 +9153,8 @@
    "aliases": [
     "에이지 오브 엠파이어 입 애니버서리 에디션",
     "Age of Empires 4: Anniversary Edition"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8826,7 +9181,8 @@
     "메탈 기어 솔리드 브 팬텀 페인",
     "METAL GEAR SOLID 5: THE PHANTOM PAIN"
    ],
-   "descriptionEn": "Ushering in a new era for the METAL GEAR franchise with cutting-edge technology powered by the Fox Engine, METAL GEAR SOLID V: The Phantom Pain, will provide players a first-rate gaming experience as they are offered tactical freedom to carry out open-world missions."
+   "descriptionEn": "Ushering in a new era for the METAL GEAR franchise with cutting-edge technology powered by the Fox Engine, METAL GEAR SOLID V: The Phantom Pain, will provide players a first-rate gaming experience as they are offered tactical freedom to carry out open-world missions.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8855,7 +9211,8 @@
    "aliases": [
     "페이퍼스 플리즈"
    ],
-   "descriptionEn": "Congratulations. The October labor lottery is complete. Your name was pulled. For immediate placement, report to the Ministry of Admission at Grestin Border Checkpoint. An apartment will be provided for you and your family in East Grestin. Expect a Class-8 dwelling."
+   "descriptionEn": "Congratulations. The October labor lottery is complete. Your name was pulled. For immediate placement, report to the Ministry of Admission at Grestin Border Checkpoint. An apartment will be provided for you and your family in East Grestin. Expect a Class-8 dwelling.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8882,7 +9239,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "콘텐츠 워닝"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8910,7 +9268,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "섀도우 오브 툼 레이더 디피니티브 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8937,7 +9296,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "메트로 라스트 라이트 리덕스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8963,7 +9323,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "나루토 질풍전 얼티밋 닌자 스톰 4"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -8991,7 +9352,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "그레이 존 워페어"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9019,7 +9381,8 @@
    "aliases": [
     "슬리핑 독스 디피니티브 에디션"
    ],
-   "descriptionEn": "The Definitive Edition of the critically acclaimed, award winning open-world action adventure, reworked, rebuilt and re-mastered for the new generation. With all previously available DLC included and a wealth of tech and visual improvements, Hong Kong has never felt so alive."
+   "descriptionEn": "The Definitive Edition of the critically acclaimed, award winning open-world action adventure, reworked, rebuilt and re-mastered for the new generation. With all previously available DLC included and a wealth of tech and visual improvements, Hong Kong has never felt so alive.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9047,7 +9410,8 @@
    "aliases": [
     "핫라인 마이애미 2 롱 넘버"
    ],
-   "descriptionEn": "Hotline Miami 2: Wrong Number is the brutal conclusion to the Hotline Miami saga, set against a backdrop of escalating violence and retribution over spilled blood in the original game."
+   "descriptionEn": "Hotline Miami 2: Wrong Number is the brutal conclusion to the Hotline Miami saga, set against a backdrop of escalating violence and retribution over spilled blood in the original game.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9075,7 +9439,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "인사이드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "to-the-moon",
@@ -9106,7 +9471,8 @@
    "releaseDate": "2012-09-07",
    "description": "두 명의 박사가 죽어가는 남자의 마지막 소원을 인공적으로 이루어주기 위해서 그의 기억 속으로 들어가 시간을 거슬러 가는 줄거리입니다.",
    "priceKrw": 2160,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9132,7 +9498,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파 크라이 4"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9158,7 +9525,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파밍 시뮬레이터 22"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9187,7 +9555,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "듄 어웨이크닝"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9213,7 +9582,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "비트 세이버"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/235460/header.jpg",
@@ -9230,7 +9600,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "메탈 기어 라이징 리벤전스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9256,7 +9627,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "디바우어"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9283,7 +9655,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "철권 7"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9309,7 +9682,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "디스아너드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9337,7 +9711,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "노 렛트 폴 위켇"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9365,7 +9740,8 @@
     "아머드 코어 6",
     "아머드 코어 비 파이어 오브 루비콘",
     "ARMORED CORE 6 FIRES OF RUBICON"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9393,7 +9769,8 @@
    "aliases": [
     "고스트 오브 쓰시마",
     "고스트 오브 쓰시마 디렉톨 스 컷"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9423,7 +9800,8 @@
    "aliases": [
     "스포어"
    ],
-   "descriptionEn": "Be the architect of your own universe with Spore, an exciting single-player adventure. From Single Cell to Galactic God, evolve your creature in a universe of your own creations."
+   "descriptionEn": "Be the architect of your own universe with Spore, an exciting single-player adventure. From Single Cell to Galactic God, evolve your creature in a universe of your own creations.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9450,7 +9828,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "헬블레이드 세누아 스 새크리파이스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9478,7 +9857,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "카타나 제로"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9507,7 +9887,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "뮤제닉스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9533,7 +9914,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파밍 시뮬레이터 19"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "barotrauma",
@@ -9565,7 +9947,8 @@
    "releaseDate": "2023-03-13",
    "description": "Barotrauma는 우주에서 펼쳐지는 2D 협동 잠수함 서바이벌 호러 RPG 시뮬레이션 게임입니다. 잠수함을 조종하고, 미션을 완료하고, 몬스터와 싸우고, 새는 곳을 막고, 기계를 조작하고, 무기를 운용하고, 아이템을 제작하세요. Barotrauma의 위험은 스스로 미리 경고하지 않으니 경계를 철저히 해야 합니다!",
    "priceKrw": 18250,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9590,7 +9973,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "오리 앤 블라인드 포레스트 디피니티브 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9616,7 +10000,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배트맨 아캄 어사일럼 게임 오브 일 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582660/header.jpg",
@@ -9635,7 +10020,8 @@
    "aliases": [
     "검은사막",
     "블랙 데저트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9665,7 +10051,8 @@
    "aliases": [
     "토탈 워 삼국",
     "토탈 워 트흐레 킨그돔스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9694,7 +10081,8 @@
    "aliases": [
     "프트르 패스터 댄 라이트"
    ],
-   "descriptionEn": "This &quot;spaceship simulation roguelike-like&quot; allows you to take your ship and crew on an adventure through a randomly generated galaxy filled with glory and bitter defeat."
+   "descriptionEn": "This &quot;spaceship simulation roguelike-like&quot; allows you to take your ship and crew on an adventure through a randomly generated galaxy filled with glory and bitter defeat.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9727,7 +10115,8 @@
     "디아4",
     "디아블로 입",
     "Diablo 4"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9754,7 +10143,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "히트맨 월드 오브 어쌔시네이션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9781,7 +10171,8 @@
    "aliases": [
     "사우스 파크 스틱 오브 트루스"
    ],
-   "descriptionEn": "From the perilous battlefields of the fourth-grade playground, a young hero will rise, destined to be South Park’s savior. From the creators of South Park, Trey Parker and Matt Stone, comes an epic quest to become… cool. Introducing South Park™: The Stick of Truth™.For a thousand years, the battle h"
+   "descriptionEn": "From the perilous battlefields of the fourth-grade playground, a young hero will rise, destined to be South Park’s savior. From the creators of South Park, Trey Parker and Matt Stone, comes an epic quest to become… cool. Introducing South Park™: The Stick of Truth™.For a thousand years, the battle h",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9809,7 +10200,8 @@
    "aliases": [
     "울센 로드즈 오브 메이헴"
    ],
-   "descriptionEn": "A dynamic hack’n’slash with no class restrictions. Choose your path as you level-up and play your character the way you want! Explore this shattered and corrupted world to uncover its ancient secrets and hidden truths."
+   "descriptionEn": "A dynamic hack’n’slash with no class restrictions. Choose your path as you level-up and play your character the way you want! Explore this shattered and corrupted world to uncover its ancient secrets and hidden truths.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9836,7 +10228,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "앋 벤툴 캐피탈리스트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9868,7 +10261,8 @@
    "aliases": [
     "전염병 주식회사",
     "플래그 인크 이볼브드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9894,7 +10288,8 @@
    "aliases": [
     "엘더 스크롤 입 오블리비언 리마스터",
     "The Elder Scrolls 4: Oblivion Remastered"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -9921,7 +10316,8 @@
    "aliases": [
     "스테이트 오브 디케이 2 저거너트 에디션"
    ],
-   "descriptionEn": "The dead have risen and civilization has fallen. Now it's up to you to gather survivors, scavenge for resources and build a community in a post-apocalyptic world – a world where you define what it means to survive in this ultimate zombie survival simulation."
+   "descriptionEn": "The dead have risen and civilization has fallen. Now it's up to you to gather survivors, scavenge for resources and build a community in a post-apocalyptic world – a world where you define what it means to survive in this ultimate zombie survival simulation.",
+   "metascoreEnabled": true
   },
   {
    "slug": "red-dead-online",
@@ -9949,7 +10345,8 @@
    "releaseDate": "2020-12-01",
    "description": "끊임없이 진화하는 생생한 Red Dead 온라인의 세상에서 미국 개척지의 삶을 경험하십시오. 현상 수배범을 쫓거나 무법자 갱단이나 다른 플레이어와 전투, 사냥, 낚시, 거래, 이국적인 보물 수색, 밀주 사업 운영 등, 놀라울 만큼 심도 있고 상세하게 묘사된 세계를 탐험할 수 있습니다.",
    "priceKrw": 12400,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "slug": "blade-and-sorcery",
@@ -9980,7 +10377,8 @@
    "releaseDate": "2024-06-17",
    "description": "《Blade &amp; Sorcery》는 VR 전용으로 제작된 중세 판타지 게임으로, 물리 기반의 근접, 원거리, 마법 전투를 완벽하게 구현했습니다. 강력한 전사, 레인저 또는 마법사가 되어 적들을 쓸어버리세요.",
    "priceKrw": 24800,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10010,7 +10408,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "플래닛 코스터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10036,7 +10435,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배틀라이트"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10062,7 +10462,8 @@
    "aliases": [
     "앗삿신 스 크리드 2"
    ],
-   "descriptionEn": "An epic story of family, vengeance and conspiracy set in the pristine, yet brutal, backdrop of a Renaissance Italy. New low price!"
+   "descriptionEn": "An epic story of family, vengeance and conspiracy set in the pristine, yet brutal, backdrop of a Renaissance Italy. New low price!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10088,7 +10489,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "매드 맥스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10116,7 +10518,8 @@
    "aliases": [
     "파티 애니멀즈"
    ],
-   "descriptionEn": "Fight your friends as puppies, kittens and other fuzzy creatures in PARTY ANIMALS! Paw it out with your friends remotely, or huddle together for chaotic fun on the same screen. Interact with the world under our realistic physics engine. Did I mention PUPPIES?"
+   "descriptionEn": "Fight your friends as puppies, kittens and other fuzzy creatures in PARTY ANIMALS! Paw it out with your friends remotely, or huddle together for chaotic fun on the same screen. Interact with the world under our realistic physics engine. Did I mention PUPPIES?",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10142,7 +10545,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배트맨 아캄 킷으 게임 오브 일 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "blasphemous",
@@ -10173,7 +10577,8 @@
    "releaseDate": "2019-09-10",
    "description": "Blasphemous는 Cvstodia 세계의 악몽 속에서 숙련된 핵 앤 슬레시 전투를 펼치는 잔혹한 액션 플랫폼 게임입니다. 탐험하면서 능력을 업그레이드하고 여러분의 앞을 가로막는 수많은 적들에게 참혹한 처형을 내리고 영겁의 지옥을 파괴하세요.",
    "priceKrw": 2600,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10198,7 +10603,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "맥스 페인 3"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10226,7 +10632,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "체인드 투게더"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10257,7 +10664,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "갱 비스츠"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10284,7 +10692,8 @@
    "aliases": [
     "아웃라스트 2"
    ],
-   "descriptionEn": "Outlast 2 introduces you to Sullivan Knoth and his followers, who left our wicked world behind to give birth to Temple Gate, a town, deep in the wilderness and hidden from civilization. Knoth and his flock are preparing for the tribulations of the end of times and you’re right in the thick of it."
+   "descriptionEn": "Outlast 2 introduces you to Sullivan Knoth and his followers, who left our wicked world behind to give birth to Temple Gate, a town, deep in the wilderness and hidden from civilization. Knoth and his flock are preparing for the tribulations of the end of times and you’re right in the thick of it.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10311,7 +10720,8 @@
    "aliases": [
     "드래곤볼 파이터즈",
     "드래곤 볼 파이터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10340,7 +10750,8 @@
    "aliases": [
     "오네 암드 로버"
    ],
-   "descriptionEn": "One-armed robber is a chaotic first-person heist game that centers around a uniquely challenging premise. Players take the role of a determined robber equipped with only one arm, tasked with pulling off daring heists on banks, shops, and various establishments."
+   "descriptionEn": "One-armed robber is a chaotic first-person heist game that centers around a uniquely challenging premise. Players take the role of a determined robber equipped with only one arm, tasked with pulling off daring heists on banks, shops, and various establishments.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10367,7 +10778,8 @@
    "aliases": [
     "토탈 워 로마 이이 엠퍼러 에디션",
     "Total War: ROME 2 - Emperor Edition"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10398,7 +10810,8 @@
     "염소 시뮬레이터",
     "고트 시뮬레이터"
    ],
-   "descriptionEn": "Goat Simulator is the latest in high-tech Goat Simulation technology."
+   "descriptionEn": "Goat Simulator is the latest in high-tech Goat Simulation technology.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10424,7 +10837,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스나이퍼 엘리트 4"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10454,7 +10868,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "노스가드 디피니티브 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10482,7 +10897,8 @@
    "aliases": [
     "로보토미 코퍼레이션",
     "로보토미 코퍼레이션 몬스터 마나게멘트 시무랏훈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10508,7 +10924,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워킹 데드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10536,7 +10953,8 @@
     "프레디의 피자가게",
     "파이브 나이츠 앗 프레디 스"
    ],
-   "descriptionEn": "Welcome to your new summer job at Freddy Fazbear's Pizza, where kids and parents alike come for entertainment and food! The main attraction is Freddy Fazbear, of course; and his two friends. They are animatronic robots, programmed to please the crowds!"
+   "descriptionEn": "Welcome to your new summer job at Freddy Fazbear's Pizza, where kids and parents alike come for entertainment and food! The main attraction is Freddy Fazbear, of course; and his two friends. They are animatronic robots, programmed to please the crowds!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10562,7 +10980,8 @@
    "aliases": [
     "고릴라 태그"
    ],
-   "descriptionEn": "Run, jump, and climb using only your hands. Play tag or infection with people online. Run away from the infected players, or outmaneuver the survivors to catch them. Embrace your inner ape."
+   "descriptionEn": "Run, jump, and climb using only your hands. Play tag or infection with people online. Run away from the infected players, or outmaneuver the survivors to catch them. Embrace your inner ape.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10590,7 +11009,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "칼드스 으으 2 카드 게임"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10616,7 +11036,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "레지던트 이블 6"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "death-stranding-director-s-cut",
@@ -10644,7 +11065,8 @@
    "releaseDate": "2022-03-30",
    "description": "전설의 게임 제작자 코지마 히데오가 도전한 새로운 장르 경험이 완벽한 디렉터스 컷(DIRECTOR’S CUT)으로 확장됩니다. 플레이어는 샘 브리지스(Sam Bridges)가 되어 생사의 경계가 무너진 미대륙 최후의 생존자 사이를 이어 인류에 희망을 전달하는 임무를 맡습니다. 산산조각이 난 세계를 조금씩이나마 다시 연결할 수 있을까요?",
    "priceKrw": 11250,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10672,7 +11094,8 @@
    "aliases": [
     "스트리트 파이터 6",
     "스파6"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10698,7 +11121,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "리틀 나이트메어"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "watch-dogs",
@@ -10726,7 +11150,8 @@
    "releaseDate": "2014-05-26",
    "priceKrw": 5600,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "In today's hyper-connected world, Chicago operates under ctOS, the most advanced computer network in America."
+   "descriptionEn": "In today's hyper-connected world, Chicago operates under ctOS, the most advanced computer network in America.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10755,7 +11180,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "골프 위드 유어 프렌즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10783,7 +11209,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "인리스티드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "skul-the-hero-slayer",
@@ -10813,7 +11240,8 @@
    "releaseDate": "2021-01-20",
    "description": "Skul: The Hero Slayer는 2D 로그라이트 액션 플랫포머 게임입니다. 마왕성 경비를 맡고있는 꼬마 스켈레톤 '스컬'은 인간들에게 붙잡혀간 마왕을 구하기 위해 용사와 모험가 그리고 제국군에 홀로 맞서 싸우기 시작합니다.",
    "priceKrw": 10250,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10845,7 +11273,8 @@
    "aliases": [
     "테이블탑 시뮬레이터"
    ],
-   "descriptionEn": "Tabletop Simulator is the only simulator where you can let your aggression out by flipping the table! There are no rules to follow: just you, a physics sandbox, and your friends. Make your own online board games or play the thousands of community created mods. Unlimited gaming possibilities!"
+   "descriptionEn": "Tabletop Simulator is the only simulator where you can let your aggression out by flipping the table! There are no rules to follow: just you, a physics sandbox, and your friends. Make your own online board games or play the thousands of community created mods. Unlimited gaming possibilities!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10871,7 +11300,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "드래곤볼 스파킹 제로"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10896,7 +11326,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "트크그 카드 샵 시뮬레이터"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10921,7 +11352,8 @@
    "aliases": [
     "히트맨 앱솔루션"
    ],
-   "descriptionEn": "The original assassin is back! Betrayed by the Agency and hunted by the police, Agent 47 finds himself pursuing redemption in a corrupt and twisted world."
+   "descriptionEn": "The original assassin is back! Betrayed by the Agency and hunted by the police, Agent 47 finds himself pursuing redemption in a corrupt and twisted world.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10947,7 +11379,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "레지던트 이블 5"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -10977,7 +11410,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "브로포스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11006,7 +11440,8 @@
    "aliases": [
     "바인딩 오브 아이작"
    ],
-   "descriptionEn": "Now 20% More Evil with the Free Halloween update!"
+   "descriptionEn": "Now 20% More Evil with the Free Halloween update!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11033,7 +11468,8 @@
    "aliases": [
     "에일리언 아이솔레이션"
    ],
-   "descriptionEn": "Discover the true meaning of fear in Alien: Isolation, a survival horror set in an atmosphere of constant dread and mortal danger."
+   "descriptionEn": "Discover the true meaning of fear in Alien: Isolation, a survival horror set in an atmosphere of constant dread and mortal danger.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11062,7 +11498,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "리알 스 바"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "rain-world",
@@ -11091,7 +11528,8 @@
    "releaseDate": "2017-03-28",
    "description": "여러분은 유랑 생활을 하는 슬러그캣으로, 파괴된 생태계의 포식자이자 피식자입니다. 창을 손에 쥐고 산업 폐기물에 용감하게 맞서 싸우며 생존에 필요한 식량을 사냥하세요. 하지만 더 커다란 다른 존재에게도 똑같은 계획이 있으니 조심하세요. 슬러그캣은 맛있어 보이거든요.",
    "priceKrw": 12100,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11118,7 +11556,8 @@
    "aliases": [
     "카 메카닉 시뮬레이터 2018"
    ],
-   "descriptionEn": "Build and expand your repair service empire in this incredibly detailed and highly realistic simulation game, where attention to car detail is astonishing. Find classic, unique cars in the new Barn Find module and Junkyard module. You can even add your self-made car in the Car Editor."
+   "descriptionEn": "Build and expand your repair service empire in this incredibly detailed and highly realistic simulation game, where attention to car detail is astonishing. Find classic, unique cars in the new Barn Find module and Junkyard module. You can even add your self-made car in the Car Editor.",
+   "metascoreEnabled": true
   },
   {
    "slug": "jurassic-world-evolution",
@@ -11147,7 +11586,8 @@
    "releaseDate": "2018-06-11",
    "description": "쥬라기 스토리의 한 가운데에 뛰어들어 직접 쥬라기 월드를 창조하세요. 스스로 생각하고, 느끼고, 주변 환경에 지능적으로 반응하는 공룡을 생명 공학으로 탄생시키고, 생명이 언제나 길을 찾아내는 미지의 세계에서 내부 배신자, 정전, 재앙적인 열대 폭풍의 위협을 해결하세요.",
    "priceKrw": 9280,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "slug": "besiege",
@@ -11177,7 +11617,8 @@
    "releaseDate": "2020-02-18",
    "description": "Besiege는 전투 기계를 만들어 군대를 섬멸하고 성을 파괴하며 까다로운 장애물을 극복하는 물리적 건설 게임입니다. 캠페인을 정복하거나 멀티플레이어에서 친구들과 싸우세요!",
    "priceKrw": 1650,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "slug": "ddnet",
@@ -11207,7 +11648,8 @@
    ],
    "releaseDate": "2020-08-17",
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "Want to play the hardest cooperative 2D platformer ever? Want to finish no map ever? Want to be in pain for hours and cry, getting nothing in return? Come play DDNet with a large community of other sufferers!"
+   "descriptionEn": "Want to play the hardest cooperative 2D platformer ever? Want to finish no map ever? Want to be in pain for hours and cry, getting nothing in return? Come play DDNet with a large community of other sufferers!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11236,7 +11678,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "폭스홀"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11267,7 +11710,8 @@
    "aliases": [
     "렐름 오브 매드 갓 엑절트"
    ],
-   "descriptionEn": "Embark on an exhilarating journey into the pixelated Realm of the Mad God! Join, an action-packed, free-to-play MMO bullet hell game. Discover a world with danger, challenges, and hidden treasures as you battle through waves of enemies. Team up with players and conquer dungeons to become a legend!"
+   "descriptionEn": "Embark on an exhilarating journey into the pixelated Realm of the Mad God! Join, an action-packed, free-to-play MMO bullet hell game. Discover a world with danger, challenges, and hidden treasures as you battle through waves of enemies. Team up with players and conquer dungeons to become a legend!",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11296,7 +11740,8 @@
    "aliases": [
     "소마"
    ],
-   "descriptionEn": "From the creators of Amnesia: The Dark Descent comes SOMA, a sci-fi horror game set below the waves of the Atlantic ocean. Struggle to survive a hostile world that will make you question your very existence."
+   "descriptionEn": "From the creators of Amnesia: The Dark Descent comes SOMA, a sci-fi horror game set below the waves of the Atlantic ocean. Struggle to survive a hostile world that will make you question your very existence.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11322,7 +11767,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "시벌리 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11349,7 +11795,8 @@
    "aliases": [
     "렘넌트 프롬 애쉬즈"
    ],
-   "descriptionEn": "The world has been thrown into chaos by an ancient evil from another dimension. As one of the last remnants of humanity, you must set out alone or alongside up to two other survivors to face down hordes of deadly enemies to try to carve a foothold, rebuild, and retake what was lost."
+   "descriptionEn": "The world has been thrown into chaos by an ancient evil from another dimension. As one of the last remnants of humanity, you must set out alone or alongside up to two other survivors to face down hordes of deadly enemies to try to carve a foothold, rebuild, and retake what was lost.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11377,7 +11824,8 @@
    "aliases": [
     "렘넌트 이이",
     "REMNANT 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "ghostrunner",
@@ -11405,7 +11853,8 @@
    "releaseDate": "2020-10-27",
    "description": "Ghostrunner는 유니크한 싱글 플레이어 체험을 제공합니다: 빠른 전개, 격렬한 전투, 그리고 공상 과학과 포스트 아포칼립스 테마가 버물린 독창적 설정을 즐겨 보세요. 이미 끝난 세계와 그 속에서 생존을 위해 싸우는 이들의 스토리를 담았습니다.",
    "priceKrw": 8750,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11431,7 +11880,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "앨런 웨이크"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11456,7 +11906,8 @@
    "aliases": [
     "울펜슈타인 뉴 오더"
    ],
-   "descriptionEn": "Wolfenstein®: The New Order reignites the series that created the first-person shooter genre. Wolfenstein offers a deep game narrative packed with action, adventure and first-person combat."
+   "descriptionEn": "Wolfenstein®: The New Order reignites the series that created the first-person shooter genre. Wolfenstein offers a deep game narrative packed with action, adventure and first-person combat.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11484,7 +11935,8 @@
    "aliases": [
     "에이스 컴뱃 7",
     "에이스 컴뱃 7 스카이즈 언노운"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11510,7 +11962,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "코드 베인"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11536,7 +11989,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배트맨 아캄 오리진"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11561,7 +12015,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "트헤으 아레 빌리언즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11587,7 +12042,8 @@
     "스타 워즈 배틀프론트 이이 클래식 2005",
     "STAR WARS Battlefront 2 (Classic, 2005)"
    ],
-   "descriptionEn": "Join the rise of Darth Vader’s elite 501st Legion of Stormtroopers as you fight through an all new story-based saga where every action you take impacts the battlefront and, ultimately, the fate of the Star Wars galaxy."
+   "descriptionEn": "Join the rise of Darth Vader’s elite 501st Legion of Stormtroopers as you fight through an all new story-based saga where every action you take impacts the battlefront and, ultimately, the fate of the Star Wars galaxy.",
+   "metascoreEnabled": true
   },
   {
    "slug": "outriders",
@@ -11616,7 +12072,8 @@
    "releaseDate": "2021-04-01",
    "description": "Outriders의 잔인하고 피비린내 나는 전투는 격렬한 총기 플레이와 강렬한 힘, 깊이 있는 RPG 시스템을 결합하여 진정한 하이브리드 장르를 만듭니다.",
    "priceKrw": 6990,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11641,7 +12098,8 @@
    "aliases": [
     "콜 오브 듀티 월드 앗 워"
    ],
-   "descriptionEn": "Call of Duty is back, redefining war like you've never experienced before. Building on the Call of Duty 4®: Modern Warfare engine, Call of Duty: World at War immerses players into the most gritty and chaotic WWII combat ever experienced."
+   "descriptionEn": "Call of Duty is back, redefining war like you've never experienced before. Building on the Call of Duty 4®: Modern Warfare engine, Call of Duty: World at War immerses players into the most gritty and chaotic WWII combat ever experienced.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11669,7 +12127,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "드래곤 볼 제노버스 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11698,7 +12157,8 @@
    "aliases": [
     "프프스 체스"
    ],
-   "descriptionEn": "Battle a friend in this fast paced 1v1 class-based first-person shooter. Chess takes a back-seat to FPS as you win duel after duel and capture the opponent's pieces until you've beaten their king and won the game."
+   "descriptionEn": "Battle a friend in this fast paced 1v1 class-based first-person shooter. Chess takes a back-seat to FPS as you win duel after duel and capture the opponent's pieces until you've beaten their king and won the game.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11726,7 +12186,8 @@
    "aliases": [
     "유희왕 듀얼 링크스",
     "우 기 오흐 듀얼 린크스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11756,7 +12217,8 @@
    "aliases": [
     "크롯스핼 크스",
     "Crosshair 10"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11782,7 +12244,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "소스 필름메이커"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "backrooms-escape-together",
@@ -11813,7 +12276,8 @@
    "releaseDate": "2022-10-18",
    "description": "1~6인용 사실적인 비주얼의 협동 호러. 절차적으로 생성되는 11개 레벨을 헤쳐나가며, 가진 것을 활용해 Backrooms 깊숙이 생존하세요.",
    "priceKrw": 7700,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11838,7 +12302,8 @@
    "aliases": [
     "폴아웃 3 게임 오브 일 에디션"
    ],
-   "descriptionEn": "Prepare for the Future™ With Fallout 3: Game of the Year Edition, experience the most acclaimed game of 2008 like never before. Create a character of your choosing and descend into an awe-inspiring, post-apocalyptic world where every minute is a fight for survival."
+   "descriptionEn": "Prepare for the Future™ With Fallout 3: Game of the Year Edition, experience the most acclaimed game of 2008 like never before. Create a character of your choosing and descend into an awe-inspiring, post-apocalyptic world where every minute is a fight for survival.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11863,7 +12328,8 @@
    "aliases": [
     "디스아너드 2"
    ],
-   "descriptionEn": "Reprise your role as a supernatural assassin in Dishonored 2. Declared a “masterpiece” by Eurogamer and hailed “a must-play revenge tale” by Game Informer, Dishonored 2 is the follow up to Arkane’s 1st-person action blockbuster &amp; winner of 100+ 'Game of the Year' awards, Dishonored."
+   "descriptionEn": "Reprise your role as a supernatural assassin in Dishonored 2. Declared a “masterpiece” by Eurogamer and hailed “a must-play revenge tale” by Game Informer, Dishonored 2 is the follow up to Arkane’s 1st-person action blockbuster &amp; winner of 100+ 'Game of the Year' awards, Dishonored.",
+   "metascoreEnabled": true
   },
   {
    "slug": "the-elder-scrolls-iv-oblivion-game-of-the-year-edition-2009",
@@ -11891,7 +12357,8 @@
    "releaseDate": "2009-06-16",
    "description": "퍼블리셔 업데이트 - 이 페이지는 2009년에 출시된 The Elder Scrolls IV: Oblivion Game of the Year Edition(PC)의 제품 페이지입니다.---The Elder Scrolls IV: Oblivion® Game of the Year Edition은 전에 없던 최고의 RPG를 선사합니다. 정교하고 생동감 넘치는 게임 세상에 한 발자국 들어가 보십시오. 자유로운 게임플레이와 전에는 볼 수 없었던 그래픽과 더불어, 메인 퀘스트를 자신의 힘으로 풀어 나가거나 방대한 게임 세상을 탐험하며 도전해 보십",
    "priceKrw": 3460,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "slug": "farming-simulator-25",
@@ -11919,7 +12386,8 @@
    "releaseDate": "2024-11-12",
    "description": "Farming Simulator 25에서 혼자서 또는 멀티플레이어에서 협동하며 즐기는 보람찬 농장 생활에 여러분을 초대합니다. 이 농장은 여러분의 것입니다!",
    "priceKrw": 24800,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11947,7 +12415,8 @@
    "aliases": [
     "마피아 이이이 디피니티브 에디션",
     "Mafia 3: Definitive Edition"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -11975,7 +12444,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "라이징 스톰 2 베트남"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12001,7 +12471,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "우노"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "pc-building-simulator",
@@ -12030,7 +12501,8 @@
    "releaseDate": "2019-01-29",
    "description": "PC를 진단하고 수리하고 제작하는 법을 배우면서, 자기만의 컴퓨터 수리 기업을 구축하고 성장시키세요. 현실의 부품 회사로부터 사용 허가를 받은 실제 부품과 종합적인 하드웨어 및 소프트웨어 시뮬레이션을 통해, 궁극의 PC를 계획하고 완성할 수 있습니다.",
    "priceKrw": 21500,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12058,7 +12530,8 @@
    "aliases": [
     "리스크 글로벌 도미네이션"
    ],
-   "descriptionEn": "Take over the world in RISK: Global Domination, the iconic strategy board game with 100+ original and classic maps and millions of players"
+   "descriptionEn": "Take over the world in RISK: Global Domination, the iconic strategy board game with 100+ original and classic maps and millions of players",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12086,7 +12559,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "드래곤 에이지 베일가드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12115,7 +12589,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "얼티밋 치킨 호스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12144,7 +12619,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "림보"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12170,7 +12646,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "저스트 코즈 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "holocure-save-the-fans",
@@ -12199,7 +12676,8 @@
    ],
    "releaseDate": "2023-08-16",
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "Play as your favorite Vtubers from Hololive! Fight, explore, and clear your way through armies of fans and save them from their mind-control in this unofficial free fan-game."
+   "descriptionEn": "Play as your favorite Vtubers from Hololive! Fight, explore, and clear your way through armies of fans and save them from their mind-control in this unofficial free fan-game.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12225,7 +12703,8 @@
    "aliases": [
     "엑스컴 에너미 언노운"
    ],
-   "descriptionEn": "The XCOM: Enemy Unknown - Slingshot Pack is Now Available!"
+   "descriptionEn": "The XCOM: Enemy Unknown - Slingshot Pack is Now Available!",
+   "metascoreEnabled": true
   },
   {
    "slug": "graveyard-keeper",
@@ -12257,7 +12736,8 @@
    "releaseDate": "2018-08-15",
    "description": "윤리적 딜레마에 부딪히고 미심쩍은 결정을 내리며 중세 묘지를 짓고 운영하세요. 역사 고증이 올해 가장 엉터리인 중세 묘지 시뮬레이션, Graveyard Keeper에 오신 것을 환영합니다.",
    "priceKrw": 5370,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12285,7 +12765,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "프로밥르으 스토렌 크으벨푼크 스홉키펠 심"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12313,7 +12794,8 @@
    "aliases": [
     "스탠리 패러블"
    ],
-   "descriptionEn": "The Stanley Parable is a first person exploration game. You will play as Stanley, and you will not play as Stanley. You will follow a story, you will not follow a story. You will have a choice, you will have no choice. The game will end, the game will never end."
+   "descriptionEn": "The Stanley Parable is a first person exploration game. You will play as Stanley, and you will not play as Stanley. You will follow a story, you will not follow a story. You will have a choice, you will have no choice. The game will end, the game will never end.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12343,7 +12825,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "이브 온라인"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12370,7 +12853,8 @@
    "aliases": [
     "킬링 플로어"
    ],
-   "descriptionEn": "6-player co-op survival horror at its finest! Free updates, free special events and a ridiculous amount of fun!"
+   "descriptionEn": "6-player co-op survival horror at its finest! Free updates, free special events and a ridiculous amount of fun!",
+   "metascoreEnabled": true
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/307780/header.jpg",
@@ -12388,7 +12872,8 @@
    "aliases": [
     "모탈 컴뱃 크스",
     "Mortal Kombat 10"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "ryse-son-of-rome",
@@ -12415,7 +12900,8 @@
    "releaseDate": "2014-10-10",
    "priceKrw": 3450,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "“Ryse: Son of Rome” tells the story of Marius Titus, a young Roman soldier who witnesses the murder of his family at the hands of barbarian bandits, then travels with the Roman army to Britannia to seek revenge."
+   "descriptionEn": "“Ryse: Son of Rome” tells the story of Marius Titus, a young Roman soldier who witnesses the murder of his family at the hands of barbarian bandits, then travels with the Roman army to Britannia to seek revenge.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12441,7 +12927,8 @@
    "aliases": [
     "불리 스칼러십 에디션"
    ],
-   "descriptionEn": "Bully tells the story of mischievous 15-year-old Jimmy Hopkins as he goes through the hilarity and awkwardness of adolescence. Beat the jocks at dodge ball, play pranks on the preppies, save the nerds, kiss the girl and navigate the social hierarchy in the worst school around."
+   "descriptionEn": "Bully tells the story of mischievous 15-year-old Jimmy Hopkins as he goes through the hilarity and awkwardness of adolescence. Beat the jocks at dodge ball, play pranks on the preppies, save the nerds, kiss the girl and navigate the social hierarchy in the worst school around.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12467,7 +12954,8 @@
    "aliases": [
     "프레이"
    ],
-   "descriptionEn": "In Prey, you awaken aboard Talos I, a space station orbiting the moon in the year 2032. You are the key subject of an experiment meant to alter humanity forever – but things have gone terribly wrong. The space station has been overrun by hostile aliens and you are now being hunted."
+   "descriptionEn": "In Prey, you awaken aboard Talos I, a space station orbiting the moon in the year 2032. You are the key subject of an experiment meant to alter humanity forever – but things have gone terribly wrong. The space station has been overrun by hostile aliens and you are now being hunted.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12493,7 +12981,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스 트 르 크 에 르 섀도우 오브 체르노빌"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "car-mechanic-simulator-2021",
@@ -12521,7 +13010,8 @@
    "releaseDate": "2021-08-11",
    "description": "서비스 기업을 구축하세요. 세부 사항에 기본적인 중점을 둔 고도로 현실적인 시뮬레이션 게임을 직접 해보세요. 새로운 경매장을 방문하고 다양한 성능의 자동차들을 구매하세요. 새로운 작업 공간 과 장비에 투자하여 서비스 범위를 확장하세요.",
    "priceKrw": 2700,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12548,7 +13038,8 @@
    "aliases": [
     "배니시드"
    ],
-   "descriptionEn": "In this city-building strategy game, you control a group of exiled travelers who decide to restart their lives in a new land. They have only the clothes on their backs and a cart filled with supplies from their homeland. The townspeople of Banished are your primary resource."
+   "descriptionEn": "In this city-building strategy game, you control a group of exiled travelers who decide to restart their lives in a new land. They have only the clothes on their backs and a cart filled with supplies from their homeland. The townspeople of Banished are your primary resource.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12575,7 +13066,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "드래곤 스 도그마 다크 아리센"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "thief-simulator",
@@ -12606,7 +13098,8 @@
    "releaseDate": "2018-11-09",
    "priceKrw": 1720,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "Become the best thief. Gather intel, steal things and sell them to buy hi-tech equipment. Do everything that a real thief does."
+   "descriptionEn": "Become the best thief. Gather intel, steal things and sell them to buy hi-tech equipment. Do everything that a real thief does.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12636,7 +13129,8 @@
    "aliases": [
     "히어로 시즈"
    ],
-   "descriptionEn": "Hero Siege is a fast paced Pixel Art ARPG featuring an expansive roster of unique classes, deep build experimentation, and a player driven economy."
+   "descriptionEn": "Hero Siege is a fast paced Pixel Art ARPG featuring an expansive roster of unique classes, deep build experimentation, and a player driven economy.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12664,7 +13158,8 @@
    "aliases": [
     "피스트풀 오브 프랙스"
    ],
-   "descriptionEn": "Multiplayer based, first person enabled, action packed and skill demanding shooter set in the Wild West times. A unique combination of non stop action and slow but powerful weaponry."
+   "descriptionEn": "Multiplayer based, first person enabled, action packed and skill demanding shooter set in the Wild West times. A unique combination of non stop action and slow but powerful weaponry.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12690,7 +13185,8 @@
     "마피아 이이 클래식",
     "Mafia 2 (Classic)"
    ],
-   "descriptionEn": "Vito Scaletta has started to make a name for himself on the streets of Empire Bay as someone who can be trusted to get a job done. Together with his buddy Joe, he is working to prove himself to the Mafia, quickly escalating up the family ladder with crimes of larger reward, status and consequence… t"
+   "descriptionEn": "Vito Scaletta has started to make a name for himself on the streets of Empire Bay as someone who can be trusted to get a job done. Together with his buddy Joe, he is working to prove himself to the Mafia, quickly escalating up the family ladder with crimes of larger reward, status and consequence… t",
+   "metascoreEnabled": true
   },
   {
    "slug": "rounds",
@@ -12719,7 +13215,8 @@
    "releaseDate": "2021-04-01",
    "priceKrw": 3200,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "Rounds is a 1v1 rogue-lite shooter where each round gets more intense. The losing player of each round unlocks clever upgrades to create a better build to counter their opponent."
+   "descriptionEn": "Rounds is a 1v1 rogue-lite shooter where each round gets more intense. The losing player of each round unlocks clever upgrades to create a better build to counter their opponent.",
+   "metascoreEnabled": true
   },
   {
    "slug": "call-of-duty-modern-warfare-2-2009",
@@ -12747,7 +13244,8 @@
    "releaseDate": "2009-11-11",
    "description": "올해의 최고로 기대되는 게임이자, 사상 최고로 가장 많이 팔린 1인칭 액션게임의 속편인 Modern Warfare 2 는 플레이어에게 새로운 위협과 맞서거나, 붕괴 직전의 세상을 위해 헌신하는등의 박진감 넘치고 눈을 떼지 못할만한 액션을 이어가고있습니다. Call of Duty®: Modern Warfare 2 의 특징으로는, 비디오 게임 최초로 뮤지컬 사운드트랙부문 legendary Academy Award® 수상, Golden Globe® 에서 수상을 하였으며, Grammy® 상과 작곡가 Hans Zimmer 가 Tony 상 수",
    "priceKrw": 20920,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12777,7 +13275,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워해머 40 000 로그 트레이더"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "wolfenstein-ii-the-new-colossus",
@@ -12805,7 +13304,8 @@
    "releaseDate": "2017-10-26",
    "priceKrw": 5360,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "America, 1961. The assassination of Nazi General Deathshead was a short-lived victory. The Nazis maintain their stranglehold on the world. You are BJ Blazkowicz, aka “Terror-Billy,” member of the Resistance, scourge of the Nazi empire, and humanity’s last hope for liberty."
+   "descriptionEn": "America, 1961. The assassination of Nazi General Deathshead was a short-lived victory. The Nazis maintain their stranglehold on the world. You are BJ Blazkowicz, aka “Terror-Billy,” member of the Resistance, scourge of the Nazi empire, and humanity’s last hope for liberty.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12832,7 +13332,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "멘 오브 워 앗사울트 스쿼드 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12862,7 +13363,8 @@
    "aliases": [
     "패스파인더 래스 오브 라이처스 인핸스드 에디션"
    ],
-   "descriptionEn": "Embark on a journey to a realm overrun by demons in a new epic RPG from the creators of the critically acclaimed Pathfinder: Kingmaker. Explore the nature of good and evil, learn the true cost of power, and rise as a Mythic Hero capable of deeds beyond mortal expectations."
+   "descriptionEn": "Embark on a journey to a realm overrun by demons in a new epic RPG from the creators of the critically acclaimed Pathfinder: Kingmaker. Explore the nature of good and evil, learn the true cost of power, and rise as a Mythic Hero capable of deeds beyond mortal expectations.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12892,7 +13394,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "블룬스 트드 배틀 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12921,7 +13424,8 @@
    "aliases": [
     "갓 오브 워 라그나로크",
     "갓 오브 워 락날 크"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -12951,7 +13455,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "킹덤 투 크라운즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "we-were-here",
@@ -12982,7 +13487,8 @@
    ],
    "releaseDate": "2017-02-03",
    "description": "얼어붙은 황무지에 있는 버려진 성에서 길을 잃고 파트너와 헤어진 당신에게 남은 것은 무전기와 맞은 편에서 들려오는 친숙한 목소리뿐입니다. 두 사람은 과연 이곳에서 시간 안에 빠져나갈 수 있을까요?",
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13009,7 +13515,8 @@
    "aliases": [
     "프레디 팢빌 스 피체리아 시뮬레이터"
    ],
-   "descriptionEn": "Start your own Freddy Fazbear's Pizzeria with Freddy Fazbear Pizzeria Simulator!"
+   "descriptionEn": "Start your own Freddy Fazbear's Pizzeria with Freddy Fazbear Pizzeria Simulator!",
+   "metascoreEnabled": true
   },
   {
    "slug": "life-is-strange-before-the-storm",
@@ -13039,7 +13546,8 @@
    "releaseDate": "2017-08-31",
    "priceKrw": 16500,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "Life is Strange: Before the Storm is a new three part standalone story adventure set three years before the events of the first game. This time play as Chloe Price, a rebel who forms an unlikely friendship with Rachel Amber in a dramatic new story in the BAFTA award winning franchise."
+   "descriptionEn": "Life is Strange: Before the Storm is a new three part standalone story adventure set three years before the events of the first game. This time play as Chloe Price, a rebel who forms an unlikely friendship with Rachel Amber in a dramatic new story in the BAFTA award winning franchise.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13070,7 +13578,8 @@
    "aliases": [
     "토치라이트 이이",
     "Torchlight 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "south-park-the-fractured-but-whole",
@@ -13097,7 +13606,8 @@
    "releaseDate": "2017-10-16",
    "description": "South Park 제작자인 트레이 파커와 맷 스톤이 South Park: The Fractured but Whole을 선보입니다. 2014년 수상 경력에 빛나는 South Park: The Stick of Truth의 속편이죠.",
    "priceKrw": 10200,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13127,7 +13637,8 @@
    "aliases": [
     "스테이 아웃"
    ],
-   "descriptionEn": "Stay Out - is a MMORPG with shooter elements, based on spirit of “stalking” - an urban exploration, searching and exploring mysterious, abandoned and forgotten by humanity pieces of our planet."
+   "descriptionEn": "Stay Out - is a MMORPG with shooter elements, based on spirit of “stalking” - an urban exploration, searching and exploring mysterious, abandoned and forgotten by humanity pieces of our planet.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13155,7 +13666,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "토탈 워 워해머"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "age-of-mythology-extended-edition",
@@ -13172,7 +13684,8 @@
    "aliases": [
     "에이지 오브 므으트호록으 엑스텐덷 에디션"
    ],
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13199,7 +13712,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "시그날리스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13227,7 +13741,8 @@
    "aliases": [
     "보더랜드 프리 시퀄"
    ],
-   "descriptionEn": "Launch into the Borderlands universe and shoot ‘n’ loot your way through a brand new adventure that rockets you onto Pandora’s moon in Borderlands: The Pre-Sequel!"
+   "descriptionEn": "Launch into the Borderlands universe and shoot ‘n’ loot your way through a brand new adventure that rockets you onto Pandora’s moon in Borderlands: The Pre-Sequel!",
+   "metascoreEnabled": true
   },
   {
    "slug": "command-conquer-remastered-collection",
@@ -13255,7 +13770,8 @@
    "releaseDate": "2020-06-05",
    "description": "커맨드 앤 컨커와 레드 얼럿이 이전 Westwood Studios 팀 멤버들의 손으로 4K로 리마스터됩니다. 3가지 확장팩, 새롭게 개선된 멀티 플레이, 최신 UI, 맵 에디터, 보너스 영상 갤러리, 그리고 7시간 이상의 리마스터된 음악이 포함됩니다.",
    "priceKrw": 2200,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "slug": "draw-guess",
@@ -13285,7 +13801,8 @@
    "releaseDate": "2021-03-12",
    "description": "최대 16명의 플레이어가 그림을 그리고 추측하는, 다양한 모드를 갖춘 온라인 파티 게임입니다. 최고(또는 최악)의 그리기 및 추측 실력을 보여주세요!",
    "priceKrw": 4760,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "slug": "assassin-s-creed-syndicate",
@@ -13314,7 +13831,8 @@
    "releaseDate": "2015-11-18",
    "description": "1868년, 런던 산업 혁명이 정점에 달해 있는 부패로 얼룩진 도시에서 암흑가의 조직을 이끄세요. 액션과 음모, 잔혹한 전투로 생동감 넘치는 모험을 즐겨보세요.",
    "priceKrw": 11000,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13340,7 +13858,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "르 누아르"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13366,7 +13885,8 @@
    "aliases": [
     "미러 스 엣지"
    ],
-   "descriptionEn": "In a city where information is heavily monitored, couriers called Runners transport sensitive data. In this seemingly utopian paradise, a crime has been committed, &amp; you are being hunted. You are a Runner called Faith and this innovative first-person action-adventure is your story."
+   "descriptionEn": "In a city where information is heavily monitored, couriers called Runners transport sensitive data. In this seemingly utopian paradise, a crime has been committed, &amp; you are being hunted. You are a Runner called Faith and this innovative first-person action-adventure is your story.",
+   "metascoreEnabled": true
   },
   {
    "slug": "for-the-king",
@@ -13398,7 +13918,8 @@
    "releaseDate": "2018-04-19",
    "priceKrw": 3070,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "For The King is a strategic RPG that blends tabletop and roguelike elements in a challenging adventure that spans the realms. Set off on a single player experience or play cooperatively both online and locally."
+   "descriptionEn": "For The King is a strategic RPG that blends tabletop and roguelike elements in a challenging adventure that spans the realms. Set off on a single player experience or play cooperatively both online and locally.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13425,7 +13946,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스트리노바"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13450,7 +13972,8 @@
    "aliases": [
     "심즈 3"
    ],
-   "descriptionEn": "The Sims 3: Create the perfect world with full customization at your fingertips. Refine personalities and help fulfill destinies."
+   "descriptionEn": "The Sims 3: Create the perfect world with full customization at your fingertips. Refine personalities and help fulfill destinies.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13479,7 +14002,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "블레스 언리쉬드"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13507,7 +14031,8 @@
    "aliases": [
     "데우스 엑스 맨카인드 디바이디드"
    ],
-   "descriptionEn": "You play as Adam Jensen, an experienced covert operative operating in a world that despises his kind: augmented humans. Choose from an arsenal of state-of-the-art weapons and augmentations to build your playstyle, and decide who you'll trust, to unravel a vast worldwide conspiracy."
+   "descriptionEn": "You play as Adam Jensen, an experienced covert operative operating in a world that despises his kind: augmented humans. Choose from an arsenal of state-of-the-art weapons and augmentations to build your playstyle, and decide who you'll trust, to unravel a vast worldwide conspiracy.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13537,7 +14062,8 @@
     "길드워 2",
     "길드 워즈 2"
    ],
-   "descriptionEn": "Guild Wars 2 is an award-winning online roleplaying game with fast-paced action combat, deep character customization, and no subscription fee required. Choose from an arsenal of professions and weapons, explore a vast open world, compete in PVP modes and more. Join over 16 million players now!"
+   "descriptionEn": "Guild Wars 2 is an award-winning online roleplaying game with fast-paced action combat, deep character customization, and no subscription fee required. Choose from an arsenal of professions and weapons, explore a vast open world, compete in PVP modes and more. Join over 16 million players now!",
+   "metascoreEnabled": true
   },
   {
    "slug": "idleon-the-incremental-mmo",
@@ -13571,7 +14097,8 @@
    ],
    "releaseDate": "2025-11-06",
    "description": "여러분이 떠나도 캐릭터들이 계속해 일하는 유일한 RPG! 캐릭터들을 유니크한 클래스와 스킬 트리로 육성하고, 루팅한 아이템들로 더욱 강화시키세요! 월드 보스를 무찌르면 새 게임플레이 요소가 잠금 해제됩니다 -- IdleOn 플레이할 수록 더욱 다층적으로 변합니다!!",
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13598,7 +14125,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "슈퍼 미트 보이"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "nioh-complete-edition",
@@ -13626,7 +14154,8 @@
    "releaseDate": "2017-11-07",
    "description": "도적이 들끓고 요괴가 우글대는 독특한 정취의 전국시대를 무대로, 실존인물 「미우라 안진」을 모티브로 한 사무라이 윌리엄이 사투를 전개해 나가는 다크 전국 액션 RPG입니다. 전국시대 말기의 역사적 사실을 베이스로, 탄탄한 스토리와, 「전국시대 죽음의 게임」이라고 불릴 만한 긴장감과 높은 성취감을 즐길 수 있는 타이틀입니다.",
    "priceKrw": 8970,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13655,7 +14184,8 @@
    "aliases": [
     "트랜스포마이스"
    ],
-   "descriptionEn": "Transformice is an MMO platformer about dozens of mice running to bring back the cheese! Will the almighty Shaman help you or just ruin everything? Millions of levels, hectic physics, skill trees, and more importantly... hats!"
+   "descriptionEn": "Transformice is an MMO platformer about dozens of mice running to bring back the cheese! Will the almighty Shaman help you or just ruin everything? Millions of levels, hectic physics, skill trees, and more importantly... hats!",
+   "metascoreEnabled": true
   },
   {
    "slug": "verdun",
@@ -13688,7 +14218,8 @@
    "releaseDate": "2015-04-28",
    "description": "Verdun은 사실적인 제1차 세계대전을 배경으로 한 최초의 멀티플레이어 1인칭 슈팅게임입니다. 무자비한 참호전을 통해 전장의 독특한 경험을 선사해주며, 플레이어와 플레이어의 부대는 강렬한 공격전과 방어전에 몰입할 수 있습니다.",
    "priceKrw": 4300,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13715,7 +14246,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "마이 히어로 울트라 럼블"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13741,7 +14273,8 @@
    "aliases": [
     "앨리스 매드니스 리턴즈"
    ],
-   "descriptionEn": "Alice: Madness Returns is a third-person, single-player, action adventure platformer. Visit the grim reality of Victorian London and travel to the beautiful yet ghastly Wonderland to uncover the root of Alice's madness."
+   "descriptionEn": "Alice: Madness Returns is a third-person, single-player, action adventure platformer. Visit the grim reality of Victorian London and travel to the beautiful yet ghastly Wonderland to uncover the root of Alice's madness.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13770,7 +14303,8 @@
    "aliases": [
     "데드 프론티어 2"
    ],
-   "descriptionEn": "Survival horror MMO. As one of the few survivors of the outbreak, you must scratch a living out of the decaying ruins of society. Scavenge for supplies, improve your skills, and trade with other players. All the while, keeping your eyes peeled for the infected lurking around every corner."
+   "descriptionEn": "Survival horror MMO. As one of the few survivors of the outbreak, you must scratch a living out of the decaying ruins of society. Scavenge for supplies, improve your skills, and trade with other players. All the while, keeping your eyes peeled for the infected lurking around every corner.",
+   "metascoreEnabled": true
   },
   {
    "slug": "resident-evil",
@@ -13798,7 +14332,8 @@
    "releaseDate": "2015-01-19",
    "description": "서바이벌 호러 장르를 정의한 게임이 돌아왔습니다! 리마스터된 HD 버전의 Biohazard를 확인해보세요.",
    "priceKrw": 6200,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13826,7 +14361,8 @@
    "aliases": [
     "패스파인더 킹메이커 인핸스드 프룻 에디션"
    ],
-   "descriptionEn": "Pathfinder: Kingmaker - Enhanced Plus Edition is the first isometric party-based cRPG set in the Pathfinder fantasy universe. Enjoy a classic RPG experience inspired by games like Baldur's Gate, Fallout 1 and 2 and Arcanum. Explore and conquer the Stolen Lands and make them your kingdom!"
+   "descriptionEn": "Pathfinder: Kingmaker - Enhanced Plus Edition is the first isometric party-based cRPG set in the Pathfinder fantasy universe. Enjoy a classic RPG experience inspired by games like Baldur's Gate, Fallout 1 and 2 and Arcanum. Explore and conquer the Stolen Lands and make them your kingdom!",
+   "metascoreEnabled": true
   },
   {
    "slug": "bastion",
@@ -13857,7 +14393,8 @@
    "releaseDate": "2011-08-16",
    "priceKrw": 3300,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "Discover the secrets of the Calamity, a surreal catastrophe that shattered the world to pieces."
+   "descriptionEn": "Discover the secrets of the Calamity, a surreal catastrophe that shattered the world to pieces.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13887,7 +14424,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "소울 돗시엘"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "street-fighter-v",
@@ -13915,7 +14453,8 @@
    "releaseDate": "2016-02-15",
    "description": "Street Fighter® V로 강렬한 정면 승부를 경험해보세요! 16명의 대표 캐릭터 중에서 고르고, 각양각색의 탄탄한 매치 옵션으로 온라인이나 오프라인에서 친구들과 겨뤄보세요.",
    "priceKrw": 24800,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13942,7 +14481,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "테일즈 오브 어라이즈"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -13972,7 +14512,8 @@
     "룬스케이프",
     "룬 스캅"
    ],
-   "descriptionEn": "RuneScape is an award-winning fantasy MMORPG more than 25 years in the making. Train skills, battle fearsome bosses and uncover epic stories, all at your own pace. Adventure alone or team up with friends as you shape your own legend in Gielinor."
+   "descriptionEn": "RuneScape is an award-winning fantasy MMORPG more than 25 years in the making. Train skills, battle fearsome bosses and uncover epic stories, all at your own pace. Adventure alone or team up with friends as you shape your own legend in Gielinor.",
+   "metascoreEnabled": true
   },
   {
    "slug": "total-war-medieval-ii-definitive-edition",
@@ -14003,7 +14544,8 @@
    "releaseDate": "2006-11-15",
    "description": "중세의 세계를 정복하세요. 역사적인 턴제 대전략과 장대한 실시간 전투의 매끄러운 조화를 통해, 장장 5세기에 걸친 중세 전쟁을 배경으로 기민한 외교, 교묘한 계략, 그리고 압도적인 군사력을 발휘하여 왕국을 확장해 나가세요.",
    "priceKrw": 4720,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "slug": "total-war-attila",
@@ -14033,7 +14575,8 @@
    "releaseDate": "2015-02-17",
    "description": "훈족의 아틸라가 되어 세상을 불태워 버리거나, 무너져 내리는 제국에서 로마 군단을 규합해 맞서 싸우세요. 역사적인 턴제 대전략과 실시간 전투의 조합에 절박한 생존 투쟁이 더해졌습니다. 로마를 규합하시겠습니까, 아니면 초토화하시겠습니까?",
    "priceKrw": 8500,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -14062,7 +14605,8 @@
    "aliases": [
     "이스케이피스트 2"
    ],
-   "descriptionEn": "Craft, Steal, Brawl and Escape! It’s time to bust out of the toughest prisons in the world as you return to the life of an inmate in The Escapists 2, now with multiplayer! Have you got what it takes to escape?"
+   "descriptionEn": "Craft, Steal, Brawl and Escape! It’s time to bust out of the toughest prisons in the world as you return to the life of an inmate in The Escapists 2, now with multiplayer! Have you got what it takes to escape?",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -14088,7 +14632,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "데드 스페이스 2"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -14114,7 +14659,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "타이탄 퀘스트 애니버서리 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -14141,7 +14687,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "하프 라이프 어포징 포스"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -14169,7 +14716,8 @@
    "aliases": [
     "으호 스 유어 닫드으"
    ],
-   "descriptionEn": "Who's Your Daddy is a casual multiplayer game featuring a clueless father attempting to prevent his infant son from certain death. Play with up to 7 of your friends, and test your parenting skills in a competitive setup with wacky physics and over 67 potentially ominous household items."
+   "descriptionEn": "Who's Your Daddy is a casual multiplayer game featuring a clueless father attempting to prevent his infant son from certain death. Play with up to 7 of your friends, and test your parenting skills in a competitive setup with wacky physics and over 67 potentially ominous household items.",
+   "metascoreEnabled": true
   },
   {
    "genres": [
@@ -14194,7 +14742,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "헬다이버즈 다이브 하더 에디션"
-   ]
+   ],
+   "metascoreEnabled": true
   },
   {
    "slug": "deus-ex-human-revolution-director-s-cut",
@@ -14222,7 +14771,8 @@
    "releaseDate": "2013-10-25",
    "priceKrw": 2200,
    "enrichedAt": "2026-12-19",
-   "descriptionEn": "You play Adam Jensen, an ex-SWAT specialist who's been handpicked to oversee the defensive needs of one of America's most experimental biotechnology firms. When a black ops team breaks in and kills the very scientists you were hired to protect, everything you thought you knew about your job changes."
+   "descriptionEn": "You play Adam Jensen, an ex-SWAT specialist who's been handpicked to oversee the defensive needs of one of America's most experimental biotechnology firms. When a black ops team breaks in and kills the very scientists you were hired to protect, everything you thought you knew about your job changes.",
+   "metascoreEnabled": true
   },
   {
    "slug": "final-fantasy-xvi",
