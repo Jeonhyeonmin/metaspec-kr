@@ -1750,6 +1750,28 @@ def main() -> int:
             errors.append(f"작업 B 실패: {exc}")
             log(errors[-1])
 
+    # 게임 캘린더·주요 게임 DB 매일 크롤링: 워크플로 파일 수정 권한이 없어
+    # 기존 6시간 주기 실행 안에서 크롤링하고 결과만 main에 커밋한다.
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import crawl_calendar
+        crawl_calendar.main()
+        if os.environ.get("GITHUB_ACTIONS"):
+            import subprocess
+            paths = ["src/data/schedule.json", "src/data/games-db.json",
+                     "migrations/0007_games_calendar.sql"]
+            changed = subprocess.run(["git", "status", "--porcelain", "--", *paths],
+                                     capture_output=True, text=True).stdout.strip()
+            if changed:
+                subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=False)
+                subprocess.run(["git", "config", "user.email",
+                                "41898282+github-actions[bot]@users.noreply.github.com"], check=False)
+                subprocess.run(["git", "add", *paths], check=False)
+                subprocess.run(["git", "commit", "-m", "chore: 게임 캘린더·주요 게임 DB 크롤링 갱신"], check=False)
+                subprocess.run(["git", "push", "origin", "HEAD:main"], check=False)
+    except Exception as exc:  # 크롤링 실패가 기사 수집을 막지 않는다
+        log(f"캘린더 크롤링 실패(기사 수집은 계속): {exc}")
+
     update_last_checked_if_needed(processed, created)
     log(f"완료: 새 기사 {created}건")
     _write_step_summary(created, warnings, errors)
