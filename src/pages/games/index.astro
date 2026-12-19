@@ -25,6 +25,7 @@ const jsonLd = [
     <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-ink">게임</h1>
     <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">게임을 중심으로 소식, 리뷰, 분석이 쌓이는 공간입니다. 관련 기사와 확인된 데이터가 있는 게임만 허브를 엽니다.</p>
     <p class="mt-3 text-[13px] font-bold tabular-nums text-faint">게임 {hubs.length}개</p>
+    <p class="mt-1 text-[13px] leading-relaxed text-faint">긍정률은 스팀 유저 평가 수집 기준이며 기사 제목의 수치는 발행 시점 기록이라 다를 수 있습니다. 확인되지 않은 데이터는 표시하지 않습니다.</p>
     <div class="mt-4 border-b border-line"></div>
     {hubs.length === 0 && <p class="border-b border-line py-14 text-center text-sm text-body">아직 허브를 열 만큼 기사와 데이터가 쌓인 게임이 없습니다.</p>}
     <ul class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">

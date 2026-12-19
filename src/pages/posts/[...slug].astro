@@ -420,7 +420,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <CommentsBoard slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />
  {post.data.tags.length > 0 && (
  <nav class="mt-10 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-5" aria-label="기사 태그">
-  {post.data.tags.map((tag) => <a class="text-[13px] font-bold text-body hover:text-accent-text" href={`/?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}
+  {post.data.tags.map((tag) => <a class="text-[13px] font-bold text-body hover:text-accent-text" href={`/search/?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}
  </nav>
  )}
  {(newerPost || olderPost) && (

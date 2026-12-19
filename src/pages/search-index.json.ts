@@ -1,11 +1,22 @@
 import { getPublishedPosts, postThumbnail } from '../utils/posts';
-import { buildGameHubs } from '../utils/games';
+import { eligibleHubs } from '../utils/games';
+import { categoryDisplayName } from '../utils/categories';
 export const prerender = true;
+// Phase 7: 검색 정렬·필터·게임 결과에 필요한 최소 메타데이터만 싣는다.
+// 본문 전문은 Pagefind 색인이 담당하므로 이 파일은 가볍게 유지한다.
 export async function GET() {
   const posts = await getPublishedPosts();
-  const hubs = buildGameHubs(posts);
+  const hubs = eligibleHubs(posts);
+  const tagCounts = new Map<string, number>();
+  for (const p of posts) for (const t of p.data.tags ?? []) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
   return new Response(JSON.stringify({
-    games: hubs.map(h => ({ slug: h.slug, name: h.name, count: h.posts.length })),
-    posts: posts.map(p => ({ id: p.id, title: p.data.title, category: p.data.category, game: p.data.gameTitle, tags: p.data.tags, thumb: postThumbnail(p) })),
+    games: hubs.map(h => ({ slug: h.slug, name: h.name, count: h.posts.length, latest: h.posts[0]?.data.pubDate.toISOString() ?? null })),
+    posts: posts.map(p => ({
+      id: p.id, title: p.data.title, description: p.data.description,
+      category: categoryDisplayName(p.data.category), game: p.data.gameTitle,
+      tags: p.data.tags, thumb: postThumbnail(p), date: p.data.pubDate.toISOString(),
+    })),
+    // 검색어 없을 때의 추천은 실제 기사에 붙은 태그 빈도에서만 뽑는다.
+    suggestions: [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([tag]) => tag),
   }), { headers: { 'content-type': 'application/json' } });
 }

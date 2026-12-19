@@ -1,84 +1,153 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="기사 검색 | 메타스펙" description="메타스펙 기사 제목과 본문에서 게임명, 개발사, 주제를 검색합니다." canonicalPath="/search/" noindex={true}>
+<BaseLayout title="기사·게임 검색 | 메타스펙" description="메타스펙 기사 제목과 본문, 게임 허브에서 게임명, 개발사, 주제를 검색합니다." canonicalPath="/search/" noindex={true}>
   <section class="mx-auto max-w-3xl pb-16 pt-8" data-pagefind-ignore>
-    <h1 class="text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink">기사 검색</h1>
-    <p class="mt-2 text-sm leading-relaxed text-body">제목만이 아니라 기사 본문까지 검색합니다. 게임명, 개발사, 플랫폼, 주제로 찾아보세요.</p>
+    <h1 class="text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink">검색</h1>
+    <p class="mt-2 text-sm leading-relaxed text-body">기사 본문과 게임 허브를 함께 검색합니다. 게임명, 개발사, 플랫폼, 주제로 찾아보세요.</p>
     <form class="mt-5 flex gap-2" role="search" data-search-form>
       <label class="sr-only" for="full-search">검색어</label>
-      <input id="full-search" name="q" type="search" autocomplete="off" placeholder="예: 스팀 할인, 레이튼, 밸브" class="h-11 min-w-0 flex-1 border border-line bg-white px-3 text-[15px] text-ink outline-none placeholder:text-faint focus:border-ink" />
+      <input id="full-search" name="q" type="search" autocomplete="off" maxlength="80" placeholder="예: 스팀 할인, 레이튼, 밸브" class="h-11 min-w-0 flex-1 border border-line bg-white px-3 text-[15px] text-ink outline-none placeholder:text-faint focus:border-ink" />
       <button type="submit" class="h-11 shrink-0 bg-dark px-4 text-sm font-bold text-white hover:bg-accent">검색</button>
     </form>
+    <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" data-search-controls hidden>
+      <div class="flex gap-1" role="group" aria-label="검색 범위">
+        <button type="button" data-scope="all" aria-pressed="true" class="border border-ink bg-dark px-3 py-1.5 text-[13px] font-bold text-white">전체</button>
+        <button type="button" data-scope="posts" aria-pressed="false" class="border border-line bg-white px-3 py-1.5 text-[13px] font-bold text-body">기사</button>
+        <button type="button" data-scope="games" aria-pressed="false" class="border border-line bg-white px-3 py-1.5 text-[13px] font-bold text-body">게임</button>
+      </div>
+      <label class="flex items-center gap-2 text-[13px] font-bold text-body">정렬
+        <select data-sort class="border border-line bg-white px-2 py-1.5 text-[13px] font-bold text-ink">
+          <option value="relevance">관련도순</option>
+          <option value="latest">최신순</option>
+        </select>
+      </label>
+    </div>
+    <div class="mt-6" data-search-empty>
+      <p class="text-sm text-body">검색어를 입력하면 기사와 게임 허브를 함께 찾습니다.</p>
+      <p class="mt-4 text-[13px] font-extrabold text-ink">자주 다룬 주제</p>
+      <div class="mt-2 flex flex-wrap gap-1.5" data-suggestions></div>
+    </div>
     <p class="mt-4 text-sm text-faint" data-search-status aria-live="polite"></p>
     <ul class="mt-2 divide-y divide-line" data-search-results></ul>
+    <button type="button" data-more hidden class="mt-4 w-full border border-line bg-white py-3 text-sm font-bold text-ink hover:border-ink">결과 더 보기</button>
   </section>
   <script>
     const form = document.querySelector('[data-search-form]');
     const input = document.querySelector('#full-search');
     const status = document.querySelector('[data-search-status]');
     const list = document.querySelector('[data-search-results]');
+    const controls = document.querySelector('[data-search-controls]');
+    const emptyBox = document.querySelector('[data-search-empty]');
+    const moreBtn = document.querySelector('[data-more]');
+    const PAGE = 10;
     let pagefind = null;
-
-    const render = (items, q) => {
+    let indexPromise = null;
+    let state = { q: '', scope: 'all', sort: 'relevance', shown: PAGE, posts: [], games: [] };
+    const loadIndex = () => (indexPromise ??= fetch('/search-index.json').then((r) => {
+      if (!r.ok) throw new Error('index');
+      return r.json();
+    }));
+    const fmtDate = (iso) => iso ? iso.slice(0, 10).replaceAll('-', '.') : '';
+    const render = () => {
+      const items = [];
+      if (state.scope !== 'posts') for (const g of state.games) items.push({ kind: '게임', url: `/games/${g.slug}/`, title: g.name, excerpt: `관련 기사 ${g.count}편이 모인 게임 허브`, date: g.latest });
+      if (state.scope !== 'games') for (const p of state.posts) items.push({ kind: p.category || '기사', url: p.url, title: p.title, excerpt: p.excerpt, date: p.date });
+      const ordered = state.sort === 'latest'
+        ? [...items].sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
+        : items;
       list.innerHTML = '';
-      if (!items.length) { status.textContent = `“${q}”에 맞는 기사가 없습니다. 게임명이나 개발사명으로 다시 검색해 보세요.`; return; }
-      status.textContent = `“${q}” 검색 결과 ${items.length}건`;
-      for (const item of items) {
+      if (!ordered.length) {
+        status.textContent = `“${state.q}”에 맞는 결과가 없습니다. 게임명이나 개발사명으로 다시 검색해 보세요.`;
+        moreBtn.hidden = true;
+        return;
+      }
+      status.textContent = `“${state.q}” 검색 결과 ${ordered.length}건`;
+      for (const item of ordered.slice(0, state.shown)) {
         const li = document.createElement('li');
         li.className = 'py-4';
+        const meta = document.createElement('p');
+        meta.className = 'text-[12px] font-extrabold text-accent-text';
+        meta.textContent = item.date ? `${item.kind} · ${fmtDate(item.date)}` : item.kind;
         const a = document.createElement('a');
         a.href = item.url;
-        a.className = 'text-[17px] font-extrabold leading-snug text-ink hover:text-accent';
+        a.className = 'mt-0.5 block text-[17px] font-extrabold leading-snug text-ink hover:text-accent';
         a.textContent = item.title;
         const p = document.createElement('p');
         p.className = 'mt-1.5 line-clamp-2 text-sm leading-relaxed text-body';
-        p.textContent = item.excerpt;
-        li.append(a, p);
+        p.textContent = item.excerpt ?? '';
+        li.append(meta, a, p);
         list.appendChild(li);
       }
+      moreBtn.hidden = ordered.length <= state.shown;
+      if (!moreBtn.hidden) moreBtn.textContent = `결과 더 보기 (${state.shown}/${ordered.length})`;
     };
-
-    const fallbackSearch = async (q) => {
-      const r = await fetch('/search-index.json');
-      if (!r.ok) throw new Error('index');
-      const index = await r.json();
-      const needle = q.toLowerCase();
-      return (Array.isArray(index) ? index : index.posts ?? [])
-        .filter((i) => `${i.title ?? ''} ${i.game ?? ''} ${(i.tags ?? []).join(' ')}`.toLowerCase().includes(needle))
-        .slice(0, 20)
-        .map((i) => ({ url: `/posts/${i.id}/`, title: i.title, excerpt: i.game ?? '' }));
-    };
-
     const run = async (q) => {
-      const query = q.trim();
-      if (!query) { status.textContent = '검색어를 입력하세요.'; list.innerHTML = ''; return; }
+      const query = q.trim().slice(0, 80);
+      state = { ...state, q: query, shown: PAGE, posts: [], games: [] };
+      if (!query) {
+        controls.hidden = true; emptyBox.hidden = false; list.innerHTML = ''; status.textContent = ''; moreBtn.hidden = true;
+        history.replaceState(null, '', location.pathname);
+        return;
+      }
+      controls.hidden = false; emptyBox.hidden = true;
       status.textContent = '검색 중입니다.';
       history.replaceState(null, '', `?q=${encodeURIComponent(query)}`);
+      const needle = query.toLowerCase();
       try {
-        if (!pagefind) {
-          const pagefindUrl = '/pagefind/pagefind.js';
-          pagefind = await import(/* @vite-ignore */ pagefindUrl);
-          await pagefind.init();
+        const index = await loadIndex();
+        state.games = (index.games ?? []).filter((g) => g.name.toLowerCase().includes(needle));
+        const byId = new Map((index.posts ?? []).map((p) => [p.id, p]));
+        try {
+          if (!pagefind) {
+            const pagefindUrl = '/pagefind/pagefind.js';
+            pagefind = await import(/* @vite-ignore */ pagefindUrl);
+            await pagefind.init();
+          }
+          const search = await pagefind.search(query);
+          for (const result of search.results.slice(0, 50)) {
+            const data = await result.data();
+            const slug = data.url.match(/^\/posts\/([^/]+)\//)?.[1];
+            const meta = slug ? byId.get(slug) : null;
+            if (!meta) continue;
+            state.posts.push({ url: data.url, title: meta.title, category: meta.category, date: meta.date, excerpt: (data.excerpt ?? '').replace(/<[^>]+>/g, '') || meta.description });
+          }
+        } catch {
+          state.posts = (index.posts ?? [])
+            .filter((p) => `${p.title} ${p.game ?? ''} ${(p.tags ?? []).join(' ')}`.toLowerCase().includes(needle))
+            .map((p) => ({ url: `/posts/${p.id}/`, title: p.title, category: p.category, date: p.date, excerpt: p.description }));
         }
-        const search = await pagefind.search(query);
-        const items = [];
-        for (const result of search.results.slice(0, 20)) {
-          const data = await result.data();
-          items.push({
-            url: data.url,
-            title: data.meta?.title?.replace(/\s*\|\s*메타스펙.*$/, '') || data.url,
-            excerpt: (data.excerpt ?? '').replace(/<[^>]+>/g, ''),
-          });
-        }
-        render(items, query);
+        render();
       } catch {
-        try { render(await fallbackSearch(query), query); }
-        catch { status.textContent = '검색 색인을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
+        status.textContent = '검색 색인을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
       }
     };
-
     form?.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
+    controls?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-scope]');
+      if (!btn) return;
+      state.scope = btn.dataset.scope; state.shown = PAGE;
+      for (const b of controls.querySelectorAll('[data-scope]')) {
+        const on = b === btn;
+        b.setAttribute('aria-pressed', String(on));
+        b.className = on
+          ? 'border border-ink bg-dark px-3 py-1.5 text-[13px] font-bold text-white'
+          : 'border border-line bg-white px-3 py-1.5 text-[13px] font-bold text-body';
+      }
+      render();
+    });
+    controls?.querySelector('[data-sort]')?.addEventListener('change', (e) => { state.sort = e.target.value; state.shown = PAGE; render(); });
+    moreBtn?.addEventListener('click', () => { state.shown += PAGE; render(); });
+    loadIndex().then((index) => {
+      const box = document.querySelector('[data-suggestions]');
+      for (const tag of index.suggestions ?? []) {
+        const a = document.createElement('a');
+        a.href = `/search/?q=${encodeURIComponent(tag)}`;
+        a.className = 'border border-line bg-white px-2.5 py-1 text-[13px] font-bold text-body hover:border-ink hover:text-ink';
+        a.textContent = tag;
+        box.appendChild(a);
+      }
+    }).catch(() => {});
     const initial = new URLSearchParams(location.search).get('q');
     if (initial) { input.value = initial; run(initial); }
   </script>

@@ -15,6 +15,9 @@ const isReviews = category.slug === 'reviews';
 const isAnalysis = category.slug === 'trends';
 const eyebrow = isNews ? 'News' : isReviews ? 'Reviews' : 'Analysis';
 const leadLabel = isNews ? '가장 최근 소식' : isReviews ? '최근 리뷰' : '최근 분석';
+const tagCounts = new Map();
+for (const post of posts) for (const tag of post.data.tags ?? []) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+const filterTags = [...tagCounts.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([tag]) => tag);
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
 const canonical = `https://metaspecdaily.com/category/${category.slug}/`;
 const jsonLd = [
@@ -31,6 +34,22 @@ const jsonLd = [
     <p class="ms-kicker mt-6">{eyebrow}</p><h1 class="mt-1 text-[34px] font-extrabold leading-tight tracking-[-0.03em] text-ink md:text-[40px]">{category.displayName}</h1>
     <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">{category.description}</p>
     <p class="mt-3 text-[13px] font-bold tabular-nums text-faint">기사 {posts.length}편, 최신순</p>
+    {posts.length > 1 && (
+      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" data-list-controls>
+        {filterTags.length > 0 && (
+          <div class="flex flex-wrap gap-1" role="group" aria-label="태그 필터">
+            <button type="button" data-tag="" aria-pressed="true" class="border border-ink bg-dark px-2.5 py-1 text-[13px] font-bold text-white">전체</button>
+            {filterTags.map((tag) => <button type="button" data-tag={tag} aria-pressed="false" class="border border-line bg-white px-2.5 py-1 text-[13px] font-bold text-body">{tag}</button>)}
+          </div>
+        )}
+        <label class="ml-auto flex items-center gap-2 text-[13px] font-bold text-body">정렬
+          <select data-list-sort class="border border-line bg-white px-2 py-1 text-[13px] font-bold text-ink">
+            <option value="latest">최신순</option>
+            <option value="oldest">오래된순</option>
+          </select>
+        </label>
+      </div>
+    )}
     <div class="mt-4 border-b border-line"></div>
     {posts.length === 0 && <p class="border-b border-line py-14 text-center text-sm text-body">아직 발행된 기사가 없습니다.</p>}
     {posts[0] && (
@@ -46,16 +65,57 @@ const jsonLd = [
     )}
     {isAnalysis ? (
       <div class="mt-6 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2">
-        {posts.slice(1).map((post) => <ArticleCard post={post} thumb={postThumbnail(post)} variant="analysis" />)}
+        {posts.slice(1).map((post) => <div data-list-item data-tags={(post.data.tags ?? []).join('|')} data-date={post.data.pubDate.toISOString()}><ArticleCard post={post} thumb={postThumbnail(post)} variant="analysis" /></div>)}
       </div>
     ) : (
       <ul class="divide-y divide-line">
         {posts.slice(1).map((post) => (
-          <li class="py-5">
+          <li class="py-5" data-list-item data-tags={(post.data.tags ?? []).join('|')} data-date={post.data.pubDate.toISOString()}>
             <ArticleCard post={post} thumb={postThumbnail(post)} variant={isReviews ? 'review' : 'list'} />
           </li>
         ))}
       </ul>
     )}
+    <p class="mt-6 text-sm text-faint" data-list-status aria-live="polite"></p>
+    <button type="button" data-list-more hidden class="mt-2 w-full border border-line bg-white py-3 text-sm font-bold text-ink hover:border-ink">기사 더 보기</button>
   </section>
+  <script>
+    // Phase 7: 목록 필터·정렬·페이지네이션. 전체 기사는 DOM에 그대로 있어
+    // 검색엔진과 JS 없는 환경에서는 전부 보이고, JS가 있을 때만 접는다.
+    const controls = document.querySelector('[data-list-controls]');
+    const items = [...document.querySelectorAll('[data-list-item]')];
+    const status = document.querySelector('[data-list-status]');
+    const moreBtn = document.querySelector('[data-list-more]');
+    const PAGE = 12;
+    let tag = '', sort = 'latest', shown = PAGE;
+    const apply = () => {
+      const visible = items.filter((el) => !tag || (el.dataset.tags ?? '').split('|').includes(tag));
+      const ordered = [...visible].sort((a, b) => sort === 'latest'
+        ? String(b.dataset.date).localeCompare(String(a.dataset.date))
+        : String(a.dataset.date).localeCompare(String(b.dataset.date)));
+      for (const el of items) el.hidden = true;
+      ordered.slice(0, shown).forEach((el) => { el.hidden = false; el.parentElement?.appendChild(el); });
+      status.textContent = tag ? `“${tag}” 태그 기사 ${ordered.length}편` : '';
+      moreBtn.hidden = ordered.length <= shown;
+      if (!moreBtn.hidden) moreBtn.textContent = `기사 더 보기 (${shown}/${ordered.length})`;
+    };
+    if (controls && items.length) {
+      controls.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tag]');
+        if (!btn) return;
+        tag = btn.dataset.tag; shown = PAGE;
+        for (const b of controls.querySelectorAll('[data-tag]')) {
+          const on = b === btn;
+          b.setAttribute('aria-pressed', String(on));
+          b.className = on
+            ? 'border border-ink bg-dark px-2.5 py-1 text-[13px] font-bold text-white'
+            : 'border border-line bg-white px-2.5 py-1 text-[13px] font-bold text-body';
+        }
+        apply();
+      });
+      controls.querySelector('[data-list-sort]')?.addEventListener('change', (e) => { sort = e.target.value; shown = PAGE; apply(); });
+      moreBtn?.addEventListener('click', () => { shown += PAGE; apply(); });
+      apply();
+    }
+  </script>
 </BaseLayout>
