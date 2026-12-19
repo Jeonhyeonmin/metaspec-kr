@@ -79,7 +79,7 @@ const webpageJsonLd = {
       <div><p class="ms-kicker">Hot Gallery</p><h2 id="home-gallery-title" class="ms-section-title mt-1">추천 갤러리</h2></div>
       <a class="ms-text-link shrink-0 text-sm" href="/community/gallery/">갤러리 전체 보기</a>
     </div>
-    <div id="home-gallery-items" class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4"></div>
+    <div id="home-gallery-items" class="mt-2 grid grid-cols-1 md:grid-cols-2 md:gap-x-10"></div>
     <div id="home-gallery-empty" class="mt-4 border border-line bg-white px-5 py-8 text-center">
       <p class="text-[15px] font-bold text-ink">아직 올라온 갤러리 이미지가 없습니다.</p>
       <p class="mt-1 text-sm text-faint">회원 기능이 열리면 갤러리가 활발한 게임이 이곳에 모입니다.</p>
@@ -175,8 +175,17 @@ const webpageJsonLd = {
       if (!games.length) return false;
       document.querySelector('#home-gallery-title').textContent = title;
       document.querySelector('#home-gallery-empty').hidden = true;
+      // 격자가 아니라 자세히 보기 목록: 썸네일·순위·게임명·지표·갤러리 보기 링크를 한 행에 나열한다.
       document.querySelector('#home-gallery-items').innerHTML = games.map((g, i) =>
-        `<article><a href="/games/${esc(g.slug)}/gallery/" class="relative block aspect-[4/3] overflow-hidden bg-[#E8ECF1]"><span class="absolute left-0 top-0 z-10 bg-dark px-2 py-0.5 text-xs font-extrabold tabular-nums text-white">${i + 1}</span>${g.image ? `<img src="${esc(g.image)}" alt="${esc(g.name)} 갤러리 대표 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" />` : `<span class="flex h-full items-center justify-center px-4 text-center text-lg font-extrabold text-ink">${esc(g.name)}</span>`}</a><h3 class="mt-2 truncate text-[15px] font-bold text-ink"><a href="/games/${esc(g.slug)}/gallery/">${esc(g.name)}</a></h3><p class="mt-0.5 truncate text-[13px] tabular-nums text-faint">${esc(g.meta ?? '')}</p></article>`).join('');
+        `<article class="flex items-center gap-3 border-b border-line py-3">
+          <span class="w-5 shrink-0 text-center text-sm font-extrabold tabular-nums ${i < 3 ? 'text-accent-text' : 'text-faint'}">${i + 1}</span>
+          <a href="/games/${esc(g.slug)}/gallery/" class="block aspect-[16/9] w-28 shrink-0 overflow-hidden rounded-md bg-[#E8ECF1] sm:w-32">${g.image ? `<img src="${esc(g.image)}" alt="${esc(g.name)} 갤러리 대표 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" />` : `<span class="flex h-full items-center justify-center px-2 text-center text-sm font-extrabold text-ink">${esc(g.name)}</span>`}</a>
+          <div class="min-w-0 flex-1">
+            <h3 class="truncate text-[15px] font-extrabold text-ink"><a class="hover:text-accent" href="/games/${esc(g.slug)}/gallery/">${esc(g.name)}</a></h3>
+            <p class="mt-0.5 truncate text-[13px] tabular-nums text-faint">${esc(g.meta ?? '')}</p>
+            <a href="/games/${esc(g.slug)}/gallery/" class="mt-1 inline-block text-xs font-extrabold text-accent-text underline decoration-accent decoration-2 underline-offset-4">갤러리 자세히 보기</a>
+          </div>
+        </article>`).join('');
       return true;
     };
     let galleryVisits = [];
