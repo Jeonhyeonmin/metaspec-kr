@@ -5,9 +5,9 @@ import { buildSchedule } from '../utils/schedule';
 
 const posts = await getPublishedPosts();
 const schedule = buildSchedule(posts);
-// 유형 필터는 다섯 묶음만 둔다. 정식 출시·쇼케이스·이벤트·테스트는
+// 유형 필터는 네 묶음만 둔다. 기념일은 필터 없이 일정으로만 남긴다. 정식 출시·쇼케이스·이벤트·테스트는
 // 카드 배지에는 그대로 쓰되 필터에서는 출시·행사로 묶는다.
-const types = ['전체', '출시', '업데이트', '행사', '할인', '기념일'];
+const types = ['전체', '출시', '업데이트', '행사', '할인'];
 ---
 <BaseLayout title="게임 캘린더 | 메타스펙" description="출시, 게임 내 이벤트, 테스트, 대형 업데이트, 게임 행사를 월별로 확인합니다. 매일 크롤링해 확인된 일정만 등록합니다.">
   <section class="pb-16 pt-6 md:pt-8">
@@ -44,7 +44,6 @@ const types = ['전체', '출시', '업데이트', '행사', '할인', '기념�
               ['korean', '한국 게임만'],
               ['indie', '인디게임만'],
               ['interest', '관심 게임만'],
-              ['hideMemorial', '기념일 숨기기'],
             ].map(([key, label]) => (
               <label class="flex cursor-pointer items-center gap-2 py-1 text-sm font-semibold text-body hover:text-ink">
                 <input type="checkbox" data-cal-opt={key} class="h-4 w-4 shrink-0 accent-[#FF5500]" />
@@ -165,7 +164,6 @@ const types = ['전체', '출시', '업데이트', '행사', '할인', '기념�
       (!calOpts.korean || item.korean) &&
       (!calOpts.indie || item.indie) &&
       (!calOpts.interest || (item.gameSlug && interestSlugs.includes(item.gameSlug))) &&
-      (!calOpts.hideMemorial || item.type !== '기념일') &&
       (!calOpts.platform || (item.platforms ?? []).includes(calOpts.platform)) &&
       (!query || (item.search ?? '').includes(query)));
 

@@ -86,12 +86,14 @@ assert(!scheduleTs.includes('640px-Flag_of_South_Korea'), '기념일 태극기 �
 assert(!calendar.includes('날짜를 누르면 그날 일정만 봅니다'), '날짜 안내 문구 잔존');
 console.log('calendar guessed-thumbnail ok');
 
-// 유형 필터는 다섯 묶음, 복잡한 필터는 상세 필터 안에 숨긴다
-assert(calendar.includes("const types = ['전체', '출시', '업데이트', '행사', '할인', '기념일']"), '유형 필터가 간추려지지 않음');
+// 유형 필터는 네 묶음, 기념일은 필터 없이 일정으로만 남긴다
+assert(calendar.includes("const types = ['전체', '출시', '업데이트', '행사', '할인']"), '유형 필터가 간추려지지 않음');
 assert(calendar.includes('TYPE_GROUP'), '유형 묶음 매핑 없음');
 assert(calendar.includes('data-cal-detail-filter') && calendar.includes('상세 필터'), '상세 필터 없음');
-for (const key of ['korean', 'indie', 'interest', 'hideMemorial', 'discount', 'koreanSupport']) {
+for (const key of ['korean', 'indie', 'interest', 'discount', 'koreanSupport']) {
   assert(calendar.includes(`'${key}'`), `상세 필터 항목 없음: ${key}`);
 }
 assert(calendar.includes('data-cal-opt-platform'), '플랫폼 상세 필터 없음');
+assert(!calendar.includes('hideMemorial') && !calendar.includes('기념일 숨기기'), '기념일 필터 잔존');
+assert(scheduleTs.includes("type: '기념일'"), '기념일 일정이 사라짐');
 console.log('calendar filter ok');
