@@ -49,17 +49,24 @@ const deepPool = posts.slice(3).filter((p) => !top5Ids.has(p.id) && (p.data.cate
 const editorPicks = [...deepPool, ...posts.slice(3).filter((p) => !top5Ids.has(p.id) && !deepPool.includes(p))].slice(0, 2);
 const homeHiddenIds = new Set([...coverIds, ...top5Ids, ...editorPicks.map(p=>p.id)]);
 const feedCount = posts.filter(p=>!homeHiddenIds.has(p.id)).length;
+const brandDescription = '메타스펙(METASPEC)은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 한국어 게임 웹진입니다.';
 const organizationJsonLd = {
   '@context': 'https://schema.org', '@type': 'NewsMediaOrganization',
   '@id': 'https://metaspecdaily.com/#organization',
-  name: '메타스펙', alternateName: 'METASPEC', url: 'https://metaspecdaily.com/',
-  logo: 'https://metaspecdaily.com/favicon-192x192.png',
-  sameAs: ['https://x.com/metaspecdaily'],
+  name: '메타스펙', alternateName: ['METASPEC', '메타스펙 웹진', 'MetaSpec Daily'], url: 'https://metaspecdaily.com/',
+  description: brandDescription,
+  foundingDate: '2026-12-12',
+  email: 'contact@metaspecdaily.com',
+  logo: { '@type': 'ImageObject', url: 'https://metaspecdaily.com/favicon-192x192.png', width: 192, height: 192 },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'editorial', email: 'contact@metaspecdaily.com', url: 'https://metaspecdaily.com/contact/' },
+  knowsAbout: ['게임 데이터 분석', '게임 리뷰', 'PC 시스템 요구 사양', '스팀 유저 평가', '게임 트렌드', '유출 검증'],
+  sameAs: ['https://x.com/metaspecdaily', 'https://github.com/Jeonhyeonmin/metaspec-kr'],
 };
 const websiteJsonLd = {
   '@context': 'https://schema.org', '@type': 'WebSite',
   '@id': 'https://metaspecdaily.com/#website',
-  name: '메타스펙', alternateName: ['METASPEC', '메타스펙 게임 웹진', 'metaspecdaily.com'], url: 'https://metaspecdaily.com/',
+  name: '메타스펙', alternateName: ['METASPEC', '메타스펙 게임 웹진', '메타스펙 웹진', 'metaspecdaily.com'], url: 'https://metaspecdaily.com/',
+  description: brandDescription,
   inLanguage: 'ko-KR', publisher: { '@id': 'https://metaspecdaily.com/#organization' },
   potentialAction: { '@type': 'SearchAction',
     target: { '@type': 'EntryPoint', urlTemplate: 'https://metaspecdaily.com/?q={search_term_string}' },
@@ -78,10 +85,10 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
   masthead
   preloadImage={cover ? thumb(cover) ?? undefined : undefined}
 >
-  <h1 class="sr-only">메타스펙, 게임 데이터 분석 웹진</h1>
+  <h1 class="mt-5 text-sm leading-relaxed text-[#374151]"><strong class="font-extrabold text-[#111827]">메타스펙(METASPEC)</strong>은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 게임 웹진입니다.</h1>
   <div id="cover-zone">
   {cover && (
-    <section class="my-6 grid grid-cols-1 gap-0 overflow-hidden rounded-[4px] bg-[#16191E] text-white md:grid-cols-12 md:gap-5 md:p-6" aria-label="프론트 커버">
+    <section class="mb-6 mt-3 grid grid-cols-1 gap-0 overflow-hidden rounded-[4px] bg-[#16191E] text-white md:grid-cols-12 md:gap-5 md:p-6" aria-label="프론트 커버">
       <article class="relative overflow-hidden md:col-span-7 md:rounded-[4px]">
         <a href={`/posts/${cover.id}/`} class="relative block aspect-video overflow-hidden bg-[#1F232B]">
           {thumb(cover) && <img width="616" height="353" src={thumb(cover)} alt={cover.data.gameTitle} loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />}
