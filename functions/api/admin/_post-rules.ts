@@ -46,7 +46,7 @@ const CAPTION_PARTS = ["아날로그 스틱", "방향 패드", "터치패드", "
 const VAGUE_TABLE_SOURCE_RE = /^(연구 조사 데이터|조사 데이터|자료|보도|언론 보도|해외 보도|공식 발표|업계 자료|통계 자료|리서치 데이터)$/;
 /* description 마지막 문장이 술어로 끝나는지 본다. 글자수에 맞춰
    문장 중간을 자르면 "…애널리스트 나카다." 같은 파편이 남는다. */
-const DESCRIPTION_PREDICATE_RE = /(했다|한다|이다|됐다|되었다|있다|없다|였다|겠다|는다|진다|온다|간다|된다|난다|본다|준다|받는다|넘는다|보인다|달라진다|시작된다|공개된다|예정이다|전망이다|수준이다|상태다|것이다|점이다|때문이다|중이다|셈이다|편이다|쪽이다|기준이다|이상이다|이하이다|가능하다|필요하다|어렵다|쉽다|많다|적다|높다|낮다|같다|다르다|크다|작다|빠르다|느리다|강하다|약하다|새롭다|합리적이다|타당하다|유리하다|불리하다|중요하다|분명하다|확실하다|변수다|과제다|핵심이다|쟁점이다|봤다|썼다|다뤘다|모았다|담았다|높였다|낮췄다|늘렸다|줄였다|바꿨다|지켰다|이어갔다|넘어섰다|미뤘다|앞당겼다|밝혔다|전했다|나왔다|시작됐다|공개됐다|넘었다|기록했다|이어진다|나타났다|확인됐다|알려졌다)\.?["'”’)]?$/;
+const DESCRIPTION_PREDICATE_RE = /(했다|한다|이다|됐다|되었다|있다|없다|였다|겠다|는다|진다|온다|간다|된다|난다|본다|준다|받는다|넘는다|보인다|달라진다|시작된다|공개된다|예정이다|전망이다|수준이다|상태다|것이다|점이다|때문이다|중이다|셈이다|편이다|쪽이다|기준이다|이상이다|이하이다|가능하다|필요하다|어렵다|쉽다|많다|적다|높다|낮다|같다|다르다|크다|작다|빠르다|느리다|강하다|약하다|새롭다|합리적이다|타당하다|유리하다|불리하다|중요하다|분명하다|확실하다|변수다|과제다|핵심이다|쟁점이다|봤다|썼다|다뤘다|모았다|담았다|높였다|낮췄다|늘렸다|줄였다|바꿨다|지켰다|이어갔다|넘어섰다|미뤘다|앞당겼다|밝혔다|전했다|나왔다|시작됐다|공개됐다|넘었다|기록했다|이어진다|나타났다|확인됐다|알려졌다|(?:었|았|였|졌|쳤|켰|냈|렸|섰|혔|뤘)다)\.?["'”’)]?$/;
 
 function sectionBodies(body: string): { heading: string; text: string }[] {
   const parts = body.split(/^(#{1,6}\s+.*)$/m);
@@ -469,8 +469,12 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
         /* 표·본문이 '1억 대 돌파'·'1억 2,500만 명 이상'이면 차트도
            display에 돌파·이상을 붙여야 확정값처럼 보이지 않는다. */
         const labelCore = String(item?.label || "").replace(/\s+/g, "");
-        const qualifierLine = body.split("\n").find((l) => l.replace(/\s+/g, "").includes(labelCore) && /(돌파|이상|넘|초과|미만|이하|약\s*\d|최대|최소)/.test(l) && !l.includes("```"));
-        const qualifier = qualifierLine?.match(/(돌파|이상|초과|미만|이하)/)?.[1];
+        /* 한정어는 수치 바로 뒤에 붙은 경우만 인정한다. 같은 줄의
+           무관한 '이상'(예: 절반 이상 할인)을 잡으면 오탐이다. */
+        const qualifierLine = body.split("\n").find((l) => l.replace(/\s+/g, "").includes(labelCore) && !l.includes("```"));
+        const qualifier = (typeof value === "number"
+          ? body.match(new RegExp(`${value}\\s*(?:%|대|명|개|종|달러|원)?\\s*(돌파|이상|초과|미만|이하)`))?.[1]
+          : undefined) || qualifierLine?.match(/(?:대|명|개)\s*(돌파|이상|초과|미만|이하)/)?.[1];
         const displayText = String(item?.display || item?.qualifier || "");
         if (qualifier && !displayText.includes(qualifier)) {
           violations.push({ code: "chart_qualifier", severity: "revise", message: `차트 ${item?.label || ""} 수치에 '${qualifier}' 한정어가 빠져 확정값처럼 보입니다. display에 "${value} ${qualifier}"처럼 붙이세요.` });

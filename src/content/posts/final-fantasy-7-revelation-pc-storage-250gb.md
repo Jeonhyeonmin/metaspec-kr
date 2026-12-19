@@ -1,7 +1,7 @@
 ---
 title: "파이널 판타지 7 레벌레이션 PC 사양, SSD 250GB가 최소 조건이다"
 pubDate: 2026-12-15
-description: "스퀘어 에닉스가 공개한 파이널 판타지 7 레벌레이션 PC 사양은 최소부터 울트라까지 모든 구간에서 SSD 250GB 이상을 요구한다. GTA 6 콘솔 설치 용량 212GB보다 38GB 많은 수치라 구매 전 저장공간 확보가 먼저다."
+description: "스퀘어 에닉스가 공개한 파이널 판타지 7 레벌레이션 PC 사양은 최소부터 울트라까지 모든 구간에서 SSD 250GB 이상을 요구한다. GTA 6 콘솔 설치 용량 212GB보다 38GB 많은 수치라 구매 전 저장공간 확보가 먼저 필요하다."
 category: "게임 소식"
 gameTitle: "Final Fantasy VII Revelation"
 appId: 4354570
@@ -19,6 +19,8 @@ metrics:
     value: "2027.04.08"
 tags: ["파이널판타지7", "레벌레이션", "PC사양", "SSD", "스퀘어에닉스"]
 status: "published"
+updatedDate: 2026-12-19T12:15:00+09:00
+correctionLog: [{"date": "2026-12-19", "target": "전수 점검 수정", "before": "발행 기사 전수 점검에서 확인된 표기·구조 문제", "after": "description 완결 문장 수정", "reason": "에픽게임즈 기사와 같은 기준으로 전수 점검해 확인된 문제점을 수정했다"}]
 ---
 
 스퀘어 에닉스가 공개한 파이널 판타지 7 레벌레이션(Final Fantasy VII Revelation) PC 사양에서 가장 먼저 눈에 들어오는 숫자는 그래픽카드가 아니라 저장 공간이다. 최소·권장·울트라 세 구간 모두 SSD 250GB 이상을 요구한다. [TweakTown 보도](https://www.tweaktown.com/news/115254/final-fantasy-7-revelation-needs-250gb-of-ssd-space-surpassing-gta-6s-massive-212gb-install-size/index.html)에 따르면 이 수치는 GTA 6 콘솔 설치 용량으로 알려진 212GB보다 38GB 많다.

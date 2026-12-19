@@ -1,12 +1,13 @@
 ---
 title: "HP 옴니북 울트라 16, ARM 아키텍처와 RTX 스파크 칩셋을 얇은 본체에 넣었다"
 pubDate: 2026-12-12
-updatedDate: 2026-12-13
+updatedDate: 2026-12-19T12:15:00+09:00
 description: "HP 옴니북 울트라 16은 ARM 아키텍처와 엔비디아 RTX 스파크 칩셋을 얇은 16인치 본체에 넣은 슬림 노트북이다. 벤치마크와 가격이 아직 공개되지 않아, 확인된 사양과 미확인 항목을 나눠 정리했다."
 category: "게임 소식"
 gameTitle: "HP OmniBook Ultra 16"
 tags: ["하드웨어", "노트북", "HP", "게이밍기기", "IT트렌드"]
 coverImage: https://kr-media.apjonlinecdn.com/catalog/product/h/p/hp-omn_2_5_1.png
+correctionLog: [{"date": "2026-12-19", "target": "전수 점검 수정", "before": "발행 기사 전수 점검에서 확인된 표기·구조 문제", "after": "상투 캡션 표현 제거", "reason": "에픽게임즈 기사와 같은 기준으로 전수 점검해 확인된 문제점을 수정했다"}]
 ---
 
 HP의 신형 노트북 HP OmniBook Ultra 16은 슬림한 본체와 성능을 함께 노린 제품이다. 스팀 플랫폼을 통해 공개된 하드웨어 리뷰에서 소개된 내용이다.
@@ -18,8 +19,8 @@ HP의 신형 노트북 HP OmniBook Ultra 16은 슬림한 본체와 성능을 함
 
 제품은 전체 알루미늄 섀시로 구성됐고, 얇은 두께를 유지하면서 16인치 대화면을 제공한다. 슬림형 노트북에서 발열 배출 방향은 장시간 사용 시 성능 유지와 직결되는 부분이라, 실제 쓰로틀링 여부는 실측이 나와야 판단할 수 있다.
 
-![흰 배경에 색상이 다른 노트북 세 대가 겹쳐 놓이고 오른쪽에 마우스 원형 아이콘 세 개가 표시된 홍보 이미지.](https://kr-media.apjonlinecdn.com/wysiwyg/hp-omnibook-5-laptop-ai-14-hero-banner-1688.jpg)
-*흰 배경에 색상이 다른 노트북 세 대가 겹쳐 놓이고 오른쪽에 마우스 원형 아이콘 세 개가 표시된 홍보 이미지. 이미지 출처: HP 공식 스토어*
+![흰 배경에 색상이 다른 노트북 세 대가 겹쳐 놓이고 오른쪽에 마우스 원형 아이콘 세 개가 표시된 모습.](https://kr-media.apjonlinecdn.com/wysiwyg/hp-omnibook-5-laptop-ai-14-hero-banner-1688.jpg)
+*흰 배경에 색상이 다른 노트북 세 대가 겹쳐 놓이고 오른쪽에 마우스 원형 아이콘 세 개가 표시된 모습. 이미지 출처: HP 공식 스토어*
 
 ## 게이머가 확인할 지점
 

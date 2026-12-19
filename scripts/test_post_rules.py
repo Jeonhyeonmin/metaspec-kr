@@ -125,5 +125,21 @@ class EmptySectionTest(unittest.TestCase):
         self.assertIn("empty_section", codes)
         self.assertIn("image_avatar", codes)
 
+
+    def test_description_past_tense_ending_passes(self):
+        # '따졌다·짚었다' 같은 과거형 술어는 완결 문장이다. 이름 파편
+        # ('애널리스트 나카다.')만 차단해야 한다.
+        body, urls = news_body()
+        desc = "에이스 컴뱃 8은 스팀 평가 3만 개를 넘기며 긍정률 89%를 기록했다. 서사 중심 캠페인과 사운드트랙의 호평, 미션 반복감과 저장공간 부담, 시간당 가격 가치를 함께 따졌다."
+        result = validate_article(category="게임 소식", title="라리안 디비니티, 90분 무편집 게임플레이 첫 공개 일정이 확정됐다", body=body, description=desc, tags=["신작", "출시", "가격"], allowed_image_urls=urls, allowed_source_urls={"https://example.com/news", "https://example.org/report"})
+        self.assertNotIn("description_incomplete", {v.code for v in result.violations})
+
+    def test_chart_qualifier_ignores_unrelated_above(self):
+        # 같은 줄의 '절반 이상 할인'은 차트 수치의 한정어가 아니다.
+        body, urls = news_body()
+        body = body.replace("## 독자 판단", "절반 이상 할인된 게임은 3종이고 Over the Hill처럼 20%에 그친 신작도 있다.\n\n```chart\n{\"type\":\"bar\",\"title\":\"게임별 할인율 비교\",\"unit\":\"%\",\"items\":[{\"label\":\"Over the Hill\",\"value\":20}],\"source\":\"표의 정가와 할인가로 계산한 할인율\"}\n```\n\n## 독자 판단")
+        result = validate_article(category="게임 소식", title="라리안 디비니티, 90분 무편집 게임플레이 첫 공개 일정이 확정됐다", body=body, tags=["신작", "출시", "가격"], allowed_image_urls=urls, allowed_source_urls={"https://example.com/news", "https://example.org/report"})
+        self.assertNotIn("chart_qualifier", {v.code for v in result.violations})
+
 if __name__ == "__main__":
     unittest.main()
