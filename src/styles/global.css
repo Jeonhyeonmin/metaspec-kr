@@ -236,3 +236,50 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .footer-col h2{font-size:12px;font-weight:800;letter-spacing:.06em;color:#8A94A3;margin-bottom:12px}
 .footer-col a{display:flex;min-height:36px;align-items:center;font-size:14px;font-weight:600;color:#B6BEC9}
 .footer-col a:hover{color:#fff}
+
+/* ===== Section 7 매거진 편집 ===== */
+/* 목록 마스트헤드: 카테고리 정체성을 첫 화면에서 확정한다 */
+.mag-masthead{border-top:3px solid var(--accent-primary);padding-top:28px}
+.mag-masthead h1{font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1.08;letter-spacing:-.035em;color:var(--text-primary)}
+.mag-tabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border-hairline);margin-top:24px}
+.mag-tabs::-webkit-scrollbar{display:none}
+.mag-tab{flex-shrink:0;display:inline-flex;align-items:center;min-height:48px;font-size:15px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.mag-tab:hover{color:var(--accent-text)}
+.mag-tab[aria-current="page"]{color:var(--text-primary);font-weight:800;box-shadow:inset 0 -3px 0 var(--accent-primary)}
+.mag-lead-title{font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.18;letter-spacing:-.03em;color:var(--text-primary)}
+.mag-lead-title a:hover{color:var(--accent-text)}
+/* 뉴스 행: 날짜 열을 분리해 빠르게 훑는다 */
+.mag-news-row{display:grid;grid-template-columns:1fr;gap:6px}
+@media (min-width:768px){.mag-news-row{grid-template-columns:96px minmax(0,1fr);gap:20px}}
+.mag-news-date{font-size:13px;font-weight:700;color:var(--text-muted);font-variant-numeric:tabular-nums;padding-top:4px}
+/* 리뷰 판정 스트립: 점수·추천 대상을 본문 전에 확정한다 */
+.verdict-strip{display:grid;grid-template-columns:1fr;gap:0;border-top:3px solid var(--text-primary);border-bottom:1px solid var(--border-hairline);margin-top:20px}
+@media (min-width:640px){.verdict-strip{grid-template-columns:repeat(3,1fr)}}
+.verdict-cell{padding:14px 0}
+@media (min-width:640px){.verdict-cell{padding:16px 18px 16px 0}.verdict-cell+.verdict-cell{border-left:1px solid var(--border-hairline);padding-left:18px}}
+.verdict-cell dt{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--text-muted)}
+.verdict-cell dd{margin-top:4px;font-size:17px;font-weight:800;line-height:1.35;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.verdict-cell dd.verdict-score{font-size:30px;letter-spacing:-.03em;color:var(--accent-text)}
+/* 기사 본문 타이포: 유형별로 리드와 소제목 리듬을 바꾼다 */
+#article-body{font-size:17px;line-height:1.82;color:var(--text-primary)}
+#article-body>p{margin-top:1.15em}
+#article-body>p:first-of-type{margin-top:0}
+article[data-article-type="news"] #article-body>p:first-of-type,
+article[data-article-type="analysis"] #article-body>p:first-of-type,
+article[data-article-type="industry"] #article-body>p:first-of-type{font-size:19px;line-height:1.7;font-weight:600}
+#article-body h2{margin-top:2.2em;padding-top:1em;border-top:1px solid var(--border-hairline);font-size:24px}
+#article-body h3{margin-top:1.8em;font-size:19px}
+#article-body blockquote{margin:1.8em 0;border-left:3px solid var(--accent-primary);padding:.2em 0 .2em 1.1em;font-size:20px;font-weight:700;line-height:1.55;color:var(--text-primary)}
+#article-body figure{margin:2em 0}
+#article-body figcaption{margin-top:8px;font-size:13px;line-height:1.6;color:var(--text-muted)}
+#article-body hr{margin:2.4em auto;width:56px;border-top:3px solid var(--text-primary)}
+/* 분석·산업: 소제목에 단계 번호를 붙여 논증 순서를 보이게 한다 */
+article[data-article-type="analysis"] #article-body{counter-reset:mag-h2}
+article[data-article-type="industry"] #article-body{counter-reset:mag-h2}
+article[data-article-type="analysis"] #article-body>h2::before,
+article[data-article-type="industry"] #article-body>h2::before{counter-increment:mag-h2;content:counter(mag-h2,decimal-leading-zero);display:block;margin-bottom:6px;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--accent-text)}
+/* 리뷰: 본문 소제목은 판정 흐름이라 번호 대신 오렌지 신호선 */
+article[data-article-type="review"] #article-body>h2{border-top:0;padding-top:0}
+article[data-article-type="review"] #article-body>h2::before{content:"";display:block;width:32px;height:3px;margin-bottom:10px;background:var(--accent-primary)}
+/* 유출 검증: 주장과 물증을 나누는 인용을 검증 박스로 */
+article[data-article-type="fact-check"] #article-body blockquote{background:var(--bg-subtle);border:1px solid var(--border-hairline);border-left:3px solid var(--accent-primary);padding:16px 18px;font-size:17px}

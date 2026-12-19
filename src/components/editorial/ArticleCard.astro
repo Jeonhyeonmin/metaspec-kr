@@ -1,19 +1,19 @@
 ---
 import DataBadge from '../DataBadge.astro';
-interface Props { post: any; thumb?: string | null; variant?: 'list'|'analysis'|'review'|'compact'; eager?: boolean; metric?: string }
-const { post, thumb, variant = 'list', eager = false, metric } = Astro.props;
+interface Props { post: any; thumb?: string | null; variant?: 'list'|'analysis'|'review'|'compact'|'review-card'; eager?: boolean; metric?: string; hideDate?: boolean }
+const { post, thumb, variant = 'list', eager = false, metric, hideDate = false } = Astro.props;
 const date = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(post.data.pubDate).replaceAll('-','.');
 // flex 행에서는 이미지가 w-full이면 shrink-0이라 텍스트 열이 화면 밖으로 밀린다.
 // review도 고정 폭 썸네일을 쓴다(홈 모바일 가로 넘침 원인).
 const imageClass = variant === 'compact' ? 'w-24 md:w-32' : variant === 'review' ? 'w-28 md:w-64' : 'w-28 md:w-52';
 ---
-{variant === 'analysis' ? (
+{(variant === 'analysis' || variant === 'review-card') ? (
   <article>
     {thumb && <a href={`/posts/${post.id}/`} class="block aspect-video overflow-hidden rounded-card bg-subtle"><img width="616" height="353" src={thumb} alt={`${post.data.gameTitle} 대표 이미지`} loading={eager?'eager':'lazy'} fetchpriority={eager?'high':'low'} decoding="async" class="h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
-    <p class="mt-3"><DataBadge data={post.data} slug={post.id} /></p>
+    <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1"><DataBadge data={post.data} slug={post.id} />{metric && <span class="text-xs font-extrabold tabular-nums text-accent-text">{metric}</span>}</p>
     <h3 class="ms-headline mt-1 line-clamp-2 text-[19px]"><a class="hover:text-accent-text" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
     <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{post.data.description}</p>
-    <time class="ms-meta mt-2 block" datetime={post.data.pubDate.toISOString()}>{date}</time>
+    {!hideDate && <time class="ms-meta mt-2 block" datetime={post.data.pubDate.toISOString()}>{date}</time>}
   </article>
 ) : (
   <article class:list={["flex items-start gap-4", variant === 'review' && "md:gap-6"]}>
@@ -22,7 +22,7 @@ const imageClass = variant === 'compact' ? 'w-24 md:w-32' : variant === 'review'
       <p class="flex flex-wrap items-center gap-x-2 gap-y-1"><DataBadge data={post.data} slug={post.id} />{metric && <span class="text-xs font-extrabold tabular-nums text-accent-text">{metric}</span>}</p>
       <h3 class:list={["ms-headline mt-1 line-clamp-2", variant === 'compact' ? "text-[15px]" : "text-[17px] md:text-xl"]}><a class="hover:text-accent-text" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
       {variant !== 'compact' && <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{post.data.description}</p>}
-      <time class="ms-meta mt-2 block" datetime={post.data.pubDate.toISOString()}>{date}</time>
+      {!hideDate && <time class="ms-meta mt-2 block" datetime={post.data.pubDate.toISOString()}>{date}</time>}
     </div>
   </article>
 )}

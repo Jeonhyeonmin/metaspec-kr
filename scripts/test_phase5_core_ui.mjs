@@ -6,7 +6,7 @@ const home=read('src/pages/index.astro');
 for(const s of ['LeadStory','Deep Dive','Industry Watch','GameSpotlight','Latest']) assert.ok(home.includes(s),s);
 assert.ok(!home.includes("Editor's Choice") || home.includes('featured'));
 const cat=read('src/pages/category/[slug].astro');
-assert.ok(cat.includes("variant=\"analysis\"")&&cat.includes("variant={isReviews ? 'review' : 'list'}"));
+assert.ok(cat.includes('variant="analysis"')&&cat.includes('variant="review-card"')&&cat.includes('mag-news-row')); // Section 7 유형별 목록
 const tokens=read('src/styles/tokens.css');
 for(const s of ['--container:1240px','--space-section','--leading-reading']) assert.ok(tokens.includes(s),s);
 const layout=read('src/layouts/BaseLayout.astro');
