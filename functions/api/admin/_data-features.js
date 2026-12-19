@@ -286,36 +286,67 @@ export function extractContextMetrics(text, limit = 4) {
   const candidates = [];
   /* 발표·공개·출시 날짜는 ISO가 아니라 본문과 같은 한국어 표기로
      지표화한다. 날짜 자체보다 사건 시점을 확인하는 값이다. */
-  for (const match of body.matchAll(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/g)) {
+  for (const match of body.matchAll(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})/g)) {
     let start = match.index;
     while (start > 0 && match.index - start < 100 && !/[.\n]/.test(body[start - 1])) start--;
     let end = match.index + match[0].length;
     while (end < body.length && end - match.index < 100 && !/[.\n]/.test(body[end])) end++;
     const context = body.slice(start, end);
-    const label = /개봉/.test(context) ? "개봉일" : /발표|밝혔|공식화/.test(context) ? "발표일" : /출시|발매|론칭/.test(context) ? "출시일" : /공개/.test(context) ? "공개일" : null;
-    if (label) candidates.push({ label, value: `${match[1]}년 ${Number(match[2])}월 ${Number(match[3])}일`, score: 2, order: candidates.length });
+    /* 한 문장에 발표와 출시가 함께 있으면 날짜에 가장 가까운
+       키워드로 라벨을 정한다. 예전에는 발표를 먼저 봐서
+       "발표와 함께 스위치 2 버전은 2027년 3월 18일 출시"의
+       출시일이 발표일로 중복 제거돼 지표가 2개로 줄었다(id=26). */
+    const at = match.index - start;
+    const keywords = [
+      [/개봉/g, "개봉일"], [/출시|발매|론칭/g, "출시일"],
+      [/발표|밝혔|공식화/g, "발표일"], [/공개/g, "공개일"],
+    ];
+    let label = null;
+    let best = Infinity;
+    for (const [pattern, name] of keywords) {
+      for (const hit of context.matchAll(pattern)) {
+        const distance = hit.index >= at + match[0].length
+          ? hit.index - (at + match[0].length)
+          : at - (hit.index + hit[0].length);
+        if (distance < best) { best = distance; label = name; }
+      }
+    }
+    if (!label) continue;
+    /* 전작 출시일과 스위치 2 출시일처럼 같은 라벨이 겹치면
+       날짜 앞 플랫폼을 붙여 둘 다 지표로 남긴다. */
+    if (label === "출시일") {
+      const platforms = [...context.slice(0, at).matchAll(/(스위치 2|PS5|PS6|PlayStation 5|PlayStation 6|엑스박스|스팀)/g)];
+      if (platforms.length) label = platforms[platforms.length - 1][1] + " 출시일";
+    }
+    const year = match[1] || match[4];
+    const month = Number(match[2] || match[5]);
+    const day = Number(match[3] || match[6]);
+    candidates.push({ label, value: `${year}년 ${month}월 ${day}일`, score: 2, order: candidates.length });
   }
-  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:개\s*부문|대|장|부|명|개|건|종|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년))/g;
+  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년))/g;
   for (const match of body.matchAll(pattern)) {
     const raw = match[1].replace(/\s+/g, " ").trim();
-    const tail = body.slice(match.index + match[0].length, match.index + match[0].length + 4);
-    const value = raw + (/^\s*(이상|이하)/.test(tail) ? " " + tail.trim().slice(0, 2) : "");
+    const tail = body.slice(match.index + match[0].length, match.index + match[0].length + 5);
+    const qualifier = tail.match(/^\s*(이상|이하|돌파|초과|미만)/)?.[1];
+    const value = raw + (qualifier ? " " + qualifier : "");
     /* 수치가 속한 문장(또는 줄)만 문맥으로 본다. */
     let start = match.index;
     while (start > 0 && match.index - start < 140 && !/[.\n]/.test(body[start - 1])) start--;
     let end = match.index + match[0].length;
     while (end < body.length && end - match.index < 140 && !/[.\n]/.test(body[end])) end++;
     const context = body.slice(start, end);
-    const unit = raw.match(/(개\s*부문|대|장|부|명|개|건|종|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년)$/i)[1].replace(/\s+/g, "").replace("퍼센트", "%");
+    const unit = raw.match(/(개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년)$/i)[1].replace(/\s+/g, "").replace("퍼센트", "%");
     let label = null;
     let score = 1;
-    if (/판매|팔렸|출하|다운로드/.test(context) && /^(대|개|장|부)$/.test(unit)) { label = /누적/.test(context) ? "누적 판매량" : "판매량"; score = 3; }
+    /* "500만 장을 넘겼다"처럼 판매라는 단어가 없어도 장·부는
+       게임 판매 부수 단위다. 단위만으로 판매량으로 본다. */
+    if ((/판매|팔렸|출하|다운로드/.test(context) && /^(대|개|장|부)$/.test(unit)) || /^(장|부)$/.test(unit)) { label = /누적/.test(context) ? "누적 판매량" : "판매량"; score = 3; }
     else if (/활성 이용자|월간 활성|MAU/i.test(context) && unit === "명") { label = "활성 이용자"; score = 3; }
     else if (/동시 접속|동접/.test(context) && unit === "명") { label = /최고|최대/.test(context) ? "최고 동접" : "동접"; score = 3; }
     else if (/구독자/.test(context) && unit === "명") { label = "구독자 수"; score = 3; }
     else if (/응답자/.test(context) && unit === "명") { label = /GDC/.test(context) ? "GDC 조사 응답자" : "조사 응답자"; score = 3; }
     else if (/이용자|플레이어|유저/.test(context) && unit === "명") { label = "이용자 수"; score = 2; }
-    else if (unit === "개부문" && /후보|부문/.test(context)) { label = /BAFTA/i.test(context) ? "BAFTA 후보 부문" : "후보 부문"; score = 3; }
+    else if ((unit === "개부문" || unit === "개카테고리" || unit === "곳") && /후보|부문|카테고리|롱리스트/.test(context)) { label = /BAFTA/i.test(context) ? "BAFTA 후보 부문" : "후보 부문"; score = 3; }
     else if (unit === "년" && /경력|근무/.test(context)) { label = "경력"; score = 2; }
     else if (unit === "년" && /개발 기간|개발에|제작 기간/.test(context)) { label = "개발 기간"; score = 2; }
     else if (/^(%|퍼센트)$/.test(unit) && /부정|우려/.test(context)) { label = "AI 부정적 영향 우려"; score = 3; }
@@ -360,6 +391,30 @@ export function extractContextMetrics(text, limit = 4) {
   return out;
 }
 
+/* 이미 확인돼 전용 필드에 있는 실측값은 핵심 지표로도 쓸 수 있다.
+   개발사·퍼블리셔를 지표에서 빼면 2개로 줄어드는 초안(id=26)이
+   있어, 스팀 긍정률·가격·출시일·평점·리뷰 수 같은 전용 필드로
+   채운다. 없는 값은 만들지 않는다. */
+export function fieldMetrics(metadata) {
+  const meta = sanitizeDataFeatures(metadata);
+  const out = [];
+  if (meta.steamPositiveRate !== undefined) out.push({ label: "스팀 긍정률", value: meta.steamPositiveRate + "%" });
+  const radar = meta.steamReviewRadar;
+  if (radar?.totalReviews > 0) out.push({ label: "스팀 리뷰 수", value: radar.totalReviews.toLocaleString("ko-KR") + "건" });
+  if (radar?.recentPositive !== undefined) out.push({ label: "최근 긍정률", value: radar.recentPositive + "%" });
+  if (radar?.overallPositive !== undefined && meta.steamPositiveRate === undefined) out.push({ label: "스팀 긍정률", value: radar.overallPositive + "%" });
+  if (meta.priceKrw !== undefined && meta.priceKrw > 0) out.push({ label: "스팀 가격", value: meta.priceKrw.toLocaleString("ko-KR") + "원" });
+  if (meta.criticScore !== undefined) out.push({ label: "리뷰 평점", value: meta.criticScore + "점" });
+  if (meta.avgPlaytimeHours !== undefined && meta.avgPlaytimeHours > 0) out.push({ label: "평균 플레이 시간", value: meta.avgPlaytimeHours + "시간" });
+  /* "2026" 같은 맨 연도는 출시일 지표로 쓰지 않는다. id=26에서
+     리뷰 수 대신 맨 연도가 네 번째 지표를 차지했다. 월·일이
+     있는 날짜만 지표로 채운다. */
+  if (meta.releaseDate && /(월|분기|반기)/.test(String(meta.releaseDate))) {
+    out.push({ label: "출시일", value: String(meta.releaseDate).slice(0, 30) });
+  }
+  return out;
+}
+
 /* 재료 단계에서 결정적으로 채우는 데이터 기능.
    스팀 실측(가격·긍정률·한국어 지원 등)과 원문 수치, 독자 판단
    질문 기반 투표만 넣고 확인 안 된 값은 비워 둔다. */
@@ -388,9 +443,7 @@ export function deriveDataFeatures({ material, draft } = {}) {
     metrics.push({ label: "합산 할인율", value: Math.round((1 - totalSale / totalRegular) * 100) + "%" });
     metrics.push({ label: "최대 절약액", value: "$" + Math.max(...tableRows.map((r) => r.saving)).toFixed(2) });
   }
-  if (derived.steamPositiveRate !== undefined) metrics.push({ label: "스팀 긍정률", value: derived.steamPositiveRate + "%" });
-  if (derived.priceKrw !== undefined && derived.priceKrw > 0) metrics.push({ label: "스팀 가격", value: derived.priceKrw.toLocaleString("ko-KR") + "원" });
-  if (derived.releaseDate) metrics.push({ label: "출시일", value: String(derived.releaseDate).slice(0, 30) });
+  metrics.push(...fieldMetrics(derived));
   for (const m of material?.metrics || []) {
     const value = cleanStr(m?.value, 60);
     if (!value || isGenericMetric(m)) continue;
@@ -428,12 +481,10 @@ function metricSupportedByBody(metric, body, metadata, derivedMetrics = []) {
      결정적으로 도출되는 지표는 산문에 같은 문자열이 없어도
      근거가 있다. 라벨과 의미 값이 모두 같을 때만 인정한다. */
   if (derivedMetrics.some((m) => m.label === metric.label && metricValueKey(m.value) === metricValueKey(metric.value))) return true;
-  if (metric.label === "스팀 긍정률" && metadata.steamPositiveRate !== undefined
-    && metricValueKey(metric.value) === metricValueKey(metadata.steamPositiveRate + "%")) return true;
-  if (metric.label === "스팀 가격" && metadata.priceKrw !== undefined
-    && metricValueKey(metric.value) === metricValueKey(metadata.priceKrw + "원")) return true;
-  if (metric.label === "출시일" && metadata.releaseDate
-    && metricValueKey(metric.value) === metricValueKey(metadata.releaseDate)) return true;
+  /* 전용 필드 실측(스팀 긍정률·가격·출시일·평점·리뷰 수 등)에서
+     온 지표는 산문에 같은 수치가 없어도 근거가 있다. 라벨과
+     의미 값이 모두 같을 때만 인정한다. */
+  if (fieldMetrics(metadata).some((m) => m.label === metric.label && metricValueKey(m.value) === metricValueKey(metric.value))) return true;
   return false;
 }
 
@@ -461,12 +512,7 @@ export function reconcileDataFeatures(metadata, body) {
      data_metrics 차단이 새로 생길 수 있다(id=26: 발표일·BAFTA만
      남음). 이미 확인돼 전용 필드에 있는 스팀 실측·출시일은
      지표로 다시 채운다. 없는 값은 만들지 않는다. */
-  const fieldMetrics = [];
-  if (merged.steamPositiveRate !== undefined) fieldMetrics.push({ label: "스팀 긍정률", value: merged.steamPositiveRate + "%" });
-  if (merged.priceKrw !== undefined && merged.priceKrw > 0) fieldMetrics.push({ label: "스팀 가격", value: merged.priceKrw.toLocaleString("ko-KR") + "원" });
-  if (merged.releaseDate) fieldMetrics.push({ label: "출시일", value: String(merged.releaseDate).slice(0, 30) });
-  if (merged.criticScore !== undefined) fieldMetrics.push({ label: "리뷰 평점", value: merged.criticScore + "점" });
-  const metrics = cleanMetrics([...(derived.metrics || []), ...supportedExisting, ...fieldMetrics]);
+  const metrics = cleanMetrics([...(derived.metrics || []), ...supportedExisting, ...fieldMetrics(merged)]);
   if (metrics) merged.metrics = metrics; else delete merged.metrics;
   return sanitizeDataFeatures(merged);
 }

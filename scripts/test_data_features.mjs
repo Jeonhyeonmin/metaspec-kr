@@ -187,5 +187,43 @@ console.log("test_data_features sony metrics regression ok");
   /* 지표가 발표일·BAFTA 2개뿐이어도 전용 필드의 스팀 실측으로 채운다. */
   const filled = reconcileDataFeatures({ ...stored, steamPositiveRate: 91 }, "## 핵심 사실\n\n2026년 12월 18일 발표했다. BAFTA 후보 10개 부문에 올랐다.\n\n## 독자 판단\n\n후속작을 기다리겠는가?");
   assert.ok(filled.metrics.length >= 3 && filled.metrics.some((m) => m.label === "스팀 긍정률"), "steam field metric fills to 3: " + JSON.stringify(filled.metrics));
+  /* 실제 id=26 본문 형태: 발표와 출시가 한 문장에 있고, 판매량은
+     "500만 장을 넘겼다"로만 쓰였다. 날짜 라벨을 문장 전체에서
+     발표 우선으로 잡으면 출시일이 발표일로 중복 제거되고, 장
+     단위를 판매로 보지 않으면 지표가 발표일·BAFTA 2개만 남아
+     data_metrics 차단이 반복된다. */
+  const variantBody = [
+    "## 핵심 사실", "",
+    "IO Interactive는 2026년 12월 18일 후속작 개발을 공식화했다. 후속작 발표와 함께 스위치 2 버전은 2027년 3월 18일 출시 예정이라고 밝혔다.",
+    "전작은 500만 장을 넘겼고 BAFTA 후보 10개 부문에 올랐다.", "",
+    "## 독자 판단", "", "후속작을 기다리겠는가?",
+  ].join("\n");
+  const variant = reconcileDataFeatures(stored, variantBody);
+  assert.ok(variant.metrics.some((m) => m.label === "판매량" && m.value === "500만 장"), "copies unit alone is sales: " + JSON.stringify(variant.metrics));
+  assert.ok(variant.metrics.some((m) => m.label === "스위치 2 출시일" && m.value === "2027년 3월 18일"), "nearest keyword labels release date: " + JSON.stringify(variant.metrics));
+  assert.ok(variant.metrics.length >= 3, "variant body refills metrics: " + JSON.stringify(variant.metrics));
+  assert.equal(dataFeatureBlockers(variant, { body_markdown: variantBody }).length, 0,
+    "variant body has no blockers: " + JSON.stringify(dataFeatureBlockers(variant, { body_markdown: variantBody })));
+  /* 전용 필드 평점·리뷰 수로 채운 지표는 산문에 없어도 근거가
+     있어 metric_not_in_body로 다시 막히면 안 된다. */
+  const thinBody = "## 핵심 사실\n\n2026년 12월 18일 발표했다. BAFTA 후보 10개 부문에 올랐다.\n\n## 독자 판단\n\n후속작을 기다리겠는가?";
+  const criticFilled = reconcileDataFeatures({ ...stored, criticScore: 88 }, thinBody);
+  assert.equal(dataFeatureBlockers(criticFilled, { body_markdown: thinBody }).length, 0,
+    "critic score field metric not blocked: " + JSON.stringify(dataFeatureBlockers(criticFilled, { body_markdown: thinBody })));
+  const radarFilled = reconcileDataFeatures({ ...stored, steamReviewRadar: { totalReviews: 12345, recentPositive: 90, overallPositive: 91 } }, thinBody);
+  assert.ok(radarFilled.metrics.length >= 3, "radar field metrics fill: " + JSON.stringify(radarFilled.metrics));
+  assert.equal(dataFeatureBlockers(radarFilled, { body_markdown: thinBody }).length, 0,
+    "radar field metrics not blocked: " + JSON.stringify(dataFeatureBlockers(radarFilled, { body_markdown: thinBody })));
+  /* 실제 id=26 메타데이터: 스팀 긍정률 90, 출시일 "2026"(맨 연도),
+     리뷰 15,000건. 맨 연도가 네 번째 지표를 차지하면 안 되고
+     리뷰 수가 들어가야 한다. */
+  const actual = reconcileDataFeatures({
+    ...stored, steamPositiveRate: 90, releaseDate: "2026",
+    steamReviewRadar: { overallPositive: 90, totalReviews: 15000 },
+  }, thinBody);
+  assert.ok(actual.metrics.some((m) => m.label === "스팀 리뷰 수" && m.value === "15,000건"), "review count metric: " + JSON.stringify(actual.metrics));
+  assert.ok(!actual.metrics.some((m) => m.value === "2026"), "bare year release date not a metric: " + JSON.stringify(actual.metrics));
+  assert.equal(dataFeatureBlockers(actual, { body_markdown: thinBody }).length, 0,
+    "actual id=26 metadata has no blockers: " + JSON.stringify(dataFeatureBlockers(actual, { body_markdown: thinBody })));
   console.log("test_data_features metric reconcile regression ok");
 }
