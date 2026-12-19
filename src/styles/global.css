@@ -11,6 +11,7 @@
 
   body {
     @apply font-sans antialiased;
+    overflow-x: clip;
     background: var(--bg-canvas);
     color: var(--text-primary);
     text-rendering: optimizeLegibility;
@@ -57,12 +58,25 @@
 
   .prose table {
     @apply w-full border border-[#E2E5EA] bg-white tabular-nums;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
   }
 
   .prose th,
   .prose td {
     @apply border border-[var(--border-hairline)] px-3 py-2;
+    overflow-wrap: anywhere;
+  }
+
+  .prose pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .prose a {
+    overflow-wrap: anywhere;
   }
 
   .prose blockquote {
@@ -101,6 +115,7 @@
 
   .prose img {
     @apply rounded-[4px];
+    max-width: 100%;
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;

@@ -220,7 +220,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  articleTags={post.data.tags}
  jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(claimReviewJsonLd ? [claimReviewJsonLd] : [])]}
 >
- <div class="grid grid-cols-1 gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full max-w-[680px] lg:col-span-8">
+ <div class="grid grid-cols-[minmax(0,1fr)] gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full min-w-0 max-w-[680px] lg:col-span-8">
  <nav aria-label="브레드크럼" class="text-[13px] font-medium text-[var(--text-secondary)] ">
  <ol class="flex flex-wrap items-center gap-1.5">
  <li><a class="hover:text-cobalt" href="/">홈</a></li>
@@ -255,7 +255,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  {post.data.description}
  </p>
 
- <p class="mb-7 mt-5 flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap text-[11px] tracking-[-0.02em] sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span>{modifiedDate.valueOf() > post.data.pubDate.valueOf() && <span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">수정 {dateFmt.format(modifiedDate)}</span>}<span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span>{post.data.correctionLog && post.data.correctionLog.length > 0 && <a href="#correction-log" class="border-l border-[var(--border-hairline)] pl-1.5 font-bold text-[#FF5500] sm:pl-3">수정 기록 <span class="tabular-nums">{post.data.correctionLog.length}건</span> ↓</a>}</p>
+ <p class="mb-7 mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] tracking-[-0.02em] [&>*]:whitespace-nowrap sm:flex-nowrap sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span>{modifiedDate.valueOf() > post.data.pubDate.valueOf() && <span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">수정 {dateFmt.format(modifiedDate)}</span>}<span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span>{post.data.correctionLog && post.data.correctionLog.length > 0 && <a href="#correction-log" class="border-l border-[var(--border-hairline)] pl-1.5 font-bold text-[#FF5500] sm:pl-3">수정 기록 <span class="tabular-nums">{post.data.correctionLog.length}건</span> ↓</a>}</p>
  <ReadingHistory slug={post.id} title={post.data.title} category={post.data.category} />
 
  
@@ -281,7 +281,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold text-[#111827]">3줄 핵심 브리핑</h2>
   <ol class="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-[1.65] text-[#111827]">{briefingLines.map(line => <li>{line}</li>)}</ol>
   <p class="mt-3 border-t border-[#E2E5EA] pt-3 text-sm leading-[1.6] text-[#374151]">{post.data.description}</p>
-  {tableRows.length > 0 && <table class="mt-3 w-full border-collapse border border-[#E2E5EA] bg-white text-sm"><tbody>{tableRows.map((row, i) => <tr>{row.map(cell => i === 0 ? <th class="border border-[#E2E5EA] bg-[#EEF1F5] px-2 py-2 text-left font-bold">{cell}</th> : <td class="border border-[#E2E5EA] px-2 py-2 tabular-nums">{cell}</td>)}</tr>)}</tbody></table>}
+  {tableRows.length > 0 && <table class="mt-3 block w-full overflow-x-auto border-collapse border border-[#E2E5EA] bg-white text-sm"><tbody>{tableRows.map((row, i) => <tr>{row.map(cell => i === 0 ? <th class="border border-[#E2E5EA] bg-[#EEF1F5] px-2 py-2 text-left font-bold">{cell}</th> : <td class="border border-[#E2E5EA] px-2 py-2 tabular-nums">{cell}</td>)}</tr>)}</tbody></table>}
  </section>
 
 
