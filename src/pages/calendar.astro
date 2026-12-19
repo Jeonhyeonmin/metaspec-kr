@@ -24,7 +24,6 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       </form>
     </div>
 
-    <div data-cal-top class="mt-5"></div>
     <div data-cal-upcoming class="mt-5"></div>
 
     <div class="mt-6 flex flex-wrap items-center gap-1.5" role="group" aria-label="일정 유형">
@@ -88,7 +87,6 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
     const yearEl = document.querySelector('[data-cal-year]');
     const searchInput = document.querySelector('#cal-search');
     const upcomingEl = document.querySelector('[data-cal-upcoming]');
-    const topEl = document.querySelector('[data-cal-top]');
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     let cursor = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -175,42 +173,10 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       </article>`;
     };
 
-    function renderTop() {
-      const upcoming = visible().filter((item) => (item.until ?? item.date) >= todayStr && item.type !== '기념일');
-      const key = upcoming.filter((item) => item.date <= new Date(today.getTime() + 30 * 864e5).toISOString().slice(0, 10))
-        .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0) || (b.priority ?? 0) - (a.priority ?? 0) || a.date.localeCompare(b.date))[0];
-      const weekEnd = new Date(today.getTime() + 7 * 864e5).toISOString().slice(0, 10);
-      const weekly = upcoming.filter((item) => item.date <= weekEnd && item.popularity)
-        .sort((a, b) => b.popularity - a.popularity).slice(0, 5);
-      if (!key && !weekly.length) { topEl.innerHTML = ''; return; }
-      const ddayNum = key ? Math.round((new Date(key.date) - today) / 864e5) : 0;
-      topEl.innerHTML = `
-        ${key ? `<div class="flex items-center gap-4 border-y-2 border-ink py-3">
-          ${key.image ? `<img src="${esc(key.image)}" alt="${esc(key.title)} 이미지" class="hidden aspect-[16/9] w-40 shrink-0 object-cover sm:block" loading="lazy" onerror="this.style.display='none'" />` : ''}
-          <div class="min-w-0 flex-1">
-            <p class="text-[13px] font-extrabold text-accent-text">가장 인기 있는 일정</p>
-            <p class="mt-0.5 truncate text-lg font-extrabold tracking-[-0.02em] text-ink">${esc(key.title)}</p>
-            <p class="mt-0.5 text-[13px] tabular-nums text-faint">${key.date.slice(5).replace('-', '/')} · ${esc(key.type)}${key.popularityLabel ? ` · ${esc(key.popularityLabel)}` : ''}</p>
-          </div>
-          <div class="shrink-0 text-right">
-            <p class="text-2xl font-extrabold tabular-nums tracking-[-0.02em] text-ink">${ddayNum <= 0 ? '오늘' : `D-${ddayNum}`}</p>
-            <p class="mt-1 flex items-center justify-end gap-1.5">${todayTag(key)}${platformChips(key)}</p>
-          </div>
-        </div>` : ''}
-        ${weekly.length ? `<p class="mt-4 text-[13px] font-extrabold text-ink">주간 TOP 인기 일정</p>
-        <ol class="mt-1">${weekly.map((item, i) => `
-          <li class="flex items-baseline gap-3 border-b border-line py-2">
-            <span class="w-5 shrink-0 text-sm font-extrabold tabular-nums ${i === 0 ? 'text-accent-text' : 'text-faint'}">${i + 1}</span>
-            <span class="min-w-0 flex-1 truncate text-sm font-bold text-ink">${esc(item.title)}</span>
-            <span class="shrink-0 text-[13px] tabular-nums text-faint">${item.date.slice(5).replace('-', '/')} · ${esc(item.popularityLabel ?? '')}</span>
-            ${platformChips(item)}
-          </li>`).join('')}</ol>
-        <p class="mt-1.5 text-xs text-faint">순위는 게임 DB의 스팀 동접·리뷰 수 기준입니다.</p>` : ''}`;
-    }
     function renderUpcoming() {
-      const next = visible().filter((item) => item.date >= todayStr || (item.until && item.until >= todayStr));
+      const next = visible().filter((item) => item.date >= todayStr || (item.until && item.until >= todayStr)).slice(0, 3);
       if (!next.length) { upcomingEl.innerHTML = ''; return; }
-      upcomingEl.innerHTML = `<p class="text-[13px] font-extrabold text-ink">다가오는 일정 ${next.length}건</p>
+      upcomingEl.innerHTML = `<p class="text-[13px] font-extrabold text-ink">다가오는 일정</p>
         <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">${next.map((item) => `
           <a href="${item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/')}" ${!item.link && item.official ? 'target="_blank" rel="noopener noreferrer"' : ''} class="flex items-center gap-3 border border-line bg-white p-2.5 hover:border-ink">
             ${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async" class="aspect-[16/9] w-20 shrink-0 rounded-md ${thumbCls(item)}" onerror="this.style.display='none'" />` : ''}
@@ -331,7 +297,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       box.addEventListener('change', () => {
         calOpts[box.dataset.calOpt] = box.checked;
         try { localStorage.setItem('ms-calendar-opts', JSON.stringify(calOpts)); } catch {}
-        renderTop(); renderUpcoming(); render();
+        renderUpcoming(); render();
       });
     });
     const platformSelect = document.querySelector('[data-cal-opt-platform]');
@@ -340,7 +306,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       platformSelect.addEventListener('change', () => {
         calOpts.platform = platformSelect.value;
         try { localStorage.setItem('ms-calendar-opts', JSON.stringify(calOpts)); } catch {}
-        renderTop(); renderUpcoming(); render();
+        renderUpcoming(); render();
       });
     }
   </script>
