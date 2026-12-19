@@ -46,7 +46,7 @@ function dateKey(parts) {
 function koreanDate(parts) {
   return parts.day ? `${parts.year}년 ${parts.month}월 ${parts.day}일` : `${parts.year}년 ${parts.month}월`;
 }
-const METRIC_UNITS = ["개 부문", "퍼센트", "%", "달러", "원", "명", "대", "부문", "개", "건", "종", "위", "점", "시간", "개월", "년", "일", "주", "GB", "TB", "fps"];
+const METRIC_UNITS = ["개 부문", "퍼센트", "%", "달러", "원", "명", "대", "장", "부", "부문", "개", "건", "종", "위", "점", "시간", "개월", "년", "일", "주", "GB", "TB", "fps"];
 function parseMetricNumber(value) {
   let text = String(value || "").trim().replace(/,/g, "").replace(/\s+/g, " ");
   text = text.replace(/\s*(돌파|이상|이하|초과|미만)$/, "").trim();
@@ -54,7 +54,7 @@ function parseMetricNumber(value) {
   if (/^[$]/.test(text)) { currency = "달러"; text = text.slice(1).trim(); }
   if (/^[₩]/.test(text)) { currency = "원"; text = text.slice(1).trim(); }
   const compact = text.replace(/\s+/g, "");
-  const m = compact.match(/^((?:\d+(?:\.\d+)?(?:억|만|천)?)+)(개부문|퍼센트|%|달러|원|명|대|부문|개|건|종|위|점|시간|개월|년|일|주|GB|TB|fps)?$/i);
+  const m = compact.match(/^((?:\d+(?:\.\d+)?(?:억|만|천)?)+)(개부문|퍼센트|%|달러|원|명|대|장|부|부문|개|건|종|위|점|시간|개월|년|일|주|GB|TB|fps)?$/i);
   if (!m) return null;
   let amount = 0;
   for (const segment of m[1].matchAll(/(\d+(?:\.\d+)?)(억|만|천)?/g)) {
@@ -292,10 +292,10 @@ export function extractContextMetrics(text, limit = 4) {
     let end = match.index + match[0].length;
     while (end < body.length && end - match.index < 100 && !/[.\n]/.test(body[end])) end++;
     const context = body.slice(start, end);
-    const label = /개봉/.test(context) ? "개봉일" : /출시/.test(context) ? "출시일" : /공개/.test(context) ? "공개일" : /발표|밝혔|공식화/.test(context) ? "발표일" : null;
+    const label = /개봉/.test(context) ? "개봉일" : /발표|밝혔|공식화/.test(context) ? "발표일" : /출시|발매|론칭/.test(context) ? "출시일" : /공개/.test(context) ? "공개일" : null;
     if (label) candidates.push({ label, value: `${match[1]}년 ${Number(match[2])}월 ${Number(match[3])}일`, score: 2, order: candidates.length });
   }
-  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:개\s*부문|대|명|개|건|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년))/g;
+  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:개\s*부문|대|장|부|명|개|건|종|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년))/g;
   for (const match of body.matchAll(pattern)) {
     const raw = match[1].replace(/\s+/g, " ").trim();
     const tail = body.slice(match.index + match[0].length, match.index + match[0].length + 4);
@@ -306,10 +306,10 @@ export function extractContextMetrics(text, limit = 4) {
     let end = match.index + match[0].length;
     while (end < body.length && end - match.index < 140 && !/[.\n]/.test(body[end])) end++;
     const context = body.slice(start, end);
-    const unit = raw.match(/(개\s*부문|대|명|개|건|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년)$/i)[1].replace(/\s+/g, "").replace("퍼센트", "%");
+    const unit = raw.match(/(개\s*부문|대|장|부|명|개|건|종|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년)$/i)[1].replace(/\s+/g, "").replace("퍼센트", "%");
     let label = null;
     let score = 1;
-    if (/판매|팔렸|출하/.test(context) && /^(대|개)$/.test(unit)) { label = /누적/.test(context) ? "누적 판매량" : "판매량"; score = 3; }
+    if (/판매|팔렸|출하|다운로드/.test(context) && /^(대|개|장|부)$/.test(unit)) { label = /누적/.test(context) ? "누적 판매량" : "판매량"; score = 3; }
     else if (/활성 이용자|월간 활성|MAU/i.test(context) && unit === "명") { label = "활성 이용자"; score = 3; }
     else if (/동시 접속|동접/.test(context) && unit === "명") { label = /최고|최대/.test(context) ? "최고 동접" : "동접"; score = 3; }
     else if (/구독자/.test(context) && unit === "명") { label = "구독자 수"; score = 3; }
@@ -457,7 +457,16 @@ export function reconcileDataFeatures(metadata, body) {
   const merged = mergeDataFeatures(existing, derived);
   const supportedExisting = (existing.metrics || [])
     .filter((metric) => metricSupportedByBody(metric, body, merged, derived.metrics || []));
-  const metrics = cleanMetrics([...(derived.metrics || []), ...supportedExisting]);
+  /* 개발사·퍼블리셔를 전용 필드로 옮기면 지표가 2개로 줄어
+     data_metrics 차단이 새로 생길 수 있다(id=26: 발표일·BAFTA만
+     남음). 이미 확인돼 전용 필드에 있는 스팀 실측·출시일은
+     지표로 다시 채운다. 없는 값은 만들지 않는다. */
+  const fieldMetrics = [];
+  if (merged.steamPositiveRate !== undefined) fieldMetrics.push({ label: "스팀 긍정률", value: merged.steamPositiveRate + "%" });
+  if (merged.priceKrw !== undefined && merged.priceKrw > 0) fieldMetrics.push({ label: "스팀 가격", value: merged.priceKrw.toLocaleString("ko-KR") + "원" });
+  if (merged.releaseDate) fieldMetrics.push({ label: "출시일", value: String(merged.releaseDate).slice(0, 30) });
+  if (merged.criticScore !== undefined) fieldMetrics.push({ label: "리뷰 평점", value: merged.criticScore + "점" });
+  const metrics = cleanMetrics([...(derived.metrics || []), ...supportedExisting, ...fieldMetrics]);
   if (metrics) merged.metrics = metrics; else delete merged.metrics;
   return sanitizeDataFeatures(merged);
 }

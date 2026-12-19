@@ -149,9 +149,8 @@ console.log("test_data_features sony metrics regression ok");
 {
   const body = [
     "## 핵심 사실", "",
-    "IO Interactive는 2026년 12월 18일 후속작 개발을 발표했다. 전작은 BAFTA 후보 10개 부문에 올랐다.",
-    "담당 개발자는 번지에서 13년 경력을 쌓았고, 예상 가격은 1,000달러 수준으로 거론된다.",
-    "누적 판매량은 1,000,000대를 넘겼다.", "",
+    "IO Interactive는 2026년 12월 18일 후속작 개발을 발표했다. 전작은 2026년 12월 15일 기준 500만 장 이상 판매됐고 BAFTA 후보 10개 부문에 올랐다.",
+    "스위치 2 버전은 2027년 3월 18일 출시 예정이다.", "",
     "## 독자 판단", "", "후속작을 기다리겠는가?",
   ].join("\n");
   const stored = {
@@ -166,14 +165,16 @@ console.log("test_data_features sony metrics regression ok");
   };
   assert.ok(!dataFeatureBlockers(stored, { body_markdown: body }).some((b) => b.code === "metric_not_in_body"),
     "Korean date satisfies ISO metric");
-  assert.equal(metricInBody({ label: "예상 가격", value: "$1,000" }, body), true, "currency notation equivalence");
-  assert.equal(metricInBody({ label: "누적 판매량", value: "100만 대" }, body), true, "Korean large-unit equivalence");
+  assert.equal(metricInBody({ label: "예상 가격", value: "$1,000" }, "예상 가격은 1,000달러 수준이다."), true, "currency notation equivalence");
+  assert.equal(metricInBody({ label: "판매량", value: "500만 장 이상" }, body), true, "copies unit in body");
+  assert.equal(metricInBody({ label: "누적 판매량", value: "100만 대" }, "누적 판매량은 1,000,000대를 넘겼다."), true, "Korean large-unit equivalence");
   assert.equal(metricInBody({ label: "발표일", value: "2026-12-19" }, body), false, "different date still blocked");
   const reconciled = reconcileDataFeatures(stored, body);
   assert.equal(reconciled.developer, "IO Interactive", "developer moved out of metrics");
   assert.equal(reconciled.publisher, "Amazon MGM Studios", "publisher moved out of metrics");
   assert.ok(!reconciled.metrics.some((m) => /^(개발사|퍼블리셔)$/.test(m.label)), "company metrics removed");
   assert.ok(reconciled.metrics.some((m) => m.label === "발표일" && m.value === "2026년 12월 18일"), "date metric normalized: " + JSON.stringify(reconciled.metrics));
+  assert.ok(reconciled.metrics.some((m) => m.label === "판매량" && m.value === "500만 장 이상"), "sales copies metric extracted: " + JSON.stringify(reconciled.metrics));
   assert.ok(reconciled.metrics.length >= 3, "body metrics refill to 3: " + JSON.stringify(reconciled.metrics));
   assert.equal(dataFeatureBlockers(reconciled, { body_markdown: body }).length, 0,
     "reconciled metadata has no blockers: " + JSON.stringify(dataFeatureBlockers(reconciled, { body_markdown: body })));
@@ -183,5 +184,8 @@ console.log("test_data_features sony metrics regression ok");
     poll: stored.poll, reactions: stored.reactions,
   }, body);
   assert.ok(!stale.metrics.some((m) => ["2026-12-19", "999만 대", "12%"].includes(m.value)), "stale metrics do not survive reconcile");
+  /* 지표가 발표일·BAFTA 2개뿐이어도 전용 필드의 스팀 실측으로 채운다. */
+  const filled = reconcileDataFeatures({ ...stored, steamPositiveRate: 91 }, "## 핵심 사실\n\n2026년 12월 18일 발표했다. BAFTA 후보 10개 부문에 올랐다.\n\n## 독자 판단\n\n후속작을 기다리겠는가?");
+  assert.ok(filled.metrics.length >= 3 && filled.metrics.some((m) => m.label === "스팀 긍정률"), "steam field metric fills to 3: " + JSON.stringify(filled.metrics));
   console.log("test_data_features metric reconcile regression ok");
 }
