@@ -14,6 +14,8 @@ create table if not exists public.profiles (
   nickname_key text not null unique,
   email_normalization_key text not null,
   status text not null default 'active' check (status in ('active', 'suspended', 'withdrawn')),
+  suspended_until timestamptz,
+  suspension_reason text check (suspension_reason is null or char_length(suspension_reason) <= 500),
   nickname_changed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

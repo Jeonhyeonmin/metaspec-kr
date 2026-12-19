@@ -9,12 +9,55 @@ import { buildRumorScoreboard } from "../../utils/rumorScoreboard";
 const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 ---
 <AdminLayout title="커뮤니티 관리" active="community">
-<div class="admin-head"><div><h1>커뮤니티 관리</h1><p>포털 게시판 신고와 회원 관리는 회원 기능이 연결되는 단계에서 이 화면에 붙습니다. 아래는 기존 서버 체감·구독 관리입니다.</p></div></div>
-<div class="queue-grid" aria-label="포털 커뮤니티 처리 큐">
-<section class="queue-card"><h2>신고 관리</h2><p class="queue-state">처리할 신고가 없습니다.</p><p class="queue-note">게시판 데이터가 연결되면 서로 다른 회원 3명의 신고로 자동 숨김된 글부터 여기에 쌓입니다. 복원과 기각은 조치 이력에 남습니다.</p></section>
-<section class="queue-card"><h2>게시글·댓글 관리</h2><p class="queue-state">숨김·복원할 게시글이 없습니다.</p><p class="queue-note">회원 게시글이 생긴 뒤 숨김, 복원, 삭제를 여기서 처리합니다. 지금은 실제 데이터가 없어 조치를 실행할 수 없습니다.</p></section>
-<section class="queue-card"><h2>회원 관리</h2><p class="queue-state">정지·차단할 회원이 없습니다.</p><p class="queue-note">회원 인증이 연결된 뒤 정지 기간과 해제, 기존 세션 폐기를 여기서 처리합니다.</p></section>
-</div>
+<div class="admin-head"><div><h1>커뮤니티 관리</h1><p>사전예약·이벤트 캠페인, 신고, 회원 제재를 여기서 처리합니다. 회원 기능 개방 전에도 캠페인은 초안으로 미리 등록할 수 있습니다.</p></div></div>
+<p id="portal-admin-status" class="meta" role="status">포털 운영 데이터를 불러오는 중…</p>
+
+<section class="card" style="margin-top:16px">
+  <h2>캠페인 등록·수정</h2>
+  <form id="campaign-form">
+    <input type="hidden" id="campaign-id" />
+    <div class="grid two">
+      <div class="field"><label for="campaign-kind">종류</label><select id="campaign-kind"><option value="preregistration">사전예약</option><option value="event">이벤트</option></select></div>
+      <div class="field"><label for="campaign-status">상태</label><select id="campaign-status"><option value="draft">초안</option><option value="open">신청 중</option><option value="closed">종료</option></select></div>
+      <div class="field"><label for="campaign-slug">주소 (등록 뒤 변경 불가)</label><input id="campaign-slug" required maxlength="120" placeholder="예: game-name-preregistration" /></div>
+      <div class="field"><label for="campaign-title">제목</label><input id="campaign-title" required maxlength="120" /></div>
+      <div class="field"><label for="campaign-game-slug">게임 주소 (선택)</label><input id="campaign-game-slug" maxlength="120" /></div>
+      <div class="field"><label for="campaign-game-name">게임명 (선택)</label><input id="campaign-game-name" maxlength="120" /></div>
+      <div class="field"><label for="campaign-starts">시작 (한국 시간)</label><input id="campaign-starts" type="datetime-local" /></div>
+      <div class="field"><label for="campaign-ends">마감 (한국 시간)</label><input id="campaign-ends" type="datetime-local" /></div>
+      <div class="field"><label for="campaign-age">최소 연령</label><input id="campaign-age" type="number" min="14" max="19" value="14" /></div>
+      <div class="field"><label for="campaign-reward">보상 (선택)</label><input id="campaign-reward" maxlength="500" /></div>
+    </div>
+    <div class="field"><label for="campaign-official">공식 페이지 (https, 선택)</label><input id="campaign-official" type="url" maxlength="500" placeholder="https://…" /></div>
+    <div class="field"><label for="campaign-description">설명</label><textarea id="campaign-description" maxlength="2000"></textarea></div>
+    <div class="row"><button class="btn primary" type="submit">캠페인 저장</button><button class="btn" type="button" id="campaign-reset">새 캠페인</button><span id="campaign-msg" class="meta"></span></div>
+    <p class="meta">연령 확인 연동 전에는 만 15세 이상 캠페인을 신청 중으로 열 수 없습니다.</p>
+  </form>
+  <div id="campaign-list" class="list"><p class="empty">불러오는 중…</p></div>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2>신고 관리</h2>
+  <p class="meta">서로 다른 회원 3명의 신고가 쌓인 글은 자동으로 숨겨집니다. 숨김·복원·기각·삭제는 조치 이력에 남습니다.</p>
+  <div class="field"><label for="report-note">처리 메모 (선택)</label><input id="report-note" maxlength="500" /></div>
+  <div id="report-list" class="list"><p class="empty">불러오는 중…</p></div>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2>회원 관리</h2>
+  <p class="meta">이메일은 표시하지 않습니다. 제재하면 기존 세션도 막히고 진행 중인 캠페인 신청은 무효가 됩니다. 운영자·관리자 계정은 이 화면에서 제재할 수 없습니다.</p>
+  <div class="toolbar"><input id="member-query" placeholder="닉네임 검색" maxlength="40" /><button class="btn" id="member-search" type="button">검색</button></div>
+  <div class="grid two">
+    <div class="field"><label for="member-days">제재 기간</label><select id="member-days"><option value="1">1일</option><option value="7" selected>7일</option><option value="30">30일</option><option value="0">무기한</option></select></div>
+    <div class="field"><label for="member-reason">제재 사유</label><input id="member-reason" maxlength="500" placeholder="제재할 때 필수" /></div>
+  </div>
+  <div id="member-list" class="list"><p class="empty">불러오는 중…</p></div>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2>최근 조치 이력</h2>
+  <div id="portal-action-list" class="list"><p class="empty">불러오는 중…</p></div>
+</section>
 <section class="card"><h2>포털 바로가기</h2>
 <p class="meta"><a href="/community/" target="_blank" rel="noopener">커뮤니티 열기</a> · <a href="/community/gallery/" target="_blank" rel="noopener">갤러리 열기</a> · <a href="/admin/games/">게임 관리</a></p></section>
 <section class="card" style="margin-top:16px"><h2>서버·구독 현황</h2><div id="community-status" class="meta">불러오는 중…</div>
@@ -41,6 +84,188 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 <section class="card" style="margin-top:16px"><h2>독자 실측 프레임 제보</h2>
 <p class="meta">이상치로 보이는 제보는 삭제할 수 있습니다. 삭제하면 기사 중앙값 집계에서도 빠집니다.</p>
 <div id="rig-list" class="list"><p class="empty">불러오는 중…</p></div></section>
+<script is:inline>
+(() => {
+  const esc = (v) => window.MSAdmin.esc(v);
+  const statusEl = document.getElementById("portal-admin-status");
+  let campaigns = [];
+  const localInput = (value) => {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const kst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+    return kst.toISOString().slice(0, 16);
+  };
+  const campaignStatus = (value) => ({ draft: "초안", open: "신청 중", closed: "종료" }[value] || value);
+  const memberStatus = (value) => ({ active: "정상", suspended: "정지", withdrawn: "탈퇴" }[value] || value);
+
+  function fillCampaign(campaign) {
+    document.getElementById("campaign-id").value = campaign?.id || "";
+    document.getElementById("campaign-kind").value = campaign?.kind || "preregistration";
+    document.getElementById("campaign-status").value = campaign?.status || "draft";
+    document.getElementById("campaign-slug").value = campaign?.slug || "";
+    document.getElementById("campaign-slug").readOnly = Boolean(campaign);
+    document.getElementById("campaign-title").value = campaign?.title || "";
+    document.getElementById("campaign-game-slug").value = campaign?.game_slug || "";
+    document.getElementById("campaign-game-name").value = campaign?.game_name || "";
+    document.getElementById("campaign-starts").value = localInput(campaign?.starts_at);
+    document.getElementById("campaign-ends").value = localInput(campaign?.ends_at);
+    document.getElementById("campaign-age").value = campaign?.minimum_age || 14;
+    document.getElementById("campaign-reward").value = campaign?.reward || "";
+    document.getElementById("campaign-official").value = campaign?.official_url || "";
+    document.getElementById("campaign-description").value = campaign?.description || "";
+  }
+
+  async function loadPortalAdmin() {
+    await window.MSAdmin.ready;
+    const query = document.getElementById("member-query").value.trim();
+    const data = await window.MSAdmin.api("/api/admin/portal" + (query ? "?memberQuery=" + encodeURIComponent(query) : ""));
+    campaigns = data.campaigns || [];
+    document.getElementById("campaign-list").innerHTML = campaigns.length ? campaigns.map((c) =>
+      '<div class="list-item"><strong>' + esc(c.title) + '</strong> <span class="badge">' + esc(c.kind === "event" ? "이벤트" : "사전예약") + '</span> <span class="badge">' + esc(campaignStatus(c.status)) + '</span>' +
+      '<div class="meta">' + esc(c.slug) + ' · 신청 ' + Number(c.entry_count || 0) + '명 · 무효 ' + Number(c.invalid_count || 0) + '명' +
+      (c.ends_at ? ' · 마감 ' + esc(window.MSAdmin.fmtDate(c.ends_at)) : '') + '</div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn small" data-campaign-edit="' + Number(c.id) + '">수정</button>' +
+      (c.status !== "closed" ? '<button class="btn small danger" data-campaign-close="' + Number(c.id) + '">종료</button>' : '') + '</div></div>'
+    ).join("") : '<p class="empty">등록된 캠페인이 없습니다.</p>';
+
+    const grouped = new Map();
+    for (const report of data.reports || []) {
+      const key = report.target_type + ":" + report.target_id;
+      if (!grouped.has(key)) grouped.set(key, { ...report, reports: [] });
+      grouped.get(key).reports.push(report);
+    }
+    const groups = [...grouped.values()];
+    document.getElementById("report-list").innerHTML = groups.length ? groups.map((g) => {
+      const open = g.reports.filter((r) => r.status === "open");
+      const title = g.target_title || (g.target_type === "comment" ? "댓글" : "게시글");
+      return '<div class="list-item"><strong>' + esc(title) + '</strong> <span class="badge">' + esc(g.target_type === "comment" ? "댓글" : "게시글") + '</span> <span class="badge">' + esc(g.target_status || "삭제됨") + '</span>' +
+        '<div class="meta">작성자 ' + esc(g.author_nickname || "알 수 없음") + ' · 열린 신고 ' + open.length + '건 · 전체 ' + g.reports.length + '건</div>' +
+        '<p class="prose">' + esc(g.target_body || "") + '</p>' +
+        '<div class="meta">' + g.reports.slice(0, 5).map((r) => esc(r.reason)).join(" / ") + '</div>' +
+        (open.length ? '<div class="row" style="margin-top:8px">' +
+          '<button class="btn small" data-report-decision="hide" data-target-type="' + esc(g.target_type) + '" data-target-id="' + Number(g.target_id) + '">숨김</button>' +
+          '<button class="btn small" data-report-decision="restore" data-target-type="' + esc(g.target_type) + '" data-target-id="' + Number(g.target_id) + '">복원</button>' +
+          '<button class="btn small" data-report-decision="reject" data-target-type="' + esc(g.target_type) + '" data-target-id="' + Number(g.target_id) + '">기각</button>' +
+          '<button class="btn small danger" data-report-decision="delete" data-target-type="' + esc(g.target_type) + '" data-target-id="' + Number(g.target_id) + '">삭제</button>' +
+          (g.author_id ? '<button class="btn small danger" data-member-suspend="' + esc(g.author_id) + '">작성자 제재</button>' : '') +
+          '</div>' : '<div class="meta">처리 완료</div>' +
+          (g.target_status === "hidden" ? '<div class="row" style="margin-top:8px"><button class="btn small" data-report-decision="restore" data-target-type="' + esc(g.target_type) + '" data-target-id="' + Number(g.target_id) + '">숨김 복원</button></div>' : '')) + '</div>';
+    }).join("") : '<p class="empty">신고가 없습니다.</p>';
+
+    const members = data.members || { configured: false, members: [] };
+    document.getElementById("member-list").innerHTML = !members.configured
+      ? '<p class="empty">Supabase 연결 뒤 회원 목록과 제재를 사용할 수 있습니다.</p>'
+      : members.error ? '<p class="empty">' + esc(members.error) + '</p>'
+      : members.members.length ? members.members.map((m) =>
+          '<div class="list-item"><strong>' + esc(m.nickname) + '</strong> <span class="badge">' + esc(memberStatus(m.status)) + '</span>' +
+          '<div class="meta">가입 ' + esc(window.MSAdmin.fmtDate(m.createdAt)) +
+          (m.suspendedUntil ? ' · 정지 종료 ' + esc(window.MSAdmin.fmtDate(m.suspendedUntil)) : '') +
+          (m.suspensionReason ? ' · 사유 ' + esc(m.suspensionReason) : '') + '</div>' +
+          '<div class="row" style="margin-top:8px">' +
+          (m.status === "suspended"
+            ? '<button class="btn small" data-member-unsuspend="' + esc(m.id) + '">제재 해제</button>'
+            : m.status === "active" ? '<button class="btn small danger" data-member-suspend="' + esc(m.id) + '">제재</button>' : '') +
+          '</div></div>'
+        ).join("") : '<p class="empty">조건에 맞는 회원이 없습니다.</p>';
+
+    document.getElementById("portal-action-list").innerHTML = (data.actions || []).length
+      ? data.actions.map((a) => '<div class="list-item"><strong>' + esc(a.action) + '</strong><div class="meta">' +
+          esc(a.target_type) + ' ' + esc(a.target_id) + ' · ' + esc(window.MSAdmin.fmtDate(a.created_at)) +
+          (a.detail ? ' · ' + esc(a.detail) : '') + '</div></div>').join("")
+      : '<p class="empty">조치 이력이 없습니다.</p>';
+    statusEl.textContent = "캠페인 " + campaigns.length + "건 · 신고 대상 " + groups.length + "건";
+  }
+
+  async function act(body, messageEl) {
+    try {
+      const data = await window.MSAdmin.api("/api/admin/portal", { method: "POST", body });
+      if (messageEl) messageEl.textContent = data.message || "처리했습니다.";
+      window.MSAdmin.toast(data.message || "처리했습니다.");
+      await loadPortalAdmin();
+    } catch (error) {
+      if (messageEl) messageEl.textContent = error.message || "처리하지 못했습니다.";
+      window.MSAdmin.toast(error.message || "처리하지 못했습니다.");
+    }
+  }
+
+  document.getElementById("campaign-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await act({
+      action: "campaign_save",
+      id: Number(document.getElementById("campaign-id").value) || undefined,
+      kind: document.getElementById("campaign-kind").value,
+      status: document.getElementById("campaign-status").value,
+      slug: document.getElementById("campaign-slug").value,
+      title: document.getElementById("campaign-title").value,
+      gameSlug: document.getElementById("campaign-game-slug").value,
+      gameName: document.getElementById("campaign-game-name").value,
+      startsAt: document.getElementById("campaign-starts").value,
+      endsAt: document.getElementById("campaign-ends").value,
+      minimumAge: Number(document.getElementById("campaign-age").value),
+      reward: document.getElementById("campaign-reward").value,
+      officialUrl: document.getElementById("campaign-official").value,
+      description: document.getElementById("campaign-description").value,
+    }, document.getElementById("campaign-msg"));
+  });
+  document.getElementById("campaign-reset").addEventListener("click", () => fillCampaign(null));
+  document.getElementById("member-search").addEventListener("click", () => loadPortalAdmin().catch((e) => { statusEl.textContent = e.message; }));
+
+  document.addEventListener("click", async (event) => {
+    const edit = event.target.closest("[data-campaign-edit]");
+    if (edit) {
+      fillCampaign(campaigns.find((c) => String(c.id) === edit.dataset.campaignEdit));
+      document.getElementById("campaign-form").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    const close = event.target.closest("[data-campaign-close]");
+    if (close) {
+      if (close.dataset.armed !== "1") { close.dataset.armed = "1"; close.textContent = "정말 종료하려면 다시 클릭"; return; }
+      await act({ action: "campaign_close", id: Number(close.dataset.campaignClose) }, statusEl);
+      return;
+    }
+    const report = event.target.closest("[data-report-decision]");
+    if (report) {
+      if (report.dataset.reportDecision === "delete" && report.dataset.armed !== "1") {
+        report.dataset.armed = "1"; report.textContent = "정말 삭제하려면 다시 클릭"; return;
+      }
+      await act({
+        action: "report_handle",
+        targetType: report.dataset.targetType,
+        targetId: Number(report.dataset.targetId),
+        decision: report.dataset.reportDecision,
+        note: document.getElementById("report-note").value,
+      }, statusEl);
+      return;
+    }
+    const suspend = event.target.closest("[data-member-suspend]");
+    if (suspend) {
+      const reason = document.getElementById("member-reason").value.trim();
+      if (!reason) { statusEl.textContent = "제재 사유를 먼저 입력하세요."; document.getElementById("member-reason").focus(); return; }
+      if (suspend.dataset.armed !== "1") { suspend.dataset.armed = "1"; suspend.textContent = "정말 제재하려면 다시 클릭"; return; }
+      await act({
+        action: "member_handle",
+        userId: suspend.dataset.memberSuspend,
+        decision: "suspend",
+        days: Number(document.getElementById("member-days").value),
+        reason,
+      }, statusEl);
+      return;
+    }
+    const unsuspend = event.target.closest("[data-member-unsuspend]");
+    if (unsuspend) {
+      await act({
+        action: "member_handle",
+        userId: unsuspend.dataset.memberUnsuspend,
+        decision: "unsuspend",
+        reason: document.getElementById("member-reason").value,
+      }, statusEl);
+    }
+  });
+
+  loadPortalAdmin().catch((error) => { statusEl.textContent = error.message || "포털 운영 데이터를 불러오지 못했습니다."; });
+})();
+</script>
 <script is:inline>
 (async () => {
   const el = document.getElementById("community-status");

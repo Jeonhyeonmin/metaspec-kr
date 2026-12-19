@@ -31,15 +31,19 @@ function publicCampaign(row: any, entered: boolean) {
 }
 
 async function listCampaigns(env: PortalEnv, request: Request): Promise<Response> {
-  if (!portalOpen(env)) return portalUnavailable();
-  if (!(await ensurePortalSchema(env))) return portalUnavailable();
   const kind = new URL(request.url).searchParams.get('kind');
+  // 회원 기능 개방 전은 장애가 아니다. 캠페인 데이터를 노출하지 않으면서
+  // 화면이 오류 대신 준비 중 빈 상태를 정직하게 표시할 수 있게 한다.
+  if (!portalOpen(env)) {
+    return json({ campaigns: [], state: 'preparing', message: '회원 기능 개방을 준비하고 있습니다.' });
+  }
+  if (!(await ensurePortalSchema(env))) return portalUnavailable();
   try {
     const rows = await env.DB.prepare(
       `SELECT c.*,
         (SELECT COUNT(*) FROM campaign_entries e WHERE e.campaign_id = c.id AND e.status = 'entered') AS entry_count
        FROM campaigns c
-       WHERE c.status IN ('open','closed') ${kind === 'preregistration' || kind === 'event' ? 'AND c.kind = ?' : ''}
+       WHERE c.status IN ('open','closed') AND c.minimum_age <= 14 ${kind === 'preregistration' || kind === 'event' ? 'AND c.kind = ?' : ''}
        ORDER BY CASE WHEN c.status = 'open' THEN 0 ELSE 1 END, c.ends_at ASC, c.id DESC
        LIMIT 100`,
     ).bind(...(kind === 'preregistration' || kind === 'event' ? [kind] : [])).all();
@@ -87,13 +91,14 @@ async function campaignAction(env: PortalEnv, request: Request): Promise<Respons
         code: 'age_verification_unavailable',
       }, 503);
     }
-    // 1계정 1신청. 취소 후 재신청은 같은 행을 되살린다.
+    // 1계정 1신청. 취소했거나 제재로 무효가 된 신청은 제재가 풀린
+    // 정상 회원이 다시 신청할 수 있다(requireMember가 정지 회원을 막는다).
     await env.DB.prepare(
       `INSERT INTO campaign_entries (campaign_id, user_id, status)
        VALUES (?, ?, 'entered')
        ON CONFLICT(campaign_id, user_id) DO UPDATE
          SET status = 'entered', updated_at = datetime('now')
-         WHERE campaign_entries.status = 'cancelled'`,
+         WHERE campaign_entries.status IN ('cancelled', 'invalid')`,
     ).bind(campaign.id, required.member.user.id).run();
     const entry = await env.DB.prepare(
       'SELECT status FROM campaign_entries WHERE campaign_id = ? AND user_id = ?',

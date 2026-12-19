@@ -12,6 +12,7 @@ const isPrereg = kind === 'preregistration';
 </div>
 <script>
   const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  const hostname = (v: unknown) => { try { return new URL(String(v)).hostname; } catch { return ''; } };
   document.querySelectorAll<HTMLElement>('[data-campaign-list]').forEach(async (root) => {
     const items = root.querySelector('[data-campaign-items]') as HTMLElement;
     const empty = root.querySelector('[data-campaign-empty]') as HTMLElement;
@@ -23,6 +24,12 @@ const isPrereg = kind === 'preregistration';
       if (!res.ok) throw new Error('unavailable');
       const data = await res.json();
       const campaigns = data.campaigns ?? [];
+      if (data.state === 'preparing') {
+        emptyText.textContent = kind === 'preregistration'
+          ? '메타스펙 사전예약은 회원 기능 개방을 준비하고 있습니다. 공식 사전예약 일정은 게임 캘린더에서 확인할 수 있습니다.'
+          : '이벤트는 회원 기능 개방을 준비하고 있습니다.';
+        return;
+      }
       if (!campaigns.length) {
         emptyText.textContent = kind === 'preregistration'
           ? '지금 신청할 수 있는 메타스펙 사전예약이 없습니다. 공식 사전예약 일정은 게임 캘린더에서 확인할 수 있습니다.'
@@ -38,7 +45,7 @@ const isPrereg = kind === 'preregistration';
           ${c.reward ? `<p class="mt-3 text-sm font-bold text-body">보상 ${esc(c.reward)}</p>` : ''}
           <p class="mt-2 text-sm text-muted">${c.ends_at ? `마감 ${esc(String(c.ends_at).slice(0, 10))} · ` : ''}만 ${c.minimum_age}세 이상 · 신청 ${c.entry_count}명</p>
           <div class="mt-4 flex flex-wrap gap-3">
-            ${c.official_url ? `<a class="btn-secondary" href="${esc(c.official_url)}" target="_blank" rel="noopener noreferrer">공식 페이지</a>` : ''}
+            ${c.official_url ? `<a class="btn-secondary" href="${esc(c.official_url)}" target="_blank" rel="noopener noreferrer">공식 페이지 (${esc(hostname(c.official_url))})</a>` : ''}
             <button class="btn-primary" type="button" data-campaign-enter="${esc(c.slug)}" ${c.status !== 'open' ? 'disabled' : ''}>메타스펙 신청</button>
             <button class="btn-secondary" type="button" data-campaign-cancel="${esc(c.slug)}">신청 취소</button>
           </div>

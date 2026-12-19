@@ -33,10 +33,19 @@
   - Redirect URLs: `https://metaspecdaily.com/auth/callback/`
 - Authentication > SMTP: 자체 발송 서비스 연결 (내장 메일은 제한이 큼)
 - SQL Editor에서 `supabase/migrations/20261220000000_account_security.sql` 실행
+- 이어서 `supabase/migrations/20261220010000_member_sanctions.sql` 실행
+  (회원 제재 기간·사유 열. 관리자 커뮤니티 화면의 제재·해제가 이 열과
+  Supabase Auth 차단을 함께 쓴다)
 - Authentication > Hooks > Before User Created:
   `public.before_user_created_disposable_email` 연결
 - D1 마이그레이션 `migrations/0009_auth_rate_limits.sql` 적용
   (서버 코드가 없을 때 만들기도 하지만 운영 적용을 원칙으로 한다)
+- D1 마이그레이션 `migrations/0010_portal_members.sql`,
+  `migrations/0011_portal_admin.sql` 적용
+  (게시판·캠페인·신고·관리자 조치 이력. API도 없을 때 만들지만 운영 적용이 원칙이다)
+- 관리자 커뮤니티 화면(`/admin/community/`)에서 캠페인 등록·수정·종료,
+  신고 숨김·복원·기각·삭제, 회원 제재·해제를 처리한다. 회원 기능 개방
+  전에도 캠페인 초안은 등록할 수 있고, 회원 목록·제재는 Supabase 연결 뒤에만 열린다
 
 ## 활성화 전 끝단 시험 (보고서 1단계 완료 기준)
 

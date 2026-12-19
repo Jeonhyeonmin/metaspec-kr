@@ -52,6 +52,28 @@ export function authConfigured(env: AuthEnv): boolean {
   );
 }
 
+// 관리자 제재처럼 회원 기능 개방 전에도 Supabase 원본을 다뤄야 하는
+// 서버 작업용 확인이다. AUTH_ENABLED와 무관하지만, URL·서버 전용 키가
+// 없으면 열지 않는다.
+export function supabaseAdminConfigured(env: AuthEnv): boolean {
+  try {
+    const url = new URL(env.SUPABASE_URL ?? '');
+    return url.protocol === 'https:'
+      && url.hostname.endsWith('.supabase.co')
+      && Boolean(env.SUPABASE_SERVICE_ROLE_KEY)
+      && Boolean(env.DB);
+  } catch {
+    return false;
+  }
+}
+
+export function suspensionActive(status: unknown, suspendedUntil: unknown): boolean {
+  if (status !== 'suspended') return false;
+  if (!suspendedUntil) return true;
+  const until = Date.parse(String(suspendedUntil));
+  return !Number.isFinite(until) || until > Date.now();
+}
+
 export function authSiteOrigin(env: AuthEnv): string {
   const allowed = ['https://metaspecdaily.com', 'https://www.metaspecdaily.com'];
   return env.AUTH_SITE_ORIGIN && allowed.includes(env.AUTH_SITE_ORIGIN)
@@ -238,7 +260,7 @@ export function clientIp(request: Request): string {
 
 export interface MemberSession {
   user: { id: string; email: string; emailVerified: boolean; createdAt: string | null; lastSignInAt: string | null };
-  profile: { nickname: string; status: string; nicknameChangedAt: string | null } | null;
+  profile: { nickname: string; status: string; nicknameChangedAt: string | null; suspendedUntil: string | null } | null;
   marketingConsent: boolean;
   role: string;
   refreshed?: { access_token: string; refresh_token: string; expires_in?: number };
@@ -275,14 +297,42 @@ export async function currentMember(env: AuthEnv, request: Request): Promise<Mem
   }
   const profileResult = await supabaseJson(
     env,
-    `/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=nickname,status,nickname_changed_at`,
+    `/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=nickname,status,nickname_changed_at,suspended_until`,
     { serviceRole: true },
   );
   if (profileResult.status >= 300 || !Array.isArray(profileResult.data)) return null;
-  const profile = profileResult.data[0]
-    ? { nickname: String(profileResult.data[0].nickname), status: String(profileResult.data[0].status), nicknameChangedAt: profileResult.data[0].nickname_changed_at ?? null }
+  const profileRow = profileResult.data[0] ?? null;
+  const profile = profileRow
+    ? {
+        nickname: String(profileRow.nickname),
+        status: String(profileRow.status),
+        nicknameChangedAt: profileRow.nickname_changed_at ?? null,
+        suspendedUntil: profileRow.suspended_until ?? null,
+      }
     : null;
-  if (profile && profile.status !== 'active') return null;
+  if (profile && profile.status !== 'active') {
+    const expiredSuspension = profile.status === 'suspended'
+      && Boolean(profile.suspendedUntil)
+      && !suspensionActive(profile.status, profile.suspendedUntil);
+    if (!expiredSuspension) return null;
+    // 기간이 끝난 제재만 되돌린다. 탈퇴 등 다른 비활성 상태는 복원하지 않는다.
+    // 읽은 종료 시각을 조건으로 붙여, 그 사이 재제재가 걸렸으면 덮어쓰지 않는다.
+    const restored = await supabaseJson(
+      env,
+      `/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&status=eq.suspended&suspended_until=eq.${encodeURIComponent(profile.suspendedUntil!)}`,
+      {
+        method: 'PATCH',
+        serviceRole: true,
+        headers: { prefer: 'return=representation' },
+        body: JSON.stringify({ status: 'active', suspended_until: null, suspension_reason: null, updated_at: new Date().toISOString() }),
+      },
+    ).catch(() => null);
+    if (!restored || restored.status >= 300 || !Array.isArray(restored.data) || restored.data.length !== 1) {
+      return null;
+    }
+    profile.status = 'active';
+    profile.suspendedUntil = null;
+  }
   const roleResult = await supabaseJson(
     env,
     `/rest/v1/user_roles?user_id=eq.${encodeURIComponent(user.id)}&select=role`,

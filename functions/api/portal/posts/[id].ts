@@ -95,20 +95,40 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
       const targetId = targetType === 'comment' ? Number(body.targetId ?? 0) : id;
       const reason = cleanText(body.reason, 500);
       if (!targetId || reason.length < 2) return json({ error: '신고 사유를 입력하세요.' }, 400);
+      let targetAuthorId = post.author_id;
       if (targetType === 'comment') {
         const comment = await env.DB.prepare(
-          "SELECT id FROM portal_comments WHERE id = ? AND post_id = ? AND status = 'published'",
+          "SELECT id, author_id FROM portal_comments WHERE id = ? AND post_id = ? AND status = 'published'",
         ).bind(targetId, id).first();
         if (!comment) return json({ error: '신고 대상을 찾을 수 없습니다.' }, 404);
+        targetAuthorId = comment.author_id;
       }
+      if (targetAuthorId === userId) return json({ error: '자기 글은 신고할 수 없습니다.' }, 400);
       const rate = await consumeRateLimit(env, [
         { scope: 'report-user', value: userId, limit: 20, windowSeconds: 86400 },
+        { scope: 'report-ip', value: clientIp(request), limit: 20, windowSeconds: 86400 },
       ]);
       if (!rate.ok) return json({ error: '신고가 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
       await env.DB.prepare(
-        `INSERT INTO portal_reports (target_type, target_id, reporter_id, reason)
-         VALUES (?, ?, ?, ?) ON CONFLICT(target_type, target_id, reporter_id) DO NOTHING`,
-      ).bind(targetType, targetId, userId, reason).run();
+        `INSERT INTO portal_reports (target_type, target_id, reporter_id, reason, reporter_created_at)
+         VALUES (?, ?, ?, ?, ?) ON CONFLICT(target_type, target_id, reporter_id) DO NOTHING`,
+      ).bind(targetType, targetId, userId, reason, required.member.user.createdAt).run();
+      // 가입 24시간이 지난 서로 다른 회원 3명의 열린 신고가 쌓이면
+      // 관리자 확인 전까지 숨긴다. 신규 계정만으로 글을 숨기지 못하게 한다.
+      const reportCount = await env.DB.prepare(
+        `SELECT COUNT(DISTINCT reporter_id) AS total FROM portal_reports
+         WHERE target_type = ? AND target_id = ? AND status = 'open'
+           AND reporter_id IS NOT NULL
+           AND reporter_created_at IS NOT NULL
+           AND reporter_created_at <= datetime('now', '-1 day')`,
+      ).bind(targetType, targetId).first();
+      if (Number(reportCount?.total ?? 0) >= 3) {
+        const table = targetType === 'post' ? 'portal_posts' : 'portal_comments';
+        await env.DB.prepare(
+          `UPDATE ${table} SET status = 'hidden', hidden_by = 'auto_report'${targetType === 'post' ? ", updated_at = datetime('now')" : ''}
+           WHERE id = ? AND status = 'published'`,
+        ).bind(targetId).run();
+      }
       return json({ message: '신고를 접수했습니다.' }, 200, memberHeaders(required.member));
     }
 

@@ -43,7 +43,30 @@ const SCHEMA = [
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (campaign_id, user_id))`,
+  `CREATE TABLE IF NOT EXISTS portal_admin_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, admin_sub TEXT NOT NULL,
+    action TEXT NOT NULL, target_type TEXT NOT NULL, target_id TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  'CREATE INDEX IF NOT EXISTS idx_portal_admin_actions_created ON portal_admin_actions(created_at DESC, id DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_portal_reports_open ON portal_reports(status, target_type, target_id, id DESC)',
 ];
+
+const SCHEMA_UPGRADES = [
+  "ALTER TABLE portal_reports ADD COLUMN resolved_at TEXT",
+  "ALTER TABLE portal_reports ADD COLUMN resolution TEXT",
+  "ALTER TABLE portal_reports ADD COLUMN resolved_by TEXT",
+  "ALTER TABLE portal_reports ADD COLUMN reporter_created_at TEXT",
+  "ALTER TABLE portal_posts ADD COLUMN hidden_by TEXT",
+  "ALTER TABLE portal_comments ADD COLUMN hidden_by TEXT",
+  "ALTER TABLE campaigns ADD COLUMN updated_at TEXT",
+];
+
+const REQUIRED_COLUMNS: Record<string, string[]> = {
+  portal_reports: ['resolved_at', 'resolution', 'resolved_by', 'reporter_created_at'],
+  portal_posts: ['hidden_by'],
+  portal_comments: ['hidden_by'],
+  campaigns: ['updated_at'],
+};
 
 let schemaReady = false;
 export async function ensurePortalSchema(env: PortalEnv): Promise<boolean> {
@@ -51,6 +74,17 @@ export async function ensurePortalSchema(env: PortalEnv): Promise<boolean> {
   if (schemaReady) return true;
   try {
     for (const sql of SCHEMA) await env.DB.prepare(sql).run();
+    // 이미 만들어진 운영 테이블에도 관리자 처리 열을 붙인다.
+    // 열이 이미 있으면 ALTER만 실패하므로 개별적으로 무시한다.
+    for (const sql of SCHEMA_UPGRADES) {
+      await env.DB.prepare(sql).run().catch(() => null);
+    }
+    // 중복 열이 아닌 이유로 업그레이드가 실패했으면 ready로 캐시하지 않는다.
+    for (const [table, columns] of Object.entries(REQUIRED_COLUMNS)) {
+      const info = await env.DB.prepare(`PRAGMA table_info(${table})`).all();
+      const existing = new Set((info.results ?? []).map((row: any) => String(row.name)));
+      if (columns.some((column) => !existing.has(column))) return false;
+    }
     schemaReady = true;
     return true;
   } catch {

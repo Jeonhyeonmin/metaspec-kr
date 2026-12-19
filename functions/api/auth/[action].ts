@@ -21,6 +21,7 @@ import {
   authSiteOrigin,
   refreshSession,
   supabaseJson,
+  suspensionActive,
   verifyTurnstile,
   type AuthEnv,
 } from './_lib';
@@ -162,11 +163,14 @@ async function handleLogin(env: AuthEnv, request: Request): Promise<Response> {
   }
   const profileCheck = await supabaseJson(
     env,
-    `/rest/v1/profiles?id=eq.${encodeURIComponent(String(login.data.user?.id ?? ''))}&select=nickname,status`,
+    `/rest/v1/profiles?id=eq.${encodeURIComponent(String(login.data.user?.id ?? ''))}&select=nickname,status,suspended_until`,
     { serviceRole: true },
   );
   const profileRow = Array.isArray(profileCheck.data) ? profileCheck.data[0] : null;
-  if (profileCheck.status >= 300 || (profileRow && profileRow.status !== 'active')) {
+  const blocked = profileRow
+    && profileRow.status !== 'active'
+    && (profileRow.status !== 'suspended' || suspensionActive(profileRow.status, profileRow.suspended_until));
+  if (profileCheck.status >= 300 || blocked) {
     await supabaseJson(env, '/auth/v1/logout', {
       method: 'POST',
       accessToken: login.data.access_token,
