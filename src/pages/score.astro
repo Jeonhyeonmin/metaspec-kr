@@ -10,16 +10,29 @@ const ranked = rankedByScore(buildGameHubs(posts), 60);
 const sourceCount = new Set(ranked.flatMap((x) => x.score.sources.map((s) => s.label)));
 ---
 <BaseLayout title="메타스펙 스코어 | 메타스펙" description="스팀, 에픽게임즈, 구글 플레이, 애플 앱스토어, 갤럭시 스토어, 오픈크리틱, 메타크리틱 중 확인된 점수만 평균 낸 메타스펙 스코어 순위입니다.">
-  <section class="pb-16 pt-6 md:pt-8">
-    {/* 홀로그램 인증 스티커 띠: 얇은 띠 안에서 문구가 좌우로 반복해 흘러간다. */}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" />
+  <section class="pb-16">
+    {/* 홀로그램 인증 띠: 헤더에 여백 없이 붙는 전폭 띠, 문구가 천천히 반복해 흘러간다. */}
     <div class="holo-strip" aria-hidden="true">
       <div class="holo-strip-track">
         {Array.from({ length: 2 }).map(() => (
-          <span class="holo-strip-chunk">{Array.from({ length: 6 }).map(() => <span>METASPEC SCORE ✦ CERTIFIED ✦&nbsp;</span>)}</span>
+          <span class="holo-strip-chunk">
+            {Array.from({ length: 4 }).map(() => (
+              <span class="holo-unit">
+                <span class="holo-mark">M<i></i></span>
+                <span class="holo-title">METASPEC SCORE</span>
+                <span class="holo-verified">VERIFIED</span>
+                <span class="holo-official">OFFICIAL STANDARD</span>
+                <span class="holo-star">✦</span>
+              </span>
+            ))}
+          </span>
         ))}
       </div>
     </div>
-    <div class="mt-5 border-b-2 border-ink pb-4">
+    <div class="mt-6 border-b-2 border-ink pb-4 md:mt-8">
       <p class="ms-kicker">Metaspec Score</p>
       <h1 class="mt-1 text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink md:text-[34px]">메타스펙 스코어</h1>
       <p class="mt-2 max-w-[720px] text-sm leading-relaxed text-body">
@@ -36,38 +49,75 @@ const sourceCount = new Set(ranked.flatMap((x) => x.score.sources.map((s) => s.l
 </BaseLayout>
 
 <style>
+  /* 은색 홀로그램 스티커: 옅은 무지갯빛 위에 빛줄기 하나가 천천히 지나간다. */
   .holo-strip {
-    height: 28px;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: 48px;
     overflow: hidden;
-    border: 1px solid rgba(22, 25, 30, 0.18);
-    background: linear-gradient(100deg, #ffd6e8 0%, #c9f2ff 22%, #fff3b0 45%, #d8ffd0 65%, #e3d0ff 85%, #ffd6e8 100%);
-    background-size: 200% 100%;
-    animation: holo-shift 7s linear infinite;
+    border-bottom: 1px solid rgba(22, 25, 30, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.45);
+    background:
+      linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.8) 47%, transparent 62%),
+      linear-gradient(100deg, #dde4ea 0%, #f2e8f1 18%, #e0eef3 36%, #eef1f4 52%, #f5ecd8 68%, #e5e1f1 84%, #dde4ea 100%);
+    background-size: 220% 100%, 200% 100%;
+    animation: holo-shift 16s linear infinite;
   }
   .holo-strip-track {
     display: flex;
     width: max-content;
     height: 100%;
     align-items: center;
-    animation: holo-flow 22s linear infinite;
+    animation: holo-flow 44s linear infinite;
     will-change: transform;
   }
-  .holo-strip-chunk {
+  .holo-strip-chunk { display: flex; height: 100%; white-space: nowrap; }
+  .holo-unit {
     display: flex;
-    white-space: nowrap;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.18em;
-    color: rgba(22, 25, 30, 0.72);
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    align-items: center;
+    gap: 14px;
+    padding: 0 28px;
+    border-right: 1px solid rgba(22, 25, 30, 0.12);
+    font-family: 'Anton', 'Pretendard Variable', sans-serif;
+    color: #16191e;
+  }
+  .holo-mark {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding-right: 5px;
+    background: #ff5500;
+    color: #fff;
+    font-size: 19px;
+    line-height: 1;
+  }
+  .holo-mark i { position: absolute; top: 5px; right: 4px; width: 4px; height: 8px; background: #16191e; }
+  .holo-title { font-size: 19px; letter-spacing: 0.03em; line-height: 1; }
+  .holo-verified {
+    background: #16191e;
+    color: #fff;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    padding: 5px 7px 4px 9px;
+  }
+  .holo-official { font-size: 11px; letter-spacing: 0.24em; line-height: 1; }
+  .holo-star { font-size: 11px; color: rgba(22, 25, 30, 0.55); }
+  @media (min-width: 768px) {
+    .holo-strip { height: 54px; }
+    .holo-title { font-size: 21px; }
+    .holo-mark { width: 34px; height: 34px; font-size: 21px; }
   }
   @keyframes holo-flow {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
   @keyframes holo-shift {
-    from { background-position: 0% 50%; }
-    to { background-position: 200% 50%; }
+    from { background-position: 0% 50%, 0% 50%; }
+    to { background-position: 220% 50%, 200% 50%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .holo-strip, .holo-strip-track { animation: none; }
