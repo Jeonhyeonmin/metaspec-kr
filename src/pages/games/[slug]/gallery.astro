@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GameTabs from '../../../components/portal/GameTabs.astro';
+import GalleryGrid from '../../../components/portal/GalleryGrid.astro';
+import { getPublishedPosts } from '../../../utils/posts';
+import { eligibleHubs, type GameHub } from '../../../utils/games';
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return eligibleHubs(posts).map((hub) => ({ params: { slug: hub.slug }, props: { hub } }));
+}
+interface Props { hub: GameHub }
+const { hub } = Astro.props;
+---
+<BaseLayout title={`${hub.name} 갤러리 | 메타스펙`} description={`${hub.name} 스크린샷과 창작물을 모은 게임 갤러리입니다.`} canonicalPath={`/games/${hub.slug}/gallery/`} activeCategory="게임">
+  <section class="pb-16 pt-8">
+    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.name}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">갤러리</span></nav>
+    <div class="mt-4 flex items-end justify-between gap-4">
+      <h1 class="text-[28px] font-extrabold tracking-[-0.03em] text-ink">{hub.name} 갤러리</h1>
+      <a class="btn-primary hidden shrink-0 md:inline-flex" href={`/community/write/?game=${hub.slug}&type=gallery`}>갤러리 글쓰기</a>
+    </div>
+    <div class="mt-5"><GameTabs slug={hub.slug} active="gallery" /></div>
+    <nav class="filter-bar" aria-label="갤러리 정렬">
+      <a class="filter-chip" href={`/games/${hub.slug}/gallery/`} aria-current="page">최신순</a>
+      <a class="filter-chip" href={`/games/${hub.slug}/gallery/?sort=popular`}>인기순</a>
+    </nav>
+    <div class="mt-6"><GalleryGrid gameSlug={hub.slug} writeHref={`/community/write/?game=${hub.slug}&type=gallery`} /></div>
+  </section>
+  <a class="write-fab" href={`/community/write/?game=${hub.slug}&type=gallery`}>갤러리 글쓰기</a>
+</BaseLayout>

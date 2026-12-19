@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DataBadge from '../../components/DataBadge.astro';
+import GameCard from '../../components/portal/GameCard.astro';
+import EmptyState from '../../components/portal/EmptyState.astro';
 import { getPublishedPosts, postThumbnail } from '../../utils/posts';
 import { eligibleHubs } from '../../utils/games';
 
@@ -26,21 +28,52 @@ const jsonLd = [
     <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">게임을 중심으로 소식, 리뷰, 분석이 쌓이는 공간입니다. 관련 기사와 확인된 데이터가 있는 게임만 허브를 엽니다.</p>
     <p class="mt-3 text-[13px] font-bold tabular-nums text-faint">게임 {hubs.length}개</p>
     <p class="mt-1 text-[13px] leading-relaxed text-faint">긍정률은 스팀 유저 평가 수집 기준이며 기사 제목의 수치는 발행 시점 기록이라 다를 수 있습니다. 확인되지 않은 데이터는 표시하지 않습니다.</p>
-    <div class="mt-4 border-b border-line"></div>
-    {hubs.length === 0 && <p class="border-b border-line py-14 text-center text-sm text-body">아직 허브를 열 만큼 기사와 데이터가 쌓인 게임이 없습니다.</p>}
-    <ul class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-      {hubs.map(({ hub, latest, thumb }) => (
-        <li class="border-b border-line py-5">
-          {thumb && <a href={`/games/${hub.slug}/`} aria-label={`${hub.name} 허브`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={thumb} alt={`${hub.name} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
-          <h2 class="mt-3 text-lg font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.name}</a></h2>
-          <p class="mt-1 flex flex-wrap items-baseline gap-x-3 text-[13px] tabular-nums text-faint">
-            <span>관련 기사 {hub.posts.length}편</span>
-            {hub.approval != null && <span>스팀 긍정률 {hub.approval}%</span>}
-          </p>
-          <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-body"><DataBadge data={latest.data} slug={latest.id} /> <a class="font-semibold text-ink hover:text-accent" href={`/posts/${latest.id}/`}>{latest.data.title}</a></p>
-          <time class="mt-1.5 block text-xs tabular-nums text-faint" datetime={latest.data.pubDate.toISOString()}>{formatDate(latest.data.pubDate)}</time>
-        </li>
-      ))}
-    </ul>
+    <div class="filter-bar mt-6" role="search">
+      <label class="sr-only" for="game-filter">게임 이름 검색</label>
+      <input id="game-filter" type="search" placeholder="게임 이름, 개발사 검색" class="portal-input max-w-[280px]" />
+      <label class="sr-only" for="game-sort">정렬</label>
+      <select id="game-sort" class="portal-input max-w-[180px]">
+        <option value="activity">최근 활동순</option>
+        <option value="articles">기사 많은순</option>
+        <option value="name">이름순</option>
+      </select>
+      <span class="ml-auto shrink-0 text-[13px] font-bold tabular-nums text-faint" id="game-count">게임 {hubs.length}개</span>
+    </div>
+    {hubs.length === 0
+      ? <EmptyState message="아직 허브를 열 만큼 기사와 데이터가 쌓인 게임이 없습니다." />
+      : <ul id="game-grid" class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+          {hubs.map(({ hub, latest, thumb }) => <li><GameCard hub={hub} thumb={thumb} latestTitle={latest.data.title} /></li>)}
+        </ul>}
+    <div id="game-empty" hidden><EmptyState message="조건에 맞는 게임이 없습니다." actionHref="/games/" actionLabel="필터 초기화" /></div>
+    <script>
+      const input = document.querySelector<HTMLInputElement>('#game-filter');
+      const sort = document.querySelector<HTMLSelectElement>('#game-sort');
+      const grid = document.querySelector<HTMLElement>('#game-grid');
+      const empty = document.querySelector<HTMLElement>('#game-empty');
+      const count = document.querySelector<HTMLElement>('#game-count');
+      const apply = () => {
+        if (!grid) return;
+        const q = (input?.value ?? '').trim().toLocaleLowerCase('ko-KR');
+        const items = Array.from(grid.children) as HTMLElement[];
+        let visible = 0;
+        for (const li of items) {
+          const card = li.querySelector<HTMLElement>('[data-game-card]');
+          const show = !q || `${card?.dataset.name ?? ''} ${card?.dataset.developer ?? ''}`.includes(q);
+          li.hidden = !show; if (show) visible += 1;
+        }
+        const key = sort?.value ?? 'activity';
+        items.sort((a, b) => {
+          const ca = a.querySelector<HTMLElement>('[data-game-card]')!;
+          const cb = b.querySelector<HTMLElement>('[data-game-card]')!;
+          if (key === 'articles') return Number(cb.dataset.articles) - Number(ca.dataset.articles);
+          if (key === 'name') return (ca.dataset.name ?? '').localeCompare(cb.dataset.name ?? '', 'ko');
+          return Number(cb.dataset.latest) - Number(ca.dataset.latest);
+        }).forEach((li) => grid.append(li));
+        if (empty) empty.hidden = visible !== 0;
+        if (count) count.textContent = `게임 ${visible}개`;
+      };
+      input?.addEventListener('input', apply);
+      sort?.addEventListener('change', apply);
+    </script>
   </section>
 </BaseLayout>

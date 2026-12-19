@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedPosts } from '../../utils/posts';
+import { eligibleHubs } from '../../utils/games';
+const hubs = eligibleHubs(await getPublishedPosts());
+---
+<BaseLayout title="글쓰기 | 메타스펙 커뮤니티" description="메타스펙 커뮤니티에 게시글과 갤러리 이미지를 올리는 글쓰기 화면입니다." canonicalPath="/community/write/" activeCategory="커뮤니티" noindex>
+  <section class="mx-auto max-w-[760px] pb-20 pt-8">
+    <p class="ms-kicker">Write</p>
+    <h1 class="mt-1 text-[28px] font-extrabold tracking-[-0.03em] text-ink">글쓰기</h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-body">회원 기능이 열리면 이 화면에서 바로 등록할 수 있습니다. 지금 입력한 내용은 이 기기에만 임시 저장됩니다.</p>
+    <form id="write-form" class="mt-8 space-y-6" novalidate>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div>
+          <label class="portal-label" for="write-game">게임</label>
+          <select id="write-game" name="game" class="portal-input">
+            <option value="">공통 게시판</option>
+            {hubs.map((h) => <option value={h.slug}>{h.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="portal-label" for="write-type">타입</label>
+          <select id="write-type" name="type" class="portal-input">
+            <option value="board">게시글</option>
+            <option value="gallery">갤러리</option>
+          </select>
+        </div>
+        <div>
+          <label class="portal-label" for="write-category">카테고리</label>
+          <select id="write-category" name="category" class="portal-input">
+            <option value="free">자유</option>
+            <option value="question">질문</option>
+            <option value="guide">공략</option>
+            <option value="discussion">토론</option>
+            <option value="info">정보</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="portal-label" for="write-title">제목</label>
+        <input id="write-title" name="title" class="portal-input" maxlength="80" placeholder="제목을 입력하세요" />
+        <p class="mt-1 text-right text-xs tabular-nums text-faint"><span id="title-count">0</span>/80</p>
+        <p class="portal-error" id="title-error" hidden>제목을 입력하세요.</p>
+      </div>
+      <div>
+        <label class="portal-label" for="write-body">본문</label>
+        <textarea id="write-body" name="body" class="portal-input min-h-[240px] leading-[1.65]" placeholder="내용을 입력하세요. HTML은 사용할 수 없습니다."></textarea>
+        <p class="portal-error" id="body-error" hidden>본문을 입력하세요.</p>
+      </div>
+      <div>
+        <label class="portal-label" for="write-images">이미지 첨부 (최대 5장, 장당 5MB)</label>
+        <input id="write-images" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="portal-input" />
+        <p class="portal-error" id="image-error" hidden></p>
+        <ul id="image-preview" class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5"></ul>
+      </div>
+      <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status">게시글 등록은 회원 가입과 로그인 기능이 연결된 뒤 열립니다. 등록 버튼을 누르면 로그인 화면으로 이동합니다.</p>
+      <div class="flex gap-3">
+        <button type="submit" class="btn-primary flex-1 sm:flex-none sm:px-10">등록</button>
+        <a class="btn-secondary" href="/community/">취소</a>
+      </div>
+    </form>
+  </section>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const game = document.querySelector<HTMLSelectElement>('#write-game')!;
+    const type = document.querySelector<HTMLSelectElement>('#write-type')!;
+    const category = document.querySelector<HTMLSelectElement>('#write-category')!;
+    if (params.get('game')) game.value = params.get('game')!;
+    if (params.get('type')) type.value = params.get('type')!;
+    if (params.get('category')) category.value = params.get('category')!;
+    const syncCategory = () => { category.disabled = type.value === 'gallery'; };
+    type.addEventListener('change', syncCategory); syncCategory();
+    const title = document.querySelector<HTMLInputElement>('#write-title')!;
+    title.addEventListener('input', () => { document.querySelector('#title-count')!.textContent = String(title.value.length); });
+    const images = document.querySelector<HTMLInputElement>('#write-images')!;
+    const preview = document.querySelector('#image-preview')!;
+    const imageError = document.querySelector<HTMLElement>('#image-error')!;
+    images.addEventListener('change', () => {
+      preview.innerHTML = ''; imageError.hidden = true;
+      const files = Array.from(images.files ?? []);
+      if (files.length > 5) { imageError.textContent = '이미지는 최대 5장까지 첨부할 수 있습니다.'; imageError.hidden = false; return; }
+      for (const file of files) {
+        if (file.size > 5 * 1024 * 1024) { imageError.textContent = `${file.name} 파일이 5MB를 넘습니다.`; imageError.hidden = false; continue; }
+        const li = document.createElement('li');
+        li.innerHTML = `<img alt="" class="aspect-[4/3] w-full rounded-[4px] object-cover bg-[#E8ECF1]" /><p class="mt-1 truncate text-xs text-faint"></p>`;
+        (li.querySelector('img') as HTMLImageElement).src = URL.createObjectURL(file);
+        li.querySelector('p')!.textContent = file.name;
+        preview.append(li);
+      }
+    });
+    document.querySelector('#write-form')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const body = document.querySelector<HTMLTextAreaElement>('#write-body')!;
+      const titleError = document.querySelector<HTMLElement>('#title-error')!;
+      const bodyError = document.querySelector<HTMLElement>('#body-error')!;
+      titleError.hidden = Boolean(title.value.trim());
+      bodyError.hidden = Boolean(body.value.trim());
+      if (type.value === 'gallery' && !(images.files?.length)) {
+        imageError.textContent = '갤러리 글은 이미지 1장 이상이 필요합니다.'; imageError.hidden = false; return;
+      }
+      if (!title.value.trim() || !body.value.trim()) return;
+      try { localStorage.setItem('ms-write-draft', JSON.stringify({ game: game.value, type: type.value, category: category.value, title: title.value, body: body.value })); } catch {}
+      location.href = `/login/?next=${encodeURIComponent('/community/write/')}`;
+    });
+  </script>
+</BaseLayout>

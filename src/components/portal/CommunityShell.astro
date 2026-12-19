@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BoardList from './BoardList.astro';
+interface Props { title: string; heading: string; description: string; category?: string; canonicalPath: string }
+const { title, heading, description, category = '', canonicalPath } = Astro.props;
+const tabs = [
+  { key: '', label: '전체', href: '/community/' },
+  { key: 'free', label: '자유', href: '/community/free/' },
+  { key: 'question', label: '질문', href: '/community/question/' },
+  { key: 'guide', label: '공략', href: '/community/guide/' },
+  { key: 'discussion', label: '토론', href: '/community/discussion/' },
+  { key: 'gallery', label: '갤러리', href: '/community/gallery/' },
+];
+const writeHref = category ? `/community/write/?category=${category}` : '/community/write/';
+---
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} activeCategory="커뮤니티">
+  <section class="pb-16 pt-8">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <p class="ms-kicker">Community</p>
+        <h1 class="mt-1 text-[28px] font-extrabold tracking-[-0.03em] text-ink md:text-[32px]">{heading}</h1>
+        <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">{description}</p>
+      </div>
+      <a class="btn-primary hidden shrink-0 md:inline-flex" href={writeHref}>글쓰기</a>
+    </div>
+    <nav class="filter-bar mt-6" aria-label="게시판 카테고리">
+      {tabs.map((t) => <a class="filter-chip" href={t.href} aria-current={category === t.key ? 'page' : undefined}>{t.label}</a>)}
+      <span class="ml-auto hidden shrink-0 items-center gap-3 text-sm font-semibold text-muted sm:flex">
+        <a class="hover:text-ink" href={`${canonicalPath}?sort=latest`}>최신순</a>
+        <a class="hover:text-ink" href={`${canonicalPath}?sort=popular`}>인기순</a>
+        <a class="hover:text-ink" href={`${canonicalPath}?sort=comments`}>댓글순</a>
+      </span>
+    </nav>
+    <div class="mt-2">
+      <BoardList category={category} showGame writeHref={writeHref} />
+    </div>
+  </section>
+  <a class="write-fab" href={writeHref}>글쓰기</a>
+</BaseLayout>

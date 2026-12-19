@@ -1,15 +1,13 @@
 ---
 import SectionHeading from './SectionHeading.astro';
-interface Props { games: { hub:any; latest:any }[] }
+import GameCard from '../portal/GameCard.astro';
+import { postThumbnail } from '../../utils/posts';
+interface Props { games: { hub: any; latest: any }[] }
 const { games } = Astro.props;
 ---
-{games.length > 0 && <section class="ms-section" aria-label="게임으로 탐색">
-  <SectionHeading eyebrow="Game Spotlight" title="게임으로 탐색" description="기사 하나에서 끝나지 않도록 같은 게임의 뉴스, 리뷰, 분석을 한곳에 모았습니다." href="/games/" linkLabel="게임 허브 전체 보기" />
-  <ul class="mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-    {games.map(({hub,latest}) => <li class="border-t-2 border-ink py-4">
-      <h3 class="text-lg font-extrabold tracking-[-0.02em] text-ink"><a class="hover:text-accent-text" href={`/games/${hub.slug}/`}>{hub.name}</a></h3>
-      <p class="mt-1 text-[13px] tabular-nums text-faint">관련 기사 {hub.posts.length}편{hub.approval != null ? ` · 스팀 긍정률 ${hub.approval}%` : ''}</p>
-      <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-body"><a class="hover:text-accent-text" href={`/posts/${latest.id}/`}>{latest.data.title}</a></p>
-    </li>)}
+{games.length > 0 && <section class="ms-section mt-8" aria-label="게임으로 탐색">
+  <SectionHeading eyebrow="Games" title="게임으로 탐색" description="게임 허브에서 뉴스, 게시판, 갤러리와 데이터를 한곳에서 확인합니다." href="/games/" linkLabel="게임 전체 보기" />
+  <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+    {games.map(({ hub, latest }) => <li><GameCard hub={hub} thumb={postThumbnail(latest)} latestTitle={latest.data.title} /></li>)}
   </ul>
 </section>}

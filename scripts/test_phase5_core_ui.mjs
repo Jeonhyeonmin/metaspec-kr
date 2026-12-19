@@ -8,7 +8,7 @@ assert.ok(!home.includes("Editor's Choice") || home.includes('featured'));
 const cat=read('src/pages/category/[slug].astro');
 assert.ok(cat.includes("variant=\"analysis\"")&&cat.includes("variant={isReviews ? 'review' : 'list'}"));
 const tokens=read('src/styles/tokens.css');
-for(const s of ['--container:1200px','--space-section','--leading-reading']) assert.ok(tokens.includes(s),s);
+for(const s of ['--container:1240px','--space-section','--leading-reading']) assert.ok(tokens.includes(s),s);
 const layout=read('src/layouts/BaseLayout.astro');
 assert.ok(layout.includes('ms-container')&&layout.includes('/category/trends/')&&layout.includes('/games/'));
 

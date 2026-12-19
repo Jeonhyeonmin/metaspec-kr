@@ -8,9 +8,11 @@ import { getPublishedPosts } from "../../utils/posts";
 import { buildRumorScoreboard } from "../../utils/rumorScoreboard";
 const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 ---
-<AdminLayout title="서버·구독 관리" active="community">
-<div class="admin-head"><div><h1>서버·구독 관리</h1><p>서버 체감 레이더 게임 목록과 디스코드 웹훅 구독 현황을 관리합니다.</p></div></div>
-<section class="card"><h2>현황</h2><div id="community-status" class="meta">불러오는 중…</div>
+<AdminLayout title="커뮤니티 관리" active="community">
+<div class="admin-head"><div><h1>커뮤니티 관리</h1><p>포털 게시판 신고와 회원 관리는 회원 기능이 연결되는 단계에서 이 화면에 붙습니다. 아래는 기존 서버 체감·구독 관리입니다.</p></div></div>
+<section class="card"><h2>포털 커뮤니티</h2><p class="meta">신고 목록, 게시글·댓글 숨김과 복원, 회원 정지는 게시판 데이터가 생긴 뒤 여기서 처리합니다. 지금은 처리할 신고가 없습니다.</p>
+<p class="meta"><a href="/community/" target="_blank" rel="noopener">커뮤니티 열기</a> · <a href="/community/gallery/" target="_blank" rel="noopener">갤러리 열기</a> · <a href="/admin/games/">게임 관리</a></p></section>
+<section class="card" style="margin-top:16px"><h2>서버·구독 현황</h2><div id="community-status" class="meta">불러오는 중…</div>
 <button class="btn primary" id="broadcast-test" style="margin-top:12px">디스코드 수동 테스트 발송</button> <span id="broadcast-msg" class="meta"></span></section>
 <section class="card" style="margin-top:16px"><h2>라이브 게임 목록 (live-games.json)</h2>
 <p class="meta">id는 서버 체감 API가 받는 값입니다. 새 게임을 추가하면 functions/api/server-pulse.ts의 허용 목록도 함께 늘려야 합니다.</p>

@@ -1,0 +1,8 @@
+---
+interface Props { message: string; actionHref?: string; actionLabel?: string }
+const { message, actionHref, actionLabel } = Astro.props;
+---
+<div class="empty-state">
+  <p>{message}</p>
+  {actionHref && actionLabel && <p class="mt-4"><a class="btn-secondary" href={actionHref}>{actionLabel}</a></p>}
+</div>

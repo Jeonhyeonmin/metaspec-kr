@@ -1,0 +1,39 @@
+---
+interface Props { gameSlug?: string; writeHref: string }
+const { gameSlug = '', writeHref } = Astro.props;
+---
+<div data-gallery-grid data-game={gameSlug}>
+  <div class="gallery-grid" data-gallery-items></div>
+  <div class="empty-state" data-gallery-empty>
+    <p data-gallery-empty-text>이미지를 불러오는 중입니다.</p>
+    <p class="mt-4"><a class="btn-secondary" href={writeHref}>갤러리 글쓰기</a></p>
+  </div>
+</div>
+<script>
+  const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  document.querySelectorAll<HTMLElement>('[data-gallery-grid]').forEach(async (root) => {
+    const items = root.querySelector('[data-gallery-items]') as HTMLElement;
+    const empty = root.querySelector('[data-gallery-empty]') as HTMLElement;
+    const emptyText = root.querySelector('[data-gallery-empty-text]') as HTMLElement;
+    const params = new URLSearchParams(location.search);
+    const q = new URLSearchParams({ type: 'gallery' });
+    if (root.dataset.game) q.set('game', root.dataset.game);
+    if (params.get('sort')) q.set('sort', params.get('sort')!);
+    try {
+      const res = await fetch(`/api/portal/posts?${q}`);
+      if (!res.ok) throw new Error('unavailable');
+      const data = await res.json();
+      const posts = (data.posts ?? []).filter((p: any) => p.image_url);
+      if (!posts.length) { emptyText.textContent = '아직 갤러리 이미지가 없습니다. 첫 이미지를 올려보세요.'; return; }
+      empty.hidden = true;
+      items.innerHTML = posts.map((p: any) => `
+        <article>
+          <a href="/community/posts/${p.id}/" class="block aspect-[4/3] overflow-hidden rounded-[4px] bg-[#E8ECF1]"><img src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="block h-full w-full object-cover" /></a>
+          <h3 class="mt-2 truncate text-[15px] font-bold text-ink"><a href="/community/posts/${p.id}/">${esc(p.title)}</a></h3>
+          <p class="mt-0.5 truncate text-[13px] tabular-nums text-faint">${p.game_name ? `${esc(p.game_name)} · ` : ''}${esc(p.author)} · 좋아요 ${p.like_count ?? 0} · 댓글 ${p.comment_count ?? 0}</p>
+        </article>`).join('');
+    } catch {
+      emptyText.textContent = '갤러리는 회원 기능과 함께 열립니다. 지금은 기사와 게임 허브를 먼저 둘러보세요.';
+    }
+  });
+</script>

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GameTabs from '../../../components/portal/GameTabs.astro';
+import BoardList from '../../../components/portal/BoardList.astro';
+import { getPublishedPosts } from '../../../utils/posts';
+import { eligibleHubs, type GameHub } from '../../../utils/games';
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return eligibleHubs(posts).map((hub) => ({ params: { slug: hub.slug }, props: { hub } }));
+}
+interface Props { hub: GameHub }
+const { hub } = Astro.props;
+const cats = [['', '전체'], ['free', '자유'], ['question', '질문'], ['guide', '공략'], ['discussion', '토론'], ['info', '정보']];
+---
+<BaseLayout title={`${hub.name} 게시판 | 메타스펙`} description={`${hub.name} 게임 게시판입니다. 자유, 질문, 공략, 토론 글을 게임 단위로 모읍니다.`} canonicalPath={`/games/${hub.slug}/board/`} activeCategory="게임">
+  <section class="pb-16 pt-8">
+    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.name}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">게시판</span></nav>
+    <div class="mt-4 flex items-end justify-between gap-4">
+      <h1 class="text-[28px] font-extrabold tracking-[-0.03em] text-ink">{hub.name} 게시판</h1>
+      <a class="btn-primary hidden shrink-0 md:inline-flex" href={`/community/write/?game=${hub.slug}`}>글쓰기</a>
+    </div>
+    <div class="mt-5"><GameTabs slug={hub.slug} active="board" /></div>
+    <nav class="filter-bar" aria-label="게시판 카테고리">
+      {cats.map(([key, label]) => <a class="filter-chip" href={key ? `/games/${hub.slug}/board/?category=${key}` : `/games/${hub.slug}/board/`} data-cat-chip={key}>{label}</a>)}
+    </nav>
+    <BoardList gameSlug={hub.slug} writeHref={`/community/write/?game=${hub.slug}`} />
+  </section>
+  <a class="write-fab" href={`/community/write/?game=${hub.slug}`}>글쓰기</a>
+  <script>
+    const current = new URLSearchParams(location.search).get('category') ?? '';
+    document.querySelectorAll('[data-cat-chip]').forEach((el) => {
+      if ((el as HTMLElement).dataset.catChip === current) el.setAttribute('aria-current', 'page');
+    });
+  </script>
+</BaseLayout>

@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="기사·게임 검색 | 메타스펙" description="메타스펙 기사 제목과 본문, 게임 허브에서 게임명, 개발사, 주제를 검색합니다." canonicalPath="/search/" noindex={true}>
+<BaseLayout title="기사·게임·게시글 검색 | 메타스펙" description="메타스펙 기사 제목과 본문, 게임 허브에서 게임명, 개발사, 주제를 검색합니다." canonicalPath="/search/" noindex={true}>
   <section class="mx-auto max-w-3xl pb-16 pt-8" data-pagefind-ignore>
     <h1 class="text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink">검색</h1>
-    <p class="mt-2 text-sm leading-relaxed text-body">기사 본문과 게임 허브를 함께 검색합니다. 게임명, 개발사, 플랫폼, 주제로 찾아보세요.</p>
+    <p class="mt-2 text-sm leading-relaxed text-body">기사 본문, 게임 허브와 커뮤니티 게시글을 함께 검색합니다. 게임명, 개발사, 플랫폼, 주제로 찾아보세요.</p>
     <form class="mt-5 flex gap-2" role="search" data-search-form>
       <label class="sr-only" for="full-search">검색어</label>
       <input id="full-search" name="q" type="search" autocomplete="off" maxlength="80" placeholder="예: 스팀 할인, 레이튼, 밸브" class="h-11 min-w-0 flex-1 border border-line bg-white px-3 text-[15px] text-ink outline-none placeholder:text-faint focus:border-ink" />
@@ -15,6 +15,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <button type="button" data-scope="all" aria-pressed="true" class="border border-ink bg-dark px-3 py-1.5 text-[13px] font-bold text-white">전체</button>
         <button type="button" data-scope="posts" aria-pressed="false" class="border border-line bg-white px-3 py-1.5 text-[13px] font-bold text-body">기사</button>
         <button type="button" data-scope="games" aria-pressed="false" class="border border-line bg-white px-3 py-1.5 text-[13px] font-bold text-body">게임</button>
+        <button type="button" data-scope="board" aria-pressed="false" class="border border-line bg-white px-3 py-1.5 text-[13px] font-bold text-body">게시글</button>
       </div>
       <label class="flex items-center gap-2 text-[13px] font-bold text-body">정렬
         <select data-sort class="border border-line bg-white px-2 py-1.5 text-[13px] font-bold text-ink">
@@ -43,7 +44,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const PAGE = 10;
     let pagefind = null;
     let indexPromise = null;
-    let state = { q: '', scope: 'all', sort: 'relevance', shown: PAGE, posts: [], games: [] };
+    let state = { q: '', scope: 'all', sort: 'relevance', shown: PAGE, posts: [], games: [], board: [] };
     const loadIndex = () => (indexPromise ??= fetch('/search-index.json').then((r) => {
       if (!r.ok) throw new Error('index');
       return r.json();
@@ -51,8 +52,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const fmtDate = (iso) => iso ? iso.slice(0, 10).replaceAll('-', '.') : '';
     const render = () => {
       const items = [];
-      if (state.scope !== 'posts') for (const g of state.games) items.push({ kind: '게임', url: `/games/${g.slug}/`, title: g.name, excerpt: `관련 기사 ${g.count}편이 모인 게임 허브`, date: g.latest });
-      if (state.scope !== 'games') for (const p of state.posts) items.push({ kind: p.category || '기사', url: p.url, title: p.title, excerpt: p.excerpt, date: p.date });
+      if (state.scope === 'all' || state.scope === 'games') for (const g of state.games) items.push({ kind: '게임', url: `/games/${g.slug}/`, title: g.name, excerpt: `관련 기사 ${g.count}편이 모인 게임 허브`, date: g.latest });
+      if (state.scope === 'all' || state.scope === 'posts') for (const p of state.posts) items.push({ kind: p.category || '기사', url: p.url, title: p.title, excerpt: p.excerpt, date: p.date });
+      if (state.scope === 'all' || state.scope === 'board') for (const p of state.board) items.push({ kind: '게시글', url: `/community/posts/${p.id}/`, title: p.title, excerpt: p.excerpt ?? '', date: p.created_at });
       const ordered = state.sort === 'latest'
         ? [...items].sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
         : items;
@@ -84,7 +86,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     };
     const run = async (q) => {
       const query = q.trim().slice(0, 80);
-      state = { ...state, q: query, shown: PAGE, posts: [], games: [] };
+      state = { ...state, q: query, shown: PAGE, posts: [], games: [], board: [] };
       if (!query) {
         controls.hidden = true; emptyBox.hidden = false; list.innerHTML = ''; status.textContent = ''; moreBtn.hidden = true;
         history.replaceState(null, '', location.pathname);
@@ -117,6 +119,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             .filter((p) => `${p.title} ${p.game ?? ''} ${(p.tags ?? []).join(' ')}`.toLowerCase().includes(needle))
             .map((p) => ({ url: `/posts/${p.id}/`, title: p.title, category: p.category, date: p.date, excerpt: p.description }));
         }
+        try {
+          const boardRes = await fetch(`/api/portal/posts?q=${encodeURIComponent(query)}`);
+          if (boardRes.ok) state.board = (await boardRes.json()).posts ?? [];
+        } catch {}
         render();
       } catch {
         status.textContent = '검색 색인을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.';

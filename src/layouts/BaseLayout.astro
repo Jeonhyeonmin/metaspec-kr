@@ -49,10 +49,11 @@ const navItems = [
  { label: '분석', href: '/category/trends/', category: '트렌드' },
  { label: '유출 검증', href: '/rumors/', category: '유출 검증' },
  { label: '게임', href: '/games/', category: '게임' },
+ { label: '커뮤니티', href: '/community/', category: '커뮤니티' },
 ];
 const pathname = Astro.url.pathname;
 const isActive = (item: typeof navItems[number]) => activeCategory ? item.category === activeCategory
- : pathname === item.href || (item.category === '유출 검증' && pathname.startsWith('/rumors')) || (item.category === '게임' && pathname.startsWith('/games'));
+ : pathname === item.href || (item.category === '유출 검증' && pathname.startsWith('/rumors')) || (item.category === '게임' && pathname.startsWith('/games')) || (item.category === '커뮤니티' && pathname.startsWith('/community'));
 ---
 
 <!doctype html>
@@ -153,54 +154,64 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
 <body>
  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-white">본문으로 건너뛰기</a>
  {type === 'article' && <div id="reading-progress" aria-hidden="true" style="position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent-primary);z-index:60;pointer-events:none"></div>}
- <header data-pagefind-ignore class="relative z-30 border-b border-line bg-white text-ink">
+ <header data-pagefind-ignore class="sticky top-0 z-30 border-b border-[#262B33] bg-dark text-white">
  <div class="ms-container">
-  <div class="flex h-14 items-center justify-between gap-3 overflow-visible md:h-16 md:gap-4">
+  <div class="flex h-16 items-center justify-between gap-3 overflow-visible lg:gap-4">
    <div class="flex shrink-0 items-center gap-2.5">
-    <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-expanded="false" class="flex h-9 w-9 items-center justify-center text-ink hover:text-accent-text"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-    <a href="/" class="flex shrink-0 items-center py-1 leading-none" aria-label="METASPEC 메타스펙 홈"><BrandLogo size={28} /></a>
+    <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-expanded="false" class="flex h-11 w-11 items-center justify-center text-white hover:text-accent lg:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a href="/" class="flex shrink-0 items-center py-1 leading-none" aria-label="METASPEC 메타스펙 홈"><BrandLogo size={28} variant="dark" /></a>
    </div>
-   <nav class="hidden items-center gap-3 md:flex lg:gap-5 xl:gap-6" aria-label="카테고리">
+   <nav class="hidden items-center gap-5 lg:flex xl:gap-6" aria-label="카테고리">
     {navItems.map((item) => (
-     <a href={item.href} aria-current={isActive(item) ? 'page' : undefined} class:list={['flex h-10 items-center whitespace-nowrap px-0.5 text-sm font-bold leading-none lg:text-[15px] tracking-[-0.01em] transition-colors hover:text-accent', isActive(item) ? 'shadow-[inset_0_-2px_0_#FF5500] text-ink' : 'text-body']}>{item.label}</a>
+     <a href={item.href} aria-current={isActive(item) ? 'page' : undefined} class:list={['flex h-16 items-center whitespace-nowrap px-0.5 text-[15px] font-bold leading-none tracking-[-0.01em] transition-colors hover:text-white', isActive(item) ? 'shadow-[inset_0_-2px_0_#FF5500] text-white' : 'text-[#B6BEC9]']}>{item.label}</a>
     ))}
    </nav>
    <div class="flex shrink-0 items-center gap-2">
-    <form action="/search/" method="get" class="relative hidden md:block" role="search">
+    <form action="/search/" method="get" class="relative hidden xl:block" role="search">
      <label class="sr-only" for="site-search">기사 검색</label>
      <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-faint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-     <input id="site-search" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" placeholder="검색" autocomplete="off" class="h-9 w-40 rounded-[4px] lg:w-64 border border-line bg-white pl-7 pr-2 text-sm text-ink outline-none placeholder:text-faint focus:border-ink" />
+     <input id="site-search" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" placeholder="검색" autocomplete="off" class="h-10 w-52 rounded-[4px] border border-[#333A45] bg-dark-soft bg-[#1F232B] pl-7 pr-2 text-sm text-white outline-none placeholder:text-[#8A94A3] focus:border-accent" />
      <div id="search-results" role="listbox" aria-label="검색 제안" class="absolute right-0 top-full z-40 hidden w-80 border border-line bg-white"></div>
     </form>
-    <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="p-2 text-ink md:hidden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <a href="/search/" aria-label="검색" class="flex h-11 w-11 items-center justify-center text-white hover:text-accent xl:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+    <a href="/login/" class="flex min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white">로그인</a>
+    <a href="/signup/" class="hidden min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-white hover:text-accent sm:flex">회원가입</a>
+    <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="hidden p-2 text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
    </div>
   </div>
-  <div id="mobile-search-bar" class="hidden border-b border-line bg-white px-4 py-2.5 md:hidden">
+  <div id="mobile-search-bar" class="hidden border-b border-[#262B33] bg-dark px-4 py-2.5">
    <form action="/search/" method="get" role="search"><label class="sr-only" for="mobile-search">기사 검색</label><input id="mobile-search" name="q" type="search" placeholder="제목, 게임명 검색" autocomplete="off" class="h-9 w-full border border-line bg-white px-3 text-sm text-ink outline-none focus:border-ink" /></form>
   </div>
-  <nav class="grid h-11 grid-cols-5 border-t border-[#F0F2F5] md:hidden" aria-label="카테고리">
-   {navItems.map((item) => (
-    <a href={item.href} aria-current={isActive(item) ? 'page' : undefined} class:list={['flex min-w-0 items-center justify-center whitespace-nowrap px-0.5 text-center text-[13px] font-bold leading-none tracking-[-0.02em] sm:text-sm', isActive(item) ? 'shadow-[inset_0_-2px_0_#FF5500] text-ink' : 'text-body']}>{item.label}</a>
-   ))}
-  </nav>
  </div>
  <div id="menu-overlay" class="fixed inset-0 z-40 hidden bg-black/50" aria-hidden="true"></div>
  <aside id="menu-drawer" class="invisible fixed inset-y-0 left-0 z-50 flex h-full w-[280px] max-w-[82vw] -translate-x-full flex-col border-r border-line bg-white transition-[transform,visibility] duration-300" role="dialog" aria-modal="true" aria-label="전체 메뉴" aria-hidden="true" inert>
   <div class="flex items-center justify-between border-b border-line px-4 py-4">
-   <div><BrandLogo size={24} /><p class="mt-1.5 text-xs text-muted">게임 데이터 분석 웹진</p></div>
+   <div><BrandLogo size={24} /><p class="mt-1.5 text-xs text-muted">게임 뉴스, 커뮤니티, 데이터 분석 포털</p></div>
    <button type="button" id="menu-close" aria-label="메뉴 닫기" class="px-2 py-1 text-sm font-bold text-body hover:text-accent-text">닫기</button>
   </div>
   <nav class="flex-1 overflow-y-auto px-4 py-4" aria-label="전체 메뉴">
-   <h2 class="text-[11px] font-semibold tracking-wide text-faint">카테고리</h2>
+   <h2 class="text-[11px] font-semibold tracking-wide text-faint">읽기</h2>
    <ul class="mt-1 divide-y divide-line">
     <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/">전체 기사</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/category/news/">게임 소식</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/category/reviews/">게임 리뷰</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/category/trends/">분석</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/rumors/">유출 검증</a></li>
-    <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/games/">게임</a></li>
    </ul>
-   <h2 class="mt-6 text-[11px] font-semibold tracking-wide text-faint">도구</h2>
+   <h2 class="mt-6 text-[11px] font-semibold tracking-wide text-faint">게임</h2>
+   <ul class="mt-1 divide-y divide-line">
+    <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/games/">게임 목록</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/calendar/">출시 일정</a></li>
+   </ul>
+   <h2 class="mt-6 text-[11px] font-semibold tracking-wide text-faint">커뮤니티</h2>
+   <ul class="mt-1 divide-y divide-line">
+    <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/community/">전체 게시판</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/community/gallery/">갤러리</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/community/write/">글쓰기</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/login/">로그인</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/signup/">회원가입</a></li>
+   </ul>
+   <h2 class="mt-6 text-[11px] font-semibold tracking-wide text-faint">데이터와 도구</h2>
    <ul class="mt-1 divide-y divide-line">
     <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/tools/spec-check/">PC 사양 확인</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-ink hover:text-accent" href="/calendar/">출시 일정</a></li>
@@ -232,28 +243,27 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  <slot />
  </main>
 
- <footer data-pagefind-ignore class="mt-16 border-t-2 border-ink bg-white">
+ <footer data-pagefind-ignore class="mt-16 bg-dark text-white">
  <div class="ms-container py-10">
  <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
  <div>
- <p class="text-2xl"><a href="/" aria-label="메타스펙 홈"><BrandLogo size={23} /></a></p>
- <p class="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary)] ">
- <a class="font-bold text-ink hover:text-accent" href="/">메타스펙(METASPEC)</a>은 PC, 콘솔, 인디 전 장르 게임 트렌드와 실제 유저 데이터, 시스템 사양을
- 데이터로 분석하는 게임 웹진입니다.
+ <p class="text-2xl"><a href="/" aria-label="메타스펙 홈"><BrandLogo size={23} variant="dark" /></a></p>
+ <p class="mt-3 max-w-md text-sm leading-relaxed text-[#B6BEC9] ">
+ <a class="font-bold text-white hover:text-accent" href="/">메타스펙(METASPEC)</a>은 게임을 단위로 뉴스, 커뮤니티, 갤러리, 공략과 실제 유저 데이터를 연결하는 게임 포털입니다.
  </p>
- <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold text-body">
- <a class="hover:text-accent" href="https://x.com/metaspecdaily" rel="me noopener" target="_blank">X @metaspecdaily</a>
- <a class="hover:text-accent" href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a>
+ <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold text-[#B6BEC9]">
+ <a class="hover:text-white" href="https://x.com/metaspecdaily" rel="me noopener" target="_blank">X @metaspecdaily</a>
+ <a class="hover:text-white" href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a>
  </p>
  </div>
  <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="사이트 안내">
- <a class="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/about/">사이트 소개</a>
- <a class="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/privacy/">개인정보처리방침</a>
- <a class="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/terms/">이용약관</a>
- <a class="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" href="/contact/">문의하기</a>
+ <a class="text-[13px] font-medium text-[#B6BEC9] hover:text-white" href="/about/">사이트 소개</a>
+ <a class="text-[13px] font-medium text-[#B6BEC9] hover:text-white" href="/privacy/">개인정보처리방침</a>
+ <a class="text-[13px] font-medium text-[#B6BEC9] hover:text-white" href="/terms/">이용약관</a>
+ <a class="text-[13px] font-medium text-[#B6BEC9] hover:text-white" href="/contact/">문의하기</a>
  </nav>
  </div>
- <p class="mt-10 border-t border-[var(--border-hairline)] pt-6 text-xs leading-relaxed text-[var(--text-secondary)] ">
+ <p class="mt-10 border-t border-[#262B33] pt-6 text-xs leading-relaxed text-[#8A94A3] ">
  © 2026 <a class="font-bold hover:text-accent" href="/">메타스펙</a>. 편집인 전현민. 게임명, 상표와 원천 데이터의 권리는 각 개발사, 퍼블리셔 및 Valve(Steam)에 있습니다.
  </p>
  </div>
