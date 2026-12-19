@@ -1,78 +1,129 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import calendar from '../data/calendar.json';
-import WatchlistToggle from '../components/WatchlistToggle.astro';
-const types = ['전체', '정식 출시', '얼리 액세스', '베타 테스트', '쇼케이스', '대형 패치'];
-const sorted = [...calendar].sort((a, b) => a.date.localeCompare(b.date));
+import { getPublishedPosts } from '../utils/posts';
+import { buildSchedule } from '../utils/schedule';
+
+const posts = await getPublishedPosts();
+const schedule = buildSchedule(posts);
+const types = ['전체', ...new Set(schedule.map((item) => item.type))];
 ---
-<BaseLayout title="출시 일정 | 메타스펙" description="신작 출시와 얼리 액세스, 베타, 쇼케이스 일정을 날짜순으로 확인합니다. 관심 일정을 표시해 두면 관련 분석 기사와 함께 모아볼 수 있습니다.">
-  <section class="pb-16 pt-8">
-    <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-ink">출시 일정</h1>
-    <p class="mt-1 text-sm text-body">주요 기대작 출시일, 베타 테스트, 쇼케이스 일정을 날짜순으로 정리했습니다.</p>
-    <p class="mt-3 hidden pt-1 text-sm text-body" data-watch-empty>표시한 관심 일정이 없습니다. 아래 일정에서 관심 버튼을 누르면 이곳에서 모아볼 수 있습니다.</p>
-    <div class="mt-4 flex items-center gap-3 border-b border-line">
-      <nav class="flex min-w-0 flex-1 gap-5 overflow-x-auto whitespace-nowrap" aria-label="일정 유형">
-        {types.map(t => <button type="button" data-cal-tab={t} class="shrink-0 py-3 text-sm font-bold text-body">{t}</button>)}
-      </nav>
-      <span class="hidden shrink-0 text-xs tabular-nums text-faint sm:block" data-watch-count></span>
-      <button type="button" data-watch-only aria-pressed="false" class="shrink-0 rounded-[4px] border border-line bg-white px-2.5 py-1.5 text-[13px] font-bold text-body">관심 일정만</button>
+<BaseLayout title="게임 캘린더 | 메타스펙" description="출시, 게임 내 이벤트, 테스트, 대형 업데이트, 게임 행사를 월별 캘린더로 확인합니다. 확인된 일정만 등록합니다.">
+  <section class="pb-16 pt-6 md:pt-8">
+    <div class="bg-dark px-4 py-6 text-white md:px-7 md:py-8">
+      <p class="text-[11px] font-extrabold uppercase tracking-[0.08em] text-accent">Game Calendar</p>
+      <h1 class="mt-1 text-[28px] font-extrabold tracking-[-0.03em] md:text-[34px]">게임 캘린더</h1>
+      <p class="mt-2 text-sm text-white/80">출시와 이벤트, 테스트, 업데이트, 행사를 월별로 봅니다.</p>
     </div>
-    <div class="divide-y divide-line">
-      {sorted.map(e => (
-        <article class="cal-item py-4 md:grid md:grid-cols-[120px_minmax(0,1fr)_auto] md:items-center md:gap-5" data-type={e.type} data-date={e.date} data-watch-id={e.game}>
-          <div class="flex items-center gap-2.5 md:flex-col md:items-start md:gap-1">
-            <span data-dday class="shrink-0 rounded-[4px] bg-dark px-2 py-0.5 text-[13px] font-extrabold tabular-nums text-white"></span>
-            <span class="text-xs font-semibold text-faint">{e.type}</span>
-            <time class="ml-auto shrink-0 whitespace-nowrap text-[13px] tabular-nums text-faint md:ml-0">{e.date.replaceAll('-', '.')}</time>
-          </div>
-          <div class="mt-2 flex items-start gap-3 md:mt-0">
-            <div class="min-w-0 flex-1">
-              <h2 class="break-keep text-[16px] font-bold leading-snug text-ink">{e.link ? <a class="hover:text-accent-text" href={e.link}>{e.game}</a> : e.game}</h2>
-              <p class="mt-0.5 text-[12px] text-faint">{e.platform}</p>
-            </div>
-            <WatchlistToggle watchId={e.game} title={e.game} slug={e.link?.match(/\/posts\/([^/]+)\//)?.[1]} date={e.date} />
-          </div>
-        </article>
+
+    <div class="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="일정 유형">
+      {types.map((type) => (
+        <button type="button" data-cal-type={type} aria-pressed={type === '전체' ? 'true' : 'false'}
+          class="min-h-[40px] border border-line bg-white px-3 text-sm font-bold text-body aria-pressed:border-dark aria-pressed:bg-dark aria-pressed:text-white">{type}</button>
       ))}
     </div>
+
+    <div class="mt-4 border border-line bg-white">
+      <div class="flex items-center justify-between border-b border-line px-3 py-2 md:px-4">
+        <button type="button" data-cal-prev aria-label="이전 달" class="flex h-11 w-11 items-center justify-center text-lg font-extrabold text-ink hover:text-accent">‹</button>
+        <h2 data-cal-title class="text-lg font-extrabold tabular-nums tracking-[-0.02em] text-ink md:text-xl"></h2>
+        <div class="flex items-center">
+          <button type="button" data-cal-today class="min-h-[44px] px-2 text-sm font-bold text-body hover:text-accent">오늘</button>
+          <button type="button" data-cal-next aria-label="다음 달" class="flex h-11 w-11 items-center justify-center text-lg font-extrabold text-ink hover:text-accent">›</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-7 border-b border-line text-center text-xs font-extrabold text-faint" aria-hidden="true">
+        {['일', '월', '화', '수', '목', '금', '토'].map((day, i) => (
+          <span class:list={['py-2', i === 0 && 'text-accent-text']}>{day}</span>
+        ))}
+      </div>
+      <div data-cal-grid class="grid grid-cols-7" role="grid" aria-label="월별 일정"></div>
+    </div>
+
+    <h2 data-cal-list-title class="mt-8 text-xl font-extrabold tracking-[-0.02em] text-ink"></h2>
+    <div data-cal-list class="mt-2 divide-y divide-line border-t-2 border-ink"></div>
+    <p data-cal-empty class="hidden py-10 text-center text-sm text-body">이 달에 등록된 일정이 없습니다.</p>
   </section>
-  <script>
+
+  <script define:vars={{ schedule }}>
+    const grid = document.querySelector('[data-cal-grid]');
+    const title = document.querySelector('[data-cal-title]');
+    const list = document.querySelector('[data-cal-list]');
+    const listTitle = document.querySelector('[data-cal-list-title]');
+    const empty = document.querySelector('[data-cal-empty]');
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    document.querySelectorAll<HTMLElement>('.cal-item').forEach(item => {
-      const diff = Math.round((new Date(item.dataset.date + 'T00:00:00').getTime() - today.getTime()) / 86400000);
-      item.querySelector('[data-dday]')!.textContent = diff > 0 ? `D-${diff}` : diff === 0 ? 'D-DAY' : '종료';
-    });
+    let cursor = new Date(today.getFullYear(), today.getMonth(), 1);
     let activeType = '전체';
-    let watchOnly = false;
-    const watchIds = () => { try { return new Set((JSON.parse(localStorage.getItem('metaspec-watchlist') ?? '[]') as any[]).map((w) => w.id)); } catch { return new Set<string>(); } };
-    const applyFilter = () => {
-      const ids = watchIds();
-      let visible = 0;
-      document.querySelectorAll<HTMLElement>('.cal-item').forEach(i => {
-        const show = (activeType === '전체' || i.dataset.type === activeType) && (!watchOnly || ids.has(i.dataset.watchId));
-        i.style.display = show ? '' : 'none';
-        if (show) visible += 1;
-      });
-      document.querySelector('[data-watch-count]')!.textContent = ids.size ? `관심 일정 ${ids.size}건` : '';
-      document.querySelector('[data-watch-empty]')!.classList.toggle('hidden', !(watchOnly && visible === 0));
+    let selected = null;
+    const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const visible = () => schedule.filter((item) => activeType === '전체' || item.type === activeType);
+    const dday = (item) => {
+      const diff = Math.round((new Date(item.date + 'T00:00:00') - today) / 86400000);
+      const until = item.until ? Math.round((new Date(item.until + 'T00:00:00') - today) / 86400000) : -1;
+      return diff > 0 ? `D-${diff}` : diff === 0 ? '오늘' : until >= 0 ? '진행 중' : '종료';
     };
-    const watchBtn = document.querySelector<HTMLButtonElement>('[data-watch-only]')!;
-    watchBtn.addEventListener('click', () => {
-      watchOnly = !watchOnly;
-      watchBtn.setAttribute('aria-pressed', String(watchOnly));
-      watchBtn.style.background = watchOnly ? '#16191E' : '#fff';
-      watchBtn.style.color = watchOnly ? '#FFFFFF' : '#374151';
-      applyFilter();
-    });
-    document.addEventListener('metaspec-watchlist', applyFilter);
-    const tabs = document.querySelectorAll<HTMLButtonElement>('[data-cal-tab]');
-    const paint = (active: string) => tabs.forEach(t => t.classList.toggle('shadow-[inset_0_-2px_0_#FF5500]', t.dataset.calTab === active));
-    tabs.forEach(tab => tab.addEventListener('click', () => {
-      paint(tab.dataset.calTab!);
-      activeType = tab.dataset.calTab!;
-      applyFilter();
+
+    function render() {
+      const year = cursor.getFullYear(), month = cursor.getMonth();
+      title.textContent = `${year}년 ${month + 1}월`;
+      const first = new Date(year, month, 1);
+      const start = new Date(year, month, 1 - first.getDay());
+      const items = visible();
+      const byDate = new Map();
+      for (const item of items) {
+        if (!byDate.has(item.date)) byDate.set(item.date, []);
+        byDate.get(item.date).push(item);
+      }
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const key = iso(day);
+        const dayItems = byDate.get(key) ?? [];
+        const inMonth = day.getMonth() === month;
+        const isToday = key === iso(today);
+        const isSelected = selected === key;
+        html += `<button type="button" data-cal-day="${key}" aria-label="${key} 일정 ${dayItems.length}건"
+          class="min-h-[64px] border-b border-r border-line p-1.5 text-left align-top md:min-h-[104px] md:p-2 ${inMonth ? 'bg-white' : 'bg-canvas'} ${isSelected ? 'shadow-[inset_0_0_0_2px_#FF5500]' : ''}">
+          <span class="inline-flex h-6 min-w-6 items-center justify-center px-1 text-[13px] font-extrabold tabular-nums ${isToday ? 'bg-accent text-white' : inMonth ? 'text-ink' : 'text-faint'}">${day.getDate()}</span>
+          <span class="mt-1 hidden space-y-1 md:block">${dayItems.slice(0, 3).map((item) =>
+            `<span class="block truncate border-l-2 border-accent bg-canvas px-1.5 py-0.5 text-[11px] font-bold text-ink">${esc(item.title)}</span>`).join('')}
+            ${dayItems.length > 3 ? `<span class="block px-1 text-[11px] font-bold text-faint">+${dayItems.length - 3}건</span>` : ''}</span>
+          <span class="mt-1 flex gap-1 px-1 md:hidden">${dayItems.slice(0, 4).map(() =>
+            '<span class="h-1.5 w-1.5 rounded-full bg-accent"></span>').join('')}</span>
+        </button>`;
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll('[data-cal-day]').forEach((cell) => cell.addEventListener('click', () => {
+        selected = selected === cell.dataset.calDay ? null : cell.dataset.calDay;
+        render();
+      }));
+
+      const monthItems = items.filter((item) => item.date.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`));
+      const shown = selected ? items.filter((item) => item.date === selected) : monthItems;
+      listTitle.textContent = selected ? `${selected.replaceAll('-', '.')} 일정` : `${month + 1}월 일정 ${monthItems.length}건`;
+      empty.classList.toggle('hidden', shown.length > 0);
+      list.innerHTML = shown.map((item) => `
+        <article class="grid grid-cols-[76px_minmax(0,1fr)] items-start gap-3 py-4 md:grid-cols-[120px_minmax(0,1fr)_auto] md:gap-5">
+          <div>
+            <span class="inline-block bg-dark px-2 py-0.5 text-[13px] font-extrabold tabular-nums text-white">${dday(item)}</span>
+            <time class="mt-1 block text-xs tabular-nums text-faint" datetime="${item.date}">${item.date.replaceAll('-', '.')}</time>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-accent-text">${esc(item.type)}</p>
+            <h3 class="mt-0.5 text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-ink">${item.link ? `<a class="hover:text-accent" href="${item.link}">${esc(item.title)}</a>` : esc(item.title)}</h3>
+            ${item.detail && item.detail !== item.title ? `<p class="mt-0.5 line-clamp-1 text-[13px] text-faint">${esc(item.detail)}</p>` : ''}
+          </div>
+        </article>`).join('');
+    }
+
+    document.querySelector('[data-cal-prev]').addEventListener('click', () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); selected = null; render(); });
+    document.querySelector('[data-cal-next]').addEventListener('click', () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); selected = null; render(); });
+    document.querySelector('[data-cal-today]').addEventListener('click', () => { cursor = new Date(today.getFullYear(), today.getMonth(), 1); selected = iso(today); render(); });
+    document.querySelectorAll('[data-cal-type]').forEach((btn) => btn.addEventListener('click', () => {
+      activeType = btn.dataset.calType;
+      document.querySelectorAll('[data-cal-type]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render();
     }));
-    paint('전체');
-    applyFilter();
+    render();
   </script>
 </BaseLayout>

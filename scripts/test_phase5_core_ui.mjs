@@ -10,7 +10,7 @@ assert.ok(cat.includes('variant="analysis"')&&cat.includes('variant="review-card
 const tokens=read('src/styles/tokens.css');
 for(const s of ['--container:1240px','--space-section','--leading-reading']) assert.ok(tokens.includes(s),s);
 const layout=read('src/layouts/BaseLayout.astro');
-assert.ok(layout.includes('ms-container')&&layout.includes('/category/trends/')&&layout.includes('/games/'));
+assert.ok(layout.includes('ms-container')&&!layout.includes("label: '분석'")&&!layout.includes("label: '게임'"));
 
 // Phase 5 라이브 확인 후속: 할인 가격, 긍정률 기준, 대표 배지, 이미지 문구 대비
 const hotDeals=read('src/components/HotDeals.astro');

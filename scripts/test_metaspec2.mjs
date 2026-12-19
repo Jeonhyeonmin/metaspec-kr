@@ -4,11 +4,11 @@ import { readFileSync, existsSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 const layout = read('src/layouts/BaseLayout.astro');
-for (const label of ['게임 소식', '게임 리뷰', '분석', '게임', '커뮤니티']) {
+for (const label of ['게임 소식', '게임 리뷰', '커뮤니티']) {
   assert.ok(layout.includes(`label: '${label}'`), `상단 메뉴에 ${label}이 없다`);
 }
-assert.ok(layout.includes("href: '/games/'"), '게임 허브 메뉴 링크가 없다');
-assert.ok(layout.includes("href: '/category/trends/'"), '분석 메뉴가 기존 trends URL을 유지하지 않는다');
+assert.ok(!layout.includes("label: '분석'") && !layout.includes("label: '게임'"), '제거한 분석·게임 메뉴가 남아 있다');
+assert.ok(!layout.includes('href="/games/">게임</a>') && !layout.includes('href="/category/trends/">분석</a>'), '드로어·푸터에 제거한 메뉴가 남아 있다');
 assert.ok(!layout.includes('>트렌드</a>'), '드로어에 옛 트렌드 표시명이 남아 있다');
 
 const categories = read('src/utils/categories.ts');

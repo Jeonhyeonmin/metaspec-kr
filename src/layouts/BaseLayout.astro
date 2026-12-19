@@ -45,13 +45,11 @@ const canonical = canonicalUrl;
 const navItems = [
  { label: '게임 소식', href: '/category/news/', category: '게임 소식' },
  { label: '게임 리뷰', href: '/category/reviews/', category: '게임 리뷰' },
- { label: '분석', href: '/category/trends/', category: '트렌드' },
- { label: '게임', href: '/games/', category: '게임' },
  { label: '커뮤니티', href: '/community/', category: '커뮤니티' },
 ];
 const pathname = Astro.url.pathname;
 const isActive = (item: typeof navItems[number]) => activeCategory ? item.category === activeCategory
- : pathname === item.href || (item.category === '게임' && pathname.startsWith('/games')) || (item.category === '커뮤니티' && pathname.startsWith('/community'));
+ : pathname === item.href || (item.category === '커뮤니티' && pathname.startsWith('/community'));
 ---
 
 <!doctype html>
@@ -183,7 +181,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  </div>
  <nav class="border-t border-[#262B33] lg:hidden" aria-label="핵심 메뉴">
   <div class="ms-container flex gap-5 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-   {[{label:'홈',href:'/'},{label:'게임 소식',href:'/category/news/'},{label:'게임 리뷰',href:'/category/reviews/'},{label:'분석',href:'/category/trends/'},{label:'게임',href:'/games/'},{label:'커뮤니티',href:'/community/'}].map((item) => (
+   {[{label:'홈',href:'/'},{label:'게임 소식',href:'/category/news/'},{label:'게임 리뷰',href:'/category/reviews/'},{label:'커뮤니티',href:'/community/'}].map((item) => (
     <a href={item.href} aria-current={(item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)) ? 'page' : undefined} class:list={['flex min-h-[44px] items-center text-sm font-bold', (item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)) ? 'shadow-[inset_0_-2px_0_#FF5500] text-white' : 'text-[#B6BEC9]']}>{item.label}</a>
    ))}
   </div>
@@ -199,8 +197,6 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/">홈</a></li>
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/news/">게임 소식</a></li>
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/reviews/">게임 리뷰</a></li>
-    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/trends/">분석</a></li>
-    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/games/">게임</a></li>
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/community/">커뮤니티</a></li>
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/community/gallery/">갤러리</a></li>
    </ul>
@@ -227,8 +223,8 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  </p>
  </div>
  <nav class="grid grid-cols-2 gap-x-12 gap-y-8 sm:grid-cols-3" aria-label="사이트 안내">
- <div class="footer-col"><h2>주요 메뉴</h2><a href="/games/">게임</a><a href="/community/">커뮤니티</a><a href="/community/gallery/">갤러리</a><a href="/search/">검색</a></div>
- <div class="footer-col"><h2>콘텐츠</h2><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a><a href="/category/trends/">분석</a></div>
+ <div class="footer-col"><h2>주요 메뉴</h2><a href="/community/">커뮤니티</a><a href="/community/gallery/">갤러리</a><a href="/search/">검색</a></div>
+ <div class="footer-col"><h2>콘텐츠</h2><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a></div>
  <div class="footer-col"><h2>운영 정책</h2><a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의하기</a></div>
  </nav>
  </div>
@@ -319,11 +315,19 @@ addEventListener('scroll', () => {
 <script>
   // 모바일 좌우 스와이프로 핵심 메뉴를 넘긴다. 가로 스크롤 영역·입력·드로어에서는 동작하지 않는다.
   (() => {
-    const routes = ['/', '/category/news/', '/category/reviews/', '/category/trends/', '/games/', '/community/'];
+    const routes = ['/', '/category/news/', '/category/reviews/', '/community/'];
     const path = location.pathname;
     const current = routes.findIndex((r) => r === '/' ? path === '/' : path.startsWith(r));
     if (current < 0 || matchMedia('(min-width: 1024px)').matches) return;
     let startX = 0, startY = 0, tracking = false;
+    const main = document.querySelector('#main-content');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reset = (animate) => {
+      if (!main) return;
+      main.style.transition = animate && !reduced ? 'transform 220ms ease' : '';
+      main.style.transform = '';
+      if (animate) setTimeout(() => { main.style.transition = ''; }, 240);
+    };
     addEventListener('touchstart', (e) => {
       const t = e.touches[0];
       tracking = !e.target.closest('input,textarea,select,[data-no-swipe],#menu-drawer,table') &&
@@ -337,14 +341,33 @@ addEventListener('scroll', () => {
       }
       startX = t.clientX; startY = t.clientY;
     }, { passive: true });
+    // 손가락을 따라 본문이 살짝 밀리고, 넘기면 밀려나며 다음 메뉴로 이동한다.
+    addEventListener('touchmove', (e) => {
+      if (!tracking || !main || reduced) return;
+      const t = e.touches[0];
+      const dx = t.clientX - startX, dy = t.clientY - startY;
+      if (Math.abs(dy) > Math.abs(dx)) { reset(true); return; }
+      const next = current + (dx < 0 ? 1 : -1);
+      const edge = next < 0 || next >= routes.length;
+      main.style.transition = 'none';
+      main.style.transform = `translateX(${dx * (edge ? 0.12 : 0.35)}px)`;
+    }, { passive: true });
     addEventListener('touchend', (e) => {
       if (!tracking) return; tracking = false;
       const t = e.changedTouches[0];
       const dx = t.clientX - startX, dy = t.clientY - startY;
-      if (Math.abs(dx) < 72 || Math.abs(dy) > 56) return;
       const next = current + (dx < 0 ? 1 : -1);
-      if (next >= 0 && next < routes.length) location.href = routes[next];
+      if (Math.abs(dx) < 72 || Math.abs(dy) > 56 || next < 0 || next >= routes.length) { reset(true); return; }
+      if (main && !reduced) {
+        main.style.transition = 'transform 200ms ease, opacity 200ms ease';
+        main.style.transform = `translateX(${dx < 0 ? -48 : 48}px)`;
+        main.style.opacity = '0.35';
+        setTimeout(() => { location.href = routes[next]; }, 190);
+      } else {
+        location.href = routes[next];
+      }
     }, { passive: true });
+    addEventListener('touchcancel', () => { tracking = false; reset(true); }, { passive: true });
   })();
 </script>
 </body>
