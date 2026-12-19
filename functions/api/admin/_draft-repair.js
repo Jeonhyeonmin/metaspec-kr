@@ -492,17 +492,41 @@ export function numericChartRows(body) {
       if (cells.length < 2 || !cells[0]) continue;
       const m = String(cells[1]).replace(/,/g, "").match(/(-?\d+(?:\.\d+)?)\s*(억\s*대|만\s*대|억\s*명|만\s*명|%|달러|원|fps|GB|TB|시간|개|건|명|대|위|점)?/i);
       if (!m) continue;
+      /* 연도(2026·2027)는 비교 수치가 아니다. 연도 막대 차트는
+         길이가 같아 아무 정보도 주지 않는다(젤다 영화 기사). */
+      if (!m[2] && Number(m[1]) >= 1900 && Number(m[1]) <= 2100) continue;
       const qualifier = String(cells[1]).match(/(돌파|이상|초과|미만|이하)/)?.[1] || ""; rows.push({ label: cells[0].slice(0, 40), value: Number(m[1]), unit: (m[2] || "").replace(/\s+/g, " ").trim(), qualifier, note: String(cells[cells.length - 1] || "").slice(0, 60) });
     }
-    if (rows.length < 2) continue;
+    if (rows.length < 3) continue;
     const units = [...new Set(rows.map((r) => r.unit))];
     if (units.length !== 1) return { rows, unit: null, lastRow, chartable: false };
     return { rows, unit: units[0], lastRow, chartable: true };
   }
   return null;
 }
+/* 연도·날짜를 막대로 그린 차트와 항목이 2개뿐인 차트는 비교
+   정보가 없다. AI가 만든 차트라도 여기서 걷어낸다. 표와 산문이
+   같은 정보를 이미 전한다. */
+export function isUselessChart(chart) {
+  const items = Array.isArray(chart?.items) ? chart.items : [];
+  if (items.length < 3) return true;
+  const values = items.map((i) => Number(i?.value));
+  if (values.some((v) => !Number.isFinite(v))) return true;
+  const unit = String(chart?.unit || "");
+  if (/^(년|연도|날짜)$/.test(unit)) return true;
+  if (values.every((v) => Number.isInteger(v) && v >= 1900 && v <= 2100)
+    && items.every((i) => /(연도|년|일정|개봉|방송|출시)/.test(String(i?.label || "")))) return true;
+  if (new Set(values).size === 1) return true;
+  return false;
+}
+export function stripUselessCharts(body) {
+  return String(body || "").replace(/```chart\s*\n([\s\S]*?)```\n?/g, (whole, raw) => {
+    let chart; try { chart = JSON.parse(raw.trim()); } catch { return whole; }
+    return isUselessChart(chart) ? "" : whole;
+  }).replace(/\n{3,}/g, "\n\n");
+}
 export function ensureChartBlock(body) {
-  const out = String(body || "");
+  let out = stripUselessCharts(body);
   if (/```chart/.test(out)) {
     /* 기존 차트라도 표의 돌파·이상 한정어를 display에 붙여
        확정값처럼 보이지 않게 한다. */
@@ -522,7 +546,7 @@ export function ensureChartBlock(body) {
     });
   }
   const price = priceTableRows(out);
-  if (price && price.rows.length >= 2) {
+  if (price && price.rows.length >= 3) {
     const sorted = [...price.rows].sort((a, b) => b.rate - a.rate);
     const chart = {
       type: "bar", title: "게임별 할인율 비교", unit: "%",
@@ -583,6 +607,35 @@ export function dedupeSourceList(body) {
 /* 표·차트 위치 수리: 표가 독자 판단에만 있고 데이터로 본 차이가
    비었으면 표를 데이터 섹션으로 옮기고, 출처 뒤 차트도 표 아래로
    옮긴다. 내용 자체는 바꾸지 않는다. */
+
+/* 열이 5개 이상인데 수치 셀이 절반도 안 되는 표는 모바일에서
+   글자가 한 자씩 끊긴다(젤다 영화 기사: 구분·내용·출처·기준
+   시점·비고 5열). 기준 시점·비고 열을 걷어내 핵심 열만
+   남긴다. 가격 표처럼 수치 위주인 표는 건드리지 않는다. */
+export function trimBloatedTables(body) {
+  const lines = String(body || "").split("\n");
+  const splitCells = (line) => line.split("|").map((c) => c.trim())
+    .filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === ""));
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (!lines[i].trim().startsWith("|") || !/^\|?[\s:|-]+\|/.test(lines[i + 1].trim())) continue;
+    const headers = splitCells(lines[i]);
+    if (headers.length < 5) continue;
+    const rowIdx = [];
+    for (let j = i + 2; j < lines.length && lines[j].trim().startsWith("|"); j++) rowIdx.push(j);
+    if (!rowIdx.length) continue;
+    const cells = rowIdx.flatMap((j) => splitCells(lines[j]));
+    const numeric = cells.filter((c) => /\d/.test(c)).length;
+    if (cells.length && numeric / cells.length >= 0.5) continue;
+    const drop = new Set(headers.map((h, idx) => (/^(기준\s*시점|보도\s*기준|비고)$/.test(h.trim()) ? idx : -1)).filter((x) => x >= 0));
+    if (!drop.size || headers.length - drop.size < 2) continue;
+    const keep = (arr) => arr.filter((_, idx) => !drop.has(idx));
+    lines[i] = `| ${keep(headers).join(" | ")} |`;
+    lines[i + 1] = `| ${keep(headers).map(() => "---").join(" | ")} |`;
+    for (const j of rowIdx) lines[j] = `| ${keep(splitCells(lines[j])).join(" | ")} |`;
+  }
+  return lines.join("\n");
+}
+
 export function relocateDataBlocks(body) {
   let out = String(body || "");
   const dataRange = sectionRange(out, DATA_SECTION_RE);
@@ -938,6 +991,7 @@ export function repairDraftBasics(output, ctx = {}) {
      수리에서 직접 풀어야 게이트 재실행으로 차단이 사라진다(id=27). */
   body = repairCaptionAltSame(body);
   body = dedupeSourceList(body);
+  body = trimBloatedTables(body);
   body = relocateDataBlocks(body);
   body = redistributeClusteredImages(body);
   body = dedupeRepeatedDates(body);

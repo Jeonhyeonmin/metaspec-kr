@@ -93,13 +93,13 @@ class PostRulesTest(unittest.TestCase):
         result = validate_article(category="게임 소식", title="제목", body=body, tags=["a", "b", "c"])
         self.assertIn("image_single_source", {v.code for v in result.violations})
 
-    def test_missing_table_and_source(self):
+    def test_missing_source_and_images(self):
         result = validate_article(
             category="게임 소식", title="제목", body="## 소제목\n\n" + "사실 문장이다. " * 80 + "\n\n## 둘째\n\n짧다.",
             tags=["a", "b", "c"],
         )
         codes = {v.code for v in result.violations}
-        self.assertIn("data_table", codes)
+        self.assertNotIn("data_table", codes)  # 표는 강제하지 않는다
         self.assertIn("source_link", codes)
         self.assertIn("image_count", codes)
 

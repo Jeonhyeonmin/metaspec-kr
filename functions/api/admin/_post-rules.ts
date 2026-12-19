@@ -222,9 +222,9 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   if (category === "게임 리뷰" && !body.includes("구매 가이드 및 종합 평가")) {
     violations.push({ code: "review_section", severity: "revise", message: "리뷰에 [구매 가이드 및 종합 평가] 통합 섹션이 없습니다." });
   }
-  if (!hasDataTable(body)) {
-    violations.push({ code: "data_table", severity: "revise", message: "수치가 든 비교표·지표표가 없습니다. 없는 수치는 지어내지 않습니다." });
-  }
+  /* 표는 강제하지 않는다. 비교할 수치가 없는 기사에 표를
+     요구하면 출처·기준 시점 열까지 붙은 빈 표가 생긴다.
+     표가 있을 때의 품질은 아래 table_bloated 등으로 검사한다. */
 
   for (const phrase of FORBIDDEN_PHRASES) {
     if (body.includes(phrase) || title.includes(phrase)) {
@@ -460,6 +460,48 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
       if (cells.some((c) => VAGUE_TABLE_SOURCE_RE.test(c))) {
         violations.push({ code: "table_source_vague", severity: "revise", message: "표 출처가 '연구 조사 데이터'처럼 모호합니다. 매체명이나 발표 주체와 기준 시점을 적으세요." });
         break;
+      }
+    }
+    /* 연도·날짜 막대 차트와 항목 2개짜리 차트는 비교 정보가
+       없다. 방송 연도 2026 대 개봉 연도 2027 차트가 발행된
+       적이 있다. 차트는 같은 단위 수치가 3개 이상 비교될 때만
+       쓰고, 아니면 표·산문으로 전한다. */
+    for (const m of body.matchAll(/```chart\s*\n([\s\S]*?)```/g)) {
+      let chart: any = null;
+      try { chart = JSON.parse(m[1].trim()); } catch { chart = null; }
+      if (!chart || !Array.isArray(chart.items)) continue;
+      const values = chart.items.map((i: any) => Number(i?.value));
+      const yearChart = values.length > 0 && values.every((v: number) => Number.isInteger(v) && v >= 1900 && v <= 2100)
+        && chart.items.every((i: any) => /(연도|년|일정|개봉|방송|출시)/.test(String(i?.label || "")));
+      if (chart.items.length < 3 || yearChart || /^(년|연도|날짜)$/.test(String(chart.unit || ""))) {
+        violations.push({ code: "chart_useless", severity: "revise", message: "차트가 연도·날짜를 막대로 그리거나 항목이 2개뿐이라 비교 정보가 없습니다. 차트를 지우고 표·산문으로 전하거나, 같은 단위 수치 3개 이상이 비교될 때만 차트를 쓰세요." });
+        break;
+      }
+    }
+    /* 열이 5개 이상인데 수치 셀이 절반도 안 되는 표는 모바일에서
+       글자가 한 자씩 끊긴다. 출처·기준 시점·비고 열을 걷어내
+       핵심 열만 남기거나 산문으로 풀어야 한다. */
+    {
+      const tableLines = body.split("\n").filter((l) => l.trim().startsWith("|"));
+      const blocks: string[][] = [];
+      let current: string[] = [];
+      for (const line of body.split("\n")) {
+        if (line.trim().startsWith("|")) current.push(line);
+        else if (current.length) { blocks.push(current); current = []; }
+      }
+      if (current.length) blocks.push(current);
+      void tableLines;
+      for (const block of blocks) {
+        const rows = block.filter((l) => !/^\|?[\s:|-]+\|?$/.test(l.trim()))
+          .map((l) => l.split("|").map((c) => c.trim()).filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === "")));
+        if (rows.length < 2) continue;
+        const cols = Math.max(...rows.map((r) => r.length));
+        const cells = rows.slice(1).flat();
+        const numeric = cells.filter((c) => /\d/.test(c)).length;
+        if (cols >= 5 && cells.length && numeric / cells.length < 0.5) {
+          violations.push({ code: "table_bloated", severity: "revise", message: `표가 ${cols}열인데 수치 셀이 절반도 안 돼 모바일에서 글자가 끊깁니다. 출처·기준 시점·비고 열을 걷어내 핵심 열만 남기거나 산문으로 푸세요.` });
+          break;
+        }
       }
     }
     /* 차트 수치가 본문 표·산문 수치와 맞는지 본다. 단위가 백만이면

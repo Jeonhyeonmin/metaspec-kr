@@ -306,8 +306,8 @@ def validate_article(
             v.append(Violation("empty_section", f"소제목 '{heading}' 아래 산문이 {section_prose}자뿐입니다. 이미지·표만으로 섹션을 채우지 말고 실제 문장으로 쓰세요."))
     if category == "게임 리뷰" and "구매 가이드 및 종합 평가" not in body:
         v.append(Violation("review_section", "리뷰에 [구매 가이드 및 종합 평가] 통합 섹션이 없습니다. 추천 플레이어 유형과 종합 평가를 따로 나누지 않습니다."))
-    if not has_data_table(body):
-        v.append(Violation("data_table", "수치가 든 비교표·지표표가 없습니다. 원자료에 없는 수치는 지어내지 말고, 있는 수치로 표를 만들거나 자료 부족을 명시해야 합니다."))
+    # 표는 강제하지 않는다(TS 게이트와 동일). 비교할 수치가 없는
+    # 기사에 표를 요구하면 출처·기준 시점 열까지 붙은 빈 표가 생긴다.
 
     # --- 금지 표현·제목 틀·자리표시자 ---
     for phrase in FORBIDDEN_PHRASES:
@@ -486,7 +486,38 @@ def validate_article(
                 v.append(Violation("table_source_vague", "표 출처가 모호합니다. 매체명이나 발표 주체와 기준 시점을 적으세요."))
                 break
 
+    # 연도·날짜 막대 차트와 항목 2개짜리 차트는 비교 정보가 없다
+    # (TS 게이트 chart_useless와 동일, 젤다 영화 기사).
     import json as _json
+    for cm in re.finditer(r"```chart\s*\n(.*?)```", body, re.DOTALL):
+        try: _chart=_json.loads(cm.group(1).strip())
+        except Exception: continue
+        _items=_chart.get("items", []) if isinstance(_chart, dict) else []
+        _values=[i.get("value") for i in _items if isinstance(i, dict)]
+        _year_chart = bool(_values) and all(isinstance(x,(int,float)) and float(x).is_integer() and 1900 <= x <= 2100 for x in _values) and all(re.search(r"(연도|년|일정|개봉|방송|출시)", str(i.get("label",""))) for i in _items if isinstance(i, dict))
+        if len(_items) < 3 or _year_chart or re.match(r"^(년|연도|날짜)$", str(_chart.get("unit","")) if isinstance(_chart, dict) else ""):
+            v.append(Violation("chart_useless", "차트가 연도·날짜를 막대로 그리거나 항목이 2개뿐이라 비교 정보가 없습니다. 차트를 지우고 표·산문으로 전하거나, 같은 단위 수치 3개 이상이 비교될 때만 차트를 쓰세요."))
+            break
+    # 열이 5개 이상인데 수치 셀이 절반도 안 되는 표는 모바일에서
+    # 글자가 끊긴다(TS 게이트 table_bloated와 동일).
+    _blocks, _cur = [], []
+    for _line in body.splitlines():
+        if _line.strip().startswith("|"):
+            _cur.append(_line)
+        elif _cur:
+            _blocks.append(_cur); _cur = []
+    if _cur:
+        _blocks.append(_cur)
+    for _block in _blocks:
+        _rows = [[c.strip() for c in l.split("|")[1:-1]] for l in _block if not re.match(r"^\|?[\s:|-]+\|?$", l.strip())]
+        if len(_rows) < 2:
+            continue
+        _cols = max(len(r) for r in _rows)
+        _cells = [c for r in _rows[1:] for c in r]
+        _numeric = sum(1 for c in _cells if re.search(r"\d", c))
+        if _cols >= 5 and _cells and _numeric / len(_cells) < 0.5:
+            v.append(Violation("table_bloated", f"표가 {_cols}열인데 수치 셀이 절반도 안 돼 모바일에서 글자가 끊깁니다. 출처·기준 시점·비고 열을 걷어내 핵심 열만 남기거나 산문으로 푸세요."))
+            break
     for cm in re.finditer(r"```chart\s*\n(.*?)```", body, re.DOTALL):
         try: chart=_json.loads(cm.group(1).strip())
         except Exception: continue

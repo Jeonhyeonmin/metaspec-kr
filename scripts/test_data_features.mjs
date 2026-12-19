@@ -39,7 +39,7 @@ assert.equal(dataFeatureBlockers(derived).length, 0, "채워진 메타데이터�
 
 /* 비어 있으면 게이트 차단 사유가 나온다. */
 const emptyBlockers = dataFeatureBlockers({});
-assert.ok(emptyBlockers.some((b) => b.code === "data_metrics"));
+assert.ok(!emptyBlockers.some((b) => b.code === "data_metrics"), "지표 개수는 강제하지 않는다");
 assert.ok(emptyBlockers.some((b) => b.code === "data_poll"));
 assert.ok(dataFeatureBlockers({ appId: 1, metrics: derived.metrics, poll: derived.poll })
   .some((b) => b.code === "data_steam"), "appId만 있고 실측 없으면 차단");
@@ -81,7 +81,7 @@ const article = {
 const sources = [{ url: "https://example.com/a", reliability_score: 0.9 }, { url: "https://example.org/b", reliability_score: 0.9 }];
 const claims = [{ verification_status: "supported" }, { verification_status: "supported" }, { verification_status: "supported" }];
 const withoutData = evaluateQualityGate(article, sources, claims, []);
-assert.ok(withoutData.blockers.some((b) => b.code === "data_metrics"), "데이터 없으면 게이트 차단");
+assert.ok(!withoutData.blockers.some((b) => b.code === "data_metrics"), "지표가 없어도 개수로는 막지 않는다");
 const withData = evaluateQualityGate({ ...article, metadata_json: JSON.stringify(merged) }, sources, claims, []);
 assert.ok(!withData.blockers.some((b) => ["data_metrics", "data_steam", "data_poll"].includes(b.code)), "데이터 채우면 차단 해소: " + JSON.stringify(withData.blockers));
 
@@ -97,12 +97,9 @@ assert.ok(saleDerived.metrics.some((m) => m.label === "최고 할인율" && m.va
 assert.ok(saleDerived.poll && saleDerived.reactions?.length === 3, "poll and reactions both derived");
 /* 일반 지표는 저장 입구에서 버려져 품질 차단이 아니라 지표 부족으로
    잡히고, 수리가 본문 판단 지표로 채워야 한다. */
-assert.ok(dataFeatureBlockers({ metrics: [{ label: "연도", value: "2026년" }, { label: "연도", value: "2027년" }, { label: "기간", value: "4일" }], poll: saleDerived.poll, reactions: saleDerived.reactions })
-  .some((b) => b.code === "data_metrics"), "generic metrics dropped at sanitize");
-assert.ok(dataFeatureBlockers(saleDerived, { body_markdown: "| 항목 | 긍정률 |\n| --- | --- |\n| 전체 | 91% |\n| 최근 | 88% |" })
-  .some((b) => b.code === "data_chart"), "chartable table without chart blocked");
-assert.ok(!dataFeatureBlockers(saleDerived, { body_markdown: "| 항목 | 수치 |\n| --- | --- |\n| 판매량 | 1억 대 |\n| 이용자 | 2,300만 명 |" })
-  .some((b) => b.code === "data_chart"), "mixed-unit table is not chart-blocked");
+assert.equal(sanitizeDataFeatures({ metrics: [{ label: "연도", value: "2026년" }, { label: "연도", value: "2027년" }, { label: "기간", value: "4일" }] }).metrics, undefined, "generic metrics dropped at sanitize");
+assert.ok(!dataFeatureBlockers(saleDerived, { body_markdown: "| 항목 | 긍정률 |\n| --- | --- |\n| 전체 | 91% |\n| 최근 | 88% |" })
+  .some((b) => b.code === "data_chart"), "차트가 없어도 막지 않는다");
 console.log("test_data_features sale regression ok");
 
 /* id=22 회귀: 연도·기간 나열 본문에서도 판단 지표가 나오고,
@@ -127,7 +124,7 @@ const storedGeneric = {
   ],
   poll: sonyDerived.poll, reactions: sonyDerived.reactions,
 };
-assert.ok(dataFeatureBlockers(storedGeneric).some((b) => b.code === "data_metrics"), "저장된 일반 지표는 버려져 지표 부족으로 잡힘");
+assert.ok(!sanitizeDataFeatures(storedGeneric).metrics.some((m) => /^(연도|기간)$/.test(m.label)), "저장된 일반 지표는 버려진다");
 const repairedMeta = mergeDataFeatures(storedGeneric, sonyDerived);
 assert.ok(!repairedMeta.metrics.some((m) => /^(연도|기간|확인된 수치)$/.test(m.label)), "병합 후 일반 지표 제거: " + JSON.stringify(repairedMeta.metrics));
 assert.ok(!dataFeatureBlockers(repairedMeta).some((b) => b.code === "data_metrics_quality"), "교체 후 품질 차단 해소: " + JSON.stringify(repairedMeta.metrics));
@@ -276,9 +273,9 @@ console.log("test_data_features sony metrics regression ok");
   console.log("test_data_features poll question regression ok");
 }
 
-/* 회귀(id=27): 개봉 월만 있는 영화 기사는 지표가 2개에서 멈춰
-   data_metrics 차단이 남았다. 연·월 개봉일, 표 행 수치, 교차
-   출처 곳 단위, 예고편 길이 분 단위까지 본문 수치로 채워야 한다. */
+/* 회귀(id=27 발행 후): 지표 개수를 채우려 교차 출처·출처·기준
+   시점이 지표로 올라갔다. 이제 개수는 강제하지 않고, 메타 수치는
+   지표로 만들지 않는다. 개봉일처럼 판단에 쓰는 값만 남는다. */
 {
   const zeldaBody = [
     "## 핵심 사실", "",
@@ -289,7 +286,8 @@ console.log("test_data_features sony metrics regression ok");
     "## 독자 판단", "", "예고편이 원작 팬의 기대를 충족할 것으로 보는가?",
   ].join("\n");
   const derived = deriveDataFeatures({ draft: { body_markdown: zeldaBody } });
-  assert.ok(derived.metrics.length >= 3, "zelda metrics filled: " + JSON.stringify(derived.metrics));
+  assert.ok(derived.metrics.some((m) => m.label === "개봉일"), "개봉일 지표 유지: " + JSON.stringify(derived.metrics));
+  assert.ok(!derived.metrics.some((m) => /교차 출처|출처|기준/.test(m.label)), "메타 지표 없음: " + JSON.stringify(derived.metrics));
   const codes = dataFeatureBlockers(derived, { body_markdown: zeldaBody }).map((b) => b.code);
   assert.ok(!codes.includes("data_metrics"), "no data_metrics: " + codes.join(","));
   assert.ok(!codes.includes("metric_not_in_body"), "metrics supported by body: " + codes.join(","));
@@ -297,9 +295,9 @@ console.log("test_data_features sony metrics regression ok");
   console.log("test_data_features id27 metrics regression ok");
 }
 
-/* 회귀(id=27 재발): 지표 수치가 표 비고 열에 있거나 곳·분·편
-   단위이면 추출이 놓쳐 지표 2개 차단이 남았다. 표의 모든 수치
-   셀과 곳·분·편 문맥까지 본문 수치로 채워야 한다. */
+/* 회귀(id=27 발행 후): 표 비고 열 수치까지 지표로 끌어올리던
+   채우기를 멈춘다. 교차 출처 행은 지표가 되지 않고, 지표가
+   적어도 차단 사유가 생기지 않는다. */
 {
   const body = [
     "## 핵심 사실", "",
@@ -312,13 +310,43 @@ console.log("test_data_features sony metrics regression ok");
     "## 독자 판단", "", "예고편이 기대를 충족할 것으로 보는가?",
   ].join("\n");
   const derived = deriveDataFeatures({ draft: { body_markdown: body } });
-  assert.ok(derived.metrics.length >= 3, "metrics from note column filled: " + JSON.stringify(derived.metrics));
+  assert.ok(!derived.metrics.some((m) => /교차 출처/.test(m.label)), "교차 출처 지표 없음: " + JSON.stringify(derived.metrics));
   assert.ok(derived.metrics.every((m) => !/비고$/.test(m.label)), "no 비고 label: " + JSON.stringify(derived.metrics));
   const codes = dataFeatureBlockers(derived, { body_markdown: body }).map((b) => b.code);
   assert.ok(!codes.includes("data_metrics"), "no data_metrics: " + codes.join(","));
   assert.ok(!codes.includes("metric_not_in_body"), "metrics supported: " + codes.join(","));
   const reconciled = reconcileDataFeatures(
     { metrics: [{ label: "개봉일", value: "2027년 4월" }, { label: "교차 출처", value: "4곳" }] }, body);
-  assert.ok(reconciled.metrics.length >= 3, "existing 2 metrics topped up: " + JSON.stringify(reconciled.metrics));
+  assert.ok(!reconciled.metrics.some((m) => /교차 출처/.test(m.label)), "교차 출처 지표 제거: " + JSON.stringify(reconciled.metrics));
   console.log("test_data_features id27 variant metrics regression ok");
+}
+
+/* 회귀(젤다 영화 발행본): 출처·기준 시점 지표, 연도 차트,
+   미확인 구독 문자열, 5열 표가 그대로 발행됐다. 전부 걸러야 한다. */
+{
+  const { ensureChartBlock, trimBloatedTables } = await import("../functions/api/admin/_draft-repair.js");
+  const meta = sanitizeDataFeatures({
+    subscription: "확인되지 않았다",
+    metrics: [
+      { label: "개봉일", value: "2027년 4월 30일" },
+      { label: "방송 일정 출처", value: "유로게이머 외 3개사" },
+      { label: "방송 일정 기준 시점", value: "2026년 12월 18일" },
+      { label: "인터뷰 공개일", value: "2026년 12월 17일" },
+    ],
+  });
+  assert.equal(meta.subscription, undefined, "미확인 구독 문자열 제거");
+  assert.deepEqual(meta.metrics.map((m) => m.label), ["개봉일"], "메타 지표 제거: " + JSON.stringify(meta.metrics));
+  const yearChart = "본문이다.\n\n```chart\n{\"type\":\"bar\",\"title\":\"일정 비교\",\"items\":[{\"label\":\"방송 연도 (2026년)\",\"value\":2026},{\"label\":\"영화 개봉 연도 (2027년)\",\"value\":2027}],\"source\":\"보도 기준\"}\n```\n";
+  assert.ok(!ensureChartBlock(yearChart).includes("```chart"), "연도 차트 제거");
+  const twoItem = ensureChartBlock("| 항목 | 긍정률 |\n| --- | --- |\n| 전체 | 91% |\n| 최근 | 88% |");
+  assert.ok(!twoItem.includes("```chart"), "항목 2개 표는 차트로 만들지 않는다");
+  const bloated = ["| 구분 | 내용 | 출처 | 기준 시점 | 비고 |", "| --- | --- | --- | --- | --- |",
+    "| 방송 일정 | 한국 시간 새벽 2시 | 유로게이머 외 3개사 | 2026년 12월 18일 | 전용 다이렉트 |",
+    "| 감독 | 웨스 볼 | 실리콘에라 | 같은 날 | 정식 제작 |"].join("\n");
+  const trimmed = trimBloatedTables(bloated);
+  assert.ok(trimmed.split("\n")[0].split("|").filter(Boolean).length === 3, "5열 표 3열로 축소: " + trimmed);
+  const priceTable = ["| 게임 | 정가 | 할인가 | 할인율 | 비고 |", "| --- | --- | --- | --- | --- |",
+    "| A | 40,000원 | 4,000원 | 90% | 1월 5일까지 |", "| B | 25,000원 | 7,490원 | 70% | 1월 5일까지 |"].join("\n");
+  assert.equal(trimBloatedTables(priceTable), priceTable, "수치 위주 가격 표는 유지");
+  console.log("test_data_features zelda data filtering regression ok");
 }

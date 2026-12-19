@@ -50,8 +50,8 @@ assert.ok(!dataFeatureBlockers(merged, { body_markdown: body }).some((b) => b.co
   "no data blockers after repair: " + JSON.stringify(dataFeatureBlockers(merged, { body_markdown: body })));
 
 /* 같은 단위 표는 차트가 자동 생성되고, 단위가 섞인 표는 차트 차단이 아니다. */
-const chartBody = ensureChartBlock("| 항목 | 긍정률 |\n| --- | --- |\n| 전체 | 91% |\n| 최근 | 88% |");
-assert.ok(chartBody.includes("```chart"), "chart block inserted for same-unit table");
+const chartBody = ensureChartBlock("| 항목 | 긍정률 |\n| --- | --- |\n| 전체 | 91% |\n| 최근 | 88% |\n| 지난달 | 85% |");
+assert.ok(chartBody.includes("```chart"), "chart block inserted for same-unit table with 3+ rows");
 assert.equal(numericChartRows(body).chartable, false, "mixed-unit table is not chartable");
 
 /* 승인 상태 발행: 결정적 수리 + 게이트 재평가 후 수동 수정 없이 발행. */

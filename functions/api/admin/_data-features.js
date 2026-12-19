@@ -20,6 +20,11 @@ const ENUM_FIELDS = {
    "[None 등록작]"처럼 독자에게 노출된다(id=26). 빈 값 표기는
    저장 입구에서 없는 값으로 버린다. */
 const NULLISH_RE = /^(none|null|undefined|nan|n\/a|\[object object\])$/i;
+/* "확인되지 않았다"·"미공개" 같은 미확인 표기도 빈 값이다. 구독
+   필드에 그대로 저장되면 "[확인되지 않았다 등록작]"처럼 독자에게
+   노출된다(젤다 영화 기사). 사실 필드는 없는 값으로 버린다. */
+const UNKNOWN_VALUE_RE = /^(확인되지 않았다|확인되지 않음|미확인|미공개|미정|알 수 없다|해당 없음|없음|없다|정보 없음|-)$/;
+const UNKNOWN_VALUE_FIELDS = new Set(["subscription", "releaseDate", "koreanSupport", "drm", "steamDeck", "steamDeckStatus", "gamepad", "engine", "developer", "publisher"]);
 const cleanStr = (v, max = 200) => {
   const s = String(v ?? "").trim();
   return s && !NULLISH_RE.test(s) ? s.slice(0, max) : null;
@@ -170,7 +175,10 @@ function cleanObject(raw, fields) {
 export function sanitizeDataFeatures(raw) {
   const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   const out = {};
-  for (const key of STR_FIELDS) { const s = cleanStr(src[key]); if (s) out[key] = s; }
+  for (const key of STR_FIELDS) {
+    const s = cleanStr(src[key]);
+    if (s && !(UNKNOWN_VALUE_FIELDS.has(key) && UNKNOWN_VALUE_RE.test(s))) out[key] = s;
+  }
   for (const [key, range] of Object.entries(NUM_FIELDS)) { const n = cleanNum(src[key], range); if (n !== null) out[key] = key.includes("ppId") ? Math.round(n) : n; }
   for (const [key, allowed] of Object.entries(ENUM_FIELDS)) { if (allowed.includes(src[key])) out[key] = src[key]; }
   const metrics = cleanMetrics(src.metrics); if (metrics) out.metrics = metrics;
@@ -267,6 +275,14 @@ export function isGenericMetric(metric) {
      지표로 올리면 AI가 그 날짜를 섹션마다 반복해 본문을 채운다
      (id=26). 출시일·개봉일처럼 독자 일정과 닿은 날짜만 남긴다. */
   if (/^(발표일|공개일|보도일)$/.test(label)) return true;
+  /* 출처·기준 시점·교차 출처 수는 기사 작성 메타데이터이지 독자
+     판단 지표가 아니다. 지표 개수를 채우려고 표의 출처·기준
+     열을 지표로 올린 사례가 있다(젤다 영화 기사: "방송 일정
+     출처 유로게이머 외 3개사", "방송 일정 기준 시점"). 인터뷰·
+     발표·공개 날짜 라벨도 사건 시점이라 같은 이유로 버린다. */
+  if (/(출처|기준\s*시점|보도\s*기준)$/.test(label)) return true;
+  if (/^(교차 출처|출처 수|보도 매체 수)$/.test(label)) return true;
+  if (/(인터뷰|발표|공개|보도)(일|\s*날짜)$/.test(label)) return true;
   /* "2026" 맨 연도도 "2026년"과 같은 일반 수치다. 예전에는 년이
      붙은 형태만 걸러 맨 연도가 출시일 지표로 살아남았다(id=26). */
   if (/^\d{4}년?$/.test(value)) return true;
@@ -382,6 +398,9 @@ export function extractContextMetrics(text, limit = 4) {
            행의 모든 셀에서 수치를 찾고, 라벨은 행 항목에 열
            제목을 붙여 어느 수치인지 알 수 있게 한다(id=27 재발). */
         for (let col = 1; col < cells.length; col++) {
+          /* 출처·기준 시점 열은 지표가 아니다. 이 열까지 지표로
+             올리면 "방송 일정 출처" 같은 메타 지표가 생긴다. */
+          if (/^(출처|기준\s*시점|보도\s*기준|매체)$/.test((headers[col] || "").trim())) continue;
           const cell = cells[col].replace(/\*+/g, "").trim();
           if (!/\d/.test(cell)) continue;
           if (/^(확인되지 않았다|미공개|미정|알 수 없다|해당 없음|없다|-)$/.test(cell)) continue;
@@ -439,19 +458,14 @@ export function extractContextMetrics(text, limit = 4) {
     /* 가격 수준 같은 대상 없는 라벨은 만들지 않는다. 현지화 예시
        문구의 원화 문턱이 지표로 새어 들어가는 경로였다. */
     else if (unit === "건" && /리뷰/.test(context)) { label = "리뷰 수"; score = 3; }
-    else if ((unit === "곳" || unit === "개") && /교차 출처|출처|매체|보도|전했/.test(context)) { label = "교차 출처"; score = 2; }
     else if (unit === "곳" && /상영|극장|영화관/.test(context)) { label = "상영관 수"; score = 2; }
     else if (unit === "편" && /영화|작품|시리즈|후속작|속편/.test(context)) { label = "영화 편수"; score = 2; }
-    else if (unit === "회" && /다이렉트|발표|공개|행사|시사회/.test(context)) { label = "공개 행사 횟수"; score = 1; }
     else if ((unit === "개월" || unit === "주") && /촬영|제작|개발/.test(context)) { label = /촬영/.test(context) ? "촬영 기간" : "제작 기간"; score = 2; }
-    else if (unit === "개" && /예고편|영상/.test(context)) { label = "공개 영상 수"; score = 1; }
-    else if (unit === "개" && /작품|영화|게임|시리즈/.test(context)) { label = "작품 수"; score = 1; }
     else if (unit === "위" && /순위|랭킹|차트|매출/.test(context)) { label = "차트 순위"; score = 2; }
     else if (unit === "점" && /평점|점수|메타스코어/.test(context)) { label = "리뷰 평점"; score = 2; }
     else if (unit === "시간" && /플레이|평균|소요/.test(context)) { label = "플레이 시간"; score = 2; }
     else if (unit === "분" && /예고편/.test(context)) { label = "예고편 길이"; score = 2; }
     else if (unit === "분" && /상영|러닝타임/.test(context)) { label = "상영 시간"; score = 2; }
-    else if (unit === "분" && /영상|다이렉트|공개|발표/.test(context)) { label = "공개 영상 길이"; score = 1; }
     else if (/^(GB|TB)$/i.test(unit) && /용량|설치|저장/.test(context)) { label = "설치 용량"; score = 2; }
     else if (/^fps$/i.test(unit)) { label = "평균 프레임"; score = 2; }
     /* 문맥이 확인되지 않은 맨 수치는 지표로 만들지 않는다. */
@@ -619,9 +633,11 @@ export function reconcileDataFeatures(metadata, body) {
 export function dataFeatureBlockers(metadata, article = null) {
   const meta = sanitizeDataFeatures(metadata);
   const blockers = [];
-  if (!meta.metrics || meta.metrics.length < 3) {
-    blockers.push({ code: "data_metrics", severity: "revise", message: "판단 지표가 " + (meta.metrics?.length || 0) + "개뿐입니다. 본문에서 확인된 수치로 3~4개를 채우되, 발표일과 맨 연도는 지표로 쓰지 마세요." });
-  }
+  /* 지표 개수는 강제하지 않는다. 3~4개를 채우라고 막으면 출처·
+     기준 시점·연도 같은 메타 수치가 지표로 올라간다(젤다 영화
+     기사). 판단에 쓰는 수치가 1~2개뿐이면 그만큼만 보여주고,
+     없으면 지표 바 자체를 비운다. 대신 올라간 지표의 품질은
+     아래에서 계속 검사한다. */
   if ((meta.appId || meta.steamAppId) && meta.steamPositiveRate === undefined && meta.priceKrw === undefined) {
     blockers.push({ code: "data_steam", severity: "revise", message: "스팀 앱이 확인됐는데 긍정률·가격 데이터가 비어 있습니다." });
   }
@@ -670,12 +686,9 @@ export function dataFeatureBlockers(metadata, article = null) {
       }
     }
   }
-  /* 차트 차단은 수리가 실제로 차트로 만들 수 있는 표에만 건다.
-     단위가 섞인 표까지 막으면 수리로 풀 수 없는 차단이 된다. */
-  const chartable = numericChartRows(body)?.chartable || (priceTableRows(body)?.rows.length || 0) >= 2;
-  if (body && chartable && !/```chart/.test(body)) {
-    blockers.push({ code: "data_chart", severity: "revise", message: "수치 표가 있는데 차트 데이터 기능이 없습니다. 표 수치로 차트 블록을 넣으세요." });
-  }
+  /* 차트도 강제하지 않는다. 표가 있으면 표로 충분하고, 차트는
+     같은 단위 수치가 3개 이상 비교될 때만 수리가 만든다.
+     강제하면 연도 2026 대 2027 같은 무의미한 차트가 생긴다. */
   return blockers;
 }
 

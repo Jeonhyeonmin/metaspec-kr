@@ -71,8 +71,7 @@ assert.ok(!repaired.title.endsWith("핵심 발표와 데이터 비교"), "title 
 assert.ok(!repaired.summary.includes("나카다"), "summary fragment dropped: " + repaired.summary);
 const dataSection = repaired.body_markdown.split("## 데이터로 본 차이")[1].split("## 독자 판단")[0];
 assert.ok(/^\|/m.test(dataSection), "table relocated to data section");
-assert.ok(dataSection.includes("```chart"), "chart relocated into data section");
-assert.ok(repaired.body_markdown.indexOf("```chart") < repaired.body_markdown.indexOf("## 출처"), "chart before sources");
+assert.ok(!repaired.body_markdown.includes("```chart"), "2-item chart removed by repair, not relocated");
 const questionLines = repaired.body_markdown.split("\n").filter((l) => l.trim().endsWith("?") && l.trim().length >= 10);
 assert.equal(questionLines.length, 1, "duplicate question removed: " + questionLines.join(" / "));
 const blocks = repaired.body_markdown.split(/\n\s*\n/);
@@ -94,17 +93,19 @@ const fixedDesc = frontmatter.match(/description: "(.*)"/)[1];
 const fixedResult = validatePost({ category: "게임 소식", title: fixedTitle, description: fixedDesc, body: fixedBody, tags: ["소니", "PS5", "PS6"] });
 assert.deepEqual(fixedResult.violations, [], "fixed sony article passes: " + JSON.stringify(fixedResult.violations));
 
-/* 남은 문제: 차트 한정어 누락·캡션-alt 불일치 차단, 수리 보장 */
+/* 남은 문제: 차트 한정어 누락·캡션-alt 불일치 차단, 수리 보장.
+   소니 기사의 2항목 차트는 걷어냈으므로 한정어 검사는 합성
+   3항목 차트로 확인한다. */
 const remainderBody = fixedBody
-  .replace('"display":"100 돌파",', "").replace('"display":"125 이상"', '"value":125')
-  .replace("*방향 패드와 터치패드 옆 파란 조명이 보이는 듀얼센스 왼쪽 클로즈업.", "*방향 패드와 아날로그 스틱이 보이는 듀얼센스 클로즈업.");
+  .replace("*방향 패드와 터치패드 옆 파란 조명이 보이는 듀얼센스 왼쪽 클로즈업.", "*방향 패드와 아날로그 스틱이 보이는 듀얼센스 클로즈업.")
+  + "\n\n```chart\n" + JSON.stringify({ type: "bar", title: "판매량 비교 (단위: 백만)", items: [{ label: "PS5 누적 판매량", value: 100 }, { label: "PS Plus 활성 이용자", value: 125 }, { label: "PS4 누적 판매량", value: 117 }] }) + "\n```\n";
 const remainderCodes = new Set(validatePost({ category: "게임 소식", title: fixedTitle, description: fixedDesc, body: remainderBody, tags: ["소니", "PS5", "PS6"] }).violations.map((v) => v.code));
 assert.ok(remainderCodes.has("chart_qualifier"), "chart qualifier blocked: " + [...remainderCodes].join(","));
 assert.ok(remainderCodes.has("caption_alt_mismatch"), "caption alt mismatch blocked: " + [...remainderCodes].join(","));
 assert.ok(ensureChartBlock(remainderBody).includes('"display":"100 돌파"'), "repair adds chart qualifier");
 assert.ok(fixed.includes("correctionLog:"), "correction log recorded");
 assert.ok(fixed.includes("updatedDate:"), "updated date recorded");
-assert.ok(fixed.includes('"display":"125 이상"'), "chart display qualifier in article");
+assert.ok(!fixed.includes("```chart"), "2-item chart removed from sony article");
 
 /* 2026-12-19 에픽게임즈 COO 기사 재현: 본문에 없는 가격 지표,
    대상 없는 증가율 라벨, 스팀 0% 빈 값, 스포일러 배너 이미지,
@@ -143,7 +144,7 @@ const epicDataCodes = new Set(dataFeatureBlockers({
    막히고, 결정적 수리가 본문도 같은 변환을 거쳐 둘을 맞춘다. */
 assert.ok(!epicDataCodes.has("poll_option_mismatch"), "open poll converted at sanitize: " + [...epicDataCodes].join(","));
 assert.ok(epicDataCodes.has("poll_question_mismatch"), "unrepaired body question mismatches converted poll: " + [...epicDataCodes].join(","));
-assert.ok(epicDataCodes.has("data_metrics"), "generic metrics dropped at sanitize: " + [...epicDataCodes].join(","));
+assert.ok(!epicDataCodes.has("data_metrics"), "지표 개수는 강제하지 않는다: " + [...epicDataCodes].join(","));
 /* 스팀 빈 값은 저장 입구에서 버려진다 */
 const zeroSteam = sanitizeDataFeatures({ steamPositiveRate: 0, steamReviewRadar: { overallPositive: 0, recentPositive: 0, totalReviews: 0 }, releaseDate: "2025년 예정" });
 assert.equal(zeroSteam.steamPositiveRate, undefined, "zero steam rate dropped");
