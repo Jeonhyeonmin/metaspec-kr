@@ -68,7 +68,7 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
     add({ date: e.at.slice(0, 10), title: e.name, type: e.type, detail: e.desc, link: e.link, official: e.official, until: e.until, image: e.image, imageBg: e.imageBg, imageFit: e.imageFit, gameSlug: e.gameSlug, platforms: e.platforms, priority: 80 });
   }
   for (const e of calendarData as any[]) {
-    add({ date: e.date, title: e.game, type: e.type, detail: e.platform, link: e.link, official: e.official, until: e.until, gameSlug: e.gameSlug, platforms: e.platforms, priority: 80 });
+    add({ date: e.date, title: e.game, type: e.type, detail: e.platform, link: e.link, official: e.official, until: e.until, image: e.image, gameSlug: e.gameSlug, platforms: e.platforms, priority: 80 });
   }
   for (const e of scheduleData as any[]) {
     add({ date: e.date, title: e.title, type: e.type, detail: e.detail, link: e.link, official: e.official, until: e.until, image: e.image, imageBg: e.imageBg, imageFit: e.imageFit, source: e.source, gameSlug: e.gameSlug, platforms: e.platforms, priority: e.priority });
@@ -93,7 +93,7 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
   const years = new Set([...map.values()].map((item) => Number(item.date.slice(0, 4))));
   for (const year of years) {
     for (const [md, title, detail] of MEMORIAL_DAYS) {
-      add({ date: `${year}-${md}`, title, type: '기념일', detail, platforms: [], priority: 85 });
+      add({ date: `${year}-${md}`, title, type: '기념일', detail, platforms: [], priority: 85, image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Flag_of_South_Korea.svg/640px-Flag_of_South_Korea.svg.png', imageFit: 'contain' });
     }
   }
   const all = [...map.values()].sort((a, b) => a.date.localeCompare(b.date) || (b.priority ?? 0) - (a.priority ?? 0) || a.title.localeCompare(b.title, 'ko'));
@@ -116,7 +116,10 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
   for (const item of all) {
     // 썸네일 보장: 일정 이미지 → 연결 기사 대표 이미지 → 게임 DB 헤더 이미지 순으로 채운다.
     const seed = (item.gameSlug ? seedBySlug.get(item.gameSlug) : null)
-      ?? seedByName.get(normalizeSearch(item.title.replace(/\s*(할인 종료|에픽 무료 배포.*|정식 출시)$/, '')));
+      ?? seedByName.get(normalizeSearch(item.title.replace(/\s*(할인 종료|에픽 무료 배포.*|정식 출시)$/, '')))
+      ?? [...seedByName.entries()]
+        .filter(([key, g]) => key.length >= 3 && g.headerImage && normalizeSearch(item.title).startsWith(key))
+        .sort((a, b) => b[0].length - a[0].length)[0]?.[1];
     if (!item.image && item.link) {
       const post = postById.get(item.link.replace(/^\/posts\//, '').replace(/\/$/, ''));
       if (post) item.image = postThumbnail(post as any) ?? undefined;

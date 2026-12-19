@@ -385,6 +385,79 @@ def norm_key(text: str) -> str:
     return re.sub(r"[^a-z0-9가-힣]", "", (text or "").lower())
 
 
+_IMAGE_CACHE: dict[str, str] = {}
+
+
+def _title_score(query: str, candidate: str) -> float:
+    """검색 후보가 같은 게임인지 이름 겹침으로만 보수적으로 판정한다."""
+    import difflib
+
+    q, c = norm_key(query), norm_key(candidate)
+    if not q or not c:
+        return 0.0
+    if q == c:
+        return 1.0
+    if q in c or c in q:
+        return 0.85
+    return difflib.SequenceMatcher(None, q, c).ratio()
+
+
+def find_image(title: str, game_name: str = "") -> str:
+    """썸네일은 필수다. 이미지 없는 일정은 실제 이미지를 찾아 연결한다.
+
+    순서: Steam 상점 검색 헤더 이미지 → 위키피디아 대표 이미지(영문·한국어).
+    이름이 충분히 맞는 후보만 쓰고, 못 찾으면 빈 값을 돌려준다.
+    """
+    reverse = {v: k for k, v in KOREAN_TITLES.items()}
+    base = re.sub(r"\s*(업데이트|정식 출시|출시|쇼케이스|페스티벌|이벤트|할인 종료)$", "",
+                  (game_name or title or "")).strip()
+    queries = []
+    for q in (game_name, reverse.get(title, ""), base, title):
+        if q and q not in queries:
+            queries.append(q)
+    cache_key = norm_key(queries[0]) if queries else ""
+    if cache_key in _IMAGE_CACHE:
+        return _IMAGE_CACHE[cache_key]
+    found = ""
+    for query in queries:
+        if found:
+            break
+        try:
+            params = urllib.parse.urlencode({"term": query, "l": "korean", "cc": "KR"})
+            payload = get_json(f"https://store.steampowered.com/api/storesearch/?{params}", timeout=15)
+            best = max(payload.get("items") or [],
+                       key=lambda i: _title_score(query, i.get("name") or ""), default=None)
+            if best and _title_score(query, best.get("name") or "") >= 0.55:
+                found = (f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/"
+                         f"{best['id']}/header.jpg")
+        except Exception:
+            pass
+        time.sleep(0.1)
+    for query in queries:
+        if found:
+            break
+        for lang in ("en", "ko"):
+            try:
+                params = urllib.parse.urlencode({
+                    "action": "query", "generator": "search", "gsrsearch": query,
+                    "gsrnamespace": 0, "gsrlimit": 3, "prop": "pageimages",
+                    "piprop": "thumbnail", "pithumbsize": 640,
+                    "format": "json", "formatversion": 2})
+                payload = get_json(f"https://{lang}.wikipedia.org/w/api.php?{params}", timeout=15)
+                pages = (payload.get("query") or {}).get("pages") or []
+                best = max(pages, key=lambda p: _title_score(query, p.get("title") or ""),
+                           default=None)
+                if best and _title_score(query, best.get("title") or "") >= 0.55:
+                    found = ((best.get("thumbnail") or {}).get("source") or "")
+                    if found:
+                        break
+            except Exception:
+                pass
+            time.sleep(0.1)
+    _IMAGE_CACHE[cache_key] = found
+    return found
+
+
 def platform_families(text: str) -> list[str]:
     """플랫폼 코드·표기를 PC/PS/Xbox/Nintendo/Mobile 다섯 갈래로 묶는다."""
     raw = f" {text or ''} "
@@ -606,6 +679,8 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
         if seed:
             item["gameSlug"] = seed["slug"]
             image = image or seed.get("headerImage") or ""
+        if not image:
+            image = find_image(title, game_name)
         if image:
             item["image"] = image
         if key in links:

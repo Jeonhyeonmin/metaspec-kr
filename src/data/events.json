@@ -68,7 +68,8 @@
     "type": "행사",
     "desc": "한국시간 오전 9시 30분, 로스앤젤레스 피콕 시어터",
     "official": "https://thegameawards.com",
-    "platforms": []
+    "platforms": [],
+    "image": "https://assets.thegameawards.com/2026/08/56601a04-2026_tga_keyart_16x9-copy-scaled-1.webp"
   },
   {
     "at": "2026-12-11T20:00:00+09:00",
@@ -78,7 +79,8 @@
     "official": "https://mabinogimobile.nexon.com",
     "platforms": [
       "Mobile"
-    ]
+    ],
+    "image": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f4/ce/2d/f4ce2dab-5ec5-3a18-d33f-5fdd198b08d7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
   },
   {
     "at": "2026-12-12T00:00:00+09:00",
@@ -87,7 +89,8 @@
     "desc": "고양 킨텍스 제2전시장",
     "platforms": [
       "PC"
-    ]
+    ],
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2530380/header.jpg"
   },
   {
     "at": "2026-12-17T00:00:00+09:00",
@@ -96,7 +99,8 @@
     "desc": "메카닉 리마스터, 최고 레벨 350 확장, 챌린저스 월드 시즌5",
     "platforms": [
       "PC"
-    ]
+    ],
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2530380/header.jpg"
   },
   {
     "at": "2026-12-17T00:00:00+09:00",
@@ -106,7 +110,8 @@
     "official": "https://mabinogimobile.nexon.com",
     "platforms": [
       "Mobile"
-    ]
+    ],
+    "image": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f4/ce/2d/f4ce2dab-5ec5-3a18-d33f-5fdd198b08d7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
   },
   {
     "at": "2026-12-18T00:00:00+09:00",
@@ -117,7 +122,8 @@
     "until": "2026-12-20",
     "platforms": [
       "PC"
-    ]
+    ],
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1216060/header.jpg"
   },
   {
     "at": "2026-12-18T00:00:00+09:00",
@@ -128,7 +134,8 @@
     "until": "2026-12-20",
     "platforms": [
       "PC"
-    ]
+    ],
+    "image": "https://biz.chosun.com/resizer/v2/NAYWPFVUO5BCNM3GUPNFLJXULI.jpg?auth=7297f0449350ab8f6242fd0bd90c2757cad0fa98ea6ba09c0985751171a912bf&width=616"
   },
   {
     "at": "2026-12-18T03:00:00+09:00",
@@ -172,7 +179,8 @@
     "official": "https://mabinogimobile.nexon.com",
     "platforms": [
       "Mobile"
-    ]
+    ],
+    "image": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f4/ce/2d/f4ce2dab-5ec5-3a18-d33f-5fdd198b08d7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
   },
   {
     "at": "2026-12-23T00:00:00+09:00",
@@ -203,7 +211,8 @@
     "desc": "어셈블 스킬과 직업 변경권, 전문기술 개편",
     "platforms": [
       "PC"
-    ]
+    ],
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2530380/header.jpg"
   },
   {
     "at": "2027-02-19T00:00:00+09:00",
@@ -246,7 +255,8 @@
       "PS",
       "Xbox",
       "Nintendo"
-    ]
+    ],
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/header.jpg"
   },
   {
     "at": "2027-04-22T00:00:00+09:00",

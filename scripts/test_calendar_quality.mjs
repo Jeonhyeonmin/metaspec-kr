@@ -28,7 +28,17 @@ const dec = [...schedule, ...events.map((e) => ({ date: e.at.slice(0, 10) }))].f
 assert(dec.length >= 45, `12월 일정 부족: ${dec.length}건`);
 // 화면: 플랫폼 표식, 다가오는 일정 전부, 오늘 태그, 인디 요청 버튼
 assert(calendar.includes('platformChips'), '플랫폼 표식 없음');
-assert(!calendar.includes(').slice(0, 3)'), '다가오는 일정이 3개로 잘림');
+assert(calendar.includes('next.map((item) => card(item))'), '다가오는 일정이 목록 카드와 다른 디자인');
 assert(calendar.includes('인디게임 일정 추가 요청'), '인디 일정 요청 버튼 없음');
 assert(calendar.includes('진행 중') && calendar.includes('오늘'), '오늘/진행 중 태그 없음');
 console.log(`calendar quality ok: schedule ${schedule.length}, events ${events.length}, Dec ${dec.length}`);
+
+// 썸네일 필수: 수집 일정은 전부 실제 이미지, 수동 일정은 이미지 또는 게임 DB 연결
+assert(schedule.every((e) => e.image), `이미지 없는 수집 일정: ${schedule.filter((e) => !e.image).map((e) => e.title)}`);
+assert(events.every((e) => e.image || e.gameSlug), `이미지 없는 수동 일정: ${events.filter((e) => !e.image && !e.gameSlug).map((e) => e.name)}`);
+assert(crawler.includes('def find_image'), '크롤러 이미지 보강 없음');
+// 플랫폼은 텍스트 박스가 아니라 실제 로고 아이콘(단색), 행 오른쪽 끝
+for (const bad of ['>PC<', '>PS<', '>XBOX<', '>NS<']) assert(!calendar.includes(bad), `플랫폼 텍스트 박스 잔존: ${bad}`);
+assert(calendar.includes('ml-auto flex shrink-0 items-center gap-2 text-faint'), '플랫폼 아이콘 위치가 행 오른쪽이 아님');
+assert((calendar.match(/fill="currentColor"/g) ?? []).length >= 5, '플랫폼 로고 단색 아이콘 부족');
+console.log('calendar thumbnail/platform ok');

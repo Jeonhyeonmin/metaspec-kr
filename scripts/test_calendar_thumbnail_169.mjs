@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const calendar = readFileSync(new URL('../src/pages/calendar.astro', import.meta.url), 'utf8');
 const thumbs = calendar.match(/aspect-\[16\/9\][^"`]*/g) ?? [];
-assert.equal(thumbs.length, 3, `캘린더 썸네일 3곳 모두 16:9: ${thumbs.length}`);
+assert.equal(thumbs.length, 2, `캘린더 썸네일 2곳(목록·다가오는 일정 공용 카드 포함) 모두 16:9: ${thumbs.length}`);
 // 목록 카드는 items-start라 flex stretch가 비율을 깨지 않는다.
 assert.ok(calendar.includes('flex items-start gap-3'), '목록 카드 stretch 방지');
 // 썸네일은 프레임을 채운다. 로고형(imageFit contain)만 예외라 빈 공백이 생기지 않는다.

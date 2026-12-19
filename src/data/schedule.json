@@ -39,7 +39,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2831000/header.jpg"
   },
   {
     "date": "2026-11-05",
@@ -52,7 +53,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/%D0%A0%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D0%B5_%D1%81%D0%B5%D0%BC%D1%8F%D0%BD.jpg/960px-%D0%A0%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D0%B5_%D1%81%D0%B5%D0%BC%D1%8F%D0%BD.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
   },
   {
     "date": "2026-11-05",
@@ -143,7 +145,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 77
+    "priority": 77,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4082030/header.jpg"
   },
   {
     "date": "2026-11-12",
@@ -186,7 +189,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 73
+    "priority": 73,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546990/header.jpg"
   },
   {
     "date": "2026-11-20",
@@ -212,7 +216,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 61
+    "priority": 61,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39500/header.jpg"
   },
   {
     "date": "2026-11-25",
@@ -365,7 +370,9 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3681610/header.jpg",
+    "official": "https://store.steampowered.com/app/3681610/"
   },
   {
     "date": "2026-12-03",
@@ -379,7 +386,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4768180/header.jpg"
   },
   {
     "date": "2026-12-03",
@@ -392,7 +400,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2738170/header.jpg"
   },
   {
     "date": "2026-12-03",
@@ -490,7 +499,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/header.jpg"
   },
   {
     "date": "2026-12-08",
@@ -579,7 +589,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1001060/header.jpg"
   },
   {
     "date": "2026-12-10",
@@ -591,7 +602,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 61
+    "priority": 61,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2286780/header.jpg"
   },
   {
     "date": "2026-12-10",
@@ -603,7 +615,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 61
+    "priority": 61,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/720150/header.jpg"
   },
   {
     "date": "2026-12-10",
@@ -664,7 +677,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/header.jpg"
   },
   {
     "date": "2026-12-11",
@@ -903,7 +917,8 @@
     "platforms": [
       "PC"
     ],
-    "priority": 90
+    "priority": 90,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/header.jpg"
   },
   {
     "date": "2027-01-14",
@@ -917,7 +932,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 83
+    "priority": 83,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3751230/header.jpg"
   },
   {
     "date": "2027-01-14",
@@ -930,7 +946,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2348250/header.jpg"
   },
   {
     "date": "2027-01-15",
@@ -943,7 +960,8 @@
       "PS",
       "Mobile"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Ananta_logo.webp?utm_source=ko.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
   },
   {
     "date": "2027-01-15",
@@ -955,7 +973,8 @@
       "PC",
       "PS"
     ],
-    "priority": 73
+    "priority": 73,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637460/header.jpg"
   },
   {
     "date": "2027-01-15",
@@ -963,7 +982,8 @@
     "type": "출시",
     "detail": "STRANGER THAN HEAVEN 테마곡 공개와 플랫폼별 출시 정보",
     "link": "/posts/stranger-than-heaven-theme-song-and-demo-announced/",
-    "platforms": []
+    "platforms": [],
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/header.jpg"
   },
   {
     "date": "2027-01-18",
@@ -977,7 +997,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4669670/header.jpg"
   },
   {
     "date": "2027-01-19",
@@ -1006,7 +1027,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 69
+    "priority": 69,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1709050/header.jpg"
   },
   {
     "date": "2027-01-20",
@@ -1019,7 +1041,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1624540/header.jpg"
   },
   {
     "date": "2027-01-21",
@@ -1033,7 +1056,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1971470/header.jpg"
   },
   {
     "date": "2027-01-21",
@@ -1061,7 +1085,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 69
+    "priority": 69,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4970830/header.jpg"
   },
   {
     "date": "2027-01-27",
@@ -1074,7 +1099,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5571930/header.jpg"
   },
   {
     "date": "2027-01-28",
@@ -1102,7 +1128,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4402330/header.jpg"
   },
   {
     "date": "2027-01-28",
@@ -1116,7 +1143,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1846700/header.jpg"
   },
   {
     "date": "2027-01-28",
@@ -1130,7 +1158,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1853440/header.jpg"
   },
   {
     "date": "2027-01-28",
@@ -1143,7 +1172,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710600/header.jpg"
   },
   {
     "date": "2027-01-28",
@@ -1155,7 +1185,9 @@
       "PC",
       "Nintendo"
     ],
-    "priority": 73
+    "priority": 73,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4972460/header.jpg",
+    "official": "https://store.steampowered.com/app/4972460/"
   },
   {
     "date": "2027-02-02",
@@ -1168,7 +1200,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2659410/header.jpg"
   },
   {
     "date": "2027-02-04",
@@ -1198,7 +1231,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 83
+    "priority": 83,
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/c0/SaGa_text_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
   },
   {
     "date": "2027-02-04",
@@ -1211,7 +1245,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 75
+    "priority": 75,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3106200/header.jpg"
   },
   {
     "date": "2027-02-09",
@@ -1224,7 +1259,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2366590/header.jpg"
   },
   {
     "date": "2027-02-11",
@@ -1238,7 +1274,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1725710/header.jpg"
   },
   {
     "date": "2027-02-11",
@@ -1251,7 +1288,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 75
+    "priority": 75,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5097820/header.jpg"
   },
   {
     "date": "2027-02-12",
@@ -1263,7 +1301,8 @@
     "platforms": [
       "PC"
     ],
-    "priority": 90
+    "priority": 90,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3558670/header.jpg"
   },
   {
     "date": "2027-02-16",
@@ -1275,7 +1314,8 @@
       "PC",
       "Nintendo"
     ],
-    "priority": 67
+    "priority": 67,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449850/header.jpg"
   },
   {
     "date": "2027-02-17",
@@ -1303,7 +1343,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3602270/header.jpg"
   },
   {
     "date": "2027-02-22",
@@ -1318,7 +1359,8 @@
       "Nintendo",
       "Mobile"
     ],
-    "priority": 52
+    "priority": 52,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3334170/header.jpg"
   },
   {
     "date": "2027-02-23",
@@ -1332,7 +1374,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1795690/header.jpg"
   },
   {
     "date": "2027-02-23",
@@ -1345,7 +1388,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2769570/header.jpg"
   },
   {
     "date": "2027-02-25",
@@ -1359,7 +1403,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1446480/header.jpg"
   },
   {
     "date": "2027-03-04",
@@ -1371,7 +1416,8 @@
     "platforms": [
       "PC"
     ],
-    "priority": 90
+    "priority": 90,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/728530/header.jpg"
   },
   {
     "date": "2027-03-04",
@@ -1385,7 +1431,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3802140/header.jpg"
   },
   {
     "date": "2027-03-04",
@@ -1399,7 +1446,9 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3781790/header.jpg",
+    "official": "https://store.steampowered.com/app/3781790/"
   },
   {
     "date": "2027-03-04",
@@ -1413,7 +1462,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4507990/header.jpg"
   },
   {
     "date": "2027-03-08",
@@ -1425,7 +1475,8 @@
     "platforms": [
       "PC"
     ],
-    "priority": 90
+    "priority": 90,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3061930/header.jpg"
   },
   {
     "date": "2027-03-10",
@@ -1439,7 +1490,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3594530/header.jpg"
   },
   {
     "date": "2027-03-10",
@@ -1469,7 +1521,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141130/header.jpg"
   },
   {
     "date": "2027-03-11",
@@ -1482,7 +1535,8 @@
       "PS",
       "Xbox"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3703630/header.jpg"
   },
   {
     "date": "2027-03-18",
@@ -1511,7 +1565,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4905780/header.jpg"
   },
   {
     "date": "2027-03-19",
@@ -1525,7 +1580,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4460240/header.jpg"
   },
   {
     "date": "2027-04-02",
@@ -1539,7 +1595,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4245560/header.jpg"
   },
   {
     "date": "2027-04-07",
@@ -1551,7 +1608,8 @@
     "platforms": [
       "PC"
     ],
-    "priority": 90
+    "priority": 90,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3230960/header.jpg"
   },
   {
     "date": "2027-04-08",
@@ -1564,7 +1622,8 @@
     "platforms": [
       "PC"
     ],
-    "priority": 90
+    "priority": 90,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/header.jpg"
   },
   {
     "date": "2027-04-08",
@@ -1579,7 +1638,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 83
+    "priority": 83,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/header.jpg"
   },
   {
     "date": "2027-04-22",
@@ -1593,7 +1653,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 83
+    "priority": 83,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4113000/header.jpg"
   },
   {
     "date": "2027-04-23",
@@ -1607,7 +1668,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Mega_Man_Dual_Override_alt_cover.jpg/960px-Mega_Man_Dual_Override_alt_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
   },
   {
     "date": "2027-04-27",
@@ -1620,7 +1682,8 @@
     "platforms": [
       "PC"
     ],
-    "priority": 90
+    "priority": 90,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/header.jpg"
   },
   {
     "date": "2027-04-27",
@@ -1635,7 +1698,8 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89
+    "priority": 89,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/header.jpg"
   },
   {
     "date": "2027-04-29",
@@ -1647,7 +1711,8 @@
     "platforms": [
       "PC"
     ],
-    "priority": 90
+    "priority": 90,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4767480/header.jpg"
   },
   {
     "date": "2027-04-30",
@@ -1655,7 +1720,8 @@
     "type": "행사",
     "detail": "닌텐도, 2027년 4월 개봉 젤다의 전설 실사 영화 첫 예고편 공개 전용 다이렉트",
     "link": "/posts/zelda-movie-nintendo-direct-december-2026/",
-    "platforms": []
+    "platforms": [],
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Zelda_2017.svg/960px-Zelda_2017.svg.png?utm_source=ko.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
   },
   {
     "date": "2027-05-13",
@@ -1668,7 +1734,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4900380/header.jpg"
   },
   {
     "date": "2027-05-13",
@@ -1681,6 +1748,8 @@
       "PS",
       "Nintendo"
     ],
-    "priority": 81
+    "priority": 81,
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5135170/header.jpg",
+    "official": "https://store.steampowered.com/app/5135170/"
   }
 ]
