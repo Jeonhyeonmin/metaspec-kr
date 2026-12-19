@@ -32,7 +32,7 @@ const { gameSlug = '', writeHref } = Astro.props;
           <p class="mt-0.5 truncate text-[13px] tabular-nums text-faint">${p.game_name ? `${esc(p.game_name)} · ` : ''}${esc(p.author)} · 좋아요 ${p.like_count ?? 0} · 댓글 ${p.comment_count ?? 0}</p>
         </article>`).join('');
     } catch {
-      emptyText.textContent = '갤러리는 회원 기능과 함께 열립니다. 지금은 기사와 게임 허브를 먼저 둘러보세요.';
+      emptyText.textContent = '아직 갤러리 이미지가 없습니다. 회원 기능이 열리면 첫 이미지를 올릴 수 있습니다.';
     }
   });
 </script>

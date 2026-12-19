@@ -160,6 +160,11 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 /* ===== 포털 공통 (Phase 4) ===== */
 .ms-container{max-width:var(--container);padding-left:var(--gutter);padding-right:var(--gutter)}
 .btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:var(--accent-text);color:#fff;font-weight:700;font-size:15px;border-radius:4px}
+/* 포털 버튼 규칙이 Tailwind hidden 유틸리티보다 뒤에 있어 모바일 상단 글쓰기 버튼이
+   하단 고정 버튼과 함께 보이던 문제. hidden을 명시한 버튼은 실제로 숨기고,
+   md:inline-flex를 함께 쓴 버튼만 데스크톱에서 다시 보인다. */
+:is(.btn-primary,.btn-secondary,.btn-danger).hidden{display:none}
+@media (min-width:768px){:is(.btn-primary,.btn-secondary,.btn-danger).hidden.md\:inline-flex{display:inline-flex}}
 .btn-primary:hover{background:#9A3412}
 .btn-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;background:#fff;color:var(--text-primary);font-weight:700;font-size:15px;border:1px solid var(--border-strong);border-radius:4px}
 .btn-secondary:hover{border-color:var(--text-primary)}

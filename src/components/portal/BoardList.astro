@@ -45,7 +45,7 @@ const { gameSlug = '', category = '', showGame = false, writeHref } = Astro.prop
           <span class="b-meta">${root.dataset.showGame && p.game_name ? `${esc(p.game_name)} · ` : ''}${esc(p.author)} · ${esc(p.date_label ?? '')} · 댓글 ${p.comment_count ?? 0} · 추천 ${compact(p.like_count ?? 0)} · 조회 ${compact(p.view_count ?? 0)}</span>
         </div>`).join('');
     } catch {
-      emptyText.textContent = '커뮤니티 게시판은 회원 기능과 함께 열립니다. 지금은 기사와 게임 허브를 먼저 둘러보세요.';
+      emptyText.textContent = '아직 게시글이 없습니다. 회원 기능이 열리면 첫 글을 남길 수 있습니다.';
     }
   });
 </script>

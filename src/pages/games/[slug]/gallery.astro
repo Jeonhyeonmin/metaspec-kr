@@ -17,7 +17,7 @@ const { hub } = Astro.props;
     <div class="mt-5"><GameHubHeader hub={hub} thumb={postThumbnail(hub.posts[0])} active="gallery" compact /></div>
     <div class="mt-8 flex items-end justify-between gap-4">
       <h2 class="text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.name} 갤러리</h2>
-      <a class="btn-primary hidden shrink-0 md:inline-flex" href="/community/write/?game=${hub.slug}&type=gallery">갤러리 글쓰기</a>
+      <a class="btn-primary hidden shrink-0 md:inline-flex" href={`/community/write/?game=${hub.slug}&type=gallery`}>갤러리 글쓰기</a>
     </div>
     <nav class="filter-bar" aria-label="갤러리 정렬">
       <a class="filter-chip" href={`/games/${hub.slug}/gallery/`} aria-current="page">최신순</a>

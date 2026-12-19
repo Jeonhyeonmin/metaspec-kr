@@ -14,7 +14,7 @@ for (const page of [
 ]) assert.ok(existsSync(page), `${page}가 있어야 한다`);
 const board = read('src/components/portal/BoardList.astro');
 assert.match(board, /\/api\/portal\/posts/, '게시판은 Phase 5 API 연동 지점을 가져야 한다');
-assert.match(board, /회원 기능과 함께 열립니다/, 'API 미연결 상태를 정직하게 표시해야 한다');
+assert.match(board, /회원 기능이 열리면 첫 글을 남길 수 있습니다/, 'API 미연결 상태를 정직하게 표시해야 한다');
 const css = read('src/styles/global.css');
 assert.match(css, /\.board-row\{grid-template-columns:72px minmax\(320px,1fr\) 120px 88px 64px 56px/, '게시판 열 너비는 설계값이어야 한다');
 assert.match(read('src/styles/tokens.css'), /--container:1240px/);
