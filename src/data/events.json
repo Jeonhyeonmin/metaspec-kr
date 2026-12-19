@@ -1,17 +1,68 @@
 [
   {
+    "at": "2026-05-21T00:00:00+09:00",
+    "name": "플레이엑스포 2026 (PlayX4)",
+    "type": "행사",
+    "desc": "일산 킨텍스 제1전시장",
+    "official": "https://playx4.or.kr",
+    "until": "2026-05-24"
+  },
+  {
+    "at": "2026-08-14T00:00:00+09:00",
+    "name": "부산인디커넥트페스티벌 2026 (BIC)",
+    "type": "행사",
+    "desc": "부산 벡스코 제1전시장, 온라인 전시는 8월 7~28일",
+    "official": "https://www.bicfest.org",
+    "until": "2026-08-16"
+  },
+  {
+    "at": "2026-11-19T00:00:00+09:00",
+    "name": "지스타 2026 (G-STAR)",
+    "type": "행사",
+    "desc": "부산 벡스코, 국내 최대 게임 전시회",
+    "official": "https://www.gstar.or.kr",
+    "until": "2026-11-22"
+  },
+  {
+    "at": "2026-12-04T00:00:00+09:00",
+    "name": "AGF 2026 (애니메이션×게임 페스티벌)",
+    "type": "행사",
+    "desc": "일산 킨텍스 제1전시장 1~5홀",
+    "official": "https://agfkorea.com",
+    "until": "2026-12-06"
+  },
+  {
     "at": "2026-12-18T03:00:00+09:00",
     "desc": "전 세계 동시 개막, 18일간 진행",
     "link": "/posts/steam-sale-buying-criteria/",
     "name": "2026 스팀 겨울 할인 (Steam Winter Sale)",
-    "type": "할인"
+    "type": "할인",
+    "official": "https://store.steampowered.com/",
+    "until": "2027-01-05"
   },
   {
-    "at": "2027-01-05T03:00:00+09:00",
-    "desc": "18일간 진행 후 종료",
-    "link": "/posts/steam-sale-buying-criteria/",
-    "name": "2026 스팀 겨울 할인 종료",
-    "type": "할인"
+    "at": "2027-02-19T00:00:00+09:00",
+    "name": "gamescom LAN 2027",
+    "type": "행사",
+    "desc": "독일 쾰른",
+    "official": "https://www.gamescom.global",
+    "until": "2027-02-21"
+  },
+  {
+    "at": "2027-03-01T00:00:00+09:00",
+    "name": "GDC 2027 (게임 개발자 콘퍼런스)",
+    "type": "행사",
+    "desc": "미국 샌프란시스코 모스코니 센터",
+    "official": "https://gdconf.com/",
+    "until": "2027-03-04"
+  },
+  {
+    "at": "2027-03-18T00:00:00+09:00",
+    "name": "2027 스팀 봄 할인 (Steam Spring Sale)",
+    "type": "할인",
+    "desc": "스팀 전역 할인",
+    "official": "https://store.steampowered.com/",
+    "until": "2027-03-25"
   },
   {
     "at": "2027-04-08T00:00:00+09:00",
@@ -25,6 +76,78 @@
     "desc": "PAX East, 60분 이상 무편집 시연",
     "link": "/posts/larian-divinity-gameplay-pax-east-2027/",
     "name": "라리안 디비니티 첫 라이브 플레이 공개",
-    "type": "쇼케이스"
+    "type": "쇼케이스",
+    "official": "https://east.paxsite.com/"
+  },
+  {
+    "at": "2027-04-22T00:00:00+09:00",
+    "name": "PAX East 2027",
+    "type": "행사",
+    "desc": "미국 보스턴",
+    "official": "https://east.paxsite.com/",
+    "until": "2027-04-25"
+  },
+  {
+    "at": "2027-04-29T00:00:00+09:00",
+    "name": "EVO Japan 2027",
+    "type": "행사",
+    "desc": "일본 도쿄 빅사이트, 격투게임 대회",
+    "official": "https://www.evojapan.gg",
+    "until": "2027-05-01"
+  },
+  {
+    "at": "2027-06-14T00:00:00+09:00",
+    "name": "Steam Next Fest 2027 (6월)",
+    "type": "이벤트",
+    "desc": "출시 예정작 데모 축제",
+    "official": "https://store.steampowered.com/",
+    "until": "2027-06-21"
+  },
+  {
+    "at": "2027-06-24T00:00:00+09:00",
+    "name": "2027 스팀 여름 할인 (Steam Summer Sale)",
+    "type": "할인",
+    "desc": "스팀 전역 할인",
+    "official": "https://store.steampowered.com/",
+    "until": "2027-07-08"
+  },
+  {
+    "at": "2027-08-24T00:00:00+09:00",
+    "name": "gamescom Opening Night Live 2027",
+    "type": "쇼케이스",
+    "desc": "독일 쾰른, gamescom 개막 쇼케이스",
+    "official": "https://www.gamescom.global"
+  },
+  {
+    "at": "2027-08-25T00:00:00+09:00",
+    "name": "gamescom 2027",
+    "type": "행사",
+    "desc": "독일 쾰른, 25일 비즈니스·미디어 데이, 일반 공개 26~29일",
+    "official": "https://www.gamescom.global",
+    "until": "2027-08-29"
+  },
+  {
+    "at": "2027-09-03T00:00:00+09:00",
+    "name": "PAX West 2027",
+    "type": "행사",
+    "desc": "미국 시애틀",
+    "official": "https://west.paxsite.com/",
+    "until": "2027-09-06"
+  },
+  {
+    "at": "2027-09-16T00:00:00+09:00",
+    "name": "도쿄 게임쇼 2027 (Tokyo Game Show)",
+    "type": "행사",
+    "desc": "일본 지바 마쿠하리 멧세, 비즈니스 16~17일, 일반 공개 18~20일",
+    "official": "https://tgs.cesa.or.jp/",
+    "until": "2027-09-20"
+  },
+  {
+    "at": "2027-10-21T00:00:00+09:00",
+    "name": "gamescom asia × Thailand Game Show 2027",
+    "type": "행사",
+    "desc": "태국 방콕",
+    "official": "https://gamescom.asia",
+    "until": "2027-10-24"
   }
 ]
