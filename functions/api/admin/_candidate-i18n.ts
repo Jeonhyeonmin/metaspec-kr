@@ -72,11 +72,14 @@ export function mergedCrossSources(candidate: any, pool: any[]): any[] {
   return out;
 }
 
-/* 단일 출처 번역 후보는 낮게, 교차 출처가 붙을수록 높게. */
+/* 교차 출처가 많을수록 높게 매기던 옛 규칙은 이미 여러 웹진이
+   다룬 주제를 후행하게 만들었다. 총 출처 2곳까지는 사실 확인
+   가치로 인정하고, 3곳 이상은 포화된 주제로 감점한다. 공식·자체
+   실측 단일 출처 후보를 낮게 깎지 않는다. */
 export function effectivePriority(candidate: any, crossCount: number): number {
   const base = Number(candidate.priority || 50);
-  if (crossCount <= 1) return Math.min(base, 35);
-  return Math.min(95, Math.max(base, 55 + (crossCount - 1) * 12));
+  if (crossCount <= 2) return base;
+  return Math.max(30, base - (crossCount - 2) * 8);
 }
 
 const TRANSLATION_SCHEMA = {

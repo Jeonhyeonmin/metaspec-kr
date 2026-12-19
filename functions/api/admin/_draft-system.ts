@@ -169,7 +169,10 @@ function draftInput(candidate: any, state: any, stage = "research") {
     ...(["writing", "editing", "expand"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
     source_urls: material.sourceUrls,
     ...(material.steamData ? { steam_data: material.steamData } : {}),
-    _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량(게임 소식 산문 1,950~2,300자, 섹션마다 산문 필수, 표만 있는 섹션 금지)·소제목·수치 표는 비교할 수치가 있을 때만(없으면 산문 분석만)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다. 데이터 기능(data_features)도 문맥에 맞게 골고루 채운다: metrics는 판단에 쓰는 수치가 있을 때만 최대 4개, poll 또는 reactions는 모든 글, 패치 글이면 patchHistory/patchDelta, 가격·할인이면 priceHistory/subscriptionInfo, 사양·성능이면 pcPortScorecard/fpsCheatSheet, 리뷰면 sentimentSplit/completionFunnel, 발표 검증이면 claimAudits. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
+    _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량(게임 소식 산문 1,950~2,300자, 트렌드 2,000~3,000자, 게임 리뷰 3,000자 이상과 이미지 7장 이상, 섹션마다 산문 필수, 표만 있는 섹션 금지)·소제목·수치 표는 비교할 수치가 있을 때만(없으면 산문 분석만)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다. 데이터 기능(data_features)도 문맥에 맞게 골고루 채운다: metrics는 판단에 쓰는 수치가 있을 때만 최대 4개, poll 또는 reactions는 모든 글, 패치 글이면 patchHistory/patchDelta, 가격·할인이면 priceHistory/subscriptionInfo, 사양·성능이면 pcPortScorecard/fpsCheatSheet, 리뷰면 sentimentSplit/completionFunnel, 발표 검증이면 claimAudits. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
+    _category_instruction: candidate?.category
+      ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 기획·작성·편집 어느 단계에서도 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "다른 웹진이 이미 낸 주제를 번역해 따라 내지 말고, 공식 발표와 수치 검증으로 독립 분석한다.")
+      : undefined,
     ...(state.gateBlockers ? { _gate_blockers: state.gateBlockers } : {}),
   };
 }
@@ -215,6 +218,15 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (stage === "planning") {
     const planning = await runAgent(env, "planning", { candidateId: candidate.id, input: { ...input, research: state.research }, actor });
     state.planning = planning.output;
+    /* 수집 단계에서 로테이션으로 정한 카테고리는 기획 AI가 바꾸지
+       못한다. 예전에는 후보에 카테고리가 없어 전부 게임 소식으로
+       기울었고 리뷰 후보가 흐름에 올라오지 못했다. */
+    if (["게임 소식", "게임 리뷰", "트렌드", "유출 검증"].includes(candidate.category)) {
+      state.planning.category = candidate.category;
+      state.planning.article_type = candidate.category === "게임 리뷰" ? "review_buying_guide"
+        : candidate.category === "트렌드" ? "data_analysis"
+        : candidate.category === "유출 검증" ? "rumor_verification" : "breaking_news";
+    }
     /* Editorial Agent 판단: 재료와 확인된 사실이 모두 없으면 길게
        쓰지 말고 보류 사유를 남기고 멈춘다. 그 외에는 판단 근거와
        기사 유형·파이프라인 깊이를 상태에 남겨 작성·검수가 이어받는다. */
@@ -261,7 +273,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        게이트가 원자료에 없는 링크로 반려하지 않는다. 예전에는 3곳만
        등록해 네 번째 교차 출처 링크가 항상 차단됐다. */
     await registerArticleSources(db, candidate, articleId, state.material.sourceUrls);
-    state.draft = repairDraftBasics(writing.output, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
+    state.draft = repairDraftBasics({ ...writing.output, category: state.planning.category }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
     state.stage = "fact_check";
     return state;
   }

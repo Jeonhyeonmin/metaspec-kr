@@ -72,6 +72,17 @@ const websiteJsonLd = {
     target: { '@type': 'EntryPoint', urlTemplate: 'https://metaspecdaily.com/?q={search_term_string}' },
     'query-input': 'required name=search_term_string' },
 };
+const webpageJsonLd = {
+  '@context': 'https://schema.org', '@type': 'WebPage',
+  '@id': 'https://metaspecdaily.com/#webpage',
+  url: 'https://metaspecdaily.com/',
+  name: '메타스펙 (METASPEC) - 게임 데이터 분석, 리뷰 및 사양 웹진',
+  description: brandDescription,
+  inLanguage: 'ko-KR',
+  isPartOf: { '@id': 'https://metaspecdaily.com/#website' },
+  about: { '@id': 'https://metaspecdaily.com/#organization' },
+  publisher: { '@id': 'https://metaspecdaily.com/#organization' },
+};
 const kicker = 'text-[11px] font-extrabold tracking-[0.02em] text-[#FF5500]';
 const headline = 'font-extrabold leading-[1.2] tracking-[-0.03em] break-keep text-[#111827]';
 const matcherItems = posts.map((post) => ({ title: post.data.title, url: `/posts/${post.id}/`, category: post.data.category, gameTitle: post.data.gameTitle, tags: post.data.tags, matchTags: post.data.matchTags, priceKrw: post.data.priceKrw, metric: metricOf(post) }));
@@ -81,7 +92,7 @@ const tabs = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 �
 <BaseLayout
   title="메타스펙 (METASPEC) - 게임 데이터 분석, 리뷰 및 사양 웹진"
   description="PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양, 프레임 안정성을 데이터로 분석하는 게임 웹진 메타스펙입니다."
-  jsonLd={[organizationJsonLd, websiteJsonLd]}
+  jsonLd={[organizationJsonLd, websiteJsonLd, webpageJsonLd]}
   masthead
   preloadImage={cover ? thumb(cover) ?? undefined : undefined}
 >

@@ -192,6 +192,193 @@ export async function ensureDefaultSources(db: any) {
   return added;
 }
 
+/* ------------------------------------------------------------------ */
+/* 독립 주제 선정. 예전 점수식은 교차 출처가 많을수록 최대 36점을
+   줘서, 이미 여러 웹진이 다룬 주제가 항상 이겼다. "독립 분석"은
+   선정 뒤 붙는 문구일 뿐 주제 자체는 후행이었다. 이제 교차 출처는
+   사실 확인 가치(1~2곳)까지만 인정하고, 그 이상은 이미 포화된
+   주제로 감점한다. 공식 1차 출처와 메타스펙이 직접 모은 스팀
+   실측 데이터에서 만든 후보가 가산점을 받는다. */
+export const OFFICIAL_SOURCE_DOMAINS = new Set([
+  "blog.playstation.com", "news.xbox.com", "store.steampowered.com",
+  "nintendo.com", "playstation.com", "xbox.com", "steampowered.com",
+]);
+
+export function isOfficialSource(source: any): boolean {
+  const domain = String(source?.domain || "").replace(/^www\./, "").toLowerCase();
+  if (OFFICIAL_SOURCE_DOMAINS.has(domain)) return true;
+  const name = String(source?.name || "");
+  return /공식|실측 데이터|PlayStation Blog|Xbox Wire/.test(name);
+}
+
+export function crossSaturationScore(cross: number): number {
+  if (cross <= 0) return 0;
+  if (cross === 1) return 8;   /* 한 곳 교차 확인은 사실 검증 가치 */
+  if (cross === 2) return 10;  /* 두 곳까지만 */
+  return 10 - Math.min(24, (cross - 2) * 8); /* 포화: 이미 다들 낸 주제 */
+}
+
+export const CANDIDATE_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"] as const;
+
+export function classifyCandidateCategory(title: string, summary = ""): string {
+  const text = (title + " " + summary).toLowerCase();
+  if (/루머|유출|rumor|leak/.test(text)) return "유출 검증";
+  if (/리뷰|review|hands-on|played|impressions|verdict|score/.test(text) && !/review score|metacritic/.test(text)) return "게임 리뷰";
+  if (/sales|sold|concurrent|players|revenue|chart|discount|price|동접|매출|판매|할인|긍정률|트렌드|시장|점유율/.test(text)) return "트렌드";
+  return "게임 소식";
+}
+
+/* 카테고리 로테이션. 최근 후보·기사 카테고리 이력에서 목표 비율
+   (소식 40·리뷰 30·트렌드 30) 대비 가장 밀린 카테고리를 다음
+   수집의 목표로 정한다. 이력이 비어 있으면 리뷰부터 돈다.
+   리뷰가 2026-12-13 이후 멈춰 있던 것은 후보 흐름에 리뷰가
+   올라올 길이 없었기 때문이다. */
+export function desiredCategoryFromHistory(history: string[]): string {
+  const targets: Record<string, number> = { "게임 소식": 0.4, "게임 리뷰": 0.3, "트렌드": 0.3 };
+  const recent = history.filter((c) => c in targets).slice(0, 12);
+  const counts: Record<string, number> = { "게임 소식": 0, "게임 리뷰": 0, "트렌드": 0 };
+  for (const c of recent) counts[c] += 1;
+  let best = "게임 리뷰"; let bestDeficit = -Infinity;
+  for (const category of ["게임 리뷰", "트렌드", "게임 소식"]) {
+    const deficit = targets[category] * (recent.length + 1) - counts[category]
+      + (counts[category] === 0 ? (category === "게임 리뷰" ? 0.2 : category === "트렌드" ? 0.1 : 0) : 0);
+    if (deficit > bestDeficit) { bestDeficit = deficit; best = category; }
+  }
+  return best;
+}
+
+export function scoreCandidate(input: {
+  cross: number; reliability: number; dataAngle: number; summaryScore: number;
+  recency: number; official: boolean; ownData: boolean;
+  category: string; desiredCategory: string; followAlong: boolean;
+}): number {
+  return crossSaturationScore(input.cross)
+    + input.reliability * 25
+    + input.dataAngle * 15
+    + input.summaryScore * 10
+    + input.recency * 10
+    + (input.official ? 18 : 0)
+    + (input.ownData ? 16 : 0)
+    + (input.category === input.desiredCategory ? 22 : 0)
+    - (input.followAlong ? 12 : 0);
+}
+
+/* 다른 웹진의 목록형 기사를 그대로 따라 내는 형태는 감점한다. */
+export function isFollowAlongListicle(title: string): boolean {
+  return /\b(best|top \d+|deals? to grab|picks? for under|everything we know|what to expect)\b/i.test(title)
+    || /추천 모음|할인 게임 모음|총정리/.test(title);
+}
+
+const STEAM_DATA_SOURCE = {
+  name: "스팀 실측 데이터", domain: "store.steampowered.com",
+  canonical_url: "https://store.steampowered.com/api/featuredcategories/?cc=KR&l=koreana",
+  feed_url: null, reliability_score: 0.95, is_active: 1,
+};
+
+async function ensureSteamDataSource(db: any): Promise<any> {
+  const existing = await db.prepare("SELECT * FROM sources WHERE canonical_url = ? OR name = ?").bind(STEAM_DATA_SOURCE.canonical_url, STEAM_DATA_SOURCE.name).first().catch(() => null);
+  if (existing) return { ...STEAM_DATA_SOURCE, ...existing, name: STEAM_DATA_SOURCE.name, reliability_score: 0.95 };
+  try {
+    const inserted = await db.prepare("INSERT INTO sources (name, publisher, base_url, canonical_url, domain, feed_url, source_type, language, reliability_score, is_active) VALUES (?, ?, ?, ?, ?, NULL, 'api', 'ko', 0.95, 1)")
+      .bind(STEAM_DATA_SOURCE.name, "Valve (Steam)", "https://store.steampowered.com", STEAM_DATA_SOURCE.canonical_url, STEAM_DATA_SOURCE.domain).run();
+    return { ...STEAM_DATA_SOURCE, id: inserted.meta?.last_row_id || null };
+  } catch {
+    try {
+      const inserted = await db.prepare("INSERT INTO sources (name, publisher, base_url, canonical_url, source_type, language, reliability_score, is_active) VALUES (?, ?, ?, ?, 'api', 'ko', 0.95, 1)")
+        .bind(STEAM_DATA_SOURCE.name, "Valve (Steam)", "https://store.steampowered.com", STEAM_DATA_SOURCE.canonical_url).run();
+      return { ...STEAM_DATA_SOURCE, id: inserted.meta?.last_row_id || null };
+    } catch { return { ...STEAM_DATA_SOURCE, id: null }; }
+  }
+}
+
+const won = (cents: any) => {
+  const value = Number(cents);
+  return Number.isFinite(value) && value > 0 ? Math.round(value / 100).toLocaleString("ko-KR") + "원" : null;
+};
+
+/* 메타스펙이 직접 모은 스팀 실측(한국 스토어 가격·할인·유저 평가·
+   동접)에서 리뷰·트렌드 후보를 만든다. 다른 웹진이 낸 주제를
+   따라가는 대신, 수치 자체가 주제가 되는 후보다. 수치는 API
+   응답에 있는 것만 쓰고, 리뷰 집계가 없으면 후보를 만들지 않는다. */
+export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetch = fetch): Promise<any[]> {
+  const featuredRes = await fetchFn(STEAM_DATA_SOURCE.canonical_url, { headers: { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspecdaily.com)" }, signal: AbortSignal.timeout(8000) });
+  if (!featuredRes.ok) throw new Error("Steam featured HTTP " + featuredRes.status);
+  const featured: any = await featuredRes.json();
+  const byId = new Map<number, any>();
+  for (const key of ["top_sellers", "new_releases", "specials"]) {
+    for (const item of featured?.[key]?.items || []) {
+      if (item?.id && item?.name && !byId.has(item.id)) byId.set(item.id, { ...item, bucket: key });
+    }
+  }
+  const games = [...byId.values()].slice(0, 8);
+  const entries: any[] = [];
+  for (const game of games) {
+    let positivePercent: number | null = null;
+    let totalReviews: number | null = null;
+    let currentPlayers: number | null = null;
+    try {
+      const reviewRes = await fetchFn("https://store.steampowered.com/appreviews/" + game.id + "?json=1&language=all&purchase_type=all&num_per_page=0", { signal: AbortSignal.timeout(6000) });
+      if (reviewRes.ok) {
+        const reviewData: any = await reviewRes.json();
+        const summary = reviewData?.query_summary;
+        if (summary && Number(summary.total_reviews) > 0) {
+          totalReviews = Number(summary.total_reviews);
+          positivePercent = Math.round((Number(summary.total_positive) / totalReviews) * 100);
+        }
+      }
+    } catch { /* 리뷰 집계가 없으면 이 게임은 건너뛴다 */ }
+    if (positivePercent === null || !totalReviews || totalReviews < 500) continue;
+    try {
+      const playersRes = await fetchFn("https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=" + game.id, { signal: AbortSignal.timeout(5000) });
+      if (playersRes.ok) {
+        const playersData: any = await playersRes.json();
+        const count = Number(playersData?.response?.player_count);
+        if (Number.isFinite(count) && count > 0) currentPlayers = count;
+      }
+    } catch { /* 동접은 보조 지표라 없어도 된다 */ }
+    const price = won(game.final_price);
+    const discount = Number(game.discount_percent) > 0 ? Number(game.discount_percent) : 0;
+    const facts = [
+      "스팀 긍정률 " + positivePercent + "%",
+      "리뷰 " + totalReviews.toLocaleString("ko-KR") + "건",
+      price ? "한국 스토어 가격 " + price : null,
+      discount ? "할인율 " + discount + "%" : null,
+      currentPlayers ? "현재 동접 " + currentPlayers.toLocaleString("ko-KR") + "명" : null,
+    ].filter(Boolean).join(", ");
+    const url = "https://store.steampowered.com/app/" + game.id + "/";
+    const base = {
+      source, canonical: canonicalizeUrl(url), ownData: true, official: true,
+      steamAppId: game.id,
+    };
+    entries.push({
+      ...base,
+      category: "게임 리뷰",
+      item: {
+        title: game.name + " 스팀 실측 리뷰, 긍정률 " + positivePercent + "%와 한국 가격으로 본 구매 판단",
+        url,
+        summary: "메타스펙이 스팀 한국 스토어와 유저 평가를 직접 집계한 리뷰 후보다. " + facts + ". 호평과 비판 경향, 시스템 요구 사양, 시간당 비용을 근거로 지금 살 만한지 판단한다.",
+        publishedAt: new Date().toISOString(),
+      },
+      analysisAngle: "메타스펙 자체 실측 리뷰: 다른 웹진 리뷰를 따라 쓰지 않고 스팀 유저 평가(" + facts + ")와 공식 사양을 직접 집계해 구매 판단을 내린다. 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않는다.",
+    });
+    if (discount >= 30 || (currentPlayers && currentPlayers >= 10000)) {
+      entries.push({
+        ...base,
+        category: "트렌드",
+        item: {
+          title: game.name + ", 할인 " + discount + "%와 동접 수치로 본 스팀 트렌드",
+          url: url + "?metaspec=trend",
+          summary: "메타스펙이 스팀 실측 데이터를 직접 집계한 트렌드 후보다. " + facts + ". 가격과 동접, 긍정률이 함께 움직이는지 데이터로 검증한다.",
+          publishedAt: new Date().toISOString(),
+        },
+        analysisAngle: "메타스펙 자체 실측 트렌드: 스팀 할인·동접·긍정률(" + facts + ")을 직접 집계해 가격 방어력과 수요를 분석한다. 다른 웹진 할인 목록을 옮기지 않는다.",
+      });
+    }
+    if (entries.length >= 6) break;
+  }
+  return entries;
+}
+
 export async function collectCandidates(db: any, actor: string, force = false, options: { feedTimeoutMs?: number; concurrency?: number } = {}) {
   await reapStaleCollectRuns(db);
   const started = Date.now();
@@ -213,11 +400,22 @@ export async function collectCandidates(db: any, actor: string, force = false, o
     const sources = sourcesRows.results || [];
     let existingRows: any;
     try {
-      existingRows = await db.prepare("SELECT id, source_id, title, title_ko, status, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
+      existingRows = await db.prepare("SELECT id, source_id, title, title_ko, status, category, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
     } catch {
       existingRows = await db.prepare("SELECT id, source_id, title, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
     }
     const existing = existingRows.results || [];
+    /* 카테고리 로테이션 목표: 최근 후보와 기사 카테고리 이력에서
+       가장 밀린 카테고리를 이번 수집 목표로 정한다. */
+    let articleCategories: string[] = [];
+    try {
+      const articleRows = await db.prepare("SELECT category FROM articles WHERE category IS NOT NULL ORDER BY id DESC LIMIT 12").all();
+      articleCategories = (articleRows.results || []).map((r: any) => r.category);
+    } catch { /* 기사 테이블이 없어도 후보 이력만으로 돈다 */ }
+    const desiredCategory = desiredCategoryFromHistory([
+      ...existing.slice(0, 12).map((r: any) => r.category).filter(Boolean),
+      ...articleCategories,
+    ]);
     /* 최근 후보 30건과 같은 주제는 제목 표현이 달라도 중복으로 막는다.
        발행·초안·검토 중 어느 상태든 최근에 다룬 주제면 다음 수집은
        다른 주제를 골라야 한다. */
@@ -268,6 +466,27 @@ export async function collectCandidates(db: any, actor: string, force = false, o
         sourceResults.push(part.result);
       }
     }
+    /* 스팀 실측 자체 후보를 같은 풀에 넣는다. RSS가 전부 실패해도
+       리뷰·트렌드 후보는 자체 데이터로 만들 수 있다. */
+    try {
+      const steamSource = await ensureSteamDataSource(db);
+      const steamEntries = await fetchSteamOwnDataEntries(steamSource);
+      let steamCollected = 0;
+      for (const entry of steamEntries) {
+        const hash = await sha256Hex(normalizeTitle(entry.item.title) + "|" + entry.canonical);
+        const titleSet = titleTokenSet(entry.item.title);
+        const topicSet = topicTokens(entry.item.title);
+        const similar = existingTitleSets.some((set: Set<string>) => titleSimilaritySets(set, titleSet) >= 0.85);
+        const sameTopic = !similar && recentTopicSets.some((set: Set<string>) => isSameTopicSets(set, topicSet));
+        if (seenCanonical.has(entry.canonical) || seenHash.has(hash) || similar || sameTopic) { duplicates += 1; if (sameTopic) topicDuplicates += 1; continue; }
+        pool.push({ ...entry, hash, titleSet, topicSet });
+        steamCollected += 1;
+      }
+      sourceResults.push({ source: steamSource.name, items: steamEntries.length, collected: 0, duplicates: steamEntries.length - steamCollected, ownData: true });
+    } catch (error: any) {
+      /* 자체 실측 실패는 RSS 수집을 실패로 만들지 않는다. 기록만 남긴다. */
+      sourceResults.push({ source: "스팀 실측 데이터", error: String(error?.message || error).slice(0, 300), ownData: true });
+    }
     const dataWords = /(sales|sold|million|billion|concurrent|players|revenue|price|discount|%|record|chart|steam|review score|metacritic|fps|performance|benchmark|update|patch|release date|delay|leak|announc)/i;
     const scored = pool.map((entry) => {
       const crossSources = new Set<string>();
@@ -284,10 +503,15 @@ export async function collectCandidates(db: any, actor: string, force = false, o
       const published = entry.item.publishedAt ? Date.parse(entry.item.publishedAt) : NaN;
       const ageHours = Number.isFinite(published) ? Math.max(0, (Date.now() - published) / 3600000) : 72;
       const recency = Math.max(0, 1 - ageHours / 96);
-      /* 교차 출처 가산점은 3곳까지만. 상한이 없으면 온 매체가
-         다루는 한 주제(겨울 할인 등)가 점수를 독식한다. */
-      const score = Math.min(cross, 3) * 12 + reliability * 25 + dataAngle * 15 + summaryScore * 10 + recency * 10;
-      return { ...entry, cross, score };
+      const category = entry.category || classifyCandidateCategory(entry.item.title, entry.item.summary || "");
+      const score = scoreCandidate({
+        cross, reliability, dataAngle, summaryScore, recency,
+        official: Boolean(entry.official) || isOfficialSource(entry.source),
+        ownData: Boolean(entry.ownData),
+        category, desiredCategory,
+        followAlong: isFollowAlongListicle(entry.item.title),
+      });
+      return { ...entry, cross, score, category };
     }).sort((a, b) => b.score - a.score);
     let selected: any = null;
     if (scored.length) {
@@ -306,24 +530,26 @@ export async function collectCandidates(db: any, actor: string, force = false, o
         crossItems.push({ title: other.item.title, url: other.item.url, source_name: other.source.name, summary: String(other.item.summary || "").slice(0, 600) });
         if (crossItems.length >= 4) break;
       }
-      const independentAngle = crossItems.length
+      const independentAngle = best.analysisAngle || (crossItems.length
         ? "메타스펙 독립 분석: 같은 이슈를 다룬 출처 " + (crossItems.length + 1) + "곳(" + [best.source.name, ...crossItems.map((c) => c.source_name)].join(", ") + ")의 보도 차이를 대조하고, 교차 확인된 사실과 한쪽 주장만 있는 내용을 나눈 뒤 수치·일정·플랫폼 지표를 표로 검증해 한국 독자 판단으로 연결한다. 단일 매체 번역이 아니라 메타스펙이 직접 분석한 뉴스로 쓴다. 해외 통화·가격 기준(10파운드 이하 등)은 한국 독자 기준 원화 구간으로 바꿔 쓰고, 한국 스토어 가격과 한국 적용 여부를 우선 확인한다."
-        : null;
+        : (isOfficialSource(best.source)
+          ? "메타스펙 독립 분석: 공식 1차 발표를 기준으로 수치·일정·플랫폼 지표를 표로 검증하고 한국 독자 판단으로 연결한다. 다른 웹진 보도를 따라가지 않는다."
+          : null));
       let inserted: any;
       try {
-        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, cross_source_count, cross_sources_json, analysis_angle) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, crossItems.length + 1, crossItems.length ? JSON.stringify(crossItems) : null, independentAngle).run();
+        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, cross_source_count, cross_sources_json, analysis_angle, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, crossItems.length + 1, crossItems.length ? JSON.stringify(crossItems) : null, independentAngle, best.category).run();
       } catch {
         /* 교차 출처 컬럼이 아직 없는 DB에서는 기존 형태로 넣는다. */
-        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt).run();
+        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, best.category).run();
       }
       collected = 1;
-      selected = { id: inserted.meta?.last_row_id || null, title: best.item.title, source: best.source.name, score: Math.round(best.score), crossSources: crossItems.length, crossSourceNames: crossItems.map((c: any) => c.source_name), independentAnalysis: crossItems.length > 0, considered: scored.length };
+      selected = { id: inserted.meta?.last_row_id || null, title: best.item.title, source: best.source.name, score: Math.round(best.score), crossSources: crossItems.length, crossSourceNames: crossItems.map((c: any) => c.source_name), independentAnalysis: Boolean(best.ownData) || crossItems.length > 0 || isOfficialSource(best.source), considered: scored.length, category: best.category, desiredCategory, ownData: Boolean(best.ownData), official: Boolean(best.official) || isOfficialSource(best.source) };
       const row = sourceResults.find((r) => r.source === best.source.name);
       if (row) row.collected = 1;
     }
     const status = failures && !collected && sources.length ? "failed" : "succeeded";
     if (runId) await db.prepare("UPDATE ops_runs SET status = ?, collected = ?, duplicates = ?, failures = ?, duration_ms = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind(status, collected, duplicates, failures, Date.now() - started, JSON.stringify({ sources: sourceResults }), runId).run();
-    return { runId, status, collected, duplicates, topicDuplicates, failures, selected, sources: sourceResults, durationMs: Date.now() - started, note: sources.length ? undefined : "활성 RSS 출처가 없습니다. Operations 화면에서 출처를 추가하세요." };
+    return { runId, status, collected, duplicates, topicDuplicates, failures, selected, desiredCategory, sources: sourceResults, durationMs: Date.now() - started, note: sources.length ? undefined : "활성 RSS 출처가 없습니다. Operations 화면에서 출처를 추가하세요." };
   } catch (error: any) {
     if (runId) await db.prepare("UPDATE ops_runs SET status = \"failed\", error_message = ?, duration_ms = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind(String(error?.message || error).slice(0, 1000), Date.now() - started, runId).run().catch(() => {});
     throw error;
