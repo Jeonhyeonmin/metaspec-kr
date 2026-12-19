@@ -19,7 +19,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       </div>
       <form class="flex w-full max-w-[420px] gap-2" role="search" data-cal-search-form>
         <label class="sr-only" for="cal-search">일정 검색</label>
-        <input id="cal-search" type="search" placeholder="게임 이름(한글·영어) 검색" autocomplete="off"
+        <input id="cal-search" type="search" placeholder="게임 이름으로 검색, 한글과 영어 모두 됩니다" autocomplete="off"
           class="portal-input min-w-0 flex-1" />
         <button type="submit" class="btn-primary shrink-0">검색</button>
       </form>
@@ -124,8 +124,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
     const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const dday = (item) => {
       const diff = Math.round((new Date(item.date + 'T00:00:00') - today) / 86400000);
-      const until = item.until ? Math.round((new Date(item.until + 'T00:00:00') - today) / 86400000) : -1;
-      return diff > 0 ? `D-${diff}` : diff === 0 ? '오늘' : until >= 0 ? '진행 중' : '종료';
+      return diff > 0 ? `D-${diff}` : diff === 0 ? '오늘' : '종료';
     };
     const TYPE_STYLE = {
       '출시': 'bg-accent text-white', '정식 출시': 'bg-accent text-white',
@@ -149,8 +148,8 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       if (!isToday(item)) return '';
       const end = item.until ?? item.date;
       const label = item.date === todayStr && end === todayStr
-        ? '오늘'
-        : `진행 중 · ~${end.slice(5).replace('-', '/')}`;
+        ? end.slice(5).replace('-', '/')
+        : `~${end.slice(5).replace('-', '/')}`;
       return `<span class="text-[11px] font-extrabold leading-none tabular-nums text-faint">${label}</span>`;
     };
     const typeChip = (type) => `<span class="shrink-0 px-1.5 py-0.5 text-[11px] font-extrabold ${TYPE_STYLE[type] ?? 'bg-dark text-white'}">${esc(type)}</span>`;
@@ -208,9 +207,9 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
     };
 
     function renderUpcoming() {
-      const next = visible().filter((item) => item.date >= todayStr || (item.until && item.until >= todayStr)).slice(0, 3);
+      const next = visible().filter((item) => isToday(item)).slice(0, 3);
       if (!next.length) { upcomingEl.innerHTML = ''; return; }
-      upcomingEl.innerHTML = `<p class="text-[13px] font-extrabold text-ink">다가오는 일정</p>
+      upcomingEl.innerHTML = `<p class="text-[13px] font-extrabold text-ink">진행 중인 일정</p>
         <div class="mt-1">${next.map((item) => card(item)).join('')}</div>`;
     }
 

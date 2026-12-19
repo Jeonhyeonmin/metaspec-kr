@@ -30,7 +30,10 @@ assert(dec.length >= 45, `12월 일정 부족: ${dec.length}건`);
 assert(calendar.includes('platformChips'), '플랫폼 표식 없음');
 assert(calendar.includes('next.map((item) => card(item))'), '다가오는 일정이 목록 카드와 다른 디자인');
 assert(calendar.includes('인디게임 일정 추가 요청'), '인디 일정 요청 버튼 없음');
-assert(calendar.includes('진행 중') && calendar.includes('오늘'), '오늘/진행 중 태그 없음');
+assert(calendar.includes('진행 중인 일정'), '진행 중인 일정 제목 없음');
+assert(!calendar.includes('다가오는 일정'), '다가오는 일정 제목 잔존');
+assert(calendar.includes('visible().filter((item) => isToday(item))'), '진행 중인 일정만 표시하지 않음');
+assert(!calendar.includes('진행 중 · ~'), '카드에 진행 중 문구 잔존');
 console.log(`calendar quality ok: schedule ${schedule.length}, events ${events.length}, Dec ${dec.length}`);
 
 // 썸네일 필수: 수집 일정은 전부 실제 이미지, 수동 일정은 이미지 또는 게임 DB 연결
