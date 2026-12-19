@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import GalleryGrid from '../../components/portal/GalleryGrid.astro';
 import { getPublishedPosts } from '../../utils/posts';
 import { eligibleHubs } from '../../utils/games';
-const hubs = eligibleHubs(await getPublishedPosts());
+const hubs = eligibleHubs(await getPublishedPosts()).filter((hub, i) => hub.posts.length > 0 || i < 24);
 ---
 <BaseLayout title="갤러리, 게임 스크린샷과 창작물 | 메타스펙" description="게임 스크린샷, 팬아트, 플레이 이미지를 게임별로 모아 보는 메타스펙 갤러리입니다." canonicalPath="/community/gallery/" activeCategory="커뮤니티">
   <section class="pb-16 pt-8"><div class="border-t-[3px] border-accent pt-5">

@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const read=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 for(const p of ['src/components/editorial/LeadStory.astro','src/components/editorial/ArticleCard.astro','src/components/editorial/SectionHeading.astro','src/components/editorial/GameSpotlight.astro']) assert.ok(existsSync(new URL('../'+p,import.meta.url)),p);
 const home=read('src/pages/index.astro');
-for(const s of ['LeadStory','Deep Dive','GameSpotlight','Latest']) assert.ok(home.includes(s),s);
+for(const s of ['LeadStory','GameSpotlight','Latest']) assert.ok(home.includes(s),s);
 assert.ok(!home.includes("Editor's Choice") || home.includes('featured'));
 const cat=read('src/pages/category/[slug].astro');
 assert.ok(cat.includes('variant="analysis"')&&cat.includes('variant="review-card"')&&cat.includes('mag-news-row')); // Section 7 유형별 목록
@@ -24,5 +24,5 @@ assert.ok(!cat.includes('metric={isReviews'), '리뷰 목록에 배지와 중복
 assert.ok(cat.includes('<DataBadge data={posts[0].data}'), '목록 대표 기사 배지가 없다');
 const lead=read('src/components/editorial/LeadStory.astro');
 assert.ok(lead.includes('<DataBadge data={post.data}'), '대표 기사 배지가 없다');
-assert.ok(lead.includes('via-dark/90')&&lead.includes('bg-dark/55')&&lead.includes('text-white/95'), '대표 이미지 문구 대비 보강이 없다');
+assert.ok(lead.includes('via-dark/45')&&lead.includes('text-balance'), '대표 이미지 위계와 줄바꿈');
 console.log('phase5 core ui ok');

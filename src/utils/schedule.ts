@@ -9,6 +9,9 @@ export interface ScheduleItem {
   detail: string;
   link?: string;
   until?: string;
+  image?: string;
+  source?: string;
+  gameSlug?: string;
 }
 
 /**
@@ -19,7 +22,7 @@ export interface ScheduleItem {
 export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[] {
   const map = new Map<string, ScheduleItem>();
   const add = (item: ScheduleItem) => {
-    const dup = [...map.values()].some((v) => v.link === item.link && v.date === item.date);
+    const dup = [...map.values()].some((v) => v.date === item.date && v.title === item.title && v.type === item.type);
     if (!dup) map.set(`${item.link ?? ''}|${item.date}|${item.title}`, item);
   };
   for (const e of eventsData as any[]) {
@@ -29,7 +32,7 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
     add({ date: e.date, title: e.game, type: e.type, detail: e.platform, link: e.link });
   }
   for (const e of scheduleData as any[]) {
-    add({ date: e.date, title: e.title, type: e.type, detail: e.detail, link: e.link });
+    add({ date: e.date, title: e.title, type: e.type, detail: e.detail, link: e.link, image: e.image, source: e.source, gameSlug: e.gameSlug });
   }
   const today = new Date().toISOString().slice(0, 10);
   for (const post of posts) {

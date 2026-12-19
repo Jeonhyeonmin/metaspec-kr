@@ -152,8 +152,15 @@ def main() -> int:
         merged.setdefault(key, item)
     schedule = sorted(merged.values(), key=lambda item: (item["date"], item["title"]))
     OUT.write_text(json.dumps(schedule, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"일정 {len(schedule)}건 등록")
-    return 0
+    print(f"기사 일정 {len(schedule)}건 등록")
+    # 캘린더는 기사 중심이 아니다. 매일(워크플로 6시간 주기) 외부 출처를
+    # 크롤링해 주요 게임 DB와 일정을 다시 등록한다.
+    try:
+        import crawl_calendar
+        return crawl_calendar.main()
+    except Exception as exc:
+        print(f"캘린더 크롤링 건너뜀: {exc}", file=sys.stderr)
+        return 0
 
 
 if __name__ == "__main__":

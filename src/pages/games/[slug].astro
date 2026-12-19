@@ -17,17 +17,18 @@ export async function getStaticPaths() {
 interface Props { hub: GameHub }
 const { hub } = Astro.props;
 const allPosts = await getPublishedPosts();
-const latest = hub.posts[0];
-const d = latest.data;
-const thumb = postThumbnail(latest);
+const latest = hub.posts[0] ?? null;
+const thumb = latest ? postThumbnail(latest) : hub.seed?.headerImage ?? null;
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
 const won = (n?: number) => n ? `${n.toLocaleString('ko-KR')}원` : null;
 // 기본 정보는 기사에 실제로 적힌 값만. 출처는 가장 최근 기사다.
 const firstValue = (field: string) => hub.posts.find((post) => (post.data as any)[field])?.data as any;
 const facts = [
-  ['개발사', firstValue('developer')?.developer], ['퍼블리셔', firstValue('publisher')?.publisher], ['출시일', firstValue('releaseDate')?.releaseDate],
+  ['개발사', firstValue('developer')?.developer ?? hub.seed?.developer], ['퍼블리셔', firstValue('publisher')?.publisher ?? hub.seed?.publisher],
+  ['장르', hub.seed?.genres?.join(' · ')], ['플랫폼', hub.seed?.platforms?.join(' · ')],
+  ['출시일', firstValue('releaseDate')?.releaseDate ?? hub.seed?.releaseDate],
   ['한국어 지원', firstValue('koreanSupport')?.koreanSupport], ['스팀 긍정률', hub.approval != null ? `${hub.approval}%` : null],
-  ['가격', won(firstValue('priceKrw')?.priceKrw)], ['평균 플레이타임', firstValue('avgPlaytimeHours')?.avgPlaytimeHours ? `${firstValue('avgPlaytimeHours').avgPlaytimeHours}시간` : null],
+  ['가격', won(firstValue('priceKrw')?.priceKrw ?? hub.seed?.priceKrw)], ['평균 플레이타임', firstValue('avgPlaytimeHours')?.avgPlaytimeHours ? `${firstValue('avgPlaytimeHours').avgPlaytimeHours}시간` : null],
 ].filter(([, v]) => v) as [string, string][];
 const representative = [
   hub.posts.find((post) => articleTypeOf(post) === 'review'),
@@ -37,8 +38,8 @@ const updates = hubUpdateEntries(hub);
 const industry = hubIndustryArticles(hub, allPosts);
 const metricPost = hub.posts.find((post) => post.data.metrics?.length);
 const dataMetrics = metricPost?.data.metrics ?? [];
-const steamAppId = hub.posts.map((post) => post.data.steamAppId ?? post.data.appId).find(Boolean);
-const developer = firstValue('developer')?.developer;
+const steamAppId = hub.posts.map((post) => post.data.steamAppId ?? post.data.appId).find(Boolean) ?? hub.seed?.steamAppId;
+const developer = firstValue('developer')?.developer ?? hub.seed?.developer;
 const byArticleType = (types: string[]) => hub.posts.filter((p) => types.includes(articleTypeOf(p)) && !representativeIds.has(p.id));
 const representativeIds = new Set(representative.map((post) => post.id));
 const groups = [
@@ -67,9 +68,10 @@ const jsonLd = [
           <button type="button" data-follow-game={hub.slug} aria-pressed="false" class="min-h-[44px] border border-white/40 px-4 text-sm font-bold text-white hover:border-accent">관심 게임 등록</button>
           {steamAppId && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={`https://store.steampowered.com/app/${steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
         </p>
-        <p class="mt-3 text-xs leading-relaxed text-white/55">기본 정보는 관련 기사에 적힌 확인된 값만 표시합니다. 수치는 기사 발행 시점 기준이며, 최신 값은 각 기사와 스팀 상점에서 확인하세요.</p>
+        <p class="mt-3 text-xs leading-relaxed text-white/55">기본 정보는 스팀과 관련 기사에서 확인된 값만 표시합니다. 최신 값은 스팀 상점에서 확인하세요.</p>
       </GameHubHeader>
     </div>
+    {hub.seed?.description && <p class="mt-6 max-w-[760px] text-[15px] leading-relaxed text-body">{hub.seed.description}</p>}
     {(hub.approval != null || facts.length > 0) && (
       <p class="flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-2 text-sm tabular-nums text-body" aria-label="데이터 요약">
         {hub.approval != null && <span>스팀 긍정률 <strong class="text-ink">{hub.approval}%</strong></span>}
@@ -139,7 +141,7 @@ const jsonLd = [
       <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">게임 정보</h2>
       {facts.length > 0
         ? <dl class="grid grid-cols-2 gap-x-6 gap-y-4 py-5 sm:grid-cols-3">{facts.map(([label, value]) => <div><dt class="text-[11px] font-extrabold text-faint">{label}</dt><dd class="mt-1 text-[15px] font-bold tabular-nums text-ink">{value}</dd></div>)}</dl>
-        : <p class="py-5 text-sm leading-relaxed text-body">확인된 기본 정보가 아직 없습니다. 관련 기사에서 확인된 값만 표시합니다.</p>}
+        : <p class="py-5 text-sm leading-relaxed text-body">확인된 기본 정보가 아직 없습니다.</p>}
     </section>
     <section id="hub-history" class="mt-12 scroll-mt-24" aria-label="업데이트와 기사 기록">
       <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">업데이트와 기사 기록</h2>
@@ -147,7 +149,7 @@ const jsonLd = [
         <ol class="divide-y divide-line">
           {updates.map((entry) => <li class="py-4"><p class="text-xs font-bold tabular-nums text-faint">{entry.date} · {entry.version}</p><p class="mt-1 text-[15px] leading-relaxed text-body">{entry.summary}</p><a class="mt-1 inline-block text-sm font-bold text-ink hover:text-accent-text" href={`/posts/${entry.post.id}/`}>관련 기사 보기</a></li>)}
         </ol>
-      ) : <p class="pt-4 text-sm leading-relaxed text-body">확인된 패치 기록은 아직 없습니다. 아래 기사 발행 기록으로 변화의 흐름을 확인할 수 있습니다.</p>}
+      ) : <p class="pt-4 text-sm leading-relaxed text-body">확인된 패치 기록은 아직 없습니다. {hub.posts.length > 0 ? '아래 기사 발행 기록으로 변화의 흐름을 확인할 수 있습니다.' : '게시판과 갤러리는 미리 열려 있습니다.'}</p>}
       <ol class="mt-4 space-y-3 border-l border-line pl-5">
         {hub.posts.map((post) => <li class="relative"><span class="absolute -left-[25px] top-1.5 h-2 w-2 bg-accent" aria-hidden="true"></span><time class="text-xs tabular-nums text-faint" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><a class="ml-2 text-[15px] font-bold leading-snug text-ink hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></li>)}
       </ol>

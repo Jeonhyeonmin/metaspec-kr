@@ -1,5 +1,15 @@
 import type { Post } from './posts';
 import { positiveRateOf, steamPositiveRate } from './steamRating';
+import gamesDb from '../data/games-db.json';
+
+/** 매일 크롤링으로 등록되는 주요 게임 DB 항목. 실제 확인된 값만 담는다. */
+export interface SeedGame {
+  slug: string; name: string; steamAppId: number;
+  developer?: string; publisher?: string; genres?: string[]; platforms?: string[];
+  releaseDate?: string; headerImage?: string; description?: string;
+  positiveRate?: number | null; reviewCount?: number; priceKrw?: number; ccu?: number;
+}
+export const seedGames: SeedGame[] = ((gamesDb as any).games ?? []) as SeedGame[];
 export const cleanGameName = (name: string) => name.replace(/\s*\([^)]*\)\s*$/, '').trim();
 /** 띄어쓰기·구두점만 다른 표기를 같은 게임으로 묶는 식별 키. GTA6와 GTA 6가 갈라지지 않게 한다. */
 export const gameIdentityKey = (name: string) => cleanGameName(name).toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
@@ -24,7 +34,7 @@ export function gameNameOf(post: Post): string | null {
   if (!name || GENRE_OR_DEV.test(name)) return null;
   return name;
 }
-export interface GameHub { key: string; slug: string; name: string; posts: Post[]; approval: number | null; rumor: Post | null; spec: Post | null }
+export interface GameHub { key: string; slug: string; name: string; posts: Post[]; approval: number | null; rumor: Post | null; spec: Post | null; seed?: SeedGame }
 export function buildGameHubs(posts: Post[]): GameHub[] {
   const map = new Map<string, GameHub>();
   for (const post of posts) {
@@ -48,7 +58,25 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
     if (post.data.category === '유출 검증') hub.rumor = post;
     if (post.data.specMetrics) hub.spec = post;
   }
-  return [...map.values()].sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'ko'));
+  // 주요 게임 DB 사전 세팅: 기사가 없어도 허브·게시판·갤러리·정보가 미리 열린다.
+  const usedSlugs = new Set([...map.values()].map((h) => h.slug));
+  for (const seed of seedGames) {
+    const key = gameIdentityKey(seed.name);
+    const existing = map.get(key);
+    if (existing) {
+      existing.seed = seed;
+      if (existing.approval == null && seed.positiveRate != null) existing.approval = seed.positiveRate;
+      continue;
+    }
+    let slug = seed.slug;
+    if (usedSlugs.has(slug)) slug = `${slug}-${seed.steamAppId}`;
+    usedSlugs.add(slug);
+    map.set(key, { key, slug, name: seed.name, posts: [], approval: seed.positiveRate ?? null, rumor: null, spec: null, seed });
+  }
+  return [...map.values()].sort((a, b) =>
+    b.posts.length - a.posts.length
+    || (b.seed?.ccu ?? 0) - (a.seed?.ccu ?? 0)
+    || a.name.localeCompare(b.name, 'ko'));
 }
 export function specRequirement(post: Post | null): { min: number; rec: number; vram: number; ram: number; known: boolean } {
   const text = `${post?.data.specMetrics?.optimizationTier ?? ''} ${post?.body ?? ''}`;
@@ -70,8 +98,8 @@ export function hubDataPoints(hub: GameHub): number {
     .filter(Boolean).length;
 }
 /**
- * 얇은 페이지 방지: 관련 기사 2편 이상이거나, 기사 1편이어도
- * 가격·평가·출시·개발사 등 실제 데이터가 2개 이상 있을 때만 허브를 연다.
+ * 주요 게임 DB에 사전 세팅된 게임은 기사 없이도 허브·게시판·갤러리를 연다.
+ * 그 외 기사 파생 게임은 얇은 페이지 방지 기준을 그대로 적용한다.
  */
-export const hubEligible = (hub: GameHub) => hub.posts.length >= 2 || hubDataPoints(hub) >= 2;
+export const hubEligible = (hub: GameHub) => Boolean(hub.seed) || hub.posts.length >= 2 || hubDataPoints(hub) >= 2;
 export const eligibleHubs = (posts: Post[]) => buildGameHubs(posts).filter(hubEligible);

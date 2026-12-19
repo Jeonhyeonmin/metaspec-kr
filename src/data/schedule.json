@@ -1,5 +1,221 @@
 [
   {
+    "date": "2026-12-18",
+    "title": "PlateUp! 에픽 무료 배포 시작",
+    "type": "이벤트",
+    "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
+    "source": "Epic Games",
+    "image": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
+    "link": "/posts/epic-games-store-plateup-free-distribution/"
+  },
+  {
+    "date": "2026-12-19",
+    "title": "Netherwyn",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2558300/261befc33963ca6ba87c40ebafcb9632a359e005/header.jpg?t=1797600639"
+  },
+  {
+    "date": "2026-12-19",
+    "title": "No Face, No Case",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4503460/da1e8466b89f8fb21a796bf47b9851968d343b0d/header.jpg?t=1797433538"
+  },
+  {
+    "date": "2026-12-19",
+    "title": "PlateUp! 에픽 무료 배포 종료",
+    "type": "이벤트",
+    "detail": "에픽게임즈 스토어 무료 배포 마감",
+    "source": "Epic Games",
+    "image": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
+    "link": "/posts/epic-games-store-plateup-free-distribution/"
+  },
+  {
+    "date": "2026-12-19",
+    "title": "Project Bad Apple's AP400: Testing Survey",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5349490/9266e9140f1b4e2851455de08f0f649442a6634d/header.jpg?t=1795646356"
+  },
+  {
+    "date": "2026-12-20",
+    "title": "1,000,000 Zombies",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5673600/45f1c42a502de088ae4c9ec3619b66c204c11b75/header.jpg?t=1797597095"
+  },
+  {
+    "date": "2026-12-20",
+    "title": "GymVally",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5663290/0b18fa7443374c0736ec9e738426909d7469d251/header.jpg?t=1797374171"
+  },
+  {
+    "date": "2026-12-20",
+    "title": "Music Studio Tycoon",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3658350/189094f0388c4fe7e0d6a827e66bce21ba86b8fa/header.jpg?t=1797369498"
+  },
+  {
+    "date": "2026-12-20",
+    "title": "SpaceRabbit",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4148090/67b3600a3c4d6b09a755a8868284b8f3f77d8d8b/header.jpg?t=1797609413"
+  },
+  {
+    "date": "2026-12-20",
+    "title": "Spheromania",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3934500/09465303eb7316cbf20b058eba050314fce68444/header.jpg?t=1797501471"
+  },
+  {
+    "date": "2026-12-20",
+    "title": "ぬいぐるみスラッシュ",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5638320/673166d08e3f7654506c4e654f13367f2d96c691/header.jpg?t=1797391135"
+  },
+  {
+    "date": "2026-12-20",
+    "title": "我们的大学：求学生涯 Demo",
+    "type": "출시",
+    "detail": "스팀 출시 예정",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5527920/f46ca2611cca6005c595cb7d74983b02991f4eca/header_koreana.jpg?t=1797598140"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "DJMAX RESPECT V - V STAGE PACK 할인 종료",
+    "type": "할인",
+    "detail": "스팀 10% 할인 종료",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5684650/c286be49747004cb4f12cc3f6f3befff53bcf945/header.jpg?t=1797476423"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "회사원의 엿보기 할인 종료",
+    "type": "할인",
+    "detail": "스팀 10% 할인 종료",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3651540/0e9c157bc6f52c8327eaad72e24380b06114c80d/header_koreana.jpg?t=1797569852"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "Baldur's Gate 3 할인 종료",
+    "type": "할인",
+    "detail": "스팀 35% 할인 종료",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1797422384"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "Call of Duty®: Modern Warfare® 4 할인 종료",
+    "type": "할인",
+    "detail": "스팀 30% 할인 종료",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4435490/1b43b29d30d31ec134f876d30ed1a13706875a25/header_koreana.jpg?t=1797360964"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "Cyberpunk 2077 할인 종료",
+    "type": "할인",
+    "detail": "스팀 70% 할인 종료",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/26b96fa9c8af43189cbecbbc329ade29d9c9cf3e/header_koreana.jpg?t=1794474878"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "Dub Night Live 할인 종료",
+    "type": "할인",
+    "detail": "스팀 25% 할인 종료",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099290/3e685d2a2a8486df03dd001edf581a792597ff5a/header.jpg?t=1797259176",
+    "link": "/posts/dub-night-live-review/"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "ELDEN RING 할인 종료",
+    "type": "할인",
+    "detail": "스팀 35% 할인 종료",
+    "source": "Steam",
+    "gameSlug": "elden-ring",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "Football Manager 27 할인 종료",
+    "type": "할인",
+    "detail": "스팀 20% 할인 종료",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4530370/32b41d18ffaac3d2e1dc1a9c3915538db0ba3fca/header.jpg?t=1796173149"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "Grand Theft Auto V 인핸스드 할인 종료",
+    "type": "할인",
+    "detail": "스팀 50% 할인 종료",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/header_koreana.jpg?t=1781187782"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "It Takes Two 할인 종료",
+    "type": "할인",
+    "detail": "스팀 80% 할인 종료",
+    "source": "Steam",
+    "gameSlug": "it-takes-two",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/header_koreana.jpg?t=1796999535"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "Red Dead Redemption 2 할인 종료",
+    "type": "할인",
+    "detail": "스팀 75% 할인 종료",
+    "source": "Steam",
+    "gameSlug": "red-dead-redemption-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg?t=1759502961"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "Sekiro™: Shadows Die Twice - GOTY Edition 할인 종료",
+    "type": "할인",
+    "detail": "스팀 50% 할인 종료",
+    "source": "Steam",
+    "gameSlug": "sekiro-shadows-die-twice-goty-edition",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/header.jpg?t=1762888662"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "Stardew Valley 할인 종료",
+    "type": "할인",
+    "detail": "스팀 40% 할인 종료",
+    "source": "Steam",
+    "gameSlug": "stardew-valley",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/header.jpg?t=1786554168"
+  },
+  {
+    "date": "2027-01-05",
+    "title": "검은 신화: 오공 할인 종료",
+    "type": "할인",
+    "detail": "스팀 30% 할인 종료",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg?t=1760601605"
+  },
+  {
     "date": "2027-01-15",
     "title": "STRANGER THAN HEAVEN",
     "type": "출시",

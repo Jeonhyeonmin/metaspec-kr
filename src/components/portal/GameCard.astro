@@ -1,9 +1,9 @@
 ---
 interface Props { hub: any; thumb?: string | null; latestTitle?: string }
 const { hub, thumb, latestTitle } = Astro.props;
-const developer = hub.posts.find((p: any) => p.data.developer)?.data.developer;
+const developer = hub.posts.find((p: any) => p.data.developer)?.data.developer ?? hub.seed?.developer;
 ---
-<article data-game-card data-name={hub.name.toLocaleLowerCase('ko-KR')} data-developer={(developer ?? '').toLocaleLowerCase('ko-KR')} data-articles={hub.posts.length} data-latest={hub.posts[0].data.pubDate.valueOf()} data-approval={hub.approval ?? ""}>
+<article data-game-card data-name={hub.name.toLocaleLowerCase('ko-KR')} data-developer={(developer ?? '').toLocaleLowerCase('ko-KR')} data-articles={hub.posts.length} data-latest={hub.posts[0]?.data.pubDate.valueOf() ?? 0} data-approval={hub.approval ?? ""}>
   <a href={`/games/${hub.slug}/`} aria-label={`${hub.name} 허브`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark">
     {thumb
       ? <img width="616" height="353" src={thumb} alt={`${hub.name} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" />

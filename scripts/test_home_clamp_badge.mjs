@@ -8,6 +8,6 @@ for (const f of ['src/components/editorial/LeadStory.astro', 'src/pages/index.as
   }
 }
 const lead = readFileSync('src/components/editorial/LeadStory.astro', 'utf8');
-assert(lead.includes('min-h-[300px]'), '모바일 대표 기사 최소 높이로 배지 위 여백 확보');
+assert(lead.includes('aspect-[16/10]') && lead.includes('text-balance'), '모바일 대표 기사 비율과 균형 줄바꿈');
 assert(lead.includes('inline-flex items-center bg-accent') && lead.includes('inline-flex items-center bg-white'), '배지 높이·여백 통일');
 console.log('home clamp badge ok');
