@@ -27,7 +27,7 @@ const facts = [
   ['개발사', firstValue('developer')?.developer ?? hub.seed?.developer], ['퍼블리셔', firstValue('publisher')?.publisher ?? hub.seed?.publisher],
   ['장르', hub.seed?.genres?.join(' · ')], ['플랫폼', hub.seed?.platforms?.join(' · ')],
   ['출시일', firstValue('releaseDate')?.releaseDate ?? hub.seed?.releaseDate],
-  ['한국어 지원', firstValue('koreanSupport')?.koreanSupport], ['스팀 긍정률', hub.approval != null ? `${hub.approval}%` : null],
+  ['한국어 지원', firstValue('koreanSupport')?.koreanSupport], ['스팀 긍정률', hub.approval != null ? `${hub.approval}%` : null], ['앱스토어 평점', hub.seed?.appStoreRating ? `${hub.seed.appStoreRating} (${(hub.seed.appStoreRatingCount ?? 0).toLocaleString('ko-KR')}개)` : null],
   ['가격', won(firstValue('priceKrw')?.priceKrw ?? hub.seed?.priceKrw)], ['평균 플레이타임', firstValue('avgPlaytimeHours')?.avgPlaytimeHours ? `${firstValue('avgPlaytimeHours').avgPlaytimeHours}시간` : null],
 ].filter(([, v]) => v) as [string, string][];
 const representative = [
@@ -67,8 +67,9 @@ const jsonLd = [
         <p class="mt-5 flex flex-wrap items-center gap-3">
           <button type="button" data-follow-game={hub.slug} aria-pressed="false" class="min-h-[44px] border border-white/40 px-4 text-sm font-bold text-white hover:border-accent">관심 게임 등록</button>
           {steamAppId && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={`https://store.steampowered.com/app/${steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
+          {hub.seed?.storeUrl && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={hub.seed.storeUrl} target="_blank" rel="noopener noreferrer">앱스토어 바로가기</a>}
         </p>
-        <p class="mt-3 text-xs leading-relaxed text-white/55">기본 정보는 스팀과 관련 기사에서 확인된 값만 표시합니다. 최신 값은 스팀 상점에서 확인하세요.</p>
+        <p class="mt-3 text-xs leading-relaxed text-white/55">기본 정보는 스팀·앱스토어와 관련 기사에서 확인된 값만 표시합니다. 최신 값은 각 상점에서 확인하세요.</p>
       </GameHubHeader>
     </div>
     {hub.seed?.description && <p class="mt-6 max-w-[760px] text-[15px] leading-relaxed text-body">{hub.seed.description}</p>}
@@ -76,7 +77,7 @@ const jsonLd = [
       <p class="flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-2 text-sm tabular-nums text-body" aria-label="데이터 요약">
         {hub.approval != null && <span>스팀 긍정률 <strong class="text-ink">{hub.approval}%</strong></span>}
         {facts.filter(([l]) => l !== '스팀 긍정률').slice(0, 3).map(([label, value]) => <span>{label} <strong class="text-ink">{value}</strong></span>)}
-        <span class="text-xs text-faint">관련 기사와 스팀 수집 기준, 확인된 값만 표시</span>
+        <span class="text-xs text-faint">관련 기사와 상점 수집 기준, 확인된 값만 표시</span>
       </p>
     )}
     {dataMetrics.length > 0 && (

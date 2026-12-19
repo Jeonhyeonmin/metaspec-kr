@@ -4,7 +4,7 @@ import gamesDb from '../data/games-db.json';
 
 /** 매일 크롤링으로 등록되는 주요 게임 DB 항목. 실제 확인된 값만 담는다. */
 export interface SeedGame {
-  slug: string; name: string; steamAppId: number;
+  slug: string; name: string; steamAppId?: number; appStoreId?: number; storeUrl?: string; appStoreRating?: number; appStoreRatingCount?: number; mobileRanks?: { grossing?: number; free?: number };
   /** 한국어 이름(공식 상점명·통용 표기). 없으면 표시하지 않는다. */
   nameKo?: string;
   /** 한·영 별칭. 한국어/영어 어느 쪽으로 검색해도 찾게 한다. */
@@ -94,14 +94,19 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
       continue;
     }
     let slug = seed.slug;
-    if (usedSlugs.has(slug)) slug = `${slug}-${seed.steamAppId}`;
+    if (usedSlugs.has(slug)) slug = `${slug}-${seed.steamAppId ?? seed.appStoreId ?? 'game'}`;
     usedSlugs.add(slug);
     map.set(key, { key, slug, name: seed.name, nameKo: seed.nameKo, aliases: [...(seed.aliases ?? [])], posts: [], approval: seed.positiveRate ?? null, rumor: null, spec: null, seed });
   }
   for (const hub of map.values()) for (const alias of HUB_ALIASES[hub.slug] ?? []) addAlias(hub, alias);
+  const mobileScore = (hub: GameHub) => {
+    const ranks = Object.values(hub.seed?.mobileRanks ?? {});
+    return ranks.length ? 200 - Math.min(...ranks) : 0;
+  };
   return [...map.values()].sort((a, b) =>
     b.posts.length - a.posts.length
     || (b.seed?.ccu ?? 0) - (a.seed?.ccu ?? 0)
+    || mobileScore(b) - mobileScore(a)
     || a.name.localeCompare(b.name, 'ko'));
 }
 export function specRequirement(post: Post | null): { min: number; rec: number; vram: number; ram: number; known: boolean } {

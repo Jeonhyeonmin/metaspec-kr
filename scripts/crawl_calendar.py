@@ -8,6 +8,7 @@
 - Steam appdetails: 회전 배치로 장르·플랫폼·출시일·헤더 이미지·소개 보강
 - Steam featuredcategories: 할인 종료 시각, 출시 예정작 출시일
 - Epic 무료 배포 프로모션: 시작·종료 날짜
+- Apple App Store 한국 게임 매출·무료 순위 + iTunes Lookup: 모바일 게임
 
 출력:
 - src/data/games-db.json   주요 게임 DB (사이트 허브·게시판·갤러리 사전 세팅 원천)
@@ -30,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from game_aliases import aliases_for, korean_name  # noqa: E402
+from mobile_games import merge_mobile_games, mobile_games  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 GAMES_DB = ROOT / "src" / "data" / "games-db.json"
@@ -197,8 +199,9 @@ def crawl_games(existing: dict[int, dict]) -> list[dict]:
 def enrich_games(games: list[dict]) -> int:
     """appdetails 회전 배치 보강. 하루 실행마다 다음 묶음을 채운다."""
     today = date.today()
-    pending = [g for g in games if not g.get("enrichedAt")]
-    batch = pending[:ENRICH_LIMIT] if pending else games[(today.timetuple().tm_yday * ENRICH_LIMIT) % max(len(games), 1):][:ENRICH_LIMIT]
+    pending = [g for g in games if g.get("steamAppId") and not g.get("enrichedAt")]
+    steam_games = [g for g in games if g.get("steamAppId")]
+    batch = pending[:ENRICH_LIMIT] if pending else steam_games[(today.timetuple().tm_yday * ENRICH_LIMIT) % max(len(games), 1):][:ENRICH_LIMIT]
     done = 0
     for game in batch:
         appid = game["steamAppId"]
@@ -425,7 +428,7 @@ def write_migration(games: list[dict], events: list[dict]) -> None:
             "INSERT INTO games (slug,name,steam_app_id,developer,publisher,genres,platforms,release_date,"
             "header_image,description,positive_rate,review_count,price_krw,source,updated_at) VALUES ("
             + ",".join(sql_escape(v) for v in [
-                g["slug"], g["name"], g["steamAppId"], g.get("developer"), g.get("publisher"),
+                g["slug"], g["name"], g.get("steamAppId"), g.get("developer"), g.get("publisher"),
                 json.dumps(g.get("genres") or [], ensure_ascii=False),
                 json.dumps(g.get("platforms") or [], ensure_ascii=False),
                 g.get("releaseDate"), g.get("headerImage"), g.get("description"),
@@ -454,9 +457,29 @@ def main() -> int:
         print("게임 DB가 비어 있어 중단", file=sys.stderr)
         return 1
     enriched = enrich_games(games)
+    # 모바일 게임: 한국 App Store 게임 순위를 매일 다시 받아 병합한다.
+    # 수집이 실패하면 기존 모바일 항목을 그대로 보존한다.
+    try:
+        mobile = mobile_games()
+    except Exception as exc:
+        print(f"모바일 게임 수집 실패, 기존 항목 유지: {exc}", file=sys.stderr)
+        mobile = []
+    if mobile:
+        games, added, merged = merge_mobile_games(games, mobile)
+        print(f"모바일 게임 {len(mobile)}개 수집(신규 {added}개, 기존 병합 {merged}개)")
+    else:
+        old_mobile = []
+        if GAMES_DB.exists():
+            try:
+                old_mobile = [g for g in json.loads(GAMES_DB.read_text(encoding="utf-8")).get("games", [])
+                              if g.get("appStoreId") and not g.get("steamAppId")]
+            except Exception:
+                old_mobile = []
+        if old_mobile:
+            games, _, _ = merge_mobile_games(games, old_mobile)
     payload = {
         "updatedAt": datetime.now(KST).isoformat(timespec="seconds"),
-        "source": "SteamSpy 소유자 상위 + Steam appdetails 보강",
+        "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
         "games": games,
     }
     GAMES_DB.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const db = JSON.parse(read('src/data/games-db.json'));
 assert.ok(db.games.length >= 400, `주요 게임 DB 400개 이상: ${db.games.length}`);
-assert.ok(db.games.every((g) => g.name && g.slug && g.steamAppId), '게임 이름·슬러그·앱ID 필수');
+assert.ok(db.games.every((g) => g.name && g.slug && (g.steamAppId || g.appStoreId)), '게임 이름·슬러그·상점 앱ID 필수');
 assert.equal(new Set(db.games.map((g) => g.slug)).size, db.games.length, '슬러그 중복 없음');
 
 const schedule = JSON.parse(read('src/data/schedule.json'));
