@@ -23,7 +23,7 @@ const wikiFetch = async (url) => {
 };
 const eaHero = await findHeroImage({ title: "일렉트로닉 아츠(EA) 분기 매출 19.9억 달러, 전년 동기 대비 +18.9%" }, wikiFetch);
 assert.ok(eaHero?.url.includes("Electronic_Arts_Redwood_City"), "EA 본사 사진 확보: " + JSON.stringify(eaHero));
-assert.ok(eaHero.url.includes("/800px-") && !eaHero.url.includes("utm_"), "대표 크기로 키우고 추적 파라미터 제거");
+assert.ok(eaHero.url.includes("/960px-") && !eaHero.url.includes("utm_"), "대표 크기로 키우고 추적 파라미터 제거");
 assert.equal(eaHero.source, "Wikipedia");
 assert.ok(eaHero.alt.includes("일렉트로닉 아츠 본사"), "캡션이 실제 장면을 설명");
 

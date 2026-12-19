@@ -50,7 +50,7 @@ async function fetchJson(fetchFn, url, timeoutMs = 7000) {
 }
 
 /* 위키피디아 문서 대표 이미지. 썸네일 330px는 기사 대표로 작아
-   같은 파일의 800px 변형으로 키우고 추적 파라미터를 뗀다. */
+   같은 파일의 960px 변형으로 키우고(위키미디어는 허용된 썸네일 크기만 연다) 추적 파라미터를 뗀다. */
 export async function fetchWikipediaHero(wikiTitle, label, fetchFn = fetch) {
   if (!wikiTitle) return null;
   try {
@@ -58,7 +58,7 @@ export async function fetchWikipediaHero(wikiTitle, label, fetchFn = fetch) {
       "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(wikiTitle));
     let url = String(data?.thumbnail?.source || data?.originalimage?.source || "");
     if (!/^https?:\/\//.test(url) || /\.svg(\?|$)/i.test(url)) return null;
-    url = url.split("?")[0].replace(/\/\d+px-/, "/800px-");
+    url = url.split("?")[0].replace(/\/\d+px-/, "/960px-");
     return { url, alt: String(label || data?.title || wikiTitle), source: "Wikipedia" };
   } catch { return null; }
 }
