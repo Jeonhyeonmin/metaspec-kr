@@ -154,7 +154,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
 <body>
  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-white">본문으로 건너뛰기</a>
  {type === 'article' && <div id="reading-progress" aria-hidden="true" style="position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent-primary);z-index:60;pointer-events:none"></div>}
- <header data-pagefind-ignore class="sticky top-0 z-30 border-b border-[#262B33] bg-dark text-white">
+ <header data-pagefind-ignore class="site-header sticky top-0 z-40 border-b border-[#262B33] bg-dark text-white">
  <div class="ms-container">
   <div class="flex h-16 items-center justify-between gap-3 overflow-visible lg:gap-4">
    <div class="flex shrink-0 items-center gap-2.5">
@@ -256,11 +256,10 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  <a class="hover:text-white" href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a>
  </p>
  </div>
- <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="사이트 안내">
- <a class="text-[13px] font-medium text-[#B6BEC9] hover:text-white" href="/about/">사이트 소개</a>
- <a class="text-[13px] font-medium text-[#B6BEC9] hover:text-white" href="/privacy/">개인정보처리방침</a>
- <a class="text-[13px] font-medium text-[#B6BEC9] hover:text-white" href="/terms/">이용약관</a>
- <a class="text-[13px] font-medium text-[#B6BEC9] hover:text-white" href="/contact/">문의하기</a>
+ <nav class="grid grid-cols-2 gap-x-12 gap-y-8 sm:grid-cols-3" aria-label="사이트 안내">
+ <div class="footer-col"><h2>주요 메뉴</h2><a href="/games/">게임</a><a href="/community/">커뮤니티</a><a href="/community/gallery/">갤러리</a><a href="/search/">검색</a></div>
+ <div class="footer-col"><h2>콘텐츠</h2><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a><a href="/category/trends/">분석</a><a href="/rumors/">유출 검증</a></div>
+ <div class="footer-col"><h2>운영 정책</h2><a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의하기</a></div>
  </nav>
  </div>
  <p class="mt-10 border-t border-[#262B33] pt-6 text-xs leading-relaxed text-[#8A94A3] ">
@@ -293,7 +292,16 @@ addEventListener('scroll', () => {
   menuOpen?.addEventListener('click', () => setMenu(true));
   document.querySelector('#menu-close')?.addEventListener('click', () => setMenu(false));
   menuOverlay?.addEventListener('click', () => setMenu(false));
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
+    if (e.key === 'Tab' && menuDrawer && !menuDrawer.classList.contains('invisible')) {
+      const items = Array.from(menuDrawer.querySelectorAll('a[href],button:not([disabled])')).filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
   document.querySelectorAll('[data-scroll-target]').forEach((a) => a.addEventListener('click', (e) => {
     if (location.pathname !== '/') return;
     const target = Array.from(document.querySelectorAll(a.dataset.scrollTarget)).find((el) => el.offsetParent !== null);
