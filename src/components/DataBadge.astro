@@ -12,4 +12,4 @@ const label = data.category === '게임 리뷰' && score ? `리뷰 / ${score}%`
   : data.category === '게임 리뷰' ? '게임 리뷰' : '게임 소식';
 const hot = data.category === '게임 리뷰' && score;
 ---
-<span class={`inline-block shrink-0 rounded-full px-2.5 py-1 align-middle text-[11px] font-bold tabular-nums ${hot || rumor ? 'bg-[#FFF1E8] text-[#C2410C]' : 'bg-[#F2F4F7] text-[#6B7280]'}`}>{label}</span>{slug && <span data-hot-badge={slug} class="ml-1 hidden rounded-full bg-[#FF5500] px-2.5 py-1 align-middle text-[11px] font-bold text-white">🔥 반응 집중</span>}
+<span class={`inline-block shrink-0 rounded-[4px] border px-1.5 py-0.5 align-middle text-[11px] font-bold tabular-nums ${hot || rumor ? 'border-[#FF5500] text-[#FF5500]' : 'border-[#E2E5EA] text-[#374151]'}`}>{label}</span>{slug && <span data-hot-badge={slug} class="ml-1 hidden border border-[#FF5500] bg-[#FF5500] px-1.5 py-0.5 align-middle text-[11px] font-bold text-white">🔥 반응 집중</span>}

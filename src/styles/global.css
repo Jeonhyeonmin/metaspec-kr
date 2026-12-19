@@ -16,7 +16,6 @@
     color: var(--text-primary);
     text-rendering: optimizeLegibility;
     word-break: keep-all;
-    letter-spacing: -0.012em;
   }
 
   ::selection {
@@ -30,33 +29,7 @@
   }
 
   .spec-badge {
-    @apply inline-flex items-center rounded-full bg-[#EEF1F5] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[#374151];
-  }
-
-  .surface {
-    @apply rounded-[20px] bg-white;
-    box-shadow: var(--shadow-surface);
-  }
-
-  .section-title {
-    @apply text-[22px] font-extrabold leading-tight tracking-[-0.035em] text-[#111827];
-  }
-
-  .section-subtitle {
-    @apply mt-1 text-sm leading-relaxed text-[#6B7280];
-  }
-
-  .segmented {
-    @apply flex gap-1 overflow-x-auto rounded-full bg-[#EEF1F5] p-1;
-    scrollbar-width: none;
-  }
-  .segmented::-webkit-scrollbar { display: none; }
-  .segmented > button {
-    @apply shrink-0 rounded-full px-3.5 py-2 text-sm font-bold text-[#6B7280] transition;
-  }
-  .segmented > button[data-active="true"] {
-    @apply bg-white text-[#111827];
-    box-shadow: 0 1px 4px rgb(17 24 39 / .10);
+    @apply inline-flex items-center border border-[#E2E5EA] bg-white px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-[#111827];
   }
 
   .article-shell {
@@ -84,7 +57,7 @@
   }
 
   .prose table {
-    @apply w-full rounded-[16px] bg-[#F8F9FB] tabular-nums;
+    @apply w-full border border-[#E2E5EA] bg-white tabular-nums;
     display: block;
     max-width: 100%;
     overflow-x: auto;
@@ -108,20 +81,40 @@
 
   .prose blockquote {
     position: relative;
-    border: 0;
-    border-radius: 16px;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0;
     background: var(--bg-subtle);
-    padding: 1.25rem;
+    padding: 2.25rem 1.25rem 1rem;
     font-style: normal;
     font-weight: 600;
     color: var(--text-primary);
     quotes: none;
   }
+  .prose blockquote::before {
+    content: 'SPEC NOTE // 핵심 체크';
+    position: absolute;
+    top: 0.85rem;
+    left: 1.9rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+  .prose blockquote::after {
+    content: '';
+    position: absolute;
+    top: 0.95rem;
+    left: 1.25rem;
+    width: 6px;
+    height: 6px;
+    background: var(--accent-primary);
+  }
   .prose blockquote p:first-of-type::before,
   .prose blockquote p:last-of-type::after { content: none; }
 
   .prose img {
-    @apply rounded-[16px];
+    @apply rounded-[4px];
     max-width: 100%;
     width: 100%;
     height: auto;
@@ -135,7 +128,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
   display: none !important;
 }
 
-  .prose h2 { margin-top: 2.75rem; letter-spacing: -0.035em; line-height: 1.25; font-size: 1.55rem; }
+  .prose h2 { border-left: 3px solid #FF5500; padding-left: .65rem; letter-spacing: -0.03em; line-height: 1.2; }
   .prose th { background: #EEF1F5; }
   .prose figcaption { color: #6B7280; font-size: .82rem; }
   time, .tabular { font-variant-numeric: tabular-nums; }
@@ -165,28 +158,4 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
   ascent-override: 95%;
   descent-override: 24%;
   line-gap-override: 0%;
-}
-
-
-/* Toss/Apple식 구조: 색과 로고는 유지하고, 반복 테두리·검은 규칙선 대신
-   여백, 그룹화된 흰 표면, 목록 행, 세그먼트 컨트롤로 위계를 만든다. */
-main section[class*="rounded-[4px]"][class*="bg-white"],
-main div[class*="rounded-[4px]"][class*="bg-white"] {
-  border-color: transparent;
-  border-radius: 20px;
-  box-shadow: var(--shadow-surface);
-}
-main [class*="border-t-2"][class*="border-[#111827]"] {
-  border-top-width: 0 !important;
-  padding-top: 0 !important;
-}
-main button,
-main a[class*="border"][class*="bg-white"] {
-  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .12s ease;
-}
-main button:active { transform: scale(.985); }
-main img { -webkit-user-drag: none; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  main button { transition: none; }
 }

@@ -19,19 +19,20 @@ const jsonLd = [
 ];
 ---
 <BaseLayout title={`${category.title} | 메타스펙`} description={category.description} canonicalPath={`/category/${category.slug}/`} jsonLd={jsonLd}>
-  <section class="pb-16 pt-6 sm:pt-10">
+  <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-[#6B7280]"><a class="hover:text-[#FF5500]" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-[#111827]" aria-current="page">{category.name}</span></nav>
-    <h1 class="mt-4 text-[36px] font-extrabold leading-tight tracking-[-0.04em] text-[#111827] sm:text-[44px]">{category.name}</h1>
-    <p class="mt-3 max-w-[680px] text-base leading-[1.7] text-[#6B7280]">{category.description}</p>
-    <p class="mt-4 text-[13px] font-bold tabular-nums text-[#6B7280]">기사 {posts.length}편 · 최신순</p>
-    <ul class="surface mt-5 divide-y divide-[#EEF1F5] px-5 sm:px-7">
+    <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">{category.name}</h1>
+    <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-[#374151]">{category.description}</p>
+    <p class="mt-3 text-[13px] font-bold tabular-nums text-[#6B7280]">기사 {posts.length}편, 최신순</p>
+    <div class="mt-4 border-b-2 border-[#111827]"></div>
+    <ul class="divide-y divide-[#E2E5EA]">
       {posts.map((post) => (
         <li>
-          <article class="flex items-start gap-4 py-6 sm:gap-6">
-            {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-28 shrink-0 self-start overflow-hidden rounded-[14px] bg-[#EEF1F5] sm:w-48 sm:rounded-[16px]"><img width="616" height="353" src={postThumbnail(post)} alt={`${post.data.gameTitle} 대표 이미지`} loading="lazy" fetchpriority="low" decoding="async" class="block h-full w-full object-cover" /></a>}
+          <article class="flex items-start gap-4 py-5">
+            {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-32 shrink-0 self-start overflow-hidden rounded-[4px] bg-[#16191E] sm:w-44"><img width="616" height="353" src={postThumbnail(post)} alt={`${post.data.gameTitle} 대표 이미지`} loading="lazy" fetchpriority="low" decoding="async" class="block h-full w-full object-cover" /></a>}
             <div class="min-w-0">
-              <p class="text-[12px] font-bold text-[#C2410C]">{post.data.category}</p>
-              <h2 class="mt-1.5 text-[17px] font-extrabold leading-[1.35] tracking-[-0.03em] text-[#111827] sm:text-[21px]"><a class="hover:text-[#FF5500]" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+              <p class="text-[11px] font-extrabold text-[#FF5500]">{post.data.category}</p>
+              <h2 class="mt-1 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-[#111827] sm:text-xl"><a class="hover:text-[#FF5500]" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
               <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#374151]">{post.data.description}</p>
               <time class="mt-2 block text-xs tabular-nums text-[#6B7280]" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
             </div>

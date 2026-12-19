@@ -1,11 +1,11 @@
 ---
 ---
-<section id="recent-reads" class="surface mt-4 hidden p-5 sm:p-6" aria-label="최근 본 분석 이어보기">
+<section id="recent-reads" class="mt-6 hidden rounded-[4px] border border-[#E2E5EA] bg-white p-5" aria-label="최근 본 분석 이어보기">
   <div class="flex items-baseline justify-between gap-3">
-    <h2 class="text-[19px] font-extrabold tracking-[-0.03em] text-[#111827]">이어서 읽기</h2>
+    <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">최근 본 분석 이어보기</h2>
     <button type="button" data-recent-clear class="shrink-0 text-xs font-bold text-[#6B7280] hover:text-[#FF5500]">기록 지우기</button>
   </div>
-  <ul data-recent-list class="mt-2 divide-y divide-[#EEF1F5]"></ul>
+  <ul data-recent-list class="mt-2 divide-y divide-[#E2E5EA]"></ul>
 </section>
 <script>
   (() => {
@@ -23,7 +23,7 @@
       a.href = `/posts/${item.slug}/`;
       a.className = 'group flex items-center gap-3 py-3';
       const badge = document.createElement('span');
-      badge.className = 'shrink-0 rounded-full bg-[#F2F4F7] px-2.5 py-1 text-[11px] font-bold text-[#6B7280]';
+      badge.className = 'shrink-0 rounded-[4px] border border-[#E2E5EA] bg-[#F2F4F7] px-2 py-1 text-[11px] font-extrabold text-[#374151]';
       badge.textContent = item.category || '기사';
       const title = document.createElement('span');
       title.className = 'min-w-0 flex-1 truncate text-sm font-bold text-[#111827] group-hover:text-[#FF5500]';

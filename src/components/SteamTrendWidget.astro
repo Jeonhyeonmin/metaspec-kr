@@ -10,13 +10,15 @@ const ccu = [...(steamLive.ratings ?? [])]
   .slice(0, 5);
 const fmt = (n: number) => new Intl.NumberFormat('ko-KR').format(n);
 ---
-<section class="surface p-5" aria-label="스팀 유저 긍정률과 동접 급변동" data-steam-trend>
-  <h2 class="text-[19px] font-extrabold tracking-[-0.03em] text-[#111827]">스팀에서 보는 숫자</h2>
-  <div class="segmented mt-4" role="group" aria-label="스팀 지표 전환">
-    <button type="button" aria-pressed="true" data-trend-tab="rating" data-active="true" class="flex-1">긍정률</button>
-    <button type="button" aria-pressed="false" data-trend-tab="ccu" data-active="false" class="flex-1">동접 변화</button>
+<section aria-label="스팀 유저 긍정률과 동접 급변동" data-steam-trend>
+  <div class="flex items-baseline justify-between gap-2 border-t-2 border-[#111827] pt-3">
+    <h2 class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">스팀 트렌드 레이더</h2>
+    <div class="flex shrink-0" role="group" aria-label="스팀 지표 전환">
+      <button type="button" aria-pressed="true" data-trend-tab="rating" class="border border-[#111827] bg-[#111827] px-2 py-1 text-xs font-bold text-white">긍정률 순위</button>
+      <button type="button" aria-pressed="false" data-trend-tab="ccu" class="border border-l-0 border-[#E2E5EA] bg-white px-2 py-1 text-xs font-bold text-[#374151]">동접 급변동</button>
+    </div>
   </div>
-  <ol class="mt-2 divide-y divide-[#EEF1F5]" data-trend-panel="rating">
+  <ol class="mt-1 divide-y divide-[#E2E5EA]" data-trend-panel="rating">
     {ratings.length > 0 ? ratings.map((r: any) => (
       <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
         <span class="w-14 shrink-0 text-right text-lg font-extrabold tabular-nums text-[#FF5500]">{r.positivePercent}%</span>
@@ -30,7 +32,7 @@ const fmt = (n: number) => new Intl.NumberFormat('ko-KR').format(n);
       </a></li>
     ))}
   </ol>
-  <ol class="mt-2 hidden divide-y divide-[#EEF1F5]" data-trend-panel="ccu">
+  <ol class="mt-1 hidden divide-y divide-[#E2E5EA]" data-trend-panel="ccu">
     {ccu.map((r: any) => (
       <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
         <span class={`w-16 shrink-0 text-right text-base font-extrabold tabular-nums ${r.ccuChangePercent >= 0 ? 'text-[#FF5500]' : 'text-[#374151]'}`}>{r.ccuChangePercent >= 0 ? '+' : ''}{r.ccuChangePercent}% {r.ccuChangePercent >= 0 ? '↑' : '↓'}</span>
@@ -48,8 +50,8 @@ const fmt = (n: number) => new Intl.NumberFormat('ko-KR').format(n);
       const key = (tab as HTMLElement).dataset.trendTab;
       tabs.forEach((t) => {
         const active = t === tab;
-        t.dataset.active = String(active);
-        t.setAttribute('aria-pressed', String(active));
+        t.classList.toggle('bg-[#111827]', active); t.classList.toggle('text-white', active);
+        t.setAttribute('aria-pressed', String(active)); t.classList.toggle('bg-white', !active); t.classList.toggle('text-[#374151]', !active);
       });
       root.querySelectorAll('[data-trend-panel]').forEach((p) => p.classList.toggle('hidden', (p as HTMLElement).dataset.trendPanel !== key));
     }));
