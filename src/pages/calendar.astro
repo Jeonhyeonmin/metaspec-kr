@@ -211,9 +211,11 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
     // HOT 순위: 동접이 아니라 MetaSpec 안 활동(게시판·갤러리 글, 좋아요, 댓글,
     // 기사 투표·반응·조회)으로만 매긴다. 활동이 없으면 순위를 만들지 않는다.
     // 인벤 주간 TOP처럼 한 줄 바(제목·순위·게임명·변동·펼침)로 접어 두고,
-    // 펼치면 순위표가 열린다. 기준은 i 버튼으로만 본다. 기념일은 제외한다.
+    // 펼치면 순위표가 열린다. 기준 i 버튼은 펼쳤을 때만 보인다. 기념일은 제외한다.
+    // 접혀 있을 때는 활동이 있는 순위만 1위부터 차례로 반복해 보여준다.
     const hotEl = document.querySelector('[data-cal-hot]');
     let activity = null;
+    let hotRotateTimer = null;
     const articleSlug = (item) => item.link?.match(/^\/posts\/([^/]+)\//)?.[1] ?? null;
     const hotKey = (item) => (item.gameSlug ?? item.title).toLocaleLowerCase('ko-KR');
     function itemActivity(item, data) {
@@ -263,22 +265,27 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       return `<span class="shrink-0 text-[11px] font-extrabold text-faint" aria-label="지난주와 같은 순위">–</span>`;
     }
     function renderHot() {
+      if (hotRotateTimer) { clearInterval(hotRotateTimer); hotRotateTimer = null; }
       const hot = hotItems(activity);
       const prevRanks = new Map(hotItems(activity?.previous).map(({ item }, i) => [hotKey(item), i + 1]));
-      const top = hot[0]?.item;
-      const href = top ? (top.link ?? top.official ?? (top.gameSlug ? `/games/${esc(top.gameSlug)}/` : '/calendar/')) : '';
-      const ext = top && !top.link && top.official ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const currentHtml = (index) => {
+        const item = hot[index]?.item;
+        if (!item) return `<span class="min-w-0 flex-1 truncate text-[13px] font-semibold text-faint">아직 순위가 없습니다</span>`;
+        const href = item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/');
+        const ext = !item.link && item.official ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return `<span class="shrink-0 text-[13px] font-extrabold tabular-nums ${index < 3 ? 'text-accent-text' : 'text-faint'}">${index + 1}</span>
+          <a href="${href}"${ext} class="min-w-0 flex-1 truncate text-[13px] font-bold text-ink hover:text-accent">${esc(splitTitle(item.title).main)}</a>
+          ${rankChange(item, index + 1, prevRanks)}`;
+      };
       hotEl.innerHTML = `
       <div class="border border-line bg-white">
         <div class="flex min-h-[44px] items-center gap-2.5 px-3 py-1.5">
           <span class="shrink-0 text-[13px] font-extrabold text-ink">HOT <span class="text-accent-text">일정</span> 순위</span>
-          ${top ? `<span class="shrink-0 text-[13px] font-extrabold tabular-nums text-accent-text">1</span>
-          <a href="${href}"${ext} class="min-w-0 flex-1 truncate text-[13px] font-bold text-ink hover:text-accent">${esc(splitTitle(top.title).main)}</a>
-          ${rankChange(top, 1, prevRanks)}` : `<span class="min-w-0 flex-1 truncate text-[13px] font-semibold text-faint">아직 순위가 없습니다</span>`}
-          <button type="button" data-hot-info aria-expanded="false" aria-label="HOT 순위 기준" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line text-[11px] font-extrabold text-faint hover:border-ink hover:text-ink">i</button>
+          <span data-hot-current class="flex min-w-0 flex-1 items-center gap-2.5 transition duration-300 ease-out">${currentHtml(0)}</span>
+          <button type="button" data-hot-info hidden aria-expanded="false" aria-label="HOT 순위 기준" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line text-[11px] font-extrabold text-faint hover:border-ink hover:text-ink">i</button>
           <button type="button" data-hot-toggle aria-expanded="false" aria-label="HOT 일정 순위 펼치기" class="flex h-6 w-6 shrink-0 items-center justify-center text-[11px] font-extrabold text-faint hover:text-ink">▾</button>
         </div>
-        <p data-hot-criteria hidden class="border-t border-line px-3 py-2 text-[12px] font-semibold leading-relaxed text-faint">사이트 안 활동 합산 순위입니다. 변동은 지난주와 비교하고, 기념일은 제외합니다.</p>
+        <p data-hot-criteria hidden class="border-t border-line px-3 py-2 text-[12px] font-semibold leading-relaxed text-faint">사이트 안 활동 합산 순위입니다. 변동은 지난주와 비교합니다.</p>
         <div data-hot-panel hidden class="border-t border-line px-3 py-2">
           ${hot.length ? `<ol class="grid grid-cols-1 gap-x-8 md:grid-cols-2 md:grid-flow-col md:[grid-template-rows:repeat(5,auto)]">
             ${hot.map(({ item, act }, i) => {
@@ -298,20 +305,59 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       </div>`;
       const panel = hotEl.querySelector('[data-hot-panel]');
       const toggle = hotEl.querySelector('[data-hot-toggle]');
+      const criteria = hotEl.querySelector('[data-hot-criteria]');
+      const info = hotEl.querySelector('[data-hot-info]');
+      const current = hotEl.querySelector('[data-hot-current]');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let hotIndex = 0;
+      let hotPaused = false;
+      const stopHotRotate = () => {
+        if (hotRotateTimer) { clearInterval(hotRotateTimer); hotRotateTimer = null; }
+      };
+      const startHotRotate = () => {
+        stopHotRotate();
+        if (hot.length < 2 || !panel.hidden) return;
+        hotRotateTimer = setInterval(() => {
+          if (hotPaused || document.hidden || !panel.hidden) return;
+          hotIndex = (hotIndex + 1) % hot.length;
+          if (reduceMotion) { current.innerHTML = currentHtml(hotIndex); return; }
+          current.style.opacity = '0';
+          current.style.transform = 'translateY(4px)';
+          setTimeout(() => {
+            current.innerHTML = currentHtml(hotIndex);
+            current.style.transform = 'translateY(-4px)';
+            requestAnimationFrame(() => {
+              current.style.opacity = '1';
+              current.style.transform = 'translateY(0)';
+            });
+          }, 180);
+        }, 2800);
+      };
+      current.addEventListener('mouseenter', () => { hotPaused = true; });
+      current.addEventListener('mouseleave', () => { hotPaused = false; });
+      current.addEventListener('focusin', () => { hotPaused = true; });
+      current.addEventListener('focusout', () => { hotPaused = false; });
       toggle.addEventListener('click', () => {
         const open = panel.hidden;
         panel.hidden = !open;
+        info.hidden = !open;
+        if (open) {
+          stopHotRotate();
+        } else {
+          criteria.hidden = true;
+          info.setAttribute('aria-expanded', 'false');
+          startHotRotate();
+        }
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? 'HOT 일정 순위 접기' : 'HOT 일정 순위 펼치기');
         toggle.textContent = open ? '▴' : '▾';
       });
-      const criteria = hotEl.querySelector('[data-hot-criteria]');
-      const info = hotEl.querySelector('[data-hot-info]');
       info.addEventListener('click', () => {
         const open = criteria.hidden;
         criteria.hidden = !open;
         info.setAttribute('aria-expanded', String(open));
       });
+      startHotRotate();
     }
     // 활동 집계가 오면 순위를 다시 매긴다. 실패하면 활동 없음으로 정직하게 둔다.
     fetch('/api/calendar-activity').then((r) => r.ok ? r.json() : null)

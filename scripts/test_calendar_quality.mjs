@@ -154,10 +154,15 @@ assert(calendar.includes('grid-cols-1') && calendar.includes('md:grid-cols-2') &
 assert(calendar.includes('▲') && calendar.includes('▼') && calendar.includes('NEW'), '순위 변동 표시 없음');
 assert(calendar.includes('activity?.previous') && activityApi.includes("'-7 day'"), '지난주 순위 비교 없음');
 assert(calendar.includes('사이트 안 활동 합산 순위입니다'), '짧은 순위 기준 문구 없음');
+assert(!calendar.includes('기념일은 제외합니다'), '순위 기준 문구에 기념일 제외 문장 잔존');
 assert(calendar.includes('/api/calendar-activity'), '사이트 내 활동 집계 API 연결 없음');
 assert(!calendar.includes('item.popularity'), '동접 지표가 HOT 순위에 남아 있음');
 assert(calendar.includes('아직 사이트 내 활동이 없어 순위를 매기지 않았습니다'), '활동 없음 정직 표시 없음');
 assert(calendar.includes('data-hot-panel hidden'), 'HOT 영역이 접힌 상태로 시작하지 않음');
-assert(calendar.includes('data-hot-info'), '순위 기준 i 버튼 없음');
+assert(calendar.includes('data-hot-info hidden'), '접힌 상태에서 순위 기준 i 버튼이 보임');
+assert(calendar.includes('info.hidden = !open'), '펼쳤을 때만 순위 기준 i 버튼이 보이지 않음');
+assert(calendar.includes('.slice(0, 10)'), 'HOT 순위 10위까지 표시되지 않음');
+assert(calendar.includes('data-hot-current') && calendar.includes('hotIndex = (hotIndex + 1) % hot.length'), '접힌 HOT 순위 순차 반복 없음');
+assert(calendar.includes('hot.length < 2') && calendar.includes('stopHotRotate()'), '활동 있는 순위만 순환하거나 펼침 시 정지하지 않음');
 assert(calendar.includes('data-hot-criteria hidden'), '순위 기준이 펼쳐진 채 표시됨');
 console.log('calendar hot ranking ok');
