@@ -37,7 +37,7 @@ const TYPE_ICON: Record<string, string> = { '전체': '◎', '출시': '▶', '�
         <div class="flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="월 선택">
           <button type="button" data-cal-prev-year aria-label="이전 해" class="flex h-10 w-8 shrink-0 items-center justify-center text-lg font-extrabold text-faint hover:text-accent">‹</button>
           <span data-cal-year class="shrink-0 text-sm font-extrabold tabular-nums text-ink"></span>
-          <div data-cal-months class="order-3 flex w-full min-w-0 basis-full gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:order-none md:w-auto md:flex-1 md:basis-auto" role="tablist" aria-label="월"></div>
+          <div data-cal-months class="order-3 flex w-full min-w-0 basis-full gap-1 overflow-x-auto px-1 pb-1 [scroll-padding-inline:8px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:order-none md:w-auto md:flex-1 md:basis-auto" role="tablist" aria-label="월"></div>
           <button type="button" data-cal-next-year aria-label="다음 해" class="ml-auto flex h-10 w-8 shrink-0 items-center justify-center text-lg font-extrabold text-faint hover:text-accent md:ml-0">›</button>
         </div>
         <div class="mt-3 border border-line bg-white" aria-label="월별 달력">
@@ -92,7 +92,7 @@ const TYPE_ICON: Record<string, string> = { '전체': '◎', '출시': '▶', '�
     const card = (item) => `
       <article class="flex gap-3 border-b border-line py-3.5 last:border-b-0 sm:gap-4">
         ${item.image
-          ? `<a href="${item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/')}" ${!item.link && item.official ? 'target="_blank" rel="noopener noreferrer"' : ''} class="block aspect-video w-28 shrink-0 overflow-hidden bg-dark sm:w-40"><img src="${esc(item.image)}" alt="${esc(item.title)} 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>`
+          ? `<a href="${item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/')}" ${!item.link && item.official ? 'target="_blank" rel="noopener noreferrer"' : ''} class="block aspect-video w-28 shrink-0 overflow-hidden border border-line ${item.type === '행사' || item.type === '쇼케이스' ? 'bg-white' : 'bg-dark'} sm:w-40"><img src="${esc(item.image)}" alt="${esc(item.title)} 이미지" loading="lazy" decoding="async" class="block h-full w-full ${item.type === '행사' || item.type === '쇼케이스' ? 'object-contain p-1.5' : 'object-cover'}" onerror="this.parentElement.style.display='none'" /></a>`
           : `<span class="flex aspect-video w-28 shrink-0 items-center justify-center bg-dark px-2 text-center text-xs font-extrabold text-white sm:w-40">${esc(item.title)}</span>`}
         <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-center gap-2">
@@ -117,7 +117,7 @@ const TYPE_ICON: Record<string, string> = { '전체': '◎', '출시': '▶', '�
       upcomingEl.innerHTML = `<p class="text-[13px] font-extrabold text-ink">다가오는 일정</p>
         <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">${next.map((item) => `
           <a href="${item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/')}" ${!item.link && item.official ? 'target="_blank" rel="noopener noreferrer"' : ''} class="flex items-center gap-3 border border-line bg-white p-2.5 hover:border-ink">
-            ${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async" class="aspect-video w-20 shrink-0 object-cover" onerror="this.style.display='none'" />` : ''}
+            ${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async" class="aspect-video w-20 shrink-0 ${item.type === '행사' || item.type === '쇼케이스' ? 'bg-white object-contain p-1' : 'object-cover'}" onerror="this.style.display='none'" />` : ''}
             <span class="min-w-0">
               <span class="block text-xs font-extrabold tabular-nums text-accent-text">${dday(item)} · ${item.date.slice(5).replace('-', '.')}</span>
               <span class="mt-0.5 line-clamp-2 text-sm font-extrabold leading-snug text-ink">${esc(item.title)}</span>
@@ -133,8 +133,8 @@ const TYPE_ICON: Record<string, string> = { '전체': '◎', '출시': '▶', '�
         const count = items.filter((item) => item.date.startsWith(`${year}-${String(m + 1).padStart(2, '0')}`)).length;
         const active = m === month && !query;
         return `<button type="button" role="tab" aria-selected="${active}" data-cal-month="${m}"
-          class="min-h-[40px] shrink-0 whitespace-nowrap border-b-2 px-2 text-[13px] font-extrabold tabular-nums sm:px-2.5 sm:text-sm ${active ? 'border-accent text-ink' : 'border-transparent text-body hover:text-ink'}"><span>${m + 1}월</span>${count ? `<span aria-label="일정 ${count}건" class="ml-1 align-middle text-[11px] font-extrabold tabular-nums text-accent-text">${count}</span>` : ''}</button>`;
-      }).join('');
+          class="min-h-[40px] shrink-0 whitespace-nowrap border-b-2 px-2 text-[13px] font-extrabold tabular-nums sm:px-2.5 sm:text-sm ${active ? 'border-accent text-ink' : 'border-transparent text-body hover:text-ink'}"><span>${m + 1}월</span>${count ? `<span aria-label="일정 ${count}건" class="ml-1.5 align-middle text-[11px] font-extrabold tabular-nums text-accent-text">${count}</span>` : ''}</button>`;
+      }).join('') + '<span aria-hidden="true" class="w-3 shrink-0"></span>';
       const activeMonthBtn = monthsEl.querySelector('[data-cal-month][aria-selected="true"]');
       if (activeMonthBtn) monthsEl.scrollLeft = Math.max(0, activeMonthBtn.offsetLeft - (monthsEl.clientWidth - activeMonthBtn.offsetWidth) / 2);
       monthsEl.querySelectorAll('[data-cal-month]').forEach((btn) => btn.addEventListener('click', () => {
