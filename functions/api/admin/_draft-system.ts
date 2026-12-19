@@ -13,7 +13,7 @@ import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repai
 import { slugify } from "./_lib";
 import { editorialDecision } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
-import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveArticleMetadata } from "./_data-features.js";
+import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
 import { deterministicRepair } from "./_deterministic-repair";
 
 async function fetchPage(url: string) {
@@ -291,8 +291,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     /* 데이터 기능 저장: 재료 실측(스팀·원문 수치·투표)을 바닥으로
        깔고 AI가 문맥에 맞게 고른 data_features를 얹는다. 발행 때
        frontmatter로 그대로 나가 위젯이 뜬다. */
-    state.dataFeatures = await saveArticleMetadata(db, state.articleId,
-      mergeDataFeatures(deriveDataFeatures({ material: state.material, draft: state.draft }), state.draft.data_features)).catch(() => null);
+    state.dataFeatures = await saveReconciledArticleMetadata(db, state.articleId,
+      mergeDataFeatures(deriveDataFeatures({ material: state.material, draft: state.draft }), state.draft.data_features),
+      state.draft.body_markdown);
     const toppedUp = await ensureFactCheckClaims(db, state.articleId, { ...input, draft: state.draft, research: state.research });
     state.factCheck = { ...state.factCheck, claimsTotal: toppedUp.after, claimsSupplemented: Number(state.factCheck?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(state.factCheck?.evidenceInserted || 0) + toppedUp.evidenceInserted };
     await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls);

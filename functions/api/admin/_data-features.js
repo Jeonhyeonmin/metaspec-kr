@@ -26,6 +26,79 @@ const cleanNum = (v, [min, max]) => {
 };
 const cleanRate = (v) => cleanNum(v, [0, 100]);
 
+/* 지표와 본문의 표기가 달라도 같은 값이면 같은 값으로 본다.
+   AI가 본문에 "2026년 12월 18일"로 쓴 날짜를 지표의
+   "2026-12-18"와 문자열로만 대조하면, 실제로 수정했는데도
+   metric_not_in_body 차단이 영원히 남는다. 날짜·통화·한국식
+   큰 단위(억/만)는 의미 단위로 정규화해 대조한다. */
+function parseDateParts(value) {
+  const text = String(value || "").trim();
+  let m = text.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/)
+    || text.match(/^(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일$/);
+  if (m) return { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) };
+  m = text.match(/^(\d{4})[-./](\d{1,2})$/) || text.match(/^(\d{4})년\s*(\d{1,2})월$/);
+  if (m) return { year: Number(m[1]), month: Number(m[2]), day: null };
+  return null;
+}
+function dateKey(parts) {
+  return parts ? `date:${parts.year}-${parts.month}-${parts.day ?? ""}` : null;
+}
+function koreanDate(parts) {
+  return parts.day ? `${parts.year}년 ${parts.month}월 ${parts.day}일` : `${parts.year}년 ${parts.month}월`;
+}
+const METRIC_UNITS = ["개 부문", "퍼센트", "%", "달러", "원", "명", "대", "부문", "개", "건", "종", "위", "점", "시간", "개월", "년", "일", "주", "GB", "TB", "fps"];
+function parseMetricNumber(value) {
+  let text = String(value || "").trim().replace(/,/g, "").replace(/\s+/g, " ");
+  text = text.replace(/\s*(돌파|이상|이하|초과|미만)$/, "").trim();
+  let currency = "";
+  if (/^[$]/.test(text)) { currency = "달러"; text = text.slice(1).trim(); }
+  if (/^[₩]/.test(text)) { currency = "원"; text = text.slice(1).trim(); }
+  const compact = text.replace(/\s+/g, "");
+  const m = compact.match(/^((?:\d+(?:\.\d+)?(?:억|만|천)?)+)(개부문|퍼센트|%|달러|원|명|대|부문|개|건|종|위|점|시간|개월|년|일|주|GB|TB|fps)?$/i);
+  if (!m) return null;
+  let amount = 0;
+  for (const segment of m[1].matchAll(/(\d+(?:\.\d+)?)(억|만|천)?/g)) {
+    amount += Number(segment[1]) * (segment[2] === "억" ? 1e8 : segment[2] === "만" ? 1e4 : segment[2] === "천" ? 1e3 : 1);
+  }
+  let unit = currency || (m[2] || "").toLowerCase();
+  if (unit === "퍼센트") unit = "%";
+  if (unit === "개부문") unit = "부문";
+  return { amount, unit };
+}
+export function metricValueKey(value) {
+  const date = parseDateParts(value);
+  if (date) return dateKey(date);
+  const numeric = parseMetricNumber(value);
+  if (numeric) return `num:${numeric.amount}:${numeric.unit}`;
+  return "text:" + String(value || "").replace(/\s+/g, "").toLowerCase();
+}
+function bodyMetricKeys(body) {
+  const text = String(body || "");
+  const keys = new Set();
+  for (const m of text.matchAll(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})|(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})[-./](\d{1,2})(?![-./]\d)|(\d{4})년\s*(\d{1,2})월(?!\s*\d)/g)) {
+    const parts = m[1] ? { year: +m[1], month: +m[2], day: +m[3] }
+      : m[4] ? { year: +m[4], month: +m[5], day: +m[6] }
+      : m[7] ? { year: +m[7], month: +m[8], day: null }
+      : { year: +m[9], month: +m[10], day: null };
+    keys.add(dateKey(parts));
+  }
+  const unitPattern = METRIC_UNITS.join("|").replace(/%/g, "%");
+  const numericPattern = new RegExp(`[$₩]?\\s*(?:\\d[\\d,.]*\\s*(?:억|만|천)?\\s*)+(?:${unitPattern})`, "gi");
+  for (const m of text.matchAll(numericPattern)) {
+    const parsed = parseMetricNumber(m[0]);
+    if (parsed) keys.add(`num:${parsed.amount}:${parsed.unit}`);
+  }
+  return keys;
+}
+export function metricInBody(metric, body) {
+  const value = String(metric?.value || "").trim();
+  if (!value || !body) return false;
+  if (bodyMetricKeys(body).has(metricValueKey(value))) return true;
+  const compactBody = String(body).replace(/,/g, "").replace(/\s+/g, "").toLowerCase();
+  const compactValue = value.replace(/,/g, "").replace(/\s*(돌파|이상|이하|초과|미만)$/, "").replace(/\s+/g, "").toLowerCase();
+  return compactValue.length >= 2 && compactBody.includes(compactValue);
+}
+
 /* 지표 품질 불변식은 저장 입구에서 강제한다. 수리·AI·기존 저장값이
    어떤 경로로 들어와도 맨 연도·기간 같은 일반 지표가 게이트까지
    살아남아 다시 차단되는 일이 없게 한다. 구체 라벨을 일반 라벨보다
@@ -41,10 +114,13 @@ function cleanMetrics(raw) {
   }
   rows.sort((a, b) => Number(/^(가격|비율|인원|수량|용량|프레임)$/.test(a.label)) - Number(/^(가격|비율|인원|수량|용량|프레임)$/.test(b.label)));
   const out = [];
-  const coreValue = (v) => v.replace(/\s*(이상|이하)$/, "");
   for (const row of rows) {
-    if (out.some((x) => x.label === row.label || coreValue(x.value) === coreValue(row.value))) continue;
-    out.push(row);
+    const date = parseDateParts(row.value);
+    const normalized = date && /(일|발표|공개|개봉|출시|예정)/.test(row.label)
+      ? { ...row, value: koreanDate(date) }
+      : row;
+    if (out.some((x) => x.label === normalized.label || metricValueKey(x.value) === metricValueKey(normalized.value))) continue;
+    out.push(normalized);
     if (out.length >= 4) break;
   }
   return out.length ? out : null;
@@ -174,7 +250,11 @@ export function isGenericMetric(metric) {
   /* 증가율·가격 수준·비율처럼 대상이 없는 라벨도 일반 지표다.
      "증가율 31%"만으로는 무엇이 늘었는지 알 수 없고, 현지화 예시
      문구("2만 원 이하")가 가격 수준 지표로 새어 들어간 사례가 있다. */
-  return /^(연도|기간|날짜|확인된 수치|증가율|감소율|가격 수준|가격|비율|인원|수량|건수|용량|프레임|순위|평점)$/.test(label) || /^\d{4}년$/.test(value) || /^\d+(일|개월|주|년)$/.test(value);
+  if (/^(연도|기간|날짜|확인된 수치|증가율|감소율|가격 수준|가격|비율|인원|수량|건수|용량|프레임|순위|평점|개발사|제작사|퍼블리셔|배급사)$/.test(label)) return true;
+  if (/^\d{4}년$/.test(value)) return true;
+  /* "번지 경력 13년", "할인 기간 18일"처럼 대상이 있는 기간은
+     판단 지표다. 대상 없는 기간 나열만 일반 지표로 본다. */
+  return /^\d+(일|개월|주|년)$/.test(value) && !/(경력|근무|개발 기간|할인 기간|행사 기간|지원 기간|플레이 시간)/.test(label);
 }
 
 /* 뒤 값이 앞 값을 덮되 metrics는 합쳐서 4개까지 채운다. */
@@ -204,7 +284,18 @@ export function metricLabelFor(value) {
 export function extractContextMetrics(text, limit = 4) {
   const body = String(text || "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1");
   const candidates = [];
-  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:대|명|개|건|%|달러|원|GB|TB|fps|FPS|위|점|시간))/g;
+  /* 발표·공개·출시 날짜는 ISO가 아니라 본문과 같은 한국어 표기로
+     지표화한다. 날짜 자체보다 사건 시점을 확인하는 값이다. */
+  for (const match of body.matchAll(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/g)) {
+    let start = match.index;
+    while (start > 0 && match.index - start < 100 && !/[.\n]/.test(body[start - 1])) start--;
+    let end = match.index + match[0].length;
+    while (end < body.length && end - match.index < 100 && !/[.\n]/.test(body[end])) end++;
+    const context = body.slice(start, end);
+    const label = /개봉/.test(context) ? "개봉일" : /출시/.test(context) ? "출시일" : /공개/.test(context) ? "공개일" : /발표|밝혔|공식화/.test(context) ? "발표일" : null;
+    if (label) candidates.push({ label, value: `${match[1]}년 ${Number(match[2])}월 ${Number(match[3])}일`, score: 2, order: candidates.length });
+  }
+  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:개\s*부문|대|명|개|건|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년))/g;
   for (const match of body.matchAll(pattern)) {
     const raw = match[1].replace(/\s+/g, " ").trim();
     const tail = body.slice(match.index + match[0].length, match.index + match[0].length + 4);
@@ -215,20 +306,29 @@ export function extractContextMetrics(text, limit = 4) {
     let end = match.index + match[0].length;
     while (end < body.length && end - match.index < 140 && !/[.\n]/.test(body[end])) end++;
     const context = body.slice(start, end);
-    const unit = raw.match(/(대|명|개|건|%|달러|원|GB|TB|fps|FPS|위|점|시간)$/i)[1];
+    const unit = raw.match(/(개\s*부문|대|명|개|건|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년)$/i)[1].replace(/\s+/g, "").replace("퍼센트", "%");
     let label = null;
     let score = 1;
     if (/판매|팔렸|출하/.test(context) && /^(대|개)$/.test(unit)) { label = /누적/.test(context) ? "누적 판매량" : "판매량"; score = 3; }
     else if (/활성 이용자|월간 활성|MAU/i.test(context) && unit === "명") { label = "활성 이용자"; score = 3; }
     else if (/동시 접속|동접/.test(context) && unit === "명") { label = /최고|최대/.test(context) ? "최고 동접" : "동접"; score = 3; }
     else if (/구독자/.test(context) && unit === "명") { label = "구독자 수"; score = 3; }
+    else if (/응답자/.test(context) && unit === "명") { label = /GDC/.test(context) ? "GDC 조사 응답자" : "조사 응답자"; score = 3; }
     else if (/이용자|플레이어|유저/.test(context) && unit === "명") { label = "이용자 수"; score = 2; }
-    else if (unit === "%" && /긍정/.test(context)) { label = "긍정률"; score = 3; }
+    else if (unit === "개부문" && /후보|부문/.test(context)) { label = /BAFTA/i.test(context) ? "BAFTA 후보 부문" : "후보 부문"; score = 3; }
+    else if (unit === "년" && /경력|근무/.test(context)) { label = "경력"; score = 2; }
+    else if (unit === "년" && /개발 기간|개발에|제작 기간/.test(context)) { label = "개발 기간"; score = 2; }
+    else if (/^(%|퍼센트)$/.test(unit) && /부정|우려/.test(context)) { label = "AI 부정적 영향 우려"; score = 3; }
+    else if (/^(%|퍼센트)$/.test(unit) && /업무.*AI|AI.*활용|생성형 AI.*사용/.test(context)) { label = "GDC 업무 내 AI 활용"; score = 3; }
+    else if (/^(%|퍼센트)$/.test(unit) && /긍정/.test(context)) { label = /응답/.test(context) ? "긍정 응답률" : "긍정률"; score = 3; }
     else if (unit === "%" && /할인/.test(context)) { label = "할인율"; score = 3; }
     else if (unit === "%" && /점유/.test(context)) { label = "점유율"; score = 3; }
     else if (unit === "%" && /증가|상승|성장/.test(context)) { label = /지출/.test(context) ? "게임 지출 증가율" : /매출/.test(context) ? "매출 증가율" : /판매/.test(context) ? "판매 증가율" : null; score = 2; }
     else if (unit === "%" && /감소|하락/.test(context)) { label = /지출/.test(context) ? "게임 지출 감소율" : /매출/.test(context) ? "매출 감소율" : null; score = 2; }
     else if (/^(달러|원)$/.test(unit) && /예상|전망/.test(context)) { label = "예상 가격"; score = 3; }
+    else if (/^(달러|원)$/.test(unit) && /할인가|세일 가격/.test(context)) { label = "할인가"; score = 2; }
+    else if (/^(달러|원)$/.test(unit) && /정가|판매 가격|게임 가격/.test(context)) { label = "게임 가격"; score = 2; }
+    else if (/^(달러|원)$/.test(unit) && /매출/.test(context)) { label = "매출액"; score = 2; }
     /* 가격 수준 같은 대상 없는 라벨은 만들지 않는다. 현지화 예시
        문구의 원화 문턱이 지표로 새어 들어가는 경로였다. */
     else if (unit === "건" && /리뷰/.test(context)) { label = "리뷰 수"; score = 3; }
@@ -253,8 +353,7 @@ export function extractContextMetrics(text, limit = 4) {
   }
   const out = [];
   for (const c of candidates.sort((a, b) => b.score - a.score || a.order - b.order)) {
-    const core = c.value.replace(/\s*(이상|이하)$/, "");
-    if (out.some((x) => x.label === c.label || x.value.replace(/\s*(이상|이하)$/, "") === core)) continue;
+    if (out.some((x) => x.label === c.label || metricValueKey(x.value) === metricValueKey(c.value))) continue;
     out.push({ label: c.label, value: c.value });
     if (out.length >= limit) break;
   }
@@ -323,6 +422,46 @@ export function deriveDataFeatures({ material, draft } = {}) {
   return sanitizeDataFeatures(derived);
 }
 
+function metricSupportedByBody(metric, body, metadata, derivedMetrics = []) {
+  if (metricInBody(metric, body)) return true;
+  /* 표에서 계산한 합산 할인율·비교 대상처럼 본문 원수치로
+     결정적으로 도출되는 지표는 산문에 같은 문자열이 없어도
+     근거가 있다. 라벨과 의미 값이 모두 같을 때만 인정한다. */
+  if (derivedMetrics.some((m) => m.label === metric.label && metricValueKey(m.value) === metricValueKey(metric.value))) return true;
+  if (metric.label === "스팀 긍정률" && metadata.steamPositiveRate !== undefined
+    && metricValueKey(metric.value) === metricValueKey(metadata.steamPositiveRate + "%")) return true;
+  if (metric.label === "스팀 가격" && metadata.priceKrw !== undefined
+    && metricValueKey(metric.value) === metricValueKey(metadata.priceKrw + "원")) return true;
+  if (metric.label === "출시일" && metadata.releaseDate
+    && metricValueKey(metric.value) === metricValueKey(metadata.releaseDate)) return true;
+  return false;
+}
+
+/* 기존 메타데이터를 현재 본문과 대조해 다시 맞춘다.
+   예전에는 saveArticleMetadata가 옛 지표를 계속 병합해, AI가
+   본문을 고쳐도 본문에 없는 옛 지표가 살아남아 같은 차단이
+   반복됐다. 개발사·퍼블리셔는 지표가 아니라 전용 필드로 옮기고,
+   본문·표·스팀 실측으로 뒷받침되지 않는 지표는 버린 뒤 본문에서
+   도출한 지표로 채운다. 없는 수치를 만들지는 않는다. */
+export function reconcileDataFeatures(metadata, body) {
+  const raw = metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata : {};
+  const existing = sanitizeDataFeatures(raw);
+  for (const metric of Array.isArray(raw.metrics) ? raw.metrics : []) {
+    const label = String(metric?.label || "").trim();
+    const value = cleanStr(metric?.value, 200);
+    if (!value) continue;
+    if (/^(개발사|제작사)$/.test(label) && !existing.developer) existing.developer = value;
+    if (/^(퍼블리셔|배급사)$/.test(label) && !existing.publisher) existing.publisher = value;
+  }
+  const derived = deriveDataFeatures({ draft: { body_markdown: body } });
+  const merged = mergeDataFeatures(existing, derived);
+  const supportedExisting = (existing.metrics || [])
+    .filter((metric) => metricSupportedByBody(metric, body, merged, derived.metrics || []));
+  const metrics = cleanMetrics([...(derived.metrics || []), ...supportedExisting]);
+  if (metrics) merged.metrics = metrics; else delete merged.metrics;
+  return sanitizeDataFeatures(merged);
+}
+
 /* 데이터 기능 누락을 품질 게이트 차단 사유로 잡는다.
    데이터가 정말 없는 글까지 억지 수치를 만들게 하지는 않으므로
    severity는 revise로 두고 보강 단계가 채우게 한다. */
@@ -364,16 +503,15 @@ export function dataFeatureBlockers(metadata, article = null) {
     blockers.push({ code: "poll_option_mismatch", severity: "revise", message: "투표 질문은 개방형인데 선택지가 그렇다/아니다입니다. 질문을 예/아니오로 답할 수 있게 다시 쓰거나 선택지를 질문에 맞게 바꾸세요." });
   }
   /* 핵심 지표 수치는 본문(표 포함)에 실제로 있어야 한다. 지표만
-     따로 놀면 위젯과 본문이 서로 다른 수치를 보여준다. 숫자 한
-     자리만 대조하면 "2만 원 이하"의 2가 본문 아무 숫자에나 걸려
-     통과하므로 단위까지 붙은 전체 표기를 요구한다. */
+     따로 놀면 위젯과 본문이 서로 다른 수치를 보여준다. 다만
+     날짜·통화·억/만 단위의 표기 차이와 표에서 계산한 지표까지
+     불일치로 보면, AI가 본문을 고쳐도 차단이 반복된다. 의미
+     값이 같은 경우와 결정적으로 도출되는 경우만 인정한다. */
   if (body && meta.metrics?.length) {
-    const bodyText = body.replace(/,/g, "").replace(/\s+/g, "");
+    const derivedMetrics = deriveDataFeatures({ draft: { body_markdown: body } }).metrics || [];
     for (const metric of meta.metrics) {
-      const core = String(metric.value).replace(/,/g, "").replace(/\s*(이상|이하)$/, "").replace(/\s+/g, "").trim();
-      const numeric = core.match(/\d[\d.]*/)?.[0];
-      if (numeric && !bodyText.includes(core)) {
-        blockers.push({ code: "metric_not_in_body", severity: "revise", message: `핵심 지표 ${metric.label} ${metric.value}가 본문에 없습니다. 본문 수치와 지표를 맞추세요.` });
+      if (/\d/.test(String(metric.value)) && !metricSupportedByBody(metric, body, meta, derivedMetrics)) {
+        blockers.push({ code: "metric_not_in_body", severity: "revise", message: `핵심 지표 ${metric.label} ${metric.value}가 본문에 없습니다. 본문에 같은 값을 자연스럽게 넣거나 지표를 본문 수치로 교체·삭제하세요.` });
         break;
       }
     }
@@ -405,6 +543,33 @@ export async function saveArticleMetadata(db, articleId, features) {
   await db.prepare("UPDATE articles SET metadata_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
     .bind(JSON.stringify(merged), articleId).run();
   return merged;
+}
+
+export async function replaceArticleMetadata(db, articleId, features) {
+  if (!db || !articleId) return null;
+  await ensureArticleMetadataColumn(db);
+  const clean = sanitizeDataFeatures(features);
+  await db.prepare("UPDATE articles SET metadata_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+    .bind(JSON.stringify(clean), articleId).run();
+  return clean;
+}
+
+/* AI 출력·결정적 수리 결과를 저장할 때 옛 지표를 무조건 병합하지
+   않고 현재 본문과 대조한 결과로 교체한다. 그래야 수정 요청 뒤
+   본문에 없는 옛 지표가 다시 살아나지 않는다. */
+export async function saveReconciledArticleMetadata(db, articleId, features, body) {
+  if (!db || !articleId) return null;
+  await ensureArticleMetadataColumn(db);
+  const row = await db.prepare("SELECT metadata_json FROM articles WHERE id = ?").bind(articleId).first();
+  const merged = mergeDataFeatures(parseArticleMetadata(row || {}), features);
+  /* mergeDataFeatures는 일반 라벨을 버리므로 개발사·퍼블리셔
+     지표의 원본도 함께 넘겨 전용 필드로 옮길 수 있게 한다. */
+  const rawMetrics = [
+    ...(Array.isArray(features?.metrics) ? features.metrics : []),
+    ...(() => { try { return JSON.parse(row?.metadata_json || "{}").metrics || []; } catch { return []; } })(),
+  ];
+  const reconciled = reconcileDataFeatures({ ...merged, metrics: [...(merged.metrics || []), ...rawMetrics] }, body);
+  return replaceArticleMetadata(db, articleId, reconciled);
 }
 
 /* 발행 frontmatter 줄. JSON 값은 YAML 부분집합이라 그대로 쓴다. */

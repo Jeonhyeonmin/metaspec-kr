@@ -5,7 +5,7 @@ import { ensureQualityGateTable, evaluateQualityGate, runQualityGate } from "./_
 import { normalizeReaderQuestion, normalizeSourceUrl, readerQuestionOf, repairDraftBasics } from "../_draft-repair.js";
 import { storedCrossSources } from "../_candidate-i18n";
 import { proseChars } from "../_post-rules";
-import { deriveDataFeatures, parseArticleMetadata, saveArticleMetadata } from "../_data-features.js";
+import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "../_data-features.js";
 
 export async function onRequestGet(context: any) {
   try {
@@ -112,7 +112,7 @@ async function deterministicRepair(db: any, articleId: number) {
       }
     }
     const derived = deriveDataFeatures({ draft: article });
-    const savedMeta = await saveArticleMetadata(db, articleId, derived);
+    const savedMeta = await saveReconciledArticleMetadata(db, articleId, derived, article.body_markdown);
     return { changed: bodyChanged || (Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta)), metadataOnly: !bodyChanged, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
   }
   if (!REVISABLE_STATUSES.includes(article.status)) return { changed: false, skipped: article.status };
@@ -176,7 +176,7 @@ async function deterministicRepair(db: any, articleId: number) {
   /* 데이터 기능도 결정적으로 채운다: 본문 수치 지표와 독자 판단
      질문 투표를 기존 메타데이터에 얹는다(없는 수치는 만들지 않음). */
   const derived = deriveDataFeatures({ draft: repaired });
-  const savedMeta = await saveArticleMetadata(db, articleId, derived);
+  const savedMeta = await saveReconciledArticleMetadata(db, articleId, derived, repaired.body_markdown);
   const dataChanged = Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta);
   return { changed: changed || dataChanged || sourcesRegistered > 0 || evidencePruned > 0 || evidenceCanonicalized > 0, sourcesRegistered, evidencePruned, evidenceCanonicalized, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
 }
@@ -219,7 +219,8 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
              코멘트는 뒤에 묻혔다. */
           required_changes: requiredChanges,
           _gate_blockers: current.gate.blockers,
-          _revise_instruction: "required_changes를 최우선으로 전부 반영해 같은 기사의 제목·요약·본문을 직접 수정하라. 검수 코멘트 항목은 다른 어떤 다듬기보다 먼저 반영하고, 반영 내용을 changes에 항목별로 적어라. 후보를 다시 만들거나 새 기사를 쓰지 마라. 없는 사실·수치·인용·이미지·링크를 만들지 말고, 등록 출처(source_urls)와 본문에 있는 재료만으로 고쳐라. 카테고리 최소 분량을 줄이지 말고, 독자 판단 마지막 줄은 구체적인 1줄 질문으로 끝내며, 본문이 인용한 매체는 출처 목록에 매체명과 함께 남겨라.",
+          _revise_instruction: "required_changes를 최우선으로 전부 반영해 같은 기사의 제목·요약·본문을 직접 수정하라. 검수 코멘트 항목은 다른 어떤 다듬기보다 먼저 반영하고, 반영 내용을 changes에 항목별로 적어라. 후보를 다시 만들거나 새 기사를 쓰지 마라. 없는 사실·수치·인용·이미지·링크를 만들지 말고, 등록 출처(source_urls)와 본문에 있는 재료만으로 고쳐라. 카테고리 최소 분량을 줄이지 말고, 독자 판단 마지막 줄은 구체적인 1줄 질문으로 끝내며, 본문이 인용한 매체는 출처 목록에 매체명과 함께 남겨라. data_features의 기존 metrics를 확인하라. metric_not_in_body 차단이면 같은 값을 본문에 자연스럽게 한 번만 넣거나, data_features.metrics에서 그 지표를 본문 수치로 교체·삭제하라. 날짜를 섹션마다 반복해 맞추지 말고, 개발사·퍼블리셔는 metrics가 아니라 developer·publisher 필드에 넣어라.",
+          data_features: parseArticleMetadata(snapshot),
           draft: { title: snapshot.title, subtitle: snapshot.subtitle, summary: snapshot.summary, body_markdown: snapshot.body_markdown, category: snapshot.category, tags: ctx.tags },
           sources: current.sources.map((x: any) => ({ source_name: x.source_name || null, source_url: x.source_url || x.canonical_url })),
           source_urls: ctx.sourceUrls,

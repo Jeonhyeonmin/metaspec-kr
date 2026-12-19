@@ -229,6 +229,7 @@ const lastReq = aiRequests[aiRequests.length - 1];
 assert.equal(Object.keys(lastReq.input)[0], "required_changes", "comment first in input");
 assert.ok(!("article" in lastReq.input), "body not duplicated in input");
 assert.ok(lastReq.input.required_changes.some((c) => c.includes("제목을 더 구체적으로")), "comment in required_changes");
+assert.ok(lastReq.input.data_features && typeof lastReq.input.data_features === "object", "current data_features passed to editing agent");
 assert.match(lastReq.system, /required_changes가 있으면 그것이 최우선/, "comment priority in prompt");
 assert.ok(Number.isFinite(data.revision.elapsedMs), "elapsed reported");
 assert.equal(article.status, "in_review", "revise does not publish");
@@ -274,3 +275,36 @@ for (const code of ["reader_question", "data_poll", "poll_question_mismatch"]) {
 assert.ok(article.body_markdown.split("## 독자 판단")[1].split(/\n## /)[0].trimEnd().endsWith("투표에만 있는 질문으로 지금 사도 되는가?"), "poll question inserted into reader section");
 assert.equal(article.status, "in_review", "poll repair does not publish");
 console.log("quality gate reader question regression ok");
+
+/* 8) 회귀(id=26): 수정 요청으로 발표일을 본문에 한국어 표기로
+   넣었는데 지표 ISO 표기와 다르다는 이유로 metric_not_in_body가
+   반복됐다. 게이트 재실행만으로 날짜 표기가 맞춰지고 개발사·
+   퍼블리셔는 전용 필드로 이동하며 차단이 사라져야 한다. */
+article = { ...article, status: "in_review",
+  metadata_json: JSON.stringify({ metrics: [
+    { label: "개발사", value: "IO Interactive" },
+    { label: "퍼블리셔", value: "Amazon MGM Studios" },
+    { label: "발표일", value: "2026-12-18" },
+    { label: "BAFTA 후보", value: "10개 부문" },
+  ], poll: { question: "후속작을 기다리겠는가?", options: ["그렇다", "아니다"] }, reactions: ["유용함", "관망 중", "아쉽다"] }),
+  body_markdown: [
+    "## 핵심 사실", "", "IO Interactive는 2026년 12월 18일 후속작 개발을 발표했다. 전작은 BAFTA 후보 10개 부문에 올랐다. 담당 개발자는 번지에서 13년 경력을 쌓았다. " + prose(45), "", images, "",
+    "## 데이터로 본 차이", "", prose(18), "",
+    "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| BAFTA 후보 | 10개 부문 | 전작 기준 |", "| 경력 | 13년 | 보도 기준 |", "",
+    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "후속작을 기다리겠는가?", "",
+    "## 출처", "", "- [PC 게이머 PC Gamer](https://www.pcgamer.com/games/example)",
+    "- [폴리곤 Polygon](https://www.polygon.com/example)", "- [게임스팟 GameSpot](https://www.gamespot.com/example)",
+  ].join("\n") };
+res = await post({ articleId: 19 });
+assert.equal(res.status, 201);
+data = await res.json();
+const codes9 = data.result.blockers.map((b) => b.code);
+assert.ok(!codes9.includes("metric_not_in_body"), "Korean date clears ISO metric blocker: " + codes9.join(","));
+assert.ok(!codes9.includes("data_metrics"), "body metrics refill after company metrics move: " + codes9.join(","));
+const reconciledMeta = JSON.parse(article.metadata_json);
+assert.equal(reconciledMeta.developer, "IO Interactive", "developer field saved");
+assert.equal(reconciledMeta.publisher, "Amazon MGM Studios", "publisher field saved");
+assert.ok(!reconciledMeta.metrics.some((m) => /^(개발사|퍼블리셔)$/.test(m.label)), "company metrics removed");
+assert.ok(reconciledMeta.metrics.some((m) => m.label === "발표일" && m.value === "2026년 12월 18일"), "date metric normalized in metadata");
+assert.equal(article.status, "in_review", "metric reconcile does not publish");
+console.log("quality gate metric date regression ok");

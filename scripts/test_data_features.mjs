@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 /* 데이터 기능이 재료→메타데이터→발행 frontmatter까지 살아남고,
    게이트가 누락을 잡는지 실제 코드로 검증한다. */
-const { sanitizeDataFeatures, deriveDataFeatures, mergeDataFeatures, dataFeatureBlockers, frontmatterDataLines } =
+const { sanitizeDataFeatures, deriveDataFeatures, mergeDataFeatures, dataFeatureBlockers, frontmatterDataLines, reconcileDataFeatures, metricInBody } =
   await import("../functions/api/admin/_data-features.js");
 
 /* 스키마 밖 값·범위 밖 값은 버리고 맞는 값만 남긴다. */
@@ -139,4 +139,49 @@ console.log("test_data_features sony metrics regression ok");
   assert.equal(boldDerived.poll?.question, "지금 사도 되는가?", "bold reader question derived as poll");
   assert.ok(boldDerived.reactions?.length === 3, "reactions derived with poll");
   console.log("test_data_features bold reader question ok");
+}
+
+/* 회귀(id=26): AI가 발표일을 본문에 "2026년 12월 18일"로 넣었는데
+   지표의 ISO 표기 "2026-12-18"와 문자열이 다르다는 이유로
+   metric_not_in_body가 반복됐다. 개발사·퍼블리셔도 지표에 섞여
+   있었다. 날짜·통화·억/만 등가 표기는 인정하고, 회사명은 전용
+   필드로 옮기며, 본문에 없는 옛 지표는 교체돼야 한다. */
+{
+  const body = [
+    "## 핵심 사실", "",
+    "IO Interactive는 2026년 12월 18일 후속작 개발을 발표했다. 전작은 BAFTA 후보 10개 부문에 올랐다.",
+    "담당 개발자는 번지에서 13년 경력을 쌓았고, 예상 가격은 1,000달러 수준으로 거론된다.",
+    "누적 판매량은 1,000,000대를 넘겼다.", "",
+    "## 독자 판단", "", "후속작을 기다리겠는가?",
+  ].join("\n");
+  const stored = {
+    metrics: [
+      { label: "개발사", value: "IO Interactive" },
+      { label: "퍼블리셔", value: "Amazon MGM Studios" },
+      { label: "발표일", value: "2026-12-18" },
+      { label: "BAFTA 후보", value: "10개 부문" },
+    ],
+    poll: { question: "후속작을 기다리겠는가?", options: ["그렇다", "아니다"] },
+    reactions: ["유용함", "관망 중", "아쉽다"],
+  };
+  assert.ok(!dataFeatureBlockers(stored, { body_markdown: body }).some((b) => b.code === "metric_not_in_body"),
+    "Korean date satisfies ISO metric");
+  assert.equal(metricInBody({ label: "예상 가격", value: "$1,000" }, body), true, "currency notation equivalence");
+  assert.equal(metricInBody({ label: "누적 판매량", value: "100만 대" }, body), true, "Korean large-unit equivalence");
+  assert.equal(metricInBody({ label: "발표일", value: "2026-12-19" }, body), false, "different date still blocked");
+  const reconciled = reconcileDataFeatures(stored, body);
+  assert.equal(reconciled.developer, "IO Interactive", "developer moved out of metrics");
+  assert.equal(reconciled.publisher, "Amazon MGM Studios", "publisher moved out of metrics");
+  assert.ok(!reconciled.metrics.some((m) => /^(개발사|퍼블리셔)$/.test(m.label)), "company metrics removed");
+  assert.ok(reconciled.metrics.some((m) => m.label === "발표일" && m.value === "2026년 12월 18일"), "date metric normalized: " + JSON.stringify(reconciled.metrics));
+  assert.ok(reconciled.metrics.length >= 3, "body metrics refill to 3: " + JSON.stringify(reconciled.metrics));
+  assert.equal(dataFeatureBlockers(reconciled, { body_markdown: body }).length, 0,
+    "reconciled metadata has no blockers: " + JSON.stringify(dataFeatureBlockers(reconciled, { body_markdown: body })));
+
+  const stale = reconcileDataFeatures({
+    metrics: [{ label: "발표일", value: "2026-12-19" }, { label: "판매량", value: "999만 대" }, { label: "긍정률", value: "12%" }],
+    poll: stored.poll, reactions: stored.reactions,
+  }, body);
+  assert.ok(!stale.metrics.some((m) => ["2026-12-19", "999만 대", "12%"].includes(m.value)), "stale metrics do not survive reconcile");
+  console.log("test_data_features metric reconcile regression ok");
 }
