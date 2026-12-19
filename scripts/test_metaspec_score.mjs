@@ -9,6 +9,7 @@ for (const label of ['스팀', '에픽게임즈', '구글 플레이', '애플 �
 assert(util.includes('sources.length'), '평균 계산이 없습니다');
 assert(home.includes('메타스펙 스코어') && home.includes('snap-x') && home.includes('/score/'), '홈 스와이프 섹션이 없습니다');
 assert(page.includes('rankedByScore') && page.includes('확인되지 않은 출처는 평균에서 빼고'), '전용 페이지가 없습니다');
+assert(page.includes('holo-strip') && page.includes('holo-flow') && page.includes('prefers-reduced-motion'), '홀로그램 띠가 없습니다');
 const admin = readFileSync('src/pages/admin/games.astro', 'utf8');
 const api = readFileSync('functions/api/admin/score.ts', 'utf8');
 const collect = readFileSync('scripts/collect_metaspec_scores.py', 'utf8');

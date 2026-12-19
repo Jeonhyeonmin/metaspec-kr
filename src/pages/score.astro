@@ -11,7 +11,15 @@ const sourceCount = new Set(ranked.flatMap((x) => x.score.sources.map((s) => s.l
 ---
 <BaseLayout title="메타스펙 스코어 | 메타스펙" description="스팀, 에픽게임즈, 구글 플레이, 애플 앱스토어, 갤럭시 스토어, 오픈크리틱, 메타크리틱 중 확인된 점수만 평균 낸 메타스펙 스코어 순위입니다.">
   <section class="pb-16 pt-6 md:pt-8">
-    <div class="border-b-2 border-ink pb-4">
+    {/* 홀로그램 인증 스티커 띠: 얇은 띠 안에서 문구가 좌우로 반복해 흘러간다. */}
+    <div class="holo-strip" aria-hidden="true">
+      <div class="holo-strip-track">
+        {Array.from({ length: 2 }).map(() => (
+          <span class="holo-strip-chunk">{Array.from({ length: 6 }).map(() => <span>METASPEC SCORE ✦ CERTIFIED ✦&nbsp;</span>)}</span>
+        ))}
+      </div>
+    </div>
+    <div class="mt-5 border-b-2 border-ink pb-4">
       <p class="ms-kicker">Metaspec Score</p>
       <h1 class="mt-1 text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink md:text-[34px]">메타스펙 스코어</h1>
       <p class="mt-2 max-w-[720px] text-sm leading-relaxed text-body">
@@ -26,3 +34,42 @@ const sourceCount = new Set(ranked.flatMap((x) => x.score.sources.map((s) => s.l
     {ranked.length === 0 && <p class="mt-8 border border-line bg-white px-5 py-8 text-center text-sm font-bold text-faint">아직 점수가 수집된 게임이 없습니다.</p>}
   </section>
 </BaseLayout>
+
+<style>
+  .holo-strip {
+    height: 28px;
+    overflow: hidden;
+    border: 1px solid rgba(22, 25, 30, 0.18);
+    background: linear-gradient(100deg, #ffd6e8 0%, #c9f2ff 22%, #fff3b0 45%, #d8ffd0 65%, #e3d0ff 85%, #ffd6e8 100%);
+    background-size: 200% 100%;
+    animation: holo-shift 7s linear infinite;
+  }
+  .holo-strip-track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    align-items: center;
+    animation: holo-flow 22s linear infinite;
+    will-change: transform;
+  }
+  .holo-strip-chunk {
+    display: flex;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: rgba(22, 25, 30, 0.72);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  @keyframes holo-flow {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes holo-shift {
+    from { background-position: 0% 50%; }
+    to { background-position: 200% 50%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .holo-strip, .holo-strip-track { animation: none; }
+  }
+</style>
