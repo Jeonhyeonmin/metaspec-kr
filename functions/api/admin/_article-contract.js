@@ -24,6 +24,11 @@ export const INTERNAL_LABEL_RE = /(핵심 지표|data_features|metric_not_in_bod
 export const NULLISH_TEXT_RE = /\b(None|null|undefined|NaN)\b/;
 /* 장면을 확인하지 않고 붙이는 채우기 캡션. */
 export const FILLER_CAPTION_RE = /(기사에서 다룬 발표와 함께 공개된 자료|함께 공개된 자료다|보도와 연계된 미디어 자료|관련된 초기 시각 자료|메인 메뉴 탐색 화면|가이드라인 안내 화면|토론 플랫폼 인터페이스 화면|미디어 기사 아카이브 화면|정책 변경 소식 화면)/;
+/* 장면을 말하지 않는 상투 캡션. 게이트(caption_generic)와 수리가
+   같은 정규식을 쓴다. 예전에는 게이트만 이 패턴을 알아서, 수정
+   요청을 반복해도 "Layton Br 대표 이미지" 같은 캡션이 그대로
+   남아 차단이 풀리지 않았다(id=33). */
+export const GENERIC_CAPTION_RE = /(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지|핵심 아트워크|인게임 장면|인터뷰 장면|게임 로고|공식 아트워크)\s*\.?$/;
 const UNUSABLE_IMAGE_RE = /(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|signup|newsletter|smart[-_]?slot|hamburger|menu[-_]?icon|[-_/]icon[-_.]|[-_/]pattern[-_.]|[-_/]sprite|social[-_]?share|share[-_]?button|avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture))/i;
 const DOMAIN_SOURCE_RE = /\b[a-z0-9-]+(?:\.[a-z0-9-]+){2,}\b/i;
 
@@ -116,6 +121,9 @@ function cleanParagraph(text) {
 function cleanCaption(caption, alt) {
   let c = str(caption || alt, 300);
   c = c.replace(FILLER_CAPTION_RE, "").replace(/이미지 출처\s*:\s*[^.]*\.?/g, "").trim();
+  /* 상투 캡션("대표 이미지")은 조립 단계에서 버린다. 남기면 게이트가
+     막고 AI 수정으로도 같은 캡션이 돌아와 차단이 반복된다(id=33). */
+  if (GENERIC_CAPTION_RE.test(c)) return "";
   if (DOMAIN_SOURCE_RE.test(c)) c = c.replace(DOMAIN_SOURCE_RE, "").replace(/\s{2,}/g, " ").trim();
   return c.replace(/[.\s]+$/, "");
 }
@@ -227,8 +235,9 @@ export function normalizeArticleOutput(output, ctx = {}) {
         const caption = cleanCaption(img.caption, alt);
         /* 파일명 alt는 캡션 장면으로, 캡션도 없으면 파일명을 풀어 쓴다.
            그대로 두면 게이트가 막고 수정 요청으로도 안 풀린다. */
-        if (isFilenameAlt(alt, img.url) || alt.length < 8) {
+        if (isFilenameAlt(alt, img.url) || alt.length < 8 || GENERIC_CAPTION_RE.test(alt)) {
           alt = (caption && !isFilenameAlt(caption, img.url) ? caption : humanizeFilenameAlt(alt, img.url)) || alt;
+          if (GENERIC_CAPTION_RE.test(alt)) alt = str(out.title, 200) || alt;
         }
         section.image = {
           url: img.url,

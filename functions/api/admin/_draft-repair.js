@@ -5,7 +5,7 @@
    표는 입력 metrics에 있는 수치로만, 이미지는 후보 URL로만,
    출처 링크는 제공된 source_urls로만 채운다. */
 import { localizeForeignCurrency } from "./_localize.js";
-import { creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
+import { GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
 
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 /* 이미지 장수는 강제하지 않는다(2026-12-19). 최소 4장·리뷰 7장을
@@ -669,6 +669,99 @@ export function dedupeSourceList(body) {
   return lines.filter((_, i) => !remove.has(i)).join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
+/* 산문 없는 섹션의 소제목만 걷어낸다. 예전 수리는 "AI가 실제 해석
+   문장을 쓴다"며 empty_section을 그대로 뒀는데, 편집 AI가 그 섹션을
+   채우지 못하면 수정 요청을 반복해도 차단이 남았다(id=33). 길이·구성
+   강제 제거 원칙대로 상투 산문을 채우지 않고, 이미지·표는 앞 섹션에
+   합쳐지도록 소제목만 지운다. 내용이 아예 없으면 섹션째 사라진다. */
+function sectionProseChars(text) {
+  let chars = 0;
+  for (const raw of String(text || "").replace(/```[\s\S]*?```/g, "").split("\n")) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#") || line.startsWith("|")) continue;
+    if (/!\[[^\]]*\]\(https?:\/\/[^)\s]+\)/.test(line)) continue;
+    if (line.includes("이미지 출처") || line.startsWith("출처:") || line.startsWith("*출처")) continue;
+    if (line.startsWith(">") || line.startsWith("---")) continue;
+    chars += line.replace(/(?<!!)\[([^\]]*)\]\(https?:\/\/[^)\s]+\)/g, "$1").replace(/[*_`]/g, "").length;
+  }
+  return chars;
+}
+export function dropEmptySections(body) {
+  const lines = String(body || "").split("\n");
+  const headingIdx = [];
+  let inFence = false;
+  lines.forEach((line, i) => {
+    if (/^```/.test(line.trim())) { inFence = !inFence; return; }
+    if (!inFence && /^#{1,6}\s+/.test(line)) headingIdx.push(i);
+  });
+  const drop = new Set();
+  headingIdx.forEach((start, k) => {
+    const end = k + 1 < headingIdx.length ? headingIdx[k + 1] : lines.length;
+    const heading = lines[start].replace(/^#{1,6}\s+/, "").trim();
+    if (/^(출처|원본 출처|참고 자료)$/.test(heading)) return;
+    if (sectionProseChars(lines.slice(start + 1, end).join("\n")) < 1) drop.add(start);
+  });
+  if (!drop.size) return body;
+  return lines.filter((_, i) => !drop.has(i)).join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+/* 상투 캡션("Layton Br 대표 이미지")은 장면을 지어내지 않고 걷어낸다.
+   캡션 장면이 상투 문구면 출처 표기만 남기고, alt까지 상투 문구면
+   기사 제목으로 바꾼다. 게이트 caption_generic과 같은 정규식을 쓴다. */
+export function stripGenericCaptions(body, ctx = {}) {
+  const title = String(ctx.title || "").trim();
+  const lines = String(body || "").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const img = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*$/);
+    if (!img) continue;
+    let alt = img[1].trim();
+    let captionIdx = -1;
+    for (let j = i + 1; j < Math.min(i + 3, lines.length); j++) {
+      if (lines[j].includes("이미지 출처")) { captionIdx = j; break; }
+      if (lines[j].trim()) break;
+    }
+    const captionLine = captionIdx >= 0 ? lines[captionIdx] : "";
+    const captionText = captionLine.replace(/^\*/, "").split(/\.\s*이미지 출처/)[0].trim();
+    const credit = captionLine.match(/이미지 출처:\s*([^*]+?)\*?\s*$/)?.[1]?.trim() || "";
+    const altGeneric = GENERIC_CAPTION_RE.test(alt);
+    const captionGeneric = Boolean(captionText) && GENERIC_CAPTION_RE.test(captionText);
+    if (!altGeneric && !captionGeneric) continue;
+    if (altGeneric) alt = captionGeneric || !captionText ? (title || alt) : captionText;
+    lines[i] = `![${alt}](${img[2]})`;
+    if (captionIdx >= 0 && captionGeneric) {
+      lines[captionIdx] = credit ? `*이미지 출처: ${credit}*` : "";
+    }
+  }
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+/* 본문이 인용한 매체가 출처 목록에 없으면 source_mismatch로 막힌다.
+   등록 출처에 그 매체가 있으면 링크 항목을 넣고, 없으면 링크를
+   지어내지 않고 매체명만 목록에 남긴다. 인용 자체의 사실 여부는
+   사실 검증이 따로 본다. 매체 목록은 criticalReviewChecks와 같다. */
+const CITED_MEDIA = ["블룸버그", "로이터", "유로게이머", "IGN", "폴리곤", "Polygon", "Eurogamer", "Bloomberg", "Reuters"];
+export function fixCitedMediaSources(body, ctx = {}) {
+  const text = String(body || "");
+  const range = sectionRange(text, /^(출처|원본 출처|참고 자료)$/);
+  if (!range) return body;
+  const lines = [...range.lines];
+  const sectionText = lines.slice(range.start, range.end).join("\n");
+  const bodyText = lines.slice(0, range.start).join("\n");
+  const sourceUrls = (ctx.sourceUrls || []).filter((u) => /^https?:\/\//.test(u));
+  const additions = [];
+  for (const media of CITED_MEDIA) {
+    if (!bodyText.includes(media)) continue;
+    if (sectionText.toLowerCase().includes(media.toLowerCase())) continue;
+    const registered = sourceUrls.find((u) => sourceLabel(u, (ctx.sourceNames || {})[u]).toLowerCase().includes(media.toLowerCase()));
+    additions.push(registered ? `- [${sourceLabel(registered, (ctx.sourceNames || {})[registered])}](${registered})` : `- ${media}`);
+  }
+  if (!additions.length) return body;
+  let insertAt = range.end;
+  while (insertAt > range.start + 1 && !lines[insertAt - 1].trim()) insertAt--;
+  lines.splice(insertAt, 0, ...additions);
+  return lines.join("\n");
+}
+
 
 /* 표·차트 위치 수리: 표가 독자 판단에만 있고 데이터로 본 차이가
    비었으면 표를 데이터 섹션으로 옮기고, 출처 뒤 차트도 표 아래로
@@ -1032,10 +1125,27 @@ export function repairDraftBasics(output, ctx = {}) {
     body = body.replace(new RegExp("\\[원본 출처\\s*\\d*\\]\\(" + u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\)", "g"), `[${sourceLabel(u, sourceNames[u])}](${u})`);
   }
   if (sourceUrls.length) {
-    const range = sectionRange(body, /^(출처|원본 출처|참고 자료)$/);
+    let range = sectionRange(body, /^(출처|원본 출처|참고 자료)$/);
+    /* 출처 목록에 링크는 있는데 라벨이 "원본 기사" 같은 generic
+       표기면 매체명이 없어 source_mismatch가 남는다. 예전 수리는
+       URL이 이미 있으면 항목을 추가하지 않아 이 경우가 영원히
+       풀리지 않았다. 목록 안 라벨을 매체명으로 직접 바꾼다. */
+    if (range) {
+      const lines = [...range.lines];
+      for (let i = range.start; i < range.end; i++) {
+        for (const u of sourceUrls) {
+          const label = sourceLabel(u, sourceNames[u]);
+          const token = label.split(" ")[0];
+          lines[i] = lines[i].replace(new RegExp("\\[([^\\]]*)\\]\\(" + u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\)", "g"),
+            (m, text) => (String(text).includes(token) ? m : `[${label}](${u})`));
+        }
+      }
+      body = lines.join("\n");
+      range = sectionRange(body, /^(출처|원본 출처|참고 자료)$/);
+    }
     const sectionText = range ? range.lines.slice(range.start, range.end).join("\n") : "";
-    const missing = sourceUrls.slice(0, 4).filter((u) => !sectionText.includes(u) || !sectionText.includes(sourceLabel(u, sourceNames[u]).split(" ")[0]));
-    const additions = missing.filter((u) => !sectionText.includes(u)).map((u) => `- [${sourceLabel(u, sourceNames[u])}](${u})`);
+    const missing = sourceUrls.slice(0, 4).filter((u) => !sectionText.includes(u));
+    const additions = missing.map((u) => `- [${sourceLabel(u, sourceNames[u])}](${u})`);
     if (additions.length) {
       if (range) {
         const lines = [...range.lines];
@@ -1053,6 +1163,7 @@ export function repairDraftBasics(output, ctx = {}) {
      수리에서 직접 풀어야 게이트 재실행으로 차단이 사라진다(id=27). */
   body = repairCaptionAltSame(body, { ...ctx, title });
   body = dedupeSourceList(body);
+  body = fixCitedMediaSources(body, { ...ctx, sourceUrls, sourceNames });
   body = trimBloatedTables(body);
   body = relocateDataBlocks(body);
   body = redistributeClusteredImages(body);
@@ -1069,6 +1180,9 @@ export function repairDraftBasics(output, ctx = {}) {
      어긋나게 만들 수 있어, 캡션·날짜 수리는 맨 마지막에 한 번
      더 돌린다. 수리 결과가 게이트를 다시 막으면 안 된다. */
   body = dedupeRepeatedDates(repairCaptionAltSame(body, { ...ctx, title }));
+  /* 산문 없는 소제목과 상투 캡션은 채우지 않고 걷어낸다. 이 둘을
+     AI 재작성에만 맡기면 수정 요청을 반복해도 차단이 남았다(id=33). */
+  body = stripGenericCaptions(dropEmptySections(body), { ...ctx, title });
   out.body_markdown = body.trim() + "\n";
   return out;
 }

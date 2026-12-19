@@ -5,7 +5,7 @@
 
 /* 규칙 상수는 _article-contract.js가 단일 원천이다. 게이트·수리·
    프롬프트가 각자 값을 들고 있으면 자기 모순이 반복된다. */
-import { BODY_CHARS, CATEGORIES, FILLER_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE, isFilenameAlt } from "./_article-contract.js";
+import { BODY_CHARS, CATEGORIES, FILLER_CAPTION_RE, GENERIC_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE, isFilenameAlt } from "./_article-contract.js";
 export { BODY_CHARS, CATEGORIES };
 export const GATE_VERSION = "post-rules-v1";
 /* 이미지 장수는 강제하지 않는다. 장수 채우기가 무관한 이미지를 넣었다.
@@ -34,7 +34,6 @@ const FORBIDDEN_TITLE_PATTERNS = [
 const TITLE_FILLER_RE = /(핵심 발표와 데이터 비교|발표 내용과 확인된 수치|핵심 내용과 독자 판단 기준|핵심 발표 내용과 확인된 데이터 비교|핵심 발표|데이터 비교)\s*$/;
 /* 캡션이 장면을 말하지 않는 상투 문구. 이미지를 직접 확인한 캡션만
    통과시키고, 후보 alt를 그대로 베낀 일반 캡션은 보강으로 돌린다. */
-const GENERIC_CAPTION_RE = /(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지|핵심 아트워크|인게임 장면|인터뷰 장면|게임 로고|공식 아트워크)\s*\.?$/;
 /* 내부 시스템 표기가 본문에 새면 독자에게 그대로 노출된다.
    차단 사유 문구를 베껴 "핵심 지표 발표일인 2026년 12월 18일"을
    다섯 번 반복한 기사(id=26)가 발행됐다. */

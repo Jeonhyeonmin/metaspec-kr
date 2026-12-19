@@ -64,8 +64,10 @@ const shot = repairDraftBasics(
 );
 const shotImgs = [...shot.body_markdown.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => new URL(m[1]).host);
 assert.equal(shotImgs.length, 3, "single host surplus dropped, not replaced with other-source filler: " + shotImgs.join(","));
-const compareSection = shot.body_markdown.split("## 쇼케이스 공개작 정보 비교")[1].split("##")[0];
-assert.ok(compareSection.replace(/^\|.*$/gm, "").trim().length < 40, "table-only section not filled with generic prose");
+/* 산문 없는 섹션은 상투 산문으로 채우지 않고 소제목만 걷어낸다.
+   표는 앞 섹션에 합쳐져 남는다(id=33 empty_section 반복 차단). */
+assert.ok(!shot.body_markdown.includes("## 쇼케이스 공개작 정보 비교"), "empty section heading dropped, not filled");
+assert.ok(shot.body_markdown.includes("| 후트 | PC, 콘솔 | 미정 |"), "table kept after heading drop");
 console.log("draft repair screenshot regression passed");
 
 /* 스크린샷 회귀(33/35): 유로게이머 인용 + generic 출처 라벨.
@@ -211,7 +213,8 @@ console.log("draft repair sale screenshot regression passed");
     "major heading promoted: " + fixed.body_markdown.match(/^#{1,6} .*$/gm).join(" / "));
   assert.ok(!/^#{3,6}\s+(핵심 사실|왜 이슈인가|데이터로 본 차이|독자 판단|출처|남은 확인 사항)/m.test(fixed.body_markdown),
     "no major section below ##");
-  assert.ok(fixed.body_markdown.includes("### 세부 지표"), "sub heading kept");
+  assert.ok(!fixed.body_markdown.includes("### 세부 지표"), "table-only sub heading dropped (empty_section)");
+  assert.ok(fixed.body_markdown.includes("| 개봉 연도 | 2027년 |"), "table kept after sub heading drop");
   const readerTail = fixed.body_markdown.split("## 독자 판단")[1].split(/\n## /)[0].trimEnd();
   assert.ok(readerTail.endsWith("실사 영화 예고편은 영향을 미칠 것으로 보는가?"),
     "open question converted: " + readerTail.slice(-80));
@@ -376,4 +379,29 @@ console.log("draft repair sale screenshot regression passed");
   const again = repairCap(fixed);
   assert.equal(again, fixed, "repair is idempotent");
   console.log("image metadata repeat-block regression passed");
+}
+
+/* id=31·33 회귀: 수정 요청을 반복해도 empty_section·caption_generic·
+   source_mismatch가 남았다. 결정적 수리가 한 번에 풀어야 한다. */
+{
+  const body = [
+    "## 핵심 사실", "",
+    "IGN 보도에 따르면 레이튼 신작이 13년 만에 돌아온다. " + "확인된 평가 내용을 문장으로 설명한다. ".repeat(10), "",
+    "![Layton Br 대표 이미지](https://cdn.example.com/layton.jpg)",
+    "*Layton Br 대표 이미지. 이미지 출처: IGN*", "",
+    "## 13년 만의 귀환과 스팀펑크 세계관", "",
+    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(6), "",
+    "## 출처", "", "- [원본 기사](https://www.ign.com/articles/layton-review)",
+  ].join("\n");
+  const fixed = repairDraftBasics(
+    { title: "레벨파이브 레이튼 신작, 13년 만의 귀환과 평가", category: "게임 리뷰", tags: ["a", "b", "c"], summary: "요약 문장이다. ".repeat(10), body_markdown: body },
+    { imageCandidates: images, sourceUrls: ["https://www.ign.com/articles/layton-review"], sourceNames: { "https://www.ign.com/articles/layton-review": "IGN" } },
+  );
+  assert.ok(!fixed.body_markdown.includes("## 13년 만의 귀환과 스팀펑크 세계관"), "empty heading dropped: " + fixed.body_markdown);
+  assert.ok(!fixed.body_markdown.includes("대표 이미지"), "generic caption stripped: " + fixed.body_markdown);
+  assert.ok(fixed.body_markdown.includes("[IGN](https://www.ign.com/articles/layton-review)"), "generic source label renamed to outlet: " + fixed.body_markdown);
+  assert.equal(criticalReviewChecks(fixed).source_issues.length, 0, "no source_mismatch after repair");
+  const again = repairDraftBasics(fixed, { imageCandidates: images, sourceUrls: ["https://www.ign.com/articles/layton-review"] });
+  assert.ok(!again.body_markdown.includes("대표 이미지"), "repair idempotent for generic caption");
+  console.log("empty section / generic caption / cited media regression passed");
 }

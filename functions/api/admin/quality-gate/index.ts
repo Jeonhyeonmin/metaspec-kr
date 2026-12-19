@@ -2,7 +2,7 @@ import { authorize, editorialDb, fail, isResponse, json, readJson, serverError }
 import { countFactCheckClaims, ensureFactCheckClaims, MIN_FACT_CHECK_CLAIMS } from "../_fact-check-repair.js";
 import { runAgent } from "../agents/_runner";
 import { ensureQualityGateTable, evaluateQualityGate, runQualityGate } from "./_gate";
-import { dedupeRepeatedDates, normalizeReaderQuestion, normalizeSourceUrl, readerQuestionOf, repairCaptionAltSame, repairDraftBasics, stripUselessCharts, toYesNoQuestion, trimBloatedTables } from "../_draft-repair.js";
+import { normalizeSourceUrl, repairDraftBasics } from "../_draft-repair.js";
 import { storedCrossSources } from "../_candidate-i18n";
 import { proseChars } from "../_post-rules";
 import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "../_data-features.js";
@@ -60,7 +60,10 @@ async function repairMissingFactCheck(context: any, db: any, articleId: number, 
   return { before, after: repaired.after, repaired: repaired.after > before, claimsInserted: repaired.claimsInserted, evidenceInserted: repaired.evidenceInserted, supplemented: repaired.supplemented, ...(agentError ? { agentError } : {}) };
 }
 
-const REVISABLE_STATUSES = ["draft", "in_review", "rejected"];
+/* 승인됐지만 아직 발행 안 된 기사도 수정 대상이다. 예전에는 승인
+   상태면 수정 요청이 409로 거부되고 게이트 재실행도 부분 수리만
+   돌아, 차단 사유가 영원히 남았다(id=31). 발행된 기사만 제외한다. */
+const REVISABLE_STATUSES = ["draft", "in_review", "rejected", "approved"];
 
 async function loadGateInputs(db: any, articleId: number) {
   const article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first();
@@ -100,39 +103,6 @@ async function deterministicRepair(db: any, articleId: number) {
   /* 승인됐지만 게이트에 막힌 기사(id=22)는 본문을 건드리지 않고
      지표 메타데이터만 본문 수치로 교체한다. 승인 상태라 수리를
      건너뛰면 연도·기간 지표 차단이 영원히 풀리지 않는다. */
-  if (article.status === "approved") {
-    const beforeMeta = parseArticleMetadata(article);
-    /* 승인 기사라도 독자 판단 질문이 본문에 없고 투표에만 있으면
-       그 질문 하나만 본문 마지막 줄로 옮긴다. 안 그러면
-       reader_question 차단이 게이트를 다시 눌러도 영원히 남는다.
-       개방형 질문("어떤 영향을 미칠 것인가?")도 그렇다/아니다
-       투표와 맞게 질문 줄만 바꿔 poll_option_mismatch를 푼다. */
-    let bodyChanged = false;
-    /* 승인 상태라도 날짜 반복·캡션 동일 같은 결정적 수리는 돌린다.
-       안 그러면 새 게이트 규칙에 걸린 승인 초안은 게이트를 다시
-       눌러도 차단이 영원히 남는다(id=27 날짜 반복 재발 경로). */
-    const dedupedBody = dedupeRepeatedDates(repairCaptionAltSame(trimBloatedTables(stripUselessCharts(String(article.body_markdown || "")))));
-    if (dedupedBody.trim() !== String(article.body_markdown || "").trim()) {
-      await db.prepare("UPDATE articles SET body_markdown = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-        .bind(dedupedBody.trim() + "\n", articleId).run();
-      article.body_markdown = dedupedBody;
-      bodyChanged = true;
-    }
-    const approvedQuestion = readerQuestionOf(article.body_markdown);
-    if ((!approvedQuestion && beforeMeta.poll?.question)
-      || (approvedQuestion && toYesNoQuestion(approvedQuestion) !== approvedQuestion)) {
-      const body = normalizeReaderQuestion(article.body_markdown, { pollQuestion: beforeMeta.poll.question });
-      if (body.trim() !== String(article.body_markdown || "").trim()) {
-        await db.prepare("UPDATE articles SET body_markdown = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-          .bind(body.trim() + "\n", articleId).run();
-        article.body_markdown = body;
-        bodyChanged = true;
-      }
-    }
-    const derived = deriveDataFeatures({ draft: article });
-    const savedMeta = await saveReconciledArticleMetadata(db, articleId, derived, article.body_markdown);
-    return { changed: bodyChanged || (Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta)), metadataOnly: !bodyChanged, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
-  }
   if (!REVISABLE_STATUSES.includes(article.status)) return { changed: false, skipped: article.status };
   /* 후보 원본·교차 출처가 article_sources에 등록되지 않은 초안은
      본문 출처 링크가 전부 "원자료에 없는 링크"로 차단되고, 수리
@@ -188,7 +158,7 @@ async function deterministicRepair(db: any, articleId: number) {
     || repaired.body_markdown !== String(article.body_markdown || "").trimEnd() + "\n"
     || JSON.stringify(repaired.tags) !== JSON.stringify(ctx.tags);
   if (changed) {
-    await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('draft', 'in_review', 'rejected')")
+    await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('draft', 'in_review', 'rejected', 'approved')")
       .bind(repaired.title, repaired.subtitle || null, repaired.summary || null, repaired.body_markdown, repaired.category, JSON.stringify(repaired.tags || []), articleId).run();
   }
   /* 데이터 기능도 결정적으로 채운다: 본문 수치 지표와 독자 판단
@@ -207,37 +177,44 @@ async function evaluateNow(db: any, articleId: number) {
 
 /* 기존 초안 AI 직접 수정: 후보를 다시 만들지 않고, 게이트 차단 사유와
    검수 코멘트를 required_changes로 편집 에이전트에 넘겨 같은 기사 id를
-   고친다. 수정본이 더 나빠지면 이전 본문으로 되돌린다. 발행하지 않는다. */
+   고친다. 한 번의 AI 수정으로 차단이 남으면 남은 사유만으로 한 번 더
+   시도한다. 예전에는 1회 시도 후 차단이 남아도 "수정 완료"로 끝나
+   사용자가 수정 요청을 반복해야 했다. 수정본이 더 나빠지면 이전
+   본문으로 되돌리고, 남은 차단 사유는 응답에 그대로 남긴다.
+   발행하지 않는다. */
 async function reviseArticle(context: any, db: any, articleId: number, actor: string, comment: string) {
   const startedAt = Date.now();
   const first = await evaluateNow(db, articleId);
   if (!first) return null;
   if (!REVISABLE_STATUSES.includes(first.article.status)) {
-    return { error: "발행·승인된 기사는 AI 수정 대상이 아닙니다. 현재 상태: " + first.article.status };
+    return { error: "발행된 기사는 AI 수정 대상이 아닙니다. 현재 상태: " + first.article.status };
   }
   const before = { total_score: first.gate.total_score, outcome: first.gate.outcome, blockers: first.gate.blockers };
   const repair = await deterministicRepair(db, articleId);
   let current = await evaluateNow(db, articleId);
   const attempts: any[] = [{ type: "deterministic", changed: Boolean(repair?.changed), blockers: current.gate.blockers.length }];
   let aiError = "";
-  if (current.gate.blockers.length || comment) {
+  /* 편집 AI가 본문을 고쳐 풀 수 있는 차단만 재시도 대상이다.
+     주장 검증 미실행·미확인 과반 같은 hold 차단은 본문 수정으로
+     안 풀리므로 AI를 반복 호출하지 않는다. */
+  const editableBlockers = () => current.gate.blockers.filter((b: any) => b.severity === "revise");
+  for (let pass = 1; pass <= 2; pass++) {
+    if (!editableBlockers().length && !(comment && pass === 1)) break;
     const snapshot = current.article;
     const ctx = draftContextFor(snapshot, current.sources);
     const requiredChanges = [
+      ...(pass > 1 ? ["이전 수정에서도 아래 차단 사유가 풀리지 않았다. 다른 다듬기보다 이 항목들을 먼저, 실제로 본문에서 고쳐라. 고칠 재료가 없으면 해당 구성 요소(빈 소제목·상투 캡션·쓸모없는 표·차트)를 지워라."] : []),
       ...current.gate.blockers.map((b: any) => b.message),
-      ...(comment ? ["검수 코멘트: " + comment] : []),
+      ...(comment && pass === 1 ? ["검수 코멘트: " + comment] : []),
     ];
     try {
       const editing = await runAgent(context.env, "editing", {
         candidateId: snapshot.candidate_id || undefined,
         articleId,
         input: {
-          /* 검수 코멘트를 맨 앞에 둔다. 예전에는 본문이 article·draft로
-             두 번, 출처 행 전체가 함께 들어가 입력이 부풀고 정작
-             코멘트는 뒤에 묻혔다. */
           required_changes: requiredChanges,
           _gate_blockers: current.gate.blockers,
-          _revise_instruction: "required_changes를 최우선으로 전부 반영해 같은 기사의 제목·요약·본문을 직접 수정하라. 검수 코멘트 항목은 다른 어떤 다듬기보다 먼저 반영하고, 반영 내용을 changes에 항목별로 적어라. 후보를 다시 만들거나 새 기사를 쓰지 마라. 없는 사실·수치·인용·이미지·링크를 만들지 말고, 등록 출처(source_urls)와 본문에 있는 재료만으로 고쳐라. 카테고리 최소 분량을 줄이지 말고, 독자 판단 마지막 줄은 구체적인 1줄 질문으로 끝내며, 본문이 인용한 매체는 출처 목록에 매체명과 함께 남겨라. data_features의 기존 metrics를 확인하라. metric_not_in_body 차단이면 같은 값을 본문에 자연스럽게 한 번만 넣거나, data_features.metrics에서 그 지표를 본문 수치로 교체·삭제하라. 날짜를 섹션마다 반복해 맞추지 말고, 개발사·퍼블리셔는 metrics가 아니라 developer·publisher 필드에 넣어라.",
+          _revise_instruction: "required_changes를 최우선으로 전부 반영해 같은 기사의 제목·요약·본문을 직접 수정하라. 검수 코멘트 항목은 다른 어떤 다듬기보다 먼저 반영하고, 반영 내용을 changes에 항목별로 적어라. 후보를 다시 만들거나 새 기사를 쓰지 마라. 없는 사실·수치·인용·이미지·링크를 만들지 말고, 등록 출처(source_urls)와 본문에 있는 재료만으로 고쳐라. 길이와 구성 요소에 제한은 없다. 내용을 채우려고 늘리지 말고, 재료가 적으면 짧게 끝내라. 산문 없는 소제목은 실제 해석 문장을 쓰거나 소제목을 지우고, 상투 캡션은 실제 장면으로 바꾸거나 캡션을 지우며, 본문이 인용한 매체는 출처 목록에 매체명과 함께 남겨라. data_features의 기존 metrics를 확인하라. metric_not_in_body 차단이면 같은 값을 본문에 자연스럽게 한 번만 넣거나, data_features.metrics에서 그 지표를 본문 수치로 교체·삭제하라. 날짜를 섹션마다 반복해 맞추지 말고, 개발사·퍼블리셔는 metrics가 아니라 developer·publisher 필드에 넣어라.",
           data_features: parseArticleMetadata(snapshot),
           draft: { title: snapshot.title, subtitle: snapshot.subtitle, summary: snapshot.summary, body_markdown: snapshot.body_markdown, category: snapshot.category, tags: ctx.tags },
           sources: current.sources.map((x: any) => ({ source_name: x.source_name || null, source_url: x.source_url || x.canonical_url })),
@@ -246,23 +223,19 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
           _draft_context: { title: snapshot.title, summary: snapshot.summary || "", category: snapshot.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [] },
         },
         actor,
-        /* 수정 전용 빠른 편집: 전체 초안 편집 예산(50+20초, MEDIUM)을
-           그대로 쓰면 수정 한 번이 1~2분씩 걸렸다. */
         budgetOverride: { initialMs: 35000, rewriteMs: 15000, maxOutputTokens: 6144 },
         thinkingLevel: "LOW",
         firstModelMs: 20000,
       });
       await deterministicRepair(db, articleId);
       const after = await evaluateNow(db, articleId);
-      /* 코멘트를 반영한 수정이 차단 사유 1개 증가만으로 조용히
-         버려지면 화면에는 완료라고 뜨는데 본문은 그대로였다.
-         분량 붕괴나 차단 사유 2개 이상 증가일 때만 되돌리고,
-         되돌림 사유는 응답에 남겨 화면에 그대로 보여준다. */
+      /* 길이 제한은 없으므로 짧아졌다는 이유만으로 되돌리지 않는다.
+         산문이 붕괴 수준으로 줄거나 차단이 늘 때만 되돌린다. */
       const proseAfter = proseChars(after.article.body_markdown || "");
       const proseBefore = proseChars(snapshot.body_markdown || "");
       const blockerDelta = after.gate.blockers.length - current.gate.blockers.length;
-      const revertReason = proseAfter < Math.min(proseBefore, 1800)
-        ? `수정본 산문이 ${proseAfter}자로 최소 분량에 못 미쳐 이전 본문으로 되돌렸습니다.`
+      const revertReason = proseBefore > 400 && proseAfter < Math.max(200, proseBefore * 0.4)
+        ? `수정본 산문이 ${proseBefore}자에서 ${proseAfter}자로 붕괴해 이전 본문으로 되돌렸습니다.`
         : blockerDelta >= 2 || (!comment && blockerDelta > 0)
           ? `수정본 차단 사유가 ${current.gate.blockers.length}개에서 ${after.gate.blockers.length}개로 늘어 이전 본문으로 되돌렸습니다.`
           : "";
@@ -271,18 +244,20 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
       if (revertReason) {
         await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
           .bind(snapshot.title, snapshot.subtitle, snapshot.summary, snapshot.body_markdown, snapshot.category, snapshot.tags_json, articleId).run();
-        attempts.push({ type: "ai", model: editing.model, reverted: true, revertReason, blockers: after.gate.blockers.length, changes: editing.output?.changes || [] });
-      } else {
-        attempts.push({ type: "ai", model: editing.model, reverted: false, unchanged, blockers: after.gate.blockers.length, changes: editing.output?.changes || [] });
-        current = after;
+        attempts.push({ type: "ai", pass, model: editing.model, reverted: true, revertReason, blockers: after.gate.blockers.length, changes: editing.output?.changes || [] });
+        break;
       }
+      attempts.push({ type: "ai", pass, model: editing.model, reverted: false, unchanged, blockers: after.gate.blockers.length, changes: editing.output?.changes || [] });
+      current = after;
     } catch (error: any) {
       aiError = String(error?.message || error);
-      attempts.push({ type: "ai", error: aiError });
+      attempts.push({ type: "ai", pass, error: aiError });
+      break;
     }
   }
   const result = await runQualityGate(db, articleId, actor);
-  return { before, result, attempts, elapsedMs: Date.now() - startedAt, ...(aiError ? { aiError } : {}) };
+  const remainingBlockers = (result?.blockers || []).map((b: any) => b.message);
+  return { before, result, attempts, resolved: remainingBlockers.length === 0, remainingBlockers, elapsedMs: Date.now() - startedAt, ...(aiError ? { aiError } : {}) };
 }
 
 export async function onRequestPost(context: any) {

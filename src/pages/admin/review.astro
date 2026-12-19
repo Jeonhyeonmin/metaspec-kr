@@ -140,7 +140,9 @@ async function runRevise(comment) {
     const ai = ((d.revision && d.revision.attempts) || []).find((a) => a.type === "ai");
     const secs = Math.max(1, Math.round(((d.revision && d.revision.elapsedMs) || (Date.now() - startedAt)) / 1000));
     renderQuality(d.result);
+    const remaining = (d.revision && d.revision.remainingBlockers) || [];
     let message = "AI 수정 완료 (" + secs + "초): " + (before ? before.total_score + "/35 → " : "") + d.result.total_score + "/35";
+    if (remaining.length) message = "AI 수정했지만 차단 사유 " + remaining.length + "건이 남았습니다 (" + secs + "초): " + remaining.join(" / ");
     if (d.revision && d.revision.aiError) message = "AI 호출 실패로 결정적 수정만 적용됐습니다: " + d.revision.aiError;
     else if (ai && ai.reverted) message = ai.revertReason || "수정본이 더 나빠 이전 본문으로 되돌렸습니다.";
     else if (ai && ai.unchanged) message = "AI가 본문을 바꾸지 않았습니다. 코멘트를 더 구체적으로 적어 다시 요청하세요.";

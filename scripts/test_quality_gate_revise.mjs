@@ -314,3 +314,34 @@ assert.ok(!reconciledMeta.metrics.some((m) => /^(개발사|퍼블리셔)$/.test(
 assert.ok(!reconciledMeta.metrics.some((m) => m.label === "발표일"), "announcement date is not a metric: " + JSON.stringify(reconciledMeta.metrics));
 assert.equal(article.status, "in_review", "metric reconcile does not publish");
 console.log("quality gate metric date regression ok");
+
+/* 9) 회귀(id=31·33): 승인 상태 초안은 수정 요청이 거부되고, 빈 섹션·
+   상투 캡션·인용 매체 출처 누락은 AI 수정을 반복해도 남았다.
+   승인 상태에서도 수정이 되고 결정적 수리로 차단이 풀려야 한다. */
+sources.splice(0, sources.length,
+  { id: 1, article_id: 19, source_url: "https://www.ign.com/articles/layton-review", canonical_url: "https://www.ign.com/articles/layton-review", source_name: "IGN", reliability_score: 0.9 });
+candidateRow = { id: 7, title: "Layton review", url: sources[0].source_url, source_id: 1, cross_sources_json: "[]" };
+article = { ...article, status: "approved", category: "게임 리뷰",
+  title: "레벨파이브 레이튼 신작, 13년 만의 귀환과 평가",
+  metadata_json: JSON.stringify({ metrics: [{ label: "전작 간격", value: "13년" }, { label: "긍정률", value: "90%" }], poll: { question: "신작 발표를 기다리겠는가?", options: ["그렇다", "아니다"] }, reactions: ["유용함", "관망 중", "아쉽다"] }),
+  body_markdown: [
+    "## 핵심 사실", "", "IGN 보도에 따르면 레이튼 신작이 돌아온다. 구매 전에 확인할 기준이 있다. " + prose(30), "",
+    "![Layton Br 대표 이미지](https://cdn.example.com/layton.jpg)",
+    "*Layton Br 대표 이미지. 이미지 출처: IGN*", "",
+    "## 13년 만의 귀환과 스팀펑크 세계관", "",
+    "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(6), "신작 발표를 기다리겠는가?", "",
+    "## 출처", "", "- [원본 기사](https://www.ign.com/articles/layton-review)",
+  ].join("\n") };
+const callsBefore9 = aiCalls;
+res = await post({ articleId: 19, action: "revise", comment: "차단 사유를 고쳐줘" });
+assert.equal(res.status, 201, "approved article revise not rejected");
+data = await res.json();
+const codes10 = data.result.blockers.map((b) => b.code);
+for (const code of ["empty_section", "caption_generic", "source_mismatch"]) {
+  assert.ok(!codes10.includes(code), code + " cleared on approved revise: " + codes10.join(","));
+}
+assert.equal(data.revision.resolved, data.result.blockers.length === 0, "resolved flag matches remaining blockers");
+assert.ok(Array.isArray(data.revision.remainingBlockers), "remaining blockers reported honestly");
+assert.equal(article.status, "approved", "revise does not publish or unapprove");
+assert.ok(aiCalls - callsBefore9 <= 2, "bounded AI attempts: " + (aiCalls - callsBefore9));
+console.log("quality gate approved revise regression ok");
