@@ -285,6 +285,7 @@ export const READER_SECTION_RE = /^독자\s*판단(?:\s*[:：\-–—(].*)?$/;
    차단이 그대로 남았다(id=27). 제목 글자는 그대로 두고 레벨만
    ##로 맞춘다. 코드 블록 안의 # 줄은 건드리지 않는다. */
 export function normalizeMajorHeadings(body) {
+  const seen = new Map();
   let inFence = false;
   return String(body || "").split("\n").map((line) => {
     if (/^```/.test(line.trim())) { inFence = !inFence; return line; }
@@ -292,6 +293,78 @@ export function normalizeMajorHeadings(body) {
     const m = line.match(/^(#{1,6})\s+(.*)$/);
     if (!m || m[1] === "##" || !MAJOR_SECTION_RE.test(m[2].trim())) return line;
     return "## " + m[2].trim();
+  }).join("\n");
+}
+
+/* 캡션이 alt와 똑같으면 게이트(caption_alt_same)가 막는데, 기존
+   캡션 줄이 있으면 수리는 캡션을 새로 붙이지 않아 차단이 그대로
+   남았다(id=27). 장면을 지어내지 않는 범위에서 공개 맥락 문장을
+   붙여 alt와 다른 캡션으로 만든다(imageBlock과 같은 방식). */
+export function repairCaptionAltSame(body) {
+  const lines = String(body || "").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const img = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*$/);
+    if (!img) continue;
+    const alt = img[1].trim();
+    for (let j = i + 1; j < Math.min(lines.length, i + 3); j++) {
+      if (!lines[j].includes("이미지 출처")) continue;
+      const m = lines[j].match(/^\*(.+?)\.?\s*이미지 출처:\s*([^*]+)\*\s*$/);
+      if (!m) break;
+      const caption = m[1].trim();
+      const norm = (s) => s.replace(/\s+/g, "").replace(/\.+$/, "");
+      if (caption && norm(caption) === norm(alt)) {
+        lines[j] = `*${caption}. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: ${m[2].trim()}*`;
+      }
+      break;
+    }
+  }
+  return lines.join("\n");
+}
+
+/* 같은 날짜가 본문에 3회 이상 반복되면 게이트(date_repeat)가
+   막는데 수리에는 날짜 중복을 푸는 경로가 없어, 새 규칙이 생긴
+   뒤 기존 초안(id=27, 같은 날짜 5회)은 게이트를 다시 눌러도
+   차단이 그대로 남았다. 첫 등장은 남기고 이후 산문 등장만
+   "같은 날"로 바꿔 사건 서술로 읽히게 한다. 표·제목·캡션·코드
+   블록의 날짜는 데이터라 건드리지 않는다. */
+export function dedupeRepeatedDates(body) {
+  const dateRe = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})/g;
+  const keyOf = (m) => `${m[1] || m[4]}-${Number(m[2] || m[5])}-${Number(m[3] || m[6])}`;
+  const totals = new Map();
+  for (const m of String(body || "").matchAll(dateRe)) {
+    totals.set(keyOf(m), (totals.get(keyOf(m)) || 0) + 1);
+  }
+  if (![...totals.values()].some((n) => n >= 3)) return body;
+  /* 표·제목·캡션에 이미 나온 날짜도 등장 횟수에 넣는다. 안 그러면
+     표 2회 + 산문 1회로 다시 3회가 돼 차단이 남는다. */
+  const nonProse = new Map();
+  {
+    let fence = false;
+    for (const line of String(body || "").split("\n")) {
+      const t = line.trim();
+      if (/^```/.test(t)) { fence = !fence; continue; }
+      if (!(fence || t.startsWith("|") || t.startsWith("#") || t.startsWith("![")
+        || t.includes("이미지 출처"))) continue;
+      for (const m of line.matchAll(dateRe)) nonProse.set(keyOf(m), (nonProse.get(keyOf(m)) || 0) + 1);
+    }
+  }
+  const seen = new Map();
+  let inFence = false;
+  return String(body || "").split("\n").map((line) => {
+    const t = line.trim();
+    if (/^```/.test(t)) { inFence = !inFence; return line; }
+    if (inFence || t.startsWith("|") || t.startsWith("#") || t.startsWith("![")
+      || t.includes("이미지 출처")) return line;
+    return line.replace(dateRe, (whole, ...args) => {
+      const m = [whole, ...args.slice(0, 6)];
+      const key = keyOf(m);
+      if ((totals.get(key) || 0) < 3) return whole;
+      const n = (seen.get(key) || 0) + 1;
+      seen.set(key, n);
+      /* 산문에서는 처음 한 번만 날짜를 쓰고, 표 등에 이미 두 번
+         나왔으면 산문 등장은 전부 같은 날로 바꾼다. */
+      return n === 1 && (nonProse.get(key) || 0) < 2 ? whole : "같은 날";
+    });
   }).join("\n");
 }
 
@@ -586,7 +659,10 @@ export function cleanReaderQuestion(value) {
    걷어내고 남은 술어를 "~것으로 보는가?"로 맞추면 쟁점(주어·
    목적어)은 그대로 두고 예/아니오 질문이 된다. 게이트의 개방형
    판정과 같은 단어 목록을 쓴다. */
-export const OPEN_QUESTION_RE = /(어떠한|어떤|무엇|어떻게|왜|언제|어디|누가|얼마나)/;
+/* 의문사는 낱말 경계에서만 본다. 왜곡·어디선가 같은 합성어 속
+   왜·어디까지 개방형으로 보면 예/아니오 질문이 막히고, 변환이
+   합성어를 잘라 문장을 망가뜨린다. */
+export const OPEN_QUESTION_RE = /(어떠한|어떤)(?=\s|것|가\?|가요\?)|무엇보다|무엇(?=[이을를으로에은는과와인일\s?])|어떻게(?=\s|든|될)|왜(?=[\s?])|언제(?=[\s쯤?])|어디(?=[\s에서로에?])|누가(?=\s)|얼마나(?=\s)/;
 export function toYesNoQuestion(value) {
   const question = cleanReaderQuestion(value);
   if (!question || !OPEN_QUESTION_RE.test(question)) return question;
@@ -604,8 +680,9 @@ export function toYesNoQuestion(value) {
     .replace(/(어떠한|어떤)\s+/g, "")
     .replace(/어떻게든\s*/g, "")
     .replace(/어떻게\s*/g, "")
+    .replace(/무엇보다\s*/g, "")
     .replace(/무엇(이|을|를|으로|로|에|은|는|과|와)?\s*/g, "")
-    .replace(/(왜|언제쯤|언제|어디에서|어디로|어디에|어디|누구에게|누구를|누가|얼마나)\s*/g, "")
+    .replace(/(왜(?=[\s?])|언제쯤|언제|어디에서|어디로|어디에|어디(?=[\s?])|누구에게|누구를|누가|얼마나)\s*/g, "")
     .replace(/\s{2,}/g, " ").trim()
     .replace(/^(은|는|이|가|을|를|에|에서|으로|로)\s+/, "");
   /* 어미를 예/아니오 형태로 맞춘다. -ㄹ까(가져올까·받을까·
@@ -622,6 +699,16 @@ export function toYesNoQuestion(value) {
     .replace(/하는가\?$/, "할 것으로 보는가?")
     .replace(/되는가\?$/, "될 것으로 보는가?")
     .replace(/겠는가\?$/, "겠다고 보는가?")
+    /* 받는가·예상되는가처럼 -는가로 끝나는 술어, -을지·-ㄹ지,
+       -나요·-습니까 같은 구어 어미도 예/아니오 형태로 맞춘다.
+       이 형태가 남으면 변환이 실패해 차단이 반복된다(id=27). */
+    .replace(/(을지|될지|할지)\?$/, (m) => m.slice(0, 1) + " 것으로 보는가?")
+    .replace(/(는지|은지|인지)\?$/, "다고 보는가?")
+    .replace(/(겠습니까|겠나요)\?$/, "겠다고 보는가?")
+    .replace(/(습니까|ㅂ니까)\?$/, "다고 보는가?")
+    /* 이미 "~다고 보는가"로 바꾼 질문의 보는가를 다시 바꾸지 않는다. */
+    .replace(/(는|은|인)가\?$/, (m, tail, offset, whole) =>
+      /(보는가|있는가|없는가)\?$/.test(whole) ? m : tail + "다고 보는가?")
     .replace(/([가-힣])(까|까요)\?$/, (m, ch) => {
       const code = ch.charCodeAt(0);
       const jong = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 : 0;
@@ -652,6 +739,7 @@ export function normalizeReaderQuestion(body, ctx = {}) {
   /* 질문 후보 수집: 출처·표·이미지·캡션·코드 블록은 제외한다. */
   const candidates = [];
   let heading = "";
+  const seen = new Map();
   let inFence = false;
   lines.forEach((line, index) => {
     const t = line.trim();
@@ -823,9 +911,14 @@ export function repairDraftBasics(output, ctx = {}) {
       }
     }
   }
+  /* alt와 똑같은 캡션, 3회 이상 반복되는 같은 날짜는 새 게이트
+     규칙(caption_alt_same·date_repeat)이 기존 초안을 잡는 항목이라
+     수리에서 직접 풀어야 게이트 재실행으로 차단이 사라진다(id=27). */
+  body = repairCaptionAltSame(body);
   body = dedupeSourceList(body);
   body = relocateDataBlocks(body);
   body = redistributeClusteredImages(body);
+  body = dedupeRepeatedDates(body);
   body = trimBodyToMax(body, out.category);
   /* 독자 판단 질문은 마지막에 확정한다. 표·이미지 재배치나 분량
      절단이 질문 뒤에 산문을 붙이면 reader_question이 다시 남는다.

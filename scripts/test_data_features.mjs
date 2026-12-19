@@ -275,3 +275,24 @@ console.log("test_data_features sony metrics regression ok");
   assert.ok(!whyCodes.includes("poll_option_mismatch"), "no poll_option_mismatch for why poll: " + whyCodes.join(","));
   console.log("test_data_features poll question regression ok");
 }
+
+/* 회귀(id=27): 개봉 월만 있는 영화 기사는 지표가 2개에서 멈춰
+   data_metrics 차단이 남았다. 연·월 개봉일, 표 행 수치, 교차
+   출처 곳 단위, 예고편 길이 분 단위까지 본문 수치로 채워야 한다. */
+{
+  const zeldaBody = [
+    "## 핵심 사실", "",
+    "닌텐도는 2027년 4월 개봉하는 젤다의 전설 실사 영화의 첫 예고편을 전용 다이렉트에서 공개한다고 발표했다. 교차 출처 4곳이 같은 일정을 전했다. 예고편 길이는 2분으로 알려졌다.", "",
+    "## 데이터로 본 차이와 영화 프로젝트 주요 지표 비교", "",
+    "| 항목 | 수치 |", "| --- | --- |",
+    "| 개봉 예정 | 2027년 4월 |", "| 교차 출처 | 4곳 |", "| 예고편 길이 | 2분 |", "",
+    "## 독자 판단", "", "예고편이 원작 팬의 기대를 충족할 것으로 보는가?",
+  ].join("\n");
+  const derived = deriveDataFeatures({ draft: { body_markdown: zeldaBody } });
+  assert.ok(derived.metrics.length >= 3, "zelda metrics filled: " + JSON.stringify(derived.metrics));
+  const codes = dataFeatureBlockers(derived, { body_markdown: zeldaBody }).map((b) => b.code);
+  assert.ok(!codes.includes("data_metrics"), "no data_metrics: " + codes.join(","));
+  assert.ok(!codes.includes("metric_not_in_body"), "metrics supported by body: " + codes.join(","));
+  assert.ok(!codes.includes("poll_option_mismatch"), "no poll mismatch: " + codes.join(","));
+  console.log("test_data_features id27 metrics regression ok");
+}

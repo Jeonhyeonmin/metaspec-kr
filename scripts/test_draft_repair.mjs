@@ -240,3 +240,33 @@ console.log("draft repair sale screenshot regression passed");
     "fenced heading untouched");
   console.log("draft repair heading/poll regression passed");
 }
+
+/* 회귀(id=27 차단 4건): 새 게이트 규칙(caption_alt_same·
+   date_repeat)이 기존 초안을 잡았는데 수리가 풀지 못해 게이트를
+   다시 눌러도 차단이 남았다. alt와 같은 캡션은 공개 맥락 문장을
+   붙이고, 같은 날짜 반복은 첫 등장만 남겨야 한다. */
+{
+  const { dedupeRepeatedDates, repairCaptionAltSame, toYesNoQuestion } =
+    await import("../functions/api/admin/_draft-repair.js");
+  const captionBody = "![영화 제작 현장과 관련된 초기 시각 자료의 한 장면](https://cdn.example.com/zelda.jpg)\n*영화 제작 현장과 관련된 초기 시각 자료의 한 장면. 이미지 출처: Eurogamer*";
+  const captionFixed = repairCaptionAltSame(captionBody);
+  assert.ok(captionFixed.includes("기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: Eurogamer"),
+    "caption alt same repaired: " + captionFixed);
+  const dateBody = [
+    "닌텐도는 2026년 12월 18일 예고편 공개 일정을 발표했다.",
+    "2026년 12월 18일 발표에 따르면 전용 다이렉트에서 공개된다.",
+    "팬들은 2026년 12월 18일 이후 공개될 예고편을 기다리고 있다.",
+    "2026-12-18 보도도 같은 일정을 전했다.",
+    "| 발표 | 2026년 12월 18일 |",
+  ].join("\n");
+  const dateFixed = dedupeRepeatedDates(dateBody);
+  const remaining = (dateFixed.match(/2026년 12월 18일|2026-12-18/g) || []).length;
+  assert.ok(remaining < 3, "repeated date deduped below gate threshold: " + remaining + "\n" + dateFixed);
+  assert.ok(dateFixed.includes("| 발표 | 2026년 12월 18일 |"), "table date kept as data");
+  assert.equal(toYesNoQuestion("어떤 평가를 받는가?"), "평가를 받는다고 보는가?");
+  assert.equal(toYesNoQuestion("어떤 모습으로 공개될지?"), "모습으로 공개될 것으로 보는가?");
+  assert.equal(toYesNoQuestion("무엇보다 예고편이 기대를 충족할 것인가?"), "예고편이 기대를 충족할 것으로 보는가?");
+  assert.equal(toYesNoQuestion("원작을 왜곡하지 않을 것으로 보는가?"), "원작을 왜곡하지 않을 것으로 보는가?",
+    "compound word 왜곡 is not an open question");
+  console.log("draft repair id27 blockers regression passed");
+}

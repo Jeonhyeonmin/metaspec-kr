@@ -345,7 +345,42 @@ export function extractContextMetrics(text, limit = 4) {
     const day = Number(match[3] || match[6]);
     candidates.push({ label, value: `${year}년 ${month}월 ${day}일`, score: 2, order: candidates.length });
   }
-  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년))/g;
+  /* 일 단위까지 정해지지 않은 개봉·출시 일정(2027년 4월 개봉)도
+     독자 일정 지표다. 예전에는 일 단위 날짜만 뽑아 영화 기사
+     (id=27)처럼 개봉 월만 있는 글은 지표가 2개에서 멈췄다.
+     발표·공개 월은 사건 시점이라 지표로 만들지 않는다. */
+  for (const match of body.matchAll(/(\d{4})년\s*(\d{1,2})월(?!\s*\d)/g)) {
+    let start = match.index;
+    while (start > 0 && match.index - start < 100 && !/[.\n]/.test(body[start - 1])) start--;
+    let end = match.index + match[0].length;
+    while (end < body.length && end - match.index < 100 && !/[.\n]/.test(body[end])) end++;
+    const context = body.slice(start, end);
+    const label = /개봉/.test(context) ? "개봉일" : /출시|발매|론칭/.test(context) ? "출시일" : null;
+    if (!label) continue;
+    candidates.push({ label, value: `${match[1]}년 ${Number(match[2])}월`, score: 2, order: candidates.length });
+  }
+  /* 수치 표의 행 자체가 확인된 지표다. 표에 이미 적힌 항목·수치를
+     지표로 올리면 본문과 어긋날 수 없고, 문맥 라벨 규칙이 못 잡는
+     항목(교차 출처 4곳, 개봉 예정 2027년 4월)도 채워진다.
+     미확인 값과 발표·공개 시점 행은 지표로 만들지 않는다. */
+  {
+    const lines = body.split("\n");
+    for (let i = 0; i + 1 < lines.length; i++) {
+      if (!lines[i].trim().startsWith("|") || !/^\|?[\s:|-]+\|/.test(lines[i + 1].trim())) continue;
+      for (let j = i + 2; j < lines.length && lines[j].trim().startsWith("|"); j++) {
+        const cells = lines[j].split("|").map((c) => c.trim()).filter((c, idx, arr) => !(idx === 0 && c === "") && !(idx === arr.length - 1 && c === ""));
+        if (cells.length < 2) continue;
+        const label = cells[0].replace(/\*+/g, "").trim().slice(0, 40);
+        const value = cells[1].replace(/\*+/g, "").trim().slice(0, 40);
+        if (!label || !/\d/.test(value) || value.length > 30) continue;
+        if (/^(확인되지 않았다|미공개|미정|알 수 없다|해당 없음|없다|-)$/.test(value)) continue;
+        if (/(발표|공개|보도)(일| 시점)?$/.test(label)) continue;
+        if (isGenericMetric({ label, value })) continue;
+        candidates.push({ label, value, score: 2, order: candidates.length });
+      }
+    }
+  }
+  const pattern = /(\d[\d,.]*\s*(?:억|만|천)?(?:\s*\d[\d,.]*\s*(?:만|천))?\s*(?:개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|분|년))/g;
   for (const match of body.matchAll(pattern)) {
     const raw = match[1].replace(/\s+/g, " ").trim();
     const tail = body.slice(match.index + match[0].length, match.index + match[0].length + 5);
@@ -357,7 +392,7 @@ export function extractContextMetrics(text, limit = 4) {
     let end = match.index + match[0].length;
     while (end < body.length && end - match.index < 140 && !/[.\n]/.test(body[end])) end++;
     const context = body.slice(start, end);
-    const unit = raw.match(/(개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|년)$/i)[1].replace(/\s+/g, "").replace("퍼센트", "%");
+    const unit = raw.match(/(개\s*부문|개\s*카테고리|대|장|부|명|개|건|종|곳|%|퍼센트|달러|원|GB|TB|fps|FPS|위|점|시간|분|년)$/i)[1].replace(/\s+/g, "").replace("퍼센트", "%");
     let label = null;
     let score = 1;
     /* "500만 장을 넘겼다"처럼 판매라는 단어가 없어도 장·부는
@@ -387,9 +422,12 @@ export function extractContextMetrics(text, limit = 4) {
     /* 가격 수준 같은 대상 없는 라벨은 만들지 않는다. 현지화 예시
        문구의 원화 문턱이 지표로 새어 들어가는 경로였다. */
     else if (unit === "건" && /리뷰/.test(context)) { label = "리뷰 수"; score = 3; }
+    else if ((unit === "곳" || unit === "개") && /교차 출처|출처|매체/.test(context)) { label = "교차 출처"; score = 2; }
     else if (unit === "위" && /순위|랭킹|차트|매출/.test(context)) { label = "차트 순위"; score = 2; }
     else if (unit === "점" && /평점|점수|메타스코어/.test(context)) { label = "리뷰 평점"; score = 2; }
     else if (unit === "시간" && /플레이|평균|소요/.test(context)) { label = "플레이 시간"; score = 2; }
+    else if (unit === "분" && /예고편/.test(context)) { label = "예고편 길이"; score = 2; }
+    else if (unit === "분" && /상영|러닝타임/.test(context)) { label = "상영 시간"; score = 2; }
     else if (/^(GB|TB)$/i.test(unit) && /용량|설치|저장/.test(context)) { label = "설치 용량"; score = 2; }
     else if (/^fps$/i.test(unit)) { label = "평균 프레임"; score = 2; }
     /* 문맥이 확인되지 않은 맨 수치는 지표로 만들지 않는다. */
