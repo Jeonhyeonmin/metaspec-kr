@@ -332,7 +332,7 @@ def validate_article(
     seen: dict[str, str] = {}
     hosts: dict[str, int] = {}
     for alt, url in images:
-        if re.search(r"(scorecardresearch|doubleclick|googlesyndication|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url)", url, re.I) or not (re.search(r"\.(jpe?g|png|webp|avif)(\?|$)", url, re.I) or re.search(r"(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)", url, re.I)):
+        if re.search(r"(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url)", url, re.I) or not (re.search(r"\.(jpe?g|png|webp|avif)(\?|$)", url, re.I) or re.search(r"(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)", url, re.I)):
             v.append(Violation("image_invalid_url", f"추적 픽셀·자리표시자 등 실제 이미지가 아닌 URL입니다: {url}", "block"))
         if len(alt.strip()) < 8:
             v.append(Violation("image_alt", f"이미지 alt가 비었거나 너무 짧습니다: {url}"))

@@ -134,6 +134,7 @@ const saleBody = [
   "## 출처", "", "- [GameSpot](https://www.gamespot.com/example)", "- Steam 공식 스토어", "- [Steam 공식 스토어](https://store.steampowered.com/news/example)",
 ].join("\n");
 assert.equal(extractImages('<img src="https://sb.scorecardresearch.com/p/?c1=2"><img src="https://a.com/SPONSORED_IMAGE_URL"><img src="https://a.com/real.jpg" alt="실제 장면 설명">', "https://site.com/post", "site").length, 1, "tracking/placeholder images excluded");
+assert.equal(extractImages('<img src="https://images.purexbox.com/564ddf12420ad/1280x720.jpg" alt="캐릭터 일러스트 장면">', "https://site.com/post", "site").length, 0, "purexbox image host excluded (broken on reader devices)");
 const saleFixed = repairDraftBasics(
   { title: "2026 Steam 겨울 할인 개막 주요 게임 가격 비교와 핵심 내용", category: "게임 소식", tags: ["a", "b", "c"], summary: "요약 문장이다. ".repeat(12), body_markdown: saleBody },
   { imageCandidates: images, sourceUrls: ["https://www.gamespot.com/example", "https://store.steampowered.com/news/example"] },

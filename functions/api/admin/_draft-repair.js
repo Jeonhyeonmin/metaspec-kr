@@ -33,8 +33,9 @@ export function creditName(source, url) {
 }
 /* 추적 픽셀·자리표시자·확장자 없는 수집 엔드포인트는 본문 이미지가 아니다.
    scorecardresearch 픽셀과 SPONSORED_IMAGE_URL 같은 템플릿 잔재가
-   이미지 장수를 채우는 데 쓰여 깨진 이미지로 발행됐다. */
-const UNUSABLE_IMAGE_RE = /(scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|\.svg(\?|$)|\.gif(\?|$))/i;
+   이미지 장수를 채우는 데 쓰여 깨진 이미지로 발행됐다.
+   images.purexbox.com은 독자 기기에서 불러오지 못해 깨져 보인 사례가 있어 막는다. */
+const UNUSABLE_IMAGE_RE = /(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|\.svg(\?|$)|\.gif(\?|$))/i;
 export function isUsableImageUrl(url) {
   const u = String(url || "");
   if (!/^https?:\/\//.test(u) || UNUSABLE_IMAGE_RE.test(u)) return false;

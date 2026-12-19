@@ -136,8 +136,9 @@ function normalizeImageUrl(url: string): string {
 }
 /* 스포일러 경고 배너·안내 배너는 본문 장면 이미지가 아니다.
    SPOILER-WARNING-672x74.png 같은 가로 배너가 이미지 장수를
-   채우는 데 쓰인 사례가 있어 URL·alt 양쪽에서 막는다. */
-const UNUSABLE_IMAGE_RE = /(scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner)/i;
+   채우는 데 쓰인 사례가 있어 URL·alt 양쪽에서 막는다.
+   images.purexbox.com은 독자 기기에서 불러오지 못해 깨져 보인 사례가 있어 막는다. */
+const UNUSABLE_IMAGE_RE = /(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner)/i;
 const BANNER_IMAGE_RE = /(spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|스포일러\s*경고)/i;
 function isUsableImageUrl(url: string): boolean {
   if (UNUSABLE_IMAGE_RE.test(url)) return false;
