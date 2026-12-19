@@ -1,9 +1,13 @@
-# 메타스펙 (MetaSpec)
+# 메타스펙 (METASPEC)
 
-PC · 콘솔 · 인디 전 장르 게임 트렌드(Meta) & 유저 데이터·사양(Spec) 분석 웹진입니다.
+메타스펙(METASPEC)은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 게임 웹진입니다.
 
-Astro 정적 사이트로 제작했으며, Steam 공식 뉴스와 상점·유저 리뷰 데이터를 바탕으로
-GitHub Actions가 6시간마다 새 기사 생성을 시도합니다.
+- 공식 사이트: https://metaspecdaily.com
+- 사이트 소개: https://metaspecdaily.com/about/
+- X: https://x.com/metaspecdaily
+- RSS: https://metaspecdaily.com/rss.xml
+
+이 저장소는 메타스펙 웹사이트의 소스 코드입니다. Astro 정적 사이트로 제작했으며, Steam 공식 뉴스와 상점·유저 리뷰 데이터를 바탕으로 GitHub Actions가 6시간마다 새 기사 생성을 시도합니다.
 
 ## 로컬 실행
 
@@ -30,4 +34,4 @@ npm run build
 
 ## 배포
 
-현재 Astro `site` 값은 임시 주소인 `https://metaspec-kr.pages.dev`로 설정되어 있습니다.
+공식 도메인은 https://metaspecdaily.com 입니다. Cloudflare Pages 프로젝트 `metaspec-kr`가 이 저장소의 `main` 브랜치를 빌드해 배포합니다.
