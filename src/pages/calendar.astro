@@ -39,7 +39,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
             <span data-cal-year class="shrink-0 text-xl font-extrabold tabular-nums tracking-[-0.02em] text-ink"></span>
             <button type="button" data-cal-next-year aria-label="다음 해" class="flex h-9 w-8 shrink-0 items-center justify-center text-lg font-extrabold text-faint hover:text-accent">›</button>
           </div>
-          <div data-cal-months class="mt-2 grid grid-cols-12 border-b border-line" role="tablist" aria-label="월"></div>
+          <div data-cal-months class="mt-2 flex snap-x gap-2 overflow-x-auto scroll-smooth border-b border-line px-2 pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="월"></div>
         </div>
         <div class="mt-3 border border-line bg-white" aria-label="월별 달력">
           <div class="grid grid-cols-7 border-b border-line text-center text-xs font-extrabold text-faint">
@@ -98,14 +98,16 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       const m = String(title).match(/^(.*?)\s*\(([^()]+)\)\s*$/);
       return m ? { main: m[1], sub: m[2] } : { main: title, sub: '' };
     };
-    const shortTags = (item) => [item.source, ...(item.detail ?? '').split(' · ')]
-      .map((t) => (t ?? '').trim())
-      .filter((t, i, a) => t && t.length <= 12 && t !== item.title && a.indexOf(t) === i)
-      .slice(0, 3);
     const card = (item) => {
-      const { main, sub } = splitTitle(item.title);
-      const subtitle = (item.detail && item.detail !== item.title ? item.detail : sub) || '';
-      const tags = shortTags(item);
+      const { main } = splitTitle(item.title);
+      // 카드는 부제목 없이 유형·상태·제목·링크만 둔다. 할인율만 상태 옆에 짧게 붙인다.
+      const discount = (item.detail ?? '').match(/(\d+)% 할인/)?.[1];
+      // 링크는 기사 보러가기·공식 사이트·게임 알아보기 중 최대 두 개만.
+      const links = [
+        item.link ? `<a href="${item.link}" class="text-xs font-extrabold text-accent-text underline decoration-accent decoration-2 underline-offset-4">기사 보러가기</a>` : '',
+        item.official ? `<a href="${esc(item.official)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-ink underline decoration-line underline-offset-4 hover:text-accent">공식 사이트 ↗</a>` : '',
+        item.gameSlug ? `<a href="/games/${esc(item.gameSlug)}/" class="text-xs font-extrabold text-ink underline decoration-line underline-offset-4 hover:text-accent">게임 알아보기</a>` : '',
+      ].filter(Boolean).slice(0, 2);
       const href = item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/');
       const ext = !item.link && item.official ? ' target="_blank" rel="noopener noreferrer"' : '';
       const period = item.until && item.until !== item.date ? `~ ${item.until.slice(5).replace('-', '/')}` : '';
@@ -117,16 +119,10 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
         <div class="min-w-0 flex-1">
           <p class="flex items-center gap-1.5">
             ${typeChip(item.type)}
-            <span class="text-[11px] font-extrabold tabular-nums ${dday(item) === '오늘' || dday(item) === '진행 중' ? 'text-accent-text' : 'text-faint'}">${dday(item)}${period ? ` ${period}` : ''}</span>
+            <span class="text-[11px] font-extrabold tabular-nums ${dday(item) === '오늘' || dday(item) === '진행 중' ? 'text-accent-text' : 'text-faint'}">${dday(item)}${discount ? ` · ${discount}% 할인` : ''}${period ? ` ${period}` : ''}</span>
           </p>
           <h3 class="mt-1 truncate text-[15px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-base"><a class="hover:text-accent" href="${href}"${ext}>${esc(main)}</a></h3>
-          ${subtitle ? `<p class="mt-0.5 truncate text-[13px] text-faint">${esc(subtitle)}</p>` : ''}
-          ${tags.length ? `<p class="mt-1.5 flex flex-wrap gap-1">${tags.map((t) => `<span class="bg-canvas px-1.5 py-0.5 text-[11px] font-bold leading-tight text-body">${esc(t)}</span>`).join('')}</p>` : ''}
-          <p class="mt-1 flex flex-wrap gap-x-3">
-            ${item.link ? `<a href="${item.link}" class="text-xs font-extrabold text-accent-text underline decoration-accent decoration-2 underline-offset-4">기사 보러가기</a>` : ''}
-            ${item.official ? `<a href="${esc(item.official)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-ink underline decoration-line underline-offset-4 hover:text-accent">공식 사이트 ↗</a>`
-              : item.gameSlug ? `<a href="/games/${esc(item.gameSlug)}/" class="text-xs font-extrabold text-ink underline decoration-line underline-offset-4 hover:text-accent">게임 정보</a>` : ''}
-          </p>
+          ${links.length ? `<p class="mt-1.5 flex flex-wrap gap-x-3">${links.join('')}</p>` : ''}
         </div>
       </article>`;
     };
@@ -153,8 +149,9 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
         const count = items.filter((item) => item.date.startsWith(`${year}-${String(m + 1).padStart(2, '0')}`)).length;
         const active = m === month && !query;
         return `<button type="button" role="tab" aria-selected="${active}" aria-label="${m + 1}월${count ? ` 일정 ${count}건` : ''}" data-cal-month="${m}"
-          class="-mb-px min-h-[40px] whitespace-nowrap border-b-2 text-center text-[13px] tabular-nums sm:text-[15px] ${active ? 'border-accent font-extrabold text-accent-text' : 'border-transparent font-semibold text-faint hover:text-ink'}">${m + 1}월</button>`;
+          class="-mb-px min-h-[44px] shrink-0 snap-start whitespace-nowrap border-b-2 px-4 text-center text-[15px] tabular-nums sm:px-4 ${active ? 'border-accent font-extrabold text-accent-text' : 'border-transparent font-semibold text-faint hover:text-ink'}">${m + 1}월</button>`;
       }).join('');
+      monthsEl.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
       monthsEl.querySelectorAll('[data-cal-month]').forEach((btn) => btn.addEventListener('click', () => {
         cursor = new Date(year, Number(btn.dataset.calMonth), 1);
         query = ''; searchInput.value = ''; selectedDay = null;

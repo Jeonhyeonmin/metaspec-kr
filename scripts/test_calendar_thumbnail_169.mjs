@@ -9,6 +9,9 @@ assert.ok(calendar.includes('flex items-start gap-3'), '목록 카드 stretch �
 assert.ok(calendar.includes("item.imageFit === 'contain'"), '로고형만 contain');
 assert.equal((calendar.match(/object-contain/g) ?? []).length, 1, 'contain은 thumbCls 한 곳만');
 assert.ok(!calendar.includes('#${esc(t)}'), '긴 해시태그 박스 없음');
-assert.ok(calendar.includes('t.length <= 12'), '태그는 짧은 것만');
+assert.ok(!calendar.includes('shortTags'), '태그 행 없음');
+assert.ok(!calendar.includes('subtitle'), '부제목 없음');
+assert.ok(calendar.includes('게임 알아보기') && calendar.includes('.slice(0, 2)'), '링크 최대 두 개');
+assert.ok(calendar.includes('snap-x') && calendar.includes('overflow-x-auto'), '월 목록 슬라이드');
 assert.ok(calendar.includes('truncate text-[15px] font-extrabold'), '제목 한 줄');
 console.log('calendar thumbnail 16:9 ok');
