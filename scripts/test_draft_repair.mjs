@@ -147,3 +147,37 @@ assert.ok(!saleFixed.body_markdown.includes("GameSpot 추천 목록"), "repeated
 assert.ok(/```chart/.test(saleFixed.body_markdown), "chart inserted from table");
 assert.equal((saleFixed.body_markdown.match(/Steam 공식 스토어/g) || []).length, 1, "source deduped");
 console.log("draft repair sale screenshot regression passed");
+
+/* 회귀: 독자 판단 질문이 마지막 줄이 아니거나 다른 섹션에만 있거나
+   굵은 글씨·투표에만 있으면 수정해도 reader_question·data_poll
+   차단이 남았다. 이미 있는 질문은 독자 판단 마지막 줄로 모으고,
+   질문이 아예 없으면 지어내지 않는다. */
+{
+  const readerProse = "구매 전에 확인할 기준이 있다. ".repeat(6);
+  const mk = (reader, extra = "") => repairDraftBasics({
+    title: "테스트 게임 신작 발표와 핵심 내용 정리", category: "게임 소식", tags: ["a", "b", "c"],
+    summary: "요약 문장이다. ".repeat(12),
+    body_markdown: ["## 핵심 사실", "", "확인된 사실을 문장으로 설명한다. ".repeat(40), "",
+      "## 독자 판단", "", reader, "", extra, "## 출처", "", "- [예시](https://example.com/a)"].join("\n"),
+  }, { imageCandidates: images, sourceUrls: ["https://example.com/a"], pollQuestion: "투표 질문으로 지금 사도 되는가?" });
+  const readerTail = (out) => out.body_markdown.split("## 독자 판단")[1].split(/\n## /)[0].trimEnd();
+  const questionCount = (out) => out.body_markdown.split("\n").filter((l) => l.trim().endsWith("?")).length;
+  for (const [name, out] of Object.entries({
+    notLast: mk("지금 사도 되는가?\n\n" + readerProse),
+    outside: mk(readerProse, "## 남은 확인 사항\n\n후속 발표를 기다리겠는가?\n"),
+    bold: mk(readerProse + "\n\n**지금 사도 되는가?**"),
+    duplicate: mk("첫 번째로 지금 사도 되는가?\n\n" + readerProse + "\n\n후속 발표를 기다리겠는가?"),
+    pollOnly: mk(readerProse),
+  })) {
+    assert.ok(readerTail(out).endsWith("?"), name + " reader question last: " + readerTail(out).slice(-80));
+    assert.equal(questionCount(out), 1, name + " exactly one question");
+  }
+  assert.ok(readerTail(mk(readerProse)).endsWith("투표 질문으로 지금 사도 되는가?"), "poll question moved into body");
+  const noQuestion = repairDraftBasics({
+    title: "테스트 게임 신작 발표와 핵심 내용 정리", category: "게임 소식", tags: ["a", "b", "c"],
+    summary: "요약 문장이다. ".repeat(12),
+    body_markdown: "## 핵심 사실\n\n" + "확인된 사실을 문장으로 설명한다. ".repeat(40) + "\n\n## 독자 판단\n\n" + readerProse,
+  }, { imageCandidates: images, sourceUrls: ["https://example.com/a"] });
+  assert.ok(!readerTail(noQuestion).endsWith("?"), "question not invented when none exists");
+  console.log("draft repair reader question regression passed");
+}

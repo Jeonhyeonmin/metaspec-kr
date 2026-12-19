@@ -132,3 +132,11 @@ const repairedMeta = mergeDataFeatures(storedGeneric, sonyDerived);
 assert.ok(!repairedMeta.metrics.some((m) => /^(연도|기간|확인된 수치)$/.test(m.label)), "병합 후 일반 지표 제거: " + JSON.stringify(repairedMeta.metrics));
 assert.ok(!dataFeatureBlockers(repairedMeta).some((b) => b.code === "data_metrics_quality"), "교체 후 품질 차단 해소: " + JSON.stringify(repairedMeta.metrics));
 console.log("test_data_features sony metrics regression ok");
+
+/* 회귀: 굵은 글씨 질문도 투표로 뽑히고 본문 질문과 일치해야 한다. */
+{
+  const boldDerived = deriveDataFeatures({ draft: { body_markdown: "## 독자 판단\n\n기준을 확인했다.\n\n**지금 사도 되는가?**\n" } });
+  assert.equal(boldDerived.poll?.question, "지금 사도 되는가?", "bold reader question derived as poll");
+  assert.ok(boldDerived.reactions?.length === 3, "reactions derived with poll");
+  console.log("test_data_features bold reader question ok");
+}

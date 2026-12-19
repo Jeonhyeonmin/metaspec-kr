@@ -87,10 +87,11 @@ export async function deterministicRepair(db: any, articleId: number) {
       }
     }
   }
+  const beforeMeta = parseArticleMetadata(article);
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
     body_markdown: article.body_markdown, category: article.category, tags: ctx.tags,
-  }, { title: article.title, summary: article.summary || "", category: article.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [] });
+  }, { title: article.title, summary: article.summary || "", category: article.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
   const changed = repaired.title !== article.title || repaired.summary !== article.summary
     || repaired.body_markdown !== String(article.body_markdown || "").trimEnd() + "\n"
     || JSON.stringify(repaired.tags) !== JSON.stringify(ctx.tags);
@@ -100,7 +101,6 @@ export async function deterministicRepair(db: any, articleId: number) {
   }
   /* 데이터 기능도 결정적으로 채운다: 본문 수치 지표와 독자 판단
      질문 투표를 기존 메타데이터에 얹는다(없는 수치는 만들지 않음). */
-  const beforeMeta = parseArticleMetadata(article);
   const derived = deriveDataFeatures({ draft: repaired });
   /* 저장 실패를 조용히 삼키면 투표·반응이 안 채워진 채 차단
      사유만 남아 이유를 알 수 없다. 실패는 그대로 드러낸다. */

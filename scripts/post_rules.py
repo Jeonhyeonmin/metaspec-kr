@@ -402,9 +402,10 @@ def validate_article(
         result.warnings.append(f"description이 {len(description)}자입니다(기준 110~130자).")
     if re.search(r"\d[\d,]*(?:\.\d+)?\s*(파운드|달러|유로|엔|위안)|[£$€¥]\s*\d", title) or re.search(r"\d[\d,]*(?:\.\d+)?\s*(파운드|달러|유로|엔|위안)\s*(이하|미만|이내)|[£$€¥]\s*\d[\d,]*(?:\.\d+)?\s*(이하|미만|이내)", body):
         v.append(Violation("foreign_currency", "해외 통화 기준이 남아 있습니다. 한국 독자 기준 원화 구간으로 바꿔 쓰세요(예: 10파운드 이하 -> 2만 원 이하)."))
-    reader = re.search(r"^#{1,6}\s*독자 판단\s*$(.*?)(?=^#{1,6}\s|\Z)", body, re.MULTILINE|re.DOTALL)
-    reader_lines=[l.strip() for l in reader.group(1).splitlines() if l.strip() and not l.strip().startswith(("![","|","*이미지"))] if reader else []
-    if not reader_lines or not reader_lines[-1].endswith("?"):
+    reader = re.search(r"^#{1,6}\s*독자\s*판단(?:\s*[:：\-–—(].*)?\s*$(.*?)(?=^#{1,6}\s|\Z)", body, re.MULTILINE|re.DOTALL)
+    reader_lines=[l.strip() for l in reader.group(1).splitlines() if l.strip() and not l.strip().startswith(("![","|")) and "*이미지 출처" not in l] if reader else []
+    last_reader=re.sub(r"(\*\*|__|\*|_|`|“|”|\"|')+$", "", reader_lines[-1].replace("？", "?")) if reader_lines else ""
+    if not reader_lines or not last_reader.endswith("?"):
         v.append(Violation("reader_question", "'독자 판단' 마지막 줄에 핵심 쟁점을 짚는 구체적인 1줄 질문이 없습니다."))
     if tags is not None and not (3 <= len(tags) <= 6):
         v.append(Violation("tags", f"태그가 {len(tags)}개로 기준 3~6개를 벗어납니다."))
@@ -432,7 +433,7 @@ def validate_article(
             v.append(Violation("table_misplaced", "수치 표가 데이터로 본 차이가 아니라 독자 판단에 들어가 있습니다."))
         if not re.search(r"^\|", sections["데이터로 본 차이"], re.MULTILINE) and "```chart" not in sections["데이터로 본 차이"] and re.search(r"^\|", body, re.MULTILINE):
             v.append(Violation("data_section_empty", "데이터로 본 차이 섹션에 표도 차트도 없습니다."))
-    question_lines=[l.strip() for l in body.splitlines() if l.strip().endswith("?") and len(l.strip())>=10 and not l.strip().startswith("|")]
+    question_lines=[q for q in (re.sub(r"(\*\*|__|\*|_|`|“|”|\"|')+$", "", l.strip().replace("？", "?")) for l in body.splitlines()) if q.endswith("?") and len(q)>=10 and not q.startswith(("|", "!["))]
     if len(question_lines)>1:
         v.append(Violation("duplicate_question", f"독자 질문이 {len(question_lines)}개입니다. 독자 판단 마지막 줄 질문 하나만 남기세요."))
     blocks=[b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]

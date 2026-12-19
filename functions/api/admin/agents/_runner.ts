@@ -347,7 +347,10 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
        제한을 넘지 않는다. 재작성은 1회로 제한하고, 더 나쁜
        출력이면 이전 출력을 유지한다. */
     const stageDeadline = Math.min(stageStartedAt + DRAFT_STAGE_DEADLINE_MS - 5000, stageStartedAt + budget.initialMs + budget.rewriteMs);
-    const majorGate = gate && !gate.ok && gate.violations.some((v: any) => ["body_too_short", "empty_section", "placeholder", "description_missing", "data_section_empty"].includes(v.code));
+    /* 독자 판단 질문이 아예 없으면 결정적 수리로 만들 수 없다.
+   예전에는 재작성 대상이 아니라 AI 수정 1회로 끝나고
+   reader_question·data_poll 차단이 그대로 남았다. */
+    const majorGate = gate && !gate.ok && gate.violations.some((v: any) => ["body_too_short", "empty_section", "placeholder", "description_missing", "data_section_empty", "reader_question", "duplicate_question"].includes(v.code));
     for (let attempt = 1; majorGate && attempt < 2 && stageDeadline - Date.now() > 15000; attempt++) {
       const retryInput = {
         ...input,

@@ -501,6 +501,86 @@ export function redistributeClusteredImages(body) {
   return out.join("\n\n");
 }
 
+/* 독자 판단 질문 정규화.
+   질문을 상투 문구로 지어내지는 않는다. 대신 이미 본문이나
+   투표(poll)에 있는 질문을 독자 판단 마지막 줄 하나로 모은다.
+   예전 수리는 독자 판단에 질문이 이미 있을 때만 다른 섹션의
+   중복 질문을 지웠고, 질문이 마지막 줄이 아니거나 다른 섹션에만
+   있거나 **굵은 질문?** 형태면 reader_question·data_poll 차단이
+   AI 수정을 해도 그대로 남았다. */
+export function cleanReaderQuestion(value) {
+  let text = String(value || "").trim()
+    .replace(/^[-*+]\s+/, "").replace(/^>\s*/, "")
+    .replace(/？/g, "?")
+    .replace(/^(\*\*|__|\*|_|`|“|”|"|')+/, "")
+    .replace(/(\*\*|__|\*|_|`|“|”|"|')+$/, "")
+    .trim();
+  if (!text.endsWith("?") || text.length < 4) return "";
+  /* 문단 끝에 붙은 질문이면 마지막 문장만 질문으로 본다. */
+  const sentence = text.match(/[^.!?。]*\?$/)?.[0]?.trim() || text;
+  return sentence.length >= 4 ? sentence : "";
+}
+
+export function readerQuestionOf(body) {
+  const range = sectionRange(String(body || ""), /^독자\s*판단(?:\s*[:：\-–—(].*)?$/);
+  if (!range) return "";
+  const lines = range.lines.slice(range.start + 1, range.end);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const t = lines[i].trim();
+    if (!t || t.startsWith("![") || t.startsWith("|") || /^\*.*이미지 출처/.test(t)) continue;
+    return cleanReaderQuestion(t);
+  }
+  return "";
+}
+
+export function normalizeReaderQuestion(body, ctx = {}) {
+  let lines = String(body || "").split("\n").map((line) =>
+    /^#{1,6}\s+독자\s*판단(?:\s*[:：\-–—(].*)?\s*$/.test(line) ? "## 독자 판단" : line);
+  /* 질문 후보 수집: 출처·표·이미지·캡션·코드 블록은 제외한다. */
+  const candidates = [];
+  let heading = "";
+  let inFence = false;
+  lines.forEach((line, index) => {
+    const t = line.trim();
+    if (/^```/.test(t)) { inFence = !inFence; return; }
+    if (inFence) return;
+    const h = line.match(/^#{1,6}\s+(.*)$/);
+    if (h) { heading = h[1].trim(); return; }
+    if (!t || t.startsWith("![") || t.startsWith("|") || /^\*.*이미지 출처/.test(t)) return;
+    if (/^(출처|원본 출처|참고 자료)$/.test(heading)) return;
+    const question = cleanReaderQuestion(t);
+    if (question) candidates.push({ index, question, inReader: heading === "독자 판단" });
+  });
+  const readerCandidates = candidates.filter((c) => c.inReader);
+  const keep = (readerCandidates[readerCandidates.length - 1] || candidates[candidates.length - 1])?.question
+    || cleanReaderQuestion(ctx.readerQuestion || ctx.pollQuestion || "");
+  if (!keep) return lines.join("\n");
+  /* 모든 질문 문장을 걷어낸 뒤 keep 하나만 독자 판단 끝에 둔다.
+     문단 중간 질문은 그 문장만 지우고 앞 문장은 남긴다. */
+  const candidateIndexes = new Set(candidates.map((c) => c.index));
+  lines = lines.map((line, index) => {
+    if (!candidateIndexes.has(index)) return line;
+    const stripped = line.replace(/[^.!?。]*[?？](\*\*|__|\*|_|`|“|”|"|')?\s*$/, "").trimEnd();
+    return stripped === line.trim() ? "" : stripped;
+  });
+  const range = sectionRange(lines.join("\n"), /^독자 판단$/);
+  if (range) {
+    const out = [...range.lines];
+    let insertAt = range.end;
+    while (insertAt > range.start + 1 && !out[insertAt - 1].trim()) insertAt--;
+    out.splice(insertAt, 0, "", keep, "");
+    return out.join("\n").replace(/\n{3,}/g, "\n\n");
+  }
+  /* 섹션이 없어도 이미 있는 질문은 버리지 않는다. 출처 앞에
+     독자 판단 섹션을 만들어 질문을 둔다(산문은 AI·사람이 채운다). */
+  const sourceRange = sectionRange(lines.join("\n"), /^(출처|원본 출처|참고 자료)$/);
+  const out = [...lines];
+  const block = ["## 독자 판단", "", keep, ""];
+  if (sourceRange) out.splice(sourceRange.start, 0, ...block);
+  else out.push("", ...block);
+  return out.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
 export function repairDraftBasics(output, ctx = {}) {
   const out = { ...(output || {}) };
   if (!DRAFT_CATEGORIES.includes(out.category)) out.category = DRAFT_CATEGORIES.includes(ctx.category) ? ctx.category : "게임 소식";
@@ -624,35 +704,16 @@ export function repairDraftBasics(output, ctx = {}) {
     }
   }
   body = dedupeSourceList(body);
-  /* 독자 판단 질문을 상투 문구로 만들어 넣지 않는다. 질문이 없거나
-     섹션이 없으면 게이트 reader_question이 막고 작성·편집 AI가
-     쟁점에 맞는 구체적 질문을 쓴다. 다른 섹션의 중복 질문은
-     독자 판단 질문만 남기고 판단 문장으로 바꾼다. */
-  {
-    const range = sectionRange(body, /^독자 판단$/);
-    if (range) {
-      const readerQuestions = range.lines.slice(range.start + 1, range.end)
-        .map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10);
-      if (readerQuestions.length) {
-        const keep = readerQuestions[readerQuestions.length - 1];
-        const lines = body.split("\n");
-        let inReader = false;
-        body = lines.map((line) => {
-          const heading = line.match(/^#{1,6}\s+(.*)$/);
-          if (heading) inReader = heading[1].trim() === "독자 판단";
-          const t = line.trim();
-          if (!inReader && t.endsWith("?") && t.length >= 10 && t !== keep) {
-            /* 중복 질문 문장만 지운다. 앞 문장은 그대로 남는다. */
-            return line.replace(/[^.!?。]*\?\s*$/, "").trimEnd();
-          }
-          return line;
-        }).join("\n");
-      }
-    }
-  }
   body = relocateDataBlocks(body);
   body = redistributeClusteredImages(body);
   body = trimBodyToMax(body, out.category);
+  /* 독자 판단 질문은 마지막에 확정한다. 표·이미지 재배치나 분량
+     절단이 질문 뒤에 산문을 붙이면 reader_question이 다시 남는다.
+     본문·투표에 이미 있는 질문만 옮기고, 없으면 지어내지 않는다. */
+  body = normalizeReaderQuestion(body, {
+    ...ctx,
+    pollQuestion: ctx.pollQuestion || out.data_features?.poll?.question || "",
+  });
   out.body_markdown = body.trim() + "\n";
   return out;
 }

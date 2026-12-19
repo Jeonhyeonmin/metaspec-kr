@@ -6,7 +6,7 @@
    이제 재료 단계의 결정적 수집(스팀·원문 수치)과 AI의 문맥 선택
    (data_features)을 articles.metadata_json에 모아 발행 때 그대로
    frontmatter로 내보낸다. 확인되지 않은 값은 만들지 않는다. */
-import { numericChartRows, priceTableRows } from "./_draft-repair.js";
+import { cleanReaderQuestion, numericChartRows, priceTableRows, readerQuestionOf } from "./_draft-repair.js";
 
 const STR_FIELDS = ["game", "engine", "developer", "publisher", "koreanSupport", "drm", "steamDeck", "gamepad", "subscription", "releaseDate", "specScore", "steamDeckStatus", "steamDeckNote", "refundWindowStatus", "maintenanceEnd", "leaker_name", "rumorSource", "claim_summary"];
 const NUM_FIELDS = { appId: [1, 1e9], steamAppId: [1, 1e9], priceKrw: [0, 1e8], avgPlaytimeHours: [0, 1e5], criticScore: [0, 100], steamPositiveRate: [0, 100], credibility_score: [0, 100], rumor_score: [0, 100] };
@@ -304,10 +304,12 @@ export function deriveDataFeatures({ material, draft } = {}) {
   const body = String(draft?.body_markdown || "");
   /* 투표 질문은 독자 판단 마지막 질문과 같아야 한다. 본문 끝의
      다른 질문을 집으면 투표와 본문이 서로 다른 쟁점을 묻는다. */
-  const readerSection = body.split(/^#{1,6}\s+/m).find((part) => /^독자 판단\s*\n/.test(part)) || "";
-  const question = readerSection.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10 && l.length <= 140).pop()
-    || body.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10 && l.length <= 140).pop();
-  if (question) derived.poll = { question, options: ["그렇다", "아니다"] };
+  /* 굵은 글씨·따옴표·전각 물음표 질문도 투표로 뽑는다. 예전에는
+     줄이 정확히 ?로 끝나고 10~140자일 때만 뽑아, 본문에 질문이
+     있어도 data_poll 차단이 남았다. */
+  const question = readerQuestionOf(body)
+    || body.split("\n").map((l) => cleanReaderQuestion(l)).filter(Boolean).pop();
+  if (question && question.length <= 160) derived.poll = { question, options: ["그렇다", "아니다"] };
   derived.reactions = ["유용함", "관망 중", "아쉽다"];
   return sanitizeDataFeatures(derived);
 }
@@ -340,9 +342,8 @@ export function dataFeatureBlockers(metadata, article = null) {
     blockers.push({ code: "poll_premise", severity: "revise", message: "투표 질문이 본문에서 미확정이라고 쓴 사안을 확정된 발표처럼 전제합니다. 확인된 사실만 전제로 질문을 다시 쓰세요." });
   }
   if (meta.poll?.question && body) {
-    const readerSection = body.split(/^#{1,6}\s+/m).find((part) => /^독자 판단\s*\n/.test(part)) || "";
-    const readerQuestion = readerSection.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?")).pop();
-    if (readerQuestion && readerQuestion !== meta.poll.question.trim()) {
+    const readerQuestion = readerQuestionOf(body);
+    if (readerQuestion && readerQuestion !== cleanReaderQuestion(meta.poll.question)) {
       blockers.push({ code: "poll_question_mismatch", severity: "revise", message: "투표 질문이 독자 판단 마지막 질문과 다릅니다. 같은 쟁점 하나로 맞추세요." });
     }
   }

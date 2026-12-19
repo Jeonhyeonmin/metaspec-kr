@@ -334,11 +334,12 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   let inReader = false; let hasReader = false;
   for (const rawLine of body.split("\n")) {
     const heading = rawLine.match(/^#{1,6}\s+(.*)$/);
-    if (heading) { inReader = heading[1].trim() === "독자 판단"; hasReader = hasReader || inReader; continue; }
+    if (heading) { inReader = /^독자\s*판단(?:\s*[:：\-–—(].*)?$/.test(heading[1].trim()); hasReader = hasReader || inReader; continue; }
     if (inReader) readerLines.push(rawLine);
   }
-  const readerProse = readerLines.map((l) => l.trim()).filter((l) => l && !l.startsWith("![") && !l.startsWith("|") && !/^\*.*\*$/.test(l));
-  if (!hasReader || !readerProse.length || !readerProse[readerProse.length - 1].endsWith("?")) {
+  const readerProse = readerLines.map((l) => l.trim()).filter((l) => l && !l.startsWith("![") && !l.startsWith("|") && !/^\*.*이미지 출처/.test(l));
+  const lastReader = (readerProse[readerProse.length - 1] || "").replace(/？/g, "?").replace(/(\*\*|__|\*|_|`|“|”|"|')+$/, "");
+  if (!hasReader || !readerProse.length || !lastReader.endsWith("?")) {
     violations.push({ code: "reader_question", severity: "revise", message: "'독자 판단' 마지막 줄에 핵심 쟁점을 짚는 구체적인 1줄 질문이 없습니다." });
   }
   if (input.tags && !(input.tags.length >= 3 && input.tags.length <= 6)) {
@@ -362,7 +363,7 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     const sections = sectionBodies(body);
     const sourceIdx = sections.findIndex((x) => /^(출처|원본 출처|참고 자료)$/.test(x.heading));
     const dataSection = sections.find((x) => x.heading === "데이터로 본 차이");
-    const readerSection = sections.find((x) => x.heading === "독자 판단");
+    const readerSection = sections.find((x) => /^독자\s*판단(?:\s*[:：\-–—(].*)?$/.test(x.heading));
     const chartAt = body.indexOf("```chart");
     const sourceHeadingAt = body.search(/^#{1,6}\s+(출처|원본 출처|참고 자료)\s*$/m);
     if (chartAt >= 0 && sourceHeadingAt >= 0 && chartAt > sourceHeadingAt) {
@@ -376,7 +377,7 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     }
     /* 독자 질문은 독자 판단 마지막 줄 하나만. 남은 확인 사항 등
        다른 섹션에 또 질문이 있으면 같은 쟁점을 두 번 묻는 글이다. */
-    const questionLines = body.split("\n").map((l) => l.trim()).filter((l) => l.endsWith("?") && l.length >= 10 && !l.startsWith("|"));
+    const questionLines = body.split("\n").map((l) => l.trim().replace(/？/g, "?").replace(/(\*\*|__|\*|_|`|“|”|"|')+$/, "")).filter((l) => l.endsWith("?") && l.length >= 10 && !l.startsWith("|") && !l.startsWith("!["));
     if (questionLines.length > 1) {
       violations.push({ code: "duplicate_question", severity: "revise", message: `독자 질문이 ${questionLines.length}개입니다. 독자 판단 마지막 줄 질문 하나만 남기고 나머지는 판단 문장으로 바꾸세요.` });
     }

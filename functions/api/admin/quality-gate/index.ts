@@ -2,7 +2,7 @@ import { authorize, editorialDb, fail, isResponse, json, readJson, serverError }
 import { countFactCheckClaims, ensureFactCheckClaims, MIN_FACT_CHECK_CLAIMS } from "../_fact-check-repair.js";
 import { runAgent } from "../agents/_runner";
 import { ensureQualityGateTable, evaluateQualityGate, runQualityGate } from "./_gate";
-import { normalizeSourceUrl, repairDraftBasics } from "../_draft-repair.js";
+import { normalizeReaderQuestion, normalizeSourceUrl, readerQuestionOf, repairDraftBasics } from "../_draft-repair.js";
 import { storedCrossSources } from "../_candidate-i18n";
 import { proseChars } from "../_post-rules";
 import { deriveDataFeatures, parseArticleMetadata, saveArticleMetadata } from "../_data-features.js";
@@ -98,9 +98,22 @@ async function deterministicRepair(db: any, articleId: number) {
      건너뛰면 연도·기간 지표 차단이 영원히 풀리지 않는다. */
   if (article.status === "approved") {
     const beforeMeta = parseArticleMetadata(article);
+    /* 승인 기사라도 독자 판단 질문이 본문에 없고 투표에만 있으면
+       그 질문 하나만 본문 마지막 줄로 옮긴다. 안 그러면
+       reader_question 차단이 게이트를 다시 눌러도 영원히 남는다. */
+    let bodyChanged = false;
+    if (!readerQuestionOf(article.body_markdown) && beforeMeta.poll?.question) {
+      const body = normalizeReaderQuestion(article.body_markdown, { pollQuestion: beforeMeta.poll.question });
+      if (body.trim() !== String(article.body_markdown || "").trim()) {
+        await db.prepare("UPDATE articles SET body_markdown = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+          .bind(body.trim() + "\n", articleId).run();
+        article.body_markdown = body;
+        bodyChanged = true;
+      }
+    }
     const derived = deriveDataFeatures({ draft: article });
     const savedMeta = await saveArticleMetadata(db, articleId, derived);
-    return { changed: Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta), metadataOnly: true, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
+    return { changed: bodyChanged || (Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta)), metadataOnly: !bodyChanged, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
   }
   if (!REVISABLE_STATUSES.includes(article.status)) return { changed: false, skipped: article.status };
   /* 후보 원본·교차 출처가 article_sources에 등록되지 않은 초안은
@@ -148,10 +161,11 @@ async function deterministicRepair(db: any, articleId: number) {
       }
     }
   }
+  const beforeMeta = parseArticleMetadata(article);
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
     body_markdown: article.body_markdown, category: article.category, tags: ctx.tags,
-  }, { title: article.title, summary: article.summary || "", category: article.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [] });
+  }, { title: article.title, summary: article.summary || "", category: article.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
   const changed = repaired.title !== article.title || repaired.summary !== article.summary
     || repaired.body_markdown !== String(article.body_markdown || "").trimEnd() + "\n"
     || JSON.stringify(repaired.tags) !== JSON.stringify(ctx.tags);
@@ -161,7 +175,6 @@ async function deterministicRepair(db: any, articleId: number) {
   }
   /* 데이터 기능도 결정적으로 채운다: 본문 수치 지표와 독자 판단
      질문 투표를 기존 메타데이터에 얹는다(없는 수치는 만들지 않음). */
-  const beforeMeta = parseArticleMetadata(article);
   const derived = deriveDataFeatures({ draft: repaired });
   const savedMeta = await saveArticleMetadata(db, articleId, derived);
   const dataChanged = Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta);

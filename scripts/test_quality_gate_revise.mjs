@@ -233,3 +233,44 @@ assert.match(lastReq.system, /required_changes가 있으면 그것이 최우선/
 assert.ok(Number.isFinite(data.revision.elapsedMs), "elapsed reported");
 assert.equal(article.status, "in_review", "revise does not publish");
 console.log("quality gate revise fast-path regression ok");
+
+/* 7) 회귀: 독자 판단 질문이 다른 섹션에만 있거나 투표에만 있으면
+   수정 요청·게이트 재실행을 해도 reader_question·data_poll 차단이
+   남았다. 게이트 실행만으로 질문이 독자 판단 마지막 줄로 모이고
+   투표와 일치해야 한다. 발행은 하지 않는다. */
+claims.push(...[1, 2, 3].map((i) => ({ id: i, article_id: 19, claim_text: "주장 " + i, verification_status: "supported" })));
+const readerGateBody = (extra) => [
+  "## 핵심 사실", "", "PC 게이머 보도에 따르면 신작 발표가 나왔다. " + prose(45), "", images, "",
+  "## 데이터로 본 차이", "", prose(18), "",
+  "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| 판매량 | 100만 대 | 보도 기준 |", "| 긍정률 | 90% | 스팀 기준 |", "",
+  "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "", extra,
+  "## 출처", "", "- [PC 게이머 PC Gamer](https://www.pcgamer.com/games/example)",
+  "- [폴리곤 Polygon](https://www.polygon.com/example)", "- [게임스팟 GameSpot](https://www.gamespot.com/example)",
+].join("\n");
+article = { ...article, status: "in_review",
+  metadata_json: JSON.stringify({ metrics: [{ label: "판매량", value: "100만 대" }, { label: "긍정률", value: "90%" }, { label: "경력", value: "13년" }], poll: { question: "옛 투표 질문으로 지금 사도 되는가?", options: ["그렇다", "아니다"] }, reactions: ["유용함", "관망 중", "아쉽다"] }),
+  body_markdown: readerGateBody("## 남은 확인 사항\n\n후속 발표를 기다리겠는가?\n") };
+res = await post({ articleId: 19 });
+assert.equal(res.status, 201);
+data = await res.json();
+const codes7 = data.result.blockers.map((b) => b.code);
+for (const code of ["reader_question", "duplicate_question", "data_poll", "poll_question_mismatch"]) {
+  assert.ok(!codes7.includes(code), code + " cleared by gate repair: " + codes7.join(","));
+}
+assert.ok(article.body_markdown.split("## 독자 판단")[1].split(/\n## /)[0].trimEnd().endsWith("후속 발표를 기다리겠는가?"), "outside question moved to reader end");
+assert.equal(JSON.parse(article.metadata_json).poll.question, "후속 발표를 기다리겠는가?", "poll synced to reader question");
+assert.equal(article.status, "in_review", "gate repair does not publish");
+
+article = { ...article, status: "in_review",
+  metadata_json: JSON.stringify({ metrics: [{ label: "판매량", value: "100만 대" }, { label: "긍정률", value: "90%" }, { label: "경력", value: "13년" }], poll: { question: "투표에만 있는 질문으로 지금 사도 되는가?", options: ["그렇다", "아니다"] }, reactions: ["유용함", "관망 중", "아쉽다"] }),
+  body_markdown: readerGateBody("") };
+res = await post({ articleId: 19 });
+assert.equal(res.status, 201);
+data = await res.json();
+const codes8 = data.result.blockers.map((b) => b.code);
+for (const code of ["reader_question", "data_poll", "poll_question_mismatch"]) {
+  assert.ok(!codes8.includes(code), code + " cleared from poll question: " + codes8.join(","));
+}
+assert.ok(article.body_markdown.split("## 독자 판단")[1].split(/\n## /)[0].trimEnd().endsWith("투표에만 있는 질문으로 지금 사도 되는가?"), "poll question inserted into reader section");
+assert.equal(article.status, "in_review", "poll repair does not publish");
+console.log("quality gate reader question regression ok");
