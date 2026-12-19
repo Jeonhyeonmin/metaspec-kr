@@ -1,5 +1,6 @@
 ---
 import GameTabs from './GameTabs.astro';
+import { metaspecScore } from '../../utils/metaspecScore';
 // 게임별 독립 포털의 공통 머리말. 허브 홈과 하위 화면이 같은 정체성을 공유한다.
 // 표시하는 값은 기사에서 확인된 것만 받는다. 없는 정보는 만들지 않는다.
 interface Props {
@@ -11,6 +12,10 @@ interface Props {
 }
 const { hub, thumb, active, facts = [], compact = false } = Astro.props;
 const latest = hub.posts[0] ?? null;
+// 메타스코어가 켜진 게임만 허브 오른쪽 위에 원형 스코어를 띄운다.
+const score = hub.seed?.metascoreEnabled ? metaspecScore(hub) : null;
+const ring = 2 * Math.PI * 34;
+const filled = score ? ring * (score.score / 100) : 0;
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
 ---
 <header class="bg-dark text-white">
@@ -36,6 +41,18 @@ const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'num
       {thumb
         ? <img width="616" height="353" src={thumb} alt={`${hub.displayName} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 block h-full w-full object-cover" onerror="this.style.display='none'" />
         : <span class="flex h-full min-h-[180px] items-center justify-center px-6 text-center text-xl font-extrabold text-white/70">{hub.displayName}</span>}
+      {score && (
+        <a href="/score/" class="group absolute right-4 top-4 flex flex-col items-center gap-1.5" aria-label={`메타스펙 스코어 ${score.display}점, 확인된 ${score.sources.length}개 출처 평균. 스코어 전체 보기`} title={`확인된 ${score.sources.length}개 출처 평균`}>
+          <span class="relative block h-[76px] w-[76px] rounded-full bg-white shadow-[0_6px_20px_rgba(0,0,0,0.35)] ring-1 ring-black/10 transition-transform group-hover:scale-[1.04] md:h-[88px] md:w-[88px]">
+            <svg viewBox="0 0 80 80" class="h-full w-full -rotate-90" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#E2E5EA" stroke-width="7" />
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#FF5500" stroke-width="7" stroke-linecap="butt" stroke-dasharray={`${filled} ${ring}`} />
+            </svg>
+            <span class="absolute inset-0 flex items-center justify-center text-[24px] font-extrabold tabular-nums tracking-[-0.03em] text-ink md:text-[27px]">{score.display}</span>
+          </span>
+          <span class="bg-dark/80 px-2 py-0.5 text-[10px] font-extrabold tracking-[0.08em] text-white backdrop-blur-sm">메타스펙 스코어</span>
+        </a>
+      )}
     </div>
   </div>
 </header>

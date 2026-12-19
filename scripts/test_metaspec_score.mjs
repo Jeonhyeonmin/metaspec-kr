@@ -17,3 +17,6 @@ assert(api.includes("datetime('now', '-1 day')"), '24시간 재수집 방지가 
 assert(collect.includes('DEFAULT_ENABLED = 500') && collect.includes('DAILY_BATCH = 50'), '기본 500개 회전 수집이 없습니다');
 assert(util.includes('if (v == null'), '평점 없는 매체 제외가 없습니다');
 console.log('test_metaspec_score 통과');
+
+const hubHeader = readFileSync('src/components/portal/GameHubHeader.astro', 'utf8');
+assert(hubHeader.includes('metascoreEnabled') && hubHeader.includes('absolute right-4 top-4') && hubHeader.includes('메타스펙 스코어'), '허브 오른쪽 위 스코어가 없습니다');
