@@ -32,7 +32,7 @@ assert.ok(hubPage.includes('확인된 값만 표시합니다'), '허브 기본 �
 const home = read('src/pages/index.astro');
 assert.ok(home.includes('p.data.featured'), '홈 대표 기사가 편집자 지정을 따르지 않는다');
 assert.ok(home.includes('심층 분석'), '홈에 심층 분석 섹션이 없다');
-assert.ok(home.includes('게임으로 탐색') && home.includes('/games/'), '홈에 게임 탐색 진입이 없다');
+assert.ok(home.includes('GameSpotlight'), '홈에 게임 탐색 진입이 없다'); // Section 5: 게임 탐색은 GameSpotlight 컴포넌트
 assert.ok(!home.includes('>기획 기사<'), '옛 기획 기사 섹션명이 남아 있다');
 
 const article = read('src/pages/posts/[...slug].astro');

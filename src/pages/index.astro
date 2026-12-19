@@ -2,112 +2,79 @@
 import { type CollectionEntry } from 'astro:content';
 import { getPublishedPosts, postThumbnail } from '../utils/posts';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import calendar from '../data/calendar.json';
-import { cleanGameName, canonicalGameName, gameSlug, eligibleHubs } from '../utils/games';
+import { eligibleHubs } from '../utils/games';
 import { categoryDisplayName } from '../utils/categories';
 import DataBadge from '../components/DataBadge.astro';
-import Countdown from '../components/Countdown.astro';
-import HotDeals from '../components/HotDeals.astro';
-import QuickGameMatcher from '../components/QuickGameMatcher.astro';
 import AdSlot from '../components/AdSlot.astro';
-import steamLive from '../data/steam-live.json';
 import { positiveRateOf, steamCollectedLabel } from '../utils/steamRating';
-import ServerPulseWidget from '../components/ServerPulseWidget.astro';
-import SteamTrendWidget from '../components/SteamTrendWidget.astro';
-import CommunityClashWidget from '../components/CommunityClashWidget.astro';
-import PopularArticles from '../components/PopularArticles.astro';
-import InterestGames from '../components/InterestGames.astro';
-import RecentReadsStrip from '../components/RecentReadsStrip.astro';
 import LeadStory from '../components/editorial/LeadStory.astro';
 import SectionHeading from '../components/editorial/SectionHeading.astro';
 import ArticleCard from '../components/editorial/ArticleCard.astro';
 import GameSpotlight from '../components/editorial/GameSpotlight.astro';
 
-const posts = await getPublishedPosts(); // 최신순 보장
+// Section 5 홈: 편집 신호. 섹션 상한 5개, 같은 기사 반복 금지, 데이터 없는 섹션은 숨김.
+// 1 대표 기사 2 게임 탐색 3 최신 기사(+데이터·유출 레일) 4 심층 분석·산업 5 리뷰(+커뮤니티·갤러리 조건부)
+const posts = await getPublishedPosts();
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })
     .format(date).replaceAll('-', '.');
-// 썸네일은 본문 맨 첫 이미지로 보장한다 (없으면 표지 → Steam 헤더 순).
 const thumb = (post: CollectionEntry<'posts'>) => postThumbnail(post);
-const searchText = (post: CollectionEntry<'posts'>) =>
-  `${post.data.title} ${post.data.gameTitle} ${post.data.tags.join(' ')}`.toLocaleLowerCase('ko-KR');
-
-// MetaSpec 2.0 대표 기사: 편집자 지정(featured)이 있으면 그것을, 없으면 최신 분석·리뷰를,
-// 그래도 없으면 최신 기사를 쓴다. 자동 최신순만으로 히어로를 정하지 않는다.
-const cover = posts.find((p) => p.data.featured) ?? posts.find((p) => p.data.category === '트렌드' || p.data.category === '게임 리뷰') ?? posts[0];
-const coverIsEditorsPick = Boolean(cover?.data.featured);
-const subHeads = posts.filter((p) => p.id !== cover?.id).slice(0, 2);
-const coverIds = new Set([cover?.id, ...subHeads.map((p) => p.id)]);
-
-const rumorPosts = posts.filter((post) => post.data.category === '유출 검증' || post.data.evidence_level || post.data.verification_status);
-const latestRumor = rumorPosts[0];
-const rumorLabel = (post: CollectionEntry<'posts'>) => post.data.verification_status === 'confirmed' ? '공식 확정' : post.data.verification_status === 'debunked' ? '루머 판명' : post.data.evidence_level === 'evidence' ? '물증 확보' : post.data.evidence_level === 'low' ? '신빙성 낮음' : '검증 중';
-const liveRanking = (steamLive.ratings ?? []).filter((r) => r.positivePercent > 0).slice(0, 5);
-// 순위표는 한 가지 지표로만 만든다. 긍정률(%)과 신빙성(/100)을 섞어 정렬하면 오도한다.
-// 표시용 긍정률은 steamRating 단일 원천을 거친다. 기사 제목·배지의 수치는 발행 시점 기록이다.
 const positiveRate = (post: CollectionEntry<'posts'>) => positiveRateOf(post.data);
-const ranking = posts
-  .filter((post) => post.data.category === '게임 리뷰' && positiveRate(post) != null)
-  .map((post) => ({ post, score: positiveRate(post)! }))
-  .sort((a, b) => b.score - a.score)
-  .slice(0, 5);
 
-const metricOf = (post: CollectionEntry<'posts'>) => positiveRate(post) != null ? `${positiveRate(post)}%` : (post.data.credibility_score ?? post.data.rumor_score) != null ? `${post.data.credibility_score ?? post.data.rumor_score}/100` : post.data.category;
-const top5 = posts.slice(3).filter((post) => positiveRate(post) != null)
-  .sort((a, b) => positiveRate(b)! - positiveRate(a)! || b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 5);
-const top5Ids = new Set(top5.map(p=>p.id));
-const deepRest = posts.filter((p) => !coverIds.has(p.id) && !top5Ids.has(p.id));
-const deepPool = [
-  ...deepRest.filter((p) => p.data.category === '트렌드'),
-  ...deepRest.filter((p) => p.data.category === '게임 리뷰' || p.data.tags.some((t) => /사양|구매가이드|벤치마크/.test(t))),
-];
-const editorPicks = [...new Set([...deepPool, ...deepRest])].slice(0, 2);
-const industryWatch = posts.filter((p) => !coverIds.has(p.id) && !editorPicks.some((x) => x.id === p.id) && (p.data.articleType === 'industry' || /실적|공시|분기매출|산업분석|업계|시장|매출/.test(`${p.data.title} ${p.data.tags.join(' ')}`))).slice(0, 3);
-const reviewPicks = posts.filter((p) => p.data.category === '게임 리뷰' && !coverIds.has(p.id)).slice(0, 3);
-// 게임으로 탐색: 허브가 열린 게임 중 최근 기사가 있는 순으로 6개
+const used = new Set<string>();
+const take = (pool: CollectionEntry<'posts'>[], n: number) => {
+  const out = pool.filter((p) => !used.has(p.id)).slice(0, n);
+  out.forEach((p) => used.add(p.id));
+  return out;
+};
+
+const cover = posts.find((p) => p.data.featured) ?? posts.find((p) => p.data.category === '트렌드' || p.data.category === '게임 리뷰') ?? posts[0];
+if (cover) used.add(cover.id);
+const subHeads = take(posts, 3);
+
 const gameSpotlight = eligibleHubs(posts)
   .map((hub) => ({ hub, latest: hub.posts[0] }))
   .sort((a, b) => b.latest.data.pubDate.valueOf() - a.latest.data.pubDate.valueOf())
   .slice(0, 8);
-const homeHiddenIds = new Set([...coverIds, ...top5Ids, ...editorPicks.map(p=>p.id), ...industryWatch.map(p=>p.id)]);
-const feedCount = posts.filter(p=>!homeHiddenIds.has(p.id)).length;
+
+const latest = take(posts, 8);
+const deepDive = take(posts.filter((p) => p.data.category === '트렌드'), 2);
+const industry = take(posts.filter((p) => p.data.articleType === 'industry' || /실적|공시|분기매출|산업분석|업계|시장|매출/.test(`${p.data.title} ${p.data.tags.join(' ')}`)), 3);
+const reviews = take(posts.filter((p) => p.data.category === '게임 리뷰'), 3);
+
+const rumorPosts = posts.filter((p) => p.data.category === '유출 검증' || p.data.evidence_level || p.data.verification_status);
+const latestRumor = rumorPosts[0];
+const rumorLabel = (post: CollectionEntry<'posts'>) => post.data.verification_status === 'confirmed' ? '공식 확정' : post.data.verification_status === 'debunked' ? '루머 판명' : post.data.evidence_level === 'evidence' ? '물증 확보' : post.data.evidence_level === 'low' ? '신빙성 낮음' : '검증 중';
+const dataSignal = posts
+  .filter((p) => positiveRate(p) != null)
+  .sort((a, b) => positiveRate(b)! - positiveRate(a)! || b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 5);
+
 const brandDescription = '메타스펙(METASPEC)은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 한국어 게임 웹진입니다.';
 const organizationJsonLd = {
   '@context': 'https://schema.org', '@type': 'NewsMediaOrganization',
   '@id': 'https://metaspecdaily.com/#organization',
   name: '메타스펙', alternateName: ['METASPEC', 'MetaSpec', '메타스펙 웹진', 'MetaSpec Daily'], url: 'https://metaspecdaily.com/',
-  description: brandDescription,
-  foundingDate: '2026-12-12',
-  email: 'contact@metaspecdaily.com',
+  description: brandDescription, foundingDate: '2026-12-12', email: 'contact@metaspecdaily.com',
   logo: { '@type': 'ImageObject', url: 'https://metaspecdaily.com/icon-512x512.png', width: 512, height: 512 },
   contactPoint: { '@type': 'ContactPoint', contactType: 'editorial', email: 'contact@metaspecdaily.com', url: 'https://metaspecdaily.com/contact/' },
   knowsAbout: ['게임 데이터 분석', '게임 리뷰', 'PC 시스템 요구 사양', '스팀 유저 평가', '게임 트렌드', '유출 검증'],
   sameAs: ['https://x.com/metaspecdaily', 'https://github.com/Jeonhyeonmin/metaspec-kr'],
 };
 const websiteJsonLd = {
-  '@context': 'https://schema.org', '@type': 'WebSite',
-  '@id': 'https://metaspecdaily.com/#website',
+  '@context': 'https://schema.org', '@type': 'WebSite', '@id': 'https://metaspecdaily.com/#website',
   name: '메타스펙', alternateName: ['METASPEC', '메타스펙 게임 웹진', '메타스펙 웹진', 'metaspecdaily.com'], url: 'https://metaspecdaily.com/',
-  description: brandDescription,
-  inLanguage: 'ko-KR', publisher: { '@id': 'https://metaspecdaily.com/#organization' },
-  potentialAction: { '@type': 'SearchAction',
-    target: { '@type': 'EntryPoint', urlTemplate: 'https://metaspecdaily.com/search/?q={search_term_string}' },
-    'query-input': 'required name=search_term_string' },
+  description: brandDescription, inLanguage: 'ko-KR', publisher: { '@id': 'https://metaspecdaily.com/#organization' },
+  potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: 'https://metaspecdaily.com/search/?q={search_term_string}' }, 'query-input': 'required name=search_term_string' },
 };
 const webpageJsonLd = {
-  '@context': 'https://schema.org', '@type': 'WebPage',
-  '@id': 'https://metaspecdaily.com/#webpage',
-  url: 'https://metaspecdaily.com/',
-  name: '메타스펙 (METASPEC) - 게임 데이터 분석, 리뷰 및 사양 웹진',
-  description: brandDescription,
-  inLanguage: 'ko-KR',
+  '@context': 'https://schema.org', '@type': 'WebPage', '@id': 'https://metaspecdaily.com/#webpage',
+  url: 'https://metaspecdaily.com/', name: '메타스펙 (METASPEC) - 게임 데이터 분석, 리뷰 및 사양 웹진',
+  description: brandDescription, inLanguage: 'ko-KR',
   isPartOf: { '@id': 'https://metaspecdaily.com/#website' },
   about: { '@id': 'https://metaspecdaily.com/#organization' },
   publisher: { '@id': 'https://metaspecdaily.com/#organization' },
 };
-const kicker = 'text-[11px] font-extrabold tracking-[0.02em] text-accent';
-const headline = 'font-extrabold leading-[1.2] tracking-[-0.03em] break-keep text-ink';
-const matcherItems = posts.filter((post) => post.data.category !== '게임 소식').slice(0, 12).map((post) => ({ title: post.data.title, url: `/posts/${post.id}/`, category: categoryDisplayName(post.data.category), gameTitle: canonicalGameName(post.data.game ?? post.data.gameTitle), tags: post.data.tags, matchTags: post.data.matchTags, priceKrw: post.data.priceKrw, metric: metricOf(post) }));
 ---
 
 <BaseLayout
@@ -118,166 +85,144 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
   preloadImage={cover ? thumb(cover) ?? undefined : undefined}
 >
   <h1 class="sr-only"><strong class="font-extrabold text-ink">메타스펙(METASPEC)</strong>은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 게임 웹진입니다.</h1>
-  <div id="cover-zone">
-  {cover && <LeadStory post={cover} thumb={thumb(cover)} subHeads={subHeads.map((post) => ({ post, thumb: thumb(post) }))} editorsPick={coverIsEditorsPick} />}
-  </div>
+
+  {cover && <LeadStory post={cover} thumb={thumb(cover)} subHeads={subHeads.map((post) => ({ post, thumb: thumb(post) }))} editorsPick={Boolean(cover.data.featured)} />}
+
   <GameSpotlight games={gameSpotlight} />
-  <section id="home-community" class="ms-section mt-8" aria-label="커뮤니티 최신 글" hidden>
+
+  <section class="ms-section mt-10 grid grid-cols-1 gap-10 border-t-2 border-ink pt-6 lg:grid-cols-12" aria-label="최신 기사와 데이터 신호">
+    <div class="lg:col-span-8">
+      <SectionHeading eyebrow="Latest" title="최신 기사" description="오늘 올라온 소식을 빠르게 훑습니다." href="/category/news/" linkLabel="게임 소식 전체 보기" />
+      <ol class="mt-2 divide-y divide-line">
+        {latest.map((post) => (
+          <li>
+            <a href={`/posts/${post.id}/`} class="group flex items-baseline gap-3 py-3.5 sm:gap-4">
+              <time class="w-[74px] shrink-0 text-xs font-semibold tabular-nums text-faint" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+              <span class="hidden w-16 shrink-0 text-xs font-extrabold text-accent sm:block">{categoryDisplayName(post.data.category)}</span>
+              <span class="min-w-0 flex-1">
+                <span class="line-clamp-2 text-[16px] font-bold leading-snug tracking-[-0.02em] text-ink group-hover:text-accent sm:text-[17px]">{post.data.title}</span>
+                <span class="mt-0.5 line-clamp-1 hidden text-sm text-body md:block">{post.data.description}</span>
+              </span>
+              {positiveRate(post) != null && <span class="shrink-0 text-xs font-extrabold tabular-nums text-ink">긍정률 {positiveRate(post)}%</span>}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <aside class="space-y-8 lg:col-span-4">
+      <section aria-label="데이터 신호">
+        <p class="ms-kicker">Data Signal</p>
+        <h2 class="ms-section-title mt-1">스팀 긍정률 높은 기사</h2>
+        <p class="mt-1 text-[13px] leading-relaxed text-faint">인기 순위가 아니라 {steamCollectedLabel ? `${steamCollectedLabel} ` : ''}스팀 유저 평가 기준입니다. 기사 제목의 수치는 발행 시점 기록이라 다를 수 있습니다.</p>
+        <ol class="mt-2 divide-y divide-line">
+          {dataSignal.map((post, i) => (
+            <li><a href={`/posts/${post.id}/`} class="flex items-baseline gap-3 py-2.5">
+              <span class="w-5 shrink-0 text-sm font-extrabold tabular-nums text-accent">{i + 1}</span>
+              <span class="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{post.data.gameTitle}</span>
+              <span class="shrink-0 text-sm font-extrabold tabular-nums text-ink">{positiveRate(post)}%</span>
+            </a></li>
+          ))}
+        </ol>
+      </section>
+      {latestRumor && (
+        <section class="border-t border-line pt-6" aria-label="유출 검증 현황">
+          <p class="ms-kicker">Rumor Check</p>
+          <h2 class="ms-section-title mt-1">유출 검증</h2>
+          <a href={`/posts/${latestRumor.id}/`} class="mt-3 block">
+            <p class="flex items-baseline justify-between gap-2">
+              <span class="text-sm font-extrabold text-ink">{rumorLabel(latestRumor)}</span>
+              <span class="text-xl font-extrabold tabular-nums text-ink">{latestRumor.data.credibility_score ?? latestRumor.data.rumor_score ?? '-'}<span class="text-sm text-faint">/100</span></span>
+            </p>
+            <p class="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-ink">{latestRumor.data.claim_summary ?? latestRumor.data.title}</p>
+            <span class="mt-3 block text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4">유출 검증 전체 보기</span>
+          </a>
+        </section>
+      )}
+    </aside>
+  </section>
+
+  <AdSlot />
+
+  {(deepDive.length > 0 || industry.length > 0) && (
+    <section class="mt-10 bg-dark px-4 py-8 text-white sm:px-6 md:px-8" aria-label="심층 분석과 산업 동향">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="ms-kicker text-accent">Deep Dive</p>
+          <h2 class="mt-1 text-[22px] font-extrabold tracking-[-0.02em]">심층 분석</h2>
+          <p class="mt-1 text-sm text-white/75">데이터와 사례로 현상을 해석하는 메타스펙의 관점입니다.</p>
+        </div>
+        <a class="text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4" href="/category/trends/">분석 전체 보기</a>
+      </div>
+      <div class="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
+        {deepDive.map((post) => (
+          <article>
+            {thumb(post) && <a href={`/posts/${post.id}/`} class="block aspect-[16/9] overflow-hidden bg-[#1F232B]"><img src={thumb(post)} alt={post.data.gameTitle} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+            <p class="mt-3 [&>span]:text-white/80"><DataBadge data={post.data} slug={post.id} /></p>
+            <h3 class="mt-1 line-clamp-2 text-xl font-extrabold leading-snug tracking-[-0.02em]"><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+            <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-white/80">{post.data.description}</p>
+          </article>
+        ))}
+      </div>
+      {industry.length > 0 && (
+        <div class="mt-8 border-t border-white/15 pt-6">
+          <p class="ms-kicker text-accent">Industry Watch</p>
+          <ul class="mt-3 grid grid-cols-1 gap-x-8 md:grid-cols-3">
+            {industry.map((post) => (
+              <li class="border-b border-white/10 py-3 md:border-b-0 md:py-0">
+                <a href={`/posts/${post.id}/`} class="line-clamp-2 text-[15px] font-bold leading-snug hover:text-accent">{post.data.title}</a>
+                <time class="mt-1 block text-xs tabular-nums text-white/60" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )}
+
+  {reviews.length >= 3 && (
+    <section class="ms-section mt-10" aria-label="리뷰와 구매 판단">
+      <SectionHeading eyebrow="Reviews" title="리뷰와 구매 판단" description="긍정률만이 아니라 가격, 플레이타임, 사양 조건까지 함께 확인합니다." href="/category/reviews/" linkLabel="게임 리뷰 전체 보기" />
+      <div class="mt-2 divide-y divide-line">
+        {reviews.map((post) => <div class="py-5"><ArticleCard post={post} thumb={thumb(post)} variant="review" /></div>)}
+      </div>
+    </section>
+  )}
+
+  <section id="home-community" class="ms-section mt-10" aria-label="커뮤니티 활동" hidden>
     <div class="flex items-end justify-between gap-4">
       <div><p class="ms-kicker">Community</p><h2 class="ms-section-title mt-1">커뮤니티 최신 글</h2></div>
       <a class="ms-text-link shrink-0 text-sm" href="/community/">커뮤니티 전체 보기</a>
     </div>
     <div id="home-community-rows" class="mt-3"></div>
   </section>
+  <section id="home-gallery" class="ms-section mt-10" aria-label="최신 갤러리" hidden>
+    <div class="flex items-end justify-between gap-4">
+      <div><p class="ms-kicker">Gallery</p><h2 class="ms-section-title mt-1">최신 갤러리</h2></div>
+      <a class="ms-text-link shrink-0 text-sm" href="/community/gallery/">갤러리 전체 보기</a>
+    </div>
+    <div id="home-gallery-items" class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4"></div>
+  </section>
+  <div class="pb-14"></div>
   <script>
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // 게시글이 실제로 있을 때만 섹션을 연다. 가짜 활동은 만들지 않는다.
     fetch('/api/portal/posts?limit=5').then((r) => r.ok ? r.json() : null).then((d) => {
       const posts = d?.posts ?? [];
       if (!posts.length) return;
-      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       document.querySelector('#home-community-rows').innerHTML = posts.map((p) =>
         `<div class="board-row"><span class="b-cat">${esc(p.game_name ?? '공통')}</span><span class="b-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count ? `<span class="b-comments">[${p.comment_count}]</span>` : ''}</span><span class="b-author">${esc(p.author)}</span><span class="b-num b-date">${esc(p.date_label ?? '')}</span><span class="b-num b-views">${p.view_count ?? 0}</span><span class="b-num b-likes">${p.like_count ?? 0}</span><span class="b-meta">${esc(p.author)} · 댓글 ${p.comment_count ?? 0}</span></div>`).join('');
       document.querySelector('#home-community').hidden = false;
     }).catch(() => {});
-  </script>
-
-  <section id="home-widgets" class="mt-8 grid grid-cols-1 border-t border-line pt-6 md:grid-cols-12" aria-label="주요 기사와 기획 기사">
-    <div class="md:col-span-5 md:border-r md:border-line md:pr-7">
-      <p class="ms-kicker">Data Signal</p><h2 class="ms-section-title mt-1">스팀 긍정률 높은 기사</h2><p class="mt-1 text-[13px] text-faint">인기 순위가 아니라 {steamCollectedLabel ? `${steamCollectedLabel} ` : ''}스팀 긍정률 기준입니다. 기사 제목의 수치는 발행 시점 기록이라 다를 수 있습니다.</p>
-      <ol class="mt-1 divide-y divide-line">
-        {top5.map((post, i) => (
-          <li><a href={`/posts/${post.id}/`} class="flex items-baseline gap-3 py-2.5">
-            <span class="w-5 shrink-0 text-sm font-bold tabular-nums text-faint">{i + 1}</span>
-            <span class="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{post.data.title}</span>
-            <span class="shrink-0 text-xs font-bold tabular-nums text-muted">긍정률 {positiveRate(post)}%</span>
-          </a></li>
-        ))}
-      </ol>
-    </div>
-    <div class="mt-7 md:col-span-7 md:mt-0 md:pl-7">
-      <SectionHeading eyebrow="Deep Dive" title="심층 분석" description="데이터와 사례로 현상을 해석하는 메타스펙의 관점입니다." href="/category/trends/" linkLabel="분석 전체 보기" />
-      <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {editorPicks.map((post) => <ArticleCard post={post} thumb={thumb(post)} variant="analysis" />)}
-      </div>
-    </div>
-  </section>
-  <AdSlot />
-  <div class="grid grid-cols-1 gap-6 pb-10 pt-6 md:grid-cols-12">
-    <section class="md:col-span-8" aria-label="기사 목록">
-      <div class="flex items-baseline justify-between gap-4 border-b border-line pb-3">
-        <div><p class="ms-kicker">Latest</p><h2 id="list-heading" class="ms-section-title mt-1">최신 기사</h2></div>
-        <p class="shrink-0 text-sm text-faint"><strong id="result-count" class="tabular-nums text-ink">{feedCount}</strong><span id="result-count-label">개 기사</span></p>
-      </div>
-      <div class="divide-y divide-line" id="article-grid">
-        {posts.map((post) => (
-          <article class:list={["article-card flex items-start gap-4 py-5 md:gap-6", homeHiddenIds.has(post.id) && "hidden"]}
-            data-category={post.data.category} data-search={searchText(post)}
-            data-cover={homeHiddenIds.has(post.id) ? 'true' : undefined} data-slug={post.id}>
-            {thumb(post) && (
-              <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-[16/9] w-28 shrink-0 overflow-hidden md:w-52">
-                <img width="616" height="353" src={thumb(post)} alt={post.data.gameTitle} loading="lazy" fetchpriority="low" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" />
-              </a>
-            )}
-            <div class="min-w-0 flex-1">
-              <p class="flex items-center gap-2"><DataBadge data={post.data} slug={post.id} /></p>
-              <h3 class={`mt-1 line-clamp-2 text-[17px] md:text-xl ${headline}`}><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
-              <p class="mt-1.5 line-clamp-2 text-sm leading-[1.55] text-body">{post.data.description}</p>
-              <p class="mt-2 flex items-baseline justify-between gap-3"><time class="text-xs tabular-nums text-faint" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><span class="text-xs tabular-nums text-faint" data-counter={post.id}></span></p>
-            </div>
-          </article>
-        ))}
-      </div>
-      <div class="hidden border border-line bg-white px-6 py-14 text-center text-body" id="empty-state">
-        조건에 맞는 기사가 없습니다. 검색어나 카테고리를 바꿔 보세요.
-      </div>
-    </section>
-
-    <aside class="md:col-span-4">
-      <div class="space-y-8 md:sticky md:top-20">
-        <HotDeals />
-        <SteamTrendWidget fallback={ranking.map(({ post, score }) => ({ title: post.data.gameTitle, score }))} />
-        <CommunityClashWidget />
-        <PopularArticles titles={Object.fromEntries(posts.map((post) => [post.id, post.data.title]))} />
-        {latestRumor && (
-          <section class="mt-8" aria-label="유출 검증 현황">
-            <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">유출 검증 현황</h2>
-            <a href={`/posts/${latestRumor.id}/`} class="mt-3 block">
-              <p class="flex items-baseline justify-between gap-2">
-                <span class="text-sm font-extrabold text-ink">{rumorLabel(latestRumor)}</span>
-                <span class="text-sm font-bold tabular-nums text-ink">{latestRumor.data.credibility_score ?? latestRumor.data.rumor_score ?? '-'}<span class="text-faint">/100</span></span>
-              </p>
-              <p class="mt-2.5 line-clamp-2 text-sm font-semibold leading-snug text-ink">{latestRumor.data.claim_summary ?? latestRumor.data.title}</p>
-              <span class="mt-3 block text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4">유출 검증 전체 보기</span>
-            </a>
-          </section>
-        )}
-      </div>
-    </aside>
-  </div>
-  {industryWatch.length > 0 && (
-    <section class="ms-section" aria-label="산업 동향">
-      <SectionHeading eyebrow="Industry Watch" title="산업 동향" description="기업 실적, 시장 변화, 개발 환경이 독자의 선택에 어떤 영향을 주는지 봅니다." href="/category/trends/" linkLabel="분석 전체 보기" />
-      <div class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
-        {industryWatch.map((post) => <ArticleCard post={post} thumb={thumb(post)} variant="analysis" />)}
-      </div>
-    </section>
-  )}
-  {reviewPicks.length > 0 && (
-    <section class="ms-section" aria-label="리뷰와 구매 판단">
-      <SectionHeading eyebrow="Reviews" title="리뷰와 구매 판단" description="긍정률만이 아니라 가격, 플레이타임, 사양 조건까지 함께 확인합니다." href="/category/reviews/" linkLabel="게임 리뷰 전체 보기" />
-      <div class="mt-2 divide-y divide-line">
-        {reviewPicks.map((post) => <div class="py-5"><ArticleCard post={post} thumb={thumb(post)} variant="review" /></div>)}
-      </div>
-    </section>
-  )}
-  <InterestGames hubs={eligibleHubs(posts).map((hub) => ({ slug: hub.slug, name: hub.name, latestTitle: hub.posts[0].data.title, latestUrl: `/posts/${hub.posts[0].id}/`, count: hub.posts.length }))} />
-  <section class="grid grid-cols-1 gap-8 border-t border-line pb-16 pt-8 md:grid-cols-3" aria-label="일정과 독자 도구">
-    <Countdown />
-    <ServerPulseWidget />
-    <QuickGameMatcher items={matcherItems} />
-  </section>
-
-  <script>
-    const headerSearch = document.querySelector<HTMLInputElement>('#site-search');
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('.article-card'));
-    const resultCount = document.querySelector<HTMLElement>('#result-count');
-    const emptyState = document.querySelector<HTMLElement>('#empty-state');
-    const coverZone = document.querySelector<HTMLElement>('#cover-zone');
-    const applyFilter = () => {
-      const query = (headerSearch?.value ?? '').trim().toLocaleLowerCase('ko-KR');
-      const filtering = query.length > 0;
-      if (coverZone) coverZone.style.display = filtering ? 'none' : '';
-      for (const id of ['recent-reads-zone', 'home-widgets']) { const el = document.getElementById(id); if (el) el.style.display = filtering ? 'none' : ''; }
-      let visible = 0;
-      for (const card of cards) {
-        const searchMatches = !query || (card.dataset.search ?? '').includes(query);
-        const coverHidden = !filtering && card.dataset.cover === 'true';
-        const show = searchMatches && !coverHidden;
-        card.classList.toggle('hidden', !show);
-        if (show) visible += 1;
-      }
-      if (resultCount) resultCount.textContent = String(visible);
-      const heading = document.querySelector('#list-heading');
-      if (heading) heading.textContent = query ? `검색 결과: ${headerSearch?.value.trim()}` : '최신 기사';
-      emptyState?.classList.toggle('hidden', visible !== 0);
-      history.replaceState(null, '', query ? `?q=${encodeURIComponent(query)}` : location.pathname);
-    };
-    headerSearch?.addEventListener('input', applyFilter);
-    const params = new URLSearchParams(location.search);
-    const legacyCategory: Record<string, string> = { '게임 소식': '/category/news/', '게임 리뷰': '/category/reviews/', '트렌드': '/category/trends/', '분석': '/category/trends/', '유출 검증': '/rumors/', '게임': '/games/' };
-    if (params.get('category') && legacyCategory[params.get('category')!]) { location.replace(legacyCategory[params.get('category')!]); }
-    if (params.get('q') && headerSearch) headerSearch.value = params.get('q')!;
-    document.querySelectorAll<HTMLElement>('[data-dday]').forEach(el => {
-      const today = new Date(); today.setHours(0,0,0,0);
-      const diff = Math.round((new Date(el.dataset.dday + 'T00:00:00').getTime() - today.getTime()) / 86400000);
-      el.textContent = diff > 0 ? `D-${diff}` : diff === 0 ? 'D-DAY' : '종료';
-    });
-    const slugs = cards.map(c => c.dataset.slug).filter(Boolean);
-    if (slugs.length) fetch(`/api/reactions?slugs=${encodeURIComponent(slugs.join(','))}`).then(r => r.ok ? r.json() : null).then(d => {
-      if (!d?.totals) return;
-      for (const [slug, t] of Object.entries<any>(d.totals)) {
-        document.querySelectorAll(`[data-counter="${slug}"]`).forEach(el => { el.textContent = t.votes + t.comments > 0 ? `투표 ${t.votes}, 댓글 ${t.comments}` : ''; });
-      }
+    fetch('/api/portal/posts?type=gallery&limit=4').then((r) => r.ok ? r.json() : null).then((d) => {
+      const posts = (d?.posts ?? []).filter((p) => p.image_url);
+      if (!posts.length) return;
+      document.querySelector('#home-gallery-items').innerHTML = posts.map((p) =>
+        `<article><a href="/community/posts/${p.id}/" class="block aspect-[4/3] overflow-hidden bg-[#E8ECF1]"><img src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="block h-full w-full object-cover" /></a><h3 class="mt-2 truncate text-[15px] font-bold text-ink"><a href="/community/posts/${p.id}/">${esc(p.title)}</a></h3><p class="mt-0.5 truncate text-[13px] tabular-nums text-faint">${p.game_name ? `${esc(p.game_name)} · ` : ''}${esc(p.author)} · 좋아요 ${p.like_count ?? 0}</p></article>`).join('');
+      document.querySelector('#home-gallery').hidden = false;
     }).catch(() => {});
-    applyFilter();
+    const params = new URLSearchParams(location.search);
+    const legacyCategory = { '게임 소식': '/category/news/', '게임 리뷰': '/category/reviews/', '트렌드': '/category/trends/', '분석': '/category/trends/', '유출 검증': '/rumors/', '게임': '/games/' };
+    if (params.get('category') && legacyCategory[params.get('category')]) location.replace(legacyCategory[params.get('category')]);
+    if (params.get('q')) location.replace(`/search/?q=${encodeURIComponent(params.get('q'))}`);
   </script>
 </BaseLayout>

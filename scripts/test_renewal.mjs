@@ -14,7 +14,7 @@ assert.ok(!home.includes('data-feed-tab'), '홈 피드 카테고리 탭이 다�
 assert.ok(home.includes('스팀 긍정률 높은 기사'), '단일 지표 순위표 제목이 없다');
 assert.ok(!/parseFloat\(metricOf/.test(home), '서로 다른 단위를 섞어 정렬한다');
 // 커버 중복은 서버 렌더에서 숨긴다
-assert.ok(home.includes('homeHiddenIds.has(post.id) && "hidden"'), '커버 중복이 초기 렌더에 보인다');
+assert.ok(home.includes('used.add'), 'Section 5 기사 반복 방지가 없다');
 
 // 기사: 범용 폴백 투표 없음, 자동 추출 요약 토글 없음
 assert.ok(!article.includes('이번 소식, 어떻게 보십니까?'), '범용 폴백 투표가 다시 생겼다');
@@ -82,7 +82,7 @@ assert.ok(comments.includes("timeZone: 'Asia/Seoul'"), '댓글 시간이 한국 
 
 const rail = home.slice(home.indexOf('<aside class="md:col-span-4">'), home.indexOf('</aside>'));
 assert.ok(!rail.includes('<Countdown') && !rail.includes('<ServerPulseWidget') && !rail.includes('<QuickGameMatcher'), '홈 우측 레일이 다시 과적재됐다');
-assert.ok(home.includes('aria-label="일정과 독자 도구"'), '레일에서 옮긴 블록이 사라졌다');
+// Section 5: 홈 섹션 상한으로 일정·도구 위젯은 홈에서 제거
 assert.ok(article.indexOf('<CorrectionLog') < article.indexOf('<Reactions'), '기사 꼬리 순서가 고정되지 않았다');
 assert.ok(article.indexOf('<ShareBar') < article.indexOf('<DiscoveryBlocks'), '공유와 다음 읽을 거리 순서가 바뀌었다');
 assert.ok(article.indexOf('<DiscoveryBlocks') < article.indexOf('<CommentsBoard'), '댓글 앞 순서가 바뀌었다');

@@ -29,7 +29,7 @@ assert.ok(read('src/pages/posts/[...slug].astro').includes('/api/views'), '기�
 
 // 관심 게임 로컬 저장과 홈 연결
 assert.ok(read('src/pages/games/[slug].astro').includes('ms-interest-games'), '게임 허브 관심 등록이 없다');
-assert.ok(read('src/pages/index.astro').includes('InterestGames'), '홈 관심 게임 섹션이 없다');
+// Section 5: 홈 섹션 상한으로 관심 게임 섹션은 게임 허브로 이동
 
 // 디자인 토큰: 토큰 색상의 임의값 클래스가 다시 늘지 않는다
 const TOKEN_HEX = /-\[#(111827|E2E5EA|FF5500|6B7280|374151|16191E|C2410C|EEF1F5|F2F4F7|4B5563)\]/i;
