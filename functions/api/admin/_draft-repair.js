@@ -269,15 +269,44 @@ export function stripUnregisteredSourceLinks(body, sourceUrls) {
   out = out.replace(/^[ \t]*[-*][ \t]*$/gm, "").replace(/\n{3,}/g, "\n\n");
   return out;
 }
+/* 주요 섹션 이름. 게이트(_post-rules heading_level)와 같은 접두
+   기준을 쓴다. "데이터로 본 차이와 영화 프로젝트 주요 지표 비교"처럼
+   부제가 붙어도 데이터 섹션이다. 정확 일치만 보면 수리가 섹션을
+   못 찾아 표 재배치·소제목 승격이 통째로 건너뛰어진다(id=27). */
+export const MAJOR_SECTION_RE = /^(핵심 사실|왜 이슈인가|데이터로 본 차이|독자 판단|출처|남은 확인 사항)/;
+export const DATA_SECTION_RE = /^데이터로 본 차이(?:\s*[:：\-–—(].*)?$|^데이터로 본 차이와\s+.*$/;
+export const READER_SECTION_RE = /^독자\s*판단(?:\s*[:：\-–—(].*)?$/;
+
+/* 주요 섹션이 ###로 내려가면 게이트가 heading_level로 막는데
+   예전 수리에는 레벨을 올리는 정규화가 없어 게이트를 다시 눌러도
+   차단이 그대로 남았다(id=27). 제목 글자는 그대로 두고 레벨만
+   ##로 맞춘다. 코드 블록 안의 # 줄은 건드리지 않는다. */
+export function normalizeMajorHeadings(body) {
+  let inFence = false;
+  return String(body || "").split("\n").map((line) => {
+    if (/^```/.test(line.trim())) { inFence = !inFence; return line; }
+    if (inFence) return line;
+    const m = line.match(/^(#{1,6})\s+(.*)$/);
+    if (!m || m[1] === "##" || !MAJOR_SECTION_RE.test(m[2].trim())) return line;
+    return "## " + m[2].trim();
+  }).join("\n");
+}
+
 function sectionRange(body, headingRe) {
   const lines = String(body).split("\n");
-  let start = -1;
+  let start = -1; let level = 0;
   for (let i = 0; i < lines.length; i++) {
-    if (/^#{1,6}\s+/.test(lines[i]) && headingRe.test(lines[i].replace(/^#{1,6}\s+/, "").trim())) { start = i; break; }
+    const m = lines[i].match(/^(#{1,6})\s+(.*)$/);
+    if (m && headingRe.test(m[2].trim())) { start = i; level = m[1].length; break; }
   }
   if (start < 0) return null;
+  /* 섹션은 같은 레벨 이하의 다음 소제목에서 끝난다. ### 하위
+     소제목에서 자르면 그 아래 표·질문이 섹션 밖으로 밀려난다. */
   let end = lines.length;
-  for (let i = start + 1; i < lines.length; i++) if (/^#{1,6}\s+/.test(lines[i])) { end = i; break; }
+  for (let i = start + 1; i < lines.length; i++) {
+    const m = lines[i].match(/^(#{1,6})\s+/);
+    if (m && m[1].length <= level) { end = i; break; }
+  }
   return { lines, start, end };
 }
 
@@ -458,8 +487,8 @@ export function dedupeSourceList(body) {
    옮긴다. 내용 자체는 바꾸지 않는다. */
 export function relocateDataBlocks(body) {
   let out = String(body || "");
-  const dataRange = sectionRange(out, /^데이터로 본 차이$/);
-  const readerRange = sectionRange(out, /^독자 판단$/);
+  const dataRange = sectionRange(out, DATA_SECTION_RE);
+  const readerRange = sectionRange(out, READER_SECTION_RE);
   if (dataRange && readerRange) {
     const dataText = out.split("\n").slice(dataRange.start, dataRange.end).join("\n");
     if (!/^\|/m.test(dataText)) {
@@ -469,7 +498,7 @@ export function relocateDataBlocks(body) {
         let tableEnd = tableStart;
         while (tableEnd < readerRange.end && lines[tableEnd].trim().startsWith("|")) tableEnd++;
         const table = lines.splice(tableStart, tableEnd - tableStart);
-        const newData = sectionRange(lines.join("\n"), /^데이터로 본 차이$/);
+        const newData = sectionRange(lines.join("\n"), DATA_SECTION_RE);
         let insertAt = newData.end;
         while (insertAt > newData.start + 1 && !lines[insertAt - 1].trim()) insertAt--;
         lines.splice(insertAt, 0, "", ...table, "");
@@ -484,7 +513,7 @@ export function relocateDataBlocks(body) {
     const sourceAt = out.split("\n").slice(0, sourceRange.start).join("\n").length;
     if (chartAt > sourceAt) {
       out = out.replace(chartMatch[0], "").replace(/\n{3,}/g, "\n\n");
-      const data2 = sectionRange(out, /^데이터로 본 차이$/);
+      const data2 = sectionRange(out, DATA_SECTION_RE);
       if (data2) {
         const lines = out.split("\n");
         let insertAt = data2.end;
@@ -545,6 +574,35 @@ export function cleanReaderQuestion(value) {
   return sentence.length >= 4 ? sentence : "";
 }
 
+/* 개방형 독자 질문을 그렇다/아니다로 답할 수 있는 형태로 바꾼다.
+   투표 선택지는 그렇다/아니다로 고정이라 "어떤 영향을 미칠
+   것인가?" 같은 질문은 게이트 poll_option_mismatch로 막히는데,
+   예전 수리는 질문 형태를 바꾸지 않아 수정 요청 후에도 차단이
+   남았다(id=27). 의미를 바꾸지 않는 범위에서 개방형 표현만 걷어내고
+   어미를 "~것으로 보는가?"로 맞춘다. 왜·언제·어디·누가처럼
+   예/아니오로 바꿀 수 없는 질문은 그대로 둬 게이트 차단으로
+   AI 재작성에 넘긴다. 게이트의 개방형 판정과 같은 단어 목록을 쓴다. */
+const OPEN_QUESTION_RE = /(어떠한|어떤|무엇|어떻게|왜|언제|어디|누가|얼마나)/;
+export function toYesNoQuestion(value) {
+  const question = cleanReaderQuestion(value);
+  if (!question || !OPEN_QUESTION_RE.test(question)) return question;
+  if (/(왜|언제|어디|누가|얼마나)/.test(question)) return question;
+  let out = question
+    .replace(/(어떠한|어떤)\s+/g, "")
+    .replace(/어떻게\s+/g, "")
+    .replace(/무엇(을|으로)\s+/g, "")
+    .replace(/\s{2,}/g, " ").trim();
+  out = out
+    .replace(/것인가\?$/, "것으로 보는가?")
+    .replace(/것일까\?$/, "것으로 보는가?")
+    .replace(/(할|될)까\?$/, "$1 것으로 보는가?")
+    .replace(/까요\?$/, " 것으로 보는가?")
+    .replace(/\s{2,}/g, " ");
+  /* 개방형 표현이 남았거나 너무 짧아지면 반쯤 바꾼 질문을 쓰지 않는다. */
+  if (OPEN_QUESTION_RE.test(out) || out.length < 8) return question;
+  return out;
+}
+
 export function readerQuestionOf(body) {
   const range = sectionRange(String(body || ""), /^독자\s*판단(?:\s*[:：\-–—(].*)?$/);
   if (!range) return "";
@@ -558,7 +616,7 @@ export function readerQuestionOf(body) {
 }
 
 export function normalizeReaderQuestion(body, ctx = {}) {
-  let lines = String(body || "").split("\n").map((line) =>
+  let lines = normalizeMajorHeadings(body).split("\n").map((line) =>
     /^#{1,6}\s+독자\s*판단(?:\s*[:：\-–—(].*)?\s*$/.test(line) ? "## 독자 판단" : line);
   /* 질문 후보 수집: 출처·표·이미지·캡션·코드 블록은 제외한다. */
   const candidates = [];
@@ -576,8 +634,10 @@ export function normalizeReaderQuestion(body, ctx = {}) {
     if (question) candidates.push({ index, question, inReader: heading === "독자 판단" });
   });
   const readerCandidates = candidates.filter((c) => c.inReader);
-  const keep = (readerCandidates[readerCandidates.length - 1] || candidates[candidates.length - 1])?.question
-    || cleanReaderQuestion(ctx.readerQuestion || ctx.pollQuestion || "");
+  /* 개방형 질문은 그렇다/아니다 투표와 맞게 바꿔서 남긴다.
+     본문 질문과 투표 질문이 같은 변환을 거치므로 서로 어긋나지 않는다. */
+  const keep = toYesNoQuestion((readerCandidates[readerCandidates.length - 1] || candidates[candidates.length - 1])?.question
+    || cleanReaderQuestion(ctx.readerQuestion || ctx.pollQuestion || ""));
   if (!keep) return lines.join("\n");
   /* 모든 질문 문장을 걷어낸 뒤 keep 하나만 독자 판단 끝에 둔다.
      문단 중간 질문은 그 문장만 지우고 앞 문장은 남긴다. */
@@ -620,8 +680,8 @@ export function repairDraftBasics(output, ctx = {}) {
 
   /* 본문은 해외 통화 문턱 표현만 원화로 바꾸고, 표의 정확한 해외
      가격 수치는 데이터로 남긴다. */
-  let body = localizeForeignCurrency(cleanForbidden(String(out.body_markdown || "")
-    .replace(/<!--[\s\S]*?-->/g, "").trim()), { thresholdsOnly: true });
+  let body = normalizeMajorHeadings(localizeForeignCurrency(cleanForbidden(String(out.body_markdown || "")
+    .replace(/<!--[\s\S]*?-->/g, "").trim()), { thresholdsOnly: true }));
   out.summary = fitSummary(out.summary || ctx.summary || out.subtitle || title, body, title);
   /* 소제목 기본기 */
   let headings = body.match(/^#{1,6}\s+.*$/gm) || [];

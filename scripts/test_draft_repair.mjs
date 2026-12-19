@@ -182,3 +182,52 @@ console.log("draft repair sale screenshot regression passed");
   assert.ok(!readerTail(noQuestion).endsWith("?"), "question not invented when none exists");
   console.log("draft repair reader question regression passed");
 }
+
+/* 회귀(id=27): 주요 섹션이 ###로 내려가고 부제가 붙으면
+   heading_level 차단이 수리로 풀리지 않았고, 개방형 독자 질문에
+   그렇다/아니다 투표가 붙어 poll_option_mismatch가 남았다.
+   소제목은 ##로 올리고 질문은 예/아니오 형태로 바꿔야 한다.
+   바꿀 수 없는 질문(왜·언제)은 지어내지 않고 그대로 둔다. */
+{
+  const { normalizeMajorHeadings, toYesNoQuestion, relocateDataBlocks } =
+    await import("../functions/api/admin/_draft-repair.js");
+  const body = [
+    "## 핵심 사실", "", "확인된 사실을 문장으로 설명한다. ".repeat(30), "",
+    "### 데이터로 본 차이와 영화 프로젝트 주요 지표 비교", "",
+    "수치를 비교하면 차이가 드러난다. ".repeat(10), "",
+    "### 세부 지표", "", "| 항목 | 수치 |", "| --- | --- |", "| 개봉 연도 | 2027년 |", "",
+    "## 독자 판단", "", "판단 기준을 확인했다. ".repeat(8), "",
+    "실사 영화 예고편은 어떤 영향을 미칠 것인가?", "",
+    "## 출처", "", "- [예시](https://example.com/a)",
+  ].join("\n");
+  const fixed = repairDraftBasics({
+    title: "테스트 게임 실사 영화 예고편 공개 일정 발표", category: "게임 소식", tags: ["a", "b", "c"],
+    summary: "요약 문장이다. ".repeat(12), body_markdown: body,
+  }, { imageCandidates: images, sourceUrls: ["https://example.com/a"] });
+  assert.ok(fixed.body_markdown.includes("## 데이터로 본 차이와 영화 프로젝트 주요 지표 비교"),
+    "major heading promoted: " + fixed.body_markdown.match(/^#{1,6} .*$/gm).join(" / "));
+  assert.ok(!/^#{3,6}\s+(핵심 사실|왜 이슈인가|데이터로 본 차이|독자 판단|출처|남은 확인 사항)/m.test(fixed.body_markdown),
+    "no major section below ##");
+  assert.ok(fixed.body_markdown.includes("### 세부 지표"), "sub heading kept");
+  const readerTail = fixed.body_markdown.split("## 독자 판단")[1].split(/\n## /)[0].trimEnd();
+  assert.ok(readerTail.endsWith("실사 영화 예고편은 영향을 미칠 것으로 보는가?"),
+    "open question converted: " + readerTail.slice(-80));
+  assert.equal(toYesNoQuestion("어떠한 변화를 가져올 것인가?"), "변화를 가져올 것으로 보는가?");
+  assert.equal(toYesNoQuestion("팬들은 어떻게 반응할 것인가?"), "팬들은 반응할 것으로 보는가?");
+  assert.equal(toYesNoQuestion("무엇을 기대할 수 있는가?"), "기대할 수 있는가?");
+  assert.equal(toYesNoQuestion("왜 지금 공개하는가?"), "왜 지금 공개하는가?", "unconvertible question kept");
+  assert.equal(toYesNoQuestion("지금 사도 되는가?"), "지금 사도 되는가?", "yes/no question untouched");
+  /* 부제 붙은 데이터 섹션도 표 재배치 대상이다. */
+  const misplaced = [
+    "## 데이터로 본 차이와 주요 지표 비교", "", "수치 설명 문장이다. ".repeat(5), "",
+    "## 독자 판단", "", "판단 문장이다. ".repeat(5), "",
+    "| 항목 | 수치 |", "| --- | --- |", "| 개봉 연도 | 2027년 |", "",
+    "기다리겠는가?",
+  ].join("\n");
+  const relocated = relocateDataBlocks(misplaced);
+  assert.ok(relocated.split("## 독자 판단")[0].includes("| 개봉 연도 | 2027년 |"),
+    "table relocated into subtitled data section");
+  assert.equal(normalizeMajorHeadings("```\n### 데이터로 본 차이\n```"), "```\n### 데이터로 본 차이\n```",
+    "fenced heading untouched");
+  console.log("draft repair heading/poll regression passed");
+}

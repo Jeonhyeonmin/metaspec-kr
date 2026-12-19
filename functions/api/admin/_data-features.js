@@ -6,7 +6,7 @@
    이제 재료 단계의 결정적 수집(스팀·원문 수치)과 AI의 문맥 선택
    (data_features)을 articles.metadata_json에 모아 발행 때 그대로
    frontmatter로 내보낸다. 확인되지 않은 값은 만들지 않는다. */
-import { cleanReaderQuestion, numericChartRows, priceTableRows, readerQuestionOf } from "./_draft-repair.js";
+import { cleanReaderQuestion, numericChartRows, priceTableRows, readerQuestionOf, toYesNoQuestion } from "./_draft-repair.js";
 
 const STR_FIELDS = ["game", "engine", "developer", "publisher", "koreanSupport", "drm", "steamDeck", "gamepad", "subscription", "releaseDate", "specScore", "steamDeckStatus", "steamDeckNote", "refundWindowStatus", "maintenanceEnd", "leaker_name", "rumorSource", "claim_summary"];
 const NUM_FIELDS = { appId: [1, 1e9], steamAppId: [1, 1e9], priceKrw: [0, 1e8], avgPlaytimeHours: [0, 1e5], criticScore: [0, 100], steamPositiveRate: [0, 100], credibility_score: [0, 100], rumor_score: [0, 100] };
@@ -468,8 +468,11 @@ export function deriveDataFeatures({ material, draft } = {}) {
   /* 굵은 글씨·따옴표·전각 물음표 질문도 투표로 뽑는다. 예전에는
      줄이 정확히 ?로 끝나고 10~140자일 때만 뽑아, 본문에 질문이
      있어도 data_poll 차단이 남았다. */
-  const question = readerQuestionOf(body)
-    || body.split("\n").map((l) => cleanReaderQuestion(l)).filter(Boolean).pop();
+  /* 개방형 질문에 그렇다/아니다를 붙이면 poll_option_mismatch로
+     막힌다. 본문 수리와 같은 변환을 거쳐 질문을 예/아니오 형태로
+     맞춘다. 바꿀 수 없는 질문은 그대로 둬 게이트가 막게 한다. */
+  const question = toYesNoQuestion(readerQuestionOf(body)
+    || body.split("\n").map((l) => cleanReaderQuestion(l)).filter(Boolean).pop());
   if (question && question.length <= 160) derived.poll = { question, options: ["그렇다", "아니다"] };
   derived.reactions = ["유용함", "관망 중", "아쉽다"];
   return sanitizeDataFeatures(derived);
@@ -514,6 +517,13 @@ export function reconcileDataFeatures(metadata, body) {
      지표로 다시 채운다. 없는 값은 만들지 않는다. */
   const metrics = cleanMetrics([...(derived.metrics || []), ...supportedExisting, ...fieldMetrics(merged)]);
   if (metrics) merged.metrics = metrics; else delete merged.metrics;
+  /* 본문에 질문이 없어 파생 투표가 비면 옛 개방형 투표가 그대로
+     살아남아 같은 차단이 반복된다. 그렇다/아니다 선택지일 때만
+     질문을 예/아니오 형태로 맞춘다. */
+  if (merged.poll?.question
+    && (merged.poll.options || []).every((o) => /^(그렇다|아니다|예|아니오|맞다)$/.test(String(o).trim()))) {
+    merged.poll = { ...merged.poll, question: toYesNoQuestion(merged.poll.question) };
+  }
   return sanitizeDataFeatures(merged);
 }
 

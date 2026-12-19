@@ -227,3 +227,26 @@ console.log("test_data_features sony metrics regression ok");
     "actual id=26 metadata has no blockers: " + JSON.stringify(dataFeatureBlockers(actual, { body_markdown: thinBody })));
   console.log("test_data_features metric reconcile regression ok");
 }
+
+/* 회귀(id=27): 개방형 독자 질문에서 파생한 투표에 그렇다/아니다를
+   붙여 poll_option_mismatch 차단이 남았다. 파생·재조정 모두 본문
+   수리와 같은 변환을 거쳐 질문을 예/아니오 형태로 맞춰야 한다. */
+{
+  const openBody = [
+    "## 핵심 사실", "", "2027년 4월 개봉을 발표했다. 예고편 공개 일정도 확인됐다. ".repeat(6), "",
+    "## 독자 판단", "", "판단 기준을 확인했다. ".repeat(6), "",
+    "실사 영화 예고편은 어떤 영향을 미칠 것인가?",
+  ].join("\n");
+  const derived = deriveDataFeatures({ draft: { body_markdown: openBody } });
+  assert.equal(derived.poll?.question, "실사 영화 예고편은 영향을 미칠 것으로 보는가?",
+    "derived poll question converted: " + JSON.stringify(derived.poll));
+  const codes = dataFeatureBlockers(derived, { body_markdown: openBody }).map((b) => b.code);
+  assert.ok(!codes.includes("poll_option_mismatch"), "no poll_option_mismatch: " + codes.join(","));
+  /* 본문에 질문이 없어 파생 투표가 비어도 옛 개방형 투표는 변환된다. */
+  const stalePoll = reconcileDataFeatures(
+    { poll: { question: "어떤 반응을 얻을 것인가?", options: ["그렇다", "아니다"] }, reactions: ["유용함", "관망 중", "아쉽다"] },
+    "## 핵심 사실\n\n발표 내용을 확인했다. ".repeat(10));
+  assert.equal(stalePoll.poll?.question, "반응을 얻을 것으로 보는가?",
+    "stale open poll converted: " + JSON.stringify(stalePoll.poll));
+  console.log("test_data_features poll question regression ok");
+}

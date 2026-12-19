@@ -2,7 +2,7 @@ import { authorize, editorialDb, fail, isResponse, json, readJson, serverError }
 import { countFactCheckClaims, ensureFactCheckClaims, MIN_FACT_CHECK_CLAIMS } from "../_fact-check-repair.js";
 import { runAgent } from "../agents/_runner";
 import { ensureQualityGateTable, evaluateQualityGate, runQualityGate } from "./_gate";
-import { normalizeReaderQuestion, normalizeSourceUrl, readerQuestionOf, repairDraftBasics } from "../_draft-repair.js";
+import { normalizeReaderQuestion, normalizeSourceUrl, readerQuestionOf, repairDraftBasics, toYesNoQuestion } from "../_draft-repair.js";
 import { storedCrossSources } from "../_candidate-i18n";
 import { proseChars } from "../_post-rules";
 import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "../_data-features.js";
@@ -100,9 +100,13 @@ async function deterministicRepair(db: any, articleId: number) {
     const beforeMeta = parseArticleMetadata(article);
     /* 승인 기사라도 독자 판단 질문이 본문에 없고 투표에만 있으면
        그 질문 하나만 본문 마지막 줄로 옮긴다. 안 그러면
-       reader_question 차단이 게이트를 다시 눌러도 영원히 남는다. */
+       reader_question 차단이 게이트를 다시 눌러도 영원히 남는다.
+       개방형 질문("어떤 영향을 미칠 것인가?")도 그렇다/아니다
+       투표와 맞게 질문 줄만 바꿔 poll_option_mismatch를 푼다. */
     let bodyChanged = false;
-    if (!readerQuestionOf(article.body_markdown) && beforeMeta.poll?.question) {
+    const approvedQuestion = readerQuestionOf(article.body_markdown);
+    if ((!approvedQuestion && beforeMeta.poll?.question)
+      || (approvedQuestion && toYesNoQuestion(approvedQuestion) !== approvedQuestion)) {
       const body = normalizeReaderQuestion(article.body_markdown, { pollQuestion: beforeMeta.poll.question });
       if (body.trim() !== String(article.body_markdown || "").trim()) {
         await db.prepare("UPDATE articles SET body_markdown = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
