@@ -3,6 +3,7 @@ title: "밸브 Steam 겨울 할인 개막, 주요 게임 최대 90% 할인 가�
 pubDate: 2026-12-18T08:50:51.272Z
 description: "2026년 Steam 겨울 할인이 12월 17일부터 2027년 1월 4일까지 열리고 주요 게임 6종의 정가와 할인가를 게임별로 비교했다. 최고 할인율은 90%이며 여섯 종 합산 할인율은 58%로 계산됐다."
 category: "게임 소식"
+articleType: "guide"
 status: "published"
 gameTitle: "steam"
 tags: ["steam","wintersale","pcgaming","discount"]

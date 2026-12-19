@@ -34,3 +34,9 @@
 # 유출 검증 단수형 주소
 /rumor /rumors/ 301
 /rumor/ /rumors/ 301
+
+# 게임 허브 표기 변형과 프랜차이즈 허브 정리
+/games/gta6 /games/gta-6/ 301
+/games/gta6/ /games/gta-6/ 301
+/games/젤다의전설 /search/?q=%EC%A0%A4%EB%8B%A4%EC%9D%98%20%EC%A0%84%EC%84%A4 301
+/games/젤다의전설/ /search/?q=%EC%A0%A4%EB%8B%A4%EC%9D%98%20%EC%A0%84%EC%84%A4 301

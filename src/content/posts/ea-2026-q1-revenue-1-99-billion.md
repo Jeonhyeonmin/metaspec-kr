@@ -3,6 +3,7 @@ title: "일렉트로닉 아츠(EA) 2026년 분기 매출 19.9억 달러, 전년 
 pubDate: 2026-12-19T06:28:48.309Z
 description: "일렉트로닉 아츠(EA)가 2026년 8월 3일 SEC EDGAR에 공시한 Form 10-Q 보고서에 따르면, 2026년 4월 1일부터 6월 30일까지의 분기 매출액은 19.9억 달러로 전년 동기 대비 18.9% 증가했다."
 category: "트렌드"
+articleType: "industry"
 status: "published"
 gameTitle: "일렉트로닉아츠"
 tags: ["일렉트로닉아츠","EA","SEC","실적공시","분기매출"]

@@ -3,6 +3,7 @@ title: "CD 프로젝트, 위쳐 차기작 개발 인력 유지와 인공지능 �
 pubDate: 2026-12-13T06:29:46+09:00
 description: "CD 프로젝트는 게임 속 모든 경험은 사람이 직접 제작한다는 방침을 밝혔다. 반복 업무를 보조하는 인공지능 도구 연구와 잠재적 기업 인수 검토는 이어가겠다는 입장이라, 창작 영역과 효율화 영역을 어디서 나눴는지 짚었다."
 category: "게임 소식"
+articleType: "industry"
 gameTitle: "위쳐"
 appId: 5660540
 coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5660540/75cd8ee083889248e5b9c1dc105805fb72ab1889/header_alt_assets_0_koreana.jpg"

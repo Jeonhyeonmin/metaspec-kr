@@ -29,7 +29,7 @@ const hubs = buildGameHubs(await getPublishedPosts()).filter(h => h.spec);
         <thead><tr class="bg-subtle text-left"><th class="border border-line px-3 py-2.5 font-extrabold">게임</th><th class="border border-line px-3 py-2.5 font-extrabold">요구 수준</th><th class="border border-line px-3 py-2.5 font-extrabold">VRAM / RAM</th><th class="border border-line px-3 py-2.5 font-extrabold">내 PC 판정</th></tr></thead>
         <tbody>{hubs.map(hub => { const r = specRequirement(hub.spec); return (
           <tr data-spec-row data-min={r.min} data-rec={r.rec} data-vram={r.vram} data-ram={r.ram}>
-            <td class="border border-line px-3 py-2.5 font-bold"><a class="hover:text-accent" href={`/?q=${encodeURIComponent(hub.name)}`}>{hub.name}</a></td>
+            <td class="border border-line px-3 py-2.5 font-bold"><a class="hover:text-accent" href={`/search/?q=${encodeURIComponent(hub.name)}`}>{hub.name}</a></td>
             <td class="border border-line px-3 py-2.5 tabular-nums text-body">{r.known ? `최소 ${r.min}, 권장 ${r.rec}` : '공식 사양 미확인'}</td>
             <td class="border border-line px-3 py-2.5 tabular-nums text-body">{r.known ? `VRAM ${r.vram}GB, RAM ${r.ram}GB` : '-'}</td>
             <td data-verdict data-known={String(r.known)} class="border border-line px-3 py-2.5 font-bold text-ink">{r.known ? '판정 중' : '공식 사양 공개 후 판정'}</td>

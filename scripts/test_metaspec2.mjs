@@ -41,5 +41,5 @@ assert.ok(article.includes('`/games/${gameHub.slug}/`'), '기사에서 게임 �
 assert.ok(article.includes('categoryDisplayName(post.data.category)'), '기사 브레드크럼이 표시명을 쓰지 않는다');
 
 const badge = read('src/components/DataBadge.astro');
-assert.ok(badge.includes("data.category === '트렌드' ? '분석'"), '기사 배지가 트렌드를 분석으로 표시하지 않는다');
+assert.ok(badge.includes('articleTypeOf({ data })') && badge.includes("analysis: '분석'"), '기사 배지가 공통 유형 규칙으로 분석을 표시하지 않는다');
 console.log('test_metaspec2 ok');

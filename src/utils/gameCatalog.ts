@@ -1,6 +1,7 @@
 import type { Post } from './posts';
 import { buildGameHubs, specRequirement } from './games';
 import { steamPositiveRate } from './steamRating';
+import { categoryDisplayName } from './categories';
 
 export interface GameProfile {
   slug: string; name: string;
@@ -30,7 +31,7 @@ export function buildGameCatalog(posts: Post[]): GameProfile[] {
       koreanSupport: hub.posts.map((p) => p.data.koreanSupport).find(Boolean) ?? null,
       steamDeck: hub.posts.map((p) => p.data.steamDeck).find(Boolean) ?? null,
       aiDisclosure: hub.posts.map((p) => p.data.aiDisclosure).find(Boolean) ?? null,
-      articles: hub.posts.map((p) => ({ title: p.data.title, url: `/posts/${p.id}/`, category: p.data.category })),
+      articles: hub.posts.map((p) => ({ title: p.data.title, url: `/posts/${p.id}/`, category: categoryDisplayName(p.data.category) })),
       richness: 0,
     };
     profile.richness = [positiveRate, criticScore, priceKrw, avgPlaytimeHours, profile.koreanSupport, profile.steamDeck, profile.aiDisclosure].filter((v) => v != null).length + hub.posts.length;
@@ -93,6 +94,6 @@ export function developerTrackRecord(current: Post, posts: Post[]): DeveloperTra
     issueRate: issueSample ? Math.round((issueCount / issueSample) * 100) : null,
     issueSample,
     articles: others.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-      .map((p) => ({ title: p.data.title, url: `/posts/${p.id}/`, category: p.data.category })),
+      .map((p) => ({ title: p.data.title, url: `/posts/${p.id}/`, category: categoryDisplayName(p.data.category) })),
   };
 }

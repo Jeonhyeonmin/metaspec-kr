@@ -15,7 +15,7 @@ const cleanGame = (name = '') => String(name).replace(/\s*\([^)]*\)\s*$/, '').tr
 const norm = (value = '') => cleanGame(value).toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
 const gameKey = (post) => {
   const name = post?.data?.game ?? post?.data?.gameTitle ?? '';
-  if (/(시뮬레이션|장르|스팀\s*세일|^(스팀|steam|소니|밸브|닌텐도|xbox|playstation)$)/i.test(String(name).trim())) return '';
+  if (/(시뮬레이션|경쟁형\s*FPS|공포\s*게임|액션\s*게임|덱빌딩|오픈월드\s*RPG|장르|스팀\s*세일|PC·콘솔|OmniBook|LarianStudios|스튜디오$|Studios?$|게임즈$|Games$|^(스팀|steam|소니|밸브|닌텐도|마이크로소프트|에픽게임즈\s*스토어|일렉트로닉\s*아츠|rusty\s*lake|xbox|xbox\s*game\s*pass|게임패스|playstation|위쳐|halo|스타워즈|젤다의\s*전설)$)/i.test(String(name).trim())) return '';
   return norm(name);
 };
 
@@ -24,8 +24,11 @@ export function articleTypeOf(postOrData) {
   const data = postOrData?.data ?? postOrData ?? {};
   if (data.articleType && ARTICLE_TYPE_META[data.articleType]) return data.articleType;
   if (data.category === '게임 리뷰') return 'review';
-  if (data.category === '트렌드') return /가이드|기준|비교|사양|최적화/.test(`${data.title ?? ''} ${(data.tags ?? []).join(' ')}`) ? 'guide' : 'analysis';
   if (data.category === '유출 검증') return 'fact-check';
+  const text = `${data.title ?? ''} ${(data.tags ?? []).join(' ')}`;
+  // 공개 카테고리는 그대로 두고 내부 유형만 분리한다. 실적·공시 기사는 분석 목록 안의 산업 기사로 읽힌다.
+  if (/실적|공시|분기\s*매출|영업이익|순이익|SEC\s*EDGAR/i.test(text)) return 'industry';
+  if (data.category === '트렌드') return /가이드|기준|비교|사양|최적화/.test(text) ? 'guide' : 'analysis';
   return 'news';
 }
 
@@ -41,7 +44,9 @@ const stripMarkdown = (text = '') => text
  * 이미지와 자사 링크를 제외한다. 없는 출처를 만들지 않는다.
  */
 export function extractArticleSources(body = '', limit = 8) {
-  const sourceSection = String(body).match(/^##\s*출처\s*$([\s\S]*?)(?=^##\s|\s*$)/m)?.[1] ?? '';
+  const sourceSection = String(body).match(/^##\s*출처\s*$([\s\S]*?)(?=^##\s|\s*$)/m)?.[1]
+    ?? String(body).match(/^출처\s*:\s*(.+)$/m)?.[1]
+    ?? '';
   const scope = sourceSection || String(body);
   const seen = new Set();
   const sources = [];
@@ -113,6 +118,10 @@ export function hubIndustryArticles(hub, all, limit = 3) {
       const sameDeveloper = developer && developers.has(developer);
       const samePublisher = publisher && publishers.has(publisher);
       if (!sameDeveloper && !samePublisher) return null;
+      const industryText = `${post.data.title ?? ''} ${(post.data.tags ?? []).join(' ')}`;
+      const isIndustry = articleTypeOf(post) === 'industry'
+        || /실적|공시|매출|시장|업계|산업|정책|인수|합병|구조조정|개발\s*인력|인공지능\s*도구|AI\s*도구/i.test(industryText);
+      if (!isIndustry) return null;
       return {
         post,
         reason: sameDeveloper ? `${post.data.developer} 관련 기사` : `${post.data.publisher} 관련 기사`,

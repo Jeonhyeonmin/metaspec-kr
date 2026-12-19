@@ -32,18 +32,21 @@ const representative = [
 ].filter(Boolean);
 const updates = hubUpdateEntries(hub);
 const industry = hubIndustryArticles(hub, allPosts);
-const dataMetrics = hub.posts.find((post) => post.data.metrics?.length)?.data.metrics ?? [];
-const byType = (cats: string[]) => hub.posts.filter((p) => cats.includes(p.data.category));
+const metricPost = hub.posts.find((post) => post.data.metrics?.length);
+const dataMetrics = metricPost?.data.metrics ?? [];
+const steamAppId = hub.posts.map((post) => post.data.steamAppId ?? post.data.appId).find(Boolean);
+const developer = firstValue('developer')?.developer;
+const byArticleType = (types: string[]) => hub.posts.filter((p) => types.includes(articleTypeOf(p)));
 const groups = [
-  { title: '최신 소식', posts: byType(['게임 소식']) },
-  { title: '리뷰와 평가', posts: byType(['게임 리뷰']) },
-  { title: '분석', posts: byType(['트렌드']) },
-  { title: '유출 검증', posts: byType(['유출 검증']) },
+  { title: '최신 소식', posts: byArticleType(['news']) },
+  { title: '리뷰와 평가', posts: byArticleType(['review']) },
+  { title: '분석과 가이드', posts: byArticleType(['analysis', 'industry', 'guide', 'opinion']) },
+  { title: '유출 검증', posts: byArticleType(['fact-check']) },
 ].filter((g) => g.posts.length > 0);
 const canonical = `https://metaspecdaily.com/games/${hub.slug}/`;
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${hub.name} 소식·리뷰·분석`, description: `${hub.name} 관련 메타스펙 기사 ${hub.posts.length}편과 확인된 게임 데이터를 모은 허브입니다.`, url: canonical, inLanguage: 'ko-KR',
-    about: { '@type': 'VideoGame', name: hub.name, ...(d.developer ? { author: { '@type': 'Organization', name: d.developer } } : {}) },
+    about: { '@type': 'VideoGame', name: hub.name, ...(developer ? { author: { '@type': 'Organization', name: developer } } : {}) },
     mainEntity: { '@type': 'ItemList', numberOfItems: hub.posts.length, itemListElement: hub.posts.map((post, i) => ({ '@type': 'ListItem', position: i + 1, name: post.data.title, url: `https://metaspecdaily.com/posts/${post.id}/` })) } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '홈', item: 'https://metaspecdaily.com/' },
@@ -67,7 +70,7 @@ const jsonLd = [
         )}
         <p class="mt-3 text-xs leading-relaxed text-faint">기본 정보는 관련 기사에 적힌 확인된 값만 표시합니다. 수치는 기사 발행 시점 기준이며, 최신 값은 각 기사와 스팀 상점에서 확인하세요.</p>
         <p class="mt-4"><button type="button" data-follow-game={hub.slug} aria-pressed="false" class="border border-line bg-white px-3.5 py-2 text-sm font-bold text-ink hover:border-accent">관심 게임 등록</button></p>
-        {(d.appId ?? d.steamAppId) && <a class="mt-4 inline-block text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text" href={`https://store.steampowered.com/app/${d.appId ?? d.steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
+        {steamAppId && <a class="mt-4 inline-block text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text" href={`https://store.steampowered.com/app/${steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
       </div>
       {thumb && <div class="md:col-span-5"><img width="616" height="353" src={thumb} alt={`${hub.name} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="block aspect-video w-full rounded-[4px] bg-dark object-cover" onerror="this.style.display='none'" /></div>}
     </div>
@@ -80,7 +83,7 @@ const jsonLd = [
     </nav>
     {dataMetrics.length > 0 && (
       <section class="mt-8" aria-label="확인된 게임 데이터">
-        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">확인된 데이터</h2>
+        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">관련 기사에서 확인한 수치</h2>{metricPost && <p class="mt-1 text-sm text-body"><a class="font-bold text-ink underline decoration-line underline-offset-4 hover:text-accent-text" href={`/posts/${metricPost.id}/`}>{metricPost.data.title}</a>에서 가져온 수치입니다.</p>}
         <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-5 sm:grid-cols-4">
           {dataMetrics.map((metric) => <div><dt class="text-[11px] font-extrabold text-faint">{metric.label}</dt><dd class="mt-1 text-[15px] font-bold tabular-nums text-ink">{metric.value}</dd>{(metric.source || metric.asOf) && <dd class="mt-1 text-xs leading-relaxed text-faint">{[metric.source, metric.asOf ? `${metric.asOf} 기준` : ''].filter(Boolean).join(', ')}</dd>}</div>)}
         </dl>
@@ -92,7 +95,7 @@ const jsonLd = [
         <div class="grid grid-cols-1 gap-6 pt-5 md:grid-cols-2">
           {representative.map((post) => (
             <article>
-              {postThumbnail(post) && <a href={`/posts/${post.id}/`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={postThumbnail(post)} alt={`${post.data.gameTitle} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+              {postThumbnail(post) && <a href={`/posts/${post.id}/`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={postThumbnail(post)} alt={`${hub.name} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
               <p class="mt-3"><DataBadge data={post.data} slug={post.id} /></p>
               <h3 class="mt-1 text-xl font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
               <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{post.data.description}</p>
@@ -109,7 +112,7 @@ const jsonLd = [
           {group.posts.map((post) => (
             <li>
               <article class="flex items-start gap-4 py-5">
-                {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-32 shrink-0 overflow-hidden rounded-[4px] bg-dark sm:w-44"><img width="616" height="353" src={postThumbnail(post)} alt={`${post.data.gameTitle} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+                {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-32 shrink-0 overflow-hidden rounded-[4px] bg-dark sm:w-44"><img width="616" height="353" src={postThumbnail(post)} alt={`${hub.name} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
                 <div class="min-w-0">
                   <p><DataBadge data={post.data} slug={post.id} /></p>
                   <h3 class="mt-1 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-xl"><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>

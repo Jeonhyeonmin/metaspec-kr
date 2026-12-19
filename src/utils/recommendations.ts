@@ -1,11 +1,12 @@
 import type { Post } from './posts';
-import { cleanGameName, gameNameOf } from './games';
+import { cleanGameName, gameIdentityKey, gameNameOf } from './games';
+import { categoryDisplayName } from './categories';
 import { positiveRateOf } from './steamRating';
 
 export interface DiscoveryItem { post: Post; reason: string; metric: string | null }
 
 const norm = (s: string) => cleanGameName(s).toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
-const gameKey = (p: Post) => norm(gameNameOf(p) ?? p.data.gameTitle ?? '');
+const gameKey = (p: Post) => { const name = gameNameOf(p); return name ? gameIdentityKey(name) : ''; };
 const isSpec = (p: Post) => /사양|최적화|벤치마크|프레임|PC이식/.test(`${p.data.title} ${p.data.tags.join(' ')}`);
 const sharedTags = (a: Post, b: Post) => b.data.tags.filter((t) => a.data.tags.includes(t));
 
@@ -39,10 +40,10 @@ export function nextReads(current: Post, all: Post[], limit = 3): DiscoveryItem[
     if ((current.data.category === '유출 검증' || current.data.category === '게임 소식') && isSpec(p)) score += 18;
     if (current.data.category === '게임 리뷰' && isSpec(p)) score += 18;
     const reason = sameGame
-      ? `같은 타이틀의 ${isSpec(p) ? '사양 분석' : p.data.category}`
-      : flowRank === 0 ? `다음 단계인 ${p.data.category}`
+      ? `같은 타이틀의 ${isSpec(p) ? '사양 분석' : categoryDisplayName(p.data.category)}`
+      : flowRank === 0 ? `다음 단계인 ${categoryDisplayName(p.data.category)}`
       : tags.length ? `공통 주제 ${tags.slice(0, 2).join(', ')}`
-      : p.data.category === current.data.category ? `같은 ${p.data.category} 최신 분석` : p.data.category;
+      : p.data.category === current.data.category ? `같은 ${categoryDisplayName(p.data.category)} 최신 기사` : categoryDisplayName(p.data.category);
     return { post: p, reason, metric: keyMetric(p), score };
   }).sort((a, b) => b.score - a.score || b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf());
 

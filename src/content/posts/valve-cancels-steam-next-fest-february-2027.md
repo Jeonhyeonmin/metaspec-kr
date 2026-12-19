@@ -4,6 +4,7 @@ updatedDate: 2026-12-19T15:45:00+09:00
 pubDate: 2026-12-19T06:30:29.242Z
 description: "밸브는 AI 생성 게임의 범람과 검수 한계로 인해 2027년 2월 Steam Next Fest를 취소했으며, 개발자들의 자체적인 대체 행사 개최도 허용하지 않는다고 밝혔다."
 category: "게임 소식"
+articleType: "industry"
 status: "published"
 gameTitle: "스팀"
 tags: ["스팀","SteamNextFest","밸브","인디게임","AI"]

@@ -305,7 +305,7 @@ addEventListener('scroll', () => {
     const posts = searchIndex.posts.filter(p => `${p.title} ${p.game} ${p.tags.join(' ')}`.toLowerCase().includes(q)).slice(0, 6);
     if (!searchBox) return;
     searchBox.innerHTML =
-      (games.length ? `<p class="border-b border-line px-3 py-2 text-xs font-bold text-faint">관련 게임</p>` + games.map(g => `<a class="block px-3 py-2 text-sm font-bold text-ink hover:bg-canvas" href="/?q=${encodeURIComponent(g.name)}">${escHtml(g.name)} <span class="tabular-nums text-faint">기사 ${g.count}건</span></a>`).join('') : '') +
+      (games.length ? `<p class="border-b border-line px-3 py-2 text-xs font-bold text-faint">관련 게임</p>` + games.map(g => `<a class="block px-3 py-2 text-sm font-bold text-ink hover:bg-canvas" href="${g.hub ? `/games/${g.slug}/` : `/search/?q=${encodeURIComponent(g.name)}`}">${escHtml(g.name)} <span class="tabular-nums text-faint">기사 ${g.count}건</span></a>`).join('') : '') +
       (posts.length ? `<p class="border-b border-t border-line px-3 py-2 text-xs font-bold text-faint">기사</p>` + posts.map(p => `<a class="block px-3 py-2 text-sm text-ink hover:bg-canvas" href="/posts/${p.id}/"><span class="font-bold text-faint">${escHtml(p.category)}</span> ${escHtml(p.title)}</a>`).join('') : '') ||
       '<p class="px-3 py-3 text-sm text-faint">검색 결과가 없습니다.</p>';
     searchBox.classList.remove('hidden'); searchInput.setAttribute('aria-expanded','true');

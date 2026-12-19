@@ -3,6 +3,7 @@ title: "에픽게임즈 COO, GTA 6도 생성형 AI로 수개월 안에 만든다
 pubDate: 2026-12-19T02:02:01.424Z
 description: "에픽게임즈 대니얼 보겔 COO는 GTA 6의 기능이 생성형 AI 범위 밖에 있지 않으며 기계적 구축은 수개월이면 된다고 말했다. GDC 조사에서는 개발자 40%가 업무에 AI를 쓰지만 55%는 부정적 영향을 우려했다."
 category: "게임 소식"
+articleType: "industry"
 status: "published"
 gameTitle: "GTA 6"
 tags: ["에픽게임즈","GTA6","생성형AI","게임개발","산업분석"]

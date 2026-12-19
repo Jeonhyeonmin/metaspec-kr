@@ -3,7 +3,8 @@ import { type CollectionEntry } from 'astro:content';
 import { getPublishedPosts, postThumbnail } from '../utils/posts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import calendar from '../data/calendar.json';
-import { cleanGameName, gameSlug, eligibleHubs } from '../utils/games';
+import { cleanGameName, canonicalGameName, gameSlug, eligibleHubs } from '../utils/games';
+import { categoryDisplayName } from '../utils/categories';
 import DataBadge from '../components/DataBadge.astro';
 import Countdown from '../components/Countdown.astro';
 import HotDeals from '../components/HotDeals.astro';
@@ -106,7 +107,7 @@ const webpageJsonLd = {
 };
 const kicker = 'text-[11px] font-extrabold tracking-[0.02em] text-accent';
 const headline = 'font-extrabold leading-[1.2] tracking-[-0.03em] break-keep text-ink';
-const matcherItems = posts.filter((post) => post.data.category !== '게임 소식').slice(0, 12).map((post) => ({ title: post.data.title, url: `/posts/${post.id}/`, category: post.data.category, gameTitle: post.data.gameTitle, tags: post.data.tags, matchTags: post.data.matchTags, priceKrw: post.data.priceKrw, metric: metricOf(post) }));
+const matcherItems = posts.filter((post) => post.data.category !== '게임 소식').slice(0, 12).map((post) => ({ title: post.data.title, url: `/posts/${post.id}/`, category: categoryDisplayName(post.data.category), gameTitle: canonicalGameName(post.data.game ?? post.data.gameTitle), tags: post.data.tags, matchTags: post.data.matchTags, priceKrw: post.data.priceKrw, metric: metricOf(post) }));
 ---
 
 <BaseLayout

@@ -21,13 +21,13 @@ const collectedAt = (steamLive as any).updatedAt ? new Intl.DateTimeFormat('ko-K
   </div>
   <ol class="mt-1 divide-y divide-line" data-trend-panel="rating">
     {ratings.length > 0 ? ratings.map((r: any) => (
-      <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
+      <li><a href={`/search/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
         <span class="w-12 shrink-0 text-right text-[15px] font-extrabold tabular-nums text-ink">{r.positivePercent}%</span>
         <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">{cleanGameName(r.title)}</span>
 </span>
       </a></li>
     )) : fallback.map((r) => (
-      <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
+      <li><a href={`/search/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
         <span class="w-12 shrink-0 text-right text-[15px] font-extrabold tabular-nums text-ink">{r.score}%</span>
         <span class="min-w-0 truncate text-sm font-semibold text-ink">{cleanGameName(r.title)}</span>
       </a></li>
@@ -35,7 +35,7 @@ const collectedAt = (steamLive as any).updatedAt ? new Intl.DateTimeFormat('ko-K
   </ol>
   <ol class="mt-1 hidden divide-y divide-line" data-trend-panel="ccu">
     {ccu.map((r: any) => (
-      <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
+      <li><a href={`/search/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
         <span class={`w-16 shrink-0 text-right text-base font-extrabold tabular-nums ${r.ccuChangePercent >= 0 ? 'text-accent' : 'text-body'}`}>{r.ccuChangePercent >= 0 ? '+' : ''}{r.ccuChangePercent}% {r.ccuChangePercent >= 0 ? '↑' : '↓'}</span>
         <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">{cleanGameName(r.title)}</span>
         <span class="text-xs tabular-nums text-faint">수집 시점 동접 {fmt(r.ccu)}명</span></span>

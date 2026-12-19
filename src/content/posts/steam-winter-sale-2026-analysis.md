@@ -3,6 +3,7 @@ title: "밸브 Steam Winter Sale 2026 개막, 2만 원 이하 가성비 게임 5
 pubDate: 2026-12-19T03:43:50.779Z
 description: "Steam Winter Sale 2026이 한국 시간 기준 2026년 12월 18일부터 진행되며, 주요 매체가 엄선한 2만 원 이하 가성비 타이틀과 할인율 데이터를 철저하게 분석하여 독자들의 합리적인 구매 결정을 돕는다."
 category: "게임 소식"
+articleType: "guide"
 status: "published"
 gameTitle: "Steam"
 tags: ["Steam","WinterSale","PC게임","할인정보","가성비"]

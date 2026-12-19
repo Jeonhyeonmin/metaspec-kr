@@ -4,6 +4,7 @@ pubDate: 2026-12-19T06:28:26.763Z
 updatedDate: 2026-12-19T15:45:00+09:00
 description: "에픽게임즈 스토어에서 PlateUp!이 12월 20일 오전 1시(한국 시간)까지 기간 한정 무료로 배포된다. 마감 전에 스토어 페이지에서 계정에 등록하면 된다."
 category: "게임 소식"
+game: "PlateUp!"
 status: "published"
 gameTitle: "에픽게임즈스토어"
 tags: ["에픽게임즈스토어","PlateUp","무료배포"]

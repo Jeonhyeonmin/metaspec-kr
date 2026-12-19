@@ -3,6 +3,7 @@ title: "소니 토토키 히로키 CEO, PS5 1억 대 돌파에도 PS6 서두르�
 pubDate: 2026-12-18T11:37:38.432Z
 description: "소니 최고경영자 토토키 히로키는 가격 인상 뒤에도 PS5가 팔리고 누적 판매량이 1억 대를 넘겼다며 PS6 세대교체를 서두르지 않겠다고 밝혔다. PS Plus 월간 활성 이용자 1억 2,500만 명 이상이 그 근거로 제시됐다."
 category: "게임 소식"
+articleType: "industry"
 status: "published"
 gameTitle: "소니"
 tags: ["소니","PS5","PS6","콘솔","토토키히로키"]
