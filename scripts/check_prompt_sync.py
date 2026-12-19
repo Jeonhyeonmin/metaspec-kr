@@ -15,8 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 # (문서 파일, 코드 파일들, 양쪽에 있어야 하는 핵심 문구)
 CHECKS = [
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "최상위"),
-    ("docs/WRITING_PROMPT.md", ["scripts/post_rules.py", "functions/api/admin/_post-rules.ts"], "3,000"),
-    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "구매 가이드 및 종합 평가"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "길이와 구성 요소에 제한이 없다"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "데이터 위주"),
     ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "분석 설계"),
     ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "교차 출처"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "교차 출처"),

@@ -24,24 +24,16 @@ GATE_VERSION = "post-rules-v1"
 CATEGORIES = ("게임 소식", "게임 리뷰", "트렌드", "유출 검증")
 
 # 카테고리별 본문(산문) 글자수. WRITING_PROMPT 4절 기준.
-# - 게임 리뷰: 본문 3,000자 이상(목표 3,300~3,800자, 상한 없음)
-# - 게임 소식: 1,800~2,500자
-# - 트렌드: 2,000~3,000자
 # - 유출 검증: 문서에 분량 기준이 없어 최소 500자만 기계 기준으로 둔다.
 #   (문서 기준이 아니므로 운영자가 바꾸면 여기도 바꾼다.)
-BODY_CHARS = {
-    "게임 리뷰": (3000, None),
-    "게임 소식": (1800, 2500),
-    "트렌드": (2000, 3000),
-    "유출 검증": (500, None),
-}
+BODY_CHARS = {"게임 리뷰": (0, None), "게임 소식": (0, None), "트렌드": (0, None), "유출 검증": (0, None)}
 
 # 이미지 장수는 강제하지 않는다(2026-12-19). 장수 채우기가 추천
 # 썸네일·메뉴 아이콘·무관한 게임 사진을 본문에 넣었다. 대표 1장만 요구.
 MIN_IMAGES = {"게임 리뷰": 1, "게임 소식": 1, "트렌드": 1, "유출 검증": 1}
 
 # WRITING_PROMPT: 리뷰 소제목 5개 이상. 나머지 카테고리는 구조 확인용 최소치.
-MIN_HEADINGS = {"게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2}
+MIN_HEADINGS = {"게임 리뷰": 0, "게임 소식": 0, "트렌드": 0, "유출 검증": 0}
 
 # 한 호스트가 본문 이미지의 75%를 넘으면 "한 출처만 반복"으로 차단한다.
 # WRITING_PROMPT의 "가능하면 두 곳 이상을 섞는다 / 한 출처에 치우치지
@@ -49,7 +41,7 @@ MIN_HEADINGS = {"게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 
 MAX_SINGLE_HOST_SHARE = 0.75
 
 # 소제목만 있고 이미지·표로 채운 빈 섹션 차단 (TS 게이트와 동일).
-MIN_SECTION_PROSE = {"게임 리뷰": 80, "게임 소식": 40, "트렌드": 60, "유출 검증": 40}
+MIN_SECTION_PROSE = {"게임 리뷰": 1, "게임 소식": 1, "트렌드": 1, "유출 검증": 1}
 AVATAR_IMAGE_RE = re.compile(r"(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|기자\s*(사진|프로필)|작성자\s*(사진|프로필))", re.I)
 
 # WRITING_PROMPT 6절 + EDITING_PROMPT 삭제·교체 목록 + GUIDELINES 8절.
@@ -305,8 +297,6 @@ def validate_article(
         section_prose = prose_chars("\n".join(part.splitlines()[1:]))
         if section_prose < MIN_SECTION_PROSE[category]:
             v.append(Violation("empty_section", f"소제목 '{heading}' 아래 산문이 {section_prose}자뿐입니다. 이미지·표만으로 섹션을 채우지 말고 실제 문장으로 쓰세요."))
-    if category == "게임 리뷰" and "구매 가이드 및 종합 평가" not in body:
-        v.append(Violation("review_section", "리뷰에 [구매 가이드 및 종합 평가] 통합 섹션이 없습니다. 추천 플레이어 유형과 종합 평가를 따로 나누지 않습니다."))
     # 표는 강제하지 않는다(TS 게이트와 동일). 비교할 수치가 없는
     # 기사에 표를 요구하면 출처·기준 시점 열까지 붙은 빈 표가 생긴다.
 
@@ -376,16 +366,12 @@ def validate_article(
     # --- 출처 링크 ---
     links = extract_links(body)
     result.stats["source_links"] = len(links)
-    if not links:
-        v.append(Violation("source_link", "본문에 원본 출처 링크가 없습니다. 실제로 확인한 원본 링크만 넣고, 없으면 출처 표기를 삭제합니다."))
     if allowed_source_urls is not None:
         for url in links:
             if url not in allowed_source_urls:
                 v.append(Violation("source_not_in_candidates", f"원자료에 없는 출처 링크입니다(지어낸 링크 차단): {url}", "block"))
         allowed_hosts = {_host(u) for u in allowed_source_urls}
         cited_hosts = {_host(u) for u in links}
-        if len(allowed_hosts) >= 2 and len(cited_hosts & allowed_hosts) < 2:
-            v.append(Violation("cross_source", "교차 확인할 수 있는 독립 출처가 둘 이상 제공됐는데 본문이 한 출처만 인용합니다. 같은 원문 재인용은 독립 출처로 세지 않습니다."))
     else:
         result.warnings.append("원자료 링크 목록이 없어 지어낸 출처 링크 검사를 건너뛰었습니다.")
 
@@ -405,35 +391,23 @@ def validate_article(
         v.append(Violation("source_duplicate", "출처 목록에 같은 매체가 중복됩니다. 링크 있는 항목만 남기세요."))
 
     # --- 메타·태그 ---
-    if not (35 <= len(title) <= 48):
-        v.append(Violation("title_length", f"제목이 {len(title)}자로 기준 35~48자를 벗어납니다. 개발사+게임명+핵심 발표에 수치·규모 또는 대비·인용구 훅을 결합하세요."))
     if not description:
-        v.append(Violation("description_missing", "description 프론트매터가 없습니다. 110~130자 완결 문장으로 필수 생성하세요.", "block"))
-    elif len(description) > 135:
-        v.append(Violation("description_too_long", f"description이 {len(description)}자로 135자를 초과합니다(기준 110~130자)."))
-    elif not (110 <= len(description) <= 130):
-        result.warnings.append(f"description이 {len(description)}자입니다(기준 110~130자).")
+        v.append(Violation("description_missing", "description이 없습니다. 검색 결과에 보일 완결 문장으로 쓰세요.", "block"))
     if re.search(r"\d[\d,]*(?:\.\d+)?\s*(파운드|달러|유로|엔|위안)|[£$€¥]\s*\d", title) or re.search(r"\d[\d,]*(?:\.\d+)?\s*(파운드|달러|유로|엔|위안)\s*(이하|미만|이내)|[£$€¥]\s*\d[\d,]*(?:\.\d+)?\s*(이하|미만|이내)", body):
         v.append(Violation("foreign_currency", "해외 통화 기준이 남아 있습니다. 한국 독자 기준 원화 구간으로 바꿔 쓰세요(예: 10파운드 이하 -> 2만 원 이하)."))
     reader = re.search(r"^#{1,6}\s*독자\s*판단(?:\s*[:：\-–—(].*)?\s*$(.*?)(?=^#{1,6}\s|\Z)", body, re.MULTILINE|re.DOTALL)
     reader_lines=[l.strip() for l in reader.group(1).splitlines() if l.strip() and not l.strip().startswith(("![","|")) and "*이미지 출처" not in l] if reader else []
     last_reader=re.sub(r"(\*\*|__|\*|_|`|“|”|\"|')+$", "", reader_lines[-1].replace("？", "?")) if reader_lines else ""
-    if not reader_lines or not last_reader.endswith("?"):
-        v.append(Violation("reader_question", "'독자 판단' 마지막 줄에 핵심 쟁점을 짚는 구체적인 1줄 질문이 없습니다."))
-    if tags is not None and not (3 <= len(tags) <= 6):
-        v.append(Violation("tags", f"태그가 {len(tags)}개로 기준 3~6개를 벗어납니다."))
 
 
     # --- 내용 검사 (TS 게이트와 동일): 형식만 맞는 AI 글 차단 ---
     if re.search(r"(핵심 발표와 데이터 비교|발표 내용과 확인된 수치|핵심 내용과 독자 판단 기준|핵심 발표 내용과 확인된 데이터 비교|핵심 발표|데이터 비교)\s*$", title.strip()):
         v.append(Violation("title_filler", "제목이 상투 꼬리로 끝나 글자수를 채운 형태입니다. 수치·규모 또는 대비·인용구 훅으로 다시 쓰세요."))
-    if description and 110 <= len(description) <= 135:
+    if description:
         sentences=[x.strip() for x in re.split(r"(?<=[.!?。])\s+", description) if x.strip()]
         last=sentences[-1] if sentences else ""
         if not re.search(r"[.!?。][\"\'”’)]?$", description.strip()) or not re.search(r"(했다|한다|이다|됐다|되었다|있다|없다|였다|겠다|는다|진다|온다|간다|된다|난다|본다|준다|받는다|넘는다|보인다|달라진다|시작된다|공개된다|예정이다|전망이다|수준이다|상태다|것이다|점이다|때문이다|중이다|셈이다|편이다|쪽이다|기준이다|이상이다|이하이다|가능하다|필요하다|어렵다|쉽다|많다|적다|높다|낮다|같다|다르다|크다|작다|빠르다|느리다|강하다|약하다|새롭다|합리적이다|타당하다|유리하다|불리하다|중요하다|분명하다|확실하다|변수다|과제다|핵심이다|쟁점이다|봤다|썼다|다뤘다|모았다|담았다|높였다|낮췄다|늘렸다|줄였다|바꿨다|지켰다|이어갔다|넘어섰다|미뤘다|앞당겼다|밝혔다|전했다|나왔다|시작됐다|공개됐다|넘었다|기록했다|이어진다|나타났다|확인됐다|알려졌다|(?:었|았|였|졌|쳤|켰|냈|렸|섰|혔|뤘)다)\.?[\"\'”’)]?$", last):
-            v.append(Violation("description_incomplete", "description 마지막 문장이 술어로 끝나지 않아 문장 중간이 잘린 형태입니다. 110~130자 완결 문장으로 다시 쓰세요."))
-    elif description and len(description) < 110:
-        v.append(Violation("description_too_short", f"description이 {len(description)}자로 기준 110~130자에 못 미칩니다. 완결 문장으로 채우세요."))
+            v.append(Violation("description_incomplete", "description 마지막 문장이 술어로 끝나지 않아 문장 중간이 잘린 형태입니다. 완결 문장으로 다시 쓰세요."))
     chart_at=body.find("```chart")
     source_heading=re.search(r"^#{1,6}\s+(출처|원본 출처|참고 자료)\s*$", body, re.MULTILINE)
     if chart_at>=0 and source_heading and chart_at>source_heading.start():

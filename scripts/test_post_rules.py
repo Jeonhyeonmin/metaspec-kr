@@ -46,13 +46,15 @@ class PostRulesTest(unittest.TestCase):
         )
         self.assertTrue(result.ok, result.describe())
 
-    def test_review_needs_3000_chars_not_image_count(self):
+    def test_short_review_not_blocked_by_length(self):
         body, urls = news_body()
         result = validate_article(category="게임 리뷰", title="신작 리뷰", body=body, tags=["a", "b", "c"])
         codes = {v.code for v in result.violations}
-        self.assertIn("body_too_short", codes)
-        self.assertNotIn("image_count", codes)  # 장수는 강제하지 않는다
-        self.assertIn("review_section", codes)
+        self.assertNotIn("body_too_short", codes)  # 길이 제한 없음
+        self.assertNotIn("image_count", codes)
+        self.assertNotIn("review_section", codes)
+        self.assertNotIn("title_length", codes)
+        self.assertNotIn("reader_question", codes)
 
     def test_table_and_caption_do_not_count_as_prose(self):
         body, _ = news_body()
@@ -100,7 +102,7 @@ class PostRulesTest(unittest.TestCase):
         )
         codes = {v.code for v in result.violations}
         self.assertNotIn("data_table", codes)  # 표는 강제하지 않는다
-        self.assertIn("source_link", codes)
+        self.assertNotIn("source_link", codes)  # 출처 링크 개수 강제 없음
         self.assertIn("image_count", codes)
 
     def test_rumor_fields_and_score_band(self):

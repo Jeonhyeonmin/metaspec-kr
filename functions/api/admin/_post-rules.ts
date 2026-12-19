@@ -1,5 +1,4 @@
 /* 기계 검증 게이트 post-rules-v1 — scripts/post_rules.py와 같은 상수·규칙.
-   카테고리별 분량: 게임 리뷰 3,000자 이상, 게임 소식 1,800~2,500자, 트렌드 2,000~3,000자.
    상수를 바꿀 때는 Python 쪽과 테스트를 함께 바꾼다.
    캡션-이미지 일치, 분석 독창성, 번역 복사 여부는 기계 판정 불가라
    여기서 통과로 간주하지 않는다(프롬프트 지시 + 사람 검수 영역). */
@@ -194,26 +193,15 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     category = "게임 소식";
   }
 
-  const chars = proseChars(body);
-  const [low, high] = BODY_CHARS[category];
-  if (chars < low) violations.push({ code: "body_too_short", severity: "revise", message: `${category} 본문 산문이 ${chars}자로 최소 ${low}자에 못 미칩니다.` });
-  if (high !== null && chars > high) violations.push({ code: "body_too_long", severity: "revise", message: `${category} 본문 산문이 ${chars}자로 상한 ${high}자를 넘습니다.` });
+  const chars = proseChars(body); /* 길이 제한 없음 */
 
   const headings = body.match(/^#{1,6}\s+.*$/gm) || [];
-  if (headings.length < MIN_HEADINGS[category]) {
-    violations.push({ code: "headings", severity: "revise", message: `소제목이 ${headings.length}개로 ${category} 최소 ${MIN_HEADINGS[category]}개에 못 미칩니다.` });
-  }
-  const sectionParts = body.split(/^#{1,6}\s+/m).slice(1);
-  for (const part of sectionParts) {
+  for (const part of body.split(/^#{1,6}\s+/m).slice(1)) {
     const heading = (part.split("\n")[0] || "").trim();
     if (/^(출처|원본 출처|참고 자료)$/.test(heading)) continue;
-    const sectionProse = proseChars(part.split("\n").slice(1).join("\n"));
-    if (sectionProse < MIN_SECTION_PROSE[category]) {
-      violations.push({ code: "empty_section", severity: "revise", message: `소제목 '${heading}' 아래 산문이 ${sectionProse}자뿐입니다. 이미지·표만으로 섹션을 채우지 말고 실제 문장으로 쓰세요.` });
+    if (proseChars(part.split("\n").slice(1).join("\n")) < MIN_SECTION_PROSE[category]) {
+      violations.push({ code: "empty_section", severity: "revise", message: `소제목 '${heading}' 아래 산문이 없습니다. 이미지·표만으로 섹션을 채우지 마세요.` });
     }
-  }
-  if (category === "게임 리뷰" && !body.includes("구매 가이드 및 종합 평가")) {
-    violations.push({ code: "review_section", severity: "revise", message: "리뷰에 [구매 가이드 및 종합 평가] 통합 섹션이 없습니다." });
   }
   /* 표는 강제하지 않는다. 비교할 수치가 없는 기사에 표를
      요구하면 출처·기준 시점 열까지 붙은 빈 표가 생긴다.
@@ -286,9 +274,6 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
 
   const imageUrls = new Set(images.map((i) => i.url));
   const links = [...body.matchAll(LINK_RE)].map((m) => m[2]).filter((url) => !imageUrls.has(url));
-  if (!links.length) {
-    violations.push({ code: "source_link", severity: "revise", message: "본문에 원본 출처 링크가 없습니다." });
-  }
   if (input.allowedSourceUrls) {
     const allowedNormalized = new Set([...input.allowedSourceUrls].map(normalizeSourceUrl));
     for (const url of links) {
@@ -296,19 +281,10 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
         violations.push({ code: "source_not_in_candidates", severity: "block", message: `원자료에 없는 출처 링크입니다: ${url}` });
       }
     }
-    const allowedHosts = new Set([...input.allowedSourceUrls].map(hostOf));
-    const citedHosts = new Set(links.map(hostOf));
-    if (allowedHosts.size >= 2 && [...citedHosts].filter((h) => allowedHosts.has(h)).length < 2) {
-      violations.push({ code: "cross_source", severity: "revise", message: "독립 출처가 둘 이상 제공됐는데 본문이 한 출처만 인용합니다." });
-    }
   }
 
-  if (!(title.length >= 35 && title.length <= 48)) {
-    violations.push({ code: "title_length", severity: "revise", message: `제목이 ${title.length}자로 기준 35~48자를 벗어납니다. 개발사+게임명+핵심 발표에 수치·규모 또는 대비·인용구 훅을 결합하세요.` });
-  }
   const description = String(input.description || "");
-  if (!description) violations.push({ code: "description_missing", severity: "block", message: "description 프론트매터가 없습니다. 110~130자 완결 문장으로 필수 생성하세요." });
-  else if (description.length > 135) violations.push({ code: "description_too_long", severity: "revise", message: `description이 ${description.length}자로 135자를 초과합니다(기준 110~130자).` });
+  if (!description) violations.push({ code: "description_missing", severity: "block", message: "description이 없습니다. 검색 결과에 보일 완결 문장으로 쓰세요." });
   /* 가격 표: 할인율이 비었거나 비고가 전 행 동일하면 데이터 분석이 아니다. */
   {
     const tableLines = body.split("\n").filter((l) => l.trim().startsWith("|"));
@@ -339,35 +315,17 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     || /\d[\d,]*(?:\.\d+)?\s*(파운드|달러|유로|엔|위안)\s*(이하|미만|이내)|[£$€¥]\s*\d[\d,]*(?:\.\d+)?\s*(이하|미만|이내)/.test(body)) {
     violations.push({ code: "foreign_currency", severity: "revise", message: "해외 통화 기준이 남아 있습니다. 한국 독자 기준 원화 구간으로 바꿔 쓰세요(예: 10파운드 이하 -> 2만 원 이하)." });
   }
-  /* m 플래그 정규식의 $는 줄 끝에 걸려 캡처가 비므로 섹션을 줄 단위로 자른다. */
-  const readerLines: string[] = [];
-  let inReader = false; let hasReader = false;
-  for (const rawLine of body.split("\n")) {
-    const heading = rawLine.match(/^#{1,6}\s+(.*)$/);
-    if (heading) { inReader = /^독자\s*판단(?:\s*[:：\-–—(].*)?$/.test(heading[1].trim()); hasReader = hasReader || inReader; continue; }
-    if (inReader) readerLines.push(rawLine);
-  }
-  const readerProse = readerLines.map((l) => l.trim()).filter((l) => l && !l.startsWith("![") && !l.startsWith("|") && !/^\*.*이미지 출처/.test(l));
-  const lastReader = (readerProse[readerProse.length - 1] || "").replace(/？/g, "?").replace(/(\*\*|__|\*|_|`|“|”|"|')+$/, "");
-  if (!hasReader || !readerProse.length || !lastReader.endsWith("?")) {
-    violations.push({ code: "reader_question", severity: "revise", message: "'독자 판단' 마지막 줄에 핵심 쟁점을 짚는 구체적인 1줄 질문이 없습니다." });
-  }
-  if (input.tags && !(input.tags.length >= 3 && input.tags.length <= 6)) {
-    violations.push({ code: "tags", severity: "revise", message: `태그가 ${input.tags.length}개로 기준 3~6개를 벗어납니다.` });
-  }
 
   /* ---- 내용 검사: 형식만 맞는 AI 글을 막는다 ---- */
   if (TITLE_FILLER_RE.test(title.trim())) {
     violations.push({ code: "title_filler", severity: "revise", message: "제목이 '핵심 발표와 데이터 비교' 같은 상투 꼬리로 끝나 글자수를 채운 형태입니다. 수치·규모 또는 대비·인용구 훅으로 제목을 다시 쓰세요." });
   }
-  if (description && description.length >= 110 && description.length <= 135) {
+  if (description) {
     const sentences = description.split(/(?<=[.!?。])\s+/).map((x) => x.trim()).filter(Boolean);
     const last = sentences[sentences.length - 1] || "";
     if (!/[.!?。]["'”’)]?$/.test(description.trim()) || !DESCRIPTION_PREDICATE_RE.test(last)) {
-      violations.push({ code: "description_incomplete", severity: "revise", message: "description 마지막 문장이 술어로 끝나지 않아 문장 중간이 잘린 형태입니다. 110~130자 완결 문장으로 다시 쓰세요." });
+      violations.push({ code: "description_incomplete", severity: "revise", message: "description 마지막 문장이 잘린 형태입니다. 완결 문장으로 다시 쓰세요." });
     }
-  } else if (description && description.length < 110) {
-    violations.push({ code: "description_too_short", severity: "revise", message: `description이 ${description.length}자로 기준 110~130자에 못 미칩니다. 완결 문장으로 채우세요.` });
   }
   {
     const sections = sectionBodies(body);
