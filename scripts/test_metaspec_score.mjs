@@ -30,7 +30,15 @@ assert(publicApi.includes("searchParams.get('slug')") && hubHeader.includes('/ap
 assert(util.includes('positiveRate') || util.includes('approval'), '스코어 계산에서 스팀 긍정률이 빠졌습니다');
 assert(hubHeader.includes('aspect-[460/215]') && hubHeader.includes('object-cover') && !hubHeader.includes('blur-2xl') && !hubHeader.includes('object-contain') && hubHeader.includes('md:min-h-full') && hubHeader.includes('mask-image:linear-gradient(to_right,transparent'), '모바일 비율 프레임·PC 그라데이션 썸네일이 아닙니다');
 const scorePage = readFileSync('src/pages/score.astro', 'utf8');
-assert(scorePage.includes('holo-logos') && ['steam','epic-games','google','apple','metacritic','opencritic'].every((n) => scorePage.includes(`name: '${n}'`)), '홀로그램 띠 평가 로고 6종이 없습니다');
+assert(!scorePage.includes('holo-logos') && !scorePage.includes('sourceLogos'), '홀로그램 띠에 기업 로고가 남아 있습니다');
 assert(scorePage.includes('M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z') && !scorePage.includes('<span class="holo-mark">M'), 'M 마크가 공식 지오메트릭 로고 패스가 아닙니다');
 const termsPage = readFileSync('src/pages/terms.astro', 'utf8');
-assert(!scorePage.includes('제휴나 보증을 의미하지 않습니다') && termsPage.includes('각 로고는 평가 데이터 제공처를 나타내며, 해당') && termsPage.includes('기업과의 제휴나 보증을 의미하지 않습니다') && !scorePage.includes('>출처<'), '로고 구분 문구가 이용약관에 없거나 스코어 페이지에 남아 있습니다');
+assert(!scorePage.includes('제휴나 보증을 의미하지 않습니다') && !termsPage.includes('각 로고는 평가 데이터 제공처를 나타내며') && !termsPage.includes('기업과의 제휴나 보증을 의미하지 않습니다'), '로고 구분 문구가 남아 있습니다');
+
+assert(scorePage.includes('id="score-search"') && scorePage.includes('게임 이름 검색 (한글/영어)') && scorePage.includes('id="score-genre"') && scorePage.includes('id="score-platform"') && scorePage.includes('id="score-min"') && scorePage.includes('기사 있는 게임만') && scorePage.includes('관심 게임만'), '스코어 검색·필터가 없습니다');
+assert(scorePage.includes('<option value="personal" selected>개인 추천순</option>') && scorePage.includes("sort.value = 'personal'") && scorePage.includes('data-personal') || scorePage.includes('dataset.personal'), '개인 추천순 기본 정렬이 없습니다');
+assert(scorePage.includes("localStorage.getItem('ms-interest-games')") || scorePage.includes("'ms-interest-games'"), '관심 게임 개인화 신호가 없습니다');
+assert(scorePage.includes("'ms-gallery-visits'") && scorePage.includes("'metaspec-recent-reads'"), '최근 기록 개인화 신호가 없습니다');
+
+assert(home.includes('id="home-score-list"') && home.includes('data-home-score-item') && home.includes('rankLabel={`추천 ${i + 1}`}') && home.includes("'ms-interest-games'") && home.includes("'ms-gallery-visits'") && home.includes("'metaspec-recent-reads'") && home.includes('dataset.personal'), '홈 메타스펙 스코어 개인 추천순이 없습니다');
+assert(util.includes('recommendationBase') && util.includes('추천 기본 점수순'), '홈 추천 기본 정렬이 점수순으로 남아 있습니다');

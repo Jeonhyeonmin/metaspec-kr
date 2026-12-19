@@ -1,7 +1,7 @@
 ---
 import type { ScoredGame } from '../utils/metaspecScore';
-interface Props { item: ScoredGame; rank?: number }
-const { item, rank } = Astro.props;
+interface Props { item: ScoredGame; rank?: number; rankLabel?: string }
+const { item, rank, rankLabel } = Astro.props;
 const { hub, score } = item;
 const article = hub.posts[0];
 const ring = 2 * Math.PI * 34;
@@ -22,7 +22,7 @@ const genre = (hub.seed?.genres ?? []).filter((g) => g !== '무료 플레이').s
         <span class="absolute inset-0 flex items-center justify-center text-[22px] font-extrabold tabular-nums tracking-[-0.03em] text-ink">{score.display}</span>
       </div>
       <div class="min-w-0">
-        {rank && <p class="text-xs font-extrabold tabular-nums text-accent-text">{rank}위</p>}
+        {rank && <p class="text-xs font-extrabold tabular-nums text-accent-text" data-rank-label>{rankLabel ?? `${rank}위`}</p>}
         <h3 class="line-clamp-2 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.displayName}</a></h3>
         <p class="mt-1 line-clamp-1 text-[13px] text-faint">{hub.seed?.developer}</p>
         {genre && <p class="line-clamp-1 text-[13px] font-bold text-body">{genre}</p>}

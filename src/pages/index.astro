@@ -37,7 +37,16 @@ const latest = take(posts, 8);
 
 
 const todayKst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
-const scorePicks = recommendedByScore(buildGameHubs(posts), 8);
+const scorePicks = recommendedByScore(buildGameHubs(posts), 80);
+const scoreReadGameMap = Object.fromEntries(scorePicks.flatMap(({ hub }) => hub.posts.map((post) => [post.id, {
+  slug: hub.slug,
+  genres: hub.seed?.genres ?? [],
+  developer: hub.seed?.developer ?? '',
+}])));
+const scoreReleaseTime = (item: (typeof scorePicks)[number]) => {
+  const time = Date.parse(item.hub.seed?.releaseDate ?? '');
+  return Number.isFinite(time) ? time : 0;
+};
 const schedule = buildSchedule(posts).filter((i) => (i.until ?? i.date) >= todayKst).slice(0, 8);
 const PLATFORM_ICON: Record<string, string> = {
   PC: '<svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>',
@@ -105,9 +114,87 @@ const webpageJsonLd = {
   {scorePicks.length > 0 && (
     <section class="ms-section mt-10" aria-label="메타스펙 스코어">
       <SectionHeading eyebrow="Metaspec Score" title="메타스펙 스코어" href="/score/" linkLabel="스코어 전체 보기" />
-      <ol class="mt-4 flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-no-swipe>
-        {scorePicks.map((item, i) => <li class="w-[280px] shrink-0 snap-start sm:w-[320px]"><MetaspecScoreCard item={item} rank={i + 1} /></li>)}
+      <ol id="home-score-list" class="mt-4 flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-no-swipe>
+        {scorePicks.map((item, i) => (
+          <li
+            class="w-[280px] shrink-0 snap-start sm:w-[320px]"
+            hidden={i >= 8}
+            data-home-score-item
+            data-slug={item.hub.slug}
+            data-genres={(item.hub.seed?.genres ?? []).join('|')}
+            data-developer={item.hub.seed?.developer ?? ''}
+            data-score={item.score.score}
+            data-sample={item.score.sample}
+            data-ccu={item.hub.seed?.ccu ?? 0}
+            data-release={scoreReleaseTime(item)}
+            data-article={item.hub.posts.length > 0 ? '1' : '0'}
+          ><MetaspecScoreCard item={item} rank={i + 1} rankLabel={`추천 ${i + 1}`} /></li>
+        ))}
       </ol>
+      <script is:inline define:vars={{ scoreReadGameMap }}>
+        (() => {
+          const list = document.querySelector('#home-score-list');
+          if (!list) return;
+          const items = [...list.querySelectorAll('[data-home-score-item]')];
+          const readJson = (key) => {
+            try {
+              const value = JSON.parse(localStorage.getItem(key) ?? 'null');
+              return Array.isArray(value) ? value : [];
+            } catch { return []; }
+          };
+          const interest = new Set(readJson('ms-interest-games').filter((x) => typeof x === 'string'));
+          const galleryVisits = readJson('ms-gallery-visits').filter((x) => x && typeof x.slug === 'string');
+          const recentReads = readJson('metaspec-recent-reads').filter((x) => x && typeof x.slug === 'string');
+          const bySlug = new Map(items.map((item) => [item.dataset.slug, item]));
+          const genreWeights = new Map();
+          const developerWeights = new Map();
+          const addAffinity = (genres, developer, weight) => {
+            for (const name of genres || []) {
+              if (name && name !== '무료 플레이' && name !== '앞서 해보기') {
+                genreWeights.set(name, (genreWeights.get(name) || 0) + weight);
+              }
+            }
+            if (developer) developerWeights.set(developer, (developerWeights.get(developer) || 0) + weight * 2.2);
+          };
+          const affinityFromSlug = (slug, weight) => {
+            const item = bySlug.get(slug);
+            if (item) addAffinity((item.dataset.genres || '').split('|').filter(Boolean), item.dataset.developer, weight);
+          };
+          for (const slug of interest) affinityFromSlug(slug, 3);
+          galleryVisits.forEach((visit, index) => affinityFromSlug(visit.slug, Math.max(0.6, 2.2 - index * 0.18)));
+          for (const read of recentReads) {
+            const game = scoreReadGameMap[read.slug];
+            if (game) addAffinity(game.genres, game.developer, 1.8);
+          }
+          const galleryRank = new Map(galleryVisits.map((visit, index) => [visit.slug, index]));
+          const readSlugs = new Set(recentReads.map((read) => scoreReadGameMap[read.slug]?.slug).filter(Boolean));
+          const maxPopularity = Math.max(1, ...items.map((item) => Math.log10(1 + Number(item.dataset.sample || 0) + Number(item.dataset.ccu || 0) * 12)));
+          const now = Date.now();
+          for (const item of items) {
+            const genres = (item.dataset.genres || '').split('|').filter(Boolean);
+            const affinity = Math.min(22, genres.reduce((sum, name) => sum + (genreWeights.get(name) || 0), 0))
+              + Math.min(14, developerWeights.get(item.dataset.developer) || 0);
+            const popularity = (Math.log10(1 + Number(item.dataset.sample || 0) + Number(item.dataset.ccu || 0) * 12) / maxPopularity) * 14;
+            const release = Number(item.dataset.release || 0);
+            const ageYears = release > 0 && release <= now ? (now - release) / (365.25 * 24 * 60 * 60 * 1000) : 99;
+            const freshness = ageYears <= 1 ? 4 : ageYears <= 3 ? 2.5 : ageYears <= 6 ? 1 : 0;
+            let personal = Number(item.dataset.score || 0) * 0.58 + popularity + freshness + affinity;
+            if (item.dataset.article === '1') personal += 2;
+            if (interest.has(item.dataset.slug)) personal += 42;
+            if (galleryRank.has(item.dataset.slug)) personal += Math.max(7, 24 - galleryRank.get(item.dataset.slug) * 2);
+            if (readSlugs.has(item.dataset.slug)) personal += 16;
+            item.dataset.personal = String(personal);
+          }
+          items
+            .sort((a, b) => Number(b.dataset.personal) - Number(a.dataset.personal) || Number(b.dataset.score) - Number(a.dataset.score))
+            .forEach((item, index) => {
+              list.appendChild(item);
+              item.hidden = index >= 8;
+              const label = item.querySelector('[data-rank-label]');
+              if (label) label.textContent = `추천 ${index + 1}`;
+            });
+        })();
+      </script>
     </section>
   )}
 

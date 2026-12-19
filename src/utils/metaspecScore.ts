@@ -44,18 +44,27 @@ export function rankedByScore(hubs: GameHub[], limit = 100): ScoredGame[] {
     .slice(0, limit);
 }
 
-/** 홈 추천: 기사가 있는 고득점 게임을 먼저, 나머지는 고득점 순으로 채운다. */
+/**
+ * 추천 기본 점수: 메타스펙 스코어만으로 줄 세우지 않고
+ * 평가 표본·동접 인기도, 출시 신선도, 관련 기사 유무를 함께 본다.
+ * 개인 기록이 있는 사용자는 화면에서 관심·최근 기록 가중치를 더해 다시 정렬한다.
+ */
+export function recommendationBase(item: ScoredGame, maxPopularity: number, now = Date.now()): number {
+  const popularity = (Math.log10(1 + item.score.sample + (item.hub.seed?.ccu ?? 0) * 12) / Math.max(1, maxPopularity)) * 14;
+  const release = Date.parse(item.hub.seed?.releaseDate ?? '');
+  const ageYears = Number.isFinite(release) && release <= now ? (now - release) / (365.25 * 24 * 60 * 60 * 1000) : 99;
+  const freshness = ageYears <= 1 ? 4 : ageYears <= 3 ? 2.5 : ageYears <= 6 ? 1 : 0;
+  return item.score.score * 0.58 + popularity + freshness + (item.hub.posts.length > 0 ? 2 : 0);
+}
+
+/** 홈 추천순: 점수순이 아니라 추천 기본 점수순으로 후보를 고른다. */
 export function recommendedByScore(hubs: GameHub[], limit = 8): ScoredGame[] {
-  const ranked = rankedByScore(hubs, 300);
-  const withArticle = ranked.filter((x) => x.hub.posts.length > 0);
-  const rest = ranked.filter((x) => x.hub.posts.length === 0);
-  const seen = new Set<string>();
-  const out: ScoredGame[] = [];
-  for (const item of [...withArticle, ...rest]) {
-    if (seen.has(item.hub.slug)) continue;
-    seen.add(item.hub.slug);
-    out.push(item);
-    if (out.length >= limit) break;
-  }
-  return out;
+  const ranked = rankedByScore(hubs, 500);
+  const maxPopularity = Math.max(1, ...ranked.map((item) => Math.log10(1 + item.score.sample + (item.hub.seed?.ccu ?? 0) * 12)));
+  const now = Date.now();
+  return ranked
+    .map((item) => ({ item, base: recommendationBase(item, maxPopularity, now) }))
+    .sort((a, b) => b.base - a.base || b.item.score.score - a.item.score.score)
+    .slice(0, limit)
+    .map(({ item }) => item);
 }
