@@ -301,3 +301,26 @@ console.log("draft repair sale screenshot regression passed");
   assert.ok(remaining < 3, "date total incl table/heading/caption below threshold: " + remaining + "\n" + fixed);
   console.log("draft repair id27 variant regression passed");
 }
+
+/* 회귀(id=27 날짜 재발): 이미지·출처 URL 경로 속 날짜까지 게이트가
+   세면 보이는 날짜를 줄여도 차단이 남고, 수리가 URL을 바꾸면 링크가
+   깨진다. URL 날짜는 세지 않고 그대로 두며, alt·캡션의 보이는
+   날짜는 전체 횟수 기준으로 줄여야 한다. */
+{
+  const { dedupeRepeatedDates } = await import("../functions/api/admin/_draft-repair.js");
+  const dateBody = [
+    "닌텐도는 2026년 12월 18일 예고편 공개 일정을 발표했다.",
+    "2026년 12월 18일 발표에 따르면 전용 다이렉트에서 공개된다.",
+    "| 발표 | 2026년 12월 18일 |",
+    "![2026년 12월 18일 공개 장면](https://cdn.example.com/2026-12-18/zelda.jpg)",
+    "*2026년 12월 18일 공개된 장면. 이미지 출처: Eurogamer*",
+    "- [Eurogamer](https://www.eurogamer.net/news/2026-12-18-zelda-trailer)",
+  ].join("\n");
+  const fixed = dedupeRepeatedDates(dateBody);
+  const visible = fixed.replace(/https?:\/\/[^\s)]+/g, "");
+  const remaining = (visible.match(/2026년 12월 18일|2026-12-18/g) || []).length;
+  assert.ok(remaining < 3, "visible date below threshold despite URL dates: " + remaining + "\n" + fixed);
+  assert.ok(fixed.includes("https://cdn.example.com/2026-12-18/zelda.jpg"), "image URL date untouched");
+  assert.ok(fixed.includes("https://www.eurogamer.net/news/2026-12-18-zelda-trailer"), "source URL date untouched");
+  console.log("draft repair id27 url-date regression passed");
+}

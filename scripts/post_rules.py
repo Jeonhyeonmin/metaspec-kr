@@ -514,7 +514,7 @@ def validate_article(
     if nullish_hit:
         v.append(Violation("nullish_in_body", f"빈 값 표기 '{nullish_hit.group(1)}'가 기사에 노출됩니다. 확인되지 않은 값은 필드 자체를 비우고 본문에서도 빼세요.", "block"))
     date_counts = {}
-    for dm in re.finditer(r"(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})", body):
+    for dm in re.finditer(r"(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})", re.sub(r"https?://[^\s)]+", "", body)):  # URL 속 날짜 제외 (TS 게이트와 동일)
         key = f"{dm.group(1) or dm.group(4)}-{int(dm.group(2) or dm.group(5))}-{int(dm.group(3) or dm.group(6))}"
         date_counts[key] = date_counts.get(key, 0) + 1
     for key, count in date_counts.items():

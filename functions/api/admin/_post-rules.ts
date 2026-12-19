@@ -534,7 +534,9 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
        다시 쓰게 된다(id=26에서 5회). 같은 날짜가 3회 이상이면
        한 번만 쓰고 나머지는 사건 서술로 바꾸게 한다. */
     const dateCounts = new Map<string, number>();
-    for (const m of body.matchAll(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})/g)) {
+    /* URL 경로 속 날짜는 읽는 반복이 아니므로 빼고 센다. 안 그러면
+       이미지·출처 링크 날짜만으로 차단이 남고 수리로도 못 푼다. */
+    for (const m of body.replace(/https?:\/\/[^\s)]+/g, "").matchAll(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})/g)) {
       const key = `${m[1] || m[4]}-${Number(m[2] || m[5])}-${Number(m[3] || m[6])}`;
       dateCounts.set(key, (dateCounts.get(key) || 0) + 1);
     }

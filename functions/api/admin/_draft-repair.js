@@ -340,33 +340,43 @@ export function dedupeRepeatedDates(body) {
   const dateRe = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})/g;
   const keyOf = (m) => `${m[1] || m[4]}-${Number(m[2] || m[5])}-${Number(m[3] || m[6])}`;
   const lines = String(body || "").split("\n");
+  /* URL 속 날짜(예: 이미지·출처 링크 경로의 2026-12-18)는 독자가
+     읽는 반복이 아니고 바꾸면 링크가 깨진다. 예전에는 게이트가
+     URL 날짜까지 세고 수리는 이미지 줄을 통째로 건너뛰어, 보이는
+     날짜를 2회로 줄여도 URL 날짜가 뒤에 붙으면 3회가 돼 차단이
+     남았다(id=27 재발). 게이트(_post-rules·post_rules)도 URL을
+     빼고 세도록 맞췄고, 수리도 URL 밖 날짜만 센다. 이미지 줄의
+     alt·캡션 날짜는 보이는 텍스트라 수리 대상이다. */
+  const urlSpans = (line) => [...line.matchAll(/https?:\/\/[^\s)]+/g)]
+    .map((m) => [m.index, m.index + m[0].length]);
+  const inUrl = (spans, index) => spans.some(([a, b]) => index >= a && index < b);
   const totals = new Map();
-  for (const m of String(body || "").matchAll(dateRe)) {
-    totals.set(keyOf(m), (totals.get(keyOf(m)) || 0) + 1);
+  for (const line of lines) {
+    const spans = urlSpans(line);
+    for (const m of line.matchAll(dateRe)) {
+      if (inUrl(spans, m.index)) continue;
+      totals.set(keyOf(m), (totals.get(keyOf(m)) || 0) + 1);
+    }
   }
   if (![...totals.values()].some((n) => n >= 3)) return body;
   /* 게이트는 표·제목·캡션·차트 속 날짜까지 전부 센다. 산문만
-     줄이면 표 2회 + 제목 1회만으로 다시 3회가 돼 차단이 남았다
-     (id=27 재발). 전체 등장 횟수가 2회를 넘지 않게, 산문 첫
-     등장과 표·제목 등 비산문 첫 등장만 남기고 나머지는 전부
-     "같은 날"로 바꾼다. 이미지 URL 속 날짜는 바꾸면 링크가
-     깨지므로 세기만 하고, 그만큼 다른 등장을 더 줄인다. */
-  const isImageLine = (t) => t.includes("![");
+     줄이면 표 2회 + 제목 1회만으로 다시 3회가 돼 차단이 남았다.
+     전체 등장 횟수가 2회를 넘지 않게, 산문 첫 등장과 표·제목 등
+     비산문 첫 등장만 남기고 나머지는 전부 "같은 날"로 바꾼다. */
   const isProse = (t) => !(t.startsWith("|") || t.startsWith("#")
-    || t.includes("이미지 출처") || t.startsWith("- [") || t.startsWith("```"));
+    || t.includes("![") || t.includes("이미지 출처")
+    || t.startsWith("- [") || t.startsWith("```"));
   const kept = new Map(); // key -> {prose, other, total}
   const stateOf = (key) => {
     if (!kept.has(key)) kept.set(key, { prose: 0, other: 0, total: 0 });
     return kept.get(key);
   };
   return lines.map((line) => {
-    const t = line.trim();
-    if (isImageLine(t)) {
-      for (const m of line.matchAll(dateRe)) stateOf(keyOf(m)).total++;
-      return line;
-    }
-    const prose = isProse(t);
+    const spans = urlSpans(line);
+    const prose = isProse(line.trim());
     return line.replace(dateRe, (whole, ...args) => {
+      const offset = args[args.length - 2];
+      if (inUrl(spans, offset)) return whole;
       const key = keyOf([whole, ...args.slice(0, 6)]);
       if ((totals.get(key) || 0) < 3) return whole;
       const st = stateOf(key);

@@ -2,7 +2,7 @@ import { authorize, editorialDb, fail, isResponse, json, readJson, serverError }
 import { countFactCheckClaims, ensureFactCheckClaims, MIN_FACT_CHECK_CLAIMS } from "../_fact-check-repair.js";
 import { runAgent } from "../agents/_runner";
 import { ensureQualityGateTable, evaluateQualityGate, runQualityGate } from "./_gate";
-import { normalizeReaderQuestion, normalizeSourceUrl, readerQuestionOf, repairDraftBasics, toYesNoQuestion } from "../_draft-repair.js";
+import { dedupeRepeatedDates, normalizeReaderQuestion, normalizeSourceUrl, readerQuestionOf, repairCaptionAltSame, repairDraftBasics, toYesNoQuestion } from "../_draft-repair.js";
 import { storedCrossSources } from "../_candidate-i18n";
 import { proseChars } from "../_post-rules";
 import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "../_data-features.js";
@@ -104,6 +104,16 @@ async function deterministicRepair(db: any, articleId: number) {
        개방형 질문("어떤 영향을 미칠 것인가?")도 그렇다/아니다
        투표와 맞게 질문 줄만 바꿔 poll_option_mismatch를 푼다. */
     let bodyChanged = false;
+    /* 승인 상태라도 날짜 반복·캡션 동일 같은 결정적 수리는 돌린다.
+       안 그러면 새 게이트 규칙에 걸린 승인 초안은 게이트를 다시
+       눌러도 차단이 영원히 남는다(id=27 날짜 반복 재발 경로). */
+    const dedupedBody = dedupeRepeatedDates(repairCaptionAltSame(String(article.body_markdown || "")));
+    if (dedupedBody.trim() !== String(article.body_markdown || "").trim()) {
+      await db.prepare("UPDATE articles SET body_markdown = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+        .bind(dedupedBody.trim() + "\n", articleId).run();
+      article.body_markdown = dedupedBody;
+      bodyChanged = true;
+    }
     const approvedQuestion = readerQuestionOf(article.body_markdown);
     if ((!approvedQuestion && beforeMeta.poll?.question)
       || (approvedQuestion && toYesNoQuestion(approvedQuestion) !== approvedQuestion)) {
