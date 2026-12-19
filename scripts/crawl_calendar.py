@@ -285,7 +285,7 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
     by_appid = {g["steamAppId"]: g for g in games}
     events: list[dict] = []
 
-    def add(when: str, title: str, kind: str, detail: str, source: str, game_name: str = "", image: str = ""):
+    def add(when: str, title: str, kind: str, detail: str, source: str, game_name: str = "", image: str = "", appid: int | None = None):
         if not when or when < floor or when > horizon or not title:
             return
         key = re.sub(r"[^a-z0-9가-힣]", "", (game_name or title).lower())
@@ -298,13 +298,21 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
             item["image"] = image
         if key in links:
             item["link"] = links[key]
+        # 공식 링크를 일정에 함께 저장한다. 없으면 화면에서 게임 정보로 연결한다.
+        appid = appid or (seed or {}).get("steamAppId")
+        if source == "Epic Games":
+            item["official"] = "https://store.epicgames.com/ko/free-games"
+        elif appid:
+            item["official"] = f"https://store.steampowered.com/app/{appid}/"
+        elif source == "Steam":
+            item["official"] = "https://store.steampowered.com/"
         events.append(item)
 
     # 1) 주요 게임 DB의 확정 출시일 (미래만)
     for game in games:
         if game.get("releaseDate") and game["releaseDate"] >= today.isoformat():
             add(game["releaseDate"], game["name"], "출시",
-                " · ".join(game.get("platforms") or []) or "스팀 출시 예정", "Steam", game["name"], game.get("headerImage") or "")
+                " · ".join(game.get("platforms") or []) or "스팀 출시 예정", "Steam", game["name"], game.get("headerImage") or "", game.get("steamAppId"))
 
     # 2) Steam 피처드: 할인 종료 + 출시 예정작
     try:
@@ -319,7 +327,7 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
                 when = datetime.fromtimestamp(expires, tz=KST).date().isoformat()
                 pct = item.get("discount_percent")
                 add(when, f"{item['name']} 할인 종료", "할인",
-                    f"스팀 {pct}% 할인 종료" if pct else "스팀 할인 종료", "Steam", item["name"], item.get("header_image") or "")
+                    f"스팀 {pct}% 할인 종료" if pct else "스팀 할인 종료", "Steam", item["name"], item.get("header_image") or "", appid)
         for item in (featured.get("coming_soon") or {}).get("items", [])[:10]:
             appid = item.get("id")
             if not appid:
@@ -330,7 +338,7 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
                 d = payload.get(str(appid), {}).get("data") or {}
                 when = parse_release_date((d.get("release_date") or {}).get("date", ""))
                 if when and when >= today.isoformat():
-                    add(when, item["name"], "출시", "스팀 출시 예정", "Steam", item["name"], d.get("header_image") or item.get("header_image") or "")
+                    add(when, item["name"], "출시", "스팀 출시 예정", "Steam", item["name"], d.get("header_image") or item.get("header_image") or "", appid)
             except Exception as exc:
                 print(f"coming_soon {appid} 건너뜀: {exc}", file=sys.stderr)
             time.sleep(0.25)
@@ -376,7 +384,9 @@ def merge_schedule(crawled: list[dict]) -> list[dict]:
             existing = json.loads(SCHEDULE.read_text(encoding="utf-8"))
         except Exception:
             existing = []
-    kept = [e for e in existing if str(e.get("link", "")).startswith("/posts/") and not e.get("source")]
+    floor = (date.today() - timedelta(days=30)).isoformat()
+    kept = [e for e in existing if str(e.get("link", "")).startswith("/posts/")
+            and not e.get("source") and str(e.get("date", "")) >= floor]
     merged: dict[tuple, dict] = {}
     for event in kept + crawled:
         merged.setdefault((event["date"], event["title"], event["type"]), event)
