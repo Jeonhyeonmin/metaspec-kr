@@ -9,6 +9,8 @@
    전부 API 키 없이 열리는 공개 데이터만 쓴다. 수치는 응답에 있는
    것만 쓰고, 집계가 없으면 후보를 만들지 않는다. */
 
+import { fetchWikipediaHero, findHeroImage } from "../_hero-image.js";
+
 export interface OwnDataSourceDef {
   key: string; name: string; domain: string; canonical_url: string;
   publisher: string; reliability_score: number;
@@ -83,11 +85,18 @@ export async function fetchEpicFreeGameEntries(source: any, fetchFn: typeof fetc
       original && original > 0 ? "정가 " + fmt(original) + "원" : null,
     ].filter(Boolean).join(", ");
     const url = "https://store.epicgames.com/ko/p/" + slug;
+    /* 대표 이미지를 후보에 함께 붙인다. 수치만 있는 후보는 초안
+       단계에서 넣을 이미지가 없어 대표 이미지 차단에 걸린다. */
+    const keyImages = Array.isArray(el.keyImages) ? el.keyImages : [];
+    const keyImage = ["DieselStoreFrontWide", "OfferImageWide", "Thumbnail", "DieselStoreFrontTall", "OfferImageTall"]
+      .map((type) => keyImages.find((k: any) => k?.type === type && /^https?:\/\//.test(k?.url || "")))
+      .find(Boolean) || keyImages.find((k: any) => /^https?:\/\//.test(k?.url || ""));
     entries.push({
       source, canonical: url, ownData: true, official: true, category: "게임 소식",
       item: {
         title: "에픽게임즈 스토어, " + el.title + " 무료 배포" + (endLabel ? " " + endLabel + "까지" : ""),
         url,
+        image: keyImage ? { url: keyImage.url, alt: el.title + " 공식 키 아트", source: "에픽게임즈 스토어" } : null,
         summary: "메타스펙이 에픽게임즈 스토어 공식 배포 데이터를 직접 조회한 독자 데이터 후보다. " + el.title + "을 기간 한정 무료로 받을 수 있다" + (facts ? " (" + facts + ")" : "") + ". 라이브러리에 등록하면 배포 종료 뒤에도 보유할 수 있는지, 한국어 지원과 사양을 함께 확인한다.",
         publishedAt: free.startDate || new Date().toISOString(),
       },
@@ -153,9 +162,14 @@ export async function fetchEdgarFinancialEntries(source: any, fetchFn: typeof fe
         "공시일 " + latest.filed,
         "양식 " + latest.form,
       ].filter(Boolean).join(", ");
+      /* 재무 공시에는 이미지가 없다. 회사 본사·대표작 이미지를
+         후보에 붙여 두지 않으면 초안이 대표 이미지 없이 만들어져
+         수정 요청으로도 풀리지 않는 차단에 걸린다. */
+      const hero = await findHeroImage({ title: company.name }, fetchFn).catch(() => null);
       return {
         source, canonical: url, ownData: true, official: true, category: "트렌드",
         item: {
+          image: hero,
           title: company.name + " 분기 매출 " + usdEok(latest.val)
             + (change !== null ? ", 전년 동기 대비 " + (change >= 0 ? "+" : "") + change.toFixed(1) + "%" : ""),
           url,
@@ -207,9 +221,12 @@ export async function fetchWikipediaPageviewEntries(source: any, fetchFn: typeof
       if (change < 40) return null; /* 급증 신호가 있을 때만 단독 후보가 된다 */
       const week = yyyymmdd(end).slice(0, 6);
       const url = "https://en.wikipedia.org/wiki/" + game.article;
+      const hero = await findHeroImage({ title: game.name }, fetchFn).catch(() => null)
+        || await fetchWikipediaHero(game.article, game.name, fetchFn).catch(() => null);
       return {
         source, canonical: url + "?metaspec=pageviews-" + week, ownData: true, official: false, category: "트렌드",
         item: {
+          image: hero,
           title: game.name + " 위키피디아 조회수 " + change.toFixed(0) + "% 급증, 관심 지표로 본 트렌드",
           url,
           summary: "메타스펙이 위키피디아 조회수를 직접 집계한 독자 데이터 후보다. " + game.name + " 문서 조회수는 최근 7일 " + fmt(recent) + "회로, 그 전 7일 " + fmt(prior) + "회보다 " + change.toFixed(1) + "% 늘었다. 조회수 급증이 실제 관심인지, 어떤 사건과 겹치는지 데이터로 검증한다.",
@@ -259,9 +276,14 @@ export async function fetchPolymarketEntries(source: any, fetchFn: typeof fetch 
         "누적 거래량 " + fmt(best.volume) + "달러",
         best.event.endDate ? "종료 " + String(best.event.endDate).slice(0, 10) : null,
       ].filter(Boolean).join(", ");
+      const eventImage = [best.event.image, best.event.icon].find((u: any) => /^https?:\/\//.test(u || ""));
+      const hero = eventImage
+        ? { url: eventImage, alt: best.event.title + " 예측시장 이벤트 이미지", source: "Polymarket" }
+        : await findHeroImage({ title: best.event.title }, fetchFn).catch(() => null);
       return {
         source, canonical: url, ownData: true, official: false, category: "트렌드",
         item: {
+          image: hero,
           title: best.event.title + ", 예측시장이 매긴 확률과 거래량으로 본 트렌드",
           url,
           summary: "메타스펙이 폴리마켓 예측시장 데이터를 직접 조회한 독자 데이터 후보다. " + facts + "." + (marketQuestion ? " 대표 시장은 \"" + marketQuestion + "\"이다." : "") + " 시장 확률이 실제 전망과 얼마나 벌어져 있는지 데이터로 검증한다.",

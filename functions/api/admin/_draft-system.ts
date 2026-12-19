@@ -17,6 +17,7 @@ import { BODY_CHARS, proseChars } from "./_post-rules";
 import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
 import { deterministicRepair } from "./_deterministic-repair";
 import { resolveCandidateCategory } from "./_category-classifier.js";
+import { findHeroImage } from "./_hero-image.js";
 
 async function fetchPage(url: string) {
   try {
@@ -105,9 +106,19 @@ export async function gatherMaterial(db: any, candidate: any) {
   }
   /* 이미지 장수·출처 다양성을 채우려고 스팀 이미지를 섞지 않는다.
      그 보강이 무관한 게임 사진을 후보에 넣었다. 출처 페이지에서
-     주제와 맞는 이미지가 하나도 없을 때만 제목으로 찾은 스팀
-     대표 이미지를 쓴다. */
+     주제와 맞는 이미지가 하나도 없을 때만 대표 이미지 1장을 쓴다.
+     수집 시점에 후보에 붙여 둔 대표 이미지(자체 데이터 후보)를
+     먼저 쓰고, 그것도 없으면 주제와 연결된 이미지를 결정적으로
+     확보한다. 이 보장이 없으면 재무 공시처럼 이미지 없는 후보는
+     대표 이미지 차단에 걸려 수정 요청으로도 풀리지 않는다. */
+  if (!images.length && candidate.image_url) {
+    images.push({ url: candidate.image_url, alt: candidate.image_alt || "", source: candidate.image_source || "" });
+  }
   if (!images.length) images.push(...steam.images.slice(0, 1));
+  if (!images.length) {
+    const hero = await findHeroImage(candidate).catch(() => null);
+    if (hero) images.push(hero);
+  }
   /* 재료 지표도 연도·기간 나열이 아니라 판매량·이용자·가격처럼
      판단에 쓰는 수치만 문맥 라벨과 함께 뽑는다. */
   const summaryText = `${candidate.summary_ko || ""} ${candidate.summary || ""} ${candidate.analysis_angle || ""} ${materials.map((m: any) => m.excerpt).join(" ")}`;

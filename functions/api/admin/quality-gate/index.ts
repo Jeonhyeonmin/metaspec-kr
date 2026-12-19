@@ -6,6 +6,7 @@ import { normalizeSourceUrl, repairDraftBasics } from "../_draft-repair.js";
 import { storedCrossSources } from "../_candidate-i18n";
 import { proseChars } from "../_post-rules";
 import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "../_data-features.js";
+import { findHeroImage } from "../_hero-image.js";
 
 export async function onRequestGet(context: any) {
   try {
@@ -109,8 +110,9 @@ async function deterministicRepair(db: any, articleId: number) {
      컨텍스트에도 없어 게이트를 다시 눌러도 사라지지 않았다.
      후보에 저장된 출처를 먼저 등록하고 그 목록으로 수리한다. */
   let sourcesRegistered = 0;
+  let candidate: any = null;
   if (article.candidate_id) {
-    const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(article.candidate_id).first().catch(() => null);
+    candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(article.candidate_id).first().catch(() => null);
     if (candidate) {
       const known = new Set(inputs.sources.map((x: any) => normalizeSourceUrl(x.source_url || x.canonical_url || "")));
       const wanted = [
@@ -150,6 +152,16 @@ async function deterministicRepair(db: any, articleId: number) {
     }
   }
   const beforeMeta = parseArticleMetadata(article);
+  /* 대표 이미지 없음(image_count)은 AI 재작성으로 풀 수 없다.
+     후보에 저장된 대표 이미지를 쓰거나 주제와 연결된 이미지를
+     결정적으로 확보해 수리 후보로 넘긴다. 이 경로가 없으면
+     수정 요청을 반복해도 같은 차단이 그대로 남는다. */
+  if (!ctx.imageCandidates.length) {
+    const hero = candidate?.image_url
+      ? { url: candidate.image_url, alt: candidate.image_alt || "", source: candidate.image_source || "" }
+      : await findHeroImage({ title: article.title, summary: article.summary, title_ko: candidate?.title_ko, summary_ko: candidate?.summary_ko, topic: candidate?.topic }).catch(() => null);
+    if (hero) ctx.imageCandidates = [hero];
+  }
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
     body_markdown: article.body_markdown, category: article.category, tags: ctx.tags,

@@ -1,6 +1,7 @@
 /* Automation Operations (stage 7): collection, dedupe, retry, cost, metrics. Publishing stays operator-only. */
 import { classifyCandidateCategory, resolveCandidateCategory } from "../_category-classifier.js";
 import { PUBLIC_DATA_FETCHERS, publicDataSourcesForHour } from "./_own-data.js";
+import { steamHeaderImage } from "../_hero-image.js";
 export { fetchEpicFreeGameEntries, fetchEdgarFinancialEntries, fetchWikipediaPageviewEntries, fetchPolymarketEntries, publicDataSourcesForHour, PUBLIC_DATA_SOURCES } from "./_own-data.js";
 export { classifyCandidateCategory, resolveCandidateCategory };
 export function canonicalizeUrl(raw: string): string {
@@ -412,6 +413,7 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
       ...base,
       category: "게임 리뷰",
       item: {
+        image: steamHeaderImage(game.id, game.name + " 공식 키 아트"),
         title: game.name + " 스팀 실측 리뷰, 긍정률 " + positivePercent + "%와 한국 가격으로 본 구매 판단",
         url,
         summary: "메타스펙이 스팀 한국 스토어와 유저 평가를 직접 집계한 리뷰 후보다. " + facts + ". 호평과 비판 경향, 시스템 요구 사양, 시간당 비용을 근거로 지금 살 만한지 판단한다.",
@@ -424,6 +426,7 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
         ...base,
         category: "트렌드",
         item: {
+          image: steamHeaderImage(game.id, game.name + " 공식 키 아트"),
           title: game.name + ", 할인 " + discount + "%와 동접 수치로 본 스팀 트렌드",
           url: url + "?metaspec=trend",
           summary: "메타스펙이 스팀 실측 데이터를 직접 집계한 트렌드 후보다. " + facts + ". 가격과 동접, 긍정률이 함께 움직이는지 데이터로 검증한다.",
@@ -437,7 +440,21 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
   return entries;
 }
 
+/* 후보 대표 이미지 컬럼. 자체 데이터 후보는 수치만 있어 수집
+   시점에 붙인 대표 이미지를 저장해 두지 않으면 초안 단계에서
+   넣을 이미지가 없어 대표 이미지 차단이 수정 요청으로도 안 풀린다. */
+async function ensureCandidateImageColumns(db: any) {
+  try {
+    const info = await db.prepare("PRAGMA table_info(article_candidates)").all();
+    const have = new Set((info.results || []).map((r: any) => r.name));
+    for (const name of ["image_url", "image_alt", "image_source"]) {
+      if (!have.has(name)) await db.prepare("ALTER TABLE article_candidates ADD COLUMN " + name + " TEXT").run();
+    }
+  } catch { /* 컬럼 추가 실패 시 이미지 없는 기존 삽입으로 폴백한다 */ }
+}
+
 export async function collectCandidates(db: any, actor: string, force = false, options: { feedTimeoutMs?: number; concurrency?: number } = {}) {
+  await ensureCandidateImageColumns(db);
   await reapStaleCollectRuns(db);
   const started = Date.now();
   const hourBucket = new Date().toISOString().slice(0, 13);
@@ -615,8 +632,9 @@ export async function collectCandidates(db: any, actor: string, force = false, o
         presetAngle: best.analysisAngle || null,
       });
       let inserted: any;
+      const heroImage = best.item.image && /^https?:\/\//.test(best.item.image.url || "") ? best.item.image : null;
       try {
-        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, cross_source_count, cross_sources_json, analysis_angle, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, crossItems.length + 1, crossItems.length ? JSON.stringify(crossItems) : null, analysisAngle, best.category).run();
+        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, cross_source_count, cross_sources_json, analysis_angle, image_url, image_alt, image_source, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, crossItems.length + 1, crossItems.length ? JSON.stringify(crossItems) : null, analysisAngle, heroImage?.url || null, heroImage?.alt || null, heroImage?.source || null, best.category).run();
       } catch {
         /* 교차 출처 컬럼이 아직 없는 DB에서는 기존 형태로 넣는다. */
         inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, best.category).run();

@@ -127,6 +127,8 @@ assert.equal(result.selected.originType, "own_data", "자체 집계 후보만 �
 assert.equal(result.selected.independentAnalysis, true, "자체 집계 후보만 독자 표시");
 assert.equal(result.selected.crossSources, 0, "독자 후보에 다른 매체 인용을 붙이지 않는다");
 assert.ok(inserted.sql.includes("category"), "후보에 카테고리 저장");
+assert.ok(inserted.sql.includes("image_url"), "후보에 대표 이미지 저장");
+assert.ok(inserted.args.some((a) => String(a).includes("/1245620/header.jpg")), "스팀 대표 이미지가 후보에 저장된다: " + JSON.stringify(inserted.args));
 assert.equal(inserted.args[inserted.args.length - 1], "게임 리뷰", "저장된 카테고리도 리뷰");
 
 
@@ -138,6 +140,7 @@ const publicFetch = async (url) => {
   const json = (data) => ({ ok: true, status: 200, json: async () => data });
   if (u.includes("freeGamesPromotions")) return json({ data: { Catalog: { searchStore: { elements: [{
     title: "PlateUp!", productSlug: "plateup-a99631",
+    keyImages: [{ type: "Thumbnail", url: "https://cdn.example.com/plateup-thumb.jpg" }, { type: "DieselStoreFrontWide", url: "https://cdn.example.com/plateup-wide.jpg" }],
     price: { totalPrice: { originalPrice: 26000 } },
     promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: "2026-12-18T16:00:00.000Z", endDate: "2026-12-19T16:00:00.000Z", discountSetting: { discountPercentage: 0 } }] }] },
   }] } } } });
@@ -153,8 +156,10 @@ const publicFetch = async (url) => {
     const views = [...Array(7).fill(10000), ...Array(7).fill(20000)];
     return json({ items: views.map((v) => ({ views: v })) });
   }
+  if (u.includes("en.wikipedia.org/api/rest_v1/page/summary/")) return json({ title: "Electronic Arts", thumbnail: { source: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Electronic_Arts_Redwood_City_May_2011.jpg/330px-Electronic_Arts_Redwood_City_May_2011.jpg" } });
   if (u.includes("polymarket")) return json({ events: [{
     title: "GTA VI released before 2027?", slug: "gta-vi-2027", active: true, closed: false,
+    image: "https://polymarket-upload.s3.us-east-2.amazonaws.com/gta-vi.jpg",
     volume: 500000, endDate: "2027-01-01T00:00:00Z",
     markets: [{ question: "GTA VI released before 2027?", outcomePrices: "[\"0.72\", \"0.28\"]" }],
   }] });
@@ -164,18 +169,21 @@ const epicEntries = await ops.fetchEpicFreeGameEntries({ id: 11, name: "에픽�
 assert.equal(epicEntries.length, 1, "에픽 무료 배포 후보 1건");
 assert.ok(epicEntries[0].item.title.includes("PlateUp!") && epicEntries[0].item.title.includes("무료 배포"), "에픽 제목: " + epicEntries[0].item.title);
 assert.ok(epicEntries[0].ownData && epicEntries[0].official, "에픽 자체 데이터·공식 표시");
+assert.equal(epicEntries[0].item.image?.url, "https://cdn.example.com/plateup-wide.jpg", "에픽 키 아트를 대표 이미지로 붙인다");
 const edgarEntries = await ops.fetchEdgarFinancialEntries({ id: 12, name: "SEC EDGAR 재무 공시 데이터" }, publicFetch);
 assert.ok(edgarEntries.length >= 1, "EDGAR 재무 후보 생성");
 assert.ok(edgarEntries[0].item.title.includes("매출 19.9억 달러"), "분기 매출 환산: " + edgarEntries[0].item.title);
 assert.ok(edgarEntries[0].item.title.includes("+18.9%"), "전년 동기 대비: " + edgarEntries[0].item.title);
 assert.ok(edgarEntries[0].item.summary.includes("순이익 3.0억 달러"), "순이익 포함");
 assert.equal(edgarEntries[0].category, "트렌드", "재무 수치는 트렌드");
+assert.ok(edgarEntries[0].item.image?.url.includes("Electronic_Arts_Redwood_City"), "재무 후보에도 대표 이미지가 붙는다: " + JSON.stringify(edgarEntries[0].item.image));
 const wikiEntries = await ops.fetchWikipediaPageviewEntries({ id: 13, name: "위키피디아 조회수 데이터" }, publicFetch);
 assert.ok(wikiEntries.length >= 1, "조회수 급증 후보 생성");
 assert.ok(wikiEntries[0].item.title.includes("100% 급증"), "조회수 증가율: " + wikiEntries[0].item.title);
 const polyEntries = await ops.fetchPolymarketEntries({ id: 14, name: "폴리마켓 예측시장 데이터" }, publicFetch);
 assert.equal(polyEntries.length, 1, "예측시장 후보는 중복 제거 후 1건");
 assert.ok(polyEntries[0].item.summary.includes("확률 72%"), "예측시장 확률: " + polyEntries[0].item.summary);
+assert.ok(polyEntries[0].item.image?.url.includes("gta-vi.jpg"), "예측시장 이벤트 이미지를 대표 이미지로 붙인다");
 const rotationA = ops.publicDataSourcesForHour(new Date("2026-12-19T00:00:00Z")).map((d) => d.key);
 const rotationB = ops.publicDataSourcesForHour(new Date("2026-12-19T01:00:00Z")).map((d) => d.key);
 assert.equal(rotationA.length, 2, "수집마다 공개 데이터 두 곳");

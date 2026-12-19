@@ -18,6 +18,11 @@ const COLUMNS: Record<string, string> = {
   draft_heartbeat_at: "TEXT",
   draft_attempt_id: "TEXT",
   draft_state_json: "TEXT",
+  /* 자체 데이터 후보의 대표 이미지. 수집 시점에 붙여 두지 않으면
+     초안 단계에서 넣을 이미지가 없어 대표 이미지 차단이 남는다. */
+  image_url: "TEXT",
+  image_alt: "TEXT",
+  image_source: "TEXT",
 };
 
 export async function ensureCandidateColumns(db: any) {
