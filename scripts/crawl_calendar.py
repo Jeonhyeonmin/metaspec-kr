@@ -247,6 +247,37 @@ def enrich_games(games: list[dict]) -> int:
     return done
 
 
+def translate_descriptions(games: list[dict], limit: int = 60) -> int:
+    """한국어 소개가 없는 게임만 영어 소개를 한국어로 번역한다(Gemini, 키 있을 때만)."""
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    targets = [g for g in games if g.get("descriptionEn") and not g.get("description")][:limit]
+    if not key or not targets:
+        return 0
+    done = 0
+    for i in range(0, len(targets), 20):
+        chunk = targets[i:i + 20]
+        prompt = ("다음 게임 소개문들을 자연스러운 한국어로 번역해 JSON 배열로만 답하라. "
+                  "순서와 개수를 그대로 유지하고, 게임명은 원문 표기를 유지하라.\n"
+                  + json.dumps([g["descriptionEn"] for g in chunk], ensure_ascii=False))
+        body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
+                           "generationConfig": {"responseMimeType": "application/json"}}).encode()
+        req = urllib.request.Request(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            data=body, headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as res:
+                out = json.load(res)
+            texts = json.loads(out["candidates"][0]["content"]["parts"][0]["text"])
+        except Exception as exc:
+            print(f"소개 번역 건너뜀: {exc}", file=sys.stderr)
+            break
+        for game, text in zip(chunk, texts):
+            if isinstance(text, str) and re.search(r"[가-힣]", text):
+                game["description"] = text.strip()[:300]
+                done += 1
+    return done
+
+
 def parse_release_date(text: str) -> str | None:
     """'2027년 4월 8일' / '8 Apr, 2027' 같은 확정 날짜만 ISO로 바꾼다."""
     text = (text or "").strip()
@@ -457,6 +488,9 @@ def main() -> int:
         print("게임 DB가 비어 있어 중단", file=sys.stderr)
         return 1
     enriched = enrich_games(games)
+    translated = translate_descriptions(games)
+    if translated:
+        print(f'한국어 소개 번역 {translated}개')
     # 모바일 게임: 한국 App Store 게임 순위를 매일 다시 받아 병합한다.
     # 수집이 실패하면 기존 모바일 항목을 그대로 보존한다.
     try:

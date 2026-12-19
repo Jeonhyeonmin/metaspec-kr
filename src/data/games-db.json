@@ -266,7 +266,6 @@
    ],
    "releaseDate": "2017-07-07",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/304930/161ec2d6ace8a03afdb7a423510ff8f7d8b301ba/header.jpg?t=1783436894",
-   "description": "Unturned is an open-world zombie survival sandbox game. As one of the few not yet turned, you must fight to remain among the living.",
    "enrichedAt": "2026-12-19",
    "nameKo": "언턴드",
    "slug": "unturned",
@@ -282,7 +281,8 @@
    "aliases": [
     "언턴드",
     "운툴넫"
-   ]
+   ],
+   "descriptionEn": "Unturned is an open-world zombie survival sandbox game. As one of the few not yet turned, you must fight to remain among the living."
   },
   {
    "genres": [
@@ -411,7 +411,6 @@
    ],
    "releaseDate": "2011-05-16",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/header.jpg?t=1792530636",
-   "description": "Dig, fight, explore, build! Nothing is impossible in this action-packed adventure game. Four Pack also available!",
    "enrichedAt": "2026-12-19",
    "nameKo": "테라리아",
    "slug": "terraria",
@@ -426,7 +425,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "테라리아"
-   ]
+   ],
+   "descriptionEn": "Dig, fight, explore, build! Nothing is impossible in this action-packed adventure game. Four Pack also available!"
   },
   {
    "genres": [
@@ -440,7 +440,6 @@
    ],
    "releaseDate": "2006-11-29",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4000/header.jpg?t=1796661749",
-   "description": "Garry's Mod is a physics sandbox. There aren't any predefined aims or goals. We give you the tools and leave you to play.",
    "enrichedAt": "2026-12-19",
    "nameKo": "게리즈 모드",
    "slug": "garry-s-mod",
@@ -457,7 +456,8 @@
     "게리즈 모드",
     "게리모드",
     "갈르으 스 몯"
-   ]
+   ],
+   "descriptionEn": "Garry's Mod is a physics sandbox. There aren't any predefined aims or goals. We give you the tools and leave you to play."
   },
   {
    "genres": [
@@ -504,7 +504,6 @@
    ],
    "releaseDate": "2016-02-26",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/header.jpg?t=1786554168",
-   "description": "You've inherited your grandfather's old farm plot in Stardew Valley. Armed with hand-me-down tools and a few coins, you set out to begin your new life. Can you learn to live off the land and turn these overgrown fields into a thriving home?",
    "enrichedAt": "2026-12-19",
    "nameKo": "스타듀 밸리",
    "slug": "stardew-valley",
@@ -520,7 +519,8 @@
    "aliases": [
     "스타듀 밸리",
     "스타듀"
-   ]
+   ],
+   "descriptionEn": "You've inherited your grandfather's old farm plot in Stardew Valley. Armed with hand-me-down tools and a few coins, you set out to begin your new life. Can you learn to live off the land and turn these overgrown fields into a thriving home?"
   },
   {
    "genres": [
@@ -615,7 +615,6 @@
    ],
    "releaseDate": "2009-11-16",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550/header.jpg?t=1772742214",
-   "description": "Set in the zombie apocalypse, Left 4 Dead 2 is a co-operative action horror FPS takes you and your friends through the cities, swamps and cemeteries of the Deep South, from Savannah to New Orleans across five expansive campaigns.",
    "enrichedAt": "2026-12-19",
    "nameKo": "레프트 4 데드 2",
    "slug": "left-4-dead-2",
@@ -632,7 +631,8 @@
     "레프트 4 데드 2",
     "레포데2",
     "레포데"
-   ]
+   ],
+   "descriptionEn": "Set in the zombie apocalypse, Left 4 Dead 2 is a co-operative action horror FPS takes you and your friends through the cities, swamps and cemeteries of the Deep South, from Savannah to New Orleans across five expansive campaigns."
   },
   {
    "genres": [
@@ -677,7 +677,6 @@
    ],
    "releaseDate": "2018-04-30",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242760/header.jpg?t=1699381053",
-   "description": "As the lone survivor of a passenger jet crash, you find yourself in a mysterious forest battling to stay alive against a society of cannibalistic mutants. Build, explore, survive in this terrifying first person survival horror simulator.",
    "enrichedAt": "2026-12-19",
    "nameKo": "더 포레스트",
    "slug": "the-forest",
@@ -693,7 +692,8 @@
    "aliases": [
     "더 포레스트",
     "포레스트"
-   ]
+   ],
+   "descriptionEn": "As the lone survivor of a passenger jet crash, you find yourself in a mysterious forest battling to stay alive against a society of cannibalistic mutants. Build, explore, survive in this terrifying first person survival horror simulator."
   },
   {
    "genres": [
@@ -737,7 +737,6 @@
    ],
    "releaseDate": "2017-10-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/7245c29fd18d60653b045b58de68aa8c4e097b1c/header_alt_assets_14.jpg?t=1796849878",
-   "description": "An epic platform fighter for up to 8 players online or local. Try casual free-for-alls, ranked matches, or invite friends to a private room. And it's free! Play cross-platform with millions of players on PlayStation, Xbox, Nintendo Switch, iOS, Android &amp; Steam! Frequent updates. Over sixty Legen",
    "enrichedAt": "2026-12-19",
    "nameKo": "브롤할라",
    "slug": "brawlhalla",
@@ -753,7 +752,8 @@
    "aliases": [
     "브롤할라",
     "브라으르할라"
-   ]
+   ],
+   "descriptionEn": "An epic platform fighter for up to 8 players online or local. Try casual free-for-alls, ranked matches, or invite friends to a private room. And it's free! Play cross-platform with millions of players on PlayStation, Xbox, Nintendo Switch, iOS, Android &amp; Steam! Frequent updates. Over sixty Legen"
   },
   {
    "genres": [
@@ -770,7 +770,6 @@
    ],
    "releaseDate": "2017-02-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/438100/header.jpg?t=1796663735",
-   "description": "Join our growing community as you explore, play, and help craft the future of social VR. Create worlds and custom avatars. Welcome to VRChat.",
    "enrichedAt": "2026-12-19",
    "nameKo": "브이알챗",
    "slug": "vrchat",
@@ -787,7 +786,8 @@
     "브이알챗",
     "VR챗",
     "브르 크핫"
-   ]
+   ],
+   "descriptionEn": "Join our growing community as you explore, play, and help craft the future of social VR. Create worlds and custom avatars. Welcome to VRChat."
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/header.jpg",
@@ -1092,7 +1092,6 @@
    ],
    "releaseDate": "2020-09-18",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/b43d958e243f086ae7c1903d17e30cc9edd0baaa/header_alt_assets_15.jpg?t=1796737201",
-   "description": "Phasmophobia is a 4 player online co-op psychological horror. Paranormal activity is on the rise and it’s up to you and your team to use all the ghost-hunting equipment at your disposal in order to gather as much evidence as you can.",
    "enrichedAt": "2026-12-19",
    "nameKo": "파스모포비아",
    "slug": "phasmophobia",
@@ -1108,7 +1107,8 @@
    "aliases": [
     "파스모포비아",
     "파스모"
-   ]
+   ],
+   "descriptionEn": "Phasmophobia is a 4 player online co-op psychological horror. Paranormal activity is on the rise and it’s up to you and your team to use all the ghost-hunting equipment at your disposal in order to gather as much evidence as you can."
   },
   {
    "genres": [
@@ -1150,7 +1150,6 @@
    ],
    "releaseDate": "2014-12-22",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322170/header.jpg?t=1775300400",
-   "description": "Jump and fly your way through danger in this rhythm-based action platformer!",
    "enrichedAt": "2026-12-19",
    "slug": "geometry-dash",
    "name": "Geometry Dash",
@@ -1164,7 +1163,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "지오메트리 대시"
-   ]
+   ],
+   "descriptionEn": "Jump and fly your way through danger in this rhythm-based action platformer!"
   },
   {
    "genres": [
@@ -1180,7 +1180,6 @@
    ],
    "releaseDate": "2017-08-27",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/346110/header.jpg?t=1793226330",
-   "description": "Stranded on the shores of a mysterious island, you must learn to survive. Use your cunning to kill or tame the primeval creatures roaming the land, and encounter other players to survive, dominate... and escape!",
    "enrichedAt": "2026-12-19",
    "nameKo": "아크 서바이벌 이볼브드",
    "slug": "ark-survival-evolved",
@@ -1196,7 +1195,8 @@
    "aliases": [
     "아크 서바이벌 이볼브드",
     "아크"
-   ]
+   ],
+   "descriptionEn": "Stranded on the shores of a mysterious island, you must learn to survive. Use your cunning to kill or tame the primeval creatures roaming the land, and encounter other players to survive, dominate... and escape!"
   },
   {
    "genres": [
@@ -1237,7 +1237,6 @@
    ],
    "releaseDate": "2014-11-04",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/250900/header.jpg?t=1731977365",
-   "description": "The Binding of Isaac: Rebirth is a randomly generated action RPG shooter with heavy Rogue-like elements. Following Isaac on his journey players will find bizarre treasures that change Isaac’s form giving him super human abilities and enabling him to fight off droves of mysterious creatures, discover",
    "enrichedAt": "2026-12-19",
    "nameKo": "아이작의 번제",
    "slug": "the-binding-of-isaac-rebirth",
@@ -1254,7 +1253,8 @@
     "아이작의 번제",
     "아이작",
     "바인딩 오브 아이작 리버스"
-   ]
+   ],
+   "descriptionEn": "The Binding of Isaac: Rebirth is a randomly generated action RPG shooter with heavy Rogue-like elements. Following Isaac on his journey players will find bizarre treasures that change Isaac’s form giving him super human abilities and enabling him to fight off droves of mysterious creatures, discover"
   },
   {
    "genres": [
@@ -1268,7 +1268,6 @@
    ],
    "releaseDate": "2023-10-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966720/header.jpg?t=1775380053",
-   "description": "A co-op horror about scavenging at abandoned moons to sell scrap to the Company.",
    "enrichedAt": "2026-12-19",
    "nameKo": "리썰 컴퍼니",
    "slug": "lethal-company",
@@ -1283,7 +1282,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "리썰 컴퍼니"
-   ]
+   ],
+   "descriptionEn": "A co-op horror about scavenging at abandoned moons to sell scrap to the Company."
   },
   {
    "genres": [
@@ -1421,7 +1421,6 @@
    ],
    "releaseDate": "2013-11-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/108600/header.jpg?t=1794338497",
-   "description": "Project Zomboid is the ultimate in zombie survival. Alone or in MP: you loot, build, craft, fight, farm and fish in a struggle to survive. A hardcore RPG skillset, a vast map, massively customisable sandbox and a cute tutorial raccoon await the unwary. So how will you die? All it takes is a bite..",
    "enrichedAt": "2026-12-19",
    "nameKo": "프로젝트 좀보이드",
    "slug": "project-zomboid",
@@ -1438,7 +1437,8 @@
     "프로젝트 좀보이드",
     "좀보이드",
     "프로젝트 좀보읻"
-   ]
+   ],
+   "descriptionEn": "Project Zomboid is the ultimate in zombie survival. Alone or in MP: you loot, build, craft, fight, farm and fish in a struggle to survive. A hardcore RPG skillset, a vast map, massively customisable sandbox and a cute tutorial raccoon await the unwary. So how will you die? All it takes is a bite.."
   },
   {
    "genres": [
@@ -1480,7 +1480,6 @@
    ],
    "releaseDate": "2025-02-26",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3241660/62177765c05399116f0453fe1177b00ceed698c4/header_alt_assets_3.jpg?t=1796910897",
-   "description": "An online co-op horror game with up to 6 players. Locate valuable, fully physics-based objects and handle them with care as you retrieve and extract to satisfy your creator's desires.",
    "enrichedAt": "2026-12-19",
    "nameKo": "레포",
    "slug": "r-e-p-o",
@@ -1496,7 +1495,8 @@
    "aliases": [
     "레포",
     "르 에 프 오"
-   ]
+   ],
+   "descriptionEn": "An online co-op horror game with up to 6 players. Locate valuable, fully physics-based objects and handle them with care as you retrieve and extract to satisfy your creator's desires."
   },
   {
    "genres": [
@@ -1511,7 +1511,6 @@
    ],
    "releaseDate": "2018-05-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/444090/header.jpg?t=1713560419",
-   "description": "Paladins is the ultimate fantasy team-based shooter experience, with over 50 customizable Champions fighting in 5v5 action across a diverse Realm of modes and maps!",
    "enrichedAt": "2026-12-19",
    "nameKo": "팔라딘스",
    "slug": "paladins",
@@ -1527,7 +1526,8 @@
    "aliases": [
     "팔라딘스",
     "파라딘스"
-   ]
+   ],
+   "descriptionEn": "Paladins is the ultimate fantasy team-based shooter experience, with over 50 customizable Champions fighting in 5v5 action across a diverse Realm of modes and maps!"
   },
   {
    "genres": [
@@ -1540,7 +1540,6 @@
    ],
    "releaseDate": "2022-06-20",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648800/header.jpg?t=1727184011",
-   "description": "Raft™ throws you and your friends into an epic oceanic adventure! Alone or together, players battle to survive a perilous voyage across a vast sea! Gather debris, scavenge reefs and build your own floating home, but be wary of the man-eating sharks!",
    "enrichedAt": "2026-12-19",
    "nameKo": "래프트",
    "slug": "raft",
@@ -1555,7 +1554,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "래프트"
-   ]
+   ],
+   "descriptionEn": "Raft™ throws you and your friends into an epic oceanic adventure! Alone or together, players battle to survive a perilous voyage across a vast sea! Gather debris, scavenge reefs and build your own floating home, but be wary of the man-eating sharks!"
   },
   {
    "genres": [
@@ -1656,7 +1656,6 @@
    ],
    "releaseDate": "2025-03-24",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3164500/header.jpg?t=1785744977",
-   "description": "From small-time dope pusher to kingpin - manufacture and distribute a range of drugs throughout the grungy city of Hyland Point. Expand your empire with properties, businesses, employees and more.",
    "enrichedAt": "2026-12-19",
    "nameKo": "스케줄 1",
    "slug": "schedule-i",
@@ -1673,7 +1672,8 @@
     "스케줄 1",
     "스케줄원",
     "스케줄 이"
-   ]
+   ],
+   "descriptionEn": "From small-time dope pusher to kingpin - manufacture and distribute a range of drugs throughout the grungy city of Hyland Point. Expand your empire with properties, businesses, employees and more."
   },
   {
    "genres": [
@@ -1809,7 +1809,6 @@
    ],
    "releaseDate": "2024-09-10",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/526870/header.jpg?t=1791192059",
-   "description": "Satisfactory is a first-person open-world factory building game with a dash of exploration and combat. Play alone or with friends, explore an alien planet, create multi-story factories, and enter conveyor belt heaven!",
    "enrichedAt": "2026-12-19",
    "nameKo": "새티스팩토리",
    "slug": "satisfactory",
@@ -1824,7 +1823,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "새티스팩토리"
-   ]
+   ],
+   "descriptionEn": "Satisfactory is a first-person open-world factory building game with a dash of exploration and combat. Play alone or with friends, explore an alien planet, create multi-story factories, and enter conveyor belt heaven!"
   },
   {
    "genres": [
@@ -1986,7 +1986,6 @@
    ],
    "releaseDate": "2018-02-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/433850/header.jpg?t=1579626820",
-   "description": "Z1 Battle Royale is a Free to Play, fast-paced, action arcade, competitive Battle Royale. Staying true to its &quot;King of the Kill&quot; roots, the game has been revamped and restored to the classic feel, look, and gameplay everyone fell in love with. Play solo, duos, or fives and be the last ones",
    "enrichedAt": "2026-12-19",
    "slug": "z1-battle-royale",
    "name": "Z1 Battle Royale",
@@ -2000,7 +1999,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "즈 1 배틀 로알"
-   ]
+   ],
+   "descriptionEn": "Z1 Battle Royale is a Free to Play, fast-paced, action arcade, competitive Battle Royale. Staying true to its &quot;King of the Kill&quot; roots, the game has been revamped and restored to the classic feel, look, and gameplay everyone fell in love with. Play solo, duos, or fives and be the last ones"
   },
   {
    "genres": [
@@ -2045,7 +2045,6 @@
    ],
    "releaseDate": "2026-11-04",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/db8e0cf43c9475b96fb9446b4908de79fcb9f619/header.jpg?t=1795595062",
-   "description": "ROB RUN is a brutal crime sandbox featuring thousands of players. Rise above everyone through the grit, the grime, and the struggle. Break free and take yourself from squalor by any means.",
    "enrichedAt": "2026-12-19",
    "slug": "rob-run",
    "name": "ROB RUN",
@@ -2059,7 +2058,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "롭 룬"
-   ]
+   ],
+   "descriptionEn": "ROB RUN is a brutal crime sandbox featuring thousands of players. Rise above everyone through the grit, the grime, and the struggle. Break free and take yourself from squalor by any means."
   },
   {
    "genres": [
@@ -2190,7 +2190,6 @@
    ],
    "releaseDate": "2004-11-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/240/header.jpg?t=1745368575",
-   "description": "Counter-Strike: Source blends Counter-Strike's award-winning teamplay action with the advanced technology of Source™ technology.",
    "enrichedAt": "2026-12-19",
    "nameKo": "식물 vs 좀비",
    "slug": "counter-strike-source",
@@ -2207,7 +2206,8 @@
     "식물 vs 좀비",
     "플랜츠 vs 좀비",
     "카운터 스트라이크 소스"
-   ]
+   ],
+   "descriptionEn": "Counter-Strike: Source blends Counter-Strike's award-winning teamplay action with the advanced technology of Source™ technology."
   },
   {
    "genres": [
@@ -2295,7 +2295,6 @@
    ],
    "releaseDate": "2015-09-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386360/header.jpg?t=1764627618",
-   "description": "Join 40+ million players in SMITE, the Battleground of the Gods! Wield Thor’s hammer, turn your foes to stone as Medusa, or flex your divine power as one of 100+ other mythological icons. Become a God and play FREE today!",
    "enrichedAt": "2026-12-19",
    "nameKo": "스마이트",
    "slug": "smite",
@@ -2310,7 +2309,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스마이트"
-   ]
+   ],
+   "descriptionEn": "Join 40+ million players in SMITE, the Battleground of the Gods! Wield Thor’s hammer, turn your foes to stone as Medusa, or flex your divine power as one of 100+ other mythological icons. Become a God and play FREE today!"
   },
   {
    "genres": [
@@ -2413,7 +2413,6 @@
    ],
    "releaseDate": "2016-02-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219990/header.jpg?t=1791567021",
-   "description": "Enter an apocalyptic fantasy world where humanity is on the brink of extinction, iron is valued above gold and trust is hard earned. This ARPG features complex character development, hundreds of unique items, crafting and quests with choice &amp; consequence.",
    "enrichedAt": "2026-12-19",
    "nameKo": "그림 던",
    "slug": "grim-dawn",
@@ -2428,7 +2427,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "그림 던"
-   ]
+   ],
+   "descriptionEn": "Enter an apocalyptic fantasy world where humanity is on the brink of extinction, iron is valued above gold and trust is hard earned. This ARPG features complex character development, hundreds of unique items, crafting and quests with choice &amp; consequence."
   },
   {
    "genres": [
@@ -2444,7 +2444,6 @@
    ],
    "releaseDate": "2015-07-09",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/304050/8aef81520b394d978a55c7d43c0445237a4cd1a3/header.jpg?t=1788509356",
-   "description": "Grab your friends, hone your blades, and set off for an epic procedurally generated adventure in Trove! Battle the Shadow in realms filled with dungeons and items created by your fellow players. Whether hunting treasure or building realms of your own, it’s never been this good to be square!",
    "enrichedAt": "2026-12-19",
    "nameKo": "트로브",
    "slug": "trove",
@@ -2459,7 +2458,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "트로브"
-   ]
+   ],
+   "descriptionEn": "Grab your friends, hone your blades, and set off for an epic procedurally generated adventure in Trove! Battle the Shadow in realms filled with dungeons and items created by your fellow players. Whether hunting treasure or building realms of your own, it’s never been this good to be square!"
   },
   {
    "genres": [
@@ -2471,7 +2471,6 @@
    ],
    "releaseDate": "2019-06-26",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550650/header.jpg?t=1756315059",
-   "description": "Black Squad is a free-to-play military first-person-shooter. Players can master their skills and show off their strategies with a wide range of game maps, modes, and weapons to choose from. Join thousands of FPS players worldwide in one of the most played games on Steam!",
    "enrichedAt": "2026-12-19",
    "nameKo": "블랙 스쿼드",
    "slug": "black-squad",
@@ -2487,7 +2486,8 @@
    "aliases": [
     "블랙 스쿼드",
     "블스"
-   ]
+   ],
+   "descriptionEn": "Black Squad is a free-to-play military first-person-shooter. Players can master their skills and show off their strategies with a wide range of game maps, modes, and weapons to choose from. Join thousands of FPS players worldwide in one of the most played games on Steam!"
   },
   {
    "genres": [
@@ -2500,7 +2500,6 @@
    ],
    "releaseDate": "2018-09-26",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/532210/header.jpg?t=1771868183",
-   "description": "After a tragic incident, brothers Sean and Daniel Diaz run away from home. Fearing the police, and dealing with Daniel's new telekinetic power, the boys head to Mexico. Each stop on their journey brings new friends and new challenges.",
    "enrichedAt": "2026-12-19",
    "nameKo": "라이프 이즈 스트레인지 2",
    "slug": "life-is-strange-2",
@@ -2516,7 +2515,8 @@
    "aliases": [
     "라이프 이즈 스트레인지 2",
     "라이프 잇 스트레인지 2"
-   ]
+   ],
+   "descriptionEn": "After a tragic incident, brothers Sean and Daniel Diaz run away from home. Fearing the police, and dealing with Daniel's new telekinetic power, the boys head to Mexico. Each stop on their journey brings new friends and new challenges."
   },
   {
    "genres": [
@@ -2669,7 +2669,6 @@
    ],
    "releaseDate": "2015-09-15",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/header.jpg?t=1757349115",
-   "description": "UNDERTALE! The RPG game where you don't have to destroy anyone.",
    "enrichedAt": "2026-12-19",
    "nameKo": "언더테일",
    "slug": "undertale",
@@ -2684,7 +2683,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "언더테일"
-   ]
+   ],
+   "descriptionEn": "UNDERTALE! The RPG game where you don't have to destroy anyone."
   },
   {
    "genres": [
@@ -2699,7 +2699,6 @@
    ],
    "releaseDate": "2019-07-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1118200/header.jpg?t=1797211693",
-   "description": "Shoot, stab, burn, poison, tear, vaporise, or crush ragdolls in a large open space.",
    "enrichedAt": "2026-12-19",
    "slug": "people-playground",
    "name": "People Playground",
@@ -2713,7 +2712,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "피플 플레이그라운드"
-   ]
+   ],
+   "descriptionEn": "Shoot, stab, burn, poison, tear, vaporise, or crush ragdolls in a large open space."
   },
   {
    "genres": [
@@ -2847,7 +2847,6 @@
    ],
    "releaseDate": "2024-07-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/251570/header.jpg?t=1797530681",
-   "description": "『7 Days to Dir』は、FPS、サバイバルホラー、タワーディフェンス、ロールプレイングゲームをユニークに組み合わせたオープンワールド型のゲームです。元祖ゾンビサバイバルなサンドボックスRPGゲームをプレイしましょう。ネーブズジェーンがあなたを待っています！",
    "enrichedAt": "2026-12-19",
    "nameKo": "7 데이즈 투 다이",
    "slug": "7-days-to-die",
@@ -2863,7 +2862,8 @@
    "aliases": [
     "7 데이즈 투 다이",
     "7 데이즈 토 다이"
-   ]
+   ],
+   "descriptionEn": "『7 Days to Dir』は、FPS、サバイバルホラー、タワーディフェンス、ロールプレイングゲームをユニークに組み合わせたオープンワールド型のゲームです。元祖ゾンビサバイバルなサンドボックスRPGゲームをプレイしましょう。ネーブズジェーンがあなたを待っています！"
   },
   {
    "genres": [
@@ -2906,7 +2906,6 @@
    ],
    "releaseDate": "2016-06-06",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394360/67bbd0057627fc2244793bcdd09260c2539499cf/header.jpg?t=1797594898",
-   "description": "Victory is at your fingertips! Your ability to lead your nation is your supreme weapon, the strategy game Hearts of Iron IV lets you take command of any nation in World War II; the most engaging conflict in world history.",
    "enrichedAt": "2026-12-19",
    "nameKo": "하츠 오브 아이언 4",
    "slug": "hearts-of-iron-iv",
@@ -2924,7 +2923,8 @@
     "호이4",
     "하츠 오브 아이언 입",
     "Hearts of Iron 4"
-   ]
+   ],
+   "descriptionEn": "Victory is at your fingertips! Your ability to lead your nation is your supreme weapon, the strategy game Hearts of Iron IV lets you take command of any nation in World War II; the most engaging conflict in world history."
   },
   {
    "genres": [
@@ -3139,7 +3139,6 @@
    ],
    "releaseDate": "2017-10-06",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/698780/header.jpg?t=1681943582",
-   "description": "The Literature Club is full of cute girls! Will you write the way into their heart? This game is not suitable for children or those who are easily disturbed.",
    "enrichedAt": "2026-12-19",
    "nameKo": "두근두근 문예부",
    "slug": "doki-doki-literature-club",
@@ -3156,7 +3155,8 @@
     "두근두근 문예부",
     "도키도키",
     "도키 도키 문예 클럽"
-   ]
+   ],
+   "descriptionEn": "The Literature Club is full of cute girls! Will you write the way into their heart? This game is not suitable for children or those who are easily disturbed."
   },
   {
    "genres": [
@@ -3256,7 +3256,6 @@
    ],
    "releaseDate": "2015-03-10",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/255710/header.jpg?t=1797529722",
-   "description": "Cities: Skylines is a modern take on the classic city simulation. The game introduces new game play elements to realize the thrill and hardships of creating and maintaining a real city whilst expanding on some well-established tropes of the city building experience.",
    "enrichedAt": "2026-12-19",
    "nameKo": "시티즈 스카이라인",
    "slug": "cities-skylines",
@@ -3272,7 +3271,8 @@
    "aliases": [
     "시티즈 스카이라인",
     "시티즈"
-   ]
+   ],
+   "descriptionEn": "Cities: Skylines is a modern take on the classic city simulation. The game introduces new game play elements to realize the thrill and hardships of creating and maintaining a real city whilst expanding on some well-established tropes of the city building experience."
   },
   {
    "genres": [
@@ -3312,7 +3312,6 @@
    ],
    "releaseDate": "2010-10-21",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22380/header.jpg?t=1765992876",
-   "description": "Welcome to Vegas. New Vegas. Enjoy your stay!",
    "enrichedAt": "2026-12-19",
    "slug": "fallout-new-vegas",
    "name": "Fallout: New Vegas",
@@ -3326,7 +3325,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "폴아웃 뉴 베가스"
-   ]
+   ],
+   "descriptionEn": "Welcome to Vegas. New Vegas. Enjoy your stay!"
   },
   {
    "genres": [
@@ -3602,7 +3602,6 @@
    ],
    "releaseDate": "2017-09-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/435150/3f6ee788cb01bd65097c52399d536eb424b4876f/header.jpg?t=1765811123",
-   "description": "The critically acclaimed RPG that raised the bar, from the creators of Baldur's Gate 3. Gather your party. Master deep, tactical combat. Venture as a party of up to four - but know that only one of you will have the chance to become a God.",
    "enrichedAt": "2026-12-19",
    "nameKo": "디비니티 오리지널 신 2",
    "slug": "divinity-original-sin-2-definitive-edition",
@@ -3619,7 +3618,8 @@
     "디비니티 오리지널 신 2",
     "디비니티",
     "디비니티 오리지널 신 2 디피니티브 에디션"
-   ]
+   ],
+   "descriptionEn": "The critically acclaimed RPG that raised the bar, from the creators of Baldur's Gate 3. Gather your party. Master deep, tactical combat. Venture as a party of up to four - but know that only one of you will have the chance to become a God."
   },
   {
    "genres": [
@@ -3663,7 +3663,6 @@
    ],
    "releaseDate": "2015-01-29",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/319630/header.jpg?t=1772725755",
-   "description": "Episode 1 now FREE! Life is Strange is an award-winning and critically acclaimed episodic adventure game that allows the player to rewind time and affect the past, present and future.",
    "enrichedAt": "2026-12-19",
    "nameKo": "라이프 이즈 스트레인지",
    "slug": "life-is-strange-episode-1",
@@ -3679,7 +3678,8 @@
    "aliases": [
     "라이프 이즈 스트레인지",
     "라이프 잇 스트레인지 에피소드 1"
-   ]
+   ],
+   "descriptionEn": "Episode 1 now FREE! Life is Strange is an award-winning and critically acclaimed episodic adventure game that allows the player to rewind time and affect the past, present and future."
   },
   {
    "genres": [
@@ -3862,7 +3862,6 @@
    ],
    "releaseDate": "2015-11-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/311210/header.jpg?t=1780963650",
-   "description": "Call of Duty®: Black Ops III Zombies Chronicles Edition includes the full base game plus the Zombies Chronicles content expansion.",
    "enrichedAt": "2026-12-19",
    "nameKo": "콜 오브 듀티 블랙 옵스 3",
    "slug": "call-of-duty-black-ops-iii",
@@ -3880,7 +3879,8 @@
     "콜옵",
     "콜 오브 듀티 블랙 옵스 이이이",
     "Call of Duty: Black Ops 3"
-   ]
+   ],
+   "descriptionEn": "Call of Duty®: Black Ops III Zombies Chronicles Edition includes the full base game plus the Zombies Chronicles content expansion."
   },
   {
    "genres": [
@@ -3959,7 +3959,6 @@
    ],
    "releaseDate": "2021-10-29",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1782210/header.jpg?t=1638221608",
-   "description": "Crab Game is a First-Person Multiplayer game where you play through several different minigames based on children's games, until only one player stands victorious.",
    "enrichedAt": "2026-12-19",
    "nameKo": "크랩 게임",
    "slug": "crab-game",
@@ -3974,7 +3973,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "크랩 게임"
-   ]
+   ],
+   "descriptionEn": "Crab Game is a First-Person Multiplayer game where you play through several different minigames based on children's games, until only one player stands victorious."
   },
   {
    "genres": [
@@ -4020,7 +4020,6 @@
    ],
    "releaseDate": "2021-04-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/508440/header.jpg?t=1730715415",
-   "description": "Be the leader of wobblers from ancient lands, spooky places, and fantasy worlds. Watch them fight in simulations made with the wobbliest physics system ever created, make your own wobblers in the unit creator and send your army off to fight your friends in multiplayer.",
    "enrichedAt": "2026-12-19",
    "nameKo": "탭스",
    "slug": "totally-accurate-battle-simulator",
@@ -4036,7 +4035,8 @@
    "aliases": [
     "탭스",
     "토탈리 어큐레이트 배틀 시뮬레이터"
-   ]
+   ],
+   "descriptionEn": "Be the leader of wobblers from ancient lands, spooky places, and fantasy worlds. Watch them fight in simulations made with the wobbliest physics system ever created, make your own wobblers in the unit creator and send your army off to fight your friends in multiplayer."
   },
   {
    "genres": [
@@ -4284,7 +4284,6 @@
    ],
    "releaseDate": "2010-09-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8930/053e9f4a1c17baadb6750e362735e0790c6a6bdd/header.jpg?t=1797629701",
-   "description": "Create, discover, and download new player-created maps, scenarios, interfaces, and more!",
    "enrichedAt": "2026-12-19",
    "nameKo": "문명 5",
    "slug": "sid-meier-s-civilization-v",
@@ -4302,7 +4301,8 @@
     "문명",
     "싣 메이엘 스 문명 브",
     "Sid Meier's Civilization 5"
-   ]
+   ],
+   "descriptionEn": "Create, discover, and download new player-created maps, scenarios, interfaces, and more!"
   },
   {
    "genres": [
@@ -4376,7 +4376,6 @@
    ],
    "releaseDate": "2015-12-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/376210/f0957ab46a3bb112d2ad7a22bb9df134fa67f334/header.jpg?t=1797227959",
-   "description": "Experience fierce open world survival gameplay as you attempt to stay alive on an unforgiving island inhabited by dinosaurs! Hunt. Grow. Survive.",
    "enrichedAt": "2026-12-19",
    "slug": "the-isle",
    "name": "The Isle",
@@ -4390,7 +4389,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "아일"
-   ]
+   ],
+   "descriptionEn": "Experience fierce open world survival gameplay as you attempt to stay alive on an unforgiving island inhabited by dinosaurs! Hunt. Grow. Survive."
   },
   {
    "genres": [
@@ -4404,7 +4404,6 @@
    ],
    "releaseDate": "2026-07-24",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/387990/5c31bde0a901d9459a8d8c556c5a44262b5f57e4/header.jpg?t=1784914037",
-   "description": "Enter the creative paradise of Scrap Mechanic! Build fantastic machines, go on adventures with your friends and defend against waves of evil Farmbots in this imaginative multiplayer survival sandbox. With Scrap Mechanic’s powerful creation tools you can engineer your own adventures!",
    "enrichedAt": "2026-12-19",
    "nameKo": "스크랩 메카닉",
    "slug": "scrap-mechanic",
@@ -4419,7 +4418,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스크랩 메카닉"
-   ]
+   ],
+   "descriptionEn": "Enter the creative paradise of Scrap Mechanic! Build fantastic machines, go on adventures with your friends and defend against waves of evil Farmbots in this imaginative multiplayer survival sandbox. With Scrap Mechanic’s powerful creation tools you can engineer your own adventures!"
   },
   {
    "genres": [
@@ -4517,7 +4517,6 @@
    ],
    "releaseDate": "2024-03-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1304930/5db73c4b8d5c7095b112804e20ed08bfb070adfd/header_alt_assets_5.jpg?t=1796927319",
-   "description": "Red Barrels invites you to experience mind-numbing terror, this time with friends. Whether you go through the trials alone or in teams, if you survive long enough and complete the therapy, Murkoff will happily let you leave… but will you be the same?",
    "enrichedAt": "2026-12-19",
    "nameKo": "아웃라스트 트라이얼",
    "slug": "the-outlast-trials",
@@ -4532,7 +4531,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "아웃라스트 트라이얼"
-   ]
+   ],
+   "descriptionEn": "Red Barrels invites you to experience mind-numbing terror, this time with friends. Whether you go through the trials alone or in teams, if you survive long enough and complete the therapy, Murkoff will happily let you leave… but will you be the same?"
   },
   {
    "genres": [
@@ -4602,7 +4602,6 @@
    ],
    "releaseDate": "2017-09-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/header.jpg?t=1730715399",
-   "description": "Stick Fight is a physics-based couch/online fighting game where you battle it out as the iconic stick figures from the golden age of the internet.",
    "enrichedAt": "2026-12-19",
    "slug": "stick-fight-the-game",
    "name": "Stick Fight: The Game",
@@ -4616,7 +4615,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스틱 파이트 게임"
-   ]
+   ],
+   "descriptionEn": "Stick Fight is a physics-based couch/online fighting game where you battle it out as the iconic stick figures from the golden age of the internet."
   },
   {
    "genres": [
@@ -4691,7 +4691,6 @@
    ],
    "releaseDate": "2015-04-24",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/365670/fbedd6412dcde3dc204536a601d7145576808888/header.jpg?t=1794327213",
-   "description": "Blender is the free and open source 3D creation suite. Free to use for everyone, for any purpose.",
    "enrichedAt": "2026-12-19",
    "nameKo": "블렌더",
    "slug": "blender",
@@ -4706,7 +4705,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "블렌더"
-   ]
+   ],
+   "descriptionEn": "Blender is the free and open source 3D creation suite. Free to use for everyone, for any purpose."
   },
   {
    "genres": [
@@ -4836,7 +4836,6 @@
    ],
    "releaseDate": "2013-04-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/223710/header.jpg?t=1643567513",
-   "description": "Cry of Fear is a psychological single-player and co-op horror game set in a deserted town filled with horrific creatures and nightmarish delusions. You play as a young man desperately searching for answers in the cold Scandinavian night, finding his way through the city as he slowly descends into ma",
    "enrichedAt": "2026-12-19",
    "slug": "cry-of-fear",
    "name": "Cry of Fear",
@@ -4850,7 +4849,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "크라이 오브 피어"
-   ]
+   ],
+   "descriptionEn": "Cry of Fear is a psychological single-player and co-op horror game set in a deserted town filled with horrific creatures and nightmarish delusions. You play as a young man desperately searching for answers in the cold Scandinavian night, finding his way through the city as he slowly descends into ma"
   },
   {
    "genres": [
@@ -4892,7 +4892,6 @@
    ],
    "releaseDate": "2014-01-22",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/222880/header.jpg?t=1758742858",
-   "description": "Take to the streets for intense close quarters combat, where a team's survival depends upon securing crucial strongholds and destroying enemy supply in this multiplayer and cooperative Source Engine based experience.",
    "enrichedAt": "2026-12-19",
    "slug": "insurgency",
    "name": "Insurgency",
@@ -4906,7 +4905,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "인서전시"
-   ]
+   ],
+   "descriptionEn": "Take to the streets for intense close quarters combat, where a team's survival depends upon securing crucial strongholds and destroying enemy supply in this multiplayer and cooperative Source Engine based experience."
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221380/header.jpg",
@@ -4937,7 +4937,6 @@
    ],
    "releaseDate": "2017-03-29",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/588430/c672068e9934f33c743d4b2fd33814f08adb52e6/header.jpg?t=1795553532",
-   "description": "Fallout Shelter puts you in control of a state-of-the-art underground Vault from Vault-Tec. Build the perfect Vault, keep your Dwellers happy, and protect them from the dangers of the Wasteland.",
    "enrichedAt": "2026-12-19",
    "nameKo": "폴아웃 셸터",
    "slug": "fallout-shelter",
@@ -4952,7 +4951,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "폴아웃 셸터"
-   ]
+   ],
+   "descriptionEn": "Fallout Shelter puts you in control of a state-of-the-art underground Vault from Vault-Tec. Build the perfect Vault, keep your Dwellers happy, and protect them from the dangers of the Wasteland."
   },
   {
    "genres": [
@@ -4970,7 +4970,6 @@
    ],
    "releaseDate": "2017-07-27",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397900/14b4c323ea253cb91a7646379da5017aa8afe7a8/header.jpg?t=1790319806",
-   "description": "&quot;Business Tour&quot; is a free to play multiplayer tabletop game. Play with up to 3 friends in online mode. Or single player in offline mode. Complete daily tasks, compete against the other players and receive trade items rewards!",
    "enrichedAt": "2026-12-19",
    "slug": "business-tour-board-game-with-online-multiplayer",
    "name": "Business Tour - Board Game with Online Multiplayer",
@@ -4984,7 +4983,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "비즈니스 투어 보드 게임 위드 온라인 멀티플레이어"
-   ]
+   ],
+   "descriptionEn": "&quot;Business Tour&quot; is a free to play multiplayer tabletop game. Play with up to 3 friends in online mode. Or single player in offline mode. Complete daily tasks, compete against the other players and receive trade items rewards!"
   },
   {
    "genres": [
@@ -5027,7 +5027,6 @@
    ],
    "releaseDate": "2013-10-31",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/224260/header.jpg?t=1696263772",
-   "description": "The chances of you surviving this all out war of society and the undead are slim to none. Already, there are millions of the walking dead shambling about, searching for food to eat. There's no known cure. One bite can possibly end it all for you. However, you aren't alone in this nightmare.",
    "enrichedAt": "2026-12-19",
    "nameKo": "노 모어 룸 인 헬",
    "slug": "no-more-room-in-hell",
@@ -5043,7 +5042,8 @@
    "aliases": [
     "노 모어 룸 인 헬",
     "노 몰 룸 인 헬"
-   ]
+   ],
+   "descriptionEn": "The chances of you surviving this all out war of society and the undead are slim to none. Already, there are millions of the walking dead shambling about, searching for food to eat. There's no known cure. One bite can possibly end it all for you. However, you aren't alone in this nightmare."
   },
   {
    "genres": [
@@ -5113,7 +5113,6 @@
    ],
    "releaseDate": "2012-11-20",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/218230/86a0f9e8396733762ba9aff37169498e603c38b5/header.jpg?t=1765498236",
-   "description": "PlanetSide 2 is an all-out planetary war, where thousands of players battle as one across enormous continents. Utilize infantry, ground and air vehicles, and teamwork to destroy your enemies in this revolutionary first-person shooter on a massive scale.",
    "enrichedAt": "2026-12-19",
    "nameKo": "플래닛사이드 2",
    "slug": "planetside-2",
@@ -5129,7 +5128,8 @@
    "aliases": [
     "플래닛사이드 2",
     "플래닛 싣 2"
-   ]
+   ],
+   "descriptionEn": "PlanetSide 2 is an all-out planetary war, where thousands of players battle as one across enormous continents. Utilize infantry, ground and air vehicles, and teamwork to destroy your enemies in this revolutionary first-person shooter on a massive scale."
   },
   {
    "genres": [
@@ -5171,7 +5171,6 @@
    ],
    "releaseDate": "2013-06-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/231430/header.jpg?t=1750947634",
-   "description": "Experience the ultimate WWII RTS platform with COH2 and its standalone expansions. This package includes the base game, which you can then upgrade by purchasing The Western Front Armies, Ardennes Assault and/or The British Forces. More info in the &quot;About This Game&quot; section below.",
    "enrichedAt": "2026-12-19",
    "slug": "company-of-heroes-2",
    "name": "Company of Heroes 2",
@@ -5185,7 +5184,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "컴퍼니 오브 히어로즈 2"
-   ]
+   ],
+   "descriptionEn": "Experience the ultimate WWII RTS platform with COH2 and its standalone expansions. This package includes the base game, which you can then upgrade by purchasing The Western Front Armies, Ardennes Assault and/or The British Forces. More info in the &quot;About This Game&quot; section below."
   },
   {
    "genres": [
@@ -5202,7 +5202,6 @@
    ],
    "releaseDate": "2019-05-24",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/489520/header.jpg?t=1776070207",
-   "description": "An addictive fast-paced hybrid of Card games &amp; Tower-Defense. Play 1v1 - or bring a friend for 2v2 - and engage in epic online multiplayer battles full of innovative strategy and awesome plays! Collect 200+ cards with unique mechanics, all free!",
    "enrichedAt": "2026-12-19",
    "slug": "minion-masters",
    "name": "Minion Masters",
@@ -5216,7 +5215,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "미니언 마스터즈"
-   ]
+   ],
+   "descriptionEn": "An addictive fast-paced hybrid of Card games &amp; Tower-Defense. Play 1v1 - or bring a friend for 2v2 - and engage in epic online multiplayer battles full of innovative strategy and awesome plays! Collect 200+ cards with unique mechanics, all free!"
   },
   {
    "platforms": [
@@ -5224,7 +5224,6 @@
    ],
    "releaseDate": "2014-09-30",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/241930/header.jpg?t=1794606033",
-   "description": "Fight through Mordor and uncover the truth of the spirit that compels you, discover the origins of the Rings of Power, build your legend and ultimately confront the evil of Sauron in this new chronicle of Middle-earth.",
    "enrichedAt": "2026-12-19",
    "slug": "middle-earth-shadow-of-mordor",
    "name": "Middle-earth: Shadow of Mordor",
@@ -5238,7 +5237,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "미들 어스 섀도우 오브 모르도르"
-   ]
+   ],
+   "descriptionEn": "Fight through Mordor and uncover the truth of the spirit that compels you, discover the origins of the Rings of Power, build your legend and ultimately confront the evil of Sauron in this new chronicle of Middle-earth."
   },
   {
    "genres": [
@@ -5481,7 +5481,6 @@
    ],
    "releaseDate": "2011-11-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/55230/header.jpg?t=1764671029",
-   "description": "Get ready for the most out-landish gameplay scenarios ever seen as the Third Street Saints take on the Syndicate!",
    "enrichedAt": "2026-12-19",
    "slug": "saints-row-the-third",
    "name": "Saints Row: The Third",
@@ -5495,7 +5494,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "세인츠 로우 서드"
-   ]
+   ],
+   "descriptionEn": "Get ready for the most out-landish gameplay scenarios ever seen as the Third Street Saints take on the Syndicate!"
   },
   {
    "genres": [
@@ -5535,7 +5535,6 @@
    ],
    "releaseDate": "2013-08-02",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/223750/header.jpg?t=1797611872",
-   "description": "Feel the excitement of flying the Su-25T &quot;Frogfoot&quot; attack jet and the TF-51D &quot;Mustang&quot; in the free-to-play Digital Combat Simulator World!",
    "enrichedAt": "2026-12-19",
    "slug": "dcs-world-steam-edition",
    "name": "DCS World Steam Edition",
@@ -5549,7 +5548,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "드크스 월드 스팀 에디션"
-   ]
+   ],
+   "descriptionEn": "Feel the excitement of flying the Su-25T &quot;Frogfoot&quot; attack jet and the TF-51D &quot;Mustang&quot; in the free-to-play Digital Combat Simulator World!"
   },
   {
    "genres": [
@@ -5564,7 +5564,6 @@
    ],
    "releaseDate": "2013-12-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/109600/28fd6a5784a39ce367733a0e66036e160f0ea18a/header.jpg?t=1797353011",
-   "description": "Neverwinter is a free, action MMORPG based on the acclaimed Dungeons &amp; Dragons fantasy roleplaying game. Epic stories, action combat and classic roleplaying await those heroes courageous enough to enter the fantastic world of Neverwinter!",
    "enrichedAt": "2026-12-19",
    "slug": "neverwinter",
    "name": "Neverwinter",
@@ -5578,7 +5577,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "네버윈터"
-   ]
+   ],
+   "descriptionEn": "Neverwinter is a free, action MMORPG based on the acclaimed Dungeons &amp; Dragons fantasy roleplaying game. Epic stories, action combat and classic roleplaying await those heroes courageous enough to enter the fantastic world of Neverwinter!"
   },
   {
    "genres": [
@@ -5591,7 +5591,6 @@
    ],
    "releaseDate": "2011-12-06",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/113400/7ac035c2ba8f7be6ec8f987962b65142f8f25475/header_alt_assets_9.jpg?t=1792018661",
-   "description": "The world’s first and premier Action MMO Third Person Shooter allows you to choose between two sides of the law. Play as Enforcer or Criminal, customize your gear for the task at hand and hit the streets and play how you want in a city filled with more action this side of a Hollywood blockbuster.",
    "enrichedAt": "2026-12-19",
    "slug": "apb-reloaded",
    "name": "APB Reloaded",
@@ -5605,7 +5604,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "압브 리로디드"
-   ]
+   ],
+   "descriptionEn": "The world’s first and premier Action MMO Third Person Shooter allows you to choose between two sides of the law. Play as Enforcer or Criminal, customize your gear for the task at hand and hit the streets and play how you want in a city filled with more action this side of a Hollywood blockbuster."
   },
   {
    "genres": [
@@ -5676,7 +5676,6 @@
    ],
    "releaseDate": "2016-01-22",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/header.jpg?t=1794376667",
-   "description": "Sven Co-op is a co-operative game originally based around Valve Software's Half-Life. In this game players must work together against computer controlled enemies and solve puzzles as a team.",
    "enrichedAt": "2026-12-19",
    "slug": "sven-co-op",
    "name": "Sven Co-op",
@@ -5690,7 +5689,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스벤 코 옵"
-   ]
+   ],
+   "descriptionEn": "Sven Co-op is a co-operative game originally based around Valve Software's Half-Life. In this game players must work together against computer controlled enemies and solve puzzles as a team."
   },
   {
    "genres": [
@@ -5730,7 +5730,6 @@
    ],
    "releaseDate": "2007-08-21",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/7670/header.jpg?t=1796926728",
-   "description": "BioShock is a shooter unlike any you've ever played, loaded with weapons and tactics never seen. You'll have a complete arsenal at your disposal from simple revolvers to grenade launchers and chemical throwers, but you'll also be forced to genetically modify your DNA to create an even more deadly we",
    "enrichedAt": "2026-12-19",
    "nameKo": "바이오쇼크",
    "slug": "bioshock",
@@ -5746,7 +5745,8 @@
    "aliases": [
     "바이오쇼크",
     "비오 스혹"
-   ]
+   ],
+   "descriptionEn": "BioShock is a shooter unlike any you've ever played, loaded with weapons and tactics never seen. You'll have a complete arsenal at your disposal from simple revolvers to grenade launchers and chemical throwers, but you'll also be forced to genetically modify your DNA to create an even more deadly we"
   },
   {
    "genres": [
@@ -5814,7 +5814,6 @@
    ],
    "releaseDate": "1997-11-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/232770/header.jpg?t=1794195408",
-   "description": "Take control of The POSTAL Dude in his infamous first outing as he battles to survive in a world gone mad! POSTAL is a classic isometric shooter filled to the brim with fast-paced explosive action.",
    "enrichedAt": "2026-12-19",
    "slug": "postal",
    "name": "POSTAL",
@@ -5828,7 +5827,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "포스탈"
-   ]
+   ],
+   "descriptionEn": "Take control of The POSTAL Dude in his infamous first outing as he battles to survive in a world gone mad! POSTAL is a classic isometric shooter filled to the brim with fast-paced explosive action."
   },
   {
    "genres": [
@@ -5843,7 +5843,6 @@
    ],
    "releaseDate": "2014-05-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/278360/header.jpg?t=1589403981",
-   "description": "A Story About My Uncle is a first person platforming adventure game about a boy who searches for his lost uncle, and ends up in a world he couldn’t imagine existed. The movement is a crucial part of the games core gameplay – focusing on swinging through the world with a grappling hook that gives the",
    "enrichedAt": "2026-12-19",
    "slug": "a-story-about-my-uncle",
    "name": "A Story About My Uncle",
@@ -5857,7 +5856,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스토리 어바웃 마이 엉클"
-   ]
+   ],
+   "descriptionEn": "A Story About My Uncle is a first person platforming adventure game about a boy who searches for his lost uncle, and ends up in a world he couldn’t imagine existed. The movement is a crucial part of the games core gameplay – focusing on swinging through the world with a grappling hook that gives the"
   },
   {
    "genres": [
@@ -6011,7 +6011,6 @@
    ],
    "releaseDate": "2016-05-12",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/379720/header.jpg?t=1750784856",
-   "description": "Now includes all three premium DLC packs (Unto the Evil, Hell Followed, and Bloodfall), maps, modes, and weapons, as well as all feature updates including Arcade Mode, Photo Mode, and the latest Update 6.66, which brings further multiplayer improvements as well as revamps multiplayer progression.",
    "enrichedAt": "2026-12-19",
    "nameKo": "둠",
    "slug": "doom",
@@ -6026,7 +6025,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "둠"
-   ]
+   ],
+   "descriptionEn": "Now includes all three premium DLC packs (Unto the Evil, Hell Followed, and Bloodfall), maps, modes, and weapons, as well as all feature updates including Arcade Mode, Photo Mode, and the latest Update 6.66, which brings further multiplayer improvements as well as revamps multiplayer progression."
   },
   {
    "genres": [
@@ -6381,7 +6381,6 @@
    ],
    "releaseDate": "2020-05-11",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1289310/header.jpg?t=1620755466",
-   "description": "Helltaker is a short game about sharply dressed demon girls.",
    "enrichedAt": "2026-12-19",
    "slug": "helltaker",
    "name": "Helltaker",
@@ -6395,7 +6394,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "헬테이커"
-   ]
+   ],
+   "descriptionEn": "Helltaker is a short game about sharply dressed demon girls."
   },
   {
    "genres": [
@@ -6491,7 +6491,6 @@
    ],
    "releaseDate": "2015-04-27",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220200/header.jpg?t=1738037585",
-   "description": "In Kerbal Space Program, take charge of the space program for the alien race known as the Kerbals. You have access to an array of parts to assemble fully-functional spacecraft that flies (or doesn’t) based on realistic aerodynamic and orbital physics.",
    "enrichedAt": "2026-12-19",
    "slug": "kerbal-space-program",
    "name": "Kerbal Space Program",
@@ -6505,7 +6504,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "커벌 스페이스 프로그램"
-   ]
+   ],
+   "descriptionEn": "In Kerbal Space Program, take charge of the space program for the alien race known as the Kerbals. You have access to an array of parts to assemble fully-functional spacecraft that flies (or doesn’t) based on realistic aerodynamic and orbital physics."
   },
   {
    "genres": [
@@ -6601,7 +6601,6 @@
    ],
    "releaseDate": "2020-02-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/412020/header.jpg?t=1796835825",
-   "description": "Flee the shattered ruins of the Moscow Metro and embark on an epic, continent-spanning journey across the post-apocalyptic Russian wilderness. Explore vast, non-linear levels, lose yourself in an immersive, sandbox survival experience, and follow a thrilling story-line that spans an entire year in t",
    "enrichedAt": "2026-12-19",
    "nameKo": "메트로 엑소더스",
    "slug": "metro-exodus",
@@ -6616,7 +6615,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "메트로 엑소더스"
-   ]
+   ],
+   "descriptionEn": "Flee the shattered ruins of the Moscow Metro and embark on an epic, continent-spanning journey across the post-apocalyptic Russian wilderness. Explore vast, non-linear levels, lose yourself in an immersive, sandbox survival experience, and follow a thrilling story-line that spans an entire year in t"
   },
   {
    "genres": [
@@ -6630,7 +6630,6 @@
    ],
    "releaseDate": "2012-11-02",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/223470/header.jpg?t=1794195312",
-   "description": "Live a week in the life of &quot;The POSTAL Dude&quot;; a hapless everyman just trying to check off some chores. Buying milk, returning an overdue library book, getting Gary Coleman's autograph, what could possibly go wrong?",
    "enrichedAt": "2026-12-19",
    "slug": "postal-2",
    "name": "POSTAL 2",
@@ -6644,7 +6643,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "포스탈 2"
-   ]
+   ],
+   "descriptionEn": "Live a week in the life of &quot;The POSTAL Dude&quot;; a hapless everyman just trying to check off some chores. Buying milk, returning an overdue library book, getting Gary Coleman's autograph, what could possibly go wrong?"
   },
   {
    "genres": [
@@ -6946,7 +6946,6 @@
    ],
    "releaseDate": "2012-10-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219150/header.jpg?t=1785434922",
-   "description": "Hotline Miami is a high-octane action game overflowing with raw brutality, hard-boiled gunplay and skull crushing close combat.",
    "enrichedAt": "2026-12-19",
    "slug": "hotline-miami",
    "name": "Hotline Miami",
@@ -6960,7 +6959,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "핫라인 마이애미"
-   ]
+   ],
+   "descriptionEn": "Hotline Miami is a high-octane action game overflowing with raw brutality, hard-boiled gunplay and skull crushing close combat."
   },
   {
    "genres": [
@@ -7113,7 +7113,6 @@
    ],
    "releaseDate": "2025-01-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/516750/header.jpg?t=1736372299",
-   "description": "My Summer Car is the ultimate car owning, building, fixing, tuning, maintenance AND permadeath life survival simulator. You start the game with hundreds of loose parts and assemble both car and engine.",
    "enrichedAt": "2026-12-19",
    "slug": "my-summer-car",
    "name": "My Summer Car",
@@ -7127,7 +7126,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "마이 섬머 카"
-   ]
+   ],
+   "descriptionEn": "My Summer Car is the ultimate car owning, building, fixing, tuning, maintenance AND permadeath life survival simulator. You start the game with hundreds of loose parts and assemble both car and engine."
   },
   {
    "genres": [
@@ -7200,7 +7200,6 @@
    ],
    "releaseDate": "2013-09-04",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238320/header.jpg?t=1666817106",
-   "description": "Hell is an experiment you can't survive in Outlast, a first-person survival horror game developed by veterans of some of the biggest game franchises in history. As investigative journalist Miles Upshur, explore Mount Massive Asylum and try to survive long enough to discover its terrible secret... if",
    "enrichedAt": "2026-12-19",
    "nameKo": "아웃라스트",
    "slug": "outlast",
@@ -7215,7 +7214,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "아웃라스트"
-   ]
+   ],
+   "descriptionEn": "Hell is an experiment you can't survive in Outlast, a first-person survival horror game developed by veterans of some of the biggest game franchises in history. As investigative journalist Miles Upshur, explore Mount Massive Asylum and try to survive long enough to discover its terrible secret... if"
   },
   {
    "genres": [
@@ -7256,7 +7256,6 @@
    ],
    "releaseDate": "2015-11-30",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225540/header.jpg?t=1796387858",
-   "description": "With over 1000 km² of complete freedom from sky to seabed, Rico Rodriguez returns to unleash chaos in the most creative and explosive ways imaginable.",
    "enrichedAt": "2026-12-19",
    "slug": "just-cause-3",
    "name": "Just Cause 3",
@@ -7270,7 +7269,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "저스트 코즈 3"
-   ]
+   ],
+   "descriptionEn": "With over 1000 km² of complete freedom from sky to seabed, Rico Rodriguez returns to unleash chaos in the most creative and explosive ways imaginable."
   },
   {
    "genres": [
@@ -7360,7 +7360,6 @@
    ],
    "releaseDate": "2019-02-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/244850/315370aa8bd35ad8dcf37987df5eccf2a4a975e2/header.jpg?t=1794852618",
-   "description": "Space Engineers is a sandbox engineering game where you design and build ships, stations, and planetary bases in a fully destructible environment. Explore planets and space, mine resources, survive hazards, and engage in combat alone or with friends in Creative or Survival modes.",
    "enrichedAt": "2026-12-19",
    "slug": "space-engineers",
    "name": "Space Engineers",
@@ -7374,7 +7373,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스페이스 엔지니어"
-   ]
+   ],
+   "descriptionEn": "Space Engineers is a sandbox engineering game where you design and build ships, stations, and planetary bases in a fully destructible environment. Explore planets and space, mine resources, survive hazards, and engage in combat alone or with friends in Creative or Survival modes."
   },
   {
    "genres": [
@@ -7473,7 +7473,6 @@
    ],
    "releaseDate": "2025-06-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/513710/a33eb72f52841f591b296f78e46824d7aabb2c87/header.jpg?t=1794834746",
-   "description": "Welcome to SCUM, a ruthless open-world survival game where deep character customization defines the prisoner you become. Loot, craft, hunt, build, and fight to outlast a hostile island where every choice can change your fate. Stay alive. Stay dangerous. Become harder to kill.",
    "enrichedAt": "2026-12-19",
    "slug": "scum",
    "name": "SCUM",
@@ -7487,7 +7486,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스컴"
-   ]
+   ],
+   "descriptionEn": "Welcome to SCUM, a ruthless open-world survival game where deep character customization defines the prisoner you become. Loot, craft, hunt, build, and fight to outlast a hostile island where every choice can change your fate. Stay alive. Stay dangerous. Become harder to kill."
   },
   {
    "genres": [
@@ -7558,7 +7558,6 @@
    ],
    "releaseDate": "2013-04-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219740/88641e235d75934ea9f7ed4e947edfd9da682732/header.jpg?t=1790876891",
-   "description": "Don’t Starve is an uncompromising wilderness survival game full of science and magic. Enter a strange and unexplored world full of strange creatures, dangers, and surprises. Gather resources to craft items and structures that match your survival style.",
    "enrichedAt": "2026-12-19",
    "slug": "don-t-starve",
    "name": "Don't Starve",
@@ -7572,7 +7571,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "돈 트 스타브"
-   ]
+   ],
+   "descriptionEn": "Don’t Starve is an uncompromising wilderness survival game full of science and magic. Enter a strange and unexplored world full of strange creatures, dangers, and surprises. Gather resources to craft items and structures that match your survival style."
   },
   {
    "slug": "persona-5-royal",
@@ -7614,7 +7614,6 @@
    ],
    "releaseDate": "2016-02-09",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/41a7d0ff4c2dab4ed69c53c9a29c931e6f62948d/header.jpg?t=1755789801",
-   "description": "Firewatch is a single-player first-person mystery set in the Wyoming wilderness, where your only emotional lifeline is the person on the other end of a handheld radio.",
    "enrichedAt": "2026-12-19",
    "slug": "firewatch",
    "name": "Firewatch",
@@ -7628,7 +7627,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파이어워치"
-   ]
+   ],
+   "descriptionEn": "Firewatch is a single-player first-person mystery set in the Wyoming wilderness, where your only emotional lifeline is the person on the other end of a handheld radio."
   },
   {
    "genres": [
@@ -7838,7 +7838,6 @@
    ],
    "releaseDate": "2018-06-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/823130/header.jpg?t=1736758204",
-   "description": "Grab your balloon crossbow and trusty inflatable hammer, because things are about to get wobbly! Be the last weirdo standing in the world-leading physics-based Battle Royale game.",
    "enrichedAt": "2026-12-19",
    "slug": "totally-accurate-battlegrounds",
    "name": "Totally Accurate Battlegrounds",
@@ -7852,7 +7851,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "토탈리 어큐레이트 배틀그라운드"
-   ]
+   ],
+   "descriptionEn": "Grab your balloon crossbow and trusty inflatable hammer, because things are about to get wobbly! Be the last weirdo standing in the world-leading physics-based Battle Royale game."
   },
   {
    "genres": [
@@ -7869,7 +7869,6 @@
    ],
    "releaseDate": "2016-07-22",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211820/3ec8855d056d8695de0256594f893a9e3cb826e3/header.jpg?t=1782391980",
-   "description": "You’ve fled your home, only to find yourself lost in space with a damaged ship. Your only option is to beam down to the planet below, repair your ship and set off to explore the universe...",
    "enrichedAt": "2026-12-19",
    "slug": "starbound",
    "name": "Starbound",
@@ -7883,7 +7882,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스타바운드"
-   ]
+   ],
+   "descriptionEn": "You’ve fled your home, only to find yourself lost in space with a damaged ship. Your only option is to beam down to the planet below, repair your ship and set off to explore the universe..."
   },
   {
    "genres": [
@@ -7894,7 +7894,6 @@
    ],
    "releaseDate": "2016-11-18",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/232090/header.jpg?t=1774538987",
-   "description": "In KILLING FLOOR 2, players descend into continental Europe after it has been overrun by horrific, murderous clones called Zeds that were created by rogue elements of the Horzine Corporation. 6-player Co-Op &amp; 12-player VS Zed-slaughtering mayhem.",
    "enrichedAt": "2026-12-19",
    "slug": "killing-floor-2",
    "name": "Killing Floor 2",
@@ -7908,7 +7907,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "킬링 플로어 2"
-   ]
+   ],
+   "descriptionEn": "In KILLING FLOOR 2, players descend into continental Europe after it has been overrun by horrific, murderous clones called Zeds that were created by rogue elements of the Horzine Corporation. 6-player Co-Op &amp; 12-player VS Zed-slaughtering mayhem."
   },
   {
    "genres": [
@@ -8060,7 +8060,6 @@
    ],
    "releaseDate": "2021-01-20",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1366540/2521472f3f71b6f179515fdcfa33d27c212ba3ce/header.jpg?t=1796893500",
-   "description": "Build the most efficient intergalactic factory in space simulation strategy game Dyson Sphere Program! Harness the power of stars, collect resources, plan and design production lines and develop your interstellar factory from a small space workshop to a galaxy-wide industrial empire.",
    "enrichedAt": "2026-12-19",
    "slug": "dyson-sphere-program",
    "name": "Dyson Sphere Program",
@@ -8074,7 +8073,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "다이슨 스피어 프로그램"
-   ]
+   ],
+   "descriptionEn": "Build the most efficient intergalactic factory in space simulation strategy game Dyson Sphere Program! Harness the power of stars, collect resources, plan and design production lines and develop your interstellar factory from a small space workshop to a galaxy-wide industrial empire."
   },
   {
    "genres": [
@@ -8120,7 +8120,6 @@
    ],
    "releaseDate": "2017-11-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/635260/7f8fd0c0df1572fa14c9505abe70e2a599cae8e7/header.jpg?t=1787303355",
-   "description": "Master realistic drift physics, tune 120+ cars and drift online with up to 16 players across platforms. Compete in TOP-32, build unique setups and explore hundreds of community-made Workshop maps.",
    "enrichedAt": "2026-12-19",
    "slug": "carx-drift-racing-online",
    "name": "CarX Drift Racing Online",
@@ -8134,7 +8133,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "카 드리프트 레이싱 온라인"
-   ]
+   ],
+   "descriptionEn": "Master realistic drift physics, tune 120+ cars and drift online with up to 16 players across platforms. Compete in TOP-32, build unique setups and explore hundreds of community-made Workshop maps."
   },
   {
    "genres": [
@@ -8608,7 +8608,6 @@
    ],
    "releaseDate": "2017-08-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/380600/7fb05c7345e028dfdfec90b07fd43dc0c19a7114/header_alt_assets_21.jpg?t=1797364012",
-   "description": "Fishing Planet® is a highly realistic first-person online multiplayer fishing simulator. Developed by avid fishing enthusiasts to bring you the full thrill of actual angling on your PC. Free-to-Play and just a download away!",
    "enrichedAt": "2026-12-19",
    "slug": "fishing-planet",
    "name": "Fishing Planet",
@@ -8622,7 +8621,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "피싱 플래닛"
-   ]
+   ],
+   "descriptionEn": "Fishing Planet® is a highly realistic first-person online multiplayer fishing simulator. Developed by avid fishing enthusiasts to bring you the full thrill of actual angling on your PC. Free-to-Play and just a download away!"
   },
   {
    "genres": [
@@ -8638,7 +8638,6 @@
    ],
    "releaseDate": "2014-11-19",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/331470/header.jpg?t=1741850740",
-   "description": "Visual novel loved by many – Everlasting Summer – now on Steam!",
    "enrichedAt": "2026-12-19",
    "slug": "everlasting-summer",
    "name": "Everlasting Summer",
@@ -8652,7 +8651,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "에버라스팅 섬머"
-   ]
+   ],
+   "descriptionEn": "Visual novel loved by many – Everlasting Summer – now on Steam!"
   },
   {
    "genres": [
@@ -8740,9 +8740,9 @@
     "Linux"
    ],
    "releaseDate": "2017-05-18",
-   "description": "Fight upon the Ravenfield together with your Eagle allies! Take down those pesky Ravens using helicopters, tanks, guns, and active ragdoll physics!",
    "priceKrw": 11700,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Fight upon the Ravenfield together with your Eagle allies! Take down those pesky Ravens using helicopters, tanks, guns, and active ragdoll physics!"
   },
   {
    "genres": [
@@ -8758,7 +8758,6 @@
    ],
    "releaseDate": "2012-02-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/203770/header.jpg?t=1740566844",
-   "description": "Explore one of the defining periods in world history in an experience crafted by the masters of Grand Strategy.",
    "enrichedAt": "2026-12-19",
    "slug": "crusader-kings-ii",
    "name": "Crusader Kings II",
@@ -8773,7 +8772,8 @@
    "aliases": [
     "크루세이더 킹즈 이이",
     "Crusader Kings 2"
-   ]
+   ],
+   "descriptionEn": "Explore one of the defining periods in world history in an experience crafted by the masters of Grand Strategy."
   },
   {
    "genres": [
@@ -8811,7 +8811,6 @@
    ],
    "releaseDate": "2015-09-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/287700/header.jpg?t=1778872866",
-   "description": "Ushering in a new era for the METAL GEAR franchise with cutting-edge technology powered by the Fox Engine, METAL GEAR SOLID V: The Phantom Pain, will provide players a first-rate gaming experience as they are offered tactical freedom to carry out open-world missions.",
    "enrichedAt": "2026-12-19",
    "slug": "metal-gear-solid-v-the-phantom-pain",
    "name": "METAL GEAR SOLID V: THE PHANTOM PAIN",
@@ -8826,7 +8825,8 @@
    "aliases": [
     "메탈 기어 솔리드 브 팬텀 페인",
     "METAL GEAR SOLID 5: THE PHANTOM PAIN"
-   ]
+   ],
+   "descriptionEn": "Ushering in a new era for the METAL GEAR franchise with cutting-edge technology powered by the Fox Engine, METAL GEAR SOLID V: The Phantom Pain, will provide players a first-rate gaming experience as they are offered tactical freedom to carry out open-world missions."
   },
   {
    "genres": [
@@ -8840,7 +8840,6 @@
    ],
    "releaseDate": "2013-08-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/239030/header.jpg?t=1678266428",
-   "description": "Congratulations. The October labor lottery is complete. Your name was pulled. For immediate placement, report to the Ministry of Admission at Grestin Border Checkpoint. An apartment will be provided for you and your family in East Grestin. Expect a Class-8 dwelling.",
    "enrichedAt": "2026-12-19",
    "nameKo": "페이퍼스 플리즈",
    "slug": "papers-please",
@@ -8855,7 +8854,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "페이퍼스 플리즈"
-   ]
+   ],
+   "descriptionEn": "Congratulations. The October labor lottery is complete. Your name was pulled. For immediate placement, report to the Ministry of Admission at Grestin Border Checkpoint. An apartment will be provided for you and your family in East Grestin. Expect a Class-8 dwelling."
   },
   {
    "genres": [
@@ -9005,7 +9005,6 @@
    ],
    "releaseDate": "2014-10-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/307690/header.jpg?t=1796919136",
-   "description": "The Definitive Edition of the critically acclaimed, award winning open-world action adventure, reworked, rebuilt and re-mastered for the new generation. With all previously available DLC included and a wealth of tech and visual improvements, Hong Kong has never felt so alive.",
    "enrichedAt": "2026-12-19",
    "slug": "sleeping-dogs-definitive-edition",
    "name": "Sleeping Dogs: Definitive Edition",
@@ -9019,7 +9018,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "슬리핑 독스 디피니티브 에디션"
-   ]
+   ],
+   "descriptionEn": "The Definitive Edition of the critically acclaimed, award winning open-world action adventure, reworked, rebuilt and re-mastered for the new generation. With all previously available DLC included and a wealth of tech and visual improvements, Hong Kong has never felt so alive."
   },
   {
    "genres": [
@@ -9033,7 +9033,6 @@
    ],
    "releaseDate": "2015-03-10",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/274170/header.jpg?t=1782406411",
-   "description": "Hotline Miami 2: Wrong Number is the brutal conclusion to the Hotline Miami saga, set against a backdrop of escalating violence and retribution over spilled blood in the original game.",
    "enrichedAt": "2026-12-19",
    "slug": "hotline-miami-2-wrong-number",
    "name": "Hotline Miami 2: Wrong Number",
@@ -9047,7 +9046,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "핫라인 마이애미 2 롱 넘버"
-   ]
+   ],
+   "descriptionEn": "Hotline Miami 2: Wrong Number is the brutal conclusion to the Hotline Miami saga, set against a backdrop of escalating violence and retribution over spilled blood in the original game."
   },
   {
    "genres": [
@@ -9409,7 +9409,6 @@
    ],
    "releaseDate": "2008-12-19",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/17390/header.jpg?t=1777486064",
-   "description": "Be the architect of your own universe with Spore, an exciting single-player adventure. From Single Cell to Galactic God, evolve your creature in a universe of your own creations.",
    "enrichedAt": "2026-12-19",
    "slug": "spore",
    "name": "SPORE",
@@ -9423,7 +9422,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스포어"
-   ]
+   ],
+   "descriptionEn": "Be the architect of your own universe with Spore, an exciting single-player adventure. From Single Cell to Galactic God, evolve your creature in a universe of your own creations."
   },
   {
    "genres": [
@@ -9680,7 +9680,6 @@
    ],
    "releaseDate": "2012-09-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/212680/f21426ac9ad51338fa33becce88984758e07c38b/header.jpg?t=1748969356",
-   "description": "This &quot;spaceship simulation roguelike-like&quot; allows you to take your ship and crew on an adventure through a randomly generated galaxy filled with glory and bitter defeat.",
    "enrichedAt": "2026-12-19",
    "slug": "ftl-faster-than-light",
    "name": "FTL: Faster Than Light",
@@ -9694,7 +9693,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "프트르 패스터 댄 라이트"
-   ]
+   ],
+   "descriptionEn": "This &quot;spaceship simulation roguelike-like&quot; allows you to take your ship and crew on an adventure through a randomly generated galaxy filled with glory and bitter defeat."
   },
   {
    "genres": [
@@ -9767,7 +9767,6 @@
    ],
    "releaseDate": "2014-03-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/213670/header.jpg?t=1777994062",
-   "description": "From the perilous battlefields of the fourth-grade playground, a young hero will rise, destined to be South Park’s savior. From the creators of South Park, Trey Parker and Matt Stone, comes an epic quest to become… cool. Introducing South Park™: The Stick of Truth™.For a thousand years, the battle h",
    "enrichedAt": "2026-12-19",
    "slug": "south-park-the-stick-of-truth",
    "name": "South Park: The Stick of Truth",
@@ -9781,7 +9780,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "사우스 파크 스틱 오브 트루스"
-   ]
+   ],
+   "descriptionEn": "From the perilous battlefields of the fourth-grade playground, a young hero will rise, destined to be South Park’s savior. From the creators of South Park, Trey Parker and Matt Stone, comes an epic quest to become… cool. Introducing South Park™: The Stick of Truth™.For a thousand years, the battle h"
   },
   {
    "genres": [
@@ -9795,7 +9795,6 @@
    ],
    "releaseDate": "2020-02-13",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/424370/header.jpg?t=1773238074",
-   "description": "A dynamic hack’n’slash with no class restrictions. Choose your path as you level-up and play your character the way you want! Explore this shattered and corrupted world to uncover its ancient secrets and hidden truths.",
    "enrichedAt": "2026-12-19",
    "slug": "wolcen-lords-of-mayhem",
    "name": "Wolcen: Lords of Mayhem",
@@ -9809,7 +9808,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "울센 로드즈 오브 메이헴"
-   ]
+   ],
+   "descriptionEn": "A dynamic hack’n’slash with no class restrictions. Choose your path as you level-up and play your character the way you want! Explore this shattered and corrupted world to uncover its ancient secrets and hidden truths."
   },
   {
    "genres": [
@@ -9907,7 +9907,6 @@
    ],
    "releaseDate": "2020-03-13",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/495420/header.jpg?t=1796231979",
-   "description": "The dead have risen and civilization has fallen. Now it's up to you to gather survivors, scavenge for resources and build a community in a post-apocalyptic world – a world where you define what it means to survive in this ultimate zombie survival simulation.",
    "enrichedAt": "2026-12-19",
    "slug": "state-of-decay-2-juggernaut-edition",
    "name": "State of Decay 2: Juggernaut Edition",
@@ -9921,7 +9920,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스테이트 오브 디케이 2 저거너트 에디션"
-   ]
+   ],
+   "descriptionEn": "The dead have risen and civilization has fallen. Now it's up to you to gather survivors, scavenge for resources and build a community in a post-apocalyptic world – a world where you define what it means to survive in this ultimate zombie survival simulation."
   },
   {
    "slug": "red-dead-online",
@@ -10048,7 +10048,6 @@
    ],
    "releaseDate": "2010-03-04",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/33230/header.jpg?t=1794343819",
-   "description": "An epic story of family, vengeance and conspiracy set in the pristine, yet brutal, backdrop of a Renaissance Italy. New low price!",
    "enrichedAt": "2026-12-19",
    "slug": "assassin-s-creed-2",
    "name": "Assassin's Creed 2",
@@ -10062,7 +10061,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "앗삿신 스 크리드 2"
-   ]
+   ],
+   "descriptionEn": "An epic story of family, vengeance and conspiracy set in the pristine, yet brutal, backdrop of a Renaissance Italy. New low price!"
   },
   {
    "genres": [
@@ -10101,7 +10101,6 @@
    ],
    "releaseDate": "2023-09-20",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1260320/header.jpg?t=1789480764",
-   "description": "Fight your friends as puppies, kittens and other fuzzy creatures in PARTY ANIMALS! Paw it out with your friends remotely, or huddle together for chaotic fun on the same screen. Interact with the world under our realistic physics engine. Did I mention PUPPIES?",
    "enrichedAt": "2026-12-19",
    "nameKo": "파티 애니멀즈",
    "slug": "party-animals",
@@ -10116,7 +10115,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파티 애니멀즈"
-   ]
+   ],
+   "descriptionEn": "Fight your friends as puppies, kittens and other fuzzy creatures in PARTY ANIMALS! Paw it out with your friends remotely, or huddle together for chaotic fun on the same screen. Interact with the world under our realistic physics engine. Did I mention PUPPIES?"
   },
   {
    "genres": [
@@ -10270,7 +10270,6 @@
    ],
    "releaseDate": "2017-04-24",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/414700/header.jpg?t=1618944453",
-   "description": "Outlast 2 introduces you to Sullivan Knoth and his followers, who left our wicked world behind to give birth to Temple Gate, a town, deep in the wilderness and hidden from civilization. Knoth and his flock are preparing for the tribulations of the end of times and you’re right in the thick of it.",
    "enrichedAt": "2026-12-19",
    "slug": "outlast-2",
    "name": "Outlast 2",
@@ -10284,7 +10283,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "아웃라스트 2"
-   ]
+   ],
+   "descriptionEn": "Outlast 2 introduces you to Sullivan Knoth and his followers, who left our wicked world behind to give birth to Temple Gate, a town, deep in the wilderness and hidden from civilization. Knoth and his flock are preparing for the tribulations of the end of times and you’re right in the thick of it."
   },
   {
    "genres": [
@@ -10326,7 +10326,6 @@
    ],
    "releaseDate": "2023-12-15",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2551020/header.jpg?t=1790240946",
-   "description": "One-armed robber is a chaotic first-person heist game that centers around a uniquely challenging premise. Players take the role of a determined robber equipped with only one arm, tasked with pulling off daring heists on banks, shops, and various establishments.",
    "enrichedAt": "2026-12-19",
    "slug": "one-armed-robber",
    "name": "One-armed robber",
@@ -10340,7 +10339,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "오네 암드 로버"
-   ]
+   ],
+   "descriptionEn": "One-armed robber is a chaotic first-person heist game that centers around a uniquely challenging premise. Players take the role of a determined robber equipped with only one arm, tasked with pulling off daring heists on banks, shops, and various establishments."
   },
   {
    "genres": [
@@ -10382,7 +10382,6 @@
    ],
    "releaseDate": "2014-04-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/265930/header.jpg?t=1728895842",
-   "description": "Goat Simulator is the latest in high-tech Goat Simulation technology.",
    "enrichedAt": "2026-12-19",
    "nameKo": "염소 시뮬레이터",
    "slug": "goat-simulator",
@@ -10398,7 +10397,8 @@
    "aliases": [
     "염소 시뮬레이터",
     "고트 시뮬레이터"
-   ]
+   ],
+   "descriptionEn": "Goat Simulator is the latest in high-tech Goat Simulation technology."
   },
   {
    "genres": [
@@ -10520,7 +10520,6 @@
    ],
    "releaseDate": "2014-08-19",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/319510/header.jpg?t=1666889251",
-   "description": "Welcome to your new summer job at Freddy Fazbear's Pizza, where kids and parents alike come for entertainment and food! The main attraction is Freddy Fazbear, of course; and his two friends. They are animatronic robots, programmed to please the crowds!",
    "enrichedAt": "2026-12-19",
    "nameKo": "프레디의 피자가게",
    "slug": "five-nights-at-freddy-s",
@@ -10536,7 +10535,8 @@
    "aliases": [
     "프레디의 피자가게",
     "파이브 나이츠 앗 프레디 스"
-   ]
+   ],
+   "descriptionEn": "Welcome to your new summer job at Freddy Fazbear's Pizza, where kids and parents alike come for entertainment and food! The main attraction is Freddy Fazbear, of course; and his two friends. They are animatronic robots, programmed to please the crowds!"
   },
   {
    "genres": [
@@ -10548,7 +10548,6 @@
    ],
    "releaseDate": "2023-01-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1533390/fdd97735dfb6643a898070be587c4a057f2b978f/header.jpg?t=1794866932",
-   "description": "Run, jump, and climb using only your hands. Play tag or infection with people online. Run away from the infected players, or outmaneuver the survivors to catch them. Embrace your inner ape.",
    "enrichedAt": "2026-12-19",
    "slug": "gorilla-tag",
    "name": "Gorilla Tag",
@@ -10562,7 +10561,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "고릴라 태그"
-   ]
+   ],
+   "descriptionEn": "Run, jump, and climb using only your hands. Play tag or infection with people online. Run away from the infected players, or outmaneuver the survivors to catch them. Embrace your inner ape."
   },
   {
    "genres": [
@@ -10724,9 +10724,9 @@
     "Windows"
    ],
    "releaseDate": "2014-05-26",
-   "description": "In today's hyper-connected world, Chicago operates under ctOS, the most advanced computer network in America.",
    "priceKrw": 5600,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "In today's hyper-connected world, Chicago operates under ctOS, the most advanced computer network in America."
   },
   {
    "genres": [
@@ -10830,7 +10830,6 @@
    ],
    "releaseDate": "2015-06-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/286160/3c372d9d8ae9289bec354579ef1e4d98b39822fe/header.jpg?t=1797619990",
-   "description": "Tabletop Simulator is the only simulator where you can let your aggression out by flipping the table! There are no rules to follow: just you, a physics sandbox, and your friends. Make your own online board games or play the thousands of community created mods. Unlimited gaming possibilities!",
    "enrichedAt": "2026-12-19",
    "nameKo": "테이블탑 시뮬레이터",
    "slug": "tabletop-simulator",
@@ -10845,7 +10844,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "테이블탑 시뮬레이터"
-   ]
+   ],
+   "descriptionEn": "Tabletop Simulator is the only simulator where you can let your aggression out by flipping the table! There are no rules to follow: just you, a physics sandbox, and your friends. Make your own online board games or play the thousands of community created mods. Unlimited gaming possibilities!"
   },
   {
    "genres": [
@@ -10907,7 +10907,6 @@
    ],
    "releaseDate": "2012-11-19",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/203140/header.jpg?t=1734461136",
-   "description": "The original assassin is back! Betrayed by the Agency and hunted by the police, Agent 47 finds himself pursuing redemption in a corrupt and twisted world.",
    "enrichedAt": "2026-12-19",
    "slug": "hitman-absolution",
    "name": "Hitman: Absolution",
@@ -10921,7 +10920,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "히트맨 앱솔루션"
-   ]
+   ],
+   "descriptionEn": "The original assassin is back! Betrayed by the Agency and hunted by the police, Agent 47 finds himself pursuing redemption in a corrupt and twisted world."
   },
   {
    "genres": [
@@ -10992,7 +10992,6 @@
    ],
    "releaseDate": "2011-09-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/113200/header.jpg?t=1643480517",
-   "description": "Now 20% More Evil with the Free Halloween update!",
    "enrichedAt": "2026-12-19",
    "slug": "the-binding-of-isaac",
    "name": "The Binding of Isaac",
@@ -11006,7 +11005,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "바인딩 오브 아이작"
-   ]
+   ],
+   "descriptionEn": "Now 20% More Evil with the Free Halloween update!"
   },
   {
    "genres": [
@@ -11019,7 +11019,6 @@
    ],
    "releaseDate": "2014-10-06",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/214490/header.jpg?t=1793034411",
-   "description": "Discover the true meaning of fear in Alien: Isolation, a survival horror set in an atmosphere of constant dread and mortal danger.",
    "enrichedAt": "2026-12-19",
    "slug": "alien-isolation",
    "name": "Alien: Isolation",
@@ -11033,7 +11032,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "에일리언 아이솔레이션"
-   ]
+   ],
+   "descriptionEn": "Discover the true meaning of fear in Alien: Isolation, a survival horror set in an atmosphere of constant dread and mortal danger."
   },
   {
    "genres": [
@@ -11104,7 +11104,6 @@
    ],
    "releaseDate": "2017-07-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/645630/header.jpg?t=1797589246",
-   "description": "Build and expand your repair service empire in this incredibly detailed and highly realistic simulation game, where attention to car detail is astonishing. Find classic, unique cars in the new Barn Find module and Junkyard module. You can even add your self-made car in the Car Editor.",
    "enrichedAt": "2026-12-19",
    "slug": "car-mechanic-simulator-2018",
    "name": "Car Mechanic Simulator 2018",
@@ -11118,7 +11117,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "카 메카닉 시뮬레이터 2018"
-   ]
+   ],
+   "descriptionEn": "Build and expand your repair service empire in this incredibly detailed and highly realistic simulation game, where attention to car detail is astonishing. Find classic, unique cars in the new Barn Find module and Junkyard module. You can even add your self-made car in the Car Editor."
   },
   {
    "slug": "jurassic-world-evolution",
@@ -11206,8 +11206,8 @@
     "Linux"
    ],
    "releaseDate": "2020-08-17",
-   "description": "Want to play the hardest cooperative 2D platformer ever? Want to finish no map ever? Want to be in pain for hours and cry, getting nothing in return? Come play DDNet with a large community of other sufferers!",
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Want to play the hardest cooperative 2D platformer ever? Want to finish no map ever? Want to be in pain for hours and cry, getting nothing in return? Come play DDNet with a large community of other sufferers!"
   },
   {
    "genres": [
@@ -11253,7 +11253,6 @@
    ],
    "releaseDate": "2012-02-20",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/200210/33ad01fe9223a7a117ff7de46d4b0443354c4f67/header.jpg?t=1793718218",
-   "description": "Embark on an exhilarating journey into the pixelated Realm of the Mad God! Join, an action-packed, free-to-play MMO bullet hell game. Discover a world with danger, challenges, and hidden treasures as you battle through waves of enemies. Team up with players and conquer dungeons to become a legend!",
    "enrichedAt": "2026-12-19",
    "slug": "realm-of-the-mad-god-exalt",
    "name": "Realm of the Mad God Exalt",
@@ -11267,7 +11266,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "렐름 오브 매드 갓 엑절트"
-   ]
+   ],
+   "descriptionEn": "Embark on an exhilarating journey into the pixelated Realm of the Mad God! Join, an action-packed, free-to-play MMO bullet hell game. Discover a world with danger, challenges, and hidden treasures as you battle through waves of enemies. Team up with players and conquer dungeons to become a legend!"
   },
   {
    "genres": [
@@ -11282,7 +11282,6 @@
    ],
    "releaseDate": "2015-09-21",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/282140/header.jpg?t=1786607913",
-   "description": "From the creators of Amnesia: The Dark Descent comes SOMA, a sci-fi horror game set below the waves of the Atlantic ocean. Struggle to survive a hostile world that will make you question your very existence.",
    "enrichedAt": "2026-12-19",
    "slug": "soma",
    "name": "SOMA",
@@ -11296,7 +11295,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "소마"
-   ]
+   ],
+   "descriptionEn": "From the creators of Amnesia: The Dark Descent comes SOMA, a sci-fi horror game set below the waves of the Atlantic ocean. Struggle to survive a hostile world that will make you question your very existence."
   },
   {
    "genres": [
@@ -11335,7 +11335,6 @@
    ],
    "releaseDate": "2019-08-19",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/617290/header.jpg?t=1764657526",
-   "description": "The world has been thrown into chaos by an ancient evil from another dimension. As one of the last remnants of humanity, you must set out alone or alongside up to two other survivors to face down hordes of deadly enemies to try to carve a foothold, rebuild, and retake what was lost.",
    "enrichedAt": "2026-12-19",
    "slug": "remnant-from-the-ashes",
    "name": "Remnant: From the Ashes",
@@ -11349,7 +11348,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "렘넌트 프롬 애쉬즈"
-   ]
+   ],
+   "descriptionEn": "The world has been thrown into chaos by an ancient evil from another dimension. As one of the last remnants of humanity, you must set out alone or alongside up to two other survivors to face down hordes of deadly enemies to try to carve a foothold, rebuild, and retake what was lost."
   },
   {
    "genres": [
@@ -11442,7 +11442,6 @@
    ],
    "releaseDate": "2014-05-19",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/201810/header.jpg?t=1750784496",
-   "description": "Wolfenstein®: The New Order reignites the series that created the first-person shooter genre. Wolfenstein offers a deep game narrative packed with action, adventure and first-person combat.",
    "enrichedAt": "2026-12-19",
    "slug": "wolfenstein-the-new-order",
    "name": "Wolfenstein: The New Order",
@@ -11456,7 +11455,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "울펜슈타인 뉴 오더"
-   ]
+   ],
+   "descriptionEn": "Wolfenstein®: The New Order reignites the series that created the first-person shooter genre. Wolfenstein offers a deep game narrative packed with action, adventure and first-person combat."
   },
   {
    "genres": [
@@ -11572,7 +11572,6 @@
    ],
    "releaseDate": "2009-07-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6060/header.jpg?t=1707697325",
-   "description": "Join the rise of Darth Vader’s elite 501st Legion of Stormtroopers as you fight through an all new story-based saga where every action you take impacts the battlefront and, ultimately, the fate of the Star Wars galaxy.",
    "enrichedAt": "2026-12-19",
    "slug": "star-wars-battlefront-ii-classic-2005",
    "name": "STAR WARS Battlefront II (Classic, 2005)",
@@ -11587,7 +11586,8 @@
    "aliases": [
     "스타 워즈 배틀프론트 이이 클래식 2005",
     "STAR WARS Battlefront 2 (Classic, 2005)"
-   ]
+   ],
+   "descriptionEn": "Join the rise of Darth Vader’s elite 501st Legion of Stormtroopers as you fight through an all new story-based saga where every action you take impacts the battlefront and, ultimately, the fate of the Star Wars galaxy."
   },
   {
    "slug": "outriders",
@@ -11627,7 +11627,6 @@
    ],
    "releaseDate": "2008-11-18",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10090/header.jpg?t=1780962495",
-   "description": "Call of Duty is back, redefining war like you've never experienced before. Building on the Call of Duty 4®: Modern Warfare engine, Call of Duty: World at War immerses players into the most gritty and chaotic WWII combat ever experienced.",
    "enrichedAt": "2026-12-19",
    "slug": "call-of-duty-world-at-war",
    "name": "Call of Duty: World at War",
@@ -11641,7 +11640,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "콜 오브 듀티 월드 앗 워"
-   ]
+   ],
+   "descriptionEn": "Call of Duty is back, redefining war like you've never experienced before. Building on the Call of Duty 4®: Modern Warfare engine, Call of Duty: World at War immerses players into the most gritty and chaotic WWII combat ever experienced."
   },
   {
    "genres": [
@@ -11684,7 +11684,6 @@
    ],
    "releaseDate": "2022-07-16",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2021910/header.jpg?t=1794825521",
-   "description": "Battle a friend in this fast paced 1v1 class-based first-person shooter. Chess takes a back-seat to FPS as you win duel after duel and capture the opponent's pieces until you've beaten their king and won the game.",
    "enrichedAt": "2026-12-19",
    "slug": "fps-chess",
    "name": "FPS Chess",
@@ -11698,7 +11697,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "프프스 체스"
-   ]
+   ],
+   "descriptionEn": "Battle a friend in this fast paced 1v1 class-based first-person shooter. Chess takes a back-seat to FPS as you win duel after duel and capture the opponent's pieces until you've beaten their king and won the game."
   },
   {
    "genres": [
@@ -11824,7 +11824,6 @@
    ],
    "releaseDate": "2009-12-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22370/header.jpg?t=1732208097",
-   "description": "Prepare for the Future™ With Fallout 3: Game of the Year Edition, experience the most acclaimed game of 2008 like never before. Create a character of your choosing and descend into an awe-inspiring, post-apocalyptic world where every minute is a fight for survival.",
    "enrichedAt": "2026-12-19",
    "slug": "fallout-3-game-of-the-year-edition",
    "name": "Fallout 3: Game of the Year Edition",
@@ -11838,7 +11837,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "폴아웃 3 게임 오브 일 에디션"
-   ]
+   ],
+   "descriptionEn": "Prepare for the Future™ With Fallout 3: Game of the Year Edition, experience the most acclaimed game of 2008 like never before. Create a character of your choosing and descend into an awe-inspiring, post-apocalyptic world where every minute is a fight for survival."
   },
   {
    "genres": [
@@ -11849,7 +11849,6 @@
    ],
    "releaseDate": "2016-11-11",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/403640/header.jpg?t=1750785918",
-   "description": "Reprise your role as a supernatural assassin in Dishonored 2. Declared a “masterpiece” by Eurogamer and hailed “a must-play revenge tale” by Game Informer, Dishonored 2 is the follow up to Arkane’s 1st-person action blockbuster &amp; winner of 100+ 'Game of the Year' awards, Dishonored.",
    "enrichedAt": "2026-12-19",
    "slug": "dishonored-2",
    "name": "Dishonored 2",
@@ -11863,7 +11862,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "디스아너드 2"
-   ]
+   ],
+   "descriptionEn": "Reprise your role as a supernatural assassin in Dishonored 2. Declared a “masterpiece” by Eurogamer and hailed “a must-play revenge tale” by Game Informer, Dishonored 2 is the follow up to Arkane’s 1st-person action blockbuster &amp; winner of 100+ 'Game of the Year' awards, Dishonored."
   },
   {
    "slug": "the-elder-scrolls-iv-oblivion-game-of-the-year-edition-2009",
@@ -12044,7 +12044,6 @@
    ],
    "releaseDate": "2020-02-19",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1128810/header.jpg?t=1792714455",
-   "description": "Take over the world in RISK: Global Domination, the iconic strategy board game with 100+ original and classic maps and millions of players",
    "enrichedAt": "2026-12-19",
    "slug": "risk-global-domination",
    "name": "RISK: Global Domination",
@@ -12058,7 +12057,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "리스크 글로벌 도미네이션"
-   ]
+   ],
+   "descriptionEn": "Take over the world in RISK: Global Domination, the iconic strategy board game with 100+ original and classic maps and millions of players"
   },
   {
    "genres": [
@@ -12198,8 +12198,8 @@
     "Windows"
    ],
    "releaseDate": "2023-08-16",
-   "description": "Play as your favorite Vtubers from Hololive! Fight, explore, and clear your way through armies of fans and save them from their mind-control in this unofficial free fan-game.",
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Play as your favorite Vtubers from Hololive! Fight, explore, and clear your way through armies of fans and save them from their mind-control in this unofficial free fan-game."
   },
   {
    "genres": [
@@ -12211,7 +12211,6 @@
    ],
    "releaseDate": "2012-10-11",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/200510/header.jpg?t=1797630045",
-   "description": "The XCOM: Enemy Unknown - Slingshot Pack is Now Available!",
    "enrichedAt": "2026-12-19",
    "slug": "xcom-enemy-unknown",
    "name": "XCOM: Enemy Unknown",
@@ -12225,7 +12224,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "엑스컴 에너미 언노운"
-   ]
+   ],
+   "descriptionEn": "The XCOM: Enemy Unknown - Slingshot Pack is Now Available!"
   },
   {
    "slug": "graveyard-keeper",
@@ -12299,7 +12299,6 @@
    ],
    "releaseDate": "2013-10-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221910/header.jpg?t=1791491770",
-   "description": "The Stanley Parable is a first person exploration game. You will play as Stanley, and you will not play as Stanley. You will follow a story, you will not follow a story. You will have a choice, you will have no choice. The game will end, the game will never end.",
    "enrichedAt": "2026-12-19",
    "slug": "the-stanley-parable",
    "name": "The Stanley Parable",
@@ -12313,7 +12312,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스탠리 패러블"
-   ]
+   ],
+   "descriptionEn": "The Stanley Parable is a first person exploration game. You will play as Stanley, and you will not play as Stanley. You will follow a story, you will not follow a story. You will have a choice, you will have no choice. The game will end, the game will never end."
   },
   {
    "genres": [
@@ -12356,7 +12356,6 @@
    ],
    "releaseDate": "2009-05-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/header.jpg?t=1789667388",
-   "description": "6-player co-op survival horror at its finest! Free updates, free special events and a ridiculous amount of fun!",
    "enrichedAt": "2026-12-19",
    "slug": "killing-floor",
    "name": "Killing Floor",
@@ -12370,7 +12369,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "킬링 플로어"
-   ]
+   ],
+   "descriptionEn": "6-player co-op survival horror at its finest! Free updates, free special events and a ridiculous amount of fun!"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/307780/header.jpg",
@@ -12413,9 +12413,9 @@
     "Windows"
    ],
    "releaseDate": "2014-10-10",
-   "description": "“Ryse: Son of Rome” tells the story of Marius Titus, a young Roman soldier who witnesses the murder of his family at the hands of barbarian bandits, then travels with the Roman army to Britannia to seek revenge.",
    "priceKrw": 3450,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "“Ryse: Son of Rome” tells the story of Marius Titus, a young Roman soldier who witnesses the murder of his family at the hands of barbarian bandits, then travels with the Roman army to Britannia to seek revenge."
   },
   {
    "genres": [
@@ -12427,7 +12427,6 @@
    ],
    "releaseDate": "2010-12-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12200/header.jpg?t=1741118085",
-   "description": "Bully tells the story of mischievous 15-year-old Jimmy Hopkins as he goes through the hilarity and awkwardness of adolescence. Beat the jocks at dodge ball, play pranks on the preppies, save the nerds, kiss the girl and navigate the social hierarchy in the worst school around.",
    "enrichedAt": "2026-12-19",
    "slug": "bully-scholarship-edition",
    "name": "Bully: Scholarship Edition",
@@ -12441,7 +12440,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "불리 스칼러십 에디션"
-   ]
+   ],
+   "descriptionEn": "Bully tells the story of mischievous 15-year-old Jimmy Hopkins as he goes through the hilarity and awkwardness of adolescence. Beat the jocks at dodge ball, play pranks on the preppies, save the nerds, kiss the girl and navigate the social hierarchy in the worst school around."
   },
   {
    "genres": [
@@ -12453,7 +12453,6 @@
    ],
    "releaseDate": "2017-05-04",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/480490/9ed715575a2205350e937e5e6d25b3e8a494605e/header.jpg?t=1784141088",
-   "description": "In Prey, you awaken aboard Talos I, a space station orbiting the moon in the year 2032. You are the key subject of an experiment meant to alter humanity forever – but things have gone terribly wrong. The space station has been overrun by hostile aliens and you are now being hunted.",
    "enrichedAt": "2026-12-19",
    "slug": "prey",
    "name": "Prey",
@@ -12467,7 +12466,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "프레이"
-   ]
+   ],
+   "descriptionEn": "In Prey, you awaken aboard Talos I, a space station orbiting the moon in the year 2032. You are the key subject of an experiment meant to alter humanity forever – but things have gone terribly wrong. The space station has been overrun by hostile aliens and you are now being hunted."
   },
   {
    "genres": [
@@ -12534,7 +12534,6 @@
    ],
    "releaseDate": "2014-02-18",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242920/header.jpg?t=1667584747",
-   "description": "In this city-building strategy game, you control a group of exiled travelers who decide to restart their lives in a new land. They have only the clothes on their backs and a cart filled with supplies from their homeland. The townspeople of Banished are your primary resource.",
    "enrichedAt": "2026-12-19",
    "slug": "banished",
    "name": "Banished",
@@ -12548,7 +12547,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배니시드"
-   ]
+   ],
+   "descriptionEn": "In this city-building strategy game, you control a group of exiled travelers who decide to restart their lives in a new land. They have only the clothes on their backs and a cart filled with supplies from their homeland. The townspeople of Banished are your primary resource."
   },
   {
    "genres": [
@@ -12604,9 +12604,9 @@
     "macOS"
    ],
    "releaseDate": "2018-11-09",
-   "description": "Become the best thief. Gather intel, steal things and sell them to buy hi-tech equipment. Do everything that a real thief does.",
    "priceKrw": 1720,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Become the best thief. Gather intel, steal things and sell them to buy hi-tech equipment. Do everything that a real thief does."
   },
   {
    "genres": [
@@ -12622,7 +12622,6 @@
    ],
    "releaseDate": "2014-01-29",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/269210/1d4674142878a3683379122f28537a784d1c5c56/header.jpg?t=1787306700",
-   "description": "Hero Siege is a fast paced Pixel Art ARPG featuring an expansive roster of unique classes, deep build experimentation, and a player driven economy.",
    "enrichedAt": "2026-12-19",
    "slug": "hero-siege",
    "name": "Hero Siege",
@@ -12636,7 +12635,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "히어로 시즈"
-   ]
+   ],
+   "descriptionEn": "Hero Siege is a fast paced Pixel Art ARPG featuring an expansive roster of unique classes, deep build experimentation, and a player driven economy."
   },
   {
    "genres": [
@@ -12650,7 +12650,6 @@
    ],
    "releaseDate": "2014-05-09",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/265630/header.jpg?t=1796222287",
-   "description": "Multiplayer based, first person enabled, action packed and skill demanding shooter set in the Wild West times. A unique combination of non stop action and slow but powerful weaponry.",
    "enrichedAt": "2026-12-19",
    "slug": "fistful-of-frags",
    "name": "Fistful of Frags",
@@ -12664,7 +12663,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "피스트풀 오브 프랙스"
-   ]
+   ],
+   "descriptionEn": "Multiplayer based, first person enabled, action packed and skill demanding shooter set in the Wild West times. A unique combination of non stop action and slow but powerful weaponry."
   },
   {
    "genres": [
@@ -12675,7 +12675,6 @@
    ],
    "releaseDate": "2011-03-22",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/50130/header.jpg?t=1746717708",
-   "description": "Vito Scaletta has started to make a name for himself on the streets of Empire Bay as someone who can be trusted to get a job done. Together with his buddy Joe, he is working to prove himself to the Mafia, quickly escalating up the family ladder with crimes of larger reward, status and consequence… t",
    "enrichedAt": "2026-12-19",
    "slug": "mafia-ii-classic",
    "name": "Mafia II (Classic)",
@@ -12690,7 +12689,8 @@
    "aliases": [
     "마피아 이이 클래식",
     "Mafia 2 (Classic)"
-   ]
+   ],
+   "descriptionEn": "Vito Scaletta has started to make a name for himself on the streets of Empire Bay as someone who can be trusted to get a job done. Together with his buddy Joe, he is working to prove himself to the Mafia, quickly escalating up the family ladder with crimes of larger reward, status and consequence… t"
   },
   {
    "slug": "rounds",
@@ -12717,9 +12717,9 @@
     "macOS"
    ],
    "releaseDate": "2021-04-01",
-   "description": "Rounds is a 1v1 rogue-lite shooter where each round gets more intense. The losing player of each round unlocks clever upgrades to create a better build to counter their opponent.",
    "priceKrw": 3200,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Rounds is a 1v1 rogue-lite shooter where each round gets more intense. The losing player of each round unlocks clever upgrades to create a better build to counter their opponent."
   },
   {
    "slug": "call-of-duty-modern-warfare-2-2009",
@@ -12803,9 +12803,9 @@
     "Windows"
    ],
    "releaseDate": "2017-10-26",
-   "description": "America, 1961. The assassination of Nazi General Deathshead was a short-lived victory. The Nazis maintain their stranglehold on the world. You are BJ Blazkowicz, aka “Terror-Billy,” member of the Resistance, scourge of the Nazi empire, and humanity’s last hope for liberty.",
    "priceKrw": 5360,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "America, 1961. The assassination of Nazi General Deathshead was a short-lived victory. The Nazis maintain their stranglehold on the world. You are BJ Blazkowicz, aka “Terror-Billy,” member of the Resistance, scourge of the Nazi empire, and humanity’s last hope for liberty."
   },
   {
    "genres": [
@@ -12848,7 +12848,6 @@
    ],
    "releaseDate": "2021-09-02",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1184370/header.jpg?t=1793719076",
-   "description": "Embark on a journey to a realm overrun by demons in a new epic RPG from the creators of the critically acclaimed Pathfinder: Kingmaker. Explore the nature of good and evil, learn the true cost of power, and rise as a Mythic Hero capable of deeds beyond mortal expectations.",
    "enrichedAt": "2026-12-19",
    "slug": "pathfinder-wrath-of-the-righteous-enhanced-edition",
    "name": "Pathfinder: Wrath of the Righteous - Enhanced Edition",
@@ -12862,7 +12861,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "패스파인더 래스 오브 라이처스 인핸스드 에디션"
-   ]
+   ],
+   "descriptionEn": "Embark on a journey to a realm overrun by demons in a new epic RPG from the creators of the critically acclaimed Pathfinder: Kingmaker. Explore the nature of good and evil, learn the true cost of power, and rise as a Mythic Hero capable of deeds beyond mortal expectations."
   },
   {
    "genres": [
@@ -12995,7 +12995,6 @@
    ],
    "releaseDate": "2017-12-04",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/738060/header.jpg?t=1512422259",
-   "description": "Start your own Freddy Fazbear's Pizzeria with Freddy Fazbear Pizzeria Simulator!",
    "enrichedAt": "2026-12-19",
    "slug": "freddy-fazbear-s-pizzeria-simulator",
    "name": "Freddy Fazbear's Pizzeria Simulator",
@@ -13009,7 +13008,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "프레디 팢빌 스 피체리아 시뮬레이터"
-   ]
+   ],
+   "descriptionEn": "Start your own Freddy Fazbear's Pizzeria with Freddy Fazbear Pizzeria Simulator!"
   },
   {
    "slug": "life-is-strange-before-the-storm",
@@ -13037,9 +13037,9 @@
     "Linux"
    ],
    "releaseDate": "2017-08-31",
-   "description": "Life is Strange: Before the Storm is a new three part standalone story adventure set three years before the events of the first game. This time play as Chloe Price, a rebel who forms an unlikely friendship with Rachel Amber in a dramatic new story in the BAFTA award winning franchise.",
    "priceKrw": 16500,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Life is Strange: Before the Storm is a new three part standalone story adventure set three years before the events of the first game. This time play as Chloe Price, a rebel who forms an unlikely friendship with Rachel Amber in a dramatic new story in the BAFTA award winning franchise."
   },
   {
    "genres": [
@@ -13113,7 +13113,6 @@
    ],
    "releaseDate": "2019-11-27",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1180380/7001492718e3b2c198d1fdc6c3413ae1a4c6d741/header.jpg?t=1793180594",
-   "description": "Stay Out - is a MMORPG with shooter elements, based on spirit of “stalking” - an urban exploration, searching and exploring mysterious, abandoned and forgotten by humanity pieces of our planet.",
    "enrichedAt": "2026-12-19",
    "slug": "stay-out",
    "name": "Stay Out",
@@ -13127,7 +13126,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스테이 아웃"
-   ]
+   ],
+   "descriptionEn": "Stay Out - is a MMORPG with shooter elements, based on spirit of “stalking” - an urban exploration, searching and exploring mysterious, abandoned and forgotten by humanity pieces of our planet."
   },
   {
    "genres": [
@@ -13213,7 +13213,6 @@
    ],
    "releaseDate": "2014-10-13",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/header.jpg?t=1795638477",
-   "description": "Launch into the Borderlands universe and shoot ‘n’ loot your way through a brand new adventure that rockets you onto Pandora’s moon in Borderlands: The Pre-Sequel!",
    "enrichedAt": "2026-12-19",
    "slug": "borderlands-the-pre-sequel",
    "name": "Borderlands: The Pre-Sequel",
@@ -13227,7 +13226,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "보더랜드 프리 시퀄"
-   ]
+   ],
+   "descriptionEn": "Launch into the Borderlands universe and shoot ‘n’ loot your way through a brand new adventure that rockets you onto Pandora’s moon in Borderlands: The Pre-Sequel!"
   },
   {
    "slug": "command-conquer-remastered-collection",
@@ -13352,7 +13352,6 @@
    ],
    "releaseDate": "2009-01-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/17410/header.jpg?t=1777394972",
-   "description": "In a city where information is heavily monitored, couriers called Runners transport sensitive data. In this seemingly utopian paradise, a crime has been committed, &amp; you are being hunted. You are a Runner called Faith and this innovative first-person action-adventure is your story.",
    "enrichedAt": "2026-12-19",
    "slug": "mirror-s-edge",
    "name": "Mirror's Edge",
@@ -13366,7 +13365,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "미러 스 엣지"
-   ]
+   ],
+   "descriptionEn": "In a city where information is heavily monitored, couriers called Runners transport sensitive data. In this seemingly utopian paradise, a crime has been committed, &amp; you are being hunted. You are a Runner called Faith and this innovative first-person action-adventure is your story."
   },
   {
    "slug": "for-the-king",
@@ -13396,9 +13396,9 @@
     "Linux"
    ],
    "releaseDate": "2018-04-19",
-   "description": "For The King is a strategic RPG that blends tabletop and roguelike elements in a challenging adventure that spans the realms. Set off on a single player experience or play cooperatively both online and locally.",
    "priceKrw": 3070,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "For The King is a strategic RPG that blends tabletop and roguelike elements in a challenging adventure that spans the realms. Set off on a single player experience or play cooperatively both online and locally."
   },
   {
    "genres": [
@@ -13436,7 +13436,6 @@
    ],
    "releaseDate": "2011-01-27",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/47890/header.jpg?t=1738703889",
-   "description": "The Sims 3: Create the perfect world with full customization at your fingertips. Refine personalities and help fulfill destinies.",
    "enrichedAt": "2026-12-19",
    "slug": "the-sims-3",
    "name": "The Sims 3",
@@ -13450,7 +13449,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "심즈 3"
-   ]
+   ],
+   "descriptionEn": "The Sims 3: Create the perfect world with full customization at your fingertips. Refine personalities and help fulfill destinies."
   },
   {
    "genres": [
@@ -13493,7 +13493,6 @@
    ],
    "releaseDate": "2016-08-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/337000/39cf848b5d93541865bdf81e1f415cc615de5d80/header.jpg?t=1780670420",
-   "description": "You play as Adam Jensen, an experienced covert operative operating in a world that despises his kind: augmented humans. Choose from an arsenal of state-of-the-art weapons and augmentations to build your playstyle, and decide who you'll trust, to unravel a vast worldwide conspiracy.",
    "enrichedAt": "2026-12-19",
    "slug": "deus-ex-mankind-divided",
    "name": "Deus Ex: Mankind Divided",
@@ -13507,7 +13506,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "데우스 엑스 맨카인드 디바이디드"
-   ]
+   ],
+   "descriptionEn": "You play as Adam Jensen, an experienced covert operative operating in a world that despises his kind: augmented humans. Choose from an arsenal of state-of-the-art weapons and augmentations to build your playstyle, and decide who you'll trust, to unravel a vast worldwide conspiracy."
   },
   {
    "genres": [
@@ -13521,7 +13521,6 @@
    ],
    "releaseDate": "2022-08-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284210/header.jpg?t=1791907845",
-   "description": "Guild Wars 2 is an award-winning online roleplaying game with fast-paced action combat, deep character customization, and no subscription fee required. Choose from an arsenal of professions and weapons, explore a vast open world, compete in PVP modes and more. Join over 16 million players now!",
    "enrichedAt": "2026-12-19",
    "nameKo": "길드워 2",
    "slug": "guild-wars-2",
@@ -13537,7 +13536,8 @@
    "aliases": [
     "길드워 2",
     "길드 워즈 2"
-   ]
+   ],
+   "descriptionEn": "Guild Wars 2 is an award-winning online roleplaying game with fast-paced action combat, deep character customization, and no subscription fee required. Choose from an arsenal of professions and weapons, explore a vast open world, compete in PVP modes and more. Join over 16 million players now!"
   },
   {
    "slug": "idleon-the-incremental-mmo",
@@ -13641,7 +13641,6 @@
    ],
    "releaseDate": "2015-01-30",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/header.jpg?t=1684425951",
-   "description": "Transformice is an MMO platformer about dozens of mice running to bring back the cheese! Will the almighty Shaman help you or just ruin everything? Millions of levels, hectic physics, skill trees, and more importantly... hats!",
    "enrichedAt": "2026-12-19",
    "slug": "transformice",
    "name": "Transformice",
@@ -13655,7 +13654,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "트랜스포마이스"
-   ]
+   ],
+   "descriptionEn": "Transformice is an MMO platformer about dozens of mice running to bring back the cheese! Will the almighty Shaman help you or just ruin everything? Millions of levels, hectic physics, skill trees, and more importantly... hats!"
   },
   {
    "slug": "verdun",
@@ -13727,7 +13727,6 @@
    ],
    "releaseDate": "2011-06-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/19680/header.jpg?t=1655743771",
-   "description": "Alice: Madness Returns is a third-person, single-player, action adventure platformer. Visit the grim reality of Victorian London and travel to the beautiful yet ghastly Wonderland to uncover the root of Alice's madness.",
    "enrichedAt": "2026-12-19",
    "slug": "alice-madness-returns",
    "name": "Alice: Madness Returns",
@@ -13741,7 +13740,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "앨리스 매드니스 리턴즈"
-   ]
+   ],
+   "descriptionEn": "Alice: Madness Returns is a third-person, single-player, action adventure platformer. Visit the grim reality of Victorian London and travel to the beautiful yet ghastly Wonderland to uncover the root of Alice's madness."
   },
   {
    "genres": [
@@ -13756,7 +13756,6 @@
    ],
    "releaseDate": "2019-07-15",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/744900/header.jpg?t=1741095278",
-   "description": "Survival horror MMO. As one of the few survivors of the outbreak, you must scratch a living out of the decaying ruins of society. Scavenge for supplies, improve your skills, and trade with other players. All the while, keeping your eyes peeled for the infected lurking around every corner.",
    "enrichedAt": "2026-12-19",
    "slug": "dead-frontier-2",
    "name": "Dead Frontier 2",
@@ -13770,7 +13769,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "데드 프론티어 2"
-   ]
+   ],
+   "descriptionEn": "Survival horror MMO. As one of the few survivors of the outbreak, you must scratch a living out of the decaying ruins of society. Scavenge for supplies, improve your skills, and trade with other players. All the while, keeping your eyes peeled for the infected lurking around every corner."
   },
   {
    "slug": "resident-evil",
@@ -13812,7 +13812,6 @@
    ],
    "releaseDate": "2018-09-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/640820/header.jpg?t=1782382964",
-   "description": "Pathfinder: Kingmaker - Enhanced Plus Edition is the first isometric party-based cRPG set in the Pathfinder fantasy universe. Enjoy a classic RPG experience inspired by games like Baldur's Gate, Fallout 1 and 2 and Arcanum. Explore and conquer the Stolen Lands and make them your kingdom!",
    "enrichedAt": "2026-12-19",
    "slug": "pathfinder-kingmaker-enhanced-plus-edition",
    "name": "Pathfinder: Kingmaker — Enhanced Plus Edition",
@@ -13826,7 +13825,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "패스파인더 킹메이커 인핸스드 프룻 에디션"
-   ]
+   ],
+   "descriptionEn": "Pathfinder: Kingmaker - Enhanced Plus Edition is the first isometric party-based cRPG set in the Pathfinder fantasy universe. Enjoy a classic RPG experience inspired by games like Baldur's Gate, Fallout 1 and 2 and Arcanum. Explore and conquer the Stolen Lands and make them your kingdom!"
   },
   {
    "slug": "bastion",
@@ -13855,9 +13855,9 @@
     "Linux"
    ],
    "releaseDate": "2011-08-16",
-   "description": "Discover the secrets of the Calamity, a surreal catastrophe that shattered the world to pieces.",
    "priceKrw": 3300,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Discover the secrets of the Calamity, a surreal catastrophe that shattered the world to pieces."
   },
   {
    "genres": [
@@ -13956,7 +13956,6 @@
    ],
    "releaseDate": "2020-10-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1343400/164e54273831e76f820378b4c6e0c21e0a4834e2/header.jpg?t=1796217629",
-   "description": "RuneScape is an award-winning fantasy MMORPG more than 25 years in the making. Train skills, battle fearsome bosses and uncover epic stories, all at your own pace. Adventure alone or team up with friends as you shape your own legend in Gielinor.",
    "enrichedAt": "2026-12-19",
    "nameKo": "룬스케이프",
    "slug": "runescape",
@@ -13972,7 +13971,8 @@
    "aliases": [
     "룬스케이프",
     "룬 스캅"
-   ]
+   ],
+   "descriptionEn": "RuneScape is an award-winning fantasy MMORPG more than 25 years in the making. Train skills, battle fearsome bosses and uncover epic stories, all at your own pace. Adventure alone or team up with friends as you shape your own legend in Gielinor."
   },
   {
    "slug": "total-war-medieval-ii-definitive-edition",
@@ -14048,7 +14048,6 @@
    ],
    "releaseDate": "2017-08-21",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/641990/header.jpg?t=1795604869",
-   "description": "Craft, Steal, Brawl and Escape! It’s time to bust out of the toughest prisons in the world as you return to the life of an inmate in The Escapists 2, now with multiplayer! Have you got what it takes to escape?",
    "enrichedAt": "2026-12-19",
    "slug": "the-escapists-2",
    "name": "The Escapists 2",
@@ -14062,7 +14061,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "이스케이피스트 2"
-   ]
+   ],
+   "descriptionEn": "Craft, Steal, Brawl and Escape! It’s time to bust out of the toughest prisons in the world as you return to the life of an inmate in The Escapists 2, now with multiplayer! Have you got what it takes to escape?"
   },
   {
    "genres": [
@@ -14155,7 +14155,6 @@
    ],
    "releaseDate": "2016-05-13",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/header.jpg?t=1797378819",
-   "description": "Who's Your Daddy is a casual multiplayer game featuring a clueless father attempting to prevent his infant son from certain death. Play with up to 7 of your friends, and test your parenting skills in a competitive setup with wacky physics and over 67 potentially ominous household items.",
    "enrichedAt": "2026-12-19",
    "slug": "who-s-your-daddy",
    "name": "Who's Your Daddy?!",
@@ -14169,7 +14168,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "으호 스 유어 닫드으"
-   ]
+   ],
+   "descriptionEn": "Who's Your Daddy is a casual multiplayer game featuring a clueless father attempting to prevent his infant son from certain death. Play with up to 7 of your friends, and test your parenting skills in a competitive setup with wacky physics and over 67 potentially ominous household items."
   },
   {
    "genres": [
@@ -14220,9 +14220,9 @@
     "Windows"
    ],
    "releaseDate": "2013-10-25",
-   "description": "You play Adam Jensen, an ex-SWAT specialist who's been handpicked to oversee the defensive needs of one of America's most experimental biotechnology firms. When a black ops team breaks in and kills the very scientists you were hired to protect, everything you thought you knew about your job changes.",
    "priceKrw": 2200,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "You play Adam Jensen, an ex-SWAT specialist who's been handpicked to oversee the defensive needs of one of America's most experimental biotechnology firms. When a black ops team breaks in and kills the very scientists you were hired to protect, everything you thought you knew about your job changes."
   },
   {
    "slug": "final-fantasy-xvi",
@@ -14263,7 +14263,6 @@
    ],
    "releaseDate": "2014-12-19",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/302830/header.jpg?t=1569057315",
-   "description": "BLOCKADE 3D! First Person Shooter in an editable procedural cubic world. A large arsenal of weapons, 4 teams at the same time and up to 32 players on one map. A large number of game modes!",
    "enrichedAt": "2026-12-19",
    "slug": "blockade-3d",
    "name": "BLOCKADE 3D",
@@ -14277,7 +14276,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "블로케이드 3 드"
-   ]
+   ],
+   "descriptionEn": "BLOCKADE 3D! First Person Shooter in an editable procedural cubic world. A large arsenal of weapons, 4 teams at the same time and up to 32 players on one map. A large number of game modes!"
   },
   {
    "slug": "bioshock-2-remastered",
@@ -14348,7 +14348,6 @@
    ],
    "releaseDate": "2011-09-13",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/35450/header.jpg?t=1789669516",
-   "description": "Contains full Rising Storm content as well!",
    "enrichedAt": "2026-12-19",
    "slug": "red-orchestra-2-heroes-of-stalingrad-with-rising-storm",
    "name": "Red Orchestra 2: Heroes of Stalingrad with Rising Storm",
@@ -14362,7 +14361,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "레드 오케스트라 2 히어로즈 오브 스타린그랃 위드 라이징 스톰"
-   ]
+   ],
+   "descriptionEn": "Contains full Rising Storm content as well!"
   },
   {
    "slug": "darkest-dungeon-ii",
@@ -14407,7 +14407,6 @@
    ],
    "releaseDate": "2018-09-26",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332950/header.jpg?t=1796902386",
-   "description": "Death awaits you in Dark Deception, a story-driven first-person horror maze game. There's nowhere to hide &amp; nowhere to catch your breath. Run or die - it's your choice. Trapped in a realm of nightmarish mazes with a mysterious woman, your only hope of survival is to find a way to escape.",
    "enrichedAt": "2026-12-19",
    "slug": "dark-deception",
    "name": "Dark Deception",
@@ -14421,7 +14420,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "다크 디셉션"
-   ]
+   ],
+   "descriptionEn": "Death awaits you in Dark Deception, a story-driven first-person horror maze game. There's nowhere to hide &amp; nowhere to catch your breath. Run or die - it's your choice. Trapped in a realm of nightmarish mazes with a mysterious woman, your only hope of survival is to find a way to escape."
   },
   {
    "slug": "artifact",
@@ -14508,9 +14508,9 @@
     "Windows"
    ],
    "releaseDate": "2016-10-13",
-   "description": "Shadow Warrior 2 is the stunning evolution of Flying Wild Hog’s offbeat first-person shooter starring the brash warrior Lo Wang, who must again wield a devastating combination of guns, blades, magic and wit to strike down the demonic legions overwhelming the world.",
    "priceKrw": 3200,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Shadow Warrior 2 is the stunning evolution of Flying Wild Hog’s offbeat first-person shooter starring the brash warrior Lo Wang, who must again wield a devastating combination of guns, blades, magic and wit to strike down the demonic legions overwhelming the world."
   },
   {
    "genres": [
@@ -14549,7 +14549,6 @@
    ],
    "releaseDate": "2021-05-07",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1509960/header.jpg?t=1740033204",
-   "description": "PICO PARK is a cooperative local/online multiplay action puzzle game for 2-8 players.",
    "enrichedAt": "2026-12-19",
    "slug": "pico-park",
    "name": "PICO PARK",
@@ -14563,7 +14562,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "피코 파크"
-   ]
+   ],
+   "descriptionEn": "PICO PARK is a cooperative local/online multiplay action puzzle game for 2-8 players."
   },
   {
    "genres": [
@@ -14578,7 +14578,6 @@
    ],
    "releaseDate": "2012-06-06",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/212500/625fe5b96ed86652771ebfdabdeaceaf30882fae/header_alt_assets_8.jpg?t=1793216982",
-   "description": "Join the world’s greatest fellowship of players in the award-winning online re-creation of J. R. R. Tolkien’s legendary Middle-earth.",
    "enrichedAt": "2026-12-19",
    "slug": "the-lord-of-the-rings-online",
    "name": "The Lord of the Rings Online",
@@ -14592,7 +14591,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "로드 오브 링즈 온라인"
-   ]
+   ],
+   "descriptionEn": "Join the world’s greatest fellowship of players in the award-winning online re-creation of J. R. R. Tolkien’s legendary Middle-earth."
   },
   {
    "genres": [
@@ -14644,9 +14644,9 @@
     "Windows"
    ],
    "releaseDate": "2014-12-18",
-   "description": "Take to the skies in the World’s favourite flight simulator! The multi award winning Microsoft Flight Simulator X lands on Steam for the first time. Take off from anywhere in the world, flying some of the world’s most iconic aircraft to any one of 24,000 destinations.",
    "priceKrw": 5400,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Take to the skies in the World’s favourite flight simulator! The multi award winning Microsoft Flight Simulator X lands on Steam for the first time. Take off from anywhere in the world, flying some of the world’s most iconic aircraft to any one of 24,000 destinations."
   },
   {
    "slug": "untitled-goose-game",
@@ -14703,9 +14703,9 @@
     "Linux"
    ],
    "releaseDate": "2013-08-22",
-   "description": "The ultimate Skullgirls experience: an Evo main-stage 2D tag fighter with record-setting hand-drawn animation, deep combos, Story Mode, and GGPO rollback netcode. Build your team from 18 iconic fighters (14 base, 4 DLC) and get ready for the 2027 Skullgirls Pro Tour.",
    "priceKrw": 2600,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "The ultimate Skullgirls experience: an Evo main-stage 2D tag fighter with record-setting hand-drawn animation, deep combos, Story Mode, and GGPO rollback netcode. Build your team from 18 iconic fighters (14 base, 4 DLC) and get ready for the 2027 Skullgirls Pro Tour."
   },
   {
    "genres": [
@@ -14717,7 +14717,6 @@
    ],
    "releaseDate": "2009-01-09",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/17470/header.jpg?t=1777495169",
-   "description": "You are Isaac Clarke, an engineer on the spacecraft USG Ishimura. You're not a warrior. You're not a soldier. You are, however, the last line of defense for the remaining living crew.",
    "enrichedAt": "2026-12-19",
    "slug": "dead-space-2008",
    "name": "Dead Space (2008)",
@@ -14731,7 +14730,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "데드 스페이스 2008"
-   ]
+   ],
+   "descriptionEn": "You are Isaac Clarke, an engineer on the spacecraft USG Ishimura. You're not a warrior. You're not a soldier. You are, however, the last line of defense for the remaining living crew."
   },
   {
    "genres": [
@@ -14777,7 +14777,6 @@
    ],
    "releaseDate": "2015-10-21",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/368230/header.jpg?t=1788873227",
-   "description": "Kingdom is a 2D sidescrolling strategy/resource management hybrid with a minimalist feel wrapped in a beautiful, modern pixel art aesthetic.",
    "enrichedAt": "2026-12-19",
    "slug": "kingdom-classic",
    "name": "Kingdom: Classic",
@@ -14791,7 +14790,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "킹덤 클래식"
-   ]
+   ],
+   "descriptionEn": "Kingdom is a 2D sidescrolling strategy/resource management hybrid with a minimalist feel wrapped in a beautiful, modern pixel art aesthetic."
   },
   {
    "genres": [
@@ -14829,7 +14829,6 @@
    ],
    "releaseDate": "2010-11-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42700/header.jpg?t=1780962720",
-   "description": "The biggest first-person action series of all time and the follow-up to critically acclaimed Call of Duty®: Modern Warfare 2 returns with Call of Duty®: Black Ops.",
    "enrichedAt": "2026-12-19",
    "slug": "call-of-duty-black-ops",
    "name": "Call of Duty: Black Ops",
@@ -14843,7 +14842,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "콜 오브 듀티 블랙 옵스"
-   ]
+   ],
+   "descriptionEn": "The biggest first-person action series of all time and the follow-up to critically acclaimed Call of Duty®: Modern Warfare 2 returns with Call of Duty®: Black Ops."
   },
   {
    "genres": [
@@ -14855,7 +14855,6 @@
    ],
    "releaseDate": "2007-11-12",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/7940/header.jpg?t=1780962383",
-   "description": "The new action-thriller from the award-winning team at Infinity Ward, the creators of the Call of Duty® series, delivers the most intense and cinematic action experience ever. Call of Duty 4: Modern Warfare arms gamers with an arsenal of advanced and powerful modern day firepower and transports them",
    "enrichedAt": "2026-12-19",
    "slug": "call-of-duty-4-modern-warfare-2007",
    "name": "Call of Duty 4: Modern Warfare (2007)",
@@ -14869,7 +14868,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "콜 오브 듀티 4 모던 워페어 2007"
-   ]
+   ],
+   "descriptionEn": "The new action-thriller from the award-winning team at Infinity Ward, the creators of the Call of Duty® series, delivers the most intense and cinematic action experience ever. Call of Duty 4: Modern Warfare arms gamers with an arsenal of advanced and powerful modern day firepower and transports them"
   },
   {
    "genres": [
@@ -14884,7 +14884,6 @@
    ],
    "releaseDate": "2011-11-02",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/24200/a7cb4d4f549431bb0e27d6bfa8b5a9c6766a422b/header.jpg?t=1792434219",
-   "description": "DC Universe Online is a Free-to-Play, massive multiplayer online action game set in the popular DC Universe. Become one of a new breed of Heroes or Villains and wield incredible powers as you go to war with legendary characters such as Batman, Superman, Lex Luthor and The Joker.",
    "enrichedAt": "2026-12-19",
    "slug": "dc-universe-online",
    "name": "DC Universe Online",
@@ -14898,7 +14897,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "드크 유니버스 온라인"
-   ]
+   ],
+   "descriptionEn": "DC Universe Online is a Free-to-Play, massive multiplayer online action game set in the popular DC Universe. Become one of a new breed of Heroes or Villains and wield incredible powers as you go to war with legendary characters such as Batman, Superman, Lex Luthor and The Joker."
   },
   {
    "genres": [
@@ -14913,7 +14913,6 @@
    ],
    "releaseDate": "2017-06-20",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236110/header.jpg?t=1749075763",
-   "description": "Dungeon Defenders II is a cooperative Action Tower Defense game packed with roleplaying elements like loot, leveling, and pets.",
    "enrichedAt": "2026-12-19",
    "slug": "dungeon-defenders-ii",
    "name": "Dungeon Defenders II",
@@ -14928,7 +14927,8 @@
    "aliases": [
     "던전 디펜더즈 이이",
     "Dungeon Defenders 2"
-   ]
+   ],
+   "descriptionEn": "Dungeon Defenders II is a cooperative Action Tower Defense game packed with roleplaying elements like loot, leveling, and pets."
   },
   {
    "genres": [
@@ -14939,7 +14939,6 @@
    ],
    "releaseDate": "2011-10-20",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/24240/00001335112ff1fee1ef42e1ec6bbe7b9b858d7b/header_alt_assets_1.jpg?t=1797524395",
-   "description": "Take on the role of a hardened career criminal executing intense, dynamic heists in constant pursuit of the next “big score”",
    "enrichedAt": "2026-12-19",
    "slug": "payday-the-heist",
    "name": "PAYDAY The Heist",
@@ -14953,7 +14952,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "페이데이 하이스트"
-   ]
+   ],
+   "descriptionEn": "Take on the role of a hardened career criminal executing intense, dynamic heists in constant pursuit of the next “big score”"
   },
   {
    "slug": "serious-sam-3-bfe",
@@ -14981,9 +14981,9 @@
     "Linux"
    ],
    "releaseDate": "2011-11-22",
-   "description": "Serious Sam 3: BFE is a prequel to the original indie fast action FPS and Game of the Year sensation - Serious Sam: The First Encounter!",
    "priceKrw": 3200,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Serious Sam 3: BFE is a prequel to the original indie fast action FPS and Game of the Year sensation - Serious Sam: The First Encounter!"
   },
   {
    "slug": "assassin-s-creed-rogue",
@@ -15009,9 +15009,9 @@
     "Windows"
    ],
    "releaseDate": "2015-03-23",
-   "description": "Introducing Assassin’s Creed® Rogue, the darkest chapter in the Assassin’s Creed franchise yet. As Shay, you will experience the slow transformation from Assassin to Assassin Hunter. Follow your own creed and set off on an extraordinary journey through New York City, the wild river valley, and far a",
    "priceKrw": 6600,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Introducing Assassin’s Creed® Rogue, the darkest chapter in the Assassin’s Creed franchise yet. As Shay, you will experience the slow transformation from Assassin to Assassin Hunter. Follow your own creed and set off on an extraordinary journey through New York City, the wild river valley, and far a"
   },
   {
    "genres": [
@@ -15079,7 +15079,6 @@
    ],
    "releaseDate": "2012-01-31",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/9900/52958e0d6ccd1f2397074b1d866513b5c5f49e79/header.jpg?t=1796254379",
-   "description": "In Star Trek Online, the Star Trek universe appears for the first time on a truly massive scale. Players take the captain's chair as they command their own starship and crew. Explore strange new worlds, seek out new life and new civilizations, and boldly go where no one has gone before.",
    "enrichedAt": "2026-12-19",
    "slug": "star-trek-online",
    "name": "Star Trek Online",
@@ -15093,7 +15092,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스타 트렉 온라인"
-   ]
+   ],
+   "descriptionEn": "In Star Trek Online, the Star Trek universe appears for the first time on a truly massive scale. Players take the captain's chair as they command their own starship and crew. Explore strange new worlds, seek out new life and new civilizations, and boldly go where no one has gone before."
   },
   {
    "genres": [
@@ -15162,7 +15162,6 @@
    ],
    "releaseDate": "2023-02-15",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/736590/f97103050391e071a864ddd748e3c3f32b6ebe7d/header.jpg?t=1779659854",
-   "description": "Operation: Harsh Doorstop is the ultimate, free to play, tactical shooter sandbox. Play singleplayer, multiplayer, or co-op modes and explore thousands of community-created maps, weapons, and vehicles via the Steam Workshop. Created by developers of the cancelled Project Reality 2 project.",
    "enrichedAt": "2026-12-19",
    "slug": "operation-harsh-doorstop",
    "name": "Operation: Harsh Doorstop",
@@ -15176,7 +15175,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "오퍼레이션 하쉬 도어스톱"
-   ]
+   ],
+   "descriptionEn": "Operation: Harsh Doorstop is the ultimate, free to play, tactical shooter sandbox. Play singleplayer, multiplayer, or co-op modes and explore thousands of community-created maps, weapons, and vehicles via the Steam Workshop. Created by developers of the cancelled Project Reality 2 project."
   },
   {
    "genres": [
@@ -15221,7 +15221,6 @@
    ],
    "releaseDate": "2010-09-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/57300/header.jpg?t=1751032707",
-   "description": "Amnesia: The Dark Descent, a first person survival horror. A game about immersion, discovery and living through a nightmare. An experience that will chill you to the core.",
    "enrichedAt": "2026-12-19",
    "slug": "amnesia-the-dark-descent",
    "name": "Amnesia: The Dark Descent",
@@ -15235,7 +15234,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "앰네시아 다크 디센트"
-   ]
+   ],
+   "descriptionEn": "Amnesia: The Dark Descent, a first person survival horror. A game about immersion, discovery and living through a nightmare. An experience that will chill you to the core."
   },
   {
    "genres": [
@@ -15248,7 +15248,6 @@
    ],
    "releaseDate": "2016-03-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/372000/header.jpg?t=1797407995",
-   "description": "Tree of Savior(abbreviated as TOS thereafter) is an MMORPG in which you embark on a journey to search for the goddesses in the world of chaos. Fairy-tale like colors accompanied with beautiful graphics in TOS will have you reminiscing about precious moments all throughout the game.",
    "enrichedAt": "2026-12-19",
    "nameKo": "트리오브세이비어",
    "slug": "tree-of-savior-english-ver",
@@ -15264,7 +15263,8 @@
    "aliases": [
     "트리오브세이비어",
     "트레 오브 세이비어 엔그릿흐 벨"
-   ]
+   ],
+   "descriptionEn": "Tree of Savior(abbreviated as TOS thereafter) is an MMORPG in which you embark on a journey to search for the goddesses in the world of chaos. Fairy-tale like colors accompanied with beautiful graphics in TOS will have you reminiscing about precious moments all throughout the game."
   },
   {
    "slug": "borderlands-game-of-the-year",
@@ -15290,9 +15290,9 @@
     "Windows"
    ],
    "releaseDate": "2023-08-31",
-   "description": "Get ready for the mind blowing insanity! Play as one of four trigger-happy mercenaries and take out everything that stands in your way! With its addictive action, frantic first-person shooter combat, massive arsenal of weaponry, RPG elements and four-player co-op, Borderlands is a breakthrough exper",
    "priceKrw": 3170,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Get ready for the mind blowing insanity! Play as one of four trigger-happy mercenaries and take out everything that stands in your way! With its addictive action, frantic first-person shooter combat, massive arsenal of weaponry, RPG elements and four-player co-op, Borderlands is a breakthrough exper"
   },
   {
    "slug": "tropico-6",
@@ -15417,7 +15417,6 @@
    ],
    "releaseDate": "2011-09-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/55150/header.jpg?t=1773791506",
-   "description": "In Warhammer 40,000 Space Marine you are Captain Titus, a Space Marine of the Ultramarines chapter and a seasoned veteran of countless battles.",
    "enrichedAt": "2026-12-19",
    "slug": "warhammer-40-000-space-marine-anniversary-edition",
    "name": "Warhammer 40,000: Space Marine - Anniversary Edition",
@@ -15431,7 +15430,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워해머 40 000 스페이스 마린 애니버서리 에디션"
-   ]
+   ],
+   "descriptionEn": "In Warhammer 40,000 Space Marine you are Captain Titus, a Space Marine of the Ultramarines chapter and a seasoned veteran of countless battles."
   },
   {
    "genres": [
@@ -15476,7 +15476,6 @@
    ],
    "releaseDate": "2016-08-31",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434650/header.jpg?t=1759298493",
-   "description": "Lost Castle is an action RPG beat'em up with roguelike elements and randomized dungeons for up to four players online and local!",
    "enrichedAt": "2026-12-19",
    "nameKo": "로스트 캐슬",
    "slug": "lost-castle",
@@ -15491,7 +15490,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "로스트 캐슬"
-   ]
+   ],
+   "descriptionEn": "Lost Castle is an action RPG beat'em up with roguelike elements and randomized dungeons for up to four players online and local!"
   },
   {
    "genres": [
@@ -15506,7 +15506,6 @@
    ],
    "releaseDate": "2014-08-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/312990/header.jpg?t=1728689916",
-   "description": "The Expendabros have assembled and set their sights on the forces of ruthless arms dealer Conrad Stonebanks in the forests of Eastern Europe.",
    "enrichedAt": "2026-12-19",
    "slug": "the-expendabros",
    "name": "The Expendabros",
@@ -15520,7 +15519,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "익스펜더브로스"
-   ]
+   ],
+   "descriptionEn": "The Expendabros have assembled and set their sights on the forces of ruthless arms dealer Conrad Stonebanks in the forests of Eastern Europe."
   },
   {
    "slug": "kingdom-rush-tower-defense",
@@ -15576,9 +15576,9 @@
     "macOS"
    ],
    "releaseDate": "2014-02-27",
-   "description": "Garrett, the Master Thief, steps out of the shadows into the City. In this treacherous place, where the Baron’s Watch spreads a rising tide of fear and oppression, his skills are the only things he can trust. Even the most cautious citizens and their best-guarded possessions are not safe from his re",
    "priceKrw": 3300,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Garrett, the Master Thief, steps out of the shadows into the City. In this treacherous place, where the Baron’s Watch spreads a rising tide of fear and oppression, his skills are the only things he can trust. Even the most cautious citizens and their best-guarded possessions are not safe from his re"
   },
   {
    "slug": "moonlighter",
@@ -15740,7 +15740,6 @@
    ],
    "releaseDate": "2014-05-16",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/248570/header.jpg?t=1727332328",
-   "description": "Toribash is an innovative free-to-play online turn-based fighting game where you’re able to design your own moves. Complete control over character's body, hundreds of game mods and bloody mess with full body dismemberment - you've never been able to annihilate your enemies like that before!",
    "enrichedAt": "2026-12-19",
    "slug": "toribash",
    "name": "Toribash",
@@ -15754,7 +15753,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "토리배시"
-   ]
+   ],
+   "descriptionEn": "Toribash is an innovative free-to-play online turn-based fighting game where you’re able to design your own moves. Complete control over character's body, hundreds of game mods and bloody mess with full body dismemberment - you've never been able to annihilate your enemies like that before!"
   },
   {
    "genres": [
@@ -15767,7 +15767,6 @@
    ],
    "releaseDate": "2015-11-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/388410/header.jpg?t=1754079066",
-   "description": "The ultimate DARKSIDERS II experience! 1080p native resolution. Reworked and tuned game balancing and loot distribution. Improved Graphic Render Engine for even higher visual quality, lighting and shadows. Improved and reworked level, character and environment graphics.",
    "enrichedAt": "2026-12-19",
    "slug": "darksiders-ii-deathinitive-edition",
    "name": "Darksiders II Deathinitive Edition",
@@ -15782,7 +15781,8 @@
    "aliases": [
     "다크사이더스 이이 데피니티브 에디션",
     "Darksiders 2 Deathinitive Edition"
-   ]
+   ],
+   "descriptionEn": "The ultimate DARKSIDERS II experience! 1080p native resolution. Reworked and tuned game balancing and loot distribution. Improved Graphic Render Engine for even higher visual quality, lighting and shadows. Improved and reworked level, character and environment graphics."
   },
   {
    "genres": [
@@ -15795,7 +15795,6 @@
    ],
    "releaseDate": "2017-10-31",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/355180/header.jpg?t=1771185738",
-   "description": "Codename CURE is a first person, co-operative zombie game with support for up to five players, providing dynamic, fast-paced zombie fragging with both objective, and survival-based missions.",
    "enrichedAt": "2026-12-19",
    "slug": "codename-cure",
    "name": "Codename CURE",
@@ -15809,7 +15808,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "코드네임 큐어"
-   ]
+   ],
+   "descriptionEn": "Codename CURE is a first person, co-operative zombie game with support for up to five players, providing dynamic, fast-paced zombie fragging with both objective, and survival-based missions."
   },
   {
    "genres": [
@@ -15821,7 +15821,6 @@
    ],
    "releaseDate": "2019-09-13",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391460/header.jpg?t=1640447341",
-   "description": "Free to play shooter about the confrontation of two irreconcilable sides, represented by the government military housings and the armed hirelings. Try your hand at virtual battles with off-scale dynamics and hurricane gameplay in the spirit of the classical shooters.",
    "enrichedAt": "2026-12-19",
    "slug": "warmode",
    "name": "WARMODE",
@@ -15835,7 +15834,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워모드"
-   ]
+   ],
+   "descriptionEn": "Free to play shooter about the confrontation of two irreconcilable sides, represented by the government military housings and the armed hirelings. Try your hand at virtual battles with off-scale dynamics and hurricane gameplay in the spirit of the classical shooters."
   },
   {
    "genres": [
@@ -15849,7 +15849,6 @@
    ],
    "releaseDate": "2013-09-26",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233130/header.jpg?t=1710246206",
-   "description": "Shadow Warrior is a bold reimagining of the classic 3D Realms’ shooter from independent developer Flying Wild Hog (Hard Reset) starring the legendary and quick-witted warrior Lo Wang.",
    "enrichedAt": "2026-12-19",
    "slug": "shadow-warrior",
    "name": "Shadow Warrior",
@@ -15863,7 +15862,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "섀도우 워리어"
-   ]
+   ],
+   "descriptionEn": "Shadow Warrior is a bold reimagining of the classic 3D Realms’ shooter from independent developer Flying Wild Hog (Hard Reset) starring the legendary and quick-witted warrior Lo Wang."
   },
   {
    "slug": "call-of-duty-modern-warfare-3-2011",
@@ -15951,9 +15951,9 @@
     "Linux"
    ],
    "releaseDate": "2013-06-06",
-   "description": "Three Heroes make their way through a fairytale world of forgotten ruins, scheming goblins and incredible contraptions, featuring physics-based puzzles, beautiful sights and online and local co-op.",
    "priceKrw": 2100,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Three Heroes make their way through a fairytale world of forgotten ruins, scheming goblins and incredible contraptions, featuring physics-based puzzles, beautiful sights and online and local co-op."
   },
   {
    "genres": [
@@ -15965,7 +15965,6 @@
    ],
    "releaseDate": "2018-06-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/845070/header.jpg?t=1728485234",
-   "description": "Have you ever dreamt of being a superhero? Meet Chris, a creative and imaginative 9 year old boy who escapes reality with fantastical adventures as his alter ego, the Awesome Captain Spirit! Captain Spirit is a free demo set in the Life is Strange universe. Contains links to Life is Strange 2",
    "enrichedAt": "2026-12-19",
    "slug": "the-awesome-adventures-of-captain-spirit",
    "name": "The Awesome Adventures of Captain Spirit",
@@ -15979,7 +15978,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "어썸 어드벤처 오브 캡틴 스피릿"
-   ]
+   ],
+   "descriptionEn": "Have you ever dreamt of being a superhero? Meet Chris, a creative and imaginative 9 year old boy who escapes reality with fantastical adventures as his alter ego, the Awesome Captain Spirit! Captain Spirit is a free demo set in the Life is Strange universe. Contains links to Life is Strange 2"
   },
   {
    "slug": "brain-out",
@@ -16009,8 +16009,8 @@
     "Linux"
    ],
    "releaseDate": "2017-02-24",
-   "description": "Brain / Out is a multiplayer shooter with a nostalgic post-Soviet feel. Experience dynamic battles and exterminate your enemies with a large arsenal of modern weaponry. Lock'n'load!",
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Brain / Out is a multiplayer shooter with a nostalgic post-Soviet feel. Experience dynamic battles and exterminate your enemies with a large arsenal of modern weaponry. Lock'n'load!"
   },
   {
    "slug": "endless-legend",
@@ -16037,9 +16037,9 @@
     "macOS"
    ],
    "releaseDate": "2014-09-18",
-   "description": "ENDLESS Legend™ is a 4X turn-based fantasy strategy game by the creators of ENDLESS Space™ and Dungeon of the ENDLESS™. Control every aspect of your civilization as you struggle to save your homeworld Auriga. Create your own Legend!",
    "priceKrw": 8070,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "ENDLESS Legend™ is a 4X turn-based fantasy strategy game by the creators of ENDLESS Space™ and Dungeon of the ENDLESS™. Control every aspect of your civilization as you struggle to save your homeworld Auriga. Create your own Legend!"
   },
   {
    "slug": "barony",
@@ -16069,9 +16069,9 @@
     "Linux"
    ],
    "releaseDate": "2015-06-23",
-   "description": "Barony is the premier first-person roguelike with cooperative play! Adventure alone, or gather a party with iconic and unusual RPG classes to face off against the brutal dungeons. Test your resourcefulness, wits, and friendships, on your quest to lift the evil lich's curse!",
    "priceKrw": 10750,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Barony is the premier first-person roguelike with cooperative play! Adventure alone, or gather a party with iconic and unusual RPG classes to face off against the brutal dungeons. Test your resourcefulness, wits, and friendships, on your quest to lift the evil lich's curse!"
   },
   {
    "genres": [
@@ -16114,7 +16114,6 @@
    ],
    "releaseDate": "2012-07-30",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/201790/header.jpg?t=1725042613",
-   "description": "You’ve tossed, burned and sliced them by the thousands – now orcs must die more than ever before! Grab a friend and slay orcs in untold numbers in this sequel to the 2011 AIAS Strategy Game of the Year from Robot Entertainment.",
    "enrichedAt": "2026-12-19",
    "slug": "orcs-must-die-2",
    "name": "Orcs Must Die! 2",
@@ -16128,7 +16127,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "오크 머스트 다이 2"
-   ]
+   ],
+   "descriptionEn": "You’ve tossed, burned and sliced them by the thousands – now orcs must die more than ever before! Grab a friend and slay orcs in untold numbers in this sequel to the 2011 AIAS Strategy Game of the Year from Robot Entertainment."
   },
   {
    "genres": [
@@ -16143,7 +16143,6 @@
    ],
    "releaseDate": "2015-12-10",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/342200/header.jpg?t=1796147642",
-   "description": "MechWarrior Online™ Legends is a tactical, 'Mech-based online shooter set in the vast BattleTech Universe. Assume the role of an elite MechWarrior, piloting powerful BattleMechs, fighting for supremacy over the Inner Sphere.",
    "enrichedAt": "2026-12-19",
    "slug": "mechwarrior-online-solaris-7",
    "name": "MechWarrior Online Solaris 7",
@@ -16157,7 +16156,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "멕흐 워리어 온라인 솔라리스 7"
-   ]
+   ],
+   "descriptionEn": "MechWarrior Online™ Legends is a tactical, 'Mech-based online shooter set in the vast BattleTech Universe. Assume the role of an elite MechWarrior, piloting powerful BattleMechs, fighting for supremacy over the Inner Sphere."
   },
   {
    "slug": "psychonauts",
@@ -16184,9 +16184,9 @@
     "Linux"
    ],
    "releaseDate": "2006-10-11",
-   "description": "A Psychic Odyssey Through the Minds of Misfits, Monsters, and Madmen. This classic action/adventure platformer from acclaimed developers Double Fine Productions follows the story of a young psychic named Razputin.",
    "priceKrw": 2620,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "A Psychic Odyssey Through the Minds of Misfits, Monsters, and Madmen. This classic action/adventure platformer from acclaimed developers Double Fine Productions follows the story of a young psychic named Razputin."
   },
   {
    "slug": "awesomenauts",
@@ -16213,9 +16213,9 @@
     "Windows"
    ],
    "releaseDate": "2012-08-01",
-   "description": "Use your power, show your might! Play this Multiplayer Online Battle Arena (MOBA) game! AWESOMENAUTS combines 2D platforming with team-based strategy and hero based action. Whether you are a new recruit or an intergalactic legend, play AWESOMENAUTS!",
    "priceKrw": 6450,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Use your power, show your might! Play this Multiplayer Online Battle Arena (MOBA) game! AWESOMENAUTS combines 2D platforming with team-based strategy and hero based action. Whether you are a new recruit or an intergalactic legend, play AWESOMENAUTS!"
   },
   {
    "genres": [
@@ -16226,7 +16226,6 @@
    ],
    "releaseDate": "2010-02-09",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8850/header.jpg?t=1796926904",
-   "description": "Set approximately 10 years after the events of the original BioShock, the halls of Rapture once again echo with sins of the past. Along the Atlantic coastline, a monster has been snatching little girls and bringing them back to the undersea city of Rapture.",
    "enrichedAt": "2026-12-19",
    "slug": "bioshock-2",
    "name": "BioShock 2",
@@ -16240,7 +16239,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "비오 스혹 2"
-   ]
+   ],
+   "descriptionEn": "Set approximately 10 years after the events of the original BioShock, the halls of Rapture once again echo with sins of the past. Along the Atlantic coastline, a monster has been snatching little girls and bringing them back to the undersea city of Rapture."
   },
   {
    "slug": "double-action-boogaloo",
@@ -16267,8 +16267,8 @@
     "Windows"
    ],
    "releaseDate": "2014-10-23",
-   "description": "Double Action is a free stylish multiplayer game about diving, flipping, and sliding your way into action movie mayhem.",
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Double Action is a free stylish multiplayer game about diving, flipping, and sliding your way into action movie mayhem."
   },
   {
    "slug": "star-wars-jedi-survivor",
@@ -16407,9 +16407,9 @@
     "Windows"
    ],
    "releaseDate": "2026-08-25",
-   "description": "From gliders and helicopters to wide-body jets, fly highly detailed and accurate aircraft in the Microsoft Flight Simulator 40th Anniversary Edition. The world is at your fingertips.",
    "priceKrw": 20960,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "From gliders and helicopters to wide-body jets, fly highly detailed and accurate aircraft in the Microsoft Flight Simulator 40th Anniversary Edition. The world is at your fingertips."
   },
   {
    "slug": "battlefield-4",
@@ -16575,9 +16575,9 @@
     "Windows"
    ],
    "releaseDate": "2019-05-14",
-   "description": "Follow the grim tale of young Amicia and her little brother Hugo, in a heartrending journey through the darkest hours of history.",
    "priceKrw": 4480,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Follow the grim tale of young Amicia and her little brother Hugo, in a heartrending journey through the darkest hours of history."
   },
   {
    "slug": "mass-effect-legendary-edition",
@@ -16752,9 +16752,9 @@
     "Windows"
    ],
    "releaseDate": "2024-10-11",
-   "description": "WEBFISHING a multiplayer chatroom-focused fishing game! Relax and fish (on the web!)",
    "priceKrw": 5600,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "WEBFISHING a multiplayer chatroom-focused fishing game! Relax and fish (on the web!)"
   },
   {
    "slug": "the-scroll-of-taiwu-beyond-the-dome",
@@ -16842,9 +16842,9 @@
     "macOS"
    ],
    "releaseDate": "2020-09-17",
-   "description": "Join a world where you design, create and pilot your own air sea rescue service. Release your inner hero as you battle fierce storms out at sea to rescue those in need.",
    "priceKrw": 13500,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Join a world where you design, create and pilot your own air sea rescue service. Release your inner hero as you battle fierce storms out at sea to rescue those in need."
   },
   {
    "slug": "brick-rigs",
@@ -17050,8 +17050,8 @@
     "Windows"
    ],
    "releaseDate": "2021-03-24",
-   "description": "Dive into the Musical World of My Singing Monsters! Breed them, feed them, listen to them sing! Breed &amp; collect a menagerie of Monsters, each a living instrument! Build your paradise across 35+ Islands, customize your world, and enjoy endless music! There's never a dull moment in the Monster Wor",
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Dive into the Musical World of My Singing Monsters! Breed them, feed them, listen to them sing! Breed &amp; collect a menagerie of Monsters, each a living instrument! Build your paradise across 35+ Islands, customize your world, and enjoy endless music! There's never a dull moment in the Monster Wor"
   },
   {
    "slug": "powerwash-simulator",
@@ -17135,9 +17135,9 @@
     "Windows"
    ],
    "releaseDate": "2024-04-22",
-   "description": "He is a bandit who sells lives. She is a mute girl seeking revenge. In a famine-ravaged ancient China, a ruthless trafficker escorts four girls to a demon's feast. But when a deadly secret is revealed, a cold transaction turns into a journey of redemption. A dark visual novel about an unlikely bond.",
    "priceKrw": 7150,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "He is a bandit who sells lives. She is a mute girl seeking revenge. In a famine-ravaged ancient China, a ruthless trafficker escorts four girls to a demon's feast. But when a deadly secret is revealed, a cold transaction turns into a journey of redemption. A dark visual novel about an unlikely bond."
   },
   {
    "slug": "dredge",
@@ -17772,9 +17772,9 @@
     "Linux"
    ],
    "releaseDate": "2022-08-10",
-   "description": "Take the role of a plane crash survivor stranded somewhere in the Pacific Ocean. Come face to face with some of the most life threatening scenarios that will result in a different experience each time you play. Scavenge. Discover. Survive.",
    "priceKrw": 20500,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Take the role of a plane crash survivor stranded somewhere in the Pacific Ocean. Come face to face with some of the most life threatening scenarios that will result in a different experience each time you play. Scavenge. Discover. Survive."
   },
   {
    "slug": "medieval-dynasty",
@@ -18091,9 +18091,9 @@
     "Windows"
    ],
    "releaseDate": "2021-02-03",
-   "description": "An accidental fire at a funeral forces the police to re-investigate a closed case of massacre. Lin Lixun participates the re-investigation by chances. As the investigation goes deeper, the past of the victims gradually emerges. However, the case becomes more bewildering.",
    "priceKrw": 5250,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "An accidental fire at a funeral forces the police to re-investigate a closed case of massacre. Lin Lixun participates the re-investigation by chances. As the investigation goes deeper, the past of the victims gradually emerges. However, the case becomes more bewildering."
   },
   {
    "slug": "marvel-s-spider-man-miles-morales",
@@ -18167,9 +18167,9 @@
     "Linux"
    ],
    "releaseDate": "2023-02-02",
-   "description": "Master your technique, execute flashy combos, and outsmart opponents across the world, frame-by-frame. Slow down the clock to fine-tune your fighting style in this innovative, turn-based combat simulator. Pulverize your friends and choreograph spectacular fight scenes. No training mode required.",
    "priceKrw": 3920,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Master your technique, execute flashy combos, and outsmart opponents across the world, frame-by-frame. Slow down the clock to fine-tune your fighting style in this innovative, turn-based combat simulator. Pulverize your friends and choreograph spectacular fight scenes. No training mode required."
   },
   {
    "slug": "jurassic-world-evolution-2",
@@ -18280,9 +18280,9 @@
     "Windows"
    ],
    "releaseDate": "2020-10-29",
-   "description": "The Walking Dead: The Telltale Definitive Series contains all 4 Seasons, 400 Days, and The Walking Dead: Michonne, which includes over 50 hours of gameplay across 23 unique episodes.",
    "priceKrw": 5300,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "The Walking Dead: The Telltale Definitive Series contains all 4 Seasons, 400 Days, and The Walking Dead: Michonne, which includes over 50 hours of gameplay across 23 unique episodes."
   },
   {
    "slug": "lords-of-the-fallen",
@@ -18338,9 +18338,9 @@
     "Windows"
    ],
    "releaseDate": "2022-06-20",
-   "description": "Inside the Backrooms is a horror multiplayer game mixed with different mechanics that will make you spend an intense night with friends. Explore, think, interact, but be careful, it is rumored that there are several entities wishing to find you...",
    "priceKrw": 7650,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Inside the Backrooms is a horror multiplayer game mixed with different mechanics that will make you spend an intense night with friends. Explore, think, interact, but be careful, it is rumored that there are several entities wishing to find you..."
   },
   {
    "slug": "potion-craft-alchemist-simulator",
@@ -18393,9 +18393,9 @@
     "Windows"
    ],
    "releaseDate": "2017-10-30",
-   "description": "MudRunner is the ultimate off-road experience putting the players in the driver seat and dares them to take charge of incredible all-terrain vehicles, venturing across extreme Siberian landscapes with only a map and compass as guides!",
    "priceKrw": 4560,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "MudRunner is the ultimate off-road experience putting the players in the driver seat and dares them to take charge of incredible all-terrain vehicles, venturing across extreme Siberian landscapes with only a map and compass as guides!"
   },
   {
    "slug": "danganronpa-trigger-happy-havoc",
@@ -18481,9 +18481,9 @@
     "Windows"
    ],
    "releaseDate": "2024-12-04",
-   "description": "Pavlov is a multiplayer shooter in VR with heavy focus on community features. Realistic reloading features and fast paced combat as part of the core experience. Play the #1 most popular VR shooter on PC today.",
    "priceKrw": 18200,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Pavlov is a multiplayer shooter in VR with heavy focus on community features. Realistic reloading features and fast paced combat as part of the core experience. Play the #1 most popular VR shooter on PC today."
   },
   {
    "slug": "the-coffin-of-andy-and-leyley",
@@ -18510,9 +18510,9 @@
     "Windows"
    ],
    "releaseDate": "2023-10-13",
-   "description": "Walk-n-talk adventure with light puzzling. Brother and sister practice cannibalism after witnessing a botched satanic ritual.",
    "priceKrw": 9040,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Walk-n-talk adventure with light puzzling. Brother and sister practice cannibalism after witnessing a botched satanic ritual."
   },
   {
    "slug": "clone-drone-in-the-danger-zone",
@@ -18600,9 +18600,9 @@
     "Windows"
    ],
    "releaseDate": "2018-12-22",
-   "description": "Set sail for the ultimate pirate experience! Embark on a grand adventure alongside thousands of other players in one of the largest game worlds ever built (and even claim a piece of it to call your own). Build your ship, assemble your crew, sail the high seas, and become a pirate legend!",
    "priceKrw": 10230,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Set sail for the ultimate pirate experience! Embark on a grand adventure alongside thousands of other players in one of the largest game worlds ever built (and even claim a piece of it to call your own). Build your ship, assemble your crew, sail the high seas, and become a pirate legend!"
   },
   {
    "slug": "mx-bikes",
@@ -18630,9 +18630,9 @@
     "Windows"
    ],
    "releaseDate": "2019-10-07",
-   "description": "MX Bikes is a realistic motocross simulator, based on a scratch built physics engine that accurately simulates motorcycle dynamics and setup options.",
    "priceKrw": 30000,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "MX Bikes is a realistic motocross simulator, based on a scratch built physics engine that accurately simulates motorcycle dynamics and setup options."
   },
   {
    "slug": "shakes-and-fidget",
@@ -18664,8 +18664,8 @@
     "macOS"
    ],
    "releaseDate": "2016-02-24",
-   "description": "Shakes &amp; Fidget is a hilarious fantasy role-playing satire and at the same time, an award-winning RPG! Sounds crazy? With over 50 million enthusiastic players, it ranks among the most celebrated online role-playing games worldwide!",
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Shakes &amp; Fidget is a hilarious fantasy role-playing satire and at the same time, an award-winning RPG! Sounds crazy? With over 50 million enthusiastic players, it ranks among the most celebrated online role-playing games worldwide!"
   },
   {
    "slug": "phoenix-wright-ace-attorney-trilogy",
@@ -18717,9 +18717,9 @@
     "Windows"
    ],
    "releaseDate": "2010-05-25",
-   "description": "Command or corrupt an entire galaxy in the definitive Star Wars strategy collection. It is a time of galactic civil war. Will you take up the reins of the Rebellion, assume control of the Empire, or rule the Star Wars Underworld?",
    "priceKrw": 10750,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Command or corrupt an entire galaxy in the definitive Star Wars strategy collection. It is a time of galactic civil war. Will you take up the reins of the Rebellion, assume control of the Empire, or rule the Star Wars Underworld?"
   },
   {
    "slug": "bright-memory-infinite",
@@ -18779,9 +18779,9 @@
     "Linux"
    ],
    "releaseDate": "2023-10-17",
-   "description": "The player becomes Gu Yi, uses the first-person perspective to immerse himself in meeting six beauties, and embarks on a joyful and sweet love journey with them. Six girls that are charming, innocent, intelligent, wild, sexy, glamorous, who will go to the end with you is up to you to decide.",
    "priceKrw": 7700,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "The player becomes Gu Yi, uses the first-person perspective to immerse himself in meeting six beauties, and embarks on a joyful and sweet love journey with them. Six girls that are charming, innocent, intelligent, wild, sexy, glamorous, who will go to the end with you is up to you to decide."
   },
   {
    "slug": "marvel-s-spider-man-2",
@@ -18896,9 +18896,9 @@
     "Windows"
    ],
    "releaseDate": "2022-01-18",
-   "description": "'Warm Snow' is a Rogue-like action game with a background set in a dark fantasy world, where the eerie 'Warm Snow' holds sway. You will play as the Warrior 'Bi-an' on a crusade against the Five Great Clans, in order to save a world teetering on the brink of destruction.",
    "priceKrw": 12950,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "'Warm Snow' is a Rogue-like action game with a background set in a dark fantasy world, where the eerie 'Warm Snow' holds sway. You will play as the Warrior 'Bi-an' on a crusade against the Five Great Clans, in order to save a world teetering on the brink of destruction."
   },
   {
    "slug": "runescape-dragonwilds",
@@ -19066,9 +19066,9 @@
     "Linux"
    ],
    "releaseDate": "2020-02-06",
-   "description": "Stoneshard is a hardcore turn-based RPG about the harsh life of a medieval mercenary: travel with your own caravan, descend into procedurally generated dungeons, learn new skills, survive hunger and injuries - and remember, every mistake can mean death and loss of progress.",
    "priceKrw": 18000,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Stoneshard is a hardcore turn-based RPG about the harsh life of a medieval mercenary: travel with your own caravan, descend into procedurally generated dungeons, learn new skills, survive hunger and injuries - and remember, every mistake can mean death and loss of progress."
   },
   {
    "slug": "assetto-corsa-competizione",
@@ -19127,9 +19127,9 @@
     "Linux"
    ],
    "releaseDate": "2022-04-27",
-   "description": "The Stanley Parable: Ultra Deluxe is an expanded re-imagining of 2013's The Stanley Parable. You will play as Stanley, and you will not play as Stanley. You will make a choice, and you will become powerless. You are not here to win. The Stanley Parable is a game that plays you.",
    "priceKrw": 9100,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "The Stanley Parable: Ultra Deluxe is an expanded re-imagining of 2013's The Stanley Parable. You will play as Stanley, and you will not play as Stanley. You will make a choice, and you will become powerless. You are not here to win. The Stanley Parable is a game that plays you."
   },
   {
    "slug": "call-of-duty-wwii",
@@ -19183,9 +19183,9 @@
     "Windows"
    ],
    "releaseDate": "2021-06-11",
-   "description": "Call to Arms - Gates of Hell is a realistic RTS/ RTT game that offers endless replay value. Command all types of troops in historical singleplayer, dynamic campaign, PvP and PvE battles. Are you ready for some serious immersion in World War 2?",
    "priceKrw": 9370,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "Call to Arms - Gates of Hell is a realistic RTS/ RTT game that offers endless replay value. Command all types of troops in historical singleplayer, dynamic campaign, PvP and PvE battles. Are you ready for some serious immersion in World War 2?"
   },
   {
    "slug": "wobbly-life",
@@ -19244,9 +19244,9 @@
     "Windows"
    ],
    "releaseDate": "2019-12-10",
-   "description": "BONEWORKS is an Experimental Physics VR Adventure. Use found physics weapons, tools, and objects to fight across dangerous playscapes and mysterious architecture.",
    "priceKrw": 25600,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "BONEWORKS is an Experimental Physics VR Adventure. Use found physics weapons, tools, and objects to fight across dangerous playscapes and mysterious architecture."
   },
   {
    "slug": "city-car-driving",
@@ -19273,9 +19273,9 @@
     "Windows"
    ],
    "releaseDate": "2016-11-03",
-   "description": "City Car Driving – realistic car driving simulator, which will help you master the basic skills of the car driving in various traffic conditions, with plunging into the environment most closely resembling the real one.",
    "priceKrw": 3480,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "City Car Driving – realistic car driving simulator, which will help you master the basic skills of the car driving in various traffic conditions, with plunging into the environment most closely resembling the real one."
   },
   {
    "slug": "nioh-2-the-complete-edition",
@@ -19331,9 +19331,9 @@
     "Linux"
    ],
    "releaseDate": "2016-06-21",
-   "description": "VA-11 HALL-A: Cyberpunk Bartender Action is a booze em' up about waifus, technology, and post-dystopia life.",
    "priceKrw": 10720,
-   "enrichedAt": "2026-12-19"
+   "enrichedAt": "2026-12-19",
+   "descriptionEn": "VA-11 HALL-A: Cyberpunk Bartender Action is a booze em' up about waifus, technology, and post-dystopia life."
   },
   {
    "slug": "against-the-storm",
@@ -57326,7 +57326,6 @@
    ],
    "releaseDate": "2024-07-14",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/52/f4/7e/52f47e42-419b-4c8d-e64e-92f3b0bb5114/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "Light Wars AR: Transform Any Space into a Laser Tag Arena! Turn your living room, backyard, or park into a thrilling augmented reality (AR) laser tag battlefield with Light Wars AR! No clunky headsets or extra equipment needed – just your phone or tablet and your friends. This immersive AR party gam",
    "storeUrl": "https://apps.apple.com/kr/app/light-wars-ar-laser-tag-party/id6508168951?uo=4",
    "bundleId": "com.lasertag.lightwars",
    "mobileRanks": {
@@ -57334,7 +57333,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 5.0,
-   "appStoreRatingCount": 21
+   "appStoreRatingCount": 21,
+   "descriptionEn": "Light Wars AR: Transform Any Space into a Laser Tag Arena! Turn your living room, backyard, or park into a thrilling augmented reality (AR) laser tag battlefield with Light Wars AR! No clunky headsets or extra equipment needed – just your phone or tablet and your friends. This immersive AR party gam"
   },
   {
    "slug": "maplestory-idle-rpg",
@@ -58949,7 +58949,6 @@
    ],
    "releaseDate": "2026-02-05",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/68/5f/89/685f895e-390a-b108-7ee5-22525f96ebc5/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "Pull the sand. Fill the pits. Clear the board. Dive into a satisfying puzzle experience where colorful sand flows with realistic physics and every move shapes the board. In this relaxing yet strategic puzzle game, your goal is to clear the level before time runs out. The grid is filled with colorful",
    "storeUrl": "https://apps.apple.com/kr/app/sand-blocks-drop-puzzle/id6757140488?uo=4",
    "bundleId": "com.uncosoft.wordpuzzle",
    "mobileRanks": {
@@ -58957,7 +58956,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.65,
-   "appStoreRatingCount": 724
+   "appStoreRatingCount": 724,
+   "descriptionEn": "Pull the sand. Fill the pits. Clear the board. Dive into a satisfying puzzle experience where colorful sand flows with realistic physics and every move shapes the board. In this relaxing yet strategic puzzle game, your goal is to clear the level before time runs out. The grid is filled with colorful"
   },
   {
    "slug": "mobile-1520354659",
@@ -59001,7 +59001,6 @@
    ],
    "releaseDate": "2026-07-13",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6c/40/a5/6c40a5d1-1b4e-d3fb-8583-dcd27bb84b94/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "Cube Smash is a satisfying 3D puzzle game where every tap removes matching cubes, gradually breaking down colorful creations one piece at a time. Simple to play and deeply satisfying to master, every level offers a fresh puzzle wrapped in vibrant visuals and smooth animations. Features • Satisfying ",
    "storeUrl": "https://apps.apple.com/kr/app/cube-smash-puzzle-game/id6786206777?uo=4",
    "bundleId": "com.combo.cubesmash",
    "mobileRanks": {
@@ -59009,7 +59008,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.72,
-   "appStoreRatingCount": 162
+   "appStoreRatingCount": 162,
+   "descriptionEn": "Cube Smash is a satisfying 3D puzzle game where every tap removes matching cubes, gradually breaking down colorful creations one piece at a time. Simple to play and deeply satisfying to master, every level offers a fresh puzzle wrapped in vibrant visuals and smooth animations. Features • Satisfying "
   },
   {
    "slug": "cookierun-crumble-idle-rpg",
@@ -59284,7 +59284,6 @@
    ],
    "releaseDate": "2025-01-20",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d4/51/c2/d451c25f-9e58-9c72-5fb7-9319832f55ff/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "Hole it: Black Hole Puzzle Game Swallow the world, one puzzle at a time! Get ready for Hole it, the most satisfying brain game of the year! Dive into a universe of colorful puzzles where you are the all-powerful black hole. Forget mindless eating—here, your brain is your greatest asset! Can you solv",
    "storeUrl": "https://apps.apple.com/kr/app/hole-it-3d/id6740699102?uo=4",
    "bundleId": "com.rocket.holeit",
    "mobileRanks": {
@@ -59292,7 +59291,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.59,
-   "appStoreRatingCount": 764
+   "appStoreRatingCount": 764,
+   "descriptionEn": "Hole it: Black Hole Puzzle Game Swallow the world, one puzzle at a time! Get ready for Hole it, the most satisfying brain game of the year! Dive into a universe of colorful puzzles where you are the all-powerful black hole. Forget mindless eating—here, your brain is your greatest asset! Can you solv"
   },
   {
    "slug": "brawl-stars",
@@ -59934,7 +59934,6 @@
    ],
    "releaseDate": "2026-09-07",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/df/d3/5d/dfd35d26-c6f5-01c4-6f27-38adefef3e72/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "Base Demolish is a fun casual shooting and demolition game. Enemies are hiding inside fortified bases, and your number of shots is limited. Observe each structure, aim at key spots, break walls, covers, and defenses, then reveal and defeat the hidden targets. Every level tests your judgment and accu",
    "storeUrl": "https://apps.apple.com/kr/app/base-demolish/id6797715356?uo=4",
    "bundleId": "com.xia.basedemolish",
    "mobileRanks": {
@@ -59942,7 +59941,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.86,
-   "appStoreRatingCount": 14
+   "appStoreRatingCount": 14,
+   "descriptionEn": "Base Demolish is a fun casual shooting and demolition game. Enemies are hiding inside fortified bases, and your number of shots is limited. Observe each structure, aim at key spots, break walls, covers, and defenses, then reveal and defeat the hidden targets. Every level tests your judgment and accu"
   },
   {
    "slug": "mobile-1616108452",
@@ -60235,7 +60235,6 @@
    ],
    "releaseDate": "2026-01-16",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a6/71/1c/a6711ca5-b357-c711-c956-fe39c54427ae/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "Butcher - hook & consume Every hooked and consumed enemy = a permanent stat boost No limits — keep growing in power forever Unique upgrades for consuming different enemy types Butcher's Adaptive Gluttony Consume foes to absorb their attributes (armor, speed, damage, etc.) Specialize in one trait for",
    "storeUrl": "https://apps.apple.com/kr/app/butcher-hero-%EB%B0%A9%EC%B9%98%ED%98%95-%EC%95%A1%EC%85%98-rpg/id6757722046?uo=4",
    "bundleId": "com.multicastgames.butcher",
    "mobileRanks": {
@@ -60248,7 +60247,8 @@
    ],
    "nameKo": "Butcher Hero: 방치형 액션 RPG",
    "appStoreRating": 4.75,
-   "appStoreRatingCount": 3288
+   "appStoreRatingCount": 3288,
+   "descriptionEn": "Butcher - hook & consume Every hooked and consumed enemy = a permanent stat boost No limits — keep growing in power forever Unique upgrades for consuming different enemy types Butcher's Adaptive Gluttony Consume foes to absorb their attributes (armor, speed, damage, etc.) Specialize in one trait for"
   },
   {
    "slug": "merge-cooking",
@@ -60295,7 +60295,6 @@
    ],
    "releaseDate": "2013-09-12",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d3/97/d0/d397d053-137e-e7e5-82b2-123cabb4ffa8/AppIcon-1x_U007emarketing-0-11-0-85-220-0.png/512x512bb.jpg",
-   "description": "Jump and fly your way through danger in this rhythm-based action platformer! \"Frustratingly wonderful\" - Kotaku \"Geometry Dash provides all of the challenge expected from an “impossible” game while also making it more accessible to newcomers.\" - 148Apps \"Geometry Dash is a fast-paced platformer that",
    "storeUrl": "https://apps.apple.com/kr/app/geometry-dash-lite/id698255242?uo=4",
    "bundleId": "com.robtop.geometryjumplite",
    "mobileRanks": {
@@ -60303,7 +60302,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 3.55,
-   "appStoreRatingCount": 6399
+   "appStoreRatingCount": 6399,
+   "descriptionEn": "Jump and fly your way through danger in this rhythm-based action platformer! \"Frustratingly wonderful\" - Kotaku \"Geometry Dash provides all of the challenge expected from an “impossible” game while also making it more accessible to newcomers.\" - 148Apps \"Geometry Dash is a fast-paced platformer that"
   },
   {
    "slug": "disney-solitaire",
@@ -60521,7 +60521,6 @@
    ],
    "releaseDate": "2025-12-02",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/60/a9/eb/60a9eb21-2a82-ffeb-3879-39de02054743/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "Test your timing and reflexes in a fast, satisfying game of risk and precision. In Shoot & Hide, every move is a choice — step out, take your shot, then hide before danger hits. This is not about running through maps. It’s about perfect timing, quick decisions, and knowing when to act. TAKE TURNS: S",
    "storeUrl": "https://apps.apple.com/kr/app/shoot-hide/id6747033069?uo=4",
    "bundleId": "com.sniper.shoot.hide.game",
    "mobileRanks": {
@@ -60529,7 +60528,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.44,
-   "appStoreRatingCount": 289
+   "appStoreRatingCount": 289,
+   "descriptionEn": "Test your timing and reflexes in a fast, satisfying game of risk and precision. In Shoot & Hide, every move is a choice — step out, take your shot, then hide before danger hits. This is not about running through maps. It’s about perfect timing, quick decisions, and knowing when to act. TAKE TURNS: S"
   },
   {
    "slug": "castle-busters",
@@ -60712,7 +60712,6 @@
    ],
    "releaseDate": "2026-11-22",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/5b/68/41/5b68410b-ec47-a00b-f762-bc6535905e13/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "In Slice Away! - Physics Puzzle, swipe to cut objects and make the pieces fall into the grinder below. Your goal is to clear the board within the available moves. Plan your cuts, work around obstacles, and make every move count. Features Colorful 3D levels Fruits, shapes, and other objects to slice ",
    "storeUrl": "https://apps.apple.com/kr/app/slice-away-physics-puzzle/id6818054527?uo=4",
    "bundleId": "com.pg.slice",
    "mobileRanks": {
@@ -60720,7 +60719,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.76,
-   "appStoreRatingCount": 223
+   "appStoreRatingCount": 223,
+   "descriptionEn": "In Slice Away! - Physics Puzzle, swipe to cut objects and make the pieces fall into the grinder below. Your goal is to clear the board within the available moves. Plan your cuts, work around obstacles, and make every move count. Features Colorful 3D levels Fruits, shapes, and other objects to slice "
   },
   {
    "slug": "clash-royale",
@@ -60767,7 +60767,6 @@
    ],
    "releaseDate": "2026-11-24",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/60/2a/d5/602ad5cd-197c-bc3c-e840-674408b4b8b7/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "Drop coins, watch them bounce, and earn cash with every single bounce! Coin Bounce is a relaxing idle arcade game where your coins never stop working for you. The more they bounce, the more you earn — it's that simple, and impossibly satisfying. BOUNCE TO EARN Every coin that hits your pad earns you",
    "storeUrl": "https://apps.apple.com/kr/app/coin-bounce/id6825053673?uo=4",
    "bundleId": "com.mobsmile.coinbounce",
    "mobileRanks": {
@@ -60775,7 +60774,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.61,
-   "appStoreRatingCount": 117
+   "appStoreRatingCount": 117,
+   "descriptionEn": "Drop coins, watch them bounce, and earn cash with every single bounce! Coin Bounce is a relaxing idle arcade game where your coins never stop working for you. The more they bounce, the more you earn — it's that simple, and impossibly satisfying. BOUNCE TO EARN Every coin that hits your pad earns you"
   },
   {
    "slug": "travel-town-merge-adventure",
@@ -61408,7 +61408,6 @@
    ],
    "releaseDate": "2026-08-17",
    "headerImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/56/1b/5f/561b5ff0-d622-cd94-1daa-0b5af737ae51/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
-   "description": "Take control of powerful missiles from different eras and master the art of flight. Launching is only the beginning. Build up your engine power, take off and control your missile through the skies. Every missile has its own physics — manage your speed, momentum, fuel and trajectory to reach your tar",
    "storeUrl": "https://apps.apple.com/kr/app/idle-missile-evolve-game/id6801607933?uo=4",
    "bundleId": "com.konsordo.MissileEvolve",
    "mobileRanks": {
@@ -61416,7 +61415,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 3.8,
-   "appStoreRatingCount": 10
+   "appStoreRatingCount": 10,
+   "descriptionEn": "Take control of powerful missiles from different eras and master the art of flight. Launching is only the beginning. Build up your engine power, take off and control your missile through the skies. Every missile has its own physics — manage your speed, momentum, fuel and trajectory to reach your tar"
   },
   {
    "slug": "2026-go",

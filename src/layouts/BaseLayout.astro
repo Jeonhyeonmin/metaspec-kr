@@ -382,5 +382,26 @@ addEventListener('scroll', () => {
     addEventListener('touchcancel', () => { tracking = false; reset(true); }, { passive: true });
   })();
 </script>
+<script is:inline>
+  // 회원 기능(관심 게임·글쓰기 등)은 로그인 여부를 먼저 확인한다.
+  // 회원 백엔드 세션 엔드포인트가 열리기 전에는 로그인 페이지로 유도한다.
+  (() => {
+    let sessionPromise = null;
+    const checkSession = () => (sessionPromise ??= fetch('/api/auth/session', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => Boolean(d?.user)).catch(() => false));
+    document.addEventListener('click', async (event) => {
+      const target = event.target.closest('[data-follow-game], [data-member-action], a[href^="/community/write/"]');
+      if (!target) return;
+      event.preventDefault(); event.stopPropagation();
+      if (await checkSession()) {
+        const href = target.getAttribute('href');
+        if (href) location.href = href;
+        else target.dispatchEvent(new CustomEvent('member-action', { bubbles: true }));
+      } else {
+        location.href = `/login/?next=${encodeURIComponent(location.pathname + location.search)}`;
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>

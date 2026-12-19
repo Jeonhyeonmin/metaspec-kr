@@ -66,7 +66,7 @@ const jsonLd = [
       : <ul id="game-grid" data-total={hubs.length} class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
           {hubs.slice(0, 60).map(({ hub, latest, thumb, hasReview, hasAnalysis, hasData }) => (
             <li data-review={hasReview ? '1' : ''} data-analysis={hasAnalysis ? '1' : ''} data-data={hasData ? '1' : ''}>
-              <GameCard hub={hub} thumb={thumb} latestTitle={latest?.data.title ?? hub.seed?.description} />
+              <GameCard hub={hub} thumb={thumb} latestTitle={latest?.data.title ?? (hub.seed?.description && /[가-힣]/.test(hub.seed.description) ? hub.seed.description : undefined)} />
             </li>
           ))}
         </ul>}
@@ -146,6 +146,23 @@ const jsonLd = [
         relatedBox.classList.remove('hidden'); relatedBox.classList.add('flex');
       };
       input?.addEventListener('input', renderRelated);
+      // 정적 허브 3,000개에 없는 게임은 스팀 전체 카탈로그에서 찾아 SSR 허브로 연결한다.
+      let catalogTimer: any;
+      input?.addEventListener('input', () => {
+        clearTimeout(catalogTimer);
+        const raw = (input.value ?? '').trim();
+        const q = raw.toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+        if (q.length < 2 || indexGames.some((g) => g.search.includes(q))) return;
+        catalogTimer = setTimeout(async () => {
+          try {
+            const data = await fetch(`/api/games/search?q=${encodeURIComponent(raw)}`).then((r) => r.json());
+            if (!data.games?.length || (input.value ?? '').trim() !== raw) return;
+            relatedBox.innerHTML = '<span class="text-[13px] font-extrabold text-ink">스팀 카탈로그</span>' + data.games.map((g: any) =>
+              `<a class="border border-line bg-white px-2.5 py-1 text-[13px] font-bold text-body hover:border-ink hover:text-ink" href="${g.url}">${esc(g.nameKo && g.nameKo !== g.name ? `${g.name} · ${g.nameKo}` : g.name)}</a>`).join('');
+            relatedBox.classList.remove('hidden'); relatedBox.classList.add('flex');
+          } catch {}
+        }, 300);
+      });
       fetch('/search-index.json').then((r) => r.json()).then((index) => {
         indexGames = index.games ?? [];
         if (!grid) return;
