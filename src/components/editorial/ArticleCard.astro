@@ -3,7 +3,9 @@ import DataBadge from '../DataBadge.astro';
 interface Props { post: any; thumb?: string | null; variant?: 'list'|'analysis'|'review'|'compact'; eager?: boolean; metric?: string }
 const { post, thumb, variant = 'list', eager = false, metric } = Astro.props;
 const date = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(post.data.pubDate).replaceAll('-','.');
-const imageClass = variant === 'compact' ? 'w-24 md:w-32' : variant === 'list' ? 'w-28 md:w-52' : 'w-full';
+// flex 행에서는 이미지가 w-full이면 shrink-0이라 텍스트 열이 화면 밖으로 밀린다.
+// review도 고정 폭 썸네일을 쓴다(홈 모바일 가로 넘침 원인).
+const imageClass = variant === 'compact' ? 'w-24 md:w-32' : variant === 'review' ? 'w-28 md:w-64' : 'w-28 md:w-52';
 ---
 {variant === 'analysis' ? (
   <article>
