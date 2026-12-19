@@ -6,7 +6,8 @@
     "desc": "일산 킨텍스 제1전시장",
     "official": "https://playx4.or.kr",
     "until": "2026-05-24",
-    "image": "https://www.playx4.or.kr/b2b/img/intro/intro_logo.png"
+    "image": "https://www.playx4.or.kr/b2b/img/intro/intro_logo.png",
+    "imageFit": "contain"
   },
   {
     "at": "2026-08-14T00:00:00+09:00",
@@ -25,7 +26,8 @@
     "official": "https://www.gstar.or.kr",
     "until": "2026-11-22",
     "image": "https://www.gstar.or.kr/resources/renew/images/main_logo.png?v=20261106",
-    "imageBg": "dark"
+    "imageBg": "dark",
+    "imageFit": "contain"
   },
   {
     "at": "2026-12-04T00:00:00+09:00",
@@ -87,7 +89,8 @@
     "name": "라리안 디비니티 첫 라이브 플레이 공개",
     "type": "쇼케이스",
     "official": "https://east.paxsite.com/",
-    "image": "https://east.paxsite.com/content/dam/sitebuilder/rna/pax/east/metadata/seo/pax-east-logo.png/_jcr_content/renditions/original"
+    "image": "https://east.paxsite.com/content/dam/sitebuilder/rna/pax/east/metadata/seo/pax-east-logo.png/_jcr_content/renditions/original",
+    "imageFit": "contain"
   },
   {
     "at": "2027-04-22T00:00:00+09:00",
@@ -96,7 +99,8 @@
     "desc": "미국 보스턴",
     "official": "https://east.paxsite.com/",
     "until": "2027-04-25",
-    "image": "https://east.paxsite.com/content/dam/sitebuilder/rna/pax/east/metadata/seo/pax-east-logo.png/_jcr_content/renditions/original"
+    "image": "https://east.paxsite.com/content/dam/sitebuilder/rna/pax/east/metadata/seo/pax-east-logo.png/_jcr_content/renditions/original",
+    "imageFit": "contain"
   },
   {
     "at": "2027-04-29T00:00:00+09:00",
@@ -149,7 +153,8 @@
     "desc": "미국 시애틀",
     "official": "https://west.paxsite.com/",
     "until": "2027-09-06",
-    "image": "https://west.paxsite.com/content/dam/sitebuilder/rna/pax/west/evergreen/logo/logo-header.png/_jcr_content/renditions/original.image_file.214.127.file/237644811/logo-header.png"
+    "image": "https://west.paxsite.com/content/dam/sitebuilder/rna/pax/west/evergreen/logo/logo-header.png/_jcr_content/renditions/original.image_file.214.127.file/237644811/logo-header.png",
+    "imageFit": "contain"
   },
   {
     "at": "2027-09-16T00:00:00+09:00",

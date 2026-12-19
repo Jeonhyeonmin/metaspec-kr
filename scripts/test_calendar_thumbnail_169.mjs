@@ -3,6 +3,12 @@ import { readFileSync } from 'node:fs';
 const calendar = readFileSync(new URL('../src/pages/calendar.astro', import.meta.url), 'utf8');
 const thumbs = calendar.match(/aspect-\[16\/9\][^"`]*/g) ?? [];
 assert.equal(thumbs.length, 3, `캘린더 썸네일 3곳 모두 16:9: ${thumbs.length}`);
-// 목록 카드는 flex 행이라 stretch가 비율을 깨므로 self-start로 고정한다.
-assert.equal(thumbs.filter((t) => t.includes('self-start')).length, 2, '목록 썸네일 stretch 방지');
+// 목록 카드는 items-start라 flex stretch가 비율을 깨지 않는다.
+assert.ok(calendar.includes('flex items-start gap-3'), '목록 카드 stretch 방지');
+// 썸네일은 프레임을 채운다. 로고형(imageFit contain)만 예외라 빈 공백이 생기지 않는다.
+assert.ok(calendar.includes("item.imageFit === 'contain'"), '로고형만 contain');
+assert.equal((calendar.match(/object-contain/g) ?? []).length, 1, 'contain은 thumbCls 한 곳만');
+assert.ok(!calendar.includes('#${esc(t)}'), '긴 해시태그 박스 없음');
+assert.ok(calendar.includes('t.length <= 12'), '태그는 짧은 것만');
+assert.ok(calendar.includes('truncate text-[15px] font-extrabold'), '제목 한 줄');
 console.log('calendar thumbnail 16:9 ok');
