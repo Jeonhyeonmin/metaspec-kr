@@ -9,18 +9,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <form class="mt-8 space-y-5" novalidate>
       <div>
         <label class="portal-label" for="signup-email">이메일</label>
-        <input id="signup-email" type="email" autocomplete="email" class="portal-input" placeholder="you@example.com" />
+        <input id="signup-email" type="email" autocomplete="email" class="portal-input" placeholder="you@example.com" disabled aria-describedby="signup-disabled-note" />
       </div>
       <div>
         <label class="portal-label" for="signup-nickname">닉네임 (2~12자)</label>
-        <input id="signup-nickname" autocomplete="nickname" maxlength="12" class="portal-input" />
+        <input id="signup-nickname" autocomplete="nickname" maxlength="12" class="portal-input" disabled aria-describedby="signup-disabled-note" />
       </div>
       <div>
         <label class="portal-label" for="signup-password">비밀번호</label>
-        <input id="signup-password" type="password" autocomplete="new-password" class="portal-input" />
+        <input id="signup-password" type="password" autocomplete="new-password" class="portal-input" disabled aria-describedby="signup-disabled-note" />
       </div>
       <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status">비밀번호 재설정 메일은 아직 제공되지 않습니다. 비밀번호를 잊으면 운영자 문의로만 처리하며, 본인 확인이 어려우면 재설정이 제한될 수 있습니다.</p>
-      <button type="submit" class="btn-primary w-full" disabled>회원가입 준비 중</button>
+      <button type="submit" class="btn-primary w-full" disabled aria-describedby="signup-disabled-note">회원가입 준비 중</button>
+      <p id="signup-disabled-note" class="text-center text-sm text-muted">회원 기능이 열리면 입력할 수 있습니다.</p>
       <p class="text-center text-sm text-muted">이미 계정이 있다면 <a class="font-bold text-accent-text underline underline-offset-4" href="/login/">로그인</a></p>
     </form>
   </section>

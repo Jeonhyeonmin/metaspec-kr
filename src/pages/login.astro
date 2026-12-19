@@ -9,12 +9,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <form id="login-form" class="mt-8 space-y-5" novalidate>
       <div>
         <label class="portal-label" for="login-email">이메일</label>
-        <input id="login-email" type="email" autocomplete="email" class="portal-input" placeholder="you@example.com" />
+        <input id="login-email" type="email" autocomplete="email" class="portal-input" placeholder="you@example.com" disabled aria-describedby="login-disabled-note" />
         <p class="portal-error" id="login-email-error" hidden>이메일 형식을 확인하세요.</p>
       </div>
       <div>
         <label class="portal-label" for="login-password">비밀번호</label>
-        <input id="login-password" type="password" autocomplete="current-password" class="portal-input" />
+        <input id="login-password" type="password" autocomplete="current-password" class="portal-input" disabled aria-describedby="login-disabled-note" />
         <p class="portal-error" id="login-password-error" hidden>비밀번호를 입력하세요.</p>
       </div>
       <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status">로그인 기능은 아직 연결되지 않았습니다. 비밀번호를 잊으면 운영자에게 문의해야 하며, 본인 확인이 어려우면 재설정이 제한될 수 있습니다.</p>

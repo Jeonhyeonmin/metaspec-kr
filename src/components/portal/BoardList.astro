@@ -9,7 +9,6 @@ const { gameSlug = '', category = '', showGame = false, writeHref } = Astro.prop
   <div data-board-rows></div>
   <div class="empty-state" data-board-empty>
     <p data-board-empty-text>게시글을 불러오는 중입니다.</p>
-    <p class="mt-4"><a class="btn-secondary" href={writeHref}>글쓰기</a></p>
   </div>
   <nav class="mt-6 hidden items-center justify-center gap-2" data-board-pagination aria-label="게시글 페이지"></nav>
 </div>

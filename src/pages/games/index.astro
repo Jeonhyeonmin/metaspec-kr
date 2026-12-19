@@ -26,7 +26,6 @@ const jsonLd = [
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">게임</span></nav>
     <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-ink">게임</h1>
     <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">게임을 중심으로 소식, 리뷰, 분석이 쌓이는 공간입니다. 관련 기사와 확인된 데이터가 있는 게임만 허브를 엽니다.</p>
-    <p class="mt-3 text-[13px] font-bold tabular-nums text-faint">게임 {hubs.length}개</p>
     <p class="mt-1 text-[13px] leading-relaxed text-faint">긍정률은 스팀 유저 평가 수집 기준이며 기사 제목의 수치는 발행 시점 기록이라 다를 수 있습니다. 확인되지 않은 데이터는 표시하지 않습니다.</p>
     <div class="filter-bar mt-6" role="search">
       <label class="sr-only" for="game-filter">게임 이름 검색</label>
@@ -37,7 +36,7 @@ const jsonLd = [
         <option value="articles">기사 많은순</option>
         <option value="name">이름순</option>
       </select>
-      <span class="ml-auto shrink-0 text-[13px] font-bold tabular-nums text-faint" id="game-count">게임 {hubs.length}개</span>
+      <span class="ml-auto shrink-0 text-[13px] font-bold tabular-nums text-faint" id="game-count" aria-live="polite">전체 게임 {hubs.length}개</span>
     </div>
     {hubs.length === 0
       ? <EmptyState message="아직 허브를 열 만큼 기사와 데이터가 쌓인 게임이 없습니다." />
@@ -70,7 +69,7 @@ const jsonLd = [
           return Number(cb.dataset.latest) - Number(ca.dataset.latest);
         }).forEach((li) => grid.append(li));
         if (empty) empty.hidden = visible !== 0;
-        if (count) count.textContent = `게임 ${visible}개`;
+        if (count) count.textContent = q ? `검색 결과 ${visible}개` : `전체 게임 ${visible}개`;
       };
       input?.addEventListener('input', apply);
       sort?.addEventListener('change', apply);
