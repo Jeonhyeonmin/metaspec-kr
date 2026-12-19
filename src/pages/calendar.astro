@@ -151,7 +151,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       const label = item.date === todayStr && end === todayStr
         ? '오늘'
         : `진행 중 · ~${end.slice(5).replace('-', '/')}`;
-      return `<span class="bg-accent px-1.5 py-0.5 text-[11px] font-extrabold leading-none text-white">${label}</span>`;
+      return `<span class="text-[11px] font-extrabold leading-none tabular-nums text-faint">${label}</span>`;
     };
     const typeChip = (type) => `<span class="shrink-0 px-1.5 py-0.5 text-[11px] font-extrabold ${TYPE_STYLE[type] ?? 'bg-dark text-white'}">${esc(type)}</span>`;
     let calOpts = {};

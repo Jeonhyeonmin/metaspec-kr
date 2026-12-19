@@ -106,3 +106,8 @@ assert(monthsTag.includes('overflow-x-auto'), '월 탭 가로 스크롤 없음')
 assert(monthsTag.includes('overflow-y-hidden'), '월 탭 세로 스크롤 차단 없음');
 assert(monthsTag.includes('touch-pan-x'), '월 탭 touch-action pan-x 없음');
 console.log('calendar month-scroll ok');
+
+// 진행 중·오늘은 주황 배경 태그 없이 회색 흐린 텍스트로만 표시한다
+assert(calendar.includes('text-[11px] font-extrabold leading-none tabular-nums text-faint">${label}'), '진행 중·오늘 회색 텍스트 표시 없음');
+assert(!calendar.includes('bg-accent px-1.5 py-0.5'), '진행 중·오늘 주황 배경 태그 잔존');
+console.log('calendar today-tag ok');
