@@ -23,6 +23,9 @@ export default {
         surface: '#FFFFFF',
         skyaccent: '#FF5500',
       },
+      maxWidth: { container: '1200px', reading: '680px' },
+      borderRadius: { card: '4px' },
+      fontSize: { meta:['11px','1.4'], caption:['13px','1.5'], 'body-sm':['15px','1.6'], body:['17px','1.65'], headline:['20px','1.2'], section:['28px','1.2'], display:['36px','1.15'] },
       fontFamily: {
         sans: [
           'Pretendard Variable',

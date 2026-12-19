@@ -24,6 +24,13 @@
 }
 
 @layer components {
+  .ms-container { @apply mx-auto w-full max-w-[1200px] px-4 md:px-6; }
+  .ms-section { @apply border-t border-line pt-8 md:pt-10; }
+  .ms-kicker { @apply text-[11px] font-extrabold uppercase tracking-[0.08em] text-accent-text; }
+  .ms-section-title { @apply text-xl font-extrabold leading-tight tracking-[-0.03em] text-ink md:text-2xl; }
+  .ms-headline { @apply font-extrabold leading-[1.2] tracking-[-0.03em] text-ink; }
+  .ms-meta { @apply text-xs tabular-nums text-faint; }
+  .ms-text-link { @apply font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text; }
   .badge {
     @apply inline-flex items-center text-[11px] font-extrabold tracking-[0.02em] text-accent-text;
   }

@@ -1,0 +1,12 @@
+---
+interface Props { eyebrow?: string; title: string; description?: string; href?: string; linkLabel?: string; id?: string }
+const { eyebrow, title, description, href, linkLabel = '전체 보기', id } = Astro.props;
+---
+<div class="flex items-end justify-between gap-4">
+  <div class="min-w-0">
+    {eyebrow && <p class="ms-kicker">{eyebrow}</p>}
+    <h2 id={id} class="ms-section-title mt-1">{title}</h2>
+    {description && <p class="mt-1 max-w-[680px] text-sm leading-relaxed text-body">{description}</p>}
+  </div>
+  {href && <a class="ms-text-link shrink-0 text-sm" href={href}>{linkLabel}</a>}
+</div>

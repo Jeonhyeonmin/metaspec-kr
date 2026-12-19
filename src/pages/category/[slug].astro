@@ -2,12 +2,19 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedPosts, postThumbnail } from '../../utils/posts';
 import { CATEGORIES } from '../../utils/categories';
+import ArticleCard from '../../components/editorial/ArticleCard.astro';
+import { positiveRateOf } from '../../utils/steamRating';
 
 export function getStaticPaths() {
   return CATEGORIES.map((category) => ({ params: { slug: category.slug }, props: { category } }));
 }
 const { category } = Astro.props;
 const posts = (await getPublishedPosts()).filter((post) => post.data.category === category.name);
+const isNews = category.slug === 'news';
+const isReviews = category.slug === 'reviews';
+const isAnalysis = category.slug === 'trends';
+const eyebrow = isNews ? 'News' : isReviews ? 'Reviews' : 'Analysis';
+const leadLabel = isNews ? '가장 최근 소식' : isReviews ? '최근 리뷰' : '최근 분석';
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
 const canonical = `https://metaspecdaily.com/category/${category.slug}/`;
 const jsonLd = [
@@ -21,7 +28,7 @@ const jsonLd = [
 <BaseLayout title={`${category.title} | 메타스펙`} description={category.description} canonicalPath={`/category/${category.slug}/`} jsonLd={jsonLd} activeCategory={category.name} rssFeed={{ href: category.rss, title: `메타스펙 ${category.displayName} RSS 피드` }} >
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">{category.displayName}</span></nav>
-    <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-ink">{category.displayName}</h1>
+    <p class="ms-kicker mt-6">{eyebrow}</p><h1 class="mt-1 text-[34px] font-extrabold leading-tight tracking-[-0.03em] text-ink md:text-[40px]">{category.displayName}</h1>
     <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">{category.description}</p>
     <p class="mt-3 text-[13px] font-bold tabular-nums text-faint">기사 {posts.length}편, 최신순</p>
     <div class="mt-4 border-b border-line"></div>
@@ -30,26 +37,25 @@ const jsonLd = [
       <article class="grid grid-cols-1 gap-5 border-b border-line py-6 md:grid-cols-2 md:items-center">
         {postThumbnail(posts[0]) && <a href={`/posts/${posts[0].id}/`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={postThumbnail(posts[0])} alt={`${posts[0].data.gameTitle} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="block h-full w-full object-cover" /></a>}
         <div>
-          <p class="text-[11px] font-extrabold text-accent-text">최신 기사</p>
+          <p class="ms-kicker">{leadLabel}</p>
           <h2 class="mt-1 text-2xl font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent-text" href={`/posts/${posts[0].id}/`}>{posts[0].data.title}</a></h2>
           <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-body">{posts[0].data.description}</p>
           <time class="mt-3 block text-xs tabular-nums text-faint" datetime={posts[0].data.pubDate.toISOString()}>{formatDate(posts[0].data.pubDate)}</time>
         </div>
       </article>
     )}
-    <ul class="divide-y divide-line">
-      {posts.slice(1).map((post) => (
-        <li>
-          <article class="flex items-start gap-4 py-5">
-            {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-32 shrink-0 self-start overflow-hidden rounded-[4px] bg-dark sm:w-44"><img width="616" height="353" src={postThumbnail(post)} alt={`${post.data.gameTitle} 대표 이미지`} loading="lazy" fetchpriority="low" decoding="async" class="block h-full w-full object-cover" /></a>}
-            <div class="min-w-0">
-              <h2 class="mt-1 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-xl"><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
-              <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{post.data.description}</p>
-              <time class="mt-2 block text-xs tabular-nums text-faint" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-            </div>
-          </article>
-        </li>
-      ))}
-    </ul>
+    {isAnalysis ? (
+      <div class="mt-6 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2">
+        {posts.slice(1).map((post) => <ArticleCard post={post} thumb={postThumbnail(post)} variant="analysis" />)}
+      </div>
+    ) : (
+      <ul class="divide-y divide-line">
+        {posts.slice(1).map((post) => (
+          <li class="py-5">
+            <ArticleCard post={post} thumb={postThumbnail(post)} variant={isReviews ? 'review' : 'list'} metric={isReviews && positiveRateOf(post.data) != null ? `스팀 긍정률 ${positiveRateOf(post.data)}%` : undefined} />
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
 </BaseLayout>

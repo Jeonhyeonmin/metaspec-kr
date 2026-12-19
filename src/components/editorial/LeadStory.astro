@@ -1,0 +1,35 @@
+---
+import DataBadge from '../DataBadge.astro';
+import ArticleCard from './ArticleCard.astro';
+interface Props { post: any; thumb?: string | null; subHeads: { post:any; thumb?:string|null }[]; editorsPick?: boolean }
+const { post, thumb, subHeads, editorsPick = false } = Astro.props;
+const date = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(post.data.pubDate).replaceAll('-','.');
+---
+<section class="mt-4 bg-dark text-white md:mt-6" aria-label="오늘의 대표 기사">
+  <div class="grid grid-cols-1 md:grid-cols-12">
+    <article class="relative md:col-span-8">
+      <a href={`/posts/${post.id}/`} class="relative block aspect-[4/3] overflow-hidden bg-[#1F232B] sm:aspect-video md:h-full md:min-h-[430px] md:aspect-auto">
+        {thumb && <img width="960" height="540" src={thumb} alt={`${post.data.gameTitle} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />}
+        <span class="absolute inset-0 bg-gradient-to-t from-dark via-dark/70 to-transparent" aria-hidden="true"></span>
+        <span class="absolute inset-x-0 bottom-0 block p-4 sm:p-6 md:p-7">
+          <span class="flex flex-wrap items-center gap-2"><span class="bg-accent px-2 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] text-white">Today's Lead</span><span class="text-xs font-bold text-white/85">{editorsPick ? '에디터가 고른 대표 기사' : '오늘 먼저 읽을 기사'}</span></span>
+          <span class="mt-3 line-clamp-3 block max-w-[760px] text-[24px] font-extrabold leading-[1.15] tracking-[-0.03em] text-white sm:text-[32px] md:text-[38px]">{post.data.title}</span>
+          <span class="mt-3 line-clamp-2 block max-w-[680px] text-sm leading-relaxed text-white/80 md:text-[15px]">{post.data.description}</span>
+          <time class="mt-3 block text-xs tabular-nums text-white/65" datetime={post.data.pubDate.toISOString()}>{date}</time>
+        </span>
+      </a>
+    </article>
+    <div class="border-t border-white/10 px-4 py-2 md:col-span-4 md:border-l md:border-t-0 md:px-6 md:py-5">
+      <p class="ms-kicker pt-3 text-accent md:pt-0">Also Today</p>
+      <div class="divide-y divide-white/10">
+        {subHeads.map(({post:item, thumb:itemThumb}) => (
+          <article class="py-4">
+            <p class="[&>span]:text-white/70"><DataBadge data={item.data} slug={item.id} /></p>
+            <h2 class="mt-1 line-clamp-2 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-white"><a class="hover:text-accent" href={`/posts/${item.id}/`}>{item.data.title}</a></h2>
+            <p class="mt-1 line-clamp-1 text-[13px] text-white/65">{item.data.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

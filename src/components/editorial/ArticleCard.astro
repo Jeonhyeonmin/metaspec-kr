@@ -1,0 +1,26 @@
+---
+import DataBadge from '../DataBadge.astro';
+interface Props { post: any; thumb?: string | null; variant?: 'list'|'analysis'|'review'|'compact'; eager?: boolean; metric?: string }
+const { post, thumb, variant = 'list', eager = false, metric } = Astro.props;
+const date = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(post.data.pubDate).replaceAll('-','.');
+const imageClass = variant === 'compact' ? 'w-24 md:w-32' : variant === 'list' ? 'w-28 md:w-52' : 'w-full';
+---
+{variant === 'analysis' ? (
+  <article>
+    {thumb && <a href={`/posts/${post.id}/`} class="block aspect-video overflow-hidden rounded-card bg-subtle"><img width="616" height="353" src={thumb} alt={`${post.data.gameTitle} 대표 이미지`} loading={eager?'eager':'lazy'} fetchpriority={eager?'high':'low'} decoding="async" class="h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+    <p class="mt-3"><DataBadge data={post.data} slug={post.id} /></p>
+    <h3 class="ms-headline mt-1 line-clamp-2 text-[19px]"><a class="hover:text-accent-text" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+    <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{post.data.description}</p>
+    <time class="ms-meta mt-2 block" datetime={post.data.pubDate.toISOString()}>{date}</time>
+  </article>
+) : (
+  <article class:list={["flex items-start gap-4", variant === 'review' && "md:gap-6"]}>
+    {thumb && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class:list={["block aspect-video shrink-0 overflow-hidden rounded-card bg-subtle", imageClass]}><img width="616" height="353" src={thumb} alt={`${post.data.gameTitle} 대표 이미지`} loading={eager?'eager':'lazy'} fetchpriority={eager?'high':'low'} decoding="async" class="h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+    <div class="min-w-0 flex-1">
+      <p class="flex flex-wrap items-center gap-x-2 gap-y-1"><DataBadge data={post.data} slug={post.id} />{metric && <span class="text-xs font-extrabold tabular-nums text-accent-text">{metric}</span>}</p>
+      <h3 class:list={["ms-headline mt-1 line-clamp-2", variant === 'compact' ? "text-[15px]" : "text-[17px] md:text-xl"]}><a class="hover:text-accent-text" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+      {variant !== 'compact' && <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{post.data.description}</p>}
+      <time class="ms-meta mt-2 block" datetime={post.data.pubDate.toISOString()}>{date}</time>
+    </div>
+  </article>
+)}

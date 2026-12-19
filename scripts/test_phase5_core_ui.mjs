@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+const read=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+for(const p of ['src/components/editorial/LeadStory.astro','src/components/editorial/ArticleCard.astro','src/components/editorial/SectionHeading.astro','src/components/editorial/GameSpotlight.astro']) assert.ok(existsSync(new URL('../'+p,import.meta.url)),p);
+const home=read('src/pages/index.astro');
+for(const s of ['LeadStory','Deep Dive','Industry Watch','GameSpotlight','Latest']) assert.ok(home.includes(s),s);
+assert.ok(!home.includes("Editor's Choice") || home.includes('featured'));
+const cat=read('src/pages/category/[slug].astro');
+assert.ok(cat.includes("variant=\"analysis\"")&&cat.includes("variant={isReviews ? 'review' : 'list'}"));
+const tokens=read('src/styles/tokens.css');
+for(const s of ['--container:1200px','--space-section','--leading-reading']) assert.ok(tokens.includes(s),s);
+const layout=read('src/layouts/BaseLayout.astro');
+assert.ok(layout.includes('ms-container')&&layout.includes('/category/trends/')&&layout.includes('/games/'));
+console.log('phase5 core ui ok');
