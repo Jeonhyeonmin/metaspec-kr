@@ -5,7 +5,8 @@
     "type": "행사",
     "desc": "일산 킨텍스 제1전시장",
     "official": "https://playx4.or.kr",
-    "until": "2026-05-24"
+    "until": "2026-05-24",
+    "image": "https://www.playx4.or.kr/b2b/img/intro/intro_logo.png"
   },
   {
     "at": "2026-08-14T00:00:00+09:00",
@@ -13,7 +14,8 @@
     "type": "행사",
     "desc": "부산 벡스코 제1전시장, 온라인 전시는 8월 7~28일",
     "official": "https://www.bicfest.org",
-    "until": "2026-08-16"
+    "until": "2026-08-16",
+    "image": "https://www.bicfest.org/share/img/og_image_24.png"
   },
   {
     "at": "2026-11-19T00:00:00+09:00",
@@ -21,7 +23,8 @@
     "type": "행사",
     "desc": "부산 벡스코, 국내 최대 게임 전시회",
     "official": "https://www.gstar.or.kr",
-    "until": "2026-11-22"
+    "until": "2026-11-22",
+    "image": "https://www.gstar.or.kr/images/logo.png"
   },
   {
     "at": "2026-12-04T00:00:00+09:00",
@@ -29,7 +32,8 @@
     "type": "행사",
     "desc": "일산 킨텍스 제1전시장 1~5홀",
     "official": "https://agfkorea.com",
-    "until": "2026-12-06"
+    "until": "2026-12-06",
+    "image": "https://www.pacpik.com/media/news/1c609416-9b41-441c-86ba-572603fe4f3f"
   },
   {
     "at": "2026-12-18T03:00:00+09:00",
@@ -38,7 +42,8 @@
     "name": "2026 스팀 겨울 할인 (Steam Winter Sale)",
     "type": "할인",
     "official": "https://store.steampowered.com/",
-    "until": "2027-01-05"
+    "until": "2027-01-05",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956"
   },
   {
     "at": "2027-02-19T00:00:00+09:00",
@@ -46,7 +51,8 @@
     "type": "행사",
     "desc": "독일 쾰른",
     "official": "https://www.gamescom.global",
-    "until": "2027-02-21"
+    "until": "2027-02-21",
+    "image": "https://eu-central-1-gamescom.graphassets.com/AMwDHZTUSMaIlRlMFLL7Qz/resize=fit:clip,width:1200/PssD8VBzTXq72TP0ISkN"
   },
   {
     "at": "2027-03-01T00:00:00+09:00",
@@ -54,7 +60,8 @@
     "type": "행사",
     "desc": "미국 샌프란시스코 모스코니 센터",
     "official": "https://gdconf.com/",
-    "until": "2027-03-04"
+    "until": "2027-03-04",
+    "image": "https://knect365.imgix.net/uploads/GDC26-SEO-OG-Web-Red-16x9-SEO-1920x1080-31c28084217eca9c68056503eac198b1.png?auto=format&amp;fit=max&amp;w=400"
   },
   {
     "at": "2027-03-18T00:00:00+09:00",
@@ -62,7 +69,8 @@
     "type": "할인",
     "desc": "스팀 전역 할인",
     "official": "https://store.steampowered.com/",
-    "until": "2027-03-25"
+    "until": "2027-03-25",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956"
   },
   {
     "at": "2027-04-08T00:00:00+09:00",
@@ -77,7 +85,8 @@
     "link": "/posts/larian-divinity-gameplay-pax-east-2027/",
     "name": "라리안 디비니티 첫 라이브 플레이 공개",
     "type": "쇼케이스",
-    "official": "https://east.paxsite.com/"
+    "official": "https://east.paxsite.com/",
+    "image": "https://east.paxsite.com/content/dam/sitebuilder/rna/pax/east/metadata/seo/pax-east-logo.png/_jcr_content/renditions/original"
   },
   {
     "at": "2027-04-22T00:00:00+09:00",
@@ -85,7 +94,8 @@
     "type": "행사",
     "desc": "미국 보스턴",
     "official": "https://east.paxsite.com/",
-    "until": "2027-04-25"
+    "until": "2027-04-25",
+    "image": "https://east.paxsite.com/content/dam/sitebuilder/rna/pax/east/metadata/seo/pax-east-logo.png/_jcr_content/renditions/original"
   },
   {
     "at": "2027-04-29T00:00:00+09:00",
@@ -93,7 +103,8 @@
     "type": "행사",
     "desc": "일본 도쿄 빅사이트, 격투게임 대회",
     "official": "https://www.evojapan.gg",
-    "until": "2027-05-01"
+    "until": "2027-05-01",
+    "image": "https://www.evojapan.gg/ogp-2027.jpg"
   },
   {
     "at": "2027-06-14T00:00:00+09:00",
@@ -101,7 +112,8 @@
     "type": "이벤트",
     "desc": "출시 예정작 데모 축제",
     "official": "https://store.steampowered.com/",
-    "until": "2027-06-21"
+    "until": "2027-06-21",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956"
   },
   {
     "at": "2027-06-24T00:00:00+09:00",
@@ -109,14 +121,16 @@
     "type": "할인",
     "desc": "스팀 전역 할인",
     "official": "https://store.steampowered.com/",
-    "until": "2027-07-08"
+    "until": "2027-07-08",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956"
   },
   {
     "at": "2027-08-24T00:00:00+09:00",
     "name": "gamescom Opening Night Live 2027",
     "type": "쇼케이스",
     "desc": "독일 쾰른, gamescom 개막 쇼케이스",
-    "official": "https://www.gamescom.global"
+    "official": "https://www.gamescom.global",
+    "image": "https://eu-central-1-gamescom.graphassets.com/AMwDHZTUSMaIlRlMFLL7Qz/resize=fit:clip,width:1200/PssD8VBzTXq72TP0ISkN"
   },
   {
     "at": "2027-08-25T00:00:00+09:00",
@@ -124,7 +138,8 @@
     "type": "행사",
     "desc": "독일 쾰른, 25일 비즈니스·미디어 데이, 일반 공개 26~29일",
     "official": "https://www.gamescom.global",
-    "until": "2027-08-29"
+    "until": "2027-08-29",
+    "image": "https://eu-central-1-gamescom.graphassets.com/AMwDHZTUSMaIlRlMFLL7Qz/resize=fit:clip,width:1200/PssD8VBzTXq72TP0ISkN"
   },
   {
     "at": "2027-09-03T00:00:00+09:00",
@@ -132,7 +147,8 @@
     "type": "행사",
     "desc": "미국 시애틀",
     "official": "https://west.paxsite.com/",
-    "until": "2027-09-06"
+    "until": "2027-09-06",
+    "image": "https://west.paxsite.com/content/dam/sitebuilder/rna/pax/west/evergreen/logo/logo-header.png/_jcr_content/renditions/original.image_file.214.127.file/237644811/logo-header.png"
   },
   {
     "at": "2027-09-16T00:00:00+09:00",
@@ -140,7 +156,8 @@
     "type": "행사",
     "desc": "일본 지바 마쿠하리 멧세, 비즈니스 16~17일, 일반 공개 18~20일",
     "official": "https://tgs.cesa.or.jp/",
-    "until": "2027-09-20"
+    "until": "2027-09-20",
+    "image": "https://tgs.cesa.or.jp/2026/images/meta/ogp.png"
   },
   {
     "at": "2027-10-21T00:00:00+09:00",
@@ -148,6 +165,7 @@
     "type": "행사",
     "desc": "태국 방콕",
     "official": "https://gamescom.asia",
-    "until": "2027-10-24"
+    "until": "2027-10-24",
+    "image": "https://gamescom.asia/craftscribe/pages/ga2026/img/gcaxtgs26-website-link-preview.png"
   }
 ]
