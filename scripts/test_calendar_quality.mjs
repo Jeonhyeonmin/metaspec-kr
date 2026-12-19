@@ -5,6 +5,7 @@ const schedule = JSON.parse(fs.readFileSync('src/data/schedule.json', 'utf8'));
 const events = JSON.parse(fs.readFileSync('src/data/events.json', 'utf8'));
 const calendar = fs.readFileSync('src/pages/calendar.astro', 'utf8');
 const crawler = fs.readFileSync('scripts/crawl_calendar.py', 'utf8');
+const activityApi = fs.readFileSync('functions/api/calendar-activity.ts', 'utf8');
 
 // 무명 스팀 출시 예정이 다시 쌓이면 실패
 for (const junk of ['Netherwyn', 'No Face No Case', 'GymVally', 'SpaceRabbit', 'Spheromania']) {
@@ -144,9 +145,15 @@ console.log('calendar status separator ok');
 assert(!calendar.includes('isToday(item)).slice(0, 3)'), '진행 중인 일정 3건 제한 잔존');
 console.log('calendar ongoing all ok');
 
-// 상단 HOT 순위와 타이머: 기념일 제외, MetaSpec 안 활동으로만 매기고 한 줄로 접는다
+// 상단 HOT 순위: 기념일 제외, MetaSpec 안 활동으로만 매기고 한 줄 바로 접는다
 assert(calendar.includes('data-cal-hot'), 'HOT 순위 영역 없음');
-assert(calendar.includes("item.type !== '기념일'"), '기념일이 HOT 순위·타이머에서 제외되지 않음');
+assert(calendar.includes("item.type !== '기념일'"), '기념일이 HOT 순위에서 제외되지 않음');
+assert(!calendar.includes('hotTimer') && !calendar.includes('data-hot-d'), 'HOT 타이머 잔존');
+assert(!calendar.includes('조회 ${a.views}'), '조회수 표시 잔존');
+assert(calendar.includes('grid-cols-1') && calendar.includes('md:grid-cols-2') && calendar.includes('md:grid-flow-col'), 'HOT 순위 모바일 1열·PC 2열 아님');
+assert(calendar.includes('▲') && calendar.includes('▼') && calendar.includes('NEW'), '순위 변동 표시 없음');
+assert(calendar.includes('activity?.previous') && activityApi.includes("'-7 day'"), '지난주 순위 비교 없음');
+assert(calendar.includes('사이트 안 활동 합산 순위입니다'), '짧은 순위 기준 문구 없음');
 assert(calendar.includes('/api/calendar-activity'), '사이트 내 활동 집계 API 연결 없음');
 assert(!calendar.includes('item.popularity'), '동접 지표가 HOT 순위에 남아 있음');
 assert(calendar.includes('아직 사이트 내 활동이 없어 순위를 매기지 않았습니다'), '활동 없음 정직 표시 없음');
