@@ -42,6 +42,7 @@ CHECKS = [
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts", "docs/EDITING_PROMPT.md", "docs/WRITING_PROMPT.md"], "80점 미만은 자동 게시하지 않는다"),
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "데이터를 근거로 게임을 비평하고 분석하는 전문 매체"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "core_question"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "metrics에는 확인된 경우에만 source와 asOf를 함께 적고, 모르면 지어내지 말고 비워 둔다."),
 ]
 
 failed = []

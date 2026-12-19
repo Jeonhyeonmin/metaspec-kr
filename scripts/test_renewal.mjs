@@ -41,4 +41,50 @@ assert.ok(deals.includes('Number(d.savings) > 0'), '할인 없는 항목이 할�
 assert.ok(!deals.includes('할인 정보 확인 중'), '빈 할인 안내 문구가 남아 있다');
 assert.ok(!deals.includes('$${price'), '달러 가격이 그대로 노출된다');
 
+
+// 잔여 묶음: 약속 문구, 지표 출처, 투표 무결성, RSS·사이트맵, 댓글 상태
+const discord = read('src/components/DiscordSubscribeModal.astro');
+const sale = read('src/components/SaleCycleWidget.astro');
+const library = read('src/components/LibrarySyncBanner.astro');
+const steamApi = read('functions/api/steam-playtime.ts');
+assert.ok(discord.includes('새 기사 자동 발송은 아직 연결되지 않았습니다'), '디스코드 자동 발송 약속이 실제보다 앞선다');
+assert.ok(!discord.includes('바로 받아볼 수 있습니다'), '디스코드 즉시 수신 약속이 남아 있다');
+assert.ok(sale.includes('자동 확인과 알림 발송은 아직'), '가격 알림 약속이 실제보다 앞선다');
+assert.ok(!sale.includes('상단 배너로 알려드립니다'), '가격 배너 약속이 남아 있다');
+assert.ok(steamApi.includes('독자 프로필 설정 문제가 아닙니다'), 'STEAM_API_KEY 부재가 독자 탓으로 읽힌다');
+assert.ok(library.includes('data.message || data.error'), '라이브러리 화면이 서버 설정 안내를 버린다');
+
+const config = read('src/content.config.ts');
+const dataFeatures = read('functions/api/admin/_data-features.js');
+assert.ok(config.includes('source: z.string().optional()') && config.includes('asOf: z.string().optional()'), '지표 출처·기준일 스키마가 없다');
+assert.ok(dataFeatures.includes('m?.source') && dataFeatures.includes('m?.asOf'), '저장 입구가 지표 출처·기준일을 버린다');
+assert.ok(article.includes('m.source') && article.includes('m.asOf'), '기사 지표 바가 출처·기준일을 표시하지 않는다');
+
+for (const api of ['functions/api/engage.ts', 'functions/api/reactions.ts', 'functions/api/clash.ts']) {
+  const text = read(api);
+  assert.ok(text.includes('voterHash') && text.includes('ensureVoterColumn') && text.includes('ip_hash'), `${api} 중복 방지가 없다`);
+  assert.ok(!/DELETE FROM \w+ WHERE rowid/.test(text), `${api}가 다른 독자의 표를 지울 수 있다`);
+}
+for (const ui of ['src/components/Engage.astro', 'src/components/Reactions.astro', 'src/components/CommunityClashWidget.astro']) {
+  assert.ok(read(ui).includes('저장하지 못해 되돌렸습니다'), `${ui} 실패 롤백 안내가 없다`);
+}
+
+assert.ok(layout.includes('rssFeed') && layout.includes('application/rss+xml'), '카테고리 RSS head 선언 통로가 없다');
+assert.ok(read('src/pages/category/[slug].astro').includes('category.rss'), '카테고리 RSS가 선언되지 않는다');
+assert.ok(read('src/pages/rumors/index.astro').includes('/rss/rumors.xml'), '유출 검증 RSS가 선언되지 않는다');
+const astroConfig = read('astro.config.mjs');
+assert.ok(astroConfig.includes('hubMeta') && astroConfig.includes('categoryPaths'), '허브 사이트맵 lastmod가 없다');
+assert.ok(astroConfig.includes('srcset=') && astroConfig.includes('sizes='), '본문 이미지 srcset이 없다');
+
+const comments = read('src/components/CommentsBoard.astro');
+assert.ok(comments.includes('댓글을 불러오는 중입니다') && comments.includes('아직 댓글이 없습니다') && comments.includes('댓글을 불러오지 못했습니다'), '댓글 상태 구분이 없다');
+assert.ok(comments.includes("timeZone: 'Asia/Seoul'"), '댓글 시간이 한국 시간으로 표시되지 않는다');
+
+const rail = home.slice(home.indexOf('<aside class="md:col-span-4">'), home.indexOf('</aside>'));
+assert.ok(!rail.includes('<Countdown') && !rail.includes('<ServerPulseWidget') && !rail.includes('<QuickGameMatcher'), '홈 우측 레일이 다시 과적재됐다');
+assert.ok(home.includes('aria-label="일정과 독자 도구"'), '레일에서 옮긴 블록이 사라졌다');
+assert.ok(article.indexOf('<CorrectionLog') < article.indexOf('<Reactions'), '기사 꼬리 순서가 고정되지 않았다');
+assert.ok(article.indexOf('<ShareBar') < article.indexOf('<DiscoveryBlocks'), '공유와 다음 읽을 거리 순서가 바뀌었다');
+assert.ok(article.indexOf('<DiscoveryBlocks') < article.indexOf('<CommentsBoard'), '댓글 앞 순서가 바뀌었다');
+
 console.log('test_renewal: ok');

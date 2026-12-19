@@ -47,7 +47,7 @@ import CorrectionLog from '../../components/CorrectionLog.astro';
 import DataAccordion from '../../components/DataAccordion.astro';
 import { buildRumorScoreboard, rumorSourceOf, sourceRecordLabel } from '../../utils/rumorScoreboard';
 import { buildGameCatalog, developerTrackRecord } from '../../utils/gameCatalog';
-import { categoryHref } from '../../utils/categories';
+import { categoryHref, categoryRss } from '../../utils/categories';
 import { gameSlug, gameNameOf, cleanGameName, specRequirement } from '../../utils/games'; import RumorScorecard from '../../components/RumorScorecard.astro'; import { buildClaimReview } from '../../utils/rumor';
 
 export async function getStaticPaths() {
@@ -218,6 +218,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  articleSection={post.data.category}
  articleTags={post.data.tags}
  activeCategory={post.data.category}
+ rssFeed={categoryRss(post.data.category) ? { href: categoryRss(post.data.category)!, title: `메타스펙 ${post.data.category} RSS 피드` } : undefined}
  jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(claimReviewJsonLd ? [claimReviewJsonLd] : [])]}
 >
  <div class="grid grid-cols-[minmax(0,1fr)] gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full min-w-0 max-w-[680px] lg:col-span-8">
@@ -264,7 +265,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 {post.data.metrics && post.data.metrics.length > 0 && (
   <section class="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-[#E2E5EA] py-3" aria-label="주요 수치">
     {post.data.metrics.map((m) => (
-      <p class="flex items-baseline gap-1.5 text-[13px]"><span class="font-bold text-[#6B7280]">{m.label}</span><span class="text-[15px] font-extrabold tabular-nums tracking-[-0.02em] text-[#111827]">{m.value}</span></p>
+      <p class="text-[13px]"><span class="flex items-baseline gap-1.5"><span class="font-bold text-[#6B7280]">{m.label}</span><span class="text-[15px] font-extrabold tabular-nums tracking-[-0.02em] text-[#111827]">{m.value}</span></span>{(m.source || m.asOf) && <span class="mt-0.5 block text-[11px] leading-snug text-[#6B7280]">{[m.source, m.asOf ? `${m.asOf} 기준` : ''].filter(Boolean).join(', ')}</span>}</p>
     ))}
   </section>
  )}
@@ -403,6 +404,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 </script>
 
  <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
+ <CorrectionLog data={post.data.correctionLog} />
  {poll && <Engage kind="poll" target={post.id} question={poll.question} options={poll.options as [string, string]} />}
 <script define:vars={{ pollQuestion: poll?.question ?? '' }}>
   // 독자 판단 마지막 질문과 투표 질문이 같으면 투표를 그 자리로 옮겨
@@ -418,7 +420,6 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <Reactions slug={post.id} category={post.data.category} labels={post.data.reactions} />
  {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} known={req.known} /></div>}
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}
- <CorrectionLog data={post.data.correctionLog} />
  <ShareBar title={post.data.title} url={canonicalUrl} />
  {hubName && <RelatedGameTimeline gameName={cleanGameName(hubName)} items={sameGamePosts} />}
  <GameMentionPopover catalog={gameCatalog} currentSlug={hubName ? gameSlug(hubName) : ''} />

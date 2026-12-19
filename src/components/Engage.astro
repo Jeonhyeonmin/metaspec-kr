@@ -14,6 +14,7 @@ const { kind, target, question, options } = Astro.props;
       <div class="mt-1 h-[6px] bg-[#E5E5E0]"><div data-bar={i} class="h-full bg-[#FF5500] transition-all duration-500" style="width:0%"></div></div></div>
     ))}
     <p class="mt-2 text-xs tabular-nums text-[#6B7280]" data-total></p>
+    <p class="mt-1 text-xs font-bold text-[#C2410C]" data-vote-status role="status" aria-live="polite"></p>
   </div>
 </section>
 ) : (
@@ -33,6 +34,8 @@ const { kind, target, question, options } = Astro.props;
   document.querySelectorAll<HTMLElement>('.engage').forEach((root) => {
     const key = `engage:${root.dataset.kind}:${root.dataset.target}`;
     let counts = [0, 0];
+    let mine: number | null = localStorage.getItem(key) === null ? null : Number(localStorage.getItem(key));
+    let pending = false;
     const paint = () => {
       const total = counts[0] + counts[1];
       root.querySelector('[data-result]')?.classList.remove('hidden');
@@ -42,15 +45,37 @@ const { kind, target, question, options } = Astro.props;
         (root.querySelector(`[data-bar="${i}"]`) as HTMLElement).style.width = `${pct}%`;
       });
       root.querySelector('[data-total]')!.textContent = `참여 ${total}명`;
+      root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) => {
+        const active = mine !== null && Number(b.dataset.choice) === mine;
+        b.disabled = pending;
+        b.classList.toggle('border-[#FF5500]', active);
+        b.classList.toggle('text-[#C2410C]', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
     };
+    const status = root.querySelector('[data-vote-status]')!;
     fetch(`/api/engage?kind=${root.dataset.kind}&target=${encodeURIComponent(root.dataset.target!)}`)
-      .then(r => r.ok ? r.json() : null).then(d => { if (d?.counts?.length === 2) counts = d.counts; if (localStorage.getItem(key)) paint(); }).catch(() => { if (localStorage.getItem(key)) paint(); });
-    root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(btn => btn.addEventListener('click', () => {
-      if (localStorage.getItem(key)) { paint(); return; }
+      .then(r => r.ok ? r.json() : null).then(d => {
+        if (d?.counts?.length === 2) counts = d.counts;
+        if (d && 'mine' in d) { mine = d.mine; if (mine === null) localStorage.removeItem(key); else localStorage.setItem(key, String(mine)); }
+        if (mine !== null) paint();
+      }).catch(() => { if (mine !== null) paint(); });
+    root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(btn => btn.addEventListener('click', async () => {
+      if (pending || mine !== null) { paint(); return; }
       const choice = Number(btn.dataset.choice);
-      localStorage.setItem(key, String(choice));
-      counts[choice] += 1; paint();
-      fetch('/api/engage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: root.dataset.kind, target: root.dataset.target, choice }) }).catch(() => {});
+      const before = [...counts];
+      pending = true; mine = choice; counts[choice] += 1; status.textContent = ''; paint();
+      try {
+        const res = await fetch('/api/engage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: root.dataset.kind, target: root.dataset.target, choice }) });
+        const d = await res.json().catch(() => null);
+        if (!res.ok || !d?.counts) throw new Error('vote failed');
+        counts = d.counts; mine = d.mine;
+        if (mine === null) localStorage.removeItem(key); else localStorage.setItem(key, String(mine));
+      } catch {
+        counts = before; mine = null; localStorage.removeItem(key);
+        status.textContent = '투표를 저장하지 못해 되돌렸습니다. 다시 시도해 주세요.';
+        root.querySelector('[data-result]')?.classList.add('hidden');
+      } finally { pending = false; if (mine !== null) paint(); else root.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) => { b.disabled = false; }); }
     }));
   });
   document.querySelectorAll<HTMLElement>('.gpu-reviews').forEach((root) => {

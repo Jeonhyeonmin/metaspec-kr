@@ -25,7 +25,7 @@ const { gameTitle, category } = Astro.props;
     const form = root.querySelector('[data-library-form]');
     const input = form.querySelector('input[name="steamId"]');
     const submit = form.querySelector('[data-library-submit]');
-    const failMessage = '프로필을 불러올 수 없습니다. 스팀 공개 설정 또는 ID 형식을 확인해 주세요.';
+    const failMessage = '프로필을 불러올 수 없습니다. ID 형식을 확인하거나 잠시 후 다시 시도해 주세요.';
     const isValidSteamInput = (value) => /^\d{17}$/.test(value)
       || /steamcommunity\.com\/(profiles\/\d{17}|id\/[^/?#]+)/.test(value)
       || /^[A-Za-z0-9_-]{2,64}$/.test(value);
@@ -60,8 +60,8 @@ const { gameTitle, category } = Astro.props;
           const savedData = { ...data, steamIdInput: steamId };
           try { sessionStorage.setItem('ms-steam-library', JSON.stringify(savedData)); } catch {}
           show(brief(savedData));
-        } else show(failMessage);
-      } catch { show(failMessage); }
+        } else show(data.message || data.error || failMessage);
+      } catch { show('메타스펙 서버에서 스팀 조회에 실패했습니다. 잠시 후 다시 시도해 주세요.'); }
       finally {
         submit.disabled = false;
         submit.textContent = '맞춤 브리핑 보기';

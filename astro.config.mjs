@@ -7,11 +7,23 @@ import { readdirSync, readFileSync } from 'node:fs';
 // SEO: 기사별 lastmod(발행/수정일)와 얇은 기획전(<3편) 사이트맵 제외를 위해 프론트매터를 읽는다.
 const postFiles = readdirSync(new URL('./src/content/posts/', import.meta.url)).filter((f) => f.endsWith('.md'));
 const postMeta = new Map(); const collectionCounts = { 'steam-deck': 0, 'high-value': 0, 'no-ai': 0, 'pc-optimized': 0 };
+const hubMeta = new Map(); const tagCounts = new Map(); const tagMeta = new Map();
+const categoryPaths = { '게임 소식': '/category/news/', '게임 리뷰': '/category/reviews/', '트렌드': '/category/trends/', '유출 검증': '/rumors/' };
+const bumpHub = (path, iso) => { if (path && iso && (!hubMeta.has(path) || hubMeta.get(path) < iso)) hubMeta.set(path, iso); };
 for (const file of postFiles) {
   const text = readFileSync(new URL(`./src/content/posts/${file}`, import.meta.url), 'utf8');
   if (/^status:\s*["']?(?!published)/m.test(text) && !/^status:\s*["']?published/m.test(text)) continue;
   const date = text.match(/^updatedDate:\s*["']?([^"'\n]+)/m)?.[1] ?? text.match(/^pubDate:\s*["']?([^"'\n]+)/m)?.[1];
-  if (date && !Number.isNaN(Date.parse(date))) postMeta.set(file.replace(/\.md$/, ''), new Date(date).toISOString());
+  const isoDate = date && !Number.isNaN(Date.parse(date)) ? new Date(date).toISOString() : null;
+  if (isoDate) postMeta.set(file.replace(/\.md$/, ''), isoDate);
+  const category = text.match(/^category:\s*["']?([^"'\n]+)/m)?.[1]?.trim();
+  bumpHub(categoryPaths[category], isoDate);
+  if (/^(evidence_level|verification_status):/m.test(text)) bumpHub('/rumors/', isoDate);
+  const tags = [...(text.match(/^tags:\s*\[(.*)\]\s*$/m)?.[1] ?? '').matchAll(/["']([^"']+)["']/g)].map((m) => m[1]);
+  for (const tag of tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    if (isoDate && (!tagMeta.has(tag) || tagMeta.get(tag) < isoDate)) tagMeta.set(tag, isoDate);
+  }
   if (/steamDeck:.*(완벽|Verified)/.test(text)) collectionCounts['steam-deck']++;
   if (/aiDisclosure:\s*["']?none/.test(text)) collectionCounts['no-ai']++;
   if (/pcPortScorecard/.test(text) && Number(text.match(/steamPositiveRate:\s*(\d+)/)?.[1] ?? 0) >= 85) collectionCounts['pc-optimized']++;
@@ -19,6 +31,8 @@ for (const file of postFiles) {
   if (price && hours && price / hours <= 500) collectionCounts['high-value']++;
 }
 const thinCollections = new Set(Object.entries(collectionCounts).filter(([, n]) => n < 3).map(([k]) => `/collections/${k}/`));
+for (const [tag, n] of tagCounts) if (n >= 3) bumpHub(`/genre/${encodeURIComponent(tag)}/`, tagMeta.get(tag));
+bumpHub('/genre/', [...postMeta.values()].sort().at(-1));
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function chartHtml(raw) {
@@ -64,7 +78,30 @@ const shrinkImage = (url) => {
   if (/img\.itch\.zone/.test(url) && url.includes('/original/')) return `https://images.weserv.nl/?url=${encodeURIComponent(url.replace(/^https:\/\//, ''))}&w=800&output=webp`;
   try { const u = new URL(url); for (const k of ['width', 'w']) { const v = Number(u.searchParams.get(k)); if (v > 800) u.searchParams.set(k, '800'); } if (u.hostname === 'image.api.playstation.com' && !u.searchParams.has('w')) u.searchParams.set('w', '800'); return u.href; } catch { return url; }
 };
-const imagePlugin = { name: 'metaspec-image', image(node, ctx) { ctx.replaceNode(node, { raw: `<img src="${esc(shrinkImage(node.url))}" alt="${esc(node.alt ?? '')}" width="1280" height="720" loading="lazy" decoding="async" />`, mdxExpressions: false }); } };
+const imageVariant = (url, width) => {
+  if (/img\.itch\.zone/.test(url) && url.includes('/original/')) return `https://images.weserv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//, ''))}&w=${width}&output=webp`;
+  try {
+    const u = new URL(url);
+    const resize = (widthKey, heightKey) => {
+      const originalWidth = Number(u.searchParams.get(widthKey));
+      const originalHeight = Number(u.searchParams.get(heightKey));
+      u.searchParams.set(widthKey, String(width));
+      if (originalWidth > 0 && originalHeight > 0) u.searchParams.set(heightKey, String(Math.round(originalHeight * width / originalWidth)));
+      u.searchParams.delete('dpr');
+      return u.href;
+    };
+    if (u.hostname === 'images.weserv.nl') return resize('w', 'h');
+    if (u.searchParams.has('width')) return resize('width', 'height');
+    if (u.searchParams.has('w')) return resize('w', 'h');
+    if (u.hostname === 'image.api.playstation.com') { u.searchParams.set('w', String(width)); return u.href; }
+  } catch { return null; }
+  return null;
+};
+const imageSrcset = (url) => {
+  const variants = [400, 680, 960].map((w) => [imageVariant(url, w), w]).filter(([u]) => u);
+  return variants.length > 1 ? variants.map(([u, w]) => `${esc(u)} ${w}w`).join(', ') : '';
+};
+const imagePlugin = { name: 'metaspec-image', image(node, ctx) { const srcset = imageSrcset(node.url); ctx.replaceNode(node, { raw: `<img src="${esc(shrinkImage(node.url))}"${srcset ? ` srcset="${srcset}" sizes="(max-width: 720px) 100vw, 680px"` : ''} alt="${esc(node.alt ?? '')}" width="1280" height="720" loading="lazy" decoding="async" />`, mdxExpressions: false }); } };
 
 // https://astro.build/config
 export default defineConfig({
@@ -73,6 +110,6 @@ export default defineConfig({
   redirects: { '/posts/news-00f47ef0340497ee': '/posts/counter-strike-2-pgl-singapore-major-final/', '/posts/news-10bf825943c4c35d': '/posts/hp-omnibook-ultra-16-rtx-spark-laptop-review/', '/posts/news-23778f5bae63fc6e': '/posts/cd-projekt-ai-tools-human-developers-witcher/', '/posts/news-59a0f0f2c59e29f4': '/posts/half-life-3-missing-game-awards-again/', '/posts/news-6425b25f87272e39': '/posts/bioshock-remake-ken-levine-feedback/', '/posts/news-7eb94153072f271f': '/posts/queens-domain-devs-legend-of-melda-free-game/', '/posts/news-e37e3cdcc769a786': '/posts/injustice-3-official-reveal-trailer/', '/posts/news-e917de7de6664dbe': '/posts/mandrake-river-objects-overfishing-life-sim/', '/posts/review-2288340': '/posts/ace-combat-8-wings-of-theve-review/', '/posts/review-3384600': '/posts/professor-layton-new-world-of-steam-review/', '/posts/review-4150720': '/posts/pukey-goddess-shot-trick-review/', '/posts/review-4530370': '/posts/football-manager-27-review/', '/posts/review-5099290': '/posts/dub-night-live-review/', '/posts/pc-action-optimization-spec-2026': '/posts/pc-action-optimization-spec-guide/', '/posts/larian-divinity-gameplay-april-2027': '/posts/larian-divinity-gameplay-pax-east-2027/' },
   integrations: [sitemap({
     filter: (page) => { const path = new URL(page).pathname; return !path.startsWith('/admin/') && !path.startsWith('/sns/') && !path.startsWith('/og/') && !path.startsWith('/compare/') && !thinCollections.has(path); },
-    serialize: (item) => { const path = new URL(item.url).pathname; const slug = path.match(/^\/posts\/([^/]+)\/$/)?.[1]; const latestPost = [...postMeta.values()].sort().at(-1); const lastmod = slug ? postMeta.get(slug) : path === '/' ? latestPost : undefined; return lastmod ? { ...item, lastmod } : item; },
+    serialize: (item) => { const path = new URL(item.url).pathname; const slug = path.match(/^\/posts\/([^/]+)\/$/)?.[1]; const latestPost = [...postMeta.values()].sort().at(-1); const lastmod = slug ? postMeta.get(slug) : path === '/' ? latestPost : hubMeta.get(path) ?? hubMeta.get(decodeURI(path)); return lastmod ? { ...item, lastmod } : item; },
   })],
 });

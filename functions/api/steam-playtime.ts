@@ -37,7 +37,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const mode = url.searchParams.get('mode') ?? '';
   if (!raw) return json({ ok: false, error: '스팀 ID 또는 프로필 URL을 입력하세요.' }, 400);
   if (!env.STEAM_API_KEY) {
-    return json({ ok: false, fallback: true, message: '스팀 인증이 아직 연결되지 않았습니다. STEAM_API_KEY 설정 후 이용할 수 있습니다.' });
+    return json({ ok: false, fallback: true, message: '메타스펙 서버의 스팀 연동 설정이 아직 완료되지 않아 인증할 수 없습니다. 독자 프로필 설정 문제가 아닙니다.' });
   }
   try {
     const steamId64 = await resolveSteamId(env, raw);
@@ -54,6 +54,6 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
     const playtimeHours = Math.round((target.playtime_forever ?? 0) / 6) / 10;
     return json({ ok: true, steamId64, appId, playtimeHours, topGames });
   } catch {
-    return json({ ok: false, fallback: true, message: '스팀 조회에 실패했습니다. 잠시 후 다시 시도하세요.' }, 502);
+    return json({ ok: false, fallback: true, message: '메타스펙 서버에서 스팀 조회에 실패했습니다. 잠시 후 다시 시도해 주세요.' }, 502);
   }
 };

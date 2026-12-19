@@ -105,6 +105,8 @@ Category = Literal["게임 소식", "게임 리뷰", "트렌드", "유출 검증
 class Metric(BaseModel):
     label: str = Field(description="핵심 지표 이름")
     value: str = Field(description="핵심 지표 값 (날짜·수치·짧은 상태)")
+    source: Optional[str] = Field(default=None, description="확인된 지표 출처. 모르면 null")
+    asOf: Optional[str] = Field(default=None, description="확인된 지표 기준일. 모르면 null")
 
 class SpecMetrics(BaseModel):
     """리뷰 기사 정량 스펙 지표."""
@@ -775,6 +777,10 @@ def write_article(
         for m in article.metrics[:4]:
             lines.append(f"  - label: {yaml_string(m.label.strip())}")
             lines.append(f"    value: {yaml_string(m.value.strip())}")
+            if m.source and m.source.strip():
+                lines.append(f"    source: {yaml_string(m.source.strip())}")
+            if m.asOf and m.asOf.strip():
+                lines.append(f"    asOf: {yaml_string(m.asOf.strip())}")
     if article.spec_score:
         lines.append(f"specScore: {yaml_string(article.spec_score.strip())}")
     if app_id is not None:

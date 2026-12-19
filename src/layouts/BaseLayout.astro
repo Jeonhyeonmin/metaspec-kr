@@ -19,6 +19,7 @@ interface Props {
  articleTags?: string[];
  preloadImage?: string;
  activeCategory?: string;
+ rssFeed?: { href: string; title: string };
 }
 
 const {
@@ -36,6 +37,7 @@ const {
  articleTags = [],
  preloadImage,
  activeCategory,
+ rssFeed,
 } = Astro.props;
 const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily.com');
 canonicalUrl.search = ''; canonicalUrl.hash = '';
@@ -85,6 +87,7 @@ const isActive = (c: string) => activeCategory ? c === activeCategory : (c === '
     <meta name="apple-mobile-web-app-title" content="메타스펙" />
     <meta name="application-name" content="메타스펙" />
  <link rel="alternate" type="application/rss+xml" title="메타스펙 RSS 피드" href="/rss.xml" />
+ {rssFeed && <link rel="alternate" type="application/rss+xml" title={rssFeed.title} href={rssFeed.href} />}
  <meta name="viewport" content="width=device-width, initial-scale=1" />
  <meta name="google-site-verification" content="2z_EBND-PMmrB5n0gL0hS9C6Ptm_QoyJmnkLx-s5WYU" />
  <meta name="naver-site-verification" content="b271d97c452dd69fdf31ca928586df8c8a89c0eb" />
@@ -213,7 +216,7 @@ const isActive = (c: string) => activeCategory ? c === activeCategory : (c === '
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/privacy/">개인정보처리방침</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/terms/">이용약관</a></li>
    </ul>
-   <button type="button" data-discord-open class="mt-6 w-full border-t border-[#E2E5EA] px-0 py-3 text-left text-[15px] font-bold text-[#111827] hover:text-[#C2410C]">RSS 및 디스코드 알림</button>
+   <button type="button" data-discord-open class="mt-6 w-full border-t border-[#E2E5EA] px-0 py-3 text-left text-[15px] font-bold text-[#111827] hover:text-[#C2410C]">RSS 및 디스코드 등록</button>
   </nav>
  </aside>
 </header>
@@ -316,11 +319,8 @@ addEventListener('scroll', () => {
       });
     }));
   });
-  // 목표가 알림: 등록 게임이 핫딜 데이터에서 목표 할인율에 닿으면 상단 배너
-  try {
-    const alerts = JSON.parse(localStorage.getItem('metaspec-price-alerts') ?? '[]');
-    if (alerts.length) fetch('/api/price-alerts').catch(() => null);
-  } catch {}
+  // 목표 할인율 기록은 아직 자동 확인·발송과 연결되지 않았다.
+  // 도달한 것처럼 배너를 띄우거나 서버 목록을 조회하지 않는다.
 </script>
 </body>
 </html>

@@ -18,7 +18,7 @@ const jsonLd = [
     { '@type': 'ListItem', position: 2, name: category.name, item: canonical } ] },
 ];
 ---
-<BaseLayout title={`${category.title} | 메타스펙`} description={category.description} canonicalPath={`/category/${category.slug}/`} jsonLd={jsonLd} activeCategory={category.name}>
+<BaseLayout title={`${category.title} | 메타스펙`} description={category.description} canonicalPath={`/category/${category.slug}/`} jsonLd={jsonLd} activeCategory={category.name} rssFeed={{ href: category.rss, title: `메타스펙 ${category.name} RSS 피드` }} >
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-[#6B7280]"><a class="hover:text-[#FF5500]" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-[#111827]" aria-current="page">{category.name}</span></nav>
     <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">{category.name}</h1>

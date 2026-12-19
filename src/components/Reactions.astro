@@ -18,6 +18,7 @@ const preset: [string, string, string] = labels ?? (category === '유출 검증'
       <div class="mt-1 h-[6px] bg-[#E5E5E0]"><div data-react-bar={i} class="h-full bg-[#FF5500] transition-all duration-500" style="width:0%"></div></div></div>
     ))}
     <p class="mt-2 text-xs tabular-nums text-[#6B7280]" data-react-total></p>
+    <p class="mt-1 text-xs font-bold text-[#C2410C]" data-react-status role="status" aria-live="polite"></p>
   </div>
 </section>
 <script>
@@ -25,6 +26,7 @@ const preset: [string, string, string] = labels ?? (category === '유출 검증'
     const slug = root.dataset.slug!;
     const key = `reaction:${slug}`;
     let counts = [0, 0, 0];
+    let pending = false;
     const paint = () => {
       const total = counts.reduce((a, b) => a + b, 0);
       if (!total && !localStorage.getItem(key)) return;
@@ -42,19 +44,36 @@ const preset: [string, string, string] = labels ?? (category === '유출 검증'
         b.classList.toggle('text-[#FF5500]', active);
       });
     };
+    const status = root.querySelector('[data-react-status]')!;
     fetch(`/api/reactions?slug=${encodeURIComponent(slug)}`).then(r => r.ok ? r.json() : null)
-      .then(d => { if (d?.counts?.length === 3) counts = d.counts; paint(); }).catch(() => paint());
-    root.querySelectorAll<HTMLButtonElement>('[data-react]').forEach((btn) => btn.addEventListener('click', () => {
+      .then(d => {
+        if (d?.counts?.length === 3) counts = d.counts;
+        if (d && 'mine' in d) { if (d.mine === null) localStorage.removeItem(key); else localStorage.setItem(key, String(d.mine)); }
+        paint();
+      }).catch(() => paint());
+    root.querySelectorAll<HTMLButtonElement>('[data-react]').forEach((btn) => btn.addEventListener('click', async () => {
+      if (pending) return;
       const choice = Number(btn.dataset.react);
       const prevRaw = localStorage.getItem(key);
       const prev = prevRaw === null ? null : Number(prevRaw);
       if (prev === choice) { paint(); return; }
+      const before = [...counts];
+      pending = true; status.textContent = '';
       if (prev !== null && counts[prev] > 0) counts[prev] -= 1;
       counts[choice] += 1;
       localStorage.setItem(key, String(choice));
       paint();
-      fetch('/api/reactions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, choice, prev }) })
-        .then(r => r.ok ? r.json() : null).then(d => { if (d?.counts?.length === 3) { counts = d.counts; paint(); } }).catch(() => {});
+      try {
+        const res = await fetch('/api/reactions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, choice }) });
+        const d = await res.json().catch(() => null);
+        if (!res.ok || d?.counts?.length !== 3) throw new Error('reaction failed');
+        counts = d.counts;
+        if (d.mine === null) localStorage.removeItem(key); else localStorage.setItem(key, String(d.mine));
+      } catch {
+        counts = before;
+        if (prev === null) localStorage.removeItem(key); else localStorage.setItem(key, String(prev));
+        status.textContent = '반응을 저장하지 못해 되돌렸습니다. 다시 시도해 주세요.';
+      } finally { pending = false; paint(); }
     }));
   });
 </script>

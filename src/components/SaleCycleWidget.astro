@@ -17,9 +17,9 @@ const showWidget = Boolean(hasPrice && hasSchedule);
 const releaseText = days == null ? null : days >= 0 ? `출시 후 ${days}일 경과` : `출시까지 ${Math.abs(days)}일`;
 ---
 {showWidget && (
-  <section class="mt-4 pt-1" aria-label="할인 주기 예측과 목표가 알림" data-sale-widget data-slug={slug} data-game={gameName} data-app-id={appId ?? ''}>
+  <section class="mt-4 pt-1" aria-label="할인 주기 예측과 목표 할인율 기록" data-sale-widget data-slug={slug} data-game={gameName} data-app-id={appId ?? ''}>
     <h2 class="text-base font-extrabold text-[#111827]">할인 주기 예측</h2>
-    <p class="mt-1.5 text-[13px] leading-relaxed text-[#6B7280]">출시 경과일과 세일 일정을 기준으로 예상 할인 시기를 안내하고, 원하는 할인율 도달 시 알림을 등록합니다.</p>
+    <p class="mt-1.5 text-[13px] leading-relaxed text-[#6B7280]">출시 경과일과 세일 일정을 기준으로 예상 할인 시기를 안내하고, 원하는 할인율을 이 브라우저와 서버에 기록해 둡니다. 도달 여부 자동 확인과 알림 발송은 아직 연결되지 않았습니다.</p>
     <p class="mt-2 text-sm leading-relaxed text-[#374151]">
       {releaseText && <>{releaseText.split(/(\d+)/).map((part) => /^\d+$/.test(part) ? <strong class="tabular-nums text-[#111827]">{part}</strong> : part)}</>}
       {releaseText && saleLabel && ' / '}
@@ -33,17 +33,17 @@ const releaseText = days == null ? null : days >= 0 ? `출시 후 ${days}일 경
           <option value="25">25% 이상</option><option value="50" selected>50% 이상</option><option value="75">75% 이상</option>
         </select>
       </label>
-      <button type="button" data-price-alert-open class="rounded-[4px] border border-[#111827] px-3 py-2 text-[12px] font-semibold text-[#111827] hover:bg-[#111827] hover:text-white">목표 할인 시 알림 받기</button>
+      <button type="button" data-price-alert-open class="rounded-[4px] border border-[#111827] px-3 py-2 text-[12px] font-semibold text-[#111827] hover:bg-[#111827] hover:text-white">목표 할인율 기록하기</button>
       <span data-price-alert-status class="text-xs font-bold text-[#374151]" role="status"></span>
     </div>
     <dialog data-price-alert-dialog class="w-[min(420px,92vw)] rounded-[4px] border border-[#E2E5EA] bg-white p-0 backdrop:bg-black/40">
       <form method="dialog" class="p-5">
-        <h3 class="text-base font-extrabold text-[#111827]">목표가 알림 등록</h3>
-        <p class="mt-1 text-sm text-[#374151]">{gameName} 할인율이 목표에 닿으면 알려드립니다.</p>
+        <h3 class="text-base font-extrabold text-[#111827]">목표 할인율 기록</h3>
+        <p class="mt-1 text-sm text-[#374151]">{gameName}의 목표 할인율을 기록합니다. 자동 확인과 알림 발송은 아직 제공하지 않습니다.</p>
         <label class="mt-4 block text-xs font-bold text-[#374151]">디스코드 웹훅 URL (선택)
           <input data-price-webhook type="url" placeholder="https://discord.com/api/webhooks/..." class="mt-1 h-10 w-full rounded-[4px] border border-[#E2E5EA] px-2 text-sm" />
         </label>
-        <p class="mt-2 text-xs text-[#6B7280]">웹훅 없이 등록하면 이 브라우저로 다시 방문할 때 상단 배너로 알려드립니다.</p>
+        <p class="mt-2 text-xs text-[#6B7280]">웹훅을 적어도 지금은 발송하지 않습니다. 기록만 저장됩니다.</p>
         <div class="mt-4 flex justify-end gap-2">
           <button value="cancel" class="rounded-[4px] border border-[#E2E5EA] px-3 py-2 text-sm font-bold">취소</button>
           <button type="button" data-price-alert-submit class="rounded-[4px] bg-[#FF5500] px-3 py-2 text-sm font-extrabold text-white">등록</button>
@@ -59,7 +59,7 @@ const releaseText = days == null ? null : days >= 0 ? `출시 후 ${days}일 경
     const key = 'metaspec-price-alerts';
     const load = () => JSON.parse(localStorage.getItem(key) ?? '[]');
     const mine = load().find((a: any) => a.slug === root.dataset.slug);
-    if (mine) status.textContent = `등록됨: ${mine.targetPercent}% 이상 할인 시 알림`;
+    if (mine) status.textContent = `기록됨: 목표 ${mine.targetPercent}% 이상 (자동 알림 준비 중)`;
     root.querySelector('[data-price-alert-open]')?.addEventListener('click', () => dialog.showModal());
     root.querySelector('[data-price-alert-submit]')?.addEventListener('click', async () => {
       const targetPercent = Number(root.querySelector<HTMLSelectElement>('[data-price-target]')!.value);
@@ -69,8 +69,8 @@ const releaseText = days == null ? null : days >= 0 ? `출시 후 ${days}일 경
       localStorage.setItem(key, JSON.stringify(alerts));
       try {
         const res = await fetch('/api/price-alerts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(alert) });
-        status.textContent = res.ok ? `등록됨: ${targetPercent}% 이상 할인 시 알림` : '이 브라우저에 등록됨 (서버 동기화는 다음 방문에 재시도)';
-      } catch { status.textContent = '이 브라우저에 등록됨 (서버 동기화는 다음 방문에 재시도)'; }
+        status.textContent = res.ok ? `기록됨: 목표 ${targetPercent}% 이상 (자동 알림 준비 중)` : '이 브라우저에 기록됨 (서버 동기화 실패)';
+      } catch { status.textContent = '이 브라우저에 기록됨 (서버 동기화 실패)'; }
       dialog.close();
     });
   });

@@ -32,8 +32,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       body: JSON.stringify({
         username: '메타스펙',
         embeds: [{
-          title: '메타스펙 뉴스 알림 연동 완료',
-          description: '메타스펙(METASPEC) 뉴스 알림이 정상 연동되었습니다.',
+          title: '메타스펙 디스코드 웹훅 등록 확인',
+          description: '웹훅 등록이 확인됐습니다. 새 기사 자동 발송은 아직 연결되지 않았습니다.',
           url: 'https://metaspecdaily.com',
           color: 0xff5500,
           footer: { text: 'metaspecdaily.com · 숫자로 분석하는 게임 웹진' },

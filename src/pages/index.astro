@@ -158,7 +158,7 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
     </div>
   </section>
   <AdSlot />
-  <div class="grid grid-cols-1 gap-6 pb-16 pt-6 md:grid-cols-12">
+  <div class="grid grid-cols-1 gap-6 pb-10 pt-6 md:grid-cols-12">
     <section class="md:col-span-8" aria-label="기사 목록">
       <div class="flex items-baseline justify-between gap-4 border-b border-[#E2E5EA] pb-3">
         <h2 id="list-heading" class="text-base font-extrabold tracking-[-0.02em] text-[#111827]">최신 기사</h2>
@@ -190,10 +190,8 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
 
     <aside class="md:col-span-4">
       <div class="space-y-8 md:sticky md:top-20">
-        <Countdown />
         <HotDeals />
         <SteamTrendWidget fallback={ranking.map(({ post, score }) => ({ title: post.data.gameTitle, score }))} />
-        <ServerPulseWidget />
         <CommunityClashWidget />
         {latestRumor && (
           <section class="mt-8" aria-label="유출 검증 현황">
@@ -208,10 +206,14 @@ const matcherItems = posts.filter((post) => post.data.category !== '게임 소�
             </a>
           </section>
         )}
-        <QuickGameMatcher items={matcherItems} />
       </div>
     </aside>
   </div>
+  <section class="grid grid-cols-1 gap-8 border-t border-[#E2E5EA] pb-16 pt-8 md:grid-cols-3" aria-label="일정과 독자 도구">
+    <Countdown />
+    <ServerPulseWidget />
+    <QuickGameMatcher items={matcherItems} />
+  </section>
 
   <script>
     const headerSearch = document.querySelector<HTMLInputElement>('#site-search');

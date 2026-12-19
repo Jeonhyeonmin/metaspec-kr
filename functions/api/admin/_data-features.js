@@ -121,7 +121,9 @@ function cleanMetrics(raw) {
     if (!label || !value || isGenericMetric({ label, value })) continue;
     /* 긍정률 0% 지표는 리뷰 표본 없는 빈 값이다. 지표 바에 올리지 않는다. */
     if (/(긍정률|평점|점수)$/.test(label) && /^0(\.0+)?\s*(%|점)?$/.test(value)) continue;
-    rows.push({ label, value });
+    const source = cleanStr(m?.source, 60);
+    const asOf = cleanStr(m?.asOf, 40);
+    rows.push({ label, value, ...(source && !UNKNOWN_VALUE_RE.test(source) ? { source } : {}), ...(asOf && !UNKNOWN_VALUE_RE.test(asOf) ? { asOf } : {}) });
   }
   rows.sort((a, b) => Number(/^(가격|비율|인원|수량|용량|프레임)$/.test(a.label)) - Number(/^(가격|비율|인원|수량|용량|프레임)$/.test(b.label)));
   const out = [];

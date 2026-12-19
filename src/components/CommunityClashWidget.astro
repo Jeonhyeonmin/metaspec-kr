@@ -45,6 +45,7 @@ import clashArchive from '../data/clash-archive.json';
     let mine = localStorage.getItem(key);
     if (mine !== 'A' && mine !== 'B') mine = null;
     let counts = null; // 서버 집계 전에는 내 표만으로 100%를 만들지 않는다
+    let pending = false;
     const renderComments = (best) => {
       if (!best) return;
       let any = false;
@@ -76,7 +77,7 @@ import clashArchive from '../data/clash-archive.json';
     const applyServer = (d) => {
       if (!d?.counts) return;
       counts = { A: Number(d.counts.A) || 0, B: Number(d.counts.B) || 0 };
-      if (mine) counts[mine] = Math.max(counts[mine], 1);
+      if ('mine' in d) { mine = d.mine; if (mine) localStorage.setItem(key, mine); else localStorage.removeItem(key); }
       renderComments(d.bestComments);
       render();
     };
@@ -88,8 +89,10 @@ import clashArchive from '../data/clash-archive.json';
     fetch(`/api/clash?id=${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.counts) applyServer(d); else root.querySelector('[data-clash-total]').textContent = '집계를 불러오지 못했습니다.'; }).catch(() => { root.querySelector('[data-clash-total]').textContent = '집계를 불러오지 못했습니다.'; });
     root.querySelectorAll('[data-clash-side]').forEach((btn) => btn.addEventListener('click', async () => {
       const side = btn.dataset.clashSide;
-      if (mine === side) return;
+      if (pending || !counts || mine === side) return;
       const prev = mine;
+      const before = { ...counts };
+      pending = true;
       if (prev) counts[prev] = Math.max(0, counts[prev] - 1);
       counts[side] += 1;
       mine = side;
@@ -97,9 +100,18 @@ import clashArchive from '../data/clash-archive.json';
       render();
       dispatchEvent(new CustomEvent('ms-clash-sync', { detail: { id, counts, mine, source: root } }));
       try {
-        const res = await fetch('/api/clash', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clashId: id, side, prev }) });
-        if (res.ok) applyServer(await res.json());
-      } catch { /* API 실패 시에도 내 표는 localStorage 기준으로 유지 */ }
+        const res = await fetch('/api/clash', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ clashId: id, side }) });
+        const d = await res.json().catch(() => null);
+        if (!res.ok || !d?.counts) throw new Error('vote failed');
+        applyServer(d);
+        dispatchEvent(new CustomEvent('ms-clash-sync', { detail: { id, counts, mine, source: root } }));
+      } catch {
+        counts = before; mine = prev;
+        if (prev) localStorage.setItem(key, prev); else localStorage.removeItem(key);
+        render();
+        root.querySelector('[data-clash-total]').textContent = '투표를 저장하지 못해 되돌렸습니다. 다시 시도해 주세요.';
+        dispatchEvent(new CustomEvent('ms-clash-sync', { detail: { id, counts, mine, source: root } }));
+      } finally { pending = false; }
     }));
   });
 </script>

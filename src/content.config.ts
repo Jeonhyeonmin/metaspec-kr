@@ -17,7 +17,7 @@ const posts = defineCollection({
     engine: z.string().optional(),
     developer: z.string().optional(),
     publisher: z.string().optional(),
-    metrics: z.array(z.object({ label: z.string(), value: z.string() })).max(4).optional(),
+    metrics: z.array(z.object({ label: z.string(), value: z.string(), source: z.string().optional(), asOf: z.string().optional() })).max(4).optional(),
     specScore: z.string().optional(),
     tags: z.array(z.string()),
     appId: z.number().optional(),

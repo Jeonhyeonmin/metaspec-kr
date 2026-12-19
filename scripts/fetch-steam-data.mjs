@@ -245,7 +245,7 @@ try {
 }
 
 // 목표가 알림 대조: 핫딜이 목표 할인율에 닿은 등록 건은 로그로 남긴다.
-// 실제 발송은 /api/price-alerts 등록 웹훅과 브라우저 배너(localStorage)가 담당한다.
+// 가격 알림 자동 확인·발송은 아직 연결되지 않았다. 등록 기록만 저장한다.
 for (const deal of next.deals ?? []) {
   if (Number(deal.savings) >= 50) console.log(`목표가 후보: ${deal.title} -${Math.round(deal.savings)}% (appId ${deal.steamAppID})`);
 }

@@ -4,7 +4,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
 <section class="mt-12 border-t border-[var(--border-hairline)] pt-8" aria-label="댓글" data-comments data-slug={slug} data-app-id={appId ?? ''}>
   <div class="flex items-center justify-between">
-    <h2 class="text-lg font-extrabold">댓글 <span data-count>0</span></h2>
+    <h2 class="text-lg font-extrabold">댓글 <span data-count>…</span></h2>
     <button type="button" data-sort class="text-sm font-bold text-[var(--text-secondary)]">최신순</button>
   </div>
   <form data-form class="mt-5 space-y-3">
@@ -33,7 +33,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     {siteKey && <div class="cf-turnstile min-h-[65px]" data-sitekey={siteKey}></div>}
   </form>
   <p data-status class="mt-3 hidden text-sm font-bold"></p>
-  <div data-list class="mt-6 divide-y divide-[var(--border-hairline)]"></div>
+  <div data-list class="mt-6 divide-y divide-[var(--border-hairline)]" aria-live="polite"><p class="py-6 text-sm text-[var(--text-secondary)]">댓글을 불러오는 중입니다.</p></div>
 </section>
 
 <script>
@@ -45,9 +45,28 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     let comments = [];
     let newest = true;
     let verified = null;
+    const formatKst = (value) => {
+      const raw = String(value ?? '').trim();
+      const date = new Date(raw.includes('T') ? raw : `${raw.replace(' ', 'T')}Z`);
+      if (Number.isNaN(date.valueOf())) return raw;
+      return new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Seoul' }).format(date);
+    };
+    const renderState = (message, retry = false) => {
+      const box = document.createElement('div');
+      box.className = 'py-6 text-sm text-[var(--text-secondary)]';
+      const text = document.createElement('p'); text.textContent = message; box.append(text);
+      if (retry) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = '다시 불러오기';
+        button.className = 'mt-2 border border-[var(--border-hairline)] px-3 py-1.5 text-sm font-bold text-[var(--text-primary)]';
+        button.addEventListener('click', load); box.append(button);
+      }
+      list.replaceChildren(box);
+    };
     const render = () => {
       const items = [...comments].sort((a, b) => ((b.verified_playtime_hours != null) - (a.verified_playtime_hours != null)) || (newest ? b.id - a.id : a.id - b.id));
       count.textContent = String(items.length);
+      if (!items.length) { renderState('아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.'); return; }
       list.replaceChildren(...items.map((c) => {
         const article = document.createElement('article');
         article.className = 'py-4';
@@ -72,7 +91,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         } else head.append(name, del);
         const time = document.createElement('time');
         time.className = 'text-xs text-[var(--text-secondary)]';
-        time.textContent = c.created_at;
+        time.dateTime = String(c.created_at ?? '');
+        time.textContent = formatKst(c.created_at);
         const body = document.createElement('p');
         body.className = 'mt-2 whitespace-pre-wrap text-sm leading-relaxed';
         body.textContent = c.content;
@@ -81,10 +101,17 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       }));
     };
     const load = async () => {
-      const res = await fetch(`/api/comments?slug=${encodeURIComponent(slug)}`);
-      const data = await res.json().catch(() => ({ comments: [] }));
-      comments = data.comments ?? [];
-      render();
+      renderState('댓글을 불러오는 중입니다.');
+      try {
+        const res = await fetch(`/api/comments?slug=${encodeURIComponent(slug)}`);
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !Array.isArray(data?.comments)) throw new Error('comments failed');
+        comments = data.comments;
+        render();
+      } catch {
+        count.textContent = '…';
+        renderState('댓글을 불러오지 못했습니다.', true);
+      }
     };
     root.querySelector('[data-sort]').addEventListener('click', (e) => {
       newest = !newest;
@@ -160,11 +187,11 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
         } else {
           verified = null;
           root.querySelector('[data-verify-badge]')?.classList.add('hidden');
-          status.textContent = data.message || data.error || '프로필을 불러올 수 없습니다. 스팀 공개 설정 또는 ID 형식을 확인해 주세요.';
+          status.textContent = data.message || data.error || '프로필을 불러올 수 없습니다. ID 형식을 확인하거나 잠시 후 다시 시도해 주세요.';
         }
       } catch {
         verified = null;
-        status.textContent = '프로필을 불러올 수 없습니다. 스팀 공개 설정 또는 ID 형식을 확인해 주세요.';
+        status.textContent = '메타스펙 서버에서 스팀 조회에 실패했습니다. 잠시 후 다시 시도해 주세요.';
       } finally {
         button.disabled = false;
         button.textContent = '인증하기';
