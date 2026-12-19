@@ -8,8 +8,8 @@ for (const label of ['스팀', '에픽게임즈', '구글 플레이', '애플 �
 }
 assert(util.includes('sources.length'), '평균 계산이 없습니다');
 assert(home.includes('메타스펙 스코어') && home.includes('snap-x') && home.includes('/score/'), '홈 스와이프 섹션이 없습니다');
-assert(page.includes('rankedByScore') && page.includes('메타스펙이 검증한 평가를 하나의 점수로 정리해, 지금 플레이할 가치가 있는 게임을 추천합니다') && !page.includes('현재 수집된 출처는'), '전용 페이지가 없습니다');
-assert(page.includes('holo-strip') && page.includes('holo-flow') && page.includes('prefers-reduced-motion') && page.includes('VERIFIED') && page.includes('OFFICIAL STANDARD') && page.includes('family=Anton') && page.includes('width: 100vw') && page.includes('height: 48px') && page.includes('holo-flow 44s'), '홀로그램 띠가 없습니다');
+assert(page.includes('rankedByScore') && page.includes('검증한 평가를 하나의 점수로 정리한 게임 추천입니다') && !page.includes('현재 수집된 출처는'), '전용 페이지가 없습니다');
+assert(page.includes('holo-strip') && page.includes('holo-flow') && page.includes('prefers-reduced-motion') && page.includes('VERIFIED') && page.includes('OFFICIAL STANDARD') && !page.includes('Anton') && page.includes("'Pretendard Variable'") && page.includes('width: 100vw') && page.includes('height: 48px') && page.includes('holo-flow 44s'), '홀로그램 띠가 없습니다');
 const admin = readFileSync('src/pages/admin/games.astro', 'utf8');
 const api = readFileSync('functions/api/admin/score.ts', 'utf8');
 const collect = readFileSync('scripts/collect_metaspec_scores.py', 'utf8');

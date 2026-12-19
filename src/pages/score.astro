@@ -9,9 +9,6 @@ const posts = await getPublishedPosts();
 const ranked = rankedByScore(buildGameHubs(posts), 60);
 ---
 <BaseLayout title="메타스펙 스코어 | 메타스펙" description="스팀, 에픽게임즈, 구글 플레이, 애플 앱스토어, 갤럭시 스토어, 오픈크리틱, 메타크리틱 중 확인된 점수만 평균 낸 메타스펙 스코어 순위입니다.">
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" />
   <section class="pb-16">
     {/* 홀로그램 인증 띠: 헤더에 여백 없이 붙는 전폭 띠, 문구가 천천히 반복해 흘러간다. */}
     <div class="holo-strip" aria-hidden="true">
@@ -33,7 +30,7 @@ const ranked = rankedByScore(buildGameHubs(posts), 60);
     <div class="mt-6 border-b-2 border-ink pb-4 md:mt-8">
       <p class="ms-kicker">Metaspec Score</p>
       <h1 class="mt-1 text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink md:text-[34px]">메타스펙 스코어</h1>
-      <p class="mt-2 max-w-[720px] text-sm leading-relaxed text-body">메타스펙이 검증한 평가를 하나의 점수로 정리해, 지금 플레이할 가치가 있는 게임을 추천합니다.</p>
+      <p class="mt-2 max-w-[720px] text-sm leading-relaxed text-body">검증한 평가를 하나의 점수로 정리한 게임 추천입니다.</p>
     </div>
     <ol class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {ranked.map((item, i) => <li><MetaspecScoreCard item={item} rank={i + 1} /></li>)}
@@ -52,8 +49,8 @@ const ranked = rankedByScore(buildGameHubs(posts), 60);
     border-bottom: 1px solid rgba(22, 25, 30, 0.16);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.45);
     background:
-      linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.8) 47%, transparent 62%),
-      linear-gradient(100deg, #dde4ea 0%, #f2e8f1 18%, #e0eef3 36%, #eef1f4 52%, #f5ecd8 68%, #e5e1f1 84%, #dde4ea 100%);
+      linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.38) 47%, transparent 62%),
+      linear-gradient(100deg, #e3e8ec 0%, #f0eaf0 18%, #e6f0f2 36%, #eef1f4 52%, #f2eee3 68%, #eae7f0 84%, #e3e8ec 100%);
     background-size: 220% 100%, 200% 100%;
     animation: holo-shift 16s linear infinite;
   }
@@ -69,10 +66,11 @@ const ranked = rankedByScore(buildGameHubs(posts), 60);
   .holo-unit {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 0 28px;
+    gap: 10px;
+    padding: 0 22px;
     border-right: 1px solid rgba(22, 25, 30, 0.12);
-    font-family: 'Anton', 'Pretendard Variable', sans-serif;
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 800;
     color: #16191e;
   }
   .holo-mark {
@@ -89,16 +87,16 @@ const ranked = rankedByScore(buildGameHubs(posts), 60);
     line-height: 1;
   }
   .holo-mark i { position: absolute; top: 5px; right: 4px; width: 4px; height: 8px; background: #16191e; }
-  .holo-title { font-size: 19px; letter-spacing: 0.03em; line-height: 1; }
+  .holo-title { font-size: 19px; letter-spacing: -0.025em; line-height: 1; }
   .holo-verified {
     background: #16191e;
     color: #fff;
     font-size: 10px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.08em;
     line-height: 1;
-    padding: 5px 7px 4px 9px;
+    padding: 5px 7px 4px 8px;
   }
-  .holo-official { font-size: 11px; letter-spacing: 0.24em; line-height: 1; }
+  .holo-official { font-size: 11px; letter-spacing: 0.1em; line-height: 1; }
   @media (min-width: 768px) {
     .holo-strip { height: 54px; }
     .holo-title { font-size: 21px; }
