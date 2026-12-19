@@ -6,7 +6,7 @@
 
 /* 규칙 상수는 _article-contract.js가 단일 원천이다. 게이트·수리·
    프롬프트가 각자 값을 들고 있으면 자기 모순이 반복된다. */
-import { BODY_CHARS, CATEGORIES, FILLER_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE } from "./_article-contract.js";
+import { BODY_CHARS, CATEGORIES, FILLER_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE, isFilenameAlt } from "./_article-contract.js";
 export { BODY_CHARS, CATEGORIES };
 export const GATE_VERSION = "post-rules-v1";
 /* 이미지 장수는 강제하지 않는다. 장수 채우기가 무관한 이미지를 넣었다.
@@ -258,7 +258,7 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   const hosts: Record<string, number> = {};
   for (const { alt, url } of images) {
     if (!isUsableImageUrl(url)) violations.push({ code: "image_invalid_url", severity: "block", message: `추적 픽셀·자리표시자 등 실제 이미지가 아닌 URL입니다: ${url}` });
-    if (alt.trim().length < 8) violations.push({ code: "image_alt", severity: "revise", message: `이미지 alt가 비었거나 너무 짧습니다: ${url}` });
+    if (alt.trim().length < 8 || isFilenameAlt(alt, url)) violations.push({ code: "image_alt", severity: "revise", message: `이미지 alt가 비었거나 파일명 형태입니다: ${alt || url}. 실제 장면 설명으로 바꾸세요.` });
     if (AVATAR_IMAGE_RE.test(alt) || AVATAR_IMAGE_RE.test(url)) violations.push({ code: "image_avatar", severity: "block", message: `기자·작성자 프로필 사진은 본문 이미지가 아닙니다: ${alt || url}` });
     if (BANNER_IMAGE_RE.test(alt) || BANNER_IMAGE_RE.test(url)) violations.push({ code: "image_banner", severity: "block", message: `스포일러 경고 배너는 본문 장면 이미지가 아닙니다: ${alt || url}. 실제 장면 이미지로 교체하세요.` });
     const normalized = normalizeImageUrl(url);

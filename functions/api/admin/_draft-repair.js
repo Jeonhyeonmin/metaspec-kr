@@ -5,6 +5,7 @@
    표는 입력 metrics에 있는 수치로만, 이미지는 후보 URL로만,
    출처 링크는 제공된 source_urls로만 채운다. */
 import { localizeForeignCurrency } from "./_localize.js";
+import { creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
 
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 /* 이미지 장수는 강제하지 않는다(2026-12-19). 최소 4장·리뷰 7장을
@@ -18,22 +19,12 @@ export function hostOf(url) { try { return new URL(url).host.toLowerCase(); } ca
 /* 캡션 출처는 CDN 호스트·도메인이 아니라 보도 매체명으로 적는다.
    재료 단계가 페이지 호스트(eurogamer.net)를 출처로 넘기면 여기서
    매체명으로 바꾸고, 모르는 도메인은 그대로 둬 게이트가 막게 한다. */
-const OUTLET_BY_HOST = {
-  "eurogamer.net": "Eurogamer", "gamesindustry.biz": "GamesIndustry.biz",
-  "kotaku.com": "Kotaku", "gamespot.com": "GameSpot", "polygon.com": "Polygon",
-  "ign.com": "IGN", "pcgamer.com": "PC Gamer", "rockpapershotgun.com": "Rock Paper Shotgun",
-  "vg247.com": "VG247", "gamesradar.com": "GamesRadar+", "nintendolife.com": "Nintendo Life",
-  "pushsquare.com": "Push Square", "purexbox.com": "Pure Xbox", "gematsu.com": "Gematsu",
-  "siliconera.com": "Siliconera", "automaton-media.com": "Automaton",
-  "inven.co.kr": "인벤", "thisisgame.com": "디스이즈게임",
-  "blog.playstation.com": "PlayStation Blog", "news.xbox.com": "Xbox Wire",
-};
-export function creditName(source, url) {
-  const raw = String(source || "").trim();
-  const host = (raw.includes(".") && !raw.includes(" ") ? raw : hostOf(url)).toLowerCase().replace(/^www\./, "");
-  if (OUTLET_BY_HOST[host]) return OUTLET_BY_HOST[host];
-  if (/(^|\.)steamstatic\.com$/.test(host)) return "Steam";
-  return raw || hostOf(url);
+/* 매체명 매핑은 계약 모듈이 단일 원천이다. 모르는 CDN 도메인은
+   fallback(등록 출처 매체명)으로 대체하고, 그래도 없으면 빈 값을
+   돌려 도메인이 캡션에 남지 않게 한다. 예전에는 모르는 도메인을
+   그대로 반환해 게이트가 막고 수리가 같은 도메인을 다시 썼다. */
+export function creditName(source, url, fallback = "") {
+  return creditNameFor(source, url, fallback);
 }
 /* 추적 픽셀·자리표시자·확장자 없는 수집 엔드포인트는 본문 이미지가 아니다.
    scorecardresearch 픽셀과 SPONSORED_IMAGE_URL 같은 템플릿 잔재가
@@ -141,11 +132,13 @@ function imageBlock(img, title) {
   /* 후보 alt가 없으면 장면을 지어내지 않는다. 제목을 임시 alt로만
      두고 캡션은 게이트(caption_generic·caption_duplicate)가 막아
      작성·편집 AI가 실제 장면 캡션을 쓰게 한다. */
-  const alt = (img.alt && img.alt.length >= 8 ? img.alt : title).slice(0, 120);
+  const rawAlt = img.alt && img.alt.length >= 8 && !isFilenameAlt(img.alt, img.url) ? img.alt : (humanizeFilenameAlt(img.alt, img.url) || title);
+  const alt = rawAlt.slice(0, 120);
   /* 캡션에 없는 맥락을 지어내지 않는다. 예전에는 alt와 다르게
      만들려고 "기사에서 다룬 발표와 함께 공개된 자료다"를 붙였고
      그 상투 문구가 발행 기사까지 나갔다. alt 장면 설명과 출처만 둔다. */
-  return `![${alt}](${img.url})\n*${alt}. 이미지 출처: ${creditName(img.source, img.url)}*`;
+  const credit = creditName(img.source, img.url);
+  return `![${alt}](${img.url})${credit ? `\n*${alt}. 이미지 출처: ${credit}*` : ""}`;
 }
 
 const FORBIDDEN_REPLACEMENTS = [
@@ -325,25 +318,82 @@ export function normalizeMajorHeadings(body) {
    "이미지 출처: GamesRadar+. … 이미지 출처: cdn…futurecdn.net"이
    됐다. 장면을 지어내지 않고 채우기 문장과 두 번째 출처만 지운다. */
 const CAPTION_FILLER_RE = /\s*기사에서 다룬 발표와 함께 공개된 자료다\.?/g;
-export function repairCaptionAltSame(body) {
-  return String(body || "").split("\n").map((line) => {
-    if (!line.includes("이미지 출처")) return line;
-    let out = line.replace(CAPTION_FILLER_RE, "");
-    const first = out.indexOf("이미지 출처");
-    const second = out.indexOf("이미지 출처", first + 1);
-    if (second >= 0) {
-      /* 두 번째 출처부터 줄 끝 이탤릭 표기까지 버린다. */
-      const tail = out.slice(second);
-      const closing = tail.match(/\*+\s*$/);
-      out = out.slice(0, second).replace(/[\s.]+$/, "") + (closing ? closing[0] : "");
-      if (!/\.\s*\*?\s*$/.test(out) && closing) out = out.replace(/\*+\s*$/, (m) => "." + m);
+/* 이미지 메타데이터 정규화 — 수정 요청 반복 차단의 핵심 수리.
+   id=31·32에서 게이트는 35/35인데 파일명 alt, CDN 도메인 출처,
+   중복 캡션이 별도 차단으로 남아 판정이 뒤집혔고, AI가 본문을
+   다시 써도 저장·수리 경로가 같은 메타데이터를 그대로 다시 써서
+   풀리지 않았다. alt·캡션·출처는 AI 재작성이 아니라 여기서
+   결정적으로 맞춘다:
+   - 파일명 alt·짧은 alt·캡션과 무관한 alt는 캡션 장면으로 교체
+   - 이미지 아래 중복 캡션 줄은 하나로 합치고 도메인 출처 버전 제거
+   - 도메인 출처는 매체명으로, 모르면 등록 출처 매체명(fallback)으로
+   - 캡션 장면이 파일명이면 alt와 같은 기준으로 교체 */
+export function normalizeImageMetadata(body, ctx = {}) {
+  const text = String(body || "");
+  const candidateByUrl = new Map((ctx.imageCandidates || []).map((c) => [c?.url, c]));
+  const fallback = ctx.fallbackCredit
+    || Object.values(ctx.sourceNames || {}).find((v) => v && !isDomainCredit(v))
+    || (text.match(/이미지 출처:\s*([^\s*.]+(?: [^\s*.]+)?)/g) || [])
+      .map((m) => m.replace(/^이미지 출처:\s*/, "").trim())
+      .find((v) => v && !isDomainCredit(v))
+    || "";
+  const lines = text.split("\n");
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*$/);
+    if (!m) {
+      /* 이미지 줄과 떨어진 캡션 줄도 채우기 문구·중복·도메인 출처를 걷어낸다. */
+      let line = lines[i];
+      if (line.includes("이미지 출처")) {
+        line = line.replace(CAPTION_FILLER_RE, "");
+        const first = line.indexOf("이미지 출처");
+        const second = line.indexOf("이미지 출처", first + 1);
+        if (second >= 0) line = line.slice(0, second).replace(/[\s.]+$/, "") + (line.trimEnd().endsWith("*") ? ".*" : ".");
+        line = line.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g,
+          (mm, domain) => `이미지 출처: ${creditName(domain, "", fallback) || "공식 자료"}`);
+      }
+      out.push(line); continue;
     }
-    out = out.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
-      const name = creditName(domain, "");
-      return name !== domain ? `이미지 출처: ${name}` : m;
-    });
-    return out.replace(/\.\./g, ".");
-  }).join("\n");
+    const [, rawAlt, url] = m;
+    /* 이미지 바로 아래(빈 줄 허용) 캡션 줄들을 전부 모은다. */
+    const captions = [];
+    let j = i + 1;
+    while (j < lines.length) {
+      const t = lines[j].trim();
+      if (!t && captions.length) break;
+      if (!t) { j++; continue; }
+      if (/^\*[^*].*\*$/.test(t) && (t.includes("이미지 출처") || captions.length)) { captions.push(t); j++; continue; }
+      break;
+    }
+    const scenes = [];
+    let credit = "";
+    for (const cap of captions) {
+      const inner = cap.replace(/^\*+|\*+$/g, "").replace(CAPTION_FILLER_RE, "").trim();
+      const creditMatch = inner.match(/이미지 출처:\s*([^.*]+(?:\.[a-z]{2,})?)/i);
+      const scene = inner.split(/\.?\s*이미지 출처:/)[0].replace(/[.\s]+$/, "").trim();
+      if (scene && !scenes.includes(scene)) scenes.push(scene);
+      const name = creditName(creditMatch?.[1]?.trim() || "", url, fallback);
+      if (name && !credit) credit = name;
+    }
+    if (!credit) credit = creditName(candidateByUrl.get(url)?.source || "", url, fallback);
+    let scene = scenes.find((x) => !isFilenameAlt(x, url) && x.length >= 8) || "";
+    let alt = String(rawAlt || "").trim();
+    const altTokens = alt.toLowerCase().match(/[a-z][a-z0-9]{2,}/g) || [];
+    const sceneLower = scene.toLowerCase();
+    const unrelatedAlt = altTokens.length >= 2 && scene
+      && !altTokens.some((t) => sceneLower.includes(t) || url.toLowerCase().includes(t));
+    if (isFilenameAlt(alt, url) || alt.length < 8 || unrelatedAlt) {
+      alt = scene || humanizeFilenameAlt(alt, url) || String(ctx.title || "").trim() || alt;
+    }
+    if (!scene) scene = alt;
+    out.push(`![${alt}](${url})`);
+    if (scene || credit) out.push(`*${[scene, credit ? `이미지 출처: ${credit}` : ""].filter(Boolean).join(". ")}*`);
+    i = j - 1;
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+export function repairCaptionAltSame(body, ctx = {}) {
+  return normalizeImageMetadata(body, ctx);
 }
 
 /* 같은 날짜가 본문에 3회 이상 반복되면 게이트(date_repeat)가
@@ -964,11 +1014,11 @@ export function repairDraftBasics(output, ctx = {}) {
      게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
   body = ensureChartBlock(repairPriceTables(body));
   /* 캡션·출처 없는 기존 이미지 보정 */
-  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${creditName("", url)}*`);
+  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료"}*`);
   /* 이미 적힌 도메인 출처(eurogamer.net 등)는 매체명으로 바꾼다. */
   body = body.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
-    const name = creditName(domain, "");
-    return name !== domain ? `이미지 출처: ${name}` : m;
+    const name = creditName(domain, "", Object.values(ctx.sourceNames || {}).find((v) => v) || "");
+    return name ? `이미지 출처: ${name}` : "이미지 출처: 공식 자료";
   });
   /* 원본 출처 링크 기본기: 링크만이 아니라 매체명까지 출처 목록에
      넣는다. 기존 generic 라벨은 매체명으로 교체하고, 본문이 인용한
@@ -1001,7 +1051,7 @@ export function repairDraftBasics(output, ctx = {}) {
   /* alt와 똑같은 캡션, 3회 이상 반복되는 같은 날짜는 새 게이트
      규칙(caption_alt_same·date_repeat)이 기존 초안을 잡는 항목이라
      수리에서 직접 풀어야 게이트 재실행으로 차단이 사라진다(id=27). */
-  body = repairCaptionAltSame(body);
+  body = repairCaptionAltSame(body, { ...ctx, title });
   body = dedupeSourceList(body);
   body = trimBloatedTables(body);
   body = relocateDataBlocks(body);
@@ -1018,7 +1068,7 @@ export function repairDraftBasics(output, ctx = {}) {
   /* 이미지 재배치·분량 절단·질문 이동이 캡션과 날짜를 다시
      어긋나게 만들 수 있어, 캡션·날짜 수리는 맨 마지막에 한 번
      더 돌린다. 수리 결과가 게이트를 다시 막으면 안 된다. */
-  body = dedupeRepeatedDates(repairCaptionAltSame(body));
+  body = dedupeRepeatedDates(repairCaptionAltSame(body, { ...ctx, title }));
   out.body_markdown = body.trim() + "\n";
   return out;
 }

@@ -351,3 +351,29 @@ console.log("draft repair sale screenshot regression passed");
   assert.ok(!dupCaption.includes("기사에서 다룬 발표"), "filler removed: " + dupCaption);
   console.log("draft repair image relevance regression passed");
 }
+
+/* id=31·32 회귀: 게이트 35/35인데 파일명 alt·CDN 도메인 출처·중복
+   캡션이 별도 차단으로 남아 수정 요청을 반복해도 풀리지 않았다.
+   결정적 수리가 한 번에 정규화해야 한다. */
+{
+  const { normalizeImageMetadata, repairCaptionAltSame: repairCap } = await import("../functions/api/admin/_draft-repair.js");
+  const body = [
+    "## 핵심 사실", "",
+    "Xbox Game Pass에 DLC 6종이 추가됐다는 발표가 나왔다. ".repeat(6), "",
+    "![Starfield-Shattered-Space-hero-1920x1080](https://xboxwire.thesourcemediaassets.com/sites/2/2025/12/starfield-hero.jpg)",
+    "*스타필드 확장팩 대표 이미지. 이미지 출처: xboxwire.thesourcemediaassets.com*",
+    "*스타필드 확장팩 대표 이미지. 이미지 출처: Xbox Wire*", "",
+    "![Cast n Chill screenshot](https://xboxwire.thesourcemediaassets.com/sites/2/2025/12/nwox-hero.jpg)",
+    "*게임 패스 추가 콘텐츠 안내 이미지. 이미지 출처: xboxwire.thesourcemediaassets.com*", "",
+    "## 독자 판단", "", "구독을 유지할 가치가 있는가?",
+  ].join("\n");
+  const fixed = normalizeImageMetadata(body, { title: "Xbox Game Pass, 베데스다 확장팩 등 DLC 6종 추가" });
+  assert.ok(!fixed.includes("이미지 출처: xboxwire"), "domain credit gone: " + fixed);
+  assert.ok(!fixed.includes("Starfield-Shattered-Space-hero"), "filename alt gone: " + fixed);
+  assert.ok(!fixed.includes("Cast n Chill"), "unrelated alt gone: " + fixed);
+  assert.equal((fixed.match(/이미지 출처: Xbox Wire/g) || []).length, 2, "single Xbox Wire credit per image: " + fixed);
+  assert.equal((fixed.match(/스타필드 확장팩 대표 이미지/g) || []).length, 2, "duplicate caption merged (alt+caption): " + fixed);
+  const again = repairCap(fixed);
+  assert.equal(again, fixed, "repair is idempotent");
+  console.log("image metadata repeat-block regression passed");
+}

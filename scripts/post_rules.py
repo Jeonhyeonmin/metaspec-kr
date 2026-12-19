@@ -343,8 +343,12 @@ def validate_article(
     for alt, url in images:
         if re.search(r"(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|signup|newsletter|smart[-_]?slot|hamburger|menu[-_]?icon|[-_/]icon[-_.]|[-_/]pattern[-_.]|[-_/]sprite|social[-_]?share|share[-_]?button)", url, re.I) or not (re.search(r"\.(jpe?g|png|webp|avif)(\?|$)", url, re.I) or re.search(r"(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|/is/image/|images?\.|cdn\.)", url, re.I)):
             v.append(Violation("image_invalid_url", f"추적 픽셀·자리표시자 등 실제 이미지가 아닌 URL입니다: {url}", "block"))
-        if len(alt.strip()) < 8:
-            v.append(Violation("image_alt", f"이미지 alt가 비었거나 너무 짧습니다: {url}"))
+        # 파일명 형태 alt(Starfield-Shattered-Space-hero-...)는 장면 설명이
+        # 아니다. JS 게이트(_post-rules)와 같은 판정을 미러링한다.
+        filename_alt = (not alt.strip() or re.search(r"\.(jpe?g|png|webp|avif|gif|svg)$", alt.strip(), re.I)
+                        or (" " not in alt.strip() and re.search(r"[-_]", alt.strip()) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", alt.strip())))
+        if len(alt.strip()) < 8 or filename_alt:
+            v.append(Violation("image_alt", f"이미지 alt가 비었거나 파일명 형태입니다: {alt or url}. 실제 장면 설명으로 바꾸세요."))
         if AVATAR_IMAGE_RE.search(alt) or AVATAR_IMAGE_RE.search(url):
             v.append(Violation("image_avatar", f"기자·작성자 프로필 사진은 본문 이미지가 아닙니다: {alt or url}", "block"))
         normalized = _normalize_image_url(url)

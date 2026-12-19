@@ -32,6 +32,70 @@ export const FILLER_CAPTION_RE = /(기사에서 다룬 발표와 함께 공개�
 const UNUSABLE_IMAGE_RE = /(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|signup|newsletter|smart[-_]?slot|hamburger|menu[-_]?icon|[-_/]icon[-_.]|[-_/]pattern[-_.]|[-_/]sprite|social[-_]?share|share[-_]?button|avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture))/i;
 const DOMAIN_SOURCE_RE = /\b[a-z0-9-]+(?:\.[a-z0-9-]+){2,}\b/i;
 
+/* 이미지 출처 표기의 단일 원천. CDN 호스트(xboxwire.thesourcemediaassets.com,
+   cdn.mos.cms.futurecdn.net, assetsio.gnwcdn.com)를 그대로 적으면 게이트가
+   caption_source_domain으로 막는데, 수리가 같은 호스트를 다시 써서 수정
+   요청을 반복해도 차단이 풀리지 않았다(id=31·32). 호스트·서브도메인 토큰을
+   매체명으로 바꾸고, 모르는 도메인은 빈 값으로 돌려 호출자가 등록 출처
+   매체명으로 대체하게 한다. 도메인 자체를 출처로 내보내지 않는다. */
+export const OUTLET_BY_HOST = {
+  "eurogamer.net": "Eurogamer", "gamesindustry.biz": "GamesIndustry.biz",
+  "kotaku.com": "Kotaku", "gamespot.com": "GameSpot", "polygon.com": "Polygon",
+  "ign.com": "IGN", "pcgamer.com": "PC Gamer", "rockpapershotgun.com": "Rock Paper Shotgun",
+  "vg247.com": "VG247", "gamesradar.com": "GamesRadar+", "nintendolife.com": "Nintendo Life",
+  "pushsquare.com": "Push Square", "purexbox.com": "Pure Xbox", "gematsu.com": "Gematsu",
+  "siliconera.com": "Siliconera", "automaton-media.com": "Automaton",
+  "inven.co.kr": "인벤", "thisisgame.com": "디스이즈게임",
+  "blog.playstation.com": "PlayStation Blog", "news.xbox.com": "Xbox Wire",
+  "xbox.com": "Xbox Wire", "playstation.com": "PlayStation Blog",
+};
+const OUTLET_BY_TOKEN = [
+  [/(^|\.)xboxwire\./, "Xbox Wire"], [/(^|\.)thesourcemediaassets\.com$/, "Xbox Wire"],
+  [/(^|\.)gnwcdn\.com$/, "Eurogamer"], [/(^|\.)futurecdn\.net$/, "GamesRadar+"],
+  [/(^|\.)steamstatic\.com$/, "Steam"], [/(^|\.)playstation\./, "PlayStation Blog"],
+  [/(^|\.)eurogamer\./, "Eurogamer"], [/(^|\.)gamesradar\./, "GamesRadar+"],
+];
+export function isDomainCredit(value) {
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(String(value || "").trim());
+}
+export function creditNameFor(source, url, fallback = "") {
+  const raw = String(source || "").trim();
+  if (raw && !isDomainCredit(raw)) return raw;
+  let host = "";
+  const hostSource = isDomainCredit(raw) ? raw : "";
+  try { host = (hostSource || new URL(String(url || "")).host).toLowerCase().replace(/^www\./, ""); } catch { host = hostSource.toLowerCase(); }
+  if (OUTLET_BY_HOST[host]) return OUTLET_BY_HOST[host];
+  const registrable = host.split(".").slice(-2).join(".");
+  if (OUTLET_BY_HOST[registrable]) return OUTLET_BY_HOST[registrable];
+  for (const [re, name] of OUTLET_BY_TOKEN) if (re.test(host)) return name;
+  const fb = String(fallback || "").trim();
+  return fb && !isDomainCredit(fb) ? fb : "";
+}
+/* 파일명 형태 alt(Starfield-Shattered-Space-hero-...)는 장면 설명이 아니다.
+   게이트와 수리가 같은 판정을 공유해야 수리가 고친 alt를 게이트가 다시
+   막지 않는다. */
+export function isFilenameAlt(alt, url = "") {
+  const a = String(alt || "").trim();
+  if (!a) return true;
+  if (/\.(jpe?g|png|webp|avif|gif|svg)$/i.test(a)) return true;
+  if (!/\s/.test(a) && /[-_]/.test(a) && /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(a)) return true;
+  try {
+    const base = new URL(String(url)).pathname.split("/").pop().replace(/\.[a-z0-9]+$/i, "");
+    if (base && a.toLowerCase() === base.toLowerCase()) return true;
+  } catch {}
+  return false;
+}
+export function humanizeFilenameAlt(alt, url = "") {
+  let stem = String(alt || "").trim();
+  if (!stem || /\s/.test(stem)) {
+    try { stem = new URL(String(url)).pathname.split("/").pop() || ""; } catch {}
+  }
+  const words = stem.replace(/\.[a-z0-9]+$/i, "").split(/[-_]+/)
+    .filter((w) => w && !/^\d+$/.test(w) && !/^(hero|keyart|key|art|screenshot|image|img|photo|thumb|thumbnail|banner|header|capsule|1920x1080|2560|1200)$/i.test(w));
+  if (!words.length) return "";
+  return words.map((w) => (/^[a-z]+$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(" ") + " 대표 이미지";
+}
+
 export const CONTRACT_PROMPT = [
   "출력 계약(article-contract-v1): 본문을 자유 마크다운으로 쓰지 말고 sections 배열로 반환하라. 각 섹션은 heading, paragraphs(산문 문단 배열), 선택 항목 image{url,alt,caption,source}, table{headers,rows}, chart{title,unit,items[{label,value,display}]}로 구성한다. 독자 질문은 reader_question 한 줄로, 출처는 sources[{name,url}]로 따로 반환하라. body_markdown 필드는 쓰지 마라. 마크다운 조립은 시스템이 한다.",
   "섹션 산문에는 내부 표기(핵심 지표·차단 사유·data_features 등 검수 용어)와 None·null 같은 빈 값 문자열을 절대 넣지 마라. 그런 문장은 시스템이 버린다.",
@@ -164,12 +228,18 @@ export function normalizeArticleOutput(output, ctx = {}) {
       } else {
         seenImages.add(img.url);
         const cand = candidateByUrl.get(img.url) || {};
-        const alt = str(img.alt || cand.alt, 200);
+        let alt = str(img.alt || cand.alt, 200);
+        const caption = cleanCaption(img.caption, alt);
+        /* 파일명 alt는 캡션 장면으로, 캡션도 없으면 파일명을 풀어 쓴다.
+           그대로 두면 게이트가 막고 수정 요청으로도 안 풀린다. */
+        if (isFilenameAlt(alt, img.url) || alt.length < 8) {
+          alt = (caption && !isFilenameAlt(caption, img.url) ? caption : humanizeFilenameAlt(alt, img.url)) || alt;
+        }
         section.image = {
           url: img.url,
           alt,
-          caption: cleanCaption(img.caption, alt),
-          source: str(img.source || cand.source, 80).replace(DOMAIN_SOURCE_RE, "").trim(),
+          caption,
+          source: creditNameFor(img.source || cand.source, img.url, ctx.fallbackCredit || ""),
         };
       }
     }

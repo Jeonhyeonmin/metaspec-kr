@@ -79,8 +79,12 @@ function draftContextFor(article: any, sources: any[]) {
     const url = s.source_url || s.canonical_url;
     if (url && s.source_name) sourceNames[url] = s.source_name;
   }
+  /* 후보 출처를 이미지 CDN 호스트로 재구성하면 수리가 도메인을 캡션
+     출처로 다시 써서 caption_source_domain 차단이 반복됐다(id=31·32).
+     등록 출처 매체명을 후보 출처로 넘긴다. */
+  const fallbackCredit = Object.values(sourceNames)[0] || "";
   const imageCandidates = [...String(article.body_markdown || "").matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g)]
-    .map((m: any) => ({ url: m[2], alt: m[1], source: (() => { try { return new URL(m[2]).host; } catch { return ""; } })() }));
+    .map((m: any) => ({ url: m[2], alt: m[1], source: fallbackCredit }));
   let tags: any[] = [];
   try { tags = JSON.parse(article.tags_json || "[]"); } catch { tags = []; }
   return { sourceUrls, sourceNames, imageCandidates, tags };
