@@ -7,6 +7,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <script is:inline>
 const A = window.MSAdmin;
 const id = Number(new URLSearchParams(location.search).get("id"));
+let currentArticle = null;
 document.getElementById("detail-link").href = "/admin/article/?id=" + id;
 const CHECKS = [
   ["facts", "사실·수치·날짜를 원문과 대조했다"],
@@ -60,16 +61,26 @@ async function load() {
   if (!id) {
     document.getElementById("detail-link").style.display = "none";
     try {
-      const d = await A.api("/api/admin/articles?status=in_review&limit=200");
+      const [d, approved] = await Promise.all([
+        A.api("/api/admin/articles?status=in_review&limit=200"),
+        A.api("/api/admin/articles?status=approved&limit=200").catch(() => ({ articles: [] })),
+      ]);
       const rows = d.articles || d.results || [];
-      document.getElementById("head-meta").textContent = rows.length ? "검수 대기 " + rows.length + "건 · 오래된 순으로 검수하세요" : "검수 대기 기사가 없습니다";
-      el.innerHTML = rows.length ? "<section class=\"card\"><div class=\"list\">" + rows.slice().reverse().map((a) => "<div class=\"list-item\"><a href=\"/admin/review/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + "<div class=\"meta\">" + A.esc(a.category || "미분류") + " · " + A.esc(a.author_name || "-") + " · " + A.fmtDate(a.updated_at) + "</div></div>").join("") + "</div></section>" : "<p class=\"empty\">기사 화면에서 상태를 검수 대기로 바꾸면 여기에 나타납니다.</p>";
+      const approvedRows = (approved.articles || approved.results || []).filter((a) => !a.site_published);
+      const item = (a) => "<div class=\"list-item\"><a href=\"/admin/review/?id=" + a.id + "\">" + A.esc(a.title) + "</a> " + A.badge(a.status) + "<div class=\"meta\">" + A.esc(a.category || "미분류") + " · " + A.esc(a.author_name || "-") + " · " + A.fmtDate(a.updated_at) + "</div></div>";
+      document.getElementById("head-meta").textContent =
+        (rows.length ? "검수 대기 " + rows.length + "건 · 오래된 순으로 검수하세요" : "검수 대기 기사가 없습니다") +
+        (approvedRows.length ? " · 승인됨 발행 대기 " + approvedRows.length + "건" : "");
+      el.innerHTML =
+        (rows.length ? "<section class=\"card\"><div class=\"list\">" + rows.slice().reverse().map(item).join("") + "</div></section>" : "<p class=\"empty\">기사 화면에서 상태를 검수 대기로 바꾸면 여기에 나타납니다.</p>") +
+        (approvedRows.length ? "<section class=\"card\" style=\"margin-top:16px\"><h2>승인됨 · 발행 대기</h2><p class=\"meta\">기사를 열면 이 화면에서 바로 발행할 수 있습니다.</p><div class=\"list\">" + approvedRows.map(item).join("") + "</div></section>" : "");
     } catch (err) { el.innerHTML = A.setupNotice(err); }
     return;
   }
   try {
     const d = await A.api("/api/admin/articles/" + id);
     const a = d.article;
+    currentArticle = a;
     document.getElementById("head-meta").innerHTML = A.badge(a.status) + " " + A.esc(a.category || "미분류") + " · " + A.esc(a.author_name || "-");
     el.innerHTML =
       "<div class=\"grid two\" style=\"align-items:start\"><section class=\"card\"><h2>" + A.esc(a.title) + "</h2>" +
@@ -84,13 +95,76 @@ async function load() {
       CHECKS.map((c) => "<label class=\"check\"><input type=\"checkbox\" name=\"" + c[0] + "\" />" + c[1] + "</label>").join("") +
       "<div class=\"field\" style=\"margin-top:12px\"><label>점수 (0-100, 선택)</label><input name=\"score\" type=\"number\" min=\"0\" max=\"100\" /></div>" +
       "<div class=\"field\"><label>코멘트</label><textarea name=\"comment\" placeholder=\"수정 요청 사항 등\"></textarea></div>" +
-      "<div class=\"row\"><button class=\"btn primary\" name=\"decision\" value=\"approved\">승인</button><button class=\"btn\" name=\"decision\" value=\"changes_requested\">수정 요청</button><button class=\"btn danger\" name=\"decision\" value=\"rejected\">반려</button></div></form></section>" +
+      "<div class=\"row\"><button class=\"btn primary\" name=\"decision\" value=\"approved_publish\">승인하고 발행</button><button class=\"btn\" name=\"decision\" value=\"approved\">승인만</button><button class=\"btn\" name=\"decision\" value=\"changes_requested\">수정 요청</button><button class=\"btn danger\" name=\"decision\" value=\"rejected\">반려</button></div>" +
+      "<p class=\"meta\">승인하고 발행을 누르면 이 화면에서 승인 기록을 남긴 뒤 바로 사이트 발행(GitHub 반영)까지 진행합니다. 품질 게이트 차단 사유가 남아 있으면 발행만 막히고 승인 상태로 남아, 사유를 고친 뒤 아래 발행 버튼으로 다시 발행할 수 있습니다.</p>" +
+      "<div id=\"publish-result\"></div></form></section>" +
+      publishCardHtml(a) +
       "<section class=\"card\"><h2>검수 이력</h2><div class=\"list\">" + (d.reviews.map((r) => "<div class=\"list-item\">" + A.badge(r.decision) + " " + A.esc(r.reviewer_name) + "<div class=\"meta\">" + A.fmtDate(r.reviewed_at) + "</div></div>").join("") || "<p class=\"empty\">이력이 없습니다.</p>") + "</div></section></div></div>";
     document.getElementById("review-form").addEventListener("submit", submitReview);
+    const pubReal = document.getElementById("publish-real");
+    if (pubReal) pubReal.addEventListener("click", () => publishNow(false, pubReal));
+    const pubPreview = document.getElementById("publish-preview");
+    if (pubPreview) pubPreview.addEventListener("click", () => publishNow(true, pubPreview));
     document.getElementById("quality-run").addEventListener("click", runQuality);
     document.getElementById("quality-revise").addEventListener("click", () => runRevise(""));
     loadQuality();
   } catch (err) { el.innerHTML = A.setupNotice(err); }
+}
+/* 검수 대기열에서 발행까지: 승인된 기사는 기사 상세로 이동하지 않고
+   이 화면에서 바로 발행한다. 발행 자체는 기존 publish API가 승인 기록과
+   품질 게이트를 재검증하므로, 여기서 우회 경로는 만들지 않는다. */
+function publishCardHtml(a) {
+  if (a.status === "published" || a.site_published) {
+    return "<section class=\"card\"><h2>발행</h2><p class=\"meta\">사이트에 발행됐습니다." +
+      (a.slug ? " <a href=\"/posts/" + A.esc(a.slug) + "/\" target=\"_blank\" rel=\"noopener\">기사 보기</a>" : "") +
+      "</p><div id=\"publish-card-result\"></div></section>";
+  }
+  if (a.status !== "approved") return "";
+  return "<section class=\"card\"><h2>발행</h2>" +
+    "<p class=\"meta\">승인된 기사입니다. 발행하면 GitHub main에 반영되고 배포가 시작됩니다. 발행 시점에 품질 게이트를 다시 검사합니다.</p>" +
+    "<div class=\"row\"><button class=\"btn primary\" id=\"publish-real\" type=\"button\">발행</button>" +
+    "<button class=\"btn\" id=\"publish-preview\" type=\"button\">발행 미리보기(실제 반영 안 함)</button></div>" +
+    "<div id=\"publish-card-result\"></div></section>";
+}
+function showPublishOutcome(html) {
+  const el = document.getElementById("publish-card-result") || document.getElementById("publish-result");
+  if (el) el.innerHTML = html;
+}
+function publishResultHtml(result, dryRun) {
+  const slug = (result && result.slug) || (currentArticle && currentArticle.slug) || "";
+  if (dryRun) return "<p class=\"meta\">발행 미리보기 완료: " + A.esc(result.filePath || "") + " 로 올라갑니다. 아직 실제 반영은 안 했습니다.</p>";
+  const head = result && result.alreadyPublished ? "이미 발행된 기사입니다." : "발행 반영 완료, 배포가 시작됐습니다.";
+  return "<p class=\"meta\">" + head +
+    (slug ? " <a href=\"/posts/" + A.esc(slug) + "/\" target=\"_blank\" rel=\"noopener\">기사 보기</a>" : "") +
+    (result && result.githubCommitUrl ? " · <a href=\"" + A.esc(result.githubCommitUrl) + "\" target=\"_blank\" rel=\"noopener\">GitHub 커밋</a>" : "") +
+    "</p>";
+}
+async function publishNow(dryRun, btn) {
+  if (!dryRun && btn && btn.dataset.armed !== "1") {
+    btn.dataset.armed = "1";
+    btn.textContent = "정말 발행하려면 다시 클릭";
+    return null;
+  }
+  const btns = document.querySelectorAll("#review-form button, #publish-real, #publish-preview, #quality-run, #quality-revise");
+  btns.forEach((b) => { b.disabled = true; });
+  if (btn) btn.textContent = dryRun ? "미리보기 중…" : "발행 중…";
+  try {
+    const d = await A.api("/api/admin/articles/" + id + "/publish", { method: "POST", body: { dryRun } });
+    A.toast(dryRun ? "발행 미리보기 완료" : "발행 반영 완료, 배포 시작");
+    if (!dryRun) { await load(); showPublishOutcome(publishResultHtml(d.result, false)); }
+    else showPublishOutcome(publishResultHtml(d.result, true));
+    return d.result;
+  } catch (err) {
+    A.toast(err.message);
+    /* 승인만 되고 발행이 막힌 경우에도 화면 상태를 최신으로 맞춘 뒤
+       사유를 보여준다. 승인 상태면 발행 카드가 나타나 다시 발행할 수 있다. */
+    if (!dryRun) await load().catch(() => {});
+    showPublishOutcome("<div class=\"notice error\"><strong>발행하지 못했습니다</strong><p>" + A.esc(err.message) + "</p></div>");
+    return null;
+  } finally {
+    btns.forEach((b) => { b.disabled = false; });
+    if (btn && document.body.contains(btn)) btn.textContent = dryRun ? "발행 미리보기(실제 반영 안 함)" : "발행";
+  }
 }
 function dataFeaturesHtml(a) {
   let meta = {};
@@ -158,16 +232,25 @@ async function runRevise(comment) {
 }
 async function submitReview(event) {
   event.preventDefault();
-  const decision = event.submitter?.value;
+  const submitter = event.submitter;
+  const decision = submitter?.value;
+  /* 승인하고 발행은 실수 방지를 위해 두 번 눌러야 진행한다. */
+  if (decision === "approved_publish" && submitter.dataset.armed !== "1") {
+    submitter.dataset.armed = "1";
+    submitter.textContent = "정말 승인하고 발행하려면 다시 클릭";
+    return;
+  }
   const form = new FormData(event.target);
   const checklist = {};
   for (const c of CHECKS) checklist[c[0]] = form.get(c[0]) === "on";
   const btns = event.target.querySelectorAll("button");
-  btns.forEach((b) => { b.disabled = true; if (b.value === decision) b.textContent = decision === "changes_requested" ? "수정 요청 중…" : "처리 중…"; });
+  btns.forEach((b) => { b.disabled = true; if (b.value === decision) b.textContent = decision === "changes_requested" ? "수정 요청 중…" : decision === "approved_publish" ? "승인 중…" : "처리 중…"; });
   try {
-    const d = await A.api("/api/admin/articles/" + id + "/review", { method: "POST", body: { decision, score: form.get("score") ? Number(form.get("score")) : null, comment: form.get("comment"), checklist } });
+    const reviewDecision = decision === "approved_publish" ? "approved" : decision;
+    const d = await A.api("/api/admin/articles/" + id + "/review", { method: "POST", body: { decision: reviewDecision, score: form.get("score") ? Number(form.get("score")) : null, comment: form.get("comment"), checklist } });
     A.toast("검수 완료: " + A.label(d.decision) + " → " + A.label(d.articleStatus));
     if (decision === "changes_requested") { await runRevise(String(form.get("comment") || "")); return; }
+    if (decision === "approved_publish") { await publishNow(false, null); return; }
     load();
   } catch (err) {
     A.toast(err.message);
