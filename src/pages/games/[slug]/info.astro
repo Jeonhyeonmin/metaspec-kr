@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GameHubHeader from '../../../components/portal/GameHubHeader.astro';
+import { getPublishedPosts, postThumbnail } from '../../../utils/posts';
+import { eligibleHubs, type GameHub } from '../../../utils/games';
+import { metaspecScore } from '../../../utils/metaspecScore';
+
+// 게임 허브 정보 탭. 예전에는 허브 홈의 #hub-info 앵커를 가리켰지만
+// 중복 정보 정리로 그 섹션이 사라져 눌러도 홈으로만 돌아왔다.
+// 뉴스·게시판·갤러리와 같은 전용 페이지로 분리한다.
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return eligibleHubs(posts).map((hub) => ({ params: { slug: hub.slug }, props: { hub } }));
+}
+interface Props { hub: GameHub }
+const { hub } = Astro.props;
+const seed: any = hub.seed ?? {};
+const won = (n?: number) => (n ? `${n.toLocaleString('ko-KR')}원` : null);
+const firstValue = (field: string) => hub.posts.find((post) => (post.data as any)[field])?.data as any;
+const korean = seed.koreanSupport === true ? '지원' : seed.koreanSupport === false ? '미지원' : firstValue('koreanSupport')?.koreanSupport;
+const facts = [
+  ['개발사', firstValue('developer')?.developer ?? seed.developer],
+  ['퍼블리셔', firstValue('publisher')?.publisher ?? seed.publisher],
+  ['장르', seed.genres?.join(' · ')],
+  ['플랫폼', seed.platforms?.join(' · ')],
+  ['출시일', firstValue('releaseDate')?.releaseDate ?? seed.releaseDate],
+  ['한국어 지원', korean],
+  ['가격', won(firstValue('priceKrw')?.priceKrw ?? seed.priceKrw)],
+  ['평균 플레이타임', firstValue('avgPlaytimeHours')?.avgPlaytimeHours ? `${firstValue('avgPlaytimeHours').avgPlaytimeHours}시간` : null],
+].filter(([, v]) => v) as [string, string][];
+const score = seed.metascoreEnabled ? metaspecScore(hub) : null;
+const steamAppId = hub.posts.map((post) => post.data.steamAppId ?? post.data.appId).find(Boolean) ?? seed.steamAppId;
+const description = seed.description && /[가-힣]/.test(seed.description) ? seed.description : null;
+---
+<BaseLayout title={`${hub.displayName} 게임 정보 | 메타스펙`} description={`${hub.displayName}의 개발사, 장르, 플랫폼, 출시일, 한국어 지원 등 확인된 게임 정보입니다.`} canonicalPath={`/games/${hub.slug}/info/`} activeCategory="게임">
+  <section class="pb-16 pt-8">
+    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.displayName}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">정보</span></nav>
+    <div class="mt-5"><GameHubHeader hub={hub} thumb={hub.posts[0] ? postThumbnail(hub.posts[0]) : seed.headerImage} active="info" compact /></div>
+    <h2 class="mt-8 text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.displayName} 정보</h2>
+    {description && <p class="mt-3 max-w-[760px] text-[15px] leading-relaxed text-body">{description}</p>}
+    {facts.length > 0 ? (
+      <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-6 sm:grid-cols-4">
+        {facts.map(([label, value]) => (
+          <div><dt class="text-[11px] font-extrabold text-faint">{label}</dt><dd class="mt-1 text-[15px] font-bold tabular-nums text-ink">{value}</dd></div>
+        ))}
+      </dl>
+    ) : <p class="mt-4 text-sm leading-relaxed text-body">확인된 기본 정보가 아직 없습니다.</p>}
+    {score && (
+      <section class="mt-10" aria-label="메타스펙 스코어">
+        <div class="flex items-end justify-between gap-4 border-b border-line pb-3">
+          <h3 class="text-lg font-extrabold tracking-[-0.02em] text-ink">메타스펙 스코어 {score.display}점</h3>
+          <a class="ms-text-link shrink-0 text-sm" href="/score/">스코어 전체 보기</a>
+        </div>
+        <ul class="divide-y divide-line">
+          {score.sources.map((source) => (
+            <li class="flex items-center justify-between gap-4 py-3"><span class="text-sm font-bold text-ink">{source.label}</span><span class="text-sm tabular-nums text-body">{source.raw}</span></li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {(steamAppId || seed.storeUrl) && (
+      <p class="mt-8 flex flex-wrap items-center gap-4">
+        {steamAppId && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={`https://store.steampowered.com/app/${steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
+        {seed.storeUrl && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={seed.storeUrl} target="_blank" rel="noopener noreferrer">앱스토어 바로가기</a>}
+      </p>
+    )}
+  </section>
+</BaseLayout>

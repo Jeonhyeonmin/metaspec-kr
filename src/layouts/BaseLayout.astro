@@ -154,7 +154,9 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  <div class="ms-container">
   <div class="flex h-16 items-center justify-between gap-3 overflow-visible lg:gap-4">
    <div class="flex shrink-0 items-center gap-2.5">
-    <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-expanded="false" class="flex h-11 w-11 items-center justify-center text-white hover:text-accent lg:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <!-- 햄버거 버튼(44px) 안 아이콘(18px)의 안쪽 여백 13px만큼 당겨,
+     아이콘 왼쪽 끝이 오른쪽 로그인·회원가입 글자 끝과 같은 여백에 오게 한다. -->
+    <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-expanded="false" class="-ml-[13px] flex h-11 w-11 items-center justify-center text-white hover:text-accent lg:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <a href="/" class="flex shrink-0 items-center py-1 leading-none" aria-label="METASPEC 메타스펙 홈"><BrandLogo size={28} variant="dark" /></a>
    </div>
    <nav class="hidden items-center gap-5 lg:flex xl:gap-6" aria-label="카테고리">

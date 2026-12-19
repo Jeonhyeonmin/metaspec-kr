@@ -7,7 +7,7 @@ const tabs = [
   { key: 'board', label: '게시판', href: `/games/${slug}/board/` },
   { key: 'gallery', label: '갤러리', href: `/games/${slug}/gallery/` },
   ...(showGuide ? [{ key: 'guide', label: '공략', href: `/games/${slug}/board/?category=guide` }] : []),
-  ...(showInfo ? [{ key: 'info', label: '정보', href: `/games/${slug}/#hub-info` }] : []),
+  ...(showInfo ? [{ key: 'info', label: '정보', href: `/games/${slug}/info/` }] : []),
 ];
 ---
 <nav class="game-tabs" aria-label="게임 허브 탭">
