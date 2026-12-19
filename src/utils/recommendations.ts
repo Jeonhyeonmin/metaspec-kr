@@ -1,5 +1,6 @@
 import type { Post } from './posts';
 import { cleanGameName, gameNameOf } from './games';
+import { positiveRateOf } from './steamRating';
 
 export interface DiscoveryItem { post: Post; reason: string; metric: string | null }
 
@@ -9,11 +10,11 @@ const isSpec = (p: Post) => /사양|최적화|벤치마크|프레임|PC이식/.t
 const sharedTags = (a: Post, b: Post) => b.data.tags.filter((t) => a.data.tags.includes(t));
 
 export function keyMetric(p: Post): string | null {
-  if (p.data.metrics?.[0]) return `${p.data.metrics[0].label} ${p.data.metrics[0].value}`;
+  const rate = positiveRateOf(p.data);
+  if (rate != null) return `스팀 긍정률 ${rate}%`;
+  if (p.data.metrics?.[0] && !/긍정률/.test(p.data.metrics[0].label)) return `${p.data.metrics[0].label} ${p.data.metrics[0].value}`;
   if (p.data.category === '유출 검증' && (p.data.credibility_score ?? p.data.rumor_score) != null)
     return `신빙성 ${p.data.credibility_score ?? p.data.rumor_score}/100`;
-  if (p.data.steamPositiveRate != null) return `스팀 긍정률 ${p.data.steamPositiveRate}%`;
-  if (p.data.specScore && /\d/.test(p.data.specScore)) return p.data.specScore;
   if (p.data.priceKrw && p.data.avgPlaytimeHours)
     return `시간당 약 ${Math.round(p.data.priceKrw / p.data.avgPlaytimeHours).toLocaleString('ko-KR')}원`;
   return null;

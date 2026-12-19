@@ -13,4 +13,4 @@ const label = data.category === '게임 리뷰' && score ? `게임 리뷰 · 스
   : spec && !data.articleType ? '사양 분석'
   : typeLabel;
 ---
-<span class="text-xs font-bold tabular-nums text-muted">{label}</span>
+<span class="text-xs font-bold tabular-nums text-muted" title={data.category === '게임 리뷰' && score ? '기사 발행 시점 기준 스팀 긍정률' : undefined}>{label}</span>

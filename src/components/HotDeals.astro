@@ -11,7 +11,7 @@ const onErr = "var s=+(this.dataset.step||0);var id=this.dataset.appid;var base=
 <section id="hotdeals" class:list={["hotdeals-widget scroll-mt-24 border-t border-line pt-5", deals.length === 0 && "hidden"]} aria-label="스팀 할인">
   <FreebieRadarStrip />
   <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">스팀 할인</h2>
-  {steamCollectedLabel && <p class="mt-1 text-xs text-faint">긍정률은 {steamCollectedLabel} 기준입니다.</p>}
+  <p class="mt-1 text-xs text-faint">가격은 한국 스토어 현재가{steamCollectedLabel ? `, 긍정률은 ${steamCollectedLabel} 기준` : ''}입니다.</p>
   <ul class="mt-3 space-y-3" data-hotdeal-list>
     {deals.map((d: any) => (
       <li>
@@ -19,7 +19,7 @@ const onErr = "var s=+(this.dataset.step||0);var id=this.dataset.appid;var base=
           <span class="relative block aspect-video w-20 shrink-0 self-start overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={img(String(d.steamAppID))} data-appid={String(d.steamAppID)} data-thumb={d.thumb ?? ''} data-step="0" alt={d.title} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror={onErr} /><span class="absolute inset-0 hidden flex-col items-center justify-center bg-dark text-white"><span class="text-lg font-extrabold">{initialOf(d.title)}</span>{d.savings != null && <span class="text-[11px] font-extrabold tabular-nums text-accent">-{Math.round(Number(d.savings))}%</span>}</span></span>
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-bold text-ink">{d.title}</span>
-            <span class="mt-0.5 block text-xs tabular-nums text-faint"><strong class="text-accent">-{Math.round(Number(d.savings))}%</strong>, {steamPositiveRate(d.steamAppID) != null && <span>, 스팀 긍정률 {steamPositiveRate(d.steamAppID)}%</span>}</span>
+            <span class="mt-0.5 block text-xs tabular-nums text-faint"><strong class="text-accent" data-hotdeal-discount={String(d.steamAppID)}>-{Math.round(Number(d.savings))}%</strong><span data-hotdeal-price={String(d.steamAppID)}></span>{steamPositiveRate(d.steamAppID) != null && <span>, 스팀 긍정률 {steamPositiveRate(d.steamAppID)}%</span>}</span>
           </span>
         </a>
       </li>
@@ -30,22 +30,43 @@ const onErr = "var s=+(this.dataset.step||0);var id=this.dataset.appid;var base=
   if (!(window as any).__hotdealInit) {
     (window as any).__hotdealInit = true;
     const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    const loadPrices = () => {
+      const ids = [...new Set([...document.querySelectorAll('[data-hotdeal-price]')].map((el) => (el as HTMLElement).dataset.hotdealPrice).filter(Boolean))];
+      if (!ids.length) return;
+      fetch(`/api/steam-prices?appids=${ids.join(',')}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((data: any) => {
+          for (const [appid, price] of Object.entries<any>(data?.prices ?? {})) {
+            if (!Number.isFinite(Number(price.finalKrw))) continue;
+            document.querySelectorAll(`[data-hotdeal-price="${appid}"]`).forEach((el) => {
+              el.textContent = `, 한국 스토어 ${Number(price.finalKrw).toLocaleString('ko-KR')}원`;
+            });
+            if (Number.isFinite(Number(price.discountPercent)) && Number(price.discountPercent) > 0) {
+              document.querySelectorAll(`[data-hotdeal-discount="${appid}"]`).forEach((el) => {
+                el.textContent = `-${Math.round(Number(price.discountPercent))}%`;
+              });
+            }
+          }
+        })
+        .catch(() => { /* 가격 확인 실패 시 할인율만 유지 */ });
+    };
     const loadDeals = () => fetch('https://www.cheapshark.com/api/1.0/deals?storeID=1&onSale=1&steamRating=80&minimumReviewCount=500&sortBy=DealRating&pageSize=4')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((deals: any[]) => {
         if (!Array.isArray(deals) || !deals.length) return;
         const html = deals.filter((d) => /^\d+$/.test(String(d.steamAppID ?? ''))).slice(0, 4).map((d) => {
           const saving = Math.round(Number(d.savings) || 0);
-          const price = Number(d.salePrice);
           const badge = '';
           return `<li><a href="https://store.steampowered.com/app/${esc(String(d.steamAppID))}/?cc=kr&l=korean" target="_blank" rel="noopener noreferrer" class="flex items-start gap-3">
             <span class="relative block aspect-video w-20 shrink-0 self-start overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${esc(String(d.steamAppID))}/header.jpg" data-appid="${esc(String(d.steamAppID))}" data-thumb="${esc(String(d.thumb || ''))}" data-step="0" alt="" loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="var s=+(this.dataset.step||0);var id=this.dataset.appid;var base='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/';var urls=[base+'capsule_sm_120.jpg',base+'capsule_231x87.jpg',this.dataset.thumb].filter(Boolean);if(s<urls.length){this.dataset.step=s+1;this.src=urls[s];}else{this.style.display='none';var f=this.nextElementSibling;if(f)f.style.display='flex';}"><span class="absolute inset-0 hidden flex-col items-center justify-center bg-dark text-white"><span class="text-lg font-extrabold">${esc((d.title.trim().match(/[A-Za-z0-9가-힣]/) || ['M'])[0].toUpperCase())}</span><span class="text-[11px] font-extrabold tabular-nums text-accent">-${saving}%</span></span></span>
             <span class="min-w-0 flex-1"><span class="block truncate text-sm font-bold text-ink">${esc(d.title)}${badge}</span>
-            <span class="mt-0.5 block text-xs tabular-nums text-faint"><strong class="text-accent">-${saving}%</strong>${ratingMap[String(d.steamAppID)] ? `, 스팀 긍정률 ${ratingMap[String(d.steamAppID)]}%` : ''}</span></span></a></li>`;
+            <span class="mt-0.5 block text-xs tabular-nums text-faint"><strong class="text-accent" data-hotdeal-discount="${esc(String(d.steamAppID))}">-${saving}%</strong><span data-hotdeal-price="${esc(String(d.steamAppID))}"></span>${ratingMap[String(d.steamAppID)] ? `, 스팀 긍정률 ${ratingMap[String(d.steamAppID)]}%` : ''}</span></span></a></li>`;
         }).join('');
         document.querySelectorAll('[data-hotdeal-list]').forEach((el) => { el.innerHTML = html; el.closest('#hotdeals')?.classList.remove('hidden'); });
+        loadPrices();
       })
-      .catch(() => { /* 정적 폴백 유지 */ });
+      .catch(() => { loadPrices(); /* 정적 폴백 유지 */ });
+    loadPrices();
     const target = document.querySelector('[data-hotdeal-list]');
     if (target && target.closest('#hotdeals')?.classList.contains('hidden')) loadDeals();
     else if (target && 'IntersectionObserver' in window) {

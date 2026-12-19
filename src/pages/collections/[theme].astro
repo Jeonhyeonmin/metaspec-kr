@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedPosts, type Post } from '../../utils/posts';
+import { positiveRateOf } from '../../utils/steamRating';
 const THEMES: Record<string, { title: string; desc: string; filter: (p: Post) => boolean; sort?: (a: Post, b: Post) => number }> = {
   'steam-deck': { title: '스팀덱 / UMPC 지원작', desc: '스팀덱 완벽 호환으로 확인된 게임을 스팀 긍정률과 PC 사양 기준으로 모았습니다.', filter: (p) => /완벽|Verified/i.test(p.data.steamDeck ?? '') },
   'high-value': { title: '시간당 500원 이하', desc: '한국 가격을 평균 플레이타임으로 나눈 시간당 비용이 500원 이하인 게임을 비용이 낮은 순으로 정리했습니다.', filter: (p) => !!(p.data.priceKrw && p.data.avgPlaytimeHours && p.data.priceKrw / p.data.avgPlaytimeHours <= 500), sort: (a, b) => (a.data.priceKrw! / a.data.avgPlaytimeHours!) - (b.data.priceKrw! / b.data.avgPlaytimeHours!) },
   'no-ai': { title: 'AI 미사용 신작', desc: '생성형 AI를 사용하지 않았다고 공시된 게임을 스팀 평가와 함께 모았습니다.', filter: (p) => p.data.aiDisclosure === 'none' },
-  'pc-optimized': { title: 'PC 최적화 우수작', desc: 'PC 최적화 평가가 좋고 스팀 긍정률 85% 이상을 기록한 게임의 리뷰와 사양 분석을 모았습니다.', filter: (p) => !!p.data.pcPortScorecard && (p.data.steamPositiveRate ?? 0) >= 85 },
+  'pc-optimized': { title: 'PC 최적화 우수작', desc: 'PC 최적화 평가가 좋고 스팀 긍정률 85% 이상을 기록한 게임의 리뷰와 사양 분석을 모았습니다.', filter: (p) => !!p.data.pcPortScorecard && (positiveRateOf(p.data) ?? 0) >= 85 },
 };
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -27,7 +28,7 @@ const cost = (p: Post) => p.data.priceKrw && p.data.avgPlaytimeHours ? `시간�
           <li><a href={`/posts/${p.id}/`} class="block px-4 py-3.5 hover:bg-canvas">
             <span class="text-[11px] font-bold text-faint">{p.data.category}</span>
             <span class="mt-0.5 block font-bold text-ink">{p.data.title}</span>
-            <span class="mt-0.5 block text-[13px] tabular-nums text-faint">{[p.data.steamDeck, cost(p), p.data.steamPositiveRate ? `스팀 긍정 ${p.data.steamPositiveRate}%` : null].filter(Boolean).join(', ')}</span>
+            <span class="mt-0.5 block text-[13px] tabular-nums text-faint">{[p.data.steamDeck, cost(p), positiveRateOf(p.data) != null ? `스팀 긍정 ${positiveRateOf(p.data)}%` : null].filter(Boolean).join(', ')}</span>
           </a></li>
         ))}
       </ul>
