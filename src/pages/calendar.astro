@@ -13,6 +13,8 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       <div>
         <h1 class="text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink md:text-[34px]">게임 캘린더</h1>
         <p class="mt-2 text-sm text-faint">출시와 할인, 이벤트, 행사를 날짜별로 모았습니다.</p>
+        <a href="mailto:contact@metaspecdaily.com?subject=%5B%EC%9D%BC%EC%A0%95%20%EC%B6%94%EA%B0%80%20%EC%9A%94%EC%B2%AD%5D%20%EC%9D%B8%EB%94%94%EA%B2%8C%EC%9E%84%20%EC%9D%BC%EC%A0%95%20%EB%93%B1%EB%A1%9D&body=%EA%B2%8C%EC%9E%84%20%EC%9D%B4%EB%A6%84%3A%0A%EA%B0%9C%EB%B0%9C%EC%82%AC%3A%0A%EC%9D%BC%EC%A0%95%20%EC%9C%A0%ED%98%95%28%EC%B6%9C%EC%8B%9C/%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8/%ED%85%8C%EC%8A%A4%ED%8A%B8/%ED%96%89%EC%82%AC/%ED%95%A0%EC%9D%B8%29%3A%0A%EB%82%A0%EC%A7%9C%28%ED%95%9C%EA%B5%AD%EC%8B%9C%EA%B0%84%29%3A%0A%ED%94%8C%EB%9E%AB%ED%8F%BC%28PC/%ED%94%8C%EB%A0%88%EC%9D%B4%EC%8A%A4%ED%85%8C%EC%9D%B4%EC%85%98/%EC%97%91%EC%8A%A4%EB%B0%95%EC%8A%A4/%EB%8B%8C%ED%85%90%EB%8F%84/%EB%AA%A8%EB%B0%94%EC%9D%BC%29%3A%0A%EA%B3%B5%EC%8B%9D%20%EB%A7%81%ED%81%AC%28%EC%8A%A4%ED%86%A0%EC%96%B4%C2%B7%EA%B3%B5%EC%8B%9D%20%ED%8E%98%EC%9D%B4%EC%A7%80%29%3A%0A%EB%8C%80%ED%91%9C%20%EC%9D%B4%EB%AF%B8%EC%A7%80%20%EB%A7%81%ED%81%AC%3A%0A%EC%86%8C%EA%B0%9C%20%ED%95%9C%20%EC%A4%84%3A%0A" class="mt-3 inline-flex min-h-[38px] items-center border border-dark bg-dark px-3 text-sm font-extrabold text-white shadow-[inset_0_3px_0_#FF5500] hover:bg-ink">인디게임 일정 추가 요청</a>
+        <span class="ml-2 text-[13px] text-faint">개발사·퍼블리셔는 공식 링크와 함께 보내주세요. 확인 후 등록합니다.</span>
       </div>
       <form class="flex w-full max-w-[420px] gap-2" role="search" data-cal-search-form>
         <label class="sr-only" for="cal-search">일정 검색</label>
@@ -31,6 +33,24 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       ))}
     </div>
 
+
+    <details class="mt-3 border border-line bg-white" data-cal-settings>
+      <summary class="cursor-pointer px-3 py-2.5 text-sm font-extrabold text-ink">자세히 설정</summary>
+      <div class="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line px-3 py-3 text-sm text-body sm:grid-cols-3">
+        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="korean" class="h-4 w-4 accent-[#FF5500]" />한국 게임만 보기</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="indie" class="h-4 w-4 accent-[#FF5500]" />인디게임만 보기</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="interest" class="h-4 w-4 accent-[#FF5500]" />관심 게임만 보기</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="koreanSupport" class="h-4 w-4 accent-[#FF5500]" />한국어 지원 표시</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="discount" class="h-4 w-4 accent-[#FF5500]" />할인율 표시</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-cal-opt="hideMemorial" class="h-4 w-4 accent-[#FF5500]" />기념일 숨기기</label>
+        <label class="flex items-center gap-2">플랫폼
+          <select data-cal-opt-platform class="border border-line bg-white px-2 py-1 text-sm font-bold text-ink">
+            <option value="">전체</option><option value="PC">PC</option><option value="PS">플레이스테이션</option>
+            <option value="Xbox">엑스박스</option><option value="Nintendo">닌텐도</option><option value="Mobile">모바일</option>
+          </select>
+        </label>
+      </div>
+    </details>
     <div class="mt-5 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div class="lg:sticky lg:top-20">
         <div aria-label="월 선택">
@@ -85,10 +105,33 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       '할인': 'bg-[#15803D] text-white', '이벤트': 'bg-[#7C3AED] text-white',
       '행사': 'bg-dark text-white', '쇼케이스': 'bg-dark text-white',
       '테스트': 'bg-[#2563EB] text-white', '업데이트': 'bg-[#2563EB] text-white',
+     기념일: 'bg-dark text-white shadow-[inset_3px_0_0_#C60C30]', };
+    const PLATFORM_LABEL = { PC: 'PC', PS: 'PS', Xbox: 'XBOX', Nintendo: 'NS', Mobile: 'MOB' };
+    const PLATFORM_NAME = { PC: 'PC', PS: '플레이스테이션', Xbox: '엑스박스', Nintendo: '닌텐도 스위치', Mobile: '모바일' };
+    const platformChips = (item) => (item.platforms ?? []).length
+      ? `<span class="flex shrink-0 items-center gap-1" aria-label="플랫폼 ${(item.platforms ?? []).map((pf) => PLATFORM_NAME[pf] ?? pf).join(', ')}">${(item.platforms ?? []).map((pf) => `<span title="${PLATFORM_NAME[pf] ?? pf}" class="border border-line bg-white px-1 py-px text-[10px] font-extrabold leading-none tracking-wide text-body">${PLATFORM_LABEL[pf] ?? pf}</span>`).join('')}</span>`
+      : '';
+    const isToday = (item) => item.date <= todayStr && (item.until ?? item.date) >= todayStr;
+    const todayTag = (item) => {
+      if (!isToday(item)) return '';
+      const end = item.until ?? item.date;
+      const label = item.date === todayStr && end === todayStr
+        ? `오늘 · ${item.type}`
+        : `진행 중 · ${item.type} · ${end.slice(5).replace('-', '/')}까지`;
+      return `<span class="bg-accent px-1.5 py-0.5 text-[11px] font-extrabold leading-none text-white">${label}</span>`;
     };
     const typeChip = (type) => `<span class="shrink-0 px-1.5 py-0.5 text-[11px] font-extrabold ${TYPE_STYLE[type] ?? 'bg-dark text-white'}">${esc(type)}</span>`;
+    let calOpts = {};
+    try { calOpts = JSON.parse(localStorage.getItem('ms-calendar-opts') ?? '{}'); } catch {}
+    let interestSlugs = [];
+    try { interestSlugs = JSON.parse(localStorage.getItem('ms-interest-games') ?? '[]'); } catch {}
     const visible = () => schedule.filter((item) =>
       (activeType === '전체' || item.type === activeType) &&
+      (!calOpts.korean || item.korean) &&
+      (!calOpts.indie || item.indie) &&
+      (!calOpts.interest || (item.gameSlug && interestSlugs.includes(item.gameSlug))) &&
+      (!calOpts.hideMemorial || item.type !== '기념일') &&
+      (!calOpts.platform || (item.platforms ?? []).includes(calOpts.platform)) &&
       (!query || (item.search ?? '').includes(query)));
 
     // 인벤식 행: 왼쪽 16:9 썸네일(프레임을 채움), 오른쪽 유형·제목 한 줄·설명 한 줄·짧은 태그.
@@ -120,24 +163,27 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
         <div class="min-w-0 flex-1">
           <p class="flex items-center gap-1.5">
             ${typeChip(item.type)}
-            <span class="text-[11px] font-extrabold tabular-nums ${dday(item) === '오늘' || dday(item) === '진행 중' ? 'text-accent-text' : 'text-faint'}">${dday(item)}${discount ? ` · ${discount}% 할인` : ''}${period ? ` ${period}` : ''}</span>
+            <span class="text-[11px] font-extrabold tabular-nums ${dday(item) === '오늘' || dday(item) === '진행 중' ? 'text-accent-text' : 'text-faint'}">${dday(item)}${discount && calOpts.discount ? ` · ${discount}% 할인` : ''}${calOpts.koreanSupport && item.koreanSupport ? ' · 한국어 지원' : ''}${period ? ` ${period}` : ''}</span>
+            ${todayTag(item)}${platformChips(item)}
           </p>
           <h3 class="mt-1 truncate text-[15px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-base"><a class="hover:text-accent" href="${href}"${ext}>${esc(main)}</a></h3>
+          ${isToday(item) && item.detail ? `<p class="mt-1 line-clamp-2 text-[13px] leading-snug text-body">${esc(item.detail)}</p>` : ''}
           ${links.length ? `<p class="mt-1.5 flex flex-wrap gap-x-3">${links.join('')}</p>` : ''}
         </div>
       </article>`;
     };
 
     function renderUpcoming() {
-      const next = schedule.filter((item) => item.date >= todayStr || (item.until && item.until >= todayStr)).slice(0, 3);
+      const next = visible().filter((item) => item.date >= todayStr || (item.until && item.until >= todayStr));
       if (!next.length) { upcomingEl.innerHTML = ''; return; }
-      upcomingEl.innerHTML = `<p class="text-[13px] font-extrabold text-ink">다가오는 일정</p>
+      upcomingEl.innerHTML = `<p class="text-[13px] font-extrabold text-ink">다가오는 일정 ${next.length}건</p>
         <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">${next.map((item) => `
           <a href="${item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/')}" ${!item.link && item.official ? 'target="_blank" rel="noopener noreferrer"' : ''} class="flex items-center gap-3 border border-line bg-white p-2.5 hover:border-ink">
             ${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async" class="aspect-[16/9] w-20 shrink-0 rounded-md ${thumbCls(item)}" onerror="this.style.display='none'" />` : ''}
             <span class="min-w-0">
               <span class="block text-xs font-extrabold tabular-nums text-accent-text">${dday(item)} · ${item.date.slice(5).replace('-', '.')}</span>
               <span class="mt-0.5 block truncate text-sm font-extrabold leading-snug text-ink">${esc(splitTitle(item.title).main)}</span>
+              <span class="mt-1 flex items-center gap-1.5">${todayTag(item)}${platformChips(item)}</span>
             </span>
           </a>`).join('')}</div>`;
     }
@@ -246,5 +292,22 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
     if (initialQuery) { searchInput.value = initialQuery; query = initialQuery.toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, ''); }
     renderUpcoming();
     render();
+    document.querySelectorAll('[data-cal-opt]').forEach((box) => {
+      box.checked = Boolean(calOpts[box.dataset.calOpt]);
+      box.addEventListener('change', () => {
+        calOpts[box.dataset.calOpt] = box.checked;
+        try { localStorage.setItem('ms-calendar-opts', JSON.stringify(calOpts)); } catch {}
+        renderUpcoming(); render();
+      });
+    });
+    const platformSelect = document.querySelector('[data-cal-opt-platform]');
+    if (platformSelect) {
+      platformSelect.value = calOpts.platform ?? '';
+      platformSelect.addEventListener('change', () => {
+        calOpts.platform = platformSelect.value;
+        try { localStorage.setItem('ms-calendar-opts', JSON.stringify(calOpts)); } catch {}
+        renderUpcoming(); render();
+      });
+    }
   </script>
 </BaseLayout>

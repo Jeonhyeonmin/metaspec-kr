@@ -30,6 +30,16 @@
     "imageFit": "contain"
   },
   {
+    "at": "2026-12-02T00:00:00+09:00",
+    "name": "인조이: 스타를 향해 업데이트",
+    "type": "업데이트",
+    "desc": "인조이 대형 업데이트",
+    "gameSlug": "inzoi",
+    "platforms": [
+      "PC"
+    ]
+  },
+  {
     "at": "2026-12-04T00:00:00+09:00",
     "name": "AGF 2026 (애니메이션×게임 페스티벌)",
     "type": "행사",
@@ -39,6 +49,88 @@
     "image": "https://www.pacpik.com/media/news/1c609416-9b41-441c-86ba-572603fe4f3f"
   },
   {
+    "at": "2026-12-10T00:00:00+09:00",
+    "name": "워프레임: 타우 업데이트",
+    "type": "업데이트",
+    "desc": "새 성계와 신규 워프레임 추가",
+    "official": "https://www.warframe.com",
+    "gameSlug": "warframe",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ]
+  },
+  {
+    "at": "2026-12-11T09:30:00+09:00",
+    "name": "더 게임 어워드 2026",
+    "type": "행사",
+    "desc": "한국시간 오전 9시 30분, 로스앤젤레스 피콕 시어터",
+    "official": "https://thegameawards.com",
+    "platforms": []
+  },
+  {
+    "at": "2026-12-11T20:00:00+09:00",
+    "name": "마비노기 모바일 빅 캠프파이어 쇼케이스",
+    "type": "쇼케이스",
+    "desc": "시즌3 용의 피 온라인 쇼케이스",
+    "official": "https://mabinogimobile.nexon.com",
+    "platforms": [
+      "Mobile"
+    ]
+  },
+  {
+    "at": "2026-12-12T00:00:00+09:00",
+    "name": "메이플스토리 겨울 쇼케이스 셀렉션",
+    "type": "쇼케이스",
+    "desc": "고양 킨텍스 제2전시장",
+    "platforms": [
+      "PC"
+    ]
+  },
+  {
+    "at": "2026-12-17T00:00:00+09:00",
+    "name": "메이플스토리 겨울 업데이트",
+    "type": "업데이트",
+    "desc": "메카닉 리마스터, 최고 레벨 350 확장, 챌린저스 월드 시즌5",
+    "platforms": [
+      "PC"
+    ]
+  },
+  {
+    "at": "2026-12-17T00:00:00+09:00",
+    "name": "마비노기 모바일 시즌3 용의 피",
+    "type": "업데이트",
+    "desc": "여신강림 6장과 신규 지역 거인의 무덤",
+    "official": "https://mabinogimobile.nexon.com",
+    "platforms": [
+      "Mobile"
+    ]
+  },
+  {
+    "at": "2026-12-18T00:00:00+09:00",
+    "name": "2026 던파 페스티벌",
+    "type": "행사",
+    "desc": "고양 킨텍스 제2전시장 10홀",
+    "official": "https://df.nexon.com",
+    "until": "2026-12-20",
+    "platforms": [
+      "PC"
+    ]
+  },
+  {
+    "at": "2026-12-18T00:00:00+09:00",
+    "name": "비버롹스 2026",
+    "type": "행사",
+    "desc": "서울 SETEC 제1·2전시장, 인디게임 100개 팀",
+    "official": "https://beaverrocks.com",
+    "until": "2026-12-20",
+    "platforms": [
+      "PC"
+    ]
+  },
+  {
     "at": "2026-12-18T03:00:00+09:00",
     "desc": "전 세계 동시 개막, 18일간 진행",
     "link": "/posts/steam-sale-buying-criteria/",
@@ -46,7 +138,72 @@
     "type": "할인",
     "official": "https://store.steampowered.com/",
     "until": "2027-01-05",
-    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956"
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956",
+    "platforms": [
+      "PC"
+    ]
+  },
+  {
+    "at": "2026-12-19T00:00:00+09:00",
+    "name": "2026 세븐나이츠 페스티벌: 성야의 연회",
+    "type": "행사",
+    "desc": "신촌 현대백화점 유플렉스",
+    "gameSlug": "seven-knights-re-birth",
+    "platforms": [
+      "Mobile"
+    ]
+  },
+  {
+    "at": "2026-12-19T00:00:00+09:00",
+    "name": "로스트아크 2026 윈터 쇼케이스",
+    "type": "쇼케이스",
+    "desc": "고양 킨텍스 제2전시장 9홀, 모험가 3,000명",
+    "official": "https://lostark.game.onstove.com",
+    "gameSlug": "lost-ark",
+    "platforms": [
+      "PC"
+    ]
+  },
+  {
+    "at": "2026-12-21T06:00:00+09:00",
+    "name": "마비노기 모바일 크라테야 레이드",
+    "type": "업데이트",
+    "desc": "4인 레이드와 룬다 어비스 신규 구역",
+    "official": "https://mabinogimobile.nexon.com",
+    "platforms": [
+      "Mobile"
+    ]
+  },
+  {
+    "at": "2026-12-23T00:00:00+09:00",
+    "name": "로스트아크 신들의 전쟁 업데이트",
+    "type": "업데이트",
+    "desc": "신규 대륙 세이크리아와 클래스 트레이서",
+    "official": "https://lostark.game.onstove.com",
+    "gameSlug": "lost-ark",
+    "platforms": [
+      "PC"
+    ]
+  },
+  {
+    "at": "2027-01-20T00:00:00+09:00",
+    "name": "로스트아크 접목의 인형사 샤르니에 레이드",
+    "type": "업데이트",
+    "desc": "신규 4인 그림자 레이드",
+    "official": "https://lostark.game.onstove.com",
+    "gameSlug": "lost-ark",
+    "platforms": [
+      "PC"
+    ]
+  },
+  {
+    "at": "2027-01-21T00:00:00+09:00",
+    "name": "메이플스토리 어셈블 스킬·자유 전직 업데이트",
+    "type": "업데이트",
+    "desc": "어셈블 스킬과 직업 변경권, 전문기술 개편",
+    "platforms": [
+      "PC"
+    ]
   },
   {
     "at": "2027-02-19T00:00:00+09:00",
@@ -73,14 +230,23 @@
     "desc": "스팀 전역 할인",
     "official": "https://store.steampowered.com/",
     "until": "2027-03-25",
-    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956"
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956",
+    "platforms": [
+      "PC"
+    ]
   },
   {
     "at": "2027-04-08T00:00:00+09:00",
     "desc": "PC, PS5, Xbox Series X|S, 닌텐도 스위치 2",
     "link": "/posts/final-fantasy-7-revelation-pc-storage-250gb/",
     "name": "Final Fantasy VII Revelation 정식 출시",
-    "type": "출시"
+    "type": "출시",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ]
   },
   {
     "at": "2027-04-22T00:00:00+09:00",
@@ -118,7 +284,10 @@
     "desc": "출시 예정작 데모 축제",
     "official": "https://store.steampowered.com/",
     "until": "2027-06-21",
-    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956"
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956",
+    "platforms": [
+      "PC"
+    ]
   },
   {
     "at": "2027-06-24T00:00:00+09:00",
@@ -127,7 +296,10 @@
     "desc": "스팀 전역 할인",
     "official": "https://store.steampowered.com/",
     "until": "2027-07-08",
-    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956"
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/clusters/seasonalsales/abee02b9e86b7bfe8b48db81/c4bc9c971cac6f5daf955d52ff687a3a2bb2a5e5/share_image_english.jpg?t=1797545956",
+    "platforms": [
+      "PC"
+    ]
   },
   {
     "at": "2027-08-24T00:00:00+09:00",

@@ -1,5 +1,842 @@
 [
   {
+    "date": "2026-11-04",
+    "title": "ROB RUN",
+    "type": "출시",
+    "detail": "Windows",
+    "source": "Steam",
+    "gameSlug": "rob-run",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/db8e0cf43c9475b96fb9446b4908de79fcb9f619/header.jpg?t=1795595062",
+    "official": "https://store.steampowered.com/app/4262460/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 55
+  },
+  {
+    "date": "2026-11-04",
+    "title": "Hull Rupture",
+    "type": "출시",
+    "detail": "Team17 · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "hull-rupture",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4358660/header.jpg",
+    "official": "https://store.steampowered.com/app/4358660/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 50
+  },
+  {
+    "date": "2026-11-05",
+    "title": "Faraway",
+    "type": "출시",
+    "detail": "Annapurna Interactive · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2026-11-05",
+    "title": "Where The Seeds Fall",
+    "type": "출시",
+    "detail": "Cygames · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2026-11-05",
+    "title": "사이코 슬루스",
+    "type": "출시",
+    "detail": "Thermite Games, Smilegate · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "psycho-sleuth",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3432860/header.jpg",
+    "official": "https://store.steampowered.com/app/3432860/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 50
+  },
+  {
+    "date": "2026-11-06",
+    "title": "그랜드 테프트 오토 5 이벤트",
+    "type": "이벤트",
+    "detail": "Take Down the Kortz Center and More High-Value Targets in The Heist Event",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "grand-theft-auto-v-enhanced",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/header_koreana.jpg?t=1781187782",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643345922",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-11-09",
+    "title": "Hozy",
+    "type": "출시",
+    "detail": "tinyBuild · 이식",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "hozy",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3326230/header.jpg",
+    "official": "https://store.steampowered.com/app/3326230/",
+    "platforms": [
+      "PS",
+      "Xbox"
+    ],
+    "priority": 71
+  },
+  {
+    "date": "2026-11-10",
+    "title": "Football Manager 27",
+    "type": "출시",
+    "detail": "Sega, Netflix (mobile) · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "football-manager-27",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4530370/header.jpg",
+    "official": "https://store.steampowered.com/app/4530370/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Mobile"
+    ],
+    "priority": 99
+  },
+  {
+    "date": "2026-11-10",
+    "title": "Warhammer Survivors",
+    "type": "출시",
+    "detail": "Auroch Digital · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "warhammer-survivors",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3669620/header.jpg",
+    "official": "https://store.steampowered.com/app/3669620/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 54
+  },
+  {
+    "date": "2026-11-12",
+    "title": "Barbie Rewind",
+    "type": "출시",
+    "detail": "Atari",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 77
+  },
+  {
+    "date": "2026-11-12",
+    "title": "Metaphor: ReFantazio",
+    "type": "출시",
+    "detail": "{{vgrelease|JP|Atlus|WW|Sega}} · 이식",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "metaphor-refantazio",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2679460/header.jpg",
+    "official": "https://store.steampowered.com/app/2679460/",
+    "platforms": [
+      "Nintendo"
+    ],
+    "priority": 63
+  },
+  {
+    "date": "2026-11-12",
+    "title": "Sonic Pico Park",
+    "type": "출시",
+    "detail": "TECOPARK · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "sonic-pico-park",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4304060/header.jpg",
+    "official": "https://store.steampowered.com/app/4304060/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 54
+  },
+  {
+    "date": "2026-11-19",
+    "title": "Grand Theft Auto VI",
+    "type": "출시",
+    "detail": "Rockstar Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PS",
+      "Xbox"
+    ],
+    "priority": 73
+  },
+  {
+    "date": "2026-11-20",
+    "title": "아이작의 번제 업데이트",
+    "type": "업데이트",
+    "detail": "A Grand Day for a Repentance+ Update!",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "the-binding-of-isaac-rebirth",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/250900/header.jpg?t=1731977365",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110430194",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-11-24",
+    "title": "Gothic 3 Classic",
+    "type": "출시",
+    "detail": "THQ Nordic · 이식",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PS",
+      "Xbox"
+    ],
+    "priority": 61
+  },
+  {
+    "date": "2026-11-25",
+    "title": "레프트 4 데드 2 업데이트",
+    "type": "업데이트",
+    "detail": "Left 4 Dead 2 - Update",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "left-4-dead-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/550/header.jpg?t=1772742214",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110447685",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-11-26",
+    "title": "위쳐 3 업데이트",
+    "type": "업데이트",
+    "detail": "Patch 5.02 for The Witcher 3: Wild Hunt — Remastered is live!",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "the-witcher-3-wild-hunt-remastered",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/4b5b1ba5061b8a992cc69ac58b4245434edb4296/header.jpg?t=1797005586",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852985444",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-11-26",
+    "title": "Appulse",
+    "type": "출시",
+    "detail": "Raw Fury · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "appulse",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3498700/header.jpg",
+    "official": "https://store.steampowered.com/app/3498700/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 50
+  },
+  {
+    "date": "2026-11-28",
+    "title": "팬텀 블레이드 제로 업데이트",
+    "type": "업데이트",
+    "detail": "Phantom Blade Zero — Patch Notes (Version 1.0304629)",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "phantom-blade-zero",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4115450/7f882f889630270d3d3fb93825ac6f55b55e7a6c/header.jpg?t=1793261976",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852992316",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-03",
+    "title": "Fall Up",
+    "type": "출시",
+    "detail": "Astrolabe Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "fall-up",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1835670/header.jpg",
+    "official": "https://store.steampowered.com/app/1835670/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 99
+  },
+  {
+    "date": "2026-12-03",
+    "title": "레이맨 레전드 리톨드",
+    "type": "출시",
+    "detail": "Ubisoft · 리메이크",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "rayman-legends-retold",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4084710/header.jpg",
+    "official": "https://store.steampowered.com/app/4084710/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 93
+  },
+  {
+    "date": "2026-12-03",
+    "title": "시프: 더 다크 프로젝트 리마스터",
+    "type": "출시",
+    "detail": "Atari · 리마스터",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "thief-the-dark-project-remastered",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4200960/header.jpg",
+    "official": "https://store.steampowered.com/app/4200960/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 93
+  },
+  {
+    "date": "2026-12-03",
+    "title": "왈츠앤잼",
+    "type": "출시",
+    "detail": "Flyway Games, Krafton · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "waltz-and-jam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2686570/header.jpg",
+    "official": "https://store.steampowered.com/app/2686570/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 91
+  },
+  {
+    "date": "2026-12-03",
+    "title": "프리스타일 풋볼 2",
+    "type": "출시",
+    "detail": "Joycity · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "freestyle-football-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4004820/header.jpg",
+    "official": "https://store.steampowered.com/app/4004820/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 91
+  },
+  {
+    "date": "2026-12-03",
+    "title": "드래곤 퀘스트 몬스터즈 4",
+    "type": "출시",
+    "detail": "Square Enix · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2026-12-03",
+    "title": "크로노스: 라자루스",
+    "type": "업데이트",
+    "detail": "Bloober Team · 확장팩",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2026-12-03",
+    "title": "엣지 오브 메모리즈",
+    "type": "출시",
+    "detail": "Nacon · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2026-12-03",
+    "title": "레인보우 식스 시즈 업데이트",
+    "type": "업데이트",
+    "detail": "[REPLAY] Check out Doc's new Healing Gadget in Operation Vital Signal",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "tom-clancy-s-rainbow-six-siege",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/f9fa77ab29e5e5b1f034ef5ab74858cdfba05e00/header_alt_assets_30.jpg?t=1797341176",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567572088",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-03",
+    "title": "Zero Hour",
+    "type": "출시",
+    "detail": "AttritoM7 Productions · 이식",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "zero-hour",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1359090/header.jpg",
+    "official": "https://store.steampowered.com/app/1359090/",
+    "platforms": [
+      "PS",
+      "Xbox"
+    ],
+    "priority": 51
+  },
+  {
+    "date": "2026-12-03",
+    "title": "Dumpster Gang",
+    "type": "출시",
+    "detail": "Curve Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "dumpster-gang",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2870790/header.jpg",
+    "official": "https://store.steampowered.com/app/2870790/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 50
+  },
+  {
+    "date": "2026-12-03",
+    "title": "워해머 40,000: 던 오브 워 4",
+    "type": "출시",
+    "detail": "Deep Silver · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "warhammer-40-000-dawn-of-war-iv",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2272360/header.jpg",
+    "official": "https://store.steampowered.com/app/2272360/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 50
+  },
+  {
+    "date": "2026-12-04",
+    "title": "쁘띠플래닛",
+    "type": "출시",
+    "detail": "miHoYo · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "petit-planet",
+    "image": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/09/f6/31/09f63116-76ce-de1a-aa94-d251a327adc8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+    "platforms": [
+      "PC",
+      "Mobile"
+    ],
+    "priority": 83
+  },
+  {
+    "date": "2026-12-04",
+    "title": "몬스터 헌터 와일즈",
+    "type": "출시",
+    "detail": "Capcom · 이식",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "monster-hunter-wilds",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2246340/header.jpg?t=1797310963",
+    "official": "https://store.steampowered.com/app/2246340/",
+    "platforms": [
+      "Nintendo"
+    ],
+    "priority": 63
+  },
+  {
+    "date": "2026-12-08",
+    "title": "Elements Destiny",
+    "type": "출시",
+    "detail": "Deck13 Spotlight · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2026-12-08",
+    "title": "파스모포비아 업데이트",
+    "type": "업데이트",
+    "detail": "Phasmophobia v0.21.0.0 - December Update Patch Notes",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "phasmophobia",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/739630/b43d958e243f086ae7c1903d17e30cc9edd0baaa/header_alt_assets_15.jpg?t=1796737201",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567591013",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-09",
+    "title": "Wish Upon a Llama",
+    "type": "출시",
+    "detail": "Whitethorn Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "wish-upon-a-llama",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2262630/header.jpg",
+    "official": "https://store.steampowered.com/app/2262630/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 99
+  },
+  {
+    "date": "2026-12-09",
+    "title": "Riders Republic",
+    "type": "출시",
+    "detail": "Ubisoft · 이식",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "riders-republic",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2290180/header.jpg",
+    "official": "https://store.steampowered.com/app/2290180/",
+    "platforms": [
+      "Nintendo"
+    ],
+    "priority": 63
+  },
+  {
+    "date": "2026-12-09",
+    "title": "브롤할라 이벤트",
+    "type": "이벤트",
+    "detail": "Brawlhalla x My Hero Academia Crossover Event – Patch 11.02",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "brawlhalla",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/7245c29fd18d60653b045b58de68aa8c4e097b1c/header_alt_assets_14.jpg?t=1796849878",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567592610",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-10",
+    "title": "레이튼 교수와 증기의 신세계",
+    "type": "출시",
+    "detail": "Level-5 · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "professor-layton-and-the-new-world-of-steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3384600/header.jpg",
+    "official": "https://store.steampowered.com/app/3384600/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 91
+  },
+  {
+    "date": "2026-12-10",
+    "title": "진격의 거인 3",
+    "type": "출시",
+    "detail": "Koei Tecmo · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2026-12-10",
+    "title": "Aeruta",
+    "type": "출시",
+    "detail": "Gravity Game Arise · 이식",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 61
+  },
+  {
+    "date": "2026-12-10",
+    "title": "Shikhondo: Blue Pieta",
+    "type": "출시",
+    "detail": "CFK · 이식",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 61
+  },
+  {
+    "date": "2026-12-10",
+    "title": "도타 2 업데이트",
+    "type": "업데이트",
+    "detail": "NEW HERO: BEX & BOGG",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "dota-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/header.jpg?t=1796860592",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137112094",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-10",
+    "title": "Stage Tour",
+    "type": "출시",
+    "detail": "RedOctane Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "stage-tour",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4452700/header.jpg",
+    "official": "https://store.steampowered.com/app/4452700/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 54
+  },
+  {
+    "date": "2026-12-11",
+    "title": "패스 오브 엑자일 2",
+    "type": "정식 출시",
+    "detail": "Grinding Gear Games · 정식 출시",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "path-of-exile-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/header.jpg",
+    "official": "https://store.steampowered.com/app/2694490/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 116
+  },
+  {
+    "date": "2026-12-11",
+    "title": "할로우 나이트: 실크송 - 슬픔의 바다",
+    "type": "업데이트",
+    "detail": "Team Cherry · 확장팩",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2026-12-11",
+    "title": "몬스터 헌터 와일즈 테스트",
+    "type": "테스트",
+    "detail": "Monster Hunter Wilds: Ascendance Beta Test",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "monster-hunter-wilds",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2246340/header.jpg?t=1797310963",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137118523",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Dome Keeper",
+    "type": "출시",
+    "detail": "Raw Fury · 이식",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "dome-keeper",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637320/18f076c2012fa48a61f84d96acdeb6f6439daa4d/header_koreana.jpg?t=1793963388",
+    "official": "https://store.steampowered.com/app/1637320/",
+    "platforms": [
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 96
+  },
+  {
+    "date": "2026-12-14",
+    "title": "실버 팰리스",
+    "type": "출시",
+    "detail": "Elementa · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "silver-palace",
+    "image": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ab/53/2d/ab532d4c-7950-9ce0-b6f6-2814953d8805/AppIcon-0-0-1x_U007emarketing-0-4-85-220.png/512x512bb.jpg",
+    "platforms": [
+      "PC",
+      "PS",
+      "Mobile"
+    ],
+    "priority": 91
+  },
+  {
+    "date": "2026-12-15",
+    "title": "BeamNG.drive 업데이트",
+    "type": "업데이트",
+    "detail": "Scandi Flick & Chill in Version 0.41",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "beamng-drive",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/284160/17f8af1312bc48e6cd90e5fb639d4981682af260/header.jpg?t=1797333371",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137133221",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-16",
+    "title": "아크 서바이벌 이볼브드 테스트",
+    "type": "테스트",
+    "detail": "ARK: The Survival of the Fittest Playtest Begins on December 17",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "ark-survival-evolved",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/346110/header.jpg?t=1793226330",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463722476",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-16",
+    "title": "에이펙스 레전드 업데이트",
+    "type": "업데이트",
+    "detail": "Apex Legends: Latest Update 12/15/2026",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "apex-legends",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1172470/4219c147f1e094297c726d537518babba7f3ae2d/header.jpg?t=1794958367",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463723110",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-16",
+    "title": "유로 트럭 시뮬레이터 2 업데이트",
+    "type": "업데이트",
+    "detail": "Legacy Paint Jobs Pack DLC Release",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "euro-truck-simulator-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/227300/9a81dc3126c56637297b654f9dcac057cfd79b77/header.jpg?t=1797325380",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137134699",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-16",
+    "title": "팀 포트리스 2 업데이트",
+    "type": "업데이트",
+    "detail": "Team Fortress 2 Update Released",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "team-fortress-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/header.jpg?t=1757348372",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463722683",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-16",
+    "title": "하츠 오브 아이언 4 업데이트",
+    "type": "업데이트",
+    "detail": "HOI IV Patch 1.20.2.1",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "hearts-of-iron-iv",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394360/67bbd0057627fc2244793bcdd09260c2539499cf/header.jpg?t=1797594898",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463724764",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-17",
+    "title": "마블 라이벌즈 업데이트",
+    "type": "업데이트",
+    "detail": "Marvel Rivals Version 20261217 Patch Notes",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "marvel-rivals",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/f106388f368f46b5c6d70831968a5d7e79665efb/header_alt_assets_11.jpg?t=1796983207",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463728175",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-17",
+    "title": "카운터스트라이크 2 업데이트",
+    "type": "업데이트",
+    "detail": "Counter-Strike 2 Update",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "counter-strike-global-offensive",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/162664aa5da85f418105350c5d67ca565f6c3713/header.jpg?t=1793054556",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463726828",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-18",
+    "title": "페이데이 2 업데이트",
+    "type": "업데이트",
+    "detail": "PAYDAY 2: Update 250 Changelog",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "payday-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/218620/687224c82461927fd7acd91c4c3f9e9b515bd4f5/header_alt_assets_2.jpg?t=1797602975",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463737300",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
     "date": "2026-12-18",
     "title": "PlateUp! 에픽 무료 배포 시작",
     "type": "이벤트",
@@ -7,23 +844,12 @@
     "source": "Epic Games",
     "gameSlug": "plateup",
     "image": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
-    "link": "/posts/epic-games-store-plateup-free-distribution/"
-  },
-  {
-    "date": "2026-12-19",
-    "title": "Netherwyn",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2558300/261befc33963ca6ba87c40ebafcb9632a359e005/header.jpg?t=1797600639"
-  },
-  {
-    "date": "2026-12-19",
-    "title": "No Face, No Case",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4503460/da1e8466b89f8fb21a796bf47b9851968d343b0d/header.jpg?t=1797433538"
+    "link": "/posts/epic-games-store-plateup-free-distribution/",
+    "official": "https://store.epicgames.com/ko/free-games",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 50
   },
   {
     "date": "2026-12-19",
@@ -33,208 +859,828 @@
     "source": "Epic Games",
     "gameSlug": "plateup",
     "image": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
-    "link": "/posts/epic-games-store-plateup-free-distribution/"
-  },
-  {
-    "date": "2026-12-19",
-    "title": "Project Bad Apple's AP400: Testing Survey",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5349490/9266e9140f1b4e2851455de08f0f649442a6634d/header.jpg?t=1795646356"
-  },
-  {
-    "date": "2026-12-20",
-    "title": "1,000,000 Zombies",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5673600/3f28503a791045cd92b281936d8f2cd3ed5f4976/header.jpg?t=1797678356"
-  },
-  {
-    "date": "2026-12-20",
-    "title": "GymVally",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5663290/0b18fa7443374c0736ec9e738426909d7469d251/header.jpg?t=1797374171"
-  },
-  {
-    "date": "2026-12-20",
-    "title": "Music Studio Tycoon",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3658350/189094f0388c4fe7e0d6a827e66bce21ba86b8fa/header.jpg?t=1797369498"
-  },
-  {
-    "date": "2026-12-20",
-    "title": "SpaceRabbit",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4148090/67b3600a3c4d6b09a755a8868284b8f3f77d8d8b/header.jpg?t=1797609413"
-  },
-  {
-    "date": "2026-12-20",
-    "title": "Spheromania",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3934500/09465303eb7316cbf20b058eba050314fce68444/header.jpg?t=1797501471"
-  },
-  {
-    "date": "2026-12-20",
-    "title": "ぬいぐるみスラッシュ",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "gameSlug": "steam-1189490",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5638320/673166d08e3f7654506c4e654f13367f2d96c691/header.jpg?t=1797391135"
-  },
-  {
-    "date": "2026-12-20",
-    "title": "我们的大学：求学生涯 Demo",
-    "type": "출시",
-    "detail": "스팀 출시 예정",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5527920/f46ca2611cca6005c595cb7d74983b02991f4eca/header_koreana.jpg?t=1797598140"
+    "link": "/posts/epic-games-store-plateup-free-distribution/",
+    "official": "https://store.epicgames.com/ko/free-games",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 45
   },
   {
     "date": "2026-12-24",
-    "title": "DJMAX RESPECT V - V STAGE PACK 할인 종료",
+    "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "스팀 10% 할인 종료",
+    "detail": "DJMAX RESPECT V - V STAGE PACK 등 1개 게임 할인 종료",
     "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5684650/c286be49747004cb4f12cc3f6f3befff53bcf945/header.jpg?t=1797476423"
-  },
-  {
-    "date": "2027-01-01",
-    "title": "회사원의 엿보기 할인 종료",
-    "type": "할인",
-    "detail": "스팀 10% 할인 종료",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3651540/0e9c157bc6f52c8327eaad72e24380b06114c80d/header_koreana.jpg?t=1797569852"
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5684650/c286be49747004cb4f12cc3f6f3befff53bcf945/header.jpg?t=1797476423",
+    "official": "https://store.steampowered.com/specials",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 40
   },
   {
     "date": "2027-01-05",
-    "title": "Baldur's Gate 3 할인 종료",
+    "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "스팀 35% 할인 종료",
+    "detail": "ELDEN RING, Baldur's Gate 3, 검은 신화: 오공, Cyberpunk 2077 등 13개 게임 할인 종료",
     "source": "Steam",
-    "gameSlug": "baldur-s-gate-3",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1797422384"
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
+    "official": "https://store.steampowered.com/specials",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 40
   },
   {
-    "date": "2027-01-05",
-    "title": "Call of Duty®: Modern Warfare® 4 할인 종료",
-    "type": "할인",
-    "detail": "스팀 30% 할인 종료",
+    "date": "2027-01-14",
+    "title": "STRANGER THAN HEAVEN",
+    "type": "출시",
+    "detail": "스팀 예약 79,800원",
     "source": "Steam",
-    "gameSlug": "call-of-duty-modern-warfare-4",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4435490/1b43b29d30d31ec134f876d30ed1a13706875a25/header_koreana.jpg?t=1797360964"
+    "link": "/posts/stranger-than-heaven-theme-song-and-demo-announced/",
+    "official": "https://store.steampowered.com/app/4260840/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
   },
   {
-    "date": "2027-01-05",
-    "title": "Cyberpunk 2077 할인 종료",
-    "type": "할인",
-    "detail": "스팀 70% 할인 종료",
-    "source": "Steam",
-    "gameSlug": "cyberpunk-2077",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/26b96fa9c8af43189cbecbbc329ade29d9c9cf3e/header_koreana.jpg?t=1794474878"
+    "date": "2027-01-14",
+    "title": "단간론파 2×2",
+    "type": "출시",
+    "detail": "Spike Chunsoft · 리메이크",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 83
   },
   {
-    "date": "2027-01-05",
-    "title": "Dub Night Live 할인 종료",
-    "type": "할인",
-    "detail": "스팀 25% 할인 종료",
-    "source": "Steam",
-    "gameSlug": "dub-night-live",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099290/3e685d2a2a8486df03dd001edf581a792597ff5a/header.jpg?t=1797259176",
-    "link": "/posts/dub-night-live-review/"
+    "date": "2027-01-14",
+    "title": "13Z: The Zodiac Trials",
+    "type": "출시",
+    "detail": "Mixed Realms, Clouded Leopard Entertainment (consoles) · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 81
   },
   {
-    "date": "2027-01-05",
-    "title": "ELDEN RING 할인 종료",
-    "type": "할인",
-    "detail": "스팀 35% 할인 종료",
-    "source": "Steam",
-    "gameSlug": "elden-ring",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043"
+    "date": "2027-01-15",
+    "title": "무한대",
+    "type": "출시",
+    "detail": "NetEase · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Mobile"
+    ],
+    "priority": 81
   },
   {
-    "date": "2027-01-05",
-    "title": "Football Manager 27 할인 종료",
-    "type": "할인",
-    "detail": "스팀 20% 할인 종료",
-    "source": "Steam",
-    "gameSlug": "football-manager-27",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4530370/32b41d18ffaac3d2e1dc1a9c3915538db0ba3fca/header.jpg?t=1796173149"
-  },
-  {
-    "date": "2027-01-05",
-    "title": "Grand Theft Auto V 인핸스드 할인 종료",
-    "type": "할인",
-    "detail": "스팀 50% 할인 종료",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/header_koreana.jpg?t=1781187782"
-  },
-  {
-    "date": "2027-01-05",
-    "title": "It Takes Two 할인 종료",
-    "type": "할인",
-    "detail": "스팀 80% 할인 종료",
-    "source": "Steam",
-    "gameSlug": "it-takes-two",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/header_koreana.jpg?t=1796999535"
-  },
-  {
-    "date": "2027-01-05",
-    "title": "Red Dead Redemption 2 할인 종료",
-    "type": "할인",
-    "detail": "스팀 75% 할인 종료",
-    "source": "Steam",
-    "gameSlug": "red-dead-redemption-2",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg?t=1759502961"
-  },
-  {
-    "date": "2027-01-05",
-    "title": "Sekiro™: Shadows Die Twice - GOTY Edition 할인 종료",
-    "type": "할인",
-    "detail": "스팀 50% 할인 종료",
-    "source": "Steam",
-    "gameSlug": "sekiro-shadows-die-twice-goty-edition",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/header.jpg?t=1762888662"
-  },
-  {
-    "date": "2027-01-05",
-    "title": "Stardew Valley 할인 종료",
-    "type": "할인",
-    "detail": "스팀 40% 할인 종료",
-    "source": "Steam",
-    "gameSlug": "stardew-valley",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/header.jpg?t=1786554168"
-  },
-  {
-    "date": "2027-01-05",
-    "title": "검은 신화: 오공 할인 종료",
-    "type": "할인",
-    "detail": "스팀 30% 할인 종료",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg?t=1760601605"
+    "date": "2027-01-15",
+    "title": "TankRat",
+    "type": "출시",
+    "detail": "Kepler Interactive · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS"
+    ],
+    "priority": 73
   },
   {
     "date": "2027-01-15",
     "title": "STRANGER THAN HEAVEN",
     "type": "출시",
     "detail": "STRANGER THAN HEAVEN 테마곡 공개와 플랫폼별 출시 정보",
-    "link": "/posts/stranger-than-heaven-theme-song-and-demo-announced/"
+    "link": "/posts/stranger-than-heaven-theme-song-and-demo-announced/",
+    "platforms": []
+  },
+  {
+    "date": "2027-01-18",
+    "title": "Curse of the Crimson Stag",
+    "type": "출시",
+    "detail": "Daedalic Entertainment · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-01-19",
+    "title": "Titan Quest II",
+    "type": "정식 출시",
+    "detail": "THQ Nordic · 정식 출시",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "titan-quest-ii",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1154030/header.jpg",
+    "official": "https://store.steampowered.com/app/1154030/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 116
+  },
+  {
+    "date": "2027-01-19",
+    "title": "Nitro Kid",
+    "type": "출시",
+    "detail": "Wildboy Studios · 이식",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 69
+  },
+  {
+    "date": "2027-01-20",
+    "title": "Storyteller: Special Edition",
+    "type": "출시",
+    "detail": "Annapurna Interactive · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-01-21",
+    "title": "Crystals of Irm",
+    "type": "출시",
+    "detail": "Deck13 Spotlight · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-01-21",
+    "title": "DevilConnection",
+    "type": "출시",
+    "detail": "Playism · 이식",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "devilconnection",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3054820/header.jpg",
+    "official": "https://store.steampowered.com/app/3054820/",
+    "platforms": [
+      "Nintendo",
+      "Mobile"
+    ],
+    "priority": 71
+  },
+  {
+    "date": "2027-01-26",
+    "title": "Villion: Code",
+    "type": "출시",
+    "detail": "Idea Factory International · 이식",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 69
+  },
+  {
+    "date": "2027-01-27",
+    "title": "Caladrius 2/Dark Element",
+    "type": "출시",
+    "detail": "H2 Interactive · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-01-28",
+    "title": "Fate/EXTRA Record",
+    "type": "출시",
+    "detail": "스팀 예약 79,800원",
+    "source": "Steam",
+    "gameSlug": "fate-extra-record",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2155070/header.jpg",
+    "official": "https://store.steampowered.com/app/2155070/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
+  },
+  {
+    "date": "2027-01-28",
+    "title": "The 9th Dragon",
+    "type": "출시",
+    "detail": "Headup · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-01-28",
+    "title": "Witchbrook",
+    "type": "출시",
+    "detail": "Chucklefish · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-01-28",
+    "title": "트로피코 7",
+    "type": "출시",
+    "detail": "Kalypso Media · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-01-28",
+    "title": "Warhammer 40,000: Dark Heresy",
+    "type": "출시",
+    "detail": "Owlcat Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-01-28",
+    "title": "Seasons of Books and Keys",
+    "type": "출시",
+    "detail": "Shueisha Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "Nintendo"
+    ],
+    "priority": 73
+  },
+  {
+    "date": "2027-02-02",
+    "title": "Elta: Defy All Gods",
+    "type": "출시",
+    "detail": "Focus Entertainment · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-02-04",
+    "title": "메트로 2039",
+    "type": "출시",
+    "detail": "Deep Silver · 신작",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "metro-2039",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2590240/header.jpg",
+    "official": "https://store.steampowered.com/app/2590240/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 91
+  },
+  {
+    "date": "2027-02-04",
+    "title": "Romancing SaGa 3: Destinies United",
+    "type": "출시",
+    "detail": "Square Enix · 리메이크",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 83
+  },
+  {
+    "date": "2027-02-04",
+    "title": "Muramasa: Revenant Blades",
+    "type": "출시",
+    "detail": "Marvelous Entertainment · 리마스터",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 75
+  },
+  {
+    "date": "2027-02-09",
+    "title": "Rideshare \"Stimulator\"",
+    "type": "출시",
+    "detail": "Saber Interactive · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-02-11",
+    "title": "Demi and the Fractured Dream",
+    "type": "출시",
+    "detail": "Annapurna Interactive · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-02-11",
+    "title": "Astonishia Story",
+    "type": "출시",
+    "detail": "NIS America · 리메이크",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 75
+  },
+  {
+    "date": "2027-02-12",
+    "title": "툼 레이더: 레거시 오브 아틀란티스",
+    "type": "출시",
+    "detail": "스팀 예약 69,800원",
+    "source": "Steam",
+    "official": "https://store.steampowered.com/app/3558670/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
+  },
+  {
+    "date": "2027-02-16",
+    "title": "Yu-Gi-Oh! Tag Force GX",
+    "type": "출시",
+    "detail": "Konami · 리메이크",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "Nintendo"
+    ],
+    "priority": 67
+  },
+  {
+    "date": "2027-02-17",
+    "title": "페르소나4 리바이벌",
+    "type": "출시",
+    "detail": "스팀 예약 79,800원",
+    "source": "Steam",
+    "gameSlug": "persona-4-revival",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2963950/header.jpg",
+    "official": "https://store.steampowered.com/app/2963950/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
+  },
+  {
+    "date": "2027-02-18",
+    "title": "Whisk",
+    "type": "출시",
+    "detail": "Atari, Shochiku · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-02-22",
+    "title": "Tales of Tuscany",
+    "type": "출시",
+    "detail": "Top Hat Studios · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo",
+      "Mobile"
+    ],
+    "priority": 52
+  },
+  {
+    "date": "2027-02-23",
+    "title": "Final Fantasy XIV: Evercold",
+    "type": "업데이트",
+    "detail": "Square Enix · 확장팩",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-02-23",
+    "title": "Fable",
+    "type": "출시",
+    "detail": "Xbox Game Studios · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-02-25",
+    "title": "Atelier Karia: The Night Kingdom & the Guide of Memories",
+    "type": "출시",
+    "detail": "Koei Tecmo · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-03-04",
+    "title": "건담 로그 오비트",
+    "type": "출시",
+    "detail": "스팀 예약 69,800원",
+    "source": "Steam",
+    "official": "https://store.steampowered.com/app/1963680/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
+  },
+  {
+    "date": "2027-03-04",
+    "title": "Cassette Beasts 2002",
+    "type": "출시",
+    "detail": "Raw Fury · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-03-04",
+    "title": "Eternal Anima",
+    "type": "출시",
+    "detail": "Marvelous · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-03-04",
+    "title": "와룡 2",
+    "type": "출시",
+    "detail": "Koei Tecmo · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-03-08",
+    "title": "CLUTCH",
+    "type": "출시",
+    "detail": "스팀 예약 69,800원",
+    "source": "Steam",
+    "official": "https://store.steampowered.com/app/3061930/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
+  },
+  {
+    "date": "2027-03-10",
+    "title": "Ghost Haunting",
+    "type": "출시",
+    "detail": "Daedalic Entertainment · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-03-10",
+    "title": "Into the Dead: Our Darkest Days",
+    "type": "정식 출시",
+    "detail": "PikPok · 정식 출시",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "into-the-dead-our-darkest-days",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2239710/header.jpg",
+    "official": "https://store.steampowered.com/app/2239710/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 54
+  },
+  {
+    "date": "2027-03-11",
+    "title": "Road Kings",
+    "type": "출시",
+    "detail": "Focus Entertainment · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-03-11",
+    "title": "The Talos Principle 3",
+    "type": "출시",
+    "detail": "Devolver Digital · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-03-18",
+    "title": "Wandering Sword",
+    "type": "출시",
+    "detail": "Clouded Leopard Entertainment, Spiral Up Games · 이식",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "wandering-sword",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1876890/header.jpg",
+    "official": "https://store.steampowered.com/app/1876890/",
+    "platforms": [
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 104
+  },
+  {
+    "date": "2027-03-18",
+    "title": "The Apothecary Diaries: The False Imperial Brother",
+    "type": "출시",
+    "detail": "Koei Tecmo · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-03-19",
+    "title": "바이오하자드 레퀴엠: 에코즈 오브 스펜서",
+    "type": "업데이트",
+    "detail": "Capcom · 확장팩",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-04-02",
+    "title": "Spyro: A Realm Beyond",
+    "type": "출시",
+    "detail": "Activision · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-04-07",
+    "title": "EXODUS",
+    "type": "출시",
+    "detail": "스팀 예약 79,800원",
+    "source": "Steam",
+    "official": "https://store.steampowered.com/app/3230960/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
+  },
+  {
+    "date": "2027-04-08",
+    "title": "FINAL FANTASY VII REVELATION",
+    "type": "출시",
+    "detail": "스팀 예약 79,800원",
+    "source": "Steam",
+    "link": "/posts/final-fantasy-7-revelation-pc-storage-250gb/",
+    "official": "https://store.steampowered.com/app/4354570/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
+  },
+  {
+    "date": "2027-04-08",
+    "title": "파이널 판타지 VII 리벨레이션",
+    "type": "출시",
+    "detail": "Square Enix · 리메이크",
+    "source": "Wikipedia 출시 목록",
+    "link": "/posts/final-fantasy-7-revelation-pc-storage-250gb/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 83
+  },
+  {
+    "date": "2027-04-22",
+    "title": "Melty Blood: Twi-Lumina",
+    "type": "출시",
+    "detail": "Aniplex · 리마스터",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 83
+  },
+  {
+    "date": "2027-04-23",
+    "title": "록맨: 듀얼 오버라이드",
+    "type": "출시",
+    "detail": "Capcom · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-04-27",
+    "title": "Injustice™ 3",
+    "type": "출시",
+    "detail": "스팀 예약 89,800원",
+    "source": "Steam",
+    "link": "/posts/injustice-3-official-reveal-trailer/",
+    "official": "https://store.steampowered.com/app/4266320/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
+  },
+  {
+    "date": "2027-04-27",
+    "title": "인저스티스 3",
+    "type": "출시",
+    "detail": "Warner Bros. Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "link": "/posts/injustice-3-official-reveal-trailer/",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox",
+      "Nintendo"
+    ],
+    "priority": 89
+  },
+  {
+    "date": "2027-04-29",
+    "title": "Lords of the Fallen II",
+    "type": "출시",
+    "detail": "스팀 예약 64,800원",
+    "source": "Steam",
+    "official": "https://store.steampowered.com/app/4767480/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
   },
   {
     "date": "2027-04-30",
     "title": "젤다의전설",
     "type": "행사",
     "detail": "닌텐도, 2027년 4월 개봉 젤다의 전설 실사 영화 첫 예고편 공개 전용 다이렉트",
-    "link": "/posts/zelda-movie-nintendo-direct-december-2026/"
+    "link": "/posts/zelda-movie-nintendo-direct-december-2026/",
+    "platforms": []
+  },
+  {
+    "date": "2027-05-13",
+    "title": "The Eminence in Shadow: Phantom Echoes",
+    "type": "출시",
+    "detail": "{{vgrelease|JP|Aiming|AS|Clouded Leopard Entertainment|WW|NIS America}} · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 81
+  },
+  {
+    "date": "2027-05-13",
+    "title": "The Grimm Reapress and the Drearytale Monster",
+    "type": "출시",
+    "detail": "Clouded Leopard Entertainment, Nippon Ichi Software · 신작",
+    "source": "Wikipedia 출시 목록",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 81
   }
 ]

@@ -21,6 +21,12 @@ export interface ScheduleItem {
   imageFit?: string;
   source?: string;
   gameSlug?: string;
+  /** PC·PS·Xbox·Nintendo·Mobile */
+  platforms?: string[];
+  priority?: number;
+  korean?: boolean;
+  indie?: boolean;
+  koreanSupport?: boolean;
   /** 한·영 별칭 검색 색인 */
   search?: string;
 }
@@ -30,20 +36,40 @@ export interface ScheduleItem {
  * calendar/events 수동 등록 + AI 추출 schedule.json + 발행 기사 releaseDate 자동 파생.
  * 연결될 기사가 실제로 있을 때만 링크를 남기고, 없으면 링크 없이 표시한다.
  */
+
+// 대한민국 국민으로서 기억해야 할 날. 게임 일정과 구분되는 '기념일' 유형으로
+// 매년 자동 생성한다. 날짜·사실은 국가보훈부·천문연구원 달력자료 기준.
+const MEMORIAL_DAYS: Array<[string, string, string]> = [
+  ['03-01', '3·1절', '1919년 3·1운동으로 독립 의지를 세계에 알린 날'],
+  ['03-26', '천안함 피격', '2010년 북한 어뢰 공격으로 천안함 용사 46명이 전사하고 구조 중 한주호 준위가 순직한 날'],
+  ['04-16', '세월호 참사', '2014년 세월호 침몰로 304명이 희생된 날'],
+  ['04-19', '4·19혁명 기념일', '1960년 부정선거에 맞서 민주주의를 지킨 날'],
+  ['05-18', '5·18민주화운동 기념일', '1980년 광주에서 민주화를 위해 희생한 이들을 기리는 날'],
+  ['06-06', '현충일', '나라를 위해 목숨을 바친 순국선열과 호국영령을 기리는 날'],
+  ['06-10', '6·10민주항쟁 기념일', '1987년 민주화를 이뤄낸 6월 항쟁을 기리는 날'],
+  ['06-25', '6·25전쟁일', '1950년 북한의 남침으로 한국전쟁이 시작된 날'],
+  ['06-29', '제2연평해전', '2002년 서해를 지키다 윤영하 소령 등 6명이 전사한 날'],
+  ['07-17', '제헌절', '1948년 대한민국 헌법이 공포된 날'],
+  ['08-15', '광복절', '1945년 일제 강점에서 해방되고 1948년 대한민국 정부가 수립된 날'],
+  ['10-03', '개천절', '단군이 고조선을 세운 날을 기리는 국경일'],
+  ['10-09', '한글날', '세종대왕이 한글을 창제해 반포한 날'],
+  ['11-23', '연평도 포격전', '2010년 북한의 포격 도발에 해병대가 맞서 싸운 날, 해병 2명과 민간인 2명 희생'],
+];
+
 export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[] {
   const map = new Map<string, ScheduleItem>();
   const add = (item: ScheduleItem) => {
-    const dup = [...map.values()].some((v) => v.date === item.date && v.title === item.title && v.type === item.type);
+    const dup = [...map.values()].some((v) => v.date === item.date && v.type === item.type && (v.title === item.title || (item.gameSlug && v.gameSlug === item.gameSlug && (item.priority ?? 0) <= (v.priority ?? 0))));
     if (!dup) map.set(`${item.link ?? ''}|${item.date}|${item.title}`, item);
   };
   for (const e of eventsData as any[]) {
-    add({ date: e.at.slice(0, 10), title: e.name, type: e.type, detail: e.desc, link: e.link, official: e.official, until: e.until, image: e.image, imageBg: e.imageBg, imageFit: e.imageFit, gameSlug: e.gameSlug });
+    add({ date: e.at.slice(0, 10), title: e.name, type: e.type, detail: e.desc, link: e.link, official: e.official, until: e.until, image: e.image, imageBg: e.imageBg, imageFit: e.imageFit, gameSlug: e.gameSlug, platforms: e.platforms, priority: 80 });
   }
   for (const e of calendarData as any[]) {
-    add({ date: e.date, title: e.game, type: e.type, detail: e.platform, link: e.link, official: e.official, until: e.until, gameSlug: e.gameSlug });
+    add({ date: e.date, title: e.game, type: e.type, detail: e.platform, link: e.link, official: e.official, until: e.until, gameSlug: e.gameSlug, platforms: e.platforms, priority: 80 });
   }
   for (const e of scheduleData as any[]) {
-    add({ date: e.date, title: e.title, type: e.type, detail: e.detail, link: e.link, official: e.official, until: e.until, image: e.image, imageBg: e.imageBg, imageFit: e.imageFit, source: e.source, gameSlug: e.gameSlug });
+    add({ date: e.date, title: e.title, type: e.type, detail: e.detail, link: e.link, official: e.official, until: e.until, image: e.image, imageBg: e.imageBg, imageFit: e.imageFit, source: e.source, gameSlug: e.gameSlug, platforms: e.platforms, priority: e.priority });
   }
   const today = new Date().toISOString().slice(0, 10);
   for (const post of posts) {
@@ -62,7 +88,13 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
       link: `/posts/${post.id}/`,
     });
   }
-  const all = [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const years = new Set([...map.values()].map((item) => Number(item.date.slice(0, 4))));
+  for (const year of years) {
+    for (const [md, title, detail] of MEMORIAL_DAYS) {
+      add({ date: `${year}-${md}`, title, type: '기념일', detail, platforms: [], priority: 85 });
+    }
+  }
+  const all = [...map.values()].sort((a, b) => a.date.localeCompare(b.date) || (b.priority ?? 0) - (a.priority ?? 0) || a.title.localeCompare(b.title, 'ko'));
   for (const item of all) {
     if (!item.title.includes('종료') && !item.until && item.link) {
       const end = all.find((v) => v.link === item.link && v.title.includes('종료') && v.date > item.date);
@@ -97,7 +129,21 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
       else if (appid) item.official = `https://store.steampowered.com/app/${appid}/`;
       else if (item.source === 'Steam' || /스팀|Steam/.test(item.title + item.detail)) item.official = 'https://store.steampowered.com/';
     }
-    item.search = normalizeSearch([item.title, item.detail, item.type, seed?.name ?? '', seed?.nameKo ?? '', ...(seed?.aliases ?? [])].join(' '));
+    if (!item.platforms?.length) {
+      const text = `${item.title} ${item.detail} ${item.source ?? ''} ${(seed?.platforms ?? []).join(' ')}`;
+      const inferred: string[] = [];
+      if (/PC|Windows|macOS|Linux|스팀|Steam|에픽/.test(text)) inferred.push('PC');
+      if (/PS4|PS5|PlayStation|플레이스테이션/.test(text)) inferred.push('PS');
+      if (/Xbox|엑스박스/.test(text)) inferred.push('Xbox');
+      if (/Switch|Nintendo|닌텐도/.test(text)) inferred.push('Nintendo');
+      if (/iOS|Android|모바일|Mobile/.test(text) || seed?.appStoreId) inferred.push('Mobile');
+      item.platforms = inferred;
+    }
+    const credit = `${item.title} ${item.detail} ${seed?.publisher ?? ''} ${seed?.developer ?? ''}`;
+    item.korean = /넥슨|넷마블|엔씨소프트|NC소프트|스마일게이트|크래프톤|펄어비스|카카오게임즈|컴투스|데브시스터즈|시프트업|조이시티|라인게임즈|위메이드|로스트아크|메이플스토리|마비노기|던전앤파이터|던파|세븐나이츠|인조이|프리스타일|왈츠앤잼|Nexon|Netmarble|NCSoft|Smilegate|Krafton|Pearl Abyss|Kakao Games|Com2uS|Devsisters|Shift Up|Joycity/i.test(credit);
+    item.indie = (item.type === '출시' || item.type === '정식 출시') && (item.priority ?? 0) < 70 && (item.platforms?.length ?? 0) <= 2;
+    item.koreanSupport = Boolean(seed?.nameKo) || /예약|한국어/.test(item.detail);
+    item.search = normalizeSearch([item.title, item.detail, item.type, ...(item.platforms ?? []), seed?.name ?? '', seed?.nameKo ?? '', ...(seed?.aliases ?? [])].join(' '));
   }
   return all
     .filter((item) => !item.title.includes('종료'))

@@ -35,6 +35,7 @@ const latest = take(posts, 8);
 
 const todayKst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
 const schedule = buildSchedule(posts).filter((i) => (i.until ?? i.date) >= todayKst).slice(0, 8);
+const PLATFORM_LABEL: Record<string, string> = { PC: 'PC', PS: 'PS', Xbox: 'XBOX', Nintendo: 'NS', Mobile: 'MOB' };
 
 const brandDescription = '메타스펙(METASPEC)은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 한국어 게임 웹진입니다.';
 const organizationJsonLd = {
@@ -103,7 +104,7 @@ const webpageJsonLd = {
                 <time class="text-sm font-extrabold tabular-nums text-ink" datetime={item.date}>{item.date.replaceAll('-', '.')}</time>
                 <span class="bg-dark px-2 py-0.5 text-xs font-extrabold tabular-nums text-white" data-dday data-date={item.date} data-until={item.until ?? ''}></span>
               </span>
-              <span class="mt-3 block text-xs font-extrabold text-accent">{item.type}</span>
+              <span class="mt-3 flex items-center gap-1.5"><span class="text-xs font-extrabold text-accent">{item.type}</span>{(item.platforms ?? []).map((pf) => <span class="border border-line bg-white px-1 py-px text-[10px] font-extrabold leading-none text-body">{PLATFORM_LABEL[pf] ?? pf}</span>)}</span>
               <span class="mt-1 line-clamp-2 min-h-[44px] text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-ink"><a href={item.link ?? item.official ?? (item.gameSlug ? `/games/${item.gameSlug}/` : '/calendar/')} {...(!item.link && item.official ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="hover:text-accent">{item.title}</a></span>
               <span class="mt-1 line-clamp-1 text-[13px] text-faint">{item.detail}</span>
               <span class="mt-2 flex flex-wrap gap-x-4">

@@ -6,7 +6,10 @@
 - Steam 상점 검색(관련도순): SteamSpy만으로 모자란 만큼을 채워 약 3,000개까지 등록
   (스팀 전체 앱 목록 API는 키가 필요하고 게임/DLC 구분이 없어 순위 원천으로 쓰지 않는다)
 - Steam appdetails: 회전 배치로 장르·플랫폼·출시일·헤더 이미지·소개 보강
-- Steam featuredcategories: 할인 종료 시각, 출시 예정작 출시일
+- Steam featuredcategories: 할인 종료 시각 (게임마다 쪼개지 않고 날짜별로 통합)
+- Steam 인기 출시 예정 검색(한국어 지원): 가격이 공개된 주요 예약작만 선별
+- Wikipedia 연도별 출시 목록: 멀티플랫폼·주요 배급사·게임 DB 일치 신호로 품질 필터
+- Steam 공식 뉴스(GetNewsForApp): 동접·리뷰 상위 게임의 대형 업데이트·이벤트
 - Epic 무료 배포 프로모션: 시작·종료 날짜
 - Apple App Store 한국 게임 매출·무료 순위 + iTunes Lookup: 모바일 게임
 
@@ -19,6 +22,7 @@
 """
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -311,20 +315,294 @@ def article_links_by_game() -> dict[str, str]:
     return links
 
 
+
+# --- 캘린더 품질 필터 -------------------------------------------------------
+# 인벤 캘린더는 출시·업데이트·테스트·행사·할인을 플랫폼과 함께 월 단위로
+# 촘촘히 싣는다. 기존 수집은 Steam 피처드 출시 예정 상위 10개를 무조건
+# 넣어 임박한 무명 인디만 쌓였고, 할인 종료를 게임마다 쪼개 정보량을
+# 부풀렸다. 아래 신호(멀티플랫폼, 주요 배급사, 게임 DB 일치, 예약 가격,
+# 동접 상위 게임의 공식 뉴스)로 한국 독자에게 의미 있는 일정만 남긴다.
+
+MAJOR_PUBLISHERS = (
+    "square enix", "ubisoft", "nintendo", "capcom", "sega", "atlus",
+    "bandai namco", "electronic arts", "sony interactive", "xbox game studios",
+    "microsoft", "activision", "blizzard", "take-two", "rockstar", "2k",
+    "bethesda", "warner bros", "deep silver", "thq nordic", "focus entertainment",
+    "nacon", "atari", "koei tecmo", "level-5", "spike chunsoft", "aniplex",
+    "netease", "mihoyo", "hoyoverse", "nexon", "netmarble", "ncsoft",
+    "smilegate", "krafton", "pearl abyss", "kakao games", "line games",
+    "joycity", "com2us", "devsisters", "shift up", "gravity", "cfk",
+    "h2 interactive", "playism", "raw fury", "annapurna", "devolver",
+    "tinybuild", "chucklefish", "team cherry", "grinding gear games",
+    "fromsoftware", "cd projekt", "larian", "owlcat", "bloober team",
+    "nightdive", "kalypso", "astragon", "daedalic", "headup", "curve games",
+    "astrolabe", "deck13", "whitethorn", "kepler interactive", "paradox",
+    "saber interactive", "wizards of the coast", "amazon game studios",
+    "konami", "marvelous", "nis america", "aksys", "idea factory",
+    "clouded leopard", "shueisha games", "kodansha", "team17", "funcom",
+    "hello games", "io interactive", "mundfish", "level infinite",
+    "cygames", "wemade", "stove", "elementa", "silver studio",
+)
+
+# 국내 매체에서 통용되는 표기. DB에 없는 신작만 여기서 표시명을 정한다.
+KOREAN_TITLES = {
+    "dragon quest monsters the withered world": "드래곤 퀘스트 몬스터즈 4",
+    "professor layton and the new world of steam": "레이튼 교수와 증기의 신세계",
+    "attack on titan 3": "진격의 거인 3",
+    "path of exile 2": "패스 오브 엑자일 2",
+    "hollow knight silksong sea of sorrow": "할로우 나이트: 실크송 - 슬픔의 바다",
+    "silver palace": "실버 팰리스",
+    "warhammer 40000 dawn of war iv": "워해머 40,000: 던 오브 워 4",
+    "rayman legends retold": "레이맨 레전드 리톨드",
+    "thief the dark project remastered": "시프: 더 다크 프로젝트 리마스터",
+    "monster hunter wilds": "몬스터 헌터 와일즈",
+    "petit planet": "쁘띠플래닛",
+    "freestyle football 2": "프리스타일 풋볼 2",
+    "xenoblade chronicles 3 nintendo switch 2 edition": "제노블레이드 크로니클스 3 스위치 2 에디션",
+    "cronos lazarus": "크로노스: 라자루스",
+    "edge of memories": "엣지 오브 메모리즈",
+    "hela of mice and magic": "헬라",
+    "inzoi": "인조이",
+    "ananta": "무한대",
+    "stranger than heaven": "STRANGER THAN HEAVEN",
+    "danganronpa 22": "단간론파 2×2",
+    "fateextra record": "Fate/EXTRA Record",
+    "until dawn 2": "언틸 던 2",
+    "tropico 7": "트로피코 7",
+    "metro 2039": "메트로 2039",
+    "tomb raider legacy of atlantis": "툼 레이더: 레거시 오브 아틀란티스",
+    "persona 4 revival": "페르소나 4 리바이벌",
+    "final fantasy vii revelation": "파이널 판타지 VII 리벨레이션",
+    "injustice 3": "인저스티스 3",
+    "mega man dual override": "록맨: 듀얼 오버라이드",
+    "gundam rogue orbit": "건담 로그 오비트",
+    "wo long 2 wings of ember": "와룡 2",
+    "resident evil requiem echoes of spencer": "바이오하자드 레퀴엠: 에코즈 오브 스펜서",
+}
+
+
+def norm_key(text: str) -> str:
+    return re.sub(r"[^a-z0-9가-힣]", "", (text or "").lower())
+
+
+def platform_families(text: str) -> list[str]:
+    """플랫폼 코드·표기를 PC/PS/Xbox/Nintendo/Mobile 다섯 갈래로 묶는다."""
+    raw = f" {text or ''} "
+    families = []
+    if re.search(r"\b(WIN|OSX|LIN|PC|Windows|macOS|Linux|Steam)\b", raw):
+        families.append("PC")
+    if re.search(r"\b(PS4|PS5|PSVR|PlayStation)\b", raw):
+        families.append("PS")
+    if re.search(r"\b(XBO|XBX/S|Xbox)\b", raw):
+        families.append("Xbox")
+    if re.search(r"\b(NS|NS2|Nintendo|Switch)\b", raw):
+        families.append("Nintendo")
+    if re.search(r"\b(iOS|DROID|Android|Mobile|모바일)\b", raw):
+        families.append("Mobile")
+    return families
+
+
+def _wiki_clean(text: str) -> str:
+    text = re.sub(r"<ref[^>]*>.*?</ref>", "", text, flags=re.S)
+    text = re.sub(r"<ref[^>]*/>", "", text)
+    text = re.sub(r"\{\{sort\|[^|}]+\|([^}]+)\}\}", r"\1", text)
+    text = re.sub(r"\{\{efn\|[^}]*\}\}", "", text)
+    text = re.sub(r"\{\{small\|([^}]+)\}\}", r"\1", text)
+    text = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]+)\]\]", r"\1", text)
+    text = text.replace("''", "")
+    text = re.sub(r'(?:colspan|rowspan)="\d+"\s*\|', "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def wikipedia_releases(games: list[dict], floor: str, horizon: str) -> list[dict]:
+    """연도별 출시 목록에서 품질 신호를 통과한 확정 날짜 출시작만 고른다.
+
+    위키피디아는 일정 사실(날짜·플랫폼·배급사)의 색인으로만 쓰고,
+    본문·설명을 복제하지 않는다. 일본 전용·날짜 미확정·저신호 포트는 제외한다.
+    """
+    by_key = {}
+    for game in games:
+        for name in [game.get("name"), game.get("nameKo"), *(game.get("aliases") or [])]:
+            key = norm_key(name or "")
+            if key and key not in by_key:
+                by_key[key] = game
+    months = {name: i + 1 for i, name in enumerate(
+        ["January", "February", "March", "April", "May", "June", "July",
+         "August", "September", "October", "November", "December"])}
+    today = datetime.now(KST).date()
+    out: list[dict] = []
+    for year in (today.year, today.year + 1):
+        params = urllib.parse.urlencode({
+            "action": "parse", "page": f"List of video games released in {year}",
+            "prop": "wikitext", "format": "json", "formatversion": 2})
+        try:
+            payload = get_json(f"https://en.wikipedia.org/w/api.php?{params}", timeout=30)
+            text = payload["parse"]["wikitext"]
+        except Exception as exc:
+            print(f"Wikipedia {year} 출시 목록 건너뜀: {exc}", file=sys.stderr)
+            continue
+        rows, cur = [], []
+        for line in text.splitlines():
+            if line.startswith("|-"):
+                if len(cur) >= 6:
+                    rows.append(cur)
+                cur = []
+            elif line.startswith("|") and not line.startswith("|}"):
+                cur.extend(cell.strip() for cell in line[1:].split("||"))
+        if len(cur) >= 6:
+            rows.append(cur)
+        for raw in rows:
+            cells = [_wiki_clean(cell) for cell in raw]
+            if len(cells) < 6:
+                continue
+            date_text = raw[0]
+            m = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})", date_text)
+            if not m:
+                continue
+            try:
+                when = date(year, months[m.group(1)], int(m.group(2))).isoformat()
+            except ValueError:
+                continue
+            if when < floor or when > horizon:
+                continue
+            title = re.sub(r"\s*\((JP|JP/AS|NA|WW)\)\s*$", "", cells[1]).strip()
+            if not title or "(JP" in cells[1] or len(title) > 80:
+                continue
+            platforms = platform_families(cells[2])
+            kind_raw = cells[3]
+            credit = " ".join(cells[5:7]).lower()
+            seed = by_key.get(norm_key(title))
+            major = any(pub in credit for pub in MAJOR_PUBLISHERS)
+            seed_popular = bool(seed and ((seed.get("reviewCount") or 0) >= 5000 or (seed.get("ccu") or 0) >= 500))
+            score = len(platforms) * 8
+            # 주요 배급사라도 단일 플랫폼 소품까지 통과시키지 않는다.
+            score += 45 if major and len(platforms) >= 2 else 20 if major else 0
+            score += 35 if seed_popular else 10 if seed else 0
+            score += 12 if kind_raw in ("Original", "Full release", "Expansion") else 6 if kind_raw in ("Remake", "Remaster") else 4 if kind_raw == "Early access" else 0
+            if kind_raw == "Port" and not (major or seed or len(platforms) >= 4):
+                continue
+            if kind_raw == "Compilation" and not major:
+                continue
+            if score < 50:
+                continue
+            display = {norm_key(k): v for k, v in KOREAN_TITLES.items()}.get(norm_key(title)) or (seed or {}).get("nameKo") or title
+            kind = "정식 출시" if kind_raw == "Full release" else "업데이트" if kind_raw == "Expansion" else "출시"
+            detail_bits = [cells[6] if len(cells) > 6 and cells[6] else cells[5],
+                           {"Original": "신작", "Full release": "정식 출시", "Expansion": "확장팩",
+                            "Remake": "리메이크", "Remaster": "리마스터", "Port": "이식",
+                            "Early access": "앞서 해보기"}.get(kind_raw, "")]
+            out.append({
+                "date": when, "title": display, "type": kind,
+                "detail": " · ".join(bit for bit in detail_bits if bit),
+                "source": "Wikipedia 출시 목록", "game_name": title,
+                "image": (seed or {}).get("headerImage") or "",
+                "appid": (seed or {}).get("steamAppId"),
+                "platforms": platforms, "priority": score,
+            })
+    # 월별 상한: 신호가 약한 항목이 달을 채우지 않게 점수순으로 자른다.
+    by_month: dict[str, list[dict]] = {}
+    for item in out:
+        by_month.setdefault(item["date"][:7], []).append(item)
+    capped = []
+    for items in by_month.values():
+        capped.extend(sorted(items, key=lambda x: -x["priority"])[:45])
+    return capped
+
+
+def steam_upcoming_priced(floor: str, horizon: str) -> list[dict]:
+    """한국어 지원 출시 예정작 중 예약 가격이 공개된 주요작만 고른다.
+
+    피처드 coming_soon 상위권은 출시가 임박한 무명 인디라 품질 신호가 없다.
+    가격 공개(2만 원 이상)는 배급 규모를 보여주는 보수적인 신호다.
+    """
+    out = []
+    for start in range(0, 1000, 100):
+        params = urllib.parse.urlencode({
+            "count": 100, "start": start, "filter": "popularcomingsoon",
+            "category1": 998, "cc": "KR", "l": "koreana", "supportedlang": "koreana"})
+        try:
+            req = urllib.request.Request(
+                f"https://store.steampowered.com/search/results/?{params}", headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                page = resp.read().decode("utf-8", "ignore")
+        except Exception as exc:
+            print(f"Steam 출시 예정 검색 {start} 건너뜀: {exc}", file=sys.stderr)
+            break
+        for part in re.split(r'data-ds-appid="', page)[1:]:
+            def clean(pattern):
+                m = re.search(pattern, part, re.S)
+                return html.unescape(re.sub(r"<[^>]+>", " ", m.group(1))).strip() if m else ""
+            appid = part.split('"', 1)[0]
+            title = clean(r'class="title">(.*?)</span>')
+            when = parse_release_date(clean(r'search_released[^>]*>(.*?)</div>'))
+            price_text = clean(r'discount_final_price">(.*?)</div>')
+            price = int(re.sub(r"[^0-9]", "", price_text) or 0)
+            if not title or not when or when < floor or when > horizon or price < 20000:
+                continue
+            if re.search(r"\b(demo|prologue|playtest)\b", title, re.I):
+                continue
+            out.append({
+                "date": when, "title": title, "type": "출시",
+                "detail": f"스팀 예약 {price:,}원", "source": "Steam",
+                "game_name": title, "image": "", "appid": int(appid),
+                "platforms": ["PC"], "priority": 90,
+            })
+        time.sleep(0.2)
+    return out
+
+
+def steam_major_updates(games: list[dict], floor: str) -> list[dict]:
+    """동접·리뷰 상위 게임의 공식 뉴스에서 대형 업데이트·이벤트만 고른다."""
+    ranked = [g for g in games if g.get("steamAppId")]
+    ranked.sort(key=lambda g: (g.get("ccu") or 0) * 10 + (g.get("reviewCount") or 0), reverse=True)
+    include = re.compile(r"update|season|event|festival|expansion|dlc|new hero|new map|operation|version \d|patch \d|anniversary|playtest|beta test|showcase", re.I)
+    exclude = re.compile(r"ban|sale|discount|% off|save up to|merch|soundtrack|hotfix|bugfix|balance update|anti-cheat|trailer|keycap|figurine|nominated|awards? vote|feedback|devlog|developer update", re.I)
+    out = []
+    for game in ranked[:50]:
+        params = urllib.parse.urlencode({
+            "appid": game["steamAppId"], "count": 3, "maxlength": 0,
+            "feeds": "steam_community_announcements", "format": "json"})
+        try:
+            payload = get_json(f"https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?{params}", timeout=20)
+        except Exception as exc:
+            print(f"Steam 뉴스 {game['name']} 건너뜀: {exc}", file=sys.stderr)
+            continue
+        for news in payload.get("appnews", {}).get("newsitems", []):
+            when = datetime.fromtimestamp(news.get("date") or 0, tz=KST).date().isoformat()
+            title = (news.get("title") or "").strip()
+            if when < floor or len(title) < 12 or not include.search(title) or exclude.search(title):
+                continue
+            name = game.get("nameKo") or game["name"]
+            kind = "테스트" if re.search(r"playtest|beta test", title, re.I) else "이벤트" if re.search(r"event|festival|anniversary", title, re.I) else "업데이트"
+            out.append({
+                "date": when, "title": f"{name} {kind}", "type": kind,
+                "detail": title, "source": "Steam 공식 뉴스", "game_name": game["name"],
+                "image": game.get("headerImage") or "", "appid": game["steamAppId"],
+                "official": news.get("url") or "", "platforms": ["PC"], "priority": 60,
+            })
+            break
+        time.sleep(0.15)
+        if len(out) >= 25:
+            break
+    return out
+
+
 def crawl_calendar(games: list[dict]) -> list[dict]:
-    today = date.today()
+    today = datetime.now(KST).date()
     horizon = (today + timedelta(days=400)).isoformat()
-    floor = (today - timedelta(days=30)).isoformat()
+    floor = (today - timedelta(days=45)).isoformat()
     links = article_links_by_game()
-    by_appid = {g["steamAppId"]: g for g in games}
     events: list[dict] = []
 
-    def add(when: str, title: str, kind: str, detail: str, source: str, game_name: str = "", image: str = "", appid: int | None = None):
+    def add(when: str, title: str, kind: str, detail: str, source: str, game_name: str = "",
+            image: str = "", appid: int | None = None, platforms: list[str] | None = None,
+            official: str = "", priority: int = 0):
         if not when or when < floor or when > horizon or not title:
             return
-        key = re.sub(r"[^a-z0-9가-힣]", "", (game_name or title).lower())
+        key = norm_key(game_name or title)
         item = {"date": when, "title": title, "type": kind, "detail": detail, "source": source}
-        seed = next((g for g in games if re.sub(r"[^a-z0-9가-힣]", "", g["name"].lower()) == key), None)
+        seed = next((g for g in games
+                     if norm_key(g["name"]) == key or norm_key(g.get("nameKo") or "") == key), None)
         if seed:
             item["gameSlug"] = seed["slug"]
             image = image or seed.get("headerImage") or ""
@@ -332,25 +610,50 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
             item["image"] = image
         if key in links:
             item["link"] = links[key]
-        # 공식 링크를 일정에 함께 저장한다. 없으면 화면에서 게임 정보로 연결한다.
         appid = appid or (seed or {}).get("steamAppId")
-        if source == "Epic Games":
+        if official:
+            item["official"] = official
+        elif source == "Epic Games":
             item["official"] = "https://store.epicgames.com/ko/free-games"
         elif appid:
             item["official"] = f"https://store.steampowered.com/app/{appid}/"
         elif source == "Steam":
             item["official"] = "https://store.steampowered.com/"
+        item["platforms"] = platforms or platform_families(detail) or (["PC"] if appid else [])
+        if priority:
+            item["priority"] = priority
         events.append(item)
 
-    # 1) 주요 게임 DB의 확정 출시일 (미래만)
-    for game in games:
-        if game.get("releaseDate") and game["releaseDate"] >= today.isoformat():
-            add(game["releaseDate"], game["name"], "출시",
-                " · ".join(game.get("platforms") or []) or "스팀 출시 예정", "Steam", game["name"], game.get("headerImage") or "", game.get("steamAppId"))
+    def add_raw(raw: dict):
+        add(raw["date"], raw["title"], raw["type"], raw.get("detail", ""), raw["source"],
+            raw.get("game_name", ""), raw.get("image", ""), raw.get("appid"),
+            raw.get("platforms"), raw.get("official", ""), raw.get("priority", 0))
 
-    # 2) Steam 피처드: 할인 종료 + 출시 예정작
+    # 1) 주요 게임 DB의 확정 출시일 (과거 45일~미래, 월별 화면을 채운다)
+    for game in games:
+        if game.get("steamAppId") and game.get("releaseDate") and floor <= game["releaseDate"] <= horizon \
+                and ((game.get("reviewCount") or 0) >= 1000 or (game.get("ccu") or 0) >= 200):
+            add(game["releaseDate"], game.get("nameKo") or game["name"], "출시",
+                " · ".join(game.get("platforms") or []) or "스팀 출시",
+                "Steam", game["name"], game.get("headerImage") or "",
+                game.get("steamAppId"), ["PC"], priority=55)
+
+    # 2) 멀티플랫폼 주요 출시작 (Wikipedia 색인 + 품질 필터)
+    for raw in wikipedia_releases(games, floor, horizon):
+        add_raw(raw)
+
+    # 3) 예약 가격이 공개된 스팀 주요 출시 예정작
+    for raw in steam_upcoming_priced(floor, horizon):
+        add_raw(raw)
+
+    # 4) 동접 상위 게임의 대형 업데이트·이벤트 (Steam 공식 뉴스)
+    for raw in steam_major_updates(games, floor):
+        add_raw(raw)
+
+    # 5) Steam 피처드 할인: 게임마다 쪼개지 않고 종료일별로 한 건으로 통합한다.
     try:
         featured = get_json("https://store.steampowered.com/api/featuredcategories/?cc=KR&l=koreana")
+        by_end: dict[str, list[dict]] = {}
         seen_discount: set[int] = set()
         for section in ("specials", "top_sellers"):
             for item in (featured.get(section) or {}).get("items", []):
@@ -359,27 +662,17 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
                     continue
                 seen_discount.add(appid)
                 when = datetime.fromtimestamp(expires, tz=KST).date().isoformat()
-                pct = item.get("discount_percent")
-                add(when, f"{item['name']} 할인 종료", "할인",
-                    f"스팀 {pct}% 할인 종료" if pct else "스팀 할인 종료", "Steam", item["name"], item.get("header_image") or "", appid)
-        for item in (featured.get("coming_soon") or {}).get("items", [])[:10]:
-            appid = item.get("id")
-            if not appid:
-                continue
-            try:
-                payload = get_json(
-                    f"https://store.steampowered.com/api/appdetails?appids={appid}&cc=KR&l=koreana", timeout=20)
-                d = payload.get(str(appid), {}).get("data") or {}
-                when = parse_release_date((d.get("release_date") or {}).get("date", ""))
-                if when and when >= today.isoformat():
-                    add(when, item["name"], "출시", "스팀 출시 예정", "Steam", item["name"], d.get("header_image") or item.get("header_image") or "", appid)
-            except Exception as exc:
-                print(f"coming_soon {appid} 건너뜀: {exc}", file=sys.stderr)
-            time.sleep(0.25)
+                by_end.setdefault(when, []).append(item)
+        for when, items in by_end.items():
+            names = ", ".join(item["name"] for item in items[:4])
+            add(when, "스팀 주요 할인 종료", "할인",
+                f"{names} 등 {len(items)}개 게임 할인 종료", "Steam", "",
+                (items[0].get("header_image") or ""), None, ["PC"],
+                "https://store.steampowered.com/specials", priority=40)
     except Exception as exc:
         print(f"Steam 피처드 건너뜀: {exc}", file=sys.stderr)
 
-    # 3) Epic 무료 배포 시작·종료
+    # 6) Epic 무료 배포 시작·종료
     try:
         epic = get_json(
             "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions"
@@ -396,18 +689,28 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
                                   if img.get("type") in ("OfferImageWide", "Thumbnail", "DieselStoreFrontWide")), "")
                     if start:
                         add(start, f"{title} 에픽 무료 배포 시작", "이벤트",
-                            "에픽게임즈 스토어 기간 한정 무료 배포", "Epic Games", title, image or "")
+                            "에픽게임즈 스토어 기간 한정 무료 배포", "Epic Games", title,
+                            image or "", None, ["PC"], priority=50)
                     if end:
                         add(end, f"{title} 에픽 무료 배포 종료", "이벤트",
-                            "에픽게임즈 스토어 무료 배포 마감", "Epic Games", title, image or "")
+                            "에픽게임즈 스토어 무료 배포 마감", "Epic Games", title,
+                            image or "", None, ["PC"], priority=45)
     except Exception as exc:
         print(f"Epic 프로모션 건너뜀: {exc}", file=sys.stderr)
 
-    # 중복 제거: 같은 날짜·제목·유형
+    # 중복 제거: 같은 날짜·게임·유형이면 신호가 강한 쪽(플랫폼 정보 많은 쪽)을 남긴다.
     unique: dict[tuple, dict] = {}
     for event in events:
-        unique.setdefault((event["date"], event["title"], event["type"]), event)
-    return sorted(unique.values(), key=lambda e: (e["date"], e["title"]))
+        # 지역·시간대 차이로 하루 이틀 어긋난 같은 일정은 하나로 합친다.
+        key = (norm_key(event["title"]), event["type"])
+        old = unique.get(key)
+        if old and abs((date.fromisoformat(event["date"]) - date.fromisoformat(old["date"])).days) > 7:
+            key = (key[0], key[1], event["date"])
+            old = unique.get(key)
+        if not old or (event.get("priority", 0), len(event.get("platforms", []))) > \
+                (old.get("priority", 0), len(old.get("platforms", []))):
+            unique[key] = event
+    return sorted(unique.values(), key=lambda e: (e["date"], -e.get("priority", 0), e["title"]))
 
 
 def merge_schedule(crawled: list[dict]) -> list[dict]:
@@ -418,13 +721,13 @@ def merge_schedule(crawled: list[dict]) -> list[dict]:
             existing = json.loads(SCHEDULE.read_text(encoding="utf-8"))
         except Exception:
             existing = []
-    floor = (date.today() - timedelta(days=30)).isoformat()
-    kept = [e for e in existing if str(e.get("link", "")).startswith("/posts/")
+    floor = (datetime.now(KST).date() - timedelta(days=45)).isoformat()
+    kept = [{**e, "platforms": e.get("platforms") or []} for e in existing if str(e.get("link", "")).startswith("/posts/")
             and not e.get("source") and str(e.get("date", "")) >= floor]
     merged: dict[tuple, dict] = {}
     for event in kept + crawled:
         merged.setdefault((event["date"], event["title"], event["type"]), event)
-    return sorted(merged.values(), key=lambda e: (e["date"], e["title"]))
+    return sorted(merged.values(), key=lambda e: (e["date"], -e.get("priority", 0), e["title"]))
 
 
 def sql_escape(value) -> str:
