@@ -19,6 +19,28 @@ assert.ok(!ops.isOfficialSource({ domain: "eurogamer.net", name: "Eurogamer" }),
 assert.equal(ops.desiredCategoryFromHistory([]), "게임 리뷰", "이력이 없으면 리뷰부터");
 assert.equal(ops.desiredCategoryFromHistory(["게임 리뷰", "트렌드", "게임 소식"]), "게임 소식", "목표 비율상 소식 차례");
 assert.equal(ops.classifyCandidateCategory("Example Game review: a verdict"), "게임 리뷰");
+/* 카테고리 오분류 회귀: 요약에 review가 있어도 정책·행사 소식은 리뷰가 아니다. */
+assert.equal(ops.classifyCandidateCategory(
+  "Valve bans developers from holding replacement events for cancelled Steam Next Fest amid AI flood",
+  "Valve says games under review must disclose AI-generated content, and the review process will check event pages.",
+), "게임 소식", "Valve 행사 금지 정책은 게임 소식");
+assert.equal(ops.classifyCandidateCategory(
+  "Valve, AI 홍수 속에 취소된 Steam Next Fest의 대체 행사 개최를 개발자들에게 금지하다",
+  "심사 중인 게임의 리뷰 절차와 행사 가이드라인을 다룬다.",
+), "게임 소식", "한국어 제목도 행사 금지 정책은 게임 소식");
+assert.equal(ops.resolveCandidateCategory({
+  title: "Valve, AI 홍수 속에 취소된 Steam Next Fest의 대체 행사 개최를 개발자들에게 금지하다",
+  summary: "리뷰 절차 언급", category: "게임 리뷰",
+}), "게임 소식", "저장된 리뷰 오분류 교정");
+assert.equal(ops.classifyCandidateCategory("Valve updates Steam review policy for developers"), "게임 소식", "리뷰 정책은 소식");
+assert.equal(ops.classifyCandidateCategory("Example Game hands-on impressions"), "게임 리뷰", "명시적 체험기는 리뷰");
+assert.equal(ops.classifyCandidateCategory("Example Game sells 2 million copies in first week"), "트렌드", "판매 수치는 트렌드");
+assert.equal(ops.classifyCandidateCategory("Example Game review scores roundup"), "트렌드", "리뷰 점수 집계는 리뷰 형식이 아님");
+assert.equal(ops.resolveCandidateCategory({
+  title: "ELDEN RING 스팀 실측 리뷰, 긍정률 92%와 한국 가격으로 본 구매 판단",
+  summary: "메타스펙이 스팀 한국 스토어와 유저 평가를 직접 집계한 리뷰 후보다.",
+  category: "게임 리뷰",
+}), "게임 리뷰", "자체 실측 리뷰는 유지");
 assert.ok(ops.isFollowAlongListicle("The best Steam deals to grab right now"), "목록형 후행 기사 감점 대상");
 
 const base = { reliability: 0.85, dataAngle: 1, summaryScore: 0.5, recency: 1, category: "게임 소식", desiredCategory: "게임 소식", followAlong: false };

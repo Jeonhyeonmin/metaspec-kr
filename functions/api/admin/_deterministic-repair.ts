@@ -7,6 +7,7 @@
 import { normalizeSourceUrl, repairDraftBasics } from "./_draft-repair.js";
 import { storedCrossSources } from "./_candidate-i18n";
 import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
+import { resolveCandidateCategory } from "./_category-classifier.js";
 
 export const REPAIRABLE_STATUSES = ["draft", "in_review", "rejected", "approved"];
 
@@ -50,6 +51,11 @@ export async function deterministicRepair(db: any, articleId: number) {
   if (article.candidate_id) {
     const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(article.candidate_id).first().catch(() => null);
     if (candidate) {
+      const resolvedCandidateCategory = resolveCandidateCategory(candidate);
+      if (resolvedCandidateCategory !== candidate.category) {
+        await db.prepare("UPDATE article_candidates SET category = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+          .bind(resolvedCandidateCategory, candidate.id).run().catch(() => null);
+      }
       const known = new Set(inputs.sources.map((x: any) => normalizeSourceUrl(x.source_url || x.canonical_url || "")));
       const wanted = [
         ...(candidate.url ? [{ url: candidate.url, title: candidate.title, source_name: null }] : []),
@@ -88,11 +94,16 @@ export async function deterministicRepair(db: any, articleId: number) {
     }
   }
   const beforeMeta = parseArticleMetadata(article);
+  /* 소식·트렌드 주제가 리뷰로 저장된 초안은 게이트 수리에서
+     카테고리부터 바로잡는다. 리뷰 분량·이미지 기준을 억지로
+     맞추는 방향으로 본문을 부풀리면 안 된다. */
+  const resolvedCategory = resolveCandidateCategory(article);
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
-    body_markdown: article.body_markdown, category: article.category, tags: ctx.tags,
-  }, { title: article.title, summary: article.summary || "", category: article.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
-  const changed = repaired.title !== article.title || repaired.summary !== article.summary
+    body_markdown: article.body_markdown, category: resolvedCategory, tags: ctx.tags,
+  }, { title: article.title, summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
+  repaired.category = resolvedCategory;
+  const changed = repaired.category !== article.category || repaired.title !== article.title || repaired.summary !== article.summary
     || repaired.body_markdown !== String(article.body_markdown || "").trimEnd() + "\n"
     || JSON.stringify(repaired.tags) !== JSON.stringify(ctx.tags);
   if (changed) {

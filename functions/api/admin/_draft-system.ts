@@ -15,6 +15,7 @@ import { editorialDecision } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
 import { deterministicRepair } from "./_deterministic-repair";
+import { resolveCandidateCategory } from "./_category-classifier.js";
 
 async function fetchPage(url: string) {
   try {
@@ -80,6 +81,10 @@ async function steamLookup(title: string) {
   return results.find((r) => r.data) || results.find((r) => r.images.length) || { images: [], data: null };
 }
 
+async function steamImages(title: string) {
+  return (await steamLookup(title)).images;
+}
+
 export async function gatherMaterial(db: any, candidate: any) {
   await ensureCandidateColumns(db);
   const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
@@ -97,18 +102,30 @@ export async function gatherMaterial(db: any, candidate: any) {
     if (!page) continue;
     const host = (() => { try { return new URL(url).host; } catch { return url; } })();
     materials.push({ url, host, excerpt: page.text.slice(0, 3500) });
-    images.push(...extractImages(page.html, url, host, `${candidate.title || ""} ${candidate.topic || ""}`));
+    images.push(...extractImages(page.html, url, host));
   }
-  /* 이미지 장수·출처 다양성을 채우려고 스팀 이미지를 섞지 않는다.
-     그 보강이 무관한 게임 사진을 후보에 넣었다. 출처 페이지에서
-     주제와 맞는 이미지가 하나도 없을 때만 제목으로 찾은 스팀
-     대표 이미지를 쓴다. */
-  if (!images.length) images.push(...steam.images.slice(0, 1));
+  /* 이미지 장수만이 아니라 출처 다양성도 본다. 한 출처가 75%를
+     넘으면 게이트에서 막히므로 스팀 공식 이미지를 추가로 섞는다. */
+  const picked4 = selectImages(images, 4);
+  const hostCounts: Record<string, number> = {};
+  for (const img of picked4) { try { const h = new URL(img.url).host; hostCounts[h] = (hostCounts[h] || 0) + 1; } catch {} }
+  const topShare = picked4.length ? Math.max(...Object.values(hostCounts)) / picked4.length : 1;
+  if (picked4.length < 4 || topShare > 0.75) {
+    images.push(...steam.images);
+    /* 쇼케이스처럼 제목으로 스팀 검색이 안 되는 후보는 본문에
+       인용된 게임명을 검색어로 쓴다. */
+    if (selectImages(images, 4).length < 4 || new Set(selectImages(images, 4).map((i: any) => { try { return new URL(i.url).host; } catch { return ""; } })).size < 2) {
+      const quoted = [...materials.map((m: any) => m.excerpt).join(" ").matchAll(/["“]([A-Z][A-Za-z0-9:' -]{3,40})["”]/g)].map((m: any) => m[1].trim());
+      const foundSets = await Promise.all([...new Set(quoted)].slice(0, 3).map((q) => steamImages(q)));
+      const found = foundSets.find((set) => set.length);
+      if (found) images.push(...found.slice(0, 3));
+    }
+  }
   /* 재료 지표도 연도·기간 나열이 아니라 판매량·이용자·가격처럼
      판단에 쓰는 수치만 문맥 라벨과 함께 뽑는다. */
   const summaryText = `${candidate.summary_ko || ""} ${candidate.summary || ""} ${candidate.analysis_angle || ""} ${materials.map((m: any) => m.excerpt).join(" ")}`;
   const metrics: any[] = extractContextMetrics(summaryText, 6).map((m: any) => ({ ...m, note: "후보 원문 기준" }));
-  return { cross, sourceUrls: [...new Set(sourceUrls)], materials, imageCandidates: selectImages(images, 6), metrics, steamData: steam.data };
+  return { cross, sourceUrls: [...new Set(sourceUrls)], materials, imageCandidates: selectImages(images, 8), metrics, steamData: steam.data };
 }
 
 
@@ -153,7 +170,7 @@ function draftInput(candidate: any, state: any, stage = "research") {
     ...(["writing", "editing", "expand"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
     source_urls: material.sourceUrls,
     ...(material.steamData ? { steam_data: material.steamData } : {}),
-    _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량(게임 소식 산문 1,950~2,300자, 트렌드 2,000~3,000자, 게임 리뷰 3,000자 이상, 섹션마다 산문 필수, 표만 있는 섹션 금지)·소제목·수치 표는 비교할 수치가 있을 때만(없으면 산문 분석만)·이미지는 장수가 아니라 관련성으로 고른다(대표 1장 필수, 주제와 맞는 것만, 없으면 적게)·캡션은 실제 장면만 쓰고 채우기 문구 금지·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다. 데이터 기능(data_features)도 문맥에 맞게 골고루 채운다: metrics는 판단에 쓰는 수치가 있을 때만 최대 4개, poll 또는 reactions는 모든 글, 패치 글이면 patchHistory/patchDelta, 가격·할인이면 priceHistory/subscriptionInfo, 사양·성능이면 pcPortScorecard/fpsCheatSheet, 리뷰면 sentimentSplit/completionFunnel, 발표 검증이면 claimAudits. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
+    _basics_checklist: "제목 35~48자(개발사+게임명+핵심 발표+수치/인용구 훅)·description 110~130자 완결 문장·분류·태그 3~6개·카테고리 분량(게임 소식 산문 1,950~2,300자, 트렌드 2,000~3,000자, 게임 리뷰 3,000자 이상과 이미지 7장 이상, 섹션마다 산문 필수, 표만 있는 섹션 금지)·소제목·수치 표는 비교할 수치가 있을 때만(없으면 산문 분석만)·이미지 4장 이상(리뷰 7장)·캡션 출처·원본 출처 링크·독자 판단 마지막 줄 1줄 질문을 반드시 갖춘다. 데이터 기능(data_features)도 문맥에 맞게 골고루 채운다: metrics는 판단에 쓰는 수치가 있을 때만 최대 4개, poll 또는 reactions는 모든 글, 패치 글이면 patchHistory/patchDelta, 가격·할인이면 priceHistory/subscriptionInfo, 사양·성능이면 pcPortScorecard/fpsCheatSheet, 리뷰면 sentimentSplit/completionFunnel, 발표 검증이면 claimAudits. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
     _category_instruction: candidate?.category
       ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 기획·작성·편집 어느 단계에서도 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "다른 웹진이 이미 낸 주제를 번역해 따라 내지 말고, 공식 발표와 수치 검증으로 독립 분석한다.")
       : undefined,
@@ -164,6 +181,13 @@ function draftInput(candidate: any, state: any, stage = "research") {
 /* 한 단계만 실행하고 다음 상태(state)를 돌려준다. 던지면 호출자가
    draft_status를 failed로 되돌리고 state는 보존해 재시도 시 재개한다. */
 export async function advanceDraftStage(env: any, db: any, candidate: any, actor: string, state: any) {
+  /* 카테고리는 로테이션 목표가 아니라 주제 형식으로 정한다. 소식·
+     트렌드 주제가 리뷰로 저장돼 있으면 초안 단계에서 바로잡고,
+     저장된 상태의 기획·초안 카테고리도 같은 값으로 맞춘다. */
+  candidate.category = resolveCandidateCategory(candidate);
+  if (state.planning) state.planning.category = candidate.category;
+  if (state.draft) state.draft.category = candidate.category;
+  if (state.draftContext) state.draftContext.category = candidate.category;
   const stage = state.stage || "material";
   if (stage === "material") {
     const material = await gatherMaterial(db, candidate);
@@ -189,7 +213,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if ((stage === "fact_check" || stage === "editing" || stage === "expand") && !state.draft) {
     const existing = state.articleId ? await db.prepare("SELECT * FROM articles WHERE id = ?").bind(state.articleId).first().catch(() => null) : null;
     if (existing?.body_markdown) {
-      state.draft = { title: existing.title, subtitle: existing.subtitle, summary: existing.summary, body_markdown: existing.body_markdown, category: existing.category || candidate.category || "게임 소식", tags: (() => { try { return JSON.parse(existing.tags_json || "[]"); } catch { return []; } })() };
+      state.draft = { title: existing.title, subtitle: existing.subtitle, summary: existing.summary, body_markdown: existing.body_markdown, category: candidate.category, tags: (() => { try { return JSON.parse(existing.tags_json || "[]"); } catch { return []; } })() };
     } else { state.stage = "writing"; return state; }
   }
   const input = draftInput(candidate, state, stage);
@@ -202,9 +226,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (stage === "planning") {
     const planning = await runAgent(env, "planning", { candidateId: candidate.id, input: { ...input, research: state.research }, actor });
     state.planning = planning.output;
-    /* 수집 단계에서 로테이션으로 정한 카테고리는 기획 AI가 바꾸지
-       못한다. 예전에는 후보에 카테고리가 없어 전부 게임 소식으로
-       기울었고 리뷰 후보가 흐름에 올라오지 못했다. */
+    /* 주제 형식으로 확정한 카테고리는 기획 AI가 바꾸지 못한다.
+       로테이션은 맞는 형식의 후보를 고르는 가산점일 뿐, 소식
+       주제를 리뷰로 바꾸는 근거가 아니다. */
     if (["게임 소식", "게임 리뷰", "트렌드", "유출 검증"].includes(candidate.category)) {
       state.planning.category = candidate.category;
       state.planning.article_type = candidate.category === "게임 리뷰" ? "review_buying_guide"
@@ -237,7 +261,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
         state.articleId = existing.id;
         state.draft = repairDraftBasics({
           title: existing.title, subtitle: existing.subtitle, summary: existing.summary,
-          body_markdown: existing.body_markdown, category: existing.category,
+          body_markdown: existing.body_markdown, category: candidate.category,
           tags: (() => { try { return JSON.parse(existing.tags_json || "[]"); } catch { return []; } })(),
         }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
         await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls);

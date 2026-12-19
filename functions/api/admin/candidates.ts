@@ -4,6 +4,7 @@ import { advanceDraftStage, initialDraftState } from "./_draft-system";
 import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, isRetryableDraftError, isStaleDraft } from "./_draft-state.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { MIN_FACT_CHECK_CLAIMS } from "./_fact-check-repair.js";
+import { resolveCandidateCategory } from "./_category-classifier.js";
 
 const STATUSES = ["discovered", "reviewing", "approved", "rejected", "drafted", "published", "archived"];
 
@@ -91,6 +92,20 @@ async function reconcileCompletedDraft(db: any, candidate: any, existing: any) {
   return existing.id;
 }
 
+/* 이미 잘못 저장된 후보 카테고리도 목록·초안 진입 시 바로잡는다.
+   로테이션 목표를 맞추려고 소식 주제가 리뷰로 등록된 후보가
+   화면과 초안에 그대로 남으면 안 된다. */
+async function normalizeCandidateCategory(db: any, candidate: any) {
+  if (!candidate) return candidate;
+  const resolved = resolveCandidateCategory(candidate);
+  if (resolved !== candidate.category) {
+    candidate.category = resolved;
+    await db.prepare("UPDATE article_candidates SET category = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+      .bind(resolved, candidate.id).run().catch(() => null);
+  }
+  return candidate;
+}
+
 export async function onRequestGet(context: any) {
   try {
     const session = await authorize(context);
@@ -116,6 +131,7 @@ export async function onRequestGet(context: any) {
     const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
     const pool = poolRows.results || [];
     for (const c of candidates) {
+      await normalizeCandidateCategory(db, c);
       delete c.draft_state_json;
       c.cross_sources = mergedCrossSources(c, pool);
       c.cross_source_count = 1 + c.cross_sources.length;
@@ -201,6 +217,7 @@ export async function onRequestPost(context: any) {
       await reapStaleDrafts(db, candidateId);
       const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(candidateId).first();
       if (!candidate) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
+      await normalizeCandidateCategory(db, candidate);
       const existing = await db.prepare("SELECT id, body_markdown, category, tags_json, status FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(candidateId).first();
       const broken = existing && (!existing.category || String(existing.body_markdown || "").includes("편집 브리프") || String(existing.body_markdown || "").length < 500);
       let state = parseDraftState(candidate);
@@ -299,7 +316,7 @@ export async function onRequestPost(context: any) {
     const title = cleanString(body?.title, 300);
     const url = cleanString(body?.url, 2000);
     if (!title || !/^https?:\/\//.test(url)) return fail(400, "invalid_candidate", "제목과 http(s) URL이 필요합니다.");
-    const inserted = await db.prepare("INSERT INTO article_candidates (title, url, canonical_url, summary, topic, category, status, priority) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(title, url, url, cleanString(body?.summary, 2000) || null, cleanString(body?.topic, 200) || null, cleanString(body?.category, 100) || null, "discovered", 35).run();
+    const inserted = await db.prepare("INSERT INTO article_candidates (title, url, canonical_url, summary, topic, category, status, priority) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(title, url, url, cleanString(body?.summary, 2000) || null, cleanString(body?.topic, 200) || null, resolveCandidateCategory({ title, summary: body?.summary, category: cleanString(body?.category, 100) }), "discovered", 35).run();
     return json({ ok: true, id: inserted.meta?.last_row_id }, 201);
   } catch (error) { return serverError(error); }
 }

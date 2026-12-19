@@ -1,4 +1,6 @@
 /* Automation Operations (stage 7): collection, dedupe, retry, cost, metrics. Publishing stays operator-only. */
+import { classifyCandidateCategory, resolveCandidateCategory } from "../_category-classifier.js";
+export { classifyCandidateCategory, resolveCandidateCategory };
 export function canonicalizeUrl(raw: string): string {
   try {
     const url = new URL(raw);
@@ -220,14 +222,6 @@ export function crossSaturationScore(cross: number): number {
 
 export const CANDIDATE_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"] as const;
 
-export function classifyCandidateCategory(title: string, summary = ""): string {
-  const text = (title + " " + summary).toLowerCase();
-  if (/루머|유출|rumor|leak/.test(text)) return "유출 검증";
-  if (/리뷰|review|hands-on|played|impressions|verdict|score/.test(text) && !/review score|metacritic/.test(text)) return "게임 리뷰";
-  if (/sales|sold|concurrent|players|revenue|chart|discount|price|동접|매출|판매|할인|긍정률|트렌드|시장|점유율/.test(text)) return "트렌드";
-  return "게임 소식";
-}
-
 /* 카테고리 로테이션. 최근 후보·기사 카테고리 이력에서 목표 비율
    (소식 40·리뷰 30·트렌드 30) 대비 가장 밀린 카테고리를 다음
    수집의 목표로 정한다. 이력이 비어 있으면 리뷰부터 돈다.
@@ -409,11 +403,11 @@ export async function collectCandidates(db: any, actor: string, force = false, o
        가장 밀린 카테고리를 이번 수집 목표로 정한다. */
     let articleCategories: string[] = [];
     try {
-      const articleRows = await db.prepare("SELECT category FROM articles WHERE category IS NOT NULL ORDER BY id DESC LIMIT 12").all();
-      articleCategories = (articleRows.results || []).map((r: any) => r.category);
+      const articleRows = await db.prepare("SELECT title, summary, category FROM articles WHERE category IS NOT NULL ORDER BY id DESC LIMIT 12").all();
+      articleCategories = (articleRows.results || []).map((r: any) => resolveCandidateCategory(r));
     } catch { /* 기사 테이블이 없어도 후보 이력만으로 돈다 */ }
     const desiredCategory = desiredCategoryFromHistory([
-      ...existing.slice(0, 12).map((r: any) => r.category).filter(Boolean),
+      ...existing.slice(0, 12).map((r: any) => resolveCandidateCategory(r)).filter(Boolean),
       ...articleCategories,
     ]);
     /* 최근 후보 30건과 같은 주제는 제목 표현이 달라도 중복으로 막는다.
@@ -503,7 +497,7 @@ export async function collectCandidates(db: any, actor: string, force = false, o
       const published = entry.item.publishedAt ? Date.parse(entry.item.publishedAt) : NaN;
       const ageHours = Number.isFinite(published) ? Math.max(0, (Date.now() - published) / 3600000) : 72;
       const recency = Math.max(0, 1 - ageHours / 96);
-      const category = entry.category || classifyCandidateCategory(entry.item.title, entry.item.summary || "");
+      const category = resolveCandidateCategory({ title: entry.item.title, summary: entry.item.summary || "", category: entry.category });
       const score = scoreCandidate({
         cross, reliability, dataAngle, summaryScore, recency,
         official: Boolean(entry.official) || isOfficialSource(entry.source),
