@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
-import MyRigWidget from '../components/MyRigWidget.astro';
 import DiscordSubscribeModal from '../components/DiscordSubscribeModal.astro';
 import { categoryHref as seoCategoryHref } from '../utils/categories';
 
@@ -19,6 +18,7 @@ interface Props {
  articleSection?: string;
  articleTags?: string[];
  preloadImage?: string;
+ activeCategory?: string;
 }
 
 const {
@@ -35,6 +35,7 @@ const {
  articleSection,
  articleTags = [],
  preloadImage,
+ activeCategory,
 } = Astro.props;
 const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily.com');
 canonicalUrl.search = ''; canonicalUrl.hash = '';
@@ -43,6 +44,7 @@ const canonical = canonicalUrl;
 const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 검증'];
 const categoryHref = (c: string) => c === '전체' ? '/' : seoCategoryHref(c);
 const pathname = Astro.url.pathname;
+const isActive = (c: string) => activeCategory ? c === activeCategory : (c === '전체' ? pathname === '/' : pathname === categoryHref(c) || (c === '유출 검증' && pathname.startsWith('/rumors')));
 ---
 
 <!doctype html>
@@ -114,6 +116,7 @@ const pathname = Astro.url.pathname;
  <meta property="og:url" content={canonical} />
  <meta property="og:image" content={new URL(ogImage, canonical).href} />
  <meta property="og:image:alt" content={title} />
+ {ogImage.startsWith('/og/') && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:type" content="image/png" /></>}
  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
  {articleSection && <meta property="article:section" content={articleSection} />}
  {articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
@@ -123,8 +126,9 @@ const pathname = Astro.url.pathname;
  <meta name="twitter:card" content="summary_large_image" />
  <meta name="twitter:site" content="@metaspecdaily" />
  <meta name="twitter:image" content={new URL(ogImage, canonical).href} />
+ <meta name="twitter:image:alt" content={title} />
  {jsonLd.map((data) => (
- <script type="application/ld+json" set:html={JSON.stringify(data)} />
+ <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
  ))}
  <meta name="twitter:title" content={title} />
  <meta name="twitter:description" content={description} />
@@ -134,14 +138,8 @@ const pathname = Astro.url.pathname;
  <link rel="dns-prefetch" href="https://shared.fastly.steamstatic.com" />
  <link rel="dns-prefetch" href="https://assetsio.gnwcdn.com" />
  <link rel="dns-prefetch" href="https://images.weserv.nl" />
- <link rel="preconnect" href="https://fonts.googleapis.com" />
- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" /></noscript>
- <link
- rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'"
- href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
- />
  </head>
 <body>
  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:bg-[#111827] focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-white">본문으로 건너뛰기</a>
@@ -155,15 +153,15 @@ const pathname = Astro.url.pathname;
    </div>
    <nav class="hidden items-center gap-3 md:flex lg:gap-5 xl:gap-6" aria-label="카테고리">
     {categories.map((category) => (
-     <a href={categoryHref(category)} class:list={['flex h-10 items-center whitespace-nowrap px-0.5 text-sm font-bold leading-none lg:text-[15px] tracking-[-0.01em] transition-colors hover:text-[#FF5500]', ((category === '전체' ? pathname === '/' : pathname === categoryHref(category)) || (category === '유출 검증' && pathname.startsWith('/rumors'))) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
+     <a href={categoryHref(category)} aria-current={isActive(category) ? 'page' : undefined} class:list={['flex h-10 items-center whitespace-nowrap px-0.5 text-sm font-bold leading-none lg:text-[15px] tracking-[-0.01em] transition-colors hover:text-[#FF5500]', isActive(category) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
     ))}
    </nav>
    <div class="flex shrink-0 items-center gap-2">
     <form action="/" method="get" class="relative hidden md:block" role="search">
      <label class="sr-only" for="site-search">기사 검색</label>
      <span aria-hidden="true" class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#6B7280]"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-     <input id="site-search" name="q" type="search" placeholder="검색" autocomplete="off" class="h-9 w-40 rounded-[4px] lg:w-64 border border-[#E2E5EA] bg-white pl-7 pr-2 text-sm text-[#111827] outline-none placeholder:text-[#6B7280] focus:border-[#111827]" />
-     <div id="search-results" class="absolute right-0 top-full z-40 hidden w-80 border border-[#E2E5EA] bg-white"></div>
+     <input id="site-search" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" placeholder="검색" autocomplete="off" class="h-9 w-40 rounded-[4px] lg:w-64 border border-[#E2E5EA] bg-white pl-7 pr-2 text-sm text-[#111827] outline-none placeholder:text-[#6B7280] focus:border-[#111827]" />
+     <div id="search-results" role="listbox" aria-label="검색 제안" class="absolute right-0 top-full z-40 hidden w-80 border border-[#E2E5EA] bg-white"></div>
     </form>
     <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="p-2 text-[#111827] md:hidden"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
    </div>
@@ -173,7 +171,7 @@ const pathname = Astro.url.pathname;
   </div>
   <nav class="grid h-11 grid-cols-5 border-t border-[#F0F2F5] md:hidden" aria-label="카테고리">
    {categories.map((category) => (
-    <a href={categoryHref(category)} class:list={['flex min-w-0 items-center justify-center whitespace-nowrap px-0.5 text-center text-[13px] font-bold leading-none tracking-[-0.02em] sm:text-sm', ((category === '전체' ? pathname === '/' : pathname === categoryHref(category)) || (category === '유출 검증' && pathname.startsWith('/rumors'))) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
+    <a href={categoryHref(category)} aria-current={isActive(category) ? 'page' : undefined} class:list={['flex min-w-0 items-center justify-center whitespace-nowrap px-0.5 text-center text-[13px] font-bold leading-none tracking-[-0.02em] sm:text-sm', isActive(category) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
    ))}
   </nav>
  </div>
@@ -199,7 +197,6 @@ const pathname = Astro.url.pathname;
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/tools/compare/">게임 비교</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/weekly/">주간 요약</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/research/">연구 데이터</a></li>
-    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/claims/">공식 발표 검증</a></li>
    </ul>
    <h2 class="mt-6 text-[11px] font-semibold tracking-wide text-[#6B7280]">테마 모음</h2>
    <ul class="mt-1 divide-y divide-[#E2E5EA]">
@@ -215,7 +212,6 @@ const pathname = Astro.url.pathname;
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/contact/">문의하기</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/privacy/">개인정보처리방침</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/terms/">이용약관</a></li>
-    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/admin/">관리자</a></li>
    </ul>
    <button type="button" data-discord-open class="mt-6 w-full border-t border-[#E2E5EA] px-0 py-3 text-left text-[15px] font-bold text-[#111827] hover:text-[#C2410C]">RSS 및 디스코드 알림</button>
   </nav>
@@ -290,18 +286,19 @@ addEventListener('scroll', () => {
   const searchInput = document.querySelector('#site-search');
   const searchBox = document.querySelector('#search-results');
   let searchIndex = null;
+  const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   searchInput?.addEventListener('input', async () => {
     const q = searchInput.value.trim().toLowerCase();
-    if (!q) { searchBox?.classList.add('hidden'); return; }
+    if (!q) { searchBox?.classList.add('hidden'); searchInput.setAttribute('aria-expanded','false'); return; }
     searchIndex ??= await fetch('/search-index.json').then(r => r.json()).catch(() => ({ games: [], posts: [] }));
     const games = searchIndex.games.filter(g => g.name.toLowerCase().includes(q)).slice(0, 3);
     const posts = searchIndex.posts.filter(p => `${p.title} ${p.game} ${p.tags.join(' ')}`.toLowerCase().includes(q)).slice(0, 6);
     if (!searchBox) return;
     searchBox.innerHTML =
-      (games.length ? `<p class="border-b border-[#E2E5EA] px-3 py-2 text-xs font-bold text-[#6B7280]">관련 게임</p>` + games.map(g => `<a class="block px-3 py-2 text-sm font-bold text-[#111827] hover:bg-[#F2F4F7]" href="/?q=${encodeURIComponent(g.name)}">${g.name} <span class="tabular-nums text-[#6B7280]">기사 ${g.count}건</span></a>`).join('') : '') +
-      (posts.length ? `<p class="border-b border-t border-[#E2E5EA] px-3 py-2 text-xs font-bold text-[#6B7280]">기사</p>` + posts.map(p => `<a class="block px-3 py-2 text-sm text-[#111827] hover:bg-[#F2F4F7]" href="/posts/${p.id}/"><span class="font-bold text-[#6B7280]">${p.category}</span> ${p.title}</a>`).join('') : '') ||
+      (games.length ? `<p class="border-b border-[#E2E5EA] px-3 py-2 text-xs font-bold text-[#6B7280]">관련 게임</p>` + games.map(g => `<a class="block px-3 py-2 text-sm font-bold text-[#111827] hover:bg-[#F2F4F7]" href="/?q=${encodeURIComponent(g.name)}">${escHtml(g.name)} <span class="tabular-nums text-[#6B7280]">기사 ${g.count}건</span></a>`).join('') : '') +
+      (posts.length ? `<p class="border-b border-t border-[#E2E5EA] px-3 py-2 text-xs font-bold text-[#6B7280]">기사</p>` + posts.map(p => `<a class="block px-3 py-2 text-sm text-[#111827] hover:bg-[#F2F4F7]" href="/posts/${p.id}/"><span class="font-bold text-[#6B7280]">${escHtml(p.category)}</span> ${escHtml(p.title)}</a>`).join('') : '') ||
       '<p class="px-3 py-3 text-sm text-[#6B7280]">검색 결과가 없습니다.</p>';
-    searchBox.classList.remove('hidden');
+    searchBox.classList.remove('hidden'); searchInput.setAttribute('aria-expanded','true');
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('form[role="search"]')) searchBox?.classList.add('hidden'); });
 </script>

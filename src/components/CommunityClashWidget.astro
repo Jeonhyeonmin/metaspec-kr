@@ -44,7 +44,7 @@ import clashArchive from '../data/clash-archive.json';
     const key = `ms-clash-${id}`;
     let mine = localStorage.getItem(key);
     if (mine !== 'A' && mine !== 'B') mine = null;
-    let counts = { A: mine === 'A' ? 1 : 0, B: mine === 'B' ? 1 : 0 };
+    let counts = null; // 서버 집계 전에는 내 표만으로 100%를 만들지 않는다
     const renderComments = (best) => {
       if (!best) return;
       let any = false;
@@ -56,6 +56,7 @@ import clashArchive from '../data/clash-archive.json';
       if (any) root.querySelector('[data-clash-comments]')?.classList.remove('hidden');
     };
     const render = () => {
+      if (!counts) { root.querySelector('[data-clash-total]').textContent = '집계를 불러오는 중입니다.'; return; }
       const total = counts.A + counts.B;
       const pctA = total ? Math.round((counts.A / total) * 100) : 0;
       const pctB = total ? 100 - pctA : 0;
@@ -84,7 +85,7 @@ import clashArchive from '../data/clash-archive.json';
       counts = { ...e.detail.counts }; mine = e.detail.mine; render();
     });
     render();
-    fetch(`/api/clash?id=${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then(applyServer).catch(() => { render(); });
+    fetch(`/api/clash?id=${encodeURIComponent(id)}`).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.counts) applyServer(d); else root.querySelector('[data-clash-total]').textContent = '집계를 불러오지 못했습니다.'; }).catch(() => { root.querySelector('[data-clash-total]').textContent = '집계를 불러오지 못했습니다.'; });
     root.querySelectorAll('[data-clash-side]').forEach((btn) => btn.addEventListener('click', async () => {
       const side = btn.dataset.clashSide;
       if (mine === side) return;

@@ -16,11 +16,11 @@ export async function GET({ props }: any) {
     {
       type: 'div',
       props: {
-        style: { width: '1200px', height: '630px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', backgroundColor: '#141413', color: '#FFFFFF', padding: '64px', fontFamily: 'Pretendard' },
+        style: { width: '1200px', height: '630px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', backgroundColor: '#16191E', color: '#FFFFFF', padding: '64px', fontFamily: 'Pretendard' },
         children: [
           { type: 'div', props: { style: { fontSize: '28px', letterSpacing: '2px' }, children: `METASPEC DAILY · ${post.data.category}` } },
           { type: 'div', props: { style: { fontSize: '56px', lineHeight: 1.25 }, children: post.data.title } },
-          { type: 'div', props: { style: { fontSize: '28px', color: '#373735' }, children: post.data.specMetrics?.approvalRate ?? post.data.description } },
+          { type: 'div', props: { style: { fontSize: '28px', color: '#A1A1AA' }, children: post.data.specMetrics?.approvalRate ?? post.data.description } },
         ],
       },
     } as any,

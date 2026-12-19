@@ -36,8 +36,8 @@ const mmdd = (iso: string) => iso.slice(5, 10).replace('-', '.');
       document.querySelectorAll<HTMLElement>('.countdown-widget').forEach((root) => {
         const events = JSON.parse(root.dataset.events ?? '[]');
         const now = Date.now();
-        const next = events.find((e: any) => new Date(e.at).getTime() > now) ?? events[events.length - 1];
-        if (!next) return;
+        const next = events.find((e: any) => new Date(e.at).getTime() > now);
+        if (!next) { root.style.display = 'none'; return; }
         root.querySelector('[data-cd-name]')!.textContent = next.name;
         (root.querySelector('[data-cd-link]') as HTMLAnchorElement).href = next.link;
         root.querySelector('[data-cd-desc]')!.textContent = next.desc;

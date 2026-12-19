@@ -11,7 +11,7 @@ const rows = [
   { label: '평론가 점수', av: fmt(a.criticScore, '점'), bv: fmt(b.criticScore, '점'), win: win(a.criticScore, b.criticScore) },
   { label: '평균 플레이타임', av: fmt(a.avgPlaytimeHours, '시간'), bv: fmt(b.avgPlaytimeHours, '시간'), win: win(a.avgPlaytimeHours, b.avgPlaytimeHours) },
   { label: '시간당 플레이 비용', av: fmt(a.costPerHour, '원/시간'), bv: fmt(b.costPerHour, '원/시간'), win: win(a.costPerHour, b.costPerHour, true) },
-  { label: '권장 사양 등급', av: `${tier(a.recScore)} (${a.recScore}점)`, bv: `${tier(b.recScore)} (${b.recScore}점)`, win: win(a.recScore, b.recScore, true) },
+  { label: '권장 사양 등급', av: a.recScore == null ? null : `${tier(a.recScore)} (${a.recScore}점)`, bv: b.recScore == null ? null : `${tier(b.recScore)} (${b.recScore}점)`, win: win(a.recScore, b.recScore, true) },
 ];
 const visibleRows = rows.filter((r) => r.av != null || r.bv != null);
 ---

@@ -1,6 +1,5 @@
 ---
 import type { GameProfile } from '../utils/gameCatalog';
-import MetricComparisonStrip from './MetricComparisonStrip.astro';
 interface Props { a: GameProfile; b: GameProfile }
 const { a, b } = Astro.props;
 const aiLabel = (v: string | null) => v === 'none' ? 'AI 미사용' : v === 'partial' ? '부분 AI 활용' : v === 'heavy' ? 'AI 생성물 다수 사용' : null;
@@ -12,7 +11,7 @@ const rows: Row[] = ([
   { label: '평론가 점수', av: a.criticScore == null ? null : `${a.criticScore}점${a.gap == null ? '' : ` (평가 차이 ${a.gap > 0 ? '+' : ''}${a.gap}%p)`}`, bv: b.criticScore == null ? null : `${b.criticScore}점${b.gap == null ? '' : ` (평가 차이 ${b.gap > 0 ? '+' : ''}${b.gap}%p)`}`, win: better(a.criticScore, b.criticScore) },
   { label: '평균 플레이타임', av: num(a.avgPlaytimeHours, '시간'), bv: num(b.avgPlaytimeHours, '시간'), win: better(a.avgPlaytimeHours, b.avgPlaytimeHours) },
   { label: '시간당 플레이 비용', av: num(a.costPerHour, '원'), bv: num(b.costPerHour, '원'), win: better(a.costPerHour, b.costPerHour, true) },
-  { label: 'PC 권장 사양', av: `${a.recScore}점, VRAM ${a.vram}GB`, bv: `${b.recScore}점, VRAM ${b.vram}GB`, win: better(a.recScore, b.recScore, true) },
+  { label: 'PC 권장 사양', av: a.recScore == null ? null : `${a.recScore}점, VRAM ${a.vram}GB`, bv: b.recScore == null ? null : `${b.recScore}점, VRAM ${b.vram}GB`, win: better(a.recScore, b.recScore, true) },
   { label: '한국어 지원', av: a.koreanSupport, bv: b.koreanSupport, win: null },
   { label: '스팀덱 호환', av: a.steamDeck, bv: b.steamDeck, win: null },
   { label: 'AI 활용 여부', av: aiLabel(a.aiDisclosure), bv: aiLabel(b.aiDisclosure), win: a.aiDisclosure === 'none' && b.aiDisclosure !== 'none' ? 'a' : b.aiDisclosure === 'none' && a.aiDisclosure !== 'none' ? 'b' : null },
@@ -33,4 +32,3 @@ const rows: Row[] = ([
     </div>
   ))}
 </section>
-<MetricComparisonStrip a={a} b={b} />

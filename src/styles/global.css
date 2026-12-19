@@ -135,3 +135,11 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
   descent-override: 24%;
   line-gap-override: 0%;
 }
+
+.hover\:text-\[\#FF5500\]:hover { color: #C2410C; }
+.bg-\[\#16191E\] .hover\:text-\[\#FF5500\]:hover,
+.bg-\[\#1F232B\] .hover\:text-\[\#FF5500\]:hover { color: #FF5500; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

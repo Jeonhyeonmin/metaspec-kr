@@ -37,12 +37,14 @@ const groups = [
     };
     const render = () => {
       const wanted = [picked.time, picked.style].filter(Boolean);
+      if (!Object.keys(picked).length) { result.innerHTML = '<p class="border-t border-[#E2E5EA] py-3 text-sm text-[#374151]">조건을 고르면 맞는 기사를 보여줍니다.</p>'; return; }
       const scored = items.map((item:any) => {
         const pool = [...(item.matchTags || []), ...(item.tags || []), item.category];
         let score = wanted.reduce((s,w) => s + ((aliases[w] ?? [w]).some((a) => pool.includes(a)) ? 3 : 0), 0) + budgetOk(item, picked.budget);
         if (item.category === '게임 리뷰') score += 1;
         return { item, score };
-      }).sort((a:any,b:any) => b.score - a.score).slice(0,2);
+      }).filter((x:any) => x.score > 0).sort((a:any,b:any) => b.score - a.score).slice(0,2);
+      if (!scored.length) { result.innerHTML = '<p class="border-t border-[#E2E5EA] py-3 text-sm text-[#374151]">조건에 맞는 기사가 없습니다. 조건을 바꿔 보세요.</p>'; return; }
       result.innerHTML = scored.map(({item}:any) => `
         <a href="${item.url}" class="block border-t border-[#E2E5EA] py-3">
           <span class="text-[11px] font-bold text-[#6B7280]">${item.category}</span>

@@ -6,7 +6,7 @@ export interface GameProfile {
   slug: string; name: string;
   positiveRate: number | null; criticScore: number | null; gap: number | null;
   avgPlaytimeHours: number | null; priceKrw: number | null; costPerHour: number | null;
-  recScore: number; vram: number; ram: number;
+  recScore: number | null; vram: number | null; ram: number | null;
   koreanSupport: string | null; steamDeck: string | null; aiDisclosure: string | null;
   articles: { title: string; url: string; category: string }[];
   richness: number;
@@ -17,7 +17,8 @@ export function buildGameCatalog(posts: Post[]): GameProfile[] {
     const first = hub.posts.find((p) => p.data.priceKrw) ?? hub.posts[0];
     const appId = hub.posts.map((p) => p.data.steamAppId ?? p.data.appId).find(Boolean);
     const live = ratings.find((r: any) => String(r.steamAppID) === String(appId)) ?? ratings.find((r: any) => hub.name.includes(r.title) || r.title.includes(hub.name));
-    const positiveRate = hub.posts.map((p) => p.data.steamPositiveRate).find((v) => v != null) ?? live?.positivePercent ?? hub.approval ?? null;
+    const liveRate = live?.positivePercent > 0 ? live.positivePercent : null;
+    const positiveRate = liveRate ?? hub.posts.map((p) => p.data.steamPositiveRate).find((v) => v != null && v > 0) ?? (hub.approval && hub.approval > 0 ? hub.approval : null);
     const criticScore = hub.posts.map((p) => p.data.criticScore).find((v) => v != null) ?? null;
     const priceKrw = first?.data.priceKrw ?? null;
     const avgPlaytimeHours = hub.posts.map((p) => p.data.avgPlaytimeHours).find((v) => v != null) ?? null;
@@ -27,7 +28,7 @@ export function buildGameCatalog(posts: Post[]): GameProfile[] {
       gap: positiveRate != null && criticScore != null ? positiveRate - criticScore : null,
       avgPlaytimeHours, priceKrw,
       costPerHour: priceKrw && avgPlaytimeHours ? Math.round(priceKrw / avgPlaytimeHours) : null,
-      recScore: req.rec, vram: req.vram, ram: req.ram,
+      recScore: req.known ? req.rec : null, vram: req.known ? req.vram : null, ram: req.known ? req.ram : null,
       koreanSupport: hub.posts.map((p) => p.data.koreanSupport).find(Boolean) ?? null,
       steamDeck: hub.posts.map((p) => p.data.steamDeck).find(Boolean) ?? null,
       aiDisclosure: hub.posts.map((p) => p.data.aiDisclosure).find(Boolean) ?? null,

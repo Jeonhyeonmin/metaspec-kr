@@ -9,7 +9,7 @@ export async function getStaticPaths() {
 }
 const { a, b } = Astro.props;
 ---
-<BaseLayout title={`${a.name} vs ${b.name} 비교 | 메타스펙`} description={`${a.name}와 ${b.name}의 스팀 긍정률, 시간당 비용, PC 권장 사양을 데이터로 비교합니다.`}>
+<BaseLayout title={`${a.name} vs ${b.name} 비교 | 메타스펙`} description={`${a.name}와 ${b.name}의 스팀 긍정률, 시간당 비용, PC 권장 사양을 데이터로 비교합니다.`} noindex>
   <section class="pb-16 pt-8">
     <h1 class="text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">{a.name} vs {b.name}</h1>
     <p class="mt-1 text-sm text-[#374151]">핵심 지표와 PC 요구 사양을 나란히 비교했습니다.</p>

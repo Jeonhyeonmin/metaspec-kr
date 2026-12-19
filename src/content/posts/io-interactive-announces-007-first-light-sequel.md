@@ -14,7 +14,6 @@ appId: 3768760
 steamAppId: 3768760
 steamPositiveRate: 90
 metrics: [{"label":"판매량","value":"500만 장 이상"},{"label":"스팀 긍정률","value":"90%"},{"label":"스팀 리뷰 수","value":"15,000건"},{"label":"BAFTA 롱리스트","value":"10개 부문"}]
-steamReviewRadar: {"overallPositive":90,"totalReviews":15000}
 reactions: ["유용함","관망 중","아쉽다"]
 poll: {"question":"스위치 2 버전이 나오는 2027년 3월 18일까지 기다리지 않고 지금 다른 플랫폼으로 007 퍼스트 라이트를 플레이하는 편이 나은가?","options":["그렇다","아니다"]}
 editorialArticleId: 26

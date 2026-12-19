@@ -172,6 +172,9 @@ const devTrack = developerTrackRecord(post, allPosts);
 const rumorSource = rumorSourceOf(post.data);
 const sourceRecord = rumorSource ? sourceRecordLabel(buildRumorScoreboard(allPosts).find((r) => r.source === rumorSource)) : undefined;
 const relatedImage = (candidate: CollectionEntry<'posts'>) => postThumbnail(candidate);
+const chronoIndex = allPosts.findIndex((c) => c.id === post.id);
+const newerPost = chronoIndex > 0 ? allPosts[chronoIndex - 1] : null;
+const olderPost = chronoIndex >= 0 && chronoIndex < allPosts.length - 1 ? allPosts[chronoIndex + 1] : null;
 const sameGamePosts = hubNameForTimeline(post, allPosts);
 function hubNameForTimeline(current: CollectionEntry<'posts'>, all: CollectionEntry<'posts'>[]) {
   const name = gameNameOf(current);
@@ -193,11 +196,9 @@ const metricCells = showBenchmark && metrics
  : [];
 const req = specRequirement(post);
 const hubName = gameNameOf(post);
-const poll = post.data.poll ?? (post.data.category === '게임 리뷰'
- ? { question: '이 게임, 어떻게 하시겠습니까?', options: ['정가 바로 구매한다', '세일이나 패치 지켜본다'] as [string, string] }
- : post.data.category === '유출 검증'
- ? { question: '이 유출, 믿으십니까?', options: ['신빙성 있음', '루머다'] as [string, string] }
- : { question: '이번 소식, 어떻게 보십니까?', options: ['기대 이상이다', '아직 판단 보류'] as [string, string] });
+// 투표는 기사에 실제로 설계된 질문이 있을 때만 띄운다. 카테고리 기본 질문을
+// 모든 기사에 붙이면 본문과 무관한 억지 투표가 된다.
+const poll = post.data.poll ?? null;
 const isUpcoming = post.data.category === '유출 검증' || (post.data.releaseDate ? new Date(post.data.releaseDate).valueOf() > Date.now() : false) || post.data.tags?.some((t) => /기대작|미출시|출시 예정/.test(t));
 const bodyText = (post.body ?? '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/[#>*_`|]/g, ' ');
 const briefingLines = bodyText.split(/(?<=[.!?다])\s+/).map(t => t.trim()).filter(t => t.length > 20).slice(0, 3);
@@ -210,12 +211,13 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  description={post.data.description}
  canonicalPath={`/posts/${post.id}/`}
  type="article"
- ogImage={heroImage ?? undefined}
+ ogImage={`/og/${post.id}.png`}
  preloadImage={heroImage ?? undefined}
  publishedTime={post.data.pubDate.toISOString()}
  modifiedTime={modifiedDate.toISOString()}
  articleSection={post.data.category}
  articleTags={post.data.tags}
+ activeCategory={post.data.category}
  jsonLd={[articleJsonLd, breadcrumbJsonLd, ...(claimReviewJsonLd ? [claimReviewJsonLd] : [])]}
 >
  <div class="grid grid-cols-[minmax(0,1fr)] gap-10 py-10 sm:py-14 lg:grid-cols-12"><article class="w-full min-w-0 max-w-[680px] lg:col-span-8">
@@ -243,7 +245,6 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
      카테고리 배지를 또 붙이면 "게임 소식"이 두 번 표시된다. */}
  <DataBadge data={post.data} slug={post.id} />
  <AiDisclosureBadge value={post.data.aiDisclosure} />
- {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
  {isUpcoming && <WatchlistToggle watchId={post.data.gameTitle} title={post.data.gameTitle} slug={post.id} date={post.data.releaseDate} />}
  </div>
 
@@ -259,11 +260,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 
  
 
- <div class="relative mb-5 mt-2 flex flex-wrap items-center gap-5 border-b border-[#E2E5EA]" role="group" aria-label="읽기 방식">
-  <button type="button" aria-pressed="true" data-read-mode="full" class="py-2 text-sm font-bold text-[#111827] shadow-[inset_0_-2px_0_#FF5500]">전문</button>
-  <button type="button" aria-pressed="false" data-read-mode="brief" class="py-2 text-sm font-bold text-[#4B5563]">요약</button>
-  {hubName && <a href={`/?q=${encodeURIComponent(hubName)}`} class="ml-auto py-2 text-sm font-bold text-[#374151] hover:text-[#C2410C]">관련 기사</a>}
- </div>
+ {hubName && <p class="mb-5 mt-2 border-b border-[#E2E5EA] pb-2 text-right"><a href={`/?q=${encodeURIComponent(hubName)}`} class="text-sm font-bold text-[#374151] hover:text-[#C2410C]">같은 게임 기사 보기</a></p>}
 {post.data.metrics && post.data.metrics.length > 0 && (
   <section class="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-[#E2E5EA] py-3" aria-label="주요 수치">
     {post.data.metrics.map((m) => (
@@ -273,12 +270,6 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  )}
  <MaintenanceTimer maintenanceEnd={post.data.maintenanceEnd} />
  <RumorScorecard data={post.data} sourceRecord={sourceRecord} />
- <section id="briefing-card" class="mt-4 hidden" aria-label="요약">
-  <h2 class="text-base font-extrabold text-[#111827]">요약</h2>
-  <ol class="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-[1.65] text-[#111827]">{briefingLines.map(line => <li>{line}</li>)}</ol>
-  <p class="mt-3 border-t border-[#E2E5EA] pt-3 text-sm leading-[1.6] text-[#374151]">{post.data.description}</p>
-  {tableRows.length > 0 && <table class="mt-3 block w-full overflow-x-auto border-collapse border border-[#E2E5EA] bg-white text-sm"><tbody>{tableRows.map((row, i) => <tr>{row.map(cell => i === 0 ? <th class="border border-[#E2E5EA] bg-[#EEF1F5] px-2 py-2 text-left font-bold">{cell}</th> : <td class="border border-[#E2E5EA] px-2 py-2 tabular-nums">{cell}</td>)}</tr>)}</tbody></table>}
- </section>
 
 
  {heroImage && (
@@ -298,6 +289,14 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  )}
 
  {isGameReview(post.data) && <div class="mt-4"><CopySummaryButton text={copyText} /></div>}
+ {headings.filter((h) => h.depth === 2).length >= 3 && (
+ <details class="mt-8 border-y border-[#E2E5EA] py-3 lg:hidden">
+  <summary class="cursor-pointer text-sm font-extrabold text-[#111827]">목차</summary>
+  <ol class="mt-3 space-y-2">
+   {headings.filter((h) => h.depth === 2).map((h) => <li><a class="text-sm font-semibold leading-snug text-[#374151] hover:text-[#C2410C]" href={`#${h.slug}`}>{h.text}</a></li>)}
+  </ol>
+ </details>
+ )}
  <div id="article-body" data-article-body data-slug={post.id} class="prose mt-10 max-w-none text-[17px] leading-[1.78]">
  <Content />
  </div>
@@ -404,8 +403,8 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 </script>
 
  <AdSlot slot={import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM} />
- <Engage kind="poll" target={post.id} question={poll.question} options={poll.options as [string, string]} />
-<script define:vars={{ pollQuestion: poll.question }}>
+ {poll && <Engage kind="poll" target={post.id} question={poll.question} options={poll.options as [string, string]} />}
+<script define:vars={{ pollQuestion: poll?.question ?? '' }}>
   // 독자 판단 마지막 질문과 투표 질문이 같으면 투표를 그 자리로 옮겨
   // 같은 질문이 본문과 출처 아래에서 두 번 보이지 않게 한다.
   (() => {
@@ -417,7 +416,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   })();
 </script>
  <Reactions slug={post.id} category={post.data.category} labels={post.data.reactions} />
- {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} /></div>}
+ {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} known={req.known} /></div>}
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}
  <CorrectionLog data={post.data.correctionLog} />
  <ShareBar title={post.data.title} url={canonicalUrl} />
@@ -425,6 +424,17 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  <GameMentionPopover catalog={gameCatalog} currentSlug={hubName ? gameSlug(hubName) : ''} />
  <DiscoveryBlocks next={nextItems} cluster={clusterItems} />
  <CommentsBoard slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />
+ {post.data.tags.length > 0 && (
+ <nav class="mt-10 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#E2E5EA] pt-5" aria-label="기사 태그">
+  {post.data.tags.map((tag) => <a class="text-[13px] font-bold text-[#374151] hover:text-[#C2410C]" href={`/?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}
+ </nav>
+ )}
+ {(newerPost || olderPost) && (
+ <nav class="mt-8 grid grid-cols-1 gap-4 border-t border-[#E2E5EA] pt-5 sm:grid-cols-2" aria-label="이전 다음 기사">
+  {olderPost ? <a href={`/posts/${olderPost.id}/`} class="block"><span class="text-xs font-extrabold text-[#6B7280]">이전 기사</span><span class="mt-1 block text-[15px] font-extrabold leading-snug text-[#111827] hover:text-[#C2410C]">{olderPost.data.title}</span></a> : <span></span>}
+  {newerPost && <a href={`/posts/${newerPost.id}/`} class="block sm:text-right"><span class="text-xs font-extrabold text-[#6B7280]">다음 기사</span><span class="mt-1 block text-[15px] font-extrabold leading-snug text-[#111827] hover:text-[#C2410C]">{newerPost.data.title}</span></a>}
+ </nav>
+ )}
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
  <aside class="hidden lg:col-span-4 lg:block">
@@ -484,26 +494,17 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </div>
  </section>
  )}
-<script>
-  const modeBtns = document.querySelectorAll('[data-read-mode]');
-  modeBtns.forEach(btn => btn.addEventListener('click', () => {
-    const brief = btn.dataset.readMode === 'brief';
-    document.querySelector('#briefing-card')?.classList.toggle('hidden', !brief);
-    document.querySelector('#article-body')?.classList.toggle('hidden', brief);
-    document.querySelectorAll('[data-widget-slot]').forEach((el) => el.classList.toggle('hidden', brief));
-    document.querySelector('#correction-log')?.classList.toggle('hidden', brief);
-    modeBtns.forEach(b => {
-      const active = b === btn;
-      b.classList.toggle('shadow-[inset_0_-2px_0_#FF5500]', active); b.classList.toggle('text-[#111827]', active); b.classList.toggle('text-[#4B5563]', !active); b.setAttribute('aria-pressed', String(active));
-    });
-  }));
-</script>
-<script define:vars={{ heroImage }}>
-  // 대표 이미지와 본문 첫 이미지가 같으면 본문 쪽을 제거해 중복 노출을 막는다.
+<script define:vars={{ heroImage, heroCaption }}>
+  // 대표 이미지와 본문 첫 이미지가 같으면 본문 쪽을 캡션까지 함께 제거한다.
+  // 이미지 줄만 지우면 캡션만 홀로 남는 고아 캡션이 된다.
   document.querySelectorAll('#article-body img').forEach((img) => { img.loading = 'lazy'; img.decoding = 'async'; });
+  const norm = (u) => { try { const x = new URL(u, location.href); return x.origin + x.pathname.replace(/\.\d+x\d+(?=\.)/, ''); } catch { return u; } };
   const firstImg = document.querySelector('#article-body img');
-  if (firstImg && heroImage && firstImg.getAttribute('src') === heroImage) {
-    (firstImg.closest('figure') ?? firstImg.closest('p') ?? firstImg).remove();
+  if (firstImg && heroImage && norm(firstImg.getAttribute('src')) === norm(heroImage)) {
+    const host = firstImg.closest('figure') ?? firstImg.closest('p') ?? firstImg;
+    const next = host.nextElementSibling;
+    host.remove();
+    if (next && /이미지 출처/.test(next.textContent) && (!heroCaption || next.textContent.trim() === heroCaption.trim() || next.textContent.includes('이미지 출처'))) next.remove();
   }
 </script>
 <script define:vars={{ glossary }}>

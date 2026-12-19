@@ -9,6 +9,7 @@ const ccu = [...(steamLive.ratings ?? [])]
   .sort((a: any, b: any) => Math.abs(b.ccuChangePercent) - Math.abs(a.ccuChangePercent))
   .slice(0, 5);
 const fmt = (n: number) => new Intl.NumberFormat('ko-KR').format(n);
+const collectedAt = (steamLive as any).updatedAt ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date((steamLive as any).updatedAt)) : null;
 ---
 <section class="border-t border-[#E2E5EA] pt-5" aria-label="스팀 평가와 동시 접속" data-steam-trend>
   <div class="flex items-baseline justify-between gap-2 border-t-2 border-[#111827] pt-3">
@@ -37,11 +38,11 @@ const fmt = (n: number) => new Intl.NumberFormat('ko-KR').format(n);
       <li><a href={`/?q=${encodeURIComponent(cleanGameName(r.title))}`} class="flex items-baseline gap-3 py-2.5">
         <span class={`w-16 shrink-0 text-right text-base font-extrabold tabular-nums ${r.ccuChangePercent >= 0 ? 'text-[#FF5500]' : 'text-[#374151]'}`}>{r.ccuChangePercent >= 0 ? '+' : ''}{r.ccuChangePercent}% {r.ccuChangePercent >= 0 ? '↑' : '↓'}</span>
         <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-[#111827]">{cleanGameName(r.title)}</span>
-        <span class="text-xs tabular-nums text-[#6B7280]">현재 동접 {fmt(r.ccu)}명</span></span>
+        <span class="text-xs tabular-nums text-[#6B7280]">수집 시점 동접 {fmt(r.ccu)}명</span></span>
       </a></li>
     ))}
   </ol>
-  <p class="mt-2 text-xs leading-relaxed text-[#6B7280]">긍정률은 스팀 전체 기간, 리뷰 500개 이상 기준입니다. 동접 변화는 직전 수집과 비교한 값입니다.</p>
+  <p class="mt-2 text-xs leading-relaxed text-[#6B7280]">긍정률은 스팀 전체 기간, 리뷰 500개 이상 기준입니다. 동접 변화는 직전 수집과 비교한 값입니다.{collectedAt && <> 수집 기준 {collectedAt} (한국 시간).</>}</p>
 </section>
 <script>
   document.querySelectorAll('[data-steam-trend]').forEach((root) => {

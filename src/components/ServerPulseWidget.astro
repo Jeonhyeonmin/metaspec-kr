@@ -1,10 +1,13 @@
 ---
 import liveGames from '../data/live-games.json';
 import steamLive from '../data/steam-live.json';
-const ccuDrop = new Map((steamLive.ratings ?? []).map((r: any) => [String(r.steamAppID), r.ccuChangePercent ?? null]));
+const collectedMs = Date.parse((steamLive as any).updatedAt ?? '');
+const ccuFresh = Number.isFinite(collectedMs) && Date.now() - collectedMs < 6 * 3600 * 1000;
+const ccuDrop = new Map((steamLive.ratings ?? []).map((r: any) => [String(r.steamAppID), ccuFresh ? (r.ccuChangePercent ?? null) : null]));
 const statusOf = (g: any) => {
   const total = g.seed.ok + g.seed.lag + g.seed.down;
   if (!total) return '신고 없음';
+  if (total < 5) return `신고 ${total}건, 판단 보류`;
   const bad = (g.seed.lag + g.seed.down) / total;
   const drop = g.steamAppId ? ccuDrop.get(String(g.steamAppId)) : null;
   if (g.seed.down / total >= 0.35 || (drop != null && drop <= -40 && bad >= 0.3)) return '접속 장애';
@@ -43,7 +46,7 @@ const statusOf = (g: any) => {
       const dropRaw = (row as HTMLElement).dataset.ccuDrop;
       const drop = dropRaw === '' || dropRaw == null ? null : Number(dropRaw);
       const badge = row.querySelector('[data-pulse-badge]');
-      if (badge) badge.textContent = !total ? '신고 없음' : (counts.down || 0) / total >= 0.35 || (drop != null && drop <= -40 && bad >= 0.3) ? '접속 장애' : bad >= 0.3 || (drop != null && drop <= -40) ? '지연 감지' : '원활';
+      if (badge) badge.textContent = !total ? '신고 없음' : total < 5 ? `신고 ${total}건, 판단 보류` : (counts.down || 0) / total >= 0.35 || (drop != null && drop <= -40 && bad >= 0.3) ? '접속 장애' : bad >= 0.3 || (drop != null && drop <= -40) ? '지연 감지' : '원활';
       for (const s of ['ok', 'lag', 'down']) {
         const el = row.querySelector(`[data-pulse-count="${s}"]`);
         if (el && counts[s] != null) el.textContent = String(counts[s]);

@@ -2,13 +2,23 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedPosts } from '../../utils/posts';
 const posts = await getPublishedPosts();
-const tags = [...new Set(posts.flatMap((p) => p.data.tags ?? []))].sort();
+const counts = new Map<string, number>();
+for (const p of posts) for (const t of p.data.tags ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
+// 기사 1편짜리 태그는 허브로 만들지 않는다. 얇은 페이지 양산을 막는다.
+const tags = [...counts.entries()].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
 ---
-<BaseLayout title="장르 허브 | 메타스펙" description="메타스펙 기사를 장르와 태그별로 모아 보는 허브입니다. 액션, RPG, 시뮬레이션 등 관심 장르의 리뷰와 트렌드 분석을 한곳에서 확인하세요.">
-  <main class="mx-auto max-w-6xl px-5 py-10">
-    <h1 class="text-3xl font-extrabold">장르 허브</h1>
-    <ul class="mt-6 space-y-2">
-      {tags.map((tag) => <li><a class="font-bold underline" href={`/genre/${encodeURIComponent(tag)}/`}>{tag}</a></li>)}
+<BaseLayout title="장르와 태그 | 메타스펙" description="메타스펙 기사를 장르와 태그별로 모아 보는 허브입니다. 기사 세 편 이상이 모인 태그만 보여줍니다.">
+  <section class="pb-16 pt-8">
+    <nav aria-label="브레드크럼" class="text-[13px] text-[#6B7280]"><a class="hover:text-[#C2410C]" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-[#111827]" aria-current="page">장르와 태그</span></nav>
+    <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-[#111827]">장르와 태그</h1>
+    <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-[#374151]">기사 세 편 이상이 모인 태그만 보여줍니다. 한 편뿐인 주제는 검색으로 찾는 편이 빠릅니다.</p>
+    <ul class="mt-6 divide-y divide-[#E2E5EA] border-y border-[#E2E5EA]">
+      {tags.map(([tag, n]) => (
+        <li><a class="flex items-baseline justify-between gap-4 py-3" href={`/genre/${encodeURIComponent(tag)}/`}>
+          <span class="text-[15px] font-extrabold text-[#111827] hover:text-[#C2410C]">{tag}</span>
+          <span class="shrink-0 text-[13px] font-bold tabular-nums text-[#6B7280]">기사 {n}편</span>
+        </a></li>
+      ))}
     </ul>
-  </main>
+  </section>
 </BaseLayout>
