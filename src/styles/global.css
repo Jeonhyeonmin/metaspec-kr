@@ -5,6 +5,12 @@
 @tailwind utilities;
 
 @layer base {
+  /* grid·flex 같은 표시 유틸리티가 hidden 속성을 덮지 않게 한다.
+     카테고리 대표 기사(grid)가 태그 필터에서 사라지지 않던 원인이다. */
+  [hidden] {
+    display: none !important;
+  }
+
   html {
     scroll-behavior: smooth;
   }

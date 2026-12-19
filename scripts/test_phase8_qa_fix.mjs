@@ -11,6 +11,9 @@ assert.match(post,/aria-label="연관 기사"/);
 const cat=read('src/pages/category/[slug].astro');
 assert.match(cat,/data-list-lead data-tags=/);
 assert.match(cat,/lead\.hidden = !leadVisible/);
+// 대표 기사는 grid라서 hidden만으로는 사라지지 않는다. 전역 규칙이 표시 유틸리티를 이겨야 한다.
+const css=read('src/styles/global.css');
+assert.match(css,/\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
 for(const p of ['public/_redirects','astro.config.mjs']){
  const s=read(p);
  assert.ok(!s.includes('counter-strike-2-pgl-singapore-major-final'),p);
