@@ -124,6 +124,8 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
     let selectedDay = null;
     let monthsPositioned = false;
     const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const clickKey = (item) => (item.gameSlug ?? item.title).toLocaleLowerCase('ko-KR');
+    const officialAttr = (item) => ` data-official-click="${esc(clickKey(item))}"`;
     const dday = (item) => {
       const diff = Math.round((new Date(item.date + 'T00:00:00') - today) / 86400000);
       return diff > 0 ? `D-${diff}` : diff === 0 ? '오늘' : '종료';
@@ -183,11 +185,11 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       // 링크는 기사 보러가기·공식 사이트·게임 알아보기 중 최대 두 개만.
       const links = [
         item.link ? `<a href="${item.link}" class="text-xs font-extrabold text-accent-text underline decoration-accent decoration-2 underline-offset-4">기사 보러가기</a>` : '',
-        item.official ? `<a href="${esc(item.official)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-ink underline decoration-line underline-offset-4 hover:text-accent">공식 사이트 ↗</a>` : '',
+        item.official ? `<a href="${esc(item.official)}"${officialAttr(item)} target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-ink underline decoration-line underline-offset-4 hover:text-accent">공식 사이트 ↗</a>` : '',
         item.gameSlug ? `<a href="/games/${esc(item.gameSlug)}/" class="text-xs font-extrabold text-ink underline decoration-line underline-offset-4 hover:text-accent">게임 알아보기</a>` : '',
       ].filter(Boolean).slice(0, 2);
       const href = item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/');
-      const ext = !item.link && item.official ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const ext = !item.link && item.official ? `${officialAttr(item)} target="_blank" rel="noopener noreferrer"` : '';
       const period = !isToday(item) && item.until && item.until !== item.date ? `~${item.until.slice(5).replace('-', '/')}` : '';
       // 오늘·진행 중은 태그 하나로만 보여준다. 상태 문구까지 붙이면 같은 말이 겹친다.
       const status = isToday(item) ? '' : dday(item);
@@ -208,8 +210,8 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       </article>`;
     };
 
-    // HOT 순위: 동접이 아니라 MetaSpec 안 활동(게시판·갤러리 글, 좋아요, 댓글,
-    // 기사 투표·반응·조회)으로만 매긴다. 활동이 없으면 순위를 만들지 않는다.
+    // HOT 순위: 동접이 아니라 MetaSpec 안 활동(게임 허브 진입, 공식 사이트 클릭,
+    // 게시판·갤러리 글, 좋아요, 댓글, 투표·반응·조회) 점수 합산으로만 매긴다.
     // 인벤 주간 TOP처럼 한 줄 바(제목·순위·게임명·변동·펼침)로 접어 두고,
     // 펼치면 순위표가 열린다. 기준 i 버튼은 펼쳤을 때만 보인다. 기념일은 제외한다.
     // 접혀 있을 때는 활동이 있는 순위만 1위부터 차례로 반복해 보여준다.
@@ -228,13 +230,19 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
         votes: slug ? data.votes?.[slug] ?? 0 : 0,
         reactions: slug ? data.reactions?.[slug] ?? 0 : 0,
         views: slug ? data.views?.[slug] ?? 0 : 0,
+        officialClicks: data.clicks?.[`official:${clickKey(item)}`] ?? 0,
+        hubEntries: item.gameSlug ? data.clicks?.[`hub:${item.gameSlug}`] ?? 0 : 0,
       };
-      a.score = a.posts * 3 + a.gallery * 3 + a.likes + a.comments * 2 + a.votes * 2 + a.reactions + a.views * 0.1;
+      // 점수제: 글 3, 댓글·투표 2, 좋아요·반응·공식 클릭 1, 허브 진입 0.5, 조회 0.1.
+      a.score = a.posts * 3 + a.gallery * 3 + a.likes + a.comments * 2 + a.votes * 2
+        + a.reactions + a.officialClicks + a.hubEntries * 0.5 + a.views * 0.1;
       // 조회수는 순위 근거로만 쓰고 화면에는 표시하지 않는다.
       a.label = [
         a.posts ? `게시판 ${a.posts}건` : '', a.gallery ? `갤러리 ${a.gallery}장` : '',
         a.likes ? `좋아요 ${a.likes}` : '', a.comments ? `댓글 ${a.comments}` : '',
         a.votes ? `투표 ${a.votes}표` : '', a.reactions ? `반응 ${a.reactions}` : '',
+        a.officialClicks ? `공식 클릭 ${a.officialClicks}` : '',
+        a.hubEntries ? `허브 진입 ${a.hubEntries}` : '',
       ].filter(Boolean).join(' ');
       return a;
     }
@@ -272,7 +280,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
         const item = hot[index]?.item;
         if (!item) return `<span class="min-w-0 flex-1 truncate text-[13px] font-semibold text-faint">아직 순위가 없습니다</span>`;
         const href = item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/');
-        const ext = !item.link && item.official ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const ext = !item.link && item.official ? `${officialAttr(item)} target="_blank" rel="noopener noreferrer"` : '';
         return `<span class="shrink-0 text-[13px] font-extrabold tabular-nums ${index < 3 ? 'text-accent-text' : 'text-faint'}">${index + 1}</span>
           <a href="${href}"${ext} class="min-w-0 flex-1 truncate text-[13px] font-bold text-ink hover:text-accent">${esc(splitTitle(item.title).main)}</a>
           ${rankChange(item, index + 1, prevRanks)}`;
@@ -290,7 +298,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
           ${hot.length ? `<ol class="grid grid-cols-1 gap-x-8 md:grid-cols-2 md:grid-flow-col md:[grid-template-rows:repeat(5,auto)]">
             ${hot.map(({ item, act }, i) => {
               const itemHref = item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/');
-              const itemExt = !item.link && item.official ? ' target="_blank" rel="noopener noreferrer"' : '';
+              const itemExt = !item.link && item.official ? `${officialAttr(item)} target="_blank" rel="noopener noreferrer"` : '';
               return `<li class="flex min-w-0 items-baseline gap-2.5 border-b border-line py-2">
                 <span class="w-5 shrink-0 text-sm font-extrabold tabular-nums ${i < 3 ? 'text-accent-text' : 'text-faint'}">${i + 1}</span>
                 <span class="min-w-0 flex-1">

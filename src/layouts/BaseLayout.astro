@@ -403,5 +403,27 @@ addEventListener('scroll', () => {
     }, true);
   })();
 </script>
+<script is:inline>
+  // HOT 순위용 가벼운 활동 카운터: 공식 사이트 클릭과 게임 허브 진입만
+  // 날짜별 횟수로 보낸다. 같은 브라우저 세션에서는 일정·게임마다 한 번만 센다.
+  (() => {
+    const send = (key) => {
+      try {
+        const mark = `ms-activity:${key}`;
+        if (sessionStorage.getItem(mark)) return;
+        sessionStorage.setItem(mark, '1');
+      } catch {}
+      const body = JSON.stringify({ key });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/calendar-activity', new Blob([body], { type: 'application/json' }));
+      else fetch('/api/calendar-activity', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {});
+    };
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-official-click]');
+      if (link) send(`official:${link.getAttribute('data-official-click')}`);
+    }, { passive: true });
+    const hub = location.pathname.match(/^\/games\/([a-z0-9][a-z0-9-]*)\/?$/);
+    if (hub) send(`hub:${hub[1]}`);
+  })();
+</script>
 </body>
 </html>

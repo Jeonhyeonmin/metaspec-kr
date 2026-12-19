@@ -6,6 +6,8 @@ const events = JSON.parse(fs.readFileSync('src/data/events.json', 'utf8'));
 const calendar = fs.readFileSync('src/pages/calendar.astro', 'utf8');
 const crawler = fs.readFileSync('scripts/crawl_calendar.py', 'utf8');
 const activityApi = fs.readFileSync('functions/api/calendar-activity.ts', 'utf8');
+const baseLayout = fs.readFileSync('src/layouts/BaseLayout.astro', 'utf8');
+const homePage = fs.readFileSync('src/pages/index.astro', 'utf8');
 
 // 무명 스팀 출시 예정이 다시 쌓이면 실패
 for (const junk of ['Netherwyn', 'No Face No Case', 'GymVally', 'SpaceRabbit', 'Spheromania']) {
@@ -165,4 +167,10 @@ assert(calendar.includes('.slice(0, 10)'), 'HOT 순위 10위까지 표시되지 
 assert(calendar.includes('data-hot-current') && calendar.includes('hotIndex = (hotIndex + 1) % hot.length'), '접힌 HOT 순위 순차 반복 없음');
 assert(calendar.includes('hot.length < 2') && calendar.includes('stopHotRotate()'), '활동 있는 순위만 순환하거나 펼침 시 정지하지 않음');
 assert(calendar.includes('data-hot-criteria hidden'), '순위 기준이 펼쳐진 채 표시됨');
+// 전체 활동 점수제: 허브 진입·공식 클릭·게시판·갤러리·좋아요·댓글·투표·반응·조회
+assert(calendar.includes('officialClicks') && calendar.includes('hubEntries'), '공식 클릭·허브 진입이 순위에 합산되지 않음');
+assert(calendar.includes('a.posts * 3') && calendar.includes('a.gallery * 3') && calendar.includes('a.votes * 2') && calendar.includes('a.views * 0.1'), '활동 점수제 누락');
+assert(activityApi.includes('calendar_clicks') && activityApi.includes('ON CONFLICT(key, day)'), '가벼운 날짜별 카운터 저장 없음');
+assert(baseLayout.includes('data-official-click') && baseLayout.includes('hub:${hub[1]}'), '공식 클릭·허브 진입 수집 없음');
+assert(homePage.includes('data-official-click'), '홈 공식 사이트 클릭 수집 없음');
 console.log('calendar hot ranking ok');
