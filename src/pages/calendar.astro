@@ -36,16 +36,21 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       ))}
       <details class="group relative ml-auto" data-cal-detail-filter>
         <summary class="flex min-h-[38px] cursor-pointer list-none items-center gap-1.5 border border-line bg-white px-3 text-sm font-bold text-body hover:border-ink [&::-webkit-details-marker]:hidden">
-          상세 필터
+          상세 필터 <span data-cal-filter-count hidden class="bg-accent px-1 text-[11px] font-extrabold leading-4 text-white"></span>
           <span aria-hidden="true" class="text-[11px] text-faint transition-transform group-open:rotate-180">▾</span>
         </summary>
-        <div class="absolute right-0 z-20 mt-1.5 w-60 border border-line bg-white p-3 shadow-[0_12px_32px_rgba(22,25,30,0.14)]">
+        <div class="absolute right-0 z-20 mt-1.5 max-h-[70vh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto border border-line bg-white p-3 shadow-[0_12px_32px_rgba(22,25,30,0.14)]">
           <p class="text-[11px] font-extrabold tracking-wide text-faint">보기</p>
           <div class="mt-1.5 space-y-1">
             {[
               ['korean', '한국 게임만'],
               ['indie', '인디게임만'],
               ['interest', '관심 게임만'],
+              ['koreanSupportOnly', '한국어 지원만'],
+              ['freeOnly', '무료만'],
+              ['articleOnly', '기사 있는 일정만'],
+              ['officialOnly', '공식 링크 있는 일정만'],
+              ['multiPlatform', '멀티플랫폼만'],
             ].map(([key, label]) => (
               <label class="flex cursor-pointer items-center gap-2 py-1 text-sm font-semibold text-body hover:text-ink">
                 <input type="checkbox" data-cal-opt={key} class="h-4 w-4 shrink-0 accent-[#FF5500]" />
@@ -58,6 +63,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
             {[
               ['discount', '할인율 표시'],
               ['koreanSupport', '한국어 지원 표시'],
+              ['showPrice', '가격 표시'],
             ].map(([key, label]) => (
               <label class="flex cursor-pointer items-center gap-2 py-1 text-sm font-semibold text-body hover:text-ink">
                 <input type="checkbox" data-cal-opt={key} class="h-4 w-4 shrink-0 accent-[#FF5500]" />
@@ -65,6 +71,20 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
               </label>
             ))}
           </div>
+          {[
+            ['period', '기간', [['', '전체 기간'], ['ongoing', '진행 중'], ['today', '오늘'], ['week', '7일 이내'], ['month', '이번 달'], ['d30', '30일 이내'], ['d90', '90일 이내'], ['past', '지난 일정']]],
+            ['subtype', '세부 유형', [['', '전체 세부 유형'], ['정식 출시', '정식 출시'], ['쇼케이스', '쇼케이스'], ['이벤트', '이벤트'], ['테스트', '테스트']]],
+            ['genre', '장르', [['', '모든 장르'], ['액션', '액션'], ['어드벤처', '어드벤처'], ['RPG', 'RPG'], ['시뮬레이션', '시뮬레이션'], ['전략', '전략'], ['캐주얼', '캐주얼'], ['퍼즐', '퍼즐'], ['레이싱', '레이싱'], ['스포츠', '스포츠'], ['대규모 멀티플레이어', '대규모 멀티플레이어']]],
+            ['price', '가격', [['', '전체 가격'], ['free', '무료'], ['under20000', '2만 원 이하'], ['under50000', '5만 원 이하'], ['known', '가격 정보 있음']]],
+            ['discountFilter', '할인', [['', '전체'], ['sale', '할인 일정만'], ['half', '50% 이상 할인']]],
+          ].map(([key, label, options]) => (
+            <label class="mt-3 block border-t border-line pt-3">
+              <span class="text-[11px] font-extrabold tracking-wide text-faint">{label}</span>
+              <select data-cal-opt-select={key} class="portal-input mt-1.5 w-full">
+                {options.map(([value, text]) => <option value={value}>{text}</option>)}
+              </select>
+            </label>
+          ))}
           <label class="mt-3 block border-t border-line pt-3">
             <span class="text-[11px] font-extrabold tracking-wide text-faint">플랫폼</span>
             <select data-cal-opt-platform class="portal-input mt-1.5 w-full">
@@ -76,6 +96,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
               <option value="Mobile">모바일</option>
             </select>
           </label>
+          <button type="button" data-cal-filter-reset class="mt-3 w-full border border-line py-2 text-sm font-bold text-body hover:border-ink hover:text-ink">필터 초기화</button>
         </div>
       </details>
     </div>
@@ -162,11 +183,42 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
     let interestSlugs = [];
     try { interestSlugs = JSON.parse(localStorage.getItem('ms-interest-games') ?? '[]'); } catch {}
     const TYPE_GROUP = { '정식 출시': '출시', '쇼케이스': '행사', '이벤트': '행사', '테스트': '행사' };
+    const addDays = (days) => { const d = new Date(today); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const periodOk = (item) => {
+      const end = item.until ?? item.date;
+      switch (calOpts.period) {
+        case 'ongoing': case 'today': return item.date <= todayStr && end >= todayStr;
+        case 'week': return end >= todayStr && item.date <= addDays(7);
+        case 'month': return item.date.startsWith(todayStr.slice(0, 7)) || (item.date < todayStr && end >= todayStr);
+        case 'd30': return end >= todayStr && item.date <= addDays(30);
+        case 'd90': return end >= todayStr && item.date <= addDays(90);
+        case 'past': return end < todayStr;
+        default: return true;
+      }
+    };
+    const priceOk = (item) => {
+      switch (calOpts.price) {
+        case 'free': return Boolean(item.free);
+        case 'under20000': return item.free || (item.priceKrw != null && item.priceKrw <= 20000);
+        case 'under50000': return item.free || (item.priceKrw != null && item.priceKrw <= 50000);
+        case 'known': return Boolean(item.free) || item.priceKrw != null;
+        default: return true;
+      }
+    };
     const visible = () => schedule.filter((item) =>
       (activeType === '전체' || (TYPE_GROUP[item.type] ?? item.type) === activeType) &&
       (!calOpts.korean || item.korean) &&
       (!calOpts.indie || item.indie) &&
       (!calOpts.interest || (item.gameSlug && interestSlugs.includes(item.gameSlug))) &&
+      (!calOpts.koreanSupportOnly || item.koreanSupport) &&
+      (!calOpts.freeOnly || item.free) &&
+      (!calOpts.articleOnly || item.link) &&
+      (!calOpts.officialOnly || item.official) &&
+      (!calOpts.multiPlatform || (item.platforms ?? []).length >= 2) &&
+      (!calOpts.subtype || item.type === calOpts.subtype) &&
+      (!calOpts.genre || (item.genres ?? []).includes(calOpts.genre)) &&
+      (!calOpts.discountFilter || (calOpts.discountFilter === 'sale' ? item.type === '할인' || item.discountRate != null : (item.discountRate ?? 0) >= 50)) &&
+      periodOk(item) && priceOk(item) &&
       (!calOpts.platform || (item.platforms ?? []).includes(calOpts.platform)) &&
       (!query || (item.search ?? '').includes(query)));
 
@@ -201,7 +253,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
         <div class="min-w-0 flex-1">
           <p class="flex items-center gap-1.5">
             ${typeChip(item.type)}
-            ${[status, discount && calOpts.discount ? `${discount}% 할인` : '', calOpts.koreanSupport && item.koreanSupport ? '한국어 지원' : '', period].filter(Boolean).length ? `<span class="text-[11px] font-extrabold tabular-nums text-faint">${[status, discount && calOpts.discount ? `${discount}% 할인` : '', calOpts.koreanSupport && item.koreanSupport ? '한국어 지원' : '', period].filter(Boolean).join(' ')}</span>` : ''}
+            ${[status, discount && calOpts.discount ? `${discount}% 할인` : '', calOpts.koreanSupport && item.koreanSupport ? '한국어 지원' : '', calOpts.showPrice && item.free ? '무료' : calOpts.showPrice && item.priceKrw != null ? `${item.priceKrw.toLocaleString('ko-KR')}원` : '', period].filter(Boolean).length ? `<span class="text-[11px] font-extrabold tabular-nums text-faint">${[status, discount && calOpts.discount ? `${discount}% 할인` : '', calOpts.koreanSupport && item.koreanSupport ? '한국어 지원' : '', calOpts.showPrice && item.free ? '무료' : calOpts.showPrice && item.priceKrw != null ? `${item.priceKrw.toLocaleString('ko-KR')}원` : '', period].filter(Boolean).join(' ')}</span>` : ''}
             ${todayTag(item)}${platformChips(item)}
           </p>
           <h3 class="mt-1 truncate text-[15px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-base"><a class="hover:text-accent" href="${href}"${ext}>${esc(main)}</a></h3>
@@ -448,13 +500,15 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       // 이번 달은 오늘 기준으로 남은 일정만, 이전 달은 전체 일정을 보여준다.
       // 이번 달 지난 일정은 날짜를 눌러야 보인다.
       const isCurrentMonth = monthPrefix === todayStr.slice(0, 7);
-      const shown = query
+      const shown = query || calOpts.period
         ? items
         : selectedDay
           ? items.filter((item) => item.date <= selectedDay && (item.until ?? item.date) >= selectedDay)
           : items.filter((item) => item.date.startsWith(monthPrefix) && (!isCurrentMonth || (item.until ?? item.date) >= todayStr));
       listTitle.textContent = query
         ? `검색 결과 ${shown.length}건`
+        : calOpts.period
+          ? `기간 필터 일정 ${shown.length}건`
         : selectedDay
           ? `${Number(selectedDay.slice(5, 7))}월 ${Number(selectedDay.slice(8, 10))}일 일정 ${shown.length}건`
           : `${year}년 ${month + 1}월 일정 ${shown.length}건`;
@@ -500,14 +554,38 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
         renderUpcoming(); render();
       });
     });
+    const saveOpts = () => { try { localStorage.setItem('ms-calendar-opts', JSON.stringify(calOpts)); } catch {} };
+    const filterCount = () => ['korean','indie','interest','koreanSupportOnly','freeOnly','articleOnly','officialOnly','multiPlatform'].filter((k) => calOpts[k]).length
+      + ['period','subtype','genre','price','discountFilter','platform'].filter((k) => calOpts[k]).length;
+    const paintFilterCount = () => {
+      const badge = document.querySelector('[data-cal-filter-count]');
+      const n = filterCount();
+      if (badge) { badge.hidden = n === 0; badge.textContent = n ? String(n) : ''; }
+    };
+    paintFilterCount();
+    document.querySelectorAll('[data-cal-opt]').forEach((box) => box.addEventListener('change', paintFilterCount));
     const platformSelect = document.querySelector('[data-cal-opt-platform]');
     if (platformSelect) {
       platformSelect.value = calOpts.platform ?? '';
       platformSelect.addEventListener('change', () => {
         calOpts.platform = platformSelect.value;
-        try { localStorage.setItem('ms-calendar-opts', JSON.stringify(calOpts)); } catch {}
-        renderUpcoming(); render();
+        saveOpts(); paintFilterCount(); renderUpcoming(); render();
       });
     }
+    document.querySelectorAll('[data-cal-opt-select]').forEach((select) => {
+      select.value = calOpts[select.dataset.calOptSelect] ?? '';
+      select.addEventListener('change', () => {
+        calOpts[select.dataset.calOptSelect] = select.value;
+        saveOpts(); paintFilterCount(); renderUpcoming(); render();
+      });
+    });
+    document.querySelector('[data-cal-filter-reset]')?.addEventListener('click', () => {
+      calOpts = {};
+      saveOpts();
+      document.querySelectorAll('[data-cal-opt]').forEach((box) => { box.checked = false; });
+      document.querySelectorAll('[data-cal-opt-select]').forEach((select) => { select.value = ''; });
+      if (platformSelect) platformSelect.value = '';
+      paintFilterCount(); renderUpcoming(); render();
+    });
   </script>
 </BaseLayout>

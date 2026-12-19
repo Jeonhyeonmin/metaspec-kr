@@ -178,3 +178,13 @@ assert(!calendar.includes('act.label') && !calendar.includes('공식 클릭 ${a.
 assert(calendar.includes('hotMeta(item)') && calendar.includes('item.detail'), 'HOT 순위에 날짜와 짧은 설명 없음');
 assert(calendar.includes('font-extrabold tabular-nums text-ink') && calendar.includes('raw.slice(0, 26)') && calendar.includes('min-w-0 truncate font-medium text-faint'), 'HOT 순위 날짜 굵게·설명 한 줄 자르기 없음');
 console.log('calendar hot ranking ok');
+
+// 상세 필터 확장: 실제 데이터로 가능한 것만, 기본 화면은 접힌 채 단순하게
+for (const key of ['koreanSupportOnly','freeOnly','articleOnly','officialOnly','multiPlatform','showPrice','period','subtype','genre','price','discountFilter']) {
+  assert(calendar.includes(key), `상세 필터 확장 항목 없음: ${key}`);
+}
+assert(calendar.includes('data-cal-filter-reset') && calendar.includes('필터 초기화'), '필터 초기화 없음');
+assert(calendar.includes('data-cal-filter-count'), '적용 중 필터 개수 표시 없음');
+assert(scheduleTs.includes('item.genres') && scheduleTs.includes('item.priceKrw') && scheduleTs.includes('item.free') && scheduleTs.includes('item.discountRate'), '필터용 실제 데이터 필드 없음');
+assert(!calendar.includes('기념일 숨기기'), '기념일 필터 재등장');
+console.log('calendar detail filters ok');

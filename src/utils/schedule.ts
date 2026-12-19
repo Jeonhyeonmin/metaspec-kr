@@ -29,6 +29,10 @@ export interface ScheduleItem {
   koreanSupport?: boolean;
   popularity?: number;
   popularityLabel?: string;
+  genres?: string[];
+  priceKrw?: number;
+  free?: boolean;
+  discountRate?: number;
   /** 한·영 별칭 검색 색인 */
   search?: string;
 }
@@ -152,6 +156,12 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
       item.popularity = (seed.ccu ?? 0) * 10 + (seed.reviewCount ?? 0);
       item.popularityLabel = seed.ccu ? `동접 ${seed.ccu.toLocaleString('ko-KR')}명` : `스팀 리뷰 ${(seed.reviewCount ?? 0).toLocaleString('ko-KR')}건`;
     }
+    item.genres = seed?.genres ?? [];
+    const priceMatch = String(item.detail ?? '').match(/([0-9][0-9,]*)\s*원/);
+    item.priceKrw = priceMatch ? Number(priceMatch[1].replace(/,/g, '')) : seed?.priceKrw;
+    item.free = /무료/.test(`${item.title} ${item.detail}`) || (item.genres ?? []).includes('무료 플레이') || item.priceKrw === 0;
+    const discountMatch = String(item.detail ?? '').match(/(\d+)%\s*할인/);
+    item.discountRate = discountMatch ? Number(discountMatch[1]) : undefined;
     item.search = normalizeSearch([item.title, item.detail, item.type, ...(item.platforms ?? []), seed?.name ?? '', seed?.nameKo ?? '', ...(seed?.aliases ?? [])].join(' '));
   }
   return all
