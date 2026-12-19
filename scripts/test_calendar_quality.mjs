@@ -173,4 +173,5 @@ assert(calendar.includes('a.posts * 3') && calendar.includes('a.gallery * 3') &&
 assert(activityApi.includes('calendar_clicks') && activityApi.includes('ON CONFLICT(key, day)'), '가벼운 날짜별 카운터 저장 없음');
 assert(baseLayout.includes('data-official-click') && baseLayout.includes('hub:${hub[1]}'), '공식 클릭·허브 진입 수집 없음');
 assert(homePage.includes('data-official-click'), '홈 공식 사이트 클릭 수집 없음');
+assert(calendar.includes('data-hot-toggle') && calendar.includes('h-10 w-10') && calendar.includes('text-[22px]'), 'HOT 펼침 화살표가 작음');
 console.log('calendar hot ranking ok');
