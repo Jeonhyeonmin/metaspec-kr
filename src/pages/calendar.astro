@@ -236,16 +236,20 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       // 점수제: 글 3, 댓글·투표 2, 좋아요·반응·공식 클릭 1, 허브 진입 0.5, 조회 0.1.
       a.score = a.posts * 3 + a.gallery * 3 + a.likes + a.comments * 2 + a.votes * 2
         + a.reactions + a.officialClicks + a.hubEntries * 0.5 + a.views * 0.1;
-      // 조회수는 순위 근거로만 쓰고 화면에는 표시하지 않는다.
-      a.label = [
-        a.posts ? `게시판 ${a.posts}건` : '', a.gallery ? `갤러리 ${a.gallery}장` : '',
-        a.likes ? `좋아요 ${a.likes}` : '', a.comments ? `댓글 ${a.comments}` : '',
-        a.votes ? `투표 ${a.votes}표` : '', a.reactions ? `반응 ${a.reactions}` : '',
-        a.officialClicks ? `공식 클릭 ${a.officialClicks}` : '',
-        a.hubEntries ? `허브 진입 ${a.hubEntries}` : '',
-      ].filter(Boolean).join(' ');
+      // 활동 수치는 순위 근거로만 쓰고 화면에는 표시하지 않는다.
       return a;
     }
+    // 순위 항목 아래에는 날짜와 짧은 설명만 둔다. 활동 수치는 표시하지 않는다.
+    const hotMeta = (item) => {
+      const date = item.date.slice(5).replace('-', '/');
+      const period = item.until && item.until !== item.date ? `${date}~${item.until.slice(5).replace('-', '/')}` : date;
+      const detail = String(item.detail ?? '')
+        .replace(/\{\{[^}]*\}\}\s*·\s*/g, '')
+        .replace(/\s*·\s*/g, ' ')
+        .trim();
+      const short = detail && detail !== splitTitle(item.title).main ? detail : '';
+      return [item.type, period, short].filter(Boolean).join(' ');
+    };
     function hotItems(data) {
       const horizon = new Date(today); horizon.setDate(horizon.getDate() + 90);
       const horizonStr = `${horizon.getFullYear()}-${String(horizon.getMonth() + 1).padStart(2, '0')}-${String(horizon.getDate()).padStart(2, '0')}`;
@@ -296,14 +300,14 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
         <p data-hot-criteria hidden class="border-t border-line px-3 py-2 text-[12px] font-semibold leading-relaxed text-faint">사이트 안 활동 합산 순위입니다. 변동은 지난주와 비교합니다.</p>
         <div data-hot-panel hidden class="border-t border-line px-3 py-2">
           ${hot.length ? `<ol class="grid grid-cols-1 gap-x-8 md:grid-cols-2 md:grid-flow-col md:[grid-template-rows:repeat(5,auto)]">
-            ${hot.map(({ item, act }, i) => {
+            ${hot.map(({ item }, i) => {
               const itemHref = item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/');
               const itemExt = !item.link && item.official ? `${officialAttr(item)} target="_blank" rel="noopener noreferrer"` : '';
               return `<li class="flex min-w-0 items-baseline gap-2.5 border-b border-line py-2">
                 <span class="w-5 shrink-0 text-sm font-extrabold tabular-nums ${i < 3 ? 'text-accent-text' : 'text-faint'}">${i + 1}</span>
                 <span class="min-w-0 flex-1">
                   <a href="${itemHref}"${itemExt} class="block truncate text-sm font-bold text-ink hover:text-accent">${esc(splitTitle(item.title).main)}</a>
-                  <span class="block truncate text-[11px] font-semibold text-faint">${item.type} ${item.date.slice(5).replace('-', '/')}${act.label ? ` ${esc(act.label)}` : ''}</span>
+                  <span class="block truncate text-[11px] font-semibold text-faint">${esc(hotMeta(item))}</span>
                 </span>
                 ${rankChange(item, i + 1, prevRanks)}
               </li>`;
