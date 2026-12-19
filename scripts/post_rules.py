@@ -428,11 +428,16 @@ def validate_article(
     sections={}
     for part in re.split(r"^#{1,6}\s+", body, flags=re.MULTILINE)[1:]:
         heading=part.split("\n",1)[0].strip(); sections[heading]=part
-    if "데이터로 본 차이" in sections and "독자 판단" in sections:
-        if not re.search(r"^\|", sections["데이터로 본 차이"], re.MULTILINE) and re.search(r"^\|", sections["독자 판단"], re.MULTILINE):
+    data_key = next((k for k in sections if re.match(r"^데이터로 본 차이(?:\s*[:：\-–—(].*)?$", k)), None)
+    if data_key and "독자 판단" in sections:
+        if not re.search(r"^\|", sections[data_key], re.MULTILINE) and re.search(r"^\|", sections["독자 판단"], re.MULTILINE):
             v.append(Violation("table_misplaced", "수치 표가 데이터로 본 차이가 아니라 독자 판단에 들어가 있습니다."))
-        if not re.search(r"^\|", sections["데이터로 본 차이"], re.MULTILINE) and "```chart" not in sections["데이터로 본 차이"] and re.search(r"^\|", body, re.MULTILINE):
+        if not re.search(r"^\|", sections[data_key], re.MULTILINE) and "```chart" not in sections[data_key] and re.search(r"^\|", body, re.MULTILINE):
             v.append(Violation("data_section_empty", "데이터로 본 차이 섹션에 표도 차트도 없습니다."))
+    for hm in re.finditer(r"^#{3,6}\s+(.*)$", body, re.MULTILINE):
+        if re.match(r"^(핵심 사실|왜 이슈인가|데이터로 본 차이|독자 판단|출처|남은 확인 사항)", hm.group(1).strip()):
+            v.append(Violation("heading_level", f"주요 섹션 '{hm.group(1).strip()}'이 ###로 내려가 있습니다. 본문 섹션 소제목은 ##로 쓰세요."))
+            break
     question_lines=[q for q in (re.sub(r"(\*\*|__|\*|_|`|“|”|\"|')+$", "", l.strip().replace("？", "?")) for l in body.splitlines()) if q.endswith("?") and len(q)>=10 and not q.startswith(("|", "!["))]
     if len(question_lines)>1:
         v.append(Violation("duplicate_question", f"독자 질문이 {len(question_lines)}개입니다. 독자 판단 마지막 줄 질문 하나만 남기세요."))
@@ -446,6 +451,8 @@ def validate_article(
     body_lines=body.splitlines()
     for m in re.finditer(r"!\[([^\]]*)\]\((https?://[^)\s]+)\)", body):
         alt=m.group(1).strip()
+        if re.search(r"(spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|스포일러\s*경고)", alt + " " + m.group(2), re.I):
+            v.append(Violation("image_banner", f"스포일러 경고 배너는 본문 장면 이미지가 아닙니다: {alt or m.group(2)}. 실제 장면 이미지로 교체하세요.", "block"))
         if re.search(r"(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지)\s*\.?$", alt):
             v.append(Violation("caption_generic", f"이미지 캡션이 장면을 말하지 않는 상투 문구입니다: {m.group(1)}. 실제 장면으로 다시 쓰세요."))
         idx=next((i for i,l in enumerate(body_lines) if m.group(2) in l), -1)
@@ -453,6 +460,9 @@ def validate_article(
         if idx>=0:
             for l in body_lines[idx+1:idx+3]:
                 if "이미지 출처" in l: caption=l.lstrip("*").split(". 이미지 출처")[0].strip(); break
+        credit_m = re.search(r"이미지 출처:\s*([^\s*]+)", body_lines[idx+1] if 0 <= idx < len(body_lines)-1 else "")
+        if credit_m and re.search(r"\.(com|net|org|co\.kr|io)$", credit_m.group(1), re.I):
+            v.append(Violation("caption_source_domain", f"이미지 출처가 도메인 그대로입니다: {credit_m.group(1)}. CDN 호스트가 아니라 보도 매체명으로 적으세요."))
         for part in ["아날로그 스틱","방향 패드","터치패드","트리거","범퍼","측면 패널","디스크 슬롯","로고","버튼","조명","화면","키보드","마우스","헤드셋","본체"]:
             if caption and part in caption.split(".")[0] and part not in alt:
                 v.append(Violation("caption_alt_mismatch", f"캡션이 alt에 없는 '{part}'을 말합니다. 이미지를 직접 확인해 alt와 캡션을 실제 장면으로 맞추세요."))
@@ -468,6 +478,8 @@ def validate_article(
     for cm in re.finditer(r"```chart\s*\n(.*?)```", body, re.DOTALL):
         try: chart=_json.loads(cm.group(1).strip())
         except Exception: continue
+        if isinstance(chart, dict) and (re.match(r"^(표 수치 비교|수치 비교|데이터 비교|표 비교)$", str(chart.get("title","")).strip()) or "본문 표의 수치 그대로" in str(chart.get("source",""))):
+            v.append(Violation("chart_generic", "차트 제목·출처가 '표 수치 비교' 같은 상투 문구입니다. 비교 대상과 수치 출처를 적으세요."))
         for item in chart.get("items", []) if isinstance(chart, dict) else []:
             label=str(item.get("label","")); core=re.sub(r"\s+","",label)
             qline=next((l for l in body.splitlines() if core and core in re.sub(r"\s+","",l) and re.search(r"(돌파|이상|초과|미만|이하)", l) and "```" not in l), "")

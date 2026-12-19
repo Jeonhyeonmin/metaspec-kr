@@ -134,7 +134,11 @@ function normalizeImageUrl(url: string): string {
     return url.toLowerCase();
   }
 }
-const UNUSABLE_IMAGE_RE = /(scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url)/i;
+/* 스포일러 경고 배너·안내 배너는 본문 장면 이미지가 아니다.
+   SPOILER-WARNING-672x74.png 같은 가로 배너가 이미지 장수를
+   채우는 데 쓰인 사례가 있어 URL·alt 양쪽에서 막는다. */
+const UNUSABLE_IMAGE_RE = /(scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner)/i;
+const BANNER_IMAGE_RE = /(spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|스포일러\s*경고)/i;
 function isUsableImageUrl(url: string): boolean {
   if (UNUSABLE_IMAGE_RE.test(url)) return false;
   try {
@@ -251,6 +255,7 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     if (!isUsableImageUrl(url)) violations.push({ code: "image_invalid_url", severity: "block", message: `추적 픽셀·자리표시자 등 실제 이미지가 아닌 URL입니다: ${url}` });
     if (alt.trim().length < 8) violations.push({ code: "image_alt", severity: "revise", message: `이미지 alt가 비었거나 너무 짧습니다: ${url}` });
     if (AVATAR_IMAGE_RE.test(alt) || AVATAR_IMAGE_RE.test(url)) violations.push({ code: "image_avatar", severity: "block", message: `기자·작성자 프로필 사진은 본문 이미지가 아닙니다: ${alt || url}` });
+    if (BANNER_IMAGE_RE.test(alt) || BANNER_IMAGE_RE.test(url)) violations.push({ code: "image_banner", severity: "block", message: `스포일러 경고 배너는 본문 장면 이미지가 아닙니다: ${alt || url}. 실제 장면 이미지로 교체하세요.` });
     const normalized = normalizeImageUrl(url);
     if (seen.has(normalized)) violations.push({ code: "image_duplicate", severity: "block", message: `같은 이미지가 중복됩니다: ${url}` });
     seen.add(normalized);
@@ -362,7 +367,18 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   {
     const sections = sectionBodies(body);
     const sourceIdx = sections.findIndex((x) => /^(출처|원본 출처|참고 자료)$/.test(x.heading));
-    const dataSection = sections.find((x) => x.heading === "데이터로 본 차이");
+    /* 부제가 붙은 "데이터로 본 차이: ..."도 데이터 섹션이다. 정확
+       일치만 보면 표·차트 위치 검사가 통째로 건너뛰어진다. */
+    const dataSection = sections.find((x) => /^데이터로 본 차이(?:\s*[:：\-–—(].*)?$/.test(x.heading));
+    /* 주요 섹션이 ###로 내려가면 목차(##만 수집)에서 사라지고
+       위계가 깨진다. 핵심 사실·데이터로 본 차이 같은 본문 섹션은
+       ##여야 한다. */
+    for (const m of body.matchAll(/^(#{3,6})\s+(.*)$/gm)) {
+      if (/^(핵심 사실|왜 이슈인가|데이터로 본 차이|독자 판단|출처|남은 확인 사항)/.test(m[2].trim())) {
+        violations.push({ code: "heading_level", severity: "revise", message: `주요 섹션 '${m[2].trim()}'이 ###로 내려가 있습니다. 본문 섹션 소제목은 ##로 쓰세요.` });
+        break;
+      }
+    }
     const readerSection = sections.find((x) => /^독자\s*판단(?:\s*[:：\-–—(].*)?$/.test(x.heading));
     const chartAt = body.indexOf("```chart");
     const sourceHeadingAt = body.search(/^#{1,6}\s+(출처|원본 출처|참고 자료)\s*$/m);
@@ -399,6 +415,13 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
       if (unseenPart) {
         violations.push({ code: "caption_alt_mismatch", severity: "revise", message: `캡션이 alt에 없는 '${unseenPart}'을 말합니다. 이미지를 직접 확인해 alt와 캡션을 실제 장면으로 맞추세요.` });
       }
+      /* 캡션 출처가 assetsio.gnwcdn.com·kotaku.com 같은 도메인
+         그대로면 매체 표기가 아니다. CDN 호스트가 아니라 보도
+         매체명으로 적어야 한다. */
+      const credit = captionLine.match(/이미지 출처:\s*([^\s*]+)/)?.[1] || "";
+      if (/\.(com|net|org|co\.kr|io)$/i.test(credit)) {
+        violations.push({ code: "caption_source_domain", severity: "revise", message: `이미지 출처가 도메인 그대로입니다: ${credit}. CDN 호스트가 아니라 보도 매체명으로 적으세요.` });
+      }
       if (GENERIC_CAPTION_RE.test(alt.trim()) || (captionText && GENERIC_CAPTION_RE.test(captionText))) {
         violations.push({ code: "caption_generic", severity: "revise", message: `이미지 캡션이 장면을 말하지 않는 상투 문구입니다: ${captionText || alt}. 이미지를 직접 확인한 대상·장면으로 다시 쓰세요.` });
       }
@@ -426,6 +449,12 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
       let chart: any = null;
       try { chart = JSON.parse(m[1].trim()); } catch { chart = null; }
       if (!chart || !Array.isArray(chart.items)) continue;
+      /* 수리가 붙이던 "표 수치 비교" 제목과 "본문 표의 수치 그대로
+         표시" 출처는 독자에게 아무 정보도 주지 않는 상투 문구다. */
+      if (/^(표 수치 비교|수치 비교|데이터 비교|표 비교)$/.test(String(chart.title || "").trim())
+        || /본문 표의 수치 그대로/.test(String(chart.source || ""))) {
+        violations.push({ code: "chart_generic", severity: "revise", message: "차트 제목·출처가 '표 수치 비교' 같은 상투 문구입니다. 비교 대상과 수치 출처(조사 기관·기준 시점)를 제목과 출처에 적으세요." });
+      }
       const unitText = String(chart.unit || chart.title || "");
       const scale = /백만/.test(unitText) ? 1e6 : /억/.test(unitText) ? 1e8 : /만/.test(unitText) ? 1e4 : 1;
       const bodyNumbers = bodyNumberValues(body);

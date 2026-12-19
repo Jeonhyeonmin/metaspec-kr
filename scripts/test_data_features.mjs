@@ -10,7 +10,7 @@ const { sanitizeDataFeatures, deriveDataFeatures, mergeDataFeatures, dataFeature
 
 /* 스키마 밖 값·범위 밖 값은 버리고 맞는 값만 남긴다. */
 const cleaned = sanitizeDataFeatures({
-  metrics: [{ label: "긍정률", value: "91%" }, { label: "", value: "x" }, { label: "가격", value: "66,000원" }],
+  metrics: [{ label: "긍정률", value: "91%" }, { label: "", value: "x" }, { label: "스팀 가격", value: "66,000원" }],
   appId: 12345, priceKrw: 66000, steamPositiveRate: 150, criticScore: 88,
   poll: { question: "구매하겠는가?", options: ["그렇다", "아니다"] },
   reactions: ["기대", "관망"],

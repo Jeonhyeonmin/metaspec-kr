@@ -12,10 +12,29 @@ const MIN_HEADINGS = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "
 const DEFAULT_HEADINGS = ["핵심 사실", "왜 이슈인가", "데이터로 본 차이", "독자 판단", "남은 확인 사항"];
 
 export function hostOf(url) { try { return new URL(url).host.toLowerCase(); } catch { return ""; } }
+/* 캡션 출처는 CDN 호스트·도메인이 아니라 보도 매체명으로 적는다.
+   재료 단계가 페이지 호스트(eurogamer.net)를 출처로 넘기면 여기서
+   매체명으로 바꾸고, 모르는 도메인은 그대로 둬 게이트가 막게 한다. */
+const OUTLET_BY_HOST = {
+  "eurogamer.net": "Eurogamer", "gamesindustry.biz": "GamesIndustry.biz",
+  "kotaku.com": "Kotaku", "gamespot.com": "GameSpot", "polygon.com": "Polygon",
+  "ign.com": "IGN", "pcgamer.com": "PC Gamer", "rockpapershotgun.com": "Rock Paper Shotgun",
+  "vg247.com": "VG247", "gamesradar.com": "GamesRadar+", "nintendolife.com": "Nintendo Life",
+  "pushsquare.com": "Push Square", "purexbox.com": "Pure Xbox", "gematsu.com": "Gematsu",
+  "siliconera.com": "Siliconera", "automaton-media.com": "Automaton",
+  "inven.co.kr": "인벤", "thisisgame.com": "디스이즈게임",
+  "blog.playstation.com": "PlayStation Blog", "news.xbox.com": "Xbox Wire",
+};
+export function creditName(source, url) {
+  const raw = String(source || "").trim();
+  const host = (raw.includes(".") && !raw.includes(" ") ? raw : hostOf(url)).toLowerCase().replace(/^www\./, "");
+  if (OUTLET_BY_HOST[host]) return OUTLET_BY_HOST[host];
+  return raw || hostOf(url);
+}
 /* 추적 픽셀·자리표시자·확장자 없는 수집 엔드포인트는 본문 이미지가 아니다.
    scorecardresearch 픽셀과 SPONSORED_IMAGE_URL 같은 템플릿 잔재가
    이미지 장수를 채우는 데 쓰여 깨진 이미지로 발행됐다. */
-const UNUSABLE_IMAGE_RE = /(scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|\.svg(\?|$)|\.gif(\?|$))/i;
+const UNUSABLE_IMAGE_RE = /(scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|\.svg(\?|$)|\.gif(\?|$))/i;
 export function isUsableImageUrl(url) {
   const u = String(url || "");
   if (!/^https?:\/\//.test(u) || UNUSABLE_IMAGE_RE.test(u)) return false;
@@ -50,7 +69,7 @@ export function extractImages(html, baseUrl, sourceName) {
     if (AVATAR_RE.test(String(alt || ""))) return;
     const key = normalizedImageKey(url);
     if (seen.has(key)) return; seen.add(key);
-    out.push({ url, alt: String(alt || "").trim(), source: sourceName || hostOf(url) });
+    out.push({ url, alt: String(alt || "").trim(), source: creditName(sourceName, url) });
   };
   const text = String(html || "");
   for (const m of text.matchAll(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/gi)) push(m[1], "");
@@ -99,7 +118,7 @@ function imageBlock(img, title) {
      두고 캡션은 게이트(caption_generic·caption_duplicate)가 막아
      작성·편집 AI가 실제 장면 캡션을 쓰게 한다. */
   const alt = (img.alt && img.alt.length >= 8 ? img.alt : title).slice(0, 120);
-  return `![${alt}](${img.url})\n*${alt}. 이미지 출처: ${img.source || hostOf(img.url)}*`;
+  return `![${alt}](${img.url})\n*${alt}. 이미지 출처: ${creditName(img.source, img.url)}*`;
 }
 
 const FORBIDDEN_REPLACEMENTS = [
@@ -345,7 +364,7 @@ export function numericChartRows(body) {
       if (cells.length < 2 || !cells[0]) continue;
       const m = String(cells[1]).replace(/,/g, "").match(/(-?\d+(?:\.\d+)?)\s*(억\s*대|만\s*대|억\s*명|만\s*명|%|달러|원|fps|GB|TB|시간|개|건|명|대|위|점)?/i);
       if (!m) continue;
-      const qualifier = String(cells[1]).match(/(돌파|이상|초과|미만|이하)/)?.[1] || ""; rows.push({ label: cells[0].slice(0, 40), value: Number(m[1]), unit: (m[2] || "").replace(/\s+/g, " ").trim(), qualifier });
+      const qualifier = String(cells[1]).match(/(돌파|이상|초과|미만|이하)/)?.[1] || ""; rows.push({ label: cells[0].slice(0, 40), value: Number(m[1]), unit: (m[2] || "").replace(/\s+/g, " ").trim(), qualifier, note: String(cells[cells.length - 1] || "").slice(0, 60) });
     }
     if (rows.length < 2) continue;
     const units = [...new Set(rows.map((r) => r.unit))];
@@ -389,10 +408,14 @@ export function ensureChartBlock(body) {
   const found = numericChartRows(out);
   if (!found?.chartable) return out;
   const sorted = [...found.rows].sort((a, b) => b.value - a.value);
+  /* 제목은 비교 대상 라벨로, 출처는 표 비고의 조사 기관·기준으로
+     만든다. "표 수치 비교" 같은 상투 문구를 붙이지 않는다. */
+  const chartTitle = sorted.slice(0, 2).map((r) => r.label).join("와 ") + (found.unit ? ` (단위: ${found.unit})` : "");
+  const chartSources = [...new Set(found.rows.map((r) => r.note).filter((n) => n && !/^\d/.test(n)))];
   const chart = {
-    type: "bar", title: "표 수치 비교", ...(found.unit ? { unit: found.unit } : {}),
+    type: "bar", title: chartTitle, ...(found.unit ? { unit: found.unit } : {}),
     items: sorted.map((r, idx) => ({ label: r.label, value: r.value, ...(r.qualifier ? { display: `${r.value} ${r.qualifier}` } : {}), ...(idx === 0 ? { highlight: true } : {}) })),
-    source: "본문 표의 수치 그대로 표시",
+    source: chartSources.length ? chartSources.join(", ") : "본문 표 기준",
   };
   const lines = out.split("\n");
   lines.splice(found.lastRow + 1, 0, "", "```chart", JSON.stringify(chart), "```");
@@ -674,7 +697,12 @@ export function repairDraftBasics(output, ctx = {}) {
      게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
   body = ensureChartBlock(repairPriceTables(body));
   /* 캡션·출처 없는 기존 이미지 보정 */
-  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${hostOf(url)}*`);
+  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${creditName("", url)}*`);
+  /* 이미 적힌 도메인 출처(eurogamer.net 등)는 매체명으로 바꾼다. */
+  body = body.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
+    const name = creditName(domain, "");
+    return name !== domain ? `이미지 출처: ${name}` : m;
+  });
   /* 원본 출처 링크 기본기: 링크만이 아니라 매체명까지 출처 목록에
      넣는다. 기존 generic 라벨은 매체명으로 교체하고, 본문이 인용한
      매체가 목록에 없으면 기존 출처 섹션에도 항목을 추가한다. */

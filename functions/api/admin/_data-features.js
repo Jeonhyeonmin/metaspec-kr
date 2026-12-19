@@ -144,6 +144,15 @@ export function sanitizeDataFeatures(raw) {
     const options = Array.isArray(src.poll.options) ? src.poll.options.map((o) => cleanStr(o, 60)).filter(Boolean) : [];
     if (question && options.length === 2) out.poll = { question, options };
   }
+  /* 리뷰 0건 레이더와 근거 없는 긍정률 0%는 실측이 아니라 AI가
+     채운 빈 값이다. 그대로 두면 0% 위젯이 데이터처럼 렌더링된다.
+     스팀 앱이 확인되지 않은 글(GTA 6 등 콘솔 전용)에서는 버린다. */
+  if (out.steamReviewRadar && !(out.steamReviewRadar.totalReviews > 0)) delete out.steamReviewRadar;
+  if (out.steamPositiveRate === 0 && !out.appId && !out.steamAppId && !out.steamReviewRadar) delete out.steamPositiveRate;
+  if (out.priceKrw === 0 && !out.appId && !out.steamAppId) delete out.priceKrw;
+  /* 이미 지난 해의 "예정" 출시일은 낡은 AI 값이다. */
+  const staleRelease = String(out.releaseDate || "").match(/(\d{4})년\s*예정/);
+  if (staleRelease && Number(staleRelease[1]) < new Date().getFullYear()) delete out.releaseDate;
   if (out.appId && !out.steamAppId) out.steamAppId = out.appId;
   if (out.steamAppId && !out.appId) out.appId = out.steamAppId;
   return out;
@@ -162,7 +171,10 @@ export function parseArticleMetadata(article) {
 export function isGenericMetric(metric) {
   const label = String(metric?.label || "").trim();
   const value = String(metric?.value || "").trim();
-  return /^(연도|기간|날짜|확인된 수치)$/.test(label) || /^\d{4}년$/.test(value) || /^\d+(일|개월|주|년)$/.test(value);
+  /* 증가율·가격 수준·비율처럼 대상이 없는 라벨도 일반 지표다.
+     "증가율 31%"만으로는 무엇이 늘었는지 알 수 없고, 현지화 예시
+     문구("2만 원 이하")가 가격 수준 지표로 새어 들어간 사례가 있다. */
+  return /^(연도|기간|날짜|확인된 수치|증가율|감소율|가격 수준|가격|비율|인원|수량|건수|용량|프레임|순위|평점)$/.test(label) || /^\d{4}년$/.test(value) || /^\d+(일|개월|주|년)$/.test(value);
 }
 
 /* 뒤 값이 앞 값을 덮되 metrics는 합쳐서 4개까지 채운다. */
@@ -214,21 +226,18 @@ export function extractContextMetrics(text, limit = 4) {
     else if (unit === "%" && /긍정/.test(context)) { label = "긍정률"; score = 3; }
     else if (unit === "%" && /할인/.test(context)) { label = "할인율"; score = 3; }
     else if (unit === "%" && /점유/.test(context)) { label = "점유율"; score = 3; }
-    else if (unit === "%" && /증가|상승|성장/.test(context)) { label = "증가율"; score = 2; }
-    else if (unit === "%" && /감소|하락/.test(context)) { label = "감소율"; score = 2; }
+    else if (unit === "%" && /증가|상승|성장/.test(context)) { label = /지출/.test(context) ? "게임 지출 증가율" : /매출/.test(context) ? "매출 증가율" : /판매/.test(context) ? "판매 증가율" : null; score = 2; }
+    else if (unit === "%" && /감소|하락/.test(context)) { label = /지출/.test(context) ? "게임 지출 감소율" : /매출/.test(context) ? "매출 감소율" : null; score = 2; }
     else if (/^(달러|원)$/.test(unit) && /예상|전망/.test(context)) { label = "예상 가격"; score = 3; }
-    else if (/^(달러|원)$/.test(unit) && /가격|인상|인하/.test(context)) { label = "가격 수준"; score = 2; }
+    /* 가격 수준 같은 대상 없는 라벨은 만들지 않는다. 현지화 예시
+       문구의 원화 문턱이 지표로 새어 들어가는 경로였다. */
     else if (unit === "건" && /리뷰/.test(context)) { label = "리뷰 수"; score = 3; }
-    else if (unit === "위" && /순위|랭킹|차트|매출/.test(context)) { label = "순위"; score = 2; }
-    else if (unit === "점" && /평점|점수|메타스코어/.test(context)) { label = "평점"; score = 2; }
+    else if (unit === "위" && /순위|랭킹|차트|매출/.test(context)) { label = "차트 순위"; score = 2; }
+    else if (unit === "점" && /평점|점수|메타스코어/.test(context)) { label = "리뷰 평점"; score = 2; }
     else if (unit === "시간" && /플레이|평균|소요/.test(context)) { label = "플레이 시간"; score = 2; }
-    else if (/^(GB|TB)$/i.test(unit)) { label = "용량"; score = 2; }
-    else if (/^fps$/i.test(unit)) { label = "프레임"; score = 2; }
-    else if (unit === "대") { label = "판매량"; score = 2; }
-    else if (unit === "%") label = "비율";
-    else if (unit === "명") label = "인원";
-    else if (unit === "개") label = "수량";
-    else if (unit === "건") label = "건수";
+    else if (/^(GB|TB)$/i.test(unit) && /용량|설치|저장/.test(context)) { label = "설치 용량"; score = 2; }
+    else if (/^fps$/i.test(unit)) { label = "평균 프레임"; score = 2; }
+    /* 문맥이 확인되지 않은 맨 수치는 지표로 만들지 않는다. */
     if (!label) continue;
     /* PS5 누적 판매량처럼 대상이 문맥에 있으면 라벨에 붙인다.
        수치와 가장 가까운 플랫폼 표기를 고른다. */
@@ -330,7 +339,7 @@ export function dataFeatureBlockers(metadata, article = null) {
     blockers.push({ code: "data_poll", severity: "revise", message: "독자 투표(poll)와 반응(reactions) 데이터 기능을 모두 채우세요." });
   }
   const labels = (meta.metrics || []).map((m) => m.label);
-  if (new Set(labels).size !== labels.length || labels.filter((l) => /^(연도|기간|가격|확인된 수치)$/.test(l)).length >= 2) {
+  if (new Set(labels).size !== labels.length || (meta.metrics || []).some((m) => isGenericMetric(m))) {
     blockers.push({ code: "data_metrics_quality", severity: "revise", message: "핵심 지표 라벨이 중복되거나 연도·기간 같은 일반 수치 나열입니다. 비교 대상·할인율·긍정률처럼 판단에 쓰는 지표로 바꾸세요." });
   }
   const body = String(article?.body_markdown || "");
@@ -347,14 +356,23 @@ export function dataFeatureBlockers(metadata, article = null) {
       blockers.push({ code: "poll_question_mismatch", severity: "revise", message: "투표 질문이 독자 판단 마지막 질문과 다릅니다. 같은 쟁점 하나로 맞추세요." });
     }
   }
+  /* 개방형 질문(어떠한 변화를 가져올 것인가?)에 그렇다/아니다
+     선택지를 붙이면 투표가 성립하지 않는다. 질문을 예/아니오로
+     답할 수 있는 형태로 다시 쓰게 한다. */
+  if (meta.poll?.question && /(어떠한|어떤|무엇|어떻게|왜|언제|어디|누가|얼마나)/.test(meta.poll.question)
+    && (meta.poll.options || []).every((o) => /^(그렇다|아니다|예|아니오|맞다|아니다)$/.test(String(o).trim()))) {
+    blockers.push({ code: "poll_option_mismatch", severity: "revise", message: "투표 질문은 개방형인데 선택지가 그렇다/아니다입니다. 질문을 예/아니오로 답할 수 있게 다시 쓰거나 선택지를 질문에 맞게 바꾸세요." });
+  }
   /* 핵심 지표 수치는 본문(표 포함)에 실제로 있어야 한다. 지표만
-     따로 놀면 위젯과 본문이 서로 다른 수치를 보여준다. */
+     따로 놀면 위젯과 본문이 서로 다른 수치를 보여준다. 숫자 한
+     자리만 대조하면 "2만 원 이하"의 2가 본문 아무 숫자에나 걸려
+     통과하므로 단위까지 붙은 전체 표기를 요구한다. */
   if (body && meta.metrics?.length) {
-    const bodyText = body.replace(/,/g, "");
+    const bodyText = body.replace(/,/g, "").replace(/\s+/g, "");
     for (const metric of meta.metrics) {
-      const core = String(metric.value).replace(/,/g, "").replace(/\s*(이상|이하)$/, "").trim();
+      const core = String(metric.value).replace(/,/g, "").replace(/\s*(이상|이하)$/, "").replace(/\s+/g, "").trim();
       const numeric = core.match(/\d[\d.]*/)?.[0];
-      if (numeric && !bodyText.includes(core) && !bodyText.includes(numeric)) {
+      if (numeric && !bodyText.includes(core)) {
         blockers.push({ code: "metric_not_in_body", severity: "revise", message: `핵심 지표 ${metric.label} ${metric.value}가 본문에 없습니다. 본문 수치와 지표를 맞추세요.` });
         break;
       }

@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { repairDraftBasics, relocateDataBlocks, redistributeClusteredImages, ensureChartBlock } from "../functions/api/admin/_draft-repair.js";
-import { dataFeatureBlockers, deriveDataFeatures } from "../functions/api/admin/_data-features.js";
+import { dataFeatureBlockers, deriveDataFeatures, sanitizeDataFeatures } from "../functions/api/admin/_data-features.js";
 
 /* _post-rules.ts는 TS라 번들 없이 직접 import할 수 없어, 게이트
    검사는 rolldown 번들로 실행한다(test_stability와 같은 방식). */
@@ -105,5 +105,54 @@ assert.ok(ensureChartBlock(remainderBody).includes('"display":"100 돌파"'), "r
 assert.ok(fixed.includes("correctionLog:"), "correction log recorded");
 assert.ok(fixed.includes("updatedDate:"), "updated date recorded");
 assert.ok(fixed.includes('"display":"125 이상"'), "chart display qualifier in article");
+
+/* 2026-12-19 에픽게임즈 COO 기사 재현: 본문에 없는 가격 지표,
+   대상 없는 증가율 라벨, 스팀 0% 빈 값, 스포일러 배너 이미지,
+   도메인 캡션 출처, ### 주요 섹션, 차트 상투 제목, 개방형
+   질문에 그렇다/아니다 투표가 발행됐다. 전부 차단돼야 한다. */
+const epicOldBody = [
+  "### 에픽게임즈 COO의 AI 기술 구현 가능성 언급", "", prose(30, 500), "",
+  "### 데이터로 본 차이: 개발 현장의 AI 인식", "", prose(25, 600), "",
+  "| 구분 | 응답 비율 및 수치 | 비고 |", "| --- | --- | --- |",
+  "| 업무 내 생성형 AI 활용 | 40% 이상 | GDC 현황 보고서 |",
+  "| AI의 부정적 영향 우려 | 55% 이상 | GDC 현황 보고서 |", "",
+  "```chart", JSON.stringify({ type: "bar", title: "표 수치 비교", unit: "%", items: [{ label: "AI의 부정적 영향 우려", value: 55, display: "55% 이상" }, { label: "업무 내 생성형 AI 활용", value: 40, display: "40% 이상" }], source: "본문 표의 수치 그대로 표시" }), "```", "",
+  "## 독자 판단", "", prose(10, 700), "",
+  "![스포일러 경고 문구가 적힌 이미지](https://kotaku.com/app/uploads/2025/08/SPOILER-WARNING-672x74.png)\n*스포일러 주의를 알리는 붉은색 경고 문구가 배치된 안내판의 모습. 이미지 출처: kotaku.com*", "",
+  "![GTA 6의 제이슨과 루시아가 다리 위에서 함께 서 있는 모습](https://assetsio.gnwcdn.com/Jason_and_Lucia_03.jpg)\n*GTA 6의 주요 캐릭터인 제이슨과 루시아가 게임 배경 속 다리 위에서 함께 서 있는 모습. 이미지 출처: assetsio.gnwcdn.com*", "",
+  "생성형 AI가 향후 대작 게임 제작에 실제로 어떠한 실질적 변화를 가져올 것인가?", "",
+  "## 출처", "", "- [유로게이머 Eurogamer](https://www.eurogamer.net/example)", "- [코타쿠 Kotaku](https://kotaku.com/example)", "",
+].join("\n");
+const epicCodes = new Set(validatePost({
+  category: "게임 소식",
+  title: "에픽게임즈 COO, GTA 6도 생성형 AI로 수개월 안에 만든다고 발언",
+  description: "에픽게임즈 대니얼 보겔 COO는 GTA 6의 기능이 생성형 AI 범위 밖에 있지 않으며 기계적 구축은 수개월이면 된다고 말했다. GDC 조사에서는 개발자 40%가 업무에 AI를 쓰지만 55%는 부정적 영향을 우려했다.",
+  body: epicOldBody, tags: ["에픽게임즈", "GTA6", "생성형AI"],
+}).violations.map((v) => v.code));
+for (const code of ["image_banner", "caption_source_domain", "heading_level", "chart_generic"]) {
+  assert.ok(epicCodes.has(code), `old epic article blocked by ${code}: ${[...epicCodes].join(",")}`);
+}
+const epicDataCodes = new Set(dataFeatureBlockers({
+  metrics: [{ label: "증가율", value: "31% 이상" }, { label: "GDC 업무 내 AI 활용", value: "40%" }, { label: "AI 부정적 영향 우려", value: "55%" }, { label: "가격 수준", value: "2만 원 이하" }],
+  poll: { question: "생성형 AI가 향후 대작 게임 제작에 실제로 어떠한 실질적 변화를 가져올 것인가?", options: ["그렇다", "아니다"] },
+  reactions: ["유용함", "관망 중", "아쉽다"],
+}, { body_markdown: epicOldBody }).map((b) => b.code));
+assert.ok(epicDataCodes.has("poll_option_mismatch"), "open question with yes/no options blocked: " + [...epicDataCodes].join(","));
+assert.ok(epicDataCodes.has("data_metrics"), "generic metrics dropped at sanitize: " + [...epicDataCodes].join(","));
+/* 스팀 빈 값은 저장 입구에서 버려진다 */
+const zeroSteam = sanitizeDataFeatures({ steamPositiveRate: 0, steamReviewRadar: { overallPositive: 0, recentPositive: 0, totalReviews: 0 }, releaseDate: "2025년 예정" });
+assert.equal(zeroSteam.steamPositiveRate, undefined, "zero steam rate dropped");
+assert.equal(zeroSteam.steamReviewRadar, undefined, "zero review radar dropped");
+assert.equal(zeroSteam.releaseDate, undefined, "stale release date dropped");
+/* 고친 에픽 기사도 게이트를 통과한다 */
+const epicFixed = readFileSync(new URL("../src/content/posts/epic-games-coo-gta-6-ai-implementation-analysis.md", import.meta.url), "utf8");
+const epicFmEnd = epicFixed.indexOf("\n---", 3);
+const epicFm = epicFixed.slice(3, epicFmEnd);
+const epicBody = epicFixed.slice(epicFmEnd + 4);
+const epicResult = validatePost({ category: "게임 소식", title: epicFm.match(/title: "(.*)"/)[1], description: epicFm.match(/description: "(.*)"/)[1], body: epicBody, tags: ["에픽게임즈", "GTA6", "생성형AI"] });
+assert.deepEqual(epicResult.violations, [], "fixed epic article passes: " + JSON.stringify(epicResult.violations));
+assert.ok(!epicFixed.includes("steamReviewRadar"), "no zero steam radar in fixed article");
+assert.ok(!epicFixed.includes("2만 원 이하"), "no leaked localization example metric");
+assert.ok(epicFixed.includes("correctionLog:"), "epic correction log recorded");
 
 console.log("content quality tests ok:", [...codes].join(","));

@@ -2,7 +2,8 @@
 interface Radar { overallPositive?: number; recentPositive?: number; negativeUnder2h?: number; negativeOver50h?: number; totalReviews?: number; }
 interface Props { appId?: number; fallback?: Radar; }
 const { appId, fallback } = Astro.props;
-const show = Boolean(appId || fallback);
+/* 리뷰 0건 fallback은 실측이 아니다. 0% 레이더를 데이터처럼 보여주지 않는다. */
+const show = Boolean(appId || (fallback?.totalReviews ?? 0) > 0);
 ---
 {show && (
   <section class="mt-4 border border-[#E2E5EA] bg-white p-4" aria-label="스팀 리뷰 진정성 레이더" data-steam-radar data-appid={appId ?? ''} data-fallback={JSON.stringify(fallback ?? {})}>
