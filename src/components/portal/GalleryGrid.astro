@@ -1,38 +1,105 @@
 ---
-interface Props { gameSlug?: string; writeHref: string }
-const { gameSlug = '', writeHref } = Astro.props;
+interface Props { gameSlug?: string; writeHref: string; limit?: number }
+const { gameSlug = '', writeHref, limit = 0 } = Astro.props;
 ---
-<div data-gallery-grid data-game={gameSlug}>
-  <div class="gallery-grid" data-gallery-items></div>
+<div data-gallery-grid data-game={gameSlug} data-limit={limit || ''}>
+  <p class="mb-4 hidden text-[13px] font-semibold tabular-nums text-faint" data-gallery-status aria-live="polite"></p>
+  <div class="gallery-masonry" data-gallery-items></div>
   <div class="empty-state" data-gallery-empty>
     <p data-gallery-empty-text>이미지를 불러오는 중입니다.</p>
   </div>
+  <nav class="mt-8 hidden items-center justify-center gap-2" data-gallery-pagination aria-label="갤러리 페이지"></nav>
 </div>
 <script>
   const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  const compact = (n: number) => n >= 10000 ? `${(n / 10000).toFixed(1).replace(/\.0$/, '')}만` : String(n ?? 0);
+  // 정렬·게임 필터 칩의 현재 상태와 검색어 유지 (정적 페이지라 클라이언트에서 확정)
+  if (!document.documentElement.dataset.galleryChips) {
+    document.documentElement.dataset.galleryChips = '1';
+    const params = new URLSearchParams(location.search);
+    document.querySelectorAll<HTMLAnchorElement>('[data-gallery-sort]').forEach((a) => {
+      const sort = new URL(a.href).searchParams.get('sort') ?? '';
+      if (sort === (params.get('sort') ?? '')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.querySelectorAll<HTMLAnchorElement>('[data-gallery-game-filter]').forEach((a) => {
+      const game = new URL(a.href).searchParams.get('game') ?? '';
+      if (game === (params.get('game') ?? '')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.querySelectorAll<HTMLAnchorElement>('[data-preserve-params]').forEach((a) => {
+      const url = new URL(a.href);
+      for (const key of ['q', 'sort', 'game']) {
+        const v = params.get(key);
+        if (v && !url.searchParams.has(key)) url.searchParams.set(key, v);
+      }
+      a.href = url.pathname + url.search;
+    });
+    const qInput = document.querySelector<HTMLInputElement>('[data-gallery-search-input]');
+    if (qInput && params.get('q')) qInput.value = params.get('q')!;
+    document.querySelectorAll<HTMLInputElement>('[data-gallery-search-hidden]').forEach((input) => {
+      const v = params.get(input.name);
+      if (v) input.value = v; else input.remove();
+    });
+  }
   document.querySelectorAll<HTMLElement>('[data-gallery-grid]').forEach(async (root) => {
     const items = root.querySelector('[data-gallery-items]') as HTMLElement;
     const empty = root.querySelector('[data-gallery-empty]') as HTMLElement;
     const emptyText = root.querySelector('[data-gallery-empty-text]') as HTMLElement;
+    const status = root.querySelector('[data-gallery-status]') as HTMLElement;
     const params = new URLSearchParams(location.search);
+    const limit = Number(root.dataset.limit || 0);
+    const game = root.dataset.game || params.get('game') || '';
     const q = new URLSearchParams({ type: 'gallery' });
-    if (root.dataset.game) q.set('game', root.dataset.game);
-    if (params.get('sort')) q.set('sort', params.get('sort')!);
+    if (game) q.set('game', game);
+    if (!limit && params.get('sort')) q.set('sort', params.get('sort')!);
+    if (!limit && params.get('q')) q.set('q', params.get('q')!);
+    if (!limit && params.get('page')) q.set('page', params.get('page')!);
+    const emptyMessage = (unavailable: boolean) => {
+      if (!limit && params.get('q')) return `“${params.get('q')}” 검색 결과가 없습니다. 검색어를 바꿔보세요.`;
+      if (unavailable) return '아직 갤러리 이미지가 없습니다. 회원 기능이 열리면 첫 이미지를 올릴 수 있습니다.';
+      return game ? '이 게임의 갤러리 이미지가 아직 없습니다. 첫 이미지를 올려보세요.' : '아직 갤러리 이미지가 없습니다. 첫 이미지를 올려보세요.';
+    };
     try {
       const res = await fetch(`/api/portal/posts?${q}`);
       if (!res.ok) throw new Error('unavailable');
       const data = await res.json();
-      const posts = (data.posts ?? []).filter((p: any) => p.image_url);
-      if (!posts.length) { emptyText.textContent = '아직 갤러리 이미지가 없습니다. 첫 이미지를 올려보세요.'; return; }
+      let posts = (data.posts ?? []).filter((p: any) => p.image_url);
+      if (limit) posts = posts.slice(0, limit);
+      if (!posts.length) { emptyText.textContent = emptyMessage(false); return; }
       empty.hidden = true;
-      items.innerHTML = posts.map((p: any) => `
-        <article>
-          <a href="/community/posts/${p.id}/" class="block aspect-[4/3] overflow-hidden rounded-[4px] bg-[#E8ECF1]"><img src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="block h-full w-full object-cover" /></a>
-          <h3 class="mt-2 truncate text-[15px] font-bold text-ink"><a href="/community/posts/${p.id}/">${esc(p.title)}</a></h3>
-          <p class="mt-0.5 truncate text-[13px] tabular-nums text-faint">${p.game_name ? `${esc(p.game_name)} · ` : ''}${esc(p.author)} · 좋아요 ${p.like_count ?? 0} · 댓글 ${p.comment_count ?? 0}</p>
-        </article>`).join('');
+      if (!limit) {
+        const total = data.total ?? posts.length;
+        status.textContent = params.get('q') ? `검색 결과 ${total}개` : `이미지 ${total}개`;
+        status.classList.remove('hidden');
+      }
+      items.innerHTML = posts.map((p: any) => {
+        const dims = p.image_width && p.image_height ? ` width="${Number(p.image_width)}" height="${Number(p.image_height)}"` : '';
+        const count = Number(p.image_count ?? 1);
+        const gameLink = p.game_name
+          ? (p.game_slug ? `<a class="font-bold text-body hover:text-accent" href="/games/${esc(p.game_slug)}/gallery/">${esc(p.game_name)}</a> · ` : `${esc(p.game_name)} · `)
+          : '';
+        return `
+        <article class="gallery-item">
+          <a href="/community/posts/${p.id}/?from=gallery" class="gallery-thumb" aria-label="${esc(p.title)}">
+            <img src="${esc(p.image_url)}" alt="${esc(p.title)}"${dims} loading="lazy" decoding="async" />
+            ${count > 1 ? `<span class="gallery-count" aria-label="이미지 ${count}장">${count}</span>` : ''}
+          </a>
+          <h3 class="gallery-title"><a href="/community/posts/${p.id}/?from=gallery">${esc(p.title)}</a></h3>
+          <p class="gallery-meta">${gameLink}${esc(p.author)}${p.date_label ? ` · ${esc(p.date_label)}` : ''}</p>
+          <p class="gallery-meta">좋아요 ${compact(p.like_count ?? 0)} · 댓글 ${compact(p.comment_count ?? 0)}${p.view_count != null ? ` · 조회 ${compact(p.view_count)}` : ''}</p>
+        </article>`;
+      }).join('');
+      if (!limit) {
+        const total = data.total ?? posts.length; const page = data.page ?? Number(params.get('page') || 1); const per = data.per_page ?? 24;
+        const pages = Math.ceil(total / per);
+        if (pages > 1) {
+          const nav = root.querySelector('[data-gallery-pagination]') as HTMLElement;
+          nav.classList.remove('hidden'); nav.classList.add('flex');
+          const link = (n: number, label: string, cur = false) => { const u = new URLSearchParams(location.search); u.set('page', String(n)); return `<a class="pagination-link" ${cur ? 'aria-current="page"' : ''} href="?${u}">${label}</a>`; };
+          nav.innerHTML = (page > 1 ? link(page - 1, '이전') : '') + Array.from({ length: pages }, (_, i) => link(i + 1, String(i + 1), i + 1 === page)).join('') + (page < pages ? link(page + 1, '다음') : '');
+        }
+      }
     } catch {
-      emptyText.textContent = '아직 갤러리 이미지가 없습니다. 회원 기능이 열리면 첫 이미지를 올릴 수 있습니다.';
+      emptyText.textContent = emptyMessage(true);
     }
   });
 </script>

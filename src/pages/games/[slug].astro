@@ -133,7 +133,7 @@ const jsonLd = [
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">갤러리</h2>
         <a class="ms-text-link shrink-0 text-sm" href={`/games/${hub.slug}/gallery/`}>갤러리 전체 보기</a>
       </div>
-      <div class="mt-5"><GalleryGrid gameSlug={hub.slug} writeHref={`/community/write/?game=${hub.slug}&type=gallery`} /></div>
+      <div class="mt-5"><GalleryGrid gameSlug={hub.slug} limit={8} writeHref={`/community/write/?game=${hub.slug}&type=gallery`} /></div>
     </section>
     <section id="hub-info" class="mt-12 scroll-mt-24" aria-label={`${hub.name} 정보`}>
       <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">게임 정보</h2>

@@ -19,9 +19,17 @@ const { hub } = Astro.props;
       <h2 class="text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.name} 갤러리</h2>
       <a class="btn-primary hidden shrink-0 md:inline-flex" href={`/community/write/?game=${hub.slug}&type=gallery`}>갤러리 글쓰기</a>
     </div>
-    <nav class="filter-bar" aria-label="갤러리 정렬">
-      <a class="filter-chip" href={`/games/${hub.slug}/gallery/`} aria-current="page">최신순</a>
-      <a class="filter-chip" href={`/games/${hub.slug}/gallery/?sort=popular`}>인기순</a>
+    <form class="mt-4 flex max-w-[560px] gap-2" action={`/games/${hub.slug}/gallery/`} method="get" role="search">
+      <label class="sr-only" for="game-gallery-q">{hub.name} 갤러리 검색</label>
+      <input id="game-gallery-q" class="portal-input min-w-0 flex-1" type="search" name="q" placeholder={`${hub.name} 이미지 제목 검색`} data-gallery-search-input />
+      <input type="hidden" name="sort" value="" data-gallery-search-hidden />
+      <button class="btn-secondary shrink-0" type="submit">검색</button>
+    </form>
+    <nav class="filter-bar mt-2" aria-label="갤러리 정렬">
+      <a class="filter-chip" href={`/games/${hub.slug}/gallery/`} data-gallery-sort data-preserve-params>최신순</a>
+      <a class="filter-chip" href={`/games/${hub.slug}/gallery/?sort=popular`} data-gallery-sort data-preserve-params>인기순</a>
+      <a class="filter-chip" href={`/games/${hub.slug}/gallery/?sort=comments`} data-gallery-sort data-preserve-params>댓글순</a>
+      <a class="filter-chip" href="/community/gallery/">전체 갤러리</a>
     </nav>
     <div class="mt-6"><GalleryGrid gameSlug={hub.slug} writeHref={`/community/write/?game=${hub.slug}&type=gallery`} /></div>
   </section>
