@@ -27,12 +27,13 @@ const { gameSlug = '', category = '', showGame = false, writeHref } = Astro.prop
     if (category) q.set('category', category);
     if (params.get('sort')) q.set('sort', params.get('sort')!);
     if (params.get('page')) q.set('page', params.get('page')!);
+    if (params.get('q')) q.set('q', params.get('q')!);
     try {
       const res = await fetch(`/api/portal/posts?${q}`);
       if (!res.ok) throw new Error('unavailable');
       const data = await res.json();
       const posts = data.posts ?? [];
-      if (!posts.length) { emptyText.textContent = '아직 게시글이 없습니다. 첫 글을 남겨보세요.'; return; }
+      if (!posts.length) { emptyText.textContent = params.get('q') ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 회원 기능이 열리면 첫 글을 남길 수 있습니다.'; return; }
       empty.hidden = true;
       rows.innerHTML = posts.map((p: any) => `
         <div class="board-row">
@@ -44,6 +45,14 @@ const { gameSlug = '', category = '', showGame = false, writeHref } = Astro.prop
           <span class="b-num b-likes" ${p.like_count >= 10 ? 'style="color:var(--accent-text);font-weight:700"' : ''}>${compact(p.like_count ?? 0)}</span>
           <span class="b-meta">${root.dataset.showGame && p.game_name ? `${esc(p.game_name)} · ` : ''}${esc(p.author)} · ${esc(p.date_label ?? '')} · 댓글 ${p.comment_count ?? 0} · 추천 ${compact(p.like_count ?? 0)} · 조회 ${compact(p.view_count ?? 0)}</span>
         </div>`).join('');
+      const total = data.total ?? posts.length; const page = data.page ?? Number(params.get('page') || 1); const per = data.per_page ?? 20;
+      const pages = Math.ceil(total / per);
+      if (pages > 1) {
+        const nav = root.querySelector('[data-board-pagination]') as HTMLElement;
+        nav.classList.remove('hidden'); nav.classList.add('flex');
+        const link = (n:number,label:string,cur=false) => { const u=new URLSearchParams(location.search); u.set('page',String(n)); return `<a class="pagination-link" ${cur?'aria-current="page"':''} href="?${u}">${label}</a>`; };
+        nav.innerHTML = (page>1?link(page-1,'이전'):'') + Array.from({length:pages},(_,i)=>link(i+1,String(i+1),i+1===page)).join('') + (page<pages?link(page+1,'다음'):'');
+      }
     } catch {
       emptyText.textContent = '아직 게시글이 없습니다. 회원 기능이 열리면 첫 글을 남길 수 있습니다.';
     }

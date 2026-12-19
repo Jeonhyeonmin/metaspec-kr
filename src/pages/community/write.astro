@@ -54,6 +54,14 @@ const hubs = eligibleHubs(await getPublishedPosts());
         <ul id="image-preview" class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5"></ul>
       </div>
       <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status">게시글 등록은 회원 가입과 로그인 기능이 연결된 뒤 열립니다. 등록 버튼을 누르면 로그인 화면으로 이동합니다.</p>
+      <div>
+        <button type="button" id="preview-toggle" class="btn-secondary" aria-expanded="false">미리보기</button>
+        <div id="write-preview" class="write-preview mt-3" hidden>
+          <p class="ms-kicker" id="wp-meta">미리보기</p>
+          <h2 id="wp-title" class="mt-1">제목 없음</h2>
+          <p class="wp-body" id="wp-body">본문 없음</p>
+        </div>
+      </div>
       <div class="flex gap-3">
         <button type="submit" class="btn-primary flex-1 sm:flex-none sm:px-10">등록</button>
         <a class="btn-secondary" href="/community/">취소</a>
@@ -87,6 +95,17 @@ const hubs = eligibleHubs(await getPublishedPosts());
         li.querySelector('p')!.textContent = file.name;
         preview.append(li);
       }
+    });
+    try { const draft = JSON.parse(localStorage.getItem('ms-write-draft') || 'null'); if (draft && !params.get('game')) { game.value=draft.game||''; type.value=draft.type||'board'; category.value=draft.category||'free'; title.value=draft.title||''; document.querySelector<HTMLTextAreaElement>('#write-body')!.value=draft.body||''; document.querySelector('#title-count')!.textContent=String(title.value.length); syncCategory(); } } catch {}
+    document.querySelector('#preview-toggle')!.addEventListener('click', (e) => {
+      const box = document.querySelector<HTMLElement>('#write-preview')!;
+      const open = box.hidden; box.hidden = !open;
+      (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(open));
+      const gameLabel = game.selectedOptions[0]?.textContent || '공통 게시판';
+      const catLabel = type.value === 'gallery' ? '갤러리' : category.selectedOptions[0]?.textContent;
+      document.querySelector('#wp-meta')!.textContent = `${gameLabel} · ${catLabel}`;
+      document.querySelector('#wp-title')!.textContent = title.value.trim() || '제목 없음';
+      document.querySelector('#wp-body')!.textContent = document.querySelector<HTMLTextAreaElement>('#write-body')!.value.trim() || '본문 없음';
     });
     document.querySelector('#write-form')!.addEventListener('submit', (e) => {
       e.preventDefault();

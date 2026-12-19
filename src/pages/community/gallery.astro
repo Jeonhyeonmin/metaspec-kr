@@ -3,15 +3,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import GalleryGrid from '../../components/portal/GalleryGrid.astro';
 ---
 <BaseLayout title="갤러리, 게임 스크린샷과 창작물 | 메타스펙" description="게임 스크린샷, 팬아트, 플레이 이미지를 게임별로 모아 보는 메타스펙 갤러리입니다." canonicalPath="/community/gallery/" activeCategory="커뮤니티">
-  <section class="pb-16 pt-8">
+  <section class="pb-16 pt-8"><div class="border-t-[3px] border-accent pt-5">
     <div class="flex items-end justify-between gap-4">
       <div>
         <p class="ms-kicker">Gallery</p>
-        <h1 class="mt-1 text-[28px] font-extrabold tracking-[-0.03em] text-ink md:text-[32px]">갤러리</h1>
+        <h1 class="mt-1 text-[32px] font-extrabold leading-none tracking-[-0.04em] text-ink md:text-[44px]">갤러리</h1>
         <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">스크린샷과 창작물을 이미지 중심으로 봅니다. 게임 허브에서도 같은 갤러리를 확인할 수 있습니다.</p>
       </div>
       <a class="btn-primary hidden shrink-0 md:inline-flex" href="/community/write/?type=gallery">갤러리 글쓰기</a>
-    </div>
+    </div></div>
     <nav class="filter-bar mt-6" aria-label="갤러리 정렬">
       <a class="filter-chip" href="/community/gallery/" aria-current="page">최신순</a>
       <a class="filter-chip" href="/community/gallery/?sort=popular">인기순</a>

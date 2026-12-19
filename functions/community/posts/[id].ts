@@ -47,7 +47,9 @@ h1{font-size:28px;line-height:1.25;letter-spacing:-.03em;margin:8px 0 0}
 <h1>게시글을 불러올 수 없습니다</h1>
 <p class="meta">게시글 ${esc(id)} · 회원 기능이 연결되면 이 주소에서 본문과 댓글을 볼 수 있습니다.</p>
 <p class="body">커뮤니티 게시판은 회원 가입과 함께 열립니다. 지금은 게임 허브와 기사에서 관련 내용을 먼저 확인해 보세요.</p>
-<div class="actions"><a class="btn primary" href="/community/">커뮤니티로 이동</a><a class="btn" href="/games/">게임 목록 보기</a></div>
+<div class="actions"><button class="btn" type="button" disabled title="회원 기능 연결 후 사용할 수 있습니다">추천</button><button class="btn" type="button" disabled title="회원 기능 연결 후 사용할 수 있습니다">신고</button><a class="btn primary" href="/community/">커뮤니티로 이동</a><a class="btn" href="/games/">게임 목록 보기</a></div>
+<section aria-label="댓글" style="margin-top:40px;border-top:1px solid #E2E5EA;padding-top:20px"><h2 style="font-size:18px;margin:0">댓글</h2><p class="body">회원 기능이 연결되면 이 자리에서 댓글과 대댓글을 볼 수 있습니다.</p></section>
+<section aria-label="관련 게시글" style="margin-top:24px;border-top:1px solid #E2E5EA;padding-top:20px"><h2 style="font-size:18px;margin:0">관련 게시글</h2><p class="body">같은 게임의 게시글이 쌓이면 여기에 연결됩니다.</p></section>
 </main>
 </body>
 </html>`;
