@@ -36,6 +36,17 @@
   .ms-section-title { @apply text-xl font-extrabold leading-tight tracking-[-0.03em] text-ink md:text-2xl; }
   .ms-headline { @apply font-extrabold leading-[1.2] tracking-[-0.03em] text-ink; }
   .ms-meta { @apply text-xs tabular-nums text-faint; }
+  /* 발췌 말줄임: body의 word-break:keep-all만으로는 긴 어절에서
+     line-clamp의 …가 빠지고 문장 중간에서 끊겨 보인다. */
+  .ms-excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+  }
+  .ms-excerpt-2 { -webkit-line-clamp: 2; line-clamp: 2; }
+  .ms-excerpt-3 { -webkit-line-clamp: 3; line-clamp: 3; }
   .ms-text-link { @apply font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text; }
   .badge {
     @apply inline-flex items-center text-[11px] font-extrabold tracking-[0.02em] text-accent-text;
@@ -81,6 +92,15 @@
   .prose td {
     @apply border border-[var(--border-hairline)] px-3 py-2;
     overflow-wrap: anywhere;
+  }
+
+  /* 사양표 첫 열(항목명)이 값 열에 눌려 세로로 쪼개지지 않게 폭을 확보한다. */
+  .prose th:first-child,
+  .prose td:first-child {
+    width: 30%;
+    min-width: 6.5rem;
+    word-break: keep-all;
+    overflow-wrap: normal;
   }
 
   .prose pre {
