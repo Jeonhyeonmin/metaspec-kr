@@ -247,8 +247,9 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
         .replace(/\{\{[^}]*\}\}\s*·\s*/g, '')
         .replace(/\s*·\s*/g, ' ')
         .trim();
-      const short = detail && detail !== splitTitle(item.title).main ? detail : '';
-      return [item.type, period, short].filter(Boolean).join(' ');
+      const raw = detail && detail !== splitTitle(item.title).main ? detail : '';
+      const short = raw.length > 26 ? `${raw.slice(0, 26).trimEnd()}…` : raw;
+      return { type: item.type, period, short };
     };
     function hotItems(data) {
       const horizon = new Date(today); horizon.setDate(horizon.getDate() + 90);
@@ -307,7 +308,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
                 <span class="w-5 shrink-0 text-sm font-extrabold tabular-nums ${i < 3 ? 'text-accent-text' : 'text-faint'}">${i + 1}</span>
                 <span class="min-w-0 flex-1">
                   <a href="${itemHref}"${itemExt} class="block truncate text-sm font-bold text-ink hover:text-accent">${esc(splitTitle(item.title).main)}</a>
-                  <span class="block truncate text-[11px] font-semibold text-faint">${esc(hotMeta(item))}</span>
+                  ${(() => { const meta = hotMeta(item); return `<span class="mt-0.5 flex min-w-0 items-baseline gap-1.5 text-[11px] leading-snug"><span class="shrink-0 font-extrabold tabular-nums text-ink">${esc(meta.type)} ${esc(meta.period)}</span>${meta.short ? `<span class="min-w-0 truncate font-medium text-faint">${esc(meta.short)}</span>` : ''}</span>`; })()}
                 </span>
                 ${rankChange(item, i + 1, prevRanks)}
               </li>`;

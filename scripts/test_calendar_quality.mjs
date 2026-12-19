@@ -176,4 +176,5 @@ assert(homePage.includes('data-official-click'), '홈 공식 사이트 클릭 �
 assert(calendar.includes('data-hot-toggle') && calendar.includes('h-10 w-10') && calendar.includes('text-[22px]'), 'HOT 펼침 화살표가 작음');
 assert(!calendar.includes('act.label') && !calendar.includes('공식 클릭 ${a.officialClicks}') && !calendar.includes('허브 진입 ${a.hubEntries}'), 'HOT 순위에 활동 수치 표시 잔존');
 assert(calendar.includes('hotMeta(item)') && calendar.includes('item.detail'), 'HOT 순위에 날짜와 짧은 설명 없음');
+assert(calendar.includes('font-extrabold tabular-nums text-ink') && calendar.includes('raw.slice(0, 26)') && calendar.includes('min-w-0 truncate font-medium text-faint'), 'HOT 순위 날짜 굵게·설명 한 줄 자르기 없음');
 console.log('calendar hot ranking ok');
