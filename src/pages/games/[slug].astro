@@ -27,9 +27,9 @@ const facts = [
   ['개발사', firstValue('developer')?.developer ?? hub.seed?.developer], ['퍼블리셔', firstValue('publisher')?.publisher ?? hub.seed?.publisher],
   ['장르', hub.seed?.genres?.join(' · ')], ['플랫폼', hub.seed?.platforms?.join(' · ')],
   ['출시일', firstValue('releaseDate')?.releaseDate ?? hub.seed?.releaseDate],
-  ['한국어 지원', firstValue('koreanSupport')?.koreanSupport], ['스팀 긍정률', !hub.seed?.metascoreEnabled && hub.approval != null ? `${hub.approval}%` : null], ['앱스토어 평점', hub.seed?.appStoreRating ? `${hub.seed.appStoreRating} (${(hub.seed.appStoreRatingCount ?? 0).toLocaleString('ko-KR')}개)` : null],
+  ['한국어 지원', firstValue('koreanSupport')?.koreanSupport], ['스팀 긍정률', hub.approval != null ? `${hub.approval}%` : null, 'steam-approval'], ['앱스토어 평점', hub.seed?.appStoreRating ? `${hub.seed.appStoreRating} (${(hub.seed.appStoreRatingCount ?? 0).toLocaleString('ko-KR')}개)` : null],
   ['가격', won(firstValue('priceKrw')?.priceKrw ?? hub.seed?.priceKrw)], ['평균 플레이타임', firstValue('avgPlaytimeHours')?.avgPlaytimeHours ? `${firstValue('avgPlaytimeHours').avgPlaytimeHours}시간` : null],
-].filter(([, v]) => v) as [string, string][];
+].filter(([, v]) => v) as [string, string, string?][];
 const representative = [
   hub.posts.find((post) => articleTypeOf(post) === 'review'),
   hub.posts.find((post) => ['analysis', 'industry', 'guide'].includes(articleTypeOf(post))),

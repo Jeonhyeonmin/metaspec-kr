@@ -37,6 +37,7 @@ export interface ScoredGame { hub: GameHub; score: MetaspecScore }
 /** 표본이 너무 작은 게임이 100점으로 상위를 차지하지 않게 최소 표본을 둔다. */
 export function rankedByScore(hubs: GameHub[], limit = 100): ScoredGame[] {
   return hubs
+    .filter((hub) => hub.seed?.metascoreEnabled)
     .map((hub) => ({ hub, score: metaspecScore(hub) }))
     .filter((x): x is ScoredGame => Boolean(x.score) && x.score!.sample >= 1000 && Boolean(x.hub.seed?.headerImage))
     .sort((a, b) => b.score.score - a.score.score || b.score.sample - a.score.sample)
