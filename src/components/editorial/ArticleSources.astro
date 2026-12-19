@@ -1,0 +1,17 @@
+---
+interface Props { sources: { label: string; url: string; host: string }[] }
+const { sources } = Astro.props;
+---
+{sources.length > 0 && (
+  <section class="mt-10 border-t border-line pt-5" aria-label="기사 출처">
+    <h2 class="text-base font-extrabold tracking-[-0.02em] text-ink">출처</h2>
+    <ul class="mt-3 space-y-2">
+      {sources.map((source) => (
+        <li class="flex flex-wrap items-baseline gap-x-2 text-sm leading-relaxed">
+          <a href={source.url} target="_blank" rel="noopener noreferrer" class="font-bold text-ink underline decoration-line underline-offset-4 hover:text-accent-text">{source.label}</a>
+          <span class="text-xs text-faint">{source.host}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

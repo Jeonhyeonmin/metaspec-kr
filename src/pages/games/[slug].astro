@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import DataBadge from '../../components/DataBadge.astro';
 import { getPublishedPosts, postThumbnail } from '../../utils/posts';
 import { eligibleHubs, type GameHub } from '../../utils/games';
+import { articleTypeOf, hubIndustryArticles, hubUpdateEntries } from '../../utils/articleExperience.mjs';
 
 // MetaSpec 2.0 게임별 통합 허브. 데이터 원천은 기사 프론트매터 집계뿐이며,
 // 확인되지 않은 기본 정보는 지어내지 않고 항목 자체를 비운다.
@@ -12,17 +13,26 @@ export async function getStaticPaths() {
 }
 interface Props { hub: GameHub }
 const { hub } = Astro.props;
+const allPosts = await getPublishedPosts();
 const latest = hub.posts[0];
 const d = latest.data;
 const thumb = postThumbnail(latest);
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
 const won = (n?: number) => n ? `${n.toLocaleString('ko-KR')}원` : null;
 // 기본 정보는 기사에 실제로 적힌 값만. 출처는 가장 최근 기사다.
+const firstValue = (field: string) => hub.posts.find((post) => (post.data as any)[field])?.data as any;
 const facts = [
-  ['개발사', d.developer], ['퍼블리셔', d.publisher], ['출시일', d.releaseDate],
-  ['한국어 지원', d.koreanSupport], ['스팀 긍정률', hub.approval != null ? `${hub.approval}%` : null],
-  ['가격', won(d.priceKrw)], ['평균 플레이타임', d.avgPlaytimeHours ? `${d.avgPlaytimeHours}시간` : null],
+  ['개발사', firstValue('developer')?.developer], ['퍼블리셔', firstValue('publisher')?.publisher], ['출시일', firstValue('releaseDate')?.releaseDate],
+  ['한국어 지원', firstValue('koreanSupport')?.koreanSupport], ['스팀 긍정률', hub.approval != null ? `${hub.approval}%` : null],
+  ['가격', won(firstValue('priceKrw')?.priceKrw)], ['평균 플레이타임', firstValue('avgPlaytimeHours')?.avgPlaytimeHours ? `${firstValue('avgPlaytimeHours').avgPlaytimeHours}시간` : null],
 ].filter(([, v]) => v) as [string, string][];
+const representative = [
+  hub.posts.find((post) => articleTypeOf(post) === 'review'),
+  hub.posts.find((post) => ['analysis', 'industry', 'guide'].includes(articleTypeOf(post))),
+].filter(Boolean);
+const updates = hubUpdateEntries(hub);
+const industry = hubIndustryArticles(hub, allPosts);
+const dataMetrics = hub.posts.find((post) => post.data.metrics?.length)?.data.metrics ?? [];
 const byType = (cats: string[]) => hub.posts.filter((p) => cats.includes(p.data.category));
 const groups = [
   { title: '최신 소식', posts: byType(['게임 소식']) },
@@ -55,13 +65,43 @@ const jsonLd = [
             ))}
           </dl>
         )}
-        <p class="mt-3 text-xs leading-relaxed text-faint">기본 정보는 가장 최근 기사에 적힌 확인된 값만 표시합니다. 수치는 기사 발행 시점 기준이며, 최신 값은 각 기사와 스팀 상점에서 확인하세요.</p>
+        <p class="mt-3 text-xs leading-relaxed text-faint">기본 정보는 관련 기사에 적힌 확인된 값만 표시합니다. 수치는 기사 발행 시점 기준이며, 최신 값은 각 기사와 스팀 상점에서 확인하세요.</p>
         <p class="mt-4"><button type="button" data-follow-game={hub.slug} aria-pressed="false" class="border border-line bg-white px-3.5 py-2 text-sm font-bold text-ink hover:border-accent">관심 게임 등록</button></p>
         {(d.appId ?? d.steamAppId) && <a class="mt-4 inline-block text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text" href={`https://store.steampowered.com/app/${d.appId ?? d.steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
       </div>
       {thumb && <div class="md:col-span-5"><img width="616" height="353" src={thumb} alt={`${hub.name} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="block aspect-video w-full rounded-[4px] bg-dark object-cover" onerror="this.style.display='none'" /></div>}
     </div>
 
+    <nav aria-label="게임 허브 목차" class="mt-10 flex gap-5 overflow-x-auto border-y border-line py-3 text-sm font-bold text-body">
+      <a class="shrink-0 hover:text-accent-text" href="#hub-articles">최신 기사</a>
+      {representative.length > 0 && <a class="shrink-0 hover:text-accent-text" href="#hub-representative">대표 리뷰와 분석</a>}
+      <a class="shrink-0 hover:text-accent-text" href="#hub-history">업데이트와 기사 기록</a>
+      {industry.length > 0 && <a class="shrink-0 hover:text-accent-text" href="#hub-industry">관련 산업 기사</a>}
+    </nav>
+    {dataMetrics.length > 0 && (
+      <section class="mt-8" aria-label="확인된 게임 데이터">
+        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">확인된 데이터</h2>
+        <dl class="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-5 sm:grid-cols-4">
+          {dataMetrics.map((metric) => <div><dt class="text-[11px] font-extrabold text-faint">{metric.label}</dt><dd class="mt-1 text-[15px] font-bold tabular-nums text-ink">{metric.value}</dd>{(metric.source || metric.asOf) && <dd class="mt-1 text-xs leading-relaxed text-faint">{[metric.source, metric.asOf ? `${metric.asOf} 기준` : ''].filter(Boolean).join(', ')}</dd>}</div>)}
+        </dl>
+      </section>
+    )}
+    {representative.length > 0 && (
+      <section id="hub-representative" class="mt-12 scroll-mt-24" aria-label="대표 리뷰와 분석">
+        <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">대표 리뷰와 분석</h2>
+        <div class="grid grid-cols-1 gap-6 pt-5 md:grid-cols-2">
+          {representative.map((post) => (
+            <article>
+              {postThumbnail(post) && <a href={`/posts/${post.id}/`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={postThumbnail(post)} alt={`${post.data.gameTitle} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+              <p class="mt-3"><DataBadge data={post.data} slug={post.id} /></p>
+              <h3 class="mt-1 text-xl font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+              <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{post.data.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+    <div id="hub-articles" class="scroll-mt-24"></div>
     {groups.map((group) => (
       <section class="mt-12" aria-label={`${hub.name} ${group.title}`}>
         <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">{group.title}</h2>
@@ -82,6 +122,25 @@ const jsonLd = [
         </ul>
       </section>
     ))}
+    <section id="hub-history" class="mt-12 scroll-mt-24" aria-label="업데이트와 기사 기록">
+      <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">업데이트와 기사 기록</h2>
+      {updates.length > 0 ? (
+        <ol class="divide-y divide-line">
+          {updates.map((entry) => <li class="py-4"><p class="text-xs font-bold tabular-nums text-faint">{entry.date} · {entry.version}</p><p class="mt-1 text-[15px] leading-relaxed text-body">{entry.summary}</p><a class="mt-1 inline-block text-sm font-bold text-ink hover:text-accent-text" href={`/posts/${entry.post.id}/`}>관련 기사 보기</a></li>)}
+        </ol>
+      ) : <p class="pt-4 text-sm leading-relaxed text-body">확인된 패치 기록은 아직 없습니다. 아래 기사 발행 기록으로 변화의 흐름을 확인할 수 있습니다.</p>}
+      <ol class="mt-4 space-y-3 border-l border-line pl-5">
+        {hub.posts.map((post) => <li class="relative"><span class="absolute -left-[25px] top-1.5 h-2 w-2 bg-accent" aria-hidden="true"></span><time class="text-xs tabular-nums text-faint" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><a class="ml-2 text-[15px] font-bold leading-snug text-ink hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></li>)}
+      </ol>
+    </section>
+    {industry.length > 0 && (
+      <section id="hub-industry" class="mt-12 scroll-mt-24" aria-label="관련 산업 기사">
+        <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">관련 산업 기사</h2>
+        <ul class="divide-y divide-line">
+          {industry.map(({ post, reason }) => <li class="py-4"><p class="text-xs font-bold text-faint">{reason}</p><a class="mt-1 block text-[17px] font-extrabold leading-snug text-ink hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a><p class="mt-1 line-clamp-2 text-sm leading-relaxed text-body">{post.data.description}</p></li>)}
+        </ul>
+      </section>
+    )}
   </section>
 
 <script>

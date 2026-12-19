@@ -1,0 +1,37 @@
+---
+import { ARTICLE_TYPE_META, articleTypeOf } from '../../utils/articleExperience.mjs';
+interface Props { post: any; headings?: { depth: number; slug: string; text: string }[]; sourceCount?: number }
+const { post, headings = [], sourceCount = 0 } = Astro.props;
+const type = articleTypeOf(post);
+const meta = ARTICLE_TYPE_META[type];
+const h2 = headings.filter((h) => h.depth === 2);
+const pick = (patterns: RegExp[]) => h2.filter((h) => patterns.some((re) => re.test(h.text))).slice(0, 4);
+const sectionLinks = type === 'review'
+  ? pick([/플레이|시스템/, /긍정|장점/, /부정|단점/, /종합|구매|평가/])
+  : type === 'analysis' || type === 'industry'
+    ? pick([/핵심|문제/, /데이터|근거|사례/, /해석|영향/, /판단|결론/])
+    : type === 'opinion'
+      ? pick([/주장|관점/, /근거|논거/, /반론/, /결론/])
+      : type === 'guide'
+        ? pick([/기준|조건/, /비교|선택/, /추천/, /주의|판단/])
+        : pick([/핵심 사실/, /왜 이슈|영향/, /독자 판단/, /출처/]);
+const links = (sectionLinks.length >= 2 ? sectionLinks : h2.slice(0, 4));
+const facts = [
+  type === 'review' && post.data.specMetrics?.targetPlayer ? ['추천 플레이어', post.data.specMetrics.targetPlayer] : null,
+  type === 'review' && post.data.specMetrics?.optimizationTier ? ['최적화와 사양', post.data.specMetrics.optimizationTier] : null,
+  type === 'opinion' ? ['작성자 관점', '메타스펙 편집부'] : null,
+  sourceCount > 0 ? ['확인한 출처', `${sourceCount}곳`] : null,
+].filter(Boolean) as [string, string][];
+---
+<section class:list={["mt-6 border-y border-line py-4", type === 'opinion' && "border-l-4 border-l-accent pl-4"]} aria-label={`${meta.label} 읽기 안내`} data-article-type={type}>
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <p class="text-xs font-extrabold text-accent-text">{meta.label}</p>
+    <p class="text-sm leading-relaxed text-body">{meta.purpose}</p>
+  </div>
+  {(links.length > 0 || facts.length > 0) && (
+    <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+      {links.map((h) => <a href={`#${h.slug}`} class="text-[13px] font-bold text-ink underline decoration-line underline-offset-4 hover:text-accent-text">{h.text}</a>)}
+      {facts.map(([label, value]) => <p class="text-[13px] text-body"><span class="font-bold text-faint">{label}</span> {value}</p>)}
+    </div>
+  )}
+</section>

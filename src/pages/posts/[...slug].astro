@@ -34,6 +34,9 @@ import LibrarySyncBanner from '../../components/LibrarySyncBanner.astro';
 import WatchlistToggle from '../../components/WatchlistToggle.astro';
 import ClashResultBox from '../../components/ClashResultBox.astro';
 import DiscoveryBlocks from '../../components/DiscoveryBlocks.astro';
+import ArticleTypeGuide from '../../components/editorial/ArticleTypeGuide.astro';
+import ArticleSources from '../../components/editorial/ArticleSources.astro';
+import { extractArticleSources, relatedArticles } from '../../utils/articleExperience.mjs';
 import ReadingHistory from '../../components/ReadingHistory.astro';
 import { nextReads, clusterReads } from '../../utils/recommendations';
 import CompletionDropoffCurve from '../../components/CompletionDropoffCurve.astro';
@@ -146,27 +149,14 @@ const claimReviewJsonLd = buildClaimReview({ data: post.data, url: canonicalUrl,
 
 
 
-// 연관 기사: 겹치는 태그 수 → 동일 카테고리 → 최신순
 const allPosts = await getPublishedPosts();
-const relatedPosts = allPosts
- .filter((candidate) => candidate.id !== post.id)
- .map((candidate) => ({
- post: candidate,
- sharedTags: candidate.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
- sameCategory: candidate.data.category === post.data.category ? 1 : 0,
- }))
- .sort(
- (a, b) =>
- b.sharedTags - a.sharedTags ||
- b.sameCategory - a.sameCategory ||
- b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf(),
- )
- .slice(0, 3)
- .map(({ post: candidate }) => candidate);
+const articleSources = extractArticleSources(post.body ?? '');
+const hasSourceSection = /^##\s*출처\s*$/m.test(post.body ?? '');
 
 const nextItems = nextReads(post, allPosts);
 const clusterItems = clusterReads(post, allPosts, new Set(nextItems.map((x) => x.post.id)));
 const discoveryIds = new Set([...nextItems, ...clusterItems].map((x) => x.post.id));
+const relatedItems = relatedArticles(post, allPosts, { excludeIds: discoveryIds, limit: 3 });
 const gameCatalog = buildGameCatalog(allPosts);
 const devTrack = developerTrackRecord(post, allPosts);
 const rumorSource = rumorSourceOf(post.data);
@@ -259,6 +249,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
 
  <p class="mb-7 mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] tracking-[-0.02em] [&>*]:whitespace-nowrap sm:flex-nowrap sm:gap-x-3 sm:text-sm sm:tracking-normal"><span class="font-bold text-[var(--text-primary)]">메타스펙 편집부</span><span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">발행 {formattedDate}</span>{modifiedDate.valueOf() > post.data.pubDate.valueOf() && <span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">수정 {dateFmt.format(modifiedDate)}</span>}<span class="border-l border-[var(--border-hairline)] pl-1.5 text-[var(--text-secondary)] sm:pl-3">읽는 시간 {readingMinutes}분</span>{post.data.correctionLog && post.data.correctionLog.length > 0 && <a href="#correction-log" class="border-l border-[var(--border-hairline)] pl-1.5 font-bold text-accent sm:pl-3">수정 기록 <span class="tabular-nums">{post.data.correctionLog.length}건</span> ↓</a>}</p>
  <ReadingHistory slug={post.id} title={post.data.title} category={post.data.category} />
+ <ArticleTypeGuide post={post} headings={headings} sourceCount={articleSources.length} />
 
  
 
@@ -422,6 +413,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} known={req.known} /></div>}
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}
  <ShareBar title={post.data.title} url={canonicalUrl} />
+ {!hasSourceSection && <ArticleSources sources={articleSources} />}
  {hubName && <RelatedGameTimeline gameName={cleanGameName(hubName)} items={sameGamePosts} />}
  <GameMentionPopover catalog={gameCatalog} currentSlug={hubName ? gameSlug(hubName) : ''} />
  <DiscoveryBlocks next={nextItems} cluster={clusterItems} />
@@ -456,11 +448,11 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </aside>
  </div>
 
- {relatedPosts.filter((c) => !discoveryIds.has(c.id)).length > 0 && (
+ {relatedItems.length > 0 && (
  <section class="border-t border-[var(--border-hairline)] pb-16 pt-10 " aria-label="연관 기사">
  <h2 class="text-xl font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">관련 기사</h2>
  <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
- {relatedPosts.filter((c) => !discoveryIds.has(c.id)).map((candidate) => {
+ {relatedItems.map(({ post: candidate, reason }) => {
  const image = relatedImage(candidate);
  return (
  <article class="group pt-1">
@@ -480,7 +472,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  )}
  </a>
  <div class="pt-4">
- <span class="badge">{categoryDisplayName(candidate.data.category)}</span>
+ <span class="badge">{categoryDisplayName(candidate.data.category)}</span><span class="ml-2 text-xs font-bold text-faint">{reason}</span>
  <h3 class="mt-2 text-lg font-extrabold leading-snug tracking-[-0.02em] text-[var(--text-primary)] ">
  <a class="headline-link" href={`/posts/${candidate.id}/`}>
  {candidate.data.title}
