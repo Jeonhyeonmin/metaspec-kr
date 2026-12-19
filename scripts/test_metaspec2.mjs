@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 const layout = read('src/layouts/BaseLayout.astro');
-for (const label of ['게임 소식', '게임 리뷰', '분석', '유출 검증', '게임']) {
+for (const label of ['게임 소식', '게임 리뷰', '분석', '게임', '커뮤니티']) {
   assert.ok(layout.includes(`label: '${label}'`), `상단 메뉴에 ${label}이 없다`);
 }
 assert.ok(layout.includes("href: '/games/'"), '게임 허브 메뉴 링크가 없다');

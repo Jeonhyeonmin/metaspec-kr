@@ -11,7 +11,7 @@ const deals = read('src/components/HotDeals.astro');
 
 // 홈: 이중 카테고리 탭 없음, 순위표는 단일 지표(스팀 긍정률)만
 assert.ok(!home.includes('data-feed-tab'), '홈 피드 카테고리 탭이 다시 생겼다');
-assert.ok(home.includes('스팀 긍정률 높은 기사'), '단일 지표 순위표 제목이 없다');
+assert.ok(!home.includes('스팀 긍정률 높은 기사'), '의미 없는 긍정률 순위 섹션이 다시 생겼다');
 assert.ok(!/parseFloat\(metricOf/.test(home), '서로 다른 단위를 섞어 정렬한다');
 // 커버 중복은 서버 렌더에서 숨긴다
 assert.ok(home.includes('used.add'), 'Section 5 기사 반복 방지가 없다');
