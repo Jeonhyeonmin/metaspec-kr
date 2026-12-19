@@ -28,6 +28,10 @@ export const FORBIDDEN_PHRASES = [
   "가 돋보인다", "의 소식을 전합니다", "에 대해 알아보겠습니다",
   "한눈에 살펴보겠습니다", "압도적인", "혁신적인", "다채로운", "손쉽게",
   "몰입감을 높인다", "단단히", "다양한",
+  /* 2026-12-19 007 후속작 기사(id=26)에서 확인된 상투 수식.
+     근거 수치 없이 성과·전망을 부풀리는 표현이라 차단한다. */
+  "전례 없는", "성공적으로 이끌", "본격적으로 예고", "한층 더 확장",
+  "긴밀하게 협력", "완전히 안착", "강력한 동력",
 ];
 const FORBIDDEN_TITLE_PATTERNS = [
   "의 실체", "보다 먼저 봐야 할", "분석 기준", "총정리", "완벽 가이드",
@@ -38,7 +42,14 @@ const FORBIDDEN_TITLE_PATTERNS = [
 const TITLE_FILLER_RE = /(핵심 발표와 데이터 비교|발표 내용과 확인된 수치|핵심 내용과 독자 판단 기준|핵심 발표 내용과 확인된 데이터 비교|핵심 발표|데이터 비교)\s*$/;
 /* 캡션이 장면을 말하지 않는 상투 문구. 이미지를 직접 확인한 캡션만
    통과시키고, 후보 alt를 그대로 베낀 일반 캡션은 보강으로 돌린다. */
-const GENERIC_CAPTION_RE = /(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지)\s*\.?$/;
+const GENERIC_CAPTION_RE = /(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지|핵심 아트워크|인게임 장면|인터뷰 장면|게임 로고|공식 아트워크)\s*\.?$/;
+/* 내부 시스템 표기가 본문에 새면 독자에게 그대로 노출된다.
+   차단 사유 문구를 베껴 "핵심 지표 발표일인 2026년 12월 18일"을
+   다섯 번 반복한 기사(id=26)가 발행됐다. */
+const INTERNAL_LABEL_RE = /(핵심 지표|data_features|metric_not_in_body|data_metrics|품질 게이트|차단 사유)/;
+const NULLISH_TEXT_RE = /\b(None|null|undefined|NaN)\b/;
+/* 소제목이 기사 내용이 아니라 작성 과정·상투 틀이면 차단한다. */
+const GENERIC_HEADING_RE = /(교차 출처|추가 발언|프랜차이즈의 미래|시장의 기대와 성과|개발 공식 발표와|왜 이슈인가:)/;
 /* 표 출처 셀의 모호한 표기. 매체명·공식 발표 주체가 있어야 한다. */
 /* 캡션이 alt에 없는 구체 부위를 말하면 이미지를 확인하지 않고 쓴 캡션이다.
    예: alt는 방향 패드·터치패드인데 캡션에 아날로그 스틱이 보이는 경우. */
@@ -426,6 +437,13 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
       if (GENERIC_CAPTION_RE.test(alt.trim()) || (captionText && GENERIC_CAPTION_RE.test(captionText))) {
         violations.push({ code: "caption_generic", severity: "revise", message: `이미지 캡션이 장면을 말하지 않는 상투 문구입니다: ${captionText || alt}. 이미지를 직접 확인한 대상·장면으로 다시 쓰세요.` });
       }
+      /* alt를 그대로 베낀 캡션은 장면을 확인했다는 증거가 아니다.
+         캡션은 alt와 다른 문장으로, 기사 맥락과 연결해 쓴다. */
+      const normCaption = captionText.replace(/\s+/g, "").replace(/\.+$/, "");
+      const normAlt = alt.trim().replace(/\s+/g, "").replace(/\.+$/, "");
+      if (normCaption && normCaption === normAlt) {
+        violations.push({ code: "caption_alt_same", severity: "revise", message: `캡션이 alt와 똑같습니다: ${captionText}. 이미지를 직접 확인한 장면과 기사 맥락으로 캡션을 다시 쓰세요.` });
+      }
     }
     const captionTexts = images.map(({ url }) => {
       const idx = bodyLines.findIndex((line) => line.includes(url));
@@ -500,6 +518,70 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     }
     if (repeated) {
       violations.push({ code: "section_repetition", severity: "revise", message: "같은 문장이 여러 섹션에 반복됩니다. 섹션마다 새 정보나 논점만 남기세요." });
+    }
+    /* 내부 표기·빈 값 노출: 차단 사유나 데이터 기능 이름을 본문에
+       옮기거나, 비어 있는 값을 None 같은 문자열로 채우면 그대로
+       발행된다(id=26). 제목·설명·본문 어디에도 있으면 차단한다. */
+    const internalHit = `${title}\n${description}\n${body}`.match(INTERNAL_LABEL_RE);
+    if (internalHit) {
+      violations.push({ code: "internal_label_in_body", severity: "revise", message: `내부 시스템 표기 '${internalHit[1]}'가 기사에 들어 있습니다. 차단 사유 문구를 본문에 옮기지 말고 사건을 설명하는 문장으로 다시 쓰세요.` });
+    }
+    const nullishHit = `${title}\n${description}\n${body}`.match(NULLISH_TEXT_RE);
+    if (nullishHit) {
+      violations.push({ code: "nullish_in_body", severity: "block", message: `빈 값 표기 '${nullishHit[1]}'가 기사에 노출됩니다. 확인되지 않은 값은 필드 자체를 비우고 본문에서도 빼세요.` });
+    }
+    /* 같은 날짜 반복: 발표일을 지표로 올리면 섹션마다 같은 날짜를
+       다시 쓰게 된다(id=26에서 5회). 같은 날짜가 3회 이상이면
+       한 번만 쓰고 나머지는 사건 서술로 바꾸게 한다. */
+    const dateCounts = new Map<string, number>();
+    for (const m of body.matchAll(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})/g)) {
+      const key = `${m[1] || m[4]}-${Number(m[2] || m[5])}-${Number(m[3] || m[6])}`;
+      dateCounts.set(key, (dateCounts.get(key) || 0) + 1);
+    }
+    for (const [key, count] of dateCounts) {
+      if (count >= 3) {
+        violations.push({ code: "date_repeat", severity: "revise", message: `같은 날짜(${key})가 본문에 ${count}회 반복됩니다. 날짜는 처음 한 번만 쓰고 나머지는 사건 서술로 바꾸세요.` });
+        break;
+      }
+    }
+    /* 빈 표: 한 열이 전부 미확인 값이면 비교표가 아니다(id=26
+       후속작 열 네 칸 전부 "확인되지 않았다"). 확인된 수치와
+       기준을 보여주는 표로 바꾸거나 열을 지우게 한다. */
+    {
+      const tableBlocks: string[][] = [];
+      let current: string[] = [];
+      for (const line of body.split("\n")) {
+        if (line.trim().startsWith("|")) current.push(line);
+        else if (current.length) { tableBlocks.push(current); current = []; }
+      }
+      if (current.length) tableBlocks.push(current);
+      for (const block of tableBlocks) {
+        const rows = block
+          .filter((l) => !/^\|?[\s:|-]+\|?$/.test(l.trim()))
+          .map((l) => l.split("|").map((c) => c.trim()).filter(Boolean));
+        if (rows.length < 4) continue;
+        const width = Math.max(...rows.map((r) => r.length));
+        for (let col = 1; col < width; col++) {
+          const cells = rows.slice(1).map((r) => r[col] || "");
+          if (cells.length >= 3 && cells.every((c) => /^(확인되지 않았다|미공개|미정|알 수 없다|해당 없음|없다|-)$/.test(c))) {
+            violations.push({ code: "table_unknown_column", severity: "revise", message: `표의 '${rows[0][col] || col + 1 + "번째"}' 열이 전부 미확인 값입니다. 확인된 수치와 기준을 보여주는 표로 바꾸거나, 미공개 항목은 산문에서 한 번만 밝히세요.` });
+            break;
+          }
+        }
+      }
+    }
+    /* 상투 소제목: 작성 과정 이름이나 막연한 전망 틀이 소제목이면
+       기사 내용이 아니라 AI 구조가 드러난다(id=26). */
+    for (const section of sections) {
+      if (GENERIC_HEADING_RE.test(section.heading)) {
+        violations.push({ code: "generic_heading", severity: "revise", message: `소제목 '${section.heading}'이 상투 틀입니다. 그 섹션에서 확인된 사실이나 수치를 소제목으로 쓰세요.` });
+        break;
+      }
+    }
+    /* 제목 날짜 꼬리: 발표 날짜를 제목 끝에 붙여 길이를 채우면
+       수치 훅이 아니라 일정 나열이 된다(id=26). */
+    if (/\d{4}년\s*\d{1,2}월\s*\d{1,2}일/.test(title)) {
+      violations.push({ code: "title_date", severity: "revise", message: "제목에 전체 날짜가 들어 있습니다. 날짜는 본문에 쓰고 제목은 수치·규모 또는 대비 훅으로 채우세요." });
     }
   }
 

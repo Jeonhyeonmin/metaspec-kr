@@ -241,8 +241,9 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </nav>
 
  <div class="mt-8 flex flex-wrap items-center gap-3">
+ {/* DataBadge가 카테고리(또는 리뷰 점수·유출 상태)를 이미 보여준다.
+     카테고리 배지를 또 붙이면 "게임 소식"이 두 번 표시된다. */}
  <DataBadge data={post.data} slug={post.id} />
- <span class="badge">{post.data.category}</span>
  <AiDisclosureBadge value={post.data.aiDisclosure} />
  {post.data.specScore && <span class="spec-badge">{post.data.specScore}</span>}
  {isUpcoming && <WatchlistToggle watchId={post.data.gameTitle} title={post.data.gameTitle} slug={post.id} date={post.data.releaseDate} />}

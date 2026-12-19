@@ -80,6 +80,14 @@ FORBIDDEN_PHRASES = (
     "몰입감을 높인다",
     "단단히",
     "다양한",  # GUIDELINES 8절 상투 표현. 오탐이 잦으면 운영자가 뺀다.
+    # 2026-12-19 007 후속작 기사(id=26)에서 확인된 상투 수식 (TS 게이트와 동일).
+    "전례 없는",
+    "성공적으로 이끌",
+    "본격적으로 예고",
+    "한층 더 확장",
+    "긴밀하게 협력",
+    "완전히 안착",
+    "강력한 동력",
 )
 
 # 제목 금지 틀 (WRITING_PROMPT 제목과 요약, EDITING_PROMPT 소제목과 제목).
@@ -453,7 +461,7 @@ def validate_article(
         alt=m.group(1).strip()
         if re.search(r"(spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|스포일러\s*경고)", alt + " " + m.group(2), re.I):
             v.append(Violation("image_banner", f"스포일러 경고 배너는 본문 장면 이미지가 아닙니다: {alt or m.group(2)}. 실제 장면 이미지로 교체하세요.", "block"))
-        if re.search(r"(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지)\s*\.?$", alt):
+        if re.search(r"(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지|핵심 아트워크|인게임 장면|인터뷰 장면|게임 로고|공식 아트워크)\s*\.?$", alt):
             v.append(Violation("caption_generic", f"이미지 캡션이 장면을 말하지 않는 상투 문구입니다: {m.group(1)}. 실제 장면으로 다시 쓰세요."))
         idx=next((i for i,l in enumerate(body_lines) if m.group(2) in l), -1)
         caption=""
@@ -463,6 +471,10 @@ def validate_article(
         credit_m = re.search(r"이미지 출처:\s*([^\s*]+)", body_lines[idx+1] if 0 <= idx < len(body_lines)-1 else "")
         if credit_m and re.search(r"\.(com|net|org|co\.kr|io)$", credit_m.group(1), re.I):
             v.append(Violation("caption_source_domain", f"이미지 출처가 도메인 그대로입니다: {credit_m.group(1)}. CDN 호스트가 아니라 보도 매체명으로 적으세요."))
+        if caption and re.search(r"(핵심 아트워크|인게임 장면|인터뷰 장면|게임 로고|공식 아트워크)\s*\.?$", caption):
+            v.append(Violation("caption_generic", f"이미지 캡션이 장면을 말하지 않는 상투 문구입니다: {caption}. 실제 장면으로 다시 쓰세요."))
+        if caption and re.sub(r"\s+", "", caption).rstrip(".") == re.sub(r"\s+", "", alt).rstrip("."):
+            v.append(Violation("caption_alt_same", f"캡션이 alt와 똑같습니다: {caption}. 이미지를 직접 확인한 장면과 기사 맥락으로 캡션을 다시 쓰세요."))
         for part in ["아날로그 스틱","방향 패드","터치패드","트리거","범퍼","측면 패널","디스크 슬롯","로고","버튼","조명","화면","키보드","마우스","헤드셋","본체"]:
             if caption and part in caption.split(".")[0] and part not in alt:
                 v.append(Violation("caption_alt_mismatch", f"캡션이 alt에 없는 '{part}'을 말합니다. 이미지를 직접 확인해 alt와 캡션을 실제 장면으로 맞추세요."))
@@ -493,6 +505,46 @@ def validate_article(
                 qm=re.search(r"(?:대|명|개)\s*(돌파|이상|초과|미만|이하)", qline) if qline else None
             if qm and qm.group(1) not in str(item.get("display") or item.get("qualifier") or ""):
                 v.append(Violation("chart_qualifier", f"차트 {label} 수치에 '{qm.group(1)}' 한정어가 빠져 확정값처럼 보입니다. display에 붙이세요."))
+
+    # 내부 표기·빈 값 노출, 날짜 반복, 빈 표, 상투 소제목, 제목 날짜 (TS 게이트와 동일, id=26)
+    internal_hit = re.search(r"(핵심 지표|data_features|metric_not_in_body|data_metrics|품질 게이트|차단 사유)", title + "\n" + description + "\n" + body)
+    if internal_hit:
+        v.append(Violation("internal_label_in_body", f"내부 시스템 표기 '{internal_hit.group(1)}'가 기사에 들어 있습니다. 차단 사유 문구를 본문에 옮기지 말고 사건을 설명하는 문장으로 다시 쓰세요."))
+    nullish_hit = re.search(r"\b(None|null|undefined|NaN)\b", title + "\n" + description + "\n" + body)
+    if nullish_hit:
+        v.append(Violation("nullish_in_body", f"빈 값 표기 '{nullish_hit.group(1)}'가 기사에 노출됩니다. 확인되지 않은 값은 필드 자체를 비우고 본문에서도 빼세요.", "block"))
+    date_counts = {}
+    for dm in re.finditer(r"(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일|(\d{4})-(\d{1,2})-(\d{1,2})", body):
+        key = f"{dm.group(1) or dm.group(4)}-{int(dm.group(2) or dm.group(5))}-{int(dm.group(3) or dm.group(6))}"
+        date_counts[key] = date_counts.get(key, 0) + 1
+    for key, count in date_counts.items():
+        if count >= 3:
+            v.append(Violation("date_repeat", f"같은 날짜({key})가 본문에 {count}회 반복됩니다. 날짜는 처음 한 번만 쓰고 나머지는 사건 서술로 바꾸세요."))
+            break
+    table_blocks, current_block = [], []
+    for line in body.splitlines():
+        if line.strip().startswith("|"):
+            current_block.append(line)
+        elif current_block:
+            table_blocks.append(current_block); current_block = []
+    if current_block:
+        table_blocks.append(current_block)
+    for block in table_blocks:
+        rows = [[c.strip() for c in l.split("|") if c.strip()] for l in block if not re.match(r"^\|?[\s:|-]+\|?$", l.strip())]
+        if len(rows) < 4:
+            continue
+        width = max(len(r) for r in rows)
+        for col in range(1, width):
+            cells = [r[col] if col < len(r) else "" for r in rows[1:]]
+            if len(cells) >= 3 and all(re.match(r"^(확인되지 않았다|미공개|미정|알 수 없다|해당 없음|없다|-)$", c) for c in cells):
+                v.append(Violation("table_unknown_column", f"표의 '{rows[0][col] if col < len(rows[0]) else col + 1}' 열이 전부 미확인 값입니다. 확인된 수치와 기준을 보여주는 표로 바꾸거나, 미공개 항목은 산문에서 한 번만 밝히세요."))
+                break
+    for heading in sections:
+        if re.search(r"(교차 출처|추가 발언|프랜차이즈의 미래|시장의 기대와 성과|개발 공식 발표와|왜 이슈인가:)", heading):
+            v.append(Violation("generic_heading", f"소제목 '{heading}'이 상투 틀입니다. 그 섹션에서 확인된 사실이나 수치를 소제목으로 쓰세요."))
+            break
+    if re.search(r"\d{4}년\s*\d{1,2}월\s*\d{1,2}일", title):
+        v.append(Violation("title_date", "제목에 전체 날짜가 들어 있습니다. 날짜는 본문에 쓰고 제목은 수치·규모 또는 대비 훅으로 채우세요."))
 
     # --- 유출 검증 전용 (RUMOR_PROMPT) ---
     if category == "유출 검증":

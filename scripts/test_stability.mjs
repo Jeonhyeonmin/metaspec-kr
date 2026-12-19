@@ -60,8 +60,8 @@ execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/publishing/_p
 const { publishArticle } = await import(join(out, "publish.mjs"));
 
 const prose = (n, seed = 0) => Array.from({ length: n }, (_, i) => `확인된 발표 내용 ${n * 100 + seed + i}번 항목을 수치와 함께 문장으로 설명한다.`).join(" ");
-const images = [0, 1].map((i) => `![공식 스크린샷 장면 ${i}](https://cdn.example.com/a${i}.jpg)\n*공식 스크린샷 장면 ${i}. 이미지 출처: Example*`)
-  .concat([0, 1].map((i) => `![보도 이미지 장면 ${i}](https://media.other.com/b${i}.jpg)\n*보도 이미지 장면 ${i}. 이미지 출처: Other*`)).join("\n\n");
+const images = [0, 1].map((i) => `![경기장 전광판과 관중석이 보이는 장면 ${i}](https://cdn.example.com/a${i}.jpg)\n*전광판 아래 관중석이 가득 찬 경기장 전경 ${i}. 이미지 출처: Example*`)
+  .concat([0, 1].map((i) => `![선수들이 터널에서 걸어 나오는 장면 ${i}](https://media.other.com/b${i}.jpg)\n*터널을 빠져나와 경기장으로 향하는 선수들 ${i}. 이미지 출처: Other*`)).join("\n\n");
 let article = {
   id: 22, candidate_id: 9, slug: "sony-no-rush-for-ps6-ps5-doing-well",
   title: "소니 PS6 출시 서두르지 않는다 PS5 누적 판매 1억 대 돌파",

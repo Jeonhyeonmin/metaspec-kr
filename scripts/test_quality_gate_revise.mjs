@@ -13,7 +13,7 @@ const { onRequestPost } = await import(join(out, "gate.mjs"));
 const { createSession } = await import(join(out, "lib.mjs"));
 
 const prose = (n, seed = 0) => Array.from({ length: n }, (_, i) => `확인된 발표 내용 ${n * 100 + seed + i}번 항목을 수치와 함께 문장으로 설명한다.`).join(" ");
-const images = [0, 1].map((i) => `![공식 스크린샷 장면 ${i}](https://cdn.example.com/a${i}.jpg)\n*공식 스크린샷 장면 ${i}. 이미지 출처: example.com*`)
+const images = [0, 1].map((i) => `![경기장 전광판과 관중석이 보이는 장면 ${i}](https://cdn.example.com/a${i}.jpg)\n*전광판 아래 관중석이 가득 찬 경기장 전경 ${i}. 이미지 출처: Example*`)
   .concat([0, 1].map((i) => `![보도 이미지 장면 ${i}](https://media.other.com/b${i}.jpg)\n*보도 이미지 장면 ${i}. 이미지 출처: other.com*`)).join("\n\n");
 let article = {
   id: 19, candidate_id: 7, slug: "cj-cowan-joins-methodical-games-halo",
@@ -288,7 +288,7 @@ article = { ...article, status: "in_review",
     { label: "BAFTA 후보", value: "10개 부문" },
   ], poll: { question: "후속작을 기다리겠는가?", options: ["그렇다", "아니다"] }, reactions: ["유용함", "관망 중", "아쉽다"] }),
   body_markdown: [
-    "## 핵심 사실", "", "IO Interactive는 2026년 12월 18일 후속작 개발을 발표했다. 전작은 BAFTA 후보 10개 부문에 올랐다. 담당 개발자는 번지에서 13년 경력을 쌓았다. " + prose(45), "", images, "",
+    "## 핵심 사실", "", "IO Interactive는 2026년 12월 18일 후속작 개발을 발표했다. 전작은 500만 장 이상 팔렸고 BAFTA 후보 10개 부문에 올랐다. 담당 개발자는 번지에서 13년 경력을 쌓았다. " + prose(45), "", images, "",
     "## 데이터로 본 차이", "", prose(18), "",
     "| 항목 | 수치 | 비고 |", "| --- | --- | --- |", "| BAFTA 후보 | 10개 부문 | 전작 기준 |", "| 경력 | 13년 | 보도 기준 |", "",
     "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(8), "후속작을 기다리겠는가?", "",
@@ -305,6 +305,6 @@ const reconciledMeta = JSON.parse(article.metadata_json);
 assert.equal(reconciledMeta.developer, "IO Interactive", "developer field saved");
 assert.equal(reconciledMeta.publisher, "Amazon MGM Studios", "publisher field saved");
 assert.ok(!reconciledMeta.metrics.some((m) => /^(개발사|퍼블리셔)$/.test(m.label)), "company metrics removed");
-assert.ok(reconciledMeta.metrics.some((m) => m.label === "발표일" && m.value === "2026년 12월 18일"), "date metric normalized in metadata");
+assert.ok(!reconciledMeta.metrics.some((m) => m.label === "발표일"), "announcement date is not a metric: " + JSON.stringify(reconciledMeta.metrics));
 assert.equal(article.status, "in_review", "metric reconcile does not publish");
 console.log("quality gate metric date regression ok");

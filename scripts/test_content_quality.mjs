@@ -155,4 +155,48 @@ assert.ok(!epicFixed.includes("steamReviewRadar"), "no zero steam radar in fixed
 assert.ok(!epicFixed.includes("2만 원 이하"), "no leaked localization example metric");
 assert.ok(epicFixed.includes("correctionLog:"), "epic correction log recorded");
 
+/* 2026-12-19 007 후속작 기사(id=26) 재현: 차단 사유 문구를 베낀
+   "핵심 지표 발표일인" 반복, None 노출, 빈 표 열, alt와 같은
+   상투 캡션, 상투 소제목, 제목 날짜 꼬리가 발행됐다. */
+const bondOldBody = [
+  "## 개발 공식 발표와 프랜차이즈의 미래", "", prose(25, 800),
+  "이번 개발 계획은 핵심 지표 발표일인 2026년 12월 18일에 공식화됐다. 핵심 지표 발표일인 2026년 12월 18일 공개된 자료에 따르면 전례 없는 성과다. 핵심 지표 발표일인 2026년 12월 18일 이후 정보를 기다려야 한다.", "",
+  "![007 First Light의 핵심 아트워크](https://static0.polygonimages.com/example-keyart.jpeg)\n*007 First Light의 핵심 아트워크. 이미지 출처: 폴리곤*", "",
+  "## 교차 출처 및 추가 발언 분석", "", prose(25, 900), "",
+  "![IO Interactive CEO 인터뷰 장면](https://assets-prd.ignimgs.com/example.jpg)\n*IO Interactive CEO 인터뷰 장면. 이미지 출처: IGN*", "",
+  "## 데이터로 본 차이 및 미확정 요소", "", prose(20, 1000), "",
+  "| 구분 | 전작 성과 | 후속작 정보 |", "| --- | --- | --- |",
+  "| 판매 속도 | 스튜디오 역대 최고 | 확인되지 않았다 |",
+  "| 메타크리틱 | 스튜디오 최고 평점 | 확인되지 않았다 |",
+  "| 주요 수상 | BAFTA 10개 부문 후보 | 확인되지 않았다 |",
+  "| 출시일 | 2026년 | 확인되지 않았다 |", "",
+  "[None 등록작 — 단품 결제 전 구독 카탈로그 확인]", "",
+  "## 독자 판단", "", prose(10, 1100), "",
+  "007 시리즈의 차기작이 전작의 게임플레이 시스템을 발전시킬 것으로 보는가?", "",
+  "## 출처", "", "- [IGN](https://www.ign.com/example)", "- [폴리곤 Polygon](https://www.polygon.com/example)", "",
+].join("\n");
+const bondCodes = new Set(validatePost({
+  category: "게임 소식",
+  title: "IO인터랙티브 007 퍼스트 라이트 후속작 개발 공식화와 2026년 12월 18일 발표",
+  description: "IO Interactive와 Amazon MGM Studios가 2026년 12월 18일 발표를 통해 007 First Light 후속작 개발을 공식화하며 시네마틱 첩보 액션 확장을 본격적으로 예고했다.",
+  body: bondOldBody, tags: ["IOInteractive", "007", "JamesBond"],
+}).violations.map((v) => v.code));
+for (const code of ["internal_label_in_body", "nullish_in_body", "date_repeat", "table_unknown_column", "caption_generic", "caption_alt_same", "generic_heading", "title_date", "forbidden_phrase"]) {
+  assert.ok(bondCodes.has(code), `old 007 article blocked by ${code}: ${[...bondCodes].join(",")}`);
+}
+/* 고친 007 기사도 게이트를 통과하고, 지표가 본문 수치와 맞는다 */
+const bondFixed = readFileSync(new URL("../src/content/posts/io-interactive-announces-007-first-light-sequel.md", import.meta.url), "utf8");
+const bondFmEnd = bondFixed.indexOf("\n---", 3);
+const bondFm = bondFixed.slice(3, bondFmEnd);
+const bondBody = bondFixed.slice(bondFmEnd + 4);
+const bondResult = validatePost({ category: "게임 소식", title: bondFm.match(/title: "(.*)"/)[1], description: bondFm.match(/description: "(.*)"/)[1], body: bondBody, tags: ["IOInteractive", "007", "JamesBond"] });
+assert.deepEqual(bondResult.violations, [], "fixed 007 article passes: " + JSON.stringify(bondResult.violations));
+assert.ok(!bondFixed.includes('subscription: "None"'), "no None subscription in fixed article");
+assert.ok(!bondBody.includes("핵심 지표"), "no internal label in fixed body");
+assert.ok(bondFm.includes("BAFTA 롱리스트"), "longlist metric in fixed article");
+assert.ok(bondFixed.includes("correctionLog:"), "007 correction log recorded");
+const bondMetrics = JSON.parse(bondFm.match(/metrics: (\[.*\])/)[1]);
+const bondPoll = JSON.parse(bondFm.match(/poll: ({.*})/)[1]);
+assert.deepEqual(dataFeatureBlockers({ metrics: bondMetrics, poll: bondPoll, reactions: ["유용함", "관망 중", "아쉽다"], steamPositiveRate: 90, steamReviewRadar: { overallPositive: 90, totalReviews: 15000 } }, { body_markdown: bondBody }), [], "fixed 007 metrics supported by body");
+
 console.log("content quality tests ok:", [...codes].join(","));

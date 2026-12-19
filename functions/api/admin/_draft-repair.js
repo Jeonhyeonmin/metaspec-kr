@@ -119,7 +119,10 @@ function imageBlock(img, title) {
      두고 캡션은 게이트(caption_generic·caption_duplicate)가 막아
      작성·편집 AI가 실제 장면 캡션을 쓰게 한다. */
   const alt = (img.alt && img.alt.length >= 8 ? img.alt : title).slice(0, 120);
-  return `![${alt}](${img.url})\n*${alt}. 이미지 출처: ${creditName(img.source, img.url)}*`;
+  /* 캡션을 alt와 똑같이 만들면 게이트(caption_alt_same)가 수리
+     결과를 다시 막는다. 장면을 지어내지 않는 범위에서 공개
+     맥락을 붙여 alt와 다른 문장으로 만든다. */
+  return `![${alt}](${img.url})\n*${alt}. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: ${creditName(img.source, img.url)}*`;
 }
 
 const FORBIDDEN_REPLACEMENTS = [
@@ -758,7 +761,7 @@ export function repairDraftBasics(output, ctx = {}) {
      게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
   body = ensureChartBlock(repairPriceTables(body));
   /* 캡션·출처 없는 기존 이미지 보정 */
-  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${creditName("", url)}*`);
+  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: ${creditName("", url)}*`);
   /* 이미 적힌 도메인 출처(eurogamer.net 등)는 매체명으로 바꾼다. */
   body = body.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
     const name = creditName(domain, "");

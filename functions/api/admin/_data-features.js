@@ -16,9 +16,13 @@ const ENUM_FIELDS = {
   aiDisclosure: ["none", "partial", "heavy", "undisclosed"],
 };
 
+/* AI가 빈 값을 "None"·"null" 같은 문자열로 채우면 그대로 저장돼
+   "[None 등록작]"처럼 독자에게 노출된다(id=26). 빈 값 표기는
+   저장 입구에서 없는 값으로 버린다. */
+const NULLISH_RE = /^(none|null|undefined|nan|n\/a|\[object object\])$/i;
 const cleanStr = (v, max = 200) => {
   const s = String(v ?? "").trim();
-  return s ? s.slice(0, max) : null;
+  return s && !NULLISH_RE.test(s) ? s.slice(0, max) : null;
 };
 const cleanNum = (v, [min, max]) => {
   const n = Number(v);
@@ -251,7 +255,13 @@ export function isGenericMetric(metric) {
      "증가율 31%"만으로는 무엇이 늘었는지 알 수 없고, 현지화 예시
      문구("2만 원 이하")가 가격 수준 지표로 새어 들어간 사례가 있다. */
   if (/^(연도|기간|날짜|확인된 수치|증가율|감소율|가격 수준|가격|비율|인원|수량|건수|용량|프레임|순위|평점|개발사|제작사|퍼블리셔|배급사)$/.test(label)) return true;
-  if (/^\d{4}년$/.test(value)) return true;
+  /* 발표일·공개일은 사건 시점일 뿐 독자 판단 지표가 아니다.
+     지표로 올리면 AI가 그 날짜를 섹션마다 반복해 본문을 채운다
+     (id=26). 출시일·개봉일처럼 독자 일정과 닿은 날짜만 남긴다. */
+  if (/^(발표일|공개일|보도일)$/.test(label)) return true;
+  /* "2026" 맨 연도도 "2026년"과 같은 일반 수치다. 예전에는 년이
+     붙은 형태만 걸러 맨 연도가 출시일 지표로 살아남았다(id=26). */
+  if (/^\d{4}년?$/.test(value)) return true;
   /* "번지 경력 13년", "할인 기간 18일"처럼 대상이 있는 기간은
      판단 지표다. 대상 없는 기간 나열만 일반 지표로 본다. */
   return /^\d+(일|개월|주|년)$/.test(value) && !/(경력|근무|개발 기간|할인 기간|행사 기간|지원 기간|플레이 시간)/.test(label);
@@ -312,6 +322,10 @@ export function extractContextMetrics(text, limit = 4) {
       }
     }
     if (!label) continue;
+    /* 발표일·공개일은 지표로 만들지 않는다. 날짜를 지표로 올리면
+       본문에 같은 날짜를 반복하게 되고, 독자 판단에는 쓰이지
+       않는다(id=26). 출시일·개봉일만 지표로 남긴다. */
+    if (label === "발표일" || label === "공개일") continue;
     /* 전작 출시일과 스위치 2 출시일처럼 같은 라벨이 겹치면
        날짜 앞 플랫폼을 붙여 둘 다 지표로 남긴다. */
     if (label === "출시일") {
@@ -346,7 +360,9 @@ export function extractContextMetrics(text, limit = 4) {
     else if (/구독자/.test(context) && unit === "명") { label = "구독자 수"; score = 3; }
     else if (/응답자/.test(context) && unit === "명") { label = /GDC/.test(context) ? "GDC 조사 응답자" : "조사 응답자"; score = 3; }
     else if (/이용자|플레이어|유저/.test(context) && unit === "명") { label = "이용자 수"; score = 2; }
-    else if ((unit === "개부문" || unit === "개카테고리" || unit === "곳") && /후보|부문|카테고리|롱리스트/.test(context)) { label = /BAFTA/i.test(context) ? "BAFTA 후보 부문" : "후보 부문"; score = 3; }
+    /* 롱리스트는 최종 후보 확정 전 단계다. "후보 부문"으로 뭉개면
+       수상 단계가 부풀려진다(id=26 BAFTA 10개 부문). */
+    else if ((unit === "개부문" || unit === "개카테고리" || unit === "곳") && /후보|부문|카테고리|롱리스트/.test(context)) { label = /BAFTA/i.test(context) ? (/롱리스트/.test(context) ? "BAFTA 롱리스트" : "BAFTA 후보 부문") : (/롱리스트/.test(context) ? "롱리스트" : "후보 부문"); score = 3; }
     else if (unit === "년" && /경력|근무/.test(context)) { label = "경력"; score = 2; }
     else if (unit === "년" && /개발 기간|개발에|제작 기간/.test(context)) { label = "개발 기간"; score = 2; }
     else if (/^(%|퍼센트)$/.test(unit) && /부정|우려/.test(context)) { label = "AI 부정적 영향 우려"; score = 3; }
@@ -534,17 +550,17 @@ export function dataFeatureBlockers(metadata, article = null) {
   const meta = sanitizeDataFeatures(metadata);
   const blockers = [];
   if (!meta.metrics || meta.metrics.length < 3) {
-    blockers.push({ code: "data_metrics", severity: "revise", message: "핵심 지표(metrics)가 " + (meta.metrics?.length || 0) + "개뿐입니다. 확인된 수치로 3~4개를 채우세요." });
+    blockers.push({ code: "data_metrics", severity: "revise", message: "판단 지표가 " + (meta.metrics?.length || 0) + "개뿐입니다. 본문에서 확인된 수치로 3~4개를 채우되, 발표일과 맨 연도는 지표로 쓰지 마세요." });
   }
   if ((meta.appId || meta.steamAppId) && meta.steamPositiveRate === undefined && meta.priceKrw === undefined) {
     blockers.push({ code: "data_steam", severity: "revise", message: "스팀 앱이 확인됐는데 긍정률·가격 데이터가 비어 있습니다." });
   }
   if (!meta.poll || !meta.reactions) {
-    blockers.push({ code: "data_poll", severity: "revise", message: "독자 투표(poll)와 반응(reactions) 데이터 기능을 모두 채우세요." });
+    blockers.push({ code: "data_poll", severity: "revise", message: "독자 투표와 반응 데이터 기능을 모두 채우세요." });
   }
   const labels = (meta.metrics || []).map((m) => m.label);
   if (new Set(labels).size !== labels.length || (meta.metrics || []).some((m) => isGenericMetric(m))) {
-    blockers.push({ code: "data_metrics_quality", severity: "revise", message: "핵심 지표 라벨이 중복되거나 연도·기간 같은 일반 수치 나열입니다. 비교 대상·할인율·긍정률처럼 판단에 쓰는 지표로 바꾸세요." });
+    blockers.push({ code: "data_metrics_quality", severity: "revise", message: "판단 지표 라벨이 중복되거나 연도·기간·발표일 같은 일반 수치 나열입니다. 판매량·할인율·긍정률처럼 판단에 쓰는 지표로 바꾸세요." });
   }
   const body = String(article?.body_markdown || "");
   /* 투표 전제 검사: 본문이 미확정이라고 쓴 사안을 투표가 확정된
@@ -576,7 +592,10 @@ export function dataFeatureBlockers(metadata, article = null) {
     const derivedMetrics = deriveDataFeatures({ draft: { body_markdown: body } }).metrics || [];
     for (const metric of meta.metrics) {
       if (/\d/.test(String(metric.value)) && !metricSupportedByBody(metric, body, meta, derivedMetrics)) {
-        blockers.push({ code: "metric_not_in_body", severity: "revise", message: `핵심 지표 ${metric.label} ${metric.value}가 본문에 없습니다. 본문에 같은 값을 자연스럽게 넣거나 지표를 본문 수치로 교체·삭제하세요.` });
+        /* 차단 문구를 그대로 베껴 본문에 넣는 사고가 있었다
+           ("핵심 지표 발표일인 …" 5회 반복, id=26). 문장 틀을
+           주지 말고, 내부 표기를 옮기지 말라고 명시한다. */
+        blockers.push({ code: "metric_not_in_body", severity: "revise", message: `지표로 올린 값(${metric.value})의 근거 문장이 본문에 없습니다. 그 수치를 사건을 설명하는 문장 안에 한 번만 자연스럽게 쓰거나, 지표를 본문 수치로 교체·삭제하세요. 차단 사유의 내부 표기를 본문에 옮겨 적지 마세요.` });
         break;
       }
     }
@@ -585,7 +604,7 @@ export function dataFeatureBlockers(metadata, article = null) {
      단위가 섞인 표까지 막으면 수리로 풀 수 없는 차단이 된다. */
   const chartable = numericChartRows(body)?.chartable || (priceTableRows(body)?.rows.length || 0) >= 2;
   if (body && chartable && !/```chart/.test(body)) {
-    blockers.push({ code: "data_chart", severity: "revise", message: "수치 표가 있는데 차트 데이터 기능이 없습니다. 표 수치로 chart 블록을 넣으세요." });
+    blockers.push({ code: "data_chart", severity: "revise", message: "수치 표가 있는데 차트 데이터 기능이 없습니다. 표 수치로 차트 블록을 넣으세요." });
   }
   return blockers;
 }

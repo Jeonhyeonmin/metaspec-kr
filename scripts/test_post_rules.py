@@ -141,5 +141,31 @@ class EmptySectionTest(unittest.TestCase):
         result = validate_article(category="게임 소식", title="라리안 디비니티, 90분 무편집 게임플레이 첫 공개 일정이 확정됐다", body=body, tags=["신작", "출시", "가격"], allowed_image_urls=urls, allowed_source_urls={"https://example.com/news", "https://example.org/report"})
         self.assertNotIn("chart_qualifier", {v.code for v in result.violations})
 
+class BondArticleRegressionTest(unittest.TestCase):
+    def test_internal_label_nullish_and_empty_table_blocked(self):
+        # 2026-12-19 007 후속작 기사(id=26) 재현 (TS 게이트와 동일 규칙)
+        body, urls = news_body()
+        body = body.replace("## 발표 내용", "## 교차 출처 및 추가 발언 분석")
+        body += (
+            "\n핵심 지표 발표일인 2026년 12월 18일에 공식화됐다. 핵심 지표 발표일인 2026년 12월 18일 자료다. "
+            "핵심 지표 발표일인 2026년 12월 18일 이후를 기다려야 한다. [None 등록작]\n\n"
+            "| 구분 | 전작 | 후속작 |\n|---|---|---|\n"
+            "| 판매 | 500만 장 | 확인되지 않았다 |\n"
+            "| 수상 | 10개 부문 | 확인되지 않았다 |\n"
+            "| 출시 | 2026년 | 확인되지 않았다 |\n\n"
+            "![007의 핵심 아트워크](https://cdn.example.com/keyart.jpg)\n*007의 핵심 아트워크. 이미지 출처: 폴리곤*\n"
+        )
+        result = validate_article(
+            category="게임 소식",
+            title="IO인터랙티브 007 후속작 개발 공식화와 2026년 12월 18일 발표",
+            body=body, tags=["007", "IO인터랙티브", "제임스본드"],
+        )
+        codes = {v.code for v in result.violations}
+        for code in ("internal_label_in_body", "nullish_in_body", "date_repeat",
+                     "table_unknown_column", "caption_generic", "caption_alt_same",
+                     "generic_heading", "title_date"):
+            self.assertIn(code, codes, f"{code} not in {codes}")
+
+
 if __name__ == "__main__":
     unittest.main()

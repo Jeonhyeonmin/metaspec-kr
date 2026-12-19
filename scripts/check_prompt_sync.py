@@ -30,6 +30,8 @@ CHECKS = [
     ("docs/RUMOR_PROMPT.md", ["functions/api/admin/agents/_runner.ts"], "최초 유포 출처"),
     ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "BREAKING_NEWS.md"),
     ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "REVIEW_BUYING_GUIDE.md"),
+    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "내부 표기"),
+    ("docs/EDITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "내부 표기"),
 ]
 
 failed = []

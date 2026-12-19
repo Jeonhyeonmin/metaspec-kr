@@ -173,7 +173,9 @@ console.log("test_data_features sony metrics regression ok");
   assert.equal(reconciled.developer, "IO Interactive", "developer moved out of metrics");
   assert.equal(reconciled.publisher, "Amazon MGM Studios", "publisher moved out of metrics");
   assert.ok(!reconciled.metrics.some((m) => /^(개발사|퍼블리셔)$/.test(m.label)), "company metrics removed");
-  assert.ok(reconciled.metrics.some((m) => m.label === "발표일" && m.value === "2026년 12월 18일"), "date metric normalized: " + JSON.stringify(reconciled.metrics));
+  /* 발표일은 판단 지표가 아니라 지표에서 빠진다(id=26: 발표일
+     지표를 본문에 맞추려 같은 날짜를 다섯 번 반복했다). */
+  assert.ok(!reconciled.metrics.some((m) => m.label === "발표일"), "announcement date not a metric: " + JSON.stringify(reconciled.metrics));
   assert.ok(reconciled.metrics.some((m) => m.label === "판매량" && m.value === "500만 장 이상"), "sales copies metric extracted: " + JSON.stringify(reconciled.metrics));
   assert.ok(reconciled.metrics.length >= 3, "body metrics refill to 3: " + JSON.stringify(reconciled.metrics));
   assert.equal(dataFeatureBlockers(reconciled, { body_markdown: body }).length, 0,
@@ -184,8 +186,9 @@ console.log("test_data_features sony metrics regression ok");
     poll: stored.poll, reactions: stored.reactions,
   }, body);
   assert.ok(!stale.metrics.some((m) => ["2026-12-19", "999만 대", "12%"].includes(m.value)), "stale metrics do not survive reconcile");
-  /* 지표가 발표일·BAFTA 2개뿐이어도 전용 필드의 스팀 실측으로 채운다. */
-  const filled = reconcileDataFeatures({ ...stored, steamPositiveRate: 91 }, "## 핵심 사실\n\n2026년 12월 18일 발표했다. BAFTA 후보 10개 부문에 올랐다.\n\n## 독자 판단\n\n후속작을 기다리겠는가?");
+  /* 발표일은 지표로 세지 않으므로, BAFTA 하나뿐인 본문은 전용
+     필드의 스팀 실측(긍정률·리뷰 수)으로 채워야 3개가 된다. */
+  const filled = reconcileDataFeatures({ ...stored, steamPositiveRate: 91, steamReviewRadar: { overallPositive: 91, totalReviews: 15000 } }, "## 핵심 사실\n\n2026년 12월 18일 발표했다. BAFTA 후보 10개 부문에 올랐다.\n\n## 독자 판단\n\n후속작을 기다리겠는가?");
   assert.ok(filled.metrics.length >= 3 && filled.metrics.some((m) => m.label === "스팀 긍정률"), "steam field metric fills to 3: " + JSON.stringify(filled.metrics));
   /* 실제 id=26 본문 형태: 발표와 출시가 한 문장에 있고, 판매량은
      "500만 장을 넘겼다"로만 쓰였다. 날짜 라벨을 문장 전체에서
@@ -207,7 +210,7 @@ console.log("test_data_features sony metrics regression ok");
   /* 전용 필드 평점·리뷰 수로 채운 지표는 산문에 없어도 근거가
      있어 metric_not_in_body로 다시 막히면 안 된다. */
   const thinBody = "## 핵심 사실\n\n2026년 12월 18일 발표했다. BAFTA 후보 10개 부문에 올랐다.\n\n## 독자 판단\n\n후속작을 기다리겠는가?";
-  const criticFilled = reconcileDataFeatures({ ...stored, criticScore: 88 }, thinBody);
+  const criticFilled = reconcileDataFeatures({ ...stored, criticScore: 88, steamPositiveRate: 90 }, thinBody);
   assert.equal(dataFeatureBlockers(criticFilled, { body_markdown: thinBody }).length, 0,
     "critic score field metric not blocked: " + JSON.stringify(dataFeatureBlockers(criticFilled, { body_markdown: thinBody })));
   const radarFilled = reconcileDataFeatures({ ...stored, steamReviewRadar: { totalReviews: 12345, recentPositive: 90, overallPositive: 91 } }, thinBody);
@@ -225,6 +228,18 @@ console.log("test_data_features sony metrics regression ok");
   assert.ok(!actual.metrics.some((m) => m.value === "2026"), "bare year release date not a metric: " + JSON.stringify(actual.metrics));
   assert.equal(dataFeatureBlockers(actual, { body_markdown: thinBody }).length, 0,
     "actual id=26 metadata has no blockers: " + JSON.stringify(dataFeatureBlockers(actual, { body_markdown: thinBody })));
+  /* id=26 재발 방지: 빈 값 문자열, 맨 연도 지표, 롱리스트 표기,
+     차단 문구의 내부 표기 복제 유도. */
+  const nullish = sanitizeDataFeatures({ subscription: "None", developer: "null", publisher: "undefined", metrics: [{ label: "출시일", value: "2026" }, { label: "발표일", value: "2026년 12월 18일" }, { label: "판매량", value: "500만 장 이상" }] });
+  assert.equal(nullish.subscription, undefined, "None subscription dropped at sanitize");
+  assert.equal(nullish.developer, undefined, "null developer dropped at sanitize");
+  assert.equal(nullish.publisher, undefined, "undefined publisher dropped at sanitize");
+  assert.ok(!nullish.metrics.some((m) => m.value === "2026" || m.label === "발표일"), "bare year and announcement date metrics dropped: " + JSON.stringify(nullish.metrics));
+  const longlist = reconcileDataFeatures(stored, "## 핵심 사실\n\n전작은 500만 장 이상 팔렸고 2027년 BAFTA 게임 어워드 10개 부문 롱리스트에 올랐다.\n\n## 독자 판단\n\n후속작을 기다리겠는가?");
+  assert.ok(longlist.metrics.some((m) => m.label === "BAFTA 롱리스트"), "longlist not inflated to nominee: " + JSON.stringify(longlist.metrics));
+  const notInBody = dataFeatureBlockers({ metrics: [{ label: "판매량", value: "999만 장" }, { label: "스팀 긍정률", value: "90%" }, { label: "스팀 리뷰 수", value: "15,000건" }], poll: stored.poll, reactions: stored.reactions }, { body_markdown: body });
+  const metricBlocker = notInBody.find((b) => b.code === "metric_not_in_body");
+  assert.ok(metricBlocker && !metricBlocker.message.includes("핵심 지표"), "blocker message has no copyable internal label: " + JSON.stringify(metricBlocker));
   console.log("test_data_features metric reconcile regression ok");
 }
 
