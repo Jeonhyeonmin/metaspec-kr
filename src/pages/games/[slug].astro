@@ -73,13 +73,6 @@ const jsonLd = [
       </GameHubHeader>
     </div>
     {hub.seed?.description && /[가-힣]/.test(hub.seed.description) && <p class="mt-6 max-w-[760px] text-[15px] leading-relaxed text-body">{hub.seed.description}</p>}
-    {(hub.approval != null || facts.length > 0) && (
-      <p class="flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-2 text-sm tabular-nums text-body" aria-label="데이터 요약">
-        {hub.approval != null && <span>스팀 긍정률 <strong class="text-ink">{hub.approval}%</strong></span>}
-        {facts.filter(([l]) => l !== '스팀 긍정률').slice(0, 3).map(([label, value]) => <span>{label} <strong class="text-ink">{value}</strong></span>)}
-        <span class="text-xs text-faint">관련 기사와 상점 수집 기준, 확인된 값만 표시</span>
-      </p>
-    )}
     {dataMetrics.length > 0 && (
       <section class="mt-8" aria-label="확인된 게임 데이터">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">관련 기사에서 확인한 수치</h2>{metricPost && <p class="mt-1 text-sm text-body"><a class="font-bold text-ink underline decoration-line underline-offset-4 hover:text-accent-text" href={`/posts/${metricPost.id}/`}>{metricPost.data.title}</a>에서 가져온 수치입니다.</p>}
@@ -137,12 +130,6 @@ const jsonLd = [
         <a class="ms-text-link shrink-0 text-sm" href={`/games/${hub.slug}/gallery/`}>갤러리 전체 보기</a>
       </div>
       <div class="mt-5"><GalleryGrid gameSlug={hub.slug} limit={8} writeHref={`/community/write/?game=${hub.slug}&type=gallery`} /></div>
-    </section>
-    <section id="hub-info" class="mt-12 scroll-mt-24" aria-label={`${hub.displayName} 정보`}>
-      <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">게임 정보</h2>
-      {facts.length > 0
-        ? <dl class="grid grid-cols-2 gap-x-6 gap-y-4 py-5 sm:grid-cols-3">{facts.map(([label, value]) => <div><dt class="text-[11px] font-extrabold text-faint">{label}</dt><dd class="mt-1 text-[15px] font-bold tabular-nums text-ink">{value}</dd></div>)}</dl>
-        : <p class="py-5 text-sm leading-relaxed text-body">확인된 기본 정보가 아직 없습니다.</p>}
     </section>
     <section id="hub-history" class="mt-12 scroll-mt-24" aria-label="업데이트와 기사 기록">
       <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">업데이트와 기사 기록</h2>

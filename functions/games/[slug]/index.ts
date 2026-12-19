@@ -6,6 +6,32 @@ interface Env { DB: D1Database }
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 const hasHangul = (v?: string | null) => Boolean(v && /[가-힣]/.test(v));
 
+const PROMO_DESC = /(확장되었습니다|업데이트(가|를|로| 출시| 공개)|새로운 (시즌|업데이트|모드|콘텐츠)|시즌\s*\d|DLC|이벤트 (개최|진행)|할인|무료 배포|사전 예약|지금 바로)/;
+// 스토어 짧은 소개는 업데이트 홍보로 바뀌는 게임이 있어 공식 설명 본문에서 뽑는다.
+function officialDescription(d: any): string | null {
+  const raw = String(d.about_the_game ?? d.detailed_description ?? '')
+    .replace(/<br\s*\/?>/g, '\n').replace(/<\/(p|h\d|li)>/g, '\n').replace(/<[^>]+>/g, '');
+  const picked: string[] = [];
+  for (const line of raw.split('\n')) {
+    const para = line.replace(/\s+/g, ' ').trim();
+    if (para.length < 50 || !hasHangul(para)) continue;
+    if (!picked.length && PROMO_DESC.test(para)) continue;
+    picked.push(para);
+    if (picked.join(' ').length >= 180) break;
+  }
+  let desc = picked.join(' ').trim();
+  if (!desc) {
+    const short = String(d.short_description ?? '').replace(/<[^>]+>/g, '').trim();
+    desc = PROMO_DESC.test(short) ? '' : short;
+  }
+  if (desc.length > 300) {
+    const cut = desc.slice(0, 300);
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('다. '));
+    desc = end > 120 ? cut.slice(0, end + 1) : cut.trimEnd() + '…';
+  }
+  return hasHangul(desc) ? desc : null;
+}
+
 async function enrich(env: Env, row: any) {
   // 상세 정보는 열람 시점에 한 번만 받아 저장한다. 한국어 소개가 없으면 영어 원문은 버린다.
   try {
@@ -13,7 +39,6 @@ async function enrich(env: Env, row: any) {
     const json: any = await res.json();
     const d = json?.[String(row.app_id)]?.data;
     if (!d) return null;
-    const desc = String(d.short_description ?? '').replace(/<[^>]+>/g, '').trim();
     const detail = {
       developer: d.developers?.[0] ?? null,
       publisher: d.publishers?.[0] ?? null,
@@ -21,7 +46,7 @@ async function enrich(env: Env, row: any) {
       platforms: [d.platforms?.windows && 'Windows', d.platforms?.mac && 'macOS', d.platforms?.linux && 'Linux'].filter(Boolean),
       releaseDate: d.release_date?.date ?? null,
       headerImage: d.header_image ?? null,
-      description: hasHangul(desc) ? desc.slice(0, 300) : null,
+      description: officialDescription(d),
       type: d.type ?? null,
     };
     await env.DB.prepare('UPDATE steam_catalog SET detail_json = ?1, type = COALESCE(?2, type), enriched_at = ?3 WHERE app_id = ?4')

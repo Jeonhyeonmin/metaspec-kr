@@ -19,4 +19,4 @@ assert(util.includes('if (v == null'), '평점 없는 매체 제외가 없습니
 console.log('test_metaspec_score 통과');
 
 const hubHeader = readFileSync('src/components/portal/GameHubHeader.astro', 'utf8');
-assert(hubHeader.includes('metascoreEnabled') && hubHeader.includes('absolute right-4 top-4') && hubHeader.includes('메타스펙 스코어'), '허브 오른쪽 위 스코어가 없습니다');
+assert(hubHeader.includes('metascoreEnabled') && !hubHeader.includes('absolute right-4 top-4') && hubHeader.includes('justify-between') && hubHeader.includes('메타스펙 스코어'), '허브 오른쪽 위 스코어가 없습니다');

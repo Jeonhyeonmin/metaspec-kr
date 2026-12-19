@@ -239,6 +239,39 @@ def crawl_games(existing: dict[int, dict]) -> list[dict]:
     return games
 
 
+# 스토어 짧은 소개는 업데이트·확장 홍보 문구로 바뀌는 게임이 있다(예: 포탈 2).
+# 공식 설명은 about_the_game 본문 첫 문단에서 가져오고, 홍보 문단은 건너뛴다.
+_PROMO_DESC = re.compile(
+    r"(확장되었습니다|업데이트(가|를|로| 출시| 공개)|새로운 (시즌|업데이트|모드|콘텐츠)|"
+    r"시즌\s*\d|DLC|이벤트 (개최|진행)|할인|무료 배포|사전 예약|지금 바로)")
+
+def official_description(data: dict) -> str:
+    """appdetails에서 공식 게임 설명을 뽑는다. 업데이트 홍보 문구는 쓰지 않는다."""
+    raw = data.get("about_the_game") or data.get("detailed_description") or ""
+    raw = re.sub(r"<br\s*/?>", "\n", raw)
+    raw = re.sub(r"</(p|h\d|li)>", "\n", raw)
+    text = html.unescape(re.sub(r"<[^>]+>", "", raw))
+    paras = [re.sub(r"\s+", " ", x).strip() for x in text.splitlines()]
+    picked: list[str] = []
+    for para in paras:
+        if len(para) < 50 or not re.search(r"[가-힣]", para):
+            continue
+        if _PROMO_DESC.search(para) and not picked:
+            continue
+        picked.append(para)
+        if sum(len(x) for x in picked) >= 180:
+            break
+    desc = " ".join(picked).strip()
+    if not desc:
+        short = re.sub(r"<[^>]+>", "", data.get("short_description") or "").strip()
+        desc = "" if _PROMO_DESC.search(short) else short
+    if len(desc) > 300:
+        cut = desc[:300]
+        end = max(cut.rfind(". "), cut.rfind("다. "))
+        desc = cut[:end + 1] if end > 120 else cut.rstrip() + "…"
+    return desc
+
+
 def enrich_games(games: list[dict]) -> int:
     """appdetails 회전 배치 보강. 하루 실행마다 다음 묶음을 채운다."""
     today = date.today()
@@ -274,9 +307,9 @@ def enrich_games(games: list[dict]) -> int:
                 game["releaseDate"] = parsed
             if d.get("header_image"):
                 game["headerImage"] = d["header_image"]
-            desc = re.sub(r"<[^>]+>", "", d.get("short_description") or "").strip()
+            desc = official_description(d)
             if desc:
-                game["description"] = desc[:300]
+                game["description"] = desc
             price = (d.get("price_overview") or {}).get("final")
             if price:
                 game["priceKrw"] = round(price / 100)
