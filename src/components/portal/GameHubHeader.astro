@@ -1,0 +1,43 @@
+---
+import GameTabs from './GameTabs.astro';
+// 게임별 독립 포털의 공통 머리말. 허브 홈과 하위 화면이 같은 정체성을 공유한다.
+// 표시하는 값은 기사에서 확인된 것만 받는다. 없는 정보는 만들지 않는다.
+interface Props {
+  hub: any;
+  thumb?: string | null;
+  active: 'home' | 'news' | 'board' | 'gallery';
+  facts?: [string, string][];
+  compact?: boolean;
+}
+const { hub, thumb, active, facts = [], compact = false } = Astro.props;
+const latest = hub.posts[0];
+const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
+---
+<header class="bg-dark text-white">
+  <div class:list={['grid grid-cols-1 md:grid-cols-12', compact ? '' : '']}>
+    <div class="px-5 py-6 md:col-span-7 md:px-8 md:py-9">
+      <p class="text-[11px] font-extrabold tracking-[0.14em] text-accent">GAME HUB</p>
+      <h1 class:list={['mt-2 font-extrabold leading-[1.12] tracking-[-0.03em]', compact ? 'text-[26px] md:text-[32px]' : 'text-[32px] md:text-[44px]']}>{hub.name}</h1>
+      <p class="mt-3 max-w-[560px] text-sm leading-relaxed text-white/80">
+        관련 기사 {hub.posts.length}편 · 가장 최근 기사 {formatDate(latest.data.pubDate)}
+        {hub.approval != null && <> · 스팀 긍정률 <strong class="tabular-nums text-white">{hub.approval}%</strong></>}
+      </p>
+      {facts.length > 0 && (
+        <dl class="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/15 pt-4">
+          {facts.slice(0, 4).map(([label, value]) => (
+            <div><dt class="text-[11px] font-bold text-white/55">{label}</dt><dd class="mt-0.5 text-sm font-bold tabular-nums">{value}</dd></div>
+          ))}
+        </dl>
+      )}
+      {!compact && <slot />}
+    </div>
+    <div class="relative min-h-[180px] md:col-span-5 md:min-h-full">
+      {thumb
+        ? <img width="616" height="353" src={thumb} alt={`${hub.name} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 block h-full w-full object-cover" onerror="this.style.display='none'" />
+        : <span class="flex h-full min-h-[180px] items-center justify-center px-6 text-center text-xl font-extrabold text-white/70">{hub.name}</span>}
+    </div>
+  </div>
+</header>
+<div class="sticky top-0 z-30 bg-canvas/95 backdrop-blur">
+  <GameTabs slug={hub.slug} active={active} />
+</div>

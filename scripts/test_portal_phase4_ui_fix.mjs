@@ -9,7 +9,7 @@ for (const p of ['src/components/portal/BoardList.astro', 'src/components/portal
 const games = read('src/pages/games/index.astro');
 assert.equal((games.match(/게임 \{hubs\.length\}개/g) ?? []).length, 1);
 assert.ok(games.includes('전체 게임 {hubs.length}개'));
-assert.ok(games.includes('검색 결과 ${visible}개'));
+assert.ok(games.includes('검색 결과 ${matched}개'));
 // 준비 중 회원 화면은 입력란과 버튼이 함께 비활성화된다
 for (const [p, ids] of [['src/pages/login.astro', ['login-email', 'login-password']], ['src/pages/signup.astro', ['signup-email', 'signup-nickname', 'signup-password']]]) {
   const t = read(p);

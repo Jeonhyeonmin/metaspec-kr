@@ -1,18 +1,33 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import DataBadge from '../../components/DataBadge.astro';
 import GameCard from '../../components/portal/GameCard.astro';
 import EmptyState from '../../components/portal/EmptyState.astro';
 import { getPublishedPosts, postThumbnail } from '../../utils/posts';
 import { eligibleHubs } from '../../utils/games';
+import { articleTypeOf } from '../../utils/articleExperience.mjs';
 
-// MetaSpec 2.0 게임 허브 입구: 기사·데이터가 실제로 쌓인 게임만 연다.
-// 얇은 게임 페이지를 양산하지 않기 위해 eligibleHubs 기준을 통과한 게임만 나열한다.
+// Section 6 게임 탐색: 장르·플랫폼 원천 데이터가 기사에 없어 지어내지 않는다.
+// 필터는 실제 콘텐츠 구성(리뷰·분석·스팀 평가 유무)으로만 건다.
 const posts = await getPublishedPosts();
 const hubs = eligibleHubs(posts)
-  .map((hub) => ({ hub, latest: hub.posts[0], thumb: postThumbnail(hub.posts[0]) }))
-  .sort((a, b) => b.hub.posts.length - a.hub.posts.length || b.latest.data.pubDate.valueOf() - a.latest.data.pubDate.valueOf());
-const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
+  .map((hub) => {
+    const types = new Set(hub.posts.map((p) => articleTypeOf(p)));
+    return {
+      hub,
+      latest: hub.posts[0],
+      thumb: postThumbnail(hub.posts[0]),
+      hasReview: types.has('review'),
+      hasAnalysis: types.has('analysis') || types.has('industry'),
+      hasData: hub.approval != null,
+    };
+  })
+  .sort((a, b) => b.latest.data.pubDate.valueOf() - a.latest.data.pubDate.valueOf());
+const filters = [
+  ['', '전체 게임'],
+  ['review', '리뷰 있는 게임'],
+  ['analysis', '분석 있는 게임'],
+  ['data', '스팀 평가 있는 게임'],
+];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '게임 허브', description: '메타스펙이 다룬 게임별 소식, 리뷰, 분석과 데이터를 한곳에 모은 게임 허브 목록입니다.', url: 'https://metaspecdaily.com/games/', inLanguage: 'ko-KR',
     mainEntity: { '@type': 'ItemList', numberOfItems: hubs.length, itemListElement: hubs.map(({ hub }, i) => ({ '@type': 'ListItem', position: i + 1, name: hub.name, url: `https://metaspecdaily.com/games/${hub.slug}/` })) } },
@@ -24,55 +39,87 @@ const jsonLd = [
 <BaseLayout title="게임 허브, 게임별 소식·리뷰·분석 모음 | 메타스펙" description="메타스펙이 다룬 게임별 최신 소식, 리뷰, 분석 기사와 평가·가격 데이터를 한곳에서 탐색하는 게임 허브입니다." canonicalPath="/games/" jsonLd={jsonLd} activeCategory="게임">
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">게임</span></nav>
-    <h1 class="mt-4 text-[32px] font-extrabold tracking-[-0.03em] text-ink">게임</h1>
-    <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">게임을 중심으로 소식, 리뷰, 분석이 쌓이는 공간입니다. 관련 기사와 확인된 데이터가 있는 게임만 허브를 엽니다.</p>
-    <p class="mt-1 text-[13px] leading-relaxed text-faint">긍정률은 스팀 유저 평가 수집 기준이며 기사 제목의 수치는 발행 시점 기록이라 다를 수 있습니다. 확인되지 않은 데이터는 표시하지 않습니다.</p>
-    <div class="filter-bar mt-6" role="search">
+    <div class="mt-4 border-b-2 border-ink pb-5">
+      <p class="text-[11px] font-extrabold tracking-[0.14em] text-accent-text">GAME PORTAL</p>
+      <h1 class="mt-1 text-[32px] font-extrabold tracking-[-0.03em] text-ink md:text-[40px]">게임으로 탐색</h1>
+      <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">게임을 고르면 그 게임의 소식, 리뷰, 분석, 게시판과 갤러리가 한곳에 모입니다. 관련 기사와 확인된 데이터가 쌓인 게임만 허브를 엽니다.</p>
+    </div>
+    <div class="filter-bar mt-2" role="search">
       <label class="sr-only" for="game-filter">게임 이름 검색</label>
       <input id="game-filter" type="search" placeholder="게임 이름, 개발사 검색" class="portal-input max-w-[280px]" />
       <label class="sr-only" for="game-sort">정렬</label>
       <select id="game-sort" class="portal-input max-w-[180px]">
         <option value="activity">최근 활동순</option>
         <option value="articles">기사 많은순</option>
+        <option value="approval">스팀 긍정률순</option>
         <option value="name">이름순</option>
       </select>
       <span class="ml-auto shrink-0 text-[13px] font-bold tabular-nums text-faint" id="game-count" aria-live="polite">전체 게임 {hubs.length}개</span>
     </div>
+    <nav class="filter-bar" aria-label="게임 필터">
+      {filters.map(([key, label], i) => <button type="button" class="filter-chip" data-game-filter={key} aria-current={i === 0 ? 'page' : undefined}>{label}</button>)}
+    </nav>
+    <p class="mt-2 text-[13px] leading-relaxed text-faint">스팀 긍정률은 수집 기준이며 기사 제목의 수치는 발행 시점 기록이라 다를 수 있습니다. 확인되지 않은 장르·플랫폼 정보는 표시하지 않습니다.</p>
     {hubs.length === 0
       ? <EmptyState message="아직 허브를 열 만큼 기사와 데이터가 쌓인 게임이 없습니다." />
       : <ul id="game-grid" class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-          {hubs.map(({ hub, latest, thumb }) => <li><GameCard hub={hub} thumb={thumb} latestTitle={latest.data.title} /></li>)}
+          {hubs.map(({ hub, latest, thumb, hasReview, hasAnalysis, hasData }) => (
+            <li data-review={hasReview ? '1' : ''} data-analysis={hasAnalysis ? '1' : ''} data-data={hasData ? '1' : ''}>
+              <GameCard hub={hub} thumb={thumb} latestTitle={latest.data.title} />
+            </li>
+          ))}
         </ul>}
     <div id="game-empty" hidden><EmptyState message="조건에 맞는 게임이 없습니다." actionHref="/games/" actionLabel="필터 초기화" /></div>
+    <p class="mt-10 text-center"><button type="button" id="game-more" class="btn-secondary" hidden>게임 더 보기</button></p>
     <script>
+      const PAGE = 12;
+      let shown = PAGE;
+      let filter = '';
       const input = document.querySelector<HTMLInputElement>('#game-filter');
       const sort = document.querySelector<HTMLSelectElement>('#game-sort');
       const grid = document.querySelector<HTMLElement>('#game-grid');
       const empty = document.querySelector<HTMLElement>('#game-empty');
       const count = document.querySelector<HTMLElement>('#game-count');
+      const more = document.querySelector<HTMLButtonElement>('#game-more');
       const apply = () => {
         if (!grid) return;
         const q = (input?.value ?? '').trim().toLocaleLowerCase('ko-KR');
         const items = Array.from(grid.children) as HTMLElement[];
-        let visible = 0;
-        for (const li of items) {
-          const card = li.querySelector<HTMLElement>('[data-game-card]');
-          const show = !q || `${card?.dataset.name ?? ''} ${card?.dataset.developer ?? ''}`.includes(q);
-          li.hidden = !show; if (show) visible += 1;
-        }
         const key = sort?.value ?? 'activity';
         items.sort((a, b) => {
           const ca = a.querySelector<HTMLElement>('[data-game-card]')!;
           const cb = b.querySelector<HTMLElement>('[data-game-card]')!;
           if (key === 'articles') return Number(cb.dataset.articles) - Number(ca.dataset.articles);
+          if (key === 'approval') return Number(cb.dataset.approval || -1) - Number(ca.dataset.approval || -1);
           if (key === 'name') return (ca.dataset.name ?? '').localeCompare(cb.dataset.name ?? '', 'ko');
           return Number(cb.dataset.latest) - Number(ca.dataset.latest);
         }).forEach((li) => grid.append(li));
-        if (empty) empty.hidden = visible !== 0;
-        if (count) count.textContent = q ? `검색 결과 ${visible}개` : `전체 게임 ${visible}개`;
+        let matched = 0;
+        for (const li of items) {
+          const card = li.querySelector<HTMLElement>('[data-game-card]');
+          const okQuery = !q || `${card?.dataset.name ?? ''} ${card?.dataset.developer ?? ''}`.includes(q);
+          const okFilter = !filter || li.dataset[filter] === '1';
+          const show = okQuery && okFilter;
+          if (show) matched += 1;
+          li.hidden = !(show && matched <= shown);
+        }
+        if (empty) empty.hidden = matched !== 0;
+        if (more) more.hidden = matched <= shown;
+        if (count) count.textContent = q || filter ? `검색 결과 ${matched}개` : `전체 게임 ${matched}개`;
       };
-      input?.addEventListener('input', apply);
-      sort?.addEventListener('change', apply);
+      input?.addEventListener('input', () => { shown = PAGE; apply(); });
+      sort?.addEventListener('change', () => { shown = PAGE; apply(); });
+      document.querySelectorAll<HTMLButtonElement>('[data-game-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filter = btn.dataset.gameFilter ?? '';
+          shown = PAGE;
+          document.querySelectorAll('[data-game-filter]').forEach((el) => el.removeAttribute('aria-current'));
+          btn.setAttribute('aria-current', 'page');
+          apply();
+        });
+      });
+      more?.addEventListener('click', () => { shown += PAGE; apply(); });
+      apply();
     </script>
   </section>
 </BaseLayout>

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import DataBadge from '../../../components/DataBadge.astro';
-import GameTabs from '../../../components/portal/GameTabs.astro';
+import GameHubHeader from '../../../components/portal/GameHubHeader.astro';
 import { getPublishedPosts, postThumbnail } from '../../../utils/posts';
 import { eligibleHubs, type GameHub } from '../../../utils/games';
 export async function getStaticPaths() {
@@ -15,8 +15,8 @@ const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'num
 <BaseLayout title={`${hub.name} 뉴스, 소식·리뷰·분석 | 메타스펙`} description={`${hub.name} 관련 메타스펙 기사 ${hub.posts.length}편을 소식, 리뷰, 분석, 유출 검증으로 구분해 모았습니다.`} canonicalPath={`/games/${hub.slug}/news/`} activeCategory="게임">
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.name}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">뉴스</span></nav>
-    <h1 class="mt-4 text-[28px] font-extrabold tracking-[-0.03em] text-ink">{hub.name} 뉴스</h1>
-    <div class="mt-5"><GameTabs slug={hub.slug} active="news" /></div>
+    <div class="mt-5"><GameHubHeader hub={hub} thumb={postThumbnail(hub.posts[0])} active="news" compact /></div>
+    <h2 class="mt-8 text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.name} 뉴스</h2>
     <ul class="divide-y divide-line">
       {hub.posts.map((post) => (
         <li><article class="flex items-start gap-4 py-5 md:gap-6">

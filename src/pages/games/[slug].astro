@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DataBadge from '../../components/DataBadge.astro';
-import GameTabs from '../../components/portal/GameTabs.astro';
+import GameHubHeader from '../../components/portal/GameHubHeader.astro';
 import BoardList from '../../components/portal/BoardList.astro';
 import GalleryGrid from '../../components/portal/GalleryGrid.astro';
 import { getPublishedPosts, postThumbnail } from '../../utils/posts';
@@ -39,7 +39,8 @@ const metricPost = hub.posts.find((post) => post.data.metrics?.length);
 const dataMetrics = metricPost?.data.metrics ?? [];
 const steamAppId = hub.posts.map((post) => post.data.steamAppId ?? post.data.appId).find(Boolean);
 const developer = firstValue('developer')?.developer;
-const byArticleType = (types: string[]) => hub.posts.filter((p) => types.includes(articleTypeOf(p)));
+const byArticleType = (types: string[]) => hub.posts.filter((p) => types.includes(articleTypeOf(p)) && !representativeIds.has(p.id));
+const representativeIds = new Set(representative.map((post) => post.id));
 const groups = [
   { title: '최신 소식', posts: byArticleType(['news']) },
   { title: '리뷰와 평가', posts: byArticleType(['review']) },
@@ -60,25 +61,15 @@ const jsonLd = [
 <BaseLayout title={`${hub.name} 소식·리뷰·분석 | 메타스펙 게임 허브`} description={`${hub.name} 관련 소식, 리뷰, 분석 기사 ${hub.posts.length}편과 스팀 평가·가격 등 확인된 데이터를 한곳에 모았습니다.`} canonicalPath={`/games/${hub.slug}/`} jsonLd={jsonLd} activeCategory="게임" ogImage={thumb ?? undefined}>
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">{hub.name}</span></nav>
-    <div class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-12">
-      <div class="md:col-span-7">
-        <h1 class="text-[32px] font-extrabold leading-[1.15] tracking-[-0.03em] text-ink">{hub.name}</h1>
-        <p class="mt-3 text-[15px] leading-relaxed text-body">관련 기사 {hub.posts.length}편이 시간순으로 쌓여 있습니다. 가장 최근 기사는 {formatDate(latest.data.pubDate)}에 발행됐습니다.</p>
-        {facts.length > 0 && (
-          <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-5 sm:grid-cols-3">
-            {facts.map(([label, value]) => (
-              <div><dt class="text-[11px] font-extrabold text-faint">{label}</dt><dd class="mt-1 text-[15px] font-bold tabular-nums text-ink">{value}</dd></div>
-            ))}
-          </dl>
-        )}
-        <p class="mt-3 text-xs leading-relaxed text-faint">기본 정보는 관련 기사에 적힌 확인된 값만 표시합니다. 수치는 기사 발행 시점 기준이며, 최신 값은 각 기사와 스팀 상점에서 확인하세요.</p>
-        <p class="mt-4"><button type="button" data-follow-game={hub.slug} aria-pressed="false" class="border border-line bg-white px-3.5 py-2 text-sm font-bold text-ink hover:border-accent">관심 게임 등록</button></p>
-        {steamAppId && <a class="mt-4 inline-block text-sm font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text" href={`https://store.steampowered.com/app/${steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
-      </div>
-      {thumb && <div class="md:col-span-5"><img width="616" height="353" src={thumb} alt={`${hub.name} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="block aspect-video w-full rounded-[4px] bg-dark object-cover" onerror="this.style.display='none'" /></div>}
+    <div class="mt-5">
+      <GameHubHeader hub={hub} thumb={thumb} active="home" facts={facts}>
+        <p class="mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" data-follow-game={hub.slug} aria-pressed="false" class="min-h-[44px] border border-white/40 px-4 text-sm font-bold text-white hover:border-accent">관심 게임 등록</button>
+          {steamAppId && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={`https://store.steampowered.com/app/${steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
+        </p>
+        <p class="mt-3 text-xs leading-relaxed text-white/55">기본 정보는 관련 기사에 적힌 확인된 값만 표시합니다. 수치는 기사 발행 시점 기준이며, 최신 값은 각 기사와 스팀 상점에서 확인하세요.</p>
+      </GameHubHeader>
     </div>
-
-    <div class="mt-8"><GameTabs slug={hub.slug} active="home" /></div>
     {(hub.approval != null || facts.length > 0) && (
       <p class="flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-2 text-sm tabular-nums text-body" aria-label="데이터 요약">
         {hub.approval != null && <span>스팀 긍정률 <strong class="text-ink">{hub.approval}%</strong></span>}
@@ -86,13 +77,6 @@ const jsonLd = [
         <span class="text-xs text-faint">관련 기사와 스팀 수집 기준, 확인된 값만 표시</span>
       </p>
     )}
-    <section class="mt-10" aria-label={`${hub.name} 게시판 최신 글`}>
-      <div class="flex items-end justify-between gap-4 border-b border-line pb-3">
-        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">게시판 최신 글</h2>
-        <a class="ms-text-link shrink-0 text-sm" href={`/games/${hub.slug}/board/`}>게시판 전체 보기</a>
-      </div>
-      <BoardList gameSlug={hub.slug} writeHref={`/community/write/?game=${hub.slug}`} />
-    </section>
     {dataMetrics.length > 0 && (
       <section class="mt-8" aria-label="확인된 게임 데이터">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">관련 기사에서 확인한 수치</h2>{metricPost && <p class="mt-1 text-sm text-body"><a class="font-bold text-ink underline decoration-line underline-offset-4 hover:text-accent-text" href={`/posts/${metricPost.id}/`}>{metricPost.data.title}</a>에서 가져온 수치입니다.</p>}
@@ -137,6 +121,13 @@ const jsonLd = [
         </ul>
       </section>
     ))}
+    <section class="mt-12" aria-label={`${hub.name} 게시판 최신 글`}>
+      <div class="flex items-end justify-between gap-4 border-b border-line pb-3">
+        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">게시판 최신 글</h2>
+        <a class="ms-text-link shrink-0 text-sm" href={`/games/${hub.slug}/board/`}>게시판 전체 보기</a>
+      </div>
+      <BoardList gameSlug={hub.slug} writeHref={`/community/write/?game=${hub.slug}`} />
+    </section>
     <section class="mt-12" aria-label={`${hub.name} 갤러리`}>
       <div class="flex items-end justify-between gap-4 border-b border-line pb-3">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">갤러리</h2>
