@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
 import DiscordSubscribeModal from '../components/DiscordSubscribeModal.astro';
-import { categoryHref as seoCategoryHref } from '../utils/categories';
 
 interface Props {
  title: string;
@@ -43,10 +42,17 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily
 canonicalUrl.search = ''; canonicalUrl.hash = '';
 if (!canonicalUrl.pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(canonicalUrl.pathname)) canonicalUrl.pathname += '/';
 const canonical = canonicalUrl;
-const categories = ['전체', '게임 소식', '게임 리뷰', '트렌드', '유출 검증'];
-const categoryHref = (c: string) => c === '전체' ? '/' : seoCategoryHref(c);
+// MetaSpec 2.0 정보 구조: 소식·리뷰·분석·유출 검증·게임(허브). 내부 category 값과 URL은 유지한다.
+const navItems = [
+ { label: '게임 소식', href: '/category/news/', category: '게임 소식' },
+ { label: '게임 리뷰', href: '/category/reviews/', category: '게임 리뷰' },
+ { label: '분석', href: '/category/trends/', category: '트렌드' },
+ { label: '유출 검증', href: '/rumors/', category: '유출 검증' },
+ { label: '게임', href: '/games/', category: '게임' },
+];
 const pathname = Astro.url.pathname;
-const isActive = (c: string) => activeCategory ? c === activeCategory : (c === '전체' ? pathname === '/' : pathname === categoryHref(c) || (c === '유출 검증' && pathname.startsWith('/rumors')));
+const isActive = (item: typeof navItems[number]) => activeCategory ? item.category === activeCategory
+ : pathname === item.href || (item.category === '유출 검증' && pathname.startsWith('/rumors')) || (item.category === '게임' && pathname.startsWith('/games'));
 ---
 
 <!doctype html>
@@ -155,8 +161,8 @@ const isActive = (c: string) => activeCategory ? c === activeCategory : (c === '
     <a href="/" class="flex shrink-0 items-center py-1 leading-none" aria-label="METASPEC 메타스펙 홈"><BrandLogo size={28} /></a>
    </div>
    <nav class="hidden items-center gap-3 md:flex lg:gap-5 xl:gap-6" aria-label="카테고리">
-    {categories.map((category) => (
-     <a href={categoryHref(category)} aria-current={isActive(category) ? 'page' : undefined} class:list={['flex h-10 items-center whitespace-nowrap px-0.5 text-sm font-bold leading-none lg:text-[15px] tracking-[-0.01em] transition-colors hover:text-[#FF5500]', isActive(category) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
+    {navItems.map((item) => (
+     <a href={item.href} aria-current={isActive(item) ? 'page' : undefined} class:list={['flex h-10 items-center whitespace-nowrap px-0.5 text-sm font-bold leading-none lg:text-[15px] tracking-[-0.01em] transition-colors hover:text-[#FF5500]', isActive(item) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{item.label}</a>
     ))}
    </nav>
    <div class="flex shrink-0 items-center gap-2">
@@ -173,8 +179,8 @@ const isActive = (c: string) => activeCategory ? c === activeCategory : (c === '
    <form action="/" method="get" role="search"><label class="sr-only" for="mobile-search">기사 검색</label><input id="mobile-search" name="q" type="search" placeholder="제목, 게임명 검색" autocomplete="off" class="h-9 w-full border border-[#E2E5EA] bg-white px-3 text-sm text-[#111827] outline-none focus:border-[#111827]" /></form>
   </div>
   <nav class="grid h-11 grid-cols-5 border-t border-[#F0F2F5] md:hidden" aria-label="카테고리">
-   {categories.map((category) => (
-    <a href={categoryHref(category)} aria-current={isActive(category) ? 'page' : undefined} class:list={['flex min-w-0 items-center justify-center whitespace-nowrap px-0.5 text-center text-[13px] font-bold leading-none tracking-[-0.02em] sm:text-sm', isActive(category) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{category}</a>
+   {navItems.map((item) => (
+    <a href={item.href} aria-current={isActive(item) ? 'page' : undefined} class:list={['flex min-w-0 items-center justify-center whitespace-nowrap px-0.5 text-center text-[13px] font-bold leading-none tracking-[-0.02em] sm:text-sm', isActive(item) ? 'shadow-[inset_0_-2px_0_#FF5500] text-[#111827]' : 'text-[#374151]']}>{item.label}</a>
    ))}
   </nav>
  </div>
@@ -190,8 +196,9 @@ const isActive = (c: string) => activeCategory ? c === activeCategory : (c === '
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/">전체 기사</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/category/news/">게임 소식</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/category/reviews/">게임 리뷰</a></li>
-    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/category/trends/">트렌드</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/category/trends/">분석</a></li>
     <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/rumors/">유출 검증</a></li>
+    <li><a class="block py-2.5 text-[15px] font-bold text-[#111827] hover:text-[#FF5500]" href="/games/">게임</a></li>
    </ul>
    <h2 class="mt-6 text-[11px] font-semibold tracking-wide text-[#6B7280]">도구</h2>
    <ul class="mt-1 divide-y divide-[#E2E5EA]">

@@ -5,8 +5,8 @@ updatedDate: 2026-12-19T15:45:00+09:00
 description: "RGG Studio의 액션 어드벤처 신작 STRANGER THAN HEAVEN의 메인 테마곡이 주요 스트리밍 플랫폼에 공개됐고, Xbox Series X|S용 무료 프롤로그 데모와 2027년 1월 15일 출시 일정이 재확인됐다."
 category: "게임 소식"
 status: "published"
-gameTitle: "STRANGERTHANHEAVEN"
-tags: ["STRANGERTHANHEAVEN","RGGStudio","SEGA","XboxSeriesX","스팀"]
+gameTitle: "STRANGER THAN HEAVEN"
+tags: ["STRANGER THAN HEAVEN","RGG Studio","SEGA","Xbox Series X","스팀"]
 releaseDate: "2027-01-15"
 appId: 4260840
 steamAppId: 4260840
@@ -14,7 +14,7 @@ metrics: [{"label":"출시일","value":"2027년 1월 15일"},{"label":"프롤로
 reactions: ["유용함","관망 중","아쉽다"]
 poll: {"question":"프롤로그 데모를 먼저 해 보고 구매를 결정하겠는가?","options":["그렇다","아니다"]}
 editorialArticleId: 38
-correctionLog: [{"date": "2026-12-19", "target": "이미지 캡션", "before": "같은 캡션이 이미지 아래와 그 다음 줄에 중복으로 표시됐다", "after": "중복 캡션 줄을 제거했다", "reason": "이미지 없는 캡션 줄은 표시 오류다"}, {"date": "2026-12-19", "target": "본문 분석 구조", "before": "발표 사실 요약 중심 본문", "after": "핵심 질문과 주장, 영향 비교와 한계를 나눈 분석 구조로 재작성", "reason": "콘텐츠 개편 기준(사실과 업계 영향, 근거 없는 분석 차단)에 맞춰 기존 기사 3편을 재작성해 품질을 비교했다"}]
+correctionLog: [{"date": "2026-12-19", "target": "이미지 캡션", "before": "같은 캡션이 이미지 아래와 그 다음 줄에 중복으로 표시됐다", "after": "중복 캡션 줄을 제거했다", "reason": "이미지 없는 캡션 줄은 표시 오류다"}, {"date": "2026-12-19", "target": "본문 분석 구조", "before": "발표 사실 요약 중심 본문", "after": "핵심 질문과 주장, 영향 비교와 한계를 나눈 분석 구조로 재작성", "reason": "콘텐츠 개편 기준(사실과 업계 영향, 근거 없는 분석 차단)에 맞춰 기존 기사 3편을 재작성해 품질을 비교했다"}, {"date": "2026-12-19", "target": "게임명 표기", "before": "게임명이 STRANGERTHANHEAVEN으로 붙어 표기됐다", "after": "STRANGER THAN HEAVEN으로 띄어쓰기를 고쳤다", "reason": "게임 허브 연결과 검색 표기를 실제 게임명과 맞추기 위해서다"}]
 editorialContentHash: "c9d6b9e8cdd4ef9efa44f42527400ef08504ddd2250e88f01f5e8b6c9ae71385"
 ---
 

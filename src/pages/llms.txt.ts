@@ -10,13 +10,14 @@ export async function GET() {
     '- 사이트 소개: https://metaspecdaily.com/about/',
     '- X: https://x.com/metaspecdaily',
     '- RSS: https://metaspecdaily.com/rss.xml',
+    '- 게임 허브: https://metaspecdaily.com/games/',
     '',
     '## 게임 리뷰',
   ];
   for (const p of posts.filter(p=>p.data.category==='게임 리뷰')) {
     lines.push(`- [${p.data.gameTitle}](https://metaspecdaily.com/posts/${p.id}/) ${p.data.pubDate.toISOString().slice(0,10)} ${p.data.specMetrics?.approvalRate ?? ''} ${p.data.description}`);
   }
-  lines.push('', '## 최신 소식·트렌드');
+  lines.push('', '## 최신 소식·분석');
   for (const p of posts.filter(p=>p.data.category!=='게임 리뷰')) {
     lines.push(`- [${p.data.title}](https://metaspecdaily.com/posts/${p.id}/) ${p.data.pubDate.toISOString().slice(0,10)} ${p.data.description}`);
   }

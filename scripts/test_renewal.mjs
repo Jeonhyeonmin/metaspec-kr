@@ -87,4 +87,10 @@ assert.ok(article.indexOf('<CorrectionLog') < article.indexOf('<Reactions'), '�
 assert.ok(article.indexOf('<ShareBar') < article.indexOf('<DiscoveryBlocks'), '공유와 다음 읽을 거리 순서가 바뀌었다');
 assert.ok(article.indexOf('<DiscoveryBlocks') < article.indexOf('<CommentsBoard'), '댓글 앞 순서가 바뀌었다');
 
+// 조건별 게임 찾기: 예산은 감점이 아니라 제외 조건 (1만 원 이하에 62,860원 게임이 뜬 사례)
+const matcher = read('src/components/QuickGameMatcher.astro');
+assert.ok(matcher.includes("item.priceKrw <= 10000 ? 2 : null"), '예산 초과 항목이 제외되지 않는다');
+assert.ok(!/budgetOk[\s\S]*?-2/.test(matcher), '예산이 감점으로만 처리돼 시간·장르 점수에 덮인다');
+assert.ok(matcher.includes('budget === null') || matcher.includes('budgetScore === null'), '예산 제외가 결과 필터에 연결되지 않았다');
+
 console.log('test_renewal: ok');

@@ -29,18 +29,23 @@ const groups = [
     const picked: Record<string,string> = {};
     const result = root.querySelector<HTMLElement>('[data-matcher-result]')!;
     const aliases: Record<string,string[]> = { '짧은 플레이': ['30분 짬짬이'], '주말용': ['주말 10시간+'], '장기 플레이': ['100시간 이상 몰입'], '액션': ['피지컬·액션', '액션'], '전략': ['전략·빌드', '전략'], '스토리': ['스토리·탐험', '스토리'] };
-    const budgetOk = (item:any, budget?:string) => {
+    // 예산은 점수가 아니라 제외 조건이다. 감점만 하면 시간·장르 점수가 예산 초과를 덮어
+    // 1만 원 이하를 골라도 6만 원대 게임이 결과에 남는다. 가격을 모르는 항목도
+    // 예산을 특정한 경우엔 맞는다고 말할 수 없어 제외한다.
+    const budgetOk = (item:any, budget?:string): number | null => {
       if (!budget || budget === '가격 무관') return 0;
-      if (item.priceKrw == null) return budget === '1만 원 이하' ? 0 : 1;
-      if (budget === '1만 원 이하') return item.priceKrw <= 10000 ? 2 : -2;
-      return item.priceKrw >= 20000 && item.priceKrw <= 40000 ? 2 : -1;
+      if (item.priceKrw == null) return null;
+      if (budget === '1만 원 이하') return item.priceKrw <= 10000 ? 2 : null;
+      return item.priceKrw >= 20000 && item.priceKrw <= 40000 ? 2 : null;
     };
     const render = () => {
       const wanted = [picked.time, picked.style].filter(Boolean);
       if (!Object.keys(picked).length) { result.innerHTML = '<p class="border-t border-[#E2E5EA] py-3 text-sm text-[#374151]">조건을 고르면 맞는 기사를 보여줍니다.</p>'; return; }
       const scored = items.map((item:any) => {
+        const budgetScore = budgetOk(item, picked.budget);
+        if (budgetScore === null) return { item, score: -Infinity };
         const pool = [...(item.matchTags || []), ...(item.tags || []), item.category];
-        let score = wanted.reduce((s,w) => s + ((aliases[w] ?? [w]).some((a) => pool.includes(a)) ? 3 : 0), 0) + budgetOk(item, picked.budget);
+        let score = wanted.reduce((s,w) => s + ((aliases[w] ?? [w]).some((a) => pool.includes(a)) ? 3 : 0), 0) + budgetScore;
         if (item.category === '게임 리뷰') score += 1;
         return { item, score };
       }).filter((x:any) => x.score > 0).sort((a:any,b:any) => b.score - a.score).slice(0,2);

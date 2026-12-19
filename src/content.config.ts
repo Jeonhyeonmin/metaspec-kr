@@ -9,6 +9,10 @@ const posts = defineCollection({
     pubDate: z.coerce.date(),
     description: z.string(),
     category: z.enum(['게임 소식', '게임 리뷰', '트렌드', '유출 검증']),
+    // MetaSpec 2.0: 콘텐츠 유형은 카테고리(주제·형식)와 분리한다. 없으면 카테고리에서 파생 표시한다.
+    articleType: z.enum(['news', 'review', 'analysis', 'opinion', 'industry', 'guide', 'fact-check']).optional(),
+    // 편집자가 지정한 대표 기사. 홈 히어로는 자동 최신순이 아니라 이 지정을 먼저 따른다.
+    featured: z.boolean().optional(),
     // 기존 기사(status 없음)는 published로 간주해 URL/SEO를 그대로 보존한다.
     // AI 초안은 pending_review로 저장되며 사이트에 노출되지 않는다.
     status: z.enum(['pending_review', 'published']).default('published'),

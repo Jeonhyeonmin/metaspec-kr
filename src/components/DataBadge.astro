@@ -5,9 +5,12 @@ const score = data.specScore?.match(/(\d+(?:\.\d+)?)%/)?.[1];
 const rumor = data.category === '유출 검증' || data.evidence_level || data.verification_status;
 const rumorLabel = data.verification_status === 'confirmed' ? '공식 확정' : data.verification_status === 'debunked' ? '루머 판명' : data.evidence_level === 'evidence' ? '물증 확보' : data.evidence_level === 'low' ? '신빙성 낮음' : '검증 중';
 const spec = /사양|벤치마크|최적화|프레임/.test(`${data.title} ${data.tags?.join(' ')}`);
+// MetaSpec 2.0: 유형(articleType)이 있으면 유형을, 없으면 카테고리 표시명을 쓴다. 트렌드는 '분석'으로 표시한다.
+const TYPE_LABEL: Record<string, string> = { news: '게임 소식', review: '게임 리뷰', analysis: '분석', opinion: '오피니언', industry: '산업 분석', guide: '가이드', 'fact-check': '유출 검증' };
+const typeLabel = data.articleType ? TYPE_LABEL[data.articleType] : data.category === '트렌드' ? '분석' : data.category;
 const label = data.category === '게임 리뷰' && score ? `게임 리뷰 · 스팀 긍정률 ${score}%`
   : rumor ? `유출 검증 · ${rumorLabel}`
-  : spec ? '사양 분석'
-  : data.category;
+  : spec && !data.articleType ? '사양 분석'
+  : typeLabel;
 ---
 <span class="text-xs font-bold tabular-nums text-[#4B5563]">{label}</span>

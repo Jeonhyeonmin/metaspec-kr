@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DataBadge from '../../components/DataBadge.astro';
+import { getPublishedPosts, postThumbnail } from '../../utils/posts';
+import { eligibleHubs, type GameHub } from '../../utils/games';
+
+// MetaSpec 2.0 게임별 통합 허브. 데이터 원천은 기사 프론트매터 집계뿐이며,
+// 확인되지 않은 기본 정보는 지어내지 않고 항목 자체를 비운다.
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return eligibleHubs(posts).map((hub) => ({ params: { slug: hub.slug }, props: { hub } }));
+}
+interface Props { hub: GameHub }
+const { hub } = Astro.props;
+const latest = hub.posts[0];
+const d = latest.data;
+const thumb = postThumbnail(latest);
+const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
+const won = (n?: number) => n ? `${n.toLocaleString('ko-KR')}원` : null;
+// 기본 정보는 기사에 실제로 적힌 값만. 출처는 가장 최근 기사다.
+const facts = [
+  ['개발사', d.developer], ['퍼블리셔', d.publisher], ['출시일', d.releaseDate],
+  ['한국어 지원', d.koreanSupport], ['스팀 긍정률', hub.approval != null ? `${hub.approval}%` : null],
+  ['가격', won(d.priceKrw)], ['평균 플레이타임', d.avgPlaytimeHours ? `${d.avgPlaytimeHours}시간` : null],
+].filter(([, v]) => v) as [string, string][];
+const byType = (cats: string[]) => hub.posts.filter((p) => cats.includes(p.data.category));
+const groups = [
+  { title: '최신 소식', posts: byType(['게임 소식']) },
+  { title: '리뷰와 평가', posts: byType(['게임 리뷰']) },
+  { title: '분석', posts: byType(['트렌드']) },
+  { title: '유출 검증', posts: byType(['유출 검증']) },
+].filter((g) => g.posts.length > 0);
+const canonical = `https://metaspecdaily.com/games/${hub.slug}/`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${hub.name} 소식·리뷰·분석`, description: `${hub.name} 관련 메타스펙 기사 ${hub.posts.length}편과 확인된 게임 데이터를 모은 허브입니다.`, url: canonical, inLanguage: 'ko-KR',
+    about: { '@type': 'VideoGame', name: hub.name, ...(d.developer ? { author: { '@type': 'Organization', name: d.developer } } : {}) },
+    mainEntity: { '@type': 'ItemList', numberOfItems: hub.posts.length, itemListElement: hub.posts.map((post, i) => ({ '@type': 'ListItem', position: i + 1, name: post.data.title, url: `https://metaspecdaily.com/posts/${post.id}/` })) } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '홈', item: 'https://metaspecdaily.com/' },
+    { '@type': 'ListItem', position: 2, name: '게임', item: 'https://metaspecdaily.com/games/' },
+    { '@type': 'ListItem', position: 3, name: hub.name, item: canonical } ] },
+];
+---
+<BaseLayout title={`${hub.name} 소식·리뷰·분석 | 메타스펙 게임 허브`} description={`${hub.name} 관련 소식, 리뷰, 분석 기사 ${hub.posts.length}편과 스팀 평가·가격 등 확인된 데이터를 한곳에 모았습니다.`} canonicalPath={`/games/${hub.slug}/`} jsonLd={jsonLd} activeCategory="게임" ogImage={thumb ?? undefined}>
+  <section class="pb-16 pt-8">
+    <nav aria-label="브레드크럼" class="text-[13px] text-[#6B7280]"><a class="hover:text-[#FF5500]" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-[#FF5500]" href="/games/">게임</a> <span aria-hidden="true">›</span> <span class="font-bold text-[#111827]" aria-current="page">{hub.name}</span></nav>
+    <div class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-12">
+      <div class="md:col-span-7">
+        <h1 class="text-[32px] font-extrabold leading-[1.15] tracking-[-0.03em] text-[#111827]">{hub.name}</h1>
+        <p class="mt-3 text-[15px] leading-relaxed text-[#374151]">관련 기사 {hub.posts.length}편이 시간순으로 쌓여 있습니다. 가장 최근 기사는 {formatDate(latest.data.pubDate)}에 발행됐습니다.</p>
+        {facts.length > 0 && (
+          <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-[#E2E5EA] py-5 sm:grid-cols-3">
+            {facts.map(([label, value]) => (
+              <div><dt class="text-[11px] font-extrabold text-[#6B7280]">{label}</dt><dd class="mt-1 text-[15px] font-bold tabular-nums text-[#111827]">{value}</dd></div>
+            ))}
+          </dl>
+        )}
+        <p class="mt-3 text-xs leading-relaxed text-[#6B7280]">기본 정보는 가장 최근 기사에 적힌 확인된 값만 표시합니다. 수치는 기사 발행 시점 기준이며, 최신 값은 각 기사와 스팀 상점에서 확인하세요.</p>
+        {(d.appId ?? d.steamAppId) && <a class="mt-4 inline-block text-sm font-bold text-[#111827] underline decoration-[#FF5500] decoration-2 underline-offset-4 hover:text-[#C2410C]" href={`https://store.steampowered.com/app/${d.appId ?? d.steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
+      </div>
+      {thumb && <div class="md:col-span-5"><img width="616" height="353" src={thumb} alt={`${hub.name} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="block aspect-video w-full rounded-[4px] bg-[#16191E] object-cover" onerror="this.style.display='none'" /></div>}
+    </div>
+
+    {groups.map((group) => (
+      <section class="mt-12" aria-label={`${hub.name} ${group.title}`}>
+        <h2 class="border-b border-[#E2E5EA] pb-3 text-lg font-extrabold tracking-[-0.02em] text-[#111827]">{group.title}</h2>
+        <ul class="divide-y divide-[#E2E5EA]">
+          {group.posts.map((post) => (
+            <li>
+              <article class="flex items-start gap-4 py-5">
+                {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-32 shrink-0 overflow-hidden rounded-[4px] bg-[#16191E] sm:w-44"><img width="616" height="353" src={postThumbnail(post)} alt={`${post.data.gameTitle} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+                <div class="min-w-0">
+                  <p><DataBadge data={post.data} slug={post.id} /></p>
+                  <h3 class="mt-1 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-[#111827] sm:text-xl"><a class="hover:text-[#FF5500]" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+                  <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#374151]">{post.data.description}</p>
+                  <time class="mt-2 block text-xs tabular-nums text-[#6B7280]" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </section>
+</BaseLayout>

@@ -33,6 +33,7 @@ for (const file of postFiles) {
 const thinCollections = new Set(Object.entries(collectionCounts).filter(([, n]) => n < 3).map(([k]) => `/collections/${k}/`));
 for (const [tag, n] of tagCounts) if (n >= 3) bumpHub(`/genre/${encodeURIComponent(tag)}/`, tagMeta.get(tag));
 bumpHub('/genre/', [...postMeta.values()].sort().at(-1));
+bumpHub('/games/', [...postMeta.values()].sort().at(-1));
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function chartHtml(raw) {
