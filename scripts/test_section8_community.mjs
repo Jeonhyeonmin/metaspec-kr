@@ -9,7 +9,7 @@ const checks=[
  [shell.includes("max-w-[960px]")&&shell.includes('id="board-q"'),"masthead/search"],
  [board.includes("q.set('q'")&&board.includes("pagination-link"),"search/pagination"],
  [write.includes("preview-toggle")&&write.includes("ms-write-draft"),"preview/draft"],
- [detail.includes("disabled")&&detail.includes("관련 게시글"),"detail honest state"],
+ [detail.includes("ensurePortalSchema")&&detail.includes("esc(post.body)")&&detail.includes("댓글"),"detail backend state"],
  [css.includes(".pagination-link")&&css.includes(".write-preview"),"css"],
 ];
 for(const [ok,name] of checks){ if(!ok){ console.error("fail",name); process.exit(1);} }

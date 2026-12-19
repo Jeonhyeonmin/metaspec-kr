@@ -1,0 +1,135 @@
+import {
+  clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
+} from '../../auth/_lib';
+import { cleanText, dateLabel, ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, publicPost, type PortalEnv } from '../_lib';
+
+async function getPost(env: PortalEnv, id: number): Promise<Response> {
+  if (!portalOpen(env)) return portalUnavailable();
+  if (!(await ensurePortalSchema(env))) return portalUnavailable();
+  try {
+    const row = await env.DB.prepare(
+      `SELECT p.*,
+        (SELECT COUNT(*) FROM portal_reactions r WHERE r.post_id = p.id) AS like_count,
+        (SELECT COUNT(*) FROM portal_comments c WHERE c.post_id = p.id AND c.status = 'published') AS comment_count
+       FROM portal_posts p WHERE p.id = ? AND p.status = 'published'`,
+    ).bind(id).first();
+    if (!row) return json({ error: '게시글을 찾을 수 없습니다.' }, 404);
+    const comments = await env.DB.prepare(
+      `SELECT id, parent_id, author_nickname, body, created_at
+       FROM portal_comments WHERE post_id = ? AND status = 'published' ORDER BY id ASC LIMIT 200`,
+    ).bind(id).all();
+    return json({
+      post: { ...publicPost(row), body: row.body },
+      comments: (comments.results ?? []).map((c: any) => ({
+        id: Number(c.id),
+        parent_id: c.parent_id ? Number(c.parent_id) : null,
+        author: c.author_nickname,
+        body: c.body,
+        created_at: c.created_at,
+        date_label: dateLabel(c.created_at),
+      })),
+    });
+  } catch {
+    return portalUnavailable();
+  }
+}
+
+async function postAction(env: PortalEnv, request: Request, id: number): Promise<Response> {
+  const originError = requireSameOrigin(request);
+  if (originError) return originError;
+  const required = await requireMember(env, request, { emailVerified: true });
+  if ('response' in required) return required.response;
+  if (!(await ensurePortalSchema(env))) return portalUnavailable();
+  const body = await readJson(request);
+  if (!body) return json({ error: '요청 형식을 확인하세요.' }, 400);
+  const action = String(body.action ?? '');
+  const userId = required.member.user.id;
+  try {
+    const post = await env.DB.prepare(
+      "SELECT id, author_id FROM portal_posts WHERE id = ? AND status = 'published'",
+    ).bind(id).first();
+    if (!post) return json({ error: '게시글을 찾을 수 없습니다.' }, 404);
+
+    if (action === 'comment') {
+      const text = cleanText(body.body, 2000);
+      if (text.length < 1) return json({ error: '댓글을 입력하세요.' }, 400);
+      const parentId = Number(body.parentId ?? 0) || null;
+      if (parentId) {
+        const parent = await env.DB.prepare(
+          "SELECT id FROM portal_comments WHERE id = ? AND post_id = ? AND status = 'published' AND parent_id IS NULL",
+        ).bind(parentId, id).first();
+        if (!parent) return json({ error: '답글 대상을 찾을 수 없습니다.' }, 400);
+      }
+      const rate = await consumeRateLimit(env, [
+        { scope: 'comment-user', value: userId, limit: 30, windowSeconds: 3600 },
+        { scope: 'comment-ip', value: clientIp(request), limit: 60, windowSeconds: 3600 },
+      ]);
+      if (!rate.ok) return json({ error: '댓글을 너무 자주 달고 있습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+      const row = await env.DB.prepare(
+        `INSERT INTO portal_comments (post_id, parent_id, author_id, author_nickname, body)
+         VALUES (?, ?, ?, ?, ?) RETURNING id`,
+      ).bind(id, parentId, userId, required.member.profile!.nickname, text).first();
+      return json({ id: Number(row.id) }, 201, memberHeaders(required.member));
+    }
+
+    if (action === 'reaction') {
+      if (post.author_id === userId) return json({ error: '자기 글은 추천할 수 없습니다.' }, 400);
+      const rate = await consumeRateLimit(env, [
+        { scope: 'reaction-user', value: userId, limit: 60, windowSeconds: 3600 },
+      ]);
+      if (!rate.ok) return json({ error: '요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+      const existing = await env.DB.prepare(
+        'SELECT post_id FROM portal_reactions WHERE post_id = ? AND user_id = ?',
+      ).bind(id, userId).first();
+      if (existing) {
+        await env.DB.prepare('DELETE FROM portal_reactions WHERE post_id = ? AND user_id = ?').bind(id, userId).run();
+      } else {
+        await env.DB.prepare('INSERT INTO portal_reactions (post_id, user_id) VALUES (?, ?)').bind(id, userId).run();
+      }
+      const count = await env.DB.prepare('SELECT COUNT(*) AS total FROM portal_reactions WHERE post_id = ?').bind(id).first();
+      return json({ reacted: !existing, like_count: Number(count?.total ?? 0) }, 200, memberHeaders(required.member));
+    }
+
+    if (action === 'report') {
+      const targetType = body.targetType === 'comment' ? 'comment' : 'post';
+      const targetId = targetType === 'comment' ? Number(body.targetId ?? 0) : id;
+      const reason = cleanText(body.reason, 500);
+      if (!targetId || reason.length < 2) return json({ error: '신고 사유를 입력하세요.' }, 400);
+      if (targetType === 'comment') {
+        const comment = await env.DB.prepare(
+          "SELECT id FROM portal_comments WHERE id = ? AND post_id = ? AND status = 'published'",
+        ).bind(targetId, id).first();
+        if (!comment) return json({ error: '신고 대상을 찾을 수 없습니다.' }, 404);
+      }
+      const rate = await consumeRateLimit(env, [
+        { scope: 'report-user', value: userId, limit: 20, windowSeconds: 86400 },
+      ]);
+      if (!rate.ok) return json({ error: '신고가 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+      await env.DB.prepare(
+        `INSERT INTO portal_reports (target_type, target_id, reporter_id, reason)
+         VALUES (?, ?, ?, ?) ON CONFLICT(target_type, target_id, reporter_id) DO NOTHING`,
+      ).bind(targetType, targetId, userId, reason).run();
+      return json({ message: '신고를 접수했습니다.' }, 200, memberHeaders(required.member));
+    }
+
+    if (action === 'delete') {
+      if (post.author_id !== userId) return json({ error: '작성자만 삭제할 수 있습니다.' }, 403);
+      await env.DB.prepare(
+        "UPDATE portal_posts SET status = 'deleted', updated_at = datetime('now') WHERE id = ? AND author_id = ?",
+      ).bind(id, userId).run();
+      return json({ message: '게시글을 삭제했습니다.' }, 200, memberHeaders(required.member));
+    }
+
+    return json({ error: '알 수 없는 요청입니다.' }, 400);
+  } catch {
+    return portalUnavailable();
+  }
+}
+
+export async function onRequest(context: { request: Request; env: PortalEnv; params: { id: string } }): Promise<Response> {
+  const id = Number(context.params.id);
+  if (!Number.isInteger(id) || id <= 0) return json({ error: '게시글을 찾을 수 없습니다.' }, 404);
+  if (context.request.method === 'GET') return getPost(context.env, id);
+  if (context.request.method === 'POST') return postAction(context.env, context.request, id);
+  return json({ error: '허용되지 않은 요청입니다.' }, 405);
+}

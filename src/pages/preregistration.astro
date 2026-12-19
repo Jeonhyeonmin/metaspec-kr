@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CampaignList from '../components/portal/CampaignList.astro';
+---
+<BaseLayout title="사전예약 | 메타스펙" description="공식 사전예약과 메타스펙 사전예약 신청을 구분해 보여줍니다." canonicalPath="/preregistration/">
+  <section class="mx-auto max-w-[760px] pb-20 pt-8">
+    <p class="ms-kicker">Pre-registration</p>
+    <h1 class="mt-1 text-[28px] font-extrabold tracking-[-0.03em] text-ink">사전예약</h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-body">공식 사전예약은 게임사 페이지에서 신청합니다. 메타스펙 신청은 이메일 인증을 마친 회원 계정에 연결되며, 휴대폰 번호는 받지 않습니다.</p>
+    <div class="mt-8"><CampaignList kind="preregistration" /></div>
+    <p class="mt-8"><a class="btn-secondary" href="/calendar/">게임 일정 보기</a></p>
+  </section>
+</BaseLayout>

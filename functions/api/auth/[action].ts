@@ -215,6 +215,8 @@ async function handleSession(env: AuthEnv, request: Request): Promise<Response> 
         emailVerified: member.user.emailVerified,
         role: member.role,
         profileComplete: Boolean(member.profile),
+        nicknameChangedAt: member.profile?.nicknameChangedAt ?? null,
+        marketingConsent: member.marketingConsent,
       },
     },
     200,
@@ -354,6 +356,147 @@ async function handlePasswordChange(env: AuthEnv, request: Request): Promise<Res
   );
 }
 
+async function handleNicknameChange(env: AuthEnv, request: Request): Promise<Response> {
+  const required = await requireMember(env, request, { emailVerified: true });
+  if ('response' in required) return required.response;
+  const body = await readJson(request);
+  const result = validateNickname(body?.nickname);
+  if (!result.ok) return json({ error: result.error }, 400);
+  const nickname = result.nickname!;
+  if (nickname.toLowerCase() === required.member.profile!.nickname.toLowerCase()) {
+    return json({ error: '지금 닉네임과 같습니다.' }, 400);
+  }
+  const changedAt = required.member.profile!.nicknameChangedAt;
+  if (changedAt && Date.now() - Date.parse(changedAt) < 30 * 24 * 60 * 60 * 1000) {
+    return json({ error: '닉네임은 30일에 1회만 바꿀 수 있습니다.', code: 'nickname_change_cooldown' }, 429);
+  }
+  const rate = await consumeRateLimit(env, [
+    { scope: 'nickname-user', value: required.member.user.id, limit: 5, windowSeconds: 86400 },
+  ]);
+  if (!rate.ok) return json({ error: '요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+  const now = new Date().toISOString();
+  const cooldownFilter = changedAt
+    ? `&nickname_changed_at=eq.${encodeURIComponent(changedAt)}`
+    : '&nickname_changed_at=is.null';
+  const updated = await supabaseJson(
+    env,
+    `/rest/v1/profiles?id=eq.${encodeURIComponent(required.member.user.id)}${cooldownFilter}`,
+    {
+      method: 'PATCH',
+      serviceRole: true,
+      headers: { prefer: 'return=representation' },
+      body: JSON.stringify({ nickname, nickname_key: nickname.toLowerCase(), nickname_changed_at: now, updated_at: now }),
+    },
+  );
+  if (updated.status === 409) return json({ error: '이미 사용 중인 닉네임입니다.', code: 'nickname_taken' }, 409);
+  if (updated.status >= 300) return json({ error: '닉네임을 바꾸지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
+  if (!Array.isArray(updated.data) || updated.data.length !== 1) {
+    return json({ error: '닉네임은 30일에 1회만 바꿀 수 있습니다.', code: 'nickname_change_cooldown' }, 429);
+  }
+  // 표시용 스냅샷도 함께 바꾼다. 실패해도 회원 원본이 기준이다.
+  if (env.DB) {
+    await env.DB.prepare('UPDATE portal_posts SET author_nickname = ? WHERE author_id = ?')
+      .bind(nickname, required.member.user.id).run().catch(() => null);
+    await env.DB.prepare('UPDATE portal_comments SET author_nickname = ? WHERE author_id = ?')
+      .bind(nickname, required.member.user.id).run().catch(() => null);
+  }
+  await auditLog(env, 'nickname_change', required.member.user.id, 'succeeded');
+  return json({ message: '닉네임을 바꿨습니다.', nickname }, 200, required.member.refreshed ? sessionHeaders(required.member.refreshed) : []);
+}
+
+async function handleMarketingConsent(env: AuthEnv, request: Request): Promise<Response> {
+  const required = await requireMember(env, request);
+  if ('response' in required) return required.response;
+  const body = await readJson(request);
+  if (typeof body?.agreed !== 'boolean') return json({ error: '동의 여부를 확인하세요.' }, 400);
+  const rate = await consumeRateLimit(env, [
+    { scope: 'consent-user', value: required.member.user.id, limit: 20, windowSeconds: 86400 },
+  ]);
+  if (!rate.ok) return json({ error: '요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+  const now = new Date().toISOString();
+  const inserted = await supabaseJson(env, '/rest/v1/consents', {
+    method: 'POST',
+    serviceRole: true,
+    headers: { prefer: 'return=minimal' },
+    body: JSON.stringify({
+      user_id: required.member.user.id,
+      consent_type: 'marketing_email',
+      version: 'marketing-v1-2026-12-20',
+      agreed: body.agreed,
+      agreed_at: body.agreed ? now : null,
+      withdrawn_at: body.agreed ? null : now,
+    }),
+  });
+  if (inserted.status >= 300) return json({ error: '동의 상태를 바꾸지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
+  await auditLog(env, 'marketing_consent', required.member.user.id, body.agreed ? 'agreed' : 'withdrawn');
+  return json({
+    message: body.agreed ? '광고성 안내 수신에 동의했습니다.' : '광고성 안내 수신 동의를 철회했습니다.',
+    marketingConsent: body.agreed,
+  }, 200, required.member.refreshed ? sessionHeaders(required.member.refreshed) : []);
+}
+
+async function handleWithdraw(env: AuthEnv, request: Request): Promise<Response> {
+  const required = await requireMember(env, request);
+  if ('response' in required) return required.response;
+  const body = await readJson(request);
+  if (body?.confirm !== '탈퇴') return json({ error: '탈퇴 확인 문구를 입력하세요.' }, 400);
+  const password = String(body?.password ?? '');
+  if (!password) return json({ error: '현재 비밀번호를 입력하세요.' }, 400);
+  const rate = await consumeRateLimit(env, [
+    { scope: 'withdraw-user', value: required.member.user.id, limit: 5, windowSeconds: 3600 },
+  ]);
+  if (!rate.ok) return json({ error: '요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+  const verify = await supabaseJson(env, '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    body: JSON.stringify({ email: required.member.user.email, password }),
+  });
+  if (verify.status >= 300 || String(verify.data?.user?.id ?? '') !== required.member.user.id) {
+    return json({ error: '현재 비밀번호를 확인하세요.' }, 401);
+  }
+  const userId = required.member.user.id;
+  // 먼저 계정을 잠가 탈퇴 처리 중 로그인과 주요 행동을 막는다.
+  const locked = await supabaseJson(env, `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
+    method: 'PATCH',
+    serviceRole: true,
+    headers: { prefer: 'return=minimal' },
+    body: JSON.stringify({ status: 'withdrawn', updated_at: new Date().toISOString() }),
+  });
+  if (locked.status >= 300) return json({ error: '탈퇴를 시작하지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
+  // 활동 기록은 남기되 작성자 연결을 끊는다. 추천·신청은 삭제한다.
+  if (env.DB) {
+    const statements = [
+      ['UPDATE portal_posts SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
+      ['UPDATE portal_comments SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
+      ['DELETE FROM portal_reactions WHERE user_id = ?', [userId]],
+      ['DELETE FROM campaign_entries WHERE user_id = ?', [userId]],
+      ['UPDATE portal_reports SET reporter_id = NULL WHERE reporter_id = ?', [userId]],
+    ] as const;
+    let anonymized = true;
+    for (const [sql, binds] of statements) {
+      const result = await env.DB.prepare(sql).bind(...binds).run().catch(() => null);
+      if (!result) anonymized = false;
+    }
+    if (!anonymized) {
+      await supabaseJson(env, `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
+        method: 'PATCH', serviceRole: true, headers: { prefer: 'return=minimal' },
+        body: JSON.stringify({ status: 'active', updated_at: new Date().toISOString() }),
+      }).catch(() => null);
+      await auditLog(env, 'withdraw', userId, 'anonymize_failed_unlocked');
+      return json({ error: '탈퇴를 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
+    }
+  }
+  const deleted = await deleteAuthUser(env, userId);
+  await auditLog(env, 'withdraw', userId, deleted ? 'succeeded' : 'locked_delete_failed');
+  if (!deleted) {
+    return json({
+      error: '계정 이용은 중단됐지만 삭제 확인이 끝나지 않았습니다. 운영자가 마무리합니다.',
+      code: 'withdraw_cleanup_pending',
+    }, 500, clearSessionHeaders());
+  }
+  return json({ message: '회원 탈퇴를 마쳤습니다.' }, 200, clearSessionHeaders());
+}
+
+
 export async function onRequest(context: { request: Request; env: AuthEnv; params: { action: string } }): Promise<Response> {
   const { request, env } = context;
   const action = context.params.action;
@@ -373,6 +516,9 @@ export async function onRequest(context: { request: Request; env: AuthEnv; param
     case 'resend-verification': return handleResendVerification(env, request);
     case 'callback': return handleCallback(env, request);
     case 'password-change': return handlePasswordChange(env, request);
+    case 'nickname-change': return handleNicknameChange(env, request);
+    case 'marketing-consent': return handleMarketingConsent(env, request);
+    case 'withdraw': return handleWithdraw(env, request);
     default: return json({ error: '찾을 수 없는 요청입니다.' }, 404);
   }
 }

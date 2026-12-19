@@ -1,0 +1,63 @@
+---
+interface Props { kind: 'preregistration' | 'event' }
+const { kind } = Astro.props;
+const isPrereg = kind === 'preregistration';
+---
+<div data-campaign-list data-kind={kind}>
+  <div class="empty-state" data-campaign-empty>
+    <p data-campaign-empty-text>불러오는 중입니다.</p>
+  </div>
+  <div data-campaign-items class="grid gap-4"></div>
+  <p class="mt-6 text-sm leading-relaxed text-body" data-campaign-status role="status"></p>
+</div>
+<script>
+  const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  document.querySelectorAll<HTMLElement>('[data-campaign-list]').forEach(async (root) => {
+    const items = root.querySelector('[data-campaign-items]') as HTMLElement;
+    const empty = root.querySelector('[data-campaign-empty]') as HTMLElement;
+    const emptyText = root.querySelector('[data-campaign-empty-text]') as HTMLElement;
+    const status = root.querySelector('[data-campaign-status]') as HTMLElement;
+    const kind = root.dataset.kind;
+    try {
+      const res = await fetch(`/api/portal/campaigns?kind=${kind}`);
+      if (!res.ok) throw new Error('unavailable');
+      const data = await res.json();
+      const campaigns = data.campaigns ?? [];
+      if (!campaigns.length) {
+        emptyText.textContent = kind === 'preregistration'
+          ? '지금 신청할 수 있는 메타스펙 사전예약이 없습니다. 공식 사전예약 일정은 게임 캘린더에서 확인할 수 있습니다.'
+          : '지금 참여할 수 있는 이벤트가 없습니다.';
+        return;
+      }
+      empty.hidden = true;
+      items.innerHTML = campaigns.map((c: any) => `
+        <article class="border border-line bg-white p-5">
+          <p class="ms-kicker">${c.status === 'open' ? '신청 중' : '종료'}${c.game_name ? ` · ${esc(c.game_name)}` : ''}</p>
+          <h2 class="mt-2 text-xl font-extrabold tracking-[-0.02em] text-ink">${esc(c.title)}</h2>
+          ${c.description ? `<p class="mt-2 text-[15px] leading-relaxed text-body">${esc(c.description)}</p>` : ''}
+          ${c.reward ? `<p class="mt-3 text-sm font-bold text-body">보상 ${esc(c.reward)}</p>` : ''}
+          <p class="mt-2 text-sm text-muted">${c.ends_at ? `마감 ${esc(String(c.ends_at).slice(0, 10))} · ` : ''}만 ${c.minimum_age}세 이상 · 신청 ${c.entry_count}명</p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            ${c.official_url ? `<a class="btn-secondary" href="${esc(c.official_url)}" target="_blank" rel="noopener noreferrer">공식 페이지</a>` : ''}
+            <button class="btn-primary" type="button" data-campaign-enter="${esc(c.slug)}" ${c.status !== 'open' ? 'disabled' : ''}>메타스펙 신청</button>
+            <button class="btn-secondary" type="button" data-campaign-cancel="${esc(c.slug)}">신청 취소</button>
+          </div>
+        </article>`).join('');
+      const act = async (slug: string, action: string) => {
+        status.textContent = '처리하고 있습니다.';
+        const res = await fetch('/api/portal/campaigns', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ slug, action }),
+        });
+        const data = await res.json().catch(() => null);
+        if (res.status === 401) { location.href = `/login/?next=${encodeURIComponent(location.pathname)}`; return; }
+        status.textContent = data?.message ?? data?.error ?? '처리하지 못했습니다.';
+      };
+      items.querySelectorAll<HTMLButtonElement>('[data-campaign-enter]').forEach((b) => b.addEventListener('click', () => act(b.dataset.campaignEnter!, 'enter')));
+      items.querySelectorAll<HTMLButtonElement>('[data-campaign-cancel]').forEach((b) => b.addEventListener('click', () => act(b.dataset.campaignCancel!, 'cancel')));
+    } catch {
+      emptyText.textContent = '목록을 불러오지 못했습니다. 잠시 뒤 다시 시도하세요.';
+    }
+  });
+</script>

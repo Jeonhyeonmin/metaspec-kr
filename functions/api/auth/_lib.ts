@@ -238,7 +238,8 @@ export function clientIp(request: Request): string {
 
 export interface MemberSession {
   user: { id: string; email: string; emailVerified: boolean; createdAt: string | null; lastSignInAt: string | null };
-  profile: { nickname: string; status: string } | null;
+  profile: { nickname: string; status: string; nicknameChangedAt: string | null } | null;
+  marketingConsent: boolean;
   role: string;
   refreshed?: { access_token: string; refresh_token: string; expires_in?: number };
 }
@@ -274,12 +275,12 @@ export async function currentMember(env: AuthEnv, request: Request): Promise<Mem
   }
   const profileResult = await supabaseJson(
     env,
-    `/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=nickname,status`,
+    `/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=nickname,status,nickname_changed_at`,
     { serviceRole: true },
   );
   if (profileResult.status >= 300 || !Array.isArray(profileResult.data)) return null;
   const profile = profileResult.data[0]
-    ? { nickname: String(profileResult.data[0].nickname), status: String(profileResult.data[0].status) }
+    ? { nickname: String(profileResult.data[0].nickname), status: String(profileResult.data[0].status), nicknameChangedAt: profileResult.data[0].nickname_changed_at ?? null }
     : null;
   if (profile && profile.status !== 'active') return null;
   const roleResult = await supabaseJson(
@@ -289,6 +290,14 @@ export async function currentMember(env: AuthEnv, request: Request): Promise<Mem
   );
   if (roleResult.status >= 300 || !Array.isArray(roleResult.data)) return null;
   const role = roleResult.data[0]?.role ? String(roleResult.data[0].role) : 'member';
+  const consentResult = await supabaseJson(
+    env,
+    `/rest/v1/consents?user_id=eq.${encodeURIComponent(user.id)}&consent_type=eq.marketing_email&select=agreed,withdrawn_at&order=created_at.desc&limit=1`,
+    { serviceRole: true },
+  );
+  if (consentResult.status >= 300 || !Array.isArray(consentResult.data)) return null;
+  const consentRow = consentResult.data[0] ?? null;
+  const marketingConsent = Boolean(consentRow?.agreed && !consentRow?.withdrawn_at);
   return {
     user: {
       id: String(user.id),
@@ -298,6 +307,7 @@ export async function currentMember(env: AuthEnv, request: Request): Promise<Mem
       lastSignInAt: user.last_sign_in_at ?? null,
     },
     profile,
+    marketingConsent,
     role,
     refreshed,
   };

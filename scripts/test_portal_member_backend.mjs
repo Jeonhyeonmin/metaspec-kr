@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const posts = read('functions/api/portal/posts.ts');
+const post = read('functions/api/portal/posts/[id].ts');
+const campaigns = read('functions/api/portal/campaigns.ts');
+const auth = read('functions/api/auth/[action].ts');
+const detail = read('functions/community/posts/[id].ts');
+const migration = read('migrations/0010_portal_members.sql');
+
+assert.match(posts, /requireMember\(env, request, \{ emailVerified: true \}\)/);
+assert.match(posts, /requireSameOrigin/);
+assert.match(posts, /gallery_upload_unavailable/);
+assert.doesNotMatch(posts, /image_url.*body|body\.image/);
+assert.match(post, /자기 글은 추천할 수 없습니다/);
+assert.match(post, /ON CONFLICT\(target_type, target_id, reporter_id\) DO NOTHING/);
+assert.match(campaigns, /minimum_age.*> 14|Number\(campaign\.minimum_age/);
+assert.match(campaigns, /age_verification_unavailable/);
+assert.doesNotMatch(campaigns, /phone|휴대폰 번호를 입력/);
+assert.match(auth, /nickname_change_cooldown/);
+assert.match(auth, /marketing_consent/);
+assert.match(auth, /status: 'withdrawn'/);
+assert.match(auth, /탈퇴한 회원/);
+assert.match(detail, /esc\(post\.body\)/);
+assert.doesNotMatch(detail, /\$\{post\.body\}/);
+assert.match(migration, /UNIQUE\(target_type, target_id, reporter_id\)/);
+assert.match(migration, /PRIMARY KEY \(campaign_id, user_id\)/);
+assert.match(posts, /portalOpen\(env\)/);
+assert.match(campaigns, /portalOpen\(env\)/);
+assert.match(detail, /portalOpen\(env\)/);
+assert.match(auth, /anonymize_failed_unlocked/);
+console.log('test_portal_member_backend ok');
