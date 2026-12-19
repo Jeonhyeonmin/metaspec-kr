@@ -35,37 +35,6 @@ const cleanNum = (v, [min, max]) => {
 };
 const cleanRate = (v) => cleanNum(v, [0, 100]);
 
-/* 날짜 역할 분류: 할인·행사 종료일은 출시일이 아니다. AI가 종료일을
-   releaseDate 전용 필드나 "출시일" 지표에 넣으면 값에 "종료"가
-   붙은 채 발행됐다(Rusty Lake 겨울 할인 기사). 저장 입구에서
-   역할이 어긋난 날짜는 출시일에서 빼고, 지표는 종료 라벨로
-   다시 붙인다. 게이트·수리·발행 frontmatter가 모두 이 입구를
-   거치므로 같은 기준으로 정리된다. */
-const DATE_END_RE = /(종료|마감|까지\s*(진행|판매|제공)?|끝나는|끝난다)/;
-const DATE_RELEASE_LABEL_RE = /(출시|발매|론칭|개봉)(일|\s*예정)?$/;
-export function isEndDateValue(value) {
-  const text = String(value || "");
-  /* "2027년 3월 18일까지 출시"는 종료가 아니라 출시 일정이다. */
-  if (!/(종료|마감)/.test(text) && /(출시|발매|론칭|개봉)/.test(text)) return false;
-  return DATE_END_RE.test(text);
-}
-/* 라벨과 값의 날짜 역할이 어긋나면 값의 역할에 맞춰 다시 붙인다.
-   할인 문맥이 라벨·값에 있으면 "할인 종료", 아니면 "종료일"이다.
-   값 끝의 "종료·마감·까지"는 라벨이 이미 말하므로 떼어 낸다. */
-export function normalizeDateMetric(metric) {
-  let label = String(metric?.label || "").trim();
-  let value = String(metric?.value || "").trim();
-  if (!label || !value) return { label, value };
-  const endValue = isEndDateValue(value);
-  if (endValue && DATE_RELEASE_LABEL_RE.test(label)) {
-    label = /할인|세일|sale/i.test(label + value) ? "할인 종료" : "종료일";
-  }
-  if (/(종료|마감)(일)?$/.test(label)) {
-    value = value.replace(/\s*(종료|마감|까지(\s*(진행|판매|제공))?)\s*$/, "").trim();
-  }
-  return { label, value };
-}
-
 /* 지표와 본문의 표기가 달라도 같은 값이면 같은 값으로 본다.
    AI가 본문에 "2026년 12월 18일"로 쓴 날짜를 지표의
    "2026-12-18"와 문자열로만 대조하면, 실제로 수정했는데도
@@ -147,9 +116,8 @@ function cleanMetrics(raw) {
   if (!Array.isArray(raw)) return null;
   const rows = [];
   for (const m of raw) {
-    const normalizedMetric = normalizeDateMetric(m);
-    const label = cleanStr(normalizedMetric.label, 40);
-    const value = cleanStr(normalizedMetric.value, 60);
+    const label = cleanStr(m?.label, 40);
+    const value = cleanStr(m?.value, 60);
     if (!label || !value || isGenericMetric({ label, value })) continue;
     rows.push({ label, value });
   }
@@ -281,9 +249,12 @@ export function sanitizeDataFeatures(raw) {
   /* 이미 지난 해의 "예정" 출시일은 낡은 AI 값이다. */
   const staleRelease = String(out.releaseDate || "").match(/(\d{4})년\s*예정/);
   if (staleRelease && Number(staleRelease[1]) < new Date().getFullYear()) delete out.releaseDate;
-  /* 종료·마감 날짜는 출시일이 아니다. 전용 필드에 남으면 지표
-     채우기가 "출시일" 라벨을 붙여 발행된다(Rusty Lake 기사). */
-  if (out.releaseDate && isEndDateValue(out.releaseDate)) delete out.releaseDate;
+  /* 할인·행사 종료일을 출시일 필드에 넣으면 지표 바에
+     "출시일 2027년 1월 4일 종료"로 그대로 노출된다(Rusty Lake
+     겨울 할인 기사). 종료·마감 의미가 붙은 날짜는 출시일이
+     아니므로 필드에서 버리고, 본문 추출이 할인 종료일 지표로
+     다시 만든다. */
+  if (out.releaseDate && /(종료|마감|까지|할인|세일|행사|이벤트|점검|무료\s*배포)/.test(String(out.releaseDate))) delete out.releaseDate;
   if (out.appId && !out.steamAppId) out.steamAppId = out.appId;
   if (out.steamAppId && !out.appId) out.appId = out.steamAppId;
   return out;
@@ -299,9 +270,33 @@ export function parseArticleMetadata(article) {
 /* 연도·기간·확인된 수치 같은 일반 라벨 지표는 판단 근거가 아니므로
    병합 때 버린다. 이미 저장된 초안(id=22)에 이런 지표가 들어 있어도
    게이트 수리에서 본문 기반 지표로 교체돼야 차단이 풀린다. */
+/* 라벨과 값의 의미가 어긋난 지표는 판단 근거가 아니라 오보다.
+   "출시일 2027년 1월 4일 종료"(할인 종료일), "할인율 2만 원"처럼
+   AI가 날짜·수치를 엉뚱한 라벨에 붙인 값을 저장 입구와 게이트가
+   같은 기준으로 버린다. 수리가 만든 값을 게이트가 다시 막거나,
+   반대로 게이트만 통과해 독자에게 노출되는 일이 없게 한다. */
+export function metricLabelMismatch(metric) {
+  const label = String(metric?.label || "").trim();
+  const value = String(metric?.value || "").trim();
+  if (!label || !value) return false;
+  const dateLabel = /(출시|개봉|발매|론칭|종료|마감|시작|개막)(일|일정|예정)?$/.test(label);
+  const dateValue = /(\d{4}년|\d{4}[-./]\d{1,2}|분기|반기)/.test(value);
+  /* 출시·개봉 라벨에 종료·마감·할인 의미의 값이 붙으면 오분류다. */
+  if (/(출시|개봉|발매|론칭)/.test(label) && /(종료|마감|까지|할인|세일|행사|이벤트|점검)/.test(value)) return true;
+  if (/(종료|마감)/.test(label) && /(출시|개봉|발매|론칭)/.test(value)) return true;
+  /* 날짜 라벨인데 값이 날짜가 아니거나, 비율 라벨인데 %가 아니면
+     라벨이 값을 설명하지 못한다. */
+  if (dateLabel && !dateValue) return true;
+  if (/(할인율|긍정률|점유율|증가율|감소율|응답률|성장률)$/.test(label) && !/%|퍼센트/.test(value)) return true;
+  if (/(판매량|동접|이용자|구독자|리뷰 수)$/.test(label) && /%$/.test(value)) return true;
+  if (/(가격|할인가|정가|절약액|매출액)$/.test(label) && dateValue) return true;
+  return false;
+}
+
 export function isGenericMetric(metric) {
   const label = String(metric?.label || "").trim();
   const value = String(metric?.value || "").trim();
+  if (metricLabelMismatch(metric)) return true;
   /* 증가율·가격 수준·비율처럼 대상이 없는 라벨도 일반 지표다.
      "증가율 31%"만으로는 무엇이 늘었는지 알 수 없고, 현지화 예시
      문구("2만 원 이하")가 가격 수준 지표로 새어 들어간 사례가 있다. */
@@ -369,10 +364,11 @@ export function extractContextMetrics(text, limit = 4) {
     const keywords = [
       [/개봉/g, "개봉일"], [/출시|발매|론칭/g, "출시일"],
       [/발표|밝혔|공식화/g, "발표일"], [/공개/g, "공개일"],
-      /* "2027년 1월 4일까지 진행"의 종료일이 같은 문장의 출시
-         단어에 끌려 출시일 지표가 되지 않게, 종료·마감·까지도
-         날짜 역할 키워드로 본다(Rusty Lake 기사). */
-      [/종료|마감|까지/g, /할인|세일/.test(context) ? "할인 종료" : "종료일"],
+      /* 할인·행사 종료일은 출시일이 아니다. 종료 키워드가 없으면
+         AI가 releaseDate에 넣은 종료일이 출시일 지표로 살아남는다
+         (Rusty Lake 겨울 할인 기사). "1월 4일까지 진행"처럼
+         종료라는 단어 없이 기한만 있는 문장도 종료일로 본다. */
+      [/종료|마감|까지\s*(?:진행|열린|이어|계속|운영)/g, "종료일"],
     ];
     let label = null;
     let best = Infinity;
@@ -395,6 +391,15 @@ export function extractContextMetrics(text, limit = 4) {
       const platforms = [...context.slice(0, at).matchAll(/(스위치 2|PS5|PS6|PlayStation 5|PlayStation 6|엑스박스|스팀)/g)];
       if (platforms.length) label = platforms[platforms.length - 1][1] + " 출시일";
     }
+    /* 종료일이 속한 문단에 할인·세일 문맥이 있으면 할인 종료일로
+       구체화한다. 날짜 문장 자체에는 "행사는 …까지 진행된다"처럼
+       할인이라는 단어가 없을 수 있다. */
+    if (label === "종료일") {
+      const paraStart = body.lastIndexOf("\n\n", match.index) + 2;
+      const paraEndRaw = body.indexOf("\n\n", match.index);
+      const paragraph = body.slice(paraStart, paraEndRaw === -1 ? body.length : paraEndRaw);
+      if (/할인|세일|무료\s*배포/.test(paragraph)) label = "할인 종료일";
+    }
     const year = match[1] || match[4];
     const month = Number(match[2] || match[5]);
     const day = Number(match[3] || match[6]);
@@ -410,7 +415,8 @@ export function extractContextMetrics(text, limit = 4) {
     let end = match.index + match[0].length;
     while (end < body.length && end - match.index < 100 && !/[.\n]/.test(body[end])) end++;
     const context = body.slice(start, end);
-    const label = /종료|마감|까지/.test(context) ? (/할인|세일/.test(context) ? "할인 종료" : "종료일")
+    const label = /종료|마감|까지\s*(?:진행|열린|이어|계속|운영)/.test(context)
+      ? (/할인|세일|무료\s*배포/.test(context) ? "할인 종료일" : "종료일")
       : /개봉/.test(context) ? "개봉일"
       : /출시|발매|론칭/.test(context) ? "출시일"
       : /공개/.test(context) && /예정|공개한다|공개된다/.test(context) ? "공개 예정"
@@ -549,7 +555,8 @@ export function fieldMetrics(metadata) {
   /* "2026" 같은 맨 연도는 출시일 지표로 쓰지 않는다. id=26에서
      리뷰 수 대신 맨 연도가 네 번째 지표를 차지했다. 월·일이
      있는 날짜만 지표로 채운다. */
-  if (meta.releaseDate && !isEndDateValue(meta.releaseDate) && /(월|분기|반기)/.test(String(meta.releaseDate))) {
+  if (meta.releaseDate && /(월|분기|반기)/.test(String(meta.releaseDate))
+    && !/(종료|마감|까지|할인|세일|행사|이벤트|점검)/.test(String(meta.releaseDate))) {
     out.push({ label: "출시일", value: String(meta.releaseDate).slice(0, 30) });
   }
   return out;
@@ -683,17 +690,9 @@ export function dataFeatureBlockers(metadata, article = null) {
   }
   /* poll·reactions는 강제하지 않는다. 모든 기사에 투표를 채우라고
      막으면 억지 질문이 생긴다. 있으면 품질만 아래에서 검사한다. */
-  /* 라벨-값 날짜 역할 불일치(출시일 라벨에 종료 값)는 진짜
-     결함이라 차단으로 남긴다. 저장 입구 정규화가 라벨을 종료로
-     다시 붙이므로, 수리·게이트 재실행 뒤에는 사라진다. */
-  const rawMetrics = Array.isArray(metadata?.metrics) ? metadata.metrics : [];
-  if (rawMetrics.some((m) => DATE_RELEASE_LABEL_RE.test(String(m?.label || "").trim()) && isEndDateValue(m?.value))
-    || isEndDateValue(metadata?.releaseDate)) {
-    blockers.push({ code: "metric_label_mismatch", severity: "revise", message: "날짜 지표 라벨과 값의 역할이 어긋납니다. 할인·행사 종료일은 출시일이 아니라 할인 종료·종료일 라벨로 쓰고 releaseDate 필드에는 넣지 마세요." });
-  }
   const labels = (meta.metrics || []).map((m) => m.label);
   if (new Set(labels).size !== labels.length || (meta.metrics || []).some((m) => isGenericMetric(m))) {
-    blockers.push({ code: "data_metrics_quality", severity: "revise", message: "판단 지표 라벨이 중복되거나 연도·기간·발표일 같은 일반 수치 나열입니다. 판매량·할인율·긍정률처럼 판단에 쓰는 지표로 바꾸세요." });
+    blockers.push({ code: "data_metrics_quality", severity: "revise", message: "판단 지표 라벨이 중복되거나, 연도·기간·발표일 같은 일반 수치 나열이거나, 라벨과 값의 의미가 어긋납니다(예: 할인 종료일을 출시일로 표기). 판매량·할인율·긍정률·할인 종료일처럼 값의 실제 의미에 맞는 라벨로 바꾸세요." });
   }
   const body = String(article?.body_markdown || "");
   /* 투표 전제 검사: 본문이 미확정이라고 쓴 사안을 투표가 확정된

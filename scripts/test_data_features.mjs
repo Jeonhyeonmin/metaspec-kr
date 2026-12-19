@@ -351,28 +351,35 @@ console.log("test_data_features sony metrics regression ok");
   console.log("test_data_features zelda data filtering regression ok");
 }
 
-/* Rusty Lake 회귀: 할인 종료일이 출시일 필드·지표로 발행됐다.
-   저장 입구에서 종료 날짜는 releaseDate에서 빠지고 지표 라벨은
-   종료로 다시 붙어야 하며, 본문 추출도 종료일을 출시일로
-   뽑지 않아야 한다. */
+/* 회귀(Rusty Lake 겨울 할인 발행본): 할인 종료일이 releaseDate에
+   들어가 "출시일 2027년 1월 4일 종료" 지표로 노출됐다. 저장 입구에서
+   버리고 본문 추출이 할인 종료일 지표로 다시 만들어야 한다. */
 {
-  const { extractContextMetrics } = await import("../functions/api/admin/_data-features.js");
+  const { extractContextMetrics, metricLabelMismatch } =
+    await import("../functions/api/admin/_data-features.js");
+  assert.equal(metricLabelMismatch({ label: "출시일", value: "2027년 1월 4일 종료" }), true);
+  assert.equal(metricLabelMismatch({ label: "할인 종료일", value: "2027년 1월 4일" }), false);
+  assert.equal(metricLabelMismatch({ label: "할인율", value: "2만 원" }), true);
   const meta = sanitizeDataFeatures({
     releaseDate: "2027년 1월 4일 종료",
     metrics: [{ label: "할인율", value: "45%" }, { label: "출시일", value: "2027년 1월 4일 종료" }],
   });
-  assert.equal(meta.releaseDate, undefined, "종료일은 releaseDate에서 제거");
-  assert.deepEqual(meta.metrics, [{ label: "할인율", value: "45%" }, { label: "종료일", value: "2027년 1월 4일" }],
-    "출시일 라벨 종료 값은 종료일로 재표기: " + JSON.stringify(meta.metrics));
-  const rawBlockers = dataFeatureBlockers({ releaseDate: "2027년 1월 4일 종료", metrics: [{ label: "출시일", value: "2027년 1월 4일 종료" }] });
-  assert.ok(rawBlockers.some((b) => b.code === "metric_label_mismatch"), "원본 불일치는 게이트 차단");
-  assert.ok(!dataFeatureBlockers(meta).some((b) => b.code === "metric_label_mismatch"), "정규화 뒤 차단 해소");
-  const body = "Rusty Lake는 프리미엄 게임을 최대 45% 할인하는 겨울 할인 이벤트를 시작했으며, 행사는 한국 시간으로 2027년 1월 4일까지 진행된다. 신작 Servant of the Lake도 할인 품목에 포함된다.";
-  const extracted = extractContextMetrics(body, 4);
-  assert.ok(!extracted.some((m) => m.label.includes("출시일")), "종료일을 출시일 지표로 추출 금지: " + JSON.stringify(extracted));
-  assert.ok(extracted.some((m) => m.label === "할인 종료" && m.value === "2027년 1월 4일"), "할인 종료 지표 추출: " + JSON.stringify(extracted));
-  const realRelease = sanitizeDataFeatures({ releaseDate: "2027년 3월 18일", metrics: [{ label: "출시일", value: "2027년 3월 18일" }] });
-  assert.equal(realRelease.releaseDate, "2027년 3월 18일", "진짜 출시일은 유지");
-  assert.deepEqual(realRelease.metrics, [{ label: "출시일", value: "2027년 3월 18일" }], "진짜 출시일 지표 유지");
-  console.log("test_data_features metric label date-role regression ok");
+  assert.equal(meta.releaseDate, undefined, "종료 의미 releaseDate 제거");
+  assert.deepEqual(meta.metrics.map((m) => m.label), ["할인율"], "라벨 불일치 지표 제거");
+  const body = "개발사는 최대 45% 할인 이벤트를 시작했다. 행사는 한국 시간으로 2027년 1월 4일까지 진행된다.";
+  assert.ok(extractContextMetrics(body).some((m) => m.label === "할인 종료일" && m.value === "2027년 1월 4일"),
+    "본문에서 할인 종료일 추출: " + JSON.stringify(extractContextMetrics(body)));
+  const reconciled = reconcileDataFeatures(
+    { releaseDate: "2027년 1월 4일 종료", metrics: [{ label: "할인율", value: "45%" }, { label: "출시일", value: "2027년 1월 4일 종료" }] },
+    body);
+  assert.equal(reconciled.releaseDate, undefined);
+  assert.deepEqual(reconciled.metrics, [
+    { label: "할인율", value: "45%" },
+    { label: "할인 종료일", value: "2027년 1월 4일" },
+  ], "수리가 할인 종료일로 교체: " + JSON.stringify(reconciled.metrics));
+  /* 실제 출시일은 그대로 남아야 한다. */
+  const release = sanitizeDataFeatures({ releaseDate: "2027년 3월 18일", metrics: [{ label: "스위치 2 출시일", value: "2027년 3월 18일" }] });
+  assert.equal(release.releaseDate, "2027년 3월 18일");
+  assert.equal(release.metrics[0].label, "스위치 2 출시일");
+  console.log("test_data_features metric label mismatch regression ok");
 }
