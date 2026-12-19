@@ -1750,16 +1750,21 @@ def main() -> int:
             errors.append(f"작업 B 실패: {exc}")
             log(errors[-1])
 
-    # 게임 캘린더·주요 게임 DB 매일 크롤링: 워크플로 파일 수정 권한이 없어
-    # 기존 6시간 주기 실행 안에서 크롤링하고 결과만 main에 커밋한다.
+    # 게임 캘린더 일정은 매일 가볍게만 확인한다. 기존 6시간 주기 실행 중
+    # 한국시간 오전 9시 실행에서만 일정 크롤링을 돌리고(수동 실행은 항상),
+    # 게임 DB 전체 크롤링·보강은 하지 않는다. 결과만 main에 커밋한다.
     try:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import crawl_calendar
-        crawl_calendar.main()
+        from datetime import datetime, timedelta, timezone
+        kst_hour = datetime.now(timezone(timedelta(hours=9))).hour
+        if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and kst_hour != 9:
+            log("캘린더 일정 확인은 하루 한 번만 한다")
+        else:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import crawl_calendar
+            crawl_calendar.light_calendar_check()
         if os.environ.get("GITHUB_ACTIONS"):
             import subprocess
-            paths = ["src/data/schedule.json", "src/data/games-db.json",
-                     "migrations/0007_games_calendar.sql"]
+            paths = ["src/data/schedule.json"]
             changed = subprocess.run(["git", "status", "--porcelain", "--", *paths],
                                      capture_output=True, text=True).stdout.strip()
             if changed:
@@ -1767,7 +1772,7 @@ def main() -> int:
                 subprocess.run(["git", "config", "user.email",
                                 "41898282+github-actions[bot]@users.noreply.github.com"], check=False)
                 subprocess.run(["git", "add", *paths], check=False)
-                subprocess.run(["git", "commit", "-m", "chore: 게임 캘린더·주요 게임 DB 크롤링 갱신"], check=False)
+                subprocess.run(["git", "commit", "-m", "chore: 게임 캘린더 일정 갱신"], check=False)
                 subprocess.run(["git", "push", "origin", "HEAD:main"], check=False)
     except Exception as exc:  # 크롤링 실패가 기사 수집을 막지 않는다
         log(f"캘린더 크롤링 실패(기사 수집은 계속): {exc}")

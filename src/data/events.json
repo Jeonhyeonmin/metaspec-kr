@@ -348,6 +348,15 @@
     "image": "https://tgs.cesa.or.jp/2026/images/meta/ogp.png"
   },
   {
+    "at": "2027-10-08T00:00:00+09:00",
+    "name": "PAX Aus 2027",
+    "type": "행사",
+    "desc": "호주 멜버른 MCEC",
+    "official": "https://aus.paxsite.com/en-us.html",
+    "until": "2027-10-10",
+    "image": "https://aus.paxsite.com/content/dam/sitebuilder/rxau/pax/aus/metadata/seo/homepage-pax-aus.jpg/_jcr_content/renditions/original"
+  },
+  {
     "at": "2027-10-21T00:00:00+09:00",
     "name": "gamescom asia × Thailand Game Show 2027",
     "type": "행사",
@@ -355,5 +364,25 @@
     "official": "https://gamescom.asia",
     "until": "2027-10-24",
     "image": "https://gamescom.asia/craftscribe/pages/ga2026/img/gcaxtgs26-website-link-preview.png"
+  },
+  {
+    "at": "2027-11-18T00:00:00+09:00",
+    "name": "지스타 2027 (G-STAR)",
+    "type": "행사",
+    "desc": "부산 벡스코, 국내 최대 게임 전시회",
+    "official": "https://www.gstar.or.kr",
+    "until": "2027-11-21",
+    "image": "https://www.gstar.or.kr/resources/renew/images/main_logo.png?v=20261106",
+    "imageBg": "dark",
+    "imageFit": "contain"
+  },
+  {
+    "at": "2027-12-10T00:00:00+09:00",
+    "name": "더 게임 어워드 2027",
+    "type": "행사",
+    "desc": "한국시간 12월 10일, 로스앤젤레스",
+    "official": "https://thegameawards.com",
+    "platforms": [],
+    "image": "https://assets.thegameawards.com/2026/08/56601a04-2026_tga_keyart_16x9-copy-scaled-1.webp"
   }
 ]

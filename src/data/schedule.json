@@ -33,14 +33,14 @@
     "type": "출시",
     "detail": "Annapurna Interactive · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2831000/69bf63682c48ab02ba61b6cbfe8e637f7401a627/header.jpg?t=1793887212",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2831000/69bf63682c48ab02ba61b6cbfe8e637f7401a627/header.jpg?t=1793887212"
+    "priority": 89
   },
   {
     "date": "2026-11-05",
@@ -48,13 +48,13 @@
     "type": "출시",
     "detail": "Cygames · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/%D0%A0%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D0%B5_%D1%81%D0%B5%D0%BC%D1%8F%D0%BD.jpg/960px-%D0%A0%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D0%B5_%D1%81%D0%B5%D0%BC%D1%8F%D0%BD.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "platforms": [
       "PC",
       "PS",
       "Nintendo"
     ],
-    "priority": 81,
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/%D0%A0%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D0%B5_%D1%81%D0%B5%D0%BC%D1%8F%D0%BD.jpg/960px-%D0%A0%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D0%B5_%D1%81%D0%B5%D0%BC%D1%8F%D0%BD.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "priority": 81
   },
   {
     "date": "2026-11-05",
@@ -139,14 +139,14 @@
     "type": "출시",
     "detail": "Atari",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4082030/58beeb27ced499b9010c24cbc8c6ee0c24e67cad/header.jpg?t=1794516600",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 77,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4082030/58beeb27ced499b9010c24cbc8c6ee0c24e67cad/header.jpg?t=1794516600"
+    "priority": 77
   },
   {
     "date": "2026-11-12",
@@ -185,12 +185,12 @@
     "type": "출시",
     "detail": "Rockstar Games · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546990/header.jpg?t=1781138647",
     "platforms": [
       "PS",
       "Xbox"
     ],
-    "priority": 73,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546990/header.jpg?t=1781138647"
+    "priority": 73
   },
   {
     "date": "2026-11-20",
@@ -212,12 +212,12 @@
     "type": "출시",
     "detail": "THQ Nordic · 이식",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39500/header.jpg?t=1791909183",
     "platforms": [
       "PS",
       "Xbox"
     ],
-    "priority": 61,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39500/header.jpg?t=1791909183"
+    "priority": 61
   },
   {
     "date": "2026-11-25",
@@ -364,15 +364,14 @@
     "type": "출시",
     "detail": "Square Enix · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3681610/5efa9e62d38c12d3fbb0e3c52c6c89622d537bfc/header_koreana.jpg?t=1796736542",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3681610/5efa9e62d38c12d3fbb0e3c52c6c89622d537bfc/header_koreana.jpg?t=1796736542",
-    "official": "https://store.steampowered.com/app/3681610/"
+    "priority": 89
   },
   {
     "date": "2026-12-03",
@@ -380,15 +379,14 @@
     "type": "업데이트",
     "detail": "Bloober Team · 확장팩",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4768180/e0fb6f2d74d78efca9200fcb855d803c33f4ad6c/header.jpg?t=1796319064",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4768180/e0fb6f2d74d78efca9200fcb855d803c33f4ad6c/header.jpg?t=1796319064",
-    "official": "https://store.steampowered.com/app/4768180/"
+    "priority": 89
   },
   {
     "date": "2026-12-03",
@@ -396,13 +394,13 @@
     "type": "출시",
     "detail": "Nacon · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2738170/0282b90dab25408b4bc762148658a8244e275cf0/header.jpg?t=1796391621",
     "platforms": [
       "PC",
       "PS",
       "Xbox"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2738170/0282b90dab25408b4bc762148658a8244e275cf0/header.jpg?t=1796391621"
+    "priority": 81
   },
   {
     "date": "2026-12-03",
@@ -467,13 +465,12 @@
     "type": "출시",
     "detail": "miHoYo · 신작",
     "source": "Wikipedia 출시 목록",
-    "gameSlug": "petit-planet",
     "image": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/09/f6/31/09f63116-76ce-de1a-aa94-d251a327adc8/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
     "platforms": [
       "PC",
       "Mobile"
     ],
-    "priority": 83
+    "priority": 73
   },
   {
     "date": "2026-12-04",
@@ -495,13 +492,13 @@
     "type": "출시",
     "detail": "Deck13 Spotlight · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/bd1b5b72b15d39fa4c5c9b6b2eab1276a1b6f47e/header.jpg?t=1796894280",
     "platforms": [
       "PC",
       "PS",
       "Xbox"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/bd1b5b72b15d39fa4c5c9b6b2eab1276a1b6f47e/header.jpg?t=1796894280"
+    "priority": 81
   },
   {
     "date": "2026-12-08",
@@ -584,14 +581,14 @@
     "type": "출시",
     "detail": "Koei Tecmo · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1001060/header_koreana.jpg?t=1709702812",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1001060/header_koreana.jpg?t=1709702812"
+    "priority": 89
   },
   {
     "date": "2026-12-10",
@@ -599,12 +596,12 @@
     "type": "출시",
     "detail": "Gravity Game Arise · 이식",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2286780/57ce265f8aefb2f84fa74008911266ecde6f06b5/header_alt_assets_3.jpg?t=1796871507",
     "platforms": [
       "PS",
       "Nintendo"
     ],
-    "priority": 61,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2286780/57ce265f8aefb2f84fa74008911266ecde6f06b5/header_alt_assets_3.jpg?t=1796871507"
+    "priority": 61
   },
   {
     "date": "2026-12-10",
@@ -612,12 +609,12 @@
     "type": "출시",
     "detail": "CFK · 이식",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/720150/header.jpg?t=1643860323",
     "platforms": [
       "PS",
       "Nintendo"
     ],
-    "priority": 61,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/720150/header.jpg?t=1643860323"
+    "priority": 61
   },
   {
     "date": "2026-12-10",
@@ -672,14 +669,14 @@
     "type": "업데이트",
     "detail": "Team Cherry · 확장팩",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/825cc71ed73a41c2c172be2ed8c4d970838a4720/header.jpg?t=1797001238",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/825cc71ed73a41c2c172be2ed8c4d970838a4720/header.jpg?t=1797001238"
+    "priority": 89
   },
   {
     "date": "2026-12-11",
@@ -716,14 +713,13 @@
     "type": "출시",
     "detail": "Elementa · 신작",
     "source": "Wikipedia 출시 목록",
-    "gameSlug": "silver-palace",
     "image": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ab/53/2d/ab532d4c-7950-9ce0-b6f6-2814953d8805/AppIcon-0-0-1x_U007emarketing-0-4-85-220.png/512x512bb.jpg",
     "platforms": [
       "PC",
       "PS",
       "Mobile"
     ],
-    "priority": 91
+    "priority": 81
   },
   {
     "date": "2026-12-15",
@@ -898,7 +894,7 @@
     "date": "2027-01-05",
     "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "ELDEN RING, Baldur's Gate 3, 검은 신화: 오공, Cyberpunk 2077 등 13개 게임 할인 종료",
+    "detail": "ELDEN RING, Baldur's Gate 3, 검은 신화: 오공, Football Manager 27 등 13개 게임 할인 종료",
     "source": "Steam",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
     "official": "https://store.steampowered.com/specials",
@@ -913,13 +909,13 @@
     "type": "출시",
     "detail": "스팀 예약 79,800원",
     "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/3e40b76faf9a3eafb4397dd51308eb2e48ac3660/header.jpg?t=1797356011",
     "link": "/posts/stranger-than-heaven-theme-song-and-demo-announced/",
     "official": "https://store.steampowered.com/app/4260840/",
     "platforms": [
       "PC"
     ],
-    "priority": 90,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/3e40b76faf9a3eafb4397dd51308eb2e48ac3660/header.jpg?t=1797356011"
+    "priority": 90
   },
   {
     "date": "2027-01-14",
@@ -927,14 +923,14 @@
     "type": "출시",
     "detail": "Spike Chunsoft · 리메이크",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3751230/fc422cd5527bbb4a9386edabd75f5280593c164c/header.jpg?t=1797222085",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 83,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3751230/fc422cd5527bbb4a9386edabd75f5280593c164c/header.jpg?t=1797222085"
+    "priority": 83
   },
   {
     "date": "2027-01-14",
@@ -942,13 +938,13 @@
     "type": "출시",
     "detail": "Mixed Realms, Clouded Leopard Entertainment (consoles) · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2348250/091f6535fe3003030b1fda0cb8cedbcd8b0fd2f1/header.jpg?t=1797257783",
     "platforms": [
       "PC",
       "PS",
       "Nintendo"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2348250/091f6535fe3003030b1fda0cb8cedbcd8b0fd2f1/header.jpg?t=1797257783"
+    "priority": 81
   },
   {
     "date": "2027-01-15",
@@ -956,13 +952,13 @@
     "type": "출시",
     "detail": "NetEase · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Ananta_logo.webp?utm_source=ko.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "platforms": [
       "PC",
       "PS",
       "Mobile"
     ],
-    "priority": 81,
-    "image": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Ananta_logo.webp?utm_source=ko.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+    "priority": 81
   },
   {
     "date": "2027-01-15",
@@ -970,12 +966,12 @@
     "type": "출시",
     "detail": "Kepler Interactive · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637460/2c6d522ef6026113b561b60000c813d7e2df6a93/header.jpg?t=1796950354",
     "platforms": [
       "PC",
       "PS"
     ],
-    "priority": 73,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637460/2c6d522ef6026113b561b60000c813d7e2df6a93/header.jpg?t=1796950354"
+    "priority": 73
   },
   {
     "date": "2027-01-15",
@@ -992,14 +988,14 @@
     "type": "출시",
     "detail": "Daedalic Entertainment · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4669670/6e0d80da309960cd837eaa5c3a516c0d1ba74feb/header_alt_assets_0.jpg?t=1797430348",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4669670/6e0d80da309960cd837eaa5c3a516c0d1ba74feb/header_alt_assets_0.jpg?t=1797430348"
+    "priority": 89
   },
   {
     "date": "2027-01-19",
@@ -1023,13 +1019,13 @@
     "type": "출시",
     "detail": "Wildboy Studios · 이식",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1709050/header.jpg?t=1739398923",
     "platforms": [
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 69,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1709050/header.jpg?t=1739398923"
+    "priority": 69
   },
   {
     "date": "2027-01-20",
@@ -1037,13 +1033,13 @@
     "type": "출시",
     "detail": "Annapurna Interactive · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1624540/571e1a5768b7525d480fe57743fce42de0c826dd/header.jpg?t=1797436369",
     "platforms": [
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1624540/571e1a5768b7525d480fe57743fce42de0c826dd/header.jpg?t=1797436369"
+    "priority": 81
   },
   {
     "date": "2027-01-21",
@@ -1051,14 +1047,14 @@
     "type": "출시",
     "detail": "Deck13 Spotlight · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1971470/844e8b8fc18413e261baf914a8486d820bb837ce/header.jpg?t=1796642450",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1971470/844e8b8fc18413e261baf914a8486d820bb837ce/header.jpg?t=1796642450"
+    "priority": 89
   },
   {
     "date": "2027-01-21",
@@ -1081,13 +1077,13 @@
     "type": "출시",
     "detail": "Idea Factory International · 이식",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4970830/409f5ca0a56632eb34a93424d9d76bd9e639128e/header.jpg?t=1796070083",
     "platforms": [
       "PC",
       "PS",
       "Nintendo"
     ],
-    "priority": 69,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4970830/409f5ca0a56632eb34a93424d9d76bd9e639128e/header.jpg?t=1796070083"
+    "priority": 69
   },
   {
     "date": "2027-01-27",
@@ -1095,13 +1091,13 @@
     "type": "출시",
     "detail": "H2 Interactive · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5571930/156e83c3370aeeffb5df17351028662c32f92c25/header_koreana.jpg?t=1796884696",
     "platforms": [
       "PC",
       "PS",
       "Nintendo"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5571930/156e83c3370aeeffb5df17351028662c32f92c25/header_koreana.jpg?t=1796884696"
+    "priority": 81
   },
   {
     "date": "2027-01-28",
@@ -1123,14 +1119,14 @@
     "type": "출시",
     "detail": "Headup · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4402330/39c4b97b55e82175e7b4f25a46f80c45d2894676/header.jpg?t=1797496244",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4402330/39c4b97b55e82175e7b4f25a46f80c45d2894676/header.jpg?t=1797496244"
+    "priority": 89
   },
   {
     "date": "2027-01-28",
@@ -1138,14 +1134,14 @@
     "type": "출시",
     "detail": "Chucklefish · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1846700/1ccbd6336f443224f8557d177339d6c07e912ab9/header_koreana.jpg?t=1795105957",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1846700/1ccbd6336f443224f8557d177339d6c07e912ab9/header_koreana.jpg?t=1795105957"
+    "priority": 89
   },
   {
     "date": "2027-01-28",
@@ -1153,14 +1149,14 @@
     "type": "출시",
     "detail": "Kalypso Media · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1853440/cfa41f10c2e878497d77e100f9be08224eb686b9/header.jpg?t=1796989453",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1853440/cfa41f10c2e878497d77e100f9be08224eb686b9/header.jpg?t=1796989453"
+    "priority": 89
   },
   {
     "date": "2027-01-28",
@@ -1168,13 +1164,13 @@
     "type": "출시",
     "detail": "Owlcat Games · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710600/c9cff4a2e091c0590909762a6d4296eeee5859a1/header.jpg?t=1797430511",
     "platforms": [
       "PC",
       "PS",
       "Xbox"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710600/c9cff4a2e091c0590909762a6d4296eeee5859a1/header.jpg?t=1797430511"
+    "priority": 81
   },
   {
     "date": "2027-01-28",
@@ -1182,13 +1178,12 @@
     "type": "출시",
     "detail": "Shueisha Games · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4972460/8eee1a86a7c46e676005a651b8d41eda26b02105/header.jpg?t=1796279466",
     "platforms": [
       "PC",
       "Nintendo"
     ],
-    "priority": 73,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4972460/8eee1a86a7c46e676005a651b8d41eda26b02105/header.jpg?t=1796279466",
-    "official": "https://store.steampowered.com/app/4972460/"
+    "priority": 73
   },
   {
     "date": "2027-02-02",
@@ -1196,13 +1191,13 @@
     "type": "출시",
     "detail": "Focus Entertainment · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2659410/e39259f2261cef2350b6c37a30a4f069cfc9c7a0/header_alt_assets_0_koreana.jpg?t=1796374908",
     "platforms": [
       "PC",
       "PS",
       "Xbox"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2659410/e39259f2261cef2350b6c37a30a4f069cfc9c7a0/header_alt_assets_0_koreana.jpg?t=1796374908"
+    "priority": 81
   },
   {
     "date": "2027-02-04",
@@ -1226,14 +1221,14 @@
     "type": "출시",
     "detail": "Square Enix · 리메이크",
     "source": "Wikipedia 출시 목록",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/c0/SaGa_text_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 83,
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/c0/SaGa_text_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled"
+    "priority": 83
   },
   {
     "date": "2027-02-04",
@@ -1241,13 +1236,13 @@
     "type": "출시",
     "detail": "Marvelous Entertainment · 리마스터",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3106200/header.jpg?t=1729179771",
     "platforms": [
       "PC",
       "PS",
       "Nintendo"
     ],
-    "priority": 75,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3106200/header.jpg?t=1729179771"
+    "priority": 75
   },
   {
     "date": "2027-02-09",
@@ -1255,13 +1250,13 @@
     "type": "출시",
     "detail": "Saber Interactive · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2366590/40f269982e4b124824113ddfb4c4b59e41e386c1/header.jpg?t=1797428440",
     "platforms": [
       "PC",
       "PS",
       "Xbox"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2366590/40f269982e4b124824113ddfb4c4b59e41e386c1/header.jpg?t=1797428440"
+    "priority": 81
   },
   {
     "date": "2027-02-11",
@@ -1269,14 +1264,14 @@
     "type": "출시",
     "detail": "Annapurna Interactive · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1725710/e2d7133adcb26a70c9648cf7a83c67a0bfc2f4d1/header.jpg?t=1796842920",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1725710/e2d7133adcb26a70c9648cf7a83c67a0bfc2f4d1/header.jpg?t=1796842920"
+    "priority": 89
   },
   {
     "date": "2027-02-11",
@@ -1284,13 +1279,13 @@
     "type": "출시",
     "detail": "NIS America · 리메이크",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5097820/e06932bef79489fc871ef040c4f1c4fb965d2f73/header.jpg?t=1796768618",
     "platforms": [
       "PC",
       "PS",
       "Nintendo"
     ],
-    "priority": 75,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5097820/e06932bef79489fc871ef040c4f1c4fb965d2f73/header.jpg?t=1796768618"
+    "priority": 75
   },
   {
     "date": "2027-02-12",
@@ -1298,12 +1293,12 @@
     "type": "출시",
     "detail": "스팀 예약 69,800원",
     "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3558670/66f4ab6153ef0cbdf791f84a2df3f01bf33dc282/header_koreana.jpg?t=1797006732",
     "official": "https://store.steampowered.com/app/3558670/",
     "platforms": [
       "PC"
     ],
-    "priority": 90,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3558670/66f4ab6153ef0cbdf791f84a2df3f01bf33dc282/header_koreana.jpg?t=1797006732"
+    "priority": 90
   },
   {
     "date": "2027-02-16",
@@ -1311,12 +1306,12 @@
     "type": "출시",
     "detail": "Konami · 리메이크",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449850/c3f87e2374fab93f9f05661493bdf4e43ea70776/header.jpg?t=1793252158",
     "platforms": [
       "PC",
       "Nintendo"
     ],
-    "priority": 67,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1449850/c3f87e2374fab93f9f05661493bdf4e43ea70776/header.jpg?t=1793252158"
+    "priority": 67
   },
   {
     "date": "2027-02-17",
@@ -1338,14 +1333,14 @@
     "type": "출시",
     "detail": "Atari, Shochiku · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3602270/edd832ae5f2af222310445064f80e8dfae3694c6/header.jpg?t=1797416603",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3602270/edd832ae5f2af222310445064f80e8dfae3694c6/header.jpg?t=1797416603"
+    "priority": 89
   },
   {
     "date": "2027-02-22",
@@ -1353,6 +1348,7 @@
     "type": "출시",
     "detail": "Top Hat Studios · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3334170/9aab8273597950aea27e3a18647023194fa915d4/header.jpg?t=1796581741",
     "platforms": [
       "PC",
       "PS",
@@ -1360,8 +1356,7 @@
       "Nintendo",
       "Mobile"
     ],
-    "priority": 52,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3334170/9aab8273597950aea27e3a18647023194fa915d4/header.jpg?t=1796581741"
+    "priority": 52
   },
   {
     "date": "2027-02-23",
@@ -1369,14 +1364,14 @@
     "type": "업데이트",
     "detail": "Square Enix · 확장팩",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1795690/c6752aba6ae62896ffb84c8d78b74a7f713e9ae7/header.jpg?t=1797383405",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1795690/c6752aba6ae62896ffb84c8d78b74a7f713e9ae7/header.jpg?t=1797383405"
+    "priority": 89
   },
   {
     "date": "2027-02-23",
@@ -1384,13 +1379,13 @@
     "type": "출시",
     "detail": "Xbox Game Studios · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2769570/d2ffd7e15a91f3e5485601d3d876988ba3a859d7/header.jpg?t=1796847027",
     "platforms": [
       "PC",
       "PS",
       "Xbox"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2769570/d2ffd7e15a91f3e5485601d3d876988ba3a859d7/header.jpg?t=1796847027"
+    "priority": 81
   },
   {
     "date": "2027-02-25",
@@ -1398,14 +1393,14 @@
     "type": "출시",
     "detail": "Koei Tecmo · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1446480/header.jpg?t=1606534076",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1446480/header.jpg?t=1606534076"
+    "priority": 89
   },
   {
     "date": "2027-03-04",
@@ -1413,12 +1408,12 @@
     "type": "출시",
     "detail": "스팀 예약 69,800원",
     "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/728530/header.jpg?t=1706156660",
     "official": "https://store.steampowered.com/app/1963680/",
     "platforms": [
       "PC"
     ],
-    "priority": 90,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/728530/header.jpg?t=1706156660"
+    "priority": 90
   },
   {
     "date": "2027-03-04",
@@ -1426,14 +1421,14 @@
     "type": "출시",
     "detail": "Raw Fury · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3802140/e0be1cf638b8e24fcc65092980f1ff6ffca636fc/header.jpg?t=1797629057",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3802140/e0be1cf638b8e24fcc65092980f1ff6ffca636fc/header.jpg?t=1797629057"
+    "priority": 89
   },
   {
     "date": "2027-03-04",
@@ -1441,15 +1436,14 @@
     "type": "출시",
     "detail": "Marvelous · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3781790/5f466f0338c26c719d863ee4a6952a237e3b218f/header.jpg?t=1797380063",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3781790/5f466f0338c26c719d863ee4a6952a237e3b218f/header.jpg?t=1797380063",
-    "official": "https://store.steampowered.com/app/3781790/"
+    "priority": 89
   },
   {
     "date": "2027-03-04",
@@ -1457,14 +1451,14 @@
     "type": "출시",
     "detail": "Koei Tecmo · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4507990/7e7746ce07e19dc3a0e7f9b08546b9ffb9cbefd0/header.jpg?t=1797469554",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4507990/7e7746ce07e19dc3a0e7f9b08546b9ffb9cbefd0/header.jpg?t=1797469554"
+    "priority": 89
   },
   {
     "date": "2027-03-08",
@@ -1472,12 +1466,12 @@
     "type": "출시",
     "detail": "스팀 예약 69,800원",
     "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3061930/c1d668f5c568850683c01d5e5a7a19d0e1d8bbbb/header.jpg?t=1797430063",
     "official": "https://store.steampowered.com/app/3061930/",
     "platforms": [
       "PC"
     ],
-    "priority": 90,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3061930/c1d668f5c568850683c01d5e5a7a19d0e1d8bbbb/header.jpg?t=1797430063"
+    "priority": 90
   },
   {
     "date": "2027-03-10",
@@ -1485,14 +1479,14 @@
     "type": "출시",
     "detail": "Daedalic Entertainment · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3594530/723ac560b8c4925cb92c4f74a682b7b0e46a2a99/header.jpg?t=1796942224",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3594530/723ac560b8c4925cb92c4f74a682b7b0e46a2a99/header.jpg?t=1796942224"
+    "priority": 89
   },
   {
     "date": "2027-03-10",
@@ -1517,13 +1511,13 @@
     "type": "출시",
     "detail": "Focus Entertainment · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141130/595b8c0564da20f99b548fe8088652db08ffb1a4/header.jpg?t=1791476972",
     "platforms": [
       "PC",
       "PS",
       "Xbox"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141130/595b8c0564da20f99b548fe8088652db08ffb1a4/header.jpg?t=1791476972"
+    "priority": 81
   },
   {
     "date": "2027-03-11",
@@ -1531,13 +1525,13 @@
     "type": "출시",
     "detail": "Devolver Digital · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3703630/1585834a5d472da0123a0e2d016b526d558714af/header.jpg?t=1797503637",
     "platforms": [
       "PC",
       "PS",
       "Xbox"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3703630/1585834a5d472da0123a0e2d016b526d558714af/header.jpg?t=1797503637"
+    "priority": 81
   },
   {
     "date": "2027-03-18",
@@ -1561,13 +1555,13 @@
     "type": "출시",
     "detail": "Koei Tecmo · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4905780/1aa8ffeedba87fc91d1f8873e476ed9e95c0a6db/header.jpg?t=1797295764",
     "platforms": [
       "PC",
       "PS",
       "Nintendo"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4905780/1aa8ffeedba87fc91d1f8873e476ed9e95c0a6db/header.jpg?t=1797295764"
+    "priority": 81
   },
   {
     "date": "2027-03-19",
@@ -1575,14 +1569,14 @@
     "type": "업데이트",
     "detail": "Capcom · 확장팩",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4460240/d0ac8e930c123a16e1bc313e389df0ebd862e97e/header.jpg?t=1785387070",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4460240/d0ac8e930c123a16e1bc313e389df0ebd862e97e/header.jpg?t=1785387070"
+    "priority": 89
   },
   {
     "date": "2027-04-02",
@@ -1590,14 +1584,14 @@
     "type": "출시",
     "detail": "Activision · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4245560/d2cee0772014e74c490a964cb2f22c1012adf9a2/header.jpg?t=1797383033",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4245560/d2cee0772014e74c490a964cb2f22c1012adf9a2/header.jpg?t=1797383033"
+    "priority": 89
   },
   {
     "date": "2027-04-07",
@@ -1605,12 +1599,12 @@
     "type": "출시",
     "detail": "스팀 예약 79,800원",
     "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3230960/13f81688d2dd24f7aa63764228025fbb5e648bd8/header_koreana.jpg?t=1797624577",
     "official": "https://store.steampowered.com/app/3230960/",
     "platforms": [
       "PC"
     ],
-    "priority": 90,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3230960/13f81688d2dd24f7aa63764228025fbb5e648bd8/header_koreana.jpg?t=1797624577"
+    "priority": 90
   },
   {
     "date": "2027-04-08",
@@ -1618,13 +1612,13 @@
     "type": "출시",
     "detail": "스팀 예약 79,800원",
     "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/e1750093047ef96e99879977810c9b4c774bab68/header.jpg?t=1797216353",
     "link": "/posts/final-fantasy-7-revelation-pc-storage-250gb/",
     "official": "https://store.steampowered.com/app/4354570/",
     "platforms": [
       "PC"
     ],
-    "priority": 90,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/e1750093047ef96e99879977810c9b4c774bab68/header.jpg?t=1797216353"
+    "priority": 90
   },
   {
     "date": "2027-04-08",
@@ -1632,6 +1626,7 @@
     "type": "출시",
     "detail": "Square Enix · 리메이크",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/e1750093047ef96e99879977810c9b4c774bab68/header.jpg?t=1797216353",
     "link": "/posts/final-fantasy-7-revelation-pc-storage-250gb/",
     "platforms": [
       "PC",
@@ -1639,8 +1634,7 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 83,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/e1750093047ef96e99879977810c9b4c774bab68/header.jpg?t=1797216353"
+    "priority": 83
   },
   {
     "date": "2027-04-22",
@@ -1648,14 +1642,14 @@
     "type": "출시",
     "detail": "Aniplex · 리마스터",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4113000/475ef7b77db69201f849c024ac52b9d7cf90a983/header.jpg?t=1796869507",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 83,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4113000/475ef7b77db69201f849c024ac52b9d7cf90a983/header.jpg?t=1796869507"
+    "priority": 83
   },
   {
     "date": "2027-04-23",
@@ -1663,14 +1657,14 @@
     "type": "출시",
     "detail": "Capcom · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Mega_Man_Dual_Override_alt_cover.jpg/960px-Mega_Man_Dual_Override_alt_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "platforms": [
       "PC",
       "PS",
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Mega_Man_Dual_Override_alt_cover.jpg/960px-Mega_Man_Dual_Override_alt_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+    "priority": 89
   },
   {
     "date": "2027-04-27",
@@ -1678,13 +1672,13 @@
     "type": "출시",
     "detail": "스팀 예약 89,800원",
     "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/27ed8ef8e5dd1aca73fd737a9f7f3a73d7d6b5b1/header.jpg?t=1797015369",
     "link": "/posts/injustice-3-official-reveal-trailer/",
     "official": "https://store.steampowered.com/app/4266320/",
     "platforms": [
       "PC"
     ],
-    "priority": 90,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/27ed8ef8e5dd1aca73fd737a9f7f3a73d7d6b5b1/header.jpg?t=1797015369"
+    "priority": 90
   },
   {
     "date": "2027-04-27",
@@ -1692,6 +1686,7 @@
     "type": "출시",
     "detail": "Warner Bros. Games · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/27ed8ef8e5dd1aca73fd737a9f7f3a73d7d6b5b1/header.jpg?t=1797015369",
     "link": "/posts/injustice-3-official-reveal-trailer/",
     "platforms": [
       "PC",
@@ -1699,8 +1694,7 @@
       "Xbox",
       "Nintendo"
     ],
-    "priority": 89,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/27ed8ef8e5dd1aca73fd737a9f7f3a73d7d6b5b1/header.jpg?t=1797015369"
+    "priority": 89
   },
   {
     "date": "2027-04-29",
@@ -1708,12 +1702,12 @@
     "type": "출시",
     "detail": "스팀 예약 64,800원",
     "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4767480/a34e3c4d4088e71c7d2cdc5445dc950abd2521db/header.jpg?t=1797619666",
     "official": "https://store.steampowered.com/app/4767480/",
     "platforms": [
       "PC"
     ],
-    "priority": 90,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4767480/a34e3c4d4088e71c7d2cdc5445dc950abd2521db/header.jpg?t=1797619666"
+    "priority": 90
   },
   {
     "date": "2027-04-30",
@@ -1730,13 +1724,13 @@
     "type": "출시",
     "detail": "{{vgrelease|JP|Aiming|AS|Clouded Leopard Entertainment|WW|NIS America}} · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4900380/a449ff1e67e10568a3161b81d5cb97841d7b8f80/header.jpg?t=1796062422",
     "platforms": [
       "PC",
       "PS",
       "Nintendo"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4900380/a449ff1e67e10568a3161b81d5cb97841d7b8f80/header.jpg?t=1796062422"
+    "priority": 81
   },
   {
     "date": "2027-05-13",
@@ -1744,13 +1738,64 @@
     "type": "출시",
     "detail": "Clouded Leopard Entertainment, Nippon Ichi Software · 신작",
     "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5135170/699317c522d0ba618a50fbf5a25823c981761f73/header_koreana.jpg?t=1797449226",
     "platforms": [
       "PC",
       "PS",
       "Nintendo"
     ],
-    "priority": 81,
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5135170/699317c522d0ba618a50fbf5a25823c981761f73/header_koreana.jpg?t=1797449226",
-    "official": "https://store.steampowered.com/app/5135170/"
+    "priority": 81
+  },
+  {
+    "date": "2027-06-30",
+    "title": "Squadron 42",
+    "type": "출시",
+    "detail": "Cloud Imperium Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4045720/bb659b93138f2881c155b84c8896463acc041e9f/header.jpg?t=1797446964",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 65
+  },
+  {
+    "date": "2027-06-30",
+    "title": "Rustown",
+    "type": "출시",
+    "detail": "Plotrick · 신작",
+    "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4209850/ef788749d46584fffd1470802f9d3ee642106dd7/header.jpg?t=1792652398",
+    "platforms": [
+      "PC",
+      "Xbox"
+    ],
+    "priority": 53
+  },
+  {
+    "date": "2027-07-22",
+    "title": "Corpse Party II: Darkness Distortion",
+    "type": "출시",
+    "detail": "{{vgrelease|JP|Mages|WW|Xseed Games}} · 신작",
+    "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3254990/header.jpg?t=1796938326",
+    "platforms": [
+      "PC",
+      "PS",
+      "Nintendo"
+    ],
+    "priority": 106
+  },
+  {
+    "date": "2027-10-28",
+    "title": "Showa American Story",
+    "type": "출시",
+    "detail": "4Divinity, 2P Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1687540/ce4d0d62bcc4d558977f34685bb52e65f788a3f0/header.jpg?t=1795861217",
+    "platforms": [
+      "PC",
+      "PS"
+    ],
+    "priority": 53
   }
 ]

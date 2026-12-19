@@ -114,3 +114,22 @@ console.log('calendar month-scroll ok');
 assert(calendar.includes('text-[11px] font-extrabold leading-none tabular-nums text-faint">${label}'), '진행 중·오늘 회색 텍스트 표시 없음');
 assert(!calendar.includes('bg-accent px-1.5 py-0.5'), '진행 중·오늘 주황 배경 태그 잔존');
 console.log('calendar today-tag ok');
+
+// 내년 말까지 일정이 이어지고, 확정 날짜 없는 일정은 만들지 않는다
+const allDates = [...schedule.map((e) => e.date), ...events.map((e) => e.at.slice(0, 10))];
+for (const month of ['2027-06', '2027-07', '2027-08', '2027-09', '2027-10', '2027-11', '2027-12']) {
+  assert(allDates.some((d) => d.startsWith(month)), `${month} 일정 없음`);
+}
+assert(crawler.includes('date(today.year + 1, 12, 31)'), '크롤러 수집 범위가 내년 말이 아님');
+// 매일 가볍게 확인: 6시간 워크플로 안에서 하루 한 번, 일정만
+assert(crawler.includes('def light_calendar_check'), '가벼운 일정 확인 없음');
+const fetchParse = fs.readFileSync('scripts/fetch_and_parse.py', 'utf8');
+assert(fetchParse.includes('light_calendar_check()'), '워크플로 실행이 가벼운 확인을 쓰지 않음');
+assert(!fetchParse.includes('crawl_calendar.main()'), '6시간마다 전체 크롤링이 돎');
+assert(fetchParse.includes('kst_hour != 9'), '하루 한 번 제한 없음');
+// 검색 문구는 짧게, 홈 카드 진행 중·유형은 연한 색상
+assert(calendar.includes('게임 이름 검색 (한글/영어)'), '캘린더 검색 문구가 짧지 않음');
+const home = fs.readFileSync('src/pages/index.astro', 'utf8');
+assert(home.includes('bg-[#F2F4F7] px-2 py-0.5 text-xs font-extrabold tabular-nums text-faint" data-dday'), '홈 진행 중 표시가 연한 색상이 아님');
+assert(home.includes('<span class="text-xs font-extrabold text-faint">{item.type}</span>'), '홈 유형 색상이 연한 색상이 아님');
+console.log('calendar horizon/light/home-color ok');

@@ -380,6 +380,7 @@ MAJOR_PUBLISHERS = (
     "konami", "marvelous", "nis america", "aksys", "idea factory",
     "clouded leopard", "shueisha games", "kodansha", "team17", "funcom",
     "hello games", "io interactive", "mundfish", "level infinite",
+    "xseed games", "cloud imperium games",
     "cygames", "wemade", "stove", "elementa", "silver studio",
 )
 
@@ -590,6 +591,10 @@ def wikipedia_releases(games: list[dict], floor: str, horizon: str) -> list[dict
             score += 45 if major and len(platforms) >= 2 else 20 if major else 0
             score += 35 if seed_popular else 10 if seed else 0
             score += 12 if kind_raw in ("Original", "Full release", "Expansion") else 6 if kind_raw in ("Remake", "Remaster") else 4 if kind_raw == "Early access" else 0
+            # 반년 넘게 남은 확정 날짜는 그 자체가 신호다. 내년 하반기까지
+            # 일정이 비지 않게 하되, 월별 상한이 무명작 유입을 막는다.
+            if (date.fromisoformat(when) - today).days > 180:
+                score += 25
             if kind_raw == "Port" and not (major or seed or len(platforms) >= 4):
                 continue
             if kind_raw == "Compilation" and not major:
@@ -700,9 +705,20 @@ def steam_major_updates(games: list[dict], floor: str) -> list[dict]:
 
 def crawl_calendar(games: list[dict]) -> list[dict]:
     today = datetime.now(KST).date()
-    horizon = (today + timedelta(days=400)).isoformat()
+    # 내년 말까지 등록한다. 확정 날짜가 없는 일정은 만들지 않는다.
+    horizon = date(today.year + 1, 12, 31).isoformat()
     floor = (today - timedelta(days=45)).isoformat()
     links = article_links_by_game()
+    # 이미 등록된 일정의 썸네일은 재사용한다. 매일 가볍게 확인하는 실행에서
+    # 같은 이미지를 매번 다시 찾지 않기 위해서다.
+    known_images = {}
+    if SCHEDULE.exists():
+        try:
+            for e in json.loads(SCHEDULE.read_text(encoding="utf-8")):
+                if e.get("image"):
+                    known_images[norm_key(e.get("title", ""))] = e["image"]
+        except Exception:
+            pass
     events: list[dict] = []
 
     def add(when: str, title: str, kind: str, detail: str, source: str, game_name: str = "",
@@ -717,7 +733,7 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
         if seed:
             item["gameSlug"] = seed["slug"]
             image = image or seed.get("headerImage") or ""
-        image = real_image(image)
+        image = real_image(image) or known_images.get(norm_key(title), "")
         if not image:
             image = real_image(find_image(title, game_name))
         if not image:
@@ -897,7 +913,26 @@ def write_migration(games: list[dict], events: list[dict]) -> None:
     MIGRATION.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def light_calendar_check() -> int:
+    """일정만 가볍게 확인한다. 게임 DB 전체 크롤링·보강은 하지 않는다.
+
+    기존 6시간 주기 워크플로 안에서 하루 한 번만 돌려, 새로 확정된
+    출시일·업데이트·할인·무료 배포를 schedule.json에 추가한다.
+    """
+    games = list(load_existing_games().values())
+    if not games:
+        print("게임 DB가 비어 있어 가벼운 일정 확인 중단", file=sys.stderr)
+        return 1
+    crawled = crawl_calendar(games)
+    schedule = merge_schedule(crawled)
+    SCHEDULE.write_text(json.dumps(schedule, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"가벼운 일정 확인: 크롤링 일정 {len(crawled)}건, 전체 일정 {len(schedule)}건")
+    return 0
+
+
 def main() -> int:
+    if os.environ.get("CALENDAR_LIGHT") == "1" or "--light" in sys.argv:
+        return light_calendar_check()
     existing = load_existing_games()
     try:
         games = crawl_games(existing)
