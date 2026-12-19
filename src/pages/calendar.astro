@@ -35,6 +35,13 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       <button type="button" data-cal-next-year aria-label="다음 해" class="flex h-11 w-9 shrink-0 items-center justify-center text-lg font-extrabold text-ink hover:text-accent">›</button>
     </div>
 
+    <div class="mt-4 border border-line bg-white" aria-label="월별 달력">
+      <div class="grid grid-cols-7 border-b border-line text-center text-xs font-extrabold text-faint">
+        <span class="py-2 text-accent-text">일</span><span class="py-2">월</span><span class="py-2">화</span><span class="py-2">수</span><span class="py-2">목</span><span class="py-2">금</span><span class="py-2">토</span>
+      </div>
+      <div data-cal-grid class="grid grid-cols-7"></div>
+    </div>
+
     <h2 data-cal-list-title class="mt-6 text-xl font-extrabold tracking-[-0.02em] text-ink"></h2>
     <div data-cal-list class="mt-3 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3"></div>
     <p data-cal-empty class="hidden py-10 text-center text-sm text-body">등록된 일정이 없습니다.</p>
@@ -45,12 +52,14 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
     const listTitle = document.querySelector('[data-cal-list-title]');
     const empty = document.querySelector('[data-cal-empty]');
     const monthsEl = document.querySelector('[data-cal-months]');
+    const gridEl = document.querySelector('[data-cal-grid]');
     const yearEl = document.querySelector('[data-cal-year]');
     const searchInput = document.querySelector('#cal-search');
     const today = new Date(); today.setHours(0, 0, 0, 0);
     let cursor = new Date(today.getFullYear(), today.getMonth(), 1);
     let activeType = '전체';
     let query = '';
+    let selectedDay = null;
     const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const dday = (item) => {
       const diff = Math.round((new Date(item.date + 'T00:00:00') - today) / 86400000);
@@ -73,18 +82,44 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       }).join('');
       monthsEl.querySelectorAll('[data-cal-month]').forEach((btn) => btn.addEventListener('click', () => {
         cursor = new Date(year, Number(btn.dataset.calMonth), 1);
-        query = ''; searchInput.value = '';
+        query = ''; searchInput.value = ''; selectedDay = null;
         render();
         btn.scrollIntoView({ block: 'nearest', inline: 'center' });
       }));
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+      const firstWeekday = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < firstWeekday; i++) cells.push('<span class="min-h-[52px] border-b border-r border-line bg-canvas sm:min-h-[72px]"></span>');
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+        const count = items.filter((item) => item.date === dateStr).length;
+        const isToday = dateStr === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const isSelected = selectedDay === dateStr;
+        cells.push(`<button type="button" data-cal-day="${dateStr}" aria-pressed="${isSelected}" aria-label="${month + 1}월 ${d}일 일정 ${count}건"
+          class="relative min-h-[52px] border-b border-r border-line p-1.5 text-left align-top sm:min-h-[72px] sm:p-2 ${isSelected ? 'bg-dark text-white' : 'bg-white text-ink hover:bg-canvas'}">
+          <span class="inline-flex h-6 min-w-6 items-center justify-center px-1 text-sm font-extrabold tabular-nums ${isToday && !isSelected ? 'bg-accent text-white' : ''}">${d}</span>
+          ${count ? `<span class="absolute bottom-1.5 left-1.5 flex items-center gap-1 text-[11px] font-extrabold tabular-nums sm:left-2 ${isSelected ? 'text-accent' : 'text-accent-text'}"><span class="h-1.5 w-1.5 rounded-full bg-accent"></span>${count}건</span>` : ''}
+        </button>`);
+      }
+      gridEl.innerHTML = cells.join('');
+      gridEl.querySelectorAll('[data-cal-day]').forEach((btn) => btn.addEventListener('click', () => {
+        selectedDay = selectedDay === btn.dataset.calDay ? null : btn.dataset.calDay;
+        query = ''; searchInput.value = '';
+        render();
+      }));
       const shown = query
         ? items
-        : items.filter((item) => item.date.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`));
+        : selectedDay
+          ? items.filter((item) => item.date === selectedDay)
+          : items.filter((item) => item.date.startsWith(monthPrefix));
       listTitle.textContent = query
         ? `검색 결과 ${shown.length}건`
-        : `${year}년 ${month + 1}월 일정 ${shown.length}건`;
+        : selectedDay
+          ? `${Number(selectedDay.slice(5, 7))}월 ${Number(selectedDay.slice(8, 10))}일 일정 ${shown.length}건`
+          : `${year}년 ${month + 1}월 일정 ${shown.length}건`;
       empty.classList.toggle('hidden', shown.length > 0);
-      empty.textContent = query ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '이 달에 등록된 일정이 없습니다.';
+      empty.textContent = query ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : selectedDay ? '이 날에 등록된 일정이 없습니다. 날짜를 다시 누르면 월 전체를 봅니다.' : '이 달에 등록된 일정이 없습니다.';
       list.innerHTML = shown.map((item) => `
         <article class="border border-line bg-white">
           ${item.image ? `<span class="block aspect-video overflow-hidden bg-dark"><img src="${esc(item.image)}" alt="${esc(item.title)} 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></span>` : ''}
@@ -104,14 +139,14 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
         </article>`).join('');
     }
 
-    document.querySelector('[data-cal-prev-year]').addEventListener('click', () => { cursor = new Date(cursor.getFullYear() - 1, cursor.getMonth(), 1); render(); });
-    document.querySelector('[data-cal-next-year]').addEventListener('click', () => { cursor = new Date(cursor.getFullYear() + 1, cursor.getMonth(), 1); render(); });
+    document.querySelector('[data-cal-prev-year]').addEventListener('click', () => { cursor = new Date(cursor.getFullYear() - 1, cursor.getMonth(), 1); selectedDay = null; render(); });
+    document.querySelector('[data-cal-next-year]').addEventListener('click', () => { cursor = new Date(cursor.getFullYear() + 1, cursor.getMonth(), 1); selectedDay = null; render(); });
     document.querySelectorAll('[data-cal-type]').forEach((btn) => btn.addEventListener('click', () => {
       activeType = btn.dataset.calType;
       document.querySelectorAll('[data-cal-type]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       render();
     }));
-    const applySearch = () => { query = searchInput.value.trim().toLocaleLowerCase('ko-KR'); render(); };
+    const applySearch = () => { selectedDay = null; query = searchInput.value.trim().toLocaleLowerCase('ko-KR'); render(); };
     searchInput.addEventListener('input', applySearch);
     document.querySelector('[data-cal-search-form]').addEventListener('submit', (e) => { e.preventDefault(); applySearch(); });
     const initialQuery = new URLSearchParams(location.search).get('q');

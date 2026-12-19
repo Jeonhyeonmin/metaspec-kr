@@ -22,7 +22,7 @@ assert.ok(read('migrations/0007_games_calendar.sql').includes('CREATE TABLE IF N
 const calendar = read('src/pages/calendar.astro');
 assert.ok(calendar.includes('data-cal-months') && calendar.includes('cal-search'), '월 선택과 검색');
 assert.ok(calendar.includes('관련 뉴스 보기') && calendar.includes('item.image'), '썸네일과 뉴스 연결');
-assert.ok(!calendar.includes('data-cal-grid'), '달력 격자 제거');
+assert.ok(calendar.includes('data-cal-grid') && calendar.includes('data-cal-day'), '월별 달력 격자와 날짜 선택');
 
 const games = read('src/utils/games.ts');
 assert.ok(games.includes('seedGames') && games.includes('Boolean(hub.seed)'), '사전 세팅 허브 개방');

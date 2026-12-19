@@ -19,3 +19,7 @@ assert.ok(!home.includes("item.link ?? '/calendar/'"), '기사 없는 일정에 
 assert.ok(layout.includes('touchmove') && layout.includes('translateX'), '스와이프 애니메이션이 없다');
 const wf = read('.github/workflows/update-content.yml');
 assert.ok(wf.includes('scripts/update_schedule.py') && wf.includes('src/data/schedule.json'), '일정 자동 등록이 워크플로에 없다');
+
+assert.ok(lead.includes('block aspect-video w-full object-cover md:absolute'), '모바일 대표 기사 썸네일이 제목 위에 온전히 보여야 한다');
+assert.ok(lead.includes('hidden bg-gradient-to-t') && lead.includes('md:block'), '모바일에서 그라데이션이 썸네일을 덮으면 안 된다');
+assert.ok(home.includes('const withThumb = posts.filter((p) => thumb(p))'), '대표 기사는 썸네일 있는 기사에서 골라야 한다');

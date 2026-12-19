@@ -26,7 +26,8 @@ const take = (pool: CollectionEntry<'posts'>[], n: number) => {
   return out;
 };
 
-const cover = posts.find((p) => p.data.featured) ?? posts.find((p) => p.data.category === '트렌드' || p.data.category === '게임 리뷰') ?? posts[0];
+const withThumb = posts.filter((p) => thumb(p));
+const cover = withThumb.find((p) => p.data.featured) ?? withThumb.find((p) => p.data.category === '트렌드' || p.data.category === '게임 리뷰') ?? withThumb[0] ?? posts[0];
 if (cover) used.add(cover.id);
 const subHeads = take(posts, 3);
 
