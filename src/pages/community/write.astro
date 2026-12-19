@@ -90,8 +90,9 @@ const hubs = eligibleHubs(await getPublishedPosts());
       for (const file of files) {
         if (file.size > 5 * 1024 * 1024) { imageError.textContent = `${file.name} 파일이 5MB를 넘습니다.`; imageError.hidden = false; continue; }
         const li = document.createElement('li');
-        li.innerHTML = `<img alt="" class="aspect-[4/3] w-full rounded-[4px] object-cover bg-[#E8ECF1]" /><p class="mt-1 truncate text-xs text-faint"></p>`;
-        (li.querySelector('img') as HTMLImageElement).src = URL.createObjectURL(file);
+        li.innerHTML = `<img alt="" class="aspect-[4/3] w-full rounded-[4px] object-cover bg-subtle" /><p class="mt-1 truncate text-xs text-faint"></p>`;
+        const img = li.querySelector('img') as HTMLImageElement;
+        img.src = URL.createObjectURL(file); img.alt = `${file.name} 미리보기`;
         li.querySelector('p')!.textContent = file.name;
         preview.append(li);
       }
