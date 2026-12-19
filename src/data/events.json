@@ -24,7 +24,8 @@
     "desc": "부산 벡스코, 국내 최대 게임 전시회",
     "official": "https://www.gstar.or.kr",
     "until": "2026-11-22",
-    "image": "https://www.gstar.or.kr/resources/renew/images/main_logo.png?v=20261106"
+    "image": "https://www.gstar.or.kr/resources/renew/images/main_logo.png?v=20261106",
+    "imageBg": "dark"
   },
   {
     "at": "2026-12-04T00:00:00+09:00",

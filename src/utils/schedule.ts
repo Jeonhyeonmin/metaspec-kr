@@ -15,6 +15,8 @@ export interface ScheduleItem {
   official?: string;
   until?: string;
   image?: string;
+  /** 흰 로고 등 어두운 배경이 필요한 이미지 */
+  imageBg?: string;
   source?: string;
   gameSlug?: string;
   /** 한·영 별칭 검색 색인 */
@@ -33,13 +35,13 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
     if (!dup) map.set(`${item.link ?? ''}|${item.date}|${item.title}`, item);
   };
   for (const e of eventsData as any[]) {
-    add({ date: e.at.slice(0, 10), title: e.name, type: e.type, detail: e.desc, link: e.link, official: e.official, until: e.until, image: e.image, gameSlug: e.gameSlug });
+    add({ date: e.at.slice(0, 10), title: e.name, type: e.type, detail: e.desc, link: e.link, official: e.official, until: e.until, image: e.image, imageBg: e.imageBg, gameSlug: e.gameSlug });
   }
   for (const e of calendarData as any[]) {
     add({ date: e.date, title: e.game, type: e.type, detail: e.platform, link: e.link, official: e.official, until: e.until, gameSlug: e.gameSlug });
   }
   for (const e of scheduleData as any[]) {
-    add({ date: e.date, title: e.title, type: e.type, detail: e.detail, link: e.link, official: e.official, until: e.until, image: e.image, source: e.source, gameSlug: e.gameSlug });
+    add({ date: e.date, title: e.title, type: e.type, detail: e.detail, link: e.link, official: e.official, until: e.until, image: e.image, imageBg: e.imageBg, source: e.source, gameSlug: e.gameSlug });
   }
   const today = new Date().toISOString().slice(0, 10);
   for (const post of posts) {
