@@ -1,5 +1,7 @@
 /* Automation Operations (stage 7): collection, dedupe, retry, cost, metrics. Publishing stays operator-only. */
 import { classifyCandidateCategory, resolveCandidateCategory } from "../_category-classifier.js";
+import { PUBLIC_DATA_FETCHERS, publicDataSourcesForHour } from "./_own-data.js";
+export { fetchEpicFreeGameEntries, fetchEdgarFinancialEntries, fetchWikipediaPageviewEntries, fetchPolymarketEntries, publicDataSourcesForHour, PUBLIC_DATA_SOURCES } from "./_own-data.js";
 export { classifyCandidateCategory, resolveCandidateCategory };
 export function canonicalizeUrl(raw: string): string {
   try {
@@ -195,18 +197,12 @@ export async function ensureDefaultSources(db: any) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 주제 선정. 예전 점수식은 교차 출처가 많을수록 최대 36점을
-   줘서, 이미 여러 웹진이 다룬 주제가 항상 이겼다. 이제 교차 출처는
+/* 독립 주제 선정. 예전 점수식은 교차 출처가 많을수록 최대 36점을
+   줘서, 이미 여러 웹진이 다룬 주제가 항상 이겼다. "독립 분석"은
+   선정 뒤 붙는 문구일 뿐 주제 자체는 후행이었다. 이제 교차 출처는
    사실 확인 가치(1~2곳)까지만 인정하고, 그 이상은 이미 포화된
    주제로 감점한다. 공식 1차 출처와 메타스펙이 직접 모은 스팀
-   실측 데이터에서 만든 후보가 가산점을 받는다.
-
-   기사 기원(origin) 정의는 아래 classifyCandidateOrigin이 단일
-   원천이다. "독자·단독"은 다른 매체 보도를 인용하지 않고
-   메타스펙이 직접 집계한 데이터에서 주제가 나온 경우에만 쓴다.
-   공식 발표를 분석하거나 여러 매체 보도를 대조한 글은 분석이
-   독창적이어도 독자 기사가 아니다. 데이터 원천(스팀 등)은
-   독자 데이터 기사에서도 출처로 밝힌다. */
+   실측 데이터에서 만든 후보가 가산점을 받는다. */
 export const OFFICIAL_SOURCE_DOMAINS = new Set([
   "blog.playstation.com", "news.xbox.com", "store.steampowered.com",
   "nintendo.com", "playstation.com", "xbox.com", "steampowered.com",
@@ -217,62 +213,6 @@ export function isOfficialSource(source: any): boolean {
   if (OFFICIAL_SOURCE_DOMAINS.has(domain)) return true;
   const name = String(source?.name || "");
   return /공식|실측 데이터|PlayStation Blog|Xbox Wire/.test(name);
-}
-
-export type CandidateOriginType = "own_data" | "official" | "cited_media" | "single_media";
-
-export function isOwnDataCandidate(candidate: any): boolean {
-  if (!candidate) return false;
-  if (candidate.ownData || candidate.own_data) return true;
-  const sourceName = String(candidate.source_name || candidate.source?.name || "");
-  if (sourceName === "스팀 실측 데이터") return true;
-  const angle = String(candidate.analysis_angle || candidate.analysisAngle || "");
-  const summary = String(candidate.summary_ko || candidate.summary || "");
-  return /^(메타스펙 독자 데이터|메타스펙 자체 실측)/.test(angle)
-    || /메타스펙이[^.]{0,60}직접 집계/.test(summary);
-}
-
-export function classifyCandidateOrigin(input: {
-  ownData?: boolean; official?: boolean; crossCount?: number;
-  candidate?: any; source?: any;
-} = {}): { originType: CandidateOriginType; originLabel: string; isExclusiveOwnData: boolean } {
-  const ownData = Boolean(input.ownData) || isOwnDataCandidate(input.candidate);
-  const crossCount = Math.max(0, Number(input.crossCount || 0));
-  if (ownData && crossCount === 0) {
-    return { originType: "own_data", originLabel: "독자 데이터", isExclusiveOwnData: true };
-  }
-  if (crossCount > 0) {
-    return { originType: "cited_media", originLabel: "보도 인용 분석", isExclusiveOwnData: false };
-  }
-  const official = Boolean(input.official) || isOfficialSource(input.source || input.candidate);
-  if (official) {
-    return { originType: "official", originLabel: "공식 발표 기반", isExclusiveOwnData: false };
-  }
-  return { originType: "single_media", originLabel: "단일 매체 인용", isExclusiveOwnData: false };
-}
-
-/* 후보에 저장할 분석 각도. 기원을 첫머리에 그대로 적어, 인용 기반
-   후보가 화면·초안 단계에서 독자 기사로 둔갑하지 않게 한다. */
-export function candidateAnalysisAngle(input: {
-  ownData?: boolean; official?: boolean; sourceName?: string;
-  crossItems?: any[]; presetAngle?: string | null;
-}): string | null {
-  if (input.presetAngle) return input.presetAngle;
-  const crossItems = input.crossItems || [];
-  const origin = classifyCandidateOrigin({
-    ownData: input.ownData, official: input.official, crossCount: crossItems.length,
-  });
-  if (origin.originType === "cited_media") {
-    const names = [input.sourceName, ...crossItems.map((c: any) => c.source_name)].filter(Boolean);
-    return "보도 인용 분석(독자 기사 아님): 같은 이슈를 다룬 출처 " + (crossItems.length + 1) + "곳(" + names.join(", ") + ")의 보도 차이를 대조하고, 교차 확인된 사실과 한쪽 주장만 있는 내용을 나눈 뒤 수치·일정·플랫폼 지표를 검증해 한국 독자 판단으로 연결한다. 다른 매체 보도를 인용한 기사이므로 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다. 해외 통화·가격 기준(10파운드 이하 등)은 한국 독자 기준 원화 구간으로 바꿔 쓰고, 한국 스토어 가격과 한국 적용 여부를 우선 확인한다.";
-  }
-  if (origin.originType === "official") {
-    return "공식 발표 기반 분석(독자 기사 아님): 공식 1차 발표를 기준으로 수치·일정·플랫폼 지표를 검증하고 한국 독자 판단으로 연결한다. 누구나 볼 수 있는 공식 발표이므로 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 발표 주체를 밝힌다.";
-  }
-  if (origin.originType === "single_media") {
-    return "단일 매체 인용(독자 기사 아님): " + (input.sourceName || "한 매체") + " 보도를 인용해 사실을 확인하고 한국 독자 판단에 필요한 수치만 검증한다. 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다.";
-  }
-  return null;
 }
 
 export function crossSaturationScore(cross: number): number {
@@ -326,24 +266,24 @@ export function isFollowAlongListicle(title: string): boolean {
 }
 
 const STEAM_DATA_SOURCE = {
-  name: "스팀 실측 데이터", domain: "store.steampowered.com",
+  name: "스팀 실측 데이터", domain: "store.steampowered.com", publisher: "Valve (Steam)",
   canonical_url: "https://store.steampowered.com/api/featuredcategories/?cc=KR&l=koreana",
   feed_url: null, reliability_score: 0.95, is_active: 1,
 };
 
-async function ensureSteamDataSource(db: any): Promise<any> {
-  const existing = await db.prepare("SELECT * FROM sources WHERE canonical_url = ? OR name = ?").bind(STEAM_DATA_SOURCE.canonical_url, STEAM_DATA_SOURCE.name).first().catch(() => null);
-  if (existing) return { ...STEAM_DATA_SOURCE, ...existing, name: STEAM_DATA_SOURCE.name, reliability_score: 0.95 };
+async function ensureOwnDataSource(db: any, def: any): Promise<any> {
+  const existing = await db.prepare("SELECT * FROM sources WHERE canonical_url = ? OR name = ?").bind(def.canonical_url, def.name).first().catch(() => null);
+  if (existing) return { ...def, ...existing, name: def.name, reliability_score: def.reliability_score };
   try {
-    const inserted = await db.prepare("INSERT INTO sources (name, publisher, base_url, canonical_url, domain, feed_url, source_type, language, reliability_score, is_active) VALUES (?, ?, ?, ?, ?, NULL, 'api', 'ko', 0.95, 1)")
-      .bind(STEAM_DATA_SOURCE.name, "Valve (Steam)", "https://store.steampowered.com", STEAM_DATA_SOURCE.canonical_url, STEAM_DATA_SOURCE.domain).run();
-    return { ...STEAM_DATA_SOURCE, id: inserted.meta?.last_row_id || null };
+    const inserted = await db.prepare("INSERT INTO sources (name, publisher, base_url, canonical_url, domain, feed_url, source_type, language, reliability_score, is_active) VALUES (?, ?, ?, ?, ?, NULL, 'api', 'ko', ?, 1)")
+      .bind(def.name, def.publisher, "https://" + def.domain, def.canonical_url, def.domain, def.reliability_score).run();
+    return { ...def, id: inserted.meta?.last_row_id || null };
   } catch {
     try {
-      const inserted = await db.prepare("INSERT INTO sources (name, publisher, base_url, canonical_url, source_type, language, reliability_score, is_active) VALUES (?, ?, ?, ?, 'api', 'ko', 0.95, 1)")
-        .bind(STEAM_DATA_SOURCE.name, "Valve (Steam)", "https://store.steampowered.com", STEAM_DATA_SOURCE.canonical_url).run();
-      return { ...STEAM_DATA_SOURCE, id: inserted.meta?.last_row_id || null };
-    } catch { return { ...STEAM_DATA_SOURCE, id: null }; }
+      const inserted = await db.prepare("INSERT INTO sources (name, publisher, base_url, canonical_url, source_type, language, reliability_score, is_active) VALUES (?, ?, ?, ?, 'api', 'ko', ?, 1)")
+        .bind(def.name, def.publisher, "https://" + def.domain, def.canonical_url, def.reliability_score).run();
+      return { ...def, id: inserted.meta?.last_row_id || null };
+    } catch { return { ...def, id: null }; }
   }
 }
 
@@ -415,7 +355,7 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
         summary: "메타스펙이 스팀 한국 스토어와 유저 평가를 직접 집계한 리뷰 후보다. " + facts + ". 호평과 비판 경향, 시스템 요구 사양, 시간당 비용을 근거로 지금 살 만한지 판단한다.",
         publishedAt: new Date().toISOString(),
       },
-      analysisAngle: "메타스펙 독자 데이터(자체 실측 리뷰): 다른 웹진 리뷰를 따라 쓰지 않고 스팀 유저 평가(" + facts + ")와 공식 사양을 직접 집계해 구매 판단을 내린다. 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않는다.",
+      analysisAngle: "메타스펙 자체 실측 리뷰: 다른 웹진 리뷰를 따라 쓰지 않고 스팀 유저 평가(" + facts + ")와 공식 사양을 직접 집계해 구매 판단을 내린다. 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않는다.",
     });
     if (discount >= 30 || (currentPlayers && currentPlayers >= 10000)) {
       entries.push({
@@ -427,7 +367,7 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
           summary: "메타스펙이 스팀 실측 데이터를 직접 집계한 트렌드 후보다. " + facts + ". 가격과 동접, 긍정률이 함께 움직이는지 데이터로 검증한다.",
           publishedAt: new Date().toISOString(),
         },
-        analysisAngle: "메타스펙 독자 데이터(자체 실측 트렌드): 스팀 할인·동접·긍정률(" + facts + ")을 직접 집계해 가격 방어력과 수요를 분석한다. 다른 웹진 할인 목록을 옮기지 않는다.",
+        analysisAngle: "메타스펙 자체 실측 트렌드: 스팀 할인·동접·긍정률(" + facts + ")을 직접 집계해 가격 방어력과 수요를 분석한다. 다른 웹진 할인 목록을 옮기지 않는다.",
       });
     }
     if (entries.length >= 6) break;
@@ -522,26 +462,40 @@ export async function collectCandidates(db: any, actor: string, force = false, o
         sourceResults.push(part.result);
       }
     }
-    /* 스팀 실측 자체 후보를 같은 풀에 넣는다. RSS가 전부 실패해도
-       리뷰·트렌드 후보는 자체 데이터로 만들 수 있다. */
-    try {
-      const steamSource = await ensureSteamDataSource(db);
-      const steamEntries = await fetchSteamOwnDataEntries(steamSource);
-      let steamCollected = 0;
-      for (const entry of steamEntries) {
-        const hash = await sha256Hex(normalizeTitle(entry.item.title) + "|" + entry.canonical);
-        const titleSet = titleTokenSet(entry.item.title);
-        const topicSet = topicTokens(entry.item.title);
-        const similar = existingTitleSets.some((set: Set<string>) => titleSimilaritySets(set, titleSet) >= 0.85);
-        const sameTopic = !similar && recentTopicSets.some((set: Set<string>) => isSameTopicSets(set, topicSet));
-        if (seenCanonical.has(entry.canonical) || seenHash.has(hash) || similar || sameTopic) { duplicates += 1; if (sameTopic) topicDuplicates += 1; continue; }
-        pool.push({ ...entry, hash, titleSet, topicSet });
-        steamCollected += 1;
+    /* 자체 데이터 후보를 같은 풀에 넣는다. 스팀 실측에 더해 스팀 외
+       공개 데이터(에픽 무료 배포·SEC 재무 공시·위키피디아 조회수·
+       폴리마켓 예측시장)를 시간대별로 번갈아 조회한다. 다른 웹진이
+       낸 주제를 인용하는 후보가 아니라, 1차 데이터를 직접 집계한
+       단독 후보다. RSS가 전부 실패해도 자체 데이터로 후보를 만들
+       수 있다. */
+    const ownDataJobs: { def: any; fetchEntries: (source: any) => Promise<any[]> }[] = [
+      { def: STEAM_DATA_SOURCE, fetchEntries: (source) => fetchSteamOwnDataEntries(source) },
+      ...publicDataSourcesForHour().map((def) => ({
+        def,
+        fetchEntries: (source: any) => PUBLIC_DATA_FETCHERS[def.key](source),
+      })),
+    ];
+    for (const job of ownDataJobs) {
+      try {
+        const ownSource = await ensureOwnDataSource(db, job.def);
+        const ownEntries = await job.fetchEntries(ownSource);
+        let ownCollected = 0;
+        for (const entry of ownEntries) {
+          const canonical = entry.canonical || canonicalizeUrl(entry.item.url);
+          const hash = await sha256Hex(normalizeTitle(entry.item.title) + "|" + canonical);
+          const titleSet = titleTokenSet(entry.item.title);
+          const topicSet = topicTokens(entry.item.title);
+          const similar = existingTitleSets.some((set: Set<string>) => titleSimilaritySets(set, titleSet) >= 0.85);
+          const sameTopic = !similar && recentTopicSets.some((set: Set<string>) => isSameTopicSets(set, topicSet));
+          if (seenCanonical.has(canonical) || seenHash.has(hash) || similar || sameTopic) { duplicates += 1; if (sameTopic) topicDuplicates += 1; continue; }
+          pool.push({ ...entry, canonical, hash, titleSet, topicSet });
+          ownCollected += 1;
+        }
+        sourceResults.push({ source: ownSource.name, items: ownEntries.length, collected: 0, duplicates: ownEntries.length - ownCollected, ownData: true });
+      } catch (error: any) {
+        /* 자체 데이터 실패는 RSS 수집을 실패로 만들지 않는다. 기록만 남긴다. */
+        sourceResults.push({ source: job.def.name, error: String(error?.message || error).slice(0, 300), ownData: true });
       }
-      sourceResults.push({ source: steamSource.name, items: steamEntries.length, collected: 0, duplicates: steamEntries.length - steamCollected, ownData: true });
-    } catch (error: any) {
-      /* 자체 실측 실패는 RSS 수집을 실패로 만들지 않는다. 기록만 남긴다. */
-      sourceResults.push({ source: "스팀 실측 데이터", error: String(error?.message || error).slice(0, 300), ownData: true });
     }
     const dataWords = /(sales|sold|million|billion|concurrent|players|revenue|price|discount|%|record|chart|steam|review score|metacritic|fps|performance|benchmark|update|patch|release date|delay|leak|announc)/i;
     const scored = pool.map((entry) => {
@@ -573,40 +527,33 @@ export async function collectCandidates(db: any, actor: string, force = false, o
     if (scored.length) {
       const best = scored[0];
       const priority = Math.min(95, Math.max(35, Math.round(best.score)));
-      /* 교차 출처 원문을 후보에 함께 저장한다. 다만 자체 집계에서
-         나온 독자 데이터 후보에는 다른 매체 기사를 붙이지 않는다.
-         붙이는 순간 인용 기반 기사가 되어 독자 표기가 거짓이 된다. */
+      /* 교차 출처 원문을 후보에 함께 저장한다. 예전에는 수집 풀에서
+         점수만 매기고 버려서, 초안 단계가 단일 매체 재료만 받았다.
+         이제 같은 이슈를 다룬 다른 매체 링크·요약이 후보에 남아
+         조사 단계가 보도 차이를 대조하는 메타스펙 독립 분석이 된다. */
       const crossItems: any[] = [];
       const crossSeen = new Set<string>();
       for (const other of pool) {
-        if (best.ownData) break;
         if (other.source.id === best.source.id || crossSeen.has(String(other.source.id))) continue;
         if (!isSameTopicSets(other.topicSet, best.topicSet) && titleSimilaritySets(other.titleSet, best.titleSet) < 0.3) continue;
         crossSeen.add(String(other.source.id));
         crossItems.push({ title: other.item.title, url: other.item.url, source_name: other.source.name, summary: String(other.item.summary || "").slice(0, 600) });
         if (crossItems.length >= 4) break;
       }
-      const origin = classifyCandidateOrigin({
-        ownData: Boolean(best.ownData),
-        official: Boolean(best.official) || isOfficialSource(best.source),
-        crossCount: crossItems.length,
-      });
-      const analysisAngle = candidateAnalysisAngle({
-        ownData: Boolean(best.ownData),
-        official: Boolean(best.official) || isOfficialSource(best.source),
-        sourceName: best.source.name,
-        crossItems,
-        presetAngle: best.analysisAngle || null,
-      });
+      const independentAngle = best.analysisAngle || (crossItems.length
+        ? "메타스펙 독립 분석: 같은 이슈를 다룬 출처 " + (crossItems.length + 1) + "곳(" + [best.source.name, ...crossItems.map((c) => c.source_name)].join(", ") + ")의 보도 차이를 대조하고, 교차 확인된 사실과 한쪽 주장만 있는 내용을 나눈 뒤 수치·일정·플랫폼 지표를 표로 검증해 한국 독자 판단으로 연결한다. 단일 매체 번역이 아니라 메타스펙이 직접 분석한 뉴스로 쓴다. 해외 통화·가격 기준(10파운드 이하 등)은 한국 독자 기준 원화 구간으로 바꿔 쓰고, 한국 스토어 가격과 한국 적용 여부를 우선 확인한다."
+        : (isOfficialSource(best.source)
+          ? "메타스펙 독립 분석: 공식 1차 발표를 기준으로 수치·일정·플랫폼 지표를 표로 검증하고 한국 독자 판단으로 연결한다. 다른 웹진 보도를 따라가지 않는다."
+          : null));
       let inserted: any;
       try {
-        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, cross_source_count, cross_sources_json, analysis_angle, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, crossItems.length + 1, crossItems.length ? JSON.stringify(crossItems) : null, analysisAngle, best.category).run();
+        inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, cross_source_count, cross_sources_json, analysis_angle, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, crossItems.length + 1, crossItems.length ? JSON.stringify(crossItems) : null, independentAngle, best.category).run();
       } catch {
         /* 교차 출처 컬럼이 아직 없는 DB에서는 기존 형태로 넣는다. */
         inserted = await db.prepare("INSERT INTO article_candidates (source_id, title, url, canonical_url, content_hash, summary, status, priority, source_published_at, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(best.source.id, best.item.title, best.item.url, best.canonical, best.hash, best.item.summary || null, "discovered", priority, best.item.publishedAt, best.category).run();
       }
       collected = 1;
-      selected = { id: inserted.meta?.last_row_id || null, title: best.item.title, source: best.source.name, score: Math.round(best.score), crossSources: crossItems.length, crossSourceNames: crossItems.map((c: any) => c.source_name), independentAnalysis: origin.isExclusiveOwnData, originType: origin.originType, originLabel: origin.originLabel, isExclusiveOwnData: origin.isExclusiveOwnData, considered: scored.length, category: best.category, desiredCategory, ownData: Boolean(best.ownData), official: Boolean(best.official) || isOfficialSource(best.source) };
+      selected = { id: inserted.meta?.last_row_id || null, title: best.item.title, source: best.source.name, score: Math.round(best.score), crossSources: crossItems.length, crossSourceNames: crossItems.map((c: any) => c.source_name), independentAnalysis: Boolean(best.ownData) || crossItems.length > 0 || isOfficialSource(best.source), considered: scored.length, category: best.category, desiredCategory, ownData: Boolean(best.ownData), official: Boolean(best.official) || isOfficialSource(best.source) };
       const row = sourceResults.find((r) => r.source === best.source.name);
       if (row) row.collected = 1;
     }

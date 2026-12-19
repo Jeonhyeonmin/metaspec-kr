@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-/* 주제 선정·기사 기원 회귀 테스트: 교차 출처 포화 감점, 공식·자체 실측
+/* 독립 주제 선정 회귀 테스트: 교차 출처 포화 감점, 공식·자체 실측
    가산, 카테고리 로테이션, 스팀 실측 리뷰 후보 생성을 검증한다. */
 const out = mkdtempSync(join(tmpdir(), "metaspec-independent-test-"));
 execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/operations/_ops.ts", "--format", "esm", "--file", join(out, "ops.mjs")], { stdio: "ignore" });
@@ -16,13 +16,6 @@ assert.ok(ops.crossSaturationScore(2) >= ops.crossSaturationScore(1), "교차 2�
 assert.ok(ops.crossSaturationScore(5) < 0, "교차 5곳은 포화 감점");
 assert.ok(ops.isOfficialSource({ domain: "blog.playstation.com", name: "PlayStation Blog" }), "공식 블로그 판정");
 assert.ok(!ops.isOfficialSource({ domain: "eurogamer.net", name: "Eurogamer" }), "웹진은 공식 아님");
-/* 기원 정의: 독자·단독은 자체 집계뿐이다. 공식 발표와 보도 인용은 아니다. */
-assert.deepEqual(ops.classifyCandidateOrigin({ ownData: true, crossCount: 0 }), { originType: "own_data", originLabel: "독자 데이터", isExclusiveOwnData: true });
-assert.equal(ops.classifyCandidateOrigin({ ownData: true, crossCount: 2 }).originType, "cited_media", "매체 인용이 붙으면 독자 아님");
-assert.equal(ops.classifyCandidateOrigin({ official: true, crossCount: 0 }).originType, "official", "공식 발표는 독자 아님");
-assert.equal(ops.classifyCandidateOrigin({ official: false, crossCount: 0 }).originType, "single_media", "단일 매체 인용은 독자 아님");
-assert.ok(ops.candidateAnalysisAngle({ official: true, sourceName: "Xbox Wire" }).startsWith("공식 발표 기반 분석(독자 기사 아님)"));
-assert.ok(ops.candidateAnalysisAngle({ sourceName: "IGN" }).startsWith("단일 매체 인용(독자 기사 아님)"));
 assert.equal(ops.desiredCategoryFromHistory([]), "게임 리뷰", "이력이 없으면 리뷰부터");
 assert.equal(ops.desiredCategoryFromHistory(["게임 리뷰", "트렌드", "게임 소식"]), "게임 소식", "목표 비율상 소식 차례");
 assert.equal(ops.classifyCandidateCategory("Example Game review: a verdict"), "게임 리뷰");
@@ -77,7 +70,6 @@ assert.equal(entries[0].category, "게임 리뷰");
 assert.ok(entries[0].item.title.includes("긍정률 92%"), "실측 긍정률이 제목에 들어간다");
 assert.ok(entries[0].item.summary.includes("42,120원"), "한국 스토어 가격 환산");
 assert.ok(entries[0].ownData && entries[0].official, "자체 실측·공식 표시");
-assert.ok(entries[0].analysisAngle.startsWith("메타스펙 독자 데이터(자체 실측 리뷰)"), "자체 집계만 독자 데이터 표기");
 
 /* 수집 통합: 포화된 웹진 주제보다 스팀 실측 리뷰가 뽑힌다. */
 let inserted = null;
@@ -123,10 +115,59 @@ const result = await ops.collectCandidates(db, "test", true);
 assert.equal(result.desiredCategory, "게임 리뷰", "리뷰가 밀려 로테이션 목표가 리뷰");
 assert.equal(result.selected.category, "게임 리뷰", "실측 리뷰 후보 선정: " + JSON.stringify(result.selected));
 assert.ok(result.selected.ownData, "자체 실측 후보 표시");
-assert.equal(result.selected.originType, "own_data", "자체 집계 후보만 독자 데이터");
-assert.equal(result.selected.independentAnalysis, true, "자체 집계 후보만 독자 표시");
-assert.equal(result.selected.crossSources, 0, "독자 후보에 다른 매체 인용을 붙이지 않는다");
 assert.ok(inserted.sql.includes("category"), "후보에 카테고리 저장");
 assert.equal(inserted.args[inserted.args.length - 1], "게임 리뷰", "저장된 카테고리도 리뷰");
+
+
+/* 스팀 외 공개 데이터 단독 후보: 에픽 무료 배포·SEC 재무 공시·
+   위키피디아 조회수·폴리마켓 예측시장. 전부 키 없는 공개 API를
+   직접 조회해 수치 자체를 주제로 만든다. */
+const publicFetch = async (url) => {
+  const u = String(url);
+  const json = (data) => ({ ok: true, status: 200, json: async () => data });
+  if (u.includes("freeGamesPromotions")) return json({ data: { Catalog: { searchStore: { elements: [{
+    title: "PlateUp!", productSlug: "plateup-a99631",
+    price: { totalPrice: { originalPrice: 26000 } },
+    promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: "2026-12-18T16:00:00.000Z", endDate: "2026-12-19T16:00:00.000Z", discountSetting: { discountPercentage: 0 } }] }] },
+  }] } } } });
+  if (u.includes("companyconcept") && u.includes("RevenueFromContract")) return json({ units: { USD: [
+    { start: "2025-04-01", end: "2025-06-30", val: 1671000000, accn: "0001628280-26-051829", fp: "Q1", form: "10-Q", filed: "2026-08-03", frame: "CY2025Q2" },
+    { start: "2026-04-01", end: "2026-06-30", val: 1986000000, accn: "0001628280-26-051829", fp: "Q1", form: "10-Q", filed: "2026-08-03", frame: "CY2026Q2" },
+    { start: "2026-04-01", end: "2026-09-30", val: 3900000000, accn: "x", fp: "Q2", form: "10-Q", filed: "2026-11-01" },
+  ] } });
+  if (u.includes("NetIncomeLoss")) return json({ units: { USD: [
+    { end: "2026-06-30", val: 300000000, frame: "CY2026Q2" },
+  ] } });
+  if (u.includes("pageviews")) {
+    const views = [...Array(7).fill(10000), ...Array(7).fill(20000)];
+    return json({ items: views.map((v) => ({ views: v })) });
+  }
+  if (u.includes("polymarket")) return json({ events: [{
+    title: "GTA VI released before 2027?", slug: "gta-vi-2027", active: true, closed: false,
+    volume: 500000, endDate: "2027-01-01T00:00:00Z",
+    markets: [{ question: "GTA VI released before 2027?", outcomePrices: "[\"0.72\", \"0.28\"]" }],
+  }] });
+  return { ok: false, status: 404, json: async () => ({}) };
+};
+const epicEntries = await ops.fetchEpicFreeGameEntries({ id: 11, name: "에픽게임즈 무료 배포 데이터" }, publicFetch);
+assert.equal(epicEntries.length, 1, "에픽 무료 배포 후보 1건");
+assert.ok(epicEntries[0].item.title.includes("PlateUp!") && epicEntries[0].item.title.includes("무료 배포"), "에픽 제목: " + epicEntries[0].item.title);
+assert.ok(epicEntries[0].ownData && epicEntries[0].official, "에픽 자체 데이터·공식 표시");
+const edgarEntries = await ops.fetchEdgarFinancialEntries({ id: 12, name: "SEC EDGAR 재무 공시 데이터" }, publicFetch);
+assert.ok(edgarEntries.length >= 1, "EDGAR 재무 후보 생성");
+assert.ok(edgarEntries[0].item.title.includes("매출 19.9억 달러"), "분기 매출 환산: " + edgarEntries[0].item.title);
+assert.ok(edgarEntries[0].item.title.includes("+18.9%"), "전년 동기 대비: " + edgarEntries[0].item.title);
+assert.ok(edgarEntries[0].item.summary.includes("순이익 3.0억 달러"), "순이익 포함");
+assert.equal(edgarEntries[0].category, "트렌드", "재무 수치는 트렌드");
+const wikiEntries = await ops.fetchWikipediaPageviewEntries({ id: 13, name: "위키피디아 조회수 데이터" }, publicFetch);
+assert.ok(wikiEntries.length >= 1, "조회수 급증 후보 생성");
+assert.ok(wikiEntries[0].item.title.includes("100% 급증"), "조회수 증가율: " + wikiEntries[0].item.title);
+const polyEntries = await ops.fetchPolymarketEntries({ id: 14, name: "폴리마켓 예측시장 데이터" }, publicFetch);
+assert.equal(polyEntries.length, 1, "예측시장 후보는 중복 제거 후 1건");
+assert.ok(polyEntries[0].item.summary.includes("확률 72%"), "예측시장 확률: " + polyEntries[0].item.summary);
+const rotationA = ops.publicDataSourcesForHour(new Date("2026-12-19T00:00:00Z")).map((d) => d.key);
+const rotationB = ops.publicDataSourcesForHour(new Date("2026-12-19T01:00:00Z")).map((d) => d.key);
+assert.equal(rotationA.length, 2, "수집마다 공개 데이터 두 곳");
+assert.ok(rotationA.some((k) => !rotationB.includes(k)), "시간대마다 출처가 번갈아 돈다");
 
 console.log("test_independent_candidates ok:", result.selected.title, "| desired", result.desiredCategory);
