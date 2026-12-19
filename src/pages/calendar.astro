@@ -207,7 +207,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
     };
 
     function renderUpcoming() {
-      const next = visible().filter((item) => isToday(item)).slice(0, 3);
+      const next = visible().filter((item) => isToday(item));
       if (!next.length) { upcomingEl.innerHTML = ''; return; }
       upcomingEl.innerHTML = `<p class="text-[13px] font-extrabold text-ink">진행 중인 일정</p>
         <div class="mt-1">${next.map((item) => card(item)).join('')}</div>`;

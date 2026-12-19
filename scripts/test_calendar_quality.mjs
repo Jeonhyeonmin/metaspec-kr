@@ -139,3 +139,7 @@ assert(calendar.includes(".join(' ')"), '카드 상태 공백 구분 없음');
 assert(!calendar.includes(".join(' · ')"), '카드 상태 가운데 점 구분 잔존');
 assert(!home.includes('장 · 좋아요'), '홈 갤러리 가운데 점 구분 잔존');
 console.log('calendar status separator ok');
+
+// 진행 중인 일정은 전부 표시한다
+assert(!calendar.includes('isToday(item)).slice(0, 3)'), '진행 중인 일정 3건 제한 잔존');
+console.log('calendar ongoing all ok');
