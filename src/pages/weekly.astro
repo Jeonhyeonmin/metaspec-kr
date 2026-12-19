@@ -118,7 +118,7 @@ const card = 'rounded-[4px] border border-line bg-white p-5';
                 <li><a href={e.link} class="group flex items-baseline gap-3 py-3">
                   <span class="w-20 shrink-0 text-right text-sm font-extrabold tabular-nums text-accent">{fmt(new Date(e.date))}</span>
                   <span class="min-w-0 flex-1">
-                    <span class="block line-clamp-2 break-keep text-sm font-bold text-ink group-hover:text-accent">{e.name}</span>
+                    <span class="line-clamp-2 break-keep text-sm font-bold text-ink group-hover:text-accent">{e.name}</span>
                     <span class="mt-0.5 block text-xs text-faint">{e.type}{e.note ? `, ${e.note}` : ''}</span>
                   </span>
                 </a></li>
