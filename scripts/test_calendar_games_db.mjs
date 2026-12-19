@@ -23,6 +23,8 @@ const calendar = read('src/pages/calendar.astro');
 assert.ok(calendar.includes('data-cal-months') && calendar.includes('cal-search'), '월 선택과 검색');
 assert.ok(calendar.includes('관련 뉴스 보기') && calendar.includes('item.image'), '썸네일과 뉴스 연결');
 assert.ok(calendar.includes('data-cal-grid') && calendar.includes('data-cal-day'), '월별 달력 격자와 날짜 선택');
+assert.ok(calendar.includes('grid-cols-6') && !calendar.includes('overflow-x-auto'), '모바일 월 탭 12개 전부 표시(가로 스크롤 잘림 없음)');
+assert.ok(calendar.includes('mt-1.5 flex items-center gap-1') && !calendar.includes('absolute bottom-1.5'), '날짜 건수는 셀 흐름 안에 표시(오늘 배지와 겹침 없음)');
 
 const games = read('src/utils/games.ts');
 assert.ok(games.includes('seedGames') && games.includes('Boolean(hub.seed)'), '사전 세팅 허브 개방');

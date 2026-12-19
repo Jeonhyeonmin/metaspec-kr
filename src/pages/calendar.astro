@@ -28,11 +28,11 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       ))}
     </div>
 
-    <div class="mt-4 flex items-center gap-1 border-y-2 border-ink py-2" aria-label="월 선택">
+    <div class="mt-4 flex flex-wrap items-center gap-1 border-y-2 border-ink py-2" aria-label="월 선택">
       <button type="button" data-cal-prev-year aria-label="이전 해" class="flex h-11 w-9 shrink-0 items-center justify-center text-lg font-extrabold text-ink hover:text-accent">‹</button>
       <span data-cal-year class="shrink-0 text-sm font-extrabold tabular-nums text-ink"></span>
-      <div data-cal-months class="flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="월"></div>
-      <button type="button" data-cal-next-year aria-label="다음 해" class="flex h-11 w-9 shrink-0 items-center justify-center text-lg font-extrabold text-ink hover:text-accent">›</button>
+      <div data-cal-months class="order-3 grid w-full grid-cols-6 gap-1 md:order-none md:flex md:w-auto md:min-w-0 md:flex-1" role="tablist" aria-label="월"></div>
+      <button type="button" data-cal-next-year aria-label="다음 해" class="ml-auto flex h-11 w-9 shrink-0 items-center justify-center text-lg font-extrabold text-ink hover:text-accent md:ml-0">›</button>
     </div>
 
     <div class="mt-4 border border-line bg-white" aria-label="월별 달력">
@@ -78,28 +78,27 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
         const count = items.filter((item) => item.date.startsWith(`${year}-${String(m + 1).padStart(2, '0')}`)).length;
         const active = m === month && !query;
         return `<button type="button" role="tab" aria-selected="${active}" data-cal-month="${m}"
-          class="min-h-[44px] shrink-0 px-3 text-sm font-extrabold tabular-nums ${active ? 'bg-dark text-white' : 'text-body hover:text-accent'}">${m + 1}월${count ? ` <span class="${active ? 'text-accent' : 'text-accent-text'}">${count}</span>` : ''}</button>`;
+          class="min-h-[44px] shrink-0 whitespace-nowrap px-1 text-[13px] font-extrabold tabular-nums sm:px-3 sm:text-sm ${active ? 'bg-dark text-white' : 'text-body hover:text-accent'}">${m + 1}월${count ? ` <span class="${active ? 'text-accent' : 'text-accent-text'}">${count}</span>` : ''}</button>`;
       }).join('');
       monthsEl.querySelectorAll('[data-cal-month]').forEach((btn) => btn.addEventListener('click', () => {
         cursor = new Date(year, Number(btn.dataset.calMonth), 1);
         query = ''; searchInput.value = ''; selectedDay = null;
         render();
-        btn.scrollIntoView({ block: 'nearest', inline: 'center' });
       }));
       const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
       const firstWeekday = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const cells = [];
-      for (let i = 0; i < firstWeekday; i++) cells.push('<span class="min-h-[52px] border-b border-r border-line bg-canvas sm:min-h-[72px]"></span>');
+      for (let i = 0; i < firstWeekday; i++) cells.push('<span class="min-h-[64px] border-b border-r border-line bg-canvas sm:min-h-[72px]"></span>');
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${monthPrefix}-${String(d).padStart(2, '0')}`;
         const count = items.filter((item) => item.date === dateStr).length;
         const isToday = dateStr === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
         const isSelected = selectedDay === dateStr;
         cells.push(`<button type="button" data-cal-day="${dateStr}" aria-pressed="${isSelected}" aria-label="${month + 1}월 ${d}일 일정 ${count}건"
-          class="relative min-h-[52px] border-b border-r border-line p-1.5 text-left align-top sm:min-h-[72px] sm:p-2 ${isSelected ? 'bg-dark text-white' : 'bg-white text-ink hover:bg-canvas'}">
+          class="min-h-[64px] border-b border-r border-line p-1.5 text-left align-top sm:min-h-[72px] sm:p-2 ${isSelected ? 'bg-dark text-white' : 'bg-white text-ink hover:bg-canvas'}">
           <span class="inline-flex h-6 min-w-6 items-center justify-center px-1 text-sm font-extrabold tabular-nums ${isToday && !isSelected ? 'bg-accent text-white' : ''}">${d}</span>
-          ${count ? `<span class="absolute bottom-1.5 left-1.5 flex items-center gap-1 text-[11px] font-extrabold tabular-nums sm:left-2 ${isSelected ? 'text-accent' : 'text-accent-text'}"><span class="h-1.5 w-1.5 rounded-full bg-accent"></span>${count}건</span>` : ''}
+          ${count ? `<span class="mt-1.5 flex items-center gap-1 text-[11px] font-extrabold leading-none tabular-nums ${isSelected ? 'text-accent' : 'text-accent-text'}"><span class="h-1.5 w-1.5 rounded-full bg-accent"></span>${count}건</span>` : ''}
         </button>`);
       }
       gridEl.innerHTML = cells.join('');
