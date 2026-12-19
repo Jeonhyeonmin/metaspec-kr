@@ -9,6 +9,8 @@ import AdSlot from '../components/AdSlot.astro';
 import LeadStory from '../components/editorial/LeadStory.astro';
 import SectionHeading from '../components/editorial/SectionHeading.astro';
 import GameSpotlight from '../components/editorial/GameSpotlight.astro';
+import calendarData from '../data/calendar.json';
+import eventsData from '../data/events.json';
 
 // Section 5 홈: 편집 신호. 섹션 상한 5개, 같은 기사 반복 금지, 데이터 없는 섹션은 숨김.
 // 1 대표 기사 2 게임 탐색 3 최신 기사 4 심층 분석 (+커뮤니티·갤러리 조건부)
@@ -37,6 +39,27 @@ const gameSpotlight = eligibleHubs(posts)
 const latest = take(posts, 8);
 const deepDive = take(posts.filter((p) => p.data.category === '트렌드'), 2);
 
+
+
+// 게임 일정: 실제 등록된 일정만 쓴다. calendar.json과 events.json을 합쳐 중복을 지운다.
+const scheduleMap = new Map<string, { date: string; title: string; type: string; detail: string; link?: string; until?: string }>();
+for (const e of eventsData) {
+  const date = e.at.slice(0, 10);
+  scheduleMap.set(`${e.link}|${date}|${e.name}`, { date, title: e.name, type: e.type, detail: e.desc, link: e.link });
+}
+for (const e of calendarData) {
+  const dup = [...scheduleMap.values()].some((v) => v.link === e.link && v.date === e.date);
+  if (!dup) scheduleMap.set(`${e.link}|${e.date}|${e.game}`, { date: e.date, title: e.game, type: e.type, detail: e.platform, link: e.link });
+}
+const scheduleAll = [...scheduleMap.values()].sort((a, b) => a.date.localeCompare(b.date));
+// 시작 일정에 같은 링크의 종료 일정이 있으면 진행 중으로 표시할 수 있게 종료일을 붙인다.
+for (const item of scheduleAll) {
+  if (!item.title.includes('종료')) {
+    const end = scheduleAll.find((v) => v.link === item.link && v.title.includes('종료') && v.date > item.date);
+    if (end) item.until = end.date;
+  }
+}
+const schedule = scheduleAll.filter((item) => !item.title.includes('종료')).slice(0, 8);
 
 const brandDescription = '메타스펙(METASPEC)은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 한국어 게임 웹진입니다.';
 const organizationJsonLd = {
@@ -77,6 +100,28 @@ const webpageJsonLd = {
   {cover && <LeadStory post={cover} thumb={thumb(cover)} subHeads={subHeads.map((post) => ({ post, thumb: thumb(post) }))} editorsPick={Boolean(cover.data.featured)} />}
 
   <GameSpotlight games={gameSpotlight} />
+
+  {schedule.length > 0 && (
+    <section class="ms-section mt-10" aria-label="게임 일정">
+      <SectionHeading eyebrow="Schedule" title="게임 일정" href="/calendar/" linkLabel="일정 전체 보기" />
+      <ol class="mt-4 flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:overflow-visible" data-no-swipe>
+        {schedule.map((item) => (
+          <li class="w-[240px] shrink-0 snap-start border border-line bg-white md:w-auto">
+            <a href={item.link ?? '/calendar/'} class="block p-4">
+              <span class="flex items-center justify-between gap-2">
+                <time class="text-sm font-extrabold tabular-nums text-ink" datetime={item.date}>{item.date.replaceAll('-', '.')}</time>
+                <span class="bg-dark px-2 py-0.5 text-xs font-extrabold tabular-nums text-white" data-dday data-date={item.date} data-until={item.until ?? ''}></span>
+              </span>
+              <span class="mt-3 block text-xs font-extrabold text-accent">{item.type}</span>
+              <span class="mt-1 line-clamp-2 min-h-[44px] text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-ink">{item.title}</span>
+              <span class="mt-1 line-clamp-1 text-[13px] text-faint">{item.detail}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
 
   <section class="ms-section mt-10 grid grid-cols-1 gap-10 border-t-2 border-ink pt-6 lg:grid-cols-12" aria-label="최신 기사">
     <div class="lg:col-span-12">
@@ -138,6 +183,13 @@ const webpageJsonLd = {
   </section>
   <div class="pb-14"></div>
   <script>
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    document.querySelectorAll('[data-dday]').forEach((el) => {
+      const diff = Math.round((new Date(el.dataset.date + 'T00:00:00') - today) / 86400000);
+      const until = el.dataset.until ? Math.round((new Date(el.dataset.until + 'T00:00:00') - today) / 86400000) : -1;
+      el.textContent = diff > 0 ? `D-${diff}` : diff === 0 ? '오늘' : until >= 0 ? '진행 중' : '종료';
+      if (diff < 0 && until < 0) el.closest('li')?.remove();
+    });
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // 게시글이 실제로 있을 때만 섹션을 연다. 가짜 활동은 만들지 않는다.
     fetch('/api/portal/posts?limit=5').then((r) => r.ok ? r.json() : null).then((d) => {
