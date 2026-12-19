@@ -53,7 +53,7 @@ const jsonLd = [
     <div class="mt-4 border-b border-line"></div>
     {posts.length === 0 && <p class="border-b border-line py-14 text-center text-sm text-body">아직 발행된 기사가 없습니다.</p>}
     {posts[0] && (
-      <article class="grid grid-cols-1 gap-5 border-b border-line py-6 md:grid-cols-2 md:items-center">
+      <article data-list-lead data-tags={(posts[0].data.tags ?? []).join('|')} class="grid grid-cols-1 gap-5 border-b border-line py-6 md:grid-cols-2 md:items-center">
         {postThumbnail(posts[0]) && <a href={`/posts/${posts[0].id}/`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={postThumbnail(posts[0])} alt={`${posts[0].data.gameTitle} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="block h-full w-full object-cover" /></a>}
         <div>
           <p class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="ms-kicker">{leadLabel}</span><DataBadge data={posts[0].data} slug={posts[0].id} /></p>
@@ -86,6 +86,7 @@ const jsonLd = [
     const items = [...document.querySelectorAll('[data-list-item]')];
     const status = document.querySelector('[data-list-status]');
     const moreBtn = document.querySelector('[data-list-more]');
+    const lead = document.querySelector('[data-list-lead]');
     const PAGE = 12;
     let tag = '', sort = 'latest', shown = PAGE;
     const apply = () => {
@@ -95,7 +96,9 @@ const jsonLd = [
         : String(a.dataset.date).localeCompare(String(b.dataset.date)));
       for (const el of items) el.hidden = true;
       ordered.slice(0, shown).forEach((el) => { el.hidden = false; el.parentElement?.appendChild(el); });
-      status.textContent = tag ? `“${tag}” 태그 기사 ${ordered.length}편` : '';
+      const leadVisible = !lead || !tag || (lead.dataset.tags ?? '').split('|').includes(tag);
+      if (lead) lead.hidden = !leadVisible;
+      status.textContent = tag ? `“${tag}” 태그 기사 ${ordered.length + (leadVisible && lead ? 1 : 0)}편` : '';
       moreBtn.hidden = ordered.length <= shown;
       if (!moreBtn.hidden) moreBtn.textContent = `기사 더 보기 (${shown}/${ordered.length})`;
     };

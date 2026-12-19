@@ -153,7 +153,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
 <body>
  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-white">본문으로 건너뛰기</a>
  {type === 'article' && <div id="reading-progress" aria-hidden="true" style="position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent-primary);z-index:60;pointer-events:none"></div>}
- <header class="relative z-30 border-b border-line bg-white text-ink">
+ <header data-pagefind-ignore class="relative z-30 border-b border-line bg-white text-ink">
  <div class="ms-container">
   <div class="flex h-14 items-center justify-between gap-3 overflow-visible md:h-16 md:gap-4">
    <div class="flex shrink-0 items-center gap-2.5">
@@ -232,7 +232,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  <slot />
  </main>
 
- <footer class="mt-16 border-t-2 border-ink bg-white">
+ <footer data-pagefind-ignore class="mt-16 border-t-2 border-ink bg-white">
  <div class="ms-container py-10">
  <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
  <div>

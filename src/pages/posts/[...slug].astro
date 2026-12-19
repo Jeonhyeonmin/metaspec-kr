@@ -245,10 +245,10 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  {isUpcoming && <WatchlistToggle watchId={post.data.gameTitle} title={post.data.gameTitle} slug={post.id} date={post.data.releaseDate} />}
  </div>
 
- <h1 class="mt-4 text-3xl font-extrabold leading-[1.16] tracking-[-0.025em] break-keep text-[var(--text-primary)] sm:text-5xl">
+ <h1 data-pagefind-body class="mt-4 text-3xl font-extrabold leading-[1.16] tracking-[-0.025em] break-keep text-[var(--text-primary)] sm:text-5xl">
  {post.data.title}
  </h1>
- <p class="mt-5 text-lg leading-[1.75] text-[var(--text-secondary)] ">
+ <p data-pagefind-body class="mt-5 text-lg leading-[1.75] text-[var(--text-secondary)] ">
  {post.data.description}
  </p>
 
@@ -295,7 +295,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   </ol>
  </details>
  )}
- <div id="article-body" data-article-body data-slug={post.id} class="prose mt-10 max-w-none text-[17px] leading-[1.78]">
+ <div id="article-body" data-pagefind-body data-article-body data-slug={post.id} class="prose mt-10 max-w-none text-[17px] leading-[1.78]">
  <Content />
  </div>
 
@@ -436,7 +436,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  )}
  <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
  </article>
- <aside class="hidden lg:col-span-4 lg:block">
+ <aside data-pagefind-ignore class="hidden lg:col-span-4 lg:block">
  <div class="sticky top-20 border-l border-[var(--border-hairline)] pl-8">
  <p class="text-sm font-extrabold text-ink">목차</p>
  <ol class="mt-4 space-y-2.5">
@@ -454,7 +454,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </div>
 
  {relatedItems.length > 0 && (
- <section class="border-t border-[var(--border-hairline)] pb-16 pt-10 " aria-label="연관 기사">
+ <section data-pagefind-ignore class="border-t border-[var(--border-hairline)] pb-16 pt-10 " aria-label="연관 기사">
  <h2 class="text-xl font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">관련 기사</h2>
  <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
  {relatedItems.map(({ post: candidate, reason }) => {
