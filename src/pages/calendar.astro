@@ -142,7 +142,9 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       ].filter(Boolean).slice(0, 2);
       const href = item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/');
       const ext = !item.link && item.official ? ' target="_blank" rel="noopener noreferrer"' : '';
-      const period = item.until && item.until !== item.date ? `~ ${item.until.slice(5).replace('-', '/')}` : '';
+      const period = !isToday(item) && item.until && item.until !== item.date ? `~ ${item.until.slice(5).replace('-', '/')}` : '';
+      // 오늘·진행 중은 태그 하나로만 보여준다. 상태 문구까지 붙이면 같은 말이 겹친다.
+      const status = isToday(item) ? '' : dday(item);
       return `
       <article class="flex items-start gap-3 border-b border-line py-3 last:border-b-0 sm:gap-4">
         ${item.image
@@ -151,7 +153,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
         <div class="min-w-0 flex-1">
           <p class="flex items-center gap-1.5">
             ${typeChip(item.type)}
-            <span class="text-[11px] font-extrabold tabular-nums ${dday(item) === '오늘' || dday(item) === '진행 중' ? 'text-accent-text' : 'text-faint'}">${dday(item)}${discount && calOpts.discount ? ` · ${discount}% 할인` : ''}${calOpts.koreanSupport && item.koreanSupport ? ' · 한국어 지원' : ''}${period ? ` ${period}` : ''}</span>
+            ${status || discount || period ? `<span class="text-[11px] font-extrabold tabular-nums text-faint">${status}${discount && calOpts.discount ? `${status ? ' · ' : ''}${discount}% 할인` : ''}${calOpts.koreanSupport && item.koreanSupport ? `${status || discount ? ' · ' : ''}한국어 지원` : ''}${period ? ` ${period}` : ''}</span>` : ''}
             ${todayTag(item)}${platformChips(item)}
           </p>
           <h3 class="mt-1 truncate text-[15px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-base"><a class="hover:text-accent" href="${href}"${ext}>${esc(main)}</a></h3>

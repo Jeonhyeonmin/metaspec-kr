@@ -42,3 +42,19 @@ for (const bad of ['>PC<', '>PS<', '>XBOX<', '>NS<']) assert(!calendar.includes(
 assert(calendar.includes('ml-auto flex shrink-0 items-center gap-2 text-faint'), '플랫폼 아이콘 위치가 행 오른쪽이 아님');
 assert((calendar.match(/fill="currentColor"/g) ?? []).length >= 5, '플랫폼 로고 단색 아이콘 부족');
 console.log('calendar thumbnail/platform ok');
+
+// 썸네일 없는 일정 9건: 해시 없는 추측 헤더가 아니라 실제 헤더 이미지여야 한다
+for (const name of ['레이맨 레전드 리톨드', '시프: 더 다크 프로젝트 리마스터', '프리스타일 풋볼 2',
+  '드래곤 퀘스트 몬스터즈 4', '크로노스: 라자루스', '워해머 40,000: 던 오브 워 4',
+  'Dumpster Gang', '레이튼 교수와 증기의 신세계', 'Stage Tour']) {
+  const item = schedule.find((e) => e.title === name);
+  assert(item, `일정 누락: ${name}`);
+  assert(/\/apps\/\d+\/[0-9a-f]{32,}\//.test(item.image ?? ''), `실제 썸네일 아님: ${name} ${item.image}`);
+}
+// 크롤러는 추측 주소를 만들지 않고, 썸네일 없으면 등록하지 않는다
+assert(!crawler.includes('/header.jpg"'), '크롤러가 추측 헤더 주소를 만듦');
+assert(crawler.includes('def steam_header_image'), '실제 헤더 조회 없음');
+assert(crawler.includes('썸네일 없어 일정 제외'), '썸네일 없는 일정 차단 없음');
+// 진행 중 상태는 태그 하나로만
+assert(calendar.includes("const status = isToday(item) ? '' : dday(item)"), '진행 중 중복 표시 잔존');
+console.log('calendar thumbnail repair ok');

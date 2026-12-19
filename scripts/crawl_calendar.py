@@ -54,6 +54,40 @@ def get_json(url: str, timeout: int = 30):
         return json.loads(resp.read())
 
 
+_STEAM_HEADER_CACHE: dict[int, str] = {}
+# 해시 없는 .../apps/{appid}/header.jpg 는 추측 주소다. 신규 앱은 해시 경로가
+# 있어야 열리므로(404) 그대로 등록하면 썸네일 없는 카드가 된다.
+_GUESSED_STEAM_HEADER = re.compile(
+    r"steamstatic\.com/store_item_assets/steam/apps/(\d+)/header(_koreana)?\.jpg$")
+
+
+def steam_header_image(appid: int) -> str:
+    """appdetails가 돌려주는 실제 헤더 이미지 주소만 쓴다."""
+    if appid in _STEAM_HEADER_CACHE:
+        return _STEAM_HEADER_CACHE[appid]
+    found = ""
+    try:
+        payload = get_json(
+            f"https://store.steampowered.com/api/appdetails?appids={appid}&cc=KR&l=koreana",
+            timeout=15)
+        data = (payload.get(str(appid)) or {}).get("data") or {}
+        found = data.get("header_image") or ""
+    except Exception:
+        found = ""
+    _STEAM_HEADER_CACHE[appid] = found
+    time.sleep(0.1)
+    return found
+
+
+def real_image(url: str) -> str:
+    """추측한 스팀 헤더 주소면 실제 주소로 바꾸고, 못 바꾸면 빈 값."""
+    url = (url or "").strip()
+    m = _GUESSED_STEAM_HEADER.search(url)
+    if m:
+        return steam_header_image(int(m.group(1)))
+    return url
+
+
 def slugify(name: str, appid: int) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
     # 한국어 제목은 영문자가 숫자만 남아 '2' 같은 주소가 되므로 앱ID 주소로 둔다.
@@ -157,7 +191,7 @@ def crawl_games(existing: dict[int, dict]) -> list[dict]:
             "positiveRate": round(pos / (pos + neg) * 100) if pos + neg >= 100 else None,
             "reviewCount": pos + neg,
             "ccu": int(row.get("ccu") or 0),
-            "headerImage": old.get("headerImage") or f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg",
+            "headerImage": "" if _GUESSED_STEAM_HEADER.search(old.get("headerImage") or "") else (old.get("headerImage") or ""),
             "source": "SteamSpy·Steam",
             # 한·영 어느 쪽으로 검색해도 찾게 별칭을 함께 등록한다.
             "aliases": aliases_for(row["name"], appid, old.get("nameKo")),
@@ -189,7 +223,7 @@ def crawl_games(existing: dict[int, dict]) -> list[dict]:
                 "positiveRate": old.get("positiveRate"),
                 "reviewCount": old.get("reviewCount") or 0,
                 "ccu": old.get("ccu") or 0,
-                "headerImage": old.get("headerImage") or f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg",
+                "headerImage": "" if _GUESSED_STEAM_HEADER.search(old.get("headerImage") or "") else (old.get("headerImage") or ""),
                 "source": "Steam",
                 "aliases": aliases_for(name, appid, store_ko),
             }
@@ -428,8 +462,7 @@ def find_image(title: str, game_name: str = "") -> str:
             best = max(payload.get("items") or [],
                        key=lambda i: _title_score(query, i.get("name") or ""), default=None)
             if best and _title_score(query, best.get("name") or "") >= 0.55:
-                found = (f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/"
-                         f"{best['id']}/header.jpg")
+                found = steam_header_image(int(best["id"])) or (best.get("tiny_image") or "")
         except Exception:
             pass
         time.sleep(0.1)
@@ -679,10 +712,14 @@ def crawl_calendar(games: list[dict]) -> list[dict]:
         if seed:
             item["gameSlug"] = seed["slug"]
             image = image or seed.get("headerImage") or ""
+        image = real_image(image)
         if not image:
-            image = find_image(title, game_name)
-        if image:
-            item["image"] = image
+            image = real_image(find_image(title, game_name))
+        if not image:
+            # 썸네일은 필수다. 실제 이미지를 못 찾은 일정은 등록하지 않는다.
+            print(f"썸네일 없어 일정 제외: {when} {title}", file=sys.stderr)
+            return
+        item["image"] = image
         if key in links:
             item["link"] = links[key]
         appid = appid or (seed or {}).get("steamAppId")
