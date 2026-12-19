@@ -93,8 +93,8 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
     const card = (item) => `
       <article class="flex gap-3 border-b border-line py-3.5 last:border-b-0 sm:gap-4">
         ${item.image
-          ? `<a href="${item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/')}" ${!item.link && item.official ? 'target="_blank" rel="noopener noreferrer"' : ''} class="block aspect-video w-28 shrink-0 overflow-hidden border border-line ${item.type === '행사' || item.type === '쇼케이스' ? 'bg-white' : 'bg-dark'} sm:w-40"><img src="${esc(item.image)}" alt="${esc(item.title)} 이미지" loading="lazy" decoding="async" class="block h-full w-full ${item.type === '행사' || item.type === '쇼케이스' ? 'object-contain p-1.5' : 'object-cover'}" onerror="this.parentElement.style.display='none'" /></a>`
-          : `<span class="flex aspect-video w-28 shrink-0 items-center justify-center bg-dark px-2 text-center text-xs font-extrabold text-white sm:w-40">${esc(item.title)}</span>`}
+          ? `<a href="${item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/')}" ${!item.link && item.official ? 'target="_blank" rel="noopener noreferrer"' : ''} class="block aspect-[16/9] w-28 shrink-0 self-start overflow-hidden border border-line ${item.type === '행사' || item.type === '쇼케이스' ? 'bg-white' : 'bg-dark'} sm:w-40"><img src="${esc(item.image)}" alt="${esc(item.title)} 이미지" loading="lazy" decoding="async" class="block h-full w-full ${item.type === '행사' || item.type === '쇼케이스' ? 'object-contain p-1.5' : 'object-cover'}" onerror="this.parentElement.style.display='none'" /></a>`
+          : `<span class="flex aspect-[16/9] w-28 shrink-0 self-start items-center justify-center bg-dark px-2 text-center text-xs font-extrabold text-white sm:w-40">${esc(item.title)}</span>`}
         <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-center gap-2">
             ${typeChip(item.type)}
@@ -118,7 +118,7 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       upcomingEl.innerHTML = `<p class="text-[13px] font-extrabold text-ink">다가오는 일정</p>
         <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">${next.map((item) => `
           <a href="${item.link ?? item.official ?? (item.gameSlug ? `/games/${esc(item.gameSlug)}/` : '/calendar/')}" ${!item.link && item.official ? 'target="_blank" rel="noopener noreferrer"' : ''} class="flex items-center gap-3 border border-line bg-white p-2.5 hover:border-ink">
-            ${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async" class="aspect-video w-20 shrink-0 ${item.type === '행사' || item.type === '쇼케이스' ? 'bg-white object-contain p-1' : 'object-cover'}" onerror="this.style.display='none'" />` : ''}
+            ${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async" class="aspect-[16/9] w-20 shrink-0 ${item.type === '행사' || item.type === '쇼케이스' ? 'bg-white object-contain p-1' : 'object-cover'}" onerror="this.style.display='none'" />` : ''}
             <span class="min-w-0">
               <span class="block text-xs font-extrabold tabular-nums text-accent-text">${dday(item)} · ${item.date.slice(5).replace('-', '.')}</span>
               <span class="mt-0.5 line-clamp-2 text-sm font-extrabold leading-snug text-ink">${esc(item.title)}</span>
