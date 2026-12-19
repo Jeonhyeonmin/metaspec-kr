@@ -52,10 +52,10 @@ const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'num
       )}
       {!compact && <slot />}
     </div>
-    <div class="relative min-h-[180px] md:col-span-5 md:min-h-full">
+    <div class="relative aspect-[460/215] w-full self-center bg-dark md:col-span-5">
       {thumb
-        ? <img width="616" height="353" src={thumb} alt={`${hub.displayName} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 block h-full w-full object-cover" onerror="this.style.display='none'" />
-        : <span class="flex h-full min-h-[180px] items-center justify-center px-6 text-center text-xl font-extrabold text-white/70">{hub.displayName}</span>}
+        ? <img width="460" height="215" src={thumb} alt={`${hub.displayName} 대표 이미지`} loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 block h-full w-full object-contain" onerror="this.style.display='none'" />
+        : <span class="flex h-full items-center justify-center px-6 text-center text-xl font-extrabold text-white/70">{hub.displayName}</span>}
     </div>
   </div>
 </header>

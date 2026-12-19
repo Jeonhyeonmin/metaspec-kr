@@ -20,3 +20,7 @@ console.log('test_metaspec_score 통과');
 
 const hubHeader = readFileSync('src/components/portal/GameHubHeader.astro', 'utf8');
 assert(hubHeader.includes('metascoreEnabled') && !hubHeader.includes('absolute right-4 top-4') && hubHeader.includes('justify-between') && hubHeader.includes('메타스펙 스코어'), '허브 오른쪽 위 스코어가 없습니다');
+const hubPage = readFileSync('src/pages/games/[slug].astro', 'utf8');
+assert(!hubPage.includes('스팀 긍정률'), '허브에 스팀 긍정률 표시가 남아 있습니다');
+assert(util.includes('positiveRate') || util.includes('approval'), '스코어 계산에서 스팀 긍정률이 빠졌습니다');
+assert(hubHeader.includes('aspect-[460/215]') && hubHeader.includes('object-contain'), '허브 썸네일이 잘리는 프레임입니다');

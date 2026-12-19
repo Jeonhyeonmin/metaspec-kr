@@ -27,7 +27,7 @@ const facts = [
   ['개발사', firstValue('developer')?.developer ?? hub.seed?.developer], ['퍼블리셔', firstValue('publisher')?.publisher ?? hub.seed?.publisher],
   ['장르', hub.seed?.genres?.join(' · ')], ['플랫폼', hub.seed?.platforms?.join(' · ')],
   ['출시일', firstValue('releaseDate')?.releaseDate ?? hub.seed?.releaseDate],
-  ['한국어 지원', firstValue('koreanSupport')?.koreanSupport], ['스팀 긍정률', hub.approval != null ? `${hub.approval}%` : null], ['앱스토어 평점', hub.seed?.appStoreRating ? `${hub.seed.appStoreRating} (${(hub.seed.appStoreRatingCount ?? 0).toLocaleString('ko-KR')}개)` : null],
+  ['한국어 지원', firstValue('koreanSupport')?.koreanSupport], ['앱스토어 평점', hub.seed?.appStoreRating ? `${hub.seed.appStoreRating} (${(hub.seed.appStoreRatingCount ?? 0).toLocaleString('ko-KR')}개)` : null],
   ['가격', won(firstValue('priceKrw')?.priceKrw ?? hub.seed?.priceKrw)], ['평균 플레이타임', firstValue('avgPlaytimeHours')?.avgPlaytimeHours ? `${firstValue('avgPlaytimeHours').avgPlaytimeHours}시간` : null],
 ].filter(([, v]) => v) as [string, string][];
 const representative = [
@@ -69,7 +69,6 @@ const jsonLd = [
           {steamAppId && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={`https://store.steampowered.com/app/${steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
           {hub.seed?.storeUrl && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={hub.seed.storeUrl} target="_blank" rel="noopener noreferrer">앱스토어 바로가기</a>}
         </p>
-        <p class="mt-3 text-xs leading-relaxed text-white/55">기본 정보는 스팀·앱스토어와 관련 기사에서 확인된 값만 표시합니다. 최신 값은 각 상점에서 확인하세요.</p>
       </GameHubHeader>
     </div>
     {hub.seed?.description && /[가-힣]/.test(hub.seed.description) && <p class="mt-6 max-w-[760px] text-[15px] leading-relaxed text-body">{hub.seed.description}</p>}
