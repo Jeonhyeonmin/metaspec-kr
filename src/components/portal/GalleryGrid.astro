@@ -17,6 +17,20 @@ const { gameSlug = '', writeHref, limit = 0 } = Astro.props;
   if (!document.documentElement.dataset.galleryChips) {
     document.documentElement.dataset.galleryChips = '1';
     const params = new URLSearchParams(location.search);
+    document.querySelectorAll<HTMLAnchorElement>('[data-preserve-params]').forEach((a) => {
+      const url = new URL(a.href);
+      // 칩이 직접 정하는 값은 현재 URL에서 다시 붙이지 않는다.
+      // 그래야 '전체 게임'(game 없음)과 '최신순'(sort 없음)이 필터를 실제로 해제한다.
+      const controlled = a.hasAttribute('data-gallery-game-filter') ? 'game'
+        : a.hasAttribute('data-gallery-sort') ? 'sort' : '';
+      for (const key of ['q', 'sort', 'game']) {
+        if (key === controlled) continue;
+        const v = params.get(key);
+        if (v && !url.searchParams.has(key)) url.searchParams.set(key, v);
+      }
+      a.href = url.pathname + url.search;
+    });
+    // 선택 표시는 최종 링크 기준으로 확정한다.
     document.querySelectorAll<HTMLAnchorElement>('[data-gallery-sort]').forEach((a) => {
       const sort = new URL(a.href).searchParams.get('sort') ?? '';
       if (sort === (params.get('sort') ?? '')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -24,14 +38,6 @@ const { gameSlug = '', writeHref, limit = 0 } = Astro.props;
     document.querySelectorAll<HTMLAnchorElement>('[data-gallery-game-filter]').forEach((a) => {
       const game = new URL(a.href).searchParams.get('game') ?? '';
       if (game === (params.get('game') ?? '')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    });
-    document.querySelectorAll<HTMLAnchorElement>('[data-preserve-params]').forEach((a) => {
-      const url = new URL(a.href);
-      for (const key of ['q', 'sort', 'game']) {
-        const v = params.get(key);
-        if (v && !url.searchParams.has(key)) url.searchParams.set(key, v);
-      }
-      a.href = url.pathname + url.search;
     });
     const qInput = document.querySelector<HTMLInputElement>('[data-gallery-search-input]');
     if (qInput && params.get('q')) qInput.value = params.get('q')!;
