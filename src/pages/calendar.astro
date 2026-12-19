@@ -88,10 +88,16 @@ const types = ['전체', ...new Set(schedule.map((item) => item.type))];
       '행사': 'bg-dark text-white', '쇼케이스': 'bg-dark text-white',
       '테스트': 'bg-[#2563EB] text-white', '업데이트': 'bg-[#2563EB] text-white',
      기념일: 'bg-dark text-white shadow-[inset_3px_0_0_#C60C30]', };
-    const PLATFORM_LABEL = { PC: 'PC', PS: 'PS', Xbox: 'XBOX', Nintendo: 'NS', Mobile: 'MOB' };
     const PLATFORM_NAME = { PC: 'PC', PS: '플레이스테이션', Xbox: '엑스박스', Nintendo: '닌텐도 스위치', Mobile: '모바일' };
+    const PLATFORM_ICON = {
+      PC: '<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M9 20h6M12 16v4"/></svg>',
+      PS: '<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3l2.5 4h-5z"/><circle cx="17" cy="6" r="2.6"/><path d="M4 15l4 4M8 15l-4 4"/><rect x="14.5" y="14.5" width="5" height="5"/></svg>',
+      Xbox: '<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6c3 3 9 9 12 12M18 6c-3 3-9 9-12 12"/></svg>',
+      Nintendo: '<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="3.5"/><rect x="14" y="5" width="7" height="14" rx="3.5"/><circle cx="6.5" cy="9" r="1" fill="currentColor"/><circle cx="17.5" cy="15" r="1" fill="currentColor"/></svg>',
+      Mobile: '<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
+    };
     const platformChips = (item) => (item.platforms ?? []).length
-      ? `<span class="flex shrink-0 items-center gap-1" aria-label="플랫폼 ${(item.platforms ?? []).map((pf) => PLATFORM_NAME[pf] ?? pf).join(', ')}">${(item.platforms ?? []).map((pf) => `<span title="${PLATFORM_NAME[pf] ?? pf}" class="border border-line bg-white px-1 py-px text-[10px] font-extrabold leading-none tracking-wide text-body">${PLATFORM_LABEL[pf] ?? pf}</span>`).join('')}</span>`
+      ? `<span class="flex shrink-0 items-center gap-1.5 text-body" role="img" aria-label="플랫폼 ${(item.platforms ?? []).map((pf) => PLATFORM_NAME[pf] ?? pf).join(', ')}">${(item.platforms ?? []).map((pf) => `<span title="${PLATFORM_NAME[pf] ?? pf}" class="inline-flex">${PLATFORM_ICON[pf] ?? ''}</span>`).join('')}</span>`
       : '';
     const isToday = (item) => item.date <= todayStr && (item.until ?? item.date) >= todayStr;
     const todayTag = (item) => {
