@@ -27,6 +27,8 @@ export interface ScheduleItem {
   korean?: boolean;
   indie?: boolean;
   koreanSupport?: boolean;
+  popularity?: number;
+  popularityLabel?: string;
   /** 한·영 별칭 검색 색인 */
   search?: string;
 }
@@ -143,6 +145,10 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
     item.korean = /넥슨|넷마블|엔씨소프트|NC소프트|스마일게이트|크래프톤|펄어비스|카카오게임즈|컴투스|데브시스터즈|시프트업|조이시티|라인게임즈|위메이드|로스트아크|메이플스토리|마비노기|던전앤파이터|던파|세븐나이츠|인조이|프리스타일|왈츠앤잼|Nexon|Netmarble|NCSoft|Smilegate|Krafton|Pearl Abyss|Kakao Games|Com2uS|Devsisters|Shift Up|Joycity/i.test(credit);
     item.indie = (item.type === '출시' || item.type === '정식 출시') && (item.priority ?? 0) < 70 && (item.platforms?.length ?? 0) <= 2;
     item.koreanSupport = Boolean(seed?.nameKo) || /예약|한국어/.test(item.detail);
+    if (seed && ((seed.ccu ?? 0) > 0 || (seed.reviewCount ?? 0) > 0)) {
+      item.popularity = (seed.ccu ?? 0) * 10 + (seed.reviewCount ?? 0);
+      item.popularityLabel = seed.ccu ? `동접 ${seed.ccu.toLocaleString('ko-KR')}명` : `스팀 리뷰 ${(seed.reviewCount ?? 0).toLocaleString('ko-KR')}건`;
+    }
     item.search = normalizeSearch([item.title, item.detail, item.type, ...(item.platforms ?? []), seed?.name ?? '', seed?.nameKo ?? '', ...(seed?.aliases ?? [])].join(' '));
   }
   return all
