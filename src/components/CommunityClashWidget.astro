@@ -2,20 +2,20 @@
 import clash from '../data/clash.json';
 import clashArchive from '../data/clash-archive.json';
 ---
-<section class="rounded-[4px] border border-[#E2E5EA] bg-white p-4" aria-label="실시간 밸런스 배틀" data-clash data-clash-id={clash.id}>
-  <h2 class="border-t-2 border-[#111827] pt-3 text-base font-extrabold tracking-[-0.02em] text-[#111827]">실시간 밸런스 배틀</h2>
-  <p class="mt-2 text-sm font-semibold leading-snug text-[#111827]">{clash.question}</p>
-  <div class="mt-3 grid grid-cols-2 gap-2">
-    <button type="button" data-clash-side="A" class="border border-[#E2E5EA] bg-white px-3 py-2.5 text-left text-[13px] font-bold leading-snug text-[#111827] hover:border-[#FF5500]">
+<section id="balance-battle" class="surface scroll-mt-24 p-5" aria-label="실시간 밸런스 배틀" data-clash data-clash-id={clash.id}>
+  <h2 class="text-[19px] font-extrabold tracking-[-0.03em] text-[#111827]">독자 선택</h2>
+  <p class="mt-2 text-[17px] font-extrabold leading-[1.45] tracking-[-0.025em] text-[#111827]">{clash.question}</p>
+  <div class="mt-4 grid grid-cols-2 gap-2">
+    <button type="button" data-clash-side="A" class="rounded-[16px] bg-[#F8F9FB] px-4 py-3.5 text-left text-[13px] font-bold leading-snug text-[#111827] ring-1 ring-transparent transition hover:bg-[#FFF4EC]">
       <span class="block text-[11px] font-extrabold text-[#FF5500]">A진영</span>{clash.sideA.label}
       <span class="mt-1 block tabular-nums text-[#6B7280]" data-clash-pct="A"></span>
     </button>
-    <button type="button" data-clash-side="B" class="border border-[#E2E5EA] bg-white px-3 py-2.5 text-left text-[13px] font-bold leading-snug text-[#111827] hover:border-[#FF5500]">
+    <button type="button" data-clash-side="B" class="rounded-[16px] bg-[#F8F9FB] px-4 py-3.5 text-left text-[13px] font-bold leading-snug text-[#111827] ring-1 ring-transparent transition hover:bg-[#FFF4EC]">
       <span class="block text-[11px] font-extrabold text-[#FF5500]">B진영</span>{clash.sideB.label}
       <span class="mt-1 block tabular-nums text-[#6B7280]" data-clash-pct="B"></span>
     </button>
   </div>
-  <div class="mt-3 flex h-2 overflow-hidden bg-[#EEF1F5]" aria-hidden="true">
+  <div class="mt-4 flex h-2 overflow-hidden rounded-full bg-[#EEF1F5]" aria-hidden="true">
     <div data-clash-bar="A" class="h-full bg-[#FF5500] transition-all duration-500" style="width:0%"></div>
     <div data-clash-bar="B" class="h-full bg-[#111827] transition-all duration-500" style="width:0%"></div>
   </div>
@@ -24,12 +24,12 @@ import clashArchive from '../data/clash-archive.json';
     <p class="hidden" data-clash-comment="A"><strong class="text-[#FF5500]">A진영 베스트</strong> <span></span></p>
     <p class="hidden" data-clash-comment="B"><strong class="text-[#111827]">B진영 베스트</strong> <span></span></p>
   </div>
-  <details class="mt-3 border-t border-[#ECECE8] pt-3">
+  <details class="mt-4 border-t border-[#EEF1F5] pt-3">
     <summary class="cursor-pointer text-[13px] font-extrabold text-[#374151] hover:text-[#FF5500]">지난 쟁점 기록 보기</summary>
     {clashArchive.length === 0
       ? <p class="mt-2 text-[13px] leading-snug text-[#6B7280]">아직 마감된 쟁점 기록이 없습니다. 현재 배틀이 마감되면 최종 득표율과 양 진영 대표 의견이 여기에 누적됩니다.</p>
       : <ul class="mt-2 space-y-3">{clashArchive.map((a: any) => (
-          <li class="border border-[#E2E5EA] bg-[#F2F4F7] p-3">
+          <li class="rounded-[16px] bg-[#F8F9FB] p-4">
             <p class="text-xs tabular-nums text-[#6B7280]">{a.period}</p>
             <p class="mt-1 text-[13px] font-bold leading-snug text-[#111827]">{a.relatedSlug ? <a class="hover:text-[#FF5500]" href={`/posts/${a.relatedSlug}/`}>{a.question}</a> : a.question}</p>
             <div class="mt-2 flex h-1.5 overflow-hidden bg-[#EEF1F5]" aria-hidden="true"><div class="h-full bg-[#FF5500]" style={`width:${a.sideA.percent}%`}></div><div class="h-full bg-[#16191E]" style={`width:${a.sideB.percent}%`}></div></div>
@@ -68,7 +68,7 @@ import clashArchive from '../data/clash-archive.json';
         : `총 ${total.toLocaleString()}표${mine ? `, 내 선택은 ${mine}진영` : ', 한 번 눌러 참여하세요'}`;
       root.querySelectorAll('[data-clash-side]').forEach((btn) => {
         const active = btn.dataset.clashSide === mine;
-        btn.classList.toggle('border-[#FF5500]', active);
+        btn.classList.toggle('ring-[#FF5500]', active);
         btn.classList.toggle('bg-[#FFF4EC]', active);
       });
     };

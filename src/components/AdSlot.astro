@@ -5,7 +5,7 @@ const client = import.meta.env.PUBLIC_ADSENSE_CLIENT;
 const adSlot = slot ?? import.meta.env.PUBLIC_ADSENSE_SLOT;
 ---
 {client ? (
-  <div class="my-6 min-h-[100px] overflow-hidden rounded-[4px] border border-[#E2E5EA] bg-white" aria-label="광고">
+  <div class="surface my-4 min-h-[100px] overflow-hidden" aria-label="광고">
     <ins class="adsbygoogle" style="display:block;min-height:100px" data-ad-client={client} data-ad-slot={adSlot} data-ad-format="auto" data-full-width-responsive="true"></ins>
     <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
