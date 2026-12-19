@@ -15,7 +15,7 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
           <label class="portal-label" for="write-game">게임</label>
           <select id="write-game" name="game" class="portal-input">
             <option value="">공통 게시판</option>
-            {hubs.map((h) => <option value={h.slug}>{h.name}{h.nameKo && h.nameKo !== h.name ? ` · ${h.nameKo}` : ''}</option>)}
+            {hubs.map((h) => <option value={h.slug}>{h.displayName}</option>)}
           </select>
         </div>
         <div>
@@ -86,7 +86,7 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
           if (have.has(g.slug)) continue;
           const option = document.createElement('option');
           option.value = g.slug;
-          option.textContent = g.nameKo && g.nameKo !== g.name ? `${g.name} · ${g.nameKo}` : g.name;
+          option.textContent = g.name;
           game.appendChild(option);
         }
         game.value = params.get('game') || current;

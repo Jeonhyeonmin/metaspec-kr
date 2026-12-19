@@ -24,7 +24,7 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((hub, i) => hub.post
     </form>
     <nav class="filter-bar mt-2" aria-label="게임별 갤러리">
       <a class="filter-chip" href="/community/gallery/" data-gallery-game-filter data-preserve-params>전체 게임</a>
-      {hubs.map((hub) => <a class="filter-chip" href={`/community/gallery/?game=${hub.slug}`} data-gallery-game-filter data-preserve-params>{hub.name}</a>)}
+      {hubs.map((hub) => <a class="filter-chip" href={`/community/gallery/?game=${hub.slug}`} data-gallery-game-filter data-preserve-params>{hub.displayName}</a>)}
     </nav>
     <nav class="filter-bar" aria-label="갤러리 정렬">
       <a class="filter-chip" href="/community/gallery/" data-gallery-sort data-preserve-params>최신순</a>

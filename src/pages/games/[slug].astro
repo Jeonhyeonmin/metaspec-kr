@@ -50,18 +50,18 @@ const groups = [
 ].filter((g) => g.posts.length > 0);
 const canonical = `https://metaspecdaily.com/games/${hub.slug}/`;
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${hub.name} 소식·리뷰·분석`, description: `${hub.name} 관련 메타스펙 기사 ${hub.posts.length}편과 확인된 게임 데이터를 모은 허브입니다.`, url: canonical, inLanguage: 'ko-KR',
-    about: { '@type': 'VideoGame', name: hub.name, alternateName: [hub.nameKo, ...hub.aliases].filter(Boolean), ...(developer ? { author: { '@type': 'Organization', name: developer } } : {}) },
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${hub.displayName} 소식·리뷰·분석`, description: `${hub.displayName} 관련 메타스펙 기사 ${hub.posts.length}편과 확인된 게임 데이터를 모은 허브입니다.`, url: canonical, inLanguage: 'ko-KR',
+    about: { '@type': 'VideoGame', name: hub.displayName, alternateName: [hub.displayNameKo, ...hub.aliases].filter(Boolean), ...(developer ? { author: { '@type': 'Organization', name: developer } } : {}) },
     mainEntity: { '@type': 'ItemList', numberOfItems: hub.posts.length, itemListElement: hub.posts.map((post, i) => ({ '@type': 'ListItem', position: i + 1, name: post.data.title, url: `https://metaspecdaily.com/posts/${post.id}/` })) } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: '홈', item: 'https://metaspecdaily.com/' },
     { '@type': 'ListItem', position: 2, name: '게임', item: 'https://metaspecdaily.com/games/' },
-    { '@type': 'ListItem', position: 3, name: hub.name, item: canonical } ] },
+    { '@type': 'ListItem', position: 3, name: hub.displayName, item: canonical } ] },
 ];
 ---
-<BaseLayout title={`${hub.name}${hub.nameKo && hub.nameKo !== hub.name ? ` (${hub.nameKo})` : ''} 소식·리뷰·분석 | 메타스펙 게임 허브`} description={`${hub.name} 관련 소식, 리뷰, 분석 기사 ${hub.posts.length}편과 스팀 평가·가격 등 확인된 데이터를 한곳에 모았습니다.`} canonicalPath={`/games/${hub.slug}/`} jsonLd={jsonLd} activeCategory="게임" ogImage={thumb ?? undefined}>
+<BaseLayout title={`${hub.displayName}${hub.displayNameKo && hub.displayNameKo !== hub.displayName ? ` (${hub.displayNameKo})` : ''} 소식·리뷰·분석 | 메타스펙 게임 허브`} description={`${hub.displayName} 관련 소식, 리뷰, 분석 기사 ${hub.posts.length}편과 스팀 평가·가격 등 확인된 데이터를 한곳에 모았습니다.`} canonicalPath={`/games/${hub.slug}/`} jsonLd={jsonLd} activeCategory="게임" ogImage={thumb ?? undefined}>
   <section class="pb-16 pt-8">
-    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">{hub.name}</span></nav>
+    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">{hub.displayName}</span></nav>
     <div class="mt-5">
       <GameHubHeader hub={hub} thumb={thumb} active="home" facts={facts}>
         <p class="mt-5 flex flex-wrap items-center gap-3">
@@ -94,7 +94,7 @@ const jsonLd = [
         <div class="grid grid-cols-1 gap-6 pt-5 md:grid-cols-2">
           {representative.map((post) => (
             <article>
-              {postThumbnail(post) && <a href={`/posts/${post.id}/`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={postThumbnail(post)} alt={`${hub.name} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+              {postThumbnail(post) && <a href={`/posts/${post.id}/`} class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src={postThumbnail(post)} alt={`${hub.displayName} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
               <p class="mt-3"><DataBadge data={post.data} slug={post.id} /></p>
               <h3 class="mt-1 text-xl font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
               <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-body">{post.data.description}</p>
@@ -105,13 +105,13 @@ const jsonLd = [
     )}
     <div id="hub-articles" class="scroll-mt-24"></div>
     {groups.map((group) => (
-      <section class="mt-12" aria-label={`${hub.name} ${group.title}`}>
+      <section class="mt-12" aria-label={`${hub.displayName} ${group.title}`}>
         <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">{group.title}</h2>
         <ul class="divide-y divide-line">
           {group.posts.map((post) => (
             <li>
               <article class="flex items-start gap-4 py-5">
-                {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-32 shrink-0 overflow-hidden rounded-[4px] bg-dark sm:w-44"><img width="616" height="353" src={postThumbnail(post)} alt={`${hub.name} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+                {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-video w-32 shrink-0 overflow-hidden rounded-[4px] bg-dark sm:w-44"><img width="616" height="353" src={postThumbnail(post)} alt={`${hub.displayName} 대표 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
                 <div class="min-w-0">
                   <p><DataBadge data={post.data} slug={post.id} /></p>
                   <h3 class="mt-1 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-xl"><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
@@ -124,21 +124,21 @@ const jsonLd = [
         </ul>
       </section>
     ))}
-    <section class="mt-12" aria-label={`${hub.name} 게시판 최신 글`}>
+    <section class="mt-12" aria-label={`${hub.displayName} 게시판 최신 글`}>
       <div class="flex items-end justify-between gap-4 border-b border-line pb-3">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">게시판 최신 글</h2>
         <a class="ms-text-link shrink-0 text-sm" href={`/games/${hub.slug}/board/`}>게시판 전체 보기</a>
       </div>
       <BoardList gameSlug={hub.slug} writeHref={`/community/write/?game=${hub.slug}`} />
     </section>
-    <section class="mt-12" aria-label={`${hub.name} 갤러리`}>
+    <section class="mt-12" aria-label={`${hub.displayName} 갤러리`}>
       <div class="flex items-end justify-between gap-4 border-b border-line pb-3">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">갤러리</h2>
         <a class="ms-text-link shrink-0 text-sm" href={`/games/${hub.slug}/gallery/`}>갤러리 전체 보기</a>
       </div>
       <div class="mt-5"><GalleryGrid gameSlug={hub.slug} limit={8} writeHref={`/community/write/?game=${hub.slug}&type=gallery`} /></div>
     </section>
-    <section id="hub-info" class="mt-12 scroll-mt-24" aria-label={`${hub.name} 정보`}>
+    <section id="hub-info" class="mt-12 scroll-mt-24" aria-label={`${hub.displayName} 정보`}>
       <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">게임 정보</h2>
       {facts.length > 0
         ? <dl class="grid grid-cols-2 gap-x-6 gap-y-4 py-5 sm:grid-cols-3">{facts.map(([label, value]) => <div><dt class="text-[11px] font-extrabold text-faint">{label}</dt><dd class="mt-1 text-[15px] font-bold tabular-nums text-ink">{value}</dd></div>)}</dl>

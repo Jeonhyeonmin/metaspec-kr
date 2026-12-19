@@ -12,15 +12,15 @@ interface Props { hub: GameHub }
 const { hub } = Astro.props;
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
 ---
-<BaseLayout title={`${hub.name} 뉴스, 소식·리뷰·분석 | 메타스펙`} description={`${hub.name} 관련 메타스펙 기사 ${hub.posts.length}편을 소식, 리뷰, 분석, 유출 검증으로 구분해 모았습니다.`} canonicalPath={`/games/${hub.slug}/news/`} activeCategory="게임">
+<BaseLayout title={`${hub.displayName} 뉴스, 소식·리뷰·분석 | 메타스펙`} description={`${hub.displayName} 관련 메타스펙 기사 ${hub.posts.length}편을 소식, 리뷰, 분석, 유출 검증으로 구분해 모았습니다.`} canonicalPath={`/games/${hub.slug}/news/`} activeCategory="게임">
   <section class="pb-16 pt-8">
-    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.name}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">뉴스</span></nav>
+    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.displayName}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">뉴스</span></nav>
     <div class="mt-5"><GameHubHeader hub={hub} thumb={hub.posts[0] ? postThumbnail(hub.posts[0]) : hub.seed?.headerImage} active="news" compact /></div>
-    <h2 class="mt-8 text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.name} 뉴스</h2>
+    <h2 class="mt-8 text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.displayName} 뉴스</h2>
     <ul class="divide-y divide-line">
       {hub.posts.map((post) => (
         <li><article class="flex items-start gap-4 py-5 md:gap-6">
-          {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-[16/10] w-28 shrink-0 overflow-hidden rounded-[4px] bg-dark md:w-60"><img width="616" height="385" src={postThumbnail(post)} alt={`${hub.name} 관련 기사 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
+          {postThumbnail(post) && <a href={`/posts/${post.id}/`} aria-label={post.data.title} class="block aspect-[16/10] w-28 shrink-0 overflow-hidden rounded-[4px] bg-dark md:w-60"><img width="616" height="385" src={postThumbnail(post)} alt={`${hub.displayName} 관련 기사 이미지`} loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" /></a>}
           <div class="min-w-0">
             <p><DataBadge data={post.data} slug={post.id} /></p>
             <h2 class="mt-1 line-clamp-2 text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink md:text-xl"><a class="hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></h2>

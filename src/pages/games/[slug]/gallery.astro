@@ -11,17 +11,17 @@ export async function getStaticPaths() {
 interface Props { hub: GameHub }
 const { hub } = Astro.props;
 ---
-<BaseLayout title={`${hub.name} 갤러리 | 메타스펙`} description={`${hub.name} 스크린샷과 창작물을 모은 게임 갤러리입니다.`} canonicalPath={`/games/${hub.slug}/gallery/`} activeCategory="게임">
+<BaseLayout title={`${hub.displayName} 갤러리 | 메타스펙`} description={`${hub.displayName} 스크린샷과 창작물을 모은 게임 갤러리입니다.`} canonicalPath={`/games/${hub.slug}/gallery/`} activeCategory="게임">
   <section class="pb-16 pt-8">
-    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.name}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">갤러리</span></nav>
+    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.displayName}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">갤러리</span></nav>
     <div class="mt-5"><GameHubHeader hub={hub} thumb={hub.posts[0] ? postThumbnail(hub.posts[0]) : hub.seed?.headerImage} active="gallery" compact /></div>
     <div class="mt-8 flex items-end justify-between gap-4">
-      <h2 class="text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.name} 갤러리</h2>
+      <h2 class="text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.displayName} 갤러리</h2>
       <a class="btn-primary hidden shrink-0 md:inline-flex" href={`/community/write/?game=${hub.slug}&type=gallery`}>갤러리 글쓰기</a>
     </div>
     <form class="mt-4 flex max-w-[560px] gap-2" action={`/games/${hub.slug}/gallery/`} method="get" role="search">
-      <label class="sr-only" for="game-gallery-q">{hub.name} 갤러리 검색</label>
-      <input id="game-gallery-q" class="portal-input min-w-0 flex-1" type="search" name="q" placeholder={`${hub.name} 이미지 제목 검색`} data-gallery-search-input />
+      <label class="sr-only" for="game-gallery-q">{hub.displayName} 갤러리 검색</label>
+      <input id="game-gallery-q" class="portal-input min-w-0 flex-1" type="search" name="q" placeholder={`${hub.displayName} 이미지 제목 검색`} data-gallery-search-input />
       <input type="hidden" name="sort" value="" data-gallery-search-hidden />
       <button class="btn-secondary shrink-0" type="submit">검색</button>
     </form>
@@ -34,4 +34,12 @@ const { hub } = Astro.props;
     <div class="mt-6"><GalleryGrid gameSlug={hub.slug} writeHref={`/community/write/?game=${hub.slug}&type=gallery`} /></div>
   </section>
   <a class="write-fab" href={`/community/write/?game=${hub.slug}&type=gallery`}>갤러리 글쓰기</a>
+  <script is:inline define:vars={{ slug: hub.slug, name: hub.displayName, image: hub.seed?.headerImage ?? null }}>
+    try {
+      const key = 'ms-gallery-visits';
+      const visits = JSON.parse(localStorage.getItem(key) ?? '[]').filter((v) => v.slug !== slug);
+      visits.unshift({ slug, name, image, at: Date.now() });
+      localStorage.setItem(key, JSON.stringify(visits.slice(0, 12)));
+    } catch {}
+  </script>
 </BaseLayout>

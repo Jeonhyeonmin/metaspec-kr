@@ -4,7 +4,7 @@ import gamesDb from '../data/games-db.json';
 
 /** 매일 크롤링으로 등록되는 주요 게임 DB 항목. 실제 확인된 값만 담는다. */
 export interface SeedGame {
-  slug: string; name: string; steamAppId?: number; appStoreId?: number; storeUrl?: string; appStoreRating?: number; appStoreRatingCount?: number; mobileRanks?: { grossing?: number; free?: number };
+  slug: string; name: string; steamAppId: number;
   /** 한국어 이름(공식 상점명·통용 표기). 없으면 표시하지 않는다. */
   nameKo?: string;
   /** 한·영 별칭. 한국어/영어 어느 쪽으로 검색해도 찾게 한다. */
@@ -38,7 +38,7 @@ export function gameNameOf(post: Post): string | null {
   if (!name || GENRE_OR_DEV.test(name)) return null;
   return name;
 }
-export interface GameHub { key: string; slug: string; name: string; nameKo?: string; aliases: string[]; posts: Post[]; approval: number | null; rumor: Post | null; spec: Post | null; seed?: SeedGame }
+export interface GameHub { key: string; slug: string; name: string; displayName: string; nameKo?: string; aliases: string[]; posts: Post[]; approval: number | null; rumor: Post | null; spec: Post | null; seed?: SeedGame }
 /** 기사에서 파생된 허브의 한·영 별칭. 시드 DB에 없는 게임도 양쪽으로 찾게 한다. */
 const HUB_ALIASES: Record<string, string[]> = {
   'gta-6': ['그랜드 테프트 오토 6', 'GTA6', '지티에이6', '그타6', 'Grand Theft Auto VI', 'Grand Theft Auto 6'],
@@ -62,7 +62,7 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
     const gameName = gameNameOf(post);
     if (!gameName) continue;
     const key = gameIdentityKey(gameName);
-    if (!map.has(key)) map.set(key, { key, slug: gameSlug(gameName), name: canonicalGameName(gameName), aliases: [], posts: [], approval: null, rumor: null, spec: null });
+    if (!map.has(key)) map.set(key, { key, slug: gameSlug(gameName), name: canonicalGameName(gameName), displayName: canonicalGameName(gameName), aliases: [], posts: [], approval: null, rumor: null, spec: null });
     const hub = map.get(key)!;
     // 대표 표기는 띄어쓰기가 있는 쪽을 우선해 GTA6보다 GTA 6를 남긴다.
     const candidateName = canonicalGameName(gameName);
@@ -94,19 +94,16 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
       continue;
     }
     let slug = seed.slug;
-    if (usedSlugs.has(slug)) slug = `${slug}-${seed.steamAppId ?? seed.appStoreId ?? 'game'}`;
+    if (usedSlugs.has(slug)) slug = `${slug}-${seed.steamAppId}`;
     usedSlugs.add(slug);
-    map.set(key, { key, slug, name: seed.name, nameKo: seed.nameKo, aliases: [...(seed.aliases ?? [])], posts: [], approval: seed.positiveRate ?? null, rumor: null, spec: null, seed });
+    map.set(key, { key, slug, name: seed.name, displayName: seed.name, nameKo: seed.nameKo, aliases: [...(seed.aliases ?? [])], posts: [], approval: seed.positiveRate ?? null, rumor: null, spec: null, seed });
   }
   for (const hub of map.values()) for (const alias of HUB_ALIASES[hub.slug] ?? []) addAlias(hub, alias);
-  const mobileScore = (hub: GameHub) => {
-    const ranks = Object.values(hub.seed?.mobileRanks ?? {});
-    return ranks.length ? 200 - Math.min(...ranks) : 0;
-  };
+  // 표시명은 한국 매체에서 많이 보는 명칭 하나만. 검색은 name·nameKo·aliases 전부로 된다.
+  for (const hub of map.values()) hub.displayName = hub.nameKo && /[가-힣]/.test(hub.nameKo) ? hub.nameKo : hub.name;
   return [...map.values()].sort((a, b) =>
     b.posts.length - a.posts.length
     || (b.seed?.ccu ?? 0) - (a.seed?.ccu ?? 0)
-    || mobileScore(b) - mobileScore(a)
     || a.name.localeCompare(b.name, 'ko'));
 }
 export function specRequirement(post: Post | null): { min: number; rec: number; vram: number; ram: number; known: boolean } {

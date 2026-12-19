@@ -15,7 +15,7 @@ const unlinked = posts.filter((p) => !linkedIds.has(p.id));
 <tbody>
 {hubs.map((hub) => (
   <tr>
-    <td><strong>{hub.name}</strong></td>
+    <td><strong>{hub.displayName}</strong></td>
     <td class="meta">/games/{hub.slug}/</td>
     <td>{hub.posts.length}편</td>
     <td>{hubEligible(hub) ? <span class="badge good">허브 공개</span> : <span class="badge warn">미공개</span>}</td>
