@@ -104,8 +104,8 @@ const webpageJsonLd = {
       <p class="text-sm font-bold text-faint">게시글을 불러오는 중입니다.</p>
     </div>
     <div id="home-gallery-empty" class="mt-4 border border-line bg-white px-5 py-8 text-center" hidden>
-      <p class="text-[15px] font-bold text-ink">아직 올라온 게시글이 없습니다.</p>
-      <p class="mt-1 text-sm text-faint">게시글이 올라오면 이곳에 모입니다.</p>
+      <p id="home-gallery-empty-title" class="text-[15px] font-bold text-ink">아직 올라온 게시글이 없습니다.</p>
+      <p id="home-gallery-empty-body" class="mt-1 text-sm text-faint">게시글이 올라오면 이곳에 모입니다.</p>
       <a href="/community/" class="btn-secondary mt-4 inline-flex">커뮤니티 보러 가기</a>
     </div>
     <noscript><style is:inline>#home-gallery-loading{display:none}#home-gallery-empty{display:block}</style></noscript>
@@ -266,9 +266,20 @@ const webpageJsonLd = {
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // 인기 커뮤니티: 갤러리를 보유한 게임 목록을 최신 기사와 같은 넓은 목록형으로.
     // 각 행 안에 그 게임 갤러리의 최근 게시물 제목을 함께 보여준다.
-    const showGalleryEmpty = () => {
+    // 인기 커뮤니티는 게임별 순위라, 글이 있어도 게임에 연결된 글이 없으면 비어 보인다.
+    // 그때 "게시글이 없습니다"라고 하면 실제와 어긋나므로 상태별로 문구를 나눈다.
+    const showGalleryEmpty = (state) => {
       document.querySelector('#home-gallery-loading').hidden = true;
       document.querySelector('#home-gallery-empty').hidden = false;
+      const title = document.querySelector('#home-gallery-empty-title');
+      const body = document.querySelector('#home-gallery-empty-body');
+      if (state === 'no-game-posts') {
+        title.textContent = '게임 게시판에 올라온 글이 아직 없습니다.';
+        body.textContent = '게임을 골라 글을 남기면 그 게임 커뮤니티가 이곳에 모입니다.';
+      } else if (state === 'unavailable') {
+        title.textContent = '인기 커뮤니티를 불러오지 못했습니다.';
+        body.textContent = '잠시 뒤 새로고침해 주세요.';
+      }
     };
     const renderGalleryGames = (games) => {
       if (!games.length) return false;
@@ -335,7 +346,10 @@ const webpageJsonLd = {
         .filter((g) => g.score > 0)
         .sort((a, b) => b.score - a.score)
         .slice(0, 8);
-      if (!renderGalleryGames(games)) showGalleryEmpty();
+      if (!renderGalleryGames(games)) {
+        const anyPost = (popular?.posts?.length ?? 0) + (latest?.posts?.length ?? 0) > 0;
+        showGalleryEmpty(!popular && !latest ? 'unavailable' : anyPost ? 'no-game-posts' : 'empty');
+      }
     })();
     const params = new URLSearchParams(location.search);
     const legacyCategory = { '게임 소식': '/category/news/', '게임 리뷰': '/category/reviews/', '트렌드': '/category/news/', '분석': '/category/news/', '유출 검증': '/category/news/', '게임': '/games/' };

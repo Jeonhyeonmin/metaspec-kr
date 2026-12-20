@@ -214,6 +214,9 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .board-row .b-title a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board-row .b-comments{flex-shrink:0;font-size:13px;font-weight:700;color:var(--accent-text);font-variant-numeric:tabular-nums}
 .board-row .b-author{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);font-size:14px}
+.board-row .b-author strong{font-weight:inherit}
+.board-row .b-author a,.b-who a{color:inherit;text-decoration:none;min-width:0}
+.board-row .b-author a:hover strong,.b-who a:hover strong{color:var(--accent-text);text-decoration:underline}
 .board-row .b-num{font-variant-numeric:tabular-nums;color:var(--text-muted);font-size:14px;text-align:right}
 .board-row .b-date{text-align:left}
 .b-meta{display:none;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-muted);font-variant-numeric:tabular-nums}

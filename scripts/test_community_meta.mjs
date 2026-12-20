@@ -54,4 +54,18 @@ assert.doesNotMatch(home, /sort\(\(a, b\) => \(b\.ccu/);
 
 assert.match(home, /sort=popular&limit=50', \{ cache: 'no-store' \}/);
 
+// 목록 닉네임은 소개 페이지로 연결하고, 탈퇴한 회원은 연결하지 않는다.
+// 회원 ID는 공개 응답에 넣지 않는다.
+assert.match(lib, /export function authorProfileHref/);
+assert.match(lib, /author_profile_href: authorProfileHref\(row\)/);
+assert.doesNotMatch(lib, /author_id: row\.author_id/);
+assert.match(board, /const authorName=/);
+assert.match(board, /p\.author_profile_href\.startsWith\('\/profile\/'\)/);
+assert.match(board, /class="b-author" title="\$\{esc\(p\.author\)\}">\$\{authorName\(p\)\}/);
+
+// 인기 커뮤니티 빈 문구는 실제 상태와 맞아야 한다.
+// 글이 있어도 게임에 연결된 글이 없으면 "게시글이 없습니다"라고 하지 않는다.
+assert.match(home, /게임 게시판에 올라온 글이 아직 없습니다/);
+assert.match(home, /showGalleryEmpty\(!popular && !latest \? 'unavailable' : anyPost \? 'no-game-posts' : 'empty'\)/);
+
 console.log('community meta ok');

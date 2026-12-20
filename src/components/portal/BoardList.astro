@@ -61,7 +61,9 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
     root.querySelectorAll('[data-board-view]').forEach((b:any)=>b.addEventListener('click',()=>{const next=b.dataset.boardView;if(next===view)return;const galleryChanged=(next==='gallery')!==(view==='gallery');view=next;applyView();if(galleryChanged){state.page=1;load();}else render();}));
     let posts:any[]=[]; let total=0, per=20;
     const gameLabel=(p:any)=>root.dataset.showGame && p.game_name ? esc(p.game_name) : '';
-    const authorLine=(p:any)=>`<span class="b-who"><strong>${esc(p.author)}</strong>${p.date_label?`<time>${esc(p.date_label)}</time>`:''}</span>`;
+    // 닉네임을 누르면 소개 페이지로 간다. 탈퇴한 회원은 서버가 링크를 주지 않아 글자만 보인다.
+    const authorName=(p:any)=>{const href=typeof p.author_profile_href==='string'&&p.author_profile_href.startsWith('/profile/')?p.author_profile_href:'';return href?`<a href="${esc(href)}" aria-label="${esc(p.author)} 프로필"><strong>${esc(p.author)}</strong></a>`:`<strong>${esc(p.author)}</strong>`;};
+    const authorLine=(p:any)=>`<span class="b-who">${authorName(p)}${p.date_label?`<time>${esc(p.date_label)}</time>`:''}</span>`;
     const statsLine=(p:any)=>`<span class="b-stats"><span>댓글 <strong>${compact(p.comment_count ?? 0)}</strong></span><span>추천 <strong>${compact(p.like_count ?? 0)}</strong></span><span>조회 <strong>${compact(p.view_count ?? 0)}</strong></span></span>`;
     const metaRow=(p:any)=>`<div class="b-meta">${authorLine(p)}${statsLine(p)}</div>`;
     const render=()=>{
@@ -78,7 +80,7 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
         <div class="board-row">
           <span class="b-cat">${esc(CAT[p.category] ?? '자유')}</span>
           <span class="b-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count ? `<span class="b-comments">[${p.comment_count}]</span>` : ''}${p.has_image ? '<span aria-label="이미지 첨부" class="shrink-0 text-faint">▦</span>' : ''}</span>
-          <span class="b-author" title="${esc(p.author)}">${esc(p.author)}</span>
+          <span class="b-author" title="${esc(p.author)}">${authorName(p)}</span>
           <span class="b-num b-date">${esc(p.date_label ?? '')}</span>
           <span class="b-num b-comment-num">${compact(p.comment_count ?? 0)}</span>
           <span class="b-num b-views">${compact(p.view_count ?? 0)}</span>
