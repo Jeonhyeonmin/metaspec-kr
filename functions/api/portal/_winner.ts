@@ -100,8 +100,11 @@ export async function purgeExpiredWinnerInfo(env: PortalEnv): Promise<number> {
 
 export async function eligibleEntrants(env: PortalEnv, campaignId: number): Promise<any[]> {
   const rows = await env.DB.prepare(
-    `SELECT user_id, nickname FROM campaign_entries
-     WHERE campaign_id = ? AND status = 'entered' ORDER BY user_id ASC`,
+    `SELECT e.user_id, e.nickname FROM campaign_entries e
+     LEFT JOIN member_privacy_controls pc ON pc.user_id = e.user_id
+     WHERE e.campaign_id = ? AND e.status = 'entered'
+       AND COALESCE(pc.processing_restricted, 0) = 0
+     ORDER BY e.user_id ASC`,
   ).bind(campaignId).all();
   return rows.results ?? [];
 }

@@ -221,6 +221,7 @@ async function handleSession(env: AuthEnv, request: Request): Promise<Response> 
         profileComplete: Boolean(member.profile),
         nicknameChangedAt: member.profile?.nicknameChangedAt ?? null,
         marketingConsent: member.marketingConsent,
+        processingRestricted: member.processingRestricted,
       },
     },
     200,
@@ -305,7 +306,7 @@ async function handleCallback(env: AuthEnv, request: Request): Promise<Response>
 }
 
 async function handlePasswordChange(env: AuthEnv, request: Request): Promise<Response> {
-  const required = await requireMember(env, request);
+  const required = await requireMember(env, request, { allowRestricted: true });
   if ('response' in required) return required.response;
   const body = await readJson(request);
   const currentPassword = String(body?.currentPassword ?? '');
@@ -409,10 +410,13 @@ async function handleNicknameChange(env: AuthEnv, request: Request): Promise<Res
 }
 
 async function handleMarketingConsent(env: AuthEnv, request: Request): Promise<Response> {
-  const required = await requireMember(env, request);
+  const required = await requireMember(env, request, { allowRestricted: true });
   if ('response' in required) return required.response;
   const body = await readJson(request);
   if (typeof body?.agreed !== 'boolean') return json({ error: '동의 여부를 확인하세요.' }, 400);
+  if (required.member.processingRestricted && body.agreed) {
+    return json({ error: '개인정보 처리정지 중에는 광고 수신에 다시 동의할 수 없습니다.' }, 403);
+  }
   const rate = await consumeRateLimit(env, [
     { scope: 'consent-user', value: required.member.user.id, limit: 20, windowSeconds: 86400 },
   ]);
@@ -440,7 +444,7 @@ async function handleMarketingConsent(env: AuthEnv, request: Request): Promise<R
 }
 
 async function handleWithdraw(env: AuthEnv, request: Request): Promise<Response> {
-  const required = await requireMember(env, request);
+  const required = await requireMember(env, request, { allowRestricted: true });
   if ('response' in required) return required.response;
   const body = await readJson(request);
   if (body?.confirm !== '탈퇴') return json({ error: '탈퇴 확인 문구를 입력하세요.' }, 400);
@@ -481,6 +485,15 @@ async function handleWithdraw(env: AuthEnv, request: Request): Promise<Response>
       dedupe_key TEXT NOT NULL, read_at TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       UNIQUE(user_id, dedupe_key))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS privacy_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, nickname TEXT NOT NULL DEFAULT '',
+      type TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'received',
+      admin_note TEXT NOT NULL DEFAULT '', due_at TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')), resolved_at TEXT)`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_privacy_controls (
+      user_id TEXT PRIMARY KEY, processing_restricted INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
     const statements = [
       ['UPDATE portal_posts SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
       ['UPDATE portal_comments SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
@@ -488,6 +501,8 @@ async function handleWithdraw(env: AuthEnv, request: Request): Promise<Response>
       ['DELETE FROM campaign_entries WHERE user_id = ?', [userId]],
       ['DELETE FROM member_interest_games WHERE user_id = ?', [userId]],
       ['DELETE FROM member_notifications WHERE user_id = ?', [userId]],
+      ['DELETE FROM privacy_requests WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_privacy_controls WHERE user_id = ?', [userId]],
       // 타인 알림에 복사된 본인 닉네임도 탈퇴 표기로 바꾼다.
       ["UPDATE member_notifications SET body = replace(body, ?, '탈퇴한 회원') WHERE user_id != ?",
         [required.member.profile?.nickname ?? '', userId]],

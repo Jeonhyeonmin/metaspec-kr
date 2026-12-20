@@ -59,7 +59,31 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </section>
       <section class="account-section" aria-labelledby="set-privacy-h">
         <h2 id="set-privacy-h">개인정보와 탈퇴</h2>
-        <p class="desc">광고성 안내 수신 동의는 여기서 바로 철회할 수 있습니다. 개인정보 열람·정정·삭제는 <a class="font-bold underline underline-offset-4" href="/contact/">문의하기</a>로 접수할 수 있습니다.</p>
+        <p class="desc">광고성 안내 수신 동의는 여기서 바로 철회할 수 있습니다. 개인정보 열람·정정·삭제·처리정지 요구는 아래에서 접수하고 처리 결과를 확인할 수 있습니다. 로그인할 수 없으면 <a class="font-bold underline underline-offset-4" href="/contact/">문의하기</a>로 접수해 주세요.</p>
+        <div class="mt-5 grid gap-3 sm:grid-cols-2">
+          <div><label class="portal-label" for="set-privacy-password">현재 비밀번호 (내려받기 확인)</label><input id="set-privacy-password" type="password" autocomplete="current-password" class="portal-input" disabled /></div>
+          <div class="flex items-end"><button type="button" id="set-privacy-export" class="btn-secondary" disabled>내 데이터 내려받기 (JSON)</button></div>
+        </div>
+        <p class="mt-2 text-[13px] text-muted">이메일 인증을 마친 회원만 하루 3회까지 내려받을 수 있습니다. 비밀번호와 당첨자 정보 본문은 포함되지 않습니다.</p>
+        <form id="set-privacy-form" class="mt-5 space-y-3">
+          <div>
+            <label class="portal-label" for="set-privacy-type">요구 종류</label>
+            <select id="set-privacy-type" class="portal-input" disabled>
+              <option value="access">열람</option>
+              <option value="correction">정정</option>
+              <option value="deletion">삭제</option>
+              <option value="restriction">처리정지</option>
+              <option value="restriction_release">처리정지 해제</option>
+            </select>
+          </div>
+          <div>
+            <label class="portal-label" for="set-privacy-detail">요구 내용</label>
+            <textarea id="set-privacy-detail" class="portal-input" rows="3" maxlength="2000" disabled placeholder="어떤 정보를 어떻게 처리해 달라는지 적어 주세요. 열람 요구는 비워도 됩니다."></textarea>
+          </div>
+          <button type="submit" id="set-privacy-submit" class="btn-secondary" disabled>요구 접수</button>
+        </form>
+        <ul id="set-privacy-list" class="mt-5 divide-y divide-line"></ul>
+        <p id="set-privacy-empty" class="mt-4 text-sm leading-relaxed text-body">로그인 후 접수한 요구를 확인할 수 있습니다.</p>
         <label class="mt-5 flex items-start gap-3 text-[15px] leading-relaxed text-body"><input id="set-marketing" type="checkbox" class="mt-1" disabled /> 광고성 안내 이메일 수신에 동의합니다.</label>
         <div class="mt-8 border-t border-line pt-6">
           <h3 class="font-extrabold text-ink">회원 탈퇴</h3>
@@ -106,6 +130,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         document.getElementById('set-withdraw').disabled = false;
         loadInterests();
         loadNotifications();
+        document.getElementById('set-privacy-export').disabled = false;
+        document.getElementById('set-privacy-password').disabled = false;
+        document.getElementById('set-privacy-type').disabled = false;
+        document.getElementById('set-privacy-detail').disabled = false;
+        document.getElementById('set-privacy-submit').disabled = false;
+        loadPrivacy();
         if (new URLSearchParams(location.search).get('password') === '1') {
           document.getElementById('set-password').focus();
           showMessage(message, '새 비밀번호를 입력해 재설정을 마쳐 주세요.');
@@ -177,6 +207,58 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         body: JSON.stringify({ action: 'read-all' }),
       }).catch(() => null);
       if (result?.ok) loadNotifications();
+    });
+
+    const loadPrivacy = async () => {
+      const list = document.getElementById('set-privacy-list');
+      const empty = document.getElementById('set-privacy-empty');
+      const res = await fetch('/api/portal/privacy', { credentials: 'same-origin' }).catch(() => null);
+      const data = res?.ok ? await res.json().catch(() => null) : null;
+      const requests = data?.requests ?? [];
+      empty.hidden = requests.length > 0;
+      if (!requests.length) empty.textContent = data?.processingRestricted
+        ? '개인정보 처리정지 중입니다. 해제 요구를 접수할 수 있습니다.'
+        : '아직 접수한 요구가 없습니다.';
+      list.innerHTML = requests.map((item) => `
+        <li class="py-4">
+          <p class="font-bold text-ink">${escHtml(item.typeLabel)} 요구 <span class="text-sm text-muted">${escHtml(item.statusLabel)}</span></p>
+          ${item.detail ? `<p class="mt-1 text-sm leading-relaxed text-body">${escHtml(item.detail)}</p>` : ''}
+          ${item.adminNote && (item.status === 'completed' || item.status === 'rejected') ? `<p class="mt-1 text-sm leading-relaxed text-body">처리 안내: ${escHtml(item.adminNote)}</p>` : ''}
+          <p class="mt-1 text-[13px] text-faint">접수 ${escHtml(String(item.createdAt ?? '').slice(0, 10))} · 처리 목표 ${escHtml(String(item.dueAt ?? '').slice(0, 10))}</p>
+        </li>`).join('');
+    };
+    document.getElementById('set-privacy-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const result = await fetch('/api/portal/privacy', {
+        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create-request',
+          type: document.getElementById('set-privacy-type').value,
+          detail: document.getElementById('set-privacy-detail').value,
+        }),
+      }).catch(() => null);
+      const data = result ? await result.json().catch(() => null) : null;
+      showMessage(message, data?.message ?? data?.error ?? '요구를 접수하지 못했습니다.', !result?.ok);
+      if (result?.ok) { document.getElementById('set-privacy-detail').value = ''; loadPrivacy(); }
+    });
+    document.getElementById('set-privacy-export').addEventListener('click', async () => {
+      const result = await fetch('/api/portal/privacy', {
+        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'export', password: document.getElementById('set-privacy-password').value }),
+      }).catch(() => null);
+      if (!result?.ok) {
+        const data = result ? await result.json().catch(() => null) : null;
+        showMessage(message, data?.error ?? '내 데이터를 내려받지 못했습니다.', true);
+        return;
+      }
+      const blob = await result.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'metaspec-my-data.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      showMessage(message, '내 데이터를 내려받았습니다.');
     });
 
     document.getElementById('set-password-form').addEventListener('submit', async (event) => {

@@ -266,6 +266,7 @@ export interface MemberSession {
   user: { id: string; email: string; emailVerified: boolean; createdAt: string | null; lastSignInAt: string | null };
   profile: { nickname: string; status: string; nicknameChangedAt: string | null; suspendedUntil: string | null } | null;
   marketingConsent: boolean;
+  processingRestricted: boolean;
   role: string;
   refreshed?: { access_token: string; refresh_token: string; expires_in?: number };
 }
@@ -352,6 +353,21 @@ export async function currentMember(env: AuthEnv, request: Request): Promise<Mem
   if (consentResult.status >= 300 || !Array.isArray(consentResult.data)) return null;
   const consentRow = consentResult.data[0] ?? null;
   const marketingConsent = Boolean(consentRow?.agreed && !consentRow?.withdrawn_at);
+  // 처리정지 상태는 D1에 있다. 테이블이 아직 없으면 정지 아님으로 보되,
+  // 권리 요구 접수 시점에 스키마가 보장되므로 완료된 정지는 반드시 남는다.
+  let processingRestricted = false;
+  try {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_privacy_controls (
+      user_id TEXT PRIMARY KEY, processing_restricted INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run();
+    const control = await env.DB.prepare(
+      'SELECT processing_restricted FROM member_privacy_controls WHERE user_id = ?',
+    ).bind(user.id).first();
+    processingRestricted = Number(control?.processing_restricted ?? 0) === 1;
+  } catch {
+    // 정지 여부를 확인할 수 없으면 회원 행동을 열지 않는다(fail-closed).
+    return null;
+  }
   return {
     user: {
       id: String(user.id),
@@ -362,6 +378,7 @@ export async function currentMember(env: AuthEnv, request: Request): Promise<Mem
     },
     profile,
     marketingConsent,
+    processingRestricted,
     role,
     refreshed,
   };
@@ -371,11 +388,14 @@ export async function currentMember(env: AuthEnv, request: Request): Promise<Mem
 export async function requireMember(
   env: AuthEnv,
   request: Request,
-  options: { emailVerified?: boolean } = {},
+  options: { emailVerified?: boolean; allowRestricted?: boolean } = {},
 ): Promise<{ member: MemberSession } | { response: Response }> {
   const member = await currentMember(env, request);
   if (!member) return { response: json({ error: '로그인이 필요합니다.', code: 'login_required' }, 401) };
   if (!member.profile) return { response: json({ error: '회원 정보가 완성되지 않았습니다. 운영자에게 문의하세요.', code: 'profile_incomplete' }, 403) };
+  if (member.processingRestricted && !options.allowRestricted) {
+    return { response: json({ error: '개인정보 처리정지 중입니다. 설정에서 해제 요구를 접수하거나 탈퇴할 수 있습니다.', code: 'processing_restricted' }, 403) };
+  }
   if (options.emailVerified && !member.user.emailVerified) {
     return { response: json({ error: '이메일 인증을 마친 회원만 할 수 있습니다.', code: 'email_verification_required' }, 403) };
   }

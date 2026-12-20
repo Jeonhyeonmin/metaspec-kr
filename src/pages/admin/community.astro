@@ -67,8 +67,19 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 </section>
 
 <section class="card" style="margin-top:16px">
-  <h2>최근 조치 이력</h2>
+  <h2>개인정보 요구</h2>
+  <p class="meta">열람·정정·삭제·처리정지 요구입니다. 열린 요구는 처리 목표일 순으로 보입니다. 완료·반려 사유는 회원 설정 화면에 그대로 표시됩니다.</p>
+  <p class="meta">처리 안내는 요구마다 따로 적습니다. 삭제 요구를 완료하면 활동 연결이 끊기고 신청·관심·알림이 삭제됩니다.</p>
+  <div id="privacy-list" class="list"><p class="empty">불러오는 중…</p></div>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2>감사 기록</h2>
+  <div class="toolbar"><input id="audit-query" placeholder="작업 이름 검색 (예: privacy, member)" maxlength="60" /><button class="btn" id="audit-search" type="button">검색</button></div>
   <div id="portal-action-list" class="list"><p class="empty">불러오는 중…</p></div>
+  <div class="row" style="margin-top:8px"><button class="btn small" id="audit-more" type="button" hidden>이전 기록 더 보기</button></div>
+  <h3 style="margin-top:16px">인증 감사 기록</h3>
+  <div id="auth-audit-list" class="list"><p class="empty">불러오는 중…</p></div>
 </section>
 <section class="card"><h2>포털 바로가기</h2>
 <p class="meta"><a href="/community/" target="_blank" rel="noopener">커뮤니티 열기</a> · <a href="/community/gallery/" target="_blank" rel="noopener">갤러리 열기</a> · <a href="/admin/games/">게임 관리</a></p></section>
@@ -131,10 +142,16 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
     document.getElementById("campaign-prize").value = campaign?.prize_value_krw || 0;
   }
 
-  async function loadPortalAdmin() {
+  let auditBefore = 0;
+  async function loadPortalAdmin(appendAudit = false) {
     await window.MSAdmin.ready;
     const query = document.getElementById("member-query").value.trim();
-    const data = await window.MSAdmin.api("/api/admin/portal" + (query ? "?memberQuery=" + encodeURIComponent(query) : ""));
+    const auditQuery = document.getElementById("audit-query").value.trim();
+    const params = new URLSearchParams();
+    if (query) params.set("memberQuery", query);
+    if (auditQuery) params.set("auditQuery", auditQuery);
+    if (appendAudit && auditBefore) params.set("auditBefore", String(auditBefore));
+    const data = await window.MSAdmin.api("/api/admin/portal" + (params.size ? "?" + params.toString() : ""));
     campaigns = data.campaigns || [];
     document.getElementById("campaign-list").innerHTML = campaigns.length ? campaigns.map((c) =>
       '<div class="list-item"><strong>' + esc(c.title) + '</strong> <span class="badge">' + esc(c.kind === "event" ? "이벤트" : "사전예약") + '</span> <span class="badge">' + esc(campaignStatus(c.status)) + '</span>' +
@@ -208,11 +225,38 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
           '</div></div>'
         ).join("") : '<p class="empty">조건에 맞는 회원이 없습니다.</p>';
 
-    document.getElementById("portal-action-list").innerHTML = (data.actions || []).length
-      ? data.actions.map((a) => '<div class="list-item"><strong>' + esc(a.action) + '</strong><div class="meta">' +
-          esc(a.target_type) + ' ' + esc(a.target_id) + ' · ' + esc(window.MSAdmin.fmtDate(a.created_at)) +
-          (a.detail ? ' · ' + esc(a.detail) : '') + '</div></div>').join("")
-      : '<p class="empty">조치 이력이 없습니다.</p>';
+    const privacyType = (v) => ({ access: "열람", correction: "정정", deletion: "삭제", restriction: "처리정지", restriction_release: "처리정지 해제" }[v] || v);
+    const privacyStatus = (v) => ({ received: "접수됨", in_progress: "처리 중", completed: "처리 완료", rejected: "반려" }[v] || v);
+    document.getElementById("privacy-list").innerHTML = (data.privacyRequests || []).length
+      ? data.privacyRequests.map((r) => {
+          const open = r.status === "received" || r.status === "in_progress";
+          const overdue = open && r.due_at && new Date(r.due_at.replace(" ", "T") + "Z").getTime() < Date.now();
+          return '<div class="list-item"><strong>' + esc(privacyType(r.type)) + ' 요구</strong> <span class="badge">' + esc(privacyStatus(r.status)) + '</span>' +
+            (overdue ? ' <span class="badge">기한 지남</span>' : '') +
+            '<div class="meta">' + esc(r.nickname || "닉네임 없음") + ' · 접수 ' + esc(window.MSAdmin.fmtDate(r.created_at)) +
+            ' · 처리 목표 ' + esc(window.MSAdmin.fmtDate(r.due_at)) + '</div>' +
+            (r.detail ? '<p class="prose">' + esc(r.detail) + '</p>' : '') +
+            (r.admin_note ? '<div class="meta">처리 안내: ' + esc(r.admin_note) + '</div>' : '') +
+            (open ? '<div class="field" style="margin-top:8px"><label>처리 안내 (완료·반려 시 필수, 회원에게 표시)</label><input maxlength="1000" data-privacy-note="' + Number(r.id) + '" /></div><div class="row" style="margin-top:8px">' +
+              (r.status === "received" ? '<button class="btn small" data-privacy-status="in_progress" data-privacy-id="' + Number(r.id) + '">처리 중으로</button>' : '') +
+              '<button class="btn small primary" data-privacy-status="completed" data-privacy-id="' + Number(r.id) + '">처리 완료</button>' +
+              '<button class="btn small danger" data-privacy-status="rejected" data-privacy-id="' + Number(r.id) + '">반려</button></div>' : '') +
+            '</div>';
+        }).join("")
+      : '<p class="empty">개인정보 요구가 없습니다.</p>';
+
+    const actionHtml = (data.actions || []).map((a) => '<div class="list-item"><strong>' + esc(a.action) + '</strong><div class="meta">' +
+      esc(a.target_type) + ' ' + esc(a.target_id) + ' · ' + esc(window.MSAdmin.fmtDate(a.created_at)) +
+      (a.detail ? ' · ' + esc(a.detail) : '') + '</div></div>').join("");
+    const actionList = document.getElementById("portal-action-list");
+    if (appendAudit && actionHtml) actionList.insertAdjacentHTML("beforeend", actionHtml);
+    else actionList.innerHTML = actionHtml || '<p class="empty">감사 기록이 없습니다.</p>';
+    auditBefore = data.nextAuditBefore || 0;
+    document.getElementById("audit-more").hidden = !auditBefore;
+    document.getElementById("auth-audit-list").innerHTML = (data.authAudit || []).length
+      ? data.authAudit.map((a) => '<div class="list-item"><strong>' + esc(a.action) + '</strong><div class="meta">' +
+          esc(a.result || "") + ' · ' + esc(window.MSAdmin.fmtDate(a.created_at)) + '</div></div>').join("")
+      : '<p class="empty">인증 감사 기록이 없습니다. Supabase 연결 뒤 표시됩니다.</p>';
     statusEl.textContent = "캠페인 " + campaigns.length + "건 · 신고 대상 " + groups.length + "건";
   }
 
@@ -252,6 +296,8 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
   });
   document.getElementById("campaign-reset").addEventListener("click", () => fillCampaign(null));
   document.getElementById("member-search").addEventListener("click", () => loadPortalAdmin().catch((e) => { statusEl.textContent = e.message; }));
+  document.getElementById("audit-search").addEventListener("click", () => { auditBefore = 0; loadPortalAdmin().catch((e) => { statusEl.textContent = e.message; }); });
+  document.getElementById("audit-more").addEventListener("click", () => loadPortalAdmin(true).catch((e) => { statusEl.textContent = e.message; }));
 
   document.addEventListener("click", async (event) => {
     const edit = event.target.closest("[data-campaign-edit]");
@@ -290,6 +336,23 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
       else if (drawBtn.dataset.winnerExpire) await act({ action: "winner_expire", winnerId: Number(drawBtn.dataset.winnerExpire), note }, statusEl);
       else if (drawBtn.dataset.winnerComplete) await act({ action: "winner_complete", winnerId: Number(drawBtn.dataset.winnerComplete), note }, statusEl);
       else if (drawBtn.dataset.winnerPurge) await act({ action: "winner_info_purge", winnerId: Number(drawBtn.dataset.winnerPurge), note }, statusEl);
+      return;
+    }
+    const privacyBtn = event.target.closest("[data-privacy-status]");
+    if (privacyBtn) {
+      const noteInput = document.querySelector('[data-privacy-note="' + privacyBtn.dataset.privacyId + '"]');
+      const note = noteInput ? noteInput.value.trim() : "";
+      if (privacyBtn.dataset.privacyStatus !== "in_progress" && !note) {
+        statusEl.textContent = "이 요구의 처리 안내를 먼저 입력하세요.";
+        if (noteInput) noteInput.focus();
+        return;
+      }
+      await act({
+        action: "privacy_handle",
+        id: Number(privacyBtn.dataset.privacyId),
+        status: privacyBtn.dataset.privacyStatus,
+        note,
+      }, statusEl);
       return;
     }
     const report = event.target.closest("[data-report-decision]");

@@ -99,6 +99,23 @@ const SCHEMA = [
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE(user_id, dedupe_key))`,
   'CREATE INDEX IF NOT EXISTS idx_member_notifications_user ON member_notifications(user_id, read_at, id DESC)',
+  // 개인정보 권리 요구(열람·정정·삭제·처리정지)와 처리정지 상태.
+  // 요구 본문은 본인과 관리자만 본다. 이메일 원문은 복사하지 않는다.
+  `CREATE TABLE IF NOT EXISTS privacy_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, nickname TEXT NOT NULL DEFAULT '',
+    type TEXT NOT NULL CHECK (type IN ('access','correction','deletion','restriction','restriction_release')),
+    detail TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received','in_progress','completed','rejected')),
+    admin_note TEXT NOT NULL DEFAULT '', due_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')), resolved_at TEXT)`,
+  'CREATE INDEX IF NOT EXISTS idx_privacy_requests_user ON privacy_requests(user_id, id DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_privacy_requests_open ON privacy_requests(status, due_at, id)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS idx_privacy_requests_open_unique ON privacy_requests(user_id, type) WHERE status IN (\'received\',\'in_progress\')',
+  `CREATE TABLE IF NOT EXISTS member_privacy_controls (
+    user_id TEXT PRIMARY KEY,
+    processing_restricted INTEGER NOT NULL DEFAULT 0 CHECK (processing_restricted IN (0,1)),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')))`,
 ];
 
 const SCHEMA_UPGRADES = [
@@ -210,6 +227,10 @@ export async function notifyMember(
   input: { userId: string; kind: 'comment' | 'reply' | 'release'; title: string; body?: string; href: string; dedupeKey: string },
 ): Promise<void> {
   if (!input.userId || !input.href.startsWith('/') || input.href.startsWith('//')) return;
+  const control = await env.DB.prepare(
+    'SELECT processing_restricted FROM member_privacy_controls WHERE user_id = ?',
+  ).bind(input.userId).first().catch(() => null);
+  if (Number(control?.processing_restricted ?? 0) === 1) return;
   const recent = await env.DB.prepare(
     "SELECT COUNT(*) AS total FROM member_notifications WHERE user_id = ? AND created_at > datetime('now', '-1 hour')",
   ).bind(input.userId).first().catch(() => null);

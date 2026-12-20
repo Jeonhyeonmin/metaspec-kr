@@ -209,9 +209,40 @@ export async function onRequestGet(context: any) {
       `${reportSelect} WHERE r.status != 'open' ORDER BY r.id DESC LIMIT 50`,
     ).all();
     const reports = [...(openReports.results ?? []), ...(closedReports.results ?? [])];
+    // 감사 기록 조회: 작업 이름 부분 일치와 id 커서로 오래된 기록까지 본다.
+    const auditQuery = cleanText(new URL(context.request.url).searchParams.get('auditQuery'), 60)
+      .replace(/[%_\\]/g, '');
+    const auditBefore = positiveId(new URL(context.request.url).searchParams.get('auditBefore'));
     const actions = await env.DB.prepare(
-      'SELECT id, action, target_type, target_id, detail, created_at FROM portal_admin_actions ORDER BY id DESC LIMIT 50',
+      `SELECT id, action, target_type, target_id, detail, created_at FROM portal_admin_actions
+       WHERE (? = '' OR action LIKE '%' || ? || '%') AND (? = 0 OR id < ?)
+       ORDER BY id DESC LIMIT 51`,
+    ).bind(auditQuery, auditQuery, auditBefore, auditBefore).all();
+    const actionRows = actions.results ?? [];
+    const nextAuditBefore = actionRows.length > 50 ? Number(actionRows[49].id) : null;
+    // 개인정보 요구: 열린 요구는 기한 순, 처리 완료는 최근 것만 본다.
+    const openPrivacy = await env.DB.prepare(
+      `SELECT id, user_id, nickname, type, detail, status, admin_note, due_at, created_at, updated_at, resolved_at
+       FROM privacy_requests WHERE status IN ('received','in_progress')
+       ORDER BY due_at ASC, id ASC LIMIT 200`,
     ).all();
+    const closedPrivacy = await env.DB.prepare(
+      `SELECT id, user_id, nickname, type, detail, status, admin_note, due_at, created_at, updated_at, resolved_at
+       FROM privacy_requests WHERE status NOT IN ('received','in_progress')
+       ORDER BY id DESC LIMIT 50`,
+    ).all();
+    // 인증 감사 기록(Supabase audit_logs). 연결 전에는 빈 목록으로 정직하게 둔다.
+    let authAudit: any[] = [];
+    if (supabaseAdminConfigured(env)) {
+      const auditResult = await supabaseJson(
+        env,
+        '/rest/v1/audit_logs?select=action,result,created_at&order=created_at.desc&limit=50',
+        { serviceRole: true },
+      ).catch(() => null);
+      if (auditResult && auditResult.status < 300 && Array.isArray(auditResult.data)) {
+        authAudit = auditResult.data;
+      }
+    }
     await purgeExpiredWinnerInfo(env);
     const draws = await env.DB.prepare(
       `SELECT d.*, c.title AS campaign_title, c.slug AS campaign_slug
@@ -242,7 +273,10 @@ export async function onRequestGet(context: any) {
       winners: (winners.results ?? []).map((row: any) => ({
         ...row, nickname: maskNickname(row.nickname), info_submitted: Boolean(row.info_submitted),
       })),
-      actions: actions.results ?? [],
+      actions: actionRows.slice(0, 50),
+      nextAuditBefore,
+      privacyRequests: [...(openPrivacy.results ?? []), ...(closedPrivacy.results ?? [])],
+      authAudit,
     });
   } catch (error) {
     return serverError(error);
@@ -656,6 +690,82 @@ async function handleDraw(env: Env, adminSub: string, body: any): Promise<Respon
   return fail(400, 'unknown_action', '알 수 없는 작업입니다.');
 }
 
+async function handlePrivacyRequest(env: Env, adminSub: string, body: any): Promise<Response> {
+  const id = positiveId(body?.id);
+  const status = ['in_progress', 'completed', 'rejected'].includes(body?.status) ? body.status : '';
+  const note = cleanText(body?.note, 1000);
+  if (!id || !status) return fail(400, 'invalid_privacy_request', '요구와 처리 상태를 확인하세요.');
+  if ((status === 'completed' || status === 'rejected') && note.length < 2) {
+    return fail(400, 'privacy_note_required', '완료·반려 사유를 회원에게 보일 문구로 적어 주세요.');
+  }
+  const existing = await env.DB.prepare(
+    'SELECT id, user_id, type, status FROM privacy_requests WHERE id = ?',
+  ).bind(id).first();
+  if (!existing) return fail(404, 'privacy_request_not_found', '요구를 찾을 수 없습니다.');
+  if (existing.status === 'completed' || existing.status === 'rejected') {
+    return fail(409, 'privacy_request_closed', '이미 처리가 끝난 요구입니다.');
+  }
+  if (status === 'in_progress' && existing.status !== 'received') {
+    return fail(409, 'privacy_request_transition', '접수된 요구만 처리 중으로 바꿀 수 있습니다.');
+  }
+  // 상태 전이·처리정지 반영·삭제 조치·감사 이력을 한 batch로 묶는다.
+  // 후속 조치는 전이가 실제로 적용된 경우에만 실행되도록 조건을 붙인다.
+  const applied = `EXISTS (SELECT 1 FROM privacy_requests
+    WHERE id = ? AND status = ? AND admin_note = ?
+      AND updated_at >= datetime('now', '-2 minutes'))`;
+  const statements: any[] = [
+    env.DB.prepare(
+      `UPDATE privacy_requests
+       SET status = ?, admin_note = ?, updated_at = datetime('now'),
+           resolved_at = CASE WHEN ? IN ('completed','rejected') THEN datetime('now') ELSE resolved_at END
+       WHERE id = ? AND status = ?`,
+    ).bind(status, note, status, id, existing.status),
+  ];
+  if (status === 'completed' && (existing.type === 'restriction' || existing.type === 'restriction_release')) {
+    statements.push(env.DB.prepare(
+      `INSERT INTO member_privacy_controls (user_id, processing_restricted, updated_at)
+       SELECT ?, ?, datetime('now') WHERE ${applied}
+       ON CONFLICT(user_id) DO UPDATE SET processing_restricted = excluded.processing_restricted,
+         updated_at = datetime('now')`,
+    ).bind(existing.user_id, existing.type === 'restriction' ? 1 : 0, id, status, note));
+  }
+  if (status === 'completed' && existing.type === 'deletion') {
+    // 삭제 요구 완료는 표시만으로 끝내지 않는다. 활동 연결을 끊고
+    // 신청·관심·알림·추천을 지우며 당첨자 정보 암호문을 파기한다.
+    // 계정 자체 삭제는 회원 탈퇴 또는 운영자 마무리로 이어진다.
+    const deletionSql = [
+      `UPDATE portal_posts SET author_id = NULL, author_nickname = '삭제된 회원'
+       WHERE author_id = ? AND ${applied}`,
+      `UPDATE portal_comments SET author_id = NULL, author_nickname = '삭제된 회원'
+       WHERE author_id = ? AND ${applied}`,
+      `DELETE FROM portal_reactions WHERE user_id = ? AND ${applied}`,
+      `DELETE FROM campaign_entries WHERE user_id = ? AND ${applied}`,
+      `DELETE FROM member_interest_games WHERE user_id = ? AND ${applied}`,
+      `DELETE FROM member_notifications WHERE user_id = ? AND ${applied}`,
+      `UPDATE winner_info SET ciphertext = NULL, iv = NULL, purged_at = datetime('now')
+       WHERE ciphertext IS NOT NULL AND ${applied}
+         AND winner_id IN (SELECT id FROM campaign_winners WHERE user_id = ?)`,
+    ];
+    for (const sql of deletionSql) {
+      const binds = sql.includes('winner_info')
+        ? [id, status, note, existing.user_id]
+        : [existing.user_id, id, status, note];
+      statements.push(env.DB.prepare(sql).bind(...binds));
+    }
+  }
+  statements.push(env.DB.prepare(
+    `INSERT INTO portal_admin_actions (admin_sub, action, target_type, target_id, detail)
+     SELECT ?, ?, 'privacy_request', ?, ? WHERE ${applied}`,
+  ).bind(adminSub, `privacy_${status}`, String(id), `${existing.type}: ${note}`.slice(0, 1000), id, status, note));
+  const results = await env.DB.batch(statements);
+  if (Number(results?.[0]?.meta?.changes ?? 0) !== 1) {
+    return fail(409, 'privacy_request_transition', '요구 상태가 바뀌었습니다. 새로고침해 주세요.');
+  }
+  const recorded = Number(results?.[results.length - 1]?.meta?.changes ?? 0) === 1;
+  await auditLog(env, 'privacy_request_handled', String(existing.user_id), `${existing.type}:${status}`);
+  return json({ ok: true, message: '개인정보 요구를 처리했습니다.', ...auditWarning(recorded) });
+}
+
 export async function onRequestPost(context: any) {
   const auth = await authorize(context, { minRole: 'admin' });
   if (isResponse(auth)) return auth;
@@ -670,6 +780,7 @@ export async function onRequestPost(context: any) {
     if (body.action === 'campaign_close') return closeCampaign(env, auth.sub, body);
     if (body.action === 'report_handle') return handleReport(env, auth.sub, body);
     if (body.action === 'member_handle') return handleMember(env, auth.sub, body);
+    if (body.action === 'privacy_handle') return handlePrivacyRequest(env, auth.sub, body);
     if (String(body.action).startsWith('draw_') || String(body.action).startsWith('winner_')) {
       return handleDraw(env, auth.sub, body);
     }
