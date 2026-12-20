@@ -150,3 +150,12 @@ assert.ok(rateAdmin.includes('signup-email') && rateAdmin.includes('signup-ip'),
 assert.ok(!rateAdmin.includes('DELETE FROM auth_rate_limits WHERE 1'), 'no blanket reset');
 const communityAdmin = read('src/pages/admin/community.astro');
 assert.ok(communityAdmin.includes('회원가입 속도 제한') && communityAdmin.includes('/api/admin/rate-limits'), 'rate limit UI');
+
+// 가입 속도: 중복·별칭 조회 병합, 기록 병렬 삽입, 로딩 표시.
+assert.ok(action.includes('email_normalization_key.eq.'), 'alias check merged into profile lookup');
+assert.ok(lib.includes('Promise.all(jobs.map'), 'member records inserted in parallel');
+assert.ok(lib.includes('rateTableReady'), 'rate table check cached per isolate');
+const signupPage = read('src/pages/signup.astro');
+assert.ok(signupPage.includes('가입 처리 중'), 'signup button loading label');
+assert.ok(signupPage.includes('aria-busy'), 'signup busy state exposed');
+assert.ok(read('src/styles/global.css').includes('.btn-spinner'), 'button spinner style');

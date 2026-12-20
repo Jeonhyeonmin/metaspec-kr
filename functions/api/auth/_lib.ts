@@ -240,16 +240,29 @@ async function rateKey(env: AuthEnv, scope: string, value: string): Promise<stri
   return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// 같은 isolate에서 속도 제한 테이블 존재 확인을 매 요청 반복하지 않는다.
+// 테이블은 마이그레이션 0009가 만들며, 확인에 실패하면 캐시를 버려
+// 다음 요청에서 다시 확인한다(fail-closed 유지).
+const rateTableReady = new WeakMap<object, Promise<boolean>>();
+let lastRateCleanupAt = 0;
+
 async function ensureRateTable(env: AuthEnv): Promise<boolean> {
   if (!env.DB) return false;
-  try {
-    await env.DB.prepare(
-      'CREATE TABLE IF NOT EXISTS auth_rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, window_start INTEGER NOT NULL)',
-    ).run();
-    return true;
-  } catch {
-    return false;
-  }
+  const cached = rateTableReady.get(env.DB);
+  if (cached) return cached;
+  const pending = (async () => {
+    try {
+      await env.DB.prepare(
+        'CREATE TABLE IF NOT EXISTS auth_rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, window_start INTEGER NOT NULL)',
+      ).run();
+      return true;
+    } catch {
+      rateTableReady.delete(env.DB);
+      return false;
+    }
+  })();
+  rateTableReady.set(env.DB, pending);
+  return pending;
 }
 
 // 원자적 소비: 먼저 증가시키고 판정해 병렬 요청 경합으로 한도를 넘지 못하게 한다.
@@ -260,9 +273,17 @@ export async function consumeRateLimit(
   if (!(await ensureRateTable(env))) return { ok: false, unavailable: true };
   const now = Math.floor(Date.now() / 1000);
   try {
-    await env.DB.prepare('DELETE FROM auth_rate_limits WHERE window_start < ?').bind(now - 86400).run();
-    for (const entry of entries) {
-      const key = await rateKey(env, entry.scope, entry.value);
+    // 만료 행 정리는 판정에 영향을 주지 않으므로 매 요청 하지 않고
+    // isolate당 시간에 한 번만 한다.
+    if (now - lastRateCleanupAt >= 3600) {
+      lastRateCleanupAt = now;
+      await env.DB.prepare('DELETE FROM auth_rate_limits WHERE window_start < ?').bind(now - 86400).run();
+    }
+    // 키 계산은 병렬로 하되 소비 판정은 순서대로 한다. 앞 제한에 걸린
+    // 요청이 뒤 제한(이메일)까지 소모해 남의 가입을 막지 않게 하기 위해서다.
+    const keys = await Promise.all(entries.map((entry) => rateKey(env, entry.scope, entry.value)));
+    for (const [index, entry] of entries.entries()) {
+      const key = keys[index];
       const row = await env.DB.prepare(
         `INSERT INTO auth_rate_limits (key, count, window_start) VALUES (?, 1, ?)
          ON CONFLICT(key) DO UPDATE SET
@@ -528,50 +549,12 @@ export async function createMemberRecords(
   input: { email: string; nickname: string; marketingConsent: boolean },
 ): Promise<{ ok: boolean; stage?: string; status?: number; code?: string; constraint?: string }> {
   const now = new Date().toISOString();
-  // 가입 트리거가 같은 id의 프로필 행을 먼저 만들었으면 삽입이
-  // 기본키 고유 제약(23505)에 걸린다. id 기준 upsert로 그 행을
-  // 서버가 검증한 값으로 채운다. 다른 사용자의 닉네임과 겹치면
-  // nickname_key 고유 제약이 그대로 23505를 낸다.
-  const profile = await supabaseJson(env, '/rest/v1/profiles?on_conflict=id', {
-    method: 'POST',
-    serviceRole: true,
-    headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({
-      id: userId,
-      nickname: input.nickname,
-      nickname_key: input.nickname.toLowerCase(),
-      email_normalization_key: emailNormalizationKey(input.email),
-      status: 'active',
-      created_at: now,
-      updated_at: now,
-    }),
-  });
-  if (profile.status >= 300) {
-    return {
-      ok: false, stage: 'profile', status: profile.status,
-      code: providerErrorCode(profile.data), constraint: providerConstraint(profile.data),
-    };
-  }
-  const age = await supabaseJson(env, '/rest/v1/age_checks', {
-    method: 'POST',
-    serviceRole: true,
-    headers: { prefer: 'return=minimal' },
-    body: JSON.stringify({
-      user_id: userId,
-      minimum_age: 14,
-      confirmed: true,
-      confirmation_version: AGE_CONFIRMATION_VERSION,
-      checked_at: now,
-    }),
-  });
-  if (age.status >= 300) {
-    await deleteMemberRecords(env, userId).catch(() => null);
-    return { ok: false, stage: 'age_check', status: age.status, code: providerErrorCode(age.data), constraint: providerConstraint(age.data) };
-  }
-  // PostgREST 일괄 삽입은 객체 키가 조금이라도 다르면 PGRST102로
-  // 전체를 거부한다. 배포본 차이와 무관하게 재발하지 않도록 동의
-  // 기록은 한 건씩 넣는다. 중간에 실패하면 위 롤백이 이미 넣은
-  // 기록까지 지운다.
+  // 프로필·연령·동의 기록은 모두 auth 사용자 ID만 참조하고 서로를
+  // 참조하지 않으므로 병렬로 넣는다. 순차 삽입은 가입 응답을 외부
+  // 왕복 5회만큼 늦췄다. 하나라도 실패하면 전부 끝난 뒤 정리한다.
+  // 가입 트리거가 같은 id의 프로필 행을 먼저 만들었으면 id 기준
+  // upsert로 서버가 검증한 값을 채운다. 다른 사용자의 닉네임과
+  // 겹치면 nickname_key 고유 제약이 그대로 23505를 낸다.
   const consentRows = [
     {
       user_id: userId, consent_type: 'terms', version: TERMS_VERSION,
@@ -591,17 +574,68 @@ export async function createMemberRecords(
       created_at: now,
     },
   ];
-  for (const row of consentRows) {
-    const consent = await supabaseJson(env, '/rest/v1/consents', {
-      method: 'POST',
-      serviceRole: true,
-      headers: { prefer: 'return=minimal' },
-      body: JSON.stringify(row),
-    });
-    if (consent.status >= 300) {
-      await deleteMemberRecords(env, userId).catch(() => null);
-      return { ok: false, stage: 'consents', status: consent.status, code: providerErrorCode(consent.data), constraint: providerConstraint(consent.data) };
+  const jobs: Array<{ stage: string; run: () => Promise<{ status: number; data: any }> }> = [
+    {
+      stage: 'profile',
+      run: () => supabaseJson(env, '/rest/v1/profiles?on_conflict=id', {
+        method: 'POST',
+        serviceRole: true,
+        headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({
+          id: userId,
+          nickname: input.nickname,
+          nickname_key: input.nickname.toLowerCase(),
+          email_normalization_key: emailNormalizationKey(input.email),
+          status: 'active',
+          created_at: now,
+          updated_at: now,
+        }),
+      }),
+    },
+    {
+      stage: 'age_check',
+      run: () => supabaseJson(env, '/rest/v1/age_checks', {
+        method: 'POST',
+        serviceRole: true,
+        headers: { prefer: 'return=minimal' },
+        body: JSON.stringify({
+          user_id: userId,
+          minimum_age: 14,
+          confirmed: true,
+          confirmation_version: AGE_CONFIRMATION_VERSION,
+          checked_at: now,
+        }),
+      }),
+    },
+    // PostgREST 일괄 삽입은 객체 키가 조금이라도 다르면 PGRST102로
+    // 전체를 거부한 전례가 있어 동의 기록은 한 건씩 넣되 병렬로 보낸다.
+    ...consentRows.map((row) => ({
+      stage: 'consents',
+      run: () => supabaseJson(env, '/rest/v1/consents', {
+        method: 'POST',
+        serviceRole: true,
+        headers: { prefer: 'return=minimal' },
+        body: JSON.stringify(row),
+      }),
+    })),
+  ];
+  const attempts = await Promise.all(jobs.map(async (job) => {
+    try {
+      return { stage: job.stage, result: await job.run() };
+    } catch {
+      return { stage: job.stage, result: { status: 0, data: null } };
     }
+  }));
+  const failed = attempts.find((attempt) => attempt.result.status >= 300 || attempt.result.status === 0);
+  if (failed) {
+    await deleteMemberRecords(env, userId).catch(() => null);
+    return {
+      ok: false,
+      stage: failed.stage,
+      status: failed.result.status,
+      code: providerErrorCode(failed.result.data),
+      constraint: providerConstraint(failed.result.data),
+    };
   }
   return { ok: true };
 }
@@ -610,14 +644,13 @@ export async function createMemberRecords(
 // 사용자 삭제가 막히지 않게 롤백 전에 먼저 정리한다.
 export async function deleteMemberRecords(env: AuthEnv, userId: string): Promise<void> {
   const id = encodeURIComponent(userId);
-  for (const path of [
+  // 네 테이블 모두 auth 사용자만 참조하므로 병렬로 지운다.
+  await Promise.all([
     `/rest/v1/consents?user_id=eq.${id}`,
     `/rest/v1/age_checks?user_id=eq.${id}`,
     `/rest/v1/user_roles?user_id=eq.${id}`,
     `/rest/v1/profiles?id=eq.${id}`,
-  ]) {
-    await supabaseJson(env, path, { method: 'DELETE', serviceRole: true }).catch(() => null);
-  }
+  ].map((path) => supabaseJson(env, path, { method: 'DELETE', serviceRole: true }).catch(() => null)));
 }
 
 export async function deleteAuthUser(env: AuthEnv, userId: string): Promise<boolean> {

@@ -47,7 +47,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       </div>
       <div id="signup-captcha" class="min-h-[65px]"></div>
       <p id="signup-message" class="text-sm leading-relaxed" role="alert" hidden></p>
-      <button type="submit" id="signup-submit" class="btn-primary w-full" disabled>회원가입</button>
+      <button type="submit" id="signup-submit" class="btn-primary w-full" disabled aria-busy="false"><span class="btn-spinner" id="signup-spinner" aria-hidden="true" hidden></span><span id="signup-submit-label">회원가입</span></button>
       <p class="text-center text-sm text-muted">이미 계정이 있다면 <a class="font-bold text-accent-text underline underline-offset-4" href="/login/">로그인</a>하세요. 인증 메일이 오지 않으면 스팸함을 확인한 뒤 <button type="button" id="signup-resend" class="font-bold text-accent-text underline underline-offset-4" disabled>인증 메일 다시 받기</button>를 눌러 주세요.</p>
     </form>
   </section>
@@ -74,25 +74,47 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       );
     });
 
+    let submitting = false;
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      showMessage(message, '');
+      if (submitting) return;
+      submitting = true;
       const submit = document.getElementById('signup-submit');
-      submit.disabled = true;
-      const result = await postAuth('signup', {
-        email: document.getElementById('signup-email').value,
-        nickname: document.getElementById('signup-nickname').value,
-        password: document.getElementById('signup-password').value,
-        birthYear: Number(document.getElementById('signup-birth-year').value),
-        birthMonth: Number(document.getElementById('signup-birth-month').value),
-        termsAgreed: document.getElementById('signup-terms').checked,
-        privacyAgreed: document.getElementById('signup-privacy').checked,
-        marketingAgreed: document.getElementById('signup-marketing').checked,
-        turnstileToken: captchaToken,
-      }).catch(() => null);
-      submit.disabled = false;
-      resetCaptcha(captchaWidget);
-      captchaToken = '';
+      const spinner = document.getElementById('signup-spinner');
+      const label = document.getElementById('signup-submit-label');
+      // 처리 중임을 버튼과 안내 문구로 분명히 보여 주고 입력을 잠근다.
+      // 서버 왕복이 길어도 화면이 멈춘 것처럼 보이지 않게 한다.
+      setFormEnabled(form, false);
+      submit.setAttribute('aria-busy', 'true');
+      form.setAttribute('aria-busy', 'true');
+      spinner.hidden = false;
+      label.textContent = '가입 처리 중...';
+      showMessage(message, '계정을 만들고 인증 메일을 보내는 중입니다. 잠시만 기다려 주세요.');
+      let result = null;
+      try {
+        result = await postAuth('signup', {
+          email: document.getElementById('signup-email').value,
+          nickname: document.getElementById('signup-nickname').value,
+          password: document.getElementById('signup-password').value,
+          birthYear: Number(document.getElementById('signup-birth-year').value),
+          birthMonth: Number(document.getElementById('signup-birth-month').value),
+          termsAgreed: document.getElementById('signup-terms').checked,
+          privacyAgreed: document.getElementById('signup-privacy').checked,
+          marketingAgreed: document.getElementById('signup-marketing').checked,
+          turnstileToken: captchaToken,
+        });
+      } catch {
+        result = null;
+      } finally {
+        submitting = false;
+        setFormEnabled(form, true);
+        submit.setAttribute('aria-busy', 'false');
+        form.removeAttribute('aria-busy');
+        spinner.hidden = true;
+        label.textContent = '회원가입';
+        resetCaptcha(captchaWidget);
+        captchaToken = '';
+      }
       if (!result) { showMessage(message, '네트워크 오류로 가입하지 못했습니다. 다시 시도하세요.', true); return; }
       if (result.ok) {
         showMessage(message, result.data?.message ?? '가입 안내를 이메일로 보냈습니다.');
@@ -105,7 +127,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     document.getElementById('signup-resend').addEventListener('click', async () => {
       const email = document.getElementById('signup-email').value;
       if (!email) { showMessage(message, '이메일을 먼저 입력하세요.', true); return; }
+      const resend = document.getElementById('signup-resend');
+      resend.disabled = true;
+      resend.setAttribute('aria-busy', 'true');
+      resend.textContent = '인증 메일 보내는 중...';
       const result = await postAuth('resend-verification', { email, turnstileToken: captchaToken }).catch(() => null);
+      resend.disabled = false;
+      resend.removeAttribute('aria-busy');
+      resend.textContent = '인증 메일 다시 받기';
       resetCaptcha(captchaWidget);
       captchaToken = '';
       showMessage(message, result?.data?.message ?? result?.data?.error ?? '다시 시도하세요.', !result?.ok);

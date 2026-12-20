@@ -190,6 +190,10 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .btn-secondary:hover{border-color:var(--text-primary)}
 .btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;background:#fff;color:var(--danger);font-weight:700;font-size:15px;border:1px solid var(--danger);border-radius:4px}
 .btn-primary[disabled],.btn-secondary[disabled]{opacity:.45;cursor:not-allowed}
+.btn-spinner{width:16px;height:16px;margin-right:8px;border:2px solid rgb(255 255 255 / .35);border-top-color:#fff;border-radius:50%;animation:btn-spin .7s linear infinite}
+.btn-spinner[hidden]{display:none}
+@keyframes btn-spin{to{transform:rotate(360deg)}}
+.btn-primary[aria-busy="true"]{opacity:.75;cursor:progress}
 .portal-input{width:100%;min-height:44px;padding:10px 12px;background:#fff;border:1px solid var(--border-strong);border-radius:4px;font-size:16px;color:var(--text-primary)}
 .portal-input:focus{outline:2px solid var(--accent-text);outline-offset:1px;border-color:var(--accent-text)}
 .portal-label{display:block;font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:6px}

@@ -61,6 +61,9 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     return json({ error: '만 14세 이상만 가입할 수 있습니다.', code: 'age_restricted' }, 400);
   }
   const ip = clientIp(request);
+  // 서명 계산은 로컬 연산이라 캡차·조회와 겹쳐 미리 시작한다.
+  const proofPromise = signupProof(env, email, nicknameResult.nickname!);
+  proofPromise.catch(() => {});
   const limits = [
     { scope: 'signup-ip', value: ip, limit: 5, windowSeconds: 3600 },
     { scope: 'signup-email', value: email, limit: 3, windowSeconds: 3600 },
@@ -71,36 +74,28 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
   const rate = await consumeRateLimit(env, limits);
   if (!rate.ok) return json({ error: '가입 시도가 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
 
-  // 닉네임 중복은 가입 전에 확인하되, 최종 판정은 DB 고유 제약이다.
-  // 레거시·트리거 행은 nickname만 있고 nickname_key가 비어 있을 수 있다.
-  // nickname_key만 보면 사전 검사를 통과한 뒤 고유 제약(23505)에서 막힌다.
+  // 닉네임 중복과 별칭 변형 다중 계정을 한 번의 조회로 확인한다.
+  // 최종 닉네임 판정은 DB 고유 제약이다. 레거시·트리거 행은
+  // nickname만 있고 nickname_key가 비어 있을 수 있어 둘 다 본다.
   const nicknameKey = nicknameResult.nickname!.toLowerCase();
-  const nicknameCheck = await supabaseJson(
+  const aliasKey = emailNormalizationKey(email);
+  const profileCheck = await supabaseJson(
     env,
-    `/rest/v1/profiles?or=(nickname_key.eq.${encodeURIComponent(nicknameKey)},nickname.eq.${encodeURIComponent(nicknameResult.nickname!)})&select=id`,
+    `/rest/v1/profiles?or=(nickname_key.eq.${encodeURIComponent(nicknameKey)},nickname.eq.${encodeURIComponent(nicknameResult.nickname!)},email_normalization_key.eq.${encodeURIComponent(aliasKey)})&select=nickname,nickname_key,email_normalization_key`,
     { serviceRole: true },
   );
   // 프로필 테이블 조회 자체가 실패하면(스키마 불일치 등) 계정을 만들지
   // 않는다. 조회 실패를 '중복 없음'으로 넘기면 사용자만 생성되고 기록
   // 단계에서 실패해 고아 계정이 남는다.
-  if (nicknameCheck.status >= 300 || !Array.isArray(nicknameCheck.data)) {
-    await auditLog(env, 'signup', null, `record_failed:profile_lookup:${nicknameCheck.status}:${providerErrorCode(nicknameCheck.data)}`);
+  if (profileCheck.status >= 300 || !Array.isArray(profileCheck.data)) {
+    await auditLog(env, 'signup', null, `record_failed:profile_lookup:${profileCheck.status}:${providerErrorCode(profileCheck.data)}`);
     return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
-  if (nicknameCheck.data.length > 0) {
+  if (profileCheck.data.some((row: any) => row?.nickname_key === nicknameKey || row?.nickname === nicknameResult.nickname)) {
     return json({ error: '이미 사용 중인 닉네임입니다.', code: 'nickname_taken' }, 409);
   }
   // 별칭 변형 다중 계정 차단. 응답은 일반 문구로 유지한다.
-  const aliasCheck = await supabaseJson(
-    env,
-    `/rest/v1/profiles?email_normalization_key=eq.${encodeURIComponent(emailNormalizationKey(email))}&select=id`,
-    { serviceRole: true },
-  );
-  if (aliasCheck.status >= 300 || !Array.isArray(aliasCheck.data)) {
-    await auditLog(env, 'signup', null, `record_failed:alias_lookup:${aliasCheck.status}:${providerErrorCode(aliasCheck.data)}`);
-    return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
-  }
-  if (aliasCheck.data.length > 0) {
+  if (profileCheck.data.some((row: any) => row?.email_normalization_key === aliasKey)) {
     await auditLog(env, 'signup', null, 'alias_duplicate');
     return json({ message: SIGNUP_GENERIC });
   }
@@ -127,7 +122,7 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
       },
       app_metadata: {
         ms_signup_source: 'metaspec-server',
-        ms_proof: await signupProof(env, email, nicknameResult.nickname!),
+        ms_proof: await proofPromise,
       },
     }),
   });
@@ -138,11 +133,13 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     // 이미 가입된 이메일: 존재 여부를 알리지 않고, 미인증 계정이면
     // 인증 메일만 다시 보낸다(인증 완료 계정에는 메일이 가지 않는다).
     if (code.includes('email_exists') || message.includes('already been registered') || message.includes('already exists')) {
-      await supabaseJson(env, `/auth/v1/resend?redirect_to=${encodeURIComponent(redirectTo)}`, {
-        method: 'POST',
-        body: JSON.stringify({ type: 'signup', email }),
-      }).catch(() => null);
-      await auditLog(env, 'signup', null, 'existing_or_obfuscated');
+      await Promise.all([
+        supabaseJson(env, `/auth/v1/resend?redirect_to=${encodeURIComponent(redirectTo)}`, {
+          method: 'POST',
+          body: JSON.stringify({ type: 'signup', email }),
+        }).catch(() => null),
+        auditLog(env, 'signup', null, 'existing_or_obfuscated'),
+      ]);
       return json({ message: SIGNUP_GENERIC });
     }
     await auditLog(env, 'signup', null, `provider_error:admin_create:${signup.status}:${providerErrorCode(signup.data)}`);
@@ -174,11 +171,19 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
   // Admin 생성은 인증 메일을 보내지 않으므로 가입 인증 메일을 명시적으로
-  // 보낸다. 메일을 보내지 못하면 인증할 수 없는 계정을 남기지 않고 되돌린다.
-  const confirmation = await supabaseJson(env, `/auth/v1/resend?redirect_to=${encodeURIComponent(redirectTo)}`, {
-    method: 'POST',
-    body: JSON.stringify({ type: 'signup', email }),
-  }).catch(() => null);
+  // 보낸다. 서명 삭제는 메일 발송과 독립적이라 병렬로 처리한다.
+  // 서명이 app_metadata에 남아 재사용되지 않게 지운다(실패해도 만료가 방어선).
+  const [confirmation] = await Promise.all([
+    supabaseJson(env, `/auth/v1/resend?redirect_to=${encodeURIComponent(redirectTo)}`, {
+      method: 'POST',
+      body: JSON.stringify({ type: 'signup', email }),
+    }).catch(() => null),
+    supabaseJson(env, `/auth/v1/admin/users/${encodeURIComponent(String(user.id))}`, {
+      method: 'PUT',
+      serviceRole: true,
+      body: JSON.stringify({ app_metadata: { ms_signup_source: 'metaspec-server', ms_proof: null } }),
+    }).catch(() => null),
+  ]);
   if (!confirmation || confirmation.status >= 300) {
     // 메일 발송 실패로 계정과 기록을 지우지 않는다. 지우는 과정에서
     // 실패하면 인증도 재가입도 안 되는 고아 계정이 남고, 남겨 두면
@@ -187,12 +192,6 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     await auditLog(env, 'signup', String(user.id), `confirmation_failed:${confirmation?.status ?? 0}:${providerErrorCode(confirmation?.data)}:account_kept`);
     return json({ message: SIGNUP_GENERIC });
   }
-  // 서명이 app_metadata에 남아 재사용되지 않게 지운다(실패해도 만료가 방어선).
-  await supabaseJson(env, `/auth/v1/admin/users/${encodeURIComponent(String(user.id))}`, {
-    method: 'PUT',
-    serviceRole: true,
-    body: JSON.stringify({ app_metadata: { ms_signup_source: 'metaspec-server', ms_proof: null } }),
-  }).catch(() => null);
   await auditLog(env, 'signup', String(user.id), 'created');
   return json({ message: SIGNUP_GENERIC });
 }
@@ -296,6 +295,9 @@ async function handlePasswordReset(env: AuthEnv, request: Request): Promise<Resp
   const email = normalizeEmail(body.email);
   if (!isValidEmail(email)) return json({ message: RESET_GENERIC });
   const ip = clientIp(request);
+  // 서명 계산은 로컬 연산이라 캡차·조회와 겹쳐 미리 시작한다.
+  const proofPromise = signupProof(env, email, nicknameResult.nickname!);
+  proofPromise.catch(() => {});
   const limits = [
     { scope: 'reset-email', value: email, limit: 3, windowSeconds: 3600 },
     { scope: 'reset-ip', value: ip, limit: 10, windowSeconds: 3600 },

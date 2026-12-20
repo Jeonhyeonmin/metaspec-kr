@@ -152,6 +152,15 @@ function fakeBackend() {
     let rows = [...tables[table]];
     for (const [key, value] of params.entries()) {
       if (['select', 'order', 'limit'].includes(key)) continue;
+      if (key === 'or') {
+        // PostgREST or=(a.eq.x,b.eq.y) 재현.
+        const conditions = value.replace(/^\(|\)$/g, '').split(',')
+          .map((part) => part.match(/^([^.]+)\.eq\.(.*)$/))
+          .filter(Boolean)
+          .map((match) => [match[1], match[2]]);
+        rows = rows.filter((row) => conditions.some(([column, operand]) => String(row[column] ?? '') === operand));
+        continue;
+      }
       const dot = value.indexOf('.');
       const op = value.slice(0, dot);
       const operand = value.slice(dot + 1);
@@ -480,6 +489,32 @@ async function signupAndVerify(email, nickname) {
 }
 const memberA = await signupAndVerify('alpha@example.com', '알파회원');
 const memberB = await signupAndVerify('beta@example.com', '베타회원');
+
+// 닉네임 중복과 별칭 변형은 한 번의 프로필 조회로 걸러진다.
+{
+  const duplicateNickname = await read(await auth('signup', {
+    method: 'POST',
+    body: {
+      email: 'gamma@example.com', password: 'correct-horse-9', nickname: '알파회원',
+      birthYear: 2000, birthMonth: 1,
+      termsAgreed: true, privacyAgreed: true, marketingAgreed: false,
+      turnstileToken: 'ok-signup',
+    },
+  }));
+  assert.equal(duplicateNickname.status, 409, 'duplicate nickname rejected');
+  assert.equal(backend.users.has('gamma@example.com'), false, 'duplicate nickname creates no account');
+  const alias = await read(await auth('signup', {
+    method: 'POST',
+    body: {
+      email: 'alpha+tag@example.com', password: 'correct-horse-9', nickname: '감마회원',
+      birthYear: 2000, birthMonth: 1,
+      termsAgreed: true, privacyAgreed: true, marketingAgreed: false,
+      turnstileToken: 'ok-signup',
+    },
+  }));
+  assert.equal(alias.status, 200, 'alias duplicate gets generic response');
+  assert.equal(backend.users.has('alpha+tag@example.com'), false, 'alias duplicate creates no account');
+}
 
 // 3) RLS 전제: anon/authenticated 직접 REST 조회 거부
 {
