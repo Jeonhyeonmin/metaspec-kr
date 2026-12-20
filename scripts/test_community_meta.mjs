@@ -27,7 +27,8 @@ assert.match(board, /b-thumb-body/);
 
 // 상세는 게임 표시명 링크와 조회·추천·댓글을 한 줄 메타로 보여준다.
 assert.match(detail, /displayGameName\(post\.game_slug, post\.game_name\)/);
-assert.match(detail, /class="meta post-meta"/);
+assert.match(detail, /class="post-meta"/);
+assert.match(detail, /avatarHtml\(post\.author_nickname/);
 assert.match(detail, /kstLabel\(post\.created_at\)/);
 
 // 인기 커뮤니티 카드는 게임 썸네일·게임 제목을 쓰고 최근 게시물을 오른쪽 아래에 나열한다.

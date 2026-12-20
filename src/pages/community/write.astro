@@ -9,11 +9,11 @@ const initialGames = hubs.map((h) => ({ slug: h.slug, name: h.displayName }));
   <section class="navwrite">
     <form id="write-form" novalidate>
       <div class="navwrite-top">
-        <a class="navwrite-cancel" href="/community/">취소</a>
+        <a class="navwrite-cancel" id="write-cancel" href="/community/">취소</a>
         <button type="button" id="publish-open" class="navwrite-target" aria-haspopup="dialog">
           <span id="publish-summary">공통 게시판 · 자유</span><span aria-hidden="true">▾</span>
         </button>
-        <button type="submit" class="navwrite-submit">등록</button>
+        <button type="submit" class="navwrite-submit" id="write-submit">등록</button>
       </div>
       <div class="navwrite-canvas">
         <input id="write-title" name="title" class="navwrite-title" maxlength="80" placeholder="제목" aria-label="제목" />
@@ -98,6 +98,10 @@ const initialGames = hubs.map((h) => ({ slug: h.slug, name: h.displayName }));
   <script>
     const initialGames = JSON.parse(document.querySelector('#initial-games').textContent || '[]');
     const params = new URLSearchParams(location.search);
+    const editId = Number(params.get('edit') ?? 0);
+    const isEditMode = Number.isInteger(editId) && editId > 0;
+    const writeReturnPath = isEditMode ? `/community/posts/${editId}/` : '/community/write/';
+    const writeLoginNext = isEditMode ? `/community/write/?edit=${editId}` : '/community/write/';
     const game = document.querySelector<HTMLInputElement>('#write-game')!;
     let gameName = '공통 게시판';
     let gameQuery = '';
@@ -275,6 +279,8 @@ const initialGames = hubs.map((h) => ({ slug: h.slug, name: h.displayName }));
       title: title.value, body: sanitizeHtml(editor.innerHTML),
     });
     const saveDraft = () => {
+      // 수정 중인 글은 새 글 임시 저장본을 덮어쓰지 않는다.
+      if (isEditMode) return;
       try { localStorage.setItem('ms-write-draft-v2', JSON.stringify(draftData())); } catch {}
     };
     const readDrafts = () => {
@@ -321,7 +327,7 @@ const initialGames = hubs.map((h) => ({ slug: h.slug, name: h.displayName }));
       const draft = JSON.parse(localStorage.getItem('ms-write-draft-v2') || 'null');
       const oldDraft = JSON.parse(localStorage.getItem('ms-write-draft') || 'null');
       const saved = draft ?? oldDraft;
-      if (saved && !params.get('game')) {
+      if (!isEditMode && saved && !params.get('game')) {
         game.value = saved.game || '';
         gameName = saved.gameName || (saved.game ? saved.game : '공통 게시판');
         type.value = saved.type || 'board';
@@ -567,7 +573,7 @@ const initialGames = hubs.map((h) => ({ slug: h.slug, name: h.displayName }));
           try {
             const res = await fetch('/api/portal/media', { method: 'POST', credentials: 'same-origin', body: form });
             const data = await res.json().catch(() => null);
-            if (res.status === 401) { location.href = `/login/?next=${encodeURIComponent('/community/write/')}`; failed = 'login'; return; }
+            if (res.status === 401) { location.href = `/login/?next=${encodeURIComponent(writeLoginNext)}`; failed = 'login'; return; }
             if (!res.ok || !data?.url || !data?.id) { failed = data?.error ?? '사진을 올리지 못했습니다.'; return; }
             results[index] = data;
           } catch {
@@ -653,39 +659,45 @@ const initialGames = hubs.map((h) => ({ slug: h.slug, name: h.displayName }));
       }
       if (!title.value.trim() || !hasBody) return;
       saveDraft();
-      const submitButton = document.querySelector<HTMLButtonElement>('#write-form button[type="submit"]')!;
+      const submitButton = document.querySelector<HTMLButtonElement>('#write-submit')!;
       if (submitButton.disabled) return;
       submitButton.disabled = true;
-      submitButton.textContent = '등록 중';
-      status.textContent = '등록하고 있습니다.';
+      submitButton.textContent = isEditMode ? '저장 중' : '등록 중';
+      status.textContent = isEditMode ? '수정 내용을 저장하고 있습니다.' : '등록하고 있습니다.';
       try {
-        const res = await fetch('/api/portal/posts', {
+        const res = await fetch(isEditMode ? `/api/portal/posts/${editId}` : '/api/portal/posts', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
+          body: JSON.stringify(isEditMode ? {
+            action: 'edit-post',
+            gameSlug: game.value, gameName, category: category.value,
+            title: title.value, body: sanitizeHtml(editor.innerHTML), mediaIds,
+          } : {
             gameSlug: game.value, gameName, type: type.value, category: category.value,
             title: title.value, body: sanitizeHtml(editor.innerHTML), mediaIds,
           }),
         });
         const data = await res.json().catch(() => null);
-        if (res.status === 401) { location.href = `/login/?next=${encodeURIComponent('/community/write/')}`; return; }
+        if (res.status === 401) { location.href = `/login/?next=${encodeURIComponent(writeLoginNext)}`; return; }
         if (!res.ok) {
           submitButton.disabled = false;
-          submitButton.textContent = '등록';
-          status.textContent = data?.error ?? '등록하지 못했습니다. 잠시 뒤 다시 시도하세요.';
+          submitButton.textContent = isEditMode ? '수정 완료' : '등록';
+          status.textContent = data?.error ?? (isEditMode ? '수정하지 못했습니다. 잠시 뒤 다시 시도하세요.' : '등록하지 못했습니다. 잠시 뒤 다시 시도하세요.');
           return;
         }
-        try {
-          localStorage.removeItem('ms-write-draft');
-          localStorage.removeItem('ms-write-draft-v2');
-          if (currentDraftId) writeDrafts(readDrafts().filter((d) => d.id !== currentDraftId));
-        } catch {}
-        location.href = data.url;
+        if (!isEditMode) {
+          try {
+            localStorage.removeItem('ms-write-draft');
+            localStorage.removeItem('ms-write-draft-v2');
+            if (currentDraftId) writeDrafts(readDrafts().filter((d) => d.id !== currentDraftId));
+          } catch {}
+        }
+        location.href = data.url || writeReturnPath;
       } catch {
         submitButton.disabled = false;
-        submitButton.textContent = '등록';
-        status.textContent = '등록하지 못했습니다. 잠시 뒤 다시 시도하세요.';
+        submitButton.textContent = isEditMode ? '수정 완료' : '등록';
+        status.textContent = isEditMode ? '수정하지 못했습니다. 잠시 뒤 다시 시도하세요.' : '등록하지 못했습니다. 잠시 뒤 다시 시도하세요.';
       }
     });
 
@@ -901,6 +913,82 @@ const initialGames = hubs.map((h) => ({ slug: h.slug, name: h.displayName }));
       });
     });
     document.querySelector('#draft-save').addEventListener('click', saveDraftExplicit);
+    if (isEditMode) {
+      // 수정은 새 글쓰기 에디터에서 기존 글을 불러와 같은 화면으로 편집한다.
+      document.title = '게시글 수정 | 메타스펙 커뮤니티';
+      const cancel = document.querySelector<HTMLAnchorElement>('#write-cancel')!;
+      cancel.href = writeReturnPath;
+      const submit = document.querySelector<HTMLButtonElement>('#write-submit')!;
+      submit.textContent = '불러오는 중';
+      submit.disabled = true;
+      document.querySelector<HTMLElement>('#draft-save')!.hidden = true;
+      document.querySelector<HTMLElement>('#draft-count')!.hidden = true;
+      document.querySelector<HTMLElement>('.navwrite-save-sep')!.hidden = true;
+      document.querySelector<HTMLElement>('#draft-open')!.hidden = true;
+      status.textContent = '게시글을 불러오고 있습니다.';
+      (async () => {
+        try {
+          const res = await fetch(`/api/portal/posts/${editId}`, { credentials: 'same-origin' });
+          const data = await res.json().catch(() => null);
+          if (res.status === 401) {
+            location.href = `/login/?next=${encodeURIComponent(writeLoginNext)}`;
+            return;
+          }
+          if (!res.ok || !data?.post) {
+            status.textContent = data?.error ?? '게시글을 불러오지 못했습니다.';
+            submit.textContent = '수정 완료';
+            return;
+          }
+          if (!data.post.is_author) {
+            status.textContent = '작성자만 수정할 수 있습니다.';
+            submit.textContent = '수정 완료';
+            return;
+          }
+          const post = data.post;
+          setGame(post.game_slug || '', post.game_name || '공통 게시판', false);
+          type.value = 'board';
+          category.value = ['free', 'question', 'guide', 'discussion', 'info'].includes(post.category)
+            ? post.category : 'free';
+          title.value = post.title || '';
+          document.querySelector('#title-count')!.textContent = String(title.value.length);
+          const rawBody = String(post.body ?? '');
+          if (rawBody.startsWith('<!--ms-rich-v1-->')) {
+            editor.innerHTML = sanitizeHtml(rawBody.slice('<!--ms-rich-v1-->'.length)) || '<p><br></p>';
+          } else {
+            editor.replaceChildren();
+            for (const part of rawBody.split(/\n{2,}/).map((v) => v.trim()).filter(Boolean)) {
+              const paragraph = document.createElement('p');
+              paragraph.textContent = part;
+              editor.append(paragraph);
+            }
+            if (!editor.innerHTML.trim()) editor.innerHTML = '<p><br></p>';
+          }
+          // 본문 밖에 붙어 있던 기존 사진도 에디터에 보여줘 지우거나 그대로 둘 수 있게 한다.
+          const bodyTokens = new Set(Array.from(editor.querySelectorAll<HTMLImageElement>('img'))
+            .map((img) => img.getAttribute('src') ?? ''));
+          for (const item of post.media ?? []) {
+            if (!item?.url || bodyTokens.has(item.url)) continue;
+            const figure = document.createElement('figure');
+            const img = document.createElement('img');
+            img.src = item.url;
+            img.alt = post.title || '';
+            if (Number(item.id) > 0) img.dataset.mediaId = String(item.id);
+            img.loading = 'lazy';
+            figure.append(img);
+            editor.append(figure);
+          }
+          syncCategory();
+          syncSummary();
+          syncEditorMeta();
+          status.textContent = '';
+          submit.disabled = false;
+          submit.textContent = '수정 완료';
+        } catch {
+          status.textContent = '게시글을 불러오지 못했습니다. 잠시 뒤 다시 시도하세요.';
+          submit.textContent = '수정 완료';
+        }
+      })();
+    }
     if (game.value && !allGames.has(game.value)) loadGameOptions();
   </script>
 </BaseLayout>

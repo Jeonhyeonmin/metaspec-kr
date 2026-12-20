@@ -47,14 +47,15 @@ for (const label of ['글자 크기', '굵게', '기울임', '밑줄', '취소�
   assert.ok(write.includes(label), `write editor missing ${label}`);
 }
 const detail = await readFile(new URL('../functions/community/posts/[id].ts', import.meta.url), 'utf8');
-assert.ok(detail.includes('editableRichHtml(post.body)'));
+assert.ok(detail.includes('/community/write/?edit=${id}'), 'edit goes to the new write editor');
+assert.ok(write.includes("params.get('edit')"), 'write editor loads the post being edited');
 assert.ok(detail.includes('renderStoredBody'));
 const create = await readFile(new URL('../functions/api/portal/posts.ts', import.meta.url), 'utf8');
 assert.ok(create.includes('storedRichBody(body.body)'));
 assert.ok(create.includes('rich.mediaTokens.some'));
 const edit = await readFile(new URL('../functions/api/portal/posts/[id].ts', import.meta.url), 'utf8');
 assert.ok(edit.includes('storedRichBody(body.body)'));
-assert.ok(edit.includes('allowedTokens'));
+assert.ok(edit.includes('byToken.has(token)'), 'edit only allows attached or newly uploaded media');
 
 const styled = sanitizeRichHtml('<p style="font-family:Georgia,\'Noto Serif KR\',\'Apple SD Gothic Neo\',serif;line-height:1.8;letter-spacing:0.02em">명조</p><h4>소제목</h4><pre><code>const a = 1;</code></pre><table><tr><th>항목</th><td onclick="x()">값</td></tr></table><p style="font-family:evil;line-height:99">차단</p>');
 assert.match(styled.html, /font-family:Georgia/);

@@ -1,7 +1,7 @@
 import {
   clientIp, consumeRateLimit, currentMember, json, readJson, requireMember, requireSameOrigin,
 } from '../../auth/_lib';
-import { cleanText, dateLabel, ensurePortalSchema, memberHeaders, notifyMember, portalOpen, portalUnavailable, publicPost, type PortalEnv } from '../_lib';
+import { cleanText, dateLabel, displayGameName, ensurePortalSchema, memberHeaders, notifyMember, portalOpen, portalUnavailable, publicPost, type PortalEnv } from '../_lib';
 import { storedRichBody } from '../_rich';
 
 async function getPost(env: PortalEnv, request: Request, id: number): Promise<Response> {
@@ -16,18 +16,40 @@ async function getPost(env: PortalEnv, request: Request, id: number): Promise<Re
     ).bind(id).first();
     if (!row) return json({ error: '게시글을 찾을 수 없습니다.' }, 404);
     const comments = await env.DB.prepare(
-      `SELECT id, parent_id, author_id, author_nickname, body, created_at
-       FROM portal_comments WHERE post_id = ? AND status = 'published' ORDER BY id ASC LIMIT 200`,
+      `SELECT c.id, c.parent_id, c.author_id, c.author_nickname, c.body, c.created_at,
+        pi.public_token AS author_profile_token
+       FROM portal_comments c
+       LEFT JOIN member_profile_images pi ON pi.user_id = c.author_id
+       WHERE c.post_id = ? AND c.status = 'published' ORDER BY c.id ASC LIMIT 200`,
     ).bind(id).all();
+    const mediaRows = await env.DB.prepare(
+      `SELECT id, public_token, width, height FROM portal_media
+       WHERE post_id = ? AND status = 'attached' ORDER BY id ASC LIMIT 20`,
+    ).bind(id).all().catch(() => null);
     // 작성자 ID는 내보내지 않고, 로그인한 본인인지 여부만 알려 버튼 표시를 정한다.
     const member = await currentMember(env, request).catch(() => null);
     const viewerId = member?.user.id ?? null;
+    const reacted = viewerId ? await env.DB.prepare(
+      'SELECT post_id FROM portal_reactions WHERE post_id = ? AND user_id = ?',
+    ).bind(id, viewerId).first().catch(() => null) : null;
     return json({
-      post: { ...publicPost(row), body: row.body, is_author: Boolean(viewerId && row.author_id === viewerId) },
+      post: {
+        ...publicPost(row), body: row.body,
+        is_author: Boolean(viewerId && row.author_id === viewerId),
+        reacted_by_me: Boolean(reacted),
+        media: (mediaRows?.results ?? [])
+          .filter((item: any) => /^[0-9a-f-]{36}$/i.test(String(item.public_token ?? '')))
+          .map((item: any) => ({
+            id: Number(item.id), url: `/api/portal/media/${item.public_token}`,
+            width: item.width ?? null, height: item.height ?? null,
+          })),
+      },
       comments: (comments.results ?? []).map((c: any) => ({
         id: Number(c.id),
         parent_id: c.parent_id ? Number(c.parent_id) : null,
         author: c.author_nickname,
+        author_profile_url: /^[0-9a-f-]{36}$/i.test(String(c.author_profile_token ?? ''))
+          ? `/api/portal/profile-image?token=${c.author_profile_token}` : null,
         body: c.body,
         created_at: c.created_at,
         date_label: dateLabel(c.created_at),
@@ -51,7 +73,7 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
   const userId = required.member.user.id;
   try {
     const post = await env.DB.prepare(
-      "SELECT id, author_id, title, type, category FROM portal_posts WHERE id = ? AND status = 'published'",
+      "SELECT id, author_id, title, type, category, game_slug, game_name FROM portal_posts WHERE id = ? AND status = 'published'",
     ).bind(id).first();
     if (!post) return json({ error: '게시글을 찾을 수 없습니다.' }, 404);
 
@@ -160,63 +182,85 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
       const mediaIds = Array.isArray(body.mediaIds)
         ? [...new Set(body.mediaIds.map((v: unknown) => Number(v)).filter((v: number) => Number.isInteger(v) && v > 0))]
         : [];
-      if (mediaIds.length > 20) return json({ error: '사진은 최대 20장까지 첨부할 수 있습니다.' }, 400);
-      if (title.length < 2) return json({ error: '제목을 2자 이상 입력하세요.' }, 400);
-      if (rich.text.length < 2 && !rich.hasMedia && !rich.hasVideo) return json({ error: '본문을 입력하세요.' }, 400);
-      // 본문 사진은 새로 올린 본인 파일이거나 이미 이 글에 붙은 파일만 허용한다.
-      let newMedia: any[] = [];
-      if (mediaIds.length) {
-        if (!env.MEDIA) return json({ error: '이미지 첨부는 저장소가 연결된 뒤 열립니다.' }, 503);
-        const placeholders = mediaIds.map(() => '?').join(',');
-        const rows = await env.DB.prepare(
-          `SELECT * FROM portal_media WHERE id IN (${placeholders}) AND owner_id = ? AND status = 'uploaded'`,
-        ).bind(...mediaIds, userId).all();
-        newMedia = rows.results ?? [];
-        if (newMedia.length !== mediaIds.length) return json({ error: '첨부 이미지를 확인할 수 없습니다. 다시 업로드하세요.' }, 400);
-      }
-      const attachedCount = await env.DB.prepare(
-        "SELECT COUNT(*) AS total FROM portal_media WHERE post_id = ? AND status = 'attached'",
-      ).bind(id).first().catch(() => null);
-      if (Number(attachedCount?.total ?? 0) + newMedia.length > 20) {
+      if (mediaIds.length > 20 || rich.mediaTokens.length > 20) {
         return json({ error: '사진은 최대 20장까지 첨부할 수 있습니다.' }, 400);
       }
-      if (rich.mediaTokens.length) {
-        const attachedRows = await env.DB.prepare(
-          "SELECT public_token FROM portal_media WHERE post_id = ? AND status = 'attached'",
-        ).bind(id).all().catch(() => null);
-        const allowedTokens = new Set([
-          ...(attachedRows?.results ?? []).map((row: any) => String(row.public_token).toLowerCase()),
-          ...newMedia.map((row: any) => String(row.public_token).toLowerCase()),
-        ]);
-        if (rich.mediaTokens.some((token) => !allowedTokens.has(token))) {
-          return json({ error: '본문 사진을 확인할 수 없습니다. 다시 첨부하세요.' }, 400);
+      if (title.length < 2) return json({ error: '제목을 2자 이상 입력하세요.' }, 400);
+      if (rich.text.length < 2 && !rich.hasMedia && !rich.hasVideo) return json({ error: '본문을 입력하세요.' }, 400);
+      // 새 글쓰기 에디터에서 게임과 카테고리도 함께 바꿀 수 있다.
+      const hasGameInput = Object.prototype.hasOwnProperty.call(body, 'gameSlug');
+      const gameSlug = hasGameInput ? cleanText(body.gameSlug, 120) : String(post.game_slug ?? '');
+      if (gameSlug && !/^[a-z0-9][a-z0-9-]{0,119}$/.test(gameSlug)) {
+        return json({ error: '게임을 다시 선택하세요.' }, 400);
+      }
+      let gameName: string | null = hasGameInput ? null : (post.game_name ?? null);
+      if (hasGameInput && gameSlug) {
+        const game = await env.DB.prepare('SELECT name FROM games WHERE slug = ?').bind(gameSlug).first().catch(() => null);
+        if (game?.name) {
+          gameName = String(game.name);
+        } else {
+          const picked = cleanText(body.gameName, 80).replace(/[<>"']/g, '');
+          gameName = displayGameName(gameSlug, picked === '공통 게시판' ? '' : picked);
         }
       }
+      // 본문 사진은 새로 올린 본인 파일이거나 이미 이 글에 붙은 파일만 허용한다.
+      const attachedRows = await env.DB.prepare(
+        "SELECT * FROM portal_media WHERE post_id = ? AND status = 'attached' ORDER BY id ASC",
+      ).bind(id).all().catch(() => null);
+      const attached = attachedRows?.results ?? [];
+      const attachedIds = new Set(attached.map((row: any) => Number(row.id)));
+      const newMediaIds = mediaIds.filter((mediaId) => !attachedIds.has(mediaId));
+      let newMedia: any[] = [];
+      if (newMediaIds.length) {
+        if (!env.MEDIA) return json({ error: '이미지 첨부는 저장소가 연결된 뒤 열립니다.' }, 503);
+        const placeholders = newMediaIds.map(() => '?').join(',');
+        const rows = await env.DB.prepare(
+          `SELECT * FROM portal_media WHERE id IN (${placeholders}) AND owner_id = ? AND status = 'uploaded'`,
+        ).bind(...newMediaIds, userId).all();
+        newMedia = rows.results ?? [];
+        if (newMedia.length !== newMediaIds.length) {
+          return json({ error: '첨부 이미지를 확인할 수 없습니다. 다시 업로드하세요.' }, 400);
+        }
+      }
+      const byToken = new Map<string, any>();
+      for (const row of [...attached, ...newMedia]) {
+        byToken.set(String(row.public_token).toLowerCase(), row);
+      }
+      if (rich.mediaTokens.some((token) => !byToken.has(token))) {
+        return json({ error: '본문 사진을 확인할 수 없습니다. 다시 첨부하세요.' }, 400);
+      }
+      // 본문에 남은 사진만 최종 첨부로 본다. 에디터에서 지운 사진은 목록 썸네일에도 남기지 않는다.
+      const finalMedia = rich.mediaTokens.map((token) => byToken.get(token));
       const categories = new Set(['free', 'question', 'guide', 'discussion', 'info']);
-      const category = post.type === 'gallery'
-        ? 'gallery'
-        : (categories.has(String(body.category)) ? String(body.category) : post.category);
+      const category = categories.has(String(body.category))
+        ? String(body.category)
+        : (categories.has(String(post.category)) ? String(post.category) : 'free');
+      const first = finalMedia[0] ?? null;
       const updated = await env.DB.prepare(
-        `UPDATE portal_posts SET title = ?, body = ?, category = ?, updated_at = datetime('now')
+        `UPDATE portal_posts SET title = ?, body = ?, category = ?, type = 'board',
+           game_slug = ?, game_name = ?, image_url = ?, image_width = ?, image_height = ?,
+           image_count = ?, updated_at = datetime('now')
          WHERE id = ? AND author_id = ? AND status = 'published'`,
-      ).bind(title, rich.stored, category, id, userId).run();
+      ).bind(
+        title, rich.stored, category, gameSlug || null, gameName,
+        first ? `/api/portal/media/${first.public_token}` : null,
+        first?.width ?? null, first?.height ?? null, finalMedia.length,
+        id, userId,
+      ).run();
       if (!updated?.meta?.changes) return json({ error: '게시글을 수정하지 못했습니다.' }, 409);
       for (const item of newMedia) {
+        if (!rich.mediaTokens.includes(String(item.public_token).toLowerCase())) continue;
         await env.DB.prepare(
           "UPDATE portal_media SET status = 'attached', post_id = ? WHERE id = ? AND owner_id = ? AND status = 'uploaded'",
         ).bind(id, item.id, userId).run().catch(() => null);
       }
-      if (newMedia.length) {
-        const first = newMedia[0];
+      for (const item of attached) {
+        if (rich.mediaTokens.includes(String(item.public_token).toLowerCase())) continue;
         await env.DB.prepare(
-          `UPDATE portal_posts SET
-             image_url = COALESCE(image_url, ?), image_width = COALESCE(image_width, ?),
-             image_height = COALESCE(image_height, ?),
-             image_count = (SELECT COUNT(*) FROM portal_media WHERE post_id = ? AND status = 'attached')
-           WHERE id = ?`,
-        ).bind(`/api/portal/media/${first.public_token}`, first.width ?? null, first.height ?? null, id, id).run().catch(() => null);
+          "UPDATE portal_media SET status = 'uploaded', post_id = NULL WHERE id = ? AND post_id = ? AND status = 'attached'",
+        ).bind(item.id, id).run().catch(() => null);
       }
-      return json({ message: '게시글을 수정했습니다.' }, 200, memberHeaders(required.member));
+      return json({ message: '게시글을 수정했습니다.', url: `/community/posts/${id}/` }, 200, memberHeaders(required.member));
     }
 
     if (action === 'edit-comment' || action === 'delete-comment') {

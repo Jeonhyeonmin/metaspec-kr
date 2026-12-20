@@ -1,6 +1,6 @@
 // 게시글 상세 SSR. 본문·댓글은 전부 이스케이프해 HTML로 넣지 않는다.
 import { displayGameName, ensurePortalSchema, kstParts, portalOpen } from '../../api/portal/_lib';
-import { editableRichHtml, isRichBody, renderStoredBody, richBodyPlainText } from '../../api/portal/_rich';
+import { isRichBody, renderStoredBody, richBodyPlainText } from '../../api/portal/_rich';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const renderBody = renderStoredBody;
@@ -8,6 +8,14 @@ const CAT: Record<string, string> = { free: '자유', question: '질문', guide:
 const kstLabel = (value: unknown) => {
   const parts = kstParts(value);
   return parts ? `${parts.date.replaceAll('-', '.')} ${parts.time}` : '';
+};
+const avatarHtml = (nickname: unknown, token: unknown, sizeClass = '') => {
+  const name = String(nickname ?? '').trim() || '회원';
+  const initial = esc(name.charAt(0).toUpperCase() || 'M');
+  const validToken = /^[0-9a-f-]{36}$/i.test(String(token ?? '')) ? String(token) : '';
+  return `<span class="avatar ${sizeClass}" aria-hidden="true">${validToken
+    ? `<img src="/api/portal/profile-image?token=${esc(validToken)}" alt="" loading="lazy" onerror="this.remove()" /><span>${initial}</span>`
+    : `<span>${initial}</span>`}</span>`;
 };
 
 export async function onRequest(context: any) {
@@ -17,18 +25,22 @@ export async function onRequest(context: any) {
   let post: any = null;
   let comments: any[] = [];
   let media: any[] = [];
-  const fromGallery = () => false;
   if (portalOpen(env) && await ensurePortalSchema(env)) {
     try {
       post = await env.DB.prepare(
-        `SELECT p.*,
+        `SELECT p.*, pi.public_token AS author_profile_token,
           (SELECT COUNT(*) FROM portal_reactions r WHERE r.post_id = p.id) AS like_count
-         FROM portal_posts p WHERE p.id = ? AND p.status = 'published'`,
+         FROM portal_posts p
+         LEFT JOIN member_profile_images pi ON pi.user_id = p.author_id
+         WHERE p.id = ? AND p.status = 'published'`,
       ).bind(id).first();
       if (post) {
         const rows = await env.DB.prepare(
-          `SELECT id, parent_id, author_nickname, body, created_at
-           FROM portal_comments WHERE post_id = ? AND status = 'published' ORDER BY id ASC LIMIT 200`,
+          `SELECT c.id, c.parent_id, c.author_nickname, c.body, c.created_at,
+             pi.public_token AS author_profile_token
+           FROM portal_comments c
+           LEFT JOIN member_profile_images pi ON pi.user_id = c.author_id
+           WHERE c.post_id = ? AND c.status = 'published' ORDER BY c.id ASC LIMIT 200`,
         ).bind(id).all();
         comments = rows.results ?? [];
         const mediaRows = await env.DB.prepare(
@@ -49,52 +61,192 @@ export async function onRequest(context: any) {
   const canonical = `https://metaspecdaily.com/community/posts/${id}/`;
   const title = post ? post.title : '게시글을 찾을 수 없습니다';
   const commentHtml = comments.length
-    ? comments.map((c) => `<article class="comment${c.parent_id ? ' reply' : ''}" data-comment-id="${Number(c.id)}"><p class="meta comment-meta"><strong>${esc(c.author_nickname)}</strong><time>${esc(kstLabel(c.created_at))}</time></p><p class="body" data-comment-body>${esc(c.body).replace(/\n/g, '<br>')}</p><div class="comment-actions" data-comment-actions hidden><button class="btn small" type="button" data-comment-edit>수정</button><button class="btn small danger" type="button" data-comment-delete>삭제</button></div><form class="comment-edit" data-comment-edit-form hidden><label>댓글 수정<textarea maxlength="2000" data-comment-edit-body></textarea></label><div class="actions"><button class="btn primary" type="submit">저장</button><button class="btn" type="button" data-comment-edit-cancel>취소</button></div></form></article>`).join('')
-    : '<p class="body">아직 댓글이 없습니다.</p>';
+    ? comments.map((c) => {
+      const parentId = c.parent_id ? Number(c.parent_id) : Number(c.id);
+      return `<article class="comment${c.parent_id ? ' reply' : ''}" data-comment-id="${Number(c.id)}">
+        ${avatarHtml(c.author_nickname, c.author_profile_token, 'avatar-sm')}
+        <div class="comment-main">
+          <p class="comment-meta"><strong>${esc(c.author_nickname)}</strong><time>${esc(kstLabel(c.created_at))}</time></p>
+          <p class="comment-body" data-comment-body>${esc(c.body).replace(/\n/g, '<br>')}</p>
+          <div class="comment-tools">
+            <button class="text-tool" type="button" data-reply-open>답글</button>
+            <span class="comment-owner-tools" data-comment-actions hidden>
+              <button class="text-tool" type="button" data-comment-edit>수정</button>
+              <button class="text-tool danger-text" type="button" data-comment-delete>삭제</button>
+            </span>
+          </div>
+          <form class="inline-form" data-reply-form hidden>
+            <label class="sr-only" for="reply-${Number(c.id)}">답글</label>
+            <textarea id="reply-${Number(c.id)}" maxlength="2000" rows="3" placeholder="답글을 입력하세요"></textarea>
+            <div class="inline-form-actions">
+              <span class="char-count" data-char-count>0/2000</span>
+              <button class="btn small" type="button" data-reply-cancel>취소</button>
+              <button class="btn small primary" type="submit" data-submit disabled>답글 등록</button>
+            </div>
+          </form>
+          <form class="inline-form" data-comment-edit-form hidden>
+            <label class="sr-only" for="comment-edit-${Number(c.id)}">댓글 수정</label>
+            <textarea id="comment-edit-${Number(c.id)}" maxlength="2000" rows="3" data-comment-edit-body></textarea>
+            <div class="inline-form-actions">
+              <span class="char-count" data-char-count>0/2000</span>
+              <button class="btn small" type="button" data-comment-edit-cancel>취소</button>
+              <button class="btn small primary" type="submit" data-submit>저장</button>
+            </div>
+          </form>
+          <input type="hidden" data-parent-id value="${parentId}" />
+        </div>
+      </article>`;
+    }).join('')
+    : '<p class="comment-empty">아직 댓글이 없습니다. 첫 댓글을 남겨보세요.</p>';
+  const headerHtml = `<header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button class="icon-button menu-button" id="menu-open" type="button" aria-label="전체 메뉴 열기" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <a class="brand" href="/" aria-label="METASPEC 메타스펙 홈">
+          <svg width="36" height="28" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z" fill="currentColor"/><rect x="30" y="0" width="5" height="10" fill="#FF5500"/></svg>
+          <span>METASPEC</span>
+        </a>
+      </div>
+      <nav class="desktop-nav" aria-label="카테고리">
+        <a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a>
+        <a class="active" href="/community/" aria-current="page">커뮤니티</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-button" href="/search/" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+        <a class="icon-button" id="header-bell" href="/login/?next=%2Fsettings%2F%23notifications" aria-label="알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></a>
+        <a class="header-profile" id="header-profile" href="/login/" aria-label="로그인"><span id="header-profile-image">M</span></a>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="핵심 메뉴">
+      <a href="/">홈</a><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a>
+      <a class="active" href="/community/" aria-current="page">커뮤니티</a>
+    </nav>
+    <div class="menu-overlay" id="menu-overlay" hidden></div>
+    <aside class="menu-drawer" id="menu-drawer" role="dialog" aria-modal="true" aria-label="전체 메뉴" hidden>
+      <div class="drawer-head">
+        <a class="brand brand-dark" href="/" aria-label="메타스펙 홈">
+          <svg width="31" height="24" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z" fill="currentColor"/><rect x="30" y="0" width="5" height="10" fill="#FF5500"/></svg>
+          <span>METASPEC</span>
+        </a>
+        <button class="text-tool drawer-close" id="menu-close" type="button">닫기</button>
+      </div>
+      <nav aria-label="전체 메뉴">
+        <a href="/">홈</a><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a><a href="/community/">커뮤니티</a>
+        <a href="/search/">검색</a><a id="drawer-account" href="/login/">로그인</a>
+      </nav>
+    </aside>
+  </header>`;
   const html = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)} | 메타스펙 커뮤니티</title>
 <meta name="description" content="${esc(post ? richBodyPlainText(post.body).slice(0, 140) : '메타스펙 커뮤니티 게시글입니다.')}" />
 <link rel="canonical" href="${canonical}" /><meta name="robots" content="noindex, follow" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
-body{margin:0;background:#F2F4F7;color:#111827;font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all}
-header{background:#16191E;color:#fff}.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-.bar{display:flex;align-items:center;gap:20px;min-height:64px}.bar a{color:#B6BEC9;text-decoration:none;font-weight:700;font-size:15px}
-.bar a:first-child{color:#fff;font-weight:800}main{max-width:760px;margin:0 auto;padding:40px 16px 80px}
-.kicker{font-size:11px;font-weight:800;letter-spacing:.08em;color:#C2410C;text-transform:uppercase}
-h1{font-size:28px;line-height:1.25;letter-spacing:-.03em;margin:8px 0 0;overflow-wrap:anywhere}
-.meta{margin-top:12px;padding-bottom:20px;border-bottom:1px solid #E2E5EA;color:#4B5563;font-size:14px}
-.post-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-variant-numeric:tabular-nums}
-.post-meta .who{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
-.post-meta .who strong{color:#111827;font-size:15px}
-.post-meta .who time{color:#6B7280}
-.post-meta .game-link{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border:1px solid #FDBA74;background:#FFF7ED;color:#C2410C;font-weight:800;text-decoration:none}
-.post-meta .stats{display:inline-flex;gap:14px;color:#6B7280;white-space:nowrap}
-.post-meta .stats strong{color:#111827}
-.comment-meta{display:flex;align-items:baseline;gap:8px}
-.comment-meta time{color:#6B7280;font-size:13px;font-variant-numeric:tabular-nums}
-.body{margin-top:24px;font-size:15px;line-height:1.65;color:#374151;overflow-wrap:anywhere}
-.actions{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #C9D0DA;border-radius:4px;background:#fff;color:#111827;font-weight:700;text-decoration:none;font-size:15px;cursor:pointer}
+*{box-sizing:border-box}
+body{margin:0;background:#F2F4F7;color:#111827;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all}
+a{color:inherit}button{font:inherit}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.site-header{position:sticky;top:0;z-index:40;background:#16191E;color:#fff;border-bottom:1px solid #262B33}
+.header-inner{max-width:1240px;height:64px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.header-left,.header-actions{display:flex;align-items:center;gap:6px;min-width:0}
+.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.brand svg{flex:none}.brand-dark{color:#111827;font-size:17px}
+.icon-button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:#fff;text-decoration:none;cursor:pointer}
+.icon-button svg{width:19px;height:19px}.menu-button{margin-left:-13px}.menu-button svg{width:18px;height:18px}
+.icon-button:hover{color:#FF5500}
+.desktop-nav{display:none;align-items:center;gap:24px;height:64px}
+.desktop-nav a{height:64px;display:flex;align-items:center;color:#B6BEC9;text-decoration:none;font-size:15px;font-weight:700}
+.desktop-nav a:hover,.desktop-nav a.active{color:#fff}.desktop-nav a.active{box-shadow:inset 0 -2px 0 #FF5500}
+.header-profile{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.header-profile>span{width:32px;height:32px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#2A303A;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3A424E}
+.header-profile img{width:100%;height:100%;object-fit:cover}
+.mobile-nav{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;gap:20px;overflow-x:auto;white-space:nowrap;border-top:1px solid #262B33;scrollbar-width:none}
+.mobile-nav::-webkit-scrollbar{display:none}
+.mobile-nav a{min-height:44px;display:flex;align-items:center;color:#B6BEC9;text-decoration:none;font-size:14px;font-weight:700}
+.mobile-nav a.active{color:#fff;box-shadow:inset 0 -2px 0 #FF5500}
+.menu-overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5)}
+.menu-drawer{position:fixed;inset:0 auto 0 0;z-index:60;width:280px;max-width:82vw;background:#fff;color:#111827;box-shadow:12px 0 32px rgba(22,25,30,.18)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid #E2E5EA}
+.menu-drawer nav{padding:8px 16px}.menu-drawer nav a{display:block;padding:13px 0;border-bottom:1px solid #E2E5EA;text-decoration:none;font-size:16px;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+.post-head{position:relative}
+.kicker-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-right:48px}
+.kicker{font-size:12px;font-weight:800;color:#C2410C}
+.game-link{display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border:1px solid #FDBA74;background:#FFF7ED;color:#C2410C;font-size:13px;font-weight:800;text-decoration:none}
+h1{font-size:28px;line-height:1.28;letter-spacing:-.03em;margin:10px 0 0;padding-right:44px;overflow-wrap:anywhere}
+.kebab-wrap{position:absolute;top:-4px;right:-8px}
+.kebab-button{width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:#4B5563;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.kebab-button:hover,.kebab-button[aria-expanded="true"]{background:#E8EBEF;color:#111827}
+.kebab-button svg{width:22px;height:22px}
+.kebab-menu{position:absolute;top:46px;right:4px;z-index:30;width:168px;padding:6px;border:1px solid #D8DEE6;border-radius:8px;background:#fff;box-shadow:0 14px 36px rgba(22,25,30,.16)}
+.kebab-menu a,.kebab-menu button{width:100%;min-height:42px;display:flex;align-items:center;padding:0 12px;border:0;border-radius:5px;background:transparent;color:#111827;text-align:left;text-decoration:none;font-size:15px;font-weight:650;cursor:pointer}
+.kebab-menu a:hover,.kebab-menu button:hover{background:#F2F4F7}
+.kebab-menu .danger{color:#B91C1C}
+.post-meta{margin-top:18px;padding-bottom:18px;border-bottom:1px solid #DDE2E9;display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+.author-line{display:flex;align-items:center;gap:10px;min-width:0}
+.author-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.author-text strong{font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.author-text time{color:#6B7280;font-size:13px;font-variant-numeric:tabular-nums}
+.avatar{position:relative;width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#2A303A;color:#fff;font-size:15px;font-weight:800}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.avatar-sm{width:34px;height:34px;font-size:14px}
+.stats{display:inline-flex;gap:14px;color:#6B7280;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats strong{color:#111827}
+.body{margin-top:26px;font-size:16px;line-height:1.72;color:#26303D;overflow-wrap:anywhere}
+.gallery-media{display:grid;gap:16px;margin-top:24px}.gallery-media figure{margin:0}.gallery-media img{display:block;width:100%;height:auto;border:1px solid #E2E5EA;background:#fff}
+.recommend-zone{margin-top:42px;padding:26px 0 4px;border-top:1px solid #DDE2E9;display:flex;flex-direction:column;align-items:center;gap:10px}
+.recommend-button{min-width:132px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 24px;border:1.5px solid #FF5500;border-radius:999px;background:#fff;color:#C2410C;font-size:16px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.recommend-button svg{width:21px;height:21px}
+.recommend-button:hover{background:#FFF3EC}.recommend-button:active{transform:scale(.98)}
+.recommend-button.is-active{background:#FF5500;color:#fff}
+.recommend-button:disabled{opacity:.6;cursor:wait}
+.recommend-note{margin:0;color:#6B7280;font-size:13px;text-align:center}
+.post-bottom-row{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.list-link{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border:1px solid #C9D0DA;border-radius:4px;background:#fff;color:#111827;text-decoration:none;font-size:14px;font-weight:750}
+.list-link:hover{border-color:#111827}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #C9D0DA;border-radius:4px;background:#fff;color:#111827;font-weight:750;text-decoration:none;font-size:15px;cursor:pointer}
 .btn.primary{background:#C2410C;border-color:#C2410C;color:#fff}
-section{margin-top:40px;border-top:1px solid #E2E5EA;padding-top:20px}
-.gallery-media{display:grid;gap:16px;margin-top:24px}.gallery-media figure{margin:0}.gallery-media img{display:block;width:100%;height:auto;border:1px solid #E2E5EA;background:#fff}.media-empty{margin-top:24px;padding:20px;border:1px solid #E2E5EA;background:#fff;color:#4B5563}
-.comment{padding:16px 0;border-bottom:1px solid #E2E5EA}.comment.reply{margin-left:24px}
-.comment .meta{margin:0;padding:0;border:0}.comment .body{margin-top:8px}
-textarea,input,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #C9D0DA;border-radius:4px;font:inherit;background:#fff;color:#111827}
-textarea{min-height:96px}label{display:block;font-weight:700;margin-top:16px}label input,label textarea,label select{margin-top:8px;font-weight:400}
-.btn.small{min-height:36px;padding:0 12px;font-size:14px}.btn.danger{color:#B91C1C;border-color:#FCA5A5}
-.comment-actions{margin-top:10px;display:flex;gap:8px}.comment-actions[hidden],.comment-edit[hidden],[hidden]{display:none!important}
-.edit-panel{margin-top:24px;padding:20px;border:1px solid #E2E5EA;background:#fff}.edit-panel h2{margin:0;font-size:20px}
-.status{font-size:14px;color:#4B5563}
-.delete-dialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box;border:1px solid #E2E5EA;border-radius:4px;padding:0;background:#fff;color:#111827;box-shadow:0 20px 50px rgba(22,25,30,.25)}
-.delete-dialog::backdrop{background:rgba(22,25,30,.55)}
-.delete-dialog-inner{padding:24px}.delete-dialog h2{margin:0;font-size:20px;letter-spacing:-.02em}
-.delete-dialog p{margin:12px 0 0;color:#4B5563;line-height:1.6}
-.delete-dialog .actions{justify-content:flex-end;margin-top:24px}
+.btn.small{min-height:38px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.text-tool{min-height:34px;padding:0 6px;border:0;background:transparent;color:#6B7280;font-size:13px;font-weight:700;cursor:pointer}
+.text-tool:hover{color:#111827}.danger-text{color:#B91C1C}.danger-text:hover{color:#991B1B}
+section.comments{margin-top:34px;border-top:1px solid #DDE2E9;padding-top:22px}
+.comments-head{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.comments-head h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.comments-head span{color:#C2410C;font-weight:800}
+.comment{display:flex;gap:11px;padding:17px 0;border-bottom:1px solid #E2E5EA}
+.comment.reply{margin-left:28px;padding-left:14px;border-left:2px solid #E2E5EA}
+.comment-main{flex:1;min-width:0}
+.comment-meta{margin:1px 0 0;display:flex;align-items:baseline;flex-wrap:wrap;gap:7px}
+.comment-meta strong{font-size:14px}.comment-meta time{color:#8A94A3;font-size:12px;font-variant-numeric:tabular-nums}
+.comment-body{margin:5px 0 0;color:#26303D;font-size:15px;line-height:1.62;overflow-wrap:anywhere}
+.comment-tools{margin-top:5px;display:flex;align-items:center;gap:2px}
+.comment-owner-tools{display:inline-flex;align-items:center}
+.comment-empty{margin:18px 0 4px;padding:22px 16px;border:1px solid #E2E5EA;background:#fff;color:#6B7280;text-align:center;font-size:14px}
+.comment-form{margin-top:20px;padding:16px;border:1px solid #D8DEE6;border-radius:8px;background:#fff}
+.comment-form-top{display:flex;gap:11px}
+.comment-form textarea{flex:1;min-width:0;min-height:74px;resize:vertical;border:0;outline:0;padding:7px 2px;font:inherit;font-size:15px;line-height:1.55;color:#111827;background:transparent}
+.comment-form textarea::placeholder{color:#9AA3B2}
+.comment-form:focus-within{border-color:#FF5500;box-shadow:0 0 0 2px rgba(255,85,0,.14)}
+.comment-form-actions{margin-top:10px;padding-top:12px;border-top:1px solid #EEF1F4;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.char-count{margin-right:auto;color:#9AA3B2;font-size:12px;font-variant-numeric:tabular-nums}
+.inline-form{margin-top:10px;padding:12px;border:1px solid #D8DEE6;border-radius:8px;background:#fff}
+.inline-form textarea{width:100%;min-height:74px;resize:vertical;border:0;outline:0;padding:4px 2px;font:inherit;font-size:15px;line-height:1.55;color:#111827}
+.inline-form-actions{margin-top:8px;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.status{position:fixed;left:50%;bottom:24px;z-index:80;transform:translateX(-50%);max-width:calc(100vw - 32px);margin:0;padding:11px 16px;border-radius:999px;background:#16191E;color:#fff;font-size:14px;font-weight:700;text-align:center;box-shadow:0 12px 32px rgba(22,25,30,.24);opacity:0;pointer-events:none;transition:opacity .18s}
+.status.show{opacity:1}
+.dialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box;border:1px solid #E2E5EA;border-radius:8px;padding:0;background:#fff;color:#111827;box-shadow:0 20px 50px rgba(22,25,30,.25)}
+.dialog::backdrop{background:rgba(22,25,30,.55)}
+.dialog-inner{padding:24px}.dialog h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.dialog p{margin:12px 0 0;color:#4B5563;line-height:1.6}
+.dialog textarea{width:100%;min-height:96px;margin-top:16px;padding:12px;border:1px solid #C9D0DA;border-radius:4px;font:inherit;resize:vertical}
+.dialog-actions{margin-top:22px;display:flex;justify-content:flex-end;gap:10px}
 .btn.delete-confirm{background:#B91C1C;border-color:#B91C1C;color:#fff}
-.btn:disabled{opacity:.55;cursor:wait}
+[hidden]{display:none!important}
 .body p{margin:0 0 .85em}.body p:last-child{margin-bottom:0}
 .body h4{margin:1em 0 .45em;font-size:16px;color:#111827}.body pre{margin:14px 0;padding:14px;background:#16191E;color:#F2F4F7;border-radius:4px;overflow:auto;font-size:13px;line-height:1.6}.body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.body table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}.body th,.body td{border:1px solid #C9D0DA;padding:8px 10px;text-align:left}.body th{background:#F8F9FB;font-weight:800}
 .body h2{margin:1.2em 0 .55em;font-size:24px;line-height:1.3;color:#111827}.body h3{margin:1.1em 0 .5em;font-size:19px;color:#111827}
@@ -105,77 +257,195 @@ textarea{min-height:96px}label{display:block;font-weight:700;margin-top:16px}lab
 .body figure{margin:16px 0}.body figcaption{margin-top:6px;font-size:13px;color:#6B7280;text-align:center}
 .body hr{margin:24px auto;width:72px;border:0;border-top:3px solid #111827}
 .ms-video{position:relative;aspect-ratio:16/9;margin:16px 0;background:#111827;overflow:hidden}.ms-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.rich-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px;border:1px solid #C9D0DA;border-bottom:0;background:#F8F9FB;margin-top:8px}
-.rich-tool{min-width:40px;min-height:40px;padding:0 9px;border:1px solid transparent;background:transparent;color:#111827;font:inherit;font-size:14px;font-weight:700;border-radius:4px;cursor:pointer}
-.rich-tool:hover{border-color:#C9D0DA;background:#fff}.rich-select{width:auto;min-height:40px;padding:0 28px 0 9px;font-size:14px;font-weight:700}
-.rich-color{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 7px;font-size:13px;font-weight:700;cursor:pointer;margin:0}
-.rich-color input{width:28px;height:28px;padding:0;cursor:pointer}
-.rich-editor{min-height:260px;max-height:65dvh;overflow-y:auto;padding:16px;border:1px solid #C9D0DA;border-radius:0 0 4px 4px;background:#fff;font-size:16px;line-height:1.75;color:#111827;outline:none;overflow-wrap:anywhere}
-.rich-editor:focus{outline:2px solid #C2410C;outline-offset:1px}
-.rich-editor p{margin:0 0 .85em}.rich-editor h2{font-size:24px}.rich-editor h3{font-size:19px}
-.rich-editor blockquote{margin:1em 0;border-left:3px solid #FF5500;padding-left:14px}
-.rich-editor ul{padding-left:1.5em;list-style:disc}.rich-editor ol{padding-left:1.5em;list-style:decimal}
-.rich-editor img{display:block;max-width:100%;height:auto;margin:14px auto}
+.not-found{padding:32px 0}.not-found .body{margin-top:16px}.not-found .actions{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+@media(min-width:1024px){
+  .menu-button{display:none}.desktop-nav{display:flex}.mobile-nav{display:none}
+  main{padding-top:42px}h1{font-size:32px}
+}
+@media(max-width:520px){
+  main{padding-top:22px}.stats{width:100%;padding-left:48px}
+  .comment.reply{margin-left:12px;padding-left:10px}
+  .comment-form{padding:13px}
+}
 </style></head><body>
-<header><div class="wrap bar"><a href="/">METASPEC</a><a href="/community/">커뮤니티</a><a href="/games/">게임</a><a href="/search/">검색</a></div></header>
+${headerHtml}
 <main>
-<p class="kicker">${post ? esc(CAT[post.category] ?? 'Community') : 'Community'}</p>
-<h1>${esc(title)}</h1>
-${post ? `<div class="meta post-meta"><span class="who"><strong>${esc(post.author_nickname)}</strong><time>${esc(kstLabel(post.created_at))}</time>${post.game_slug ? `<a class="game-link" href="/games/${esc(post.game_slug)}/">${esc(displayGameName(post.game_slug, post.game_name))}</a>` : ''}</span><span class="stats"><span>조회 <strong>${Number(post.view_count ?? 0)}</strong></span><span>추천 <strong id="like-count">${Number(post.like_count ?? 0)}</strong></span><span>댓글 <strong>${comments.length}</strong></span></span></div>
-${media.length && !(isRichBody(post.body) && renderBody(post.body).includes('/api/portal/media/')) ? (media.length
-  ? `<div class="gallery-media">${media.map((item: any) => `<figure><img src="/api/portal/media/${esc(item.public_token)}" alt="${esc(post.title)}" ${item.width ? `width="${Number(item.width)}"` : ''} ${item.height ? `height="${Number(item.height)}"` : ''} loading="lazy" /></figure>`).join('')}</div>`
-  : '') : ''}
-<div class="body">${renderBody(post.body)}</div>
-<div class="actions"><button class="btn" id="react" type="button">추천</button><button class="btn" id="report" type="button">신고</button><span id="post-author-actions" hidden><button class="btn" id="post-edit" type="button">수정</button> <button class="btn danger" id="post-delete" type="button">삭제</button></span><a class="btn primary" href="${fromGallery() ? '/community/gallery/' : '/community/'}">${fromGallery() ? '갤러리로 이동' : '커뮤니티로 이동'}</a></div>
-<form class="edit-panel" id="post-edit-form" hidden>
-<h2>${fromGallery() ? '갤러리 글 수정' : '게시글 수정'}</h2>
-<label>제목<input id="post-edit-title" maxlength="80" value="${esc(post.title)}" /></label>
-${fromGallery() ? '' : `<label>카테고리<select id="post-edit-category">${['free','question','guide','discussion','info'].map((key) => `<option value="${key}"${post.category === key ? ' selected' : ''}>${CAT[key]}</option>`).join('')}</select></label>`}
-<span style="display:block;font-weight:700;margin-top:16px">본문</span>
-<div class="rich-toolbar" role="toolbar" aria-label="수정 도구">
-<select id="edit-block" class="rich-select" aria-label="문단 모양"><option value="p">본문</option><option value="h2">큰 제목</option><option value="h3">작은 제목</option><option value="blockquote">인용</option></select>
-<select id="edit-size" class="rich-select" aria-label="글자 크기"><option value="">크기</option><option value="12">12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option><option value="32">32</option></select>
-<button class="rich-tool" type="button" data-edit-command="bold" title="굵게"><strong>가</strong></button>
-<button class="rich-tool" type="button" data-edit-command="italic" title="기울임"><em>가</em></button>
-<button class="rich-tool" type="button" data-edit-command="underline" title="밑줄"><u>가</u></button>
-<button class="rich-tool" type="button" data-edit-command="strikeThrough" title="취소선"><s>가</s></button>
-<label class="rich-color">색상<input id="edit-color" type="color" value="#111827" aria-label="글자 색상"></label>
-<label class="rich-color">배경<input id="edit-highlight" type="color" value="#fff3bf" aria-label="배경 색상"></label>
-<button class="rich-tool" type="button" data-edit-command="justifyLeft">왼쪽</button>
-<button class="rich-tool" type="button" data-edit-command="justifyCenter">가운데</button>
-<button class="rich-tool" type="button" data-edit-command="justifyRight">오른쪽</button>
-<button class="rich-tool" type="button" data-edit-command="insertUnorderedList">목록</button>
-<button class="rich-tool" type="button" data-edit-command="insertOrderedList">번호</button>
-<button class="rich-tool" type="button" id="edit-link">링크</button>
-<button class="rich-tool" type="button" id="edit-image">사진</button>
-<button class="rich-tool" type="button" id="edit-video">동영상</button>
-<button class="rich-tool" type="button" data-edit-command="removeFormat">서식 지우기</button>
-</div>
-<div id="post-edit-body" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문 수정">${editableRichHtml(post.body)}</div>
-<input id="post-edit-images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
-<div class="actions"><button class="btn primary" type="submit">저장</button><button class="btn" id="post-edit-cancel" type="button">취소</button></div>
-</form>
-<p class="status" id="action-status" role="status"></p>
-<dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-message">
-<div class="delete-dialog-inner">
-<h2 id="delete-dialog-title">삭제할까요?</h2>
-<p id="delete-dialog-message"></p>
-<div class="actions"><button class="btn" id="delete-cancel" type="button">취소</button><button class="btn delete-confirm" id="delete-confirm" type="button">삭제</button></div>
-</div>
+${post ? `<article>
+  <div class="post-head">
+    <div class="kicker-row">
+      <span class="kicker">${esc(CAT[post.category] ?? '자유')}</span>
+      ${post.game_slug ? `<a class="game-link" href="/games/${esc(post.game_slug)}/">${esc(displayGameName(post.game_slug, post.game_name))}</a>` : ''}
+    </div>
+    <h1>${esc(title)}</h1>
+    <div class="kebab-wrap">
+      <button class="kebab-button" id="post-menu-button" type="button" aria-label="게시글 메뉴" aria-haspopup="menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+      </button>
+      <div class="kebab-menu" id="post-menu" role="menu" hidden>
+        <span id="post-author-actions" hidden>
+          <a id="post-edit" role="menuitem" href="/community/write/?edit=${id}">수정</a>
+          <button class="danger" id="post-delete" type="button" role="menuitem">삭제</button>
+        </span>
+        <button id="report" type="button" role="menuitem">신고</button>
+      </div>
+    </div>
+    <div class="post-meta">
+      <div class="author-line">
+        ${avatarHtml(post.author_nickname, post.author_profile_token)}
+        <span class="author-text"><strong>${esc(post.author_nickname)}</strong><time>${esc(kstLabel(post.created_at))}</time></span>
+      </div>
+      <span class="stats"><span>조회 <strong>${Number(post.view_count ?? 0)}</strong></span><span>추천 <strong data-like-count>${Number(post.like_count ?? 0)}</strong></span><span>댓글 <strong>${comments.length}</strong></span></span>
+    </div>
+  </div>
+  ${media.length && !(isRichBody(post.body) && renderBody(post.body).includes('/api/portal/media/'))
+    ? `<div class="gallery-media">${media.map((item: any) => `<figure><img src="/api/portal/media/${esc(item.public_token)}" alt="${esc(post.title)}" ${item.width ? `width="${Number(item.width)}"` : ''} ${item.height ? `height="${Number(item.height)}"` : ''} loading="lazy" /></figure>`).join('')}</div>`
+    : ''}
+  <div class="body">${renderBody(post.body)}</div>
+  <div class="recommend-zone">
+    <button class="recommend-button" id="react" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1h3zm0 0 4.2-7.2c1.6 0 2.8 1.2 2.8 2.8L13.4 9H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 20H7"/></svg>
+      <span>추천</span><strong data-like-count>${Number(post.like_count ?? 0)}</strong>
+    </button>
+    <p class="recommend-note" id="recommend-note">마음에 들면 추천을 눌러주세요.</p>
+  </div>
+  <div class="post-bottom-row">
+    <a class="list-link" href="/community/">← 목록으로</a>
+    ${post.game_slug ? `<a class="list-link" href="/games/${esc(post.game_slug)}/board/">${esc(displayGameName(post.game_slug, post.game_name))} 게시판</a>` : ''}
+  </div>
+</article>
+<p class="status" id="action-status" role="status" aria-live="polite"></p>
+<dialog class="dialog" id="delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-message">
+  <div class="dialog-inner">
+    <h2 id="delete-dialog-title">삭제할까요?</h2>
+    <p id="delete-dialog-message"></p>
+    <div class="dialog-actions"><button class="btn" id="delete-cancel" type="button">취소</button><button class="btn delete-confirm" id="delete-confirm" type="button">삭제</button></div>
+  </div>
 </dialog>
-<section aria-label="댓글"><h2>댓글 ${comments.length}</h2>${commentHtml}
-<form id="comment-form"><label for="comment-body">댓글</label><textarea id="comment-body" maxlength="2000" placeholder="이메일 인증을 마친 회원만 댓글을 달 수 있습니다."></textarea>
-<div class="actions"><button class="btn primary" type="submit">댓글 등록</button></div></form></section>
+<dialog class="dialog" id="report-dialog" aria-labelledby="report-dialog-title">
+  <form method="dialog" class="dialog-inner" id="report-form">
+    <h2 id="report-dialog-title">게시글 신고</h2>
+    <p>신고 사유를 적어주세요. 운영자가 확인합니다.</p>
+    <label class="sr-only" for="report-reason">신고 사유</label>
+    <textarea id="report-reason" maxlength="500" placeholder="신고 사유를 입력하세요"></textarea>
+    <div class="dialog-actions"><button class="btn" id="report-cancel" type="button">취소</button><button class="btn primary" id="report-submit" type="submit" disabled>신고하기</button></div>
+  </form>
+</dialog>
+<section class="comments" id="comments" aria-label="댓글">
+  <div class="comments-head"><h2>댓글</h2><span>${comments.length}</span></div>
+  <div id="comment-list">${commentHtml}</div>
+  <form class="comment-form" id="comment-form">
+    <div class="comment-form-top">
+      <span class="avatar avatar-sm" id="comment-avatar" aria-hidden="true"><span>M</span></span>
+      <label class="sr-only" for="comment-body">댓글</label>
+      <textarea id="comment-body" maxlength="2000" rows="3" placeholder="댓글을 입력하세요"></textarea>
+    </div>
+    <div class="comment-form-actions">
+      <span class="char-count" id="comment-count">0/2000</span>
+      <button class="btn primary" id="comment-submit" type="submit" disabled>댓글 등록</button>
+    </div>
+  </form>
+</section>
 <script>
 const postId = ${id};
 const status = document.getElementById('action-status');
+let statusTimer = 0;
+function showStatus(message) {
+  if (!message) return;
+  status.textContent = message;
+  status.classList.add('show');
+  window.clearTimeout(statusTimer);
+  statusTimer = window.setTimeout(() => status.classList.remove('show'), 3200);
+}
 async function act(payload) {
-  const res = await fetch('/api/portal/posts/' + postId, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+  const res = await fetch('/api/portal/posts/' + postId, {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
+  });
   const data = await res.json().catch(() => null);
   if (res.status === 401) { location.href = '/login/?next=' + encodeURIComponent(location.pathname); return null; }
-  if (!res.ok) { status.textContent = data?.error ?? '처리하지 못했습니다.'; return null; }
+  if (!res.ok) { showStatus(data?.error ?? '처리하지 못했습니다.'); return null; }
   return data;
 }
+function reloadToComments() {
+  try { sessionStorage.setItem('ms-post-scroll', 'comments'); } catch {}
+  location.reload();
+}
+try {
+  if (sessionStorage.getItem('ms-post-scroll') === 'comments') {
+    sessionStorage.removeItem('ms-post-scroll');
+    requestAnimationFrame(() => document.getElementById('comments')?.scrollIntoView({ block: 'start' }));
+  }
+} catch {}
+
+// 상단 메뉴와 로그인 표시를 사이트 공통 헤더와 맞춘다.
+(() => {
+  const drawer = document.getElementById('menu-drawer');
+  const overlay = document.getElementById('menu-overlay');
+  const openButton = document.getElementById('menu-open');
+  const setMenu = (open) => {
+    drawer.hidden = !open;
+    overlay.hidden = !open;
+    openButton.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) document.getElementById('menu-close').focus();
+  };
+  openButton.addEventListener('click', () => setMenu(true));
+  document.getElementById('menu-close').addEventListener('click', () => setMenu(false));
+  overlay.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
+
+  let member = false, nickname = '', avatar = '';
+  try {
+    member = localStorage.getItem('ms_member') === '1';
+    nickname = localStorage.getItem('ms_member_nickname') ?? '';
+    avatar = localStorage.getItem('ms_member_avatar') ?? '';
+  } catch {}
+  const initial = nickname.trim().charAt(0).toUpperCase() || 'M';
+  const fillAvatar = (element) => {
+    if (!element) return;
+    element.textContent = '';
+    if (avatar) {
+      const img = document.createElement('img');
+      img.src = avatar; img.alt = '';
+      img.addEventListener('error', () => { element.textContent = initial; });
+      element.append(img);
+    } else {
+      const span = document.createElement('span');
+      span.textContent = initial;
+      element.append(span);
+    }
+  };
+  fillAvatar(document.getElementById('header-profile-image'));
+  fillAvatar(document.getElementById('comment-avatar'));
+  if (member) {
+    document.getElementById('header-bell').href = '/settings/#notifications';
+    const profile = document.getElementById('header-profile');
+    profile.href = '/settings/';
+    profile.setAttribute('aria-label', nickname ? nickname + ' 회원 설정' : '회원 설정');
+    const account = document.getElementById('drawer-account');
+    account.href = '/settings/';
+    account.textContent = nickname ? nickname + '님' : '회원 설정';
+  }
+})();
+
+// 점 세 개 메뉴
+(() => {
+  const button = document.getElementById('post-menu-button');
+  const menu = document.getElementById('post-menu');
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  };
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setOpen(menu.hidden);
+  });
+  menu.addEventListener('click', () => setOpen(false));
+  document.addEventListener('click', (event) => {
+    if (!menu.hidden && !event.target.closest('.kebab-wrap')) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+})();
 
 const deleteDialog = document.getElementById('delete-dialog');
 const deleteConfirmButton = document.getElementById('delete-confirm');
@@ -211,16 +481,56 @@ deleteDialog.addEventListener('cancel', (event) => {
 deleteDialog.addEventListener('click', (event) => {
   if (event.target === deleteDialog && !deleteConfirmButton.disabled) closeDeleteDialog(false);
 });
-document.getElementById('react').addEventListener('click', async () => {
+
+const reactButton = document.getElementById('react');
+function syncReaction(count, active) {
+  document.querySelectorAll('[data-like-count]').forEach((el) => { el.textContent = String(count); });
+  reactButton.classList.toggle('is-active', Boolean(active));
+  reactButton.setAttribute('aria-pressed', String(Boolean(active)));
+  document.getElementById('recommend-note').textContent = active
+    ? '추천했습니다. 다시 누르면 취소됩니다.'
+    : '마음에 들면 추천을 눌러주세요.';
+}
+reactButton.addEventListener('click', async () => {
+  if (reactButton.disabled) return;
+  reactButton.disabled = true;
   const data = await act({ action: 'reaction' });
-  if (data) document.getElementById('like-count').textContent = data.like_count;
+  reactButton.disabled = false;
+  if (data) {
+    syncReaction(data.like_count, data.reacted);
+    showStatus(data.reacted ? '추천했습니다.' : '추천을 취소했습니다.');
+  }
 });
-document.getElementById('report').addEventListener('click', async () => {
-  const reason = prompt('신고 사유를 입력하세요.');
-  if (!reason) return;
+
+const reportDialog = document.getElementById('report-dialog');
+const reportReason = document.getElementById('report-reason');
+const reportSubmit = document.getElementById('report-submit');
+document.getElementById('report').addEventListener('click', () => {
+  reportReason.value = '';
+  reportSubmit.disabled = true;
+  reportDialog.showModal();
+  reportReason.focus();
+});
+reportReason.addEventListener('input', () => {
+  reportSubmit.disabled = reportReason.value.trim().length < 2;
+});
+document.getElementById('report-cancel').addEventListener('click', () => reportDialog.close());
+document.getElementById('report-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const reason = reportReason.value.trim();
+  if (reason.length < 2) return;
+  reportSubmit.disabled = true;
+  reportSubmit.textContent = '접수 중';
   const data = await act({ action: 'report', reason });
-  if (data) status.textContent = data.message;
+  reportSubmit.textContent = '신고하기';
+  if (data) {
+    reportDialog.close();
+    showStatus(data.message);
+  } else {
+    reportSubmit.disabled = false;
+  }
 });
+
 async function loadAuthorActions() {
   try {
     const res = await fetch('/api/portal/posts/' + postId, { credentials: 'same-origin' });
@@ -229,7 +539,9 @@ async function loadAuthorActions() {
     if (data.post?.is_author) {
       document.getElementById('post-author-actions').hidden = false;
       document.getElementById('report').hidden = true;
+      document.getElementById('recommend-note').textContent = '내 글은 추천할 수 없습니다.';
     }
+    syncReaction(data.post?.like_count ?? 0, data.post?.reacted_by_me);
     const mine = new Set((data.comments ?? []).filter((c) => c.is_author).map((c) => Number(c.id)));
     document.querySelectorAll('[data-comment-id]').forEach((article) => {
       if (mine.has(Number(article.dataset.commentId))) {
@@ -239,230 +551,140 @@ async function loadAuthorActions() {
   } catch {}
 }
 loadAuthorActions();
-document.getElementById('post-edit').addEventListener('click', () => {
-  const form = document.getElementById('post-edit-form');
-  form.hidden = false;
-  document.getElementById('post-edit-title').focus();
-  form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
-document.getElementById('post-edit-cancel').addEventListener('click', () => {
-  document.getElementById('post-edit-form').hidden = true;
-});
-const editEditor = document.getElementById('post-edit-body');
-const newEditMediaIds = [];
-let editRange = null;
-function saveEditSelection() {
-  const selection = window.getSelection();
-  if (selection?.rangeCount && editEditor.contains(selection.anchorNode)) editRange = selection.getRangeAt(0).cloneRange();
-}
-function restoreEditSelection() {
-  editEditor.focus();
-  if (!editRange) return;
-  const selection = window.getSelection();
-  selection.removeAllRanges();
-  selection.addRange(editRange);
-}
-document.addEventListener('selectionchange', saveEditSelection);
-document.querySelectorAll('[data-edit-command]').forEach((button) => {
-  button.addEventListener('mousedown', (event) => event.preventDefault());
-  button.addEventListener('click', () => {
-    restoreEditSelection();
-    document.execCommand('styleWithCSS', false, 'true');
-    document.execCommand(button.dataset.editCommand, false, null);
-    saveEditSelection();
-  });
-});
-document.getElementById('edit-block').addEventListener('change', (event) => {
-  restoreEditSelection();
-  document.execCommand('formatBlock', false, event.currentTarget.value);
-  saveEditSelection();
-});
-document.getElementById('edit-size').addEventListener('change', (event) => {
-  const size = event.currentTarget.value;
-  if (!size) return;
-  restoreEditSelection();
-  const selection = window.getSelection();
-  if (selection?.rangeCount && !selection.isCollapsed) {
-    const range = selection.getRangeAt(0);
-    const span = document.createElement('span');
-    span.style.fontSize = size + 'px';
-    try { range.surroundContents(span); } catch { span.append(range.extractContents()); range.insertNode(span); }
-    selection.removeAllRanges();
-    const next = document.createRange();
-    next.selectNodeContents(span);
-    selection.addRange(next);
-  }
-  event.currentTarget.value = '';
-  saveEditSelection();
-});
-document.getElementById('edit-color').addEventListener('input', (event) => {
-  restoreEditSelection();
-  document.execCommand('styleWithCSS', false, 'true');
-  document.execCommand('foreColor', false, event.currentTarget.value);
-  saveEditSelection();
-});
-document.getElementById('edit-highlight').addEventListener('input', (event) => {
-  restoreEditSelection();
-  document.execCommand('styleWithCSS', false, 'true');
-  document.execCommand('hiliteColor', false, event.currentTarget.value);
-  saveEditSelection();
-});
-function insertEditNode(node) {
-  restoreEditSelection();
-  const selection = window.getSelection();
-  if (!selection?.rangeCount || !editEditor.contains(selection.anchorNode)) {
-    editEditor.append(node);
-  } else {
-    const range = selection.getRangeAt(0);
-    range.deleteContents();
-    range.insertNode(node);
-    const p = document.createElement('p');
-    p.innerHTML = '<br>';
-    node.parentNode.insertBefore(p, node.nextSibling);
-    range.setStart(p, 0);
-    range.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }
-  saveEditSelection();
-}
-document.getElementById('edit-link').addEventListener('click', () => {
-  saveEditSelection();
-  const raw = prompt('링크 주소를 입력하세요. https:// 로 시작해야 합니다.');
-  if (!raw) return;
-  let url;
-  try { url = new URL(raw.trim()); } catch { status.textContent = '링크 주소를 확인하세요.'; return; }
-  if (url.protocol !== 'https:' || url.username || url.password) { status.textContent = 'https:// 로 시작하는 링크만 넣을 수 있습니다.'; return; }
-  restoreEditSelection();
-  if (window.getSelection()?.isCollapsed) {
-    const link = document.createElement('a');
-    link.href = url.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer nofollow ugc';
-    link.textContent = url.href;
-    insertEditNode(link);
-  } else {
-    document.execCommand('createLink', false, url.href);
-    saveEditSelection();
-  }
-});
-document.getElementById('edit-video').addEventListener('click', () => {
-  saveEditSelection();
-  const raw = prompt('유튜브나 비메오 동영상 주소를 입력하세요.');
-  if (!raw) return;
-  let url;
-  try { url = new URL(raw.trim()); } catch { status.textContent = '동영상 주소를 확인하세요.'; return; }
-  const host = url.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '');
-  let provider = '';
-  let videoId = '';
-  if (host === 'youtu.be') { provider = 'youtube'; videoId = url.pathname.split('/').filter(Boolean)[0] || ''; }
-  if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-    const parts = url.pathname.split('/').filter(Boolean);
-    provider = 'youtube';
-    videoId = url.searchParams.get('v') || (['embed','shorts','live'].includes(parts[0]) ? parts[1] : '') || '';
-  }
-  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
-    provider = 'vimeo';
-    videoId = url.pathname.split('/').filter(Boolean).find((part) => /^\d{5,15}$/.test(part)) || '';
-  }
-  if (url.protocol !== 'https:' || !provider || !/^[\w-]{5,20}$/.test(videoId)) { status.textContent = '유튜브나 비메오 동영상 주소를 확인하세요.'; return; }
-  const box = document.createElement('div');
-  box.className = 'ms-video';
-  box.dataset.videoProvider = provider;
-  box.dataset.videoId = videoId;
-  box.contentEditable = 'false';
-  const frame = document.createElement('iframe');
-  frame.src = provider === 'youtube' ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) : 'https://player.vimeo.com/video/' + encodeURIComponent(videoId);
-  frame.title = '동영상';
-  frame.loading = 'lazy';
-  frame.allowFullscreen = true;
-  box.append(frame);
-  insertEditNode(box);
-});
-const editImages = document.getElementById('post-edit-images');
-document.getElementById('edit-image').addEventListener('click', () => { saveEditSelection(); editImages.click(); });
-editImages.addEventListener('change', async () => {
-  const files = Array.from(editImages.files || []);
-  const current = editEditor.querySelectorAll('img[data-media-id]').length;
-  if (current + files.length > 20) { status.textContent = '사진은 최대 20장까지 넣을 수 있습니다.'; return; }
-  for (const file of files) {
-    if (file.size > 5 * 1024 * 1024) { status.textContent = '사진은 장당 5MB까지 올릴 수 있습니다.'; return; }
-    status.textContent = '사진을 올리고 있습니다.';
-    const form = new FormData();
-    form.append('file', file);
-    const res = await fetch('/api/portal/media', { method: 'POST', credentials: 'same-origin', body: form });
-    const data = await res.json().catch(() => null);
-    if (res.status === 401) { location.href = '/login/?next=' + encodeURIComponent(location.pathname); return; }
-    if (!res.ok || !data?.url || !data?.id) { status.textContent = data?.error ?? '사진을 올리지 못했습니다.'; return; }
-    newEditMediaIds.push(Number(data.id));
-    const figure = document.createElement('figure');
-    const img = document.createElement('img');
-    img.src = data.url;
-    img.alt = file.name.replace(/\.[^.]+$/, '').slice(0, 160);
-    img.dataset.mediaId = String(data.id);
-    figure.append(img);
-    insertEditNode(figure);
-  }
-  editImages.value = '';
-  status.textContent = '사진을 넣었습니다.';
-});
-document.getElementById('post-edit-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const title = document.getElementById('post-edit-title').value.trim();
-  const body = editEditor.innerHTML;
-  const bodyText = editEditor.innerText.trim();
-  const category = document.getElementById('post-edit-category')?.value;
-  if (title.length < 2 || (bodyText.length < 2 && !editEditor.querySelector('img,.ms-video'))) { status.textContent = '제목과 본문을 입력하세요.'; return; }
-  status.textContent = '저장하고 있습니다.';
-  const data = await act({ action: 'edit-post', title, body, category, mediaIds: newEditMediaIds });
-  if (data) location.reload();
-});
+
 document.getElementById('post-delete').addEventListener('click', async () => {
   if (!await askDelete('게시글 삭제', '이 글을 삭제할까요? 삭제한 글은 되돌릴 수 없습니다.')) return;
-  status.textContent = '삭제하고 있습니다.';
   const data = await act({ action: 'delete' });
-  if (data) location.href = ${fromGallery() ? "'/community/gallery/'" : "'/community/'"};
+  if (data) location.href = '/community/';
 });
+
+function bindCountedTextarea(textarea, counter, submit) {
+  const sync = () => {
+    if (counter) counter.textContent = textarea.value.length + '/2000';
+    if (submit) submit.disabled = !textarea.value.trim();
+  };
+  textarea.addEventListener('input', sync);
+  sync();
+  return sync;
+}
+const commentBody = document.getElementById('comment-body');
+const commentSubmit = document.getElementById('comment-submit');
+bindCountedTextarea(commentBody, document.getElementById('comment-count'), commentSubmit);
+document.getElementById('comment-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const body = commentBody.value.trim();
+  if (!body || commentSubmit.disabled) return;
+  commentSubmit.disabled = true;
+  commentSubmit.textContent = '등록 중';
+  const data = await act({ action: 'comment', body });
+  if (data) reloadToComments();
+  else {
+    commentSubmit.disabled = false;
+    commentSubmit.textContent = '댓글 등록';
+  }
+});
+
 document.querySelectorAll('[data-comment-id]').forEach((article) => {
   const commentId = Number(article.dataset.commentId);
+  const parentId = Number(article.querySelector('[data-parent-id]').value);
   const actions = article.querySelector('[data-comment-actions]');
-  const form = article.querySelector('[data-comment-edit-form]');
-  const textarea = article.querySelector('[data-comment-edit-body]');
+  const editForm = article.querySelector('[data-comment-edit-form]');
+  const editTextarea = article.querySelector('[data-comment-edit-body]');
+  const editSubmit = editForm.querySelector('[data-submit]');
+  const syncEdit = bindCountedTextarea(editTextarea, editForm.querySelector('[data-char-count]'), editSubmit);
+  const replyForm = article.querySelector('[data-reply-form]');
+  const replyTextarea = replyForm.querySelector('textarea');
+  const replySubmit = replyForm.querySelector('[data-submit]');
+  bindCountedTextarea(replyTextarea, replyForm.querySelector('[data-char-count]'), replySubmit);
+
+  article.querySelector('[data-reply-open]').addEventListener('click', () => {
+    const open = replyForm.hidden;
+    document.querySelectorAll('[data-reply-form]').forEach((form) => { form.hidden = true; });
+    replyForm.hidden = !open;
+    if (open) replyTextarea.focus();
+  });
+  article.querySelector('[data-reply-cancel]').addEventListener('click', () => {
+    replyForm.hidden = true;
+  });
+  replyForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const body = replyTextarea.value.trim();
+    if (!body || replySubmit.disabled) return;
+    replySubmit.disabled = true;
+    replySubmit.textContent = '등록 중';
+    const data = await act({ action: 'comment', body, parentId });
+    if (data) reloadToComments();
+    else {
+      replySubmit.disabled = false;
+      replySubmit.textContent = '답글 등록';
+    }
+  });
+
   article.querySelector('[data-comment-edit]').addEventListener('click', () => {
-    textarea.value = article.querySelector('[data-comment-body]').innerText.trim();
+    editTextarea.value = article.querySelector('[data-comment-body]').innerText.trim();
+    syncEdit();
     actions.hidden = true;
-    form.hidden = false;
-    textarea.focus();
+    replyForm.hidden = true;
+    editForm.hidden = false;
+    editTextarea.focus();
   });
   article.querySelector('[data-comment-edit-cancel]').addEventListener('click', () => {
-    form.hidden = true;
+    editForm.hidden = true;
     actions.hidden = false;
   });
-  form.addEventListener('submit', async (event) => {
+  editForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const body = textarea.value.trim();
-    if (!body) { status.textContent = '댓글을 입력하세요.'; return; }
-    status.textContent = '저장하고 있습니다.';
+    const body = editTextarea.value.trim();
+    if (!body || editSubmit.disabled) return;
+    editSubmit.disabled = true;
+    editSubmit.textContent = '저장 중';
     const data = await act({ action: 'edit-comment', commentId, body });
-    if (data) location.reload();
+    if (data) reloadToComments();
+    else {
+      editSubmit.disabled = false;
+      editSubmit.textContent = '저장';
+    }
   });
   article.querySelector('[data-comment-delete]').addEventListener('click', async () => {
     if (!await askDelete('댓글 삭제', '이 댓글을 삭제할까요? 삭제한 댓글은 되돌릴 수 없습니다.')) return;
-    status.textContent = '삭제하고 있습니다.';
     const data = await act({ action: 'delete-comment', commentId });
-    if (data) location.reload();
+    if (data) reloadToComments();
   });
 });
-document.getElementById('comment-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const body = document.getElementById('comment-body').value.trim();
-  if (!body) return;
-  const data = await act({ action: 'comment', body });
-  if (data) location.reload();
-});
-</script>` : `<p class="meta">삭제됐거나 아직 열리지 않은 게시글입니다.</p>
-<p class="body">커뮤니티 목록에서 다른 게시글을 확인해 보세요.</p>
-<div class="actions"><a class="btn primary" href="/community/">커뮤니티로 이동</a><a class="btn" href="/games/">게임 목록 보기</a></div>`}
+</script>` : `<div class="not-found">
+  <p class="kicker">커뮤니티</p>
+  <h1>${esc(title)}</h1>
+  <p class="body">삭제됐거나 아직 열리지 않은 게시글입니다. 커뮤니티 목록에서 다른 게시글을 확인해 보세요.</p>
+  <div class="actions"><a class="btn primary" href="/community/">커뮤니티로 이동</a><a class="btn" href="/games/">게임 목록 보기</a></div>
+</div>
+<script>
+(() => {
+  const drawer = document.getElementById('menu-drawer');
+  const overlay = document.getElementById('menu-overlay');
+  const openButton = document.getElementById('menu-open');
+  const setMenu = (open) => {
+    drawer.hidden = !open; overlay.hidden = !open;
+    openButton.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  openButton.addEventListener('click', () => setMenu(true));
+  document.getElementById('menu-close').addEventListener('click', () => setMenu(false));
+  overlay.addEventListener('click', () => setMenu(false));
+  try {
+    if (localStorage.getItem('ms_member') === '1') {
+      document.getElementById('header-bell').href = '/settings/#notifications';
+      document.getElementById('header-profile').href = '/settings/';
+      document.getElementById('drawer-account').href = '/settings/';
+      document.getElementById('drawer-account').textContent = '회원 설정';
+      const nickname = localStorage.getItem('ms_member_nickname') ?? '';
+      const avatar = localStorage.getItem('ms_member_avatar') ?? '';
+      const box = document.getElementById('header-profile-image');
+      if (avatar) { box.textContent = ''; const img = document.createElement('img'); img.src = avatar; img.alt = ''; box.append(img); }
+      else if (nickname) box.textContent = nickname.trim().charAt(0).toUpperCase();
+    }
+  } catch {}
+})();
+</script>`}
 </main></body></html>`;
   const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
   if (post) headers.append('set-cookie', `ms_view_${id}=1; Path=/community/posts/${id}/; Max-Age=86400; SameSite=Lax`);
