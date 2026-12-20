@@ -162,8 +162,8 @@ a{color:inherit}button{font:inherit}.sr-only{position:absolute;width:1px;height:
 .desktop-nav a{height:64px;display:flex;align-items:center;color:#B6BEC9;text-decoration:none;font-size:15px;font-weight:700}
 .desktop-nav a:hover,.desktop-nav a.active{color:#fff}.desktop-nav a.active{box-shadow:inset 0 -2px 0 #FF5500}
 .header-profile{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.header-profile>span{width:32px;height:32px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#2A303A;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3A424E}
-.header-profile img{width:100%;height:100%;object-fit:cover}
+.header-profile>span{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#2A303A;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3A424E}
+.header-profile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mobile-nav{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;gap:20px;overflow-x:auto;white-space:nowrap;border-top:1px solid #262B33;scrollbar-width:none}
 .mobile-nav::-webkit-scrollbar{display:none}
 .mobile-nav a{min-height:44px;display:flex;align-items:center;color:#B6BEC9;text-decoration:none;font-size:14px;font-weight:700}
@@ -269,6 +269,34 @@ section.comments{margin-top:34px;border-top:1px solid #DDE2E9;padding-top:22px}
 }
 </style></head><body>
 ${headerHtml}
+<script>
+(() => {
+  // 본문이 다 그려진 뒤에야 채우면 기본 프로필이 잠깐 보인다.
+  // 헤더 바로 뒤에서 기기 캐시로 먼저 채운다.
+  try {
+    if (localStorage.getItem('ms_member') !== '1') return;
+    const nickname = localStorage.getItem('ms_member_nickname') ?? '';
+    const avatar = localStorage.getItem('ms_member_avatar') ?? '';
+    const box = document.getElementById('header-profile-image');
+    if (box && avatar.startsWith('/api/portal/profile-image?token=')) {
+      box.textContent = nickname.trim().charAt(0).toUpperCase() || 'M';
+      const img = document.createElement('img');
+      img.src = avatar; img.alt = ''; img.decoding = 'sync';
+      img.setAttribute('fetchpriority', 'high');
+      img.addEventListener('error', () => img.remove());
+      box.append(img);
+    } else if (box && nickname) {
+      box.textContent = nickname.trim().charAt(0).toUpperCase() || 'M';
+    }
+    const bell = document.getElementById('header-bell');
+    if (bell) bell.href = '/settings/#notifications';
+    const profile = document.getElementById('header-profile');
+    if (profile) { profile.href = '/settings/'; profile.setAttribute('aria-label', nickname ? nickname + ' 회원 설정' : '회원 설정'); }
+    const account = document.getElementById('drawer-account');
+    if (account) { account.href = '/settings/'; account.textContent = nickname ? nickname + '님' : '회원 설정'; }
+  } catch {}
+})();
+</script>
 <main>
 ${post ? `<article>
   <div class="post-head">
@@ -403,7 +431,10 @@ try {
   const initial = nickname.trim().charAt(0).toUpperCase() || 'M';
   const fillAvatar = (element) => {
     if (!element) return;
-    element.textContent = '';
+    // 헤더 바로 뒤 스크립트가 이미 같은 이미지를 넣었으면 그대로 둔다.
+    const shown = element.querySelector('img')?.getAttribute('src') ?? '';
+    if (avatar && shown === avatar) return;
+    element.textContent = initial;
     if (avatar) {
       const img = document.createElement('img');
       img.src = avatar; img.alt = '';
@@ -679,7 +710,7 @@ document.querySelectorAll('[data-comment-id]').forEach((article) => {
       const nickname = localStorage.getItem('ms_member_nickname') ?? '';
       const avatar = localStorage.getItem('ms_member_avatar') ?? '';
       const box = document.getElementById('header-profile-image');
-      if (avatar) { box.textContent = ''; const img = document.createElement('img'); img.src = avatar; img.alt = ''; box.append(img); }
+      if (avatar && box.querySelector('img')?.getAttribute('src') !== avatar) { box.textContent = nickname.trim().charAt(0).toUpperCase() || 'M'; const img = document.createElement('img'); img.src = avatar; img.alt = ''; img.decoding = 'sync'; img.addEventListener('error', () => img.remove()); box.append(img); }
       else if (nickname) box.textContent = nickname.trim().charAt(0).toUpperCase();
     }
   } catch {}

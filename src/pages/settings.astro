@@ -218,20 +218,39 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     const showProfileImage = (url, nickname) => {
       const preview = $('set-profile-image-preview');
+      const initial = (nickname ?? $('set-nickname').value ?? 'M').trim().charAt(0).toUpperCase() || 'M';
       preview.innerHTML = '';
       if (url) {
         const img = document.createElement('img');
         img.src = url; img.alt = '프로필 이미지'; img.className = 'h-full w-full object-cover';
         preview.appendChild(img);
       } else {
-        preview.textContent = (nickname ?? 'M').trim().charAt(0).toUpperCase() || 'M';
+        preview.textContent = initial;
       }
+      // 기기 캐시와 헤더도 바로 맞춘다. 안 그러면 다음 페이지에서
+      // 기본 프로필이 잠깐 보였다가 서버 조회 뒤에야 바뀐다.
+      try {
+        if (url) localStorage.setItem('ms_member_avatar', url);
+        else localStorage.removeItem('ms_member_avatar');
+      } catch {}
+      document.querySelectorAll('[data-auth-profile-image]').forEach((el) => {
+        el.textContent = initial;
+        if (!url) return;
+        const img = document.createElement('img');
+        img.src = url; img.alt = ''; img.decoding = 'sync';
+        img.className = 'absolute inset-0 h-full w-full object-cover';
+        img.addEventListener('error', () => img.remove());
+        el.appendChild(img);
+      });
     };
     const loadProfileImage = async (nickname) => {
-      showProfileImage(null, nickname);
+      // 캐시된 프로필을 먼저 보여 주고, 서버 답이 다를 때만 바꾼다.
+      let cached = '';
+      try { cached = localStorage.getItem('ms_member_avatar') ?? ''; } catch {}
+      showProfileImage(/^\/api\/portal\/profile-image\?token=[0-9a-f-]{36}$/i.test(cached) ? cached : null, nickname);
       const res = await fetch('/api/portal/profile-image', { credentials: 'same-origin' }).catch(() => null);
       const data = res?.ok ? await res.json().catch(() => null) : null;
-      if (data?.url) showProfileImage(data.url, nickname);
+      if (data && 'url' in data && data.url !== cached) showProfileImage(data.url, nickname);
     };
     // 정사각형 자르기: 미리보기에서 끌기와 크기 조절 후 512x512로 저장한다.
     const cropState = { url: null, scale: 1, baseScale: 1, x: 0, y: 0, dragging: null };
@@ -504,6 +523,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const result = await withBusy(event.currentTarget, '변경 중', () =>
         postAuth('nickname-change', { nickname: $('set-nickname').value }).catch(() => null));
       showMessage(status, result?.data?.message ?? result?.data?.error ?? '닉네임을 바꾸지 못했습니다.', !result?.ok);
+      if (result?.ok) {
+        const nickname = $('set-nickname').value.trim();
+        try { localStorage.setItem('ms_member_nickname', nickname); } catch {}
+        document.querySelectorAll('[data-auth-nickname]').forEach((link) => { link.textContent = `${nickname}님`; });
+      }
     });
     $('set-marketing').addEventListener('change', async (event) => {
       const input = event.currentTarget;

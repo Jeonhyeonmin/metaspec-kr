@@ -167,3 +167,18 @@ assert.ok(baseLayout.includes('html.ms-auth-member [data-auth-guest]'), 'guest l
 assert.ok(baseLayout.includes('html:not(.ms-auth-member) [data-auth-member]'), 'member links hidden for guest');
 assert.ok(baseLayout.includes('ms_member_nickname') && baseLayout.includes('ms_member_avatar'), 'cached nickname and avatar');
 assert.ok(baseLayout.indexOf("classList.add('ms-auth-member')") < baseLayout.indexOf('<header'), 'member class set in head');
+
+// 프로필 깜빡임: 세션 확인 뒤 캐시 이미지를 첫 글자로 되돌리면 안 된다.
+assert.ok(baseLayout.includes("preload.rel = 'preload'"), 'cached avatar preloaded in head');
+assert.ok(baseLayout.includes('shownAvatar'), 'shown avatar tracked before session refresh');
+assert.ok(baseLayout.includes('if (d.url === shownAvatar) return;'), 'same avatar is not replaced');
+assert.ok(baseLayout.includes("if (!d || !('url' in d)) return;"),
+  'failed profile lookup keeps cached avatar');
+const settingsPage = read('src/pages/settings.astro');
+assert.ok(settingsPage.includes("localStorage.setItem('ms_member_avatar', url)"),
+  'settings upload updates device cache immediately');
+assert.ok(settingsPage.includes('data.url !== cached'), 'settings keeps cached profile until server differs');
+const postDetail = read('functions/community/posts/[id].ts');
+assert.ok(postDetail.indexOf('header-profile-image') < postDetail.indexOf('comment-avatar'),
+  'post detail fills header profile early');
+assert.ok(postDetail.includes('shown === avatar'), 'post detail does not replace identical avatar');
