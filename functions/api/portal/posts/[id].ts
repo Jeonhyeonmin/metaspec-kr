@@ -2,6 +2,7 @@ import {
   clientIp, consumeRateLimit, currentMember, json, readJson, requireMember, requireSameOrigin,
 } from '../../auth/_lib';
 import { cleanText, dateLabel, ensurePortalSchema, memberHeaders, notifyMember, portalOpen, portalUnavailable, publicPost, type PortalEnv } from '../_lib';
+import { storedRichBody } from '../_rich';
 
 async function getPost(env: PortalEnv, request: Request, id: number): Promise<Response> {
   if (!portalOpen(env)) return portalUnavailable();
@@ -155,9 +156,42 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
     if (action === 'edit-post') {
       if (post.author_id !== userId) return json({ error: '작성자만 수정할 수 있습니다.' }, 403);
       const title = cleanText(body.title, 80);
-      const text = cleanText(body.body, 10000);
+      const rich = storedRichBody(body.body);
+      const mediaIds = Array.isArray(body.mediaIds)
+        ? [...new Set(body.mediaIds.map((v: unknown) => Number(v)).filter((v: number) => Number.isInteger(v) && v > 0))]
+        : [];
+      if (mediaIds.length > 5) return json({ error: '이미지는 최대 5장까지 첨부할 수 있습니다.' }, 400);
       if (title.length < 2) return json({ error: '제목을 2자 이상 입력하세요.' }, 400);
-      if (text.length < 2) return json({ error: '본문을 입력하세요.' }, 400);
+      if (rich.text.length < 2 && !rich.hasMedia && !rich.hasVideo) return json({ error: '본문을 입력하세요.' }, 400);
+      // 본문 사진은 새로 올린 본인 파일이거나 이미 이 글에 붙은 파일만 허용한다.
+      let newMedia: any[] = [];
+      if (mediaIds.length) {
+        if (!env.MEDIA) return json({ error: '이미지 첨부는 저장소가 연결된 뒤 열립니다.' }, 503);
+        const placeholders = mediaIds.map(() => '?').join(',');
+        const rows = await env.DB.prepare(
+          `SELECT * FROM portal_media WHERE id IN (${placeholders}) AND owner_id = ? AND status = 'uploaded'`,
+        ).bind(...mediaIds, userId).all();
+        newMedia = rows.results ?? [];
+        if (newMedia.length !== mediaIds.length) return json({ error: '첨부 이미지를 확인할 수 없습니다. 다시 업로드하세요.' }, 400);
+      }
+      const attachedCount = await env.DB.prepare(
+        "SELECT COUNT(*) AS total FROM portal_media WHERE post_id = ? AND status = 'attached'",
+      ).bind(id).first().catch(() => null);
+      if (Number(attachedCount?.total ?? 0) + newMedia.length > 5) {
+        return json({ error: '이미지는 최대 5장까지 첨부할 수 있습니다.' }, 400);
+      }
+      if (rich.mediaTokens.length) {
+        const attachedRows = await env.DB.prepare(
+          "SELECT public_token FROM portal_media WHERE post_id = ? AND status = 'attached'",
+        ).bind(id).all().catch(() => null);
+        const allowedTokens = new Set([
+          ...(attachedRows?.results ?? []).map((row: any) => String(row.public_token).toLowerCase()),
+          ...newMedia.map((row: any) => String(row.public_token).toLowerCase()),
+        ]);
+        if (rich.mediaTokens.some((token) => !allowedTokens.has(token))) {
+          return json({ error: '본문 사진을 확인할 수 없습니다. 다시 첨부하세요.' }, 400);
+        }
+      }
       const categories = new Set(['free', 'question', 'guide', 'discussion', 'info']);
       const category = post.type === 'gallery'
         ? 'gallery'
@@ -165,8 +199,23 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
       const updated = await env.DB.prepare(
         `UPDATE portal_posts SET title = ?, body = ?, category = ?, updated_at = datetime('now')
          WHERE id = ? AND author_id = ? AND status = 'published'`,
-      ).bind(title, text, category, id, userId).run();
+      ).bind(title, rich.stored, category, id, userId).run();
       if (!updated?.meta?.changes) return json({ error: '게시글을 수정하지 못했습니다.' }, 409);
+      for (const item of newMedia) {
+        await env.DB.prepare(
+          "UPDATE portal_media SET status = 'attached', post_id = ? WHERE id = ? AND owner_id = ? AND status = 'uploaded'",
+        ).bind(id, item.id, userId).run().catch(() => null);
+      }
+      if (newMedia.length) {
+        const first = newMedia[0];
+        await env.DB.prepare(
+          `UPDATE portal_posts SET
+             image_url = COALESCE(image_url, ?), image_width = COALESCE(image_width, ?),
+             image_height = COALESCE(image_height, ?),
+             image_count = (SELECT COUNT(*) FROM portal_media WHERE post_id = ? AND status = 'attached')
+           WHERE id = ?`,
+        ).bind(`/api/portal/media/${first.public_token}`, first.width ?? null, first.height ?? null, id, id).run().catch(() => null);
+      }
       return json({ message: '게시글을 수정했습니다.' }, 200, memberHeaders(required.member));
     }
 

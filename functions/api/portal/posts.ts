@@ -2,6 +2,7 @@ import {
   clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
 } from '../auth/_lib';
 import { cleanText, ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, publicPost, type PortalEnv } from './_lib';
+import { storedRichBody } from './_rich';
 
 const CATEGORIES = new Set(['free', 'question', 'guide', 'discussion', 'info']);
 
@@ -87,10 +88,11 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
   }
   const category = CATEGORIES.has(String(body.category)) ? String(body.category) : 'free';
   const title = cleanText(body.title, 80);
-  const text = cleanText(body.body, 10000);
+  const rich = storedRichBody(body.body);
+  const text = rich.text;
   const gameSlug = cleanText(body.gameSlug, 120);
   if (title.length < 2) return json({ error: '제목을 2자 이상 입력하세요.' }, 400);
-  if (text.length < 2) return json({ error: '본문을 입력하세요.' }, 400);
+  if (text.length < 2 && !rich.hasMedia && !rich.hasVideo && !mediaIds.length) return json({ error: '본문을 입력하세요.' }, 400);
   if (gameSlug && !/^[a-z0-9][a-z0-9-]{0,119}$/.test(gameSlug)) {
     return json({ error: '게임을 다시 선택하세요.' }, 400);
   }
@@ -125,6 +127,10 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
       }
       media.sort((a, b) => mediaIds.indexOf(Number(a.id)) - mediaIds.indexOf(Number(b.id)));
     }
+    const ownedTokens = new Set(media.map((item) => String(item.public_token).toLowerCase()));
+    if (rich.mediaTokens.some((token) => !ownedTokens.has(token))) {
+      return json({ error: '본문 사진을 확인할 수 없습니다. 다시 첨부하세요.' }, 400);
+    }
     const first = media[0] ?? null;
     const row = await env.DB.prepare(
       `INSERT INTO portal_posts
@@ -139,7 +145,7 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
       type,
       type === 'gallery' ? 'gallery' : category,
       title,
-      text,
+      rich.stored,
       first ? `/api/portal/media/${first.public_token}` : null,
       first?.width ?? null,
       first?.height ?? null,

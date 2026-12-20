@@ -2,6 +2,7 @@
 // 회원 원본은 Supabase, 활동 데이터는 D1이다. 쓰기는 이메일 인증 회원만 가능하고
 // 화면 숨김이 아니라 requireMember로 서버에서 강제한다.
 import { authConfigured, json, sessionHeaders, type AuthEnv, type MemberSession } from '../auth/_lib';
+import { richBodyPlainText } from './_rich';
 
 export type PortalEnv = AuthEnv;
 
@@ -210,7 +211,7 @@ export function publicPost(row: any) {
     type: row.type,
     category: row.category,
     title: row.title,
-    excerpt: String(row.body ?? '').replace(/\s+/g, ' ').slice(0, 140),
+    excerpt: richBodyPlainText(row.body).slice(0, 140),
     image_url: row.image_url ?? null,
     image_width: row.image_width ?? null,
     image_height: row.image_height ?? null,

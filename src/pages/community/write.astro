@@ -5,7 +5,7 @@ import { eligibleHubs } from '../../utils/games';
 const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.length > 0 || i < 100);
 ---
 <BaseLayout title="글쓰기 | 메타스펙 커뮤니티" description="메타스펙 커뮤니티에 게시글과 갤러리 이미지를 올리는 글쓰기 화면입니다." canonicalPath="/community/write/" activeCategory="커뮤니티" noindex>
-  <section class="mx-auto max-w-[760px] pb-20 pt-8">
+  <section class="mx-auto max-w-[820px] pb-20 pt-8">
     <p class="ms-kicker">Write</p>
     <h1 class="mt-1 text-[28px] font-extrabold tracking-[-0.03em] text-ink">글쓰기</h1>
 
@@ -43,29 +43,62 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
         <p class="portal-error" id="title-error" hidden>제목을 입력하세요.</p>
       </div>
       <div>
-        <label class="portal-label" for="write-body">본문</label>
-        <div class="mb-2 flex flex-wrap gap-2" role="toolbar" aria-label="글쓰기 도구">
-          <button type="button" class="btn-secondary px-3 py-2" data-format="bold" title="굵게"><strong>가</strong></button>
-          <button type="button" class="btn-secondary px-3 py-2" data-format="italic" title="기울임"><em>가</em></button>
-          <button type="button" class="btn-secondary px-3 py-2" data-format="link" title="링크">링크</button>
-          <button type="button" class="btn-secondary px-3 py-2" id="image-button" title="이미지 첨부">사진</button>
+        <span class="portal-label" id="write-body-label">본문</span>
+        <div class="rich-editor-shell">
+          <div class="rich-toolbar" role="toolbar" aria-label="글쓰기 도구">
+            <select id="editor-block" class="rich-select" aria-label="문단 모양" title="문단 모양">
+              <option value="p">본문</option>
+              <option value="h2">큰 제목</option>
+              <option value="h3">작은 제목</option>
+              <option value="blockquote">인용</option>
+            </select>
+            <select id="editor-size" class="rich-select" aria-label="글자 크기" title="글자 크기">
+              <option value="">크기</option>
+              <option value="12">12</option><option value="14">14</option><option value="16">16</option>
+              <option value="18">18</option><option value="20">20</option><option value="24">24</option>
+              <option value="28">28</option><option value="32">32</option>
+            </select>
+            <span class="rich-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="rich-tool" data-command="bold" aria-pressed="false" title="굵게"><strong>가</strong></button>
+            <button type="button" class="rich-tool" data-command="italic" aria-pressed="false" title="기울임"><em>가</em></button>
+            <button type="button" class="rich-tool" data-command="underline" aria-pressed="false" title="밑줄"><u>가</u></button>
+            <button type="button" class="rich-tool" data-command="strikeThrough" aria-pressed="false" title="취소선"><s>가</s></button>
+            <label class="rich-color" title="글자 색상">색상<input id="editor-color" type="color" value="#111827" aria-label="글자 색상" /></label>
+            <label class="rich-color" title="배경 색상">배경<input id="editor-highlight" type="color" value="#fff3bf" aria-label="배경 색상" /></label>
+            <span class="rich-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="rich-tool" data-command="justifyLeft" title="왼쪽 정렬">왼쪽</button>
+            <button type="button" class="rich-tool" data-command="justifyCenter" title="가운데 정렬">가운데</button>
+            <button type="button" class="rich-tool" data-command="justifyRight" title="오른쪽 정렬">오른쪽</button>
+            <button type="button" class="rich-tool" data-command="justifyFull" title="양쪽 정렬">양쪽</button>
+            <span class="rich-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="rich-tool" data-command="insertUnorderedList" title="글머리 목록">목록</button>
+            <button type="button" class="rich-tool" data-command="insertOrderedList" title="번호 목록">번호</button>
+            <button type="button" class="rich-tool" id="editor-quote" title="인용">인용</button>
+            <button type="button" class="rich-tool" id="editor-hr" title="구분선">구분선</button>
+            <span class="rich-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="rich-tool" id="editor-link" title="링크 넣기">링크</button>
+            <button type="button" class="rich-tool" data-command="unlink" title="링크 지우기">링크 해제</button>
+            <button type="button" class="rich-tool" id="editor-image" title="사진 넣기">사진</button>
+            <button type="button" class="rich-tool" id="editor-video" title="동영상 넣기">동영상</button>
+            <span class="rich-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="rich-tool" data-command="undo" title="되돌리기">되돌리기</button>
+            <button type="button" class="rich-tool" data-command="redo" title="다시 하기">다시</button>
+            <button type="button" class="rich-tool" data-command="removeFormat" title="서식 지우기">서식 지우기</button>
+          </div>
+          <div id="write-body" class="rich-editor is-empty" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="write-body-label" data-placeholder="내용을 입력하세요. 사진을 끌어다 놓을 수도 있습니다."></div>
         </div>
-        <textarea id="write-body" name="body" class="portal-input min-h-[240px] leading-[1.65]" placeholder="내용을 입력하세요"></textarea>
+        <div class="editor-meta"><span id="editor-photo-count">사진 0/5</span><span><span id="body-count">0</span>/10000</span></div>
         <p class="portal-error" id="body-error" hidden>본문을 입력하세요.</p>
-      </div>
-      <div>
-        <label class="portal-label" for="write-images">사진 (최대 5장)</label>
-        <input id="write-images" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="portal-input" />
         <p class="portal-error" id="image-error" hidden></p>
-        <ul id="image-preview" class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5"></ul>
+        <input id="write-images" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
       </div>
-      <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status" id="write-status">사진은 장당 5MB까지 올릴 수 있습니다.</p>
+      <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status" id="write-status">사진은 최대 5장, 장당 5MB까지 올릴 수 있습니다. 동영상은 유튜브와 비메오 링크를 넣을 수 있습니다.</p>
       <div>
         <button type="button" id="preview-toggle" class="btn-secondary" aria-expanded="false">미리보기</button>
         <div id="write-preview" class="write-preview mt-3" hidden>
           <p class="ms-kicker" id="wp-meta">미리보기</p>
           <h2 id="wp-title" class="mt-1">제목 없음</h2>
-          <p class="wp-body" id="wp-body">본문 없음</p>
+          <div class="wp-body rich-content" id="wp-body">본문 없음</div>
         </div>
       </div>
       <div class="flex gap-3">
@@ -79,8 +112,13 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
     const game = document.querySelector<HTMLSelectElement>('#write-game')!;
     const type = document.querySelector<HTMLSelectElement>('#write-type')!;
     const category = document.querySelector<HTMLSelectElement>('#write-category')!;
+    const title = document.querySelector<HTMLInputElement>('#write-title')!;
+    const editor = document.querySelector<HTMLElement>('#write-body')!;
+    const images = document.querySelector<HTMLInputElement>('#write-images')!;
+    const status = document.querySelector<HTMLElement>('#write-status')!;
+    const imageError = document.querySelector<HTMLElement>('#image-error')!;
+
     if (params.get('game')) game.value = params.get('game')!;
-    // 게임이 수천 개라 선택지는 열 때 검색 색인에서 채운다(페이지 비대화 방지).
     let gameOptionsLoaded = false;
     const loadGameOptions = async () => {
       if (gameOptionsLoaded) return; gameOptionsLoaded = true;
@@ -104,106 +142,452 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
     if (params.get('category')) category.value = params.get('category')!;
     const syncCategory = () => { category.disabled = type.value === 'gallery'; };
     type.addEventListener('change', syncCategory); syncCategory();
-    const title = document.querySelector<HTMLInputElement>('#write-title')!;
-    title.addEventListener('input', () => { document.querySelector('#title-count')!.textContent = String(title.value.length); });
-    const bodyEl = document.querySelector<HTMLTextAreaElement>('#write-body')!;
-    const wrapSelection = (before: string, after = before, fallback = '내용') => {
-      const start = bodyEl.selectionStart, end = bodyEl.selectionEnd;
-      const selected = bodyEl.value.slice(start, end) || fallback;
-      bodyEl.setRangeText(before + selected + after, start, end, 'select');
-      bodyEl.focus();
+    title.addEventListener('input', () => {
+      document.querySelector('#title-count')!.textContent = String(title.value.length);
+      saveDraftSoon();
+    });
+
+    const ALLOWED = new Set(['P','DIV','SPAN','BR','HR','STRONG','B','EM','I','U','S','STRIKE','DEL','SUB','SUP','H2','H3','BLOCKQUOTE','UL','OL','LI','A','FIGURE','FIGCAPTION','IMG']);
+    const DROP = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','BUTTON','INPUT','SELECT','TEXTAREA','SVG','MATH','TEMPLATE','NOSCRIPT','AUDIO','VIDEO','SOURCE','CANVAS']);
+    const FONT_SIZES = new Set([12,13,14,15,16,18,20,22,24,28,32]);
+    const safeColor = (value: string) => {
+      const text = value.trim().toLowerCase();
+      if (/^#[0-9a-f]{3}$/.test(text) || /^#[0-9a-f]{6}$/.test(text)) return text;
+      const rgb = text.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
+      return rgb && rgb.slice(1).every((part) => Number(part) <= 255) ? text : '';
     };
-    document.querySelectorAll('[data-format]').forEach((button) => button.addEventListener('click', () => {
-      const kind = (button as HTMLElement).dataset.format;
-      if (kind === 'bold') wrapSelection('**');
-      if (kind === 'italic') wrapSelection('*');
-      if (kind === 'link') {
-        const url = prompt('링크 주소를 입력하세요. https:// 로 시작해야 합니다.');
-        if (url && /^https:\/\//i.test(url.trim())) wrapSelection('[', `](${url.trim()})`, '링크');
+    const cleanStyle = (element: HTMLElement) => {
+      const style = element.style;
+      const kept: string[] = [];
+      const size = Math.round(Number.parseFloat(style.fontSize));
+      if (style.fontSize.endsWith('px') && FONT_SIZES.has(size)) kept.push(`font-size:${size}px`);
+      const color = safeColor(style.color);
+      if (color) kept.push(`color:${color}`);
+      const background = safeColor(style.backgroundColor);
+      if (background && background !== '#ffffff' && background !== '#fff' && background !== 'rgb(255, 255, 255)') kept.push(`background-color:${background}`);
+      if (['left','center','right','justify'].includes(style.textAlign)) kept.push(`text-align:${style.textAlign}`);
+      if (['400','600','700','800','bold','normal'].includes(style.fontWeight)) kept.push(`font-weight:${style.fontWeight === 'bold' ? '700' : style.fontWeight === 'normal' ? '400' : style.fontWeight}`);
+      if (['italic','normal'].includes(style.fontStyle)) kept.push(`font-style:${style.fontStyle}`);
+      const decoration = style.textDecorationLine || style.textDecoration;
+      const parts = decoration.split(/\s+/).filter((part) => ['underline','line-through'].includes(part));
+      if (parts.length) kept.push(`text-decoration:${[...new Set(parts)].join(' ')}`);
+      return kept.join(';');
+    };
+    const parseVideo = (raw: string) => {
+      try {
+        const url = new URL(raw.trim());
+        if (url.protocol !== 'https:') return null;
+        const host = url.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '');
+        if (host === 'youtu.be') {
+          const id = url.pathname.split('/').filter(Boolean)[0] ?? '';
+          return /^[\w-]{6,20}$/.test(id) ? { provider: 'youtube', id } : null;
+        }
+        if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+          const parts = url.pathname.split('/').filter(Boolean);
+          const id = url.searchParams.get('v') ?? (['embed','shorts','live'].includes(parts[0]) ? parts[1] : '');
+          return id && /^[\w-]{6,20}$/.test(id) ? { provider: 'youtube', id } : null;
+        }
+        if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+          const id = url.pathname.split('/').filter(Boolean).find((part) => /^\d{5,15}$/.test(part)) ?? '';
+          return id ? { provider: 'vimeo', id } : null;
+        }
+      } catch {}
+      return null;
+    };
+    const videoElement = (provider: string, id: string) => {
+      const box = document.createElement('div');
+      box.className = 'ms-video';
+      box.dataset.videoProvider = provider;
+      box.dataset.videoId = id;
+      box.contentEditable = 'false';
+      const frame = document.createElement('iframe');
+      frame.src = provider === 'youtube'
+        ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`
+        : `https://player.vimeo.com/video/${encodeURIComponent(id)}`;
+      frame.title = '동영상';
+      frame.loading = 'lazy';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+      box.append(frame);
+      return box;
+    };
+    const sanitizeNode = (node: Node): Node[] => {
+      if (node.nodeType === Node.TEXT_NODE) return [document.createTextNode(node.textContent ?? '')];
+      if (!(node instanceof HTMLElement)) return [];
+      if (DROP.has(node.tagName)) return [];
+      if (node.dataset.videoProvider && node.dataset.videoId) {
+        const video = parseVideo(node.dataset.videoProvider === 'youtube'
+          ? `https://youtu.be/${node.dataset.videoId}` : `https://vimeo.com/${node.dataset.videoId}`);
+        return video ? [videoElement(video.provider, video.id)] : [];
       }
-    }));
-    const images = document.querySelector<HTMLInputElement>('#write-images')!;
-    document.querySelector('#image-button')!.addEventListener('click', () => images.click());
-    const preview = document.querySelector('#image-preview')!;
-    const imageError = document.querySelector<HTMLElement>('#image-error')!;
-    images.addEventListener('change', () => {
-      preview.innerHTML = ''; imageError.hidden = true;
-      const files = Array.from(images.files ?? []);
-      if (files.length > 5) { imageError.textContent = '이미지는 최대 5장까지 첨부할 수 있습니다.'; imageError.hidden = false; return; }
-      for (const file of files) {
-        if (file.size > 5 * 1024 * 1024) { imageError.textContent = `${file.name} 파일이 5MB를 넘습니다.`; imageError.hidden = false; continue; }
-        const li = document.createElement('li');
-        li.innerHTML = `<img alt="" class="aspect-[4/3] w-full rounded-[4px] object-cover bg-subtle" /><p class="mt-1 truncate text-xs text-faint"></p>`;
-        const img = li.querySelector('img') as HTMLImageElement;
-        img.src = URL.createObjectURL(file); img.alt = `${file.name} 미리보기`;
-        li.querySelector('p')!.textContent = file.name;
-        preview.append(li);
+      const children = Array.from(node.childNodes).flatMap(sanitizeNode);
+      if (!ALLOWED.has(node.tagName)) return children;
+      if (node.tagName === 'IMG') {
+        const src = node.getAttribute('src') ?? '';
+        if (!/^\/api\/portal\/media\/[0-9a-f-]{36}$/i.test(src)) return [];
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = (node.getAttribute('alt') ?? '').slice(0, 160);
+        const mediaId = Number(node.dataset.mediaId ?? 0);
+        if (Number.isInteger(mediaId) && mediaId > 0) img.dataset.mediaId = String(mediaId);
+        img.loading = 'lazy';
+        return [img];
+      }
+      if (node.tagName === 'A') {
+        let href = '';
+        try {
+          const url = new URL(node.getAttribute('href') ?? '');
+          if (url.protocol === 'https:' && !url.username && !url.password) href = url.href;
+        } catch {}
+        if (!href) return children;
+        const link = document.createElement('a');
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer nofollow ugc';
+        const style = cleanStyle(node);
+        if (style) link.setAttribute('style', style);
+        link.append(...children);
+        return [link];
+      }
+      const element = document.createElement(node.tagName.toLowerCase());
+      const style = cleanStyle(node);
+      if (style && !['BR','HR'].includes(node.tagName)) element.setAttribute('style', style);
+      element.append(...children);
+      return [element];
+    };
+    const sanitizeHtml = (html: string) => {
+      const parsed = new DOMParser().parseFromString(html, 'text/html');
+      const box = document.createElement('div');
+      box.append(...Array.from(parsed.body.childNodes).flatMap(sanitizeNode));
+      return box.innerHTML;
+    };
+    const editorText = () => (editor.innerText ?? '').replace(/\u00a0/g, ' ').trim();
+    const editorMediaIds = () => [...new Set(Array.from(editor.querySelectorAll<HTMLImageElement>('img[data-media-id]'))
+      .map((img) => Number(img.dataset.mediaId)).filter((id) => Number.isInteger(id) && id > 0))];
+    const syncEditorMeta = () => {
+      const empty = !editorText() && !editor.querySelector('img,.ms-video');
+      editor.classList.toggle('is-empty', empty);
+      document.querySelector('#body-count')!.textContent = String(editorText().length);
+      document.querySelector('#editor-photo-count')!.textContent = `사진 ${editorMediaIds().length}/5`;
+    };
+    let draftTimer = 0;
+    const saveDraft = () => {
+      try {
+        localStorage.setItem('ms-write-draft-v2', JSON.stringify({
+          game: game.value, type: type.value, category: category.value,
+          title: title.value, body: sanitizeHtml(editor.innerHTML),
+        }));
+      } catch {}
+    };
+    function saveDraftSoon() {
+      window.clearTimeout(draftTimer);
+      draftTimer = window.setTimeout(saveDraft, 400);
+    }
+    const afterEdit = () => { syncEditorMeta(); saveDraftSoon(); updateToolbar(); };
+
+    try {
+      const draft = JSON.parse(localStorage.getItem('ms-write-draft-v2') || 'null');
+      const oldDraft = JSON.parse(localStorage.getItem('ms-write-draft') || 'null');
+      const saved = draft ?? oldDraft;
+      if (saved && !params.get('game')) {
+        game.value = saved.game || '';
+        type.value = saved.type || 'board';
+        category.value = saved.category || 'free';
+        title.value = saved.title || '';
+        document.querySelector('#title-count')!.textContent = String(title.value.length);
+        if (draft?.body) editor.innerHTML = sanitizeHtml(draft.body);
+        else if (oldDraft?.body) {
+          const p = document.createElement('p');
+          p.textContent = oldDraft.body;
+          editor.replaceChildren(p);
+        }
+        syncCategory();
+      }
+    } catch {}
+    if (!editor.innerHTML.trim()) editor.innerHTML = '<p><br></p>';
+    syncEditorMeta();
+
+    let savedRange: Range | null = null;
+    const saveSelection = () => {
+      const selection = window.getSelection();
+      if (selection?.rangeCount && editor.contains(selection.anchorNode)) {
+        savedRange = selection.getRangeAt(0).cloneRange();
+      }
+    };
+    const restoreSelection = () => {
+      editor.focus();
+      if (!savedRange) return;
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(savedRange);
+    };
+    document.addEventListener('selectionchange', () => { saveSelection(); updateToolbar(); });
+    document.querySelector('.rich-toolbar')!.addEventListener('mousedown', (event) => {
+      if (!(event.target as HTMLElement).closest('select,input')) event.preventDefault();
+      saveSelection();
+    });
+    const exec = (command: string, value?: string) => {
+      restoreSelection();
+      document.execCommand('styleWithCSS', false, 'true');
+      document.execCommand(command, false, value);
+      saveSelection();
+      afterEdit();
+    };
+    function updateToolbar() {
+      for (const command of ['bold','italic','underline','strikeThrough']) {
+        const button = document.querySelector(`[data-command="${command}"]`);
+        if (!button) continue;
+        let active = false;
+        try { active = document.queryCommandState(command); } catch {}
+        button.setAttribute('aria-pressed', String(active));
+      }
+    }
+    document.querySelectorAll<HTMLElement>('[data-command]').forEach((button) => {
+      button.addEventListener('click', () => exec(button.dataset.command!));
+    });
+    document.querySelector<HTMLSelectElement>('#editor-block')!.addEventListener('change', (event) => {
+      const value = (event.currentTarget as HTMLSelectElement).value;
+      exec('formatBlock', value);
+    });
+    document.querySelector<HTMLSelectElement>('#editor-size')!.addEventListener('change', (event) => {
+      const select = event.currentTarget as HTMLSelectElement;
+      if (!select.value) return;
+      restoreSelection();
+      const selection = window.getSelection();
+      if (selection?.rangeCount && !selection.isCollapsed) {
+        const range = selection.getRangeAt(0);
+        const span = document.createElement('span');
+        span.style.fontSize = `${select.value}px`;
+        try {
+          range.surroundContents(span);
+          selection.removeAllRanges();
+          const next = document.createRange();
+          next.selectNodeContents(span);
+          selection.addRange(next);
+        } catch {
+          span.append(range.extractContents());
+          range.insertNode(span);
+          selection.removeAllRanges();
+          const next = document.createRange();
+          next.selectNodeContents(span);
+          selection.addRange(next);
+        }
+      } else if (selection?.rangeCount) {
+        const range = selection.getRangeAt(0);
+        const span = document.createElement('span');
+        span.style.fontSize = `${select.value}px`;
+        span.textContent = '\u200b';
+        range.insertNode(span);
+        range.setStart(span.firstChild!, 1);
+        range.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      select.value = '';
+      saveSelection();
+      afterEdit();
+    });
+    document.querySelector<HTMLInputElement>('#editor-color')!.addEventListener('input', (event) => {
+      exec('foreColor', (event.currentTarget as HTMLInputElement).value);
+    });
+    document.querySelector<HTMLInputElement>('#editor-highlight')!.addEventListener('input', (event) => {
+      exec('hiliteColor', (event.currentTarget as HTMLInputElement).value);
+    });
+    document.querySelector('#editor-quote')!.addEventListener('click', () => exec('formatBlock', 'blockquote'));
+    document.querySelector('#editor-hr')!.addEventListener('click', () => exec('insertHorizontalRule'));
+    document.querySelector('#editor-link')!.addEventListener('click', () => {
+      saveSelection();
+      const raw = prompt('링크 주소를 입력하세요. https:// 로 시작해야 합니다.');
+      if (!raw) return;
+      let url: URL;
+      try { url = new URL(raw.trim()); } catch { status.textContent = '링크 주소를 확인하세요.'; return; }
+      if (url.protocol !== 'https:' || url.username || url.password) {
+        status.textContent = 'https:// 로 시작하는 링크만 넣을 수 있습니다.';
+        return;
+      }
+      restoreSelection();
+      const selection = window.getSelection();
+      if (selection?.isCollapsed) {
+        document.execCommand('insertHTML', false, `<a href="${url.href.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer nofollow ugc">${url.href.replace(/[<>&"]/g, '')}</a>`);
+        afterEdit();
+      } else {
+        exec('createLink', url.href);
       }
     });
-    try { const draft = JSON.parse(localStorage.getItem('ms-write-draft') || 'null'); if (draft && !params.get('game')) { game.value=draft.game||''; type.value=draft.type||'board'; category.value=draft.category||'free'; title.value=draft.title||''; document.querySelector<HTMLTextAreaElement>('#write-body')!.value=draft.body||''; document.querySelector('#title-count')!.textContent=String(title.value.length); syncCategory(); } } catch {}
-    document.querySelector('#preview-toggle')!.addEventListener('click', (e) => {
+    const insertNode = (node: Node) => {
+      restoreSelection();
+      const selection = window.getSelection();
+      if (!selection?.rangeCount || !editor.contains(selection.anchorNode)) {
+        editor.append(node);
+        const p = document.createElement('p');
+        p.innerHTML = '<br>';
+        editor.append(p);
+      } else {
+        const range = selection.getRangeAt(0);
+        range.deleteContents();
+        range.insertNode(node);
+        const p = document.createElement('p');
+        p.innerHTML = '<br>';
+        node.parentNode?.insertBefore(p, node.nextSibling);
+        range.setStart(p, 0);
+        range.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      saveSelection();
+      afterEdit();
+    };
+    document.querySelector('#editor-video')!.addEventListener('click', () => {
+      saveSelection();
+      const raw = prompt('유튜브나 비메오 동영상 주소를 입력하세요.');
+      if (!raw) return;
+      const video = parseVideo(raw);
+      if (!video) { status.textContent = '유튜브나 비메오 동영상 주소를 확인하세요.'; return; }
+      insertNode(videoElement(video.provider, video.id));
+      status.textContent = '동영상을 넣었습니다.';
+    });
+
+    const uploadFiles = async (files: File[]) => {
+      imageError.hidden = true;
+      const picked = files.filter((file) => file.type.startsWith('image/'));
+      if (!picked.length) return;
+      if (editorMediaIds().length + picked.length > 5) {
+        imageError.textContent = '사진은 최대 5장까지 넣을 수 있습니다.';
+        imageError.hidden = false;
+        return;
+      }
+      if (picked.some((file) => file.size > 5 * 1024 * 1024)) {
+        imageError.textContent = '사진은 장당 5MB까지 올릴 수 있습니다.';
+        imageError.hidden = false;
+        return;
+      }
+      saveDraft();
+      for (const file of picked) {
+        status.textContent = `${file.name} 사진을 올리고 있습니다.`;
+        const form = new FormData();
+        form.append('file', file);
+        try {
+          const res = await fetch('/api/portal/media', { method: 'POST', credentials: 'same-origin', body: form });
+          const data = await res.json().catch(() => null);
+          if (res.status === 401) { location.href = `/login/?next=${encodeURIComponent('/community/write/')}`; return; }
+          if (!res.ok || !data?.url || !data?.id) {
+            imageError.textContent = data?.error ?? '사진을 올리지 못했습니다.';
+            imageError.hidden = false;
+            return;
+          }
+          const figure = document.createElement('figure');
+          const img = document.createElement('img');
+          img.src = data.url;
+          img.alt = file.name.replace(/\.[^.]+$/, '').slice(0, 160);
+          img.dataset.mediaId = String(data.id);
+          img.loading = 'lazy';
+          figure.append(img);
+          insertNode(figure);
+        } catch {
+          imageError.textContent = '사진을 올리지 못했습니다. 잠시 뒤 다시 시도하세요.';
+          imageError.hidden = false;
+          return;
+        }
+      }
+      status.textContent = '사진을 넣었습니다.';
+      syncEditorMeta();
+    };
+    document.querySelector('#editor-image')!.addEventListener('click', () => { saveSelection(); images.click(); });
+    images.addEventListener('change', async () => {
+      await uploadFiles(Array.from(images.files ?? []));
+      images.value = '';
+    });
+    editor.addEventListener('input', afterEdit);
+    editor.addEventListener('paste', async (event) => {
+      const files = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'));
+      if (files.length) {
+        event.preventDefault();
+        saveSelection();
+        await uploadFiles(files);
+        return;
+      }
+      const html = event.clipboardData?.getData('text/html');
+      if (html) {
+        event.preventDefault();
+        document.execCommand('insertHTML', false, sanitizeHtml(html));
+        afterEdit();
+      }
+    });
+    editor.addEventListener('dragover', (event) => { event.preventDefault(); editor.classList.add('is-dragover'); });
+    editor.addEventListener('dragleave', () => editor.classList.remove('is-dragover'));
+    editor.addEventListener('drop', async (event) => {
+      event.preventDefault();
+      editor.classList.remove('is-dragover');
+      saveSelection();
+      await uploadFiles(Array.from(event.dataTransfer?.files ?? []));
+    });
+
+    document.querySelector('#preview-toggle')!.addEventListener('click', (event) => {
       const box = document.querySelector<HTMLElement>('#write-preview')!;
-      const open = box.hidden; box.hidden = !open;
-      (e.currentTarget as HTMLElement).setAttribute('aria-expanded', String(open));
+      const open = box.hidden;
+      box.hidden = !open;
+      (event.currentTarget as HTMLElement).setAttribute('aria-expanded', String(open));
       const gameLabel = game.selectedOptions[0]?.textContent || '공통 게시판';
       const catLabel = type.value === 'gallery' ? '갤러리' : category.selectedOptions[0]?.textContent;
       document.querySelector('#wp-meta')!.textContent = `${gameLabel} · ${catLabel}`;
       document.querySelector('#wp-title')!.textContent = title.value.trim() || '제목 없음';
-      const raw = bodyEl.value.trim();
-      const escHtml = raw.replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] as string));
-      document.querySelector('#wp-body')!.innerHTML = raw ? escHtml.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>') : '본문 없음';
+      const clean = sanitizeHtml(editor.innerHTML);
+      document.querySelector('#wp-body')!.innerHTML = editorText() || editor.querySelector('img,.ms-video') ? clean : '본문 없음';
     });
-    document.querySelector('#write-form')!.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const body = document.querySelector<HTMLTextAreaElement>('#write-body')!;
+
+    document.querySelector('#write-form')!.addEventListener('submit', async (event) => {
+      event.preventDefault();
       const titleError = document.querySelector<HTMLElement>('#title-error')!;
       const bodyError = document.querySelector<HTMLElement>('#body-error')!;
-      const status = document.querySelector<HTMLElement>('#write-status')!;
+      const mediaIds = editorMediaIds();
+      const hasBody = editorText().length >= 2 || mediaIds.length > 0 || Boolean(editor.querySelector('.ms-video'));
       titleError.hidden = Boolean(title.value.trim());
-      bodyError.hidden = Boolean(body.value.trim());
-      const files = Array.from(images.files ?? []);
-      if (type.value === 'gallery' && !files.length) {
-        imageError.textContent = '갤러리 이미지를 첨부하세요.';
+      bodyError.hidden = hasBody;
+      imageError.hidden = true;
+      if (type.value === 'gallery' && !mediaIds.length) {
+        imageError.textContent = '갤러리 사진을 넣어 주세요.';
         imageError.hidden = false;
         return;
       }
-      if (files.length > 5 || files.some((f) => f.size > 5 * 1024 * 1024)) {
-        imageError.textContent = '이미지는 최대 5장, 장당 5MB까지 첨부할 수 있습니다.';
+      if (mediaIds.length > 5) {
+        imageError.textContent = '사진은 최대 5장까지 넣을 수 있습니다.';
         imageError.hidden = false;
         return;
       }
-      if (!title.value.trim() || !body.value.trim()) return;
-      try { localStorage.setItem('ms-write-draft', JSON.stringify({ game: game.value, type: type.value, category: category.value, title: title.value, body: body.value })); } catch {}
-      status.textContent = '등록하고 있습니다.';
+      if (!title.value.trim() || !hasBody) return;
+      saveDraft();
       const submitButton = document.querySelector<HTMLButtonElement>('#write-form button[type="submit"]')!;
       if (submitButton.disabled) return;
       submitButton.disabled = true;
+      submitButton.textContent = '등록 중';
+      status.textContent = '등록하고 있습니다.';
       try {
-        const mediaIds: number[] = [];
-        for (const file of files) {
-          status.textContent = '이미지를 업로드하고 있습니다.';
-          const form = new FormData();
-          form.append('file', file);
-          const uploadRes = await fetch('/api/portal/media', { method: 'POST', credentials: 'same-origin', body: form });
-          const uploadData = await uploadRes.json().catch(() => null);
-          if (uploadRes.status === 401) { location.href = `/login/?next=${encodeURIComponent('/community/write/')}`; return; }
-          if (!uploadRes.ok) { submitButton.disabled = false; status.textContent = uploadData?.error ?? '이미지를 업로드하지 못했습니다.'; return; }
-          mediaIds.push(Number(uploadData.id));
-        }
-        status.textContent = '등록하고 있습니다.';
         const res = await fetch('/api/portal/posts', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ gameSlug: game.value, type: type.value, category: category.value, title: title.value, body: body.value, mediaIds }),
+          body: JSON.stringify({
+            gameSlug: game.value, type: type.value, category: category.value,
+            title: title.value, body: sanitizeHtml(editor.innerHTML), mediaIds,
+          }),
         });
         const data = await res.json().catch(() => null);
         if (res.status === 401) { location.href = `/login/?next=${encodeURIComponent('/community/write/')}`; return; }
-        if (!res.ok) { submitButton.disabled = false; status.textContent = data?.error ?? '등록하지 못했습니다. 잠시 뒤 다시 시도하세요.'; return; }
-        try { localStorage.removeItem('ms-write-draft'); } catch {}
+        if (!res.ok) {
+          submitButton.disabled = false;
+          submitButton.textContent = '등록';
+          status.textContent = data?.error ?? '등록하지 못했습니다. 잠시 뒤 다시 시도하세요.';
+          return;
+        }
+        try {
+          localStorage.removeItem('ms-write-draft');
+          localStorage.removeItem('ms-write-draft-v2');
+        } catch {}
         location.href = data.url;
       } catch {
         submitButton.disabled = false;
+        submitButton.textContent = '등록';
         status.textContent = '등록하지 못했습니다. 잠시 뒤 다시 시도하세요.';
       }
     });

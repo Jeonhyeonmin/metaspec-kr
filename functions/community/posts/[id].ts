@@ -1,12 +1,9 @@
 // 게시글 상세 SSR. 본문·댓글은 전부 이스케이프해 HTML로 넣지 않는다.
 import { ensurePortalSchema, portalOpen } from '../../api/portal/_lib';
+import { editableRichHtml, isRichBody, renderStoredBody, richBodyPlainText } from '../../api/portal/_rich';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-const renderBody = (value: unknown) => esc(value)
-  .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-  .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-  .replace(/\n/g, '<br>');
+const renderBody = renderStoredBody;
 const CAT: Record<string, string> = { free: '자유', question: '질문', guide: '공략', discussion: '토론', info: '정보', gallery: '갤러리' };
 
 export async function onRequest(context: any) {
@@ -54,7 +51,7 @@ export async function onRequest(context: any) {
 <html lang="ko"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)} | 메타스펙 커뮤니티</title>
-<meta name="description" content="${esc(post ? String(post.body).replace(/\s+/g, ' ').slice(0, 140) : '메타스펙 커뮤니티 게시글입니다.')}" />
+<meta name="description" content="${esc(post ? richBodyPlainText(post.body).slice(0, 140) : '메타스펙 커뮤니티 게시글입니다.')}" />
 <link rel="canonical" href="${canonical}" /><meta name="robots" content="noindex, follow" />
 <style>
 body{margin:0;background:#F2F4F7;color:#111827;font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all}
@@ -85,13 +82,33 @@ textarea{min-height:96px}label{display:block;font-weight:700;margin-top:16px}lab
 .delete-dialog .actions{justify-content:flex-end;margin-top:24px}
 .btn.delete-confirm{background:#B91C1C;border-color:#B91C1C;color:#fff}
 .btn:disabled{opacity:.55;cursor:wait}
+.body p{margin:0 0 .85em}.body p:last-child{margin-bottom:0}
+.body h2{margin:1.2em 0 .55em;font-size:24px;line-height:1.3;color:#111827}.body h3{margin:1.1em 0 .5em;font-size:19px;color:#111827}
+.body blockquote{margin:1em 0;border-left:3px solid #FF5500;padding:.35em 0 .35em 14px;color:#111827}
+.body ul{margin:.8em 0;padding-left:1.5em;list-style:disc}.body ol{margin:.8em 0;padding-left:1.5em;list-style:decimal}.body li{margin:.3em 0}
+.body a{color:#C2410C;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.body img{display:block;max-width:100%;height:auto;margin:14px auto;border:1px solid #E2E5EA;background:#fff}
+.body figure{margin:16px 0}.body figcaption{margin-top:6px;font-size:13px;color:#6B7280;text-align:center}
+.body hr{margin:24px auto;width:72px;border:0;border-top:3px solid #111827}
+.ms-video{position:relative;aspect-ratio:16/9;margin:16px 0;background:#111827;overflow:hidden}.ms-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rich-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px;border:1px solid #C9D0DA;border-bottom:0;background:#F8F9FB;margin-top:8px}
+.rich-tool{min-width:40px;min-height:40px;padding:0 9px;border:1px solid transparent;background:transparent;color:#111827;font:inherit;font-size:14px;font-weight:700;border-radius:4px;cursor:pointer}
+.rich-tool:hover{border-color:#C9D0DA;background:#fff}.rich-select{width:auto;min-height:40px;padding:0 28px 0 9px;font-size:14px;font-weight:700}
+.rich-color{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 7px;font-size:13px;font-weight:700;cursor:pointer;margin:0}
+.rich-color input{width:28px;height:28px;padding:0;cursor:pointer}
+.rich-editor{min-height:260px;max-height:65dvh;overflow-y:auto;padding:16px;border:1px solid #C9D0DA;border-radius:0 0 4px 4px;background:#fff;font-size:16px;line-height:1.75;color:#111827;outline:none;overflow-wrap:anywhere}
+.rich-editor:focus{outline:2px solid #C2410C;outline-offset:1px}
+.rich-editor p{margin:0 0 .85em}.rich-editor h2{font-size:24px}.rich-editor h3{font-size:19px}
+.rich-editor blockquote{margin:1em 0;border-left:3px solid #FF5500;padding-left:14px}
+.rich-editor ul{padding-left:1.5em;list-style:disc}.rich-editor ol{padding-left:1.5em;list-style:decimal}
+.rich-editor img{display:block;max-width:100%;height:auto;margin:14px auto}
 </style></head><body>
 <header><div class="wrap bar"><a href="/">METASPEC</a><a href="/community/">커뮤니티</a><a href="/games/">게임</a><a href="/search/">검색</a></div></header>
 <main>
 <p class="kicker">${post ? esc(CAT[post.category] ?? 'Community') : 'Community'}</p>
 <h1>${esc(title)}</h1>
 ${post ? `<p class="meta">${esc(post.author_nickname)} · ${esc(String(post.created_at).slice(0, 16))} · 조회 ${Number(post.view_count ?? 0)} · 추천 <span id="like-count">${Number(post.like_count ?? 0)}</span>${post.game_name ? ` · 연결된 게임 <a href="/games/${esc(post.game_slug)}/">${esc(post.game_name)}</a>` : ''}</p>
-${fromGallery() ? (media.length
+${fromGallery() && !(isRichBody(post.body) && renderBody(post.body).includes('/api/portal/media/')) ? (media.length
   ? `<div class="gallery-media">${media.map((item: any) => `<figure><img src="/api/portal/media/${esc(item.public_token)}" alt="${esc(post.title)}" ${item.width ? `width="${Number(item.width)}"` : ''} ${item.height ? `height="${Number(item.height)}"` : ''} loading="lazy" /></figure>`).join('')}</div>`
   : '<p class="media-empty">첨부 이미지를 표시할 수 없습니다.</p>') : ''}
 <div class="body">${renderBody(post.body)}</div>
@@ -100,7 +117,28 @@ ${fromGallery() ? (media.length
 <h2>${fromGallery() ? '갤러리 글 수정' : '게시글 수정'}</h2>
 <label>제목<input id="post-edit-title" maxlength="80" value="${esc(post.title)}" /></label>
 ${fromGallery() ? '' : `<label>카테고리<select id="post-edit-category">${['free','question','guide','discussion','info'].map((key) => `<option value="${key}"${post.category === key ? ' selected' : ''}>${CAT[key]}</option>`).join('')}</select></label>`}
-<label>본문<textarea id="post-edit-body" maxlength="10000" style="min-height:220px">${esc(post.body)}</textarea></label>
+<span style="display:block;font-weight:700;margin-top:16px">본문</span>
+<div class="rich-toolbar" role="toolbar" aria-label="수정 도구">
+<select id="edit-block" class="rich-select" aria-label="문단 모양"><option value="p">본문</option><option value="h2">큰 제목</option><option value="h3">작은 제목</option><option value="blockquote">인용</option></select>
+<select id="edit-size" class="rich-select" aria-label="글자 크기"><option value="">크기</option><option value="12">12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option><option value="32">32</option></select>
+<button class="rich-tool" type="button" data-edit-command="bold" title="굵게"><strong>가</strong></button>
+<button class="rich-tool" type="button" data-edit-command="italic" title="기울임"><em>가</em></button>
+<button class="rich-tool" type="button" data-edit-command="underline" title="밑줄"><u>가</u></button>
+<button class="rich-tool" type="button" data-edit-command="strikeThrough" title="취소선"><s>가</s></button>
+<label class="rich-color">색상<input id="edit-color" type="color" value="#111827" aria-label="글자 색상"></label>
+<label class="rich-color">배경<input id="edit-highlight" type="color" value="#fff3bf" aria-label="배경 색상"></label>
+<button class="rich-tool" type="button" data-edit-command="justifyLeft">왼쪽</button>
+<button class="rich-tool" type="button" data-edit-command="justifyCenter">가운데</button>
+<button class="rich-tool" type="button" data-edit-command="justifyRight">오른쪽</button>
+<button class="rich-tool" type="button" data-edit-command="insertUnorderedList">목록</button>
+<button class="rich-tool" type="button" data-edit-command="insertOrderedList">번호</button>
+<button class="rich-tool" type="button" id="edit-link">링크</button>
+<button class="rich-tool" type="button" id="edit-image">사진</button>
+<button class="rich-tool" type="button" id="edit-video">동영상</button>
+<button class="rich-tool" type="button" data-edit-command="removeFormat">서식 지우기</button>
+</div>
+<div id="post-edit-body" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문 수정">${editableRichHtml(post.body)}</div>
+<input id="post-edit-images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
 <div class="actions"><button class="btn primary" type="submit">저장</button><button class="btn" id="post-edit-cancel" type="button">취소</button></div>
 </form>
 <p class="status" id="action-status" role="status"></p>
@@ -196,14 +234,173 @@ document.getElementById('post-edit').addEventListener('click', () => {
 document.getElementById('post-edit-cancel').addEventListener('click', () => {
   document.getElementById('post-edit-form').hidden = true;
 });
+const editEditor = document.getElementById('post-edit-body');
+const newEditMediaIds = [];
+let editRange = null;
+function saveEditSelection() {
+  const selection = window.getSelection();
+  if (selection?.rangeCount && editEditor.contains(selection.anchorNode)) editRange = selection.getRangeAt(0).cloneRange();
+}
+function restoreEditSelection() {
+  editEditor.focus();
+  if (!editRange) return;
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(editRange);
+}
+document.addEventListener('selectionchange', saveEditSelection);
+document.querySelectorAll('[data-edit-command]').forEach((button) => {
+  button.addEventListener('mousedown', (event) => event.preventDefault());
+  button.addEventListener('click', () => {
+    restoreEditSelection();
+    document.execCommand('styleWithCSS', false, 'true');
+    document.execCommand(button.dataset.editCommand, false, null);
+    saveEditSelection();
+  });
+});
+document.getElementById('edit-block').addEventListener('change', (event) => {
+  restoreEditSelection();
+  document.execCommand('formatBlock', false, event.currentTarget.value);
+  saveEditSelection();
+});
+document.getElementById('edit-size').addEventListener('change', (event) => {
+  const size = event.currentTarget.value;
+  if (!size) return;
+  restoreEditSelection();
+  const selection = window.getSelection();
+  if (selection?.rangeCount && !selection.isCollapsed) {
+    const range = selection.getRangeAt(0);
+    const span = document.createElement('span');
+    span.style.fontSize = size + 'px';
+    try { range.surroundContents(span); } catch { span.append(range.extractContents()); range.insertNode(span); }
+    selection.removeAllRanges();
+    const next = document.createRange();
+    next.selectNodeContents(span);
+    selection.addRange(next);
+  }
+  event.currentTarget.value = '';
+  saveEditSelection();
+});
+document.getElementById('edit-color').addEventListener('input', (event) => {
+  restoreEditSelection();
+  document.execCommand('styleWithCSS', false, 'true');
+  document.execCommand('foreColor', false, event.currentTarget.value);
+  saveEditSelection();
+});
+document.getElementById('edit-highlight').addEventListener('input', (event) => {
+  restoreEditSelection();
+  document.execCommand('styleWithCSS', false, 'true');
+  document.execCommand('hiliteColor', false, event.currentTarget.value);
+  saveEditSelection();
+});
+function insertEditNode(node) {
+  restoreEditSelection();
+  const selection = window.getSelection();
+  if (!selection?.rangeCount || !editEditor.contains(selection.anchorNode)) {
+    editEditor.append(node);
+  } else {
+    const range = selection.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(node);
+    const p = document.createElement('p');
+    p.innerHTML = '<br>';
+    node.parentNode.insertBefore(p, node.nextSibling);
+    range.setStart(p, 0);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  saveEditSelection();
+}
+document.getElementById('edit-link').addEventListener('click', () => {
+  saveEditSelection();
+  const raw = prompt('링크 주소를 입력하세요. https:// 로 시작해야 합니다.');
+  if (!raw) return;
+  let url;
+  try { url = new URL(raw.trim()); } catch { status.textContent = '링크 주소를 확인하세요.'; return; }
+  if (url.protocol !== 'https:' || url.username || url.password) { status.textContent = 'https:// 로 시작하는 링크만 넣을 수 있습니다.'; return; }
+  restoreEditSelection();
+  if (window.getSelection()?.isCollapsed) {
+    const link = document.createElement('a');
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer nofollow ugc';
+    link.textContent = url.href;
+    insertEditNode(link);
+  } else {
+    document.execCommand('createLink', false, url.href);
+    saveEditSelection();
+  }
+});
+document.getElementById('edit-video').addEventListener('click', () => {
+  saveEditSelection();
+  const raw = prompt('유튜브나 비메오 동영상 주소를 입력하세요.');
+  if (!raw) return;
+  let url;
+  try { url = new URL(raw.trim()); } catch { status.textContent = '동영상 주소를 확인하세요.'; return; }
+  const host = url.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '');
+  let provider = '';
+  let videoId = '';
+  if (host === 'youtu.be') { provider = 'youtube'; videoId = url.pathname.split('/').filter(Boolean)[0] || ''; }
+  if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const parts = url.pathname.split('/').filter(Boolean);
+    provider = 'youtube';
+    videoId = url.searchParams.get('v') || (['embed','shorts','live'].includes(parts[0]) ? parts[1] : '') || '';
+  }
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    provider = 'vimeo';
+    videoId = url.pathname.split('/').filter(Boolean).find((part) => /^\d{5,15}$/.test(part)) || '';
+  }
+  if (url.protocol !== 'https:' || !provider || !/^[\w-]{5,20}$/.test(videoId)) { status.textContent = '유튜브나 비메오 동영상 주소를 확인하세요.'; return; }
+  const box = document.createElement('div');
+  box.className = 'ms-video';
+  box.dataset.videoProvider = provider;
+  box.dataset.videoId = videoId;
+  box.contentEditable = 'false';
+  const frame = document.createElement('iframe');
+  frame.src = provider === 'youtube' ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) : 'https://player.vimeo.com/video/' + encodeURIComponent(videoId);
+  frame.title = '동영상';
+  frame.loading = 'lazy';
+  frame.allowFullscreen = true;
+  box.append(frame);
+  insertEditNode(box);
+});
+const editImages = document.getElementById('post-edit-images');
+document.getElementById('edit-image').addEventListener('click', () => { saveEditSelection(); editImages.click(); });
+editImages.addEventListener('change', async () => {
+  const files = Array.from(editImages.files || []);
+  const current = editEditor.querySelectorAll('img[data-media-id]').length;
+  if (current + files.length > 5) { status.textContent = '사진은 최대 5장까지 넣을 수 있습니다.'; return; }
+  for (const file of files) {
+    if (file.size > 5 * 1024 * 1024) { status.textContent = '사진은 장당 5MB까지 올릴 수 있습니다.'; return; }
+    status.textContent = '사진을 올리고 있습니다.';
+    const form = new FormData();
+    form.append('file', file);
+    const res = await fetch('/api/portal/media', { method: 'POST', credentials: 'same-origin', body: form });
+    const data = await res.json().catch(() => null);
+    if (res.status === 401) { location.href = '/login/?next=' + encodeURIComponent(location.pathname); return; }
+    if (!res.ok || !data?.url || !data?.id) { status.textContent = data?.error ?? '사진을 올리지 못했습니다.'; return; }
+    newEditMediaIds.push(Number(data.id));
+    const figure = document.createElement('figure');
+    const img = document.createElement('img');
+    img.src = data.url;
+    img.alt = file.name.replace(/\.[^.]+$/, '').slice(0, 160);
+    img.dataset.mediaId = String(data.id);
+    figure.append(img);
+    insertEditNode(figure);
+  }
+  editImages.value = '';
+  status.textContent = '사진을 넣었습니다.';
+});
 document.getElementById('post-edit-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const title = document.getElementById('post-edit-title').value.trim();
-  const body = document.getElementById('post-edit-body').value.trim();
+  const body = editEditor.innerHTML;
+  const bodyText = editEditor.innerText.trim();
   const category = document.getElementById('post-edit-category')?.value;
-  if (title.length < 2 || body.length < 2) { status.textContent = '제목과 본문을 입력하세요.'; return; }
+  if (title.length < 2 || (bodyText.length < 2 && !editEditor.querySelector('img,.ms-video'))) { status.textContent = '제목과 본문을 입력하세요.'; return; }
   status.textContent = '저장하고 있습니다.';
-  const data = await act({ action: 'edit-post', title, body, category });
+  const data = await act({ action: 'edit-post', title, body, category, mediaIds: newEditMediaIds });
   if (data) location.reload();
 });
 document.getElementById('post-delete').addEventListener('click', async () => {
