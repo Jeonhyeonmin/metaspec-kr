@@ -31,6 +31,43 @@ async function materializeReleaseAlerts(env: PortalEnv, userId: string): Promise
   }
 }
 
+// 이미 출시한 게임은 새 기사가 나올 때 알려준다. 기사 색인은 정적 파일이라
+// 조회 시점에 대조하고, 알림을 켠 뒤에 나온 기사만 만든다.
+async function materializeNewsAlerts(env: PortalEnv, userId: string, request: Request): Promise<void> {
+  const rows = await env.DB.prepare(
+    `SELECT i.game_slug, i.game_name, COALESCE(i.alert_enabled_at, i.created_at) AS since
+     FROM member_interest_games i
+     JOIN games g ON g.slug = i.game_slug
+     WHERE i.user_id = ? AND i.release_alert = 1
+       AND g.release_date IS NOT NULL
+       AND g.release_date <= date('now', '+9 hours')
+     LIMIT 50`,
+  ).bind(userId).all().catch(() => null);
+  const interests = rows?.results ?? [];
+  if (!interests.length) return;
+  const index = await fetch(new URL('/search-index.json', request.url), {
+    cf: { cacheTtl: 300, cacheEverything: true },
+  } as RequestInit).then((res) => (res.ok ? res.json() : null)).catch(() => null);
+  const posts = Array.isArray(index?.posts) ? index.posts : [];
+  for (const interest of interests) {
+    const since = Date.parse(String(interest.since ?? '').replace(' ', 'T') + 'Z');
+    const fresh = posts.filter((post: any) =>
+      post.gameSlug === interest.game_slug
+      && Date.parse(post.date) > (Number.isFinite(since) ? since : 0)
+      && Date.parse(post.date) <= Date.now()).slice(0, 5);
+    for (const post of fresh) {
+      await notifyMember(env, {
+        userId,
+        kind: 'news',
+        title: `${interest.game_name || interest.game_slug} 새 소식`,
+        body: String(post.title ?? ''),
+        href: `/posts/${post.id}/`,
+        dedupeKey: `news:${interest.game_slug}:${post.id}`,
+      });
+    }
+  }
+}
+
 export async function onRequest(context: { request: Request; env: PortalEnv }): Promise<Response> {
   const { request, env } = context;
   if (request.method === 'GET') {
@@ -49,6 +86,7 @@ export async function onRequest(context: { request: Request; env: PortalEnv }): 
              OR created_at < datetime('now', '-180 days'))`,
       ).bind(required.member.user.id).run().catch(() => null);
       await materializeReleaseAlerts(env, required.member.user.id);
+      await materializeNewsAlerts(env, required.member.user.id, request);
       const rows = await env.DB.prepare(
         `SELECT id, kind, title, body, href, read_at, created_at
          FROM member_notifications WHERE user_id = ? ORDER BY id DESC LIMIT 50`,

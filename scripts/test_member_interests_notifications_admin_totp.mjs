@@ -38,7 +38,7 @@ const interests = read('functions/api/portal/interests.ts');
 const notifications = read('functions/api/portal/notifications.ts');
 const portalLib = read('functions/api/portal/_lib.ts');
 const postDetail = read('functions/api/portal/posts/[id].ts');
-const withdraw = read('functions/api/auth/[action].ts');
+const withdraw = read('functions/api/auth/_lib.ts');
 const migration = read('migrations/0013_member_interests_notifications.sql');
 assert.match(interests, /requireMember\(env, request, \{ emailVerified: true \}\)/);
 assert.match(interests, /MAX_INTERESTS = 200/);
@@ -69,3 +69,9 @@ assert.match(hub, /data-release-alert/);
 assert.match(hub, /category="guide"/, 'game hub links guide posts');
 assert.match(hub, /member-action/);
 console.log('test_member_interests_notifications_admin_totp ok');
+
+assert.match(interests, /action === 'set-alert' \? body\.releaseAlert === true : true/, 'adding an interest turns alerts on');
+assert.match(interests, /releaseAlert === false \? 0 : 1/, 'syncing a new interest turns alerts on');
+assert.match(notifications, /materializeNewsAlerts/);
+assert.match(read('src/pages/settings.astro'), /새 소식 알림/);
+assert.match(hub, /새 소식 알림/);

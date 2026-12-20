@@ -48,6 +48,9 @@ const groups = [
   { title: '분석과 가이드', posts: byArticleType(['analysis', 'industry', 'guide', 'opinion']) },
   { title: '유출 검증', posts: byArticleType(['fact-check']) },
 ].filter((g) => g.posts.length > 0);
+const releaseDateValue = firstValue('releaseDate')?.releaseDate ?? hub.seed?.releaseDate;
+const todayKst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+const alertLabel = releaseDateValue && String(releaseDateValue) <= todayKst ? '새 소식 알림' : '출시 알림';
 const canonical = `https://metaspecdaily.com/games/${hub.slug}/`;
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${hub.displayName} 소식·리뷰·분석`, description: `${hub.displayName} 관련 메타스펙 기사 ${hub.posts.length}편과 확인된 게임 데이터를 모은 허브입니다.`, url: canonical, inLanguage: 'ko-KR',
@@ -66,7 +69,7 @@ const jsonLd = [
       <GameHubHeader hub={hub} thumb={thumb} active="home" facts={facts}>
         <p class="mt-5 flex flex-wrap items-center gap-3">
           <button type="button" data-follow-game={hub.slug} aria-pressed="false" class="min-h-[44px] border border-white/40 px-4 text-sm font-bold text-white hover:border-accent">관심 게임 등록</button>
-          <button type="button" data-release-alert={hub.slug} aria-pressed="false" hidden class="min-h-[44px] border border-white/40 px-4 text-sm font-bold text-white hover:border-accent">출시 알림 받기</button>
+          <button type="button" data-release-alert={hub.slug} data-alert-label={alertLabel} aria-pressed="false" hidden class="min-h-[44px] border border-white/40 px-4 text-sm font-bold text-white hover:border-accent">{alertLabel} 받기</button>
           <span data-interest-status class="text-sm text-white/80" role="status"></span>
           {steamAppId && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={`https://store.steampowered.com/app/${steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
           {hub.seed?.storeUrl && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={hub.seed.storeUrl} target="_blank" rel="noopener noreferrer">앱스토어 바로가기</a>}
@@ -178,7 +181,7 @@ const jsonLd = [
       if (alertBtn) {
         alertBtn.hidden = !on;
         alertBtn.setAttribute('aria-pressed', String(releaseAlert));
-        alertBtn.textContent = releaseAlert ? '출시 알림 받는 중' : '출시 알림 받기';
+        alertBtn.textContent = releaseAlert ? `${alertBtn.dataset.alertLabel} 받는 중` : `${alertBtn.dataset.alertLabel} 받기`;
         alertBtn.classList.toggle('border-accent', releaseAlert);
       }
     };
@@ -218,7 +221,7 @@ const jsonLd = [
       btn.disabled = true;
       try {
         await postInterest({ action: on ? 'remove' : 'add', slug });
-        if (status) status.textContent = on ? '관심 게임에서 뺐습니다.' : '관심 게임에 등록했습니다.';
+        if (status) status.textContent = on ? '관심 게임에서 뺐습니다.' : `관심 게임에 등록했습니다. ${alertBtn?.dataset.alertLabel ?? '알림'}이 켜졌습니다.`;
       } catch (err) {
         if (status) status.textContent = err.message;
       } finally { btn.disabled = false; }
@@ -228,8 +231,8 @@ const jsonLd = [
       try {
         await postInterest({ action: 'set-alert', slug, releaseAlert: !releaseAlert });
         if (status) status.textContent = releaseAlert
-          ? '출시일에 사이트 안 알림으로 알려드립니다.'
-          : '출시 알림을 껐습니다.';
+          ? `${alertBtn.dataset.alertLabel}을 켰습니다.`
+          : `${alertBtn.dataset.alertLabel}을 껐습니다.`;
       } catch (err) {
         if (status) status.textContent = err.message;
       } finally { alertBtn.disabled = false; }

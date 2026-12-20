@@ -10,7 +10,7 @@ async function listInterests(env: PortalEnv, userId: string) {
   // 게임 DB가 있으면 실제 이름과 썸네일을 함께 준다. 없으면 저장된 이름으로 둔다.
   const rows = await env.DB.prepare(
     `SELECT i.game_slug, i.game_name, i.release_alert, i.created_at, i.updated_at,
-            g.name AS db_name, g.header_image AS thumbnail
+            g.name AS db_name, g.header_image AS thumbnail, g.release_date AS release_date
      FROM member_interest_games i
      LEFT JOIN games g ON g.slug = i.game_slug
      WHERE i.user_id = ? ORDER BY i.updated_at DESC, i.game_slug ASC`,
@@ -23,6 +23,7 @@ async function listInterests(env: PortalEnv, userId: string) {
     name: String(row.db_name || row.game_name || row.game_slug),
     thumbnail: row.thumbnail ? String(row.thumbnail) : null,
     releaseAlert: Number(row.release_alert) === 1,
+    releaseDate: row.release_date ? String(row.release_date) : null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }));
@@ -63,7 +64,7 @@ async function upsertInterest(
        updated_at = datetime('now')`,
   ).bind(
     userId, slug, name,
-    releaseAlert ? 1 : 0, releaseAlert ? 1 : 0,
+    releaseAlert === false ? 0 : 1, releaseAlert === false ? 0 : 1,
     userId, slug, userId,
     releaseAlert === null ? null : (releaseAlert ? 1 : 0),
     releaseAlert === null ? null : (releaseAlert ? 1 : 0),
@@ -120,7 +121,7 @@ export async function onRequest(context: { request: Request; env: PortalEnv }): 
     if (!SLUG_RE.test(slug)) return json({ error: '게임을 다시 선택하세요.' }, 400);
 
     if (action === 'add' || action === 'set-alert') {
-      const releaseAlert = action === 'set-alert' ? body.releaseAlert === true : null;
+      const releaseAlert = action === 'set-alert' ? body.releaseAlert === true : true;
       if (!(await upsertInterest(env, userId, slug, releaseAlert))) {
         return json({ error: '게임을 다시 선택하거나 관심 게임 개수를 줄이세요.' }, 400);
       }
