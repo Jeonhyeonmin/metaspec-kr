@@ -519,7 +519,8 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     ? `다음 레벨까지 ${xpNeeded} XP · 글 1개 +30 XP, 댓글 +10 XP, 추천 받기 +15 XP`
     : `다음 레벨까지 ${xpNeeded} XP · 3문 3답을 완성하면 +30 XP`;
   const earnedBadgeCount = badges.filter((badge) => badge.earned).length;
-  const badgeItems = badges.map((badge) => `
+  // 전시대는 획득한 메달을 먼저 보여주고, 잠긴 메달은 그 뒤에 이어진다.
+  const badgeItems = [...badges].sort((a, b) => Number(b.earned) - Number(a.earned)).map((badge) => `
     <button type="button" class="badge${badge.earned ? ' earned' : ''}" data-badge
       data-name="${esc(badge.name)}" data-condition="${esc(badge.condition)}"
       data-progress="${esc(badge.progressText)}" data-earned="${badge.earned ? '1' : ''}"
@@ -691,13 +692,13 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     ${interestItems ? `<h2>관심 게임</h2><div class="interest-grid">${interestItems}</div>` : ''}
     ${upcomingItems ? `<h2>다가오는 일정</h2><ul class="schedule-list">${upcomingItems}</ul>` : ''}
     <div class="badge-head">
-      <h2>활동 뱃지</h2><span class="badge-count">${earnedBadgeCount} / ${badges.length}</span>
+      <h2>뱃지 전시대</h2><span class="badge-count">${earnedBadgeCount} / ${badges.length}</span>
       <span class="badge-nav">
         <button type="button" id="badge-prev" aria-label="이전 뱃지">‹</button>
         <button type="button" id="badge-next" aria-label="다음 뱃지">›</button>
       </span>
     </div>
-    <div class="badge-rail" id="badge-rail" aria-label="활동 뱃지 목록, 좌우로 넘겨 볼 수 있습니다">${badgeItems}</div>
+    <div class="badge-rail" id="badge-rail" aria-label="뱃지 전시대, 좌우로 넘겨 볼 수 있습니다">${badgeItems}</div>
     </div>
     <div class="profile-main">
     <section class="qa-card" aria-label="게이머 3문 3답" id="qa-card">

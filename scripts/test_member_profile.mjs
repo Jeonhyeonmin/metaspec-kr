@@ -160,8 +160,8 @@ assert.match(profile, /role="progressbar"/);
 assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_xp_events/);
 assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_guestbook/);
 
-// 뱃지 8종: 실제 활동 연동, 메달 스와이프 레일, 상세 모달, 카탈로그 DB.
-for (const name of ['오픈 멤버', '첫 글 작성', '첫 댓글', '인기 시작', '취향 공개', '자기소개 마스터', '소통왕', '베테랑 리뷰어']) {
+// 뱃지 16종: 실제 활동 연동, 메달 스와이프 전시대, 상세 모달, 카탈로그 DB.
+for (const name of ['오픈 멤버', '첫 글 작성', '첫 댓글', '인기 시작', '취향 공개', '자기소개 마스터', '소통왕', '베테랑 리뷰어', '첫 인사', '취향 탐험가', '열 편의 기록', '대화의 중심', '뜨거운 반응', '만능 플레이어', '등불 지킴이', '인기의 왕관']) {
   assert.match(portalLib, new RegExp(name), name);
 }
 assert.match(portalLib, /CREATE TABLE IF NOT EXISTS member_badges/);
@@ -174,9 +174,9 @@ assert.match(profile, /\.badge-rail\{display:flex;[^}]*overflow-x:auto/);
 assert.match(profile, /scroll-snap-type:x mandatory/);
 assert.match(profile, /\.badge:not\(\.earned\) img\{filter:grayscale\(1\)/);
 assert.doesNotMatch(profile, /badge-grid/);
-// 메달 이미지 8종이 서빙 함수에 실제로 있고 카탈로그 경로와 맞는다.
+// 메달 이미지 16종이 서빙 함수에 실제로 있고 카탈로그 경로와 맞는다.
 const badgeImages = await readFile(new URL('../functions/badges/[key].ts', import.meta.url), 'utf8');
-for (const key of ['open_member','first_post','first_comment','popular_start','taste_open','intro_master','social','veteran_writer']) {
+for (const key of ['open_member','first_post','first_comment','popular_start','taste_open','intro_master','social','veteran_writer','guestbook_1','interest_5','writer_10','comment_30','likes_10','all_rounder','lantern_50','likes_50']) {
   assert.match(badgeImages, new RegExp(`^  ${key}:`, 'm'), `badge image ${key}`);
   assert.match(portalLib, new RegExp(key));
 }
@@ -185,6 +185,9 @@ assert.match(badgeImages, /immutable/);
 const badgeMigration = await readFile(new URL('../migrations/0019_badge_catalog.sql', import.meta.url), 'utf8');
 assert.match(badgeMigration, /CREATE TABLE IF NOT EXISTS badge_catalog/);
 assert.match(badgeMigration, /\/badges\/veteran_writer\.webp/);
+assert.match(badgeMigration, /\/badges\/likes_50\.webp/);
+assert.match(profile, /뱃지 전시대/);
+assert.doesNotMatch(profile, /활동 뱃지/);
 
 // 게이머 3문 3답: 꾸미기에서 입력하고 카드로 보여준다.
 for (const q of ['요즘 빠져있는 게임', '가장 기다리는 출시작', '선호 플랫폼 / 플레이 성향']) {

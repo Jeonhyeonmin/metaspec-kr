@@ -30,7 +30,15 @@ INSERT INTO badge_catalog (badge_key, name, condition, image_path, rarity, sort_
   ('taste_open', '취향 공개', '관심 게임 1개 이상 등록', '/badges/taste_open.webp', '일반', 5),
   ('intro_master', '자기소개 마스터', '게이머 3문 3답 전부 작성', '/badges/intro_master.webp', '희귀', 6),
   ('social', '소통왕', '댓글 10개 이상 또는 방명록 교류 3건 이상', '/badges/social.webp', '영웅', 7),
-  ('veteran_writer', '베테랑 리뷰어', '게시글 5개 이상 작성', '/badges/veteran_writer.webp', '영웅', 8)
+  ('veteran_writer', '베테랑 리뷰어', '게시글 5개 이상 작성', '/badges/veteran_writer.webp', '영웅', 8),
+  ('guestbook_1', '첫 인사', '방명록 교류 1건 이상', '/badges/guestbook_1.webp', '일반', 9),
+  ('interest_5', '취향 탐험가', '관심 게임 5개 이상 등록', '/badges/interest_5.webp', '희귀', 10),
+  ('writer_10', '열 편의 기록', '게시글 10개 이상 작성', '/badges/writer_10.webp', '희귀', 11),
+  ('comment_30', '대화의 중심', '댓글 30개 이상 작성', '/badges/comment_30.webp', '영웅', 12),
+  ('likes_10', '뜨거운 반응', '추천 10개 이상 받기', '/badges/likes_10.webp', '희귀', 13),
+  ('all_rounder', '만능 플레이어', '게시글 5개, 댓글 10개, 추천 5개 모두 달성', '/badges/all_rounder.webp', '영웅', 14),
+  ('lantern_50', '등불 지킴이', '게시글, 댓글, 방명록 교류 합계 50건 이상', '/badges/lantern_50.webp', '영웅', 15),
+  ('likes_50', '인기의 왕관', '추천 50개 이상 받기', '/badges/likes_50.webp', '전설', 16)
 ON CONFLICT(badge_key) DO UPDATE SET
   name = excluded.name, condition = excluded.condition,
   image_path = excluded.image_path, rarity = excluded.rarity,
