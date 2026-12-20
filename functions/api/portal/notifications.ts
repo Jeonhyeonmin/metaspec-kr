@@ -2,7 +2,7 @@ import {
   clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
 } from '../auth/_lib';
 import {
-  dateLabel, ensurePortalSchema, memberHeaders, notifyMember, portalUnavailable, type PortalEnv,
+  dateLabel, displayGameName, ensurePortalSchema, memberHeaders, notifyMember, portalUnavailable, type PortalEnv,
 } from './_lib';
 
 // 출시 알림은 조회 시점에 만든다. 별도 발송 서버가 없어도 사이트 안
@@ -23,7 +23,7 @@ async function materializeReleaseAlerts(env: PortalEnv, userId: string): Promise
     await notifyMember(env, {
       userId,
       kind: 'release',
-      title: `${row.game_name || row.game_slug} 출시`,
+      title: `${displayGameName(row.game_slug, row.game_name) || row.game_slug} 출시`,
       body: `관심 게임의 출시일이 됐습니다. (${row.release_date})`,
       href: `/games/${row.game_slug}/`,
       dedupeKey: `release:${row.game_slug}:${row.release_date}`,
@@ -59,7 +59,7 @@ async function materializeNewsAlerts(env: PortalEnv, userId: string, request: Re
       await notifyMember(env, {
         userId,
         kind: 'news',
-        title: `${interest.game_name || interest.game_slug} 새 소식`,
+        title: `${displayGameName(interest.game_slug, interest.game_name) || interest.game_slug} 새 소식`,
         body: String(post.title ?? ''),
         href: `/posts/${post.id}/`,
         dedupeKey: `news:${interest.game_slug}:${post.id}`,

@@ -1,7 +1,7 @@
 import {
   clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
 } from '../auth/_lib';
-import { cleanText, ensurePortalSchema, memberHeaders, portalUnavailable, type PortalEnv } from './_lib';
+import { cleanText, displayGameName, ensurePortalSchema, memberHeaders, portalUnavailable, type PortalEnv } from './_lib';
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 const MAX_INTERESTS = 200;
@@ -20,7 +20,7 @@ async function listInterests(env: PortalEnv, userId: string) {
   ).bind(userId).all());
   return (rows.results ?? []).map((row: any) => ({
     slug: String(row.game_slug),
-    name: String(row.db_name || row.game_name || row.game_slug),
+    name: displayGameName(row.game_slug, row.db_name || row.game_name) ?? String(row.game_slug),
     thumbnail: row.thumbnail ? String(row.thumbnail) : null,
     releaseAlert: Number(row.release_alert) === 1,
     releaseDate: row.release_date ? String(row.release_date) : null,

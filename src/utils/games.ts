@@ -19,7 +19,24 @@ export const cleanGameName = (name: string) => name.replace(/\s*\([^)]*\)\s*$/, 
 export const gameIdentityKey = (name: string) => cleanGameName(name).toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
 // 기존 허브 주소와 표시명을 고정해야 하는 대표 표기. 키는 gameIdentityKey 기준이다.
 const CANONICAL_GAMES: Record<string, { name: string; slug: string }> = {
+  // GTA 시리즈는 작품을 합치지 않고 표시명 언어만 영어로 통일한다.
+  // 한국어·영어 정식명으로 들어와도 같은 작품 허브로 연결한다.
   gta6: { name: 'GTA 6', slug: 'gta-6' },
+  grandtheftautovi: { name: 'GTA 6', slug: 'gta-6' },
+  grandtheftauto6: { name: 'GTA 6', slug: 'gta-6' },
+  '그랜드테프트오토6': { name: 'GTA 6', slug: 'gta-6' },
+  gta5: { name: 'GTA 5', slug: 'grand-theft-auto-v-enhanced' },
+  grandtheftautov: { name: 'GTA 5', slug: 'grand-theft-auto-v-enhanced' },
+  grandtheftautovenhanced: { name: 'GTA 5', slug: 'grand-theft-auto-v-enhanced' },
+  grandtheftauto5: { name: 'GTA 5', slug: 'grand-theft-auto-v-enhanced' },
+  '그랜드테프트오토5': { name: 'GTA 5', slug: 'grand-theft-auto-v-enhanced' },
+  gta4: { name: 'GTA 4', slug: 'grand-theft-auto-iv-the-complete-edition' },
+  grandtheftautoiv: { name: 'GTA 4', slug: 'grand-theft-auto-iv-the-complete-edition' },
+  grandtheftautoivthecompleteedition: { name: 'GTA 4', slug: 'grand-theft-auto-iv-the-complete-edition' },
+  grandtheftauto4: { name: 'GTA 4', slug: 'grand-theft-auto-iv-the-complete-edition' },
+  '그랜드테프트오토4': { name: 'GTA 4', slug: 'grand-theft-auto-iv-the-complete-edition' },
+  grandtheftautosanandreas: { name: 'GTA: San Andreas', slug: 'grand-theft-auto-san-andreas-the-definitive-edition' },
+  '그랜드테프트오토산안드레아스': { name: 'GTA: San Andreas', slug: 'grand-theft-auto-san-andreas-the-definitive-edition' },
   plateup: { name: 'PlateUp!', slug: 'plateup' },
 };
 export const canonicalGameName = (name: string) => CANONICAL_GAMES[gameIdentityKey(name)]?.name ?? cleanGameName(name);
@@ -82,12 +99,13 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
   for (const post of posts) {
     const gameName = gameNameOf(post);
     if (!gameName) continue;
-    const key = gameIdentityKey(gameName);
+    const identity = gameIdentityKey(gameName);
+    const key = CANONICAL_GAMES[identity]?.slug ?? identity;
     if (!map.has(key)) map.set(key, { key, slug: gameSlug(gameName), name: canonicalGameName(gameName), displayName: canonicalGameName(gameName), aliases: [], posts: [], approval: null, rumor: null, spec: null });
     const hub = map.get(key)!;
     // 대표 표기는 띄어쓰기가 있는 쪽을 우선해 GTA6보다 GTA 6를 남긴다.
     const candidateName = canonicalGameName(gameName);
-    if (!CANONICAL_GAMES[key] && candidateName.includes(' ') && !hub.name.includes(' ')) {
+    if (!CANONICAL_GAMES[identity] && candidateName.includes(' ') && !hub.name.includes(' ')) {
       hub.name = candidateName;
       hub.slug = gameSlug(gameName);
     }
@@ -105,7 +123,8 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
   const usedSlugs = new Set([...map.values()].map((h) => h.slug));
   for (const seed of seedGames) {
     const key = gameIdentityKey(seed.name);
-    const existing = map.get(key);
+    // 한국어 정식명으로 먼저 만들어진 기사 허브와 같은 작품이면 주소로 합친다.
+    const existing = map.get(key) ?? [...map.values()].find((hub) => hub.slug === seed.slug);
     if (existing) {
       existing.seed = seed;
       existing.nameKo = seed.nameKo;
@@ -139,7 +158,7 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
 const ROMAN_TO_ARABIC: Record<string, string> = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10', xi: '11', xii: '12', xiii: '13', xiv: '14', xv: '15', xvi: '16' };
 const EDITION_WORDS = /\b(enhanced|complete|definitive|remastered|remake|goty|game of the year|director'?s cut|special|deluxe|ultimate|anniversary|edition|reloaded|intergrade|windows|hd|vr)\b/gi;
 function seriesStem(name: string): string {
-  const head = cleanGameName(name).replace(/[®™]/g, '').split(/[:–—]|\s-\s/)[0];
+  const head = cleanGameName(name).replace(/[®™]/g, '').replace(/\s*\([^)]*\)\s*$/, '').split(/[:–—]|\s-\s/)[0];
   return head.replace(EDITION_WORDS, '').replace(/\s+(?:[\d,]+|[IVX]+)\s*$/i, '').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 function koreanStem(display: string): string {
@@ -172,6 +191,16 @@ function unifySeriesDisplayNames(hubs: GameHub[]): void {
         addAlias(hub, hub.nameKo);
       }
       continue;
+    }
+    // 영어 제목 뒤에 한국어 제목을 붙인 이름은 한쪽 언어로 정리한다.
+    // 형제 작품이 한국어면 한국어 부분만, 영어면 영어 원제만 쓴다.
+    const hasPureKorean = group.some((h) => /^[가-힣]/.test(h.displayName));
+    for (const hub of group) {
+      if (!/^[A-Za-z]/.test(hub.displayName) || !/[가-힣]/.test(hub.displayName)) continue;
+      addAlias(hub, hub.displayName);
+      hub.displayName = hasPureKorean
+        ? hub.displayName.slice(hub.displayName.search(/[가-힣]/)).trim()
+        : cleanGameName(hub.name);
     }
     const korean = group.filter((h) => /[가-힣]/.test(h.displayName));
     if (!korean.length || korean.length === group.length && group.every((h) => koreanStem(h.displayName) === koreanStem(korean[0].displayName))) continue;

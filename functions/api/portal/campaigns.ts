@@ -1,7 +1,7 @@
 import {
   clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
 } from '../auth/_lib';
-import { cleanText, ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, type PortalEnv } from './_lib';
+import { cleanText, displayGameName, ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, type PortalEnv } from './_lib';
 import { publicDraw } from './_winner';
 
 // 공식 사전예약(게임사 페이지)과 메타스펙 신청을 구분한다.
@@ -18,7 +18,7 @@ function publicCampaign(row: any, entered: boolean) {
     kind: row.kind,
     title: row.title,
     game_slug: row.game_slug ?? null,
-    game_name: row.game_name ?? null,
+    game_name: displayGameName(row.game_slug, row.game_name),
     description: row.description ?? '',
     reward: row.reward ?? '',
     official_url: typeof row.official_url === 'string' && row.official_url.startsWith('https://') ? row.official_url : null,

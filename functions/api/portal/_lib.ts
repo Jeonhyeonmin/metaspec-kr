@@ -196,7 +196,12 @@ export function cleanText(value: unknown, max: number): string {
 // 내부 주소 이름(gta-6)을 화면에 그대로 내보내지 않는다.
 // 저장된 표시명이 주소 이름과 같으면 대표 표기나 읽기 쉬운 이름으로 바꾼다.
 const CANONICAL_GAME_NAMES: Record<string, string> = {
+  // GTA 시리즈는 각 작품을 따로 두되 표시명 언어만 영어로 통일한다.
+  // 옛 게시글에 한국어 이름이 저장돼 있어도 같은 표기로 내보낸다.
   'gta-6': 'GTA 6',
+  'grand-theft-auto-v-enhanced': 'GTA 5',
+  'grand-theft-auto-iv-the-complete-edition': 'GTA 4',
+  'grand-theft-auto-san-andreas-the-definitive-edition': 'GTA: San Andreas',
   plateup: 'PlateUp!',
   'pubg-battlegrounds': '배틀그라운드',
   'counter-strike-2': '카운터스트라이크 2',
@@ -207,9 +212,9 @@ const GAME_NAME_ACRONYMS = new Set(['gta', 'pubg', 'cs', 'ii', 'iii', 'iv', 'vi'
 export function displayGameName(slug: unknown, name: unknown): string | null {
   const slugText = String(slug ?? '').trim();
   const nameText = String(name ?? '').trim();
+  if (CANONICAL_GAME_NAMES[slugText]) return CANONICAL_GAME_NAMES[slugText];
   if (nameText && nameText !== slugText) return nameText;
   if (!slugText) return nameText || null;
-  if (CANONICAL_GAME_NAMES[slugText]) return CANONICAL_GAME_NAMES[slugText];
   return slugText.split('-').filter(Boolean).map((word) =>
     GAME_NAME_ACRONYMS.has(word) ? word.toUpperCase()
       : /^\d+$/.test(word) ? word

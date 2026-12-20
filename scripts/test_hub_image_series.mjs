@@ -22,4 +22,13 @@ for (const f of ['docs/EDITORIAL_GUIDELINES.md','functions/api/admin/agents/_def
   assert(read(f).includes('기사 이미지와 독립적으로'), f + ' 규칙 문구 없음');
 }
 assert(read('scripts/crawl_calendar.py').includes('unify_series_names(games)'), '수집 등록 시 시리즈 통일 미호출');
+// GTA 작품은 따로 두되 표시명만 GTA N으로 통일하고, 한국어 정식명도 같은 작품으로 연결한다.
+for (const s of ["'그랜드테프트오토6': { name: 'GTA 6'", "'그랜드테프트오토5': { name: 'GTA 5'", "'그랜드테프트오토4': { name: 'GTA 4'", "grandtheftautosanandreas: { name: 'GTA: San Andreas'"]) {
+  assert(games.includes(s), 'GTA 표시명 통일 누락: ' + s);
+}
+const portal = read('functions/api/portal/_lib.ts');
+for (const s of ["'grand-theft-auto-v-enhanced': 'GTA 5'", "'grand-theft-auto-iv-the-complete-edition': 'GTA 4'"]) {
+  assert(portal.includes(s), '게시판 GTA 표시명 통일 누락: ' + s);
+}
+assert(read('public/_headers').includes('Cache-Control: public, max-age=0, must-revalidate'), '검색 색인 캐시 재검증 없음');
 console.log('hub image/series/search thumbnail tests passed');

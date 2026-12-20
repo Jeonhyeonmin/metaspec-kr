@@ -719,7 +719,7 @@ _EDITION = re.compile(
 
 
 def _series_stem(name: str) -> str:
-    head = re.split(r"[:–—]|\s-\s", name.replace("®", "").replace("™", ""))[0]
+    head = re.split(r"[:–—]|\s-\s", re.sub(r"\s*\([^)]*\)\s*$", "", name.replace("®", "").replace("™", "")))[0]
     head = _EDITION.sub("", head)
     head = re.sub(r"\s+(?:[\d,]+|[IVX]+)\s*$", "", head, flags=re.I)
     return re.sub(r"\s+", " ", head.replace("®", "").replace("™", "")).strip().lower()
@@ -759,6 +759,13 @@ def unify_series_names(games: list[dict]) -> int:
             continue
         if stem in {"left", "the", "life", "code", "love", "foundation", "trails"}:
             continue
+        # 영어 제목 뒤에 한국어 제목을 붙인 이름은 한쪽 언어로 정리한다.
+        has_pure_korean = any(re.match(r"^[가-힣]", g.get("nameKo") or "") for g in group)
+        for game in group:
+            ko = game.get("nameKo") or ""
+            if re.match(r"^[A-Za-z]", ko) and re.search(r"[가-힣]", ko):
+                game["nameKo"] = ko[re.search(r"[가-힣]", ko).start():].strip() if has_pure_korean else None
+                changed += 1
         korean = [g for g in group if re.search(r"[가-힣]", g.get("nameKo") or "")]
         if not korean:
             continue
