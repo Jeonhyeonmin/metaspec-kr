@@ -198,4 +198,17 @@ assert.match(authLib, /DELETE FROM member_xp_events WHERE user_id = \?/);
 assert.match(profile, /\.profile-layout\{display:grid;grid-template-columns:360px minmax\(0,1fr\)/);
 assert.doesNotMatch(profile, /\.cover::after/);
 
+// 숫자 요약은 한 줄, 관심 게임은 공식 썸네일 카드, 일정은 있을 때만 보인다.
+assert.match(profile, /\.stats\{display:flex;align-items:center/);
+assert.doesNotMatch(profile, /\.stats\{display:grid/);
+assert.match(profile, /class="interest-grid"/);
+assert.match(profile, /LEFT JOIN games g ON g\.slug = i\.game_slug/);
+assert.match(profile, /LEFT JOIN metaspec_score_games s ON s\.slug = i\.game_slug/);
+assert.match(profile, /메타스펙 스코어 \$\{esc\(game\.score\)\}/);
+assert.match(profile, /officialGameImage\(slug, item\.thumbnail\)/);
+assert.match(profile, /shared\.akamai\.steamstatic\.com/);
+assert.doesNotMatch(profile, /class="chips"/);
+assert.match(profile, /upcomingSchedule\(/);
+assert.match(profile, /\$\{upcomingItems \? `<h2>다가오는 일정<\/h2>/);
+
 console.log('member profile tests passed');

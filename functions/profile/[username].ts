@@ -7,6 +7,10 @@ import {
   PROFILE_COVER_STYLES, syncMemberGrowth, xpFromStats, type GrowthStats, type PortalEnv,
 } from '../api/portal/_lib';
 import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../_site-shell';
+// 게임 일정은 캘린더와 같은 정적 데이터를 쓴다. 관심 게임 일정만 골라 보여준다.
+import scheduleData from '../../src/data/schedule.json';
+import eventsData from '../../src/data/events.json';
+import calendarData from '../../src/data/calendar.json';
 
 type Env = AuthEnv & PortalEnv;
 
@@ -17,6 +21,55 @@ const esc = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, 
 const COVER_LABELS: Record<string, string> = {
   charcoal: '차콜', orange: '오렌지', gray: '그레이', green: '그린', blue: '블루', plum: '플럼',
 };
+
+// 관심 게임 대표 이미지는 게임 DB 공식 헤더만 쓴다. 기사 이미지는 쓰지 않는다.
+// 스팀에 없어 DB 헤더가 없는 게임은 공식 키아트를 수동 지정한다(허브와 같은 규칙).
+const MANUAL_GAME_IMAGES: Record<string, string> = {
+  'gta-6': 'https://cms-static-prod.ros.rockstargames.com/images/18izrhn535ym/4Y9ndYVEuDqZwNHX8BBQDw/bb6935bf1cfe88539720ba62536f1278/5JWPvGRU4Kht1msf5Dz8tD.jpg?w=1200&fm=webp',
+};
+const GAME_IMAGE_HOSTS = new Set([
+  'shared.akamai.steamstatic.com', 'is1-ssl.mzstatic.com', 'cms-static-prod.ros.rockstargames.com',
+]);
+function officialGameImage(slug: string, value: unknown): string {
+  const manual = MANUAL_GAME_IMAGES[slug];
+  if (manual) return manual;
+  try {
+    const url = new URL(String(value ?? ''));
+    return url.protocol === 'https:' && GAME_IMAGE_HOSTS.has(url.hostname) ? url.href : '';
+  } catch { return ''; }
+}
+
+interface UpcomingItem {
+  date: string; until?: string; title: string; type: string; gameSlug: string; link?: string;
+}
+
+/** 관심 게임의 다가오는 일정. 캘린더와 같은 데이터에서 게임이 연결된 것만 고른다. */
+function upcomingSchedule(slugs: Set<string>, releaseDates: Map<string, string>, today: string): UpcomingItem[] {
+  const items: UpcomingItem[] = [];
+  const add = (item: UpcomingItem) => {
+    if (!slugs.has(item.gameSlug)) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return;
+    if ((item.until && /^\d{4}-\d{2}-\d{2}$/.test(item.until) ? item.until : item.date) < today) return;
+    if (items.some((v) => v.date === item.date && v.title === item.title && v.gameSlug === item.gameSlug)) return;
+    items.push(item);
+  };
+  for (const e of scheduleData as any[]) {
+    add({ date: String(e.date ?? ''), until: e.until, title: String(e.title ?? ''), type: String(e.type ?? '일정'), gameSlug: String(e.gameSlug ?? ''), link: e.link });
+  }
+  for (const e of eventsData as any[]) {
+    add({ date: String(e.at ?? '').slice(0, 10), until: e.until, title: String(e.name ?? ''), type: String(e.type ?? '행사'), gameSlug: String(e.gameSlug ?? ''), link: e.link });
+  }
+  for (const e of calendarData as any[]) {
+    add({ date: String(e.date ?? ''), until: e.until, title: String(e.game ?? ''), type: String(e.type ?? '일정'), gameSlug: String(e.gameSlug ?? ''), link: e.link });
+  }
+  // 일정 데이터에 없어도 출시일이 미래면 출시 일정으로 보여준다. 지어낸 날짜는 아니다.
+  for (const [slug, releaseDate] of releaseDates) {
+    if (releaseDate > today && !items.some((v) => v.gameSlug === slug && /출시/.test(v.type))) {
+      items.push({ date: releaseDate, title: '출시', type: '출시', gameSlug: slug });
+    }
+  }
+  return items.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title, 'ko')).slice(0, 5);
+}
 
 function shell(title: string, body: string, status = 200): Response {
   return new Response(`<!doctype html>
@@ -55,14 +108,33 @@ ${SITE_SHELL_CSS}
   .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid #d5dae1;background:#fff;color:#16191e;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
   .btn.primary{background:#ff5500;border-color:#ff5500;color:#fff}
   .btn[disabled]{opacity:.55;cursor:default}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0}
-  .stat{background:#fff;border:1px solid #e2e5ea;padding:11px 14px}
-  .stat dt{font-size:13px;color:#6b7280}.stat dd{margin:3px 0 0;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+  /* 숫자 요약은 큰 카드 3개 대신 한 줄로 둔다. 카드 안쪽 빈 공간을 없앤다. */
+  .stats{display:flex;align-items:center;gap:0;margin:18px 0 0;background:#fff;border:1px solid #e2e5ea;padding:12px 16px}
+  .stat{display:flex;align-items:baseline;gap:7px;padding:0 16px}
+  .stat:first-child{padding-left:0}
+  .stat + .stat{border-left:1px solid #e2e5ea}
+  .stat dt{font-size:13px;color:#6b7280;white-space:nowrap}.stat dd{margin:0;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
   /* 본문 제목 규칙이 푸터 메뉴 제목(h2)까지 건드리지 않게 main으로 한정한다. */
   main h2{font-size:17px;margin:24px 0 10px;letter-spacing:-.02em}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{display:inline-flex;padding:6px 10px;background:#fff;border:1px solid #e2e5ea;font-size:13px;font-weight:700;text-decoration:none}
-  .chip:hover{border-color:#ff5500;color:#c73e00}
+  .interest-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .interest-card{display:block;background:#fff;border:1px solid #e2e5ea;text-decoration:none;overflow:hidden}
+  .interest-card:hover{border-color:#ff5500}
+  .interest-card:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
+  .interest-thumb{position:relative;aspect-ratio:460/215;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;overflow:hidden}
+  .interest-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .interest-body{display:block;padding:10px 12px 12px}
+  .interest-name{display:block;font-size:14px;font-weight:800;line-height:1.35;word-break:keep-all}
+  .interest-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12px;color:#6b7280}
+  .interest-score{color:#c73e00;font-weight:800}
+  .schedule-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e2e5ea}
+  .schedule-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;text-decoration:none}
+  .schedule-item + .schedule-item{border-top:1px solid #eef0f3}
+  .schedule-item:hover .schedule-title{color:#c73e00}
+  .schedule-date{flex:none;text-align:center;min-width:52px}
+  .schedule-date strong{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+  .schedule-date span{display:block;font-size:11px;font-weight:800;color:#c73e00;margin-top:2px}
+  .schedule-title{font-size:14px;font-weight:700;line-height:1.45}
+  .schedule-meta{font-size:12px;color:#6b7280;margin-top:3px}
   .tabs{display:flex;gap:22px;border-bottom:1px solid #d5dae1;margin-top:24px;overflow-x:auto}
   .tab{border:0;background:none;padding:10px 2px;font-size:15px;font-weight:800;color:#6b7280;cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px}
   .tab[aria-selected="true"]{color:#16191e;border-bottom-color:#ff5500}
@@ -156,7 +228,6 @@ ${SITE_SHELL_CSS}
     .profile-title{margin-top:14px}
     h1{font-size:31px}
     .bio{max-width:760px}
-    .stats{gap:12px}
     .edit-panel{padding:24px}
   }
   @media(min-width:1024px){
@@ -170,7 +241,6 @@ ${SITE_SHELL_CSS}
     h1{font-size:34px}
     .joined{font-size:14px}
     .bio{font-size:16px}
-    .stat{padding:18px 20px}
     .stat dd{font-size:24px}
   }
 
@@ -187,7 +257,8 @@ ${siteFooter()}
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
-      'content-security-policy': "default-src 'self'; img-src 'self' blob:; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+      // 관심 게임 공식 썸네일(스팀·앱스토어·Rockstar 공식)만 외부 이미지로 허용한다.
+      'content-security-policy': "default-src 'self'; img-src 'self' blob: https://shared.akamai.steamstatic.com https://is1-ssl.mzstatic.com https://cms-static-prod.ros.rockstargames.com; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'",
     },
   });
 }
@@ -265,10 +336,30 @@ export async function onRequestGet(context: { request: Request; env: Env; params
        WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published'
        ORDER BY c.id DESC LIMIT 20`,
     ).bind(userId).all().catch(() => null),
-    env.DB.prepare(
-      `SELECT game_slug, game_name FROM member_interest_games
-       WHERE user_id = ? ORDER BY updated_at DESC LIMIT 12`,
-    ).bind(userId).all().catch(() => null),
+    // 공식 썸네일·출시일은 게임 DB, 메타스펙 스코어는 켜진 게임만 붙인다.
+    // 테이블이 없는 환경에서도 프로필이 깨지지 않게 단계별로 물러난다.
+    (async () => {
+      const queries = [
+        `SELECT i.game_slug, i.game_name, g.name AS db_name, g.header_image AS thumbnail,
+                g.release_date AS release_date, s.enabled AS score_enabled, s.score AS score
+         FROM member_interest_games i
+         LEFT JOIN games g ON g.slug = i.game_slug
+         LEFT JOIN metaspec_score_games s ON s.slug = i.game_slug
+         WHERE i.user_id = ? ORDER BY i.updated_at DESC LIMIT 12`,
+        `SELECT i.game_slug, i.game_name, g.name AS db_name, g.header_image AS thumbnail,
+                g.release_date AS release_date
+         FROM member_interest_games i
+         LEFT JOIN games g ON g.slug = i.game_slug
+         WHERE i.user_id = ? ORDER BY i.updated_at DESC LIMIT 12`,
+        `SELECT game_slug, game_name FROM member_interest_games
+         WHERE user_id = ? ORDER BY updated_at DESC LIMIT 12`,
+      ];
+      for (const sql of queries) {
+        const rows = await env.DB.prepare(sql).bind(userId).all().catch(() => null);
+        if (rows) return rows;
+      }
+      return null;
+    })(),
     env.DB.prepare(
       `SELECT id, author_id, author_nickname, body, created_at FROM member_guestbook
        WHERE owner_id = ? AND status = 'published' ORDER BY id DESC LIMIT 11`,
@@ -305,11 +396,52 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       <p class="comment-body">${esc(String(comment.body).replace(/\s+/g, ' ').slice(0, 200))}</p>
       <p class="meta"><span>${esc(dateLabel(comment.created_at))}</span></p>
     </li>`).join('');
-  const interestItems = (interests?.results ?? []).map((item: any) => {
+  const todayKst = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const interestGames = (interests?.results ?? []).flatMap((item: any) => {
     const slug = String(item.game_slug ?? '');
-    const name = displayGameName(slug, item.game_name);
-    if (!slug || !name) return '';
-    return `<a class="chip" href="/games/${encodeURIComponent(slug)}/">${esc(name)}</a>`;
+    const name = displayGameName(slug, item.db_name || item.game_name);
+    if (!slug || !name) return [];
+    const releaseDate = /^\d{4}-\d{2}-\d{2}$/.test(String(item.release_date ?? ''))
+      ? String(item.release_date) : '';
+    const score = Number(item.score_enabled) === 1 && Number.isFinite(Number(item.score)) && item.score != null
+      ? (Number(item.score) / 10).toFixed(1) : '';
+    return [{ slug, name, releaseDate, score, image: officialGameImage(slug, item.thumbnail) }];
+  });
+  const interestItems = interestGames.map((game) => {
+    const meta = [
+      game.score ? `<span class="interest-score">메타스펙 스코어 ${esc(game.score)}</span>` : '',
+      game.releaseDate
+        ? `<span>${esc(game.releaseDate.replaceAll('-', '.'))} ${game.releaseDate > todayKst ? '출시 예정' : '출시'}</span>`
+        : '',
+    ].filter(Boolean).join('');
+    return `<a class="interest-card" href="/games/${encodeURIComponent(game.slug)}/">
+      <span class="interest-thumb" aria-hidden="true"><span>${esc(game.name.charAt(0).toUpperCase())}</span>${game.image
+        ? `<img src="${esc(game.image)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />`
+        : ''}</span>
+      <span class="interest-body">
+        <span class="interest-name">${esc(game.name)}</span>
+        ${meta ? `<span class="interest-meta">${meta}</span>` : ''}
+      </span>
+    </a>`;
+  }).join('');
+  const interestNameBySlug = new Map(interestGames.map((game) => [game.slug, game.name]));
+  const upcomingItems = upcomingSchedule(
+    new Set(interestGames.map((game) => game.slug)),
+    new Map(interestGames.filter((g) => g.releaseDate).map((g) => [g.slug, g.releaseDate])),
+    todayKst,
+  ).map((item) => {
+    const days = Math.round((Date.parse(`${item.date}T00:00:00Z`) - Date.parse(`${todayKst}T00:00:00Z`)) / 86400000);
+    const dday = item.date <= todayKst && item.until && item.until >= todayKst
+      ? '진행 중' : days === 0 ? '오늘' : `D-${days}`;
+    const href = item.link && /^\/(posts|games|calendar)\//.test(item.link)
+      ? item.link : `/games/${encodeURIComponent(item.gameSlug)}/`;
+    return `<li><a class="schedule-item" href="${esc(href)}">
+      <span class="schedule-date"><strong>${esc(item.date.slice(5).replace('-', '/'))}</strong><span>${esc(dday)}</span></span>
+      <span>
+        <span class="schedule-title">${esc(item.title)}</span>
+        <span class="schedule-meta" style="display:block">${esc(interestNameBySlug.get(item.gameSlug) ?? '')} ${esc(item.type)}${item.until && item.until !== item.date ? ` · ${esc(item.until.slice(5).replace('-', '/'))}까지` : ''}</span>
+      </span>
+    </a></li>`;
   }).join('');
 
 
@@ -517,7 +649,8 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       </div>
       <p class="level-hint">${esc(levelHint)}</p>
     </section>
-    ${interestItems ? `<h2>관심 게임</h2><div class="chips">${interestItems}</div>` : ''}
+    ${interestItems ? `<h2>관심 게임</h2><div class="interest-grid">${interestItems}</div>` : ''}
+    ${upcomingItems ? `<h2>다가오는 일정</h2><ul class="schedule-list">${upcomingItems}</ul>` : ''}
     <h2>활동 뱃지</h2>
     <div class="badge-grid">${badgeItems}</div>
     </div>
