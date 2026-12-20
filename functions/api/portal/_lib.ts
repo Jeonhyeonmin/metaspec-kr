@@ -86,7 +86,11 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS member_profile_images (
     user_id TEXT PRIMARY KEY, public_token TEXT NOT NULL UNIQUE, r2_key TEXT NOT NULL UNIQUE,
     content_type TEXT NOT NULL, size INTEGER NOT NULL, width INTEGER, height INTEGER,
-    updated_at TEXT NOT NULL DEFAULT (datetime('now')))`, 
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS member_profile_covers (
+    user_id TEXT PRIMARY KEY, public_token TEXT NOT NULL UNIQUE, r2_key TEXT NOT NULL UNIQUE,
+    content_type TEXT NOT NULL, size INTEGER NOT NULL, width INTEGER, height INTEGER,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   // 관심 게임 회원 동기화와 출시 알림 신청. 이메일은 복사하지 않고
   // 사이트 안 알림만 만든다. 메일 발송은 발송 서비스 연결 뒤 별도 동의로 연다.
   `CREATE TABLE IF NOT EXISTS member_interest_games (
@@ -248,19 +252,10 @@ export function dateLabel(value: unknown): string {
   return parts.date === today ? parts.time : `${parts.date.slice(5, 7)}/${parts.date.slice(8, 10)}`;
 }
 
-// 목록 닉네임을 소개 페이지로 연결한다. 탈퇴·삭제된 회원(author_id 없음)은 연결하지 않고,
-// 회원 ID 자체는 공개 응답에 넣지 않는다.
-export function authorProfileHref(row: any): string | null {
-  const name = String(row.author_nickname ?? '').trim();
-  if (!row.author_id || !/^[가-힣a-zA-Z0-9_]{2,12}$/.test(name)) return null;
-  return `/profile/${encodeURIComponent(name)}/`;
-}
-
 export function publicPost(row: any) {
   return {
     id: Number(row.id),
     author: String(row.author_nickname ?? ''),
-    author_profile_href: authorProfileHref(row),
     game_slug: row.game_slug ?? null,
     game_name: displayGameName(row.game_slug, row.game_name),
     type: row.type,

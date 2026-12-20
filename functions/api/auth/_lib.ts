@@ -749,6 +749,10 @@ export async function withdrawMember(
       user_id TEXT PRIMARY KEY, public_token TEXT NOT NULL UNIQUE, r2_key TEXT NOT NULL UNIQUE,
       content_type TEXT NOT NULL, size INTEGER NOT NULL, width INTEGER, height INTEGER,
       updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_profile_covers (
+      user_id TEXT PRIMARY KEY, public_token TEXT NOT NULL UNIQUE, r2_key TEXT NOT NULL UNIQUE,
+      content_type TEXT NOT NULL, size INTEGER NOT NULL, width INTEGER, height INTEGER,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_public_profiles (
       user_id TEXT PRIMARY KEY, bio TEXT NOT NULL DEFAULT '', link_url TEXT NOT NULL DEFAULT '',
       link_label TEXT NOT NULL DEFAULT '', cover_style TEXT NOT NULL DEFAULT 'charcoal',
@@ -761,6 +765,7 @@ export async function withdrawMember(
       ['DELETE FROM member_interest_games WHERE user_id = ?', [userId]],
       ['DELETE FROM member_notifications WHERE user_id = ?', [userId]],
       ['DELETE FROM member_profile_images WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_profile_covers WHERE user_id = ?', [userId]],
       ['DELETE FROM member_public_profiles WHERE user_id = ?', [userId]],
       ['DELETE FROM privacy_requests WHERE user_id = ?', [userId]],
       ['DELETE FROM member_privacy_controls WHERE user_id = ?', [userId]],
@@ -782,6 +787,8 @@ export async function withdrawMember(
       ).bind(userId).all().catch(() => null);
       const profileImage = await env.DB.prepare('SELECT r2_key FROM member_profile_images WHERE user_id = ?').bind(userId).first().catch(() => null);
       if (profileImage?.r2_key) await env.MEDIA.delete(profileImage.r2_key).catch(() => null);
+      const profileCover = await env.DB.prepare('SELECT r2_key FROM member_profile_covers WHERE user_id = ?').bind(userId).first().catch(() => null);
+      if (profileCover?.r2_key) await env.MEDIA.delete(profileCover.r2_key).catch(() => null);
       for (const row of mediaRows?.results ?? []) {
         const deleted = await env.MEDIA.delete(row.r2_key).then(() => true).catch(() => false);
         if (deleted) {

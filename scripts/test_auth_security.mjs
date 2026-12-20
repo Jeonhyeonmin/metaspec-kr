@@ -175,10 +175,14 @@ assert.ok(baseLayout.includes('if (d.url === shownAvatar) return;'), 'same avata
 assert.ok(baseLayout.includes("if (!d || !('url' in d)) return;"),
   'failed profile lookup keeps cached avatar');
 const settingsPage = read('src/pages/settings.astro');
-assert.ok(settingsPage.includes("localStorage.setItem('ms_member_avatar', url)"),
-  'settings upload updates device cache immediately');
-assert.ok(settingsPage.includes('data.url !== cached'), 'settings keeps cached profile until server differs');
+assert.ok(!settingsPage.includes('set-profile-image'),
+  'settings has no profile image editor');
+const profilePage = read('functions/profile/[username].ts');
+assert.ok(profilePage.includes("localStorage.setItem('ms_member_avatar', url)"),
+  'profile upload updates device cache immediately');
+const siteShell = read('functions/_site-shell.ts');
+assert.ok(siteShell.includes('shown === avatar'), 'SSR shell does not replace identical avatar');
+assert.ok(siteShell.includes("localStorage.getItem('ms_member_avatar')"),
+  'SSR shell fills header profile from device cache');
 const postDetail = read('functions/community/posts/[id].ts');
-assert.ok(postDetail.indexOf('header-profile-image') < postDetail.indexOf('comment-avatar'),
-  'post detail fills header profile early');
-assert.ok(postDetail.includes('shown === avatar'), 'post detail does not replace identical avatar');
+assert.ok(postDetail.includes('siteShellScript()'), 'post detail uses common shell script');

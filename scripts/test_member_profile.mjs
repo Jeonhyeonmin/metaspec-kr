@@ -6,6 +6,12 @@ const api = await readFile(new URL('../functions/api/portal/member-profile.ts', 
 const detail = await readFile(new URL('../functions/community/posts/[id].ts', import.meta.url), 'utf8');
 const layout = await readFile(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
 const authLib = await readFile(new URL('../functions/api/auth/_lib.ts', import.meta.url), 'utf8');
+const shell = await readFile(new URL('../functions/_site-shell.ts', import.meta.url), 'utf8');
+const settings = await readFile(new URL('../src/pages/settings.astro', import.meta.url), 'utf8');
+const coverApi = await readFile(new URL('../functions/api/portal/profile-cover.ts', import.meta.url), 'utf8');
+const mediaApi = await readFile(new URL('../functions/api/portal/_profile-media.ts', import.meta.url), 'utf8');
+const portalLib = await readFile(new URL('../functions/api/portal/_lib.ts', import.meta.url), 'utf8');
+const privacy = await readFile(new URL('../functions/api/portal/privacy.ts', import.meta.url), 'utf8');
 
 // 소개 페이지: 커버·아바타·소개·링크·활동 통계·관심 게임·글/댓글 탭.
 assert.match(profile, /id="profile-cover"/);
@@ -46,5 +52,53 @@ assert.match(layout, /'\/profile\/' \+ encodeURIComponent\(data\.user\.nickname\
 
 // 탈퇴하면 공개 소개도 지운다.
 assert.match(authLib, /DELETE FROM member_public_profiles WHERE user_id = \?/);
+
+// 닉네임은 배너에 겹치지 않는다. 아바타만 음수 여백으로 겹친다.
+assert.match(profile, /\.profile-head\{[^}]*align-items:flex-start/);
+assert.match(profile, /\.avatar\{[^}]*margin-top:-40px/);
+assert.doesNotMatch(profile, /\.profile-head\{[^}]*align-items:flex-end/);
+assert.match(profile, /\.profile-title\{[^}]*padding-top:14px/);
+
+// 프로필 이미지와 배너는 프로필 페이지에서 자르고 바꾼다.
+for (const id of ['avatar-choose', 'avatar-file', 'avatar-crop-frame', 'avatar-save', 'avatar-delete',
+  'banner-choose', 'banner-file', 'banner-crop-frame', 'banner-save', 'banner-delete', 'banner-preview']) {
+  assert.match(profile, new RegExp(`id="${id}"`), id);
+}
+assert.match(profile, /endpoint: '\/api\/portal\/profile-image'/);
+assert.match(profile, /endpoint: '\/api\/portal\/profile-cover'/);
+assert.match(profile, /outputWidth: 1500/);
+assert.match(profile, /member_profile_covers/);
+assert.match(profile, /id="profile-cover-image"/);
+assert.doesNotMatch(profile, /설정에서 바꿀 수 있습니다/);
+
+// 회원 설정에는 프로필 이미지 변경 기능이 없고 닉네임 변경과 프로필 진입만 남는다.
+assert.doesNotMatch(settings, /set-profile-image|set-profile-crop|loadProfileImage|showProfileImage/);
+assert.match(settings, /id="set-nickname-submit"/);
+assert.match(settings, /id="set-my-profile"/);
+assert.match(settings, /프로필 이미지와 배너, 소개는 내 프로필 페이지에서 바꿀 수 있습니다/);
+
+// 배너 API도 본인 인증·같은 출처·속도 제한·형식과 크기 검사를 거친다.
+assert.match(coverApi, /member_profile_covers/);
+assert.match(mediaApi, /requireMember\(env, request, \{ emailVerified: true \}\)/);
+assert.match(mediaApi, /requireSameOrigin\(request\)/);
+assert.match(mediaApi, /consumeRateLimit/);
+assert.match(mediaApi, /sniffImage\(bytes\)/);
+assert.match(mediaApi, /stripMetadata\(bytes, sniffed\.type\)/);
+assert.match(portalLib, /CREATE TABLE IF NOT EXISTS member_profile_covers/);
+assert.match(authLib, /DELETE FROM member_profile_covers WHERE user_id = \?/);
+assert.match(privacy, /profileCover: profileCover\[0\]/);
+assert.doesNotMatch(privacy, /SELECT[^`]*r2_key[^`]*FROM member_profile_covers/);
+
+// 프로필과 게시글 상세는 정적 페이지와 같은 상하단 메뉴를 쓴다.
+for (const [name, source] of [['profile', profile], ['detail', detail]]) {
+  assert.match(source, /siteHeader\('community'\)/, name);
+  assert.match(source, /siteFooter\(\)/, name);
+  assert.match(source, /SITE_SHELL_CSS/, name);
+}
+for (const label of ['콘텐츠', '커뮤니티', '게임 정보', '참여', '내 계정',
+  '메타스펙 스코어', '게임 일정', '사전예약', '이벤트', '주요 메뉴', '운영 정책']) {
+  assert.match(shell, new RegExp(label), label);
+  assert.match(layout, new RegExp(label), `layout ${label}`);
+}
 
 console.log('member profile tests passed');

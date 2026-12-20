@@ -1,6 +1,7 @@
 // 게시글 상세 SSR. 본문·댓글은 전부 이스케이프해 HTML로 넣지 않는다.
 import { displayGameName, ensurePortalSchema, kstParts, portalOpen } from '../../api/portal/_lib';
 import { isRichBody, renderStoredBody, richBodyPlainText } from '../../api/portal/_rich';
+import { siteFooter, siteHeader, siteShellScript, SITE_SHELL_CSS } from '../../_site-shell';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const renderBody = renderStoredBody;
@@ -105,46 +106,7 @@ export async function onRequest(context: any) {
       </article>`;
     }).join('')
     : '<p class="comment-empty">아직 댓글이 없습니다. 첫 댓글을 남겨보세요.</p>';
-  const headerHtml = `<header class="site-header">
-    <div class="header-inner">
-      <div class="header-left">
-        <button class="icon-button menu-button" id="menu-open" type="button" aria-label="전체 메뉴 열기" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-        </button>
-        <a class="brand" href="/" aria-label="METASPEC 메타스펙 홈">
-          <svg width="36" height="28" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z" fill="currentColor"/><rect x="30" y="0" width="5" height="10" fill="#FF5500"/></svg>
-          <span>METASPEC</span>
-        </a>
-      </div>
-      <nav class="desktop-nav" aria-label="카테고리">
-        <a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a>
-        <a class="active" href="/community/" aria-current="page">커뮤니티</a>
-      </nav>
-      <div class="header-actions">
-        <a class="icon-button" href="/search/" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-        <a class="icon-button" id="header-bell" href="/login/?next=%2Fsettings%2F%23notifications" aria-label="알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></a>
-        <a class="header-profile" id="header-profile" href="/login/" aria-label="로그인"><span id="header-profile-image">M</span></a>
-      </div>
-    </div>
-    <nav class="mobile-nav" aria-label="핵심 메뉴">
-      <a href="/">홈</a><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a>
-      <a class="active" href="/community/" aria-current="page">커뮤니티</a>
-    </nav>
-    <div class="menu-overlay" id="menu-overlay" hidden></div>
-    <aside class="menu-drawer" id="menu-drawer" role="dialog" aria-modal="true" aria-label="전체 메뉴" hidden>
-      <div class="drawer-head">
-        <a class="brand brand-dark" href="/" aria-label="메타스펙 홈">
-          <svg width="31" height="24" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z" fill="currentColor"/><rect x="30" y="0" width="5" height="10" fill="#FF5500"/></svg>
-          <span>METASPEC</span>
-        </a>
-        <button class="text-tool drawer-close" id="menu-close" type="button">닫기</button>
-      </div>
-      <nav aria-label="전체 메뉴">
-        <a href="/">홈</a><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a><a href="/community/">커뮤니티</a>
-        <a href="/search/">검색</a><a id="drawer-account" href="/login/">로그인</a>
-      </nav>
-    </aside>
-  </header>`;
+  const headerHtml = siteHeader('community') + siteShellScript();
   const html = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -157,29 +119,8 @@ export async function onRequest(context: any) {
 *{box-sizing:border-box}
 body{margin:0;background:#F2F4F7;color:#111827;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all}
 a{color:inherit}button{font:inherit}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.site-header{position:sticky;top:0;z-index:40;background:#16191E;color:#fff;border-bottom:1px solid #262B33}
-.header-inner{max-width:1240px;height:64px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.header-left,.header-actions{display:flex;align-items:center;gap:6px;min-width:0}
-.brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
-.brand svg{flex:none}.brand-dark{color:#111827;font-size:17px}
-.icon-button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:#fff;text-decoration:none;cursor:pointer}
-.icon-button svg{width:19px;height:19px}.menu-button{margin-left:-13px}.menu-button svg{width:18px;height:18px}
-.icon-button:hover{color:#FF5500}
-.desktop-nav{display:none;align-items:center;gap:24px;height:64px}
-.desktop-nav a{height:64px;display:flex;align-items:center;color:#B6BEC9;text-decoration:none;font-size:15px;font-weight:700}
-.desktop-nav a:hover,.desktop-nav a.active{color:#fff}.desktop-nav a.active{box-shadow:inset 0 -2px 0 #FF5500}
-.header-profile{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.header-profile>span{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#2A303A;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3A424E}
-.header-profile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mobile-nav{max-width:1240px;margin:0 auto;padding:0 16px;display:flex;gap:20px;overflow-x:auto;white-space:nowrap;border-top:1px solid #262B33;scrollbar-width:none}
-.mobile-nav::-webkit-scrollbar{display:none}
-.mobile-nav a{min-height:44px;display:flex;align-items:center;color:#B6BEC9;text-decoration:none;font-size:14px;font-weight:700}
-.mobile-nav a.active{color:#fff;box-shadow:inset 0 -2px 0 #FF5500}
-.menu-overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5)}
-.menu-drawer{position:fixed;inset:0 auto 0 0;z-index:60;width:280px;max-width:82vw;background:#fff;color:#111827;box-shadow:12px 0 32px rgba(22,25,30,.18)}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid #E2E5EA}
-.menu-drawer nav{padding:8px 16px}.menu-drawer nav a{display:block;padding:13px 0;border-bottom:1px solid #E2E5EA;text-decoration:none;font-size:16px;font-weight:700}
-main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+${SITE_SHELL_CSS}
+main{max-width:760px;margin:0 auto;padding:28px 16px 8px}
 .post-head{position:relative}
 .kicker-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-right:48px}
 .kicker{font-size:12px;font-weight:800;color:#C2410C}
@@ -269,7 +210,6 @@ section.comments{margin-top:34px;border-top:1px solid #DDE2E9;padding-top:22px}
 .ms-video{position:relative;aspect-ratio:16/9;margin:16px 0;background:#111827;overflow:hidden}.ms-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .not-found{padding:32px 0}.not-found .body{margin-top:16px}.not-found .actions{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
 @media(min-width:1024px){
-  .menu-button{display:none}.desktop-nav{display:flex}.mobile-nav{display:none}
   main{padding-top:42px}h1{font-size:32px}
 }
 @media(max-width:520px){
@@ -279,34 +219,6 @@ section.comments{margin-top:34px;border-top:1px solid #DDE2E9;padding-top:22px}
 }
 </style></head><body>
 ${headerHtml}
-<script>
-(() => {
-  // 본문이 다 그려진 뒤에야 채우면 기본 프로필이 잠깐 보인다.
-  // 헤더 바로 뒤에서 기기 캐시로 먼저 채운다.
-  try {
-    if (localStorage.getItem('ms_member') !== '1') return;
-    const nickname = localStorage.getItem('ms_member_nickname') ?? '';
-    const avatar = localStorage.getItem('ms_member_avatar') ?? '';
-    const box = document.getElementById('header-profile-image');
-    if (box && avatar.startsWith('/api/portal/profile-image?token=')) {
-      box.textContent = nickname.trim().charAt(0).toUpperCase() || 'M';
-      const img = document.createElement('img');
-      img.src = avatar; img.alt = ''; img.decoding = 'sync';
-      img.setAttribute('fetchpriority', 'high');
-      img.addEventListener('error', () => img.remove());
-      box.append(img);
-    } else if (box && nickname) {
-      box.textContent = nickname.trim().charAt(0).toUpperCase() || 'M';
-    }
-    const bell = document.getElementById('header-bell');
-    if (bell) bell.href = '/settings/#notifications';
-    const profile = document.getElementById('header-profile');
-    if (profile) { profile.href = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/'; profile.setAttribute('aria-label', nickname ? nickname + ' 프로필' : '회원 설정'); }
-    const account = document.getElementById('drawer-account');
-    if (account) { account.href = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/'; account.textContent = nickname ? nickname + '님' : '회원 설정'; }
-  } catch {}
-})();
-</script>
 <main>
 ${post ? `<article>
   <div class="post-head">
@@ -415,57 +327,22 @@ try {
   }
 } catch {}
 
-// 상단 메뉴와 로그인 표시를 사이트 공통 헤더와 맞춘다.
+// 댓글 입력란 아바타는 기기 캐시로 채운다. 헤더는 공통 셸이 맡는다.
 (() => {
-  const drawer = document.getElementById('menu-drawer');
-  const overlay = document.getElementById('menu-overlay');
-  const openButton = document.getElementById('menu-open');
-  const setMenu = (open) => {
-    drawer.hidden = !open;
-    overlay.hidden = !open;
-    openButton.setAttribute('aria-expanded', String(open));
-    document.body.style.overflow = open ? 'hidden' : '';
-    if (open) document.getElementById('menu-close').focus();
-  };
-  openButton.addEventListener('click', () => setMenu(true));
-  document.getElementById('menu-close').addEventListener('click', () => setMenu(false));
-  overlay.addEventListener('click', () => setMenu(false));
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
-
-  let member = false, nickname = '', avatar = '';
+  let nickname = '', avatar = '';
   try {
-    member = localStorage.getItem('ms_member') === '1';
     nickname = localStorage.getItem('ms_member_nickname') ?? '';
     avatar = localStorage.getItem('ms_member_avatar') ?? '';
   } catch {}
+  const element = document.getElementById('comment-avatar');
+  if (!element) return;
   const initial = nickname.trim().charAt(0).toUpperCase() || 'M';
-  const fillAvatar = (element) => {
-    if (!element) return;
-    // 헤더 바로 뒤 스크립트가 이미 같은 이미지를 넣었으면 그대로 둔다.
-    const shown = element.querySelector('img')?.getAttribute('src') ?? '';
-    if (avatar && shown === avatar) return;
-    element.textContent = initial;
-    if (avatar) {
-      const img = document.createElement('img');
-      img.src = avatar; img.alt = '';
-      img.addEventListener('error', () => { element.textContent = initial; });
-      element.append(img);
-    } else {
-      const span = document.createElement('span');
-      span.textContent = initial;
-      element.append(span);
-    }
-  };
-  fillAvatar(document.getElementById('header-profile-image'));
-  fillAvatar(document.getElementById('comment-avatar'));
-  if (member) {
-    document.getElementById('header-bell').href = '/settings/#notifications';
-    const profile = document.getElementById('header-profile');
-    profile.href = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/';
-    profile.setAttribute('aria-label', nickname ? nickname + ' 프로필' : '회원 설정');
-    const account = document.getElementById('drawer-account');
-    account.href = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/';
-    account.textContent = nickname ? nickname + '님' : '회원 설정';
+  element.textContent = initial;
+  if (/^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i.test(avatar)) {
+    const img = document.createElement('img');
+    img.src = avatar; img.alt = '';
+    img.addEventListener('error', () => img.remove());
+    element.append(img);
   }
 })();
 
@@ -697,37 +574,8 @@ document.querySelectorAll('[data-comment-id]').forEach((article) => {
   <h1>${esc(title)}</h1>
   <p class="body">삭제됐거나 아직 열리지 않은 게시글입니다. 커뮤니티 목록에서 다른 게시글을 확인해 보세요.</p>
   <div class="actions"><a class="btn primary" href="/community/">커뮤니티로 이동</a><a class="btn" href="/games/">게임 목록 보기</a></div>
-</div>
-<script>
-(() => {
-  const drawer = document.getElementById('menu-drawer');
-  const overlay = document.getElementById('menu-overlay');
-  const openButton = document.getElementById('menu-open');
-  const setMenu = (open) => {
-    drawer.hidden = !open; overlay.hidden = !open;
-    openButton.setAttribute('aria-expanded', String(open));
-    document.body.style.overflow = open ? 'hidden' : '';
-  };
-  openButton.addEventListener('click', () => setMenu(true));
-  document.getElementById('menu-close').addEventListener('click', () => setMenu(false));
-  overlay.addEventListener('click', () => setMenu(false));
-  try {
-    if (localStorage.getItem('ms_member') === '1') {
-      document.getElementById('header-bell').href = '/settings/#notifications';
-      const nickname = localStorage.getItem('ms_member_nickname') ?? '';
-      const ownProfile = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/';
-      document.getElementById('header-profile').href = ownProfile;
-      document.getElementById('drawer-account').href = ownProfile;
-      document.getElementById('drawer-account').textContent = nickname ? nickname + '님' : '회원 설정';
-      const avatar = localStorage.getItem('ms_member_avatar') ?? '';
-      const box = document.getElementById('header-profile-image');
-      if (avatar && box.querySelector('img')?.getAttribute('src') !== avatar) { box.textContent = nickname.trim().charAt(0).toUpperCase() || 'M'; const img = document.createElement('img'); img.src = avatar; img.alt = ''; img.decoding = 'sync'; img.addEventListener('error', () => img.remove()); box.append(img); }
-      else if (nickname) box.textContent = nickname.trim().charAt(0).toUpperCase();
-    }
-  } catch {}
-})();
-</script>`}
-</main></body></html>`;
+</div>`}
+</main>${siteFooter()}</body></html>`;
   const headers = new Headers({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
   if (post) headers.append('set-cookie', `ms_view_${id}=1; Path=/community/posts/${id}/; Max-Age=86400; SameSite=Lax`);
   return new Response(html, { status: post ? 200 : 404, headers });

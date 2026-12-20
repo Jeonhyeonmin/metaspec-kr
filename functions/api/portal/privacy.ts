@@ -170,7 +170,7 @@ async function exportMyData(env: PortalEnv & MailEnv, request: Request, body: Re
       return portalUnavailable();
     }
     const limit = 1000;
-    const [posts, comments, reactions, reports, entries, winners, interests, notifications, media, requests, publicProfile] =
+    const [posts, comments, reactions, reports, entries, winners, interests, notifications, media, requests, publicProfile, profileImage, profileCover] =
       await Promise.all([
         rows(env, `SELECT id, game_slug, game_name, type, category, title, body, image_url, status, view_count, created_at, updated_at FROM portal_posts WHERE author_id = ? ORDER BY id DESC LIMIT ${limit + 1}`, userId),
         rows(env, `SELECT id, post_id, parent_id, body, status, created_at FROM portal_comments WHERE author_id = ? ORDER BY id DESC LIMIT ${limit + 1}`, userId),
@@ -185,6 +185,9 @@ async function exportMyData(env: PortalEnv & MailEnv, request: Request, body: Re
         rows(env, `SELECT id, content_type, size, width, height, status, post_id, created_at FROM portal_media WHERE owner_id = ? ORDER BY id DESC LIMIT ${limit + 1}`, userId),
         rows(env, `SELECT id, type, detail, status, admin_note, due_at, created_at, updated_at, resolved_at FROM privacy_requests WHERE user_id = ? ORDER BY id DESC LIMIT ${limit + 1}`, userId),
         rows(env, `SELECT bio, link_url, link_label, cover_style, updated_at FROM member_public_profiles WHERE user_id = ?`, userId),
+        // 프로필·배너 이미지의 R2 내부 키와 공개 토큰은 내보내지 않는다.
+        rows(env, `SELECT content_type, size, width, height, updated_at FROM member_profile_images WHERE user_id = ?`, userId),
+        rows(env, `SELECT content_type, size, width, height, updated_at FROM member_profile_covers WHERE user_id = ?`, userId),
       ]);
     const truncated: string[] = [];
     const cap = (name: string, list: any[]) => {
@@ -209,6 +212,8 @@ async function exportMyData(env: PortalEnv & MailEnv, request: Request, body: Re
       },
       profile: profile.data[0] ?? null,
       publicProfile: publicProfile[0] ?? null,
+      profileImage: profileImage[0] ?? null,
+      profileCover: profileCover[0] ?? null,
       consents: consents.data,
       ageChecks: ageChecks.data,
       posts: cap('posts', posts), comments: cap('comments', comments), reactions: cap('reactions', reactions), reportsFiled: cap('reportsFiled', reports),

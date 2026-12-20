@@ -6,6 +6,7 @@ import {
   dateLabel, displayGameName, ensurePortalSchema, portalOpen,
   PROFILE_COVER_STYLES, type PortalEnv,
 } from '../api/portal/_lib';
+import { siteFooter, siteHeader, siteShellScript, SITE_SHELL_CSS } from '../_site-shell';
 
 type Env = AuthEnv & PortalEnv;
 
@@ -27,26 +28,8 @@ function shell(title: string, body: string, status = 200): Response {
   *{box-sizing:border-box}
   body{margin:0;background:#f2f4f7;color:#16191e;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
   a{color:inherit}
-  .site-header{background:#16191e;color:#fff;position:sticky;top:0;z-index:20}
-  .header-inner{max-width:1080px;margin:0 auto;padding:0 16px;height:56px;display:flex;align-items:center;gap:20px}
-  .brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:900;letter-spacing:.02em;font-size:18px}
-  .desktop-nav{display:flex;gap:18px;font-size:15px;font-weight:700}
-  .desktop-nav a{color:#b6bec9;text-decoration:none;padding:6px 0}
-  .desktop-nav a:hover{color:#fff}
-  .header-actions{margin-left:auto;display:flex;align-items:center;gap:4px}
-  .icon-button{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:#fff;text-decoration:none}
-  .icon-button svg{width:19px;height:19px}
-  .header-profile{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-  .header-profile span{position:relative;width:32px;height:32px;border-radius:999px;background:#2a303a;box-shadow:inset 0 0 0 1px #3a424e;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;overflow:hidden}
-  .header-profile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .mobile-nav{display:none}
-  @media (max-width:760px){
-    .desktop-nav{display:none}
-    .mobile-nav{display:flex;gap:18px;overflow-x:auto;padding:0 16px 10px;font-size:15px;font-weight:700;scrollbar-width:none}
-    .mobile-nav::-webkit-scrollbar{display:none}
-    .mobile-nav a{color:#b6bec9;text-decoration:none;white-space:nowrap}
-  }
-  main{max-width:760px;margin:0 auto;padding:0 16px 72px}
+${SITE_SHELL_CSS}
+  main{max-width:760px;margin:0 auto;padding:0 16px 8px}
   .cover{height:132px;margin:0 -16px;position:relative;overflow:hidden}
   .cover-charcoal{background:linear-gradient(120deg,#16191e 55%,#2a303a)}
   .cover-orange{background:linear-gradient(120deg,#c73e00,#ff5500 70%)}
@@ -54,11 +37,15 @@ function shell(title: string, body: string, status = 200): Response {
   .cover-green{background:linear-gradient(120deg,#14532d,#22c55e 130%)}
   .cover-blue{background:linear-gradient(120deg,#1e3a5f,#3b82f6 130%)}
   .cover-plum{background:linear-gradient(120deg,#3b1d4e,#8b5cf6 130%)}
-  .cover::after{content:"";position:absolute;right:-30px;top:-40px;width:190px;height:190px;border:26px solid rgba(255,255,255,.14);transform:rotate(18deg)}
-  .profile-head{display:flex;gap:16px;align-items:flex-end;margin-top:-40px;position:relative;z-index:2}
-  .avatar{position:relative;width:88px;height:88px;flex:none;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #f2f4f7}
+  .cover::after{content:"";position:absolute;right:-30px;top:-40px;width:190px;height:190px;border:26px solid rgba(255,255,255,.14);transform:rotate(18deg);pointer-events:none}
+  .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cover.has-image::after{display:none}
+  /* 아바타만 배너에 겹치고 닉네임·가입일은 배너 아래에서 시작한다.
+     닉네임 묶음을 아바타 아래쪽에 맞추면 위쪽이 배너에 가려진다. */
+  .profile-head{display:flex;gap:16px;align-items:flex-start;position:relative;z-index:2}
+  .avatar{position:relative;width:88px;height:88px;flex:none;margin-top:-40px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #f2f4f7}
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .profile-title{min-width:0;padding-bottom:2px}
+  .profile-title{min-width:0;padding-top:14px}
   h1{font-size:27px;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
   .joined{color:#6b7280;font-size:13px;margin:3px 0 0}
   .bio{margin:16px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
@@ -102,67 +89,38 @@ function shell(title: string, body: string, status = 200): Response {
   .edit-actions{display:flex;gap:8px;margin-top:18px}
   .status{font-size:14px;margin-top:12px}
   .status.error{color:#b91c1c}
+  .btn.small{min-height:36px;padding:0 12px;font-size:13px}
+  .media-editor{border:1px solid #e2e5ea;padding:14px}
+  .media-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .avatar-preview{position:relative;width:72px;height:72px;flex:none;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;overflow:hidden}
+  .avatar-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .banner-preview{position:relative;width:100%;aspect-ratio:3/1;overflow:hidden;margin-bottom:12px}
+  .banner-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .media-buttons{display:flex;gap:8px;flex-wrap:wrap}
+  .file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .crop-box{margin-top:14px}
+  .crop-frame{position:relative;overflow:hidden;background:#16191e;touch-action:none;cursor:grab;margin:0 auto}
+  .crop-frame:active{cursor:grabbing}
+  .crop-frame.avatar-crop{width:min(240px,100%);aspect-ratio:1/1;border-radius:999px}
+  .crop-frame.banner-crop{width:100%;aspect-ratio:3/1}
+  .crop-frame img{position:absolute;left:0;top:0;max-width:none;user-select:none;pointer-events:none}
+  .zoom-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;font-weight:700;color:#4b5563}
+  .zoom-row input{flex:1;accent-color:#ff5500}
+  .crop-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .simple{padding-top:40px}
   .kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:#ff5500;text-transform:uppercase}
-  footer{max-width:760px;margin:0 auto;padding:24px 16px 40px;border-top:1px solid #e2e5ea;color:#8a94a3;font-size:13px;display:flex;flex-wrap:wrap;gap:14px}
-  footer a{text-decoration:none;font-weight:700}
 </style></head><body>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="/" aria-label="METASPEC 메타스펙 홈">
-      <svg width="32" height="25" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z" fill="currentColor"/><rect x="30" y="0" width="5" height="10" fill="#FF5500"/></svg>
-      <span>METASPEC</span>
-    </a>
-    <nav class="desktop-nav" aria-label="카테고리">
-      <a href="/">홈</a><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a><a href="/community/">커뮤니티</a>
-    </nav>
-    <div class="header-actions">
-      <a class="icon-button" href="/search/" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-      <a class="icon-button" id="header-bell" href="/login/?next=%2Fsettings%2F%23notifications" aria-label="알림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></a>
-      <a class="header-profile" id="header-profile" href="/login/" aria-label="로그인"><span id="header-profile-image">M</span></a>
-    </div>
-  </div>
-  <nav class="mobile-nav" aria-label="핵심 메뉴">
-    <a href="/">홈</a><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a><a href="/community/">커뮤니티</a>
-  </nav>
-</header>
+${siteHeader('community')}
+${siteShellScript()}
 <main>${body}</main>
-<footer>
-  <a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의하기</a>
-</footer>
-<script>
-  // 캐시된 닉네임·프로필로 헤더를 먼저 채운다. 프로필 아이콘은 설정이 아니라
-  // 내 소개 페이지로 간다. 설정은 소개 페이지 안에서 따로 들어간다.
-  (() => {
-    let nickname = '', avatar = '';
-    try {
-      nickname = localStorage.getItem('ms_member_nickname') ?? '';
-      avatar = localStorage.getItem('ms_member_avatar') ?? '';
-    } catch {}
-    if (!nickname) return;
-    const profile = document.getElementById('header-profile');
-    const box = document.getElementById('header-profile-image');
-    const bell = document.getElementById('header-bell');
-    if (bell) bell.href = '/settings/#notifications';
-    if (profile) { profile.href = '/profile/' + encodeURIComponent(nickname) + '/'; profile.setAttribute('aria-label', nickname + ' 프로필'); }
-    if (box) {
-      box.textContent = nickname.trim().charAt(0).toUpperCase() || 'M';
-      if (/^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i.test(avatar)) {
-        const img = document.createElement('img');
-        img.src = avatar; img.alt = ''; img.decoding = 'sync';
-        img.addEventListener('error', () => img.remove());
-        box.appendChild(img);
-      }
-    }
-  })();
-</script>
+${siteFooter()}
 </body></html>`, {
     status,
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
-      'content-security-policy': "default-src 'self'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+      'content-security-policy': "default-src 'self'; img-src 'self' blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
     },
   });
 }
@@ -200,7 +158,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   }
   const userId = String(profile.id);
   const nickname = String(profile.nickname);
-  const [counts, publicProfile, avatarRow, posts, comments, interests] = await Promise.all([
+  const [counts, publicProfile, avatarRow, coverRow, posts, comments, interests] = await Promise.all([
     env.DB.prepare(
       `SELECT
          (SELECT COUNT(*) FROM portal_posts WHERE author_id = ? AND status = 'published') AS posts,
@@ -211,6 +169,8 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     env.DB.prepare('SELECT bio, link_url, link_label, cover_style FROM member_public_profiles WHERE user_id = ?')
       .bind(userId).first().catch(() => null),
     env.DB.prepare('SELECT public_token FROM member_profile_images WHERE user_id = ?')
+      .bind(userId).first().catch(() => null),
+    env.DB.prepare('SELECT public_token FROM member_profile_covers WHERE user_id = ?')
       .bind(userId).first().catch(() => null),
     env.DB.prepare(
       `SELECT p.id, p.title, p.category, p.game_slug, p.game_name, p.view_count, p.created_at,
@@ -240,6 +200,12 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const avatarToken = /^[0-9a-f-]{36}$/i.test(String(avatarRow?.public_token ?? ''))
     ? String(avatarRow.public_token)
     : '';
+  const coverToken = /^[0-9a-f-]{36}$/i.test(String(coverRow?.public_token ?? ''))
+    ? String(coverRow.public_token)
+    : '';
+  const avatarUrl = avatarToken ? `/api/portal/profile-image?token=${avatarToken}` : '';
+  const coverUrl = coverToken ? `/api/portal/profile-cover?token=${coverToken}` : '';
+  const initial = nickname.charAt(0).toUpperCase() || 'M';
   const joined = profile.created_at ? String(profile.created_at).slice(0, 10).replaceAll('-', '.') : '';
 
   const postItems = (posts?.results ?? []).map((post: any) => {
@@ -269,11 +235,13 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </label>`).join('');
 
   return shell(nickname, `
-    <div class="cover cover-${coverStyle}" id="profile-cover" aria-hidden="true"></div>
+    <div class="cover cover-${coverStyle}${coverUrl ? ' has-image' : ''}" id="profile-cover" aria-hidden="true">${coverUrl
+      ? `<img id="profile-cover-image" src="${coverUrl}" alt="" onerror="this.remove()" />`
+      : ''}</div>
     <div class="profile-head">
-      <span class="avatar" aria-hidden="true">${avatarToken
-        ? `<img src="/api/portal/profile-image?token=${avatarToken}" alt="" onerror="this.remove()" /><span>${esc(nickname.charAt(0).toUpperCase() || 'M')}</span>`
-        : esc(nickname.charAt(0).toUpperCase() || 'M')}</span>
+      <span class="avatar" id="profile-avatar" aria-hidden="true"><span>${esc(initial)}</span>${avatarUrl
+        ? `<img id="profile-avatar-image" src="${avatarUrl}" alt="" onerror="this.remove()" />`
+        : ''}</span>
       <div class="profile-title">
         <h1>${esc(nickname)}</h1>
         ${joined ? `<p class="joined">${esc(joined)} 가입</p>` : ''}
@@ -293,7 +261,55 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </div>
     <form class="edit-panel" id="profile-edit" hidden>
       <h2>프로필 꾸미기</h2>
-      <p class="joined">소개와 링크, 커버 색은 다른 회원에게 공개됩니다. 프로필 이미지는 설정에서 바꿀 수 있습니다.</p>
+      <p class="joined">프로필 이미지, 배너, 소개와 링크는 다른 회원에게 공개됩니다.</p>
+      <div class="field">
+        <label>프로필 이미지</label>
+        <div class="media-editor">
+          <div class="media-row">
+            <span class="avatar-preview" id="avatar-preview" aria-hidden="true"><span>${esc(initial)}</span>${avatarUrl
+              ? `<img id="avatar-preview-image" src="${avatarUrl}" alt="" onerror="this.remove()" />`
+              : ''}</span>
+            <div class="media-buttons">
+              <button type="button" class="btn small" id="avatar-choose">사진 선택</button>
+              <button type="button" class="btn small" id="avatar-delete"${avatarUrl ? '' : ' hidden'}>삭제</button>
+            </div>
+          </div>
+          <input class="file-input" id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="프로필 이미지 파일" />
+          <div class="crop-box" id="avatar-crop-box" hidden>
+            <div class="crop-frame avatar-crop" id="avatar-crop-frame"><img id="avatar-crop-image" alt="" draggable="false" /></div>
+            <p class="hint">끌어서 위치를 맞추고 크기를 조절하세요.</p>
+            <div class="zoom-row"><span>크기</span><input id="avatar-zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="프로필 이미지 크기" /></div>
+            <div class="crop-actions">
+              <button type="button" class="btn small primary" id="avatar-save">이 이미지로 바꾸기</button>
+              <button type="button" class="btn small" id="avatar-crop-cancel">취소</button>
+            </div>
+          </div>
+          <p class="status" id="avatar-status" role="status" aria-live="polite" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label>배너</label>
+        <div class="media-editor">
+          <div class="banner-preview cover-${coverStyle}" id="banner-preview" aria-hidden="true">${coverUrl
+            ? `<img id="banner-preview-image" src="${coverUrl}" alt="" onerror="this.remove()" />`
+            : ''}</div>
+          <div class="media-buttons">
+            <button type="button" class="btn small" id="banner-choose">배너 선택</button>
+            <button type="button" class="btn small" id="banner-delete"${coverUrl ? '' : ' hidden'}>삭제</button>
+          </div>
+          <input class="file-input" id="banner-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="배너 이미지 파일" />
+          <div class="crop-box" id="banner-crop-box" hidden>
+            <div class="crop-frame banner-crop" id="banner-crop-frame"><img id="banner-crop-image" alt="" draggable="false" /></div>
+            <p class="hint">끌어서 위치를 맞추고 크기를 조절하세요. 가로로 긴 이미지가 잘 어울립니다.</p>
+            <div class="zoom-row"><span>크기</span><input id="banner-zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="배너 이미지 크기" /></div>
+            <div class="crop-actions">
+              <button type="button" class="btn small primary" id="banner-save">이 배너로 바꾸기</button>
+              <button type="button" class="btn small" id="banner-crop-cancel">취소</button>
+            </div>
+          </div>
+          <p class="status" id="banner-status" role="status" aria-live="polite" hidden></p>
+        </div>
+      </div>
       <div class="field">
         <label for="edit-bio">소개</label>
         <textarea id="edit-bio" maxlength="300" placeholder="어떤 게임을 좋아하는지, 무엇을 주로 쓰는지 적어 보세요.">${esc(bio)}</textarea>
@@ -308,8 +324,9 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         <input id="edit-link-label" type="text" maxlength="30" placeholder="블로그, 유튜브 등" value="${esc(linkLabel)}" />
       </div>
       <div class="field">
-        <label>커버 색</label>
+        <label>배너 색</label>
         <div class="swatches">${swatches}</div>
+        <p class="hint">배너 이미지가 없을 때 보이는 색입니다.</p>
       </div>
       <div class="edit-actions">
         <button type="submit" class="btn primary" id="profile-edit-save">저장</button>
@@ -373,6 +390,201 @@ export async function onRequestGet(context: { request: Request; env: Env; params
           form.hidden = true;
           openButton.setAttribute('aria-expanded', 'false');
         });
+        // 프로필 이미지와 배너는 여기서 바로 자르고 바꾼다. 회원 설정에는
+        // 이 기능이 없다. 자른 결과만 서버로 보내고 서버가 다시 검증한다.
+        const setBoxImage = (box, id, url) => {
+          if (!box) return;
+          box.querySelector('img')?.remove();
+          if (!url) return;
+          const img = document.createElement('img');
+          img.id = id;
+          img.src = url;
+          img.alt = '';
+          img.addEventListener('error', () => img.remove());
+          box.appendChild(img);
+        };
+        const setupMediaEditor = (config) => {
+          const choose = document.getElementById(config.prefix + '-choose');
+          const fileInput = document.getElementById(config.prefix + '-file');
+          const deleteButton = document.getElementById(config.prefix + '-delete');
+          const cropBox = document.getElementById(config.prefix + '-crop-box');
+          const frame = document.getElementById(config.prefix + '-crop-frame');
+          const cropImage = document.getElementById(config.prefix + '-crop-image');
+          const zoom = document.getElementById(config.prefix + '-zoom');
+          const save = document.getElementById(config.prefix + '-save');
+          const cancel = document.getElementById(config.prefix + '-crop-cancel');
+          const status = document.getElementById(config.prefix + '-status');
+          let objectUrl = '';
+          let baseScale = 1;
+          let offsetX = 0;
+          let offsetY = 0;
+          const showStatus = (message, error) => {
+            status.textContent = message;
+            status.classList.toggle('error', Boolean(error));
+            status.hidden = !message;
+          };
+          const clampOffsets = () => {
+            const scale = baseScale * Number(zoom.value || 1);
+            const width = cropImage.naturalWidth * scale;
+            const height = cropImage.naturalHeight * scale;
+            offsetX = Math.min(0, Math.max(frame.clientWidth - width, offsetX));
+            offsetY = Math.min(0, Math.max(frame.clientHeight - height, offsetY));
+          };
+          const renderCrop = () => {
+            if (!cropImage.naturalWidth) return;
+            const scale = baseScale * Number(zoom.value || 1);
+            clampOffsets();
+            cropImage.style.width = (cropImage.naturalWidth * scale) + 'px';
+            cropImage.style.height = (cropImage.naturalHeight * scale) + 'px';
+            cropImage.style.transform = 'translate(' + offsetX + 'px,' + offsetY + 'px)';
+          };
+          const closeCrop = () => {
+            cropBox.hidden = true;
+            fileInput.value = '';
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            objectUrl = '';
+            cropImage.removeAttribute('src');
+          };
+          choose.addEventListener('click', () => fileInput.click());
+          cancel.addEventListener('click', closeCrop);
+          fileInput.addEventListener('change', () => {
+            const file = fileInput.files?.[0];
+            if (!file) return;
+            if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+              showStatus('JPEG, PNG, WebP, GIF 이미지만 올릴 수 있습니다.', true);
+              fileInput.value = '';
+              return;
+            }
+            if (file.size > 12 * 1024 * 1024) {
+              showStatus('원본 이미지는 12MB까지 선택할 수 있습니다.', true);
+              fileInput.value = '';
+              return;
+            }
+            showStatus('', false);
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+            objectUrl = URL.createObjectURL(file);
+            cropImage.onload = () => {
+              cropBox.hidden = false;
+              zoom.value = '1';
+              baseScale = Math.max(
+                frame.clientWidth / cropImage.naturalWidth,
+                frame.clientHeight / cropImage.naturalHeight,
+              );
+              offsetX = (frame.clientWidth - cropImage.naturalWidth * baseScale) / 2;
+              offsetY = (frame.clientHeight - cropImage.naturalHeight * baseScale) / 2;
+              renderCrop();
+            };
+            cropImage.onerror = () => {
+              closeCrop();
+              showStatus('이미지를 읽지 못했습니다. 다른 파일을 선택하세요.', true);
+            };
+            cropImage.src = objectUrl;
+          });
+          zoom.addEventListener('input', renderCrop);
+          let dragging = null;
+          frame.addEventListener('pointerdown', (event) => {
+            dragging = { x: event.clientX, y: event.clientY, offsetX, offsetY };
+            frame.setPointerCapture(event.pointerId);
+          });
+          frame.addEventListener('pointermove', (event) => {
+            if (!dragging) return;
+            offsetX = dragging.offsetX + event.clientX - dragging.x;
+            offsetY = dragging.offsetY + event.clientY - dragging.y;
+            renderCrop();
+          });
+          const endDrag = () => { dragging = null; };
+          frame.addEventListener('pointerup', endDrag);
+          frame.addEventListener('pointercancel', endDrag);
+          save.addEventListener('click', async () => {
+            if (save.disabled || !cropImage.naturalWidth) return;
+            save.disabled = true;
+            const originalLabel = save.textContent;
+            save.textContent = '바꾸는 중...';
+            showStatus('', false);
+            try {
+              const scale = baseScale * Number(zoom.value || 1);
+              const canvas = document.createElement('canvas');
+              canvas.width = config.outputWidth;
+              canvas.height = config.outputHeight;
+              const context = canvas.getContext('2d');
+              context.fillStyle = '#ffffff';
+              context.fillRect(0, 0, canvas.width, canvas.height);
+              context.drawImage(
+                cropImage,
+                -offsetX / scale,
+                -offsetY / scale,
+                frame.clientWidth / scale,
+                frame.clientHeight / scale,
+                0, 0, canvas.width, canvas.height,
+              );
+              const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.9));
+              if (!blob) throw new Error('이미지를 만들지 못했습니다.');
+              const body = new FormData();
+              body.append('file', blob, config.prefix + '.webp');
+              const res = await fetch(config.endpoint, { method: 'POST', credentials: 'same-origin', body });
+              const data = await res.json().catch(() => null);
+              if (!res.ok || !data?.url) throw new Error(data?.error ?? '바꾸지 못했습니다. 잠시 뒤 다시 시도하세요.');
+              config.apply(data.url);
+              deleteButton.hidden = false;
+              closeCrop();
+              showStatus(data.message ?? '바꿨습니다.', false);
+            } catch (error) {
+              showStatus(error?.message ?? '바꾸지 못했습니다. 잠시 뒤 다시 시도하세요.', true);
+            } finally {
+              save.disabled = false;
+              save.textContent = originalLabel;
+            }
+          });
+          deleteButton.addEventListener('click', async () => {
+            if (deleteButton.disabled) return;
+            if (!confirm(config.label + '를 삭제할까요?')) return;
+            deleteButton.disabled = true;
+            const originalLabel = deleteButton.textContent;
+            deleteButton.textContent = '삭제 중...';
+            showStatus('', false);
+            const res = await fetch(config.endpoint, { method: 'DELETE', credentials: 'same-origin' }).catch(() => null);
+            const data = res ? await res.json().catch(() => null) : null;
+            deleteButton.disabled = false;
+            deleteButton.textContent = originalLabel;
+            if (!res?.ok) {
+              showStatus(data?.error ?? '삭제하지 못했습니다. 잠시 뒤 다시 시도하세요.', true);
+              return;
+            }
+            config.apply('');
+            deleteButton.hidden = true;
+            closeCrop();
+            showStatus(data?.message ?? '삭제했습니다.', false);
+          });
+        };
+        setupMediaEditor({
+          prefix: 'avatar',
+          label: '프로필 이미지',
+          endpoint: '/api/portal/profile-image',
+          outputWidth: 512,
+          outputHeight: 512,
+          apply: (url) => {
+            setBoxImage(document.getElementById('profile-avatar'), 'profile-avatar-image', url);
+            setBoxImage(document.getElementById('avatar-preview'), 'avatar-preview-image', url);
+            setBoxImage(document.getElementById('header-profile-image'), '', url);
+            try {
+              if (url) localStorage.setItem('ms_member_avatar', url);
+              else localStorage.removeItem('ms_member_avatar');
+            } catch {}
+          },
+        });
+        setupMediaEditor({
+          prefix: 'banner',
+          label: '배너 이미지',
+          endpoint: '/api/portal/profile-cover',
+          outputWidth: 1500,
+          outputHeight: 500,
+          apply: (url) => {
+            const cover = document.getElementById('profile-cover');
+            setBoxImage(cover, 'profile-cover-image', url);
+            cover?.classList.toggle('has-image', Boolean(url));
+            setBoxImage(document.getElementById('banner-preview'), 'banner-preview-image', url);
+          },
+        });
         form.addEventListener('submit', async (event) => {
           event.preventDefault();
           const save = document.getElementById('profile-edit-save');
@@ -413,7 +625,9 @@ export async function onRequestGet(context: { request: Request; env: Env; params
             link.href = data.link_url;
             document.getElementById('profile-link-label').textContent = data.link_label || data.link_url;
           }
-          document.getElementById('profile-cover').className = 'cover cover-' + data.cover_style;
+          const coverEl = document.getElementById('profile-cover');
+          coverEl.className = 'cover cover-' + data.cover_style + (coverEl.querySelector('img') ? ' has-image' : '');
+          document.getElementById('banner-preview').className = 'banner-preview cover-' + data.cover_style;
           status.textContent = data.message ?? '프로필을 저장했습니다.';
           status.hidden = false;
         });

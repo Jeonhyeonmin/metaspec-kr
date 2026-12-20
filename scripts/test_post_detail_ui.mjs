@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 const detail = await readFile(new URL('../functions/community/posts/[id].ts', import.meta.url), 'utf8');
 const write = await readFile(new URL('../src/pages/community/write.astro', import.meta.url), 'utf8');
 const api = await readFile(new URL('../functions/api/portal/posts/[id].ts', import.meta.url), 'utf8');
+const shell = await readFile(new URL('../functions/_site-shell.ts', import.meta.url), 'utf8');
 
 // 수정·삭제는 점 세 개 메뉴 안에 있고, 수정은 새 글쓰기 에디터로 간다.
 assert.match(detail, /id="post-menu-button"[^>]*aria-label="게시글 메뉴"/);
@@ -18,8 +19,11 @@ assert.match(detail, /\.recommend-zone\{[^}]*align-items:center/);
 assert.match(detail, /reacted_by_me/);
 
 // 상단 메뉴는 사이트 공통 헤더와 같은 구성이다.
-assert.match(detail, /class="mobile-nav"[\s\S]*>홈<\/a>[\s\S]*>게임 소식<\/a>[\s\S]*>게임 리뷰<\/a>[\s\S]*>커뮤니티<\/a>/);
-assert.match(detail, /viewBox="0 0 36 28"/);
+assert.match(detail, /siteHeader\('community'\)/);
+assert.match(detail, /siteFooter\(\)/);
+assert.match(shell, /class="shell-inner mobile-nav"/);
+assert.match(shell, /label: '홈'[\s\S]*label: '게임 소식'[\s\S]*label: '게임 리뷰'[\s\S]*label: '커뮤니티'/);
+assert.match(shell, /viewBox="0 0 36 28"/);
 assert.doesNotMatch(detail, /<a href="\/community\/">커뮤니티<\/a><a href="\/games\/">게임<\/a>/);
 
 // 닉네임 앞에 프로필이 있고, 댓글은 답글·글자 수·등록 상태를 갖춘다.
