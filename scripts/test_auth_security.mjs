@@ -132,5 +132,11 @@ assert.ok(alignSql.includes("notify pgrst, 'reload schema'"), 'align reloads Pos
 assert.ok(action.includes('record_failed:profile_lookup'), 'profile lookup fail-closed');
 assert.ok(action.includes('account_kept'), 'confirmation failure keeps account for resend');
 assert.ok(lib.includes('deleteMemberRecords'), 'rollback clears member records first');
+// 닉네임 사전 검사는 nickname_key가 빈 레거시 행도 잡아야 하고,
+// 삽입 경합 23505는 닉네임 중복으로 알려야 한다.
+assert.ok(action.includes('nickname.eq.'), 'nickname precheck covers rows without nickname_key');
+assert.ok(action.includes("recorded.code === '23505'"), 'profile unique violation mapped');
+assert.ok(lib.includes('on_conflict=id'), 'profile upsert tolerates trigger-created row');
+assert.ok(lib.includes('providerConstraint'), 'constraint name recorded for diagnosis');
 
 console.log('auth security ok');

@@ -72,9 +72,12 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
   if (!rate.ok) return json({ error: '가입 시도가 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
 
   // 닉네임 중복은 가입 전에 확인하되, 최종 판정은 DB 고유 제약이다.
+  // 레거시·트리거 행은 nickname만 있고 nickname_key가 비어 있을 수 있다.
+  // nickname_key만 보면 사전 검사를 통과한 뒤 고유 제약(23505)에서 막힌다.
+  const nicknameKey = nicknameResult.nickname!.toLowerCase();
   const nicknameCheck = await supabaseJson(
     env,
-    `/rest/v1/profiles?nickname_key=eq.${encodeURIComponent(nicknameResult.nickname!.toLowerCase())}&select=id`,
+    `/rest/v1/profiles?or=(nickname_key.eq.${encodeURIComponent(nicknameKey)},nickname.eq.${encodeURIComponent(nicknameResult.nickname!)})&select=id`,
     { serviceRole: true },
   );
   // 프로필 테이블 조회 자체가 실패하면(스키마 불일치 등) 계정을 만들지
@@ -161,7 +164,13 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
   if (!recorded.ok) {
     // 프로필·연령·동의 기록 없는 계정을 남기지 않는다.
     const rolledBack = await deleteAuthUser(env, String(user.id));
-    await auditLog(env, 'signup', null, `record_failed:${recorded.stage ?? 'unknown'}:${recorded.status ?? 0}:${recorded.code ?? 'unknown'}:${rolledBack ? 'rolled_back' : 'rollback_failed'}`);
+    await auditLog(env, 'signup', null, `record_failed:${recorded.stage ?? 'unknown'}:${recorded.status ?? 0}:${recorded.code ?? 'unknown'}:${recorded.constraint ?? 'unknown_constraint'}:${rolledBack ? 'rolled_back' : 'rollback_failed'}`);
+    // 사전 검사와 삽입 사이 경합으로 닉네임 고유 제약에 걸리면
+    // 일반 오류가 아니라 닉네임 중복으로 알린다.
+    if (recorded.stage === 'profile' && recorded.code === '23505'
+      && /nickname/.test(recorded.constraint ?? '')) {
+      return json({ error: '이미 사용 중인 닉네임입니다.', code: 'nickname_taken' }, 409);
+    }
     return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
   // Admin 생성은 인증 메일을 보내지 않으므로 가입 인증 메일을 명시적으로

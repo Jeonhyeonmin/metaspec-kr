@@ -212,7 +212,7 @@ export async function supabaseJson(env: AuthEnv, path: string, init: RequestInit
   return { status: response.status, data };
 }
 
-export async function verifyTurnstile(env: AuthEnv, request: Request, token: unknown, expectedAction?: string): Promise<{ ok: boolean; stage?: string; status?: number; code?: string }> {
+export async function verifyTurnstile(env: AuthEnv, request: Request, token: unknown, expectedAction?: string): Promise<boolean> {
   if (!env.TURNSTILE_SECRET_KEY || typeof token !== 'string' || !token || token.length > 4096) return false;
   const form = new FormData();
   form.append('secret', env.TURNSTILE_SECRET_KEY);
@@ -453,16 +453,29 @@ export function providerErrorCode(data: any): string {
   return raw.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'unknown';
 }
 
+// PostgREST 오류 본문에서 고유 제약 이름만 뽑는다. 값 원문은 남기지 않는다.
+export function providerConstraint(data: any): string {
+  const text = `${data?.details ?? ''} ${data?.message ?? ''}`;
+  const match = text.match(/constraint "([a-z0-9_]+)"/i)
+    ?? text.match(/unique index "([a-z0-9_]+)"/i)
+    ?? text.match(/Key \(([a-z0-9_]+)\)=/i);
+  return (match?.[1] ?? 'unknown_constraint').toLowerCase().slice(0, 80);
+}
+
 export async function createMemberRecords(
   env: AuthEnv,
   userId: string,
   input: { email: string; nickname: string; marketingConsent: boolean },
-): Promise<{ ok: boolean; stage?: string; status?: number; code?: string }> {
+): Promise<{ ok: boolean; stage?: string; status?: number; code?: string; constraint?: string }> {
   const now = new Date().toISOString();
-  const profile = await supabaseJson(env, '/rest/v1/profiles', {
+  // 가입 트리거가 같은 id의 프로필 행을 먼저 만들었으면 삽입이
+  // 기본키 고유 제약(23505)에 걸린다. id 기준 upsert로 그 행을
+  // 서버가 검증한 값으로 채운다. 다른 사용자의 닉네임과 겹치면
+  // nickname_key 고유 제약이 그대로 23505를 낸다.
+  const profile = await supabaseJson(env, '/rest/v1/profiles?on_conflict=id', {
     method: 'POST',
     serviceRole: true,
-    headers: { prefer: 'return=minimal' },
+    headers: { prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({
       id: userId,
       nickname: input.nickname,
@@ -473,7 +486,12 @@ export async function createMemberRecords(
       updated_at: now,
     }),
   });
-  if (profile.status >= 300) return { ok: false, stage: 'profile', status: profile.status, code: providerErrorCode(profile.data) };
+  if (profile.status >= 300) {
+    return {
+      ok: false, stage: 'profile', status: profile.status,
+      code: providerErrorCode(profile.data), constraint: providerConstraint(profile.data),
+    };
+  }
   const age = await supabaseJson(env, '/rest/v1/age_checks', {
     method: 'POST',
     serviceRole: true,
