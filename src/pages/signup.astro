@@ -19,7 +19,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     <form id="signup-form" class="account-panel space-y-5" novalidate data-turnstile-site-key={turnstileSiteKey}>
       <div>
         <label class="portal-label" for="signup-email">이메일</label>
-        <input id="signup-email" type="email" autocomplete="email" class="portal-input" disabled required />
+        <input id="signup-email" type="email" autocomplete="email" placeholder="이메일을 입력하세요" class="portal-input" disabled required />
         <p class="mt-1 text-[13px] text-muted">인증 메일과 비밀번호 재설정에 사용합니다. 다른 회원에게는 공개되지 않습니다.</p>
       </div>
       <div>
