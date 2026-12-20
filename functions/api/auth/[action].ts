@@ -69,7 +69,22 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     return json({ error: '자동 가입 방지 확인을 마쳐 주세요.', code: 'captcha_required' }, 400);
   }
   const rate = await consumeRateLimit(env, limits);
-  if (!rate.ok) return json({ error: '가입 시도가 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+  if (!rate.ok) {
+    // 속도 제한 저장소 장애를 '시도가 너무 많음'으로 안내하지 않는다.
+    if (rate.unavailable) {
+      await auditLog(env, 'signup', null, 'rate_limit_unavailable');
+      return json({ error: '가입 처리 중 문제가 발생했습니다. 잠시 뒤 다시 시도하세요.', code: 'rate_limit_unavailable' }, 503);
+    }
+    // 한도는 1시간 창이므로 얼마나 기다려야 하는지 함께 알린다.
+    const retryAfterSeconds = Math.max(1, Number(rate.retryAfterSeconds ?? 60));
+    const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+    const retryHeaders: Array<[string, string]> = [['retry-after', String(retryAfterSeconds)]];
+    return json(
+      { error: `가입 시도가 너무 많습니다. ${minutes}분 뒤 다시 시도하세요.`, code: 'rate_limited', retryAfterSeconds },
+      429,
+      retryHeaders,
+    );
+  }
 
   // 닉네임 중복은 가입 전에 확인하되, 최종 판정은 DB 고유 제약이다.
   // 레거시·트리거 행은 nickname만 있고 nickname_key가 비어 있을 수 있다.

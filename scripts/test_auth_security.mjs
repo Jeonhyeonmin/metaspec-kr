@@ -150,3 +150,11 @@ assert.ok(rateAdmin.includes('signup-email') && rateAdmin.includes('signup-ip'),
 assert.ok(!rateAdmin.includes('DELETE FROM auth_rate_limits WHERE 1'), 'no blanket reset');
 const communityAdmin = read('src/pages/admin/community.astro');
 assert.ok(communityAdmin.includes('회원가입 속도 제한') && communityAdmin.includes('/api/admin/rate-limits'), 'rate limit UI');
+
+// 가입 속도 제한 안내: 저장소 장애(503)와 한도 초과(429)를 구분하고 남은 시간을 알린다.
+assert.ok(lib.includes('RETURNING count, window_start') && lib.includes('retryAfterSeconds'),
+  'rate limit returns remaining window');
+assert.ok(action.includes('rate_limit_unavailable') && action.includes("'retry-after'"),
+  'signup rate limit distinguishes storage failure and sets Retry-After');
+assert.ok(!action.includes("if (!rate.ok) return json({ error: '가입 시도가 너무 많습니다"),
+  'storage failure never reported as too many attempts');
