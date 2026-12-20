@@ -397,8 +397,19 @@ as $$
 declare
   email text := lower(coalesce(event -> 'user' ->> 'email', ''));
   domain text := split_part(email, '@', 2);
-  nickname text := coalesce(event -> 'user' -> 'user_metadata' ->> 'nickname', '');
-  proof text := coalesce(event -> 'user' -> 'user_metadata' ->> 'ms_proof', '');
+  -- 훅 페이로드의 메타데이터 키 이름은 버전에 따라 user_metadata /
+  -- raw_user_meta_data, app_metadata / raw_app_meta_data로 갈릴 수 있다.
+  -- 한 위치만 읽으면 정상 가입 서명을 못 찾아 거부하므로 모두 확인한다.
+  nickname text := coalesce(
+    event -> 'user' -> 'user_metadata' ->> 'nickname',
+    event -> 'user' -> 'raw_user_meta_data' ->> 'nickname',
+    event -> 'user' -> 'app_metadata' ->> 'nickname',
+    event -> 'user' -> 'raw_app_meta_data' ->> 'nickname', '');
+  proof text := coalesce(
+    event -> 'user' -> 'user_metadata' ->> 'ms_proof',
+    event -> 'user' -> 'raw_user_meta_data' ->> 'ms_proof',
+    event -> 'user' -> 'app_metadata' ->> 'ms_proof',
+    event -> 'user' -> 'raw_app_meta_data' ->> 'ms_proof', '');
   proof_expires bigint := case
     when split_part(proof, '.', 1) ~ '^[0-9]{1,12}$'
       then split_part(proof, '.', 1)::bigint else 0 end;
@@ -406,7 +417,7 @@ declare
   expected text;
   disposable text[] := array['10minutemail.com', '10minutemail.net', '20minutemail.com', '33mail.com', 'anonaddy.com', 'anonaddy.me', 'burnermail.io', 'deadaddress.com', 'dispostable.com', 'duck.com', 'emailondeck.com', 'fakeinbox.com', 'fakemail.net', 'getairmail.com', 'getnada.com', 'grr.la', 'guerrillamail.biz', 'guerrillamail.com', 'guerrillamail.de', 'guerrillamail.info', 'guerrillamail.net', 'guerrillamail.org', 'guerrillamailblock.com', 'harakirimail.com', 'inboxbear.com', 'inboxkitten.com', 'jetable.org', 'mailcatch.com', 'maildrop.cc', 'mailinator.com', 'mailinator.net', 'mailnesia.com', 'mailnull.com', 'mailsac.com', 'mintemail.com', 'moakt.com', 'mytemp.email', 'nada.email', 'owlymail.com', 'pokemail.net', 'proxygmail.com', 'relay.firefox.com', 'sharklasers.com', 'simplelogin.com', 'simplelogin.co', 'spam4.me', 'spambox.us', 'spamgourmet.com', 'temp-mail.io', 'temp-mail.org', 'tempail.com', 'tempmail.com', 'tempmail.net', 'tempmailaddress.com', 'tempmailo.com', 'temporarymail.com', 'throwawaymail.com', 'trashmail.at', 'trashmail.com', 'trashmail.de', 'trashmail.io', 'trashmail.me', 'trashmail.net', 'trashmail.org', 'yopmail.com', 'yopmail.fr', 'yopmail.net'];
 begin
-  select value into secret from private.auth_hook_config where key = 'signup_proof_secret';
+  select btrim(value) into secret from private.auth_hook_config where key = 'signup_proof_secret';
   expected := proof_expires::text || '.' || encode(
     hmac(email || '|' || nickname || '|age14-v1-2026-12-20|terms-v2-2026-12-20|' || proof_expires::text,
       coalesce(secret, ''), 'sha256'),

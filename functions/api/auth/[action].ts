@@ -91,35 +91,55 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
   }
 
   const redirectTo = `${authSiteOrigin(env)}/auth/callback/`;
-  const signup = await supabaseJson(env, `/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, {
+  // 계정 생성은 서버 전용 Admin API로 한다. 공개 /auth/v1/signup의
+  // user_metadata에 서명을 실어 Before User Created 훅이 읽게 하는 방식은
+  // 운영 훅이 그 위치를 읽지 못하면 정상 가입까지 거부된다. Admin API는
+  // service_role 키가 있어야만 호출할 수 있고, 연령·동의·일회용 이메일·
+  // 캡차·속도 제한 검사는 위에서 이미 서버가 강제했다. 공개 API 직접
+  // 가입은 훅이 서명 없음을 이유로 계속 거부한다(보안 검사 유지).
+  // 서명은 사용자가 고칠 수 없는 app_metadata에만 남긴다.
+  const signup = await supabaseJson(env, '/auth/v1/admin/users', {
     method: 'POST',
+    serviceRole: true,
     body: JSON.stringify({
       email,
       password,
-      data: {
+      email_confirm: false,
+      user_metadata: {
         nickname: nicknameResult.nickname,
         ms_age_version: 'age14-v1-2026-12-20',
         ms_terms_version: 'terms-v2-2026-12-20',
+      },
+      app_metadata: {
+        ms_signup_source: 'metaspec-server',
         ms_proof: await signupProof(env, email, nicknameResult.nickname!),
       },
     }),
   });
   const user = signup.data?.user ?? signup.data;
-  // 이미 가입된 이메일이면 제공자가 가짜 사용자(identities 없음)를 돌려준다.
-  // 이 경우 기록을 만들지 않고 신규 가입과 같은 문구로 답한다(열거 방지).
-  const isExisting = !user?.id || (Array.isArray(user.identities) && user.identities.length === 0);
   if (signup.status >= 300) {
     const code = String(signup.data?.code ?? signup.data?.error_code ?? '');
+    const message = String(signup.data?.msg ?? signup.data?.message ?? '').toLowerCase();
+    // 이미 가입된 이메일: 존재 여부를 알리지 않고, 미인증 계정이면
+    // 인증 메일만 다시 보낸다(인증 완료 계정에는 메일이 가지 않는다).
+    if (code.includes('email_exists') || message.includes('already been registered') || message.includes('already exists')) {
+      await supabaseJson(env, `/auth/v1/resend?redirect_to=${encodeURIComponent(redirectTo)}`, {
+        method: 'POST',
+        body: JSON.stringify({ type: 'signup', email }),
+      }).catch(() => null);
+      await auditLog(env, 'signup', null, 'existing_or_obfuscated');
+      return json({ message: SIGNUP_GENERIC });
+    }
     await auditLog(env, 'signup', null, 'provider_error');
     // 유출·약한 비밀번호처럼 계정 존재 여부와 무관한 오류만 구체적으로 알린다.
     if (code.includes('weak_password') || code.includes('password')) {
       return json({ error: '사용할 수 없는 비밀번호입니다. 다른 비밀번호를 입력하세요.' }, 400);
     }
-    return json({ message: SIGNUP_GENERIC });
+    return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
-  if (isExisting) {
-    await auditLog(env, 'signup', null, 'existing_or_obfuscated');
-    return json({ message: SIGNUP_GENERIC });
+  if (!user?.id) {
+    await auditLog(env, 'signup', null, 'provider_error');
+    return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
   const recorded = await createMemberRecords(env, String(user.id), {
     email,
@@ -132,17 +152,22 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     await auditLog(env, 'signup', null, rolledBack ? 'record_failed_rolled_back' : 'record_failed_rollback_failed');
     return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
-  // 서명이 사용자 메타데이터에 남아 재사용되지 않게 지운다(실패해도 만료가 방어선).
+  // Admin 생성은 인증 메일을 보내지 않으므로 가입 인증 메일을 명시적으로
+  // 보낸다. 메일을 보내지 못하면 인증할 수 없는 계정을 남기지 않고 되돌린다.
+  const confirmation = await supabaseJson(env, `/auth/v1/resend?redirect_to=${encodeURIComponent(redirectTo)}`, {
+    method: 'POST',
+    body: JSON.stringify({ type: 'signup', email }),
+  }).catch(() => null);
+  if (!confirmation || confirmation.status >= 300) {
+    const rolledBack = await deleteAuthUser(env, String(user.id));
+    await auditLog(env, 'signup', null, rolledBack ? 'confirmation_failed_rolled_back' : 'confirmation_failed_rollback_failed');
+    return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
+  }
+  // 서명이 app_metadata에 남아 재사용되지 않게 지운다(실패해도 만료가 방어선).
   await supabaseJson(env, `/auth/v1/admin/users/${encodeURIComponent(String(user.id))}`, {
     method: 'PUT',
     serviceRole: true,
-    body: JSON.stringify({
-      user_metadata: {
-        nickname: nicknameResult.nickname,
-        ms_age_version: 'age14-v1-2026-12-20',
-        ms_terms_version: 'terms-v2-2026-12-20',
-      },
-    }),
+    body: JSON.stringify({ app_metadata: { ms_signup_source: 'metaspec-server', ms_proof: null } }),
   }).catch(() => null);
   await auditLog(env, 'signup', String(user.id), 'created');
   return json({ message: SIGNUP_GENERIC });
@@ -279,7 +304,7 @@ async function handleResendVerification(env: AuthEnv, request: Request): Promise
   }
   const rate = await consumeRateLimit(env, limits);
   if (!rate.ok) return json({ message: SIGNUP_GENERIC });
-  await supabaseJson(env, '/auth/v1/resend', {
+  await supabaseJson(env, `/auth/v1/resend?redirect_to=${encodeURIComponent(`${authSiteOrigin(env)}/auth/callback/`)}`, {
     method: 'POST',
     body: JSON.stringify({ type: 'signup', email }),
   }).catch(() => null);

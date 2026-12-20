@@ -502,7 +502,8 @@ export async function deleteAuthUser(env: AuthEnv, userId: string): Promise<bool
   return false;
 }
 
-// 가입 전 훅이 검증하는 서버 서명. 공개 API 직접 가입은 이 서명을 만들 수 없다.
+// 가입 서명. 공개 API 직접 가입은 이 서명을 만들 수 없어 훅이 거부하고,
+// 메타스펙 서버 가입은 service_role Admin API로만 계정을 만든다.
 export async function signupProof(env: AuthEnv, email: string, nickname: string): Promise<string> {
   // 10분 만료를 서명에 묶는다. 메타데이터에 남은 서명을 나중에 재사용해
   // 프로필 없는 계정을 만드는 경로를 막는다(훅이 만료를 함께 검증).
@@ -510,7 +511,7 @@ export async function signupProof(env: AuthEnv, email: string, nickname: string)
   const message = `${email}|${nickname}|${AGE_CONFIRMATION_VERSION}|${TERMS_VERSION}|${expiresAt}`;
   const key = await crypto.subtle.importKey(
     'raw',
-    new TextEncoder().encode(env.AUTH_SIGNUP_PROOF_SECRET!),
+    new TextEncoder().encode(env.AUTH_SIGNUP_PROOF_SECRET!.trim()),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign'],

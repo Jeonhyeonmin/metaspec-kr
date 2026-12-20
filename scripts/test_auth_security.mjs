@@ -59,6 +59,12 @@ assert.ok(action.includes('consumeRateLimit'), 'atomic rate limit enforced');
 assert.ok(lib.includes("AUTH_ENABLED === '1'"), 'opening flag required');
 assert.ok(lib.includes('__Host-ms_access'), 'host cookie prefix');
 assert.ok(action.includes('signupProof'), 'server signup proof');
+assert.ok(action.includes("'/auth/v1/admin/users'") && action.includes('serviceRole: true'),
+  'server-only admin create path');
+assert.ok(!action.includes("supabaseJson(env, `/auth/v1/signup"), 'public signup endpoint not used by server');
+assert.ok(action.includes('app_metadata')
+  && !/user_metadata: \{[^}]*ms_proof/.test(action),
+  'proof kept out of user-editable metadata');
 assert.ok(lib.includes('requireMember') && lib.includes('email_verification_required'), 'verified-only gate');
 for (const page of ['src/pages/login.astro', 'src/pages/signup.astro', 'src/pages/settings.astro', 'src/pages/auth/callback.astro']) {
   const source = read(page);
@@ -78,6 +84,8 @@ for (const domain of DISPOSABLE_EMAIL_DOMAINS) {
 }
 assert.ok(sql.includes('supabase_auth_admin'), 'hook grant');
 assert.ok(sql.includes('ms_proof') && sql.includes('auth_hook_config'), 'hook proof verification');
+assert.ok(sql.includes('raw_user_meta_data') && sql.includes('raw_app_meta_data'),
+  'hook reads every metadata key variant');
 assert.ok(!sql.includes('grant select on public.profiles'), 'no authenticated table grants');
 // 멱등성: 기존 테이블이 다른 모양으로 먼저 있어도 누락 컬럼·제약·인덱스·
 // 정책·훅이 채워져야 한다 (profiles.nickname 없음으로 재실행이 깨진 사례).

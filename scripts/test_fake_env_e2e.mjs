@@ -121,6 +121,7 @@ function fakeBackend() {
     last_sign_in_at: user.lastSignInAt,
     identities: [{ id: user.id }],
     user_metadata: user.metadata,
+    app_metadata: user.appMetadata ?? {},
   });
   function issueSession(user) {
     const access = `access-${crypto.randomUUID()}`;
@@ -256,6 +257,23 @@ function fakeBackend() {
       authMail.push({ kind: url.pathname, email: body.email });
       return jsonResponse({});
     }
+    if (url.pathname === '/auth/v1/admin/users' && method === 'POST') {
+      // 서버 전용 생성: service_role 키가 없으면 거부, 훅은 타지 않는다.
+      if (headers.get('apikey') !== SERVICE_KEY) return jsonResponse({ code: 'forbidden' }, 403);
+      const email = String(body.email).toLowerCase();
+      if (users.has(email)) {
+        return jsonResponse({ code: 'email_exists', msg: 'A user with this email address has already been registered' }, 422);
+      }
+      const user = {
+        id: crypto.randomUUID(), email, password: body.password,
+        confirmedAt: body.email_confirm ? nowIso() : null,
+        createdAt: nowIso(), lastSignInAt: null,
+        metadata: body.user_metadata ?? {},
+        appMetadata: body.app_metadata ?? {},
+      };
+      users.set(email, user);
+      return jsonResponse(publicUser(user), 201);
+    }
     const adminUserMatch = url.pathname.match(/^\/auth\/v1\/admin\/users\/(.+)$/);
     if (adminUserMatch) {
       if (headers.get('apikey') !== SERVICE_KEY) return jsonResponse({ code: 'forbidden' }, 403);
@@ -264,6 +282,7 @@ function fakeBackend() {
       if (method === 'GET') return jsonResponse(publicUser(user));
       if (method === 'PUT') {
         if (body.user_metadata) user.metadata = body.user_metadata;
+        if (body.app_metadata) user.appMetadata = { ...user.appMetadata, ...body.app_metadata };
         return jsonResponse(publicUser(user));
       }
       if (method === 'DELETE') {
@@ -409,6 +428,13 @@ const auth = (action, options) => authAction.onRequest({
   });
   assert.equal(direct.status, 400, 'public signup without proof rejected');
   assert.equal(backend.users.has('bypass@example.com'), false);
+  const directAdmin = await backend.fetch('https://fake.supabase.co/auth/v1/admin/users', {
+    method: 'POST',
+    headers: { apikey: ANON_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'bypass2@example.com', password: 'bypass-pass-123' }),
+  });
+  assert.equal(directAdmin.status, 403, 'admin create without service role rejected');
+  assert.equal(backend.users.has('bypass2@example.com'), false);
 }
 
 // 2) 가입 → 인증 전 로그인 거부 → 이메일 인증 콜백 → 세션
@@ -758,7 +784,11 @@ assert.equal(relogin.status, 401, 'withdrawn account cannot log in');
   assert.equal(cleanedGif[cleanedGif.length - 1], 0x3b, 'gif trailer kept');
 
   assert.equal(backend.users.get(loser.email).metadata.ms_proof, undefined,
-    'signup proof removed from user metadata');
+    'signup proof never stored in user metadata');
+  assert.equal(backend.users.get(loser.email).appMetadata.ms_proof, null,
+    'signup proof cleared from app metadata');
+  assert.ok(backend.authMail.some((m) => m.kind === '/auth/v1/resend' && m.email === loser.email),
+    'confirmation email sent after admin create');
   const normalLogin = await read(await auth('login', {
     method: 'POST', body: { email: loser.email, password: 'correct-horse-9' },
   }));
