@@ -8,6 +8,12 @@ const CATEGORIES = new Set(['free', 'question', 'guide', 'discussion', 'info']);
 async function listPosts(env: PortalEnv, request: Request): Promise<Response> {
   if (!portalOpen(env)) return portalUnavailable();
   if (!(await ensurePortalSchema(env))) return portalUnavailable();
+  if (new URL(request.url).searchParams.get('q')) {
+    const rate = await consumeRateLimit(env, [
+      { scope: 'board-search-ip', value: clientIp(request), limit: 120, windowSeconds: 3600 },
+    ]);
+    if (!rate.ok) return json({ error: '검색이 너무 잦습니다. 잠시 뒤 다시 시도하세요.' }, 429);
+  }
   const url = new URL(request.url);
   const type = url.searchParams.get('type') === 'gallery' ? 'gallery' : 'board';
   const category = url.searchParams.get('category') ?? '';
@@ -23,9 +29,14 @@ async function listPosts(env: PortalEnv, request: Request): Promise<Response> {
   if (CATEGORIES.has(category)) { where.push('p.category = ?'); binds.push(category); }
   if (game) { where.push('p.game_slug = ?'); binds.push(game); }
   if (query) {
-    where.push('(p.title LIKE ? OR p.body LIKE ? OR p.author_nickname LIKE ?)');
-    const like = `%${query.replace(/[%_\\]/g, '\\$&')}%`;
-    binds.push(like, like, like);
+    // 공백으로 나눈 검색어는 모두 맞아야 한다. 게임 이름도 검색 대상이다.
+    // %와 _는 와일드카드가 아니라 글자 그대로 찾는다(ESCAPE).
+    const tokens = query.split(/\s+/).filter(Boolean).slice(0, 5);
+    for (const token of tokens) {
+      where.push("(p.title LIKE ? ESCAPE '\\' OR p.body LIKE ? ESCAPE '\\' OR p.author_nickname LIKE ? ESCAPE '\\' OR COALESCE(p.game_name, '') LIKE ? ESCAPE '\\')");
+      const like = `%${token.replace(/[%_\\]/g, '\\$&')}%`;
+      binds.push(like, like, like, like);
+    }
   }
   const order = sort === 'popular'
     ? 'like_count DESC, p.id DESC'

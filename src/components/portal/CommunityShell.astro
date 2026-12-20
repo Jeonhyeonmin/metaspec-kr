@@ -9,6 +9,7 @@ const tabs = [
   { key: 'question', label: '질문', href: '/community/question/' },
   { key: 'guide', label: '공략', href: '/community/guide/' },
   { key: 'discussion', label: '토론', href: '/community/discussion/' },
+  { key: 'info', label: '정보', href: '/community/info/' },
   { key: 'gallery', label: '갤러리', href: '/community/gallery/' },
 ];
 const writeHref = category ? `/community/write/?category=${category}` : '/community/write/';
@@ -39,7 +40,7 @@ const writeHref = category ? `/community/write/?category=${category}` : '/commun
       </span>
     </nav>
     <div class="mt-2">
-      <BoardList category={category} showGame writeHref={writeHref} />
+      <BoardList category={category} showGame writeHref={writeHref} useParams />
     </div>
   </section>
   <a class="write-fab" href={writeHref}>글쓰기</a>
@@ -48,7 +49,18 @@ const writeHref = category ? `/community/write/?category=${category}` : '/commun
     const qInput = document.querySelector<HTMLInputElement>('#board-q');
     if (qInput && params.get('q')) qInput.value = params.get('q')!;
     const sort = params.get('sort') || 'latest';
+    // 카테고리를 바꿔도 검색어와 정렬은 유지한다.
+    document.querySelectorAll<HTMLAnchorElement>('.filter-bar a[href^="/community/"]').forEach((a) => {
+      const url = new URL(a.href, location.origin);
+      if (params.get('q')) url.searchParams.set('q', params.get('q')!);
+      if (params.get('sort')) url.searchParams.set('sort', params.get('sort')!);
+      a.href = url.pathname + url.search;
+    });
     document.querySelectorAll<HTMLElement>('[data-sort-link]').forEach((a) => {
+      const link = a as HTMLAnchorElement;
+      const url = new URL(link.href, location.origin);
+      if (params.get('q')) url.searchParams.set('q', params.get('q')!);
+      link.href = url.pathname + url.search;
       if (a.dataset.sortLink === sort) { a.style.color = 'var(--text-primary)'; a.style.fontWeight = '800'; a.setAttribute('aria-current','true'); }
     });
   </script>

@@ -1,8 +1,8 @@
 ---
-interface Props { gameSlug?: string; category?: string; showGame?: boolean; writeHref: string }
-const { gameSlug = '', category = '', showGame = false, writeHref } = Astro.props;
+interface Props { gameSlug?: string; category?: string; showGame?: boolean; writeHref: string; useParams?: boolean }
+const { gameSlug = '', category = '', showGame = false, writeHref, useParams = false } = Astro.props;
 ---
-<div data-board-list data-game={gameSlug} data-category={category} data-show-game={showGame ? '1' : ''}>
+<div data-board-list data-game={gameSlug} data-category={category} data-show-game={showGame ? '1' : ''} data-use-params={useParams ? '1' : ''}>
   <div class="board-head" aria-hidden="true">
     <span>카테고리</span><span>제목</span><span>작성자</span><span>날짜</span><span class="text-right">조회</span><span class="text-right">추천</span>
   </div>
@@ -20,10 +20,12 @@ const { gameSlug = '', category = '', showGame = false, writeHref } = Astro.prop
     const rows = root.querySelector('[data-board-rows]') as HTMLElement;
     const empty = root.querySelector('[data-board-empty]') as HTMLElement;
     const emptyText = root.querySelector('[data-board-empty-text]') as HTMLElement;
-    const params = new URLSearchParams(location.search);
+    // 커뮤니티 목록에서만 주소의 검색어·정렬·페이지를 쓴다.
+    // 게임 허브에 붙은 목록은 허브 주소의 다른 파라미터에 흔들리지 않는다.
+    const params = root.dataset.useParams ? new URLSearchParams(location.search) : new URLSearchParams();
     const q = new URLSearchParams();
     if (root.dataset.game) q.set('game', root.dataset.game);
-    const category = params.get('category') || root.dataset.category;
+    const category = root.dataset.category || params.get('category');
     if (category) q.set('category', category);
     if (params.get('sort')) q.set('sort', params.get('sort')!);
     if (params.get('page')) q.set('page', params.get('page')!);

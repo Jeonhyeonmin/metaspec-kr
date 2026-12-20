@@ -172,6 +172,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
      <div id="search-results" role="listbox" aria-label="검색 제안" class="absolute right-0 top-full z-40 hidden w-80 border border-line bg-white"></div>
     </form>
     <a href="/search/" aria-label="검색" class="flex h-11 w-11 items-center justify-center text-white hover:text-accent xl:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+    <a href="/settings/#notifications" data-auth-notifications hidden class="flex min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white">알림</a>
     <a href="/login/" data-auth-login class="flex min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white">로그인</a>
     <a href="/signup/" data-auth-signup class="hidden min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-white hover:text-accent sm:flex">회원가입</a>
     <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="hidden p-2 text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -203,6 +204,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/community/gallery/">갤러리</a></li>
    </ul>
    <ul class="mt-6 divide-y divide-line border-t border-line">
+    <li><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/settings/#notifications" data-auth-notifications hidden>알림</a></li>
     <li><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/login/" data-auth-login>로그인</a></li>
     <li><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/signup/" data-auth-signup>회원가입</a></li>
    </ul>
@@ -393,12 +395,76 @@ addEventListener('scroll', () => {
     fetch('/api/auth/session', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!data?.user) { try { localStorage.removeItem('ms_member'); } catch {} return; }
+        if (!data?.user) {
+          try {
+            localStorage.removeItem('ms_member');
+            localStorage.removeItem('ms-interest-games');
+            localStorage.removeItem('ms-interest-synced');
+            localStorage.removeItem('ms-interest-owner');
+          } catch {}
+          return;
+        }
+        // 공용 기기에서 계정이 바뀌면 이전 계정의 기기 목록을 버린다.
+        try {
+          const owner = data.user.nickname ?? '';
+          if (localStorage.getItem('ms-interest-owner') !== owner) {
+            localStorage.removeItem('ms-interest-games');
+            localStorage.removeItem('ms-interest-synced');
+            localStorage.setItem('ms-interest-owner', owner);
+          }
+        } catch {}
         document.querySelectorAll('[data-auth-login]').forEach((link) => {
           link.textContent = data.user.nickname ? `${data.user.nickname}님` : '회원 설정';
           link.setAttribute('href', '/settings/');
         });
         document.querySelectorAll('[data-auth-signup]').forEach((link) => { link.hidden = true; });
+        let notificationCheckedAt = 0;
+        try { notificationCheckedAt = Number(sessionStorage.getItem('ms-notification-checked-at') ?? 0); } catch {}
+        if (Date.now() - notificationCheckedAt > 60000) {
+          try { sessionStorage.setItem('ms-notification-checked-at', String(Date.now())); } catch {}
+          fetch('/api/portal/notifications', { credentials: 'same-origin' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((n) => {
+            document.querySelectorAll('[data-auth-notifications]').forEach((link) => {
+              link.hidden = false;
+              link.textContent = n?.unread ? `알림 ${n.unread}` : '알림';
+            });
+          })
+            .catch(() => {});
+        } else {
+          document.querySelectorAll('[data-auth-notifications]').forEach((link) => { link.hidden = false; });
+        }
+        // 관심 게임을 쓰는 화면에서는 서버 목록으로 기기 목록을 맞춘다.
+        if (/^\/(|score\/|calendar\/|settings\/|games\/)/.test(location.pathname)) {
+          let synced = false;
+          try { synced = localStorage.getItem('ms-interest-synced') === '1'; } catch {}
+          const readLocal = () => { try { const v = JSON.parse(localStorage.getItem('ms-interest-games') ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+          const apply = (interests) => {
+            const slugs = (interests ?? []).map((item) => item.slug);
+            const before = readLocal().join(',');
+            try {
+              localStorage.setItem('ms-interest-games', JSON.stringify(slugs));
+              localStorage.setItem('ms-interest-synced', '1');
+            } catch {}
+            // 개인화 순서가 이미 그려진 화면은 한 번만 새로고침해 맞춘다.
+            let reloaded = false;
+            try { reloaded = sessionStorage.getItem('ms-interest-reloaded') === '1'; } catch {}
+            if (before !== slugs.join(',') && !reloaded && /^\/(|score\/|calendar\/)$/.test(location.pathname)) {
+              try { sessionStorage.setItem('ms-interest-reloaded', '1'); } catch {}
+              location.reload();
+            }
+          };
+          if (synced) {
+            fetch('/api/portal/interests', { credentials: 'same-origin' })
+              .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) apply(d.interests); }).catch(() => {});
+          } else {
+            fetch('/api/portal/interests', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ action: 'sync', slugs: readLocal() }),
+            }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) apply(d.interests); }).catch(() => {});
+          }
+        }
       })
       .catch(() => {});
   })();
@@ -411,7 +477,7 @@ addEventListener('scroll', () => {
     const checkSession = () => (sessionPromise ??= fetch('/api/auth/session', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null)).then((d) => Boolean(d?.user)).catch(() => false));
     document.addEventListener('click', async (event) => {
-      const target = event.target.closest('[data-follow-game], [data-member-action], a[href^="/community/write/"]');
+      const target = event.target.closest('[data-follow-game], [data-release-alert], [data-member-action], a[href^="/community/write/"]');
       if (!target) return;
       event.preventDefault(); event.stopPropagation();
       if (await checkSession()) {

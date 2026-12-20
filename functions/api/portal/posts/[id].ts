@@ -1,7 +1,7 @@
 import {
   clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
 } from '../../auth/_lib';
-import { cleanText, dateLabel, ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, publicPost, type PortalEnv } from '../_lib';
+import { cleanText, dateLabel, ensurePortalSchema, memberHeaders, notifyMember, portalOpen, portalUnavailable, publicPost, type PortalEnv } from '../_lib';
 
 async function getPost(env: PortalEnv, id: number): Promise<Response> {
   if (!portalOpen(env)) return portalUnavailable();
@@ -46,7 +46,7 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
   const userId = required.member.user.id;
   try {
     const post = await env.DB.prepare(
-      "SELECT id, author_id FROM portal_posts WHERE id = ? AND status = 'published'",
+      "SELECT id, author_id, title FROM portal_posts WHERE id = ? AND status = 'published'",
     ).bind(id).first();
     if (!post) return json({ error: '게시글을 찾을 수 없습니다.' }, 404);
 
@@ -54,11 +54,13 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
       const text = cleanText(body.body, 2000);
       if (text.length < 1) return json({ error: '댓글을 입력하세요.' }, 400);
       const parentId = Number(body.parentId ?? 0) || null;
+      let parentAuthorId: string | null = null;
       if (parentId) {
         const parent = await env.DB.prepare(
-          "SELECT id FROM portal_comments WHERE id = ? AND post_id = ? AND status = 'published' AND parent_id IS NULL",
+          "SELECT id, author_id FROM portal_comments WHERE id = ? AND post_id = ? AND status = 'published' AND parent_id IS NULL",
         ).bind(parentId, id).first();
         if (!parent) return json({ error: '답글 대상을 찾을 수 없습니다.' }, 400);
+        parentAuthorId = parent.author_id ?? null;
       }
       const rate = await consumeRateLimit(env, [
         { scope: 'comment-user', value: userId, limit: 30, windowSeconds: 3600 },
@@ -69,6 +71,20 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
         `INSERT INTO portal_comments (post_id, parent_id, author_id, author_nickname, body)
          VALUES (?, ?, ?, ?, ?) RETURNING id`,
       ).bind(id, parentId, userId, required.member.profile!.nickname, text).first();
+      // 알림에는 댓글 본문을 복사하지 않는다. 닉네임과 글 제목만 남긴다.
+      const recipients = new Map<string, 'comment' | 'reply'>();
+      if (post.author_id && post.author_id !== userId) recipients.set(String(post.author_id), 'comment');
+      if (parentAuthorId && parentAuthorId !== userId) recipients.set(String(parentAuthorId), 'reply');
+      for (const [recipientId, kind] of recipients) {
+        await notifyMember(env, {
+          userId: recipientId,
+          kind,
+          title: kind === 'reply' ? '내 댓글에 답글이 달렸습니다' : '내 글에 댓글이 달렸습니다',
+          body: `${required.member.profile!.nickname} · ${String(post.title ?? '').slice(0, 60)}`,
+          href: `/community/posts/${id}/`,
+          dedupeKey: `comment:${row.id}:${recipientId}`,
+        });
+      }
       return json({ id: Number(row.id) }, 201, memberHeaders(required.member));
     }
 
@@ -137,6 +153,9 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
       await env.DB.prepare(
         "UPDATE portal_posts SET status = 'deleted', updated_at = datetime('now') WHERE id = ? AND author_id = ?",
       ).bind(id, userId).run();
+      await env.DB.prepare(
+        'DELETE FROM member_notifications WHERE href = ?',
+      ).bind(`/community/posts/${id}/`).run().catch(() => null);
       return json({ message: '게시글을 삭제했습니다.' }, 200, memberHeaders(required.member));
     }
 

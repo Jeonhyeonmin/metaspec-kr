@@ -468,11 +468,29 @@ async function handleWithdraw(env: AuthEnv, request: Request): Promise<Response>
   if (locked.status >= 300) return json({ error: '탈퇴를 시작하지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   // 활동 기록은 남기되 작성자 연결을 끊는다. 추천·신청은 삭제한다.
   if (env.DB) {
+    // 새 테이블이 아직 없는 운영 DB에서도 탈퇴가 실패하지 않게 먼저 보장한다.
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_interest_games (
+      user_id TEXT NOT NULL, game_slug TEXT NOT NULL, game_name TEXT NOT NULL DEFAULT '',
+      release_alert INTEGER NOT NULL DEFAULT 0, alert_enabled_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, game_slug))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, kind TEXT NOT NULL,
+      title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', href TEXT NOT NULL,
+      dedupe_key TEXT NOT NULL, read_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(user_id, dedupe_key))`).run().catch(() => null);
     const statements = [
       ['UPDATE portal_posts SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
       ['UPDATE portal_comments SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
       ['DELETE FROM portal_reactions WHERE user_id = ?', [userId]],
       ['DELETE FROM campaign_entries WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_interest_games WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_notifications WHERE user_id = ?', [userId]],
+      // 타인 알림에 복사된 본인 닉네임도 탈퇴 표기로 바꾼다.
+      ["UPDATE member_notifications SET body = replace(body, ?, '탈퇴한 회원') WHERE user_id != ?",
+        [required.member.profile?.nickname ?? '', userId]],
       ['UPDATE portal_reports SET reporter_id = NULL WHERE reporter_id = ?', [userId]],
       // 탈퇴한 당첨자 정보 암호문과 업로드 연결을 남기지 않는다.
       [`UPDATE winner_info SET ciphertext = NULL, iv = NULL, purged_at = datetime('now')

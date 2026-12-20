@@ -2,6 +2,7 @@
 export type AdminRole = "admin" | "editor" | "reviewer";
 export interface AdminEnv {
   DB?: any;
+  ADMIN_TOTP_SECRET?: string;
   EDITORIAL_DB?: any;
   ADMIN_PASSWORD?: string;
   ADMIN_SESSION_SECRET?: string;
@@ -10,7 +11,7 @@ export interface AdminEnv {
   GEMINI_MODEL?: string;
   GEMINI_DRAFT_MODEL?: string;
 }
-export interface Session { sub: string; role: AdminRole; exp: number; jti: string; }
+export interface Session { sub: string; role: AdminRole; exp: number; jti: string; mfa?: boolean; authAt?: number; }
 export const SESSION_COOKIE = "metaspec_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 8;
 const ROLE_RANK: Record<AdminRole, number> = { reviewer: 1, editor: 2, admin: 3 };
@@ -26,6 +27,18 @@ export async function readJson(request: Request): Promise<any> {
   try { return await request.json(); } catch { return null; }
 }
 function secretOf(env: AdminEnv): string { return env.ADMIN_SESSION_SECRET || env.ADMIN_PASSWORD || ""; }
+export function totpConfigured(env: AdminEnv): boolean {
+  return Boolean(env.ADMIN_TOTP_SECRET && env.ADMIN_TOTP_SECRET.trim());
+}
+// 2단계 인증을 켠 구성에서는 세션 서명 키가 비밀번호와 달라야 한다.
+// 같으면 비밀번호만 아는 사람이 mfa 클레임을 위조할 수 있다.
+export function adminMfaConfigError(env: AdminEnv): string | null {
+  if (!totpConfigured(env)) return null;
+  if (!env.ADMIN_SESSION_SECRET || env.ADMIN_SESSION_SECRET === env.ADMIN_PASSWORD) {
+    return "ADMIN_TOTP_SECRET를 쓸 때는 비밀번호와 다른 ADMIN_SESSION_SECRET를 함께 등록하세요.";
+  }
+  return null;
+}
 const encoder = new TextEncoder();
 function b64url(bytes: Uint8Array): string {
   let binary = "";
@@ -52,8 +65,8 @@ export async function timingSafeEqual(a: string, b: string): Promise<boolean> {
 export async function csrfFor(env: AdminEnv, session: Session): Promise<string> {
   return hmac(secretOf(env), "csrf:" + session.jti);
 }
-export async function createSession(env: AdminEnv, sub: string, role: AdminRole) {
-  const session: Session = { sub, role, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS, jti: crypto.randomUUID() };
+export async function createSession(env: AdminEnv, sub: string, role: AdminRole, mfa = false) {
+  const session: Session = { sub, role, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS, jti: crypto.randomUUID(), mfa, authAt: Math.floor(Date.now() / 1000) };
   const payload = b64url(encoder.encode(JSON.stringify(session)));
   const token = payload + "." + (await hmac(secretOf(env), payload));
   return { token, csrfToken: await csrfFor(env, session), session };
@@ -94,6 +107,8 @@ export async function readSession(request: Request, env: AdminEnv): Promise<Sess
     const session = JSON.parse(new TextDecoder().decode(b64urlDecode(bits[0]))) as Session;
     if (!session.sub || !(session.role in ROLE_RANK) || !session.jti) return null;
     if (session.exp <= Math.floor(Date.now() / 1000)) return null;
+    // 슬라이딩 갱신과 별개로 로그인 후 24시간이 지나면 다시 로그인한다.
+    if (!session.authAt || Math.floor(Date.now() / 1000) - session.authAt > 60 * 60 * 24) return null;
     return session;
   } catch { return null; }
 }
@@ -113,6 +128,12 @@ export async function authorize(context: any, options: AuthorizeOptions = {}): P
   if (!env.ADMIN_PASSWORD) return fail(503, "admin_not_configured", "ADMIN_PASSWORD 환경변수가 설정되지 않았습니다.");
   const session = await readSession(request, env);
   if (!session) return fail(401, "unauthorized", "관리자 로그인이 필요합니다.");
+  // 2단계 인증 비밀값이 등록되면 코드 없이 만든 옛 세션은 모두 무효다.
+  const mfaConfigError = adminMfaConfigError(env);
+  if (mfaConfigError) return fail(503, "admin_mfa_not_configured", mfaConfigError);
+  if (totpConfigured(env) && session.mfa !== true) {
+    return fail(401, "mfa_required", "2단계 인증을 마친 관리자 로그인이 필요합니다.");
+  }
   const minRole = options.minRole || "reviewer";
   if (ROLE_RANK[session.role] < ROLE_RANK[minRole]) return fail(403, "forbidden", "이 작업에는 " + minRole + " 이상 권한이 필요합니다.");
   const needsCsrf = options.csrf ?? request.method !== "GET";
@@ -125,6 +146,70 @@ export async function authorize(context: any, options: AuthorizeOptions = {}): P
   }
   return session;
 }
+
+async function adminSecurityTables(env: AdminEnv): Promise<boolean> {
+  if (!env.DB) return false;
+  try {
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS admin_login_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, window_start INTEGER NOT NULL)",
+    ).run();
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS admin_totp_used (counter INTEGER PRIMARY KEY, used_at INTEGER NOT NULL)",
+    ).run();
+    return true;
+  } catch { return false; }
+}
+
+async function loginLimitKey(env: AdminEnv, scope: string, value: string): Promise<string> {
+  return sha256(secretOf(env) + ":" + scope + ":" + value);
+}
+
+// 로그인 시도 제한. D1이 있으면 원자적으로 세고, 없으면 비밀번호만으로
+// 여는 기존 구성에서는 지연으로만 버틴다. 2단계 인증이 켜진 구성에서는
+// 호출자가 D1 부재를 설정 오류로 막아야 한다(코드 재사용 방지 기록 필요).
+export async function consumeAdminLoginLimit(env: AdminEnv, ip: string, email: string): Promise<{ ok: boolean; unavailable?: boolean }> {
+  if (!(await adminSecurityTables(env))) return totpConfigured(env) ? { ok: false, unavailable: true } : { ok: true };
+  const now = Math.floor(Date.now() / 1000);
+  const entries = [
+    { key: await loginLimitKey(env, "pair", ip + "|" + email), limit: 10, window: 900 },
+    { key: await loginLimitKey(env, "ip", ip), limit: 40, window: 900 },
+    { key: await loginLimitKey(env, "global", "admin-login"), limit: 100, window: 3600 },
+  ];
+  try {
+    await env.DB.prepare("DELETE FROM admin_login_limits WHERE window_start < ?").bind(now - 86400).run();
+    for (const entry of entries) {
+      const row = await env.DB.prepare(
+        `INSERT INTO admin_login_limits (key, count, window_start) VALUES (?, 1, ?)
+         ON CONFLICT(key) DO UPDATE SET
+           count = CASE WHEN window_start <= ? THEN 1 ELSE count + 1 END,
+           window_start = CASE WHEN window_start <= ? THEN ? ELSE window_start END
+         RETURNING count`,
+      ).bind(entry.key, now, now - entry.window, now - entry.window, now).first();
+      if (!row || Number(row.count) > entry.limit) return { ok: false };
+    }
+    return { ok: true };
+  } catch { return totpConfigured(env) ? { ok: false, unavailable: true } : { ok: true }; }
+}
+
+export async function clearAdminLoginLimit(env: AdminEnv, ip: string, email: string): Promise<void> {
+  if (!(await adminSecurityTables(env))) return;
+  const key = await loginLimitKey(env, "pair", ip + "|" + email);
+  await env.DB.prepare("DELETE FROM admin_login_limits WHERE key = ?").bind(key).run().catch(() => null);
+}
+
+// 같은 TOTP 구간 코드는 한 번만 쓴다. 기록에 실패하면 거부한다(fail-closed).
+export async function claimTotpCounter(env: AdminEnv, counter: number): Promise<boolean> {
+  if (!(await adminSecurityTables(env))) return false;
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    await env.DB.prepare("DELETE FROM admin_totp_used WHERE used_at < ?").bind(now - 86400).run();
+    const result = await env.DB.prepare(
+      "INSERT INTO admin_totp_used (counter, used_at) VALUES (?, ?) ON CONFLICT(counter) DO NOTHING",
+    ).bind(counter, now).run();
+    return Number(result?.meta?.changes ?? 0) === 1;
+  } catch { return false; }
+}
+
 export function editorialDb(env: AdminEnv): any | Response {
   if (env.EDITORIAL_DB) return env.EDITORIAL_DB;
   return fail(503, "editorial_db_not_bound", "Cloudflare Pages에 EDITORIAL_DB D1 바인딩을 추가한 뒤 재배포하세요. docs/ADMIN_DASHBOARD.md 참고");

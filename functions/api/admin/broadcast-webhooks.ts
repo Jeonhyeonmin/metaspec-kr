@@ -1,5 +1,5 @@
 // 새 글 배포 시 디스코드 웹훅 구독자에게 속보 임베드를 발송한다.
-// 인증: x-broadcast-secret(BROADCAST_SECRET) 또는 x-admin-password(ADMIN_PASSWORD) 헤더,
+// 인증: x-broadcast-secret(BROADCAST_SECRET) 헤더
 // 또는 관리자 세션+CSRF(관리자 화면 수동 테스트 발송).
 import { authorize, isResponse, json, fail, readJson, timingSafeEqual, type AdminEnv } from './_lib';
 import { ensureWebhooks } from '../webhooks';
@@ -10,8 +10,6 @@ async function authorized(context: any): Promise<boolean> {
   const env = context.env as Env;
   const secret = context.request.headers.get('x-broadcast-secret') || '';
   if (env.BROADCAST_SECRET && secret && (await timingSafeEqual(secret, env.BROADCAST_SECRET))) return true;
-  const password = context.request.headers.get('x-admin-password') || '';
-  if (env.ADMIN_PASSWORD && password && (await timingSafeEqual(password, env.ADMIN_PASSWORD))) return true;
   const auth = await authorize(context, { minRole: 'admin' });
   return !isResponse(auth);
 }

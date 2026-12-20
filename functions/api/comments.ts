@@ -78,8 +78,16 @@ export async function onRequestDelete({ request, env }: any) {
   const row = await env.DB.prepare('SELECT post_slug, password_hash FROM comments WHERE id = ?').bind(Number(body.id)).first();
   if (!row) return json({ error: '댓글을 찾을 수 없습니다.' }, 404);
   const hash = await sha256(String(body.password ?? '') + row.post_slug + (env.COMMENT_SALT ?? 'metaspec'));
-  const isAdmin = env.ADMIN_PASSWORD && String(body.password ?? '') === env.ADMIN_PASSWORD;
-  if (!isAdmin && hash !== row.password_hash) return json({ error: '비밀번호가 일치하지 않습니다.' }, 403);
+  // 관리자 비밀번호 단독 삭제 경로는 두지 않는다. 댓글 삭제는 작성자
+  // 비밀번호로만 하며, 관리자 조치는 세션 인증을 거치는 화면에서 한다.
+  let diff = hash.length ^ String(row.password_hash).length;
+  for (let i = 0; i < Math.max(hash.length, String(row.password_hash).length); i += 1) {
+    diff |= (hash.charCodeAt(i) || 0) ^ (String(row.password_hash).charCodeAt(i) || 0);
+  }
+  if (diff !== 0) {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return json({ error: '비밀번호가 일치하지 않습니다.' }, 403);
+  }
   await env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(Number(body.id)).run();
   return json({ ok: true });
 }

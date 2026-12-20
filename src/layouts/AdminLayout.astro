@@ -33,6 +33,7 @@ const nav = [
     <p class="meta" style="margin:6px 0 20px">편집 관리자 로그인</p>
     <div class="field"><label for="login-email">이메일 (선택)</label><input id="login-email" type="email" autocomplete="username" placeholder="이메일을 입력하세요" /></div>
     <div class="field"><label for="login-password">관리자 비밀번호</label><input id="login-password" type="password" autocomplete="current-password" required /></div>
+    <div class="field"><label for="login-totp">2단계 인증 코드 (설정된 경우)</label><input id="login-totp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6자리 코드" /></div>
     <p id="login-error" class="meta hidden" style="color:#f87171;margin-bottom:12px"></p>
     <button class="btn primary" type="submit" style="width:100%;justify-content:center">로그인</button>
   </form>
@@ -133,7 +134,7 @@ window.MSAdmin = (() => {
     const errorEl = document.getElementById("login-error");
     errorEl.classList.add("hidden");
     try {
-      const res = await fetch("/api/admin/session", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ email: document.getElementById("login-email").value, password: document.getElementById("login-password").value }) });
+      const res = await fetch("/api/admin/session", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ email: document.getElementById("login-email").value, password: document.getElementById("login-password").value, totpCode: document.getElementById("login-totp").value }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "로그인에 실패했습니다.");
       location.reload();

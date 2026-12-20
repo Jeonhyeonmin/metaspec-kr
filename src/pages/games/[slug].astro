@@ -66,6 +66,8 @@ const jsonLd = [
       <GameHubHeader hub={hub} thumb={thumb} active="home" facts={facts}>
         <p class="mt-5 flex flex-wrap items-center gap-3">
           <button type="button" data-follow-game={hub.slug} aria-pressed="false" class="min-h-[44px] border border-white/40 px-4 text-sm font-bold text-white hover:border-accent">관심 게임 등록</button>
+          <button type="button" data-release-alert={hub.slug} aria-pressed="false" hidden class="min-h-[44px] border border-white/40 px-4 text-sm font-bold text-white hover:border-accent">출시 알림 받기</button>
+          <span data-interest-status class="text-sm text-white/80" role="status"></span>
           {steamAppId && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={`https://store.steampowered.com/app/${steamAppId}/?cc=kr&l=korean`} target="_blank" rel="noopener noreferrer">스팀 상점 바로가기</a>}
           {hub.seed?.storeUrl && <a class="inline-flex min-h-[44px] items-center text-sm font-bold text-white underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" href={hub.seed.storeUrl} target="_blank" rel="noopener noreferrer">앱스토어 바로가기</a>}
         </p>
@@ -123,6 +125,13 @@ const jsonLd = [
       </div>
       <BoardList gameSlug={hub.slug} writeHref={`/community/write/?game=${hub.slug}`} />
     </section>
+    <section class="mt-12" aria-label={`${hub.displayName} 공략 최신 글`}>
+      <div class="flex items-end justify-between gap-4 border-b border-line pb-3">
+        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">공략 최신 글</h2>
+        <a class="ms-text-link shrink-0 text-sm" href="/community/guide/">공략 게시판 전체 보기</a>
+      </div>
+      <BoardList gameSlug={hub.slug} category="guide" writeHref={`/community/write/?game=${hub.slug}&category=guide`} />
+    </section>
     <section class="mt-12" aria-label={`${hub.displayName} 갤러리`}>
       <div class="flex items-end justify-between gap-4 border-b border-line pb-3">
         <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">갤러리</h2>
@@ -154,21 +163,76 @@ const jsonLd = [
 <script>
   (() => {
     const btn = document.querySelector('[data-follow-game]');
+    const alertBtn = document.querySelector('[data-release-alert]');
+    const status = document.querySelector('[data-interest-status]');
     if (!btn) return;
     const slug = btn.dataset.followGame;
+    let releaseAlert = false;
     const read = () => { try { const v = JSON.parse(localStorage.getItem('ms-interest-games') ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+    const writeLocal = (slugs) => { try { localStorage.setItem('ms-interest-games', JSON.stringify(slugs)); } catch {} };
     const render = () => {
       const on = read().includes(slug);
       btn.setAttribute('aria-pressed', String(on));
       btn.textContent = on ? '관심 게임 등록됨' : '관심 게임 등록';
       btn.classList.toggle('border-accent', on);
-      btn.classList.toggle('text-accent-text', on);
+      if (alertBtn) {
+        alertBtn.hidden = !on;
+        alertBtn.setAttribute('aria-pressed', String(releaseAlert));
+        alertBtn.textContent = releaseAlert ? '출시 알림 받는 중' : '출시 알림 받기';
+        alertBtn.classList.toggle('border-accent', releaseAlert);
+      }
     };
-    btn.addEventListener('click', () => {
-      const saved = read();
-      const next = saved.includes(slug) ? saved.filter((x) => x !== slug) : [...saved, slug];
-      localStorage.setItem('ms-interest-games', JSON.stringify(next));
+    const postInterest = async (body) => {
+      const res = await fetch('/api/portal/interests', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || '관심 게임을 저장하지 못했습니다.');
+      const interests = data.interests ?? [];
+      writeLocal(interests.map((item) => item.slug));
+      releaseAlert = Boolean(interests.find((item) => item.slug === slug)?.releaseAlert);
+      try { localStorage.setItem('ms-interest-synced', '1'); } catch {}
       render();
+      return interests;
+    };
+    // 로그인한 회원은 서버 목록이 기준이다. 기기에만 있던 목록은 한 번 합친다.
+    let member = false;
+    try { member = localStorage.getItem('ms_member') === '1'; } catch {}
+    if (member) {
+      const synced = (() => { try { return localStorage.getItem('ms-interest-synced') === '1'; } catch { return false; } })();
+      (synced
+        ? fetch('/api/portal/interests', { credentials: 'same-origin' }).then(async (res) => {
+            const data = await res.json().catch(() => null);
+            if (!res.ok) throw new Error('load failed');
+            writeLocal((data.interests ?? []).map((item) => item.slug));
+            releaseAlert = Boolean((data.interests ?? []).find((item) => item.slug === slug)?.releaseAlert);
+            render();
+          })
+        : postInterest({ action: 'sync', slugs: read() })
+      ).catch(() => {});
+    }
+    // BaseLayout이 로그인 확인 뒤 member-action으로 넘긴다.
+    btn.addEventListener('member-action', async () => {
+      const on = read().includes(slug);
+      btn.disabled = true;
+      try {
+        await postInterest({ action: on ? 'remove' : 'add', slug });
+        if (status) status.textContent = on ? '관심 게임에서 뺐습니다.' : '관심 게임에 등록했습니다.';
+      } catch (err) {
+        if (status) status.textContent = err.message;
+      } finally { btn.disabled = false; }
+    });
+    alertBtn?.addEventListener('member-action', async () => {
+      alertBtn.disabled = true;
+      try {
+        await postInterest({ action: 'set-alert', slug, releaseAlert: !releaseAlert });
+        if (status) status.textContent = releaseAlert
+          ? '출시일에 사이트 안 알림으로 알려드립니다.'
+          : '출시 알림을 껐습니다.';
+      } catch (err) {
+        if (status) status.textContent = err.message;
+      } finally { alertBtn.disabled = false; }
     });
     render();
   })();

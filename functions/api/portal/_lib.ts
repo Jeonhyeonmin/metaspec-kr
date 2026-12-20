@@ -81,6 +81,24 @@ const SCHEMA = [
     status TEXT NOT NULL DEFAULT 'uploaded' CHECK (status IN ('uploaded','attached','deleted')),
     post_id INTEGER, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   'CREATE INDEX IF NOT EXISTS idx_portal_media_owner ON portal_media(owner_id, status, id DESC)',
+  // 관심 게임 회원 동기화와 출시 알림 신청. 이메일은 복사하지 않고
+  // 사이트 안 알림만 만든다. 메일 발송은 발송 서비스 연결 뒤 별도 동의로 연다.
+  `CREATE TABLE IF NOT EXISTS member_interest_games (
+    user_id TEXT NOT NULL, game_slug TEXT NOT NULL, game_name TEXT NOT NULL DEFAULT '',
+    release_alert INTEGER NOT NULL DEFAULT 0 CHECK (release_alert IN (0,1)),
+    alert_enabled_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, game_slug))`,
+  'CREATE INDEX IF NOT EXISTS idx_member_interest_user ON member_interest_games(user_id, updated_at DESC)',
+  `CREATE TABLE IF NOT EXISTS member_notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('comment','reply','release')),
+    title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', href TEXT NOT NULL,
+    dedupe_key TEXT NOT NULL, read_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(user_id, dedupe_key))`,
+  'CREATE INDEX IF NOT EXISTS idx_member_notifications_user ON member_notifications(user_id, read_at, id DESC)',
 ];
 
 const SCHEMA_UPGRADES = [
@@ -182,4 +200,29 @@ export function publicPost(row: any) {
     created_at: row.created_at,
     date_label: dateLabel(row.created_at),
   };
+}
+
+
+// 사이트 안 알림 생성. 같은 사건은 dedupe_key로 한 번만 남는다.
+// href는 내부 경로만 받는다(외부 주소로 유도하는 알림 방지).
+export async function notifyMember(
+  env: PortalEnv,
+  input: { userId: string; kind: 'comment' | 'reply' | 'release'; title: string; body?: string; href: string; dedupeKey: string },
+): Promise<void> {
+  if (!input.userId || !input.href.startsWith('/') || input.href.startsWith('//')) return;
+  const recent = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM member_notifications WHERE user_id = ? AND created_at > datetime('now', '-1 hour')",
+  ).bind(input.userId).first().catch(() => null);
+  if (recent && Number(recent.total) >= 100) return;
+  await env.DB.prepare(
+    `INSERT INTO member_notifications (user_id, kind, title, body, href, dedupe_key)
+     VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, dedupe_key) DO NOTHING`,
+  ).bind(
+    input.userId,
+    input.kind,
+    cleanText(input.title, 120),
+    cleanText(input.body ?? '', 200),
+    input.href.slice(0, 300),
+    cleanText(input.dedupeKey, 160),
+  ).run().catch(() => null);
 }
