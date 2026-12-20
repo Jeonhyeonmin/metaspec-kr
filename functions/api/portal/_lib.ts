@@ -257,7 +257,7 @@ export function dateLabel(value: unknown): string {
 export function authorProfileHref(row: any): string | null {
   const name = String(row.author_nickname ?? '').trim();
   if (!row.author_id || !/^[가-힣a-zA-Z0-9_]{2,12}$/.test(name)) return null;
-  return `/profile/${encodeURIComponent(name)}/`;
+  return `/profile/${name}/`;
 }
 
 export function publicPost(row: any) {

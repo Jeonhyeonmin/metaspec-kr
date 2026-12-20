@@ -275,7 +275,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
     } catch {}
     if (nickname) {
       // 프로필 아이콘과 닉네임은 설정이 아니라 내 소개 페이지로 간다.
-      const ownProfile = '/profile/' + encodeURIComponent(nickname) + '/';
+      const ownProfile = '/profile/' + nickname + '/';
       document.querySelectorAll('[data-auth-nickname]').forEach((link) => { link.textContent = `${nickname}님`; link.href = ownProfile; });
       document.querySelectorAll('[data-auth-profile]').forEach((link) => { link.href = ownProfile; link.setAttribute('aria-label', nickname + ' 프로필'); });
       document.querySelectorAll('[data-auth-profile-image]').forEach((el) => { el.textContent = nickname.trim().charAt(0).toUpperCase() || 'M'; });
@@ -510,11 +510,11 @@ addEventListener('scroll', () => {
         } catch {}
         document.querySelectorAll('[data-auth-nickname]').forEach((link) => {
           link.textContent = data.user.nickname ? `${data.user.nickname}님` : '회원 설정';
-          if (data.user.nickname) link.href = '/profile/' + encodeURIComponent(data.user.nickname) + '/';
+          if (data.user.nickname) link.href = '/profile/' + data.user.nickname + '/';
         });
         if (data.user.nickname) {
           document.querySelectorAll('[data-auth-profile]').forEach((link) => {
-            link.href = '/profile/' + encodeURIComponent(data.user.nickname) + '/';
+            link.href = '/profile/' + data.user.nickname + '/';
             link.setAttribute('aria-label', data.user.nickname + ' 프로필');
           });
         }

@@ -49,7 +49,12 @@ assert.match(detail, /author-link/);
 
 // 헤더 프로필 아이콘은 설정이 아니라 내 소개 페이지로 간다.
 assert.match(layout, /data-auth-profile[\s\S]*ownProfile/);
-assert.match(layout, /'\/profile\/' \+ encodeURIComponent\(data\.user\.nickname\)/);
+assert.match(layout, /'\/profile\/' \+ data\.user\.nickname/);
+// 프로필 주소는 닉네임 그대로 보인다. 인코딩한 옛 주소는 서버가 풀어 읽어 계속 열린다.
+for (const [name, source] of [['layout', layout], ['shell', shell], ['settings', settings], ['detail', detail], ['portalLib', portalLib]]) {
+  assert.doesNotMatch(source, /\/profile\/[^\n]*encodeURIComponent/, name);
+}
+assert.match(profile, /decodeURIComponent\(String\(context\.params\?\.username/);
 
 // 탈퇴하면 공개 소개도 지운다.
 assert.match(authLib, /DELETE FROM member_public_profiles WHERE user_id = \?/);

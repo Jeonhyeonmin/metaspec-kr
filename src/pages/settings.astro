@@ -161,7 +161,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         }
         statusBox.hidden = true;
         $('set-nickname').value = user.nickname ?? '';
-        if (user.nickname) $('set-my-profile').href = '/profile/' + encodeURIComponent(user.nickname) + '/';
+        if (user.nickname) $('set-my-profile').href = '/profile/' + user.nickname + '/';
         $('set-email-state').textContent = user.emailVerified ? '이메일 인증 완료' : '이메일 인증 전입니다. 글쓰기 전에 인증을 마쳐 주세요.';
         for (const id of ['set-password', 'set-current-password', 'set-password-submit', 'set-logout',
           'set-nickname', 'set-nickname-submit', 'set-withdraw-password', 'set-withdraw-confirm',

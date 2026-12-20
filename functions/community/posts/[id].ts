@@ -14,7 +14,7 @@ const kstLabel = (value: unknown) => {
 const profileHref = (nickname: unknown, authorId: unknown) => {
   const name = String(nickname ?? '').trim();
   if (!authorId || !/^[가-힣a-zA-Z0-9_]{2,12}$/.test(name)) return '';
-  return `/profile/${encodeURIComponent(name)}/`;
+  return `/profile/${name}/`;
 };
 const avatarHtml = (nickname: unknown, token: unknown, sizeClass = '') => {
   const name = String(nickname ?? '').trim() || '회원';

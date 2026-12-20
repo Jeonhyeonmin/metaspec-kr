@@ -358,7 +358,7 @@ export function siteShellScript(): string {
 
     const avatarPattern = /^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i;
     const applyMember = (nickname, avatar) => {
-      const ownProfile = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/login/';
+      const ownProfile = nickname ? '/profile/' + nickname + '/' : '/login/';
       const bell = document.getElementById('header-bell');
       if (bell) bell.hidden = !nickname;
       const account = document.getElementById('header-account');
