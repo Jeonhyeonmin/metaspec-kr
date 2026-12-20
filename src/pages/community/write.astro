@@ -5,105 +5,80 @@ import { eligibleHubs } from '../../utils/games';
 const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.length > 0 || i < 100);
 ---
 <BaseLayout title="글쓰기 | 메타스펙 커뮤니티" description="메타스펙 커뮤니티에 게시글과 갤러리 이미지를 올리는 글쓰기 화면입니다." canonicalPath="/community/write/" activeCategory="커뮤니티" noindex>
-  <section class="mx-auto max-w-[820px] pb-20 pt-8">
-    <p class="ms-kicker">Write</p>
-    <h1 class="mt-1 text-[28px] font-extrabold tracking-[-0.03em] text-ink">글쓰기</h1>
-
-    <form id="write-form" class="mt-6 space-y-4" novalidate>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_auto]">
-        <div>
-          <label class="portal-label" for="write-game">게임</label>
-          <select id="write-game" name="game" class="portal-input">
-            <option value="">공통 게시판</option>
-            {hubs.map((h) => <option value={h.slug}>{h.displayName}</option>)}
-          </select>
-        </div>
-        <div>
-          <label class="portal-label" for="write-type">타입</label>
-          <select id="write-type" name="type" class="portal-input">
-            <option value="board">게시글</option>
-            <option value="gallery">갤러리</option>
-          </select>
-        </div>
-        <div>
-          <label class="portal-label" for="write-category">카테고리</label>
-          <select id="write-category" name="category" class="portal-input">
-            <option value="free">자유</option>
-            <option value="question">질문</option>
-            <option value="guide">공략</option>
-            <option value="discussion">토론</option>
-            <option value="info">정보</option>
-          </select>
-        </div>
+  <section class="navwrite">
+    <form id="write-form" novalidate>
+      <div class="navwrite-top">
+        <a class="navwrite-cancel" href="/community/">취소</a>
+        <button type="button" id="publish-open" class="navwrite-target" aria-haspopup="dialog">
+          <span id="publish-summary">공통 게시판 · 자유</span><span aria-hidden="true">▾</span>
+        </button>
+        <button type="submit" class="navwrite-submit">등록</button>
       </div>
-      <div>
-        <label class="portal-label" for="write-title">제목</label>
-        <input id="write-title" name="title" class="portal-input" maxlength="80" placeholder="제목을 입력하세요" />
-        <p class="mt-1 text-right text-xs tabular-nums text-faint"><span id="title-count">0</span>/80</p>
+      <div class="navwrite-canvas">
+        <input id="write-title" name="title" class="navwrite-title" maxlength="80" placeholder="제목" aria-label="제목" />
+        <div class="navwrite-title-meta"><span id="title-count">0</span>/80</div>
         <p class="portal-error" id="title-error" hidden>제목을 입력하세요.</p>
-      </div>
-      <div>
-        <span class="portal-label" id="write-body-label">본문</span>
-        <div class="rich-editor-shell">
-          <div class="rich-toolbar" role="toolbar" aria-label="글쓰기 도구">
-            <select id="editor-block" class="rich-select" aria-label="문단 모양" title="문단 모양">
-              <option value="p">본문</option>
-              <option value="h2">큰 제목</option>
-              <option value="h3">작은 제목</option>
-              <option value="blockquote">인용</option>
-            </select>
-            <select id="editor-size" class="rich-select" aria-label="글자 크기" title="글자 크기">
-              <option value="">크기</option>
-              <option value="12">12</option><option value="14">14</option><option value="16">16</option>
-              <option value="18">18</option><option value="20">20</option><option value="24">24</option>
-              <option value="28">28</option><option value="32">32</option>
-            </select>
-            <span class="rich-tool-sep" aria-hidden="true"></span>
-            <button type="button" class="rich-tool" data-command="bold" aria-pressed="false" title="굵게"><strong>가</strong></button>
-            <button type="button" class="rich-tool" data-command="italic" aria-pressed="false" title="기울임"><em>가</em></button>
-            <button type="button" class="rich-tool" data-command="underline" aria-pressed="false" title="밑줄"><u>가</u></button>
-            <button type="button" class="rich-tool" data-command="strikeThrough" aria-pressed="false" title="취소선"><s>가</s></button>
-            <label class="rich-color" title="글자 색상">색상<input id="editor-color" type="color" value="#111827" aria-label="글자 색상" /></label>
-            <label class="rich-color" title="배경 색상">배경<input id="editor-highlight" type="color" value="#fff3bf" aria-label="배경 색상" /></label>
-            <span class="rich-tool-sep" aria-hidden="true"></span>
-            <button type="button" class="rich-tool" data-command="justifyLeft" title="왼쪽 정렬">왼쪽</button>
-            <button type="button" class="rich-tool" data-command="justifyCenter" title="가운데 정렬">가운데</button>
-            <button type="button" class="rich-tool" data-command="justifyRight" title="오른쪽 정렬">오른쪽</button>
-            <button type="button" class="rich-tool" data-command="justifyFull" title="양쪽 정렬">양쪽</button>
-            <span class="rich-tool-sep" aria-hidden="true"></span>
-            <button type="button" class="rich-tool" data-command="insertUnorderedList" title="글머리 목록">목록</button>
-            <button type="button" class="rich-tool" data-command="insertOrderedList" title="번호 목록">번호</button>
-            <button type="button" class="rich-tool" id="editor-quote" title="인용">인용</button>
-            <button type="button" class="rich-tool" id="editor-hr" title="구분선">구분선</button>
-            <span class="rich-tool-sep" aria-hidden="true"></span>
-            <button type="button" class="rich-tool" id="editor-link" title="링크 넣기">링크</button>
-            <button type="button" class="rich-tool" data-command="unlink" title="링크 지우기">링크 해제</button>
-            <button type="button" class="rich-tool" id="editor-image" title="사진 넣기">사진</button>
-            <button type="button" class="rich-tool" id="editor-video" title="동영상 넣기">동영상</button>
-            <span class="rich-tool-sep" aria-hidden="true"></span>
-            <button type="button" class="rich-tool" data-command="undo" title="되돌리기">되돌리기</button>
-            <button type="button" class="rich-tool" data-command="redo" title="다시 하기">다시</button>
-            <button type="button" class="rich-tool" data-command="removeFormat" title="서식 지우기">서식 지우기</button>
-          </div>
-          <div id="write-body" class="rich-editor is-empty" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="write-body-label" data-placeholder="내용을 입력하세요. 사진을 끌어다 놓을 수도 있습니다."></div>
-        </div>
-        <div class="editor-meta"><span id="editor-photo-count">사진 0/5</span><span><span id="body-count">0</span>/10000</span></div>
+        <span id="write-body-label" class="sr-only">본문</span>
+        <div id="write-body" class="rich-editor is-empty navwrite-body" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="write-body-label" data-placeholder="내용을 입력하세요."></div>
         <p class="portal-error" id="body-error" hidden>본문을 입력하세요.</p>
         <p class="portal-error" id="image-error" hidden></p>
         <input id="write-images" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
-      </div>
-      <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status" id="write-status">사진은 최대 5장, 장당 5MB까지 올릴 수 있습니다. 동영상은 유튜브와 비메오 링크를 넣을 수 있습니다.</p>
-      <div>
-        <button type="button" id="preview-toggle" class="btn-secondary" aria-expanded="false">미리보기</button>
         <div id="write-preview" class="write-preview mt-3" hidden>
           <p class="ms-kicker" id="wp-meta">미리보기</p>
           <h2 id="wp-title" class="mt-1">제목 없음</h2>
           <div class="wp-body rich-content" id="wp-body">본문 없음</div>
         </div>
       </div>
-      <div class="flex gap-3">
-        <button type="submit" class="btn-primary flex-1 sm:flex-none sm:px-10">등록</button>
-        <a class="btn-secondary" href="/community/">취소</a>
+      <p class="navwrite-status" role="status" id="write-status"></p>
+      <div class="navwrite-dock">
+        <div id="panel-format" class="navwrite-panel" hidden>
+          <select id="editor-block" class="rich-select" aria-label="문단 모양"><option value="p">본문</option><option value="h2">큰 제목</option><option value="h3">작은 제목</option><option value="blockquote">인용</option></select>
+          <select id="editor-size" class="rich-select" aria-label="글자 크기"><option value="">크기</option><option value="12">12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option><option value="32">32</option></select>
+          <button type="button" class="rich-tool" data-command="bold" aria-pressed="false" title="굵게"><strong>B</strong></button>
+          <button type="button" class="rich-tool" data-command="italic" aria-pressed="false" title="기울임"><em>I</em></button>
+          <button type="button" class="rich-tool" data-command="underline" aria-pressed="false" title="밑줄"><u>U</u></button>
+          <button type="button" class="rich-tool" data-command="strikeThrough" aria-pressed="false" title="취소선"><s>S</s></button>
+          <label class="rich-color" title="글자 색상">색상<input id="editor-color" type="color" value="#111827" aria-label="글자 색상" /></label>
+          <label class="rich-color" title="배경 색상">배경<input id="editor-highlight" type="color" value="#fff3bf" aria-label="배경 색상" /></label>
+        </div>
+        <div id="panel-align" class="navwrite-panel" hidden>
+          <button type="button" class="rich-tool" data-command="justifyLeft">왼쪽 정렬</button>
+          <button type="button" class="rich-tool" data-command="justifyCenter">가운데 정렬</button>
+          <button type="button" class="rich-tool" data-command="justifyRight">오른쪽 정렬</button>
+          <button type="button" class="rich-tool" data-command="justifyFull">양쪽 정렬</button>
+          <button type="button" class="rich-tool" data-command="insertUnorderedList">글머리 목록</button>
+          <button type="button" class="rich-tool" data-command="insertOrderedList">번호 목록</button>
+        </div>
+        <div id="panel-more" class="navwrite-more" hidden>
+          <button type="button" id="editor-quote"><span aria-hidden="true">“</span>인용구</button>
+          <button type="button" id="editor-hr"><span aria-hidden="true">—</span>구분선</button>
+          <button type="button" id="editor-link" title="링크 넣기"><span aria-hidden="true">↗</span>링크</button>
+          <button type="button" data-command="unlink"><span aria-hidden="true">✕</span>링크 해제</button>
+          <button type="button" id="editor-video" title="동영상 넣기"><span aria-hidden="true">▶</span>동영상</button>
+          <button type="button" data-command="undo"><span aria-hidden="true">↩</span>되돌리기</button>
+          <button type="button" data-command="redo"><span aria-hidden="true">↪</span>다시 하기</button>
+          <button type="button" data-command="removeFormat"><span aria-hidden="true">T</span>서식 지우기</button>
+          <button type="button" id="preview-toggle" aria-expanded="false"><span aria-hidden="true">◉</span>미리보기</button>
+        </div>
+        <div class="rich-toolbar navwrite-toolbar" role="toolbar" aria-label="글쓰기 도구">
+          <button type="button" class="navwrite-tool" id="editor-image" aria-label="사진 넣기" title="사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+          <button type="button" class="navwrite-tool" data-panel="panel-format" aria-expanded="false" aria-label="서식" title="서식">T</button>
+          <button type="button" class="navwrite-tool" data-panel="panel-align" aria-expanded="false" aria-label="정렬" title="정렬">☰</button>
+          <button type="button" class="navwrite-tool" data-panel="panel-more" aria-expanded="false" aria-label="더보기" title="더보기">···</button>
+          <span class="navwrite-counts"><span id="editor-photo-count">사진 0/5</span> · <span id="body-count">0</span>/10000</span>
+          <button type="button" class="navwrite-save" id="draft-save">저장</button>
+        </div>
+      </div>
+      <div id="publish-sheet" class="publish-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="publish-title">
+        <div class="publish-backdrop" data-publish-close></div>
+        <div class="publish-card">
+          <div class="publish-head"><h2 id="publish-title">발행 옵션</h2><button type="button" data-publish-close aria-label="닫기">✕</button></div>
+          <label class="publish-row"><span>게임</span><select id="write-game" name="game"><option value="">공통 게시판</option>{hubs.map((h) => <option value={h.slug}>{h.displayName}</option>)}</select></label>
+          <label class="publish-row"><span>타입</span><select id="write-type" name="type"><option value="board">게시글</option><option value="gallery">갤러리</option></select></label>
+          <label class="publish-row"><span>카테고리</span><select id="write-category" name="category"><option value="free">자유</option><option value="question">질문</option><option value="guide">공략</option><option value="discussion">토론</option><option value="info">정보</option></select></label>
+          <p class="publish-note">사진은 최대 5장, 장당 5MB까지 올릴 수 있습니다. 동영상은 유튜브와 비메오 링크를 넣을 수 있습니다.</p>
+          <button type="button" class="btn-primary publish-done" data-publish-close>확인</button>
+        </div>
       </div>
     </form>
   </section>
@@ -323,7 +298,7 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
       selection?.addRange(savedRange);
     };
     document.addEventListener('selectionchange', () => { saveSelection(); updateToolbar(); });
-    document.querySelector('.rich-toolbar')!.addEventListener('mousedown', (event) => {
+    document.querySelector('.navwrite-dock')!.addEventListener('mousedown', (event) => {
       if (!(event.target as HTMLElement).closest('select,input')) event.preventDefault();
       saveSelection();
     });
@@ -590,6 +565,33 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
         submitButton.textContent = '등록';
         status.textContent = '등록하지 못했습니다. 잠시 뒤 다시 시도하세요.';
       }
+    });
+
+    const syncSummary = () => {
+      const g = game.selectedOptions[0]?.textContent || '공통 게시판';
+      const c = type.value === 'gallery' ? '갤러리' : (category.selectedOptions[0]?.textContent || '자유');
+      document.querySelector('#publish-summary')!.textContent = `${g} · ${c}`;
+    };
+    [game, type, category].forEach((el) => el.addEventListener('change', () => { syncSummary(); saveDraftSoon(); }));
+    syncSummary();
+    const sheet = document.querySelector<HTMLElement>('#publish-sheet')!;
+    document.querySelector('#publish-open')!.addEventListener('click', () => { sheet.hidden = false; loadGameOptions(); });
+    sheet.querySelectorAll('[data-publish-close]').forEach((el) => el.addEventListener('click', () => { sheet.hidden = true; syncSummary(); }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sheet.hidden = true; });
+    document.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const panel = document.querySelector<HTMLElement>('#' + btn.dataset.panel)!;
+        const open = panel.hidden;
+        document.querySelectorAll('.navwrite-panel,.navwrite-more').forEach((el) => ((el as HTMLElement).hidden = true));
+        document.querySelectorAll('[data-panel]').forEach((el) => el.setAttribute('aria-expanded', 'false'));
+        panel.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        btn.classList.toggle('is-active', open);
+      });
+    });
+    document.querySelector('#draft-save')!.addEventListener('click', () => {
+      saveDraft();
+      status.textContent = '임시 저장했습니다.';
     });
   </script>
 </BaseLayout>
