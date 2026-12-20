@@ -47,6 +47,9 @@
 - Authentication > Email Templates: `docs/email/`의 가입 인증·비밀번호
   재설정 템플릿과 제목을 붙여 넣는다
 - SQL Editor에서 `supabase/migrations/20261220000000_account_security.sql` 실행
+  (멱등하다. 같은 이름의 테이블이 다른 모양으로 먼저 있어도 누락 컬럼·
+  제약·인덱스·RLS 정책·가입 전 훅 함수를 채우므로, 실패했거나 일부만
+  적용된 상태에서도 그대로 다시 실행하면 된다)
 - 이어서 `supabase/migrations/20261220010000_member_sanctions.sql` 실행
   (회원 제재 기간·사유 열. 관리자 커뮤니티 화면의 제재·해제가 이 열과
   Supabase Auth 차단을 함께 쓴다)

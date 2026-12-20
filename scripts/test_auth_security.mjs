@@ -79,6 +79,18 @@ for (const domain of DISPOSABLE_EMAIL_DOMAINS) {
 assert.ok(sql.includes('supabase_auth_admin'), 'hook grant');
 assert.ok(sql.includes('ms_proof') && sql.includes('auth_hook_config'), 'hook proof verification');
 assert.ok(!sql.includes('grant select on public.profiles'), 'no authenticated table grants');
+// 멱등성: 기존 테이블이 다른 모양으로 먼저 있어도 누락 컬럼·제약·인덱스·
+// 정책·훅이 채워져야 한다 (profiles.nickname 없음으로 재실행이 깨진 사례).
+for (const column of ['nickname', 'nickname_key', 'email_normalization_key', 'status', 'suspended_until', 'suspension_reason']) {
+  assert.ok(sql.includes(`add column if not exists ${column} `), `profiles repair column: ${column}`);
+}
+assert.ok(sql.includes('grant usage on schema public to supabase_auth_admin'), 'auth admin schema usage');
+assert.ok(sql.includes('create unique index if not exists profiles_nickname_key_uidx'), 'nickname key unique index');
+assert.ok(sql.includes('pg_policies'), 'stale policy cleanup');
+assert.ok(sql.includes('not valid'), 'constraints tolerate existing rows');
+const sanctionsSql = read('supabase/migrations/20261220010000_member_sanctions.sql');
+assert.ok(sanctionsSql.includes('add column if not exists status '), 'sanctions status repair');
+assert.ok(sanctionsSql.includes('add column if not exists suspended_until '), 'sanctions column repair');
 
 // 방침·약관이 회원 기능을 전제한다.
 const privacy = read('src/pages/privacy.astro');
