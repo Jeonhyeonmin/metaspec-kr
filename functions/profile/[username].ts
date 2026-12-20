@@ -41,12 +41,12 @@ ${SITE_SHELL_CSS}
   .cover::after{content:"";position:absolute;right:-30px;top:-40px;width:190px;height:190px;border:26px solid rgba(255,255,255,.14);transform:rotate(18deg);pointer-events:none}
   .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .cover.has-image::after{display:none}
-  /* 아바타만 배너에 겹치고 닉네임·가입일은 배너 아래에서 시작한다.
-     닉네임 묶음을 아바타 아래쪽에 맞추면 위쪽이 배너에 가려진다. */
-  .profile-head{display:flex;gap:16px;align-items:flex-start;position:relative;z-index:2}
+  /* 아바타만 배너에 겹치고 닉네임·가입일은 아바타 아래에 둔다.
+     옆에 두면 배너 경계와 아바타 높이에 끼어 위치가 애매해진다. */
+  .profile-head{display:flex;flex-direction:column;align-items:flex-start;position:relative;z-index:2}
   .avatar{position:relative;width:88px;height:88px;flex:none;margin-top:-40px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #f2f4f7}
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .profile-title{min-width:0;padding-top:18px}
+  .profile-title{min-width:0;margin-top:12px}
   h1{font-size:27px;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
   .joined{color:#6b7280;font-size:13px;margin:3px 0 0}
   .bio{margin:16px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
@@ -111,9 +111,8 @@ ${SITE_SHELL_CSS}
   @media(min-width:768px){
     main{padding:0 24px 8px}
     .cover{height:180px;margin:0 -24px}
-    .profile-head{gap:20px}
     .avatar{width:104px;height:104px;margin-top:-52px;font-size:40px}
-    .profile-title{padding-top:16px}
+    .profile-title{margin-top:14px}
     h1{font-size:31px}
     .bio{max-width:760px}
     .stats{gap:12px}
@@ -123,7 +122,7 @@ ${SITE_SHELL_CSS}
     main{padding:0 32px 8px}
     .cover{height:220px;margin:0 -32px}
     .avatar{width:120px;height:120px;margin-top:-60px;font-size:46px}
-    .profile-title{padding-top:20px}
+    .profile-title{margin-top:16px}
     h1{font-size:34px}
     .joined{font-size:14px}
     .bio{font-size:16px}

@@ -54,11 +54,12 @@ assert.match(layout, /'\/profile\/' \+ encodeURIComponent\(data\.user\.nickname\
 // 탈퇴하면 공개 소개도 지운다.
 assert.match(authLib, /DELETE FROM member_public_profiles WHERE user_id = \?/);
 
-// 닉네임은 배너에 겹치지 않는다. 아바타만 음수 여백으로 겹친다.
-assert.match(profile, /\.profile-head\{[^}]*align-items:flex-start/);
+// 닉네임·가입일은 아바타 옆이 아니라 아래에 둔다. 아바타만 배너에 겹친다.
+assert.match(profile, /\.profile-head\{[^}]*flex-direction:column[^}]*align-items:flex-start/);
 assert.match(profile, /\.avatar\{[^}]*margin-top:-40px/);
 assert.doesNotMatch(profile, /\.profile-head\{[^}]*align-items:flex-end/);
-assert.match(profile, /\.profile-title\{[^}]*padding-top:18px/);
+assert.match(profile, /\.profile-title\{[^}]*margin-top:12px/);
+assert.doesNotMatch(profile, /\.profile-title\{[^}]*padding-top:/);
 
 // 프로필 이미지와 배너는 프로필 페이지에서 자르고 바꾼다.
 for (const id of ['avatar-choose', 'avatar-file', 'avatar-crop-frame', 'avatar-save', 'avatar-delete',
