@@ -58,7 +58,7 @@ assert.match(authLib, /DELETE FROM member_public_profiles WHERE user_id = \?/);
 
 // 닉네임·가입일은 아바타 옆이 아니라 아래에 둔다. 아바타만 배너에 겹친다.
 assert.match(profile, /\.profile-head\{[^}]*flex-direction:column[^}]*align-items:flex-start/);
-assert.match(profile, /\.avatar\{[^}]*margin-top:-36px/);
+assert.match(profile, /\.avatar\{[^}]*width:80px[^}]*margin-top:-40px/);
 assert.doesNotMatch(profile, /\.profile-head\{[^}]*align-items:flex-end/);
 assert.match(profile, /\.profile-title\{[^}]*margin-top:12px/);
 assert.doesNotMatch(profile, /\.profile-title\{[^}]*padding-top:/);
@@ -117,10 +117,12 @@ assert.match(shell, /\.shell-inner\{padding-left:32px;padding-right:32px\}/);
 assert.doesNotMatch(shell, /\.shell-inner\{[^}]*[;{]padding:/);
 assert.match(shell, /\.site-footer \.footer-inner\{padding-top:40px;padding-bottom:40px\}/);
 // 프로필 본문 h2 규칙이 푸터 메뉴 제목까지 건드리면 안 된다.
-assert.match(profile, /main h2\{font-size:15px;margin:26px 0 0;padding-bottom:7px;border-bottom:2px solid #16191e/);
+assert.match(profile, /main h2\{display:flex;align-items:center;gap:7px;font-size:15px/);
+assert.match(profile, /main h2::before\{content:"";flex:none;width:7px;height:7px;background:#ff5500\}/);
 assert.doesNotMatch(profile, /(^|\n)\s*h2\{font-size:/);
 // 카드 상자 반복을 걷어낸다: 통계·레벨·3문 3답·뱃지 타일에 흰/검은 카드 배경이 없다.
-assert.match(profile, /class="level-chip"/);
+assert.match(profile, /class="level-text"/);
+assert.doesNotMatch(profile, /level-chip/);
 assert.doesNotMatch(profile, /\.level-card\{background:#16191e/);
 assert.doesNotMatch(profile, /\.qa-card\{background:#fff/);
 assert.doesNotMatch(profile, /\.badge\{[^}]*background:#23262d/);
@@ -237,6 +239,9 @@ assert.doesNotMatch(profile, /\.cover::after/);
 
 // 숫자 요약은 한 줄, 관심 게임은 공식 썸네일 카드, 일정은 있을 때만 보인다.
 assert.match(profile, /\.stats\{display:flex;align-items:baseline/);
+assert.match(profile, /\.stat dd\{order:-1;/);
+assert.match(profile, /class="interest-arrow"/);
+assert.doesNotMatch(profile, /다음 레벨까지 \$\{xpNeeded\} XP ·/);
 assert.doesNotMatch(profile, /\.stats\{display:grid/);
 assert.match(profile, /class="interest-grid"/);
 assert.match(profile, /LEFT JOIN games g ON g\.slug = i\.game_slug/);
