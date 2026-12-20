@@ -57,7 +57,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     </form>
   </section>
   <script>
-    import { authStatus, postAuth, renderCaptcha, resetCaptcha, setFormEnabled, showMessage } from '../lib/auth-client.js';
+    import { authStatus, currentUser, postAuth, renderCaptcha, resetCaptcha, setFormEnabled, showMessage } from '../lib/auth-client.js';
 
     const form = document.getElementById('signup-form');
     const statusBox = document.getElementById('signup-status');
@@ -67,7 +67,13 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     let resendPending = false;
     let resendBusy = false;
 
-    authStatus().then(async (configured) => {
+    Promise.all([authStatus(), currentUser()]).then(async ([configured, user]) => {
+      if (user) {
+        // 이미 로그인했으면 다시 가입할 수 없다.
+        statusBox.innerHTML = '<p><strong>이미 로그인했습니다.</strong> 메인 화면으로 이동합니다.</p>';
+        location.replace('/');
+        return;
+      }
       if (!configured) {
         statusBox.innerHTML = '<p><strong>지금은 가입할 수 없습니다.</strong> 잠시 뒤 다시 시도해 주세요.</p>';
         return;

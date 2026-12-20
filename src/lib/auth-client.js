@@ -14,6 +14,19 @@ export async function authStatus() {
   }
 }
 
+// 로그인 중인지 서버 세션으로 확인한다. 로그인·회원가입 화면은
+// 이미 로그인한 회원을 메인 화면으로 돌려보낼 때 쓴다.
+export async function currentUser() {
+  try {
+    const response = await fetch('/api/auth/session', { credentials: 'same-origin' });
+    if (!response.ok) return null;
+    const data = await response.json().catch(() => null);
+    return data?.user ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function postAuth(action, payload) {
   const response = await fetch(`/api/auth/${action}`, {
     method: 'POST',
