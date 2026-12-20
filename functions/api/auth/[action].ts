@@ -13,6 +13,7 @@ import {
   json,
   notConfigured,
   peekRateCount,
+  providerErrorCode,
   readJson,
   requireMember,
   requireSameOrigin,
@@ -130,7 +131,7 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
       await auditLog(env, 'signup', null, 'existing_or_obfuscated');
       return json({ message: SIGNUP_GENERIC });
     }
-    await auditLog(env, 'signup', null, 'provider_error');
+    await auditLog(env, 'signup', null, `provider_error:admin_create:${signup.status}:${providerErrorCode(signup.data)}`);
     // 유출·약한 비밀번호처럼 계정 존재 여부와 무관한 오류만 구체적으로 알린다.
     if (code.includes('weak_password') || code.includes('password')) {
       return json({ error: '사용할 수 없는 비밀번호입니다. 다른 비밀번호를 입력하세요.' }, 400);
@@ -138,7 +139,7 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
   if (!user?.id) {
-    await auditLog(env, 'signup', null, 'provider_error');
+    await auditLog(env, 'signup', null, `provider_error:admin_create:${signup.status}:missing_user_id`);
     return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
   const recorded = await createMemberRecords(env, String(user.id), {
@@ -146,10 +147,10 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     nickname: nicknameResult.nickname!,
     marketingConsent: body.marketingAgreed === true,
   });
-  if (!recorded) {
+  if (!recorded.ok) {
     // 프로필·연령·동의 기록 없는 계정을 남기지 않는다.
     const rolledBack = await deleteAuthUser(env, String(user.id));
-    await auditLog(env, 'signup', null, rolledBack ? 'record_failed_rolled_back' : 'record_failed_rollback_failed');
+    await auditLog(env, 'signup', null, `record_failed:${recorded.stage ?? 'unknown'}:${recorded.status ?? 0}:${recorded.code ?? 'unknown'}:${rolledBack ? 'rolled_back' : 'rollback_failed'}`);
     return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
   // Admin 생성은 인증 메일을 보내지 않으므로 가입 인증 메일을 명시적으로
@@ -160,7 +161,7 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
   }).catch(() => null);
   if (!confirmation || confirmation.status >= 300) {
     const rolledBack = await deleteAuthUser(env, String(user.id));
-    await auditLog(env, 'signup', null, rolledBack ? 'confirmation_failed_rolled_back' : 'confirmation_failed_rollback_failed');
+    await auditLog(env, 'signup', null, `confirmation_failed:${confirmation?.status ?? 0}:${providerErrorCode(confirmation?.data)}:${rolledBack ? 'rolled_back' : 'rollback_failed'}`);
     return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
   // 서명이 app_metadata에 남아 재사용되지 않게 지운다(실패해도 만료가 방어선).

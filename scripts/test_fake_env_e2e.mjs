@@ -100,8 +100,8 @@ function fakeR2() {
 
 // ---------- 가짜 Supabase Auth + PostgREST + Turnstile + 메일 ----------
 const SIGNUP_SECRET = 'fake-signup-proof-secret-0123456789abcdef';
-const ANON_KEY = 'fake-anon-key';
-const SERVICE_KEY = 'fake-service-role-key';
+const ANON_KEY = 'sb_publishable_fake-anon-key';
+const SERVICE_KEY = 'sb_secret_fake-service-role-key';
 const TOTP_SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
 function fakeBackend() {
@@ -197,6 +197,10 @@ function fakeBackend() {
       return jsonResponse({ ok: true });
     }
     assert.equal(url.hostname, 'fake.supabase.co', `unexpected fetch ${url}`);
+    // 새 sb_ 키를 Bearer로 보내면 운영 Auth API가 잘못된 JWT로 거부한다.
+    if ((headers.get('authorization') ?? '').startsWith('Bearer sb_')) {
+      return jsonResponse({ code: 'invalid_jwt', message: 'invalid JWT' }, 401);
+    }
 
     // Auth API
     if (url.pathname === '/auth/v1/signup' && method === 'POST') {

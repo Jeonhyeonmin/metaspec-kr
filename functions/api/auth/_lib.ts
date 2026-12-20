@@ -189,13 +189,19 @@ export function clearSessionHeaders(): Array<[string, string]> {
 }
 
 async function supabaseFetch(env: AuthEnv, path: string, init: RequestInit & { serviceRole?: boolean; accessToken?: string } = {}): Promise<Response> {
-  const key = init.serviceRole ? env.SUPABASE_SERVICE_ROLE_KEY! : env.SUPABASE_ANON_KEY!;
+  const key = (init.serviceRole ? env.SUPABASE_SERVICE_ROLE_KEY! : env.SUPABASE_ANON_KEY!).trim();
   const headers = new Headers(init.headers);
   headers.set('apikey', key);
-  headers.set('authorization', `Bearer ${init.accessToken ?? key}`);
+  // 새 publishable/secret 키(sb_publishable_/sb_secret_)는 JWT가 아니라
+  // Authorization Bearer로 보내면 Auth API가 잘못된 JWT로 거부한다.
+  // 새 키는 apikey 헤더로만 보내고, Authorization에는 사용자 액세스
+  // 토큰이나 옛 JWT 키(eyJ...)만 싣는다.
+  const bearer = init.accessToken ?? (key.startsWith('eyJ') ? key : null);
+  if (bearer) headers.set('authorization', `Bearer ${bearer}`);
+  else headers.delete('authorization');
   if (init.body) headers.set('content-type', 'application/json');
   const { serviceRole: _ignored, accessToken: _ignored2, ...rest } = init;
-  return fetch(`${env.SUPABASE_URL!.replace(/\/$/, '')}${path}`, { ...rest, headers, signal: AbortSignal.timeout(10000) });
+  return fetch(`${env.SUPABASE_URL!.trim().replace(/\/$/, '')}${path}`, { ...rest, headers, signal: AbortSignal.timeout(10000) });
 }
 
 export async function supabaseJson(env: AuthEnv, path: string, init: RequestInit & { serviceRole?: boolean; accessToken?: string } = {}): Promise<{ status: number; data: any }> {
@@ -206,7 +212,7 @@ export async function supabaseJson(env: AuthEnv, path: string, init: RequestInit
   return { status: response.status, data };
 }
 
-export async function verifyTurnstile(env: AuthEnv, request: Request, token: unknown, expectedAction?: string): Promise<boolean> {
+export async function verifyTurnstile(env: AuthEnv, request: Request, token: unknown, expectedAction?: string): Promise<{ ok: boolean; stage?: string; status?: number; code?: string }> {
   if (!env.TURNSTILE_SECRET_KEY || typeof token !== 'string' || !token || token.length > 4096) return false;
   const form = new FormData();
   form.append('secret', env.TURNSTILE_SECRET_KEY);
@@ -440,6 +446,13 @@ export async function requireMember(
   return { member };
 }
 
+// 제공자 오류를 관리자 감사 로그에 남길 짧은 코드로 줄인다.
+// 이메일·비밀번호·토큰 같은 원문은 남기지 않는다.
+export function providerErrorCode(data: any): string {
+  const raw = String(data?.code ?? data?.error_code ?? data?.error ?? data?.msg ?? data?.message ?? 'unknown');
+  return raw.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'unknown';
+}
+
 export async function createMemberRecords(
   env: AuthEnv,
   userId: string,
@@ -458,7 +471,7 @@ export async function createMemberRecords(
       status: 'active',
     }),
   });
-  if (profile.status >= 300) return false;
+  if (profile.status >= 300) return { ok: false, stage: 'profile', status: profile.status, code: providerErrorCode(profile.data) };
   const age = await supabaseJson(env, '/rest/v1/age_checks', {
     method: 'POST',
     serviceRole: true,
@@ -488,7 +501,9 @@ export async function createMemberRecords(
       },
     ]),
   });
-  return age.status < 300 && consents.status < 300;
+  if (age.status >= 300) return { ok: false, stage: 'age_check', status: age.status, code: providerErrorCode(age.data) };
+  if (consents.status >= 300) return { ok: false, stage: 'consents', status: consents.status, code: providerErrorCode(consents.data) };
+  return { ok: true };
 }
 
 export async function deleteAuthUser(env: AuthEnv, userId: string): Promise<boolean> {
