@@ -57,7 +57,7 @@ export const SITE_SHELL_CSS = `
   main{flex:1 0 auto;width:100%}
   .skip-link{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.skip-link:focus{width:auto;height:auto;clip:auto;left:16px;top:12px;z-index:70;background:#16191e;color:#fff;padding:8px 12px;font-size:14px;font-weight:700;text-decoration:none}
   .site-header{position:sticky;top:0;z-index:40;background:#16191e;color:#fff;border-bottom:1px solid #262b33;box-shadow:inset 0 3px 0 #ff5500}
-  .shell-inner{width:100%;max-width:1240px;margin:0 auto;padding:0 16px}
+  .shell-inner{width:100%;max-width:1240px;margin:0 auto;padding-left:16px;padding-right:16px}
   .header-inner{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
   .header-left{display:flex;align-items:center;gap:10px;min-width:0;flex:none}.header-actions{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
   .brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:-.025em;line-height:1;white-space:nowrap}.header-left .brand{padding:4px 0}
@@ -109,6 +109,8 @@ export const SITE_SHELL_CSS = `
   .menu-drawer section:not(:first-child) ul{border-top:1px solid #e2e5ea}
   .menu-drawer nav a{display:block;padding:12px 0;text-decoration:none;font-size:16px;font-weight:700;color:#111827}.menu-drawer nav a.account-link{font-size:15px}
   .menu-drawer nav a:hover{color:#c73e00}
+  /* shell-inner 여백은 좌우만 지정한다. padding 단축으로 쓰면 PC 너비의
+     미디어 쿼리가 뒤에 있어 footer-inner 상하 여백(40px)을 0으로 덮는다. */
   .site-footer{margin-top:auto;background:#16191e;color:#fff}
   .footer-inner{padding-top:40px;padding-bottom:40px}
   .footer-top{display:flex;flex-direction:column;gap:32px}
@@ -123,9 +125,9 @@ export const SITE_SHELL_CSS = `
   .footer-note{margin:40px 0 0;padding-top:24px;border-top:1px solid #262b33;color:#8a94a3;font-size:12px;line-height:1.625}
   .footer-note a{font-weight:700;text-decoration:none}.footer-note a:hover{color:#ff5500}
   @media(min-width:640px){.footer-nav{grid-template-columns:repeat(3,1fr)}.header-signup{display:inline-flex}}
-  @media(min-width:768px){.shell-inner{padding:0 24px}.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}.footer-nav{flex:0 1 560px}}
+  @media(min-width:768px){.shell-inner{padding-left:24px;padding-right:24px}.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}.footer-nav{flex:0 1 560px}}
   @media(min-width:1024px){
-    .shell-inner{padding:0 32px}.header-inner{gap:16px}.menu-button{display:none}.desktop-nav{display:flex}.mobile-nav{display:none}
+    .shell-inner{padding-left:32px;padding-right:32px}.header-inner{gap:16px}.menu-button{display:none}.desktop-nav{display:flex}.mobile-nav{display:none}
     .header-account.member{display:inline-flex}
   }
   @media(min-width:1280px){.desktop-nav{gap:24px}.header-search-form{display:block}.header-search-icon{display:none!important}}
@@ -358,7 +360,7 @@ export function siteShellScript(): string {
 
     const avatarPattern = /^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i;
     const applyMember = (nickname, avatar) => {
-      const ownProfile = nickname ? '/profile/' + nickname + '/' : '/login/';
+      const ownProfile = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/login/';
       const bell = document.getElementById('header-bell');
       if (bell) bell.hidden = !nickname;
       const account = document.getElementById('header-account');

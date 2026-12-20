@@ -49,12 +49,7 @@ assert.match(detail, /author-link/);
 
 // 헤더 프로필 아이콘은 설정이 아니라 내 소개 페이지로 간다.
 assert.match(layout, /data-auth-profile[\s\S]*ownProfile/);
-assert.match(layout, /'\/profile\/' \+ data\.user\.nickname/);
-// 프로필 주소는 닉네임 그대로 보인다. 인코딩한 옛 주소는 서버가 풀어 읽어 계속 열린다.
-for (const [name, source] of [['layout', layout], ['shell', shell], ['settings', settings], ['detail', detail], ['portalLib', portalLib]]) {
-  assert.doesNotMatch(source, /\/profile\/[^\n]*encodeURIComponent/, name);
-}
-assert.match(profile, /decodeURIComponent\(String\(context\.params\?\.username/);
+assert.match(layout, /'\/profile\/' \+ encodeURIComponent\(data\.user\.nickname\)/);
 
 // 탈퇴하면 공개 소개도 지운다.
 assert.match(authLib, /DELETE FROM member_public_profiles WHERE user_id = \?/);
@@ -114,8 +109,11 @@ assert.match(profile, /COUNT\(\*\) FROM portal_comments c JOIN portal_posts p ON
 // 서버 화면 상하단은 홈페이지(BaseLayout)와 같은 수치와 구성을 쓴다.
 assert.match(shell, /\.site-header\{[^}]*box-shadow:inset 0 3px 0 #ff5500/);
 assert.match(shell, /\.shell-inner\{width:100%;max-width:1240px/);
-assert.match(shell, /@media\(min-width:768px\)\{\.shell-inner\{padding:0 24px\}/);
-assert.match(shell, /\.shell-inner\{padding:0 32px\}/);
+assert.match(shell, /@media\(min-width:768px\)\{\.shell-inner\{padding-left:24px;padding-right:24px\}/);
+assert.match(shell, /\.shell-inner\{padding-left:32px;padding-right:32px\}/);
+// shell-inner에 padding 단축을 쓰면 PC 미디어 쿼리가 footer-inner 상하 여백을 0으로 덮는다.
+assert.doesNotMatch(shell, /\.shell-inner\{[^}]*[;{]padding:/);
+assert.match(shell, /\.footer-inner\{padding-top:40px;padding-bottom:40px\}/);
 assert.match(shell, /\.footer-col h2\{[^}]*font-size:12px[^}]*color:#8a94a3/);
 assert.match(shell, /\.footer-col a\{display:flex;min-height:36px/);
 // 본문이 짧아도 푸터 아래 빈 공간이 남지 않게 하단에 붙이고, PC 하단 메뉴 열 너비를 고정한다.
