@@ -749,6 +749,10 @@ export async function withdrawMember(
       user_id TEXT PRIMARY KEY, public_token TEXT NOT NULL UNIQUE, r2_key TEXT NOT NULL UNIQUE,
       content_type TEXT NOT NULL, size INTEGER NOT NULL, width INTEGER, height INTEGER,
       updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_public_profiles (
+      user_id TEXT PRIMARY KEY, bio TEXT NOT NULL DEFAULT '', link_url TEXT NOT NULL DEFAULT '',
+      link_label TEXT NOT NULL DEFAULT '', cover_style TEXT NOT NULL DEFAULT 'charcoal',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
     const statements = [
       ['UPDATE portal_posts SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
       ['UPDATE portal_comments SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
@@ -757,6 +761,7 @@ export async function withdrawMember(
       ['DELETE FROM member_interest_games WHERE user_id = ?', [userId]],
       ['DELETE FROM member_notifications WHERE user_id = ?', [userId]],
       ['DELETE FROM member_profile_images WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_public_profiles WHERE user_id = ?', [userId]],
       ['DELETE FROM privacy_requests WHERE user_id = ?', [userId]],
       ['DELETE FROM member_privacy_controls WHERE user_id = ?', [userId]],
       ['DELETE FROM mail_outbox WHERE user_id = ?', [userId]],

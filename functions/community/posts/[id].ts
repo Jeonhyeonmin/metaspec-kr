@@ -9,6 +9,12 @@ const kstLabel = (value: unknown) => {
   const parts = kstParts(value);
   return parts ? `${parts.date.replaceAll('-', '.')} ${parts.time}` : '';
 };
+// 작성자 프로필·닉네임을 누르면 소개 페이지로 간다. 탈퇴한 회원은 연결하지 않는다.
+const profileHref = (nickname: unknown, authorId: unknown) => {
+  const name = String(nickname ?? '').trim();
+  if (!authorId || !/^[가-힣a-zA-Z0-9_]{2,12}$/.test(name)) return '';
+  return `/profile/${encodeURIComponent(name)}/`;
+};
 const avatarHtml = (nickname: unknown, token: unknown, sizeClass = '') => {
   const name = String(nickname ?? '').trim() || '회원';
   const initial = esc(name.charAt(0).toUpperCase() || 'M');
@@ -36,7 +42,7 @@ export async function onRequest(context: any) {
       ).bind(id).first();
       if (post) {
         const rows = await env.DB.prepare(
-          `SELECT c.id, c.parent_id, c.author_nickname, c.body, c.created_at,
+          `SELECT c.id, c.parent_id, c.author_id, c.author_nickname, c.body, c.created_at,
              pi.public_token AS author_profile_token
            FROM portal_comments c
            LEFT JOIN member_profile_images pi ON pi.user_id = c.author_id
@@ -63,10 +69,11 @@ export async function onRequest(context: any) {
   const commentHtml = comments.length
     ? comments.map((c) => {
       const parentId = c.parent_id ? Number(c.parent_id) : Number(c.id);
+      const href = profileHref(c.author_nickname, c.author_id);
       return `<article class="comment${c.parent_id ? ' reply' : ''}" data-comment-id="${Number(c.id)}">
-        ${avatarHtml(c.author_nickname, c.author_profile_token, 'avatar-sm')}
+        ${href ? `<a class="author-link" href="${href}" aria-label="${esc(c.author_nickname)} 프로필">${avatarHtml(c.author_nickname, c.author_profile_token, 'avatar-sm')}</a>` : avatarHtml(c.author_nickname, c.author_profile_token, 'avatar-sm')}
         <div class="comment-main">
-          <p class="comment-meta"><strong>${esc(c.author_nickname)}</strong><time>${esc(kstLabel(c.created_at))}</time></p>
+          <p class="comment-meta">${href ? `<a class="author-name" href="${href}"><strong>${esc(c.author_nickname)}</strong></a>` : `<strong>${esc(c.author_nickname)}</strong>`}<time>${esc(kstLabel(c.created_at))}</time></p>
           <p class="comment-body" data-comment-body>${esc(c.body).replace(/\n/g, '<br>')}</p>
           <div class="comment-tools">
             <button class="text-tool" type="button" data-reply-open>답글</button>
@@ -188,6 +195,9 @@ h1{font-size:28px;line-height:1.28;letter-spacing:-.03em;margin:10px 0 0;padding
 .kebab-menu .danger{color:#B91C1C}
 .post-meta{margin-top:18px;padding-bottom:18px;border-bottom:1px solid #DDE2E9;display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
 .author-line{display:flex;align-items:center;gap:10px;min-width:0}
+.author-link{display:inline-flex;flex:none;text-decoration:none}
+.author-name{color:inherit;text-decoration:none}
+.author-name:hover strong{color:#C73E00;text-decoration:underline}
 .author-text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .author-text strong{font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .author-text time{color:#6B7280;font-size:13px;font-variant-numeric:tabular-nums}
@@ -291,9 +301,9 @@ ${headerHtml}
     const bell = document.getElementById('header-bell');
     if (bell) bell.href = '/settings/#notifications';
     const profile = document.getElementById('header-profile');
-    if (profile) { profile.href = '/settings/'; profile.setAttribute('aria-label', nickname ? nickname + ' 회원 설정' : '회원 설정'); }
+    if (profile) { profile.href = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/'; profile.setAttribute('aria-label', nickname ? nickname + ' 프로필' : '회원 설정'); }
     const account = document.getElementById('drawer-account');
-    if (account) { account.href = '/settings/'; account.textContent = nickname ? nickname + '님' : '회원 설정'; }
+    if (account) { account.href = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/'; account.textContent = nickname ? nickname + '님' : '회원 설정'; }
   } catch {}
 })();
 </script>
@@ -319,8 +329,8 @@ ${post ? `<article>
     </div>
     <div class="post-meta">
       <div class="author-line">
-        ${avatarHtml(post.author_nickname, post.author_profile_token)}
-        <span class="author-text"><strong>${esc(post.author_nickname)}</strong><time>${esc(kstLabel(post.created_at))}</time></span>
+        ${profileHref(post.author_nickname, post.author_id) ? `<a class="author-link" href="${profileHref(post.author_nickname, post.author_id)}" aria-label="${esc(post.author_nickname)} 프로필">${avatarHtml(post.author_nickname, post.author_profile_token)}</a>` : avatarHtml(post.author_nickname, post.author_profile_token)}
+        <span class="author-text">${profileHref(post.author_nickname, post.author_id) ? `<a class="author-name" href="${profileHref(post.author_nickname, post.author_id)}"><strong>${esc(post.author_nickname)}</strong></a>` : `<strong>${esc(post.author_nickname)}</strong>`}<time>${esc(kstLabel(post.created_at))}</time></span>
       </div>
       <span class="stats"><span>조회 <strong>${Number(post.view_count ?? 0)}</strong></span><span>추천 <strong data-like-count>${Number(post.like_count ?? 0)}</strong></span><span>댓글 <strong>${comments.length}</strong></span></span>
     </div>
@@ -451,10 +461,10 @@ try {
   if (member) {
     document.getElementById('header-bell').href = '/settings/#notifications';
     const profile = document.getElementById('header-profile');
-    profile.href = '/settings/';
-    profile.setAttribute('aria-label', nickname ? nickname + ' 회원 설정' : '회원 설정');
+    profile.href = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/';
+    profile.setAttribute('aria-label', nickname ? nickname + ' 프로필' : '회원 설정');
     const account = document.getElementById('drawer-account');
-    account.href = '/settings/';
+    account.href = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/';
     account.textContent = nickname ? nickname + '님' : '회원 설정';
   }
 })();
@@ -704,10 +714,11 @@ document.querySelectorAll('[data-comment-id]').forEach((article) => {
   try {
     if (localStorage.getItem('ms_member') === '1') {
       document.getElementById('header-bell').href = '/settings/#notifications';
-      document.getElementById('header-profile').href = '/settings/';
-      document.getElementById('drawer-account').href = '/settings/';
-      document.getElementById('drawer-account').textContent = '회원 설정';
       const nickname = localStorage.getItem('ms_member_nickname') ?? '';
+      const ownProfile = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/settings/';
+      document.getElementById('header-profile').href = ownProfile;
+      document.getElementById('drawer-account').href = ownProfile;
+      document.getElementById('drawer-account').textContent = nickname ? nickname + '님' : '회원 설정';
       const avatar = localStorage.getItem('ms_member_avatar') ?? '';
       const box = document.getElementById('header-profile-image');
       if (avatar && box.querySelector('img')?.getAttribute('src') !== avatar) { box.textContent = nickname.trim().charAt(0).toUpperCase() || 'M'; const img = document.createElement('img'); img.src = avatar; img.alt = ''; img.decoding = 'sync'; img.addEventListener('error', () => img.remove()); box.append(img); }

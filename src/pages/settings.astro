@@ -13,6 +13,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="mt-10">
       <section class="account-section" aria-labelledby="set-profile-h">
         <h2 id="set-profile-h">프로필</h2>
+        <p class="desc">소개와 작성 글, 댓글은 내 프로필 페이지에서 보여줍니다.</p>
+        <p class="mt-4"><a id="set-my-profile" class="btn-secondary" href="/community/">내 프로필 보기</a></p>
         <div class="mt-5 space-y-5">
           <div>
             <p class="portal-label">프로필 이미지</p>
@@ -185,6 +187,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         }
         statusBox.hidden = true;
         $('set-nickname').value = user.nickname ?? '';
+        if (user.nickname) $('set-my-profile').href = '/profile/' + encodeURIComponent(user.nickname) + '/';
         $('set-email-state').textContent = user.emailVerified ? '이메일 인증 완료' : '이메일 인증 전입니다. 글쓰기 전에 인증을 마쳐 주세요.';
         for (const id of ['set-password', 'set-current-password', 'set-password-submit', 'set-logout',
           'set-nickname', 'set-nickname-submit', 'set-profile-image-file', 'set-profile-image-delete', 'set-withdraw-password', 'set-withdraw-confirm',

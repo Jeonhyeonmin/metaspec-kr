@@ -122,7 +122,18 @@ const SCHEMA = [
     user_id TEXT PRIMARY KEY,
     processing_restricted INTEGER NOT NULL DEFAULT 0 CHECK (processing_restricted IN (0,1)),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  // 공개 프로필 소개. 본인이 직접 적은 소개·링크·커버만 담고
+  // 이메일·연령·동의 같은 개인정보는 복사하지 않는다.
+  `CREATE TABLE IF NOT EXISTS member_public_profiles (
+    user_id TEXT PRIMARY KEY,
+    bio TEXT NOT NULL DEFAULT '',
+    link_url TEXT NOT NULL DEFAULT '',
+    link_label TEXT NOT NULL DEFAULT '',
+    cover_style TEXT NOT NULL DEFAULT 'charcoal',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')))`,
 ];
+
+export const PROFILE_COVER_STYLES = ['charcoal', 'orange', 'gray', 'green', 'blue', 'plum'] as const;
 
 const SCHEMA_UPGRADES = [
   "ALTER TABLE portal_reports ADD COLUMN resolved_at TEXT",
