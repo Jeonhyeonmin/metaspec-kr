@@ -1,7 +1,7 @@
 import assert from 'node:assert'; import { readFileSync } from 'node:fs';
 const s = readFileSync('src/pages/index.astro','utf8');
-for (const t of ['Latest','home-community','home-gallery']) assert(s.includes(t), t);
-for (const t of ['Data Signal','Rumor Check','Industry Watch','리뷰와 구매 판단','스팀 긍정률 높은 기사','데이터와 사례로 현상을 해석하는']) assert(!s.includes(t), `제거한 섹션/문구 잔존: ${t}`);
+for (const t of ['Latest','home-gallery']) assert(s.includes(t), t);
+for (const t of ['Data Signal','Rumor Check','Industry Watch','리뷰와 구매 판단','스팀 긍정률 높은 기사','데이터와 사례로 현상을 해석하는','home-community','커뮤니티 최신 글']) assert(!s.includes(t), `제거한 섹션/문구 잔존: ${t}`);
 assert(!s.includes('HotDeals') && !s.includes('QuickGameMatcher'), '위젯 모음 제거');
 assert(s.includes('used.add'), '기사 반복 방지');
 const layout = readFileSync('src/layouts/BaseLayout.astro','utf8');

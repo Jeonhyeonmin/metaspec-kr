@@ -13,7 +13,7 @@ import { recommendedByScore } from '../utils/metaspecScore';
 import MetaspecScoreCard from '../components/MetaspecScoreCard.astro';
 
 // Section 5 홈: 편집 신호. 섹션 상한 5개, 같은 기사 반복 금지, 데이터 없는 섹션은 숨김.
-// 1 대표 기사 2 인기 커뮤니티 3 게임 일정 4 최신 기사 썸네일 (+커뮤니티 조건부)
+// 1 대표 기사 2 인기 커뮤니티 3 게임 일정 4 최신 기사 썸네일
 const posts = await getPublishedPosts();
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })
@@ -254,14 +254,6 @@ const webpageJsonLd = {
 
   <AdSlot />
 
-
-  <section id="home-community" class="ms-section mt-10" aria-label="커뮤니티 활동" hidden>
-    <div class="flex items-end justify-between gap-4">
-      <div><p class="ms-kicker">Community</p><h2 class="ms-section-title mt-1">커뮤니티 최신 글</h2></div>
-      <a class="ms-text-link shrink-0 text-sm" href="/community/">커뮤니티 전체 보기</a>
-    </div>
-    <div id="home-community-rows" class="mt-3"></div>
-  </section>
   <div class="pb-14"></div>
   <script>
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -272,14 +264,6 @@ const webpageJsonLd = {
       if (diff < 0 && until < 0) el.closest('li')?.remove();
     });
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    // 게시글이 실제로 있을 때만 섹션을 연다. 가짜 활동은 만들지 않는다.
-    fetch('/api/portal/posts?limit=5', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((d) => {
-      const posts = d?.posts ?? [];
-      if (!posts.length) return;
-      document.querySelector('#home-community-rows').innerHTML = posts.map((p) =>
-        `<div class="board-row"><span class="b-cat" title="${esc(p.game_name ?? '공통')}">${esc(p.game_name ?? '공통')}</span><span class="b-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count ? `<span class="b-comments">[${p.comment_count}]</span>` : ''}</span><span class="b-author">${esc(p.author)}</span><span class="b-num b-date">${esc(p.date_label ?? '')}</span><span class="b-num b-comment-num">${p.comment_count ?? 0}</span><span class="b-num b-views">${p.view_count ?? 0}</span><span class="b-num b-likes">${p.like_count ?? 0}</span><div class="b-meta"><span class="b-who"><strong>${esc(p.author)}</strong>${p.date_label ? `<time>${esc(p.date_label)}</time>` : ''}</span><span class="b-stats"><span>댓글 <strong>${p.comment_count ?? 0}</strong></span><span>추천 <strong>${p.like_count ?? 0}</strong></span><span>조회 <strong>${p.view_count ?? 0}</strong></span></span></div></div>`).join('');
-      document.querySelector('#home-community').hidden = false;
-    }).catch(() => {});
     // 인기 커뮤니티: 갤러리를 보유한 게임 목록을 최신 기사와 같은 넓은 목록형으로.
     // 각 행 안에 그 게임 갤러리의 최근 게시물 제목을 함께 보여준다.
     const showGalleryEmpty = () => {
