@@ -84,11 +84,11 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 
 <section class="card" style="margin-top:16px">
   <h2>회원 관리</h2>
-  <p class="meta">이메일은 표시하지 않습니다. 제재하면 기존 세션도 막히고 진행 중인 캠페인 신청은 무효가 됩니다. 운영자·관리자 계정은 이 화면에서 제재할 수 없습니다.</p>
-  <div class="toolbar"><label class="sr-only" for="member-query">회원 닉네임 검색</label><input id="member-query" placeholder="닉네임 검색" maxlength="40" /><button class="btn" id="member-search" type="button">검색</button></div>
+  <p class="meta">닉네임이나 이메일로 검색합니다. 이메일 주소 자체는 표시하지 않습니다. 비밀번호는 관리자가 보거나 정할 수 없고, 회원 본인 메일로 재설정 링크만 보냅니다. 운영자·관리자 계정은 이 화면에서 처리할 수 없습니다.</p>
+  <div class="toolbar"><label class="sr-only" for="member-query">회원 검색</label><input id="member-query" placeholder="닉네임 또는 이메일 검색" maxlength="254" /><button class="btn" id="member-search" type="button">검색</button></div>
   <div class="grid two">
     <div class="field"><label for="member-days">제재 기간</label><select id="member-days"><option value="1">1일</option><option value="7" selected>7일</option><option value="30">30일</option><option value="0">무기한</option></select></div>
-    <div class="field"><label for="member-reason">제재 사유</label><input id="member-reason" maxlength="500" placeholder="제재할 때 필수" /></div>
+    <div class="field"><label for="member-reason">처리 사유</label><input id="member-reason" maxlength="500" placeholder="제재, 닉네임 변경, 탈퇴할 때 필수" /></div>
   </div>
   <div id="member-list" class="list"><p class="empty">불러오는 중…</p></div>
 </section>
@@ -251,10 +251,16 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
           '<div class="meta">가입 ' + esc(window.MSAdmin.fmtDate(m.createdAt)) +
           (m.suspendedUntil ? ' · 정지 종료 ' + esc(window.MSAdmin.fmtDate(m.suspendedUntil)) : '') +
           (m.suspensionReason ? ' · 사유 ' + esc(m.suspensionReason) : '') + '</div>' +
+          (m.status !== "withdrawn"
+            ? '<div class="row" style="margin-top:8px"><input maxlength="12" placeholder="새 닉네임" aria-label="새 닉네임" data-member-nickname="' + esc(m.id) + '" />' +
+              '<button class="btn small" data-member-rename="' + esc(m.id) + '">닉네임 강제 변경</button>' +
+              '<button class="btn small" data-member-reset="' + esc(m.id) + '">비밀번호 재설정 메일</button></div>'
+            : '') +
           '<div class="row" style="margin-top:8px">' +
           (m.status === "suspended"
             ? '<button class="btn small" data-member-unsuspend="' + esc(m.id) + '">제재 해제</button>'
             : m.status === "active" ? '<button class="btn small danger" data-member-suspend="' + esc(m.id) + '">제재</button>' : '') +
+          '<button class="btn small danger" data-member-withdraw="' + esc(m.id) + '">회원 탈퇴 처리</button>' +
           '</div></div>'
         ).join("") : '<p class="empty">조건에 맞는 회원이 없습니다.</p>';
 
@@ -454,13 +460,54 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
     const suspend = event.target.closest("[data-member-suspend]");
     if (suspend) {
       const reason = document.getElementById("member-reason").value.trim();
-      if (!reason) { statusEl.textContent = "제재 사유를 먼저 입력하세요."; document.getElementById("member-reason").focus(); return; }
+      if (!reason) { statusEl.textContent = "처리 사유를 먼저 입력하세요."; document.getElementById("member-reason").focus(); return; }
       if (suspend.dataset.armed !== "1") { suspend.dataset.armed = "1"; suspend.textContent = "정말 제재하려면 다시 클릭"; return; }
       await act({
         action: "member_handle",
         userId: suspend.dataset.memberSuspend,
         decision: "suspend",
         days: Number(document.getElementById("member-days").value),
+        reason,
+      }, statusEl);
+      return;
+    }
+    const rename = event.target.closest("[data-member-rename]");
+    if (rename) {
+      const reason = document.getElementById("member-reason").value.trim();
+      if (!reason) { statusEl.textContent = "처리 사유를 먼저 입력하세요."; document.getElementById("member-reason").focus(); return; }
+      const input = document.querySelector('[data-member-nickname="' + rename.dataset.memberRename + '"]');
+      const nickname = input ? input.value.trim() : "";
+      if (!nickname) { statusEl.textContent = "새 닉네임을 입력하세요."; if (input) input.focus(); return; }
+      if (rename.dataset.armed !== "1") { rename.dataset.armed = "1"; rename.textContent = "정말 바꾸려면 다시 클릭"; return; }
+      await act({
+        action: "member_handle",
+        userId: rename.dataset.memberRename,
+        decision: "rename",
+        nickname,
+        reason,
+      }, statusEl);
+      return;
+    }
+    const reset = event.target.closest("[data-member-reset]");
+    if (reset) {
+      if (reset.dataset.armed !== "1") { reset.dataset.armed = "1"; reset.textContent = "정말 보내려면 다시 클릭"; return; }
+      await act({
+        action: "member_handle",
+        userId: reset.dataset.memberReset,
+        decision: "reset_password",
+        reason: document.getElementById("member-reason").value,
+      }, statusEl);
+      return;
+    }
+    const withdraw = event.target.closest("[data-member-withdraw]");
+    if (withdraw) {
+      const reason = document.getElementById("member-reason").value.trim();
+      if (!reason) { statusEl.textContent = "처리 사유를 먼저 입력하세요."; document.getElementById("member-reason").focus(); return; }
+      if (withdraw.dataset.armed !== "1") { withdraw.dataset.armed = "1"; withdraw.textContent = "정말 탈퇴 처리하려면 다시 클릭"; return; }
+      await act({
+        action: "member_handle",
+        userId: withdraw.dataset.memberWithdraw,
+        decision: "withdraw",
         reason,
       }, statusEl);
       return;

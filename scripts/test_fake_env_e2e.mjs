@@ -855,4 +855,43 @@ assert.equal(relogin.status, 401, 'withdrawn account cannot log in');
   assert.equal(normalLogin.status, 200, 'normal password login');
 }
 
+// 11) 관리자 회원 관리: 강제 닉네임 변경, 재설정 메일, 탈퇴 처리
+{
+  const unauth = await read(await adminPortalApi.onRequestPost({
+    request: request('/api/admin/portal', {
+      method: 'POST',
+      body: { action: 'member_handle', userId: loser.userId, decision: 'withdraw', reason: '시험' },
+    }),
+    env,
+  }));
+  assert.equal(unauth.status, 401, 'member admin requires admin auth');
+
+  const renamed = await adminPost({
+    action: 'member_handle', userId: loser.userId, decision: 'rename',
+    nickname: '바뀐닉네임', reason: '부적절한 닉네임',
+  });
+  assert.equal(renamed.status, 200, `admin rename ${JSON.stringify(renamed.data)}`);
+  assert.equal(
+    backend.tables.profiles.find((row) => row.id === loser.userId).nickname,
+    '바뀐닉네임',
+    'admin rename updates profile',
+  );
+
+  const reset = await adminPost({
+    action: 'member_handle', userId: loser.userId, decision: 'reset_password', reason: '본인 요청',
+  });
+  assert.equal(reset.status, 200, `admin reset ${JSON.stringify(reset.data)}`);
+  assert.ok(!JSON.stringify(reset.data).includes(loser.email), 'reset response hides email');
+  assert.ok(backend.authMail.some((m) => m.kind === '/auth/v1/recover' && m.email === loser.email),
+    'admin reset sends recovery mail');
+
+  const withdrawn = await adminPost({
+    action: 'member_handle', userId: loser.userId, decision: 'withdraw', reason: '운영 정책 위반',
+  });
+  assert.equal(withdrawn.status, 200, `admin withdraw ${JSON.stringify(withdrawn.data)}`);
+  assert.equal(backend.users.has(loser.email), false, 'admin withdraw deletes auth user');
+  assert.equal(backend.tables.profiles.some((row) => row.id === loser.userId), false,
+    'admin withdraw deletes profile');
+}
+
 console.log('fake env e2e ok');

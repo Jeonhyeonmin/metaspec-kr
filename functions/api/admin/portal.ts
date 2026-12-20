@@ -4,11 +4,15 @@
 import { authorize, cleanString, fail, isResponse, json, readJson, serverError, type AdminEnv } from './_lib';
 import {
   auditLog,
+  authSiteOrigin,
+  consumeRateLimit,
   supabaseAdminConfigured,
   supabaseJson,
   suspensionActive,
+  withdrawMember,
   type AuthEnv,
 } from '../auth/_lib';
+import { validateNickname } from '../../../src/lib/auth-policy.js';
 import { cleanText, ensurePortalSchema, type PortalEnv } from '../portal/_lib';
 import {
   decryptWinnerInfo, executeDraw, freezeDraw, maskNickname, promoteReserve, purgeExpiredWinnerInfo,
@@ -150,10 +154,25 @@ async function listMembers(env: Env, request: Request) {
   if (!supabaseAdminConfigured(env)) {
     return { configured: false, members: [] as any[] };
   }
-  const query = cleanText(new URL(request.url).searchParams.get('memberQuery'), 40)
-    .replace(/[%_*,()]/g, '')
-    .trim();
-  const filter = query ? `&nickname=ilike.*${encodeURIComponent(query)}*` : '';
+  const rawQuery = cleanText(new URL(request.url).searchParams.get('memberQuery'), 254).trim();
+  const query = rawQuery.replace(/[%_*,()]/g, '').trim();
+  let filter = query ? `&nickname=ilike.*${encodeURIComponent(query)}*` : '';
+  // 이메일로 검색할 때도 주소 자체는 화면에 내려주지 않는다.
+  // 인증 원본에서 찾은 회원 ID로만 프로필을 좁힌다.
+  if (rawQuery.includes('@')) {
+    const found = await supabaseJson(
+      env,
+      `/auth/v1/admin/users?filter=${encodeURIComponent(rawQuery)}&per_page=20`,
+      { serviceRole: true },
+    ).catch(() => null);
+    const ids = (Array.isArray(found?.data?.users) ? found.data.users : [])
+      .map((user: any) => String(user?.id ?? ''))
+      .filter((id: string) => UUID_RE.test(id));
+    if (!found || found.status >= 300) {
+      return { configured: true, members: [] as any[], error: '회원 목록을 불러오지 못했습니다.' };
+    }
+    filter = ids.length ? `&id=in.(${ids.join(',')})` : '&id=eq.00000000-0000-4000-8000-000000000000';
+  }
   const result = await supabaseJson(
     env,
     `/rest/v1/profiles?select=id,nickname,status,suspended_until,suspension_reason,created_at,updated_at&order=created_at.desc&limit=100${filter}`,
@@ -446,14 +465,14 @@ async function patchProfile(env: Env, userId: string, values: Record<string, unk
 
 async function handleMember(env: Env, adminSub: string, body: any): Promise<Response> {
   if (!supabaseAdminConfigured(env)) {
-    return fail(503, 'member_admin_unavailable', 'Supabase 연결 뒤 회원 제재를 사용할 수 있습니다.');
+    return fail(503, 'member_admin_unavailable', 'Supabase 연결 뒤 회원 관리를 사용할 수 있습니다.');
   }
   const userId = cleanString(body?.userId, 80);
   const decision = cleanString(body?.decision, 20);
   const reason = cleanText(body?.reason, 500);
   const days = Number(body?.days ?? 0);
   if (!UUID_RE.test(userId)) return fail(400, 'invalid_member', '회원을 선택하세요.');
-  if (!['suspend', 'unsuspend'].includes(decision)) return fail(400, 'invalid_member_decision', '처리 방식을 선택하세요.');
+  if (!['suspend', 'unsuspend', 'rename', 'reset_password', 'withdraw'].includes(decision)) return fail(400, 'invalid_member_decision', '처리 방식을 선택하세요.');
 
   const profileResult = await supabaseJson(
     env,
@@ -462,7 +481,9 @@ async function handleMember(env: Env, adminSub: string, body: any): Promise<Resp
   );
   const profile = Array.isArray(profileResult.data) ? profileResult.data[0] : null;
   if (profileResult.status >= 300 || !profile) return fail(404, 'member_not_found', '회원을 찾을 수 없습니다.');
-  if (profile.status === 'withdrawn') return fail(409, 'member_withdrawn', '탈퇴한 회원은 제재할 수 없습니다.');
+  if (profile.status === 'withdrawn' && decision !== 'withdraw') {
+    return fail(409, 'member_withdrawn', '탈퇴한 회원은 처리할 수 없습니다.');
+  }
 
   const roleResult = await supabaseJson(
     env,
@@ -472,7 +493,99 @@ async function handleMember(env: Env, adminSub: string, body: any): Promise<Resp
   const role = Array.isArray(roleResult.data) ? roleResult.data[0]?.role : 'member';
   if (roleResult.status >= 300) return fail(503, 'member_admin_unavailable', '회원 권한을 확인하지 못했습니다.');
   if (role === 'admin' || role === 'operator') {
-    return fail(403, 'protected_member', '운영자·관리자 계정은 이 화면에서 제재할 수 없습니다.');
+    return fail(403, 'protected_member', '운영자·관리자 계정은 이 화면에서 처리할 수 없습니다.');
+  }
+
+  if (decision === 'rename') {
+    if (reason.length < 2) return fail(400, 'member_reason_required', '처리 사유를 입력하세요.');
+    const checked = validateNickname(body?.nickname);
+    if (!checked.ok) return fail(400, 'invalid_nickname', checked.error);
+    const nickname = checked.nickname!;
+    if (nickname.toLowerCase() === String(profile.nickname ?? '').toLowerCase()) {
+      return fail(400, 'nickname_unchanged', '지금 닉네임과 같습니다.');
+    }
+    const key = nickname.toLowerCase();
+    const dup = await supabaseJson(
+      env,
+      `/rest/v1/profiles?or=(nickname_key.eq.${encodeURIComponent(key)},nickname.eq.${encodeURIComponent(nickname)})&select=id`,
+      { serviceRole: true },
+    ).catch(() => null);
+    if (!dup || dup.status >= 300 || !Array.isArray(dup.data)) {
+      return fail(503, 'member_rename_failed', '닉네임 중복을 확인하지 못했습니다.');
+    }
+    if (dup.data.some((row: any) => String(row?.id ?? '') !== userId)) {
+      return fail(409, 'nickname_taken', '이미 사용 중인 닉네임입니다.');
+    }
+    const now = new Date().toISOString();
+    const patched = await supabaseJson(env, `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
+      method: 'PATCH',
+      serviceRole: true,
+      headers: { prefer: 'return=representation' },
+      body: JSON.stringify({ nickname, nickname_key: key, nickname_changed_at: now, updated_at: now }),
+    }).catch(() => null);
+    if (!patched || patched.status >= 300 || !Array.isArray(patched.data) || patched.data.length !== 1) {
+      if (patched?.status === 409) return fail(409, 'nickname_taken', '이미 사용 중인 닉네임입니다.');
+      return fail(503, 'member_rename_failed', '닉네임을 바꾸지 못했습니다.');
+    }
+    // 이미 쓴 글과 댓글의 표시 이름도 함께 바꾼다.
+    await env.DB.prepare('UPDATE portal_posts SET author_nickname = ? WHERE author_id = ?')
+      .bind(nickname, userId).run().catch(() => null);
+    await env.DB.prepare('UPDATE portal_comments SET author_nickname = ? WHERE author_id = ?')
+      .bind(nickname, userId).run().catch(() => null);
+    const recorded = await recordActionSafe(env, adminSub, 'member_rename', 'member', userId,
+      `${String(profile.nickname ?? '')} -> ${nickname}: ${reason}`);
+    await auditLog(env, 'member_rename', userId, 'succeeded');
+    return json({ ok: true, message: `닉네임을 ${nickname}(으)로 바꿨습니다.`, ...auditWarning(recorded) });
+  }
+
+  if (decision === 'reset_password') {
+    // 관리자는 비밀번호를 보거나 정하지 않는다. 회원 본인 메일로 재설정 링크만 보낸다.
+    const rate = await consumeRateLimit(env, [
+      { scope: 'admin-reset-user', value: userId, limit: 3, windowSeconds: 3600 },
+      { scope: 'admin-reset-admin', value: adminSub, limit: 20, windowSeconds: 3600 },
+    ]);
+    if (!rate.ok) return fail(429, 'member_reset_rate_limited', '재설정 메일을 너무 자주 보냈습니다. 잠시 뒤 다시 시도하세요.');
+    const userResult = await supabaseJson(env, `/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+      serviceRole: true,
+    }).catch(() => null);
+    const email = String(userResult?.data?.email ?? '');
+    if (!userResult || userResult.status >= 300 || !email) {
+      return fail(503, 'member_reset_failed', '회원 이메일을 확인하지 못했습니다.');
+    }
+    const redirectTo = `${authSiteOrigin(env)}/auth/callback/?type=recovery`;
+    const sent = await supabaseJson(env, `/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }).catch(() => null);
+    if (!sent || sent.status >= 300) {
+      return fail(503, 'member_reset_failed', '비밀번호 재설정 메일을 보내지 못했습니다.');
+    }
+    const recorded = await recordActionSafe(env, adminSub, 'member_password_reset', 'member', userId, reason);
+    await auditLog(env, 'member_password_reset', userId, 'sent');
+    return json({ ok: true, message: '회원 이메일로 비밀번호 재설정 메일을 보냈습니다.', ...auditWarning(recorded) });
+  }
+
+  if (decision === 'withdraw') {
+    if (reason.length < 2) return fail(400, 'member_reason_required', '처리 사유를 입력하세요.');
+    const result = await withdrawMember(
+      env, userId, String(profile.nickname ?? ''), String(profile.status ?? 'active'),
+    );
+    if (!result.ok && result.stage !== 'delete') {
+      await recordActionSafe(env, adminSub, 'member_withdraw_failed', 'member', userId, `${result.stage}:${reason}`);
+      return fail(503, 'member_withdraw_failed', '회원 탈퇴를 마치지 못했습니다. 잠시 뒤 다시 시도하세요.');
+    }
+    const recorded = await recordActionSafe(env, adminSub, 'member_withdraw', 'member', userId,
+      `${result.ok ? 'succeeded' : 'locked_delete_failed'}:${reason}`);
+    await auditLog(env, 'member_withdraw', userId, result.ok ? 'succeeded' : 'locked_delete_failed');
+    if (!result.ok) {
+      return json({
+        ok: false,
+        error: '계정 이용은 중단됐지만 삭제 확인이 끝나지 않았습니다. 다시 눌러 마무리하세요.',
+        code: 'withdraw_cleanup_pending',
+        ...auditWarning(recorded),
+      }, 500);
+    }
+    return json({ ok: true, message: '회원 탈퇴를 처리했습니다.', ...auditWarning(recorded) });
   }
 
   if (decision === 'suspend') {

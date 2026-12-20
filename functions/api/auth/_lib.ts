@@ -699,3 +699,98 @@ export async function auditLog(env: AuthEnv, action: string, userId: string | nu
     body: JSON.stringify({ action, user_id: userId, result }),
   }).catch(() => null);
 }
+
+// 회원 탈퇴 정리. 본인 탈퇴와 관리자 탈퇴 처리가 같은 경로를 쓴다.
+// 먼저 계정을 잠그고, 활동 기록의 작성자 연결을 끊고, 인증 사용자를 지운다.
+export async function withdrawMember(
+  env: AuthEnv,
+  userId: string,
+  nickname: string,
+  previousStatus = 'active',
+): Promise<{ ok: boolean; stage: 'lock' | 'anonymize' | 'delete' | 'done' }> {
+  const locked = await supabaseJson(env, `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
+    method: 'PATCH',
+    serviceRole: true,
+    headers: { prefer: 'return=minimal' },
+    body: JSON.stringify({ status: 'withdrawn', updated_at: new Date().toISOString() }),
+  });
+  if (locked.status >= 300) return { ok: false, stage: 'lock' };
+  if (env.DB) {
+    // 새 테이블이 아직 없는 운영 DB에서도 탈퇴가 실패하지 않게 먼저 보장한다.
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_interest_games (
+      user_id TEXT NOT NULL, game_slug TEXT NOT NULL, game_name TEXT NOT NULL DEFAULT '',
+      release_alert INTEGER NOT NULL DEFAULT 0, alert_enabled_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, game_slug))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, kind TEXT NOT NULL,
+      title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', href TEXT NOT NULL,
+      dedupe_key TEXT NOT NULL, read_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(user_id, dedupe_key))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS privacy_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, nickname TEXT NOT NULL DEFAULT '',
+      type TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'received',
+      admin_note TEXT NOT NULL DEFAULT '', due_at TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')), resolved_at TEXT)`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS mail_outbox (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, dedupe_key TEXT NOT NULL UNIQUE,
+      user_id TEXT, kind TEXT NOT NULL, recipient TEXT NOT NULL,
+      subject TEXT NOT NULL, text_body TEXT NOT NULL, html_body TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0,
+      claimed_at TEXT, last_error TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')), sent_at TEXT)`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_privacy_controls (
+      user_id TEXT PRIMARY KEY, processing_restricted INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
+    const statements = [
+      ['UPDATE portal_posts SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
+      ['UPDATE portal_comments SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
+      ['DELETE FROM portal_reactions WHERE user_id = ?', [userId]],
+      ['DELETE FROM campaign_entries WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_interest_games WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_notifications WHERE user_id = ?', [userId]],
+      ['DELETE FROM privacy_requests WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_privacy_controls WHERE user_id = ?', [userId]],
+      ['DELETE FROM mail_outbox WHERE user_id = ?', [userId]],
+      // 타인 알림에 복사된 본인 닉네임도 탈퇴 표기로 바꾼다.
+      ["UPDATE member_notifications SET body = replace(body, ?, '탈퇴한 회원') WHERE user_id != ?",
+        [nickname ?? '', userId]],
+      ['UPDATE portal_reports SET reporter_id = NULL WHERE reporter_id = ?', [userId]],
+      // 탈퇴한 당첨자 정보 암호문과 업로드 연결을 남기지 않는다.
+      [`UPDATE winner_info SET ciphertext = NULL, iv = NULL, purged_at = datetime('now')
+        WHERE winner_id IN (SELECT id FROM campaign_winners WHERE user_id = ?)`, [userId]],
+      ["UPDATE campaign_winners SET nickname = '탈퇴한 회원', status = CASE WHEN status IN ('selected','reserve','info_submitted') THEN 'forfeited' ELSE status END WHERE user_id = ?", [userId]],
+      ["UPDATE portal_media SET status = 'deleted' WHERE owner_id = ? AND status = 'uploaded'", [userId]],
+    ] as const;
+    // 미첨부 업로드의 R2 객체도 지운다. 실패하면 키를 남겨 고아 정리가 재시도한다.
+    if (env.MEDIA && typeof env.MEDIA.delete === 'function') {
+      const mediaRows = await env.DB.prepare(
+        "SELECT id, r2_key FROM portal_media WHERE owner_id = ? AND status = 'uploaded'",
+      ).bind(userId).all().catch(() => null);
+      for (const row of mediaRows?.results ?? []) {
+        const deleted = await env.MEDIA.delete(row.r2_key).then(() => true).catch(() => false);
+        if (deleted) {
+          await env.DB.prepare('UPDATE portal_media SET r2_key = ? WHERE id = ?')
+            .bind(`deleted/${row.id}`, row.id).run().catch(() => null);
+        }
+      }
+    }
+    let anonymized = true;
+    for (const [sql, binds] of statements) {
+      const result = await env.DB.prepare(sql).bind(...binds).run().catch(() => null);
+      if (!result) anonymized = false;
+    }
+    if (!anonymized) {
+      await supabaseJson(env, `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
+        method: 'PATCH', serviceRole: true, headers: { prefer: 'return=minimal' },
+        body: JSON.stringify({ status: previousStatus, updated_at: new Date().toISOString() }),
+      }).catch(() => null);
+      return { ok: false, stage: 'anonymize' };
+    }
+  }
+  const deleted = await deleteAuthUser(env, userId);
+  return deleted ? { ok: true, stage: 'done' } : { ok: false, stage: 'delete' };
+}
