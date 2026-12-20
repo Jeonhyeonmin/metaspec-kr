@@ -49,7 +49,7 @@ assert.match(detail, /author-link/);
 
 // 헤더 프로필 아이콘은 설정이 아니라 내 소개 페이지로 간다.
 assert.match(layout, /data-auth-profile[\s\S]*ownProfile/);
-assert.match(layout, /'\/profile\/' \+ encodeURIComponent\(data\.user\.nickname\)/);
+assert.match(layout, /'\/profile\/' \+ data\.user\.nickname \+ '\/'/);
 
 // 탈퇴하면 공개 소개도 지운다.
 assert.match(authLib, /DELETE FROM member_public_profiles WHERE user_id = \?/);
@@ -113,7 +113,10 @@ assert.match(shell, /@media\(min-width:768px\)\{\.shell-inner\{padding-left:24px
 assert.match(shell, /\.shell-inner\{padding-left:32px;padding-right:32px\}/);
 // shell-inner에 padding 단축을 쓰면 PC 미디어 쿼리가 footer-inner 상하 여백을 0으로 덮는다.
 assert.doesNotMatch(shell, /\.shell-inner\{[^}]*[;{]padding:/);
-assert.match(shell, /\.footer-inner\{padding-top:40px;padding-bottom:40px\}/);
+assert.match(shell, /\.site-footer \.footer-inner\{padding-top:40px;padding-bottom:40px\}/);
+// 프로필 본문 h2 규칙이 푸터 메뉴 제목까지 건드리면 안 된다.
+assert.match(profile, /main h2\{font-size:17px;margin:30px 0 10px/);
+assert.doesNotMatch(profile, /(^|\n)\s*h2\{font-size:17px/);
 assert.match(shell, /\.footer-col h2\{[^}]*font-size:12px[^}]*color:#8a94a3/);
 assert.match(shell, /\.footer-col a\{display:flex;min-height:36px/);
 // 본문이 짧아도 푸터 아래 빈 공간이 남지 않게 하단에 붙이고, PC 하단 메뉴 열 너비를 고정한다.

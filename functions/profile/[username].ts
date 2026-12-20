@@ -60,7 +60,8 @@ ${SITE_SHELL_CSS}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 0}
   .stat{background:#fff;border:1px solid #e2e5ea;padding:14px 16px}
   .stat dt{font-size:13px;color:#6b7280}.stat dd{margin:3px 0 0;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
-  h2{font-size:17px;margin:30px 0 10px;letter-spacing:-.02em}
+  /* 본문 제목 규칙이 푸터 메뉴 제목(h2)까지 건드리지 않게 main으로 한정한다. */
+  main h2{font-size:17px;margin:30px 0 10px;letter-spacing:-.02em}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{display:inline-flex;padding:6px 10px;background:#fff;border:1px solid #e2e5ea;font-size:13px;font-weight:700;text-decoration:none}
   .chip:hover{border-color:#ff5500;color:#c73e00}

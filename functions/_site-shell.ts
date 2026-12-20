@@ -112,7 +112,9 @@ export const SITE_SHELL_CSS = `
   /* shell-inner 여백은 좌우만 지정한다. padding 단축으로 쓰면 PC 너비의
      미디어 쿼리가 뒤에 있어 footer-inner 상하 여백(40px)을 0으로 덮는다. */
   .site-footer{margin-top:auto;background:#16191e;color:#fff}
-  .footer-inner{padding-top:40px;padding-bottom:40px}
+  /* shell-inner(좌우 여백)와 같은 요소라, 상하 여백은 더 구체적인
+     선택자로 고정한다. 그래야 너비별 규칙 순서가 바뀌어도 40px가 남는다. */
+  .site-footer .footer-inner{padding-top:40px;padding-bottom:40px}
   .footer-top{display:flex;flex-direction:column;gap:32px}
   .footer-brand{margin:0;font-size:24px;line-height:32px}
   .footer-brand a{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:-.025em}
