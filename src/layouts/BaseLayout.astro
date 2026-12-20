@@ -43,13 +43,12 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily
 canonicalUrl.search = ''; canonicalUrl.hash = '';
 if (!canonicalUrl.pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(canonicalUrl.pathname)) canonicalUrl.pathname += '/';
 const canonical = canonicalUrl;
-// 핵심 메뉴만 둔다. 유출 검증은 기사 안에서 다루고 별도 카테고리로 노출하지 않는다.
+// 상단 핵심 메뉴만 둔다. 메타스펙 스코어와 게임 일정, 사전예약과 이벤트는
+// 햄버거 전체 메뉴에서 구역을 나눠 보여준다.
 const navItems = [
  { label: '게임 소식', href: '/category/news/', category: '게임 소식' },
  { label: '게임 리뷰', href: '/category/reviews/', category: '게임 리뷰' },
  { label: '커뮤니티', href: '/community/', category: '커뮤니티' },
- { label: '메타스펙 스코어', href: '/score/', category: '메타스펙 스코어' },
- { label: '게임 일정', href: '/calendar/', category: '게임 일정' },
 ];
 const pathname = Astro.url.pathname;
 const isActive = (item: typeof navItems[number]) => activeCategory ? item.category === activeCategory
@@ -212,7 +211,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  </div>
  <nav class="border-t border-[#262B33] lg:hidden" aria-label="핵심 메뉴">
   <div class="ms-container flex gap-5 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-   {[{label:'홈',href:'/'},{label:'게임 소식',href:'/category/news/'},{label:'게임 리뷰',href:'/category/reviews/'},{label:'커뮤니티',href:'/community/'},{label:'메타스펙 스코어',href:'/score/'},{label:'게임 일정',href:'/calendar/'}].map((item) => (
+   {[{label:'홈',href:'/'},{label:'게임 소식',href:'/category/news/'},{label:'게임 리뷰',href:'/category/reviews/'},{label:'커뮤니티',href:'/community/'}].map((item) => (
     <a href={item.href} aria-current={(item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)) ? 'page' : undefined} class:list={['flex min-h-[44px] items-center text-sm font-bold', (item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)) ? 'shadow-[inset_0_-2px_0_#FF5500] text-white' : 'text-[#B6BEC9]']}>{item.label}</a>
    ))}
   </div>
@@ -224,20 +223,43 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
    <button type="button" id="menu-close" aria-label="메뉴 닫기" class="px-2 py-1 text-sm font-bold text-body hover:text-accent-text">닫기</button>
   </div>
   <nav class="flex-1 overflow-y-auto px-4 py-4" aria-label="전체 메뉴">
-   <ul class="divide-y divide-line">
-    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/">홈</a></li>
-    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/news/">게임 소식</a></li>
-    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/reviews/">게임 리뷰</a></li>
-    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/community/">커뮤니티</a></li>
-    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/score/">메타스펙 스코어</a></li>
-    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/calendar/">게임 일정</a></li>
-   </ul>
-   <ul class="mt-6 divide-y divide-line border-t border-line">
-    <li data-auth-member><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/settings/#notifications" data-auth-notifications>알림</a></li>
-    <li data-auth-member><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/settings/" data-auth-nickname>회원 설정</a></li>
-    <li data-auth-guest><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/login/" data-auth-login>로그인</a></li>
-    <li data-auth-guest><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/signup/" data-auth-signup>회원가입</a></li>
-   </ul>
+   <section aria-labelledby="menu-section-content">
+    <h2 id="menu-section-content" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">콘텐츠</h2>
+    <ul class="divide-y divide-line">
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/">홈</a></li>
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/news/">게임 소식</a></li>
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/reviews/">게임 리뷰</a></li>
+    </ul>
+   </section>
+   <section class="mt-6" aria-labelledby="menu-section-community">
+    <h2 id="menu-section-community" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">커뮤니티</h2>
+    <ul class="divide-y divide-line border-t border-line">
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/community/">커뮤니티</a></li>
+    </ul>
+   </section>
+   <section class="mt-6" aria-labelledby="menu-section-game-info">
+    <h2 id="menu-section-game-info" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">게임 정보</h2>
+    <ul class="divide-y divide-line border-t border-line">
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/score/">메타스펙 스코어</a></li>
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/calendar/">게임 일정</a></li>
+    </ul>
+   </section>
+   <section class="mt-6" aria-labelledby="menu-section-participate">
+    <h2 id="menu-section-participate" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">참여</h2>
+    <ul class="divide-y divide-line border-t border-line">
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/preregistration/">사전예약</a></li>
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/events/">이벤트</a></li>
+    </ul>
+   </section>
+   <section class="mt-6" aria-labelledby="menu-section-account">
+    <h2 id="menu-section-account" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">내 계정</h2>
+    <ul class="divide-y divide-line border-t border-line">
+     <li data-auth-member><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/settings/#notifications" data-auth-notifications>알림</a></li>
+     <li data-auth-member><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/settings/" data-auth-nickname>회원 설정</a></li>
+     <li data-auth-guest><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/login/" data-auth-login>로그인</a></li>
+     <li data-auth-guest><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/signup/" data-auth-signup>회원가입</a></li>
+    </ul>
+   </section>
   </nav>
  </aside>
 </header>
@@ -387,7 +409,7 @@ addEventListener('scroll', () => {
 <script>
   // 모바일 좌우 스와이프로 핵심 메뉴를 넘긴다. 가로 스크롤 영역·입력·드로어에서는 동작하지 않는다.
   (() => {
-    const routes = ['/', '/category/news/', '/category/reviews/', '/community/', '/score/', '/calendar/'];
+    const routes = ['/', '/category/news/', '/category/reviews/', '/community/'];
     const path = location.pathname;
     const current = routes.findIndex((r) => r === '/' ? path === '/' : path.startsWith(r));
     if (current < 0 || matchMedia('(min-width: 1024px)').matches) return;
