@@ -4,12 +4,12 @@ import BoardList from './BoardList.astro';
 interface Props { title: string; heading: string; description: string; category?: string; canonicalPath: string }
 const { title, heading, description, category = '', canonicalPath } = Astro.props;
 const tabs = [
-  { key: '', label: '전체', href: '/community/' },
-  { key: 'free', label: '자유', href: '/community/free/' },
-  { key: 'question', label: '질문', href: '/community/question/' },
-  { key: 'guide', label: '공략', href: '/community/guide/' },
-  { key: 'discussion', label: '토론', href: '/community/discussion/' },
-  { key: 'info', label: '정보', href: '/community/info/' },
+  { key: '', label: '전체', href: '/community/', title: '커뮤니티, 게임 게시판 | 메타스펙', heading: '커뮤니티', description: '게임별 게시판과 공통 게시판을 한곳에서 봅니다. 자유, 질문, 공략, 토론 글을 게임과 연결해 탐색합니다.' },
+  { key: 'free', label: '자유', href: '/community/free/', title: '자유 게시판 | 메타스펙 커뮤니티', heading: '자유 게시판', description: '메타스펙 커뮤니티 자유 게시글 목록입니다. 게임별 게시판 글도 함께 모입니다.' },
+  { key: 'question', label: '질문', href: '/community/question/', title: '질문 게시판 | 메타스펙 커뮤니티', heading: '질문 게시판', description: '메타스펙 커뮤니티 질문 게시글 목록입니다. 게임별 게시판 글도 함께 모입니다.' },
+  { key: 'guide', label: '공략', href: '/community/guide/', title: '공략 게시판 | 메타스펙 커뮤니티', heading: '공략 게시판', description: '메타스펙 커뮤니티 공략 게시글 목록입니다. 게임별 게시판 글도 함께 모입니다.' },
+  { key: 'discussion', label: '토론', href: '/community/discussion/', title: '토론 게시판 | 메타스펙 커뮤니티', heading: '토론 게시판', description: '메타스펙 커뮤니티 토론 게시글 목록입니다. 게임별 게시판 글도 함께 모입니다.' },
+  { key: 'info', label: '정보', href: '/community/info/', title: '정보 게시판 | 메타스펙 커뮤니티', heading: '정보 게시판', description: '메타스펙 커뮤니티 정보 게시글 목록입니다. 게임별 게시판 글도 함께 모입니다.' },
 ];
 const writeHref = category ? `/community/write/?category=${category}` : '/community/write/';
 ---
@@ -19,10 +19,10 @@ const writeHref = category ? `/community/write/?category=${category}` : '/commun
     <div class="flex items-end justify-between gap-4">
       <div>
         <p class="ms-kicker">Community</p>
-        <h1 class="mt-1 text-[32px] font-extrabold leading-none tracking-[-0.04em] text-ink md:text-[44px]">{heading}</h1>
-        <p class="mt-3 max-w-[680px] text-[15px] leading-relaxed text-body">{description}</p>
+        <h1 data-board-heading class="mt-1 text-[32px] font-extrabold leading-none tracking-[-0.04em] text-ink md:text-[44px]">{heading}</h1>
+        <p data-board-description class="mt-3 max-w-[680px] text-[15px] leading-relaxed text-body">{description}</p>
       </div>
-      <a class="btn-primary hidden shrink-0 md:inline-flex" href={writeHref}>글쓰기</a>
+      <a class="btn-primary hidden shrink-0 md:inline-flex" data-board-write href={writeHref}>글쓰기</a>
     </div>
     </div>
     <form class="mt-6 flex gap-2" method="get" action={canonicalPath} role="search">
@@ -31,7 +31,7 @@ const writeHref = category ? `/community/write/?category=${category}` : '/commun
       <button class="btn-secondary shrink-0" type="submit">검색</button>
     </form>
     <nav class="filter-bar mt-6" aria-label="게시판 카테고리">
-      {tabs.map((t) => <a class="filter-chip" href={t.href} aria-current={category === t.key ? 'page' : undefined}>{t.label}</a>)}
+      {tabs.map((t) => <a class="filter-chip" href={t.href} data-board-cat={t.key} data-board-target="community" data-board-title={t.title} data-board-heading={t.heading} data-board-description={t.description} aria-current={category === t.key ? 'page' : undefined}>{t.label}</a>)}
       <span class="ml-auto hidden shrink-0 items-center gap-3 text-sm font-semibold text-muted sm:flex">
         <a data-sort-link="latest" class="hover:text-ink" href={`${canonicalPath}?sort=latest`}>최신순</a>
         <a data-sort-link="popular" class="hover:text-ink" href={`${canonicalPath}?sort=popular`}>인기순</a>
@@ -39,10 +39,10 @@ const writeHref = category ? `/community/write/?category=${category}` : '/commun
       </span>
     </nav>
     <div class="mt-2">
-      <BoardList category={category} showGame writeHref={writeHref} useParams />
+      <BoardList category={category} showGame writeHref={writeHref} useParams boardId="community" />
     </div>
   </section>
-  <a class="write-fab" href={writeHref}>글쓰기</a>
+  <a class="write-fab" data-board-write href={writeHref}>글쓰기</a>
   <script>
     const params = new URLSearchParams(location.search);
     const qInput = document.querySelector<HTMLInputElement>('#board-q');

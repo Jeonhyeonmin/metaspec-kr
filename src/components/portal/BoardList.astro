@@ -1,8 +1,8 @@
 ---
-interface Props { gameSlug?: string; category?: string; showGame?: boolean; writeHref: string; useParams?: boolean }
-const { gameSlug = '', category = '', showGame = false, writeHref, useParams = false } = Astro.props;
+interface Props { gameSlug?: string; category?: string; showGame?: boolean; writeHref: string; useParams?: boolean; boardId?: string }
+const { gameSlug = '', category = '', showGame = false, writeHref, useParams = false, boardId = '' } = Astro.props;
 ---
-<div data-board-list data-game={gameSlug} data-category={category} data-show-game={showGame ? '1' : ''} data-use-params={useParams ? '1' : ''}>
+<div data-board-list data-game={gameSlug} data-category={category} data-show-game={showGame ? '1' : ''} data-use-params={useParams ? '1' : ''} data-board-id={boardId}>
   <div class="board-view-bar" role="group" aria-label="목록 보기 방식">
     <button type="button" data-board-view="list" aria-label="목록형으로 보기" title="목록형">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="6" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="4" cy="18" r="1.6"/><path d="M9 6h11M9 12h11M9 18h11"/></svg>
@@ -30,20 +30,25 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
   const CAT: Record<string, string> = { free: '자유', question: '질문', guide: '공략', discussion: '토론', info: '정보', gallery: '자유' };
   const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
   const compact = (n: number) => n >= 10000 ? `${(n / 10000).toFixed(1).replace(/\.0$/, '')}만` : String(n);
-  document.querySelectorAll<HTMLElement>('[data-board-list]').forEach(async (root) => {
+  document.querySelectorAll<HTMLElement>('[data-board-list]').forEach((root) => {
     const rows = root.querySelector('[data-board-rows]') as HTMLElement;
     const empty = root.querySelector('[data-board-empty]') as HTMLElement;
     const emptyText = root.querySelector('[data-board-empty-text]') as HTMLElement;
+    const nav = root.querySelector('[data-board-pagination]') as HTMLElement;
+    // boardId가 있는 목록(커뮤니티·게임 게시판)은 카테고리 칩 클릭을 가로채
+    // 페이지 이동 없이 목록만 바꾼다. 칩의 href는 그대로라 검색엔진과
+    // 직접 접속·새로고침은 기존 주소 그대로 동작한다.
+    const boardId = root.dataset.boardId || '';
+    const interactive = !!boardId;
     // 커뮤니티 목록에서만 주소의 검색어·정렬·페이지를 쓴다.
     // 게임 허브에 붙은 목록은 허브 주소의 다른 파라미터에 흔들리지 않는다.
     const params = root.dataset.useParams ? new URLSearchParams(location.search) : new URLSearchParams();
-    const q = new URLSearchParams();
-    if (root.dataset.game) q.set('game', root.dataset.game);
-    const category = root.dataset.category || params.get('category');
-    if (category) q.set('category', category);
-    if (params.get('sort')) q.set('sort', params.get('sort')!);
-    if (params.get('page')) q.set('page', params.get('page')!);
-    if (params.get('q')) q.set('q', params.get('q')!);
+    const state = {
+      category: root.dataset.category || (interactive ? new URLSearchParams(location.search).get('category') || '' : params.get('category') || ''),
+      sort: params.get('sort') || '',
+      q: params.get('q') || '',
+      page: Number(params.get('page') || 1) || 1,
+    };
     const views = ['list','thumb','gallery'];
     let view = new URLSearchParams(location.search).get('view') || localStorage.getItem('ms-board-view') || 'list';
     if (!views.includes(view)) view = 'list';
@@ -54,10 +59,10 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
       const head = root.querySelector('.board-head') as HTMLElement; if (head) head.style.display = view==='list' ? '' : 'none';
     };
     root.querySelectorAll('[data-board-view]').forEach((b:any)=>b.addEventListener('click',()=>{view=b.dataset.boardView;applyView();render();}));
-    let posts:any[]=[]; let total=0, page=1, per=20;
+    let posts:any[]=[]; let total=0, per=20;
     const meta=(p:any)=>`${root.dataset.showGame && p.game_name ? esc(p.game_name)+' · ' : ''}${esc(p.author)} · ${esc(p.date_label ?? '')} · 댓글 ${p.comment_count ?? 0} · 추천 ${compact(p.like_count ?? 0)} · 조회 ${compact(p.view_count ?? 0)}`;
     const render=()=>{
-      if(!posts.length) return;
+      if(!posts.length){ rows.innerHTML=''; return; }
       if(view==='thumb'){
         rows.className='board-thumb-list';
         rows.innerHTML=posts.map((p:any)=>`<article class="board-thumb-row"><a class="board-thumb-img" href="/community/posts/${p.id}/">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:'<span>메타스펙</span>'}</a><div class="min-w-0"><span class="b-cat">${esc(CAT[p.category]??'자유')}</span><h3><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count?`<span class="b-comments"> [${p.comment_count}]</span>`:''}</h3><p>${esc(p.excerpt??'')}</p><span class="b-meta">${meta(p)}</span></div></article>`).join('');
@@ -78,25 +83,122 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
         </div>`).join('');
       }
     };
-    applyView();
-    try {
-      const res = await fetch(`/api/portal/posts?${q}`);
-      if (!res.ok) throw new Error('unavailable');
-      const data = await res.json();
-      posts = data.posts ?? [];
-      if (!posts.length) { emptyText.textContent = params.get('q') ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.'; return; }
-      empty.hidden = true;
-      render();
-      total = data.total ?? posts.length; page = data.page ?? Number(params.get('page') || 1); per = data.per_page ?? 20;
+    const renderPagination=()=>{
       const pages = Math.ceil(total / per);
-      if (pages > 1) {
-        const nav = root.querySelector('[data-board-pagination]') as HTMLElement;
-        nav.classList.remove('hidden'); nav.classList.add('flex');
-        const link = (n:number,label:string,cur=false) => { const u=new URLSearchParams(location.search); u.set('page',String(n)); return `<a class="pagination-link" ${cur?'aria-current="page"':''} href="?${u}">${label}</a>`; };
-        nav.innerHTML = (page>1?link(page-1,'이전'):'') + Array.from({length:pages},(_,i)=>link(i+1,String(i+1),i+1===page)).join('') + (page<pages?link(page+1,'다음'):'');
+      if (pages <= 1) { nav.classList.add('hidden'); nav.classList.remove('flex'); nav.innerHTML=''; return; }
+      nav.classList.remove('hidden'); nav.classList.add('flex');
+      const link = (n:number,label:string,cur=false) => { const u=new URL(location.href); u.searchParams.set('page',String(n)); return `<a class="pagination-link" data-board-page="${n}" ${cur?'aria-current="page"':''} href="${u.pathname}${u.search}">${label}</a>`; };
+      nav.innerHTML = (state.page>1?link(state.page-1,'이전'):'') + Array.from({length:pages},(_,i)=>link(i+1,String(i+1),i+1===state.page)).join('') + (state.page<pages?link(state.page+1,'다음'):'');
+    };
+    let seq = 0;
+    const load = async () => {
+      const mine = ++seq;
+      const q = new URLSearchParams();
+      if (root.dataset.game) q.set('game', root.dataset.game);
+      if (state.category) q.set('category', state.category);
+      if (state.sort) q.set('sort', state.sort);
+      if (state.page > 1) q.set('page', String(state.page));
+      if (state.q) q.set('q', state.q);
+      root.setAttribute('aria-busy','true');
+      try {
+        const res = await fetch(`/api/portal/posts?${q}`);
+        if (!res.ok) throw new Error('unavailable');
+        const data = await res.json();
+        if (mine !== seq) return;
+        posts = data.posts ?? [];
+        total = data.total ?? posts.length; per = data.per_page ?? 20;
+        if (data.page) state.page = data.page;
+        if (!posts.length) {
+          render();
+          empty.hidden = false;
+          emptyText.textContent = state.q ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.';
+        } else {
+          empty.hidden = true;
+          render();
+        }
+        renderPagination();
+      } catch {
+        if (mine !== seq) return;
+        posts = []; render();
+        empty.hidden = false;
+        emptyText.textContent = state.q ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.';
+        total = 0; renderPagination();
+      } finally {
+        if (mine === seq) root.removeAttribute('aria-busy');
       }
-    } catch {
-      emptyText.textContent = params.get('q') ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.';
-    }
+    };
+    applyView();
+    load();
+    if (!interactive) return;
+    const chips = Array.from(document.querySelectorAll<HTMLAnchorElement>(`[data-board-cat][data-board-target="${boardId}"]`));
+    const syncChrome = () => {
+      chips.forEach((chip) => {
+        const active = (chip.dataset.boardCat || '') === state.category;
+        if (active) {
+          chip.setAttribute('aria-current','page');
+          if (chip.dataset.boardTitle) document.title = chip.dataset.boardTitle;
+          const h = document.querySelector('[data-board-heading]');
+          if (h && chip.dataset.boardHeading) h.textContent = chip.dataset.boardHeading;
+          const d = document.querySelector('[data-board-description]');
+          if (d && chip.dataset.boardDescription) d.textContent = chip.dataset.boardDescription;
+          const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+          if (canonical) { const u = new URL(chip.href, location.origin); canonical.href = u.origin + u.pathname; }
+        } else chip.removeAttribute('aria-current');
+      });
+      document.querySelectorAll<HTMLAnchorElement>('[data-board-write]').forEach((a) => {
+        const u = new URL(a.href, location.origin);
+        if (state.category) u.searchParams.set('category', state.category); else u.searchParams.delete('category');
+        a.href = u.pathname + u.search;
+      });
+      document.querySelectorAll<HTMLElement>('[data-sort-link]').forEach((a) => {
+        const active = a.dataset.sortLink === (state.sort || 'latest');
+        a.style.color = active ? 'var(--text-primary)' : '';
+        a.style.fontWeight = active ? '800' : '';
+        if (active) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
+      });
+    };
+    syncChrome();
+    const plainClick = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+    chips.forEach((chip) => chip.addEventListener('click', (e) => {
+      if (!plainClick(e)) return;
+      e.preventDefault();
+      const next = chip.dataset.boardCat || '';
+      if (next === state.category) return;
+      state.category = next;
+      state.page = 1;
+      history.pushState({ boardCat: next }, '', chip.href);
+      syncChrome();
+      load();
+    }));
+    document.querySelectorAll<HTMLAnchorElement>('[data-sort-link]').forEach((a) => a.addEventListener('click', (e) => {
+      if (!plainClick(e)) return;
+      e.preventDefault();
+      state.sort = a.dataset.sortLink || 'latest';
+      state.page = 1;
+      const u = new URL(location.href);
+      u.searchParams.set('sort', state.sort);
+      u.searchParams.delete('page');
+      history.pushState({ boardCat: state.category }, '', u.pathname + u.search);
+      syncChrome();
+      load();
+    }));
+    nav.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-board-page]');
+      if (!a || !plainClick(e)) return;
+      e.preventDefault();
+      state.page = Number(a.dataset.boardPage) || 1;
+      history.pushState({ boardCat: state.category }, '', a.href);
+      load();
+    });
+    window.addEventListener('popstate', () => {
+      const sp = new URLSearchParams(location.search);
+      const pathCat = location.pathname.match(/^\/community\/(free|question|guide|discussion|info)\/$/)?.[1];
+      state.category = sp.get('category') ?? pathCat ?? '';
+      state.sort = sp.get('sort') || '';
+      state.q = sp.get('q') || '';
+      state.page = Number(sp.get('page') || 1) || 1;
+      syncChrome();
+      load();
+    });
   });
 </script>
