@@ -20,11 +20,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               <span id="set-profile-image-preview" class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-dark text-2xl font-extrabold text-white">M</span>
               <div>
                 <input id="set-profile-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="block max-w-full text-sm" disabled />
-                <p class="mt-1 text-[13px] text-muted">JPEG, PNG, WebP, GIF 파일을 2MB까지 올릴 수 있습니다.</p>
+                <p class="mt-1 text-[13px] text-muted">이미지를 고르면 정사각형으로 오릴 수 있습니다.</p>
                 <div class="mt-3 flex flex-wrap gap-2">
-                  <button type="button" id="set-profile-image-upload" class="btn-secondary" disabled>이미지 올리기</button>
                   <button type="button" id="set-profile-image-delete" class="btn-secondary" disabled>이미지 삭제</button>
                 </div>
+              </div>
+            </div>
+            <div id="set-profile-crop" class="mt-4" hidden>
+              <p class="text-sm text-body">이미지를 끌어 위치를 맞추고, 아래 막대로 크기를 조절하세요.</p>
+              <div id="set-profile-crop-frame" class="relative mt-3 h-[280px] w-[280px] max-w-full touch-none select-none overflow-hidden rounded-full bg-dark" aria-label="프로필 이미지 자르기 미리보기">
+                <img id="set-profile-crop-img" alt="" draggable="false" class="absolute left-0 top-0 max-w-none cursor-move" />
+              </div>
+              <label class="portal-label mt-4" for="set-profile-crop-zoom">크기</label>
+              <input id="set-profile-crop-zoom" type="range" min="1" max="3" step="0.01" value="1" class="w-[280px] max-w-full" />
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button type="button" id="set-profile-image-upload" class="btn-primary" disabled>이대로 저장</button>
+                <button type="button" id="set-profile-crop-cancel" class="btn-secondary">취소</button>
               </div>
             </div>
             <p id="set-profile-image-status" class="mt-2 text-sm" role="status" aria-live="polite" hidden></p>
@@ -176,7 +187,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         $('set-nickname').value = user.nickname ?? '';
         $('set-email-state').textContent = user.emailVerified ? '이메일 인증 완료' : '이메일 인증 전입니다. 글쓰기 전에 인증을 마쳐 주세요.';
         for (const id of ['set-password', 'set-current-password', 'set-password-submit', 'set-logout',
-          'set-nickname', 'set-nickname-submit', 'set-profile-image-file', 'set-profile-image-upload', 'set-profile-image-delete', 'set-withdraw-password', 'set-withdraw-confirm',
+          'set-nickname', 'set-nickname-submit', 'set-profile-image-file', 'set-profile-image-delete', 'set-withdraw-password', 'set-withdraw-confirm',
           'set-withdraw', 'set-privacy-export', 'set-privacy-password', 'set-privacy-type',
           'set-privacy-detail', 'set-privacy-submit']) $(id).disabled = false;
         const marketing = $('set-marketing');
@@ -222,17 +233,95 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const data = res?.ok ? await res.json().catch(() => null) : null;
       if (data?.url) showProfileImage(data.url, nickname);
     };
+    // 정사각형 자르기: 미리보기에서 끌기와 크기 조절 후 512x512로 저장한다.
+    const cropState = { url: null, scale: 1, baseScale: 1, x: 0, y: 0, dragging: null };
+    const cropFrame = $('set-profile-crop-frame');
+    const cropImg = $('set-profile-crop-img');
+    const cropZoom = $('set-profile-crop-zoom');
+    const applyCropTransform = () => {
+      const frame = cropFrame.clientWidth;
+      const w = cropImg.naturalWidth * cropState.baseScale * cropState.scale;
+      const h = cropImg.naturalHeight * cropState.baseScale * cropState.scale;
+      cropState.x = Math.min(0, Math.max(frame - w, cropState.x));
+      cropState.y = Math.min(0, Math.max(frame - h, cropState.y));
+      cropImg.style.width = `${w}px`;
+      cropImg.style.height = `${h}px`;
+      cropImg.style.transform = `translate(${cropState.x}px, ${cropState.y}px)`;
+    };
+    const closeCrop = () => {
+      $('set-profile-crop').hidden = true;
+      $('set-profile-image-upload').disabled = true;
+      $('set-profile-image-upload').dataset.keepDisabled = '1';
+      $('set-profile-image-file').value = '';
+      if (cropState.url) URL.revokeObjectURL(cropState.url);
+      cropState.url = null;
+    };
+    $('set-profile-image-file').addEventListener('change', (event) => {
+      const status = $('set-profile-image-status');
+      const file = event.currentTarget.files?.[0];
+      if (!file) return;
+      if (cropState.url) URL.revokeObjectURL(cropState.url);
+      cropState.url = URL.createObjectURL(file);
+      cropImg.onload = () => {
+        const frame = cropFrame.clientWidth || 280;
+        cropState.baseScale = Math.max(frame / cropImg.naturalWidth, frame / cropImg.naturalHeight);
+        cropState.scale = 1;
+        cropZoom.value = '1';
+        cropState.x = (frame - cropImg.naturalWidth * cropState.baseScale) / 2;
+        cropState.y = (frame - cropImg.naturalHeight * cropState.baseScale) / 2;
+        $('set-profile-crop').hidden = false;
+        delete $('set-profile-image-upload').dataset.keepDisabled;
+        $('set-profile-image-upload').disabled = false;
+        applyCropTransform();
+        showMessage(status, '위치와 크기를 맞춘 뒤 저장해 주세요.');
+      };
+      cropImg.onerror = () => { closeCrop(); showMessage(status, '이미지를 열지 못했습니다. 다른 파일을 골라 주세요.', true); };
+      cropImg.src = cropState.url;
+    });
+    cropZoom.addEventListener('input', () => {
+      const frame = cropFrame.clientWidth;
+      const old = cropState.scale;
+      cropState.scale = Number(cropZoom.value);
+      // 가운데를 기준으로 확대한다.
+      cropState.x = frame / 2 - (frame / 2 - cropState.x) * (cropState.scale / old);
+      cropState.y = frame / 2 - (frame / 2 - cropState.y) * (cropState.scale / old);
+      applyCropTransform();
+    });
+    cropFrame.addEventListener('pointerdown', (event) => {
+      cropState.dragging = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: cropState.x, y: cropState.y };
+      cropFrame.setPointerCapture(event.pointerId);
+    });
+    cropFrame.addEventListener('pointermove', (event) => {
+      const drag = cropState.dragging;
+      if (!drag || drag.id !== event.pointerId) return;
+      cropState.x = drag.x + event.clientX - drag.startX;
+      cropState.y = drag.y + event.clientY - drag.startY;
+      applyCropTransform();
+    });
+    const endDrag = () => { cropState.dragging = null; };
+    cropFrame.addEventListener('pointerup', endDrag);
+    cropFrame.addEventListener('pointercancel', endDrag);
+    $('set-profile-crop-cancel').addEventListener('click', closeCrop);
     $('set-profile-image-upload').addEventListener('click', async (event) => {
       const status = $('set-profile-image-status');
-      const file = $('set-profile-image-file').files?.[0];
-      if (!file) { showMessage(status, '이미지 파일을 선택해 주세요.', true); return; }
-      const result = await withBusy(event.currentTarget, '올리는 중', async () => {
-        const form = new FormData(); form.append('file', file);
+      if (!cropState.url || !cropImg.naturalWidth) { showMessage(status, '이미지 파일을 선택해 주세요.', true); return; }
+      const result = await withBusy(event.currentTarget, '저장 중', async () => {
+        const frame = cropFrame.clientWidth;
+        const scale = cropState.baseScale * cropState.scale;
+        const sourceSize = frame / scale;
+        const canvas = document.createElement('canvas');
+        canvas.width = 512; canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(cropImg, -cropState.x / scale, -cropState.y / scale, sourceSize, sourceSize, 0, 0, 512, 512);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.92));
+        if (!blob) return { ok: false, data: { error: '이미지를 만들지 못했습니다.' } };
+        const form = new FormData();
+        form.append('file', blob, 'profile.webp');
         const res = await fetch('/api/portal/profile-image', { method: 'POST', credentials: 'same-origin', body: form }).catch(() => null);
         const data = res ? await res.json().catch(() => null) : null;
         return { ok: Boolean(res?.ok), data };
       });
-      if (result?.ok) { showProfileImage(result.data.url); showMessage(status, result.data.message ?? '프로필 이미지를 바꿨습니다.'); }
+      if (result?.ok) { showProfileImage(result.data.url); closeCrop(); showMessage(status, result.data.message ?? '프로필 이미지를 바꿨습니다.'); }
       else showMessage(status, result?.data?.error ?? '이미지를 올리지 못했습니다.', true);
     });
     $('set-profile-image-delete').addEventListener('click', async (event) => {
