@@ -6,7 +6,7 @@ import {
   dateLabel, displayGameName, ensurePortalSchema, portalOpen,
   PROFILE_COVER_STYLES, type PortalEnv,
 } from '../api/portal/_lib';
-import { siteFooter, siteHeader, siteShellScript, SITE_SHELL_CSS } from '../_site-shell';
+import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../_site-shell';
 
 type Env = AuthEnv & PortalEnv;
 
@@ -24,9 +24,10 @@ function shell(title: string, body: string, status = 200): Response {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex" />
 <title>${esc(title)} | 메타스펙</title>
+${siteShellHead()}
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#f2f4f7;color:#16191e;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  body{margin:0;background:#f2f4f7;color:#16191e;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
   a{color:inherit}
 ${SITE_SHELL_CSS}
   main{max-width:760px;margin:0 auto;padding:0 16px 8px}
@@ -45,7 +46,7 @@ ${SITE_SHELL_CSS}
   .profile-head{display:flex;gap:16px;align-items:flex-start;position:relative;z-index:2}
   .avatar{position:relative;width:88px;height:88px;flex:none;margin-top:-40px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #f2f4f7}
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .profile-title{min-width:0;padding-top:14px}
+  .profile-title{min-width:0;padding-top:18px}
   h1{font-size:27px;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
   .joined{color:#6b7280;font-size:13px;margin:3px 0 0}
   .bio{margin:16px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
@@ -112,7 +113,7 @@ ${SITE_SHELL_CSS}
 </style></head><body>
 ${siteHeader('community')}
 ${siteShellScript()}
-<main>${body}</main>
+<main id="main-content">${body}</main>
 ${siteFooter()}
 </body></html>`, {
     status,
@@ -120,7 +121,7 @@ ${siteFooter()}
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
-      'content-security-policy': "default-src 'self'; img-src 'self' blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+      'content-security-policy': "default-src 'self'; img-src 'self' blob:; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
     },
   });
 }
@@ -158,11 +159,14 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   }
   const userId = String(profile.id);
   const nickname = String(profile.nickname);
+  // 댓글 수는 목록과 같은 기준이다. 삭제한 댓글은 물론, 삭제·숨김된 글에
+  // 달린 댓글도 세지 않는다. 글만 지우면 댓글 행은 published로 남기 때문이다.
   const [counts, publicProfile, avatarRow, coverRow, posts, comments, interests] = await Promise.all([
     env.DB.prepare(
       `SELECT
          (SELECT COUNT(*) FROM portal_posts WHERE author_id = ? AND status = 'published') AS posts,
-         (SELECT COUNT(*) FROM portal_comments WHERE author_id = ? AND status = 'published') AS comments,
+         (SELECT COUNT(*) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
+           WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published') AS comments,
          (SELECT COUNT(*) FROM portal_reactions r JOIN portal_posts p ON p.id = r.post_id
            WHERE p.author_id = ? AND p.status = 'published') AS likes`,
     ).bind(userId, userId, userId).first().catch(() => null),

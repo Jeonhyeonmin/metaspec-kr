@@ -2,6 +2,9 @@
 // 정적 파일이 없을 때만 D1 카탈로그에서 찾아 화면을 만든다.
 // 빈 허브가 검색 색인을 오염시키지 않도록 noindex로 내보낸다.
 // 기사·게시글이 생긴 게임은 정적 허브로 승격돼 사이트맵에 오른다.
+// 상하단은 홈페이지와 같은 공통 껍데기를 쓴다.
+import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../../_site-shell';
+
 interface Env { DB: D1Database }
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 const hasHangul = (v?: string | null) => Boolean(v && /[가-힣]/.test(v));
@@ -76,14 +79,17 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 <title>${esc(title)} | 메타스펙 게임 허브</title>
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://metaspecdaily.com/games/${esc(slug)}/">
-<style>body{margin:0;font-family:Pretendard,system-ui,sans-serif;background:#F2F4F7;color:#16191E}main{max-width:880px;margin:0 auto;padding:24px 16px 64px}header{background:#16191E;color:#fff;padding:14px 16px}header a{color:#fff;font-weight:900;text-decoration:none}.card{background:#fff;border:1px solid #E2E5EA;padding:20px;margin-top:16px}img{width:100%;aspect-ratio:460/215;object-fit:cover;display:block}h1{font-size:28px;margin:16px 0 4px}.ko{color:#5B6472;font-weight:700}dl{display:grid;grid-template-columns:110px 1fr;gap:8px 16px}dt{font-weight:800}dd{margin:0}a.btn{display:inline-block;background:#16191E;color:#fff;padding:10px 14px;text-decoration:none;font-weight:800;margin-right:8px}</style>
-</head><body><header><a href="/">METASPEC</a></header><main>
+${siteShellHead()}
+<style>*{box-sizing:border-box}body{margin:0;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#F2F4F7;color:#16191E}a{color:inherit}
+${SITE_SHELL_CSS}
+main{max-width:880px;margin:0 auto;padding:24px 16px 8px}.card{background:#fff;border:1px solid #E2E5EA;padding:20px;margin-top:16px}main>img{width:100%;aspect-ratio:460/215;object-fit:cover;display:block}h1{font-size:28px;margin:16px 0 4px;letter-spacing:-.03em}.ko{color:#5B6472;font-weight:700}dl{display:grid;grid-template-columns:110px 1fr;gap:8px 16px}dt{font-weight:800}dd{margin:0}a.btn{display:inline-block;background:#16191E;color:#fff;padding:10px 14px;text-decoration:none;font-weight:800;margin-right:8px}</style>
+</head><body>${siteHeader()}${siteShellScript()}<main id="main-content">
 ${detail?.headerImage ? `<img src="${esc(detail.headerImage)}" alt="${esc(row.name)} 대표 이미지">` : ''}
 <h1>${esc(row.name)}</h1>${row.name_ko && row.name_ko !== row.name ? `<p class="ko">${esc(row.name_ko)}</p>` : ''}
 ${hasHangul(detail?.description) ? `<p>${esc(detail.description)}</p>` : ''}
 <div class="card"><h2>게임 정보</h2>${facts.length ? `<dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '<p>확인된 기본 정보가 아직 없습니다.</p>'}
 <p><a class="btn" href="https://store.steampowered.com/app/${row.app_id}/" rel="noopener">스팀 상점</a><a class="btn" href="/community/">커뮤니티</a></p>
 <p>아직 이 게임을 다룬 기사가 없습니다. 기사가 발행되면 이 허브에 모입니다.</p></div>
-</main></body></html>`;
+</main>${siteFooter()}</body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 };

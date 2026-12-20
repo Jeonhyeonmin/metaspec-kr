@@ -252,10 +252,19 @@ export function dateLabel(value: unknown): string {
   return parts.date === today ? parts.time : `${parts.date.slice(5, 7)}/${parts.date.slice(8, 10)}`;
 }
 
+// 목록 닉네임을 소개 페이지로 연결한다. 탈퇴·삭제된 회원(author_id 없음)은 연결하지 않고,
+// 회원 ID 자체는 공개 응답에 넣지 않는다.
+export function authorProfileHref(row: any): string | null {
+  const name = String(row.author_nickname ?? '').trim();
+  if (!row.author_id || !/^[가-힣a-zA-Z0-9_]{2,12}$/.test(name)) return null;
+  return `/profile/${encodeURIComponent(name)}/`;
+}
+
 export function publicPost(row: any) {
   return {
     id: Number(row.id),
     author: String(row.author_nickname ?? ''),
+    author_profile_href: authorProfileHref(row),
     game_slug: row.game_slug ?? null,
     game_name: displayGameName(row.game_slug, row.game_name),
     type: row.type,

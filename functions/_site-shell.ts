@@ -11,24 +11,59 @@ const CORE = [
   { key: 'community', label: '커뮤니티', href: '/community/' },
 ] as const;
 
-const brand = (dark = true) => `
-  <svg width="${dark ? 36 : 31}" height="${dark ? 28 : 24}" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z" fill="currentColor"/><rect x="30" y="0" width="5" height="10" fill="#FF5500"/></svg>
-  <span>METASPEC</span>`;
+// BrandLogo.astro와 같은 크기 계산이다. 헤더 28, 서랍 24, 푸터 23.
+const brand = (size = 28) => `
+  <svg width="${Math.round(size * 36 / 28)}" height="${size}" viewBox="0 0 36 28" aria-hidden="true"><path d="M0 28V0h7l7 11L21 0h7v28h-7V12l-7 9-7-9v16z" fill="currentColor"/><rect x="30" y="0" width="5" height="10" fill="#FF5500"/></svg>
+  <span style="font-size:${Math.round(size * 0.72)}px">METASPEC</span>`;
+
+// 정적 페이지 head와 같은 아이콘·테마·폰트. 폰트가 없으면 서버 화면만
+// 시스템 폰트로 그려져 상하단까지 다르게 보인다. 캐시된 프로필 이미지도
+// 헤더가 그려지기 전에 미리 받아 깜빡임을 막는다.
+export function siteShellHead(): string {
+  return `<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=3" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=3" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=3" />
+<link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+<link rel="manifest" href="/site.webmanifest?v=3" />
+<meta name="theme-color" content="#F2F4F7" />
+<meta name="apple-mobile-web-app-title" content="메타스펙" />
+<meta name="application-name" content="메타스펙" />
+<link rel="alternate" type="application/rss+xml" title="메타스펙 RSS 피드" href="/rss.xml" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" /></noscript>
+<script>
+  try {
+    if (localStorage.getItem('ms_member') === '1') {
+      const avatar = localStorage.getItem('ms_member_avatar') ?? '';
+      if (/^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i.test(avatar)) {
+        const preload = document.createElement('link');
+        preload.rel = 'preload'; preload.as = 'image'; preload.href = avatar;
+        preload.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(preload);
+      }
+    }
+  } catch {}
+</script>`;
+}
 
 export const SITE_SHELL_CSS = `
   [hidden]{display:none!important}
-  .site-header{position:sticky;top:0;z-index:40;background:#16191e;color:#fff;border-bottom:1px solid #262b33}
-  .shell-inner{max-width:1240px;margin:0 auto;padding:0 16px}
-  .header-inner{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-  .header-left,.header-actions{display:flex;align-items:center;gap:6px;min-width:0}
-  .brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+  .skip-link{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.skip-link:focus{width:auto;height:auto;clip:auto;left:16px;top:12px;z-index:70;background:#16191e;color:#fff;padding:8px 12px;font-size:14px;font-weight:700;text-decoration:none}
+  .site-header{position:sticky;top:0;z-index:40;background:#16191e;color:#fff;border-bottom:1px solid #262b33;box-shadow:inset 0 3px 0 #ff5500}
+  .shell-inner{width:100%;max-width:1240px;margin:0 auto;padding:0 16px}
+  .header-inner{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .header-left{display:flex;align-items:center;gap:10px;min-width:0;flex:none}.header-actions{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
+  .brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:-.025em;line-height:1;white-space:nowrap}.header-left .brand{padding:4px 0}
   .brand svg{flex:none}.brand-dark{color:#111827;font-size:17px}
   .icon-button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:#fff;text-decoration:none;cursor:pointer;position:relative}
-  .icon-button svg{width:19px;height:19px}.menu-button{margin-left:-13px}.menu-button svg{width:18px;height:18px}
+  .icon-button svg{width:19px;height:19px}.header-search-icon svg{width:18px;height:18px}.menu-button{margin-left:-13px}.menu-button svg{width:18px;height:18px}
   .icon-button:hover{color:#ff5500}
   .notification-count{position:absolute;right:3px;top:3px;min-width:16px;border-radius:999px;background:#ff5500;color:#fff;padding:0 4px;font-size:10px;font-weight:800;line-height:16px;text-align:center}
-  .desktop-nav{display:none;align-items:center;gap:24px;height:64px}
-  .desktop-nav a{height:64px;display:flex;align-items:center;color:#b6bec9;text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
+  .desktop-nav{display:none;align-items:center;gap:20px;height:64px}
+  .desktop-nav a{height:64px;display:flex;align-items:center;padding:0 2px;color:#b6bec9;text-decoration:none;font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1;white-space:nowrap;transition:color 120ms ease}
   .desktop-nav a:hover,.desktop-nav a.active{color:#fff}.desktop-nav a.active{box-shadow:inset 0 -2px 0 #ff5500}
   .header-account{display:inline-flex;min-height:44px;align-items:center;color:#b6bec9;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
   .header-account.member{display:none}
@@ -36,10 +71,21 @@ export const SITE_SHELL_CSS = `
   .header-signup{display:none;min-height:44px;align-items:center;color:#fff;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
   .header-signup:hover{color:#ff5500}
   .header-search-form{display:none;position:relative}
-  .header-search-form svg{position:absolute;left:10px;top:50%;width:14px;height:14px;transform:translateY(-50%);color:#8a94a3}
-  .header-search-form input{height:40px;width:208px;border:1px solid #333a45;border-radius:4px;background:#1f232b;padding:0 12px 0 32px;color:#fff;font:inherit;font-size:14px;outline:none}
+  .header-search-form svg{position:absolute;left:8px;top:50%;width:14px;height:14px;transform:translateY(-50%);color:#8a94a3}
+  .header-search-form input{height:40px;width:208px;border:1px solid #333a45;border-radius:4px;background:#1f232b;padding:0 8px 0 28px;color:#fff;font:inherit;font-size:14px;outline:none}
   .header-search-form input::placeholder{color:#8a94a3}
   .header-search-form input:focus{border-color:#ff5500}
+  .search-results{position:absolute;right:0;top:100%;z-index:40;width:320px;border:1px solid #e2e5ea;background:#fff;color:#16191e}
+  .search-results .group{border-bottom:1px solid #e2e5ea;padding:8px 12px;font-size:12px;font-weight:700;color:#5b6472;margin:0}
+  .search-results .group:not(:first-child){border-top:1px solid #e2e5ea}
+  .search-results a.result{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:14px;font-weight:700;color:#16191e;text-decoration:none}
+  .search-results a.result:hover{background:#f2f4f7}
+  .search-results img{width:64px;aspect-ratio:16/9;flex:none;border-radius:3px;background:#16191e;object-fit:cover}
+  .search-results .count{color:#5b6472;font-variant-numeric:tabular-nums}
+  .search-results .chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;margin:0}
+  .search-results .chips a{border:1px solid #e2e5ea;background:#fff;padding:2px 8px;font-size:13px;font-weight:700;color:#2b3038;text-decoration:none}
+  .search-results .chips a:hover{border-color:#16191e;color:#16191e}
+  .search-results .empty{padding:12px;font-size:14px;color:#5b6472;margin:0}
   .header-profile{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   .header-profile>span{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#2a303a;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3a424e}
   .header-profile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -48,37 +94,37 @@ export const SITE_SHELL_CSS = `
   .mobile-nav a{min-height:44px;display:flex;align-items:center;color:#b6bec9;text-decoration:none;font-size:14px;font-weight:700}
   .mobile-nav a.active{color:#fff;box-shadow:inset 0 -2px 0 #ff5500}
   .menu-overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5)}
-  .menu-drawer{position:fixed;inset:0 auto 0 0;z-index:60;width:280px;max-width:82vw;background:#fff;color:#111827;box-shadow:12px 0 32px rgba(22,25,30,.18);display:flex;flex-direction:column}
+  .menu-drawer{position:fixed;inset:0 auto 0 0;z-index:60;width:280px;max-width:82vw;background:#fff;color:#111827;border-right:1px solid #e2e5ea;display:flex;flex-direction:column}
   .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid #e2e5ea}
-  .drawer-close{min-height:34px;padding:0 6px;border:0;background:transparent;color:#4b5563;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+  .drawer-close{padding:4px 8px;border:0;background:transparent;color:#4b5563;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
   .menu-drawer nav{flex:1;overflow-y:auto;padding:16px}
   .menu-drawer section+section{margin-top:24px}
-  .menu-drawer h2{margin:0;padding:0 0 4px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#8a94a3}
+  .menu-drawer h2{margin:0;padding:4px 0;font-size:12px;font-weight:800;letter-spacing:.08em;color:#8a94a3}
   .menu-drawer ul{list-style:none;margin:0;padding:0}
   .menu-drawer li{border-bottom:1px solid #e2e5ea}
   .menu-drawer section:not(:first-child) ul{border-top:1px solid #e2e5ea}
-  .menu-drawer nav a{display:block;padding:13px 0;text-decoration:none;font-size:16px;font-weight:700;color:#111827}
+  .menu-drawer nav a{display:block;padding:12px 0;text-decoration:none;font-size:16px;font-weight:700;color:#111827}.menu-drawer nav a.account-link{font-size:15px}
   .menu-drawer nav a:hover{color:#c73e00}
   .site-footer{margin-top:64px;background:#16191e;color:#fff}
   .footer-inner{padding-top:40px;padding-bottom:40px}
   .footer-top{display:flex;flex-direction:column;gap:32px}
-  .footer-brand{margin:0;font-size:23px}
-  .footer-brand a{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:-.03em}
-  .footer-contact{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:14px;font-weight:700;color:#b6bec9}
+  .footer-brand{margin:0;font-size:24px;line-height:32px}
+  .footer-brand a{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:-.025em}
+  .footer-contact{display:flex;flex-wrap:wrap;gap:4px 16px;line-height:20px;margin:12px 0 0;font-size:14px;font-weight:700;color:#b6bec9}
   .footer-contact a{text-decoration:none}.footer-contact a:hover{color:#fff}
   .footer-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:32px 48px}
-  .footer-col h2{margin:0 0 12px;font-size:14px;font-weight:800;color:#fff}
-  .footer-col a{display:block;padding:5px 0;color:#b6bec9;text-decoration:none;font-size:14px;font-weight:700}
+  .footer-col h2{margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#8a94a3}
+  .footer-col a{display:flex;min-height:36px;align-items:center;color:#b6bec9;text-decoration:none;font-size:14px;font-weight:600}
   .footer-col a:hover{color:#fff}
-  .footer-note{margin:40px 0 0;padding-top:24px;border-top:1px solid #262b33;color:#8a94a3;font-size:12px;line-height:1.7}
+  .footer-note{margin:40px 0 0;padding-top:24px;border-top:1px solid #262b33;color:#8a94a3;font-size:12px;line-height:1.625}
   .footer-note a{font-weight:700;text-decoration:none}.footer-note a:hover{color:#ff5500}
   @media(min-width:640px){.footer-nav{grid-template-columns:repeat(3,1fr)}.header-signup{display:inline-flex}}
-  @media(min-width:768px){.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}}
+  @media(min-width:768px){.shell-inner{padding:0 24px}.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}}
   @media(min-width:1024px){
-    .menu-button{display:none}.desktop-nav{display:flex}.mobile-nav{display:none}
+    .shell-inner{padding:0 32px}.header-inner{gap:16px}.menu-button{display:none}.desktop-nav{display:flex}.mobile-nav{display:none}
     .header-account.member{display:inline-flex}
   }
-  @media(min-width:1280px){.header-search-form{display:block}.header-search-icon{display:none!important}}
+  @media(min-width:1280px){.desktop-nav{gap:24px}.header-search-form{display:block}.header-search-icon{display:none!important}}
 `;
 
 export function siteHeader(active: SiteShellActive = ''): string {
@@ -88,7 +134,8 @@ export function siteHeader(active: SiteShellActive = ''): string {
   const mobile = CORE.map((item) => (
     `<a href="${item.href}"${item.key === active ? ' class="active" aria-current="page"' : ''}>${item.label}</a>`
   )).join('');
-  return `<header class="site-header">
+  return `<a href="#main-content" class="skip-link">본문으로 건너뛰기</a>
+  <header class="site-header" data-pagefind-ignore>
     <div class="shell-inner header-inner">
       <div class="header-left">
         <button class="icon-button menu-button" id="menu-open" type="button" aria-label="전체 메뉴 열기" aria-expanded="false">
@@ -100,7 +147,8 @@ export function siteHeader(active: SiteShellActive = ''): string {
       <div class="header-actions">
         <form class="header-search-form" action="/search/" method="get" role="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input name="q" type="search" placeholder="검색" autocomplete="off" aria-label="기사 검색" />
+          <input id="site-search" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" placeholder="검색" autocomplete="off" aria-label="기사 검색" />
+          <div id="search-results" class="search-results" role="listbox" aria-label="검색 제안" hidden></div>
         </form>
         <a class="icon-button header-search-icon" href="/search/" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
         <a class="icon-button" id="header-bell" href="/settings/#notifications" aria-label="알림" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="notification-count" id="header-notification-count" hidden></span></a>
@@ -113,7 +161,7 @@ export function siteHeader(active: SiteShellActive = ''): string {
     <div class="menu-overlay" id="menu-overlay" hidden></div>
     <aside class="menu-drawer" id="menu-drawer" role="dialog" aria-modal="true" aria-label="전체 메뉴" hidden>
       <div class="drawer-head">
-        <a class="brand brand-dark" href="/" aria-label="메타스펙 홈">${brand(false)}</a>
+        <a class="brand brand-dark" href="/" aria-label="메타스펙 홈">${brand(24)}</a>
         <button class="drawer-close" id="menu-close" type="button">닫기</button>
       </div>
       <nav aria-label="전체 메뉴">
@@ -146,9 +194,9 @@ export function siteHeader(active: SiteShellActive = ''): string {
         <section aria-labelledby="menu-section-account">
           <h2 id="menu-section-account">내 계정</h2>
           <ul>
-            <li id="drawer-notifications-item" hidden><a href="/settings/#notifications" id="drawer-notifications">알림</a></li>
-            <li><a href="/login/" id="drawer-account">로그인</a></li>
-            <li id="drawer-signup-item"><a href="/signup/">회원가입</a></li>
+            <li id="drawer-notifications-item" hidden><a class="account-link" href="/settings/#notifications" id="drawer-notifications">알림</a></li>
+            <li><a class="account-link" href="/login/" id="drawer-account">로그인</a></li>
+            <li id="drawer-signup-item"><a class="account-link" href="/signup/">회원가입</a></li>
           </ul>
         </section>
       </nav>
@@ -157,11 +205,11 @@ export function siteHeader(active: SiteShellActive = ''): string {
 }
 
 export function siteFooter(): string {
-  return `<footer class="site-footer">
+  return `<footer class="site-footer" data-pagefind-ignore>
     <div class="shell-inner footer-inner">
       <div class="footer-top">
         <div>
-          <p class="footer-brand"><a href="/" aria-label="메타스펙 홈">${brand(false)}</a></p>
+          <p class="footer-brand"><a href="/" aria-label="메타스펙 홈">${brand(23)}</a></p>
           <p class="footer-contact">
             <a href="https://x.com/metaspecdaily" rel="me noopener" target="_blank">X @metaspecdaily</a>
             <a href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a>
@@ -199,6 +247,110 @@ export function siteShellScript(): string {
     closeButton?.addEventListener('click', () => setMenu(false));
     overlay?.addEventListener('click', () => setMenu(false));
     addEventListener('keydown', (event) => { if (event.key === 'Escape' && drawer && !drawer.hidden) setMenu(false); });
+
+
+    // 서랍 안에서는 Tab이 밖으로 새지 않게 한다. 정적 페이지와 같은 동작이다.
+    addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || !drawer || drawer.hidden) return;
+      const items = Array.from(drawer.querySelectorAll('a[href],button:not([disabled])'))
+        .filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+
+    // 데스크톱 검색 제안. 정적 페이지 헤더와 같은 색인과 같은 구성이다.
+    const searchInput = document.getElementById('site-search');
+    const searchBox = document.getElementById('search-results');
+    let searchIndex = null;
+    const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    searchInput?.addEventListener('input', async () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) { if (searchBox) searchBox.hidden = true; searchInput.setAttribute('aria-expanded', 'false'); return; }
+      searchIndex ??= await fetch('/search-index.json').then((r) => r.json()).catch(() => ({ games: [], posts: [] }));
+      const compactQ = q.replace(/[^a-z0-9가-힣]/g, '');
+      const games = searchIndex.games.filter((g) => (g.search ?? g.name.toLowerCase()).includes(compactQ)).slice(0, 3);
+      const posts = searchIndex.posts.filter((post) => (post.title + ' ' + post.game + ' ' + (post.gameAliases ?? []).join(' ') + ' ' + post.tags.join(' ')).toLowerCase().includes(q)).slice(0, 6);
+      const matchedSlugs = new Set(games.map((g) => g.slug));
+      const related = searchIndex.games.filter((g) => !matchedSlugs.has(g.slug)).map((g) => {
+        let score = 0;
+        for (const m of games) {
+          if (g.developer && g.developer === m.developer) score += 3;
+          score += (g.genres ?? []).filter((x) => (m.genres ?? []).includes(x)).length * 2;
+          if (g.name.split(/[:\s]/)[0] === m.name.split(/[:\s]/)[0]) score += 2;
+        }
+        return { g, score };
+      }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || (b.g.ccu ?? 0) - (a.g.ccu ?? 0)).slice(0, 4).map((x) => x.g);
+      if (!searchBox) return;
+      searchBox.innerHTML =
+        (games.length ? '<p class="group">관련 게임</p>' + games.map((g) => '<a class="result" href="' + (g.hub ? '/games/' + g.slug + '/' : '/search/?q=' + encodeURIComponent(g.name)) + '">' + (g.thumb ? '<img src="' + escHtml(g.thumb) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span>' + escHtml(g.name) + ' <span class="count">기사 ' + g.count + '건</span></span></a>').join('') : '') +
+        (related.length ? '<p class="group">연관 게임</p><p class="chips">' + related.map((g) => '<a href="/games/' + g.slug + '/">' + escHtml(g.name) + '</a>').join('') + '</p>' : '') +
+        (posts.length ? '<p class="group">기사</p>' + posts.map((post) => '<a class="result" href="/posts/' + post.id + '/">' + (post.thumb ? '<img src="' + escHtml(post.thumb) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span><span class="count">' + escHtml(post.category) + '</span> ' + escHtml(post.title) + '</span></a>').join('') : '') ||
+        '<p class="empty">검색 결과가 없습니다.</p>';
+      searchBox.hidden = false;
+      searchInput.setAttribute('aria-expanded', 'true');
+    });
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('form[role="search"]') && searchBox) searchBox.hidden = true;
+    });
+
+    // 모바일 좌우 스와이프로 핵심 메뉴를 넘긴다. 정적 페이지와 같은 규칙이다.
+    (() => {
+      const routes = ['/', '/category/news/', '/category/reviews/', '/community/'];
+      const path = location.pathname;
+      const current = routes.findIndex((r) => (r === '/' ? path === '/' : path.startsWith(r)));
+      if (current < 0 || matchMedia('(min-width: 1024px)').matches) return;
+      let startX = 0, startY = 0, tracking = false;
+      const main = document.querySelector('#main-content');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reset = (animate) => {
+        if (!main) return;
+        main.style.transition = animate && !reduced ? 'transform 220ms ease' : '';
+        main.style.transform = '';
+        if (animate) setTimeout(() => { main.style.transition = ''; }, 240);
+      };
+      addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        tracking = !e.target.closest('input,textarea,select,[data-no-swipe],#menu-drawer,table') &&
+          !(drawer && !drawer.hidden);
+        if (tracking) {
+          let el = e.target;
+          while (el && el !== document.body) {
+            if (el.scrollWidth > el.clientWidth + 4 && getComputedStyle(el).overflowX !== 'visible') { tracking = false; break; }
+            el = el.parentElement;
+          }
+        }
+        startX = t.clientX; startY = t.clientY;
+      }, { passive: true });
+      addEventListener('touchmove', (e) => {
+        if (!tracking || !main || reduced) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX, dy = t.clientY - startY;
+        if (Math.abs(dy) > Math.abs(dx)) { reset(true); return; }
+        const next = current + (dx < 0 ? 1 : -1);
+        const edge = next < 0 || next >= routes.length;
+        main.style.transition = 'none';
+        main.style.transform = 'translateX(' + dx * (edge ? 0.12 : 0.35) + 'px)';
+      }, { passive: true });
+      addEventListener('touchend', (e) => {
+        if (!tracking) return; tracking = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - startX, dy = t.clientY - startY;
+        const next = current + (dx < 0 ? 1 : -1);
+        if (Math.abs(dx) < 72 || Math.abs(dy) > 56 || next < 0 || next >= routes.length) { reset(true); return; }
+        if (main && !reduced) {
+          main.style.transition = 'transform 200ms ease, opacity 200ms ease';
+          main.style.transform = 'translateX(' + (dx < 0 ? -48 : 48) + 'px)';
+          main.style.opacity = '0.35';
+          setTimeout(() => { location.href = routes[next]; }, 190);
+        } else {
+          location.href = routes[next];
+        }
+      }, { passive: true });
+      addEventListener('touchcancel', () => { tracking = false; reset(true); }, { passive: true });
+    })();
 
     const avatarPattern = /^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i;
     const applyMember = (nickname, avatar) => {

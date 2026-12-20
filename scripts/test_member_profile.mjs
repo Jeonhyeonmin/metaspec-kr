@@ -12,6 +12,7 @@ const coverApi = await readFile(new URL('../functions/api/portal/profile-cover.t
 const mediaApi = await readFile(new URL('../functions/api/portal/_profile-media.ts', import.meta.url), 'utf8');
 const portalLib = await readFile(new URL('../functions/api/portal/_lib.ts', import.meta.url), 'utf8');
 const privacy = await readFile(new URL('../functions/api/portal/privacy.ts', import.meta.url), 'utf8');
+const catalogHub = await readFile(new URL('../functions/games/[slug]/index.ts', import.meta.url), 'utf8');
 
 // 소개 페이지: 커버·아바타·소개·링크·활동 통계·관심 게임·글/댓글 탭.
 assert.match(profile, /id="profile-cover"/);
@@ -57,7 +58,7 @@ assert.match(authLib, /DELETE FROM member_public_profiles WHERE user_id = \?/);
 assert.match(profile, /\.profile-head\{[^}]*align-items:flex-start/);
 assert.match(profile, /\.avatar\{[^}]*margin-top:-40px/);
 assert.doesNotMatch(profile, /\.profile-head\{[^}]*align-items:flex-end/);
-assert.match(profile, /\.profile-title\{[^}]*padding-top:14px/);
+assert.match(profile, /\.profile-title\{[^}]*padding-top:18px/);
 
 // 프로필 이미지와 배너는 프로필 페이지에서 자르고 바꾼다.
 for (const id of ['avatar-choose', 'avatar-file', 'avatar-crop-frame', 'avatar-save', 'avatar-delete',
@@ -100,5 +101,27 @@ for (const label of ['콘텐츠', '커뮤니티', '게임 정보', '참여', '�
   assert.match(shell, new RegExp(label), label);
   assert.match(layout, new RegExp(label), `layout ${label}`);
 }
+
+// 댓글 수는 삭제한 댓글과 삭제·숨김된 글의 댓글을 빼고 센다. 목록과 같은 기준이다.
+assert.match(profile, /COUNT\(\*\) FROM portal_comments c JOIN portal_posts p ON p\.id = c\.post_id\s+WHERE c\.author_id = \? AND c\.status = 'published' AND p\.status = 'published'\) AS comments/);
+
+// 서버 화면 상하단은 홈페이지(BaseLayout)와 같은 수치와 구성을 쓴다.
+assert.match(shell, /\.site-header\{[^}]*box-shadow:inset 0 3px 0 #ff5500/);
+assert.match(shell, /\.shell-inner\{width:100%;max-width:1240px/);
+assert.match(shell, /@media\(min-width:768px\)\{\.shell-inner\{padding:0 24px\}/);
+assert.match(shell, /\.shell-inner\{padding:0 32px\}/);
+assert.match(shell, /\.footer-col h2\{[^}]*font-size:12px[^}]*color:#8a94a3/);
+assert.match(shell, /\.footer-col a\{display:flex;min-height:36px/);
+assert.match(shell, /export function siteShellHead/);
+assert.match(shell, /pretendardvariable-dynamic-subset/);
+assert.match(shell, /id="search-results"/);
+assert.match(shell, /본문으로 건너뛰기/);
+for (const [name, source] of [['profile', profile], ['detail', detail], ['catalogHub', catalogHub]]) {
+  assert.match(source, /siteShellHead\(\)/, name);
+  assert.match(source, /id="main-content"/, name);
+  assert.match(source, /siteFooter\(\)/, name);
+}
+assert.match(catalogHub, /siteHeader\(\)/);
+assert.doesNotMatch(catalogHub, /<header><a href="\/"[^>]*>METASPEC<\/a><\/header>/);
 
 console.log('member profile tests passed');

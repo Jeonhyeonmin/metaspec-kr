@@ -1,7 +1,7 @@
 // 게시글 상세 SSR. 본문·댓글은 전부 이스케이프해 HTML로 넣지 않는다.
 import { displayGameName, ensurePortalSchema, kstParts, portalOpen } from '../../api/portal/_lib';
 import { isRichBody, renderStoredBody, richBodyPlainText } from '../../api/portal/_rich';
-import { siteFooter, siteHeader, siteShellScript, SITE_SHELL_CSS } from '../../_site-shell';
+import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../../_site-shell';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const renderBody = renderStoredBody;
@@ -113,8 +113,7 @@ export async function onRequest(context: any) {
 <title>${esc(title)} | 메타스펙 커뮤니티</title>
 <meta name="description" content="${esc(post ? richBodyPlainText(post.body).slice(0, 140) : '메타스펙 커뮤니티 게시글입니다.')}" />
 <link rel="canonical" href="${canonical}" /><meta name="robots" content="noindex, follow" />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+${siteShellHead()}
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#F2F4F7;color:#111827;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all}
@@ -219,7 +218,7 @@ section.comments{margin-top:34px;border-top:1px solid #DDE2E9;padding-top:22px}
 }
 </style></head><body>
 ${headerHtml}
-<main>
+<main id="main-content">
 ${post ? `<article>
   <div class="post-head">
     <div class="kicker-row">
