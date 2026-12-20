@@ -20,3 +20,8 @@ binding = "EDITORIAL_DB"
 database_name = "metaspec-editorial"
 database_id = "162490ec-35b5-4957-ad95-325c3159cdc0"
 migrations_dir = "migrations-editorial"
+
+# 갤러리 이미지 저장소. 버킷을 만든 뒤 주석을 풀고 배포해야 업로드가 열린다.
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "metaspec-media"

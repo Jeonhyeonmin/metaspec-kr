@@ -27,6 +27,10 @@ export interface AuthEnv {
   AUTH_ENABLED?: string;
   AUTH_SITE_ORIGIN?: string;
   AUTH_SIGNUP_PROOF_SECRET?: string;
+  // 당첨자 정보 암호화 키(base64 32바이트). 없으면 당첨자 정보 수집을 열지 않는다.
+  WINNER_INFO_KEY?: string;
+  // 갤러리 이미지 R2 바인딩. 버킷이 연결되기 전에는 업로드를 열지 않는다.
+  MEDIA?: any;
 }
 
 const ACCESS_COOKIE = '__Host-ms_access';

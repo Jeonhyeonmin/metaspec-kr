@@ -9,6 +9,14 @@ const isPrereg = kind === 'preregistration';
   </div>
   <div data-campaign-items class="grid gap-4"></div>
   <p class="mt-6 text-sm leading-relaxed text-body" data-campaign-status role="status"></p>
+  {kind === 'event' && (
+    <section class="mt-10 border border-line bg-white p-5" data-winner-check>
+      <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">내 당첨 확인</h2>
+      <p class="mt-2 text-sm leading-relaxed text-body">당첨되면 여기서 경품 발송 정보를 제출합니다. 정보는 암호화해 보관하고 발송 뒤 30일 안에 파기합니다.</p>
+      <button class="btn-secondary mt-4" type="button" data-winner-load>당첨 내역 확인</button>
+      <div class="mt-4 grid gap-4" data-winner-items></div>
+    </section>
+  )}
 </div>
 <script>
   const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
@@ -43,7 +51,10 @@ const isPrereg = kind === 'preregistration';
           <h2 class="mt-2 text-xl font-extrabold tracking-[-0.02em] text-ink">${esc(c.title)}</h2>
           ${c.description ? `<p class="mt-2 text-[15px] leading-relaxed text-body">${esc(c.description)}</p>` : ''}
           ${c.reward ? `<p class="mt-3 text-sm font-bold text-body">보상 ${esc(c.reward)}</p>` : ''}
-          <p class="mt-2 text-sm text-muted">${c.ends_at ? `마감 ${esc(String(c.ends_at).slice(0, 10))} · ` : ''}만 ${c.minimum_age}세 이상 · 신청 ${c.entry_count}명</p>
+          <p class="mt-2 text-sm text-muted">${c.ends_at ? `마감 ${esc(String(c.ends_at).slice(0, 10))} · ` : ''}만 ${c.minimum_age}세 이상 · 신청 ${c.entry_count}명${c.winner_count ? ` · 당첨 ${c.winner_count}명` : ''}</p>
+          ${c.draw ? `<p class="mt-2 text-sm leading-relaxed text-body">${c.draw.status === 'drawn'
+            ? `추첨 완료 · 당첨자 ${c.draw.winners.map((w: any) => esc(w.nickname)).join(', ') || '없음'}<br><span class="text-muted">응모 ${c.draw.entrant_count}명 · 응모자 해시 ${esc(String(c.draw.entrant_hash).slice(0, 16))}… · 공개 시드 ${esc(c.draw.seed ?? '')}</span>`
+            : `추첨 동결 · 응모 ${c.draw.entrant_count}명 · 응모자 해시 ${esc(String(c.draw.entrant_hash).slice(0, 16))}… · 시드 해시 ${esc(String(c.draw.seed_hash).slice(0, 16))}…`}</p>` : ''}
           <div class="mt-4 flex flex-wrap gap-3">
             ${c.official_url ? `<a class="btn-secondary" href="${esc(c.official_url)}" target="_blank" rel="noopener noreferrer">공식 페이지 (${esc(hostname(c.official_url))})</a>` : ''}
             <button class="btn-primary" type="button" data-campaign-enter="${esc(c.slug)}" ${c.status !== 'open' ? 'disabled' : ''}>메타스펙 신청</button>
@@ -66,5 +77,61 @@ const isPrereg = kind === 'preregistration';
     } catch {
       emptyText.textContent = '목록을 불러오지 못했습니다. 잠시 뒤 다시 시도하세요.';
     }
+  });
+</script>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-winner-check]').forEach((root) => {
+    const load = root.querySelector('[data-winner-load]') as HTMLButtonElement;
+    const items = root.querySelector('[data-winner-items]') as HTMLElement;
+    const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+    load.addEventListener('click', async () => {
+      load.disabled = true;
+      try {
+        const res = await fetch('/api/portal/winners', { credentials: 'same-origin' });
+        if (res.status === 401) { location.href = `/login/?next=${encodeURIComponent(location.pathname)}`; return; }
+        const data = await res.json().catch(() => null);
+        if (!res.ok) { items.innerHTML = `<p class="text-sm text-body">${esc(data?.error ?? '당첨 내역을 불러오지 못했습니다.')}</p>`; return; }
+        const winners = data.winners ?? [];
+        if (!winners.length) { items.innerHTML = '<p class="text-sm text-body">당첨 내역이 없습니다.</p>'; return; }
+        items.innerHTML = winners.map((w: any) => `
+          <article class="border border-line p-4">
+            <h3 class="font-extrabold text-ink">${esc(w.campaign_title)}</h3>
+            <p class="mt-1 text-sm text-muted">${w.kind === 'winner' ? `당첨 ${w.rank}순위` : '예비 당첨자'}${w.reward ? ` · ${esc(w.reward)}` : ''}${w.info_deadline_at ? ` · 정보 마감 ${esc(String(w.info_deadline_at).slice(0, 10))}` : ''}</p>
+            ${w.kind === 'winner' ? `
+            <form class="mt-4 grid gap-3" data-winner-form="${w.id}">
+              <label class="text-sm font-bold text-body">이름 <input class="portal-input mt-1" name="name" maxlength="50" required /></label>
+              <label class="text-sm font-bold text-body">휴대폰 번호 <input class="portal-input mt-1" name="phone" inputmode="tel" maxlength="20" required /></label>
+              <label class="text-sm font-bold text-body">배송지 주소 (필요한 경우) <input class="portal-input mt-1" name="address" maxlength="300" /></label>
+              <label class="flex items-start gap-2 text-sm leading-relaxed text-body"><input type="checkbox" name="consent" class="mt-1" required /> 경품 발송을 위한 이름·연락처·주소 수집과 발송 뒤 30일 안 파기에 동의합니다.</label>
+              <button class="btn-primary" type="submit">${w.info_submitted ? '정보 다시 제출' : '당첨자 정보 제출'}</button>
+              <p class="text-sm text-body" role="status" data-winner-status></p>
+            </form>` : '<p class="mt-2 text-sm text-body">당첨자가 포기하거나 기한을 넘기면 순서대로 승격됩니다.</p>'}
+          </article>`).join('');
+        items.querySelectorAll<HTMLFormElement>('[data-winner-form]').forEach((form) => {
+          form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const status = form.querySelector('[data-winner-status]') as HTMLElement;
+            const fields = new FormData(form);
+            status.textContent = '제출하고 있습니다.';
+            const res = await fetch('/api/portal/winners', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                winnerId: Number(form.dataset.winnerForm),
+                name: fields.get('name'), phone: fields.get('phone'),
+                address: fields.get('address'), consent: fields.get('consent') === 'on',
+              }),
+            });
+            const data = await res.json().catch(() => null);
+            status.textContent = data?.message ?? data?.error ?? '제출하지 못했습니다.';
+          });
+        });
+      } catch {
+        items.innerHTML = '<p class="text-sm text-body">당첨 내역을 불러오지 못했습니다.</p>';
+      } finally {
+        load.disabled = false;
+      }
+    });
   });
 </script>

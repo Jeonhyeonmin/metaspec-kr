@@ -63,9 +63,16 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
   const body = await readJson(request);
   if (!body) return json({ error: '요청 형식을 확인하세요.' }, 400);
   const type = body.type === 'gallery' ? 'gallery' : 'board';
-  if (type === 'gallery') {
-    // 이미지 저장소(R2)가 연결되기 전에는 외부 이미지 URL을 받지 않는다.
-    return json({ error: '갤러리 이미지 업로드는 저장소가 연결된 뒤 열립니다.', code: 'gallery_upload_unavailable' }, 503);
+  const mediaIds = Array.isArray(body.mediaIds)
+    ? [...new Set(body.mediaIds.map((v: unknown) => Number(v)).filter((v: number) => Number.isInteger(v) && v > 0))]
+    : [];
+  if (mediaIds.length > 5) return json({ error: '이미지는 최대 5장까지 첨부할 수 있습니다.' }, 400);
+  if (type === 'gallery' && !mediaIds.length) {
+    // 외부 이미지 URL은 받지 않는다. 업로드한 파일만 붙일 수 있다.
+    return json({ error: '갤러리 이미지를 먼저 업로드하세요.', code: 'gallery_image_required' }, 400);
+  }
+  if (mediaIds.length && !env.MEDIA) {
+    return json({ error: '이미지 첨부는 저장소가 연결된 뒤 열립니다.', code: 'gallery_upload_unavailable' }, 503);
   }
   const category = CATEGORIES.has(String(body.category)) ? String(body.category) : 'free';
   const title = cleanText(body.title, 80);
@@ -94,19 +101,52 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
     }
   }
   try {
+    // 붙일 이미지가 전부 본인 소유의 미첨부 파일인지 먼저 확인한다.
+    let media: any[] = [];
+    if (mediaIds.length) {
+      const placeholders = mediaIds.map(() => '?').join(',');
+      const rows = await env.DB.prepare(
+        `SELECT * FROM portal_media WHERE id IN (${placeholders}) AND owner_id = ? AND status = 'uploaded'`,
+      ).bind(...mediaIds, required.member.user.id).all();
+      media = rows.results ?? [];
+      if (media.length !== mediaIds.length) {
+        return json({ error: '첨부 이미지를 확인할 수 없습니다. 다시 업로드하세요.' }, 400);
+      }
+      media.sort((a, b) => mediaIds.indexOf(Number(a.id)) - mediaIds.indexOf(Number(b.id)));
+    }
+    const first = media[0] ?? null;
     const row = await env.DB.prepare(
       `INSERT INTO portal_posts
-        (author_id, author_nickname, game_slug, game_name, type, category, title, body)
-       VALUES (?, ?, ?, ?, 'board', ?, ?, ?) RETURNING id`,
+        (author_id, author_nickname, game_slug, game_name, type, category, title, body,
+         image_url, image_width, image_height, image_count)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
     ).bind(
       required.member.user.id,
       required.member.profile!.nickname,
       gameSlug || null,
       gameName,
-      category,
+      type,
+      type === 'gallery' ? 'gallery' : category,
       title,
       text,
+      first ? `/api/portal/media/${first.public_token}` : null,
+      first?.width ?? null,
+      first?.height ?? null,
+      media.length,
     ).first();
+    for (const item of media) {
+      const attached = await env.DB.prepare(
+        "UPDATE portal_media SET status = 'attached', post_id = ? WHERE id = ? AND owner_id = ? AND status = 'uploaded'",
+      ).bind(row.id, item.id, required.member.user.id).run();
+      if (!attached?.meta?.changes) {
+        // 일부만 붙은 게시글을 남기지 않는다.
+        await env.DB.prepare('DELETE FROM portal_posts WHERE id = ?').bind(row.id).run().catch(() => null);
+        await env.DB.prepare(
+          "UPDATE portal_media SET status = 'uploaded', post_id = NULL WHERE post_id = ?",
+        ).bind(row.id).run().catch(() => null);
+        return json({ error: '첨부 이미지를 확인할 수 없습니다. 다시 업로드하세요.' }, 409);
+      }
+    }
     return json({ id: Number(row.id), url: `/community/posts/${row.id}/` }, 201, memberHeaders(required.member));
   } catch {
     return portalUnavailable();

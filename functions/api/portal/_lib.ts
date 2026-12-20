@@ -49,6 +49,38 @@ const SCHEMA = [
     detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   'CREATE INDEX IF NOT EXISTS idx_portal_admin_actions_created ON portal_admin_actions(created_at DESC, id DESC)',
   'CREATE INDEX IF NOT EXISTS idx_portal_reports_open ON portal_reports(status, target_type, target_id, id DESC)',
+  // 이벤트 추첨: 동결-실행 2단계. 응모자 해시와 시드 해시를 먼저 남기고
+  // 실행 뒤 시드를 공개해 결과를 재현할 수 있게 한다. 재추첨은 사유와 함께
+  // 새 attempt로 남고 이전 시도는 superseded로 보존된다.
+  `CREATE TABLE IF NOT EXISTS campaign_draws (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, campaign_id INTEGER NOT NULL, attempt_no INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'frozen' CHECK (status IN ('frozen','drawn','superseded','cancelled')),
+    entrant_count INTEGER NOT NULL, entrant_hash TEXT NOT NULL, entrant_tokens TEXT NOT NULL DEFAULT '[]', seed TEXT NOT NULL, seed_hash TEXT NOT NULL,
+    winner_count INTEGER NOT NULL, reserve_count INTEGER NOT NULL DEFAULT 0,
+    redraw_reason TEXT, frozen_at TEXT NOT NULL DEFAULT (datetime('now')), drawn_at TEXT,
+    UNIQUE(campaign_id, attempt_no))`,
+  `CREATE TABLE IF NOT EXISTS campaign_winners (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, draw_id INTEGER NOT NULL, campaign_id INTEGER NOT NULL,
+    user_id TEXT NOT NULL, nickname TEXT NOT NULL DEFAULT '', rank INTEGER NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('winner','reserve')),
+    status TEXT NOT NULL DEFAULT 'selected' CHECK (status IN ('selected','reserve','info_submitted','forfeited','expired','completed')),
+    info_deadline_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(draw_id, user_id))`,
+  'CREATE INDEX IF NOT EXISTS idx_campaign_winners_campaign ON campaign_winners(campaign_id, draw_id, rank)',
+  'CREATE INDEX IF NOT EXISTS idx_campaign_winners_user ON campaign_winners(user_id, id DESC)',
+  // 당첨자 정보는 평문으로 두지 않는다. AES-GCM 암호문만 저장하고
+  // 보관 기한이 지나면 암호문 자체를 지운다(purged_at).
+  `CREATE TABLE IF NOT EXISTS winner_info (
+    winner_id INTEGER PRIMARY KEY, ciphertext TEXT, iv TEXT, key_version INTEGER NOT NULL DEFAULT 1,
+    consent_version TEXT NOT NULL DEFAULT '', submitted_at TEXT NOT NULL DEFAULT (datetime('now')), purge_after TEXT NOT NULL, purged_at TEXT)`,
+  // 갤러리 업로드: R2 바인딩(MEDIA)이 있을 때만 열린다. 게시글에 붙지 않은
+  // 파일은 고아로 보고 정리 대상이 된다.
+  `CREATE TABLE IF NOT EXISTS portal_media (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL, public_token TEXT NOT NULL UNIQUE, r2_key TEXT NOT NULL UNIQUE,
+    content_type TEXT NOT NULL, size INTEGER NOT NULL, width INTEGER, height INTEGER,
+    status TEXT NOT NULL DEFAULT 'uploaded' CHECK (status IN ('uploaded','attached','deleted')),
+    post_id INTEGER, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  'CREATE INDEX IF NOT EXISTS idx_portal_media_owner ON portal_media(owner_id, status, id DESC)',
 ];
 
 const SCHEMA_UPGRADES = [
@@ -59,13 +91,24 @@ const SCHEMA_UPGRADES = [
   "ALTER TABLE portal_posts ADD COLUMN hidden_by TEXT",
   "ALTER TABLE portal_comments ADD COLUMN hidden_by TEXT",
   "ALTER TABLE campaigns ADD COLUMN updated_at TEXT",
+  "ALTER TABLE campaigns ADD COLUMN winner_count INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE campaigns ADD COLUMN reserve_count INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE campaigns ADD COLUMN prize_value_krw INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE campaign_entries ADD COLUMN nickname TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE campaign_draws ADD COLUMN entrant_tokens TEXT NOT NULL DEFAULT '[]'",
+  "ALTER TABLE winner_info ADD COLUMN consent_version TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE portal_media ADD COLUMN public_token TEXT",
 ];
 
 const REQUIRED_COLUMNS: Record<string, string[]> = {
   portal_reports: ['resolved_at', 'resolution', 'resolved_by', 'reporter_created_at'],
   portal_posts: ['hidden_by'],
   portal_comments: ['hidden_by'],
-  campaigns: ['updated_at'],
+  campaigns: ['updated_at', 'winner_count', 'reserve_count', 'prize_value_krw'],
+  campaign_entries: ['nickname'],
+  campaign_draws: ['entrant_tokens'],
+  winner_info: ['consent_version'],
+  portal_media: ['public_token'],
 };
 
 let schemaReady = false;

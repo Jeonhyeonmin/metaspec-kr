@@ -2,6 +2,7 @@ import {
   clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
 } from '../auth/_lib';
 import { cleanText, ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, type PortalEnv } from './_lib';
+import { publicDraw } from './_winner';
 
 // 공식 사전예약(게임사 페이지)과 메타스펙 신청을 구분한다.
 // 휴대폰 번호는 받지 않는다. 연령 등급이 14세보다 높은 캠페인은
@@ -27,6 +28,9 @@ function publicCampaign(row: any, entered: boolean) {
     status: open ? 'open' : 'closed',
     entered,
     entry_count: Number(row.entry_count ?? 0),
+    winner_count: Number(row.winner_count ?? 0),
+    draw: row.draw ?? null,
+    draw_history: row.draw_history ?? [],
   };
 }
 
@@ -47,7 +51,30 @@ async function listCampaigns(env: PortalEnv, request: Request): Promise<Response
        ORDER BY CASE WHEN c.status = 'open' THEN 0 ELSE 1 END, c.ends_at ASC, c.id DESC
        LIMIT 100`,
     ).bind(...(kind === 'preregistration' || kind === 'event' ? [kind] : [])).all();
-    return json({ campaigns: (rows.results ?? []).map((row: any) => publicCampaign(row, false)) });
+    const campaigns = rows.results ?? [];
+    // 추첨 이력(취소·대체·재추첨 사유 포함)을 공개해 조작을 드러낸다.
+    if (campaigns.length) {
+      const ids = campaigns.map((c: any) => Number(c.id));
+      const marks = ids.map(() => '?').join(',');
+      const draws = (await env.DB.prepare(
+        `SELECT * FROM campaign_draws WHERE campaign_id IN (${marks}) ORDER BY campaign_id, attempt_no`,
+      ).bind(...ids).all().catch(() => null))?.results ?? [];
+      const drawnIds = draws.filter((d: any) => d.status === 'drawn').map((d: any) => Number(d.id));
+      const winners = drawnIds.length
+        ? (await env.DB.prepare(
+            `SELECT * FROM campaign_winners WHERE draw_id IN (${drawnIds.map(() => '?').join(',')}) ORDER BY rank ASC`,
+          ).bind(...drawnIds).all().catch(() => null))?.results ?? []
+        : [];
+      for (const campaign of campaigns) {
+        const history = draws.filter((d: any) => Number(d.campaign_id) === Number(campaign.id));
+        campaign.draw_history = history.map((d: any) => publicDraw(d, winners.filter((w: any) => Number(w.draw_id) === Number(d.id))));
+        const current = [...history].reverse().find((d: any) => d.status === 'frozen' || d.status === 'drawn');
+        campaign.draw = current
+          ? publicDraw(current, winners.filter((w: any) => Number(w.draw_id) === Number(current.id)))
+          : null;
+      }
+    }
+    return json({ campaigns: campaigns.map((row: any) => publicCampaign(row, false)) });
   } catch {
     return portalUnavailable();
   }
@@ -74,6 +101,10 @@ async function campaignAction(env: PortalEnv, request: Request): Promise<Respons
     ).bind(slug).first();
     if (!campaign) return json({ error: '캠페인을 찾을 수 없습니다.' }, 404);
     if (action === 'cancel') {
+      const draw = await env.DB.prepare(
+        "SELECT id FROM campaign_draws WHERE campaign_id = ? AND status IN ('frozen','drawn') LIMIT 1",
+      ).bind(campaign.id).first();
+      if (draw) return json({ error: '추첨이 동결된 뒤에는 신청을 취소할 수 없습니다.' }, 409);
       await env.DB.prepare(
         "UPDATE campaign_entries SET status = 'cancelled', updated_at = datetime('now') WHERE campaign_id = ? AND user_id = ?",
       ).bind(campaign.id, required.member.user.id).run();
@@ -94,12 +125,12 @@ async function campaignAction(env: PortalEnv, request: Request): Promise<Respons
     // 1계정 1신청. 취소했거나 제재로 무효가 된 신청은 제재가 풀린
     // 정상 회원이 다시 신청할 수 있다(requireMember가 정지 회원을 막는다).
     await env.DB.prepare(
-      `INSERT INTO campaign_entries (campaign_id, user_id, status)
-       VALUES (?, ?, 'entered')
+      `INSERT INTO campaign_entries (campaign_id, user_id, nickname, status)
+       VALUES (?, ?, ?, 'entered')
        ON CONFLICT(campaign_id, user_id) DO UPDATE
-         SET status = 'entered', updated_at = datetime('now')
+         SET status = 'entered', nickname = excluded.nickname, updated_at = datetime('now')
          WHERE campaign_entries.status IN ('cancelled', 'invalid')`,
-    ).bind(campaign.id, required.member.user.id).run();
+    ).bind(campaign.id, required.member.user.id, required.member.profile!.nickname).run();
     const entry = await env.DB.prepare(
       'SELECT status FROM campaign_entries WHERE campaign_id = ? AND user_id = ?',
     ).bind(campaign.id, required.member.user.id).first();

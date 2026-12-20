@@ -53,7 +53,7 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
         <p class="portal-error" id="image-error" hidden></p>
         <ul id="image-preview" class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5"></ul>
       </div>
-      <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status" id="write-status">갤러리 이미지 업로드는 저장소가 연결된 뒤 열립니다. 게시글은 회원 기능이 열리면 바로 등록할 수 있습니다.</p>
+      <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status" id="write-status">게시글과 갤러리는 회원 기능이 열리면 등록할 수 있습니다. 이미지는 JPEG·PNG·WebP·GIF, 장당 5MB까지입니다.</p>
       <div>
         <button type="button" id="preview-toggle" class="btn-secondary" aria-expanded="false">미리보기</button>
         <div id="write-preview" class="write-preview mt-3" hidden>
@@ -136,13 +136,14 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
       const status = document.querySelector<HTMLElement>('#write-status')!;
       titleError.hidden = Boolean(title.value.trim());
       bodyError.hidden = Boolean(body.value.trim());
-      if (type.value === 'gallery') {
-        imageError.textContent = '갤러리 이미지 업로드는 저장소가 연결된 뒤 열립니다.';
+      const files = Array.from(images.files ?? []);
+      if (type.value === 'gallery' && !files.length) {
+        imageError.textContent = '갤러리 이미지를 첨부하세요.';
         imageError.hidden = false;
         return;
       }
-      if (images.files?.length) {
-        imageError.textContent = '이미지 첨부는 저장소가 연결된 뒤 열립니다. 이미지를 빼고 등록해 주세요.';
+      if (files.length > 5 || files.some((f) => f.size > 5 * 1024 * 1024)) {
+        imageError.textContent = '이미지는 최대 5장, 장당 5MB까지 첨부할 수 있습니다.';
         imageError.hidden = false;
         return;
       }
@@ -153,11 +154,23 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
       if (submitButton.disabled) return;
       submitButton.disabled = true;
       try {
+        const mediaIds: number[] = [];
+        for (const file of files) {
+          status.textContent = '이미지를 업로드하고 있습니다.';
+          const form = new FormData();
+          form.append('file', file);
+          const uploadRes = await fetch('/api/portal/media', { method: 'POST', credentials: 'same-origin', body: form });
+          const uploadData = await uploadRes.json().catch(() => null);
+          if (uploadRes.status === 401) { location.href = `/login/?next=${encodeURIComponent('/community/write/')}`; return; }
+          if (!uploadRes.ok) { submitButton.disabled = false; status.textContent = uploadData?.error ?? '이미지를 업로드하지 못했습니다.'; return; }
+          mediaIds.push(Number(uploadData.id));
+        }
+        status.textContent = '등록하고 있습니다.';
         const res = await fetch('/api/portal/posts', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ gameSlug: game.value, type: type.value, category: category.value, title: title.value, body: body.value }),
+          body: JSON.stringify({ gameSlug: game.value, type: type.value, category: category.value, title: title.value, body: body.value, mediaIds }),
         });
         const data = await res.json().catch(() => null);
         if (res.status === 401) { location.href = `/login/?next=${encodeURIComponent('/community/write/')}`; return; }

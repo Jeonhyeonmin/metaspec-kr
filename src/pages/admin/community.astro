@@ -27,6 +27,9 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
       <div class="field"><label for="campaign-ends">마감 (한국 시간)</label><input id="campaign-ends" type="datetime-local" /></div>
       <div class="field"><label for="campaign-age">최소 연령</label><input id="campaign-age" type="number" min="14" max="19" value="14" /></div>
       <div class="field"><label for="campaign-reward">보상 (선택)</label><input id="campaign-reward" maxlength="500" /></div>
+      <div class="field"><label for="campaign-winners">당첨자 수 (이벤트 추첨)</label><input id="campaign-winners" type="number" min="0" max="1000" value="0" /></div>
+      <div class="field"><label for="campaign-reserves">예비 당첨자 수</label><input id="campaign-reserves" type="number" min="0" max="1000" value="0" /></div>
+      <div class="field"><label for="campaign-prize">경품 가액 (원, 건별)</label><input id="campaign-prize" type="number" min="0" value="0" /></div>
     </div>
     <div class="field"><label for="campaign-official">공식 페이지 (https, 선택)</label><input id="campaign-official" type="url" maxlength="500" placeholder="https://…" /></div>
     <div class="field"><label for="campaign-description">설명</label><textarea id="campaign-description" maxlength="2000"></textarea></div>
@@ -34,6 +37,15 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
     <p class="meta">연령 확인 연동 전에는 만 15세 이상 캠페인을 신청 중으로 열 수 없습니다.</p>
   </form>
   <div id="campaign-list" class="list"><p class="empty">불러오는 중…</p></div>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2>이벤트 추첨·당첨자</h2>
+  <p class="meta">마감 뒤 응모자 목록을 동결하면 응모자 해시와 시드 해시가 공개되고, 실행 뒤 시드가 공개돼 결과를 재현할 수 있습니다. 재추첨은 사유가 필요하고 당첨자 정보가 접수된 뒤에는 할 수 없습니다. 당첨자 정보는 암호문으로만 저장되며 열람·파기는 이력에 남습니다.</p>
+  <div class="field"><label for="draw-note">재추첨 사유·처리 메모</label><input id="draw-note" maxlength="500" /></div>
+  <div id="draw-list" class="list"><p class="empty">불러오는 중…</p></div>
+  <div id="winner-list" class="list"><p class="empty">불러오는 중…</p></div>
+  <pre id="winner-info-view" class="meta" hidden></pre>
 </section>
 
 <section class="card" style="margin-top:16px">
@@ -114,6 +126,9 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
     document.getElementById("campaign-reward").value = campaign?.reward || "";
     document.getElementById("campaign-official").value = campaign?.official_url || "";
     document.getElementById("campaign-description").value = campaign?.description || "";
+    document.getElementById("campaign-winners").value = campaign?.winner_count || 0;
+    document.getElementById("campaign-reserves").value = campaign?.reserve_count || 0;
+    document.getElementById("campaign-prize").value = campaign?.prize_value_krw || 0;
   }
 
   async function loadPortalAdmin() {
@@ -126,7 +141,9 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
       '<div class="meta">' + esc(c.slug) + ' · 신청 ' + Number(c.entry_count || 0) + '명 · 무효 ' + Number(c.invalid_count || 0) + '명' +
       (c.ends_at ? ' · 마감 ' + esc(window.MSAdmin.fmtDate(c.ends_at)) : '') + '</div>' +
       '<div class="row" style="margin-top:8px"><button class="btn small" data-campaign-edit="' + Number(c.id) + '">수정</button>' +
-      (c.status !== "closed" ? '<button class="btn small danger" data-campaign-close="' + Number(c.id) + '">종료</button>' : '') + '</div></div>'
+      (c.status !== "closed" ? '<button class="btn small danger" data-campaign-close="' + Number(c.id) + '">종료</button>' : '') +
+      (c.kind === "event" && Number(c.winner_count || 0) > 0 ? '<button class="btn small" data-draw-freeze="' + Number(c.id) + '">추첨 동결</button><button class="btn small" data-draw-redraw="' + Number(c.id) + '">재추첨 동결</button>' : '') +
+      '</div></div>'
     ).join("") : '<p class="empty">등록된 캠페인이 없습니다.</p>';
 
     const grouped = new Map();
@@ -152,6 +169,28 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
           '</div>' : '<div class="meta">처리 완료</div>' +
           (g.target_status === "hidden" ? '<div class="row" style="margin-top:8px"><button class="btn small" data-report-decision="restore" data-target-type="' + esc(g.target_type) + '" data-target-id="' + Number(g.target_id) + '">숨김 복원</button></div>' : '')) + '</div>';
     }).join("") : '<p class="empty">신고가 없습니다.</p>';
+
+    const drawStatus = (v) => ({ frozen: "동결", drawn: "실행 완료", superseded: "재추첨으로 대체", cancelled: "취소" }[v] || v);
+    document.getElementById("draw-list").innerHTML = (data.draws || []).length ? data.draws.map((d) =>
+      '<div class="list-item"><strong>' + esc(d.campaign_title) + '</strong> <span class="badge">' + esc(drawStatus(d.status)) + '</span> <span class="badge">' + Number(d.attempt_no) + '차</span>' +
+      '<div class="meta">응모 ' + Number(d.entrant_count) + '명 · 당첨 ' + Number(d.winner_count) + '명 · 예비 ' + Number(d.reserve_count || 0) + '명' +
+      '<br>응모자 해시 ' + esc(String(d.entrant_hash).slice(0, 16)) + '… · 시드 해시 ' + esc(String(d.seed_hash).slice(0, 16)) + '…' +
+      (d.seed ? '<br>공개 시드 ' + esc(d.seed) : '') +
+      (d.redraw_reason ? '<br>재추첨 사유 ' + esc(d.redraw_reason) : '') + '</div>' +
+      (d.status === "frozen" ? '<div class="row" style="margin-top:8px"><button class="btn small primary" data-draw-execute="' + Number(d.id) + '">추첨 실행</button><button class="btn small danger" data-draw-cancel="' + Number(d.id) + '">동결 취소</button></div>' : '') +
+      '</div>').join("") : '<p class="empty">추첨 기록이 없습니다.</p>';
+    const winnerStatus = (v) => ({ selected: "당첨·정보 대기", reserve: "예비", info_submitted: "정보 접수", forfeited: "포기·무효", expired: "기한 만료", completed: "발송 완료" }[v] || v);
+    document.getElementById("winner-list").innerHTML = (data.winners || []).length ? data.winners.map((w) =>
+      '<div class="list-item"><strong>' + esc(w.campaign_title) + '</strong> ' + Number(w.rank) + '순위 ' + esc(w.nickname) +
+      ' <span class="badge">' + esc(w.kind === "winner" ? "당첨" : "예비") + '</span> <span class="badge">' + esc(winnerStatus(w.status)) + '</span>' +
+      '<div class="meta">' + (w.info_deadline_at ? '정보 마감 ' + esc(window.MSAdmin.fmtDate(w.info_deadline_at)) + ' · ' : '') +
+      (w.info_submitted ? '정보 접수됨 · 파기 예정 ' + esc(window.MSAdmin.fmtDate(w.info_purge_after)) : '정보 미접수') + '</div>' +
+      '<div class="row" style="margin-top:8px">' +
+      (w.info_submitted ? '<button class="btn small" data-winner-view="' + Number(w.id) + '">정보 열람</button><button class="btn small danger" data-winner-purge="' + Number(w.id) + '">정보 파기</button>' : '') +
+      (w.status === "info_submitted" ? '<button class="btn small" data-winner-complete="' + Number(w.id) + '">발송 완료</button>' : '') +
+      (w.kind === "winner" && (w.status === "selected" || w.status === "info_submitted")
+        ? '<button class="btn small danger" data-winner-forfeit="' + Number(w.id) + '">포기 처리</button><button class="btn small danger" data-winner-expire="' + Number(w.id) + '">기한 만료 처리</button>' : '') +
+      '</div></div>').join("") : '<p class="empty">당첨자가 없습니다.</p>';
 
     const members = data.members || { configured: false, members: [] };
     document.getElementById("member-list").innerHTML = !members.configured
@@ -206,6 +245,9 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
       reward: document.getElementById("campaign-reward").value,
       officialUrl: document.getElementById("campaign-official").value,
       description: document.getElementById("campaign-description").value,
+      winnerCount: Number(document.getElementById("campaign-winners").value),
+      reserveCount: Number(document.getElementById("campaign-reserves").value),
+      prizeValueKrw: Number(document.getElementById("campaign-prize").value),
     }, document.getElementById("campaign-msg"));
   });
   document.getElementById("campaign-reset").addEventListener("click", () => fillCampaign(null));
@@ -222,6 +264,32 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
     if (close) {
       if (close.dataset.armed !== "1") { close.dataset.armed = "1"; close.textContent = "정말 종료하려면 다시 클릭"; return; }
       await act({ action: "campaign_close", id: Number(close.dataset.campaignClose) }, statusEl);
+      return;
+    }
+    const drawBtn = event.target.closest("[data-draw-freeze],[data-draw-redraw],[data-draw-execute],[data-draw-cancel],[data-winner-forfeit],[data-winner-expire],[data-winner-complete],[data-winner-purge],[data-winner-view]");
+    if (drawBtn) {
+      const note = document.getElementById("draw-note").value;
+      if (drawBtn.dataset.winnerView) {
+        try {
+          const data = await window.MSAdmin.api("/api/admin/portal", { method: "POST", body: { action: "winner_info_view", winnerId: Number(drawBtn.dataset.winnerView) } });
+          const view = document.getElementById("winner-info-view");
+          view.hidden = false;
+          view.textContent = "이름 " + (data.info.name || "") + " · 연락처 " + (data.info.phone || "") +
+            (data.info.address ? " · 주소 " + data.info.address : "") +
+            (data.info.note ? " · 메모 " + data.info.note : "") + " · 파기 예정 " + data.purgeAfter;
+        } catch (error) { statusEl.textContent = error.message || "정보를 열람하지 못했습니다."; }
+        return;
+      }
+      const destructive = drawBtn.dataset.drawExecute || drawBtn.dataset.winnerForfeit || drawBtn.dataset.winnerPurge || drawBtn.dataset.drawRedraw;
+      if (destructive && drawBtn.dataset.armed !== "1") { drawBtn.dataset.armed = "1"; drawBtn.textContent = "정말 진행하려면 다시 클릭"; return; }
+      if (drawBtn.dataset.drawFreeze) await act({ action: "draw_freeze", campaignId: Number(drawBtn.dataset.drawFreeze), note }, statusEl);
+      else if (drawBtn.dataset.drawRedraw) await act({ action: "draw_redraw", campaignId: Number(drawBtn.dataset.drawRedraw), note }, statusEl);
+      else if (drawBtn.dataset.drawExecute) await act({ action: "draw_execute", drawId: Number(drawBtn.dataset.drawExecute), note }, statusEl);
+      else if (drawBtn.dataset.drawCancel) await act({ action: "draw_cancel", drawId: Number(drawBtn.dataset.drawCancel), note }, statusEl);
+      else if (drawBtn.dataset.winnerForfeit) await act({ action: "winner_forfeit", winnerId: Number(drawBtn.dataset.winnerForfeit), note }, statusEl);
+      else if (drawBtn.dataset.winnerExpire) await act({ action: "winner_expire", winnerId: Number(drawBtn.dataset.winnerExpire), note }, statusEl);
+      else if (drawBtn.dataset.winnerComplete) await act({ action: "winner_complete", winnerId: Number(drawBtn.dataset.winnerComplete), note }, statusEl);
+      else if (drawBtn.dataset.winnerPurge) await act({ action: "winner_info_purge", winnerId: Number(drawBtn.dataset.winnerPurge), note }, statusEl);
       return;
     }
     const report = event.target.closest("[data-report-decision]");

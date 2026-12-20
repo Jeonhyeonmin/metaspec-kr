@@ -474,6 +474,11 @@ async function handleWithdraw(env: AuthEnv, request: Request): Promise<Response>
       ['DELETE FROM portal_reactions WHERE user_id = ?', [userId]],
       ['DELETE FROM campaign_entries WHERE user_id = ?', [userId]],
       ['UPDATE portal_reports SET reporter_id = NULL WHERE reporter_id = ?', [userId]],
+      // 탈퇴한 당첨자 정보 암호문과 업로드 연결을 남기지 않는다.
+      [`UPDATE winner_info SET ciphertext = NULL, iv = NULL, purged_at = datetime('now')
+        WHERE winner_id IN (SELECT id FROM campaign_winners WHERE user_id = ?)`, [userId]],
+      ["UPDATE campaign_winners SET nickname = '탈퇴한 회원', status = CASE WHEN status IN ('selected','reserve','info_submitted') THEN 'forfeited' ELSE status END WHERE user_id = ?", [userId]],
+      ["UPDATE portal_media SET status = 'deleted' WHERE owner_id = ? AND status = 'uploaded'", [userId]],
     ] as const;
     let anonymized = true;
     for (const [sql, binds] of statements) {

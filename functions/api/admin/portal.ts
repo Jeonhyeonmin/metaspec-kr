@@ -10,6 +10,9 @@ import {
   type AuthEnv,
 } from '../auth/_lib';
 import { cleanText, ensurePortalSchema, type PortalEnv } from '../portal/_lib';
+import {
+  decryptWinnerInfo, executeDraw, freezeDraw, maskNickname, promoteReserve, purgeExpiredWinnerInfo,
+} from '../portal/_winner';
 
 type Env = AdminEnv & AuthEnv & PortalEnv;
 
@@ -78,6 +81,9 @@ function validateCampaign(body: any): { value?: any; error?: string } {
   const reward = cleanText(body?.reward, 500);
   const officialUrl = cleanString(body?.officialUrl, 500);
   const minimumAge = Number(body?.minimumAge ?? 14);
+  const winnerCount = Number(body?.winnerCount ?? 0);
+  const reserveCount = Number(body?.reserveCount ?? 0);
+  const prizeValueKrw = Number(body?.prizeValueKrw ?? 0);
   const status = ['draft', 'open', 'closed'].includes(body?.status) ? body.status : '';
   const startsAt = parseCampaignDate(body?.startsAt);
   const endsAt = parseCampaignDate(body?.endsAt);
@@ -90,6 +96,11 @@ function validateCampaign(body: any): { value?: any; error?: string } {
     return { error: '최소 연령은 만 14세에서 19세 사이여야 합니다.' };
   }
   if (!status) return { error: '상태를 선택하세요.' };
+  if (!Number.isInteger(winnerCount) || winnerCount < 0 || winnerCount > 1000) return { error: '당첨자 수를 확인하세요.' };
+  if (!Number.isInteger(reserveCount) || reserveCount < 0 || reserveCount > 1000) return { error: '예비 당첨자 수를 확인하세요.' };
+  if (!Number.isInteger(prizeValueKrw) || prizeValueKrw < 0 || prizeValueKrw > 100000000) return { error: '경품 가액을 확인하세요.' };
+  if (kind === 'preregistration' && (winnerCount > 0 || reserveCount > 0)) return { error: '사전예약에는 추첨 당첨자 수를 둘 수 없습니다.' };
+  if (winnerCount > 0 && prizeValueKrw < 1) return { error: '추첨 이벤트는 경품 가액을 입력하세요. 5만 원 초과 여부에 따라 세금·본인확인 절차가 갈립니다.' };
   if (startsAt === undefined || endsAt === undefined) return { error: '시작·마감 시각을 확인하세요.' };
   if (startsAt && endsAt && endsAt <= startsAt) return { error: '마감 시각은 시작 시각보다 뒤여야 합니다.' };
   if (status === 'open' && minimumAge > 14) {
@@ -124,6 +135,9 @@ function validateCampaign(body: any): { value?: any; error?: string } {
       endsAt,
       minimumAge,
       status,
+      winnerCount,
+      reserveCount,
+      prizeValueKrw,
     },
   };
 }
@@ -198,6 +212,20 @@ export async function onRequestGet(context: any) {
     const actions = await env.DB.prepare(
       'SELECT id, action, target_type, target_id, detail, created_at FROM portal_admin_actions ORDER BY id DESC LIMIT 50',
     ).all();
+    await purgeExpiredWinnerInfo(env);
+    const draws = await env.DB.prepare(
+      `SELECT d.*, c.title AS campaign_title, c.slug AS campaign_slug
+       FROM campaign_draws d JOIN campaigns c ON c.id = d.campaign_id
+       ORDER BY d.id DESC LIMIT 50`,
+    ).all();
+    const winners = await env.DB.prepare(
+      `SELECT w.id, w.draw_id, w.campaign_id, w.nickname, w.rank, w.kind, w.status,
+              w.info_deadline_at, c.title AS campaign_title,
+              (SELECT COUNT(*) FROM winner_info i WHERE i.winner_id = w.id AND i.ciphertext IS NOT NULL) AS info_submitted,
+              (SELECT i.purge_after FROM winner_info i WHERE i.winner_id = w.id) AS info_purge_after
+       FROM campaign_winners w JOIN campaigns c ON c.id = w.campaign_id
+       ORDER BY w.id DESC LIMIT 200`,
+    ).all();
     const members = await listMembers(env, context.request);
     return json({
       ok: true,
@@ -207,6 +235,13 @@ export async function onRequestGet(context: any) {
         target_body: String(row.target_body ?? '').slice(0, 500),
       })),
       members,
+      // 시드는 실행 뒤에만 관리자 화면에도 보여준다. 동결 중에는 해시만 본다.
+      draws: (draws.results ?? []).map((row: any) => ({
+        ...row, seed: row.status === 'drawn' ? row.seed : null,
+      })),
+      winners: (winners.results ?? []).map((row: any) => ({
+        ...row, nickname: maskNickname(row.nickname), info_submitted: Boolean(row.info_submitted),
+      })),
       actions: actions.results ?? [],
     });
   } catch (error) {
@@ -227,6 +262,12 @@ async function saveCampaign(env: Env, adminSub: string, body: any): Promise<Resp
          FROM campaigns c WHERE c.id = ?`,
       ).bind(id).first();
       if (!existing) return fail(404, 'campaign_not_found', '캠페인을 찾을 수 없습니다.');
+      if (value.status === 'open' && existing.status !== 'open') {
+        const draw = await env.DB.prepare(
+          "SELECT id FROM campaign_draws WHERE campaign_id = ? AND status IN ('frozen','drawn') LIMIT 1",
+        ).bind(id).first();
+        if (draw) return fail(409, 'campaign_drawn_reopen', '추첨이 동결된 캠페인은 다시 열 수 없습니다.');
+      }
       if (existing.slug !== value.slug) {
         return fail(400, 'campaign_slug_immutable', '등록한 캠페인의 주소는 바꿀 수 없습니다.');
       }
@@ -236,19 +277,24 @@ async function saveCampaign(env: Env, adminSub: string, body: any): Promise<Resp
           || String(existing.official_url ?? '') !== String(value.officialUrl ?? '')
           || Number(existing.minimum_age ?? 14) !== value.minimumAge
           || String(existing.starts_at ?? '') !== String(value.startsAt ?? '')
-          || String(existing.ends_at ?? '') !== String(value.endsAt ?? '');
+          || String(existing.ends_at ?? '') !== String(value.endsAt ?? '')
+          || Number(existing.winner_count ?? 0) !== value.winnerCount
+          || Number(existing.reserve_count ?? 0) !== value.reserveCount
+          || Number(existing.prize_value_krw ?? 0) !== value.prizeValueKrw;
         if (coreChanged) {
-          return fail(409, 'campaign_terms_locked', '신청자가 있는 캠페인은 종류·보상·공식 페이지·연령·기간을 바꿀 수 없습니다.');
+          return fail(409, 'campaign_terms_locked', '신청자가 있는 캠페인은 종류·보상·공식 페이지·연령·기간·당첨자 수를 바꿀 수 없습니다.');
         }
       }
       await env.DB.prepare(
         `UPDATE campaigns SET kind = ?, title = ?, game_slug = ?, game_name = ?,
           description = ?, reward = ?, official_url = ?, starts_at = ?, ends_at = ?,
-          minimum_age = ?, status = ?, updated_at = datetime('now') WHERE id = ?`,
+          minimum_age = ?, status = ?, winner_count = ?, reserve_count = ?,
+          prize_value_krw = ?, updated_at = datetime('now') WHERE id = ?`,
       ).bind(
         value.kind, value.title, value.gameSlug, value.gameName, value.description,
         value.reward, value.officialUrl, value.startsAt, value.endsAt,
-        value.minimumAge, value.status, id,
+        value.minimumAge, value.status, value.winnerCount, value.reserveCount,
+        value.prizeValueKrw, id,
       ).run();
       const recorded = await recordActionSafe(env, adminSub, 'campaign_update', 'campaign', id, `${value.kind}:${value.status}`);
       return json({ ok: true, id, message: '캠페인을 수정했습니다.', ...auditWarning(recorded) });
@@ -256,12 +302,13 @@ async function saveCampaign(env: Env, adminSub: string, body: any): Promise<Resp
     const row = await env.DB.prepare(
       `INSERT INTO campaigns
         (slug, kind, title, game_slug, game_name, description, reward, official_url,
-         starts_at, ends_at, minimum_age, status, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')) RETURNING id`,
+         starts_at, ends_at, minimum_age, status, winner_count, reserve_count, prize_value_krw, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')) RETURNING id`,
     ).bind(
       value.slug, value.kind, value.title, value.gameSlug, value.gameName,
       value.description, value.reward, value.officialUrl, value.startsAt,
-      value.endsAt, value.minimumAge, value.status,
+      value.endsAt, value.minimumAge, value.status, value.winnerCount, value.reserveCount,
+      value.prizeValueKrw,
     ).first();
     const recorded = await recordActionSafe(env, adminSub, 'campaign_create', 'campaign', row.id, `${value.kind}:${value.status}`);
     return json({ ok: true, id: Number(row.id), message: '캠페인을 등록했습니다.', ...auditWarning(recorded) }, 201);
@@ -458,6 +505,157 @@ async function handleMember(env: Env, adminSub: string, body: any): Promise<Resp
   return json({ ok: true, message: '회원 제재를 해제했습니다. 무효가 된 캠페인 신청은 다시 신청할 수 있습니다.', ...auditWarning(recorded) });
 }
 
+
+async function handleDraw(env: Env, adminSub: string, body: any): Promise<Response> {
+  const action = cleanString(body?.action, 40);
+  const note = cleanText(body?.note, 500);
+  await purgeExpiredWinnerInfo(env);
+  if (action === 'draw_freeze' || action === 'draw_redraw') {
+    const campaignId = positiveId(body?.campaignId);
+    if (!campaignId) return fail(400, 'invalid_campaign', '캠페인을 선택하세요.');
+    const campaign = await env.DB.prepare('SELECT * FROM campaigns WHERE id = ?').bind(campaignId).first();
+    if (!campaign) return fail(404, 'campaign_not_found', '캠페인을 찾을 수 없습니다.');
+    if (campaign.kind !== 'event') return fail(400, 'draw_event_only', '추첨은 이벤트 캠페인만 할 수 있습니다.');
+    const ended = campaign.status === 'closed'
+      || (campaign.ends_at && Date.parse(campaign.ends_at) <= Date.now());
+    if (!ended) return fail(409, 'draw_not_ended', '신청이 마감된 뒤에만 추첨을 동결할 수 있습니다.');
+    const active = await env.DB.prepare(
+      "SELECT * FROM campaign_draws WHERE campaign_id = ? AND status IN ('frozen','drawn') ORDER BY attempt_no DESC LIMIT 1",
+    ).bind(campaignId).first();
+    if (action === 'draw_freeze' && active) {
+      return fail(409, 'draw_already_exists', '이미 동결했거나 실행한 추첨이 있습니다. 재추첨을 쓰세요.');
+    }
+    if (action === 'draw_redraw') {
+      if (note.length < 2) return fail(400, 'redraw_reason_required', '재추첨 사유를 입력하세요.');
+      if (!active) return fail(409, 'draw_not_found', '재추첨할 기존 추첨이 없습니다.');
+      const submitted = await env.DB.prepare(
+        `SELECT COUNT(*) AS total FROM campaign_winners w
+         JOIN winner_info i ON i.winner_id = w.id AND i.ciphertext IS NOT NULL
+         WHERE w.draw_id = ?`,
+      ).bind(active.id).first();
+      if (Number(submitted?.total ?? 0) > 0) {
+        return fail(409, 'redraw_info_submitted', '당첨자 정보가 접수된 추첨은 재추첨할 수 없습니다. 정보를 먼저 파기하세요.');
+      }
+      const completed = await env.DB.prepare(
+        "SELECT COUNT(*) AS total FROM campaign_winners WHERE draw_id = ? AND status = 'completed'",
+      ).bind(active.id).first();
+      if (Number(completed?.total ?? 0) > 0) {
+        return fail(409, 'redraw_completed', '경품 발송이 완료된 추첨은 재추첨할 수 없습니다.');
+      }
+      await env.DB.prepare("UPDATE campaign_draws SET status = 'superseded' WHERE id = ?").bind(active.id).run();
+      await env.DB.prepare(
+        "UPDATE campaign_winners SET status = 'forfeited', updated_at = datetime('now') WHERE draw_id = ? AND status IN ('selected','reserve','info_submitted')",
+      ).bind(active.id).run();
+    }
+    const frozen = await freezeDraw(env, campaign, action === 'draw_redraw' ? note : '');
+    if (!frozen.draw) {
+      if (action === 'draw_redraw' && active) {
+        // 새 동결이 실패하면 이전 추첨과 당첨자 상태를 되돌린다.
+        await env.DB.prepare("UPDATE campaign_draws SET status = ? WHERE id = ?").bind(active.status, active.id).run().catch(() => null);
+        await env.DB.prepare(
+          `UPDATE campaign_winners SET status = CASE WHEN kind = 'winner' THEN 'selected' ELSE 'reserve' END,
+             updated_at = datetime('now') WHERE draw_id = ? AND status = 'forfeited'`,
+        ).bind(active.id).run().catch(() => null);
+      }
+      return fail(frozen.status ?? 400, 'draw_freeze_failed', frozen.error);
+    }
+    const recorded = await recordActionSafe(env, adminSub, action, 'campaign', campaignId,
+      `attempt:${frozen.draw.attempt_no} entrants:${frozen.draw.entrant_count}${note ? ` ${note}` : ''}`);
+    return json({
+      ok: true,
+      message: `추첨을 동결했습니다. 응모 ${frozen.draw.entrant_count}명, 응모자 해시와 시드 해시가 공개됩니다.`,
+      drawId: Number(frozen.draw.id),
+      ...auditWarning(recorded),
+    });
+  }
+  if (action === 'draw_execute' || action === 'draw_cancel') {
+    const drawId = positiveId(body?.drawId);
+    if (!drawId) return fail(400, 'invalid_draw', '추첨을 선택하세요.');
+    const draw = await env.DB.prepare('SELECT * FROM campaign_draws WHERE id = ?').bind(drawId).first();
+    if (!draw || draw.status !== 'frozen') return fail(409, 'draw_not_frozen', '동결 상태인 추첨만 실행하거나 취소할 수 있습니다.');
+    if (action === 'draw_cancel') {
+      await env.DB.prepare("UPDATE campaign_draws SET status = 'cancelled' WHERE id = ? AND status = 'frozen'").bind(drawId).run();
+      const recorded = await recordActionSafe(env, adminSub, action, 'campaign', draw.campaign_id, note);
+      return json({ ok: true, message: '추첨 동결을 취소했습니다.', ...auditWarning(recorded) });
+    }
+    const executed = await executeDraw(env, draw);
+    if (!executed.winners) return fail(executed.status ?? 400, 'draw_execute_failed', executed.error);
+    const recorded = await recordActionSafe(env, adminSub, action, 'campaign', draw.campaign_id,
+      `attempt:${draw.attempt_no} winners:${executed.winners.length}`);
+    return json({
+      ok: true,
+      message: `추첨을 실행했습니다. 당첨·예비 ${executed.winners.length}명을 선정했고 시드가 공개됩니다.`,
+      ...auditWarning(recorded),
+    });
+  }
+  if (action === 'winner_forfeit' || action === 'winner_expire' || action === 'winner_complete'
+    || action === 'winner_info_view' || action === 'winner_info_purge') {
+    const winnerId = positiveId(body?.winnerId);
+    if (!winnerId) return fail(400, 'invalid_winner', '당첨자를 선택하세요.');
+    const winner = await env.DB.prepare(
+      `SELECT w.*, d.status AS draw_status FROM campaign_winners w
+       JOIN campaign_draws d ON d.id = w.draw_id WHERE w.id = ?`,
+    ).bind(winnerId).first();
+    if (winner && winner.draw_status !== 'drawn' && action !== 'winner_info_purge') {
+      return fail(409, 'winner_draw_invalid', '대체·취소된 추첨의 당첨자는 처리할 수 없습니다.');
+    }
+    if (!winner) return fail(404, 'winner_not_found', '당첨자를 찾을 수 없습니다.');
+    if (action === 'winner_info_view') {
+      const info = await env.DB.prepare('SELECT * FROM winner_info WHERE winner_id = ?').bind(winnerId).first();
+      if (!info?.ciphertext) return fail(404, 'winner_info_not_found', '접수된 당첨자 정보가 없거나 이미 파기됐습니다.');
+      const decrypted = await decryptWinnerInfo(env, winnerId, winner.campaign_id, info.ciphertext, info.iv);
+      if (!decrypted) return fail(503, 'winner_info_unavailable', '당첨자 정보를 복호화하지 못했습니다. 암호화 키를 확인하세요.');
+      // 열람 이력이 남지 않으면 평문을 내보내지 않는다.
+      const recorded = await recordActionSafe(env, adminSub, action, 'winner', winnerId, 'viewed');
+      if (!recorded) return fail(503, 'audit_unavailable', '열람 이력을 남기지 못해 정보를 표시하지 않습니다.');
+      return json({ ok: true, info: decrypted, purgeAfter: info.purge_after });
+    }
+    if (action === 'winner_info_purge') {
+      const result = await env.DB.prepare(
+        `UPDATE winner_info SET ciphertext = NULL, iv = NULL, purged_at = datetime('now')
+         WHERE winner_id = ? AND ciphertext IS NOT NULL`,
+      ).bind(winnerId).run();
+      if (!result?.meta?.changes) return fail(404, 'winner_info_not_found', '파기할 당첨자 정보가 없습니다.');
+      const recorded = await recordActionSafe(env, adminSub, action, 'winner', winnerId, note);
+      return json({ ok: true, message: '당첨자 정보를 파기했습니다.', ...auditWarning(recorded) });
+    }
+    if (action === 'winner_complete') {
+      if (winner.status !== 'info_submitted') return fail(409, 'winner_not_submitted', '정보가 접수된 당첨자만 완료 처리할 수 있습니다.');
+      await env.DB.prepare(
+        "UPDATE campaign_winners SET status = 'completed', updated_at = datetime('now') WHERE id = ?",
+      ).bind(winnerId).run();
+      const recorded = await recordActionSafe(env, adminSub, action, 'winner', winnerId, note);
+      return json({ ok: true, message: '경품 발송 완료로 처리했습니다. 정보는 보관 기한 뒤 파기됩니다.', ...auditWarning(recorded) });
+    }
+    // 포기·기한 만료: 예비 당첨자를 승격한다.
+    if (winner.kind !== 'winner' || !['selected', 'info_submitted'].includes(winner.status)) {
+      return fail(409, 'winner_not_active', '진행 중인 당첨자만 처리할 수 있습니다.');
+    }
+    if (action === 'winner_expire'
+      && !(winner.info_deadline_at && Date.parse(winner.info_deadline_at) < Date.now())) {
+      return fail(409, 'winner_not_overdue', '정보 제출 기한이 지나지 않았습니다.');
+    }
+    const nextStatus = action === 'winner_expire' ? 'expired' : 'forfeited';
+    const changed = await env.DB.prepare(
+      "UPDATE campaign_winners SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = ?",
+    ).bind(nextStatus, winnerId, winner.status).run();
+    if (!changed?.meta?.changes) return fail(409, 'winner_already_handled', '이미 처리된 당첨자입니다.');
+    await env.DB.prepare(
+      `UPDATE winner_info SET ciphertext = NULL, iv = NULL, purged_at = datetime('now')
+       WHERE winner_id = ? AND ciphertext IS NOT NULL`,
+    ).bind(winnerId).run();
+    const promoted = await promoteReserve(env, winner.campaign_id, winner.draw_id);
+    const recorded = await recordActionSafe(env, adminSub, action, 'winner', winnerId,
+      `${note}${promoted ? ' promoted_reserve' : ' no_reserve'}`);
+    return json({
+      ok: true,
+      message: promoted ? '처리했고 예비 당첨자를 승격했습니다.' : '처리했습니다. 승격할 예비 당첨자가 없습니다.',
+      ...auditWarning(recorded),
+    });
+  }
+  return fail(400, 'unknown_action', '알 수 없는 작업입니다.');
+}
+
 export async function onRequestPost(context: any) {
   const auth = await authorize(context, { minRole: 'admin' });
   if (isResponse(auth)) return auth;
@@ -472,6 +670,9 @@ export async function onRequestPost(context: any) {
     if (body.action === 'campaign_close') return closeCampaign(env, auth.sub, body);
     if (body.action === 'report_handle') return handleReport(env, auth.sub, body);
     if (body.action === 'member_handle') return handleMember(env, auth.sub, body);
+    if (String(body.action).startsWith('draw_') || String(body.action).startsWith('winner_')) {
+      return handleDraw(env, auth.sub, body);
+    }
     return fail(400, 'unknown_action', '알 수 없는 작업입니다.');
   } catch (error) {
     return serverError(error);
