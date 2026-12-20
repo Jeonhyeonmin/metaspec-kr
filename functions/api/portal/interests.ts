@@ -7,13 +7,21 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 const MAX_INTERESTS = 200;
 
 async function listInterests(env: PortalEnv, userId: string) {
+  // 게임 DB가 있으면 실제 이름과 썸네일을 함께 준다. 없으면 저장된 이름으로 둔다.
   const rows = await env.DB.prepare(
+    `SELECT i.game_slug, i.game_name, i.release_alert, i.created_at, i.updated_at,
+            g.name AS db_name, g.header_image AS thumbnail
+     FROM member_interest_games i
+     LEFT JOIN games g ON g.slug = i.game_slug
+     WHERE i.user_id = ? ORDER BY i.updated_at DESC, i.game_slug ASC`,
+  ).bind(userId).all().catch(async () => env.DB.prepare(
     `SELECT game_slug, game_name, release_alert, created_at, updated_at
      FROM member_interest_games WHERE user_id = ? ORDER BY updated_at DESC, game_slug ASC`,
-  ).bind(userId).all();
+  ).bind(userId).all());
   return (rows.results ?? []).map((row: any) => ({
     slug: String(row.game_slug),
-    name: String(row.game_name || row.game_slug),
+    name: String(row.db_name || row.game_name || row.game_slug),
+    thumbnail: row.thumbnail ? String(row.thumbnail) : null,
     releaseAlert: Number(row.release_alert) === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

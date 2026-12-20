@@ -6,7 +6,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="account-masthead">
       <p class="ms-kicker">Member</p>
       <h1>회원 설정</h1>
-      <p class="mt-3 text-[15px] leading-relaxed text-body">계정 정보와 개인정보, 보안 설정을 구분해 관리합니다.</p>
     </div>
     <div class="account-status" role="status" id="settings-status">
       <p><strong>로그인 상태를 확인하고 있습니다.</strong></p>
@@ -14,57 +13,62 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="mt-10">
       <section class="account-section" aria-labelledby="set-profile-h">
         <h2 id="set-profile-h">프로필</h2>
-        <p class="desc">게시글과 댓글, 프로필 페이지에 표시되는 정보입니다.</p>
         <div class="mt-5 space-y-5">
-          <div><label class="portal-label" for="set-nickname">닉네임</label><input id="set-nickname" class="portal-input" disabled placeholder="로그인 후 확인할 수 있습니다" /><p class="mt-1 text-[13px] text-muted">닉네임 변경은 30일에 1회만 가능합니다.</p><button type="button" id="set-nickname-submit" class="btn-secondary mt-3" disabled>닉네임 변경</button></div>
+          <div>
+            <label class="portal-label" for="set-nickname">닉네임</label>
+            <input id="set-nickname" class="portal-input" disabled placeholder="로그인 후 확인할 수 있습니다" />
+            <p class="mt-1 text-[13px] text-muted">30일에 한 번 바꿀 수 있습니다.</p>
+            <button type="button" id="set-nickname-submit" class="btn-secondary mt-3" disabled>닉네임 변경</button>
+            <p id="set-profile-status" class="mt-2 text-sm" role="status" aria-live="polite" hidden></p>
+          </div>
         </div>
       </section>
       <section class="account-section" aria-labelledby="set-account-h">
         <h2 id="set-account-h">계정 정보</h2>
-        <p class="desc">로그인에 쓰는 이메일 인증 상태입니다. 이메일 주소는 다른 회원에게 공개되지 않습니다.</p>
+        <p class="desc">이메일 주소는 다른 회원에게 공개되지 않습니다.</p>
         <p class="mt-4 text-[15px] font-bold text-body" id="set-email-state">확인 중</p>
       </section>
       <section class="account-section" aria-labelledby="set-security-h">
         <h2 id="set-security-h">비밀번호와 세션</h2>
-        <p class="desc">비밀번호를 바꾸면 현재 기기를 제외한 모든 기기에서 로그아웃됩니다.</p>
+        <p class="desc">비밀번호를 바꾸면 다른 기기에서는 로그아웃됩니다.</p>
         <form id="set-password-form" class="mt-5 space-y-3">
           <div>
             <label class="portal-label" for="set-current-password">현재 비밀번호</label>
             <input id="set-current-password" type="password" autocomplete="current-password" class="portal-input" disabled />
-            <p class="mt-1 text-[13px] text-muted">재설정 메일로 들어온 경우 최근 로그인으로 대신할 수 있습니다.</p>
           </div>
           <div>
             <label class="portal-label" for="set-password">새 비밀번호 (10자 이상)</label>
             <input id="set-password" type="password" autocomplete="new-password" class="portal-input" disabled minlength="10" />
           </div>
-          <p id="set-message" class="text-sm leading-relaxed" role="alert" hidden></p>
           <div class="flex flex-wrap gap-3">
             <button type="submit" id="set-password-submit" class="btn-secondary" disabled>비밀번호 변경</button>
             <button type="button" id="set-logout" class="btn-secondary" disabled>로그아웃</button>
           </div>
+          <p id="set-message" class="text-sm leading-relaxed" role="status" aria-live="polite" hidden></p>
         </form>
       </section>
       <section class="account-section" aria-labelledby="set-interest-h">
-        <h2 id="set-interest-h">관심 게임과 출시 알림</h2>
-        <p class="desc">관심 게임은 계정에 저장돼 다른 기기에서도 이어집니다. 출시 알림은 사이트 안 알림으로 알려드리며, 이메일 발송은 아직 연결되지 않았습니다.</p>
+        <h2 id="set-interest-h">관심 게임</h2>
+        <p class="desc">출시 알림은 사이트 안에서 알려드립니다.</p>
         <ul id="set-interest-list" class="mt-5 divide-y divide-line"></ul>
         <p id="set-interest-empty" class="mt-4 text-sm leading-relaxed text-body">로그인 후 관심 게임을 확인할 수 있습니다.</p>
+        <p id="set-interest-status" class="mt-2 text-sm" role="status" aria-live="polite" hidden></p>
       </section>
       <section class="account-section" id="notifications" aria-labelledby="set-notifications-h">
         <h2 id="set-notifications-h">알림</h2>
-        <p class="desc">내 글의 댓글, 내 댓글의 답글, 관심 게임 출시를 알려드립니다.</p>
         <ul id="set-notification-list" class="mt-5 divide-y divide-line"></ul>
         <p id="set-notification-empty" class="mt-4 text-sm leading-relaxed text-body">로그인 후 알림을 확인할 수 있습니다.</p>
         <button type="button" id="set-notification-read-all" class="btn-secondary mt-4" disabled>모두 읽음 처리</button>
+        <p id="set-notification-status" class="mt-2 text-sm" role="status" aria-live="polite" hidden></p>
       </section>
       <section class="account-section" aria-labelledby="set-privacy-h">
         <h2 id="set-privacy-h">개인정보와 탈퇴</h2>
-        <p class="desc">광고성 안내 수신 동의는 여기서 바로 철회할 수 있습니다. 개인정보 열람·정정·삭제·처리정지 요구는 아래에서 접수하고 처리 결과를 확인할 수 있습니다. 로그인할 수 없으면 <a class="font-bold underline underline-offset-4" href="/contact/">문의하기</a>로 접수해 주세요.</p>
+        <p class="desc">개인정보 요구는 여기서 접수합니다. 로그인할 수 없으면 <a class="font-bold underline underline-offset-4" href="/contact/">문의하기</a>로 접수해 주세요.</p>
         <div class="mt-5 grid gap-3 sm:grid-cols-2">
           <div><label class="portal-label" for="set-privacy-password">현재 비밀번호 (내려받기 확인)</label><input id="set-privacy-password" type="password" autocomplete="current-password" class="portal-input" disabled /></div>
-          <div class="flex items-end"><button type="button" id="set-privacy-export" class="btn-secondary" disabled>내 데이터 내려받기 (JSON)</button></div>
+          <div class="flex items-end"><button type="button" id="set-privacy-export" class="btn-secondary" disabled>내 데이터 내려받기</button></div>
         </div>
-        <p class="mt-2 text-[13px] text-muted">이메일 인증을 마친 회원만 하루 3회까지 내려받을 수 있습니다. 비밀번호와 당첨자 정보 본문은 포함되지 않습니다.</p>
+        <p class="mt-2 text-[13px] text-muted">하루 3회까지 내려받을 수 있습니다.</p>
         <form id="set-privacy-form" class="mt-5 space-y-3">
           <div>
             <label class="portal-label" for="set-privacy-type">요구 종류</label>
@@ -78,21 +82,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </div>
           <div>
             <label class="portal-label" for="set-privacy-detail">요구 내용</label>
-            <textarea id="set-privacy-detail" class="portal-input" rows="3" maxlength="2000" disabled placeholder="어떤 정보를 어떻게 처리해 달라는지 적어 주세요. 열람 요구는 비워도 됩니다."></textarea>
+            <textarea id="set-privacy-detail" class="portal-input" rows="3" maxlength="2000" disabled placeholder="어떤 정보를 어떻게 처리해 달라는지 적어 주세요."></textarea>
           </div>
           <button type="submit" id="set-privacy-submit" class="btn-secondary" disabled>요구 접수</button>
         </form>
         <ul id="set-privacy-list" class="mt-5 divide-y divide-line"></ul>
         <p id="set-privacy-empty" class="mt-4 text-sm leading-relaxed text-body">로그인 후 접수한 요구를 확인할 수 있습니다.</p>
-        <label class="mt-5 flex items-start gap-3 text-[15px] leading-relaxed text-body"><input id="set-marketing" type="checkbox" class="mt-1" disabled /> 광고성 안내 이메일 수신에 동의합니다.</label>
+        <label class="mt-5 flex items-start gap-3 text-[15px] leading-relaxed text-body"><input id="set-marketing" type="checkbox" class="mt-1" disabled /> 광고성 안내 이메일을 받겠습니다.</label>
+        <p id="set-privacy-status" class="mt-2 text-sm" role="status" aria-live="polite" hidden></p>
         <div class="mt-8 border-t border-line pt-6">
           <h3 class="font-extrabold text-ink">회원 탈퇴</h3>
-          <p class="mt-2 text-sm leading-relaxed text-body">탈퇴하면 계정과 동의·연령 기록이 삭제되고, 게시글과 댓글은 작성자 연결이 끊긴 상태로 남습니다. 되돌릴 수 없습니다.</p>
+          <p class="mt-2 text-sm leading-relaxed text-body">탈퇴하면 계정이 삭제되고 되돌릴 수 없습니다. 게시글과 댓글은 작성자 연결이 끊긴 상태로 남습니다.</p>
           <div class="mt-4 grid gap-3 sm:grid-cols-2">
             <div><label class="portal-label" for="set-withdraw-password">현재 비밀번호</label><input id="set-withdraw-password" type="password" autocomplete="current-password" class="portal-input" disabled /></div>
             <div><label class="portal-label" for="set-withdraw-confirm">확인 문구 (탈퇴 입력)</label><input id="set-withdraw-confirm" class="portal-input" disabled /></div>
           </div>
           <button type="button" id="set-withdraw" class="btn-danger mt-4" disabled>회원 탈퇴</button>
+          <p id="set-withdraw-status" class="mt-2 text-sm" role="status" aria-live="polite" hidden></p>
         </div>
       </section>
     </div>
@@ -101,8 +107,46 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <script>
     import { postAuth, showMessage } from '../lib/auth-client.js';
 
-    const statusBox = document.getElementById('settings-status');
-    const message = document.getElementById('set-message');
+    const $ = (id) => document.getElementById(id);
+    const statusBox = $('settings-status');
+    const message = $('set-message');
+    const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // 버튼을 누른 사실이 바로 보이게 한다. 진행 중에는 잠그고 문구를 바꾸며,
+    // 끝나면 완료 문구를 잠깐 보여준 뒤 원래대로 돌린다.
+    async function withBusy(button, pendingText, task) {
+      if (!button || button.dataset.busy) return undefined;
+      const original = button.textContent;
+      button.dataset.busy = '1';
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      button.classList.add('btn-busy');
+      button.textContent = pendingText;
+      try {
+        const result = await task();
+        button.classList.remove('btn-busy');
+        button.removeAttribute('aria-busy');
+        if (result?.ok) {
+          button.textContent = '완료';
+          await new Promise((r) => setTimeout(r, 900));
+        }
+        return result;
+      } finally {
+        delete button.dataset.busy;
+        button.classList.remove('btn-busy');
+        button.removeAttribute('aria-busy');
+        button.textContent = original;
+        if (!button.dataset.keepDisabled) button.disabled = false;
+      }
+    }
+    const postJson = async (url, body) => {
+      const res = await fetch(url, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+      }).catch(() => null);
+      const data = res ? await res.json().catch(() => null) : null;
+      return { ok: Boolean(res?.ok), data };
+    };
 
     fetch('/api/auth/session', { credentials: 'same-origin' })
       .then((r) => (r.ok ? r.json() : null))
@@ -110,34 +154,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         const user = data?.user;
         if (!user) {
           statusBox.innerHTML = '<p><strong>로그인한 회원만 설정을 바꿀 수 있습니다.</strong> 먼저 로그인해 주세요.</p>';
-          document.getElementById('set-email-state').textContent = '로그인하지 않았습니다.';
+          $('set-email-state').textContent = '로그인하지 않았습니다.';
           return;
         }
         statusBox.hidden = true;
-        document.getElementById('set-nickname').value = user.nickname ?? '';
-        document.getElementById('set-email-state').textContent = user.emailVerified ? '이메일 인증 완료' : '이메일 인증 전입니다. 글쓰기·사전예약·이벤트 참여 전에 인증을 마쳐 주세요.';
-        document.getElementById('set-password').disabled = false;
-        document.getElementById('set-current-password').disabled = false;
-        document.getElementById('set-password-submit').disabled = false;
-        document.getElementById('set-logout').disabled = false;
-        document.getElementById('set-nickname').disabled = false;
-        document.getElementById('set-nickname-submit').disabled = false;
-        const marketing = document.getElementById('set-marketing');
+        $('set-nickname').value = user.nickname ?? '';
+        $('set-email-state').textContent = user.emailVerified ? '이메일 인증 완료' : '이메일 인증 전입니다. 글쓰기 전에 인증을 마쳐 주세요.';
+        for (const id of ['set-password', 'set-current-password', 'set-password-submit', 'set-logout',
+          'set-nickname', 'set-nickname-submit', 'set-withdraw-password', 'set-withdraw-confirm',
+          'set-withdraw', 'set-privacy-export', 'set-privacy-password', 'set-privacy-type',
+          'set-privacy-detail', 'set-privacy-submit']) $(id).disabled = false;
+        const marketing = $('set-marketing');
         marketing.checked = Boolean(user.marketingConsent);
         marketing.disabled = false;
-        document.getElementById('set-withdraw-password').disabled = false;
-        document.getElementById('set-withdraw-confirm').disabled = false;
-        document.getElementById('set-withdraw').disabled = false;
         loadInterests();
         loadNotifications();
-        document.getElementById('set-privacy-export').disabled = false;
-        document.getElementById('set-privacy-password').disabled = false;
-        document.getElementById('set-privacy-type').disabled = false;
-        document.getElementById('set-privacy-detail').disabled = false;
-        document.getElementById('set-privacy-submit').disabled = false;
         loadPrivacy();
         if (new URLSearchParams(location.search).get('password') === '1') {
-          document.getElementById('set-password').focus();
+          $('set-password').focus();
           showMessage(message, '새 비밀번호를 입력해 재설정을 마쳐 주세요.');
         }
       })
@@ -145,50 +179,86 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         statusBox.innerHTML = '<p><strong>로그인 상태를 확인하지 못했습니다.</strong> 잠시 뒤 다시 시도해 주세요.</p>';
       });
 
+    // 관심 게임 이름과 썸네일은 게임 색인에서 찾는다. 주소 이름(slug)을 그대로 보여주지 않는다.
+    let gameIndexPromise = null;
+    const gameIndex = () => {
+      gameIndexPromise ??= fetch('/search-index.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => new Map((d?.games ?? []).map((g) => [g.slug, g])))
+        .catch(() => new Map());
+      return gameIndexPromise;
+    };
 
-    const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const loadInterests = async () => {
-      const list = document.getElementById('set-interest-list');
-      const empty = document.getElementById('set-interest-empty');
-      const res = await fetch('/api/portal/interests', { credentials: 'same-origin' }).catch(() => null);
+      const list = $('set-interest-list');
+      const empty = $('set-interest-empty');
+      const status = $('set-interest-status');
+      empty.hidden = false;
+      empty.textContent = '관심 게임을 불러오는 중입니다.';
+      const [res, index] = await Promise.all([
+        fetch('/api/portal/interests', { credentials: 'same-origin' }).catch(() => null),
+        gameIndex(),
+      ]);
       const data = res?.ok ? await res.json().catch(() => null) : null;
-      const interests = data?.interests ?? [];
+      if (!data) {
+        empty.textContent = '관심 게임을 불러오지 못했습니다. 새로고침해 주세요.';
+        return;
+      }
+      const interests = data.interests ?? [];
       try { localStorage.setItem('ms-interest-games', JSON.stringify(interests.map((i) => i.slug))); } catch {}
       empty.hidden = interests.length > 0;
-      if (!interests.length) empty.textContent = '아직 관심 게임이 없습니다. 게임 허브에서 등록할 수 있습니다.';
-      list.innerHTML = interests.map((item) => `
+      if (!interests.length) empty.textContent = '아직 관심 게임이 없습니다. 게임 페이지에서 등록할 수 있습니다.';
+      list.innerHTML = interests.map((item) => {
+        const game = index.get(item.slug);
+        const name = game?.name || (item.name && item.name !== item.slug ? item.name : item.slug);
+        const thumb = game?.thumb || item.thumbnail || '';
+        return `
         <li class="flex flex-wrap items-center gap-3 py-4">
-          <a class="min-w-0 flex-1 font-bold text-ink hover:text-accent" href="/games/${escHtml(item.slug)}/">${escHtml(item.name)}</a>
+          <a class="flex min-w-0 flex-1 items-center gap-3" href="/games/${escHtml(item.slug)}/">
+            ${thumb ? `<img src="${escHtml(thumb)}" alt="" width="92" height="43" loading="lazy" class="h-[43px] w-[92px] flex-none rounded-[4px] object-cover" />` : ''}
+            <span class="min-w-0 truncate font-bold text-ink hover:text-accent">${escHtml(name)}</span>
+          </a>
           <label class="flex items-center gap-2 text-sm text-body"><input type="checkbox" data-alert-slug="${escHtml(item.slug)}" ${item.releaseAlert ? 'checked' : ''} /> 출시 알림</label>
           <button type="button" class="btn-secondary" data-remove-slug="${escHtml(item.slug)}">빼기</button>
-        </li>`).join('');
+        </li>`;
+      }).join('');
       list.querySelectorAll('[data-alert-slug]').forEach((input) => input.addEventListener('change', async () => {
-        const result = await fetch('/api/portal/interests', {
-          method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ action: 'set-alert', slug: input.dataset.alertSlug, releaseAlert: input.checked }),
-        }).catch(() => null);
-        if (!result?.ok) input.checked = !input.checked;
-        showMessage(message, result?.ok ? (input.checked ? '출시 알림을 켰습니다.' : '출시 알림을 껐습니다.') : '출시 알림을 바꾸지 못했습니다.', !result?.ok);
+        input.disabled = true;
+        showMessage(status, input.checked ? '출시 알림을 켜는 중입니다.' : '출시 알림을 끄는 중입니다.');
+        const result = await postJson('/api/portal/interests', {
+          action: 'set-alert', slug: input.dataset.alertSlug, releaseAlert: input.checked,
+        });
+        input.disabled = false;
+        if (!result.ok) input.checked = !input.checked;
+        showMessage(status, result.ok
+          ? (input.checked ? '출시 알림을 켰습니다.' : '출시 알림을 껐습니다.')
+          : (result.data?.error ?? '출시 알림을 바꾸지 못했습니다.'), !result.ok);
       }));
       list.querySelectorAll('[data-remove-slug]').forEach((button) => button.addEventListener('click', async () => {
-        const result = await fetch('/api/portal/interests', {
-          method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ action: 'remove', slug: button.dataset.removeSlug }),
-        }).catch(() => null);
-        if (result?.ok) loadInterests();
-        else showMessage(message, '관심 게임을 빼지 못했습니다.', true);
+        const result = await withBusy(button, '빼는 중', () =>
+          postJson('/api/portal/interests', { action: 'remove', slug: button.dataset.removeSlug }));
+        if (result?.ok) { showMessage(status, '관심 게임에서 뺐습니다.'); loadInterests(); }
+        else showMessage(status, result?.data?.error ?? '관심 게임을 빼지 못했습니다.', true);
       }));
     };
+
     const loadNotifications = async () => {
-      const list = document.getElementById('set-notification-list');
-      const empty = document.getElementById('set-notification-empty');
-      const readAll = document.getElementById('set-notification-read-all');
+      const list = $('set-notification-list');
+      const empty = $('set-notification-empty');
+      const readAll = $('set-notification-read-all');
+      empty.hidden = false;
+      empty.textContent = '알림을 불러오는 중입니다.';
       const res = await fetch('/api/portal/notifications', { credentials: 'same-origin' }).catch(() => null);
       const data = res?.ok ? await res.json().catch(() => null) : null;
-      const notifications = data?.notifications ?? [];
+      if (!data) {
+        empty.textContent = '알림을 불러오지 못했습니다. 새로고침해 주세요.';
+        return;
+      }
+      const notifications = data.notifications ?? [];
       empty.hidden = notifications.length > 0;
       if (!notifications.length) empty.textContent = '아직 알림이 없습니다.';
-      readAll.disabled = !(data?.unread > 0);
+      readAll.disabled = !(data.unread > 0);
+      readAll.dataset.keepDisabled = data.unread > 0 ? '' : '1';
       list.innerHTML = notifications.map((item) => `
         <li class="py-4">
           <a class="font-bold ${item.read ? 'text-body' : 'text-ink'} hover:text-accent" href="${escHtml(item.href)}" data-notification-id="${item.id}">${escHtml(item.title)}</a>
@@ -201,22 +271,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         }).catch(() => null);
       }));
     };
-    document.getElementById('set-notification-read-all').addEventListener('click', async () => {
-      const result = await fetch('/api/portal/notifications', {
-        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'read-all' }),
-      }).catch(() => null);
-      if (result?.ok) loadNotifications();
+    $('set-notification-read-all').addEventListener('click', async (event) => {
+      const status = $('set-notification-status');
+      const result = await withBusy(event.currentTarget, '처리 중', () =>
+        postJson('/api/portal/notifications', { action: 'read-all' }));
+      if (result?.ok) { showMessage(status, '모두 읽음 처리했습니다.'); loadNotifications(); }
+      else showMessage(status, result?.data?.error ?? '읽음 처리를 하지 못했습니다.', true);
     });
 
     const loadPrivacy = async () => {
-      const list = document.getElementById('set-privacy-list');
-      const empty = document.getElementById('set-privacy-empty');
+      const list = $('set-privacy-list');
+      const empty = $('set-privacy-empty');
+      empty.hidden = false;
+      empty.textContent = '접수한 요구를 불러오는 중입니다.';
       const res = await fetch('/api/portal/privacy', { credentials: 'same-origin' }).catch(() => null);
       const data = res?.ok ? await res.json().catch(() => null) : null;
-      const requests = data?.requests ?? [];
+      if (!data) {
+        empty.textContent = '접수한 요구를 불러오지 못했습니다. 새로고침해 주세요.';
+        return;
+      }
+      const requests = data.requests ?? [];
       empty.hidden = requests.length > 0;
-      if (!requests.length) empty.textContent = data?.processingRestricted
+      if (!requests.length) empty.textContent = data.processingRestricted
         ? '개인정보 처리정지 중입니다. 해제 요구를 접수할 수 있습니다.'
         : '아직 접수한 요구가 없습니다.';
       list.innerHTML = requests.map((item) => `
@@ -224,72 +300,91 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <p class="font-bold text-ink">${escHtml(item.typeLabel)} 요구 <span class="text-sm text-muted">${escHtml(item.statusLabel)}</span></p>
           ${item.detail ? `<p class="mt-1 text-sm leading-relaxed text-body">${escHtml(item.detail)}</p>` : ''}
           ${item.adminNote && (item.status === 'completed' || item.status === 'rejected') ? `<p class="mt-1 text-sm leading-relaxed text-body">처리 안내: ${escHtml(item.adminNote)}</p>` : ''}
-          <p class="mt-1 text-[13px] text-faint">접수 ${escHtml(String(item.createdAt ?? '').slice(0, 10))} · 처리 목표 ${escHtml(String(item.dueAt ?? '').slice(0, 10))}</p>
+          <p class="mt-1 text-[13px] text-faint">접수 ${escHtml(String(item.createdAt ?? '').slice(0, 10))} / 처리 목표 ${escHtml(String(item.dueAt ?? '').slice(0, 10))}</p>
         </li>`).join('');
     };
-    document.getElementById('set-privacy-form').addEventListener('submit', async (event) => {
+    $('set-privacy-form').addEventListener('submit', async (event) => {
       event.preventDefault();
-      const result = await fetch('/api/portal/privacy', {
-        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
+      const status = $('set-privacy-status');
+      const result = await withBusy($('set-privacy-submit'), '접수 중', () =>
+        postJson('/api/portal/privacy', {
           action: 'create-request',
-          type: document.getElementById('set-privacy-type').value,
-          detail: document.getElementById('set-privacy-detail').value,
-        }),
-      }).catch(() => null);
-      const data = result ? await result.json().catch(() => null) : null;
-      showMessage(message, data?.message ?? data?.error ?? '요구를 접수하지 못했습니다.', !result?.ok);
-      if (result?.ok) { document.getElementById('set-privacy-detail').value = ''; loadPrivacy(); }
+          type: $('set-privacy-type').value,
+          detail: $('set-privacy-detail').value,
+        }));
+      showMessage(status, result?.data?.message ?? result?.data?.error ?? '요구를 접수하지 못했습니다.', !result?.ok);
+      if (result?.ok) { $('set-privacy-detail').value = ''; loadPrivacy(); }
     });
-    document.getElementById('set-privacy-export').addEventListener('click', async () => {
-      const result = await fetch('/api/portal/privacy', {
-        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'export', password: document.getElementById('set-privacy-password').value }),
-      }).catch(() => null);
-      if (!result?.ok) {
-        const data = result ? await result.json().catch(() => null) : null;
-        showMessage(message, data?.error ?? '내 데이터를 내려받지 못했습니다.', true);
+    $('set-privacy-export').addEventListener('click', async (event) => {
+      const status = $('set-privacy-status');
+      const result = await withBusy(event.currentTarget, '준비 중', async () => {
+        const res = await fetch('/api/portal/privacy', {
+          method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'export', password: $('set-privacy-password').value }),
+        }).catch(() => null);
+        if (!res?.ok) {
+          const data = res ? await res.json().catch(() => null) : null;
+          return { ok: false, data };
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'metaspec-my-data.json';
+        link.click();
+        URL.revokeObjectURL(url);
+        return { ok: true };
+      });
+      showMessage(status, result?.ok ? '내 데이터를 내려받았습니다.' : (result?.data?.error ?? '내 데이터를 내려받지 못했습니다.'), !result?.ok);
+    });
+
+    $('set-password-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const result = await withBusy($('set-password-submit'), '변경 중', () =>
+        postAuth('password-change', {
+          password: $('set-password').value,
+          currentPassword: $('set-current-password').value,
+        }).catch(() => null));
+      showMessage(message, result?.data?.message ?? result?.data?.error ?? '비밀번호를 바꾸지 못했습니다.', !result?.ok);
+      if (result?.ok) { $('set-password').value = ''; $('set-current-password').value = ''; }
+    });
+
+    $('set-nickname-submit').addEventListener('click', async (event) => {
+      const status = $('set-profile-status');
+      const result = await withBusy(event.currentTarget, '변경 중', () =>
+        postAuth('nickname-change', { nickname: $('set-nickname').value }).catch(() => null));
+      showMessage(status, result?.data?.message ?? result?.data?.error ?? '닉네임을 바꾸지 못했습니다.', !result?.ok);
+    });
+    $('set-marketing').addEventListener('change', async (event) => {
+      const input = event.currentTarget;
+      const status = $('set-privacy-status');
+      input.disabled = true;
+      showMessage(status, '동의 상태를 저장하는 중입니다.');
+      const result = await postAuth('marketing-consent', { agreed: input.checked }).catch(() => null);
+      input.disabled = false;
+      if (!result?.ok) input.checked = !input.checked;
+      showMessage(status, result?.data?.message ?? result?.data?.error ?? '동의 상태를 바꾸지 못했습니다.', !result?.ok);
+    });
+    $('set-withdraw').addEventListener('click', async (event) => {
+      const status = $('set-withdraw-status');
+      const result = await withBusy(event.currentTarget, '탈퇴 처리 중', () =>
+        postAuth('withdraw', {
+          password: $('set-withdraw-password').value,
+          confirm: $('set-withdraw-confirm').value,
+        }).catch(() => null));
+      if (result?.ok) {
+        try { localStorage.removeItem('ms_member'); localStorage.removeItem('ms-interest-games'); localStorage.removeItem('ms-interest-synced'); } catch {}
+        showMessage(status, '탈퇴가 완료됐습니다.');
+        location.href = '/';
         return;
       }
-      const blob = await result.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'metaspec-my-data.json';
-      link.click();
-      URL.revokeObjectURL(url);
-      showMessage(message, '내 데이터를 내려받았습니다.');
+      showMessage(status, result?.data?.error ?? '탈퇴를 마치지 못했습니다.', true);
     });
-
-    document.getElementById('set-password-form').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const result = await postAuth('password-change', {
-        password: document.getElementById('set-password').value,
-        currentPassword: document.getElementById('set-current-password').value,
-      }).catch(() => null);
-      showMessage(message, result?.data?.message ?? result?.data?.error ?? '비밀번호를 바꾸지 못했습니다.', !result?.ok);
-      if (result?.ok) { document.getElementById('set-password').value = ''; document.getElementById('set-current-password').value = ''; }
-    });
-
-    document.getElementById('set-nickname-submit').addEventListener('click', async () => {
-      const result = await postAuth('nickname-change', { nickname: document.getElementById('set-nickname').value }).catch(() => null);
-      showMessage(message, result?.data?.message ?? result?.data?.error ?? '닉네임을 바꾸지 못했습니다.', !result?.ok);
-    });
-    document.getElementById('set-marketing').addEventListener('change', async (event) => {
-      const result = await postAuth('marketing-consent', { agreed: event.currentTarget.checked }).catch(() => null);
-      if (!result?.ok) event.currentTarget.checked = !event.currentTarget.checked;
-      showMessage(message, result?.data?.message ?? result?.data?.error ?? '동의 상태를 바꾸지 못했습니다.', !result?.ok);
-    });
-    document.getElementById('set-withdraw').addEventListener('click', async () => {
-      const result = await postAuth('withdraw', {
-        password: document.getElementById('set-withdraw-password').value,
-        confirm: document.getElementById('set-withdraw-confirm').value,
-      }).catch(() => null);
-      if (result?.ok) { try { localStorage.removeItem('ms_member'); localStorage.removeItem('ms-interest-games'); localStorage.removeItem('ms-interest-synced'); } catch {} location.href = '/'; return; }
-      showMessage(message, result?.data?.error ?? '탈퇴를 마치지 못했습니다.', true);
-    });
-    document.getElementById('set-logout').addEventListener('click', async () => {
-      await postAuth('logout', {}).catch(() => null);
+    $('set-logout').addEventListener('click', async (event) => {
+      await withBusy(event.currentTarget, '로그아웃 중', async () => {
+        await postAuth('logout', {}).catch(() => null);
+        return { ok: true };
+      });
       try { localStorage.removeItem('ms_member'); localStorage.removeItem('ms-interest-games'); localStorage.removeItem('ms-interest-synced'); } catch {}
       location.href = '/';
     });

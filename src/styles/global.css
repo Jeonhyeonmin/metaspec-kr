@@ -194,6 +194,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .btn-spinner[hidden]{display:none}
 @keyframes btn-spin{to{transform:rotate(360deg)}}
 .btn-primary[aria-busy="true"]{opacity:.75;cursor:progress}
+.btn-busy{opacity:.75;cursor:progress}.btn-busy::before{content:"";width:15px;height:15px;margin-right:8px;border:2px solid rgb(0 0 0 / .2);border-top-color:currentColor;border-radius:50%;animation:btn-spin .7s linear infinite;flex:none}.btn-danger[disabled]{opacity:.45;cursor:not-allowed}
 .portal-input{width:100%;min-height:44px;padding:10px 12px;background:#fff;border:1px solid var(--border-strong);border-radius:4px;font-size:16px;color:var(--text-primary)}
 .portal-input:focus{outline:2px solid var(--accent-text);outline-offset:1px;border-color:var(--accent-text)}
 .portal-label{display:block;font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:6px}
