@@ -48,10 +48,12 @@ const navItems = [
  { label: '게임 소식', href: '/category/news/', category: '게임 소식' },
  { label: '게임 리뷰', href: '/category/reviews/', category: '게임 리뷰' },
  { label: '커뮤니티', href: '/community/', category: '커뮤니티' },
+ { label: '메타스펙 스코어', href: '/score/', category: '메타스펙 스코어' },
+ { label: '게임 일정', href: '/calendar/', category: '게임 일정' },
 ];
 const pathname = Astro.url.pathname;
 const isActive = (item: typeof navItems[number]) => activeCategory ? item.category === activeCategory
- : pathname === item.href || (item.category === '커뮤니티' && pathname.startsWith('/community'));
+ : pathname === item.href || pathname.startsWith(item.href);
 ---
 
 <!doctype html>
@@ -210,7 +212,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  </div>
  <nav class="border-t border-[#262B33] lg:hidden" aria-label="핵심 메뉴">
   <div class="ms-container flex gap-5 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-   {[{label:'홈',href:'/'},{label:'게임 소식',href:'/category/news/'},{label:'게임 리뷰',href:'/category/reviews/'},{label:'커뮤니티',href:'/community/'}].map((item) => (
+   {[{label:'홈',href:'/'},{label:'게임 소식',href:'/category/news/'},{label:'게임 리뷰',href:'/category/reviews/'},{label:'커뮤니티',href:'/community/'},{label:'메타스펙 스코어',href:'/score/'},{label:'게임 일정',href:'/calendar/'}].map((item) => (
     <a href={item.href} aria-current={(item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)) ? 'page' : undefined} class:list={['flex min-h-[44px] items-center text-sm font-bold', (item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)) ? 'shadow-[inset_0_-2px_0_#FF5500] text-white' : 'text-[#B6BEC9]']}>{item.label}</a>
    ))}
   </div>
@@ -227,6 +229,8 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/news/">게임 소식</a></li>
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/reviews/">게임 리뷰</a></li>
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/community/">커뮤니티</a></li>
+    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/score/">메타스펙 스코어</a></li>
+    <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/calendar/">게임 일정</a></li>
    </ul>
    <ul class="mt-6 divide-y divide-line border-t border-line">
     <li data-auth-member><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/settings/#notifications" data-auth-notifications>알림</a></li>
@@ -279,7 +283,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  </p>
  </div>
  <nav class="grid grid-cols-2 gap-x-12 gap-y-8 sm:grid-cols-3" aria-label="사이트 안내">
- <div class="footer-col"><h2>주요 메뉴</h2><a href="/community/">커뮤니티</a><a href="/search/">검색</a></div>
+ <div class="footer-col"><h2>주요 메뉴</h2><a href="/community/">커뮤니티</a><a href="/score/">메타스펙 스코어</a><a href="/calendar/">게임 일정</a><a href="/search/">검색</a></div>
  <div class="footer-col"><h2>콘텐츠</h2><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a></div>
  <div class="footer-col"><h2>운영 정책</h2><a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의하기</a></div>
  </nav>
@@ -383,7 +387,7 @@ addEventListener('scroll', () => {
 <script>
   // 모바일 좌우 스와이프로 핵심 메뉴를 넘긴다. 가로 스크롤 영역·입력·드로어에서는 동작하지 않는다.
   (() => {
-    const routes = ['/', '/category/news/', '/category/reviews/', '/community/'];
+    const routes = ['/', '/category/news/', '/category/reviews/', '/community/', '/score/', '/calendar/'];
     const path = location.pathname;
     const current = routes.findIndex((r) => r === '/' ? path === '/' : path.startsWith(r));
     if (current < 0 || matchMedia('(min-width: 1024px)').matches) return;

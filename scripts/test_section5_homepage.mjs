@@ -7,6 +7,10 @@ assert(s.includes('used.add'), '기사 반복 방지');
 const layout = readFileSync('src/layouts/BaseLayout.astro','utf8');
 assert(!layout.includes('/rumors/'), '글로벌 메뉴에 유출 검증 카테고리가 남아 있다');
 assert(layout.includes('핵심 메뉴') && layout.includes('touchend'), '모바일 핵심 메뉴/스와이프가 없다');
+for (const [label, href] of [['메타스펙 스코어', '/score/'], ['게임 일정', '/calendar/']]) {
+  assert(layout.split(label).length - 1 >= 4, `글로벌 메뉴에 ${label} 누락`);
+  assert(layout.split(href).length - 1 >= 5, `글로벌 메뉴/스와이프에 ${href} 누락`);
+}
 const lead = readFileSync('src/components/editorial/LeadStory.astro','utf8');
 assert(lead.includes('max-w-full') && lead.includes('text-balance') && !lead.includes('overflow-wrap:anywhere'), '대표 기사 제목 한 글자 줄바꿈');
 assert(!s.includes('심층 분석') && !s.includes('Deep Dive'), '홈 심층 분석 섹션 잔존');
