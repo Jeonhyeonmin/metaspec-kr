@@ -512,8 +512,21 @@ const memberB = await signupAndVerify('beta@example.com', '베타회원');
       turnstileToken: 'ok-signup',
     },
   }));
-  assert.equal(alias.status, 200, 'alias duplicate gets generic response');
+  assert.equal(alias.status, 409, 'alias duplicate rejected as already registered');
+  assert.equal(alias.data.code, 'email_taken', 'alias duplicate code');
   assert.equal(backend.users.has('alpha+tag@example.com'), false, 'alias duplicate creates no account');
+  const duplicateEmail = await read(await auth('signup', {
+    method: 'POST',
+    body: {
+      email: 'alpha@example.com', password: 'correct-horse-9', nickname: '델타회원',
+      birthYear: 2000, birthMonth: 1,
+      termsAgreed: true, privacyAgreed: true, marketingAgreed: false,
+      turnstileToken: 'ok-signup',
+    },
+  }));
+  assert.equal(duplicateEmail.status, 409, 'duplicate email rejected');
+  assert.equal(duplicateEmail.data.code, 'email_taken', 'duplicate email code');
+  assert.match(duplicateEmail.data.error, /이미 가입된 이메일/, 'duplicate email message');
 }
 
 // 3) RLS 전제: anon/authenticated 직접 REST 조회 거부

@@ -90,14 +90,15 @@ export function validateNickname(value) {
 
 export function validatePassword(password, { email = '', nickname = '' } = {}) {
   const value = String(password ?? '');
-  if (value.length < 10 || new TextEncoder().encode(value).length > 72) return { ok: false, error: '비밀번호는 10자 이상, 72바이트 이하로 입력하세요.' };
+  if (value.length < 10) return { ok: false, error: '비밀번호는 10자 이상 입력하세요.' };
+  if (new TextEncoder().encode(value).length > 72) return { ok: false, error: '비밀번호가 너무 깁니다. 조금 짧게 입력하세요.' };
   const lowered = value.toLowerCase();
-  if (COMMON_PASSWORDS.has(lowered)) return { ok: false, error: '너무 흔한 비밀번호입니다. 다른 비밀번호를 입력하세요.' };
+  if (COMMON_PASSWORDS.has(lowered)) return { ok: false, error: '사용하기 쉬운 비밀번호입니다. 다른 비밀번호를 입력하세요.' };
   const local = normalizeEmail(email).split('@')[0];
-  if (local.length >= 4 && lowered.includes(local)) return { ok: false, error: '이메일 주소가 들어간 비밀번호는 쓸 수 없습니다.' };
+  if (local.length >= 4 && lowered.includes(local)) return { ok: false, error: '이메일이 들어간 비밀번호는 사용할 수 없습니다.' };
   const nick = String(nickname ?? '').trim().toLowerCase();
-  if (nick.length >= 2 && lowered.includes(nick)) return { ok: false, error: '닉네임이 들어간 비밀번호는 쓸 수 없습니다.' };
-  if (/^(.)\1+$/.test(value)) return { ok: false, error: '같은 문자만 반복한 비밀번호는 쓸 수 없습니다.' };
+  if (nick.length >= 2 && lowered.includes(nick)) return { ok: false, error: '닉네임이 들어간 비밀번호는 사용할 수 없습니다.' };
+  if (/^(.)\1+$/.test(value)) return { ok: false, error: '같은 문자만 반복한 비밀번호는 사용할 수 없습니다.' };
   return { ok: true };
 }
 

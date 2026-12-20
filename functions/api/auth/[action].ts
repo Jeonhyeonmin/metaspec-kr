@@ -1,5 +1,6 @@
 // /api/auth/* 회원 인증 엔드포인트.
-// 계정 존재 여부를 알려주는 응답을 만들지 않는다(가입·재설정 열거 방지).
+// 비밀번호 재설정과 인증 메일 재발송은 계정 존재 여부를 알리지 않는다.
+// 가입 화면에서는 이미 가입한 이메일을 분명히 알려 다시 가입하지 않게 한다.
 import {
   auditLog,
   authConfigured,
@@ -37,7 +38,8 @@ import {
   validatePassword,
 } from '../../../src/lib/auth-policy.js';
 
-const SIGNUP_GENERIC = '가입 안내를 이메일로 보냈습니다. 메일함에서 인증을 마쳐 주세요.';
+const SIGNUP_GENERIC = '인증 메일을 보냈습니다. 메일함에서 인증을 마쳐 주세요.';
+const EMAIL_TAKEN = '이미 가입된 이메일입니다. 로그인해 주세요. 인증 메일이 오지 않았다면 아래에서 다시 받을 수 있습니다.';
 const RESET_GENERIC = '비밀번호 재설정 안내를 이메일로 보냈습니다. 가입된 이메일이면 메일함에서 확인할 수 있습니다.';
 
 
@@ -54,7 +56,7 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
   const passwordResult = validatePassword(password, { email, nickname: nicknameResult.nickname });
   if (!passwordResult.ok) return json({ error: passwordResult.error }, 400);
   if (body.termsAgreed !== true || body.privacyAgreed !== true) {
-    return json({ error: '이용약관과 개인정보 수집·이용에 동의해야 가입할 수 있습니다.' }, 400);
+    return json({ error: '이용약관과 개인정보 수집과 이용에 동의해야 가입할 수 있습니다.' }, 400);
   }
   // 만 14세 이상 자기 신고 + 경계월 보수 판정을 서버에서 강제한다.
   if (!meetsAgeByBirthYearMonth(body.birthYear, body.birthMonth, 14, koreaYearMonth())) {
@@ -94,10 +96,10 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
   if (profileCheck.data.some((row: any) => row?.nickname_key === nicknameKey || row?.nickname === nicknameResult.nickname)) {
     return json({ error: '이미 사용 중인 닉네임입니다.', code: 'nickname_taken' }, 409);
   }
-  // 별칭 변형 다중 계정 차단. 응답은 일반 문구로 유지한다.
+  // 같은 이메일의 별칭으로 만든 계정이 있어도 새 계정을 만들지 않는다.
   if (profileCheck.data.some((row: any) => row?.email_normalization_key === aliasKey)) {
     await auditLog(env, 'signup', null, 'alias_duplicate');
-    return json({ message: SIGNUP_GENERIC });
+    return json({ error: EMAIL_TAKEN, code: 'email_taken' }, 409);
   }
 
   const redirectTo = `${authSiteOrigin(env)}/auth/callback/`;
@@ -130,17 +132,11 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
   if (signup.status >= 300) {
     const code = String(signup.data?.code ?? signup.data?.error_code ?? '');
     const message = String(signup.data?.msg ?? signup.data?.message ?? '').toLowerCase();
-    // 이미 가입된 이메일: 존재 여부를 알리지 않고, 미인증 계정이면
-    // 인증 메일만 다시 보낸다(인증 완료 계정에는 메일이 가지 않는다).
+    // 이미 가입된 이메일이면 새 계정을 만들거나 인증 메일을 다시 보내지 않는다.
+    // 인증이 끝나지 않은 계정은 가입 화면의 다시 받기 버튼을 이용한다.
     if (code.includes('email_exists') || message.includes('already been registered') || message.includes('already exists')) {
-      await Promise.all([
-        supabaseJson(env, `/auth/v1/resend?redirect_to=${encodeURIComponent(redirectTo)}`, {
-          method: 'POST',
-          body: JSON.stringify({ type: 'signup', email }),
-        }).catch(() => null),
-        auditLog(env, 'signup', null, 'existing_or_obfuscated'),
-      ]);
-      return json({ message: SIGNUP_GENERIC });
+      await auditLog(env, 'signup', null, 'email_taken');
+      return json({ error: EMAIL_TAKEN, code: 'email_taken' }, 409);
     }
     await auditLog(env, 'signup', null, `provider_error:admin_create:${signup.status}:${providerErrorCode(signup.data)}`);
     // 유출·약한 비밀번호처럼 계정 존재 여부와 무관한 오류만 구체적으로 알린다.
@@ -295,9 +291,6 @@ async function handlePasswordReset(env: AuthEnv, request: Request): Promise<Resp
   const email = normalizeEmail(body.email);
   if (!isValidEmail(email)) return json({ message: RESET_GENERIC });
   const ip = clientIp(request);
-  // 서명 계산은 로컬 연산이라 캡차·조회와 겹쳐 미리 시작한다.
-  const proofPromise = signupProof(env, email, nicknameResult.nickname!);
-  proofPromise.catch(() => {});
   const limits = [
     { scope: 'reset-email', value: email, limit: 3, windowSeconds: 3600 },
     { scope: 'reset-ip', value: ip, limit: 10, windowSeconds: 3600 },

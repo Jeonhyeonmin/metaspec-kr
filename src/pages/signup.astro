@@ -7,48 +7,48 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     <div class="account-masthead">
       <p class="ms-kicker">Member</p>
       <h1>회원가입</h1>
-      <p class="mt-3 text-[15px] leading-relaxed text-body">이메일과 닉네임으로 계정을 만들어 게임별 게시판과 갤러리, 사전예약과 이벤트에 참여할 수 있습니다. 만 14세 이상만 가입할 수 있습니다.</p>
+      <p class="mt-3 text-[15px] leading-relaxed text-body">만 14세 이상이면 가입할 수 있습니다. 가입하면 게시판과 갤러리, 사전예약과 이벤트를 이용할 수 있습니다.</p>
     </div>
     <nav class="account-switch" aria-label="회원 화면 전환">
       <a href="/login/">로그인</a>
       <a href="/signup/" aria-current="page">회원가입</a>
     </nav>
     <div class="account-status" role="status" id="signup-status">
-      <p><strong>회원 기능 연결을 확인하고 있습니다.</strong> 연결이 끝나기 전에는 입력란이 비활성 상태이며, 비밀번호를 입력해도 어디에도 전송되지 않습니다.</p>
+      <p><strong>잠시만 기다려 주세요.</strong> 가입할 수 있는지 확인하고 있습니다.</p>
     </div>
     <form id="signup-form" class="account-panel space-y-5" novalidate data-turnstile-site-key={turnstileSiteKey}>
       <div>
         <label class="portal-label" for="signup-email">이메일</label>
         <input id="signup-email" type="email" autocomplete="email" class="portal-input" placeholder="you@example.com" disabled required />
-        <p class="mt-1 text-[13px] text-muted">가입 인증과 비밀번호 재설정에 쓰는 주소입니다. 다른 회원에게 공개되지 않습니다.</p>
+        <p class="mt-1 text-[13px] text-muted">인증 메일과 비밀번호 재설정에 사용합니다. 다른 회원에게는 공개되지 않습니다.</p>
       </div>
       <div>
         <label class="portal-label" for="signup-nickname">닉네임 (2~12자)</label>
         <input id="signup-nickname" autocomplete="nickname" maxlength="12" class="portal-input" disabled required />
-        <p class="mt-1 text-[13px] text-muted">닉네임은 게시글과 댓글에 표시되며, 변경은 30일에 1회만 가능합니다.</p>
+        <p class="mt-1 text-[13px] text-muted">게시글과 댓글에 표시됩니다. 30일에 한 번 바꿀 수 있습니다.</p>
       </div>
       <div>
         <label class="portal-label" for="signup-password">비밀번호 (10자 이상)</label>
         <input id="signup-password" type="password" autocomplete="new-password" class="portal-input" disabled required minlength="10" />
-        <p class="mt-1 text-[13px] text-muted">흔한 비밀번호와 이메일·닉네임이 들어간 비밀번호는 쓸 수 없습니다.</p>
+        <p class="mt-1 text-[13px] text-muted">이메일이나 닉네임이 들어간 비밀번호는 사용할 수 없습니다.</p>
       </div>
       <fieldset>
-        <legend class="portal-label">출생 연·월 (만 14세 이상 확인)</legend>
+        <legend class="portal-label">출생 연도와 월</legend>
         <div class="flex gap-2">
           <input id="signup-birth-year" type="number" inputmode="numeric" autocomplete="bday-year" class="portal-input" placeholder="연도 (예: 2008)" disabled required min="1900" max="2100" aria-label="출생 연도" />
           <input id="signup-birth-month" type="number" inputmode="numeric" autocomplete="bday-month" class="portal-input" placeholder="월" disabled required min="1" max="12" aria-label="출생 월" />
         </div>
-        <p class="mt-1 text-[13px] text-muted">생년월일 전체는 저장하지 않습니다. 만 14세 이상 확인 여부와 확인 시각만 기록합니다.</p>
+        <p class="mt-1 text-[13px] text-muted">만 14세 이상인지 확인하는 데만 사용합니다. 생년월일은 저장하지 않습니다.</p>
       </fieldset>
       <div class="space-y-2 text-sm leading-relaxed text-body">
         <label class="flex items-start gap-2"><input id="signup-terms" type="checkbox" class="mt-1" disabled required /> <span><a class="font-bold underline underline-offset-4" href="/terms/" target="_blank" rel="noopener">이용약관</a>에 동의합니다. (필수)</span></label>
-        <label class="flex items-start gap-2"><input id="signup-privacy" type="checkbox" class="mt-1" disabled required /> <span><a class="font-bold underline underline-offset-4" href="/privacy/" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다. (필수)</span></label>
-        <label class="flex items-start gap-2"><input id="signup-marketing" type="checkbox" class="mt-1" disabled /> <span>신작 소식과 이벤트 홍보를 이메일로 받겠습니다. (선택, 언제든 철회 가능)</span></label>
+        <label class="flex items-start gap-2"><input id="signup-privacy" type="checkbox" class="mt-1" disabled required /> <span><a class="font-bold underline underline-offset-4" href="/privacy/" target="_blank" rel="noopener">개인정보 수집과 이용</a>에 동의합니다. (필수)</span></label>
+        <label class="flex items-start gap-2"><input id="signup-marketing" type="checkbox" class="mt-1" disabled /> <span>새 소식과 이벤트 안내를 이메일로 받겠습니다. (선택)</span></label>
       </div>
       <div id="signup-captcha" class="min-h-[65px]"></div>
       <p id="signup-message" class="text-sm leading-relaxed" role="alert" hidden></p>
       <button type="submit" id="signup-submit" class="btn-primary w-full" disabled aria-busy="false"><span class="btn-spinner" id="signup-spinner" aria-hidden="true" hidden></span><span id="signup-submit-label">회원가입</span></button>
-      <p class="text-center text-sm text-muted">이미 계정이 있다면 <a class="font-bold text-accent-text underline underline-offset-4" href="/login/">로그인</a>하세요. 인증 메일이 오지 않으면 스팸함을 확인한 뒤 <button type="button" id="signup-resend" class="font-bold text-accent-text underline underline-offset-4" disabled>인증 메일 다시 받기</button>를 눌러 주세요.</p>
+      <p class="text-center text-sm text-muted">이미 계정이 있나요? <a class="font-bold text-accent-text underline underline-offset-4" href="/login/">로그인</a><br />인증 메일이 오지 않았다면 스팸함을 확인해 주세요. <button type="button" id="signup-resend" class="font-bold text-accent-text underline underline-offset-4" disabled>인증 메일 다시 받기</button></p>
     </form>
   </section>
   <script>
@@ -62,7 +62,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 
     authStatus().then(async (configured) => {
       if (!configured) {
-        statusBox.innerHTML = '<p><strong>회원 기능은 아직 연결되지 않았습니다.</strong> 지금 입력해도 계정이 만들어지지 않으며, 입력란은 인증이 붙기 전까지 비활성 상태입니다.</p>';
+        statusBox.innerHTML = '<p><strong>지금은 가입할 수 없습니다.</strong> 잠시 뒤 다시 시도해 주세요.</p>';
         return;
       }
       statusBox.hidden = true;
@@ -89,7 +89,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       form.setAttribute('aria-busy', 'true');
       spinner.hidden = false;
       label.textContent = '가입 처리 중...';
-      showMessage(message, '계정을 만들고 인증 메일을 보내는 중입니다. 잠시만 기다려 주세요.');
+      showMessage(message, '계정을 만들고 있습니다. 잠시만 기다려 주세요.');
       let result = null;
       try {
         result = await postAuth('signup', {
@@ -117,7 +117,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       }
       if (!result) { showMessage(message, '네트워크 오류로 가입하지 못했습니다. 다시 시도하세요.', true); return; }
       if (result.ok) {
-        showMessage(message, result.data?.message ?? '가입 안내를 이메일로 보냈습니다.');
+        showMessage(message, result.data?.message ?? '인증 메일을 보냈습니다. 메일함에서 인증을 마쳐 주세요.');
         form.querySelector('#signup-password').value = '';
       } else {
         showMessage(message, result.data?.error ?? '가입하지 못했습니다. 입력 내용을 확인하세요.', true);

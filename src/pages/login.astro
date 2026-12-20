@@ -7,14 +7,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     <div class="account-masthead">
       <p class="ms-kicker">Member</p>
       <h1>로그인</h1>
-      <p class="mt-3 text-[15px] leading-relaxed text-body">커뮤니티 글쓰기와 댓글, 관심 게임, 사전예약과 이벤트 참여를 계정에 연결합니다.</p>
+      <p class="mt-3 text-[15px] leading-relaxed text-body">로그인하면 글쓰기와 댓글, 관심 게임, 사전예약과 이벤트 참여를 이용할 수 있습니다.</p>
     </div>
     <nav class="account-switch" aria-label="회원 화면 전환">
       <a href="/login/" aria-current="page">로그인</a>
       <a href="/signup/">회원가입</a>
     </nav>
     <div class="account-status" role="status" id="login-status">
-      <p><strong>회원 기능 연결을 확인하고 있습니다.</strong> 연결이 끝나기 전에는 입력란이 비활성 상태이며, 비밀번호를 입력해도 어디에도 전송되지 않습니다.</p>
+      <p><strong>잠시만 기다려 주세요.</strong> 로그인할 수 있는지 확인하고 있습니다.</p>
     </div>
     <form id="login-form" class="account-panel space-y-5" novalidate data-turnstile-site-key={turnstileSiteKey}>
       <div>
@@ -28,7 +28,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       <div id="login-captcha" class="min-h-[65px]" hidden></div>
       <p id="login-message" class="text-sm leading-relaxed" role="alert" hidden></p>
       <button type="submit" id="login-submit" class="btn-primary w-full" disabled>로그인</button>
-      <p class="text-center text-sm text-muted">비밀번호를 잊었다면 <button type="button" id="login-reset" class="font-bold text-accent-text underline underline-offset-4" disabled>재설정 메일 받기</button>를 눌러 주세요. 아직 계정이 없다면 <a class="font-bold text-accent-text underline underline-offset-4" href="/signup/">회원가입</a>하세요.</p>
+      <p class="text-center text-sm text-muted">비밀번호를 잊으셨나요? <button type="button" id="login-reset" class="font-bold text-accent-text underline underline-offset-4" disabled>재설정 메일 받기</button><br />아직 계정이 없다면 <a class="font-bold text-accent-text underline underline-offset-4" href="/signup/">회원가입</a>해 주세요.</p>
     </form>
   </section>
   <script>
@@ -51,7 +51,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 
     authStatus().then((configured) => {
       if (!configured) {
-        statusBox.innerHTML = '<p><strong>회원 기능은 아직 연결되지 않았습니다.</strong> 입력란과 버튼은 실제 인증이 붙기 전까지 비활성 상태이며, 비밀번호를 입력해도 어디에도 전송되지 않습니다.</p>';
+        statusBox.innerHTML = '<p><strong>지금은 로그인할 수 없습니다.</strong> 잠시 뒤 다시 시도해 주세요.</p>';
         return;
       }
       statusBox.hidden = true;
@@ -86,7 +86,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       const email = document.getElementById('login-email').value;
       if (!email) { showMessage(message, '이메일을 먼저 입력하세요.', true); return; }
       await showCaptcha();
-      if (!captchaToken) { showMessage(message, '자동 요청 방지 확인을 마친 뒤 다시 눌러 주세요.', true); return; }
+      if (!captchaToken) { showMessage(message, '보안 확인을 마친 뒤 다시 눌러 주세요.', true); return; }
       const result = await postAuth('password-reset', { email, turnstileToken: captchaToken }).catch(() => null);
       resetCaptcha(captchaWidget);
       captchaToken = '';
