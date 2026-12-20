@@ -180,27 +180,42 @@ ${SITE_SHELL_CSS}
   .zoom-row input{flex:1;accent-color:#ff5500}
   .crop-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .profile-layout{display:block}
-  .level-card{background:#fff;border:1px solid #e2e5ea;padding:14px 16px;margin-top:8px}
+  .level-card{background:#16191e;color:#f2f4f7;padding:14px 16px;margin-top:8px}
   .level-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .level-num{font-size:20px;font-weight:800;letter-spacing:-.02em}
-  .level-name{font-size:13px;font-weight:800;color:#c73e00}
-  .level-xp{margin-left:auto;font-size:13px;color:#6b7280;font-variant-numeric:tabular-nums}
-  .xp-bar{height:8px;background:#e8ebef;margin-top:10px;overflow:hidden}
+  .level-name{font-size:13px;font-weight:800;color:#ff7a1a}
+  .level-xp{margin-left:auto;font-size:13px;color:#9aa3b2;font-variant-numeric:tabular-nums}
+  .xp-bar{height:8px;background:#2e333d;margin-top:10px;overflow:hidden}
   .xp-fill{height:100%;background:#ff5500}
-  .level-hint{font-size:13px;color:#6b7280;margin:8px 0 0}
-  .badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .badge{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px 10px;background:#fff;border:1px solid #e2e5ea;cursor:pointer;font-family:inherit;color:#16191e;text-align:center}
-  .badge svg{width:26px;height:26px}
-  .badge .badge-name{font-size:12px;font-weight:800;line-height:1.25;word-break:keep-all}
-  .badge .badge-progress{font-size:11px;color:#8a94a3;font-variant-numeric:tabular-nums}
-  .badge.earned{border-color:#ff5500;background:#fff5ef;color:#c73e00}
-  .badge.earned .badge-name{color:#16191e}
-  .badge:not(.earned){filter:grayscale(1);opacity:.62}
-  .badge:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
-  dialog.badge-dialog{border:1px solid #d5dae1;padding:22px;max-width:min(340px,calc(100vw - 32px));color:#16191e;font-family:inherit}
-  dialog.badge-dialog::backdrop{background:rgba(22,25,30,.45)}
-  .badge-dialog h3{margin:0 0 8px;font-size:18px}
-  .badge-dialog p{margin:6px 0;font-size:14px;line-height:1.6;color:#333a45}
+  .level-hint{font-size:13px;color:#9aa3b2;margin:8px 0 0}
+  /* 뱃지: 흰 카드 그리드 대신 어두운 진열장 타일에 마름모 메달을 걸고
+     좌우로 넘겨 본다. 획득은 색 그대로+체크, 미획득은 흑백+자물쇠. */
+  .badge-head{display:flex;align-items:center;gap:8px;margin:24px 0 10px}
+  .badge-head h2{margin:0}
+  .badge-count{font-size:13px;font-weight:800;color:#8a94a3;font-variant-numeric:tabular-nums}
+  .badge-nav{margin-left:auto;display:flex;gap:6px}
+  .badge-nav button{width:32px;height:32px;border:1px solid #d5dae1;background:#fff;color:#16191e;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
+  .badge-nav button:hover{border-color:#16191e}
+  .badge-rail{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .badge-rail::-webkit-scrollbar{display:none}
+  .badge{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 9px;background:#23262d;border:1px solid #343943;cursor:pointer;font-family:inherit;text-align:center}
+  .badge img{width:96px;height:96px;object-fit:cover;display:block}
+  .badge .badge-name{font-size:12px;font-weight:800;line-height:1.3;color:#f2f4f7;word-break:keep-all}
+  .badge .badge-progress{font-size:11px;color:#9aa3b2;font-variant-numeric:tabular-nums}
+  .badge.earned{border-color:#8a6a1f}
+  .badge.earned .badge-progress{color:#ffb25e;font-weight:800}
+  .badge:not(.earned) img{filter:grayscale(1) brightness(.72)}
+  .badge .badge-mark{position:absolute;top:6px;right:7px;font-size:13px;line-height:1;color:#ff7a1a;font-weight:900}
+  .badge:not(.earned) .badge-mark{color:#7d8593}
+  .badge:focus-visible,.badge-nav button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
+  dialog.badge-dialog{border:1px solid #343943;background:#23262d;padding:22px;max-width:min(320px,calc(100vw - 32px));color:#f2f4f7;font-family:inherit;text-align:center}
+  dialog.badge-dialog::backdrop{background:rgba(22,25,30,.55)}
+  .badge-dialog img{width:168px;height:168px;object-fit:cover;display:block;margin:0 auto 12px}
+  .badge-dialog img.locked{filter:grayscale(1) brightness(.72)}
+  .badge-dialog h3{margin:0 0 4px;font-size:18px}
+  .badge-dialog .badge-rarity{font-size:12px;font-weight:800;color:#ffb25e;margin:0 0 8px}
+  .badge-dialog p{margin:6px 0;font-size:14px;line-height:1.6;color:#c6ccd6}
+  .badge-dialog .edit-actions{justify-content:center}
   .qa-card{background:#fff;border:1px solid #e2e5ea;padding:6px 16px;margin-top:24px}
   .qa-row{padding:12px 0;border-bottom:1px solid #eef0f3}
   .qa-row:last-child{border-bottom:0}
@@ -224,7 +239,8 @@ ${SITE_SHELL_CSS}
     main{padding:0 24px 64px}
     .cover{height:160px;margin:0 -24px}
     .avatar{width:96px;height:96px;margin-top:-46px;font-size:38px}
-    .badge-grid{grid-template-columns:repeat(4,1fr)}
+    .badge{flex-basis:132px}
+    .badge img{width:108px;height:108px}
     .profile-title{margin-top:14px}
     h1{font-size:31px}
     .bio{max-width:760px}
@@ -502,23 +518,16 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const levelHint = qaComplete
     ? `다음 레벨까지 ${xpNeeded} XP · 글 1개 +30 XP, 댓글 +10 XP, 추천 받기 +15 XP`
     : `다음 레벨까지 ${xpNeeded} XP · 3문 3답을 완성하면 +30 XP`;
-  const BADGE_ICONS: Record<string, string> = {
-    open_member: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
-    first_post: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-    first_comment: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
-    popular_start: '<path d="M7 10v12H4V10Z"/><path d="M7 10l4-7c1.5 0 2.5 1 2.5 2.5L13 10h6a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 17.8 21H7"/>',
-    taste_open: '<path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2 0 3.4 1.1 5.8 3.4C14.4 6.1 15.8 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21Z"/>',
-    intro_master: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
-    social: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 15.2c2.4.3 4 1.8 4.5 4.8"/>',
-    veteran_writer: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
-  };
+  const earnedBadgeCount = badges.filter((badge) => badge.earned).length;
   const badgeItems = badges.map((badge) => `
     <button type="button" class="badge${badge.earned ? ' earned' : ''}" data-badge
       data-name="${esc(badge.name)}" data-condition="${esc(badge.condition)}"
       data-progress="${esc(badge.progressText)}" data-earned="${badge.earned ? '1' : ''}"
+      data-image="${esc(badge.image)}" data-rarity="${esc(badge.rarity)}"
       data-earned-at="${esc(badge.earnedAt ? String(badge.earnedAt).slice(0, 10).replaceAll('-', '.') : '')}"
       aria-label="${esc(badge.name)} 뱃지 ${badge.earned ? '획득' : '미획득'}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BADGE_ICONS[badge.key] ?? ''}</svg>
+      <span class="badge-mark" aria-hidden="true">${badge.earned ? '✓' : '🔒'}</span>
+      <img src="${esc(badge.image)}" alt="" width="320" height="320" loading="lazy" />
       <span class="badge-name">${esc(badge.name)}</span>
       <span class="badge-progress">${badge.earned ? '획득' : esc(badge.progressText)}</span>
     </button>`).join('');
@@ -681,8 +690,14 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </section>
     ${interestItems ? `<h2>관심 게임</h2><div class="interest-grid">${interestItems}</div>` : ''}
     ${upcomingItems ? `<h2>다가오는 일정</h2><ul class="schedule-list">${upcomingItems}</ul>` : ''}
-    <h2>활동 뱃지</h2>
-    <div class="badge-grid">${badgeItems}</div>
+    <div class="badge-head">
+      <h2>활동 뱃지</h2><span class="badge-count">${earnedBadgeCount} / ${badges.length}</span>
+      <span class="badge-nav">
+        <button type="button" id="badge-prev" aria-label="이전 뱃지">‹</button>
+        <button type="button" id="badge-next" aria-label="다음 뱃지">›</button>
+      </span>
+    </div>
+    <div class="badge-rail" id="badge-rail" aria-label="활동 뱃지 목록, 좌우로 넘겨 볼 수 있습니다">${badgeItems}</div>
     </div>
     <div class="profile-main">
     <section class="qa-card" aria-label="게이머 3문 3답" id="qa-card">
@@ -724,7 +739,9 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </div>
     </div>
     <dialog class="badge-dialog" id="badge-dialog" aria-labelledby="badge-dialog-name">
+      <img id="badge-dialog-image" src="" alt="" width="320" height="320" />
       <h3 id="badge-dialog-name"></h3>
+      <p class="badge-rarity" id="badge-dialog-rarity"></p>
       <p id="badge-dialog-condition"></p>
       <p id="badge-dialog-progress"></p>
       <p id="badge-dialog-earned"></p>
@@ -757,7 +774,11 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         const badgeDialog = document.getElementById('badge-dialog');
         document.querySelectorAll('[data-badge]').forEach((button) => {
           button.addEventListener('click', () => {
+            const dialogImage = document.getElementById('badge-dialog-image');
+            dialogImage.src = button.dataset.image;
+            dialogImage.classList.toggle('locked', !button.dataset.earned);
             document.getElementById('badge-dialog-name').textContent = button.dataset.name;
+            document.getElementById('badge-dialog-rarity').textContent = button.dataset.rarity + ' 뱃지';
             document.getElementById('badge-dialog-condition').textContent = '획득 조건: ' + button.dataset.condition;
             document.getElementById('badge-dialog-progress').textContent = '진행도: ' + button.dataset.progress;
             document.getElementById('badge-dialog-earned').textContent = button.dataset.earned
@@ -768,6 +789,10 @@ export async function onRequestGet(context: { request: Request; env: Env; params
           });
         });
         document.getElementById('badge-dialog-close').addEventListener('click', () => badgeDialog.close());
+        const badgeRail = document.getElementById('badge-rail');
+        const scrollBadges = (dir) => badgeRail.scrollBy({ left: dir * 260, behavior: 'smooth' });
+        document.getElementById('badge-prev').addEventListener('click', () => scrollBadges(-1));
+        document.getElementById('badge-next').addEventListener('click', () => scrollBadges(1));
         badgeDialog.addEventListener('click', (event) => {
           if (event.target === badgeDialog) badgeDialog.close();
         });

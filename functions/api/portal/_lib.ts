@@ -144,10 +144,20 @@ const SCHEMA = [
     event_key TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL,
     xp INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   'CREATE INDEX IF NOT EXISTS idx_member_xp_user ON member_xp_events(user_id, kind)',
+  // 뱃지 카탈로그: 뱃지 정의(이름·조건·메달 이미지·등급·순서)의 원본.
+  // 코드의 BADGE_DEFS는 시드와 획득 판정 규칙이고, 화면 표시는 이 표를 따른다.
+  `CREATE TABLE IF NOT EXISTS badge_catalog (
+    badge_key TEXT PRIMARY KEY, name TEXT NOT NULL, condition TEXT NOT NULL,
+    image_path TEXT NOT NULL, rarity TEXT NOT NULL DEFAULT '일반',
+    sort_order INTEGER NOT NULL DEFAULT 0, is_active INTEGER NOT NULL DEFAULT 1
+      CHECK (is_active IN (0,1)),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS member_badges (
     user_id TEXT NOT NULL, badge_key TEXT NOT NULL,
     earned_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (user_id, badge_key))`,
+  'CREATE INDEX IF NOT EXISTS idx_member_badges_key ON member_badges(badge_key)',
   // 방명록: 플레인 텍스트만 저장하고 화면에서도 텍스트로만 그린다.
   `CREATE TABLE IF NOT EXISTS member_guestbook (
     id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL,
@@ -390,22 +400,23 @@ export interface GrowthStats {
 export interface BadgeState {
   key: string; name: string; condition: string; earned: boolean;
   progressText: string; earnedAt: string | null;
+  image: string; rarity: string;
 }
 
 const BADGE_DEFS: Array<{
-  key: string; name: string; condition: string;
+  key: string; name: string; condition: string; rarity: string;
   earned: (s: GrowthStats) => boolean;
   progress: (s: GrowthStats) => string;
   earnedAt: (s: GrowthStats) => string | null | undefined;
 }> = [
-  { key: 'open_member', name: '오픈 멤버', condition: '메타스펙에 가입하기', earned: () => true, progress: () => '1/1', earnedAt: (s) => s.joinedAt },
-  { key: 'first_post', name: '첫 글 작성', condition: '게시글 1개 이상 작성', earned: (s) => s.posts >= 1, progress: (s) => `${Math.min(s.posts, 1)}/1`, earnedAt: (s) => s.firstPostAt },
-  { key: 'first_comment', name: '첫 댓글', condition: '댓글 1개 이상 작성', earned: (s) => s.comments >= 1, progress: (s) => `${Math.min(s.comments, 1)}/1`, earnedAt: (s) => s.firstCommentAt },
-  { key: 'popular_start', name: '인기 시작', condition: '추천 1개 이상 받기', earned: (s) => s.likes >= 1, progress: (s) => `${Math.min(s.likes, 1)}/1`, earnedAt: (s) => s.firstLikeAt },
-  { key: 'taste_open', name: '취향 공개', condition: '관심 게임 1개 이상 등록', earned: (s) => s.interests >= 1, progress: (s) => `${Math.min(s.interests, 1)}/1`, earnedAt: (s) => s.firstInterestAt },
-  { key: 'intro_master', name: '자기소개 마스터', condition: '게이머 3문 3답 전부 작성', earned: (s) => s.qaComplete, progress: (s) => (s.qaComplete ? '3/3' : '미완성'), earnedAt: () => null },
-  { key: 'social', name: '소통왕', condition: '댓글 10개 이상 또는 방명록 교류 3건 이상', earned: (s) => s.comments >= 10 || s.guestbookExchanges >= 3, progress: (s) => `댓글 ${Math.min(s.comments, 10)}/10 · 방명록 ${Math.min(s.guestbookExchanges, 3)}/3`, earnedAt: () => null },
-  { key: 'veteran_writer', name: '베테랑 리뷰어', condition: '게시글 5개 이상 작성', earned: (s) => s.posts >= 5, progress: (s) => `${Math.min(s.posts, 5)}/5`, earnedAt: () => null },
+  { key: 'open_member', name: '오픈 멤버', condition: '메타스펙에 가입하기', rarity: '일반', earned: () => true, progress: () => '1/1', earnedAt: (s) => s.joinedAt },
+  { key: 'first_post', name: '첫 글 작성', condition: '게시글 1개 이상 작성', rarity: '일반', earned: (s) => s.posts >= 1, progress: (s) => `${Math.min(s.posts, 1)}/1`, earnedAt: (s) => s.firstPostAt },
+  { key: 'first_comment', name: '첫 댓글', condition: '댓글 1개 이상 작성', rarity: '일반', earned: (s) => s.comments >= 1, progress: (s) => `${Math.min(s.comments, 1)}/1`, earnedAt: (s) => s.firstCommentAt },
+  { key: 'popular_start', name: '인기 시작', condition: '추천 1개 이상 받기', rarity: '희귀', earned: (s) => s.likes >= 1, progress: (s) => `${Math.min(s.likes, 1)}/1`, earnedAt: (s) => s.firstLikeAt },
+  { key: 'taste_open', name: '취향 공개', condition: '관심 게임 1개 이상 등록', rarity: '일반', earned: (s) => s.interests >= 1, progress: (s) => `${Math.min(s.interests, 1)}/1`, earnedAt: (s) => s.firstInterestAt },
+  { key: 'intro_master', name: '자기소개 마스터', condition: '게이머 3문 3답 전부 작성', rarity: '희귀', earned: (s) => s.qaComplete, progress: (s) => (s.qaComplete ? '3/3' : '미완성'), earnedAt: () => null },
+  { key: 'social', name: '소통왕', condition: '댓글 10개 이상 또는 방명록 교류 3건 이상', rarity: '영웅', earned: (s) => s.comments >= 10 || s.guestbookExchanges >= 3, progress: (s) => `댓글 ${Math.min(s.comments, 10)}/10 · 방명록 ${Math.min(s.guestbookExchanges, 3)}/3`, earnedAt: () => null },
+  { key: 'veteran_writer', name: '베테랑 리뷰어', condition: '게시글 5개 이상 작성', rarity: '영웅', earned: (s) => s.posts >= 5, progress: (s) => `${Math.min(s.posts, 5)}/5`, earnedAt: () => null },
 ];
 
 // XP 이벤트와 뱃지를 현재 활동에 맞게 다시 맞추고 합계를 돌려준다.
@@ -460,7 +471,20 @@ export async function syncMemberGrowth(
     const badgeStates: BadgeState[] = BADGE_DEFS.map((def) => ({
       key: def.key, name: def.name, condition: def.condition,
       earned: def.earned(stats), progressText: def.progress(stats), earnedAt: null,
+      image: `/badges/${def.key}.webp`, rarity: def.rarity,
     }));
+    // 카탈로그를 시드한다. 이미 있으면 표시 정보만 최신으로 맞춘다.
+    for (const [index, def] of BADGE_DEFS.entries()) {
+      statements.push({
+        sql: `INSERT INTO badge_catalog (badge_key, name, condition, image_path, rarity, sort_order, is_active)
+              VALUES (?, ?, ?, ?, ?, ?, 1)
+              ON CONFLICT(badge_key) DO UPDATE SET name = excluded.name,
+                condition = excluded.condition, image_path = excluded.image_path,
+                rarity = excluded.rarity, sort_order = excluded.sort_order,
+                is_active = 1, updated_at = datetime('now')`,
+        binds: [def.key, def.name, def.condition, `/badges/${def.key}.webp`, def.rarity, index + 1],
+      });
+    }
     for (const [index, def] of BADGE_DEFS.entries()) {
       if (badgeStates[index].earned) {
         const at = def.earnedAt(stats);
@@ -478,12 +502,23 @@ export async function syncMemberGrowth(
     const [xpRow, badgeRows] = await Promise.all([
       env.DB.prepare('SELECT COALESCE(SUM(xp), 0) AS xp FROM member_xp_events WHERE user_id = ?')
         .bind(userId).first(),
-      env.DB.prepare('SELECT badge_key, earned_at FROM member_badges WHERE user_id = ?')
+      env.DB.prepare(`SELECT c.badge_key, c.name, c.condition, c.image_path, c.rarity,
+          m.earned_at FROM badge_catalog c
+          LEFT JOIN member_badges m ON m.badge_key = c.badge_key AND m.user_id = ?
+          WHERE c.is_active = 1 ORDER BY c.sort_order ASC`)
         .bind(userId).all(),
     ]);
-    const earnedAtByKey = new Map((badgeRows.results ?? []).map((row: any) => [String(row.badge_key), String(row.earned_at ?? '')]));
+    const catalogByKey = new Map((badgeRows.results ?? []).map((row: any) => [String(row.badge_key), row]));
     for (const badge of badgeStates) {
-      badge.earnedAt = badge.earned ? (earnedAtByKey.get(badge.key) || null) : null;
+      const row: any = catalogByKey.get(badge.key);
+      if (row) {
+        // 화면 표시는 뱃지 DB(카탈로그)를 따른다.
+        badge.name = String(row.name ?? badge.name);
+        badge.condition = String(row.condition ?? badge.condition);
+        if (/^\/badges\/[a-z0-9_]+\.webp$/.test(String(row.image_path ?? ''))) badge.image = String(row.image_path);
+        badge.rarity = String(row.rarity ?? badge.rarity);
+        badge.earnedAt = badge.earned ? (String(row.earned_at ?? '') || null) : null;
+      }
     }
     return { xp: Number(xpRow?.xp ?? 0), badges: badgeStates };
   } catch {
@@ -506,5 +541,6 @@ export function badgesFromStats(stats: GrowthStats): BadgeState[] {
     key: def.key, name: def.name, condition: def.condition,
     earned: def.earned(stats), progressText: def.progress(stats),
     earnedAt: def.earned(stats) ? (def.earnedAt(stats) ?? null) : null,
+    image: `/badges/${def.key}.webp`, rarity: def.rarity,
   }));
 }
