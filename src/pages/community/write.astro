@@ -8,9 +8,9 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
   <section class="mx-auto max-w-[760px] pb-20 pt-8">
     <p class="ms-kicker">Write</p>
     <h1 class="mt-1 text-[28px] font-extrabold tracking-[-0.03em] text-ink">글쓰기</h1>
-    <p class="mt-2 text-[15px] leading-relaxed text-body">이메일 인증을 마친 회원만 등록할 수 있습니다. 입력 내용은 등록 전까지 이 기기에 임시 저장됩니다.</p>
-    <form id="write-form" class="mt-8 space-y-6" novalidate>
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+
+    <form id="write-form" class="mt-6 space-y-4" novalidate>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_auto]">
         <div>
           <label class="portal-label" for="write-game">게임</label>
           <select id="write-game" name="game" class="portal-input">
@@ -44,16 +44,22 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
       </div>
       <div>
         <label class="portal-label" for="write-body">본문</label>
-        <textarea id="write-body" name="body" class="portal-input min-h-[240px] leading-[1.65]" placeholder="내용을 입력하세요. HTML은 사용할 수 없습니다."></textarea>
+        <div class="mb-2 flex flex-wrap gap-2" role="toolbar" aria-label="글쓰기 도구">
+          <button type="button" class="btn-secondary px-3 py-2" data-format="bold" title="굵게"><strong>가</strong></button>
+          <button type="button" class="btn-secondary px-3 py-2" data-format="italic" title="기울임"><em>가</em></button>
+          <button type="button" class="btn-secondary px-3 py-2" data-format="link" title="링크">링크</button>
+          <button type="button" class="btn-secondary px-3 py-2" id="image-button" title="이미지 첨부">사진</button>
+        </div>
+        <textarea id="write-body" name="body" class="portal-input min-h-[240px] leading-[1.65]" placeholder="내용을 입력하세요"></textarea>
         <p class="portal-error" id="body-error" hidden>본문을 입력하세요.</p>
       </div>
       <div>
-        <label class="portal-label" for="write-images">이미지 첨부 (최대 5장, 장당 5MB)</label>
+        <label class="portal-label" for="write-images">사진 (최대 5장)</label>
         <input id="write-images" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="portal-input" />
         <p class="portal-error" id="image-error" hidden></p>
         <ul id="image-preview" class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5"></ul>
       </div>
-      <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status" id="write-status">이미지는 JPEG·PNG·WebP·GIF, 장당 5MB까지입니다.</p>
+      <p class="border border-line bg-white px-4 py-3 text-sm leading-relaxed text-body" role="status" id="write-status">사진은 장당 5MB까지 올릴 수 있습니다.</p>
       <div>
         <button type="button" id="preview-toggle" class="btn-secondary" aria-expanded="false">미리보기</button>
         <div id="write-preview" class="write-preview mt-3" hidden>
@@ -100,7 +106,24 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
     type.addEventListener('change', syncCategory); syncCategory();
     const title = document.querySelector<HTMLInputElement>('#write-title')!;
     title.addEventListener('input', () => { document.querySelector('#title-count')!.textContent = String(title.value.length); });
+    const bodyEl = document.querySelector<HTMLTextAreaElement>('#write-body')!;
+    const wrapSelection = (before: string, after = before, fallback = '내용') => {
+      const start = bodyEl.selectionStart, end = bodyEl.selectionEnd;
+      const selected = bodyEl.value.slice(start, end) || fallback;
+      bodyEl.setRangeText(before + selected + after, start, end, 'select');
+      bodyEl.focus();
+    };
+    document.querySelectorAll('[data-format]').forEach((button) => button.addEventListener('click', () => {
+      const kind = (button as HTMLElement).dataset.format;
+      if (kind === 'bold') wrapSelection('**');
+      if (kind === 'italic') wrapSelection('*');
+      if (kind === 'link') {
+        const url = prompt('링크 주소를 입력하세요. https:// 로 시작해야 합니다.');
+        if (url && /^https:\/\//i.test(url.trim())) wrapSelection('[', `](${url.trim()})`, '링크');
+      }
+    }));
     const images = document.querySelector<HTMLInputElement>('#write-images')!;
+    document.querySelector('#image-button')!.addEventListener('click', () => images.click());
     const preview = document.querySelector('#image-preview')!;
     const imageError = document.querySelector<HTMLElement>('#image-error')!;
     images.addEventListener('change', () => {
@@ -126,7 +149,9 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
       const catLabel = type.value === 'gallery' ? '갤러리' : category.selectedOptions[0]?.textContent;
       document.querySelector('#wp-meta')!.textContent = `${gameLabel} · ${catLabel}`;
       document.querySelector('#wp-title')!.textContent = title.value.trim() || '제목 없음';
-      document.querySelector('#wp-body')!.textContent = document.querySelector<HTMLTextAreaElement>('#write-body')!.value.trim() || '본문 없음';
+      const raw = bodyEl.value.trim();
+      const escHtml = raw.replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] as string));
+      document.querySelector('#wp-body')!.innerHTML = raw ? escHtml.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>') : '본문 없음';
     });
     document.querySelector('#write-form')!.addEventListener('submit', async (e) => {
       e.preventDefault();

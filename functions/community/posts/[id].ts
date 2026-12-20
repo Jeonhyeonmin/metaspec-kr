@@ -2,6 +2,11 @@
 import { ensurePortalSchema, portalOpen } from '../../api/portal/_lib';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+const renderBody = (value: unknown) => esc(value)
+  .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+  .replace(/\n/g, '<br>');
 const CAT: Record<string, string> = { free: '자유', question: '질문', guide: '공략', discussion: '토론', info: '정보', gallery: '갤러리' };
 
 export async function onRequest(context: any) {
@@ -89,7 +94,7 @@ ${post ? `<p class="meta">${esc(post.author_nickname)} · ${esc(String(post.crea
 ${fromGallery() ? (media.length
   ? `<div class="gallery-media">${media.map((item: any) => `<figure><img src="/api/portal/media/${esc(item.public_token)}" alt="${esc(post.title)}" ${item.width ? `width="${Number(item.width)}"` : ''} ${item.height ? `height="${Number(item.height)}"` : ''} loading="lazy" /></figure>`).join('')}</div>`
   : '<p class="media-empty">첨부 이미지를 표시할 수 없습니다.</p>') : ''}
-<div class="body">${esc(post.body).replace(/\n/g, '<br>')}</div>
+<div class="body">${renderBody(post.body)}</div>
 <div class="actions"><button class="btn" id="react" type="button">추천</button><button class="btn" id="report" type="button">신고</button><span id="post-author-actions" hidden><button class="btn" id="post-edit" type="button">수정</button> <button class="btn danger" id="post-delete" type="button">삭제</button></span><a class="btn primary" href="${fromGallery() ? '/community/gallery/' : '/community/'}">${fromGallery() ? '갤러리로 이동' : '커뮤니티로 이동'}</a></div>
 <form class="edit-panel" id="post-edit-form" hidden>
 <h2>${fromGallery() ? '갤러리 글 수정' : '게시글 수정'}</h2>
