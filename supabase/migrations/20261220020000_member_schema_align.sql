@@ -56,6 +56,7 @@ create table if not exists public.audit_logs (
 
 -- 같은 이름의 테이블이 다른 모양으로 먼저 있었으면 빠진 컬럼만 추가한다.
 alter table public.profiles
+  add column if not exists id uuid,
   add column if not exists nickname text,
   add column if not exists nickname_key text,
   add column if not exists email_normalization_key text,
@@ -67,6 +68,7 @@ alter table public.profiles
   add column if not exists updated_at timestamptz default now();
 
 alter table public.age_checks
+  add column if not exists id uuid default gen_random_uuid(),
   add column if not exists user_id uuid,
   add column if not exists minimum_age integer,
   add column if not exists confirmed boolean,
@@ -74,6 +76,7 @@ alter table public.age_checks
   add column if not exists checked_at timestamptz default now();
 
 alter table public.consents
+  add column if not exists id uuid default gen_random_uuid(),
   add column if not exists user_id uuid,
   add column if not exists consent_type text,
   add column if not exists version text,
@@ -88,12 +91,41 @@ alter table public.user_roles
   add column if not exists granted_at timestamptz default now();
 
 alter table public.audit_logs
+  add column if not exists id uuid default gen_random_uuid(),
   add column if not exists action text,
   add column if not exists user_id uuid,
   add column if not exists result text,
   add column if not exists created_at timestamptz default now();
 
+alter table public.profiles
+  alter column status set default 'active',
+  alter column created_at set default now(),
+  alter column updated_at set default now();
+alter table public.age_checks
+  alter column id set default gen_random_uuid(),
+  alter column checked_at set default now();
+alter table public.consents
+  alter column id set default gen_random_uuid(),
+  alter column created_at set default now();
+alter table public.user_roles
+  alter column granted_at set default now();
+alter table public.audit_logs
+  alter column id set default gen_random_uuid(),
+  alter column created_at set default now();
+
+update public.profiles
+  set nickname_key = lower(nickname)
+  where nickname_key is null and nickname is not null;
 update public.profiles set status = 'active' where status is null;
+update public.profiles set created_at = now() where created_at is null;
+update public.profiles set updated_at = now() where updated_at is null;
+update public.age_checks set id = gen_random_uuid() where id is null;
+update public.age_checks set checked_at = now() where checked_at is null;
+update public.consents set id = gen_random_uuid() where id is null;
+update public.consents set created_at = now() where created_at is null;
+update public.user_roles set granted_at = now() where granted_at is null;
+update public.audit_logs set id = gen_random_uuid() where id is null;
+update public.audit_logs set created_at = now() where created_at is null;
 
 -- 닉네임 중복이 이미 있으면 고유 인덱스 때문에 전체가 실패하지 않게 한다.
 do $$

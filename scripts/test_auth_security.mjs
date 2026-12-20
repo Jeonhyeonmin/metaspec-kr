@@ -113,6 +113,18 @@ for (const table of ['profiles', 'age_checks', 'consents', 'user_roles', 'audit_
   assert.ok(alignSql.includes(`create table if not exists public.${table}`), `align creates ${table}`);
   assert.ok(alignSql.includes(`alter table public.${table} enable row level security`), `align RLS ${table}`);
 }
+// 정렬 멱등성: 기존 profiles에 nickname_key가 없어도 인덱스 전에 채운다.
+for (const column of ['id', 'nickname', 'nickname_key', 'email_normalization_key', 'status', 'created_at', 'updated_at']) {
+  assert.ok(alignSql.includes(`add column if not exists ${column} `), `align repair column: ${column}`);
+}
+for (const table of ['age_checks', 'consents', 'user_roles', 'audit_logs']) {
+  assert.ok(alignSql.includes(`alter table public.${table}\n  add column if not exists`), `align repair ${table}`);
+}
+assert.ok(
+  alignSql.indexOf('add column if not exists nickname_key')
+    < alignSql.indexOf('profiles_nickname_key_uidx'),
+  'align adds nickname_key before unique index',
+);
 assert.ok(alignSql.includes('to service_role'), 'align grants service_role');
 assert.ok(alignSql.includes("notify pgrst, 'reload schema'"), 'align reloads PostgREST schema');
 // 가입 후단: 조회 실패 시 사용자 생성 전 중단, 메일 실패 시 계정 유지.
