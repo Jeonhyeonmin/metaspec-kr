@@ -256,7 +256,7 @@ async function ensureRateTable(env: AuthEnv): Promise<boolean> {
 export async function consumeRateLimit(
   env: AuthEnv,
   entries: Array<{ scope: string; value: string; limit: number; windowSeconds: number }>,
-): Promise<{ ok: boolean; unavailable?: boolean }> {
+): Promise<{ ok: boolean; unavailable?: boolean; retryAfterSeconds?: number }> {
   if (!(await ensureRateTable(env))) return { ok: false, unavailable: true };
   const now = Math.floor(Date.now() / 1000);
   try {
@@ -268,9 +268,18 @@ export async function consumeRateLimit(
          ON CONFLICT(key) DO UPDATE SET
            count = CASE WHEN window_start <= ? THEN 1 ELSE count + 1 END,
            window_start = CASE WHEN window_start <= ? THEN ? ELSE window_start END
-         RETURNING count`,
+         RETURNING count, window_start`,
       ).bind(key, now, now - entry.windowSeconds, now - entry.windowSeconds, now).first();
-      if (!row || Number(row.count) > entry.limit) return { ok: false };
+      // RETURNING 줄이 없으면 한도 초과가 아니라 저장소 이상이다.
+      if (!row) return { ok: false, unavailable: true };
+      if (Number(row.count) > entry.limit) {
+        // 창이 끝나 다시 시도할 수 있을 때까지 남은 시간을 함께 돌려준다.
+        const windowStart = Number(row.window_start ?? now);
+        return {
+          ok: false,
+          retryAfterSeconds: Math.max(1, windowStart + entry.windowSeconds - now),
+        };
+      }
     }
     return { ok: true };
   } catch {
