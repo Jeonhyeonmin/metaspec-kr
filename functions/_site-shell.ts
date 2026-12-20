@@ -212,7 +212,7 @@ export function siteFooter(): string {
           <p class="footer-brand"><a href="/" aria-label="메타스펙 홈">${brand(23)}</a></p>
           <p class="footer-contact">
             <a href="https://x.com/metaspecdaily" rel="me noopener" target="_blank">X @metaspecdaily</a>
-            <a href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a>
+            <!--email_off--><a href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a><!--/email_off-->
           </p>
         </div>
         <nav class="footer-nav" aria-label="사이트 안내">

@@ -30,8 +30,12 @@ ${siteShellHead()}
   body{margin:0;background:#f2f4f7;color:#16191e;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
   a{color:inherit}
 ${SITE_SHELL_CSS}
-  main{width:100%;max-width:1240px;margin:0 auto;padding:0 16px 8px}
-  .cover{height:132px;margin:0 -16px;position:relative;overflow:hidden}
+  main{width:100%;max-width:1240px;margin:0 auto;padding:20px 16px 8px}
+  [hidden]{display:none!important}
+  /* 프로필 카드: 배너와 본문을 한 장으로 묶고, 아바타만 배너에 겹친다.
+     닉네임은 흰 본문 위에 있어 배너 색과 상관없이 읽힌다. */
+  .profile-card{background:#fff;border:1px solid #e2e5ea;border-radius:4px}
+  .cover{height:150px;position:relative;overflow:hidden;border-radius:4px 4px 0 0}
   .cover-charcoal{background:linear-gradient(120deg,#16191e 55%,#2a303a)}
   .cover-orange{background:linear-gradient(120deg,#c73e00,#ff5500 70%)}
   .cover-gray{background:linear-gradient(120deg,#6b7280,#a8b0bc)}
@@ -41,61 +45,69 @@ ${SITE_SHELL_CSS}
   .cover::after{content:"";position:absolute;right:-30px;top:-40px;width:190px;height:190px;border:26px solid rgba(255,255,255,.14);transform:rotate(18deg);pointer-events:none}
   .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .cover.has-image::after{display:none}
-  /* 아바타만 배너에 겹치고 닉네임·가입일은 배너 아래에서 시작한다.
-     닉네임 묶음을 아바타 아래쪽에 맞추면 위쪽이 배너에 가려진다. */
-  .profile-head{display:flex;gap:16px;align-items:flex-start;position:relative;z-index:2}
-  .avatar{position:relative;width:88px;height:88px;flex:none;margin-top:-40px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #f2f4f7}
+  .profile-body{padding:0 20px 22px}
+  .profile-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;position:relative;z-index:2}
+  .avatar{position:relative;width:88px;height:88px;flex:none;margin-top:-40px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #fff}
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .profile-title{min-width:0;padding-top:18px}
-  h1{font-size:27px;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
-  .joined{color:#6b7280;font-size:13px;margin:3px 0 0}
-  .bio{margin:16px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .profile-title{min-width:0;padding-bottom:2px}
+  h1{font-size:26px;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
+  .joined{color:#6b7280;font-size:13px;margin:4px 0 0}
+  .owner-tools{display:flex;gap:8px;width:100%;margin-top:10px}
+  .owner-tools .btn{flex:1}
+  .bio{margin:18px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-width:760px}
   .bio-empty{color:#8a94a3}
-  .profile-link{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700;color:#c73e00;text-decoration:none;word-break:break-all}
+  #profile-link-wrap{margin:10px 0 0}
+  .profile-link{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#c73e00;text-decoration:none;word-break:break-all}
   .profile-link:hover{text-decoration:underline}
-  .owner-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid #d5dae1;background:#fff;color:#16191e;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border:1px solid #d5dae1;border-radius:4px;background:#fff;color:#16191e;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:#a8b0bc}
   .btn.primary{background:#ff5500;border-color:#ff5500;color:#fff}
+  .btn.primary:hover{background:#e64c00;border-color:#e64c00}
   .btn[disabled]{opacity:.55;cursor:default}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 0}
-  .stat{background:#fff;border:1px solid #e2e5ea;padding:14px 16px}
-  .stat dt{font-size:13px;color:#6b7280}.stat dd{margin:3px 0 0;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
-  h2{font-size:17px;margin:30px 0 10px;letter-spacing:-.02em}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 0;padding-top:18px;border-top:1px solid #e2e5ea}
+  .stat{text-align:center}
+  .stat + .stat{border-left:1px solid #e2e5ea}
+  .stat dt{font-size:13px;color:#6b7280}
+  .stat dd{margin:2px 0 0;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .activity-card{background:#fff;border:1px solid #e2e5ea;border-radius:4px;margin-top:16px;padding:6px 20px 14px}
+  h2{font-size:17px;margin:22px 0 10px;letter-spacing:-.02em}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{display:inline-flex;padding:6px 10px;background:#fff;border:1px solid #e2e5ea;font-size:13px;font-weight:700;text-decoration:none}
-  .chip:hover{border-color:#ff5500;color:#c73e00}
-  .tabs{display:flex;gap:22px;border-bottom:1px solid #d5dae1;margin-top:30px}
+  .chip{display:inline-flex;padding:7px 11px;background:#f2f4f7;border-radius:4px;font-size:13px;font-weight:700;text-decoration:none}
+  .chip:hover{background:#ffe9dd;color:#c73e00}
+  .tabs{display:flex;gap:22px;border-bottom:1px solid #d5dae1;margin-top:24px}
+  .activity-card > .tabs:first-child{margin-top:14px}
   .tab{border:0;background:none;padding:10px 2px;font-size:15px;font-weight:800;color:#6b7280;cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px}
   .tab[aria-selected="true"]{color:#16191e;border-bottom-color:#ff5500}
   ul.list{list-style:none;margin:0;padding:0}
-  .item{padding:14px 2px;border-bottom:1px solid #e2e5ea}
+  .item{padding:15px 2px;border-bottom:1px solid #eef1f5}
+  .item:last-child{border-bottom:0}
   .item a.title{font-weight:700;text-decoration:none;font-size:15px;line-height:1.45}
   .item a.title:hover{color:#c73e00}
   .meta{color:#6b7280;font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:10px}
   .comment-body{margin:5px 0 0;font-size:14px;line-height:1.6;color:#333a45;word-break:break-word}
-  .empty{padding:26px 2px;color:#6b7280;font-size:14px}
-  .edit-panel{background:#fff;border:1px solid #e2e5ea;padding:18px;margin-top:16px}
+  .empty{padding:28px 2px;color:#6b7280;font-size:14px;text-align:center}
+  .edit-panel{background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:20px;margin-top:16px}
   .edit-panel h2{margin:0 0 4px}
   .field{margin-top:16px}
   .field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
-  .field textarea,.field input[type="url"],.field input[type="text"]{width:100%;border:1px solid #d5dae1;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff;color:#16191e}
+  .field textarea,.field input[type="url"],.field input[type="text"]{width:100%;border:1px solid #d5dae1;border-radius:4px;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff;color:#16191e}
   .field textarea{resize:vertical;min-height:84px;line-height:1.6}
   .hint{font-size:12px;color:#8a94a3;margin-top:5px}
   .swatches{display:flex;flex-wrap:wrap;gap:8px}
   .swatch{position:relative;cursor:pointer}
   .swatch input{position:absolute;opacity:0;inset:0;cursor:pointer}
-  .swatch span{display:block;width:44px;height:32px;border:2px solid transparent}
+  .swatch span{display:block;width:44px;height:32px;border:2px solid transparent;border-radius:4px}
   .swatch input:checked + span{border-color:#16191e;box-shadow:0 0 0 2px #fff inset}
   .swatch input:focus-visible + span{outline:2px solid #ff5500;outline-offset:2px}
   .edit-actions{display:flex;gap:8px;margin-top:18px}
   .status{font-size:14px;margin-top:12px}
   .status.error{color:#b91c1c}
-  .btn.small{min-height:36px;padding:0 12px;font-size:13px}
-  .media-editor{border:1px solid #e2e5ea;padding:14px}
+  .btn.small{min-height:38px;padding:0 14px;font-size:13px;flex:none}
+  .media-editor{border:1px solid #e2e5ea;border-radius:4px;padding:14px}
   .media-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .avatar-preview{position:relative;width:72px;height:72px;flex:none;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;overflow:hidden}
   .avatar-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .banner-preview{position:relative;width:100%;aspect-ratio:3/1;overflow:hidden;margin-bottom:12px}
+  .banner-preview{position:relative;width:100%;aspect-ratio:3/1;overflow:hidden;margin-bottom:12px;border-radius:4px}
   .banner-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .media-buttons{display:flex;gap:8px;flex-wrap:wrap}
   .file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
@@ -109,25 +121,26 @@ ${SITE_SHELL_CSS}
   .zoom-row input{flex:1;accent-color:#ff5500}
   .crop-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   @media(min-width:768px){
-    main{padding:0 24px 8px}
-    .cover{height:180px;margin:0 -24px}
-    .profile-head{gap:20px}
-    .avatar{width:104px;height:104px;margin-top:-52px;font-size:40px}
-    .profile-title{padding-top:16px}
-    h1{font-size:31px}
-    .bio{max-width:760px}
-    .stats{gap:12px}
-    .edit-panel{padding:24px}
+    main{padding:28px 24px 8px}
+    .cover{height:200px}
+    .profile-body{padding:0 32px 26px}
+    .profile-head{gap:8px 20px}
+    .avatar{width:112px;height:112px;margin-top:-56px;font-size:42px}
+    h1{font-size:32px}
+    .owner-tools{width:auto;margin:0 0 2px auto}
+    .owner-tools .btn{flex:none}
+    .stat{text-align:left;padding-left:24px}
+    .stat:first-child{padding-left:0}
+    .activity-card{padding:6px 32px 16px}
+    .edit-panel{padding:26px 32px}
   }
   @media(min-width:1024px){
-    main{padding:0 32px 8px}
-    .cover{height:220px;margin:0 -32px}
-    .avatar{width:120px;height:120px;margin-top:-60px;font-size:46px}
-    .profile-title{padding-top:20px}
+    main{padding:32px 32px 8px}
+    .cover{height:240px}
+    .avatar{width:128px;height:128px;margin-top:-64px;font-size:48px}
     h1{font-size:34px}
     .joined{font-size:14px}
     .bio{font-size:16px}
-    .stat{padding:18px 20px}
     .stat dd{font-size:24px}
   }
   .simple{padding-top:40px}
@@ -143,7 +156,7 @@ ${siteFooter()}
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
-      'content-security-policy': "default-src 'self'; img-src 'self' blob:; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+      'content-security-policy': "default-src 'self'; img-src 'self' blob:; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'",
     },
   });
 }
@@ -261,9 +274,11 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </label>`).join('');
 
   return shell(nickname, `
+    <section class="profile-card">
     <div class="cover cover-${coverStyle}${coverUrl ? ' has-image' : ''}" id="profile-cover" aria-hidden="true">${coverUrl
       ? `<img id="profile-cover-image" src="${coverUrl}" alt="" onerror="this.remove()" />`
       : ''}</div>
+    <div class="profile-body">
     <div class="profile-head">
       <span class="avatar" id="profile-avatar" aria-hidden="true"><span>${esc(initial)}</span>${avatarUrl
         ? `<img id="profile-avatar-image" src="${avatarUrl}" alt="" onerror="this.remove()" />`
@@ -272,6 +287,11 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         <h1>${esc(nickname)}</h1>
         ${joined ? `<p class="joined">${esc(joined)} 가입</p>` : ''}
       </div>
+    <div class="owner-tools" id="owner-tools" hidden>
+      <button type="button" class="btn primary" id="profile-edit-open" aria-expanded="false">프로필 꾸미기</button>
+      <a class="btn" href="/settings/">설정</a>
+      <a class="btn" href="/community/write/">글쓰기</a>
+    </div>
     </div>
     <p class="bio${bio ? '' : ' bio-empty'}" id="profile-bio">${bio ? esc(bio) : '아직 소개가 없습니다.'}</p>
     <p id="profile-link-wrap"${linkUrl ? '' : ' hidden'}>
@@ -280,11 +300,13 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         <span id="profile-link-label">${esc(linkLabel || linkUrl)}</span>
       </a>
     </p>
-    <div class="owner-tools" id="owner-tools" hidden>
-      <button type="button" class="btn primary" id="profile-edit-open" aria-expanded="false">프로필 꾸미기</button>
-      <a class="btn" href="/settings/">설정</a>
-      <a class="btn" href="/community/write/">글쓰기</a>
+    <dl class="stats" aria-label="활동 요약">
+      <div class="stat"><dt>작성 글</dt><dd>${Number(counts?.posts ?? 0)}</dd></div>
+      <div class="stat"><dt>작성 댓글</dt><dd>${Number(counts?.comments ?? 0)}</dd></div>
+      <div class="stat"><dt>받은 추천</dt><dd>${Number(counts?.likes ?? 0)}</dd></div>
+    </dl>
     </div>
+    </section>
     <form class="edit-panel" id="profile-edit" hidden>
       <h2>프로필 꾸미기</h2>
       <p class="joined">프로필 이미지, 배너, 소개와 링크는 다른 회원에게 공개됩니다.</p>
@@ -360,11 +382,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       </div>
       <p class="status" id="profile-edit-status" role="status" aria-live="polite" hidden></p>
     </form>
-    <dl class="stats" aria-label="활동 요약">
-      <div class="stat"><dt>작성 글</dt><dd>${Number(counts?.posts ?? 0)}</dd></div>
-      <div class="stat"><dt>작성 댓글</dt><dd>${Number(counts?.comments ?? 0)}</dd></div>
-      <div class="stat"><dt>받은 추천</dt><dd>${Number(counts?.likes ?? 0)}</dd></div>
-    </dl>
+    <section class="activity-card">
     ${interestItems ? `<h2>관심 게임</h2><div class="chips">${interestItems}</div>` : ''}
     <div class="tabs" role="tablist" aria-label="활동">
       <button type="button" class="tab" role="tab" id="tab-posts" aria-selected="true" aria-controls="panel-posts">작성 글</button>
@@ -375,6 +393,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </section>
     <section id="panel-comments" role="tabpanel" aria-labelledby="tab-comments" hidden>
       ${commentItems ? `<ul class="list">${commentItems}</ul>` : '<div class="empty">아직 작성한 댓글이 없습니다.</div>'}
+    </section>
     </section>
     <script>
       (() => {
