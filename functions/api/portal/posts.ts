@@ -27,6 +27,8 @@ async function listPosts(env: PortalEnv, request: Request): Promise<Response> {
   const where = ["p.status = 'published'"];
   const binds: unknown[] = [];
   if (CATEGORIES.has(category)) { where.push('p.category = ?'); binds.push(category); }
+  // 갤러리형 보기에서는 이미지 있는 게시글만 보여준다.
+  if (url.searchParams.get('image') === '1') where.push("p.image_url IS NOT NULL AND p.image_url <> ''");
   if (game) { where.push('p.game_slug = ?'); binds.push(game); }
   if (query) {
     // 공백으로 나눈 검색어는 모두 맞아야 한다. 게임 이름도 검색 대상이다.

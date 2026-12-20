@@ -58,7 +58,7 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
       root.querySelectorAll('[data-board-view]').forEach((b:any)=>b.setAttribute('aria-pressed', String(b.dataset.boardView===view)));
       const head = root.querySelector('.board-head') as HTMLElement; if (head) head.style.display = view==='list' ? '' : 'none';
     };
-    root.querySelectorAll('[data-board-view]').forEach((b:any)=>b.addEventListener('click',()=>{view=b.dataset.boardView;applyView();render();}));
+    root.querySelectorAll('[data-board-view]').forEach((b:any)=>b.addEventListener('click',()=>{const next=b.dataset.boardView;if(next===view)return;const galleryChanged=(next==='gallery')!==(view==='gallery');view=next;applyView();if(galleryChanged){state.page=1;load();}else render();}));
     let posts:any[]=[]; let total=0, per=20;
     const gameLabel=(p:any)=>root.dataset.showGame && p.game_name ? esc(p.game_name) : '';
     const authorLine=(p:any)=>`<span class="b-who"><strong>${esc(p.author)}</strong>${p.date_label?`<time>${esc(p.date_label)}</time>`:''}</span>`;
@@ -68,10 +68,10 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
       if(!posts.length){ rows.innerHTML=''; return; }
       if(view==='thumb'){
         rows.className='board-thumb-list';
-        rows.innerHTML=posts.map((p:any)=>`<article class="board-thumb-row"><a class="board-thumb-img" href="/community/posts/${p.id}/">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:'<span>메타스펙</span>'}</a><div class="b-thumb-body"><span class="b-kicker">${esc(CAT[p.category]??'자유')}${gameLabel(p)?`<span class="b-game">${gameLabel(p)}</span>`:''}</span><h3><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count?`<span class="b-comments"> [${p.comment_count}]</span>`:''}</h3>${p.excerpt?`<p>${esc(p.excerpt)}</p>`:''}${metaRow(p)}</div></article>`).join('');
+        rows.innerHTML=posts.map((p:any)=>`<article class="board-thumb-row">${p.image_url?`<a class="board-thumb-img" href="/community/posts/${p.id}/"><img src="${esc(p.image_url)}" alt="" loading="lazy"></a>`:''}<div class="b-thumb-body"><span class="b-kicker">${esc(CAT[p.category]??'자유')}${gameLabel(p)?`<span class="b-game">${gameLabel(p)}</span>`:''}</span><h3><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count?`<span class="b-comments"> [${p.comment_count}]</span>`:''}</h3>${p.excerpt?`<p>${esc(p.excerpt)}</p>`:''}${metaRow(p)}</div></article>`).join('');
       } else if(view==='gallery'){
         rows.className='gallery-masonry';
-        rows.innerHTML=posts.map((p:any)=>`<article class="gallery-item"><a class="gallery-thumb" href="/community/posts/${p.id}/">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:'<span class="board-gallery-empty">메타스펙</span>'}${p.image_count>1?`<span class="gallery-count">${p.image_count}</span>`:''}</a>${gameLabel(p)?`<p class="gallery-game">${gameLabel(p)}</p>`:''}<h3 class="gallery-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a></h3>${metaRow(p)}</article>`).join('');
+        rows.innerHTML=posts.filter((p:any)=>p.image_url).map((p:any)=>`<article class="gallery-item"><a class="gallery-thumb" href="/community/posts/${p.id}/"><img src="${esc(p.image_url)}" alt="" loading="lazy">${p.image_count>1?`<span class="gallery-count">${p.image_count}</span>`:''}</a>${gameLabel(p)?`<p class="gallery-game">${gameLabel(p)}</p>`:''}<h3 class="gallery-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a></h3>${metaRow(p)}</article>`).join('');
       } else {
         rows.className='';
         rows.innerHTML = posts.map((p: any) => `
@@ -103,6 +103,7 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
       if (state.sort) q.set('sort', state.sort);
       if (state.page > 1) q.set('page', String(state.page));
       if (state.q) q.set('q', state.q);
+      if (view === 'gallery') q.set('image', '1');
       root.setAttribute('aria-busy','true');
       try {
         const res = await fetch(`/api/portal/posts?${q}`);
@@ -115,7 +116,7 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
         if (!posts.length) {
           render();
           empty.hidden = false;
-          emptyText.textContent = state.q ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.';
+          emptyText.textContent = state.q ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : view === 'gallery' ? '이미지가 있는 게시글이 없습니다.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.';
         } else {
           empty.hidden = true;
           render();
@@ -125,7 +126,7 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
         if (mine !== seq) return;
         posts = []; render();
         empty.hidden = false;
-        emptyText.textContent = state.q ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.';
+        emptyText.textContent = state.q ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : view === 'gallery' ? '이미지가 있는 게시글이 없습니다.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.';
         total = 0; renderPagination();
       } finally {
         if (mine === seq) root.removeAttribute('aria-busy');

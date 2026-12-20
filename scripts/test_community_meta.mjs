@@ -25,6 +25,16 @@ assert.match(board, /조회 <strong>/);
 assert.match(board, /gallery-game/);
 assert.match(board, /b-thumb-body/);
 
+// 이미지 없는 게시글: 갤러리형에서는 숨기고, 썸네일형에서는 썸네일 없이 보여준다.
+// 예시 썸네일(메타스펙 자리표시자)은 쓰지 않는다.
+assert.doesNotMatch(board, /메타스펙<\/span>/);
+assert.doesNotMatch(board, /board-gallery-empty/);
+assert.match(board, /posts\.filter\(\(p:any\)=>p\.image_url\)\.map/);
+assert.match(board, /if \(view === 'gallery'\) q\.set\('image', '1'\)/);
+assert.match(board, /\$\{p\.image_url\?`<a class="board-thumb-img"/);
+assert.match(posts, /searchParams\.get\('image'\) === '1'/);
+assert.match(posts, /p\.image_url IS NOT NULL/);
+
 // 상세는 게임 표시명 링크와 조회·추천·댓글을 한 줄 메타로 보여준다.
 assert.match(detail, /displayGameName\(post\.game_slug, post\.game_name\)/);
 assert.match(detail, /class="post-meta"/);
