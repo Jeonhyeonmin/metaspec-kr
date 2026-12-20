@@ -537,7 +537,7 @@ addEventListener('scroll', () => {
 </script>
 <script is:inline>
   // 회원 기능(관심 게임·글쓰기 등)은 로그인 여부를 먼저 확인한다.
-  // 회원 백엔드 세션 엔드포인트가 열리기 전에는 로그인 페이지로 유도한다.
+  // 로그인하지 않았으면 로그인 페이지로 유도한다.
   (() => {
     let sessionPromise = null;
     const checkSession = () => (sessionPromise ??= fetch('/api/auth/session', { credentials: 'same-origin' })
