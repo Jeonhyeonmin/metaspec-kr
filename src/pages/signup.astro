@@ -36,7 +36,12 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
         <legend class="portal-label">출생 연도와 월</legend>
         <div class="flex gap-2">
           <input id="signup-birth-year" type="number" inputmode="numeric" autocomplete="bday-year" class="portal-input" placeholder="연도 (예: 2008)" disabled required min="1900" max="2100" aria-label="출생 연도" />
-          <input id="signup-birth-month" type="number" inputmode="numeric" autocomplete="bday-month" class="portal-input" placeholder="월" disabled required min="1" max="12" aria-label="출생 월" />
+          <select id="signup-birth-month" autocomplete="bday-month" class="portal-input" disabled required aria-label="출생 월">
+            <option value="">월 선택</option>
+            <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option><option value="4">4월</option>
+            <option value="5">5월</option><option value="6">6월</option><option value="7">7월</option><option value="8">8월</option>
+            <option value="9">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+          </select>
         </div>
         <p class="mt-1 text-[13px] text-muted">만 14세 이상인지 확인하는 데만 사용합니다. 생년월일은 저장하지 않습니다.</p>
       </fieldset>
