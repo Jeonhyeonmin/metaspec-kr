@@ -207,6 +207,11 @@ assert.match(profile, /LEFT JOIN metaspec_score_games s ON s\.slug = i\.game_slu
 assert.match(profile, /메타스펙 스코어 \$\{esc\(game\.score\)\}/);
 assert.match(profile, /officialGameImage\(slug, item\.thumbnail\)/);
 assert.match(profile, /shared\.akamai\.steamstatic\.com/);
+// D1 games가 비어 있어도 카드 사진이 비지 않게 검색 색인 공식 썸네일을 폴백으로 쓴다.
+assert.match(profile, /needsIndexFallback/);
+assert.match(profile, /new URL\('\/search-index\.json', context\.request\.url\)/);
+assert.match(profile, /officialGameImage\(slug, fallback\?\.thumb\)/);
+assert.match(profile, /indexBySlug\.get\(slug\)/);
 assert.doesNotMatch(profile, /class="chips"/);
 assert.match(profile, /upcomingSchedule\(/);
 assert.match(profile, /\$\{upcomingItems \? `<h2>다가오는 일정<\/h2>/);

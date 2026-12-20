@@ -397,15 +397,45 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       <p class="meta"><span>${esc(dateLabel(comment.created_at))}</span></p>
     </li>`).join('');
   const todayKst = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  const interestGames = (interests?.results ?? []).flatMap((item: any) => {
+  // D1 games 테이블이 비어 있거나 행이 없으면 썸네일·출시일이 전부 비어
+  // 카드가 첫 글자만 보인다. 그때는 게임 허브·검색과 같은 공식 썸네일을
+  // 담은 정적 검색 색인을 폴백으로 쓴다(기사 이미지는 색인에도 없다).
+  const interestRows = interests?.results ?? [];
+  const needsIndexFallback = interestRows.some((item: any) =>
+    !officialGameImage(String(item.game_slug ?? ''), item.thumbnail)
+    || !/^\d{4}-\d{2}-\d{2}$/.test(String(item.release_date ?? '')));
+  const indexBySlug = new Map<string, any>();
+  const indexByName = new Map<string, any>();
+  if (needsIndexFallback && interestRows.length) {
+    const index = await fetch(new URL('/search-index.json', context.request.url), {
+      cf: { cacheTtl: 300, cacheEverything: true },
+    } as RequestInit).then((res) => (res.ok ? res.json() : null)).catch(() => null);
+    const nameKey = (value: unknown) =>
+      String(value ?? '').toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
+    for (const game of Array.isArray(index?.games) ? index.games : []) {
+      if (game?.slug) indexBySlug.set(String(game.slug), game);
+      for (const label of [game?.name, game?.nameKo]) {
+        const key = nameKey(label);
+        if (key && !indexByName.has(key)) indexByName.set(key, game);
+      }
+    }
+  }
+  const interestGames = interestRows.flatMap((item: any) => {
     const slug = String(item.game_slug ?? '');
     const name = displayGameName(slug, item.db_name || item.game_name);
     if (!slug || !name) return [];
+    const fallback = indexBySlug.get(slug)
+      ?? indexByName.get(name.toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, ''))
+      ?? indexByName.get(String(item.game_name ?? '').toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, ''));
     const releaseDate = /^\d{4}-\d{2}-\d{2}$/.test(String(item.release_date ?? ''))
-      ? String(item.release_date) : '';
+      ? String(item.release_date)
+      : /^\d{4}-\d{2}-\d{2}$/.test(String(fallback?.releaseDate ?? ''))
+        ? String(fallback.releaseDate) : '';
     const score = Number(item.score_enabled) === 1 && Number.isFinite(Number(item.score)) && item.score != null
       ? (Number(item.score) / 10).toFixed(1) : '';
-    return [{ slug, name, releaseDate, score, image: officialGameImage(slug, item.thumbnail) }];
+    const image = officialGameImage(slug, item.thumbnail)
+      || officialGameImage(slug, fallback?.thumb);
+    return [{ slug, name, releaseDate, score, image }];
   });
   const interestItems = interestGames.map((game) => {
     const meta = [
