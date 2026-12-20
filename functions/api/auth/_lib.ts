@@ -506,15 +506,24 @@ export async function createMemberRecords(
   });
   if (age.status >= 300) {
     await deleteMemberRecords(env, userId).catch(() => null);
-    return { ok: false, stage: 'age_check', status: age.status, code: providerErrorCode(age.data) };
+    return { ok: false, stage: 'age_check', status: age.status, code: providerErrorCode(age.data), constraint: providerConstraint(age.data) };
   }
   const consents = await supabaseJson(env, '/rest/v1/consents', {
     method: 'POST',
     serviceRole: true,
     headers: { prefer: 'return=minimal' },
+    // PostgREST 일괄 삽입(PGRST102)은 모든 객체의 키가 같아야 한다.
+    // 선택 동의에만 withdrawn_at이 있으면 전체 삽입이 거부되므로
+    // 필수 동의에도 null로 같은 키를 넣는다.
     body: JSON.stringify([
-      { user_id: userId, consent_type: 'terms', version: TERMS_VERSION, agreed: true, agreed_at: now },
-      { user_id: userId, consent_type: 'privacy', version: PRIVACY_VERSION, agreed: true, agreed_at: now },
+      {
+        user_id: userId, consent_type: 'terms', version: TERMS_VERSION,
+        agreed: true, agreed_at: now, withdrawn_at: null, created_at: now,
+      },
+      {
+        user_id: userId, consent_type: 'privacy', version: PRIVACY_VERSION,
+        agreed: true, agreed_at: now, withdrawn_at: null, created_at: now,
+      },
       {
         user_id: userId,
         consent_type: 'marketing_email',
@@ -522,12 +531,13 @@ export async function createMemberRecords(
         agreed: input.marketingConsent,
         agreed_at: input.marketingConsent ? now : null,
         withdrawn_at: input.marketingConsent ? null : now,
+        created_at: now,
       },
     ]),
   });
   if (consents.status >= 300) {
     await deleteMemberRecords(env, userId).catch(() => null);
-    return { ok: false, stage: 'consents', status: consents.status, code: providerErrorCode(consents.data) };
+    return { ok: false, stage: 'consents', status: consents.status, code: providerErrorCode(consents.data), constraint: providerConstraint(consents.data) };
   }
   return { ok: true };
 }

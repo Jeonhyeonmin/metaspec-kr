@@ -311,6 +311,13 @@ function fakeBackend() {
       if (method === 'GET') return jsonResponse(restRows(table, url.searchParams));
       if (method === 'POST') {
         const rows = Array.isArray(body) ? body : [body];
+        // 실제 PostgREST 일괄 삽입은 객체 키가 다르면 PGRST102로 거부한다.
+        if (Array.isArray(body) && rows.length > 1) {
+          const keys = Object.keys(rows[0]).sort().join(',');
+          if (rows.some((row) => Object.keys(row).sort().join(',') !== keys)) {
+            return jsonResponse({ code: 'PGRST102', message: 'All object keys must match' }, 400);
+          }
+        }
         for (const row of rows) {
           if (table === 'profiles'
             && tables.profiles.some((p) => p.nickname_key === row.nickname_key)) {

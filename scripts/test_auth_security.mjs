@@ -138,5 +138,7 @@ assert.ok(action.includes('nickname.eq.'), 'nickname precheck covers rows withou
 assert.ok(action.includes("recorded.code === '23505'"), 'profile unique violation mapped');
 assert.ok(lib.includes('on_conflict=id'), 'profile upsert tolerates trigger-created row');
 assert.ok(lib.includes('providerConstraint'), 'constraint name recorded for diagnosis');
+assert.ok((lib.match(/withdrawn_at: null, created_at: now/g) ?? []).length === 2,
+  'consent bulk insert objects share identical keys (PGRST102)');
 
 console.log('auth security ok');
