@@ -82,7 +82,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
 ${siteShellHead()}
 <style>*{box-sizing:border-box}body{margin:0;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#F2F4F7;color:#16191E}a{color:inherit}
 ${SITE_SHELL_CSS}
-main{max-width:880px;margin:0 auto;padding:24px 16px 8px}.card{background:#fff;border:1px solid #E2E5EA;padding:20px;margin-top:16px}main>img{width:100%;aspect-ratio:460/215;object-fit:cover;display:block}h1{font-size:28px;margin:16px 0 4px;letter-spacing:-.03em}.ko{color:#5B6472;font-weight:700}dl{display:grid;grid-template-columns:110px 1fr;gap:8px 16px}dt{font-weight:800}dd{margin:0}a.btn{display:inline-block;background:#16191E;color:#fff;padding:10px 14px;text-decoration:none;font-weight:800;margin-right:8px}</style>
+main{max-width:880px;margin:0 auto;padding:24px 16px 64px}.card{background:#fff;border:1px solid #E2E5EA;padding:20px;margin-top:16px}main>img{width:100%;aspect-ratio:460/215;object-fit:cover;display:block}h1{font-size:28px;margin:16px 0 4px;letter-spacing:-.03em}.ko{color:#5B6472;font-weight:700}dl{display:grid;grid-template-columns:110px 1fr;gap:8px 16px}dt{font-weight:800}dd{margin:0}a.btn{display:inline-block;background:#16191E;color:#fff;padding:10px 14px;text-decoration:none;font-weight:800;margin-right:8px}</style>
 </head><body>${siteHeader()}${siteShellScript()}<main id="main-content">
 ${detail?.headerImage ? `<img src="${esc(detail.headerImage)}" alt="${esc(row.name)} 대표 이미지">` : ''}
 <h1>${esc(row.name)}</h1>${row.name_ko && row.name_ko !== row.name ? `<p class="ko">${esc(row.name_ko)}</p>` : ''}

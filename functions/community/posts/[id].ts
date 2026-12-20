@@ -119,7 +119,7 @@ ${siteShellHead()}
 body{margin:0;background:#F2F4F7;color:#111827;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all}
 a{color:inherit}button{font:inherit}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 ${SITE_SHELL_CSS}
-main{max-width:760px;margin:0 auto;padding:28px 16px 8px}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
 .post-head{position:relative}
 .kicker-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-right:48px}
 .kicker{font-size:12px;font-weight:800;color:#C2410C}

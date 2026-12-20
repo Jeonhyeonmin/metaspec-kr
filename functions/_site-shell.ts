@@ -53,7 +53,7 @@ export const SITE_SHELL_CSS = `
   [hidden]{display:none!important}
   /* 본문이 짧아도 푸터가 화면 중간에서 끝나고 아래에 빈 회색 공간이
      남지 않게, 푸터를 화면 하단에 붙인다. */
-  body{display:flex;flex-direction:column;min-height:100dvh}
+  html{min-height:100%}body{display:flex;flex-direction:column;min-height:100dvh}
   main{flex:1 0 auto;width:100%}
   .skip-link{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.skip-link:focus{width:auto;height:auto;clip:auto;left:16px;top:12px;z-index:70;background:#16191e;color:#fff;padding:8px 12px;font-size:14px;font-weight:700;text-decoration:none}
   .site-header{position:sticky;top:0;z-index:40;background:#16191e;color:#fff;border-bottom:1px solid #262b33;box-shadow:inset 0 3px 0 #ff5500}
@@ -109,7 +109,7 @@ export const SITE_SHELL_CSS = `
   .menu-drawer section:not(:first-child) ul{border-top:1px solid #e2e5ea}
   .menu-drawer nav a{display:block;padding:12px 0;text-decoration:none;font-size:16px;font-weight:700;color:#111827}.menu-drawer nav a.account-link{font-size:15px}
   .menu-drawer nav a:hover{color:#c73e00}
-  .site-footer{margin-top:64px;background:#16191e;color:#fff}
+  .site-footer{margin-top:auto;background:#16191e;color:#fff}
   .footer-inner{padding-top:40px;padding-bottom:40px}
   .footer-top{display:flex;flex-direction:column;gap:32px}
   .footer-brand{margin:0;font-size:24px;line-height:32px}
