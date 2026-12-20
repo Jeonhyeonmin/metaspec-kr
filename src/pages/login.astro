@@ -41,12 +41,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     let captchaToken = '';
     let captchaWidget = null;
     let captchaShown = false;
+    let resetPending = false;
+    let resetBusy = false;
 
     async function showCaptcha() {
       if (captchaShown) return;
       captchaShown = true;
       captchaBox.hidden = false;
-      captchaWidget = await renderCaptcha(captchaBox, form.dataset.turnstileSiteKey, (token) => { captchaToken = token; }, 'login');
+      captchaWidget = await renderCaptcha(captchaBox, form.dataset.turnstileSiteKey, (token) => { captchaToken = token; if (resetPending) void sendReset(); }, 'login');
     }
 
     authStatus().then((configured) => {
@@ -82,15 +84,52 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       showMessage(message, result.data?.error ?? '이메일 또는 비밀번호를 확인하세요.', true);
     });
 
-    document.getElementById('login-reset').addEventListener('click', async () => {
-      const email = document.getElementById('login-email').value;
-      if (!email) { showMessage(message, '이메일을 먼저 입력하세요.', true); return; }
+    const resetButton = document.getElementById('login-reset');
+    let resetRestoreTimer = null;
+    function setResetState(text, busy = false) {
+      resetButton.textContent = text;
+      resetButton.disabled = busy;
+      if (busy) resetButton.setAttribute('aria-busy', 'true');
+      else resetButton.removeAttribute('aria-busy');
+    }
+    function finishReset(text, detail, failed = false) {
+      setResetState(text, false);
+      showMessage(message, detail, failed);
+      clearTimeout(resetRestoreTimer);
+      resetRestoreTimer = setTimeout(() => setResetState('재설정 메일 받기'), 4000);
+    }
+    async function sendReset() {
+      if (resetBusy) return;
+      const email = document.getElementById('login-email').value.trim();
+      if (!email) {
+        resetPending = false;
+        finishReset('이메일을 입력해 주세요', '이메일을 먼저 입력하세요.', true);
+        return;
+      }
+      resetBusy = true;
+      clearTimeout(resetRestoreTimer);
+      setResetState('재설정 메일 보내는 중...', true);
+      showMessage(message, '보안 확인을 준비하고 있습니다. 잠시만 기다려 주세요.');
       await showCaptcha();
-      if (!captchaToken) { showMessage(message, '보안 확인을 마친 뒤 다시 눌러 주세요.', true); return; }
+      if (!captchaToken) {
+        resetBusy = false;
+        resetPending = true;
+        setResetState('보안 확인을 마쳐 주세요', true);
+        showMessage(message, '보안 확인을 마치면 재설정 메일을 바로 보냅니다.');
+        return;
+      }
+      resetPending = false;
+      showMessage(message, '재설정 메일을 보내는 중입니다. 잠시만 기다려 주세요.');
       const result = await postAuth('password-reset', { email, turnstileToken: captchaToken }).catch(() => null);
+      resetBusy = false;
       resetCaptcha(captchaWidget);
       captchaToken = '';
-      showMessage(message, result?.data?.message ?? result?.data?.error ?? '다시 시도하세요.', !result?.ok);
-    });
+      if (result?.ok) {
+        finishReset('재설정 메일을 보냈습니다', result.data?.message ?? '재설정 메일을 보냈습니다. 메일함과 스팸함을 확인해 주세요.');
+      } else {
+        finishReset('재설정 메일을 보내지 못했습니다', result?.data?.error ?? '재설정 메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.', true);
+      }
+    }
+    resetButton.addEventListener('click', () => { void sendReset(); });
   </script>
 </BaseLayout>

@@ -59,6 +59,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     const message = document.getElementById('signup-message');
     let captchaToken = '';
     let captchaWidget = null;
+    let resendPending = false;
+    let resendBusy = false;
 
     authStatus().then(async (configured) => {
       if (!configured) {
@@ -70,7 +72,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       captchaWidget = await renderCaptcha(
         document.getElementById('signup-captcha'),
         form.dataset.turnstileSiteKey,
-        (token) => { captchaToken = token; }, 'signup',
+        (token) => { captchaToken = token; if (resendPending) void sendResend(); }, 'signup',
       );
     });
 
@@ -124,20 +126,49 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       }
     });
 
-    document.getElementById('signup-resend').addEventListener('click', async () => {
-      const email = document.getElementById('signup-email').value;
-      if (!email) { showMessage(message, '이메일을 먼저 입력하세요.', true); return; }
-      const resend = document.getElementById('signup-resend');
-      resend.disabled = true;
-      resend.setAttribute('aria-busy', 'true');
-      resend.textContent = '인증 메일 보내는 중...';
+    const resendButton = document.getElementById('signup-resend');
+    let resendRestoreTimer = null;
+    function setResendState(text, busy = false) {
+      resendButton.textContent = text;
+      resendButton.disabled = busy;
+      if (busy) resendButton.setAttribute('aria-busy', 'true');
+      else resendButton.removeAttribute('aria-busy');
+    }
+    function finishResend(text, detail, failed = false) {
+      setResendState(text, false);
+      showMessage(message, detail, failed);
+      clearTimeout(resendRestoreTimer);
+      resendRestoreTimer = setTimeout(() => setResendState('인증 메일 다시 받기'), 4000);
+    }
+    async function sendResend() {
+      if (resendBusy) return;
+      const email = document.getElementById('signup-email').value.trim();
+      if (!email) {
+        resendPending = false;
+        finishResend('이메일을 입력해 주세요', '이메일을 먼저 입력하세요.', true);
+        return;
+      }
+      if (!captchaToken) {
+        resendPending = true;
+        setResendState('보안 확인을 마쳐 주세요', true);
+        showMessage(message, '보안 확인을 마치면 인증 메일을 바로 보냅니다.');
+        return;
+      }
+      resendPending = false;
+      resendBusy = true;
+      clearTimeout(resendRestoreTimer);
+      setResendState('인증 메일 보내는 중...', true);
+      showMessage(message, '인증 메일을 보내는 중입니다. 잠시만 기다려 주세요.');
       const result = await postAuth('resend-verification', { email, turnstileToken: captchaToken }).catch(() => null);
-      resend.disabled = false;
-      resend.removeAttribute('aria-busy');
-      resend.textContent = '인증 메일 다시 받기';
+      resendBusy = false;
       resetCaptcha(captchaWidget);
       captchaToken = '';
-      showMessage(message, result?.data?.message ?? result?.data?.error ?? '다시 시도하세요.', !result?.ok);
-    });
+      if (result?.ok) {
+        finishResend('인증 메일을 보냈습니다', result.data?.message ?? '인증 메일을 보냈습니다. 메일함과 스팸함을 확인해 주세요.');
+      } else {
+        finishResend('인증 메일을 보내지 못했습니다', result?.data?.error ?? '인증 메일을 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.', true);
+      }
+    }
+    resendButton.addEventListener('click', () => { void sendResend(); });
   </script>
 </BaseLayout>
