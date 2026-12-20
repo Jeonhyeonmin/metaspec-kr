@@ -73,6 +73,13 @@ textarea{min-height:96px}label{display:block;font-weight:700;margin-top:16px}lab
 .comment-actions{margin-top:10px;display:flex;gap:8px}.comment-actions[hidden],.comment-edit[hidden],[hidden]{display:none!important}
 .edit-panel{margin-top:24px;padding:20px;border:1px solid #E2E5EA;background:#fff}.edit-panel h2{margin:0;font-size:20px}
 .status{font-size:14px;color:#4B5563}
+.delete-dialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box;border:1px solid #E2E5EA;border-radius:4px;padding:0;background:#fff;color:#111827;box-shadow:0 20px 50px rgba(22,25,30,.25)}
+.delete-dialog::backdrop{background:rgba(22,25,30,.55)}
+.delete-dialog-inner{padding:24px}.delete-dialog h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.delete-dialog p{margin:12px 0 0;color:#4B5563;line-height:1.6}
+.delete-dialog .actions{justify-content:flex-end;margin-top:24px}
+.btn.delete-confirm{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
 </style></head><body>
 <header><div class="wrap bar"><a href="/">METASPEC</a><a href="/community/">커뮤니티</a><a href="/games/">게임</a><a href="/search/">검색</a></div></header>
 <main>
@@ -92,6 +99,13 @@ ${fromGallery() ? '' : `<label>카테고리<select id="post-edit-category">${['f
 <div class="actions"><button class="btn primary" type="submit">저장</button><button class="btn" id="post-edit-cancel" type="button">취소</button></div>
 </form>
 <p class="status" id="action-status" role="status"></p>
+<dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-message">
+<div class="delete-dialog-inner">
+<h2 id="delete-dialog-title">삭제할까요?</h2>
+<p id="delete-dialog-message"></p>
+<div class="actions"><button class="btn" id="delete-cancel" type="button">취소</button><button class="btn delete-confirm" id="delete-confirm" type="button">삭제</button></div>
+</div>
+</dialog>
 <section aria-label="댓글"><h2>댓글 ${comments.length}</h2>${commentHtml}
 <form id="comment-form"><label for="comment-body">댓글</label><textarea id="comment-body" maxlength="2000" placeholder="이메일 인증을 마친 회원만 댓글을 달 수 있습니다."></textarea>
 <div class="actions"><button class="btn primary" type="submit">댓글 등록</button></div></form></section>
@@ -105,6 +119,41 @@ async function act(payload) {
   if (!res.ok) { status.textContent = data?.error ?? '처리하지 못했습니다.'; return null; }
   return data;
 }
+
+const deleteDialog = document.getElementById('delete-dialog');
+const deleteConfirmButton = document.getElementById('delete-confirm');
+const deleteCancelButton = document.getElementById('delete-cancel');
+let resolveDeleteConfirm = null;
+function askDelete(title, message) {
+  document.getElementById('delete-dialog-title').textContent = title;
+  document.getElementById('delete-dialog-message').textContent = message;
+  deleteConfirmButton.disabled = false;
+  deleteConfirmButton.textContent = '삭제';
+  deleteCancelButton.disabled = false;
+  deleteDialog.showModal();
+  deleteCancelButton.focus();
+  return new Promise((resolve) => { resolveDeleteConfirm = resolve; });
+}
+function closeDeleteDialog(result) {
+  if (deleteDialog.open) deleteDialog.close();
+  const resolve = resolveDeleteConfirm;
+  resolveDeleteConfirm = null;
+  if (resolve) resolve(result);
+}
+deleteCancelButton.addEventListener('click', () => closeDeleteDialog(false));
+deleteConfirmButton.addEventListener('click', () => {
+  deleteConfirmButton.disabled = true;
+  deleteCancelButton.disabled = true;
+  deleteConfirmButton.textContent = '삭제 중';
+  closeDeleteDialog(true);
+});
+deleteDialog.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  if (!deleteConfirmButton.disabled) closeDeleteDialog(false);
+});
+deleteDialog.addEventListener('click', (event) => {
+  if (event.target === deleteDialog && !deleteConfirmButton.disabled) closeDeleteDialog(false);
+});
 document.getElementById('react').addEventListener('click', async () => {
   const data = await act({ action: 'reaction' });
   if (data) document.getElementById('like-count').textContent = data.like_count;
@@ -153,7 +202,7 @@ document.getElementById('post-edit-form').addEventListener('submit', async (even
   if (data) location.reload();
 });
 document.getElementById('post-delete').addEventListener('click', async () => {
-  if (!confirm('이 글을 삭제할까요? 삭제한 글은 되돌릴 수 없습니다.')) return;
+  if (!await askDelete('게시글 삭제', '이 글을 삭제할까요? 삭제한 글은 되돌릴 수 없습니다.')) return;
   status.textContent = '삭제하고 있습니다.';
   const data = await act({ action: 'delete' });
   if (data) location.href = ${fromGallery() ? "'/community/gallery/'" : "'/community/'"};
@@ -182,7 +231,7 @@ document.querySelectorAll('[data-comment-id]').forEach((article) => {
     if (data) location.reload();
   });
   article.querySelector('[data-comment-delete]').addEventListener('click', async () => {
-    if (!confirm('이 댓글을 삭제할까요?')) return;
+    if (!await askDelete('댓글 삭제', '이 댓글을 삭제할까요? 삭제한 댓글은 되돌릴 수 없습니다.')) return;
     status.textContent = '삭제하고 있습니다.';
     const data = await act({ action: 'delete-comment', commentId });
     if (data) location.reload();
