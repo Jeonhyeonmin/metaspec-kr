@@ -18,7 +18,7 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
     </button>
   </div>
   <div class="board-head" aria-hidden="true">
-    <span>카테고리</span><span>제목</span><span>작성자</span><span>날짜</span><span class="text-right">조회</span><span class="text-right">추천</span>
+    <span>카테고리</span><span>제목</span><span>작성자</span><span>날짜</span><span class="text-right">댓글</span><span class="text-right">조회</span><span class="text-right">추천</span>
   </div>
   <div data-board-rows></div>
   <div class="empty-state" data-board-empty>
@@ -60,15 +60,18 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
     };
     root.querySelectorAll('[data-board-view]').forEach((b:any)=>b.addEventListener('click',()=>{view=b.dataset.boardView;applyView();render();}));
     let posts:any[]=[]; let total=0, per=20;
-    const meta=(p:any)=>`${root.dataset.showGame && p.game_name ? esc(p.game_name)+' · ' : ''}${esc(p.author)} · ${esc(p.date_label ?? '')} · 댓글 ${p.comment_count ?? 0} · 추천 ${compact(p.like_count ?? 0)} · 조회 ${compact(p.view_count ?? 0)}`;
+    const gameLabel=(p:any)=>root.dataset.showGame && p.game_name ? esc(p.game_name) : '';
+    const authorLine=(p:any)=>`<span class="b-who"><strong>${esc(p.author)}</strong>${p.date_label?`<time>${esc(p.date_label)}</time>`:''}</span>`;
+    const statsLine=(p:any)=>`<span class="b-stats"><span>댓글 <strong>${compact(p.comment_count ?? 0)}</strong></span><span>추천 <strong>${compact(p.like_count ?? 0)}</strong></span><span>조회 <strong>${compact(p.view_count ?? 0)}</strong></span></span>`;
+    const metaRow=(p:any)=>`<div class="b-meta">${authorLine(p)}${statsLine(p)}</div>`;
     const render=()=>{
       if(!posts.length){ rows.innerHTML=''; return; }
       if(view==='thumb'){
         rows.className='board-thumb-list';
-        rows.innerHTML=posts.map((p:any)=>`<article class="board-thumb-row"><a class="board-thumb-img" href="/community/posts/${p.id}/">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:'<span>메타스펙</span>'}</a><div class="min-w-0"><span class="b-cat">${esc(CAT[p.category]??'자유')}</span><h3><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count?`<span class="b-comments"> [${p.comment_count}]</span>`:''}</h3><p>${esc(p.excerpt??'')}</p><span class="b-meta">${meta(p)}</span></div></article>`).join('');
+        rows.innerHTML=posts.map((p:any)=>`<article class="board-thumb-row"><a class="board-thumb-img" href="/community/posts/${p.id}/">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:'<span>메타스펙</span>'}</a><div class="b-thumb-body"><span class="b-kicker">${esc(CAT[p.category]??'자유')}${gameLabel(p)?`<span class="b-game">${gameLabel(p)}</span>`:''}</span><h3><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count?`<span class="b-comments"> [${p.comment_count}]</span>`:''}</h3>${p.excerpt?`<p>${esc(p.excerpt)}</p>`:''}${metaRow(p)}</div></article>`).join('');
       } else if(view==='gallery'){
         rows.className='gallery-masonry';
-        rows.innerHTML=posts.map((p:any)=>`<article class="gallery-item"><a class="gallery-thumb" href="/community/posts/${p.id}/">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:'<span class="board-gallery-empty">메타스펙</span>'}${p.image_count>1?`<span class="gallery-count">${p.image_count}</span>`:''}</a><h3 class="gallery-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a></h3><p class="gallery-meta">${meta(p)}</p></article>`).join('');
+        rows.innerHTML=posts.map((p:any)=>`<article class="gallery-item"><a class="gallery-thumb" href="/community/posts/${p.id}/">${p.image_url?`<img src="${esc(p.image_url)}" alt="" loading="lazy">`:'<span class="board-gallery-empty">메타스펙</span>'}${p.image_count>1?`<span class="gallery-count">${p.image_count}</span>`:''}</a>${gameLabel(p)?`<p class="gallery-game">${gameLabel(p)}</p>`:''}<h3 class="gallery-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a></h3>${metaRow(p)}</article>`).join('');
       } else {
         rows.className='';
         rows.innerHTML = posts.map((p: any) => `
@@ -77,9 +80,10 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
           <span class="b-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count ? `<span class="b-comments">[${p.comment_count}]</span>` : ''}${p.has_image ? '<span aria-label="이미지 첨부" class="shrink-0 text-faint">▦</span>' : ''}</span>
           <span class="b-author" title="${esc(p.author)}">${esc(p.author)}</span>
           <span class="b-num b-date">${esc(p.date_label ?? '')}</span>
+          <span class="b-num b-comment-num">${compact(p.comment_count ?? 0)}</span>
           <span class="b-num b-views">${compact(p.view_count ?? 0)}</span>
           <span class="b-num b-likes">${compact(p.like_count ?? 0)}</span>
-          <span class="b-meta">${meta(p)}</span>
+          ${metaRow(p)}
         </div>`).join('');
       }
     };

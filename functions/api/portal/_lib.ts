@@ -193,13 +193,43 @@ export function cleanText(value: unknown, max: number): string {
   return String(value ?? '').replace(/\u0000/g, '').trim().slice(0, max);
 }
 
+// 내부 주소 이름(gta-6)을 화면에 그대로 내보내지 않는다.
+// 저장된 표시명이 주소 이름과 같으면 대표 표기나 읽기 쉬운 이름으로 바꾼다.
+const CANONICAL_GAME_NAMES: Record<string, string> = {
+  'gta-6': 'GTA 6',
+  plateup: 'PlateUp!',
+  'pubg-battlegrounds': '배틀그라운드',
+  'counter-strike-2': '카운터스트라이크 2',
+  'dota-2': '도타 2',
+  'path-of-exile-2': '패스 오브 엑자일 2',
+};
+const GAME_NAME_ACRONYMS = new Set(['gta', 'pubg', 'cs', 'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi']);
+export function displayGameName(slug: unknown, name: unknown): string | null {
+  const slugText = String(slug ?? '').trim();
+  const nameText = String(name ?? '').trim();
+  if (nameText && nameText !== slugText) return nameText;
+  if (!slugText) return nameText || null;
+  if (CANONICAL_GAME_NAMES[slugText]) return CANONICAL_GAME_NAMES[slugText];
+  return slugText.split('-').filter(Boolean).map((word) =>
+    GAME_NAME_ACRONYMS.has(word) ? word.toUpperCase()
+      : /^\d+$/.test(word) ? word
+        : word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+}
+
+// DB 시각은 UTC로 저장되므로 한국 시간으로 바꿔 표시한다.
+export function kstParts(value: unknown): { date: string; time: string } | null {
+  const text = String(value ?? '').trim().replace(' ', 'T');
+  const parsed = Date.parse(text.endsWith('Z') || /[+-]\d{2}:?\d{2}$/.test(text) ? text : `${text}Z`);
+  if (!Number.isFinite(parsed)) return null;
+  const kst = new Date(parsed + 9 * 60 * 60 * 1000).toISOString();
+  return { date: kst.slice(0, 10), time: kst.slice(11, 16) };
+}
+
 export function dateLabel(value: unknown): string {
-  const text = String(value ?? '');
-  const match = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!match) return '';
-  const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  const today = now.toISOString().slice(0, 10);
-  return text.slice(0, 10) === today ? text.slice(11, 16) : `${match[2]}/${match[3]}`;
+  const parts = kstParts(value);
+  if (!parts) return '';
+  const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return parts.date === today ? parts.time : `${parts.date.slice(5, 7)}/${parts.date.slice(8, 10)}`;
 }
 
 export function publicPost(row: any) {
@@ -207,7 +237,7 @@ export function publicPost(row: any) {
     id: Number(row.id),
     author: String(row.author_nickname ?? ''),
     game_slug: row.game_slug ?? null,
-    game_name: row.game_name ?? null,
+    game_name: displayGameName(row.game_slug, row.game_name),
     type: row.type,
     category: row.category,
     title: row.title,

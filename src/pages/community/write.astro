@@ -664,7 +664,7 @@ const initialGames = hubs.map((h) => ({ slug: h.slug, name: h.displayName }));
           credentials: 'same-origin',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
-            gameSlug: game.value, type: type.value, category: category.value,
+            gameSlug: game.value, gameName, type: type.value, category: category.value,
             title: title.value, body: sanitizeHtml(editor.innerHTML), mediaIds,
           }),
         });

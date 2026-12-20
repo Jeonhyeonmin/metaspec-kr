@@ -1,7 +1,7 @@
 import {
   clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
 } from '../auth/_lib';
-import { cleanText, ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, publicPost, type PortalEnv } from './_lib';
+import { cleanText, displayGameName, ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, publicPost, type PortalEnv } from './_lib';
 import { storedRichBody } from './_rich';
 
 const CATEGORIES = new Set(['free', 'question', 'guide', 'discussion', 'info']);
@@ -103,9 +103,10 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
     if (game?.name) {
       gameName = String(game.name);
     } else {
-      const seeded = await env.DB.prepare('SELECT COUNT(*) AS total FROM games').first().catch(() => null);
-      if (seeded && Number(seeded.total) > 0) return json({ error: '게임을 다시 선택하세요.' }, 400);
-      gameName = gameSlug;
+      // 기사에서 파생된 게임 허브(GTA 6 등)는 games 테이블에 없을 수 있다.
+      // 글쓰기 화면이 고른 표시명을 받되, 주소 이름을 그대로 저장하지 않는다.
+      const picked = cleanText(body.gameName, 80).replace(/[<>"']/g, '');
+      gameName = displayGameName(gameSlug, picked === '공통 게시판' ? '' : picked);
     }
   }
   try {

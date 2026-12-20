@@ -97,7 +97,7 @@ const webpageJsonLd = {
   <section id="home-gallery" class="ms-section mt-10" aria-label="인기 커뮤니티">
     <div class="flex items-end justify-between gap-4">
       <div><p class="ms-kicker">Community</p><h2 id="home-gallery-title" class="ms-section-title mt-1">인기 커뮤니티</h2></div>
-      <a class="ms-text-link shrink-0 text-sm" href="/community/?view=gallery">커뮤니티 전체 보기</a>
+      <a class="ms-text-link shrink-0 text-sm" href="/community/">커뮤니티 전체 보기</a>
     </div>
     <div id="home-gallery-items" class="mt-4 space-y-3"></div>
     <div id="home-gallery-loading" class="mt-4 border border-line bg-white px-5 py-8 text-center" role="status">
@@ -106,7 +106,7 @@ const webpageJsonLd = {
     <div id="home-gallery-empty" class="mt-4 border border-line bg-white px-5 py-8 text-center" hidden>
       <p class="text-[15px] font-bold text-ink">아직 올라온 게시글이 없습니다.</p>
       <p class="mt-1 text-sm text-faint">게시글이 올라오면 이곳에 모입니다.</p>
-      <a href="/community/?view=gallery" class="btn-secondary mt-4 inline-flex">게시판 보러 가기</a>
+      <a href="/community/" class="btn-secondary mt-4 inline-flex">커뮤니티 보러 가기</a>
     </div>
     <noscript><style is:inline>#home-gallery-loading{display:none}#home-gallery-empty{display:block}</style></noscript>
   </section>
@@ -273,11 +273,11 @@ const webpageJsonLd = {
     });
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // 게시글이 실제로 있을 때만 섹션을 연다. 가짜 활동은 만들지 않는다.
-    fetch('/api/portal/posts?limit=5').then((r) => r.ok ? r.json() : null).then((d) => {
+    fetch('/api/portal/posts?limit=5', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((d) => {
       const posts = d?.posts ?? [];
       if (!posts.length) return;
       document.querySelector('#home-community-rows').innerHTML = posts.map((p) =>
-        `<div class="board-row"><span class="b-cat">${esc(p.game_name ?? '공통')}</span><span class="b-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count ? `<span class="b-comments">[${p.comment_count}]</span>` : ''}</span><span class="b-author">${esc(p.author)}</span><span class="b-num b-date">${esc(p.date_label ?? '')}</span><span class="b-num b-views">${p.view_count ?? 0}</span><span class="b-num b-likes">${p.like_count ?? 0}</span><span class="b-meta">${esc(p.author)} · 댓글 ${p.comment_count ?? 0}</span></div>`).join('');
+        `<div class="board-row"><span class="b-cat" title="${esc(p.game_name ?? '공통')}">${esc(p.game_name ?? '공통')}</span><span class="b-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count ? `<span class="b-comments">[${p.comment_count}]</span>` : ''}</span><span class="b-author">${esc(p.author)}</span><span class="b-num b-date">${esc(p.date_label ?? '')}</span><span class="b-num b-comment-num">${p.comment_count ?? 0}</span><span class="b-num b-views">${p.view_count ?? 0}</span><span class="b-num b-likes">${p.like_count ?? 0}</span><div class="b-meta"><span class="b-who"><strong>${esc(p.author)}</strong>${p.date_label ? `<time>${esc(p.date_label)}</time>` : ''}</span><span class="b-stats"><span>댓글 <strong>${p.comment_count ?? 0}</strong></span><span>추천 <strong>${p.like_count ?? 0}</strong></span><span>조회 <strong>${p.view_count ?? 0}</strong></span></span></div></div>`).join('');
       document.querySelector('#home-community').hidden = false;
     }).catch(() => {});
     // 인기 커뮤니티: 갤러리를 보유한 게임 목록을 최신 기사와 같은 넓은 목록형으로.
@@ -291,48 +291,66 @@ const webpageJsonLd = {
       document.querySelector('#home-gallery-loading').hidden = true;
       document.querySelector('#home-gallery-empty').hidden = true;
       document.querySelector('#home-gallery-items').innerHTML = games.map((g) =>
-        `<article class="flex items-start gap-3 border border-line bg-white p-4 sm:gap-5">
-          <a href="/games/${esc(g.slug)}/gallery/" class="block aspect-video w-28 shrink-0 overflow-hidden bg-dark sm:w-44">${g.image ? `<img src="${esc(g.image)}" alt="${esc(g.name)} 갤러리 대표 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" />` : `<span class="flex h-full items-center justify-center px-2 text-center text-xs font-extrabold text-white">${esc(g.name)}</span>`}</a>
-          <div class="min-w-0 flex-1">
-            <h3 class="truncate text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-[18px]"><a class="hover:text-accent" href="/games/${esc(g.slug)}/gallery/">${esc(g.name)}</a></h3>
-            ${(g.recent ?? []).length ? `<ul class="mt-2 space-y-1">${g.recent.slice(0, 5).map((t) =>
-              `<li class="truncate text-sm leading-snug text-body"><span class="mr-1.5 text-faint">·</span><a class="hover:text-accent" href="/community/posts/${t.id}/">${esc(t.title)}</a>${t.comments ? ` <span class="text-xs font-bold tabular-nums text-accent-text">[${t.comments}]</span>` : ''}</li>`).join('')}</ul>` : ''}
-            ${g.count ? `<p class="mt-2 text-[13px] tabular-nums text-faint">갤러리 ${g.count}장 좋아요 ${g.likes} 댓글 ${g.comments}</p>` : ''}
+        `<article class="flex items-stretch gap-3 border border-line bg-white p-4 sm:gap-5">
+          <a href="/games/${esc(g.slug)}/board/" class="block aspect-video w-32 shrink-0 self-start overflow-hidden bg-dark sm:w-52">${g.image ? `<img src="${esc(g.image)}" alt="${esc(g.name)} 대표 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" />` : `<span class="flex h-full items-center justify-center px-2 text-center text-xs font-extrabold text-white">${esc(g.name)}</span>`}</a>
+          <div class="flex min-w-0 flex-1 flex-col">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 class="truncate text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:text-[19px]"><a class="hover:text-accent" href="/games/${esc(g.slug)}/board/">${esc(g.name)}</a></h3>
+              ${g.count ? `<p class="shrink-0 text-[13px] tabular-nums text-faint">게시글 ${g.count} · 댓글 ${g.comments} · 추천 ${g.likes}</p>` : ''}
+            </div>
+            ${(g.recent ?? []).length ? `<div class="mt-auto pt-3"><p class="text-xs font-extrabold text-faint">최근 게시물</p><ul class="mt-1.5 space-y-1">${g.recent.slice(0, 5).map((t) =>
+              `<li class="truncate text-sm leading-snug text-body"><span class="mr-1.5 text-faint">·</span><a class="hover:text-accent" href="/community/posts/${t.id}/">${esc(t.title)}</a>${t.comments ? ` <span class="text-xs font-bold tabular-nums text-accent-text">[${t.comments}]</span>` : ''}</li>`).join('')}</ul></div>`
+              : `<p class="mt-auto pt-3 text-sm text-faint"><a class="font-bold text-accent-text hover:text-accent" href="/games/${esc(g.slug)}/board/">게시판 보러 가기</a></p>`}
           </div>
         </article>`).join('');
       return true;
     };
     (async () => {
-      const [popular, latest] = await Promise.all([
-        fetch('/api/portal/posts?view=gallery&sort=popular&limit=50').then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch('/api/portal/posts?view=gallery&limit=50').then((r) => r.ok ? r.json() : null).catch(() => null),
+      const [popular, latest, index] = await Promise.all([
+        fetch('/api/portal/posts?sort=popular&limit=50', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch('/api/portal/posts?limit=50', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch('/search-index.json').then((r) => r.ok ? r.json() : null).catch(() => null),
       ]);
+      const gameInfo = new Map((index?.games ?? []).map((g) => [g.slug, g]));
       const byGame = new Map();
       const ensure = (slug, name) => {
-        if (!byGame.has(slug)) byGame.set(slug, { slug, name: name ?? slug, image: null, count: 0, likes: 0, comments: 0, recent: [] });
+        if (!byGame.has(slug)) {
+          const info = gameInfo.get(slug);
+          byGame.set(slug, {
+            slug,
+            name: info?.name ?? (name && name !== slug ? name : slug),
+            image: info?.thumb ?? null,
+            count: 0, likes: 0, comments: 0, recent: [],
+          });
+        }
         return byGame.get(slug);
       };
-      for (const post of popular?.posts ?? []) {
-        if (!post.game_slug) continue;
+      // 인기 순서는 페이지를 열 때마다 최신 활동으로 다시 계산한다. 캐시된 순위를 쓰지 않는다.
+      // 사이트 안 실제 활동만 합산한다.
+      // 게시글 5점, 댓글 3점, 추천 2점, 조회 0.1점. 활동이 없는 게임은 노출하지 않는다.
+      const seen = new Set();
+      for (const post of [...(popular?.posts ?? []), ...(latest?.posts ?? [])]) {
+        if (!post.game_slug || seen.has(post.id)) continue;
+        seen.add(post.id);
         const cur = ensure(post.game_slug, post.game_name);
-        cur.count += 1; cur.likes += post.like_count ?? 0; cur.comments += post.comment_count ?? 0;
-        if (!cur.image && post.image_url) cur.image = post.image_url;
+        cur.count += 1;
+        cur.likes += post.like_count ?? 0;
+        cur.comments += post.comment_count ?? 0;
+        cur.views = (cur.views ?? 0) + (post.view_count ?? 0);
       }
       for (const post of latest?.posts ?? []) {
         if (!post.game_slug) continue;
         const cur = ensure(post.game_slug, post.game_name);
-        if (!cur.image && post.image_url) cur.image = post.image_url;
         if (cur.recent.length < 5 && !cur.recent.some((t) => t.id === post.id)) {
           cur.recent.push({ id: post.id, title: post.title, comments: post.comment_count ?? 0 });
         }
       }
-      let games = [...byGame.values()]
-        .sort((a, b) => (b.likes + b.comments * 2 + b.count) - (a.likes + a.comments * 2 + a.count))
+      const activityScore = (g) => g.count * 5 + g.comments * 3 + g.likes * 2 + (g.views ?? 0) * 0.1;
+      const games = [...byGame.values()]
+        .map((g) => ({ ...g, score: activityScore(g) }))
+        .filter((g) => g.score > 0)
+        .sort((a, b) => b.score - a.score)
         .slice(0, 8);
-      if (renderGalleryGames(games)) return;
-      const index = await fetch('/search-index.json').then((r) => r.json()).catch(() => null);
-      games = (index?.games ?? []).filter((g) => g.thumb).sort((a, b) => (b.ccu ?? 0) - (a.ccu ?? 0)).slice(0, 8)
-        .map((g) => ({ slug: g.slug, name: g.name, image: g.thumb, count: 0, likes: 0, comments: 0, recent: [] }));
       if (!renderGalleryGames(games)) showGalleryEmpty();
     })();
     const params = new URLSearchParams(location.search);

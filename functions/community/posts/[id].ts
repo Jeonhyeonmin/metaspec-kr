@@ -1,10 +1,14 @@
 // 게시글 상세 SSR. 본문·댓글은 전부 이스케이프해 HTML로 넣지 않는다.
-import { ensurePortalSchema, portalOpen } from '../../api/portal/_lib';
+import { displayGameName, ensurePortalSchema, kstParts, portalOpen } from '../../api/portal/_lib';
 import { editableRichHtml, isRichBody, renderStoredBody, richBodyPlainText } from '../../api/portal/_rich';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const renderBody = renderStoredBody;
 const CAT: Record<string, string> = { free: '자유', question: '질문', guide: '공략', discussion: '토론', info: '정보', gallery: '자유' };
+const kstLabel = (value: unknown) => {
+  const parts = kstParts(value);
+  return parts ? `${parts.date.replaceAll('-', '.')} ${parts.time}` : '';
+};
 
 export async function onRequest(context: any) {
   const id = Number(context.params.id);
@@ -29,7 +33,7 @@ export async function onRequest(context: any) {
         comments = rows.results ?? [];
         const mediaRows = await env.DB.prepare(
           `SELECT public_token, width, height FROM portal_media
-           WHERE post_id = ? AND status = 'attached' ORDER BY id ASC LIMIT 5`,
+           WHERE post_id = ? AND status = 'attached' ORDER BY id ASC LIMIT 20`,
         ).bind(id).all().catch(() => null);
         media = (mediaRows?.results ?? []).filter((item: any) =>
           /^[0-9a-f-]{36}$/i.test(String(item.public_token ?? '')));
@@ -45,7 +49,7 @@ export async function onRequest(context: any) {
   const canonical = `https://metaspecdaily.com/community/posts/${id}/`;
   const title = post ? post.title : '게시글을 찾을 수 없습니다';
   const commentHtml = comments.length
-    ? comments.map((c) => `<article class="comment${c.parent_id ? ' reply' : ''}" data-comment-id="${Number(c.id)}"><p class="meta"><strong>${esc(c.author_nickname)}</strong> · ${esc(String(c.created_at).slice(0, 16))}</p><p class="body" data-comment-body>${esc(c.body).replace(/\n/g, '<br>')}</p><div class="comment-actions" data-comment-actions hidden><button class="btn small" type="button" data-comment-edit>수정</button><button class="btn small danger" type="button" data-comment-delete>삭제</button></div><form class="comment-edit" data-comment-edit-form hidden><label>댓글 수정<textarea maxlength="2000" data-comment-edit-body></textarea></label><div class="actions"><button class="btn primary" type="submit">저장</button><button class="btn" type="button" data-comment-edit-cancel>취소</button></div></form></article>`).join('')
+    ? comments.map((c) => `<article class="comment${c.parent_id ? ' reply' : ''}" data-comment-id="${Number(c.id)}"><p class="meta comment-meta"><strong>${esc(c.author_nickname)}</strong><time>${esc(kstLabel(c.created_at))}</time></p><p class="body" data-comment-body>${esc(c.body).replace(/\n/g, '<br>')}</p><div class="comment-actions" data-comment-actions hidden><button class="btn small" type="button" data-comment-edit>수정</button><button class="btn small danger" type="button" data-comment-delete>삭제</button></div><form class="comment-edit" data-comment-edit-form hidden><label>댓글 수정<textarea maxlength="2000" data-comment-edit-body></textarea></label><div class="actions"><button class="btn primary" type="submit">저장</button><button class="btn" type="button" data-comment-edit-cancel>취소</button></div></form></article>`).join('')
     : '<p class="body">아직 댓글이 없습니다.</p>';
   const html = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8" />
@@ -61,6 +65,15 @@ header{background:#16191E;color:#fff}.wrap{max-width:1240px;margin:0 auto;paddin
 .kicker{font-size:11px;font-weight:800;letter-spacing:.08em;color:#C2410C;text-transform:uppercase}
 h1{font-size:28px;line-height:1.25;letter-spacing:-.03em;margin:8px 0 0;overflow-wrap:anywhere}
 .meta{margin-top:12px;padding-bottom:20px;border-bottom:1px solid #E2E5EA;color:#4B5563;font-size:14px}
+.post-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-variant-numeric:tabular-nums}
+.post-meta .who{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+.post-meta .who strong{color:#111827;font-size:15px}
+.post-meta .who time{color:#6B7280}
+.post-meta .game-link{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border:1px solid #FDBA74;background:#FFF7ED;color:#C2410C;font-weight:800;text-decoration:none}
+.post-meta .stats{display:inline-flex;gap:14px;color:#6B7280;white-space:nowrap}
+.post-meta .stats strong{color:#111827}
+.comment-meta{display:flex;align-items:baseline;gap:8px}
+.comment-meta time{color:#6B7280;font-size:13px;font-variant-numeric:tabular-nums}
 .body{margin-top:24px;font-size:15px;line-height:1.65;color:#374151;overflow-wrap:anywhere}
 .actions{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #C9D0DA;border-radius:4px;background:#fff;color:#111827;font-weight:700;text-decoration:none;font-size:15px;cursor:pointer}
@@ -108,7 +121,7 @@ textarea{min-height:96px}label{display:block;font-weight:700;margin-top:16px}lab
 <main>
 <p class="kicker">${post ? esc(CAT[post.category] ?? 'Community') : 'Community'}</p>
 <h1>${esc(title)}</h1>
-${post ? `<p class="meta">${esc(post.author_nickname)} · ${esc(String(post.created_at).slice(0, 16))} · 조회 ${Number(post.view_count ?? 0)} · 추천 <span id="like-count">${Number(post.like_count ?? 0)}</span>${post.game_name ? ` · 연결된 게임 <a href="/games/${esc(post.game_slug)}/">${esc(post.game_name)}</a>` : ''}</p>
+${post ? `<div class="meta post-meta"><span class="who"><strong>${esc(post.author_nickname)}</strong><time>${esc(kstLabel(post.created_at))}</time>${post.game_slug ? `<a class="game-link" href="/games/${esc(post.game_slug)}/">${esc(displayGameName(post.game_slug, post.game_name))}</a>` : ''}</span><span class="stats"><span>조회 <strong>${Number(post.view_count ?? 0)}</strong></span><span>추천 <strong id="like-count">${Number(post.like_count ?? 0)}</strong></span><span>댓글 <strong>${comments.length}</strong></span></span></div>
 ${media.length && !(isRichBody(post.body) && renderBody(post.body).includes('/api/portal/media/')) ? (media.length
   ? `<div class="gallery-media">${media.map((item: any) => `<figure><img src="/api/portal/media/${esc(item.public_token)}" alt="${esc(post.title)}" ${item.width ? `width="${Number(item.width)}"` : ''} ${item.height ? `height="${Number(item.height)}"` : ''} loading="lazy" /></figure>`).join('')}</div>`
   : '') : ''}
