@@ -469,6 +469,8 @@ export async function createMemberRecords(
       nickname_key: input.nickname.toLowerCase(),
       email_normalization_key: emailNormalizationKey(input.email),
       status: 'active',
+      created_at: now,
+      updated_at: now,
     }),
   });
   if (profile.status >= 300) return { ok: false, stage: 'profile', status: profile.status, code: providerErrorCode(profile.data) };

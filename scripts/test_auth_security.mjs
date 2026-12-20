@@ -125,6 +125,7 @@ assert.ok(
     < alignSql.indexOf('profiles_nickname_key_uidx'),
   'align adds nickname_key before unique index',
 );
+assert.ok(alignSql.includes('drop not null'), 'align drops legacy not-null columns code does not fill');
 assert.ok(alignSql.includes('to service_role'), 'align grants service_role');
 assert.ok(alignSql.includes("notify pgrst, 'reload schema'"), 'align reloads PostgREST schema');
 // 가입 후단: 조회 실패 시 사용자 생성 전 중단, 메일 실패 시 계정 유지.

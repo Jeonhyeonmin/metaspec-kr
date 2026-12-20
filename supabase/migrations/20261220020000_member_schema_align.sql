@@ -175,4 +175,52 @@ begin
 end
 $$;
 
+-- 기존 테이블에 코드가 채우지 않는 NOT NULL 컬럼이 남아 있으면
+-- 가입 프로필 기록이 23502로 실패한다. 코드가 채우는 컬럼과
+-- 기본값이 있는 컬럼은 그대로 두고, 알 수 없는 레거시 컬럼만
+-- NOT NULL을 풀어 서버 기록이 막히지 않게 한다. 행은 지우지 않는다.
+do $$
+declare
+  col record;
+begin
+  for col in
+    select table_name, column_name
+    from information_schema.columns
+    where table_schema = 'public'
+      and is_nullable = 'NO'
+      and column_default is null
+      and is_identity = 'NO'
+      and not exists (
+        select 1
+        from information_schema.table_constraints tc
+        join information_schema.key_column_usage kcu
+          on kcu.constraint_schema = tc.constraint_schema
+         and kcu.constraint_name = tc.constraint_name
+         and kcu.table_schema = tc.table_schema
+         and kcu.table_name = tc.table_name
+        where tc.table_schema = 'public'
+          and tc.constraint_type = 'PRIMARY KEY'
+          and tc.table_name = information_schema.columns.table_name
+          and kcu.column_name = information_schema.columns.column_name
+      )
+      and (
+        (table_name = 'profiles' and column_name not in
+          ('id','nickname','nickname_key','email_normalization_key','status','created_at','updated_at'))
+        or (table_name = 'age_checks' and column_name not in
+          ('id','user_id','minimum_age','confirmed','confirmation_version','checked_at'))
+        or (table_name = 'consents' and column_name not in
+          ('id','user_id','consent_type','version','agreed','agreed_at','withdrawn_at','created_at'))
+        or (table_name = 'user_roles' and column_name not in
+          ('user_id','role','granted_at'))
+        or (table_name = 'audit_logs' and column_name not in
+          ('id','action','user_id','result','created_at'))
+      )
+  loop
+    execute format('alter table public.%I alter column %I drop not null',
+      col.table_name, col.column_name);
+    raise notice '%.% 레거시 NOT NULL 해제', col.table_name, col.column_name;
+  end loop;
+end
+$$;
+
 notify pgrst, 'reload schema';
