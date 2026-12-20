@@ -210,7 +210,7 @@ const webpageJsonLd = {
                 <time class="text-sm font-extrabold tabular-nums text-ink" datetime={item.date}>{item.date.replaceAll('-', '.')}</time>
                 <span class="bg-[#F2F4F7] px-2 py-0.5 text-xs font-extrabold tabular-nums text-faint" data-dday data-date={item.date} data-until={item.until ?? ''}></span>
               </span>
-              <span class="mt-3 flex items-center gap-1.5"><span class="text-xs font-extrabold text-faint">{item.type}</span>{(item.platforms ?? []).map((pf) => <span class="inline-flex text-body" title={pf} set:html={PLATFORM_ICON[pf] ?? ''} />)}</span>
+              <span class="mt-3 flex items-center gap-1.5"><span class="text-xs font-extrabold text-faint">{item.type}</span>{(item.platforms ?? []).map((pf) => <span class="inline-flex text-[#A8B0BC]" title={pf} set:html={PLATFORM_ICON[pf] ?? ''} />)}</span>
               <span class="mt-1 line-clamp-2 min-h-[44px] text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-ink"><a href={item.link ?? item.official ?? (item.gameSlug ? `/games/${item.gameSlug}/` : '/calendar/')} {...(!item.link && item.official ? { target: '_blank', rel: 'noopener noreferrer', 'data-official-click': (item.gameSlug ?? item.title).toLocaleLowerCase('ko-KR') } : {})} class="hover:text-accent">{item.title}</a></span>
               <span class="mt-1 line-clamp-1 text-[13px] text-faint">{item.detail}</span>
               <span class="mt-2 flex flex-wrap gap-x-4">

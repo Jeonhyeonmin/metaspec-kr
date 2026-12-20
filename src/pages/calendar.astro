@@ -166,7 +166,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
       Mobile: '<svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm4 18.5a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5z"/></svg>',
     };
     const platformChips = (item) => (item.platforms ?? []).length
-      ? `<span class="ml-auto flex shrink-0 items-center gap-2 text-faint" role="img" aria-label="플랫폼 ${(item.platforms ?? []).map((pf) => PLATFORM_NAME[pf] ?? pf).join(', ')}">${(item.platforms ?? []).map((pf) => `<span title="${PLATFORM_NAME[pf] ?? pf}" class="inline-flex">${PLATFORM_ICON[pf] ?? ''}</span>`).join('')}</span>`
+      ? `<span class="ml-auto flex shrink-0 items-center gap-2 text-[#A8B0BC]" role="img" aria-label="플랫폼 ${(item.platforms ?? []).map((pf) => PLATFORM_NAME[pf] ?? pf).join(', ')}">${(item.platforms ?? []).map((pf) => `<span title="${PLATFORM_NAME[pf] ?? pf}" class="inline-flex">${PLATFORM_ICON[pf] ?? ''}</span>`).join('')}</span>`
       : '';
     const isToday = (item) => item.date <= todayStr && (item.until ?? item.date) >= todayStr;
     const todayTag = (item) => {
