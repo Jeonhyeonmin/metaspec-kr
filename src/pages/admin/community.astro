@@ -9,12 +9,12 @@ import { buildRumorScoreboard } from "../../utils/rumorScoreboard";
 const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 ---
 <AdminLayout title="커뮤니티 관리" active="community">
-<div class="admin-head"><div><h1>커뮤니티 관리</h1><p>사전예약·이벤트 캠페인, 신고, 회원 제재를 여기서 처리합니다. 회원 기능 개방 전에도 캠페인은 초안으로 미리 등록할 수 있습니다.</p></div></div>
+<div class="admin-head"><div><h1>커뮤니티 관리</h1><p>사전예약·이벤트 캠페인, 신고, 회원 제재를 여기서 처리합니다. 캠페인은 초안으로 미리 등록할 수 있습니다.</p></div></div>
 <p id="portal-admin-status" class="meta" role="status">포털 운영 데이터를 불러오는 중…</p>
 
 <section class="card" style="margin-top:16px">
   <h2>출시 준비·운영 상태</h2>
-  <p class="meta">환경 변수 값은 보여주지 않고 설정 여부만 확인합니다. 설정이 모두 갖춰져도 끝단 시험과 방침 고지가 끝나기 전에는 회원 기능을 열지 않습니다. 소셜 로그인은 연령·동의 검사를 붙이기 전까지 비활성입니다.</p>
+  <p class="meta">환경 변수 값은 보여주지 않고 설정 여부만 확인합니다. 소셜 로그인은 연령·동의 검사를 붙이기 전까지 비활성입니다.</p>
   <p id="readiness-summary" class="meta" role="status">출시 준비 상태를 불러오는 중…</p>
   <div id="readiness-ops" class="meta"></div>
   <div id="readiness-list" class="list"><p class="empty">불러오는 중…</p></div>

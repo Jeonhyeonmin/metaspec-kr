@@ -35,7 +35,7 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
       if (!res.ok) throw new Error('unavailable');
       const data = await res.json();
       const posts = data.posts ?? [];
-      if (!posts.length) { emptyText.textContent = params.get('q') ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 회원 기능이 열리면 첫 글을 남길 수 있습니다.'; return; }
+      if (!posts.length) { emptyText.textContent = params.get('q') ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.'; return; }
       empty.hidden = true;
       rows.innerHTML = posts.map((p: any) => `
         <div class="board-row">
@@ -56,7 +56,7 @@ const { gameSlug = '', category = '', showGame = false, writeHref, useParams = f
         nav.innerHTML = (page>1?link(page-1,'이전'):'') + Array.from({length:pages},(_,i)=>link(i+1,String(i+1),i+1===page)).join('') + (page<pages?link(page+1,'다음'):'');
       }
     } catch {
-      emptyText.textContent = params.get('q') ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 회원 기능이 열리면 첫 글을 남길 수 있습니다.';
+      emptyText.textContent = params.get('q') ? '검색 결과가 없습니다. 검색어를 바꿔보세요.' : '아직 게시글이 없습니다. 첫 글을 남겨보세요.';
     }
   });
 </script>

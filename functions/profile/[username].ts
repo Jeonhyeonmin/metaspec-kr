@@ -50,7 +50,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     return page('회원 프로필', `
       <p class="kicker">Member Profile</p>
       <h1>${esc(username)}</h1>
-      <p class="muted">회원 기능 개방을 준비하고 있습니다. 열리면 작성 글과 댓글, 갤러리 활동이 여기에 표시됩니다.</p>`);
+      <p class="muted">작성 글과 댓글, 갤러리 활동이 여기에 표시됩니다.</p>`);
   }
   if (!(await ensurePortalSchema(env))) {
     return page('회원 프로필', '<p class="kicker">Member Profile</p><h1>프로필을 불러오지 못했습니다</h1><p class="muted">잠시 뒤 다시 시도하세요.</p>', 503);

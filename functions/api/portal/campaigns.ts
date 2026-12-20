@@ -39,7 +39,7 @@ async function listCampaigns(env: PortalEnv, request: Request): Promise<Response
   // 회원 기능 개방 전은 장애가 아니다. 캠페인 데이터를 노출하지 않으면서
   // 화면이 오류 대신 준비 중 빈 상태를 정직하게 표시할 수 있게 한다.
   if (!portalOpen(env)) {
-    return json({ campaigns: [], state: 'preparing', message: '회원 기능 개방을 준비하고 있습니다.' });
+    return json({ campaigns: [], state: 'preparing', message: '진행 중인 캠페인이 없습니다.' });
   }
   if (!(await ensurePortalSchema(env))) return portalUnavailable();
   try {

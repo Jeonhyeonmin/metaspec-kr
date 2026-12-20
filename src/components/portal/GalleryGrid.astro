@@ -61,7 +61,7 @@ const { gameSlug = '', writeHref, limit = 0 } = Astro.props;
     if (!limit && params.get('page')) q.set('page', params.get('page')!);
     const emptyMessage = (unavailable: boolean) => {
       if (!limit && params.get('q')) return `“${params.get('q')}” 검색 결과가 없습니다. 검색어를 바꿔보세요.`;
-      if (unavailable) return '아직 갤러리 이미지가 없습니다. 회원 기능이 열리면 첫 이미지를 올릴 수 있습니다.';
+      if (unavailable) return '아직 갤러리 이미지가 없습니다. 첫 이미지를 올려보세요.';
       return game ? '이 게임의 갤러리 이미지가 아직 없습니다. 첫 이미지를 올려보세요.' : '아직 갤러리 이미지가 없습니다. 첫 이미지를 올려보세요.';
     };
     try {

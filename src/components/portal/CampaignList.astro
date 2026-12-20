@@ -34,8 +34,8 @@ const isPrereg = kind === 'preregistration';
       const campaigns = data.campaigns ?? [];
       if (data.state === 'preparing') {
         emptyText.textContent = kind === 'preregistration'
-          ? '메타스펙 사전예약은 회원 기능 개방을 준비하고 있습니다. 공식 사전예약 일정은 게임 캘린더에서 확인할 수 있습니다.'
-          : '이벤트는 회원 기능 개방을 준비하고 있습니다.';
+          ? '진행 중인 사전예약이 없습니다. 공식 사전예약 일정은 게임 캘린더에서 확인할 수 있습니다.'
+          : '진행 중인 이벤트가 없습니다.';
         return;
       }
       if (!campaigns.length) {
