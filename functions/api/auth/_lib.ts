@@ -31,27 +31,65 @@ export interface AuthEnv {
   WINNER_INFO_KEY?: string;
   // 갤러리 이미지 R2 바인딩. 버킷이 연결되기 전에는 업로드를 열지 않는다.
   MEDIA?: any;
+  // 개방 게이트에서 함께 검사하는 관리자·운영 비밀값. 회원 기능을
+  // 열기 전에 관리자 2단계 인증과 비밀값 분리가 갖춰져야 한다.
+  ADMIN_PASSWORD?: string;
+  ADMIN_SESSION_SECRET?: string;
+  ADMIN_TOTP_SECRET?: string;
+  OPS_CRON_SECRET?: string;
+  SOCIAL_LOGIN_ENABLED?: string;
 }
 
 const ACCESS_COOKIE = '__Host-ms_access';
 const REFRESH_COOKIE = 'ms_refresh';
 const REFRESH_MAX_AGE = 60 * 60 * 24 * 30;
 
+function strongSecretValue(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  const text = value.trim();
+  return text.length >= 32 && new Set(text).size >= 8;
+}
+
+function totpSecretValueOk(value: unknown): boolean {
+  return typeof value === 'string'
+    && /^[A-Z2-7]+=*$/i.test(value.trim().replace(/\s+/g, ''))
+    && value.trim().replace(/[\s=]+/g, '').length >= 26;
+}
+
 export function authConfigured(env: AuthEnv): boolean {
   // 자격 증명이 있어도 AUTH_ENABLED를 켜기 전에는 열리지 않는다.
   // 방침 고지 확정과 끝단 시험이 끝난 뒤에만 운영자가 켠다.
+  // 출시 점검 대시보드는 표시일 뿐이므로, 보안 핵심 조건은 여기서
+  // fail-closed로 강제한다: 가입 서명 강도, 관리자 2단계 인증,
+  // 세션 서명 키 분리, 비밀값 재사용 금지, 소셜 로그인 비활성.
   let supabaseHostOk = false;
   try {
     const url = new URL(env.SUPABASE_URL ?? '');
     supabaseHostOk = url.protocol === 'https:' && url.hostname.endsWith('.supabase.co');
   } catch { supabaseHostOk = false; }
+  const secrets = [
+    env.AUTH_SIGNUP_PROOF_SECRET,
+    env.AUTH_RATE_LIMIT_SECRET,
+    env.ADMIN_SESSION_SECRET,
+    env.OPS_CRON_SECRET,
+    env.SUPABASE_SERVICE_ROLE_KEY,
+  ].filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
+  const secretsSeparated = new Set(secrets).size === secrets.length;
   return Boolean(
     env.AUTH_ENABLED === '1'
+    && env.SOCIAL_LOGIN_ENABLED !== '1'
     && supabaseHostOk
     && env.SUPABASE_ANON_KEY
     && env.SUPABASE_SERVICE_ROLE_KEY
+    && env.SUPABASE_ANON_KEY !== env.SUPABASE_SERVICE_ROLE_KEY
     && env.TURNSTILE_SECRET_KEY
-    && env.AUTH_SIGNUP_PROOF_SECRET
+    && strongSecretValue(env.AUTH_SIGNUP_PROOF_SECRET)
+    && (!env.AUTH_RATE_LIMIT_SECRET || strongSecretValue(env.AUTH_RATE_LIMIT_SECRET))
+    && (!env.OPS_CRON_SECRET || strongSecretValue(env.OPS_CRON_SECRET))
+    && totpSecretValueOk(env.ADMIN_TOTP_SECRET)
+    && strongSecretValue(env.ADMIN_SESSION_SECRET)
+    && env.ADMIN_SESSION_SECRET !== env.ADMIN_PASSWORD
+    && secretsSeparated
     && env.DB,
   );
 }

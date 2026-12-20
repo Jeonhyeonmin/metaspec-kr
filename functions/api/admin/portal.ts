@@ -16,8 +16,9 @@ import {
 import {
   cancelQueuedMail, enqueueMail, flushMailOutbox, mailConfigured, mailOutboxCounts, renderMail, type MailEnv,
 } from '../_mail';
+import { launchReadiness, type ReadinessEnv } from '../_readiness';
 
-type Env = AdminEnv & AuthEnv & PortalEnv & MailEnv;
+type Env = AdminEnv & AuthEnv & PortalEnv & MailEnv & ReadinessEnv;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,119}$/;
@@ -281,6 +282,7 @@ export async function onRequestGet(context: any) {
       privacyRequests: [...(openPrivacy.results ?? []), ...(closedPrivacy.results ?? [])],
       authAudit,
       mail: { configured: mailConfigured(env), counts: await mailOutboxCounts(env) },
+      readiness: await launchReadiness(env),
     });
   } catch (error) {
     return serverError(error);

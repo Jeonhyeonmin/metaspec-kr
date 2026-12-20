@@ -275,7 +275,7 @@ async function purgeMailOutbox(env: MailEnv): Promise<void> {
   ).run().catch(() => null);
 }
 
-export async function flushMailOutbox(env: MailEnv): Promise<MailFlushResult> {
+export async function flushMailOutbox(env: MailEnv, options: { limit?: number } = {}): Promise<MailFlushResult> {
   if (!(await ensureMailSchema(env))) {
     return { configured: false, sent: 0, failed: 0, pending: 0 };
   }
@@ -291,8 +291,8 @@ export async function flushMailOutbox(env: MailEnv): Promise<MailFlushResult> {
   ).run().catch(() => null);
 
   const rows = await env.DB.prepare(
-    "SELECT id, dedupe_key, recipient, subject, text_body, html_body, attempts FROM mail_outbox WHERE status = 'pending' ORDER BY id LIMIT 20",
-  ).all();
+    "SELECT id, dedupe_key, recipient, subject, text_body, html_body, attempts FROM mail_outbox WHERE status = 'pending' ORDER BY id LIMIT ?",
+  ).bind(Math.max(1, Math.min(20, Math.floor(options.limit ?? 20)))).all();
   let sent = 0;
   let failed = 0;
   for (const row of rows.results ?? []) {

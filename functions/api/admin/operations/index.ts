@@ -3,11 +3,38 @@ import { collectCandidates, dedupeScan, ensureDefaultSources, ensureOpsTables, r
 import { isAgentName } from "../agents/_definitions";
 import { runAgent } from "../agents/_runner";
 import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n";
+import { flushMailOutbox, mailConfigured } from "../../_mail";
+import { isOpsCronRequest } from "./_cron";
 
 async function isCronRequest(context: any): Promise<boolean> {
-  const secret = context.env.OPS_CRON_SECRET;
-  const presented = context.request.headers.get("x-ops-secret") || "";
-  return Boolean(secret && presented && (await timingSafeEqual(presented, secret)));
+  return isOpsCronRequest(context.env, context.request);
+}
+
+async function flushMailForCron(env: any) {
+  // 거래성 메일 큐 자동 발송. 발송 설정이 없으면 오래된 대기 행 파기만
+  // 하고 configured:false를 돌려준다. 수신자·본문은 기록하지 않는다.
+  let result: any;
+  try {
+    // 크론은 한 번에 5건만 보내 수집 응답이 메일 서비스 지연에
+    // 오래 묶이지 않게 한다. 수동 발송은 최대 20건을 유지한다.
+    result = await flushMailOutbox(env, { limit: 5 });
+  } catch {
+    result = { configured: mailConfigured(env), sent: 0, failed: 0, pending: 0, error: true };
+  }
+  // 보낼 메일이 없던 실행까지 기록하면 감사 목록이 크론 행으로
+  // 밀려난다. 실제 발송·실패·오류가 있을 때만 남긴다.
+  if (!result.sent && !result.failed && !result.error) return result;
+  try {
+    const table = await env.DB?.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'portal_admin_actions'",
+    ).first();
+    if (table) {
+      await env.DB.prepare(
+        "INSERT INTO portal_admin_actions (admin_sub, action, target_type, target_id, detail) VALUES ('cron', 'mail_cron_flush', 'mail', 'outbox', ?)",
+      ).bind(`configured:${result.configured} sent:${result.sent} failed:${result.failed} pending:${result.pending}${result.error ? ' error:flush_failed' : ''}`).run();
+    }
+  } catch { /* 이력 기록 실패로 발송 결과를 되돌리지 않는다 */ }
+  return result;
 }
 
 export async function onRequestGet(context: any) {
@@ -35,6 +62,12 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     const action = cleanString(body?.action, 50);
     let actor = "cron";
+    if (action === "mail_flush") {
+      // 메일 자동 발송은 크론 비밀값을 가진 호출만 한다. 관리자 수동
+      // 발송은 /api/admin/portal의 mail_flush를 쓴다.
+      if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
+      return json({ ok: true, result: await flushMailForCron(context.env) });
+    }
     if (action === "collect" && (await isCronRequest(context))) {
       /* Scheduled collection only. Cron can never publish. */
     } else {
@@ -61,6 +94,10 @@ export async function onRequestPost(context: any) {
           result.translation = { attempted: 0, translated: 0, error: null };
         }
       } catch (e: any) { result.translation = { attempted: 0, translated: 0, error: String(e?.message || e) }; }
+      // 기존 6시간 운영 크론에 메일 큐 발송을 함께 태운다. 별도
+      // 워크플로를 만들지 않아도 자동 발송이 돌고, 15분 주기가
+      // 필요해지면 같은 mail_flush 액션을 따로 호출하면 된다.
+      if (actor === "cron") result.mail = await flushMailForCron(context.env);
       return json({ ok: true, result });
     }
     if (action === "dedupe_scan") return json({ ok: true, result: await dedupeScan(db) });
@@ -86,7 +123,7 @@ export async function onRequestPost(context: any) {
       const result = await runAgent(context.env, run.agent_name, { candidateId: metadata.candidateId || undefined, articleId: metadata.articleId || undefined, input: { ...(metadata.input || {}), retryCount: retryCount + 1, retryOfRunId: runId }, dryRun: Boolean(metadata.dryRun), mock: Boolean(metadata.mock), actor });
       return json({ ok: true, result });
     }
-    return fail(400, "invalid_action", "action은 collect, dedupe_scan, add_source, retry_agent 중 하나여야 합니다.");
+    return fail(400, "invalid_action", "action은 collect, mail_flush, dedupe_scan, add_source, retry_agent 중 하나여야 합니다.");
   } catch (error: any) {
     if (error?.status) return fail(error.status, error.code || "ops_failed", error.message);
     return serverError(error);
