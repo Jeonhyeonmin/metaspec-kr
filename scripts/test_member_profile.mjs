@@ -117,8 +117,15 @@ assert.match(shell, /\.shell-inner\{padding-left:32px;padding-right:32px\}/);
 assert.doesNotMatch(shell, /\.shell-inner\{[^}]*[;{]padding:/);
 assert.match(shell, /\.site-footer \.footer-inner\{padding-top:40px;padding-bottom:40px\}/);
 // 프로필 본문 h2 규칙이 푸터 메뉴 제목까지 건드리면 안 된다.
-assert.match(profile, /main h2\{font-size:17px;margin:24px 0 10px/);
-assert.doesNotMatch(profile, /(^|\n)\s*h2\{font-size:17px/);
+assert.match(profile, /main h2\{font-size:15px;margin:26px 0 0;padding-bottom:7px;border-bottom:2px solid #16191e/);
+assert.doesNotMatch(profile, /(^|\n)\s*h2\{font-size:/);
+// 카드 상자 반복을 걷어낸다: 통계·레벨·3문 3답·뱃지 타일에 흰/검은 카드 배경이 없다.
+assert.match(profile, /class="level-chip"/);
+assert.doesNotMatch(profile, /\.level-card\{background:#16191e/);
+assert.doesNotMatch(profile, /\.qa-card\{background:#fff/);
+assert.doesNotMatch(profile, /\.badge\{[^}]*background:#23262d/);
+assert.doesNotMatch(profile, /\.stats\{[^}]*background:#fff/);
+assert.match(profile, /\.interest-card\{display:flex;align-items:center/);
 assert.match(shell, /\.footer-col h2\{[^}]*font-size:12px[^}]*color:#8a94a3/);
 assert.match(shell, /\.footer-col a\{display:flex;min-height:36px/);
 // 본문이 짧아도 푸터 아래 빈 공간이 남지 않게 하단에 붙이고, PC 하단 메뉴 열 너비를 고정한다.
@@ -218,7 +225,7 @@ assert.match(profile, /\.profile-layout\{display:grid;grid-template-columns:360p
 assert.doesNotMatch(profile, /\.cover::after/);
 
 // 숫자 요약은 한 줄, 관심 게임은 공식 썸네일 카드, 일정은 있을 때만 보인다.
-assert.match(profile, /\.stats\{display:flex;align-items:center/);
+assert.match(profile, /\.stats\{display:flex;align-items:baseline/);
 assert.doesNotMatch(profile, /\.stats\{display:grid/);
 assert.match(profile, /class="interest-grid"/);
 assert.match(profile, /LEFT JOIN games g ON g\.slug = i\.game_slug/);

@@ -84,7 +84,7 @@ ${siteShellHead()}
   a{color:inherit}
 ${SITE_SHELL_CSS}
   main{width:100%;max-width:1240px;margin:0 auto;padding:0 16px 64px}
-  .cover{height:112px;margin:0 -16px;position:relative;overflow:hidden}
+  .cover{height:96px;margin:0 -16px;position:relative;overflow:hidden}
   .cover-charcoal{background:linear-gradient(120deg,#16191e 55%,#2a303a)}
   .cover-orange{background:linear-gradient(120deg,#c73e00,#ff5500 70%)}
   .cover-gray{background:linear-gradient(120deg,#6b7280,#a8b0bc)}
@@ -95,58 +95,62 @@ ${SITE_SHELL_CSS}
   /* 아바타만 배너에 겹치고 닉네임·가입일은 아바타 아래에 둔다.
      옆에 두면 배너 경계와 아바타 높이에 끼어 위치가 애매해진다. */
   .profile-head{display:flex;flex-direction:column;align-items:flex-start;position:relative;z-index:2}
-  .avatar{position:relative;width:76px;height:76px;flex:none;margin-top:-36px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #f2f4f7}
+  .avatar{position:relative;width:72px;height:72px;flex:none;margin-top:-36px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #f2f4f7}
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .profile-title{min-width:0;margin-top:12px}
-  h1{font-size:24px;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
-  .joined{color:#6b7280;font-size:13px;margin:3px 0 0}
-  .bio{margin:12px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  h1{font-size:22px;display:inline;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
+  .joined{color:#6b7280;font-size:12.5px;margin:4px 0 0}
+  .level-chip{display:inline-flex;align-items:center;gap:4px;vertical-align:3px;margin-left:7px;padding:2px 7px;background:#16191e;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.01em}
+  .level-chip b{color:#ff7a1a;font-weight:800}
+  .level-chip span{color:#c6ccd6;font-weight:700}
+  .bio{margin:9px 0 0;font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
   .bio-empty{color:#8a94a3}
-  .profile-link{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700;color:#c73e00;text-decoration:none;word-break:break-all}
+  .profile-link{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:13px;font-weight:700;color:#c73e00;text-decoration:none;word-break:break-all}
   .profile-link:hover{text-decoration:underline}
-  .owner-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  #profile-link-wrap{margin:0}
+  .owner-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .owner-tools .btn{min-height:32px;padding:0 11px;font-size:13px}
+  .owner-tools .btn.primary{background:#16191e;border-color:#16191e}
   .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid #d5dae1;background:#fff;color:#16191e;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
   .btn.primary{background:#ff5500;border-color:#ff5500;color:#fff}
   .btn[disabled]{opacity:.55;cursor:default}
   /* 숫자 요약은 큰 카드 3개 대신 한 줄로 둔다. 카드 안쪽 빈 공간을 없앤다. */
-  .stats{display:flex;align-items:center;gap:0;margin:18px 0 0;background:#fff;border:1px solid #e2e5ea;padding:12px 16px}
-  .stat{display:flex;align-items:baseline;gap:7px;padding:0 16px}
-  .stat:first-child{padding-left:0}
-  .stat + .stat{border-left:1px solid #e2e5ea}
-  .stat dt{font-size:13px;color:#6b7280;white-space:nowrap}.stat dd{margin:0;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stats{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:14px 0 0;padding-top:12px;border-top:1px solid #e2e5ea}
+  .stat{display:flex;align-items:baseline;gap:5px}
+  .stat dt{font-size:12.5px;color:#6b7280;white-space:nowrap}.stat dd{margin:0;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
   /* 본문 제목 규칙이 푸터 메뉴 제목(h2)까지 건드리지 않게 main으로 한정한다. */
-  main h2{font-size:17px;margin:24px 0 10px;letter-spacing:-.02em}
-  .interest-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  .interest-card{display:block;background:#fff;border:1px solid #e2e5ea;text-decoration:none;overflow:hidden}
-  .interest-card:hover{border-color:#ff5500}
+  main h2{font-size:15px;margin:26px 0 0;padding-bottom:7px;border-bottom:2px solid #16191e;letter-spacing:-.02em}
+  .interest-grid{display:block}
+  .interest-card{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e2e5ea;text-decoration:none}
+  .interest-card:hover .interest-name{color:#c73e00}
   .interest-card:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
-  .interest-thumb{position:relative;aspect-ratio:460/215;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;overflow:hidden}
+  .interest-thumb{position:relative;flex:none;width:112px;aspect-ratio:460/215;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;overflow:hidden}
   .interest-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .interest-body{display:block;padding:10px 12px 12px}
-  .interest-name{display:block;font-size:14px;font-weight:800;line-height:1.35;word-break:keep-all}
-  .interest-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12px;color:#6b7280}
+  .interest-body{display:block;min-width:0}
+  .interest-name{display:block;font-size:14.5px;font-weight:800;line-height:1.35;word-break:keep-all}
+  .interest-meta{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:3px;font-size:12px;color:#6b7280}
   .interest-score{color:#c73e00;font-weight:800}
-  .schedule-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e2e5ea}
-  .schedule-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;text-decoration:none}
-  .schedule-item + .schedule-item{border-top:1px solid #eef0f3}
+  .schedule-list{list-style:none;margin:0;padding:0}
+  .schedule-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;text-decoration:none}
+  .schedule-item{border-bottom:1px solid #e2e5ea}
   .schedule-item:hover .schedule-title{color:#c73e00}
   .schedule-date{flex:none;text-align:center;min-width:52px}
   .schedule-date strong{display:block;font-size:14px;font-variant-numeric:tabular-nums}
   .schedule-date span{display:block;font-size:11px;font-weight:800;color:#c73e00;margin-top:2px}
   .schedule-title{font-size:14px;font-weight:700;line-height:1.45}
   .schedule-meta{font-size:12px;color:#6b7280;margin-top:3px}
-  .tabs{display:flex;gap:22px;border-bottom:1px solid #d5dae1;margin-top:24px;overflow-x:auto}
-  .tab{border:0;background:none;padding:10px 2px;font-size:15px;font-weight:800;color:#6b7280;cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs{display:flex;gap:18px;border-bottom:1px solid #d5dae1;margin-top:20px;overflow-x:auto}
+  .tab{border:0;background:none;padding:8px 2px;font-size:14.5px;font-weight:800;color:#6b7280;cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px}
   .tab[aria-selected="true"]{color:#16191e;border-bottom-color:#ff5500}
   ul.list{list-style:none;margin:0;padding:0}
-  .item{padding:14px 2px;border-bottom:1px solid #e2e5ea}
+  .item{padding:11px 0;border-bottom:1px solid #e2e5ea}
   .item a.title{font-weight:700;text-decoration:none;font-size:15px;line-height:1.45}
   .item a.title:hover{color:#c73e00}
   .meta{color:#6b7280;font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:10px}
   .comment-body{margin:5px 0 0;font-size:14px;line-height:1.6;color:#333a45;word-break:break-word}
-  .empty{padding:26px 2px;color:#6b7280;font-size:14px}
+  .empty{padding:18px 0;color:#8a94a3;font-size:13.5px}
   .edit-panel{background:#fff;border:1px solid #e2e5ea;padding:18px;margin-top:16px}
-  .edit-panel h2{margin:0 0 4px}
+  .edit-panel h2{margin:0 0 4px;padding:0;border:0;font-size:16px}
   .field{margin-top:16px}
   .field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
   .field textarea,.field input[type="url"],.field input[type="text"]{width:100%;border:1px solid #d5dae1;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff;color:#16191e}
@@ -180,32 +184,31 @@ ${SITE_SHELL_CSS}
   .zoom-row input{flex:1;accent-color:#ff5500}
   .crop-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .profile-layout{display:block}
-  .level-card{background:#16191e;color:#f2f4f7;padding:14px 16px;margin-top:8px}
-  .level-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .level-num{font-size:20px;font-weight:800;letter-spacing:-.02em}
-  .level-name{font-size:13px;font-weight:800;color:#ff7a1a}
-  .level-xp{margin-left:auto;font-size:13px;color:#9aa3b2;font-variant-numeric:tabular-nums}
-  .xp-bar{height:8px;background:#2e333d;margin-top:10px;overflow:hidden}
+  .level-card{margin-top:10px}
+  .level-top{display:flex;align-items:baseline;gap:6px}
+  .level-num{font-size:12.5px;font-weight:800;color:#16191e}
+  .level-name{font-size:12.5px;font-weight:700;color:#c73e00}
+  .level-xp{margin-left:auto;font-size:12px;color:#8a94a3;font-variant-numeric:tabular-nums}
+  .xp-bar{height:4px;background:#e2e5ea;margin-top:6px;overflow:hidden}
   .xp-fill{height:100%;background:#ff5500}
-  .level-hint{font-size:13px;color:#9aa3b2;margin:8px 0 0}
+  .level-hint{font-size:12px;color:#8a94a3;margin:5px 0 0}
   /* 뱃지: 흰 카드 그리드 대신 어두운 진열장 타일에 마름모 메달을 걸고
      좌우로 넘겨 본다. 획득은 색 그대로+체크, 미획득은 흑백+자물쇠. */
-  .badge-head{display:flex;align-items:center;gap:8px;margin:24px 0 10px}
-  .badge-head h2{margin:0}
+  .badge-head{display:flex;align-items:center;gap:8px;margin:28px 0 4px;padding-bottom:7px;border-bottom:2px solid #16191e}
+  .badge-head h2{margin:0;padding:0;border:0}
   .badge-count{font-size:13px;font-weight:800;color:#8a94a3;font-variant-numeric:tabular-nums}
   .badge-nav{margin-left:auto;display:flex;gap:6px}
-  .badge-nav button{width:32px;height:32px;border:1px solid #d5dae1;background:#fff;color:#16191e;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
+  .badge-nav button{width:28px;height:28px;border:1px solid #d5dae1;background:transparent;color:#16191e;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
   .badge-nav button:hover{border-color:#16191e}
-  .badge-rail{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .badge-rail{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .badge-rail::-webkit-scrollbar{display:none}
-  .badge{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 9px;background:#23262d;border:1px solid #343943;cursor:pointer;font-family:inherit;text-align:center}
-  .badge img{width:96px;height:96px;object-fit:cover;display:block}
-  .badge .badge-name{font-size:12px;font-weight:800;line-height:1.3;color:#f2f4f7;word-break:keep-all}
-  .badge .badge-progress{font-size:11px;color:#9aa3b2;font-variant-numeric:tabular-nums}
-  .badge.earned{border-color:#8a6a1f}
-  .badge.earned .badge-progress{color:#ffb25e;font-weight:800}
+  .badge{position:relative;flex:0 0 96px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 2px 4px;background:none;border:0;cursor:pointer;font-family:inherit;text-align:center}
+  .badge img{width:84px;height:84px;object-fit:cover;display:block}
+  .badge .badge-name{font-size:11.5px;font-weight:700;line-height:1.3;color:#2b3038;word-break:keep-all}
+  .badge .badge-progress{font-size:11px;color:#8a94a3;font-variant-numeric:tabular-nums}
+  .badge.earned .badge-name{color:#16191e;font-weight:800}
   .badge:not(.earned) img{filter:grayscale(1) brightness(.72)}
-  .badge .badge-mark{position:absolute;top:6px;right:7px;font-size:13px;line-height:1;color:#ff7a1a;font-weight:900}
+  .badge .badge-mark{position:absolute;top:0;right:4px;font-size:13px;line-height:1;color:#ff7a1a;font-weight:900}
   .badge:not(.earned) .badge-mark{color:#7d8593}
   .badge:focus-visible,.badge-nav button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
   dialog.badge-dialog{border:1px solid #343943;background:#23262d;padding:22px;max-width:min(320px,calc(100vw - 32px));color:#f2f4f7;font-family:inherit;text-align:center}
@@ -216,17 +219,16 @@ ${SITE_SHELL_CSS}
   .badge-dialog .badge-rarity{font-size:12px;font-weight:800;color:#ffb25e;margin:0 0 8px}
   .badge-dialog p{margin:6px 0;font-size:14px;line-height:1.6;color:#c6ccd6}
   .badge-dialog .edit-actions{justify-content:center}
-  .qa-card{background:#fff;border:1px solid #e2e5ea;padding:6px 16px;margin-top:24px}
-  .qa-row{padding:12px 0;border-bottom:1px solid #eef0f3}
-  .qa-row:last-child{border-bottom:0}
-  .qa-q{font-size:12px;font-weight:800;color:#c73e00;margin:0}
-  .qa-a{font-size:15px;font-weight:700;margin:4px 0 0;line-height:1.55;word-break:break-word}
-  .qa-empty{padding:16px 0;font-size:14px;color:#6b7280}
-  .guestbook-form{margin-top:16px;background:#fff;border:1px solid #e2e5ea;padding:14px}
+  .qa-card{margin-top:6px}
+  .qa-row{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid #e2e5ea}
+  .qa-q{flex:none;width:118px;font-size:12.5px;font-weight:700;color:#6b7280;margin:2px 0 0;line-height:1.45}
+  .qa-a{font-size:14.5px;font-weight:700;margin:0;line-height:1.55;word-break:break-word}
+  .qa-empty{padding:10px 0;font-size:13px;color:#8a94a3;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .guestbook-form{margin-top:14px}
   .guestbook-form textarea{width:100%;border:1px solid #d5dae1;padding:10px 12px;font-size:15px;font-family:inherit;resize:vertical;min-height:64px;line-height:1.6}
   .guestbook-actions{display:flex;align-items:center;gap:10px;margin-top:10px}
   .guestbook-count{font-size:12px;color:#8a94a3;margin-left:auto;font-variant-numeric:tabular-nums}
-  .gb-item{padding:14px 2px;border-bottom:1px solid #e2e5ea}
+  .gb-item{padding:11px 0;border-bottom:1px solid #e2e5ea}
   .gb-head{display:flex;align-items:center;gap:8px}
   .gb-author{font-weight:800;font-size:14px;text-decoration:none}
   .gb-author:hover{color:#c73e00}
@@ -239,8 +241,8 @@ ${SITE_SHELL_CSS}
     main{padding:0 24px 64px}
     .cover{height:160px;margin:0 -24px}
     .avatar{width:96px;height:96px;margin-top:-46px;font-size:38px}
-    .badge{flex-basis:132px}
-    .badge img{width:108px;height:108px}
+    .badge{flex-basis:104px}
+    .badge img{width:92px;height:92px}
     .profile-title{margin-top:14px}
     h1{font-size:31px}
     .bio{max-width:760px}
@@ -251,13 +253,13 @@ ${SITE_SHELL_CSS}
     .cover{height:200px;margin:0 -32px}
     .avatar{width:112px;height:112px;margin-top:-54px;font-size:44px}
     .profile-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:36px;align-items:start}
-    .profile-main .qa-card{margin-top:28px}
-    .profile-main .tabs{margin-top:28px}
+    .profile-main .qa-card{margin-top:22px}
+    .profile-main .tabs{margin-top:24px}
     .profile-title{margin-top:16px}
     h1{font-size:34px}
     .joined{font-size:14px}
     .bio{font-size:16px}
-    .stat dd{font-size:24px}
+    .stat dd{font-size:16px}
   }
 
   .simple{padding-top:40px}
@@ -530,7 +532,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       <span class="badge-mark" aria-hidden="true">${badge.earned ? '✓' : '🔒'}</span>
       <img src="${esc(badge.image)}" alt="" width="320" height="320" loading="lazy" />
       <span class="badge-name">${esc(badge.name)}</span>
-      <span class="badge-progress">${badge.earned ? '획득' : esc(badge.progressText)}</span>
+      ${badge.earned ? '' : `<span class="badge-progress">${esc(badge.progressText)}</span>`}
     </button>`).join('');
   const qaRows = qaAnswers.filter((item) => item.a.trim()).map((item) => `
     <div class="qa-row"><p class="qa-q">${esc(item.q)}</p><p class="qa-a">${esc(item.a)}</p></div>`).join('');
@@ -568,7 +570,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         ? `<img id="profile-avatar-image" src="${avatarUrl}" alt="" onerror="this.remove()" />`
         : ''}</span>
       <div class="profile-title">
-        <h1>${esc(nickname)}</h1>
+        <h1>${esc(nickname)}</h1><span class="level-chip"><b>Lv.${level.level}</b><span>${esc(level.name)}</span></span>
         ${joined ? `<p class="joined">${esc(joined)} 가입</p>` : ''}
       </div>
     </div>
@@ -679,8 +681,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </dl>
     <section class="level-card" aria-label="레벨과 경험치">
       <div class="level-top">
-        <span class="level-num">Lv.${level.level}</span>
-        <span class="level-name">${esc(level.name)}</span>
+        <span class="level-num">경험치</span>
         <span class="level-xp">${level.xp} / ${level.nextLevelXp} XP</span>
       </div>
       <div class="xp-bar" role="progressbar" aria-label="다음 레벨까지 진행도"
