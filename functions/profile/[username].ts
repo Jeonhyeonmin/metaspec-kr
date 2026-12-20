@@ -3,8 +3,8 @@
 // 본인에게는 소개·링크·커버를 꾸미는 편집과 설정 진입을 보여준다.
 import { supabaseJson, type AuthEnv } from '../api/auth/_lib';
 import {
-  dateLabel, displayGameName, ensurePortalSchema, portalOpen,
-  PROFILE_COVER_STYLES, type PortalEnv,
+  badgesFromStats, dateLabel, displayGameName, ensurePortalSchema, levelForXp, portalOpen,
+  PROFILE_COVER_STYLES, syncMemberGrowth, xpFromStats, type GrowthStats, type PortalEnv,
 } from '../api/portal/_lib';
 import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../_site-shell';
 
@@ -31,41 +31,39 @@ ${siteShellHead()}
   a{color:inherit}
 ${SITE_SHELL_CSS}
   main{width:100%;max-width:1240px;margin:0 auto;padding:0 16px 64px}
-  .cover{height:132px;margin:0 -16px;position:relative;overflow:hidden}
+  .cover{height:112px;margin:0 -16px;position:relative;overflow:hidden}
   .cover-charcoal{background:linear-gradient(120deg,#16191e 55%,#2a303a)}
   .cover-orange{background:linear-gradient(120deg,#c73e00,#ff5500 70%)}
   .cover-gray{background:linear-gradient(120deg,#6b7280,#a8b0bc)}
   .cover-green{background:linear-gradient(120deg,#14532d,#22c55e 130%)}
   .cover-blue{background:linear-gradient(120deg,#1e3a5f,#3b82f6 130%)}
   .cover-plum{background:linear-gradient(120deg,#3b1d4e,#8b5cf6 130%)}
-  .cover::after{content:"";position:absolute;right:-30px;top:-40px;width:190px;height:190px;border:26px solid rgba(255,255,255,.14);transform:rotate(18deg);pointer-events:none}
   .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .cover.has-image::after{display:none}
   /* 아바타만 배너에 겹치고 닉네임·가입일은 아바타 아래에 둔다.
      옆에 두면 배너 경계와 아바타 높이에 끼어 위치가 애매해진다. */
   .profile-head{display:flex;flex-direction:column;align-items:flex-start;position:relative;z-index:2}
-  .avatar{position:relative;width:88px;height:88px;flex:none;margin-top:-40px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #f2f4f7}
+  .avatar{position:relative;width:76px;height:76px;flex:none;margin-top:-36px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;overflow:hidden;box-shadow:0 0 0 4px #f2f4f7}
   .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .profile-title{min-width:0;margin-top:12px}
-  h1{font-size:27px;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
+  h1{font-size:24px;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
   .joined{color:#6b7280;font-size:13px;margin:3px 0 0}
-  .bio{margin:16px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .bio{margin:12px 0 0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
   .bio-empty{color:#8a94a3}
   .profile-link{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700;color:#c73e00;text-decoration:none;word-break:break-all}
   .profile-link:hover{text-decoration:underline}
-  .owner-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .owner-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid #d5dae1;background:#fff;color:#16191e;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
   .btn.primary{background:#ff5500;border-color:#ff5500;color:#fff}
   .btn[disabled]{opacity:.55;cursor:default}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 0}
-  .stat{background:#fff;border:1px solid #e2e5ea;padding:14px 16px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0}
+  .stat{background:#fff;border:1px solid #e2e5ea;padding:11px 14px}
   .stat dt{font-size:13px;color:#6b7280}.stat dd{margin:3px 0 0;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
   /* 본문 제목 규칙이 푸터 메뉴 제목(h2)까지 건드리지 않게 main으로 한정한다. */
-  main h2{font-size:17px;margin:30px 0 10px;letter-spacing:-.02em}
+  main h2{font-size:17px;margin:24px 0 10px;letter-spacing:-.02em}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{display:inline-flex;padding:6px 10px;background:#fff;border:1px solid #e2e5ea;font-size:13px;font-weight:700;text-decoration:none}
   .chip:hover{border-color:#ff5500;color:#c73e00}
-  .tabs{display:flex;gap:22px;border-bottom:1px solid #d5dae1;margin-top:30px}
+  .tabs{display:flex;gap:22px;border-bottom:1px solid #d5dae1;margin-top:24px;overflow-x:auto}
   .tab{border:0;background:none;padding:10px 2px;font-size:15px;font-weight:800;color:#6b7280;cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px}
   .tab[aria-selected="true"]{color:#16191e;border-bottom-color:#ff5500}
   ul.list{list-style:none;margin:0;padding:0}
@@ -109,10 +107,52 @@ ${SITE_SHELL_CSS}
   .zoom-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;font-weight:700;color:#4b5563}
   .zoom-row input{flex:1;accent-color:#ff5500}
   .crop-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .profile-layout{display:block}
+  .level-card{background:#fff;border:1px solid #e2e5ea;padding:14px 16px;margin-top:8px}
+  .level-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .level-num{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .level-name{font-size:13px;font-weight:800;color:#c73e00}
+  .level-xp{margin-left:auto;font-size:13px;color:#6b7280;font-variant-numeric:tabular-nums}
+  .xp-bar{height:8px;background:#e8ebef;margin-top:10px;overflow:hidden}
+  .xp-fill{height:100%;background:#ff5500}
+  .level-hint{font-size:13px;color:#6b7280;margin:8px 0 0}
+  .badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .badge{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px 10px;background:#fff;border:1px solid #e2e5ea;cursor:pointer;font-family:inherit;color:#16191e;text-align:center}
+  .badge svg{width:26px;height:26px}
+  .badge .badge-name{font-size:12px;font-weight:800;line-height:1.25;word-break:keep-all}
+  .badge .badge-progress{font-size:11px;color:#8a94a3;font-variant-numeric:tabular-nums}
+  .badge.earned{border-color:#ff5500;background:#fff5ef;color:#c73e00}
+  .badge.earned .badge-name{color:#16191e}
+  .badge:not(.earned){filter:grayscale(1);opacity:.62}
+  .badge:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
+  dialog.badge-dialog{border:1px solid #d5dae1;padding:22px;max-width:min(340px,calc(100vw - 32px));color:#16191e;font-family:inherit}
+  dialog.badge-dialog::backdrop{background:rgba(22,25,30,.45)}
+  .badge-dialog h3{margin:0 0 8px;font-size:18px}
+  .badge-dialog p{margin:6px 0;font-size:14px;line-height:1.6;color:#333a45}
+  .qa-card{background:#fff;border:1px solid #e2e5ea;padding:6px 16px;margin-top:24px}
+  .qa-row{padding:12px 0;border-bottom:1px solid #eef0f3}
+  .qa-row:last-child{border-bottom:0}
+  .qa-q{font-size:12px;font-weight:800;color:#c73e00;margin:0}
+  .qa-a{font-size:15px;font-weight:700;margin:4px 0 0;line-height:1.55;word-break:break-word}
+  .qa-empty{padding:16px 0;font-size:14px;color:#6b7280}
+  .guestbook-form{margin-top:16px;background:#fff;border:1px solid #e2e5ea;padding:14px}
+  .guestbook-form textarea{width:100%;border:1px solid #d5dae1;padding:10px 12px;font-size:15px;font-family:inherit;resize:vertical;min-height:64px;line-height:1.6}
+  .guestbook-actions{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .guestbook-count{font-size:12px;color:#8a94a3;margin-left:auto;font-variant-numeric:tabular-nums}
+  .gb-item{padding:14px 2px;border-bottom:1px solid #e2e5ea}
+  .gb-head{display:flex;align-items:center;gap:8px}
+  .gb-author{font-weight:800;font-size:14px;text-decoration:none}
+  .gb-author:hover{color:#c73e00}
+  .gb-date{font-size:12px;color:#8a94a3}
+  .gb-delete{margin-left:auto;border:0;background:none;color:#8a94a3;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;padding:4px}
+  .gb-delete:hover{color:#b91c1c}
+  .gb-body{margin:6px 0 0;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .more-row{padding:16px 0;text-align:center}
   @media(min-width:768px){
     main{padding:0 24px 64px}
-    .cover{height:180px;margin:0 -24px}
-    .avatar{width:104px;height:104px;margin-top:-52px;font-size:40px}
+    .cover{height:160px;margin:0 -24px}
+    .avatar{width:96px;height:96px;margin-top:-46px;font-size:38px}
+    .badge-grid{grid-template-columns:repeat(4,1fr)}
     .profile-title{margin-top:14px}
     h1{font-size:31px}
     .bio{max-width:760px}
@@ -121,8 +161,11 @@ ${SITE_SHELL_CSS}
   }
   @media(min-width:1024px){
     main{padding:0 32px 64px}
-    .cover{height:220px;margin:0 -32px}
-    .avatar{width:120px;height:120px;margin-top:-60px;font-size:46px}
+    .cover{height:200px;margin:0 -32px}
+    .avatar{width:112px;height:112px;margin-top:-54px;font-size:44px}
+    .profile-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:36px;align-items:start}
+    .profile-main .qa-card{margin-top:28px}
+    .profile-main .tabs{margin-top:28px}
     .profile-title{margin-top:16px}
     h1{font-size:34px}
     .joined{font-size:14px}
@@ -130,6 +173,7 @@ ${SITE_SHELL_CSS}
     .stat{padding:18px 20px}
     .stat dd{font-size:24px}
   }
+
   .simple{padding-top:40px}
   .kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:#ff5500;text-transform:uppercase}
 </style></head><body>
@@ -183,16 +227,26 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const nickname = String(profile.nickname);
   // 댓글 수는 목록과 같은 기준이다. 삭제한 댓글은 물론, 삭제·숨김된 글에
   // 달린 댓글도 세지 않는다. 글만 지우면 댓글 행은 published로 남기 때문이다.
-  const [counts, publicProfile, avatarRow, coverRow, posts, comments, interests] = await Promise.all([
+  const [counts, publicProfile, avatarRow, coverRow, posts, comments, interests, guestbook] = await Promise.all([
     env.DB.prepare(
       `SELECT
          (SELECT COUNT(*) FROM portal_posts WHERE author_id = ? AND status = 'published') AS posts,
          (SELECT COUNT(*) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
            WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published') AS comments,
          (SELECT COUNT(*) FROM portal_reactions r JOIN portal_posts p ON p.id = r.post_id
-           WHERE p.author_id = ? AND p.status = 'published') AS likes`,
-    ).bind(userId, userId, userId).first().catch(() => null),
-    env.DB.prepare('SELECT bio, link_url, link_label, cover_style FROM member_public_profiles WHERE user_id = ?')
+           WHERE p.author_id = ? AND p.status = 'published') AS likes,
+         (SELECT COUNT(*) FROM member_interest_games WHERE user_id = ?) AS interests,
+         (SELECT COUNT(*) FROM member_guestbook WHERE status = 'published'
+           AND (owner_id = ? OR author_id = ?)) AS guestbook_exchanges,
+         (SELECT COUNT(*) FROM member_guestbook WHERE owner_id = ? AND status = 'published') AS guestbook_count,
+         (SELECT MIN(created_at) FROM portal_posts WHERE author_id = ? AND status = 'published') AS first_post_at,
+         (SELECT MIN(c.created_at) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
+           WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published') AS first_comment_at,
+         (SELECT MIN(r.created_at) FROM portal_reactions r JOIN portal_posts p ON p.id = r.post_id
+           WHERE p.author_id = ? AND p.status = 'published') AS first_like_at,
+         (SELECT MIN(created_at) FROM member_interest_games WHERE user_id = ?) AS first_interest_at`,
+    ).bind(userId, userId, userId, userId, userId, userId, userId, userId, userId, userId, userId).first().catch(() => null),
+    env.DB.prepare('SELECT bio, link_url, link_label, cover_style, qa_current_game, qa_waiting_game, qa_platform FROM member_public_profiles WHERE user_id = ?')
       .bind(userId).first().catch(() => null),
     env.DB.prepare('SELECT public_token FROM member_profile_images WHERE user_id = ?')
       .bind(userId).first().catch(() => null),
@@ -214,6 +268,10 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     env.DB.prepare(
       `SELECT game_slug, game_name FROM member_interest_games
        WHERE user_id = ? ORDER BY updated_at DESC LIMIT 12`,
+    ).bind(userId).all().catch(() => null),
+    env.DB.prepare(
+      `SELECT id, author_id, author_nickname, body, created_at FROM member_guestbook
+       WHERE owner_id = ? AND status = 'published' ORDER BY id DESC LIMIT 11`,
     ).bind(userId).all().catch(() => null),
   ]);
 
@@ -254,6 +312,73 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     return `<a class="chip" href="/games/${encodeURIComponent(slug)}/">${esc(name)}</a>`;
   }).join('');
 
+
+  const qaAnswers = [
+    { q: '요즘 빠져있는 게임', a: String(publicProfile?.qa_current_game ?? '') },
+    { q: '가장 기다리는 출시작', a: String(publicProfile?.qa_waiting_game ?? '') },
+    { q: '선호 플랫폼 / 플레이 성향', a: String(publicProfile?.qa_platform ?? '') },
+  ];
+  const qaComplete = qaAnswers.every((item) => item.a.trim().length > 0);
+  const growthStats: GrowthStats = {
+    posts: Number(counts?.posts ?? 0),
+    comments: Number(counts?.comments ?? 0),
+    likes: Number(counts?.likes ?? 0),
+    interests: Number(counts?.interests ?? 0),
+    qaComplete,
+    guestbookExchanges: Number(counts?.guestbook_exchanges ?? 0),
+    joinedAt: profile.created_at ?? null,
+    firstPostAt: counts?.first_post_at ?? null,
+    firstCommentAt: counts?.first_comment_at ?? null,
+    firstLikeAt: counts?.first_like_at ?? null,
+    firstInterestAt: counts?.first_interest_at ?? null,
+  };
+  const growth = await syncMemberGrowth(env, userId, growthStats);
+  const xp = growth?.xp ?? xpFromStats(growthStats);
+  const badges = growth?.badges ?? badgesFromStats(growthStats);
+  const level = levelForXp(xp);
+  const xpNeeded = level.nextLevelXp - level.xp;
+  const levelHint = qaComplete
+    ? `다음 레벨까지 ${xpNeeded} XP · 글 1개 +30 XP, 댓글 +10 XP, 추천 받기 +15 XP`
+    : `다음 레벨까지 ${xpNeeded} XP · 3문 3답을 완성하면 +30 XP`;
+  const BADGE_ICONS: Record<string, string> = {
+    open_member: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+    first_post: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    first_comment: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
+    popular_start: '<path d="M7 10v12H4V10Z"/><path d="M7 10l4-7c1.5 0 2.5 1 2.5 2.5L13 10h6a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 17.8 21H7"/>',
+    taste_open: '<path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2 0 3.4 1.1 5.8 3.4C14.4 6.1 15.8 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21Z"/>',
+    intro_master: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    social: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 15.2c2.4.3 4 1.8 4.5 4.8"/>',
+    veteran_writer: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+  };
+  const badgeItems = badges.map((badge) => `
+    <button type="button" class="badge${badge.earned ? ' earned' : ''}" data-badge
+      data-name="${esc(badge.name)}" data-condition="${esc(badge.condition)}"
+      data-progress="${esc(badge.progressText)}" data-earned="${badge.earned ? '1' : ''}"
+      data-earned-at="${esc(badge.earnedAt ? String(badge.earnedAt).slice(0, 10).replaceAll('-', '.') : '')}"
+      aria-label="${esc(badge.name)} 뱃지 ${badge.earned ? '획득' : '미획득'}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BADGE_ICONS[badge.key] ?? ''}</svg>
+      <span class="badge-name">${esc(badge.name)}</span>
+      <span class="badge-progress">${badge.earned ? '획득' : esc(badge.progressText)}</span>
+    </button>`).join('');
+  const qaRows = qaAnswers.filter((item) => item.a.trim()).map((item) => `
+    <div class="qa-row"><p class="qa-q">${esc(item.q)}</p><p class="qa-a">${esc(item.a)}</p></div>`).join('');
+  const guestbookRows = (guestbook?.results ?? []).slice(0, 10);
+  const guestbookHasMore = (guestbook?.results ?? []).length > 10;
+  const guestbookCount = Number(counts?.guestbook_count ?? guestbookRows.length);
+  const guestbookItems = guestbookRows.map((entry: any) => {
+    const author = String(entry.author_nickname ?? '');
+    const authorHref = entry.author_id && /^[가-힣a-zA-Z0-9_]{2,12}$/.test(author)
+      ? `/profile/${author}/` : '';
+    return `<li class="gb-item" data-guestbook-id="${Number(entry.id)}" data-author="${esc(author)}">
+      <div class="gb-head">${authorHref
+        ? `<a class="gb-author" href="${authorHref}">${esc(author)}</a>`
+        : `<span class="gb-author">${esc(author)}</span>`}
+        <span class="gb-date">${esc(dateLabel(entry.created_at))}</span>
+        <button type="button" class="gb-delete" data-guestbook-delete hidden>삭제</button></div>
+      <p class="gb-body">${esc(entry.body)}</p>
+    </li>`;
+  }).join('');
+
   const swatches = PROFILE_COVER_STYLES.map((style) => `
     <label class="swatch" title="${esc(COVER_LABELS[style])}">
       <input type="radio" name="cover_style" value="${style}"${style === coverStyle ? ' checked' : ''} />
@@ -264,6 +389,8 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     <div class="cover cover-${coverStyle}${coverUrl ? ' has-image' : ''}" id="profile-cover" aria-hidden="true">${coverUrl
       ? `<img id="profile-cover-image" src="${coverUrl}" alt="" onerror="this.remove()" />`
       : ''}</div>
+    <div class="profile-layout">
+    <div class="profile-side">
     <div class="profile-head">
       <span class="avatar" id="profile-avatar" aria-hidden="true"><span>${esc(initial)}</span>${avatarUrl
         ? `<img id="profile-avatar-image" src="${avatarUrl}" alt="" onerror="this.remove()" />`
@@ -350,6 +477,19 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         <input id="edit-link-label" type="text" maxlength="30" placeholder="블로그, 유튜브 등" value="${esc(linkLabel)}" />
       </div>
       <div class="field">
+        <label for="edit-qa-current">요즘 빠져있는 게임</label>
+        <input id="edit-qa-current" type="text" maxlength="120" placeholder="예: 엘든 링 DLC" value="${esc(qaAnswers[0].a)}" />
+      </div>
+      <div class="field">
+        <label for="edit-qa-waiting">가장 기다리는 출시작</label>
+        <input id="edit-qa-waiting" type="text" maxlength="120" placeholder="예: GTA 6" value="${esc(qaAnswers[1].a)}" />
+      </div>
+      <div class="field">
+        <label for="edit-qa-platform">선호 플랫폼 / 플레이 성향</label>
+        <input id="edit-qa-platform" type="text" maxlength="120" placeholder="예: PC, 솔로 플레이 위주" value="${esc(qaAnswers[2].a)}" />
+        <p class="hint">세 답변을 모두 채우면 30 XP와 자기소개 마스터 뱃지를 받습니다. 비우면 지워집니다.</p>
+      </div>
+      <div class="field">
         <label>배너 색</label>
         <div class="swatches">${swatches}</div>
         <p class="hint">배너 이미지가 없을 때 보이는 색입니다.</p>
@@ -365,10 +505,31 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       <div class="stat"><dt>작성 댓글</dt><dd>${Number(counts?.comments ?? 0)}</dd></div>
       <div class="stat"><dt>받은 추천</dt><dd>${Number(counts?.likes ?? 0)}</dd></div>
     </dl>
+    <section class="level-card" aria-label="레벨과 경험치">
+      <div class="level-top">
+        <span class="level-num">Lv.${level.level}</span>
+        <span class="level-name">${esc(level.name)}</span>
+        <span class="level-xp">${level.xp} / ${level.nextLevelXp} XP</span>
+      </div>
+      <div class="xp-bar" role="progressbar" aria-label="다음 레벨까지 진행도"
+        aria-valuemin="${level.levelStartXp}" aria-valuemax="${level.nextLevelXp}" aria-valuenow="${level.xp}">
+        <div class="xp-fill" style="width:${Math.round(level.progress * 100)}%"></div>
+      </div>
+      <p class="level-hint">${esc(levelHint)}</p>
+    </section>
     ${interestItems ? `<h2>관심 게임</h2><div class="chips">${interestItems}</div>` : ''}
+    <h2>활동 뱃지</h2>
+    <div class="badge-grid">${badgeItems}</div>
+    </div>
+    <div class="profile-main">
+    <section class="qa-card" aria-label="게이머 3문 3답" id="qa-card">
+      ${qaRows || `<div class="qa-empty" id="qa-empty">아직 3문 3답이 없습니다.
+        <span id="qa-write-wrap" hidden><button type="button" class="btn small" id="qa-write">3문 3답 작성하기</button></span></div>`}
+    </section>
     <div class="tabs" role="tablist" aria-label="활동">
       <button type="button" class="tab" role="tab" id="tab-posts" aria-selected="true" aria-controls="panel-posts">작성 글</button>
       <button type="button" class="tab" role="tab" id="tab-comments" aria-selected="false" aria-controls="panel-comments">작성 댓글</button>
+      <button type="button" class="tab" role="tab" id="tab-guestbook" aria-selected="false" aria-controls="panel-guestbook">방명록 <span id="guestbook-count">${guestbookCount}</span></button>
     </div>
     <section id="panel-posts" role="tabpanel" aria-labelledby="tab-posts">
       ${postItems ? `<ul class="list">${postItems}</ul>` : '<div class="empty">아직 작성한 글이 없습니다.</div>'}
@@ -376,31 +537,217 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     <section id="panel-comments" role="tabpanel" aria-labelledby="tab-comments" hidden>
       ${commentItems ? `<ul class="list">${commentItems}</ul>` : '<div class="empty">아직 작성한 댓글이 없습니다.</div>'}
     </section>
+    <section id="panel-guestbook" role="tabpanel" aria-labelledby="tab-guestbook" hidden>
+      <div class="guestbook-form" id="guestbook-login">
+        <p class="qa-empty" style="padding:0">로그인하면 방명록을 남길 수 있습니다.
+          <a class="btn small" href="/login/?next=${encodeURIComponent(`/profile/${nickname}/#guestbook`)}">로그인</a></p>
+      </div>
+      <form class="guestbook-form" id="guestbook-form" hidden>
+        <label for="guestbook-body" style="font-size:13px;font-weight:800;display:block;margin-bottom:6px">방명록 남기기</label>
+        <textarea id="guestbook-body" maxlength="200" placeholder="짧은 인사말을 남겨 보세요."></textarea>
+        <div class="guestbook-actions">
+          <button type="submit" class="btn primary small" id="guestbook-submit">남기기</button>
+          <span class="guestbook-count"><span id="guestbook-char-count">0</span>/200</span>
+        </div>
+        <p class="status" id="guestbook-status" role="status" aria-live="polite" hidden></p>
+      </form>
+      <p class="empty" id="guestbook-owner-note" hidden>내 프로필 방명록입니다. 받은 인사말을 여기서 확인할 수 있습니다.</p>
+      <ul class="list" id="guestbook-list">${guestbookItems}</ul>
+      <div class="empty" id="guestbook-empty"${guestbookItems ? ' hidden' : ''}>첫 방명록을 남겨보세요.</div>
+      <div class="more-row" id="guestbook-more-wrap"${guestbookHasMore ? '' : ' hidden'}>
+        <button type="button" class="btn small" id="guestbook-more">더 보기</button>
+      </div>
+    </section>
+    </div>
+    </div>
+    <dialog class="badge-dialog" id="badge-dialog" aria-labelledby="badge-dialog-name">
+      <h3 id="badge-dialog-name"></h3>
+      <p id="badge-dialog-condition"></p>
+      <p id="badge-dialog-progress"></p>
+      <p id="badge-dialog-earned"></p>
+      <div class="edit-actions"><button type="button" class="btn small" id="badge-dialog-close">닫기</button></div>
+    </dialog>
     <script>
       (() => {
         const nickname = ${JSON.stringify(nickname)};
-        const tabPosts = document.getElementById('tab-posts');
-        const tabComments = document.getElementById('tab-comments');
-        const panelPosts = document.getElementById('panel-posts');
-        const panelComments = document.getElementById('panel-comments');
-        const showTab = (comments) => {
-          tabPosts.setAttribute('aria-selected', String(!comments));
-          tabComments.setAttribute('aria-selected', String(comments));
-          panelPosts.hidden = comments;
-          panelComments.hidden = !comments;
+        const tabs = [
+          ['posts', document.getElementById('tab-posts'), document.getElementById('panel-posts')],
+          ['comments', document.getElementById('tab-comments'), document.getElementById('panel-comments')],
+          ['guestbook', document.getElementById('tab-guestbook'), document.getElementById('panel-guestbook')],
+        ];
+        const showTab = (name) => {
+          for (const [key, tab, panel] of tabs) {
+            tab.setAttribute('aria-selected', String(key === name));
+            panel.hidden = key !== name;
+          }
         };
-        tabPosts.addEventListener('click', () => { showTab(false); history.replaceState(null, '', location.pathname); });
-        tabComments.addEventListener('click', () => { showTab(true); history.replaceState(null, '', '#comments'); });
-        if (location.hash === '#comments') showTab(true);
+        for (const [key, tab] of tabs) {
+          tab.addEventListener('click', () => {
+            showTab(key);
+            history.replaceState(null, '', key === 'posts' ? location.pathname : '#' + key);
+          });
+        }
+        if (location.hash === '#comments') showTab('comments');
+        if (location.hash === '#guestbook') showTab('guestbook');
+
+        // 뱃지 상세: 이름·조건·진행도·획득일을 모달로 보여준다.
+        const badgeDialog = document.getElementById('badge-dialog');
+        document.querySelectorAll('[data-badge]').forEach((button) => {
+          button.addEventListener('click', () => {
+            document.getElementById('badge-dialog-name').textContent = button.dataset.name;
+            document.getElementById('badge-dialog-condition').textContent = '획득 조건: ' + button.dataset.condition;
+            document.getElementById('badge-dialog-progress').textContent = '진행도: ' + button.dataset.progress;
+            document.getElementById('badge-dialog-earned').textContent = button.dataset.earned
+              ? '획득' + (button.dataset.earnedAt ? ' · ' + button.dataset.earnedAt : '')
+              : '아직 획득하지 못했습니다.';
+            if (typeof badgeDialog.showModal === 'function') badgeDialog.showModal();
+            else badgeDialog.setAttribute('open', '');
+          });
+        });
+        document.getElementById('badge-dialog-close').addEventListener('click', () => badgeDialog.close());
+        badgeDialog.addEventListener('click', (event) => {
+          if (event.target === badgeDialog) badgeDialog.close();
+        });
 
         // 본인 확인은 세션으로 한다. 남의 프로필에서는 편집 도구가 열리지 않는다.
+        let viewerNickname = '';
         fetch('/api/auth/session', { credentials: 'same-origin' })
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => {
-            if (data?.user?.nickname !== nickname) return;
-            document.getElementById('owner-tools').hidden = false;
+            viewerNickname = data?.user?.nickname ?? '';
+            const isOwner = viewerNickname === nickname;
+            if (isOwner) {
+              document.getElementById('owner-tools').hidden = false;
+              const qaWriteWrap = document.getElementById('qa-write-wrap');
+              if (qaWriteWrap) qaWriteWrap.hidden = false;
+              document.getElementById('guestbook-owner-note').hidden = false;
+            }
+            if (viewerNickname && !isOwner) {
+              document.getElementById('guestbook-login').hidden = true;
+              document.getElementById('guestbook-form').hidden = false;
+            }
+            if (viewerNickname) {
+              document.getElementById('guestbook-login').hidden = true;
+              refreshGuestbookDeleteButtons();
+            }
           })
           .catch(() => {});
+
+        // 방명록: 본문은 항상 텍스트로만 넣는다(HTML 해석 없음).
+        const guestbookList = document.getElementById('guestbook-list');
+        const guestbookEmpty = document.getElementById('guestbook-empty');
+        const guestbookCountEl = document.getElementById('guestbook-count');
+        const refreshGuestbookDeleteButtons = () => {
+          guestbookList.querySelectorAll('[data-guestbook-id]').forEach((item) => {
+            const button = item.querySelector('[data-guestbook-delete]');
+            if (button) button.hidden = !(viewerNickname === nickname || viewerNickname === item.dataset.author);
+          });
+        };
+        const renderGuestbookEntry = (entry) => {
+          const li = document.createElement('li');
+          li.className = 'gb-item';
+          li.dataset.guestbookId = String(entry.id);
+          li.dataset.author = entry.author;
+          const head = document.createElement('div');
+          head.className = 'gb-head';
+          const author = document.createElement(entry.author_profile_href ? 'a' : 'span');
+          author.className = 'gb-author';
+          if (entry.author_profile_href) author.href = entry.author_profile_href;
+          author.textContent = entry.author;
+          const date = document.createElement('span');
+          date.className = 'gb-date';
+          date.textContent = entry.date_label ?? '';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'gb-delete';
+          del.dataset.guestbookDelete = '';
+          del.textContent = '삭제';
+          del.hidden = !(viewerNickname === nickname || viewerNickname === entry.author);
+          head.append(author, date, del);
+          const body = document.createElement('p');
+          body.className = 'gb-body';
+          body.textContent = entry.body;
+          li.append(head, body);
+          return li;
+        };
+        const guestbookForm = document.getElementById('guestbook-form');
+        const guestbookBody = document.getElementById('guestbook-body');
+        const guestbookStatus = document.getElementById('guestbook-status');
+        guestbookBody.addEventListener('input', () => {
+          document.getElementById('guestbook-char-count').textContent = String(guestbookBody.value.length);
+        });
+        guestbookForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const submit = document.getElementById('guestbook-submit');
+          if (submit.disabled) return;
+          submit.disabled = true;
+          submit.textContent = '남기는 중...';
+          guestbookStatus.hidden = true;
+          guestbookStatus.classList.remove('error');
+          const res = await fetch('/api/portal/guestbook', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ owner_nickname: nickname, body: guestbookBody.value }),
+          }).catch(() => null);
+          const data = res ? await res.json().catch(() => null) : null;
+          submit.disabled = false;
+          submit.textContent = '남기기';
+          if (!res?.ok || !data?.entry) {
+            guestbookStatus.textContent = data?.error ?? '남기지 못했습니다. 잠시 뒤 다시 시도하세요.';
+            guestbookStatus.classList.add('error');
+            guestbookStatus.hidden = false;
+            return;
+          }
+          guestbookList.prepend(renderGuestbookEntry(data.entry));
+          guestbookEmpty.hidden = true;
+          guestbookCountEl.textContent = String(Number(guestbookCountEl.textContent || 0) + 1);
+          guestbookBody.value = '';
+          document.getElementById('guestbook-char-count').textContent = '0';
+          guestbookStatus.textContent = data.message ?? '방명록을 남겼습니다.';
+          guestbookStatus.hidden = false;
+        });
+        guestbookList.addEventListener('click', async (event) => {
+          const button = event.target.closest('[data-guestbook-delete]');
+          if (!button || button.disabled) return;
+          const item = button.closest('[data-guestbook-id]');
+          if (!item || !confirm('이 방명록을 지울까요?')) return;
+          button.disabled = true;
+          const res = await fetch('/api/portal/guestbook', {
+            method: 'DELETE',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ id: Number(item.dataset.guestbookId) }),
+          }).catch(() => null);
+          if (!res?.ok) {
+            button.disabled = false;
+            const data = res ? await res.json().catch(() => null) : null;
+            alert(data?.error ?? '지우지 못했습니다. 잠시 뒤 다시 시도하세요.');
+            return;
+          }
+          item.remove();
+          guestbookCountEl.textContent = String(Math.max(0, Number(guestbookCountEl.textContent || 0) - 1));
+          if (!guestbookList.children.length) guestbookEmpty.hidden = false;
+        });
+        document.getElementById('guestbook-more').addEventListener('click', async (event) => {
+          const button = event.currentTarget;
+          if (button.disabled) return;
+          const items = guestbookList.querySelectorAll('[data-guestbook-id]');
+          const before = items.length ? items[items.length - 1].dataset.guestbookId : '';
+          button.disabled = true;
+          button.textContent = '불러오는 중...';
+          const res = await fetch('/api/portal/guestbook?owner=' + encodeURIComponent(nickname)
+            + (before ? '&before=' + encodeURIComponent(before) : ''), { credentials: 'same-origin' }).catch(() => null);
+          const data = res ? await res.json().catch(() => null) : null;
+          button.disabled = false;
+          button.textContent = '더 보기';
+          if (!res?.ok || !Array.isArray(data?.entries)) {
+            alert(data?.error ?? '불러오지 못했습니다. 잠시 뒤 다시 시도하세요.');
+            return;
+          }
+          for (const entry of data.entries) guestbookList.appendChild(renderGuestbookEntry(entry));
+          if (!data.has_more) document.getElementById('guestbook-more-wrap').hidden = true;
+        });
 
         const form = document.getElementById('profile-edit');
         const openButton = document.getElementById('profile-edit-open');
@@ -411,6 +758,13 @@ export async function onRequestGet(context: { request: Request; env: Env; params
           form.hidden = !form.hidden;
           openButton.setAttribute('aria-expanded', String(!form.hidden));
           if (!form.hidden) bioInput.focus();
+        });
+        const qaWrite = document.getElementById('qa-write');
+        if (qaWrite) qaWrite.addEventListener('click', () => {
+          form.hidden = false;
+          openButton.setAttribute('aria-expanded', 'true');
+          document.getElementById('edit-qa-current').focus();
+          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         document.getElementById('profile-edit-cancel').addEventListener('click', () => {
           form.hidden = true;
@@ -630,6 +984,9 @@ export async function onRequestGet(context: { request: Request; env: Env; params
               link_url: document.getElementById('edit-link-url').value,
               link_label: document.getElementById('edit-link-label').value,
               cover_style: cover,
+              qa_current_game: document.getElementById('edit-qa-current').value,
+              qa_waiting_game: document.getElementById('edit-qa-waiting').value,
+              qa_platform: document.getElementById('edit-qa-platform').value,
             }),
           }).catch(() => null);
           const data = res ? await res.json().catch(() => null) : null;
@@ -654,6 +1011,32 @@ export async function onRequestGet(context: { request: Request; env: Env; params
           const coverEl = document.getElementById('profile-cover');
           coverEl.className = 'cover cover-' + data.cover_style + (coverEl.querySelector('img') ? ' has-image' : '');
           document.getElementById('banner-preview').className = 'banner-preview cover-' + data.cover_style;
+          const qaCard = document.getElementById('qa-card');
+          const qaPairs = [
+            ['요즘 빠져있는 게임', data.qa_current_game],
+            ['가장 기다리는 출시작', data.qa_waiting_game],
+            ['선호 플랫폼 / 플레이 성향', data.qa_platform],
+          ].filter((pair) => pair[1]);
+          qaCard.textContent = '';
+          if (qaPairs.length) {
+            for (const [question, answer] of qaPairs) {
+              const row = document.createElement('div');
+              row.className = 'qa-row';
+              const q = document.createElement('p');
+              q.className = 'qa-q';
+              q.textContent = question;
+              const a = document.createElement('p');
+              a.className = 'qa-a';
+              a.textContent = answer;
+              row.append(q, a);
+              qaCard.appendChild(row);
+            }
+          } else {
+            const empty = document.createElement('div');
+            empty.className = 'qa-empty';
+            empty.textContent = '아직 3문 3답이 없습니다.';
+            qaCard.appendChild(empty);
+          }
           status.textContent = data.message ?? '프로필을 저장했습니다.';
           status.hidden = false;
         });

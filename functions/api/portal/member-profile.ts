@@ -29,6 +29,15 @@ export async function onRequest(context: { request: Request; env: PortalEnv }): 
     }
     linkUrl = parsed.toString();
   }
+  // 게이머 3문 3답: 각 120자 플레인 텍스트. 비우면 지워진다.
+  for (const key of ['qa_current_game', 'qa_waiting_game', 'qa_platform']) {
+    if (String(body[key] ?? '').trim().length > 120) {
+      return json({ error: '3문 3답 답변은 각각 120자까지 쓸 수 있습니다.' }, 400);
+    }
+  }
+  const qaCurrentGame = cleanText(body.qa_current_game, 120);
+  const qaWaitingGame = cleanText(body.qa_waiting_game, 120);
+  const qaPlatform = cleanText(body.qa_platform, 120);
   const coverStyle = (PROFILE_COVER_STYLES as readonly string[]).includes(String(body.cover_style))
     ? String(body.cover_style)
     : 'charcoal';
@@ -41,14 +50,19 @@ export async function onRequest(context: { request: Request; env: PortalEnv }): 
   if (!rate.ok) return json({ error: '너무 자주 바꾸고 있습니다. 잠시 뒤 다시 시도하세요.' }, 429);
 
   const saved = await env.DB.prepare(
-    `INSERT INTO member_public_profiles (user_id, bio, link_url, link_label, cover_style, updated_at)
-     VALUES (?, ?, ?, ?, ?, datetime('now'))
+    `INSERT INTO member_public_profiles
+       (user_id, bio, link_url, link_label, cover_style, qa_current_game, qa_waiting_game, qa_platform, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
      ON CONFLICT(user_id) DO UPDATE SET bio=excluded.bio, link_url=excluded.link_url,
-       link_label=excluded.link_label, cover_style=excluded.cover_style, updated_at=datetime('now')`,
-  ).bind(userId, bio, linkUrl, linkUrl ? linkLabel : '', coverStyle).run().catch(() => null);
+       link_label=excluded.link_label, cover_style=excluded.cover_style,
+       qa_current_game=excluded.qa_current_game, qa_waiting_game=excluded.qa_waiting_game,
+       qa_platform=excluded.qa_platform, updated_at=datetime('now')`,
+  ).bind(userId, bio, linkUrl, linkUrl ? linkLabel : '', coverStyle, qaCurrentGame, qaWaitingGame, qaPlatform).run().catch(() => null);
   if (!saved) return portalUnavailable();
   return json(
-    { ok: true, bio, link_url: linkUrl, link_label: linkUrl ? linkLabel : '', cover_style: coverStyle, message: '프로필을 저장했습니다.' },
+    { ok: true, bio, link_url: linkUrl, link_label: linkUrl ? linkLabel : '', cover_style: coverStyle,
+      qa_current_game: qaCurrentGame, qa_waiting_game: qaWaitingGame, qa_platform: qaPlatform,
+      message: '프로필을 저장했습니다.' },
     200,
     memberHeaders(required.member),
   );

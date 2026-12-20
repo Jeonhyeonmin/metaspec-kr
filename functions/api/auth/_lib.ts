@@ -757,6 +757,16 @@ export async function withdrawMember(
       user_id TEXT PRIMARY KEY, bio TEXT NOT NULL DEFAULT '', link_url TEXT NOT NULL DEFAULT '',
       link_label TEXT NOT NULL DEFAULT '', cover_style TEXT NOT NULL DEFAULT 'charcoal',
       updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_guestbook (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL, author_id TEXT,
+      author_nickname TEXT NOT NULL, body TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'published', created_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_xp_events (
+      event_key TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL,
+      xp INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_badges (
+      user_id TEXT NOT NULL, badge_key TEXT NOT NULL,
+      earned_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (user_id, badge_key))`).run().catch(() => null);
     const statements = [
       ['UPDATE portal_posts SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
       ['UPDATE portal_comments SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
@@ -767,6 +777,10 @@ export async function withdrawMember(
       ['DELETE FROM member_profile_images WHERE user_id = ?', [userId]],
       ['DELETE FROM member_profile_covers WHERE user_id = ?', [userId]],
       ['DELETE FROM member_public_profiles WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_guestbook WHERE owner_id = ?', [userId]],
+      ["UPDATE member_guestbook SET author_id = NULL, author_nickname = '탈퇴한 회원' WHERE author_id = ?", [userId]],
+      ['DELETE FROM member_xp_events WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_badges WHERE user_id = ?', [userId]],
       ['DELETE FROM privacy_requests WHERE user_id = ?', [userId]],
       ['DELETE FROM member_privacy_controls WHERE user_id = ?', [userId]],
       ['DELETE FROM mail_outbox WHERE user_id = ?', [userId]],

@@ -134,7 +134,28 @@ const SCHEMA = [
     link_url TEXT NOT NULL DEFAULT '',
     link_label TEXT NOT NULL DEFAULT '',
     cover_style TEXT NOT NULL DEFAULT 'charcoal',
+    qa_current_game TEXT NOT NULL DEFAULT '',
+    qa_waiting_game TEXT NOT NULL DEFAULT '',
+    qa_platform TEXT NOT NULL DEFAULT '',
     updated_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  // 레벨·XP: 활동에서 파생되는 이벤트를 고유 키로 저장한다. 같은 활동은
+  // 한 번만 쌓이고, 글·댓글이 지워지면 동기화 때 이벤트도 함께 빠진다.
+  `CREATE TABLE IF NOT EXISTS member_xp_events (
+    event_key TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL,
+    xp INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  'CREATE INDEX IF NOT EXISTS idx_member_xp_user ON member_xp_events(user_id, kind)',
+  `CREATE TABLE IF NOT EXISTS member_badges (
+    user_id TEXT NOT NULL, badge_key TEXT NOT NULL,
+    earned_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, badge_key))`,
+  // 방명록: 플레인 텍스트만 저장하고 화면에서도 텍스트로만 그린다.
+  `CREATE TABLE IF NOT EXISTS member_guestbook (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id TEXT NOT NULL,
+    author_id TEXT, author_nickname TEXT NOT NULL, body TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('published','deleted')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  'CREATE INDEX IF NOT EXISTS idx_member_guestbook_owner ON member_guestbook(owner_id, status, id DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_member_guestbook_author ON member_guestbook(author_id, created_at DESC)',
 ];
 
 export const PROFILE_COVER_STYLES = ['charcoal', 'orange', 'gray', 'green', 'blue', 'plum'] as const;
@@ -154,6 +175,9 @@ const SCHEMA_UPGRADES = [
   "ALTER TABLE campaign_draws ADD COLUMN entrant_tokens TEXT NOT NULL DEFAULT '[]'",
   "ALTER TABLE winner_info ADD COLUMN consent_version TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE portal_media ADD COLUMN public_token TEXT",
+  "ALTER TABLE member_public_profiles ADD COLUMN qa_current_game TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE member_public_profiles ADD COLUMN qa_waiting_game TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE member_public_profiles ADD COLUMN qa_platform TEXT NOT NULL DEFAULT ''",
 ];
 
 const REQUIRED_COLUMNS: Record<string, string[]> = {
@@ -165,6 +189,7 @@ const REQUIRED_COLUMNS: Record<string, string[]> = {
   campaign_draws: ['entrant_tokens'],
   winner_info: ['consent_version'],
   portal_media: ['public_token'],
+  member_public_profiles: ['qa_current_game', 'qa_waiting_game', 'qa_platform'],
 };
 
 let schemaReady = false;
@@ -311,4 +336,175 @@ export async function notifyMember(
     input.href.slice(0, 300),
     cleanText(input.dedupeKey, 160),
   ).run().catch(() => null);
+}
+
+
+// ── 레벨·XP·뱃지 ──────────────────────────────────────────────
+// XP는 클라이언트 값이 아니라 서버 집계에서만 나온다. 활동 행에서 이벤트를
+// 다시 맞추므로 기존 회원도 소급되고, 삭제된 활동은 XP에서 빠진다.
+export const XP_RULES = {
+  signup: 50, post: 30, comment: 10, like: 15, interest: 10, interestCap: 5, qa: 30,
+} as const;
+
+// 누적 XP 기준 레벨 구간. Lv.10 이후는 1,000 XP마다 오른다.
+const LEVEL_THRESHOLDS = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3300];
+const LEVEL_NAMES = ['루키', '멤버', '멤버', '에디터', '에디터', '스펙 헌터', '스펙 헌터', '베테랑', '베테랑', '마스터'];
+
+export function levelForXp(xp: number): {
+  level: number; name: string; xp: number; levelStartXp: number; nextLevelXp: number; progress: number;
+} {
+  const total = Math.max(0, Math.floor(xp));
+  let level = 1;
+  let start = 0;
+  let next = LEVEL_THRESHOLDS[1];
+  for (let i = 0; i < LEVEL_THRESHOLDS.length; i += 1) {
+    if (total >= LEVEL_THRESHOLDS[i]) {
+      level = i + 1;
+      start = LEVEL_THRESHOLDS[i];
+      next = LEVEL_THRESHOLDS[i + 1] ?? start + 1000;
+    }
+  }
+  if (total >= LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1] + 1000) {
+    const extra = Math.floor((total - LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1]) / 1000);
+    level = LEVEL_THRESHOLDS.length + extra;
+    start = LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1] + extra * 1000;
+    next = start + 1000;
+  }
+  return {
+    level,
+    name: LEVEL_NAMES[Math.min(level, LEVEL_NAMES.length) - 1],
+    xp: total,
+    levelStartXp: start,
+    nextLevelXp: next,
+    progress: Math.min(1, Math.max(0, (total - start) / (next - start))),
+  };
+}
+
+export interface GrowthStats {
+  posts: number; comments: number; likes: number; interests: number;
+  qaComplete: boolean; guestbookExchanges: number;
+  joinedAt?: string | null; firstPostAt?: string | null; firstCommentAt?: string | null;
+  firstLikeAt?: string | null; firstInterestAt?: string | null;
+}
+
+export interface BadgeState {
+  key: string; name: string; condition: string; earned: boolean;
+  progressText: string; earnedAt: string | null;
+}
+
+const BADGE_DEFS: Array<{
+  key: string; name: string; condition: string;
+  earned: (s: GrowthStats) => boolean;
+  progress: (s: GrowthStats) => string;
+  earnedAt: (s: GrowthStats) => string | null | undefined;
+}> = [
+  { key: 'open_member', name: '오픈 멤버', condition: '메타스펙에 가입하기', earned: () => true, progress: () => '1/1', earnedAt: (s) => s.joinedAt },
+  { key: 'first_post', name: '첫 글 작성', condition: '게시글 1개 이상 작성', earned: (s) => s.posts >= 1, progress: (s) => `${Math.min(s.posts, 1)}/1`, earnedAt: (s) => s.firstPostAt },
+  { key: 'first_comment', name: '첫 댓글', condition: '댓글 1개 이상 작성', earned: (s) => s.comments >= 1, progress: (s) => `${Math.min(s.comments, 1)}/1`, earnedAt: (s) => s.firstCommentAt },
+  { key: 'popular_start', name: '인기 시작', condition: '추천 1개 이상 받기', earned: (s) => s.likes >= 1, progress: (s) => `${Math.min(s.likes, 1)}/1`, earnedAt: (s) => s.firstLikeAt },
+  { key: 'taste_open', name: '취향 공개', condition: '관심 게임 1개 이상 등록', earned: (s) => s.interests >= 1, progress: (s) => `${Math.min(s.interests, 1)}/1`, earnedAt: (s) => s.firstInterestAt },
+  { key: 'intro_master', name: '자기소개 마스터', condition: '게이머 3문 3답 전부 작성', earned: (s) => s.qaComplete, progress: (s) => (s.qaComplete ? '3/3' : '미완성'), earnedAt: () => null },
+  { key: 'social', name: '소통왕', condition: '댓글 10개 이상 또는 방명록 교류 3건 이상', earned: (s) => s.comments >= 10 || s.guestbookExchanges >= 3, progress: (s) => `댓글 ${Math.min(s.comments, 10)}/10 · 방명록 ${Math.min(s.guestbookExchanges, 3)}/3`, earnedAt: () => null },
+  { key: 'veteran_writer', name: '베테랑 리뷰어', condition: '게시글 5개 이상 작성', earned: (s) => s.posts >= 5, progress: (s) => `${Math.min(s.posts, 5)}/5`, earnedAt: () => null },
+];
+
+// XP 이벤트와 뱃지를 현재 활동에 맞게 다시 맞추고 합계를 돌려준다.
+// 실패해도 프로필 자체는 열려야 하므로 호출 쪽에서 폴백을 쓴다.
+export async function syncMemberGrowth(
+  env: PortalEnv, userId: string, stats: GrowthStats,
+): Promise<{ xp: number; badges: BadgeState[] } | null> {
+  try {
+    const statements: Array<{ sql: string; binds: unknown[] }> = [
+      { sql: `INSERT OR IGNORE INTO member_xp_events (event_key, user_id, kind, xp) VALUES (?, ?, 'signup', ?)`,
+        binds: [`signup:${userId}`, userId, XP_RULES.signup] },
+      { sql: `DELETE FROM member_xp_events WHERE user_id = ? AND kind = 'post' AND NOT EXISTS (
+          SELECT 1 FROM portal_posts p WHERE p.author_id = ? AND p.status = 'published'
+            AND member_xp_events.event_key = 'post:' || p.id)`, binds: [userId, userId] },
+      { sql: `INSERT OR IGNORE INTO member_xp_events (event_key, user_id, kind, xp)
+          SELECT 'post:' || id, ?, 'post', ? FROM portal_posts
+          WHERE author_id = ? AND status = 'published'`, binds: [userId, XP_RULES.post, userId] },
+      { sql: `DELETE FROM member_xp_events WHERE user_id = ? AND kind = 'comment' AND NOT EXISTS (
+          SELECT 1 FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
+          WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published'
+            AND member_xp_events.event_key = 'comment:' || c.id)`, binds: [userId, userId] },
+      { sql: `INSERT OR IGNORE INTO member_xp_events (event_key, user_id, kind, xp)
+          SELECT 'comment:' || c.id, ?, 'comment', ? FROM portal_comments c
+          JOIN portal_posts p ON p.id = c.post_id
+          WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published'`,
+        binds: [userId, XP_RULES.comment, userId] },
+      { sql: `DELETE FROM member_xp_events WHERE user_id = ? AND kind = 'like' AND NOT EXISTS (
+          SELECT 1 FROM portal_reactions r JOIN portal_posts p ON p.id = r.post_id
+          WHERE p.author_id = ? AND p.status = 'published'
+            AND member_xp_events.event_key = 'like:' || r.post_id || ':' || r.user_id)`,
+        binds: [userId, userId] },
+      { sql: `INSERT OR IGNORE INTO member_xp_events (event_key, user_id, kind, xp)
+          SELECT 'like:' || r.post_id || ':' || r.user_id, ?, 'like', ?
+          FROM portal_reactions r JOIN portal_posts p ON p.id = r.post_id
+          WHERE p.author_id = ? AND p.status = 'published'`, binds: [userId, XP_RULES.like, userId] },
+      { sql: `DELETE FROM member_xp_events WHERE user_id = ? AND kind = 'interest' AND event_key NOT IN (
+          SELECT 'interest:' || ? || ':' || game_slug FROM member_interest_games
+          WHERE user_id = ? ORDER BY created_at ASC, game_slug ASC LIMIT ${XP_RULES.interestCap})`,
+        binds: [userId, userId, userId] },
+      { sql: `INSERT OR IGNORE INTO member_xp_events (event_key, user_id, kind, xp)
+          SELECT 'interest:' || ? || ':' || game_slug, ?, 'interest', ?
+          FROM member_interest_games WHERE user_id = ?
+          ORDER BY created_at ASC, game_slug ASC LIMIT ${XP_RULES.interestCap}`,
+        binds: [userId, userId, XP_RULES.interest, userId] },
+    ];
+    if (stats.qaComplete) {
+      statements.push({ sql: `INSERT OR IGNORE INTO member_xp_events (event_key, user_id, kind, xp) VALUES (?, ?, 'qa', ?)`,
+        binds: [`qa:${userId}`, userId, XP_RULES.qa] });
+    } else {
+      statements.push({ sql: `DELETE FROM member_xp_events WHERE event_key = ?`, binds: [`qa:${userId}`] });
+    }
+    const badgeStates: BadgeState[] = BADGE_DEFS.map((def) => ({
+      key: def.key, name: def.name, condition: def.condition,
+      earned: def.earned(stats), progressText: def.progress(stats), earnedAt: null,
+    }));
+    for (const [index, def] of BADGE_DEFS.entries()) {
+      if (badgeStates[index].earned) {
+        const at = def.earnedAt(stats);
+        statements.push(at
+          ? { sql: `INSERT OR IGNORE INTO member_badges (user_id, badge_key, earned_at) VALUES (?, ?, ?)`,
+              binds: [userId, def.key, String(at).replace('T', ' ').slice(0, 19)] }
+          : { sql: `INSERT OR IGNORE INTO member_badges (user_id, badge_key) VALUES (?, ?)`,
+              binds: [userId, def.key] });
+      } else {
+        statements.push({ sql: `DELETE FROM member_badges WHERE user_id = ? AND badge_key = ?`,
+          binds: [userId, def.key] });
+      }
+    }
+    await env.DB.batch(statements.map((item) => env.DB.prepare(item.sql).bind(...item.binds)));
+    const [xpRow, badgeRows] = await Promise.all([
+      env.DB.prepare('SELECT COALESCE(SUM(xp), 0) AS xp FROM member_xp_events WHERE user_id = ?')
+        .bind(userId).first(),
+      env.DB.prepare('SELECT badge_key, earned_at FROM member_badges WHERE user_id = ?')
+        .bind(userId).all(),
+    ]);
+    const earnedAtByKey = new Map((badgeRows.results ?? []).map((row: any) => [String(row.badge_key), String(row.earned_at ?? '')]));
+    for (const badge of badgeStates) {
+      badge.earnedAt = badge.earned ? (earnedAtByKey.get(badge.key) || null) : null;
+    }
+    return { xp: Number(xpRow?.xp ?? 0), badges: badgeStates };
+  } catch {
+    return null;
+  }
+}
+
+// 동기화에 실패했을 때 쓰는 서버 집계 폴백. 저장값과 같은 규칙이다.
+export function xpFromStats(stats: GrowthStats): number {
+  return XP_RULES.signup
+    + stats.posts * XP_RULES.post
+    + stats.comments * XP_RULES.comment
+    + stats.likes * XP_RULES.like
+    + Math.min(stats.interests, XP_RULES.interestCap) * XP_RULES.interest
+    + (stats.qaComplete ? XP_RULES.qa : 0);
+}
+
+export function badgesFromStats(stats: GrowthStats): BadgeState[] {
+  return BADGE_DEFS.map((def) => ({
+    key: def.key, name: def.name, condition: def.condition,
+    earned: def.earned(stats), progressText: def.progress(stats),
+    earnedAt: def.earned(stats) ? (def.earnedAt(stats) ?? null) : null,
+  }));
 }

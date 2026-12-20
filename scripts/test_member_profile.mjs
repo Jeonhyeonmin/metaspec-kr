@@ -13,6 +13,8 @@ const mediaApi = await readFile(new URL('../functions/api/portal/_profile-media.
 const portalLib = await readFile(new URL('../functions/api/portal/_lib.ts', import.meta.url), 'utf8');
 const privacy = await readFile(new URL('../functions/api/portal/privacy.ts', import.meta.url), 'utf8');
 const catalogHub = await readFile(new URL('../functions/games/[slug]/index.ts', import.meta.url), 'utf8');
+const guestbookApi = await readFile(new URL('../functions/api/portal/guestbook.ts', import.meta.url), 'utf8');
+const growthMigration = await readFile(new URL('../migrations/0018_profile_growth_guestbook.sql', import.meta.url), 'utf8');
 
 // 소개 페이지: 커버·아바타·소개·링크·활동 통계·관심 게임·글/댓글 탭.
 assert.match(profile, /id="profile-cover"/);
@@ -29,7 +31,7 @@ assert.match(profile, /select=id,nickname,status,created_at/);
 assert.doesNotMatch(profile, /age_checks|consents/);
 
 // 본인만 꾸미고, 설정은 프로필 안에서 따로 들어간다.
-assert.match(profile, /data\?\.user\?\.nickname !== nickname/);
+assert.match(profile, /viewerNickname = data\?\.user\?\.nickname/);
 assert.match(profile, /id="profile-edit-open"[^>]*>프로필 꾸미기<\/button>/);
 assert.match(profile, /href="\/settings\/">설정<\/a>/);
 assert.match(profile, /\/api\/portal\/member-profile/);
@@ -56,7 +58,7 @@ assert.match(authLib, /DELETE FROM member_public_profiles WHERE user_id = \?/);
 
 // 닉네임·가입일은 아바타 옆이 아니라 아래에 둔다. 아바타만 배너에 겹친다.
 assert.match(profile, /\.profile-head\{[^}]*flex-direction:column[^}]*align-items:flex-start/);
-assert.match(profile, /\.avatar\{[^}]*margin-top:-40px/);
+assert.match(profile, /\.avatar\{[^}]*margin-top:-36px/);
 assert.doesNotMatch(profile, /\.profile-head\{[^}]*align-items:flex-end/);
 assert.match(profile, /\.profile-title\{[^}]*margin-top:12px/);
 assert.doesNotMatch(profile, /\.profile-title\{[^}]*padding-top:/);
@@ -115,7 +117,7 @@ assert.match(shell, /\.shell-inner\{padding-left:32px;padding-right:32px\}/);
 assert.doesNotMatch(shell, /\.shell-inner\{[^}]*[;{]padding:/);
 assert.match(shell, /\.site-footer \.footer-inner\{padding-top:40px;padding-bottom:40px\}/);
 // 프로필 본문 h2 규칙이 푸터 메뉴 제목까지 건드리면 안 된다.
-assert.match(profile, /main h2\{font-size:17px;margin:30px 0 10px/);
+assert.match(profile, /main h2\{font-size:17px;margin:24px 0 10px/);
 assert.doesNotMatch(profile, /(^|\n)\s*h2\{font-size:17px/);
 assert.match(shell, /\.footer-col h2\{[^}]*font-size:12px[^}]*color:#8a94a3/);
 assert.match(shell, /\.footer-col a\{display:flex;min-height:36px/);
@@ -135,7 +137,7 @@ for (const [name, source] of [['profile', profile], ['detail', detail], ['catalo
 // 프로필 본문은 헤더·푸터와 같은 1240px 컨테이너를 쓰고, PC에서 배너·아바타가 함께 커진다.
 assert.match(profile, /main\{width:100%;max-width:1240px;margin:0 auto;padding:0 16px 64px\}/);
 assert.match(shell, /\.site-footer\{margin-top:auto;/);
-assert.match(profile, /@media\(min-width:1024px\)\{\s+main\{padding:0 32px 64px\}\s+\.cover\{height:220px;margin:0 -32px\}\s+\.avatar\{width:120px;height:120px;margin-top:-60px/);
+assert.match(profile, /@media\(min-width:1024px\)\{\s+main\{padding:0 32px 64px\}\s+\.cover\{height:200px;margin:0 -32px\}\s+\.avatar\{width:112px;height:112px;margin-top:-54px/);
 assert.doesNotMatch(profile, /main\{max-width:760px/);
 // 공개 문의 이메일은 Cloudflare 난독화에서 제외하고, 해제 스크립트도 막지 않는다.
 // 제외하지 않으면 푸터에 [email protected]로 남는다.
@@ -144,5 +146,56 @@ assert.match(layout, /<!--email_off-->/);
 assert.match(profile, /script-src 'self' 'unsafe-inline'/);
 assert.match(catalogHub, /siteHeader\(\)/);
 assert.doesNotMatch(catalogHub, /<header><a href="\/"[^>]*>METASPEC<\/a><\/header>/);
+
+
+// 레벨·XP: 서버 집계에서만 계산하고 이벤트 고유 키로 중복 지급을 막는다.
+assert.match(portalLib, /export const XP_RULES = \{\s+signup: 50, post: 30, comment: 10, like: 15, interest: 10, interestCap: 5, qa: 30,/);
+assert.match(portalLib, /export function levelForXp/);
+assert.match(portalLib, /CREATE TABLE IF NOT EXISTS member_xp_events/);
+assert.match(portalLib, /INSERT OR IGNORE INTO member_xp_events/);
+assert.match(portalLib, /DELETE FROM member_xp_events WHERE user_id = \? AND kind = 'post'/);
+assert.match(profile, /syncMemberGrowth\(env, userId, growthStats\)/);
+assert.match(profile, /class="level-card"/);
+assert.match(profile, /role="progressbar"/);
+assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_xp_events/);
+assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_guestbook/);
+
+// 뱃지 8종: 실제 활동 연동, 그리드, 상세 모달.
+for (const name of ['오픈 멤버', '첫 글 작성', '첫 댓글', '인기 시작', '취향 공개', '자기소개 마스터', '소통왕', '베테랑 리뷰어']) {
+  assert.match(portalLib, new RegExp(name), name);
+}
+assert.match(portalLib, /CREATE TABLE IF NOT EXISTS member_badges/);
+assert.match(profile, /class="badge-grid"/);
+assert.match(profile, /id="badge-dialog"/);
+assert.match(profile, /\.badge-grid\{display:grid;grid-template-columns:repeat\(3,1fr\)/);
+assert.match(profile, /\.badge:not\(\.earned\)\{filter:grayscale\(1\)/);
+
+// 게이머 3문 3답: 꾸미기에서 입력하고 카드로 보여준다.
+for (const q of ['요즘 빠져있는 게임', '가장 기다리는 출시작', '선호 플랫폼 / 플레이 성향']) {
+  assert.match(profile, new RegExp(q), q);
+}
+assert.match(api, /qa_current_game/);
+assert.match(api, /120자까지/);
+assert.match(profile, /id="qa-write"/);
+assert.match(portalLib, /qa_current_game TEXT NOT NULL DEFAULT ''/);
+
+// 방명록: 인증·같은 출처·길이·쿨다운·삭제 권한·알림·텍스트 렌더링.
+assert.match(guestbookApi, /requireMember\(env, request, \{ emailVerified: true \}\)/);
+assert.match(guestbookApi, /requireSameOrigin\(request\)/);
+assert.match(guestbookApi, /200자까지/);
+assert.match(guestbookApi, /COOLDOWN_SECONDS = 30/);
+assert.match(guestbookApi, /작성자나 프로필 주인만 지울 수 있습니다/);
+assert.match(guestbookApi, /notifyMember\(env/);
+assert.match(guestbookApi, /자기 프로필에는 방명록을 남길 수 없습니다/);
+assert.match(profile, /id="tab-guestbook"/);
+assert.match(profile, /id="guestbook-form"/);
+assert.match(profile, /body\.textContent = entry\.body/);
+assert.doesNotMatch(profile, /guestbookList\.innerHTML/);
+assert.match(authLib, /DELETE FROM member_guestbook WHERE owner_id = \?/);
+assert.match(authLib, /DELETE FROM member_xp_events WHERE user_id = \?/);
+
+// 레이아웃: 데스크톱 2단, 배너 잔여 오버레이 제거.
+assert.match(profile, /\.profile-layout\{display:grid;grid-template-columns:360px minmax\(0,1fr\)/);
+assert.doesNotMatch(profile, /\.cover::after/);
 
 console.log('member profile tests passed');
