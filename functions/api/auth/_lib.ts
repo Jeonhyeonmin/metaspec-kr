@@ -745,6 +745,10 @@ export async function withdrawMember(
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_privacy_controls (
       user_id TEXT PRIMARY KEY, processing_restricted INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_profile_images (
+      user_id TEXT PRIMARY KEY, public_token TEXT NOT NULL UNIQUE, r2_key TEXT NOT NULL UNIQUE,
+      content_type TEXT NOT NULL, size INTEGER NOT NULL, width INTEGER, height INTEGER,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
     const statements = [
       ['UPDATE portal_posts SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
       ['UPDATE portal_comments SET author_id = NULL, author_nickname = ? WHERE author_id = ?', ['탈퇴한 회원', userId]],
@@ -752,6 +756,7 @@ export async function withdrawMember(
       ['DELETE FROM campaign_entries WHERE user_id = ?', [userId]],
       ['DELETE FROM member_interest_games WHERE user_id = ?', [userId]],
       ['DELETE FROM member_notifications WHERE user_id = ?', [userId]],
+      ['DELETE FROM member_profile_images WHERE user_id = ?', [userId]],
       ['DELETE FROM privacy_requests WHERE user_id = ?', [userId]],
       ['DELETE FROM member_privacy_controls WHERE user_id = ?', [userId]],
       ['DELETE FROM mail_outbox WHERE user_id = ?', [userId]],
@@ -770,6 +775,8 @@ export async function withdrawMember(
       const mediaRows = await env.DB.prepare(
         "SELECT id, r2_key FROM portal_media WHERE owner_id = ? AND status = 'uploaded'",
       ).bind(userId).all().catch(() => null);
+      const profileImage = await env.DB.prepare('SELECT r2_key FROM member_profile_images WHERE user_id = ?').bind(userId).first().catch(() => null);
+      if (profileImage?.r2_key) await env.MEDIA.delete(profileImage.r2_key).catch(() => null);
       for (const row of mediaRows?.results ?? []) {
         const deleted = await env.MEDIA.delete(row.r2_key).then(() => true).catch(() => false);
         if (deleted) {

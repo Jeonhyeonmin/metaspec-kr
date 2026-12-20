@@ -172,8 +172,9 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
      <div id="search-results" role="listbox" aria-label="검색 제안" class="absolute right-0 top-full z-40 hidden w-80 border border-line bg-white"></div>
     </form>
     <a href="/search/" aria-label="검색" class="flex h-11 w-11 items-center justify-center text-white hover:text-accent xl:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-    <a href="/settings/#notifications" data-auth-notifications hidden class="flex min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white">알림</a>
+    <a href="/settings/#notifications" data-auth-notifications hidden aria-label="알림" class="relative flex h-11 w-11 items-center justify-center text-white hover:text-accent"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span data-auth-notification-count hidden class="absolute right-1 top-1 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-extrabold leading-4 text-white"></span></a>
     <a href="/login/" data-auth-login class="flex min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white">로그인</a>
+    <a href="/settings/" data-auth-profile hidden aria-label="회원 설정" class="flex h-11 w-11 items-center justify-center"><span data-auth-profile-image class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#2A303A] text-sm font-extrabold text-white ring-1 ring-[#3A424E]">M</span></a>
     <a href="/signup/" data-auth-signup class="hidden min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-white hover:text-accent sm:flex">회원가입</a>
     <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="hidden p-2 text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
    </div>
@@ -416,7 +417,22 @@ addEventListener('scroll', () => {
         document.querySelectorAll('[data-auth-login]').forEach((link) => {
           link.textContent = data.user.nickname ? `${data.user.nickname}님` : '회원 설정';
           link.setAttribute('href', '/settings/');
+          if (link.closest('header')) link.classList.add('max-lg:hidden');
         });
+        document.querySelectorAll('[data-auth-profile]').forEach((link) => { link.hidden = false; });
+        const initial = (data.user.nickname ?? 'M').trim().charAt(0).toUpperCase() || 'M';
+        document.querySelectorAll('[data-auth-profile-image]').forEach((el) => { el.textContent = initial; });
+        fetch('/api/portal/profile-image', { credentials: 'same-origin' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (!d?.url) return;
+            document.querySelectorAll('[data-auth-profile-image]').forEach((el) => {
+              el.innerHTML = '';
+              const img = document.createElement('img');
+              img.src = d.url; img.alt = ''; img.className = 'h-full w-full object-cover';
+              el.appendChild(img);
+            });
+          }).catch(() => {});
         document.querySelectorAll('[data-auth-signup]').forEach((link) => { link.hidden = true; });
         let notificationCheckedAt = 0;
         try { notificationCheckedAt = Number(sessionStorage.getItem('ms-notification-checked-at') ?? 0); } catch {}
@@ -427,7 +443,9 @@ addEventListener('scroll', () => {
           .then((n) => {
             document.querySelectorAll('[data-auth-notifications]').forEach((link) => {
               link.hidden = false;
-              link.textContent = n?.unread ? `알림 ${n.unread}` : '알림';
+              const badge = link.querySelector('[data-auth-notification-count]');
+              if (badge) { badge.hidden = !n?.unread; badge.textContent = n?.unread > 99 ? '99+' : String(n?.unread ?? ''); }
+              else link.textContent = n?.unread ? `알림 ${n.unread}` : '알림';
             });
           })
             .catch(() => {});

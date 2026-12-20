@@ -82,6 +82,10 @@ const SCHEMA = [
     status TEXT NOT NULL DEFAULT 'uploaded' CHECK (status IN ('uploaded','attached','deleted')),
     post_id INTEGER, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   'CREATE INDEX IF NOT EXISTS idx_portal_media_owner ON portal_media(owner_id, status, id DESC)',
+  `CREATE TABLE IF NOT EXISTS member_profile_images (
+    user_id TEXT PRIMARY KEY, public_token TEXT NOT NULL UNIQUE, r2_key TEXT NOT NULL UNIQUE,
+    content_type TEXT NOT NULL, size INTEGER NOT NULL, width INTEGER, height INTEGER,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')))`, 
   // 관심 게임 회원 동기화와 출시 알림 신청. 이메일은 복사하지 않고
   // 사이트 안 알림만 만든다. 메일 발송은 발송 서비스 연결 뒤 별도 동의로 연다.
   `CREATE TABLE IF NOT EXISTS member_interest_games (

@@ -15,6 +15,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <h2 id="set-profile-h">프로필</h2>
         <div class="mt-5 space-y-5">
           <div>
+            <p class="portal-label">프로필 이미지</p>
+            <div class="flex flex-wrap items-center gap-4">
+              <span id="set-profile-image-preview" class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-dark text-2xl font-extrabold text-white">M</span>
+              <div>
+                <input id="set-profile-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="block max-w-full text-sm" disabled />
+                <p class="mt-1 text-[13px] text-muted">JPEG, PNG, WebP, GIF 파일을 2MB까지 올릴 수 있습니다.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button type="button" id="set-profile-image-upload" class="btn-secondary" disabled>이미지 올리기</button>
+                  <button type="button" id="set-profile-image-delete" class="btn-secondary" disabled>이미지 삭제</button>
+                </div>
+              </div>
+            </div>
+            <p id="set-profile-image-status" class="mt-2 text-sm" role="status" aria-live="polite" hidden></p>
+          </div>
+          <div>
             <label class="portal-label" for="set-nickname">닉네임</label>
             <input id="set-nickname" class="portal-input" disabled placeholder="로그인 후 확인할 수 있습니다" />
             <p class="mt-1 text-[13px] text-muted">30일에 한 번 바꿀 수 있습니다.</p>
@@ -161,12 +176,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         $('set-nickname').value = user.nickname ?? '';
         $('set-email-state').textContent = user.emailVerified ? '이메일 인증 완료' : '이메일 인증 전입니다. 글쓰기 전에 인증을 마쳐 주세요.';
         for (const id of ['set-password', 'set-current-password', 'set-password-submit', 'set-logout',
-          'set-nickname', 'set-nickname-submit', 'set-withdraw-password', 'set-withdraw-confirm',
+          'set-nickname', 'set-nickname-submit', 'set-profile-image-file', 'set-profile-image-upload', 'set-profile-image-delete', 'set-withdraw-password', 'set-withdraw-confirm',
           'set-withdraw', 'set-privacy-export', 'set-privacy-password', 'set-privacy-type',
           'set-privacy-detail', 'set-privacy-submit']) $(id).disabled = false;
         const marketing = $('set-marketing');
         marketing.checked = Boolean(user.marketingConsent);
         marketing.disabled = false;
+        loadProfileImage(user.nickname);
         loadInterests();
         loadNotifications();
         loadPrivacy();
@@ -188,6 +204,47 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         .catch(() => new Map());
       return gameIndexPromise;
     };
+
+    const showProfileImage = (url, nickname) => {
+      const preview = $('set-profile-image-preview');
+      preview.innerHTML = '';
+      if (url) {
+        const img = document.createElement('img');
+        img.src = url; img.alt = '프로필 이미지'; img.className = 'h-full w-full object-cover';
+        preview.appendChild(img);
+      } else {
+        preview.textContent = (nickname ?? 'M').trim().charAt(0).toUpperCase() || 'M';
+      }
+    };
+    const loadProfileImage = async (nickname) => {
+      showProfileImage(null, nickname);
+      const res = await fetch('/api/portal/profile-image', { credentials: 'same-origin' }).catch(() => null);
+      const data = res?.ok ? await res.json().catch(() => null) : null;
+      if (data?.url) showProfileImage(data.url, nickname);
+    };
+    $('set-profile-image-upload').addEventListener('click', async (event) => {
+      const status = $('set-profile-image-status');
+      const file = $('set-profile-image-file').files?.[0];
+      if (!file) { showMessage(status, '이미지 파일을 선택해 주세요.', true); return; }
+      const result = await withBusy(event.currentTarget, '올리는 중', async () => {
+        const form = new FormData(); form.append('file', file);
+        const res = await fetch('/api/portal/profile-image', { method: 'POST', credentials: 'same-origin', body: form }).catch(() => null);
+        const data = res ? await res.json().catch(() => null) : null;
+        return { ok: Boolean(res?.ok), data };
+      });
+      if (result?.ok) { showProfileImage(result.data.url); showMessage(status, result.data.message ?? '프로필 이미지를 바꿨습니다.'); }
+      else showMessage(status, result?.data?.error ?? '이미지를 올리지 못했습니다.', true);
+    });
+    $('set-profile-image-delete').addEventListener('click', async (event) => {
+      const status = $('set-profile-image-status');
+      const result = await withBusy(event.currentTarget, '삭제 중', async () => {
+        const res = await fetch('/api/portal/profile-image', { method: 'DELETE', credentials: 'same-origin' }).catch(() => null);
+        const data = res ? await res.json().catch(() => null) : null;
+        return { ok: Boolean(res?.ok), data };
+      });
+      if (result?.ok) { showProfileImage(null, $('set-nickname').value); showMessage(status, result.data.message ?? '프로필 이미지를 삭제했습니다.'); }
+      else showMessage(status, result?.data?.error ?? '이미지를 삭제하지 못했습니다.', true);
+    });
 
     const loadInterests = async () => {
       const list = $('set-interest-list');

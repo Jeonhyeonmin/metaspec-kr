@@ -12,7 +12,7 @@ export function mediaReady(env: PortalEnv): boolean {
   return Boolean(env.MEDIA && typeof env.MEDIA.put === 'function' && typeof env.MEDIA.get === 'function');
 }
 
-function sniffImage(bytes: Uint8Array): { type: string; ext: string; width: number | null; height: number | null } | null {
+export function sniffImage(bytes: Uint8Array): { type: string; ext: string; width: number | null; height: number | null } | null {
   const u16be = (o: number) => (bytes[o] << 8) | bytes[o + 1];
   const u32be = (o: number) => ((bytes[o] << 24) | (bytes[o + 1] << 16) | (bytes[o + 2] << 8) | bytes[o + 3]) >>> 0;
   // PNG
