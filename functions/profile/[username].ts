@@ -30,7 +30,7 @@ ${siteShellHead()}
   body{margin:0;background:#f2f4f7;color:#16191e;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
   a{color:inherit}
 ${SITE_SHELL_CSS}
-  main{max-width:760px;margin:0 auto;padding:0 16px 8px}
+  main{width:100%;max-width:1240px;margin:0 auto;padding:0 16px 8px}
   .cover{height:132px;margin:0 -16px;position:relative;overflow:hidden}
   .cover-charcoal{background:linear-gradient(120deg,#16191e 55%,#2a303a)}
   .cover-orange{background:linear-gradient(120deg,#c73e00,#ff5500 70%)}
@@ -108,6 +108,28 @@ ${SITE_SHELL_CSS}
   .zoom-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;font-weight:700;color:#4b5563}
   .zoom-row input{flex:1;accent-color:#ff5500}
   .crop-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  @media(min-width:768px){
+    main{padding:0 24px 8px}
+    .cover{height:180px;margin:0 -24px}
+    .profile-head{gap:20px}
+    .avatar{width:104px;height:104px;margin-top:-52px;font-size:40px}
+    .profile-title{padding-top:16px}
+    h1{font-size:31px}
+    .bio{max-width:760px}
+    .stats{gap:12px}
+    .edit-panel{padding:24px}
+  }
+  @media(min-width:1024px){
+    main{padding:0 32px 8px}
+    .cover{height:220px;margin:0 -32px}
+    .avatar{width:120px;height:120px;margin-top:-60px;font-size:46px}
+    .profile-title{padding-top:20px}
+    h1{font-size:34px}
+    .joined{font-size:14px}
+    .bio{font-size:16px}
+    .stat{padding:18px 20px}
+    .stat dd{font-size:24px}
+  }
   .simple{padding-top:40px}
   .kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:#ff5500;text-transform:uppercase}
 </style></head><body>

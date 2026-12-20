@@ -121,6 +121,10 @@ for (const [name, source] of [['profile', profile], ['detail', detail], ['catalo
   assert.match(source, /id="main-content"/, name);
   assert.match(source, /siteFooter\(\)/, name);
 }
+// 프로필 본문은 헤더·푸터와 같은 1240px 컨테이너를 쓰고, PC에서 배너·아바타가 함께 커진다.
+assert.match(profile, /main\{width:100%;max-width:1240px;margin:0 auto;padding:0 16px 8px\}/);
+assert.match(profile, /@media\(min-width:1024px\)\{\s+main\{padding:0 32px 8px\}\s+\.cover\{height:220px;margin:0 -32px\}\s+\.avatar\{width:120px;height:120px;margin-top:-60px/);
+assert.doesNotMatch(profile, /main\{max-width:760px/);
 assert.match(catalogHub, /siteHeader\(\)/);
 assert.doesNotMatch(catalogHub, /<header><a href="\/"[^>]*>METASPEC<\/a><\/header>/);
 
