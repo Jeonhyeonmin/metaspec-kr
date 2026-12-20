@@ -1,62 +1,117 @@
 -- 운영 스키마 정렬: 서버 코드는 public.profiles / age_checks / consents /
--- user_roles / audit_logs 테이블을 기대한다. 운영 DB에 member_profiles 등
--- 다른 이름의 테이블만 있으면 프로필 기록이 실패해 가입이 깨진다.
--- 이 파일은 코드가 기대하는 테이블을 정확한 컬럼으로 만들고(있으면 유지),
--- service_role 권한과 RLS를 보장한 뒤 PostgREST 스키마 캐시를 새로 읽게 한다.
--- 기존 member_* 테이블과 행은 지우지 않는다. 여러 번 실행해도 안전하다.
+-- user_roles / audit_logs 테이블만 기대한다.
+-- 운영 DB에 어떤 테이블이 있는지는 가정하지 않는다. 코드가 기대하는
+-- 테이블만 만들고, 이미 있으면 빠진 컬럼만 보완한다.
+-- 다른 이름의 기존 테이블과 행은 건드리지 않는다.
+-- 여러 번 실행해도 안전하다.
 
 create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  nickname text not null,
-  nickname_key text not null,
+  nickname text,
+  nickname_key text,
   email_normalization_key text,
-  status text not null default 'active' check (status in ('active', 'suspended', 'withdrawn')),
+  status text default 'active',
   suspended_until timestamptz,
   suspension_reason text,
   nickname_changed_at timestamptz,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
 );
 
 create table if not exists public.age_checks (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users (id) on delete cascade,
-  minimum_age integer not null,
-  confirmed boolean not null,
-  confirmation_version text not null,
-  checked_at timestamptz not null default now()
+  user_id uuid references auth.users (id) on delete cascade,
+  minimum_age integer,
+  confirmed boolean,
+  confirmation_version text,
+  checked_at timestamptz default now()
 );
 
 create table if not exists public.consents (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users (id) on delete cascade,
-  consent_type text not null check (consent_type in ('terms', 'privacy', 'marketing_email')),
-  version text not null,
-  agreed boolean not null,
+  user_id uuid references auth.users (id) on delete cascade,
+  consent_type text,
+  version text,
+  agreed boolean,
   agreed_at timestamptz,
   withdrawn_at timestamptz,
-  created_at timestamptz not null default now()
+  created_at timestamptz default now()
 );
 
 create table if not exists public.user_roles (
-  user_id uuid not null references auth.users (id) on delete cascade,
-  role text not null check (role in ('member', 'operator', 'admin')),
-  granted_at timestamptz not null default now(),
-  primary key (user_id, role)
+  user_id uuid references auth.users (id) on delete cascade,
+  role text,
+  granted_at timestamptz default now()
 );
 
 create table if not exists public.audit_logs (
   id uuid primary key default gen_random_uuid(),
-  action text not null,
+  action text,
   user_id uuid,
-  result text not null,
-  created_at timestamptz not null default now()
+  result text,
+  created_at timestamptz default now()
 );
 
-create unique index if not exists profiles_nickname_key_uidx
-  on public.profiles (nickname_key);
+-- 같은 이름의 테이블이 다른 모양으로 먼저 있었으면 빠진 컬럼만 추가한다.
+alter table public.profiles
+  add column if not exists nickname text,
+  add column if not exists nickname_key text,
+  add column if not exists email_normalization_key text,
+  add column if not exists status text default 'active',
+  add column if not exists suspended_until timestamptz,
+  add column if not exists suspension_reason text,
+  add column if not exists nickname_changed_at timestamptz,
+  add column if not exists created_at timestamptz default now(),
+  add column if not exists updated_at timestamptz default now();
+
+alter table public.age_checks
+  add column if not exists user_id uuid,
+  add column if not exists minimum_age integer,
+  add column if not exists confirmed boolean,
+  add column if not exists confirmation_version text,
+  add column if not exists checked_at timestamptz default now();
+
+alter table public.consents
+  add column if not exists user_id uuid,
+  add column if not exists consent_type text,
+  add column if not exists version text,
+  add column if not exists agreed boolean,
+  add column if not exists agreed_at timestamptz,
+  add column if not exists withdrawn_at timestamptz,
+  add column if not exists created_at timestamptz default now();
+
+alter table public.user_roles
+  add column if not exists user_id uuid,
+  add column if not exists role text,
+  add column if not exists granted_at timestamptz default now();
+
+alter table public.audit_logs
+  add column if not exists action text,
+  add column if not exists user_id uuid,
+  add column if not exists result text,
+  add column if not exists created_at timestamptz default now();
+
+update public.profiles set status = 'active' where status is null;
+
+-- 닉네임 중복이 이미 있으면 고유 인덱스 때문에 전체가 실패하지 않게 한다.
+do $$
+begin
+  if not exists (
+    select 1 from public.profiles
+    where nickname_key is not null
+    group by nickname_key
+    having count(*) > 1
+  ) then
+    execute 'create unique index if not exists profiles_nickname_key_uidx '
+      || 'on public.profiles (nickname_key)';
+  else
+    raise notice 'nickname_key 중복이 있어 고유 인덱스 생성을 건너뜁니다.';
+  end if;
+end
+$$;
+
 create index if not exists profiles_email_normalization_key_idx
   on public.profiles (email_normalization_key);
 create index if not exists age_checks_user_idx on public.age_checks (user_id);
@@ -69,8 +124,7 @@ alter table public.consents enable row level security;
 alter table public.user_roles enable row level security;
 alter table public.audit_logs enable row level security;
 
--- 쓰기는 메타스펙 서버(service_role)만 한다. 기본 권한이 빠져 있으면
--- PostgREST가 403으로 거부하므로 명시적으로 부여한다.
+-- 쓰기는 메타스펙 서버(service_role)만 한다.
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'service_role') then
@@ -78,13 +132,15 @@ begin
       || 'public.age_checks, public.consents, public.user_roles, '
       || 'public.audit_logs to service_role';
   end if;
-  if exists (select 1 from pg_roles where rolname = 'anon')
-     and exists (select 1 from pg_roles where rolname = 'authenticated') then
+  if exists (select 1 from pg_roles where rolname = 'anon') then
     execute 'revoke all on public.profiles, public.age_checks, public.consents, '
-      || 'public.user_roles, public.audit_logs from anon, authenticated';
+      || 'public.user_roles, public.audit_logs from anon';
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    execute 'revoke all on public.profiles, public.age_checks, public.consents, '
+      || 'public.user_roles, public.audit_logs from authenticated';
   end if;
 end
 $$;
 
--- PostgREST가 새 테이블을 바로 인식하게 스키마 캐시를 새로 읽는다.
 notify pgrst, 'reload schema';

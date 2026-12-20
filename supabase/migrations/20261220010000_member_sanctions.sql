@@ -1,7 +1,20 @@
 -- 회원 제재 기간·사유. 이미 첫 마이그레이션을 적용한 프로젝트용이다.
 -- 제재 실행과 해제는 메타스펙 서버(service_role)만 하며, RLS 정책은 바꾸지 않는다.
--- 멱등성: 여러 번 실행해도 안전하고, status 컬럼이 없는 기존 profiles에도
--- 적용된다(첫 마이그레이션을 먼저 실행하는 것이 원칙이다).
+-- 멱등성: 여러 번 실행해도 안전하고, profiles가 아직 없거나
+-- status 컬럼이 없는 기존 profiles에도 적용된다.
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  nickname text,
+  nickname_key text,
+  email_normalization_key text,
+  status text default 'active',
+  suspended_until timestamptz,
+  suspension_reason text,
+  nickname_changed_at timestamptz,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
 alter table public.profiles
   add column if not exists status text default 'active',
   add column if not exists suspended_until timestamptz,
