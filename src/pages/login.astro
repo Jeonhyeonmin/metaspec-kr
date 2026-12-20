@@ -75,7 +75,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
       captchaToken = '';
       if (!result) { showMessage(message, '네트워크 오류로 로그인하지 못했습니다. 다시 시도하세요.', true); return; }
       if (result.ok) {
-        try { localStorage.setItem('ms_member', '1'); } catch {}
+        try { localStorage.setItem('ms_member', '1'); if (result.data?.user?.nickname) localStorage.setItem('ms_member_nickname', result.data.user.nickname); } catch {}
         const next = safeNextPath(new URLSearchParams(location.search).get('next'), '/');
         location.href = next;
         return;

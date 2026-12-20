@@ -159,3 +159,11 @@ const signupPage = read('src/pages/signup.astro');
 assert.ok(signupPage.includes('가입 처리 중'), 'signup button loading label');
 assert.ok(signupPage.includes('aria-busy'), 'signup busy state exposed');
 assert.ok(read('src/styles/global.css').includes('.btn-spinner'), 'button spinner style');
+
+// 헤더 로그인 깜빡임: 세션 확인 전에도 이전 회원 표시를 유지한다.
+const baseLayout = read('src/layouts/BaseLayout.astro');
+assert.ok(baseLayout.includes("classList.add('ms-auth-member')"), 'early member class before paint');
+assert.ok(baseLayout.includes('html.ms-auth-member [data-auth-guest]'), 'guest links hidden for member');
+assert.ok(baseLayout.includes('html:not(.ms-auth-member) [data-auth-member]'), 'member links hidden for guest');
+assert.ok(baseLayout.includes('ms_member_nickname') && baseLayout.includes('ms_member_avatar'), 'cached nickname and avatar');
+assert.ok(baseLayout.indexOf("classList.add('ms-auth-member')") < baseLayout.indexOf('<header'), 'member class set in head');

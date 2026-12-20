@@ -519,7 +519,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           confirm: $('set-withdraw-confirm').value,
         }).catch(() => null));
       if (result?.ok) {
-        try { localStorage.removeItem('ms_member'); localStorage.removeItem('ms-interest-games'); localStorage.removeItem('ms-interest-synced'); } catch {}
+        try { localStorage.removeItem('ms_member'); localStorage.removeItem('ms_member_nickname'); localStorage.removeItem('ms_member_avatar'); localStorage.removeItem('ms-interest-games'); localStorage.removeItem('ms-interest-synced'); } catch {}
         showMessage(status, '탈퇴가 완료됐습니다.');
         location.href = '/';
         return;
@@ -531,7 +531,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         await postAuth('logout', {}).catch(() => null);
         return { ok: true };
       });
-      try { localStorage.removeItem('ms_member'); localStorage.removeItem('ms-interest-games'); localStorage.removeItem('ms-interest-synced'); } catch {}
+      try { localStorage.removeItem('ms_member'); localStorage.removeItem('ms_member_nickname'); localStorage.removeItem('ms_member_avatar'); localStorage.removeItem('ms-interest-games'); localStorage.removeItem('ms-interest-synced'); } catch {}
       location.href = '/';
     });
   </script>

@@ -56,6 +56,18 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
 <html lang="ko">
  <head>
  <meta charset="utf-8" />
+ <script is:inline>
+  // 정적 HTML은 세션을 모르므로, 이전 로그인 표시를 첫 화면부터 유지한다.
+  // 세션 확인이 끝나기 전에 로그인 버튼이 잠깐 보이는 깜빡임을 막는다.
+  try {
+    if (localStorage.getItem('ms_member') === '1') document.documentElement.classList.add('ms-auth-member');
+  } catch {}
+ </script>
+ <style is:inline>
+  html.ms-auth-member [data-auth-guest] { display: none !important; }
+  html:not(.ms-auth-member) [data-auth-member] { display: none !important; }
+ </style>
+ <noscript><style>[data-auth-member] { display: none !important; }</style></noscript>
     <script is:inline>
       // Strip tracking parameters (utm_*, fbclid, gclid, ...) from shared links
       // so the address bar immediately shows the clean canonical URL.
@@ -172,10 +184,11 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
      <div id="search-results" role="listbox" aria-label="검색 제안" class="absolute right-0 top-full z-40 hidden w-80 border border-line bg-white"></div>
     </form>
     <a href="/search/" aria-label="검색" class="flex h-11 w-11 items-center justify-center text-white hover:text-accent xl:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-    <a href="/settings/#notifications" data-auth-notifications hidden aria-label="알림" class="relative flex h-11 w-11 items-center justify-center text-white hover:text-accent"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span data-auth-notification-count hidden class="absolute right-1 top-1 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-extrabold leading-4 text-white"></span></a>
-    <a href="/login/" data-auth-login class="flex min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white">로그인</a>
-    <a href="/settings/" data-auth-profile hidden aria-label="회원 설정" class="flex h-11 w-11 items-center justify-center"><span data-auth-profile-image class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#2A303A] text-sm font-extrabold text-white ring-1 ring-[#3A424E]">M</span></a>
-    <a href="/signup/" data-auth-signup class="hidden min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-white hover:text-accent sm:flex">회원가입</a>
+    <a href="/settings/#notifications" data-auth-notifications data-auth-member aria-label="알림" class="relative flex h-11 w-11 items-center justify-center text-white hover:text-accent"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span data-auth-notification-count hidden class="absolute right-1 top-1 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-extrabold leading-4 text-white"></span></a>
+    <a href="/login/" data-auth-login data-auth-guest class="flex min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white">로그인</a>
+    <a href="/settings/" data-auth-nickname data-auth-member class="hidden min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white lg:flex">회원 설정</a>
+    <a href="/settings/" data-auth-profile data-auth-member aria-label="회원 설정" class="flex h-11 w-11 items-center justify-center"><span data-auth-profile-image class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#2A303A] text-sm font-extrabold text-white ring-1 ring-[#3A424E]">M</span></a>
+    <a href="/signup/" data-auth-signup data-auth-guest class="hidden min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-white hover:text-accent sm:flex">회원가입</a>
     <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="hidden p-2 text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
    </div>
   </div>
@@ -205,14 +218,38 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/community/gallery/">갤러리</a></li>
    </ul>
    <ul class="mt-6 divide-y divide-line border-t border-line">
-    <li><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/settings/#notifications" data-auth-notifications hidden>알림</a></li>
-    <li><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/login/" data-auth-login>로그인</a></li>
-    <li><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/signup/" data-auth-signup>회원가입</a></li>
+    <li data-auth-member><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/settings/#notifications" data-auth-notifications>알림</a></li>
+    <li data-auth-member><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/settings/" data-auth-nickname>회원 설정</a></li>
+    <li data-auth-guest><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/login/" data-auth-login>로그인</a></li>
+    <li data-auth-guest><a class="block py-3 text-[15px] font-bold text-ink hover:text-accent" href="/signup/" data-auth-signup>회원가입</a></li>
    </ul>
   </nav>
  </aside>
 </header>
 
+ <script is:inline>
+  // 캐시된 닉네임과 프로필로 헤더를 먼저 채운다. 실제 세션 확인 뒤 최신 값으로 교체된다.
+  (() => {
+    if (!document.documentElement.classList.contains('ms-auth-member')) return;
+    let nickname = '', avatar = '';
+    try {
+      nickname = localStorage.getItem('ms_member_nickname') ?? '';
+      avatar = localStorage.getItem('ms_member_avatar') ?? '';
+    } catch {}
+    if (nickname) {
+      document.querySelectorAll('[data-auth-nickname]').forEach((link) => { link.textContent = `${nickname}님`; });
+      document.querySelectorAll('[data-auth-profile-image]').forEach((el) => { el.textContent = nickname.trim().charAt(0).toUpperCase() || 'M'; });
+    }
+    if (avatar) {
+      document.querySelectorAll('[data-auth-profile-image]').forEach((el) => {
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = avatar; img.alt = ''; img.className = 'h-full w-full object-cover';
+        el.appendChild(img);
+      });
+    }
+  })();
+ </script>
  <main id="main-content" class="ms-container">
  <slot />
  </main>
@@ -394,17 +431,31 @@ addEventListener('scroll', () => {
     try { flagged = localStorage.getItem('ms_member') === '1'; } catch {}
     if (!flagged) return;
     fetch('/api/auth/session', { credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.json() : null))
+      .then(async (r) => {
+        if (r.ok) return r.json();
+        // 세션이 실제로 끝난 경우에만 비회원 표시로 되돌린다.
+        // 일시적인 서버·네트워크 오류에서는 이전 회원 표시를 유지한다.
+        if (r.status !== 401) throw new Error('session_check_failed');
+        return null;
+      })
       .then((data) => {
         if (!data?.user) {
+          document.documentElement.classList.remove('ms-auth-member');
           try {
             localStorage.removeItem('ms_member');
+            localStorage.removeItem('ms_member_nickname');
+            localStorage.removeItem('ms_member_avatar');
             localStorage.removeItem('ms-interest-games');
             localStorage.removeItem('ms-interest-synced');
             localStorage.removeItem('ms-interest-owner');
           } catch {}
           return;
         }
+        document.documentElement.classList.add('ms-auth-member');
+        try {
+          localStorage.setItem('ms_member', '1');
+          if (data.user.nickname) localStorage.setItem('ms_member_nickname', data.user.nickname);
+        } catch {}
         // 공용 기기에서 계정이 바뀌면 이전 계정의 기기 목록을 버린다.
         try {
           const owner = data.user.nickname ?? '';
@@ -414,17 +465,18 @@ addEventListener('scroll', () => {
             localStorage.setItem('ms-interest-owner', owner);
           }
         } catch {}
-        document.querySelectorAll('[data-auth-login]').forEach((link) => {
+        document.querySelectorAll('[data-auth-nickname]').forEach((link) => {
           link.textContent = data.user.nickname ? `${data.user.nickname}님` : '회원 설정';
-          link.setAttribute('href', '/settings/');
-          if (link.closest('header')) link.classList.add('max-lg:hidden');
         });
-        document.querySelectorAll('[data-auth-profile]').forEach((link) => { link.hidden = false; });
         const initial = (data.user.nickname ?? 'M').trim().charAt(0).toUpperCase() || 'M';
         document.querySelectorAll('[data-auth-profile-image]').forEach((el) => { el.textContent = initial; });
         fetch('/api/portal/profile-image', { credentials: 'same-origin' })
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => {
+            try {
+              if (d?.url) localStorage.setItem('ms_member_avatar', d.url);
+              else localStorage.removeItem('ms_member_avatar');
+            } catch {}
             if (!d?.url) return;
             document.querySelectorAll('[data-auth-profile-image]').forEach((el) => {
               el.innerHTML = '';
@@ -433,7 +485,6 @@ addEventListener('scroll', () => {
               el.appendChild(img);
             });
           }).catch(() => {});
-        document.querySelectorAll('[data-auth-signup]').forEach((link) => { link.hidden = true; });
         let notificationCheckedAt = 0;
         try { notificationCheckedAt = Number(sessionStorage.getItem('ms-notification-checked-at') ?? 0); } catch {}
         if (Date.now() - notificationCheckedAt > 60000) {
@@ -442,15 +493,12 @@ addEventListener('scroll', () => {
           .then((r) => (r.ok ? r.json() : null))
           .then((n) => {
             document.querySelectorAll('[data-auth-notifications]').forEach((link) => {
-              link.hidden = false;
               const badge = link.querySelector('[data-auth-notification-count]');
               if (badge) { badge.hidden = !n?.unread; badge.textContent = n?.unread > 99 ? '99+' : String(n?.unread ?? ''); }
               else link.textContent = n?.unread ? `알림 ${n.unread}` : '알림';
             });
           })
             .catch(() => {});
-        } else {
-          document.querySelectorAll('[data-auth-notifications]').forEach((link) => { link.hidden = false; });
         }
         // 관심 게임을 쓰는 화면에서는 서버 목록으로 기기 목록을 맞춘다.
         if (/^\/(|score\/|calendar\/|settings\/|games\/)/.test(location.pathname)) {
