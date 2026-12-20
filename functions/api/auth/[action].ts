@@ -77,7 +77,14 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     `/rest/v1/profiles?nickname_key=eq.${encodeURIComponent(nicknameResult.nickname!.toLowerCase())}&select=id`,
     { serviceRole: true },
   );
-  if (Array.isArray(nicknameCheck.data) && nicknameCheck.data.length > 0) {
+  // 프로필 테이블 조회 자체가 실패하면(스키마 불일치 등) 계정을 만들지
+  // 않는다. 조회 실패를 '중복 없음'으로 넘기면 사용자만 생성되고 기록
+  // 단계에서 실패해 고아 계정이 남는다.
+  if (nicknameCheck.status >= 300 || !Array.isArray(nicknameCheck.data)) {
+    await auditLog(env, 'signup', null, `record_failed:profile_lookup:${nicknameCheck.status}:${providerErrorCode(nicknameCheck.data)}`);
+    return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
+  }
+  if (nicknameCheck.data.length > 0) {
     return json({ error: '이미 사용 중인 닉네임입니다.', code: 'nickname_taken' }, 409);
   }
   // 별칭 변형 다중 계정 차단. 응답은 일반 문구로 유지한다.
@@ -86,7 +93,11 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     `/rest/v1/profiles?email_normalization_key=eq.${encodeURIComponent(emailNormalizationKey(email))}&select=id`,
     { serviceRole: true },
   );
-  if (Array.isArray(aliasCheck.data) && aliasCheck.data.length > 0) {
+  if (aliasCheck.status >= 300 || !Array.isArray(aliasCheck.data)) {
+    await auditLog(env, 'signup', null, `record_failed:alias_lookup:${aliasCheck.status}:${providerErrorCode(aliasCheck.data)}`);
+    return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
+  }
+  if (aliasCheck.data.length > 0) {
     await auditLog(env, 'signup', null, 'alias_duplicate');
     return json({ message: SIGNUP_GENERIC });
   }
@@ -160,9 +171,12 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     body: JSON.stringify({ type: 'signup', email }),
   }).catch(() => null);
   if (!confirmation || confirmation.status >= 300) {
-    const rolledBack = await deleteAuthUser(env, String(user.id));
-    await auditLog(env, 'signup', null, `confirmation_failed:${confirmation?.status ?? 0}:${providerErrorCode(confirmation?.data)}:${rolledBack ? 'rolled_back' : 'rollback_failed'}`);
-    return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
+    // 메일 발송 실패로 계정과 기록을 지우지 않는다. 지우는 과정에서
+    // 실패하면 인증도 재가입도 안 되는 고아 계정이 남고, 남겨 두면
+    // 로그인 화면에서 인증 메일을 다시 요청할 수 있다. 실패는 감사
+    // 로그에 남겨 운영자가 SMTP 상태를 확인할 수 있게 한다.
+    await auditLog(env, 'signup', String(user.id), `confirmation_failed:${confirmation?.status ?? 0}:${providerErrorCode(confirmation?.data)}:account_kept`);
+    return json({ message: SIGNUP_GENERIC });
   }
   // 서명이 app_metadata에 남아 재사용되지 않게 지운다(실패해도 만료가 방어선).
   await supabaseJson(env, `/auth/v1/admin/users/${encodeURIComponent(String(user.id))}`, {

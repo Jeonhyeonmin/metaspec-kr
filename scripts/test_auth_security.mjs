@@ -107,4 +107,17 @@ assert.ok(!privacy.includes('회원가입 기능을 제공하지 않으며'), 'p
 assert.ok(privacy.includes('만 14세') && privacy.includes('국외 이전'), 'privacy age + transfer');
 assert.ok(terms.includes('만 14세 이상만') && terms.includes('다중 계정'), 'terms member rules');
 
+// 스키마 정렬: 운영 테이블명이 달라도 코드가 기대하는 테이블·권한을 만든다.
+const alignSql = read('supabase/migrations/20261220020000_member_schema_align.sql');
+for (const table of ['profiles', 'age_checks', 'consents', 'user_roles', 'audit_logs']) {
+  assert.ok(alignSql.includes(`create table if not exists public.${table}`), `align creates ${table}`);
+  assert.ok(alignSql.includes(`alter table public.${table} enable row level security`), `align RLS ${table}`);
+}
+assert.ok(alignSql.includes('to service_role'), 'align grants service_role');
+assert.ok(alignSql.includes("notify pgrst, 'reload schema'"), 'align reloads PostgREST schema');
+// 가입 후단: 조회 실패 시 사용자 생성 전 중단, 메일 실패 시 계정 유지.
+assert.ok(action.includes('record_failed:profile_lookup'), 'profile lookup fail-closed');
+assert.ok(action.includes('account_kept'), 'confirmation failure keeps account for resend');
+assert.ok(lib.includes('deleteMemberRecords'), 'rollback clears member records first');
+
 console.log('auth security ok');

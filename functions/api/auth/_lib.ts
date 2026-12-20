@@ -457,7 +457,7 @@ export async function createMemberRecords(
   env: AuthEnv,
   userId: string,
   input: { email: string; nickname: string; marketingConsent: boolean },
-): Promise<boolean> {
+): Promise<{ ok: boolean; stage?: string; status?: number; code?: string }> {
   const now = new Date().toISOString();
   const profile = await supabaseJson(env, '/rest/v1/profiles', {
     method: 'POST',
@@ -484,6 +484,10 @@ export async function createMemberRecords(
       checked_at: now,
     }),
   });
+  if (age.status >= 300) {
+    await deleteMemberRecords(env, userId).catch(() => null);
+    return { ok: false, stage: 'age_check', status: age.status, code: providerErrorCode(age.data) };
+  }
   const consents = await supabaseJson(env, '/rest/v1/consents', {
     method: 'POST',
     serviceRole: true,
@@ -501,18 +505,41 @@ export async function createMemberRecords(
       },
     ]),
   });
-  if (age.status >= 300) return { ok: false, stage: 'age_check', status: age.status, code: providerErrorCode(age.data) };
-  if (consents.status >= 300) return { ok: false, stage: 'consents', status: consents.status, code: providerErrorCode(consents.data) };
+  if (consents.status >= 300) {
+    await deleteMemberRecords(env, userId).catch(() => null);
+    return { ok: false, stage: 'consents', status: consents.status, code: providerErrorCode(consents.data) };
+  }
   return { ok: true };
 }
 
+// 회원 기록 행만 지운다. 외래 키가 cascade가 아닌 스키마에서도
+// 사용자 삭제가 막히지 않게 롤백 전에 먼저 정리한다.
+export async function deleteMemberRecords(env: AuthEnv, userId: string): Promise<void> {
+  const id = encodeURIComponent(userId);
+  for (const path of [
+    `/rest/v1/consents?user_id=eq.${id}`,
+    `/rest/v1/age_checks?user_id=eq.${id}`,
+    `/rest/v1/user_roles?user_id=eq.${id}`,
+    `/rest/v1/profiles?id=eq.${id}`,
+  ]) {
+    await supabaseJson(env, path, { method: 'DELETE', serviceRole: true }).catch(() => null);
+  }
+}
+
 export async function deleteAuthUser(env: AuthEnv, userId: string): Promise<boolean> {
+  await deleteMemberRecords(env, userId).catch(() => null);
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const result = await supabaseJson(env, `/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
       method: 'DELETE',
       serviceRole: true,
     }).catch(() => null);
-    if (result && result.status < 300) return true;
+    if (result && (result.status < 300 || result.status === 404)) {
+      // 삭제 응답만 믿지 않고 실제로 사라졌는지 확인한다.
+      const check = await supabaseJson(env, `/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+        serviceRole: true,
+      }).catch(() => null);
+      if (!check || check.status === 404) return true;
+    }
   }
   return false;
 }
