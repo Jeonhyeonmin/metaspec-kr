@@ -602,6 +602,81 @@ const detail = await postDetailApi.onRequest({
 assert.equal(detail.status, 200, 'gallery detail SSR');
 assert.ok((await detail.text()).includes(`/api/portal/media/${token}`), 'gallery detail renders attached image');
 
+// 4-1) 작성자 본인에게만 수정·삭제 버튼을 열고 서버에서도 본인만 허용
+{
+  const ownDetail = await read(await postApi.onRequest({
+    request: request(`/api/portal/posts/${post.data.id}`, { cookie: memberA.cookie }),
+    env, params: { id: String(post.data.id) },
+  }));
+  assert.equal(ownDetail.data.post.is_author, true, 'post author flag for owner');
+  assert.equal(ownDetail.data.comments[0].is_author, false, 'comment author flag for other member');
+  const commenterDetail = await read(await postApi.onRequest({
+    request: request(`/api/portal/posts/${post.data.id}`, { cookie: memberB.cookie }),
+    env, params: { id: String(post.data.id) },
+  }));
+  assert.equal(commenterDetail.data.post.is_author, false, 'post author flag hidden from other member');
+  assert.equal(commenterDetail.data.comments[0].is_author, true, 'comment author flag for owner');
+  assert.equal('author_id' in ownDetail.data.post, false, 'author id not exposed');
+
+  const otherEdit = await read(await postApi.onRequest({
+    request: request(`/api/portal/posts/${post.data.id}`, {
+      method: 'POST', cookie: memberB.cookie,
+      body: { action: 'edit-post', title: '남의 글 수정', body: '막혀야 합니다.', category: 'free' },
+    }),
+    env, params: { id: String(post.data.id) },
+  }));
+  assert.equal(otherEdit.status, 403, 'other member cannot edit post');
+  const ownEdit = await read(await postApi.onRequest({
+    request: request(`/api/portal/posts/${post.data.id}`, {
+      method: 'POST', cookie: memberA.cookie,
+      body: { action: 'edit-post', title: '수정된 시험 글', body: '수정된 본문입니다.', category: 'question' },
+    }),
+    env, params: { id: String(post.data.id) },
+  }));
+  assert.equal(ownEdit.status, 200, 'owner can edit post');
+
+  const otherCommentEdit = await read(await postApi.onRequest({
+    request: request(`/api/portal/posts/${post.data.id}`, {
+      method: 'POST', cookie: memberA.cookie,
+      body: { action: 'edit-comment', commentId: comment.data.id, body: '남의 댓글 수정' },
+    }),
+    env, params: { id: String(post.data.id) },
+  }));
+  assert.equal(otherCommentEdit.status, 403, 'other member cannot edit comment');
+  const ownCommentEdit = await read(await postApi.onRequest({
+    request: request(`/api/portal/posts/${post.data.id}`, {
+      method: 'POST', cookie: memberB.cookie,
+      body: { action: 'edit-comment', commentId: comment.data.id, body: '수정된 댓글입니다.' },
+    }),
+    env, params: { id: String(post.data.id) },
+  }));
+  assert.equal(ownCommentEdit.status, 200, 'owner can edit comment');
+  const ownCommentDelete = await read(await postApi.onRequest({
+    request: request(`/api/portal/posts/${post.data.id}`, {
+      method: 'POST', cookie: memberB.cookie,
+      body: { action: 'delete-comment', commentId: comment.data.id },
+    }),
+    env, params: { id: String(post.data.id) },
+  }));
+  assert.equal(ownCommentDelete.status, 200, 'owner can delete comment');
+
+  const galleryEdit = await read(await postApi.onRequest({
+    request: request(`/api/portal/posts/${galleryPost.data.id}`, {
+      method: 'POST', cookie: memberA.cookie,
+      body: { action: 'edit-post', title: '수정된 갤러리 시험', body: '수정된 이미지 글' },
+    }),
+    env, params: { id: String(galleryPost.data.id) },
+  }));
+  assert.equal(galleryEdit.status, 200, 'owner can edit gallery post');
+  const galleryDelete = await read(await postApi.onRequest({
+    request: request(`/api/portal/posts/${galleryPost.data.id}`, {
+      method: 'POST', cookie: memberA.cookie, body: { action: 'delete' },
+    }),
+    env, params: { id: String(galleryPost.data.id) },
+  }));
+  assert.equal(galleryDelete.status, 200, 'owner can delete gallery post');
+}
+
 // 5) 관리자 2단계 인증: 코드 재사용 거부
 const totp = await totpCode(TOTP_SECRET, Math.floor(Date.now() / 30000));
 const adminLogin = await adminSessionApi.onRequestPost({

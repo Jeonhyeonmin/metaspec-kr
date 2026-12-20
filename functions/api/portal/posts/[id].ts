@@ -1,9 +1,9 @@
 import {
-  clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
+  clientIp, consumeRateLimit, currentMember, json, readJson, requireMember, requireSameOrigin,
 } from '../../auth/_lib';
 import { cleanText, dateLabel, ensurePortalSchema, memberHeaders, notifyMember, portalOpen, portalUnavailable, publicPost, type PortalEnv } from '../_lib';
 
-async function getPost(env: PortalEnv, id: number): Promise<Response> {
+async function getPost(env: PortalEnv, request: Request, id: number): Promise<Response> {
   if (!portalOpen(env)) return portalUnavailable();
   if (!(await ensurePortalSchema(env))) return portalUnavailable();
   try {
@@ -15,11 +15,14 @@ async function getPost(env: PortalEnv, id: number): Promise<Response> {
     ).bind(id).first();
     if (!row) return json({ error: '게시글을 찾을 수 없습니다.' }, 404);
     const comments = await env.DB.prepare(
-      `SELECT id, parent_id, author_nickname, body, created_at
+      `SELECT id, parent_id, author_id, author_nickname, body, created_at
        FROM portal_comments WHERE post_id = ? AND status = 'published' ORDER BY id ASC LIMIT 200`,
     ).bind(id).all();
+    // 작성자 ID는 내보내지 않고, 로그인한 본인인지 여부만 알려 버튼 표시를 정한다.
+    const member = await currentMember(env, request).catch(() => null);
+    const viewerId = member?.user.id ?? null;
     return json({
-      post: { ...publicPost(row), body: row.body },
+      post: { ...publicPost(row), body: row.body, is_author: Boolean(viewerId && row.author_id === viewerId) },
       comments: (comments.results ?? []).map((c: any) => ({
         id: Number(c.id),
         parent_id: c.parent_id ? Number(c.parent_id) : null,
@@ -27,6 +30,7 @@ async function getPost(env: PortalEnv, id: number): Promise<Response> {
         body: c.body,
         created_at: c.created_at,
         date_label: dateLabel(c.created_at),
+        is_author: Boolean(viewerId && c.author_id === viewerId),
       })),
     });
   } catch {
@@ -46,7 +50,7 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
   const userId = required.member.user.id;
   try {
     const post = await env.DB.prepare(
-      "SELECT id, author_id, title FROM portal_posts WHERE id = ? AND status = 'published'",
+      "SELECT id, author_id, title, type, category FROM portal_posts WHERE id = ? AND status = 'published'",
     ).bind(id).first();
     if (!post) return json({ error: '게시글을 찾을 수 없습니다.' }, 404);
 
@@ -148,6 +152,48 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
       return json({ message: '신고를 접수했습니다.' }, 200, memberHeaders(required.member));
     }
 
+    if (action === 'edit-post') {
+      if (post.author_id !== userId) return json({ error: '작성자만 수정할 수 있습니다.' }, 403);
+      const title = cleanText(body.title, 80);
+      const text = cleanText(body.body, 10000);
+      if (title.length < 2) return json({ error: '제목을 2자 이상 입력하세요.' }, 400);
+      if (text.length < 2) return json({ error: '본문을 입력하세요.' }, 400);
+      const categories = new Set(['free', 'question', 'guide', 'discussion', 'info']);
+      const category = post.type === 'gallery'
+        ? 'gallery'
+        : (categories.has(String(body.category)) ? String(body.category) : post.category);
+      const updated = await env.DB.prepare(
+        `UPDATE portal_posts SET title = ?, body = ?, category = ?, updated_at = datetime('now')
+         WHERE id = ? AND author_id = ? AND status = 'published'`,
+      ).bind(title, text, category, id, userId).run();
+      if (!updated?.meta?.changes) return json({ error: '게시글을 수정하지 못했습니다.' }, 409);
+      return json({ message: '게시글을 수정했습니다.' }, 200, memberHeaders(required.member));
+    }
+
+    if (action === 'edit-comment' || action === 'delete-comment') {
+      const commentId = Number(body.commentId ?? 0);
+      if (!Number.isInteger(commentId) || commentId <= 0) return json({ error: '댓글을 찾을 수 없습니다.' }, 404);
+      const comment = await env.DB.prepare(
+        "SELECT id, author_id FROM portal_comments WHERE id = ? AND post_id = ? AND status = 'published'",
+      ).bind(commentId, id).first();
+      if (!comment) return json({ error: '댓글을 찾을 수 없습니다.' }, 404);
+      if (comment.author_id !== userId) return json({ error: '작성자만 수정하거나 삭제할 수 있습니다.' }, 403);
+      if (action === 'edit-comment') {
+        const text = cleanText(body.body, 2000);
+        if (text.length < 1) return json({ error: '댓글을 입력하세요.' }, 400);
+        const updated = await env.DB.prepare(
+          "UPDATE portal_comments SET body = ? WHERE id = ? AND post_id = ? AND author_id = ? AND status = 'published'",
+        ).bind(text, commentId, id, userId).run();
+        if (!updated?.meta?.changes) return json({ error: '댓글을 수정하지 못했습니다.' }, 409);
+        return json({ message: '댓글을 수정했습니다.' }, 200, memberHeaders(required.member));
+      }
+      const deleted = await env.DB.prepare(
+        "UPDATE portal_comments SET status = 'deleted' WHERE id = ? AND post_id = ? AND author_id = ? AND status = 'published'",
+      ).bind(commentId, id, userId).run();
+      if (!deleted?.meta?.changes) return json({ error: '댓글을 삭제하지 못했습니다.' }, 409);
+      return json({ message: '댓글을 삭제했습니다.' }, 200, memberHeaders(required.member));
+    }
+
     if (action === 'delete') {
       if (post.author_id !== userId) return json({ error: '작성자만 삭제할 수 있습니다.' }, 403);
       await env.DB.prepare(
@@ -168,7 +214,7 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
 export async function onRequest(context: { request: Request; env: PortalEnv; params: { id: string } }): Promise<Response> {
   const id = Number(context.params.id);
   if (!Number.isInteger(id) || id <= 0) return json({ error: '게시글을 찾을 수 없습니다.' }, 404);
-  if (context.request.method === 'GET') return getPost(context.env, id);
+  if (context.request.method === 'GET') return getPost(context.env, context.request, id);
   if (context.request.method === 'POST') return postAction(context.env, context.request, id);
   return json({ error: '허용되지 않은 요청입니다.' }, 405);
 }
