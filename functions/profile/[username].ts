@@ -200,12 +200,12 @@ ${SITE_SHELL_CSS}
   .badge-nav{margin-left:auto;display:flex;gap:6px}
   .badge-nav button{width:28px;height:28px;border:1px solid #d5dae1;background:transparent;color:#16191e;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
   .badge-nav button:hover{border-color:#16191e}
-  .badge-rail{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .badge-rail{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .badge-rail::-webkit-scrollbar{display:none}
-  .badge{position:relative;flex:0 0 96px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 2px 4px;background:none;border:0;cursor:pointer;font-family:inherit;text-align:center}
-  .badge img{width:84px;height:84px;object-fit:cover;display:block}
-  .badge .badge-name{font-size:11.5px;font-weight:700;line-height:1.3;color:#2b3038;word-break:keep-all}
-  .badge .badge-progress{font-size:11px;color:#8a94a3;font-variant-numeric:tabular-nums}
+  .badge{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 4px 6px;background:none;border:0;cursor:pointer;font-family:inherit;text-align:center}
+  .badge img{width:96px;height:96px;object-fit:cover;display:block}
+  .badge .badge-name{font-size:12px;font-weight:700;line-height:1.3;color:#2b3038;word-break:keep-all}
+  .badge .badge-progress{font-size:11px;line-height:1.45;color:#8a94a3;font-variant-numeric:tabular-nums;white-space:pre-line}
   .badge.earned .badge-name{color:#16191e;font-weight:800}
   .badge:not(.earned) img{filter:grayscale(1) brightness(.72)}
   .badge .badge-mark{position:absolute;top:0;right:4px;font-size:13px;line-height:1;color:#ff7a1a;font-weight:900}
@@ -218,6 +218,7 @@ ${SITE_SHELL_CSS}
   .badge-dialog h3{margin:0 0 4px;font-size:18px}
   .badge-dialog .badge-rarity{font-size:12px;font-weight:800;color:#ffb25e;margin:0 0 8px}
   .badge-dialog p{margin:6px 0;font-size:14px;line-height:1.6;color:#c6ccd6}
+  .badge-dialog #badge-dialog-progress{white-space:pre-line}
   .badge-dialog .edit-actions{justify-content:center}
   .qa-card{margin-top:6px}
   .qa-row{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid #e2e5ea}
@@ -241,8 +242,8 @@ ${SITE_SHELL_CSS}
     main{padding:0 24px 64px}
     .cover{height:160px;margin:0 -24px}
     .avatar{width:96px;height:96px;margin-top:-46px;font-size:38px}
-    .badge{flex-basis:104px}
-    .badge img{width:92px;height:92px}
+    .badge{flex-basis:132px}
+    .badge img{width:108px;height:108px}
     .profile-title{margin-top:14px}
     h1{font-size:31px}
     .bio{max-width:760px}

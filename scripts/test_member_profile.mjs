@@ -195,6 +195,17 @@ assert.match(badgeMigration, /\/badges\/veteran_writer\.webp/);
 assert.match(badgeMigration, /\/badges\/likes_50\.webp/);
 assert.match(profile, /뱃지 전시대/);
 assert.doesNotMatch(profile, /활동 뱃지/);
+// 여러 항목 진행도는 가운데 점으로 잇지 않고 줄바꿈해 좁은 타일에서 잘리지 않게 한다.
+assert.match(portalLib, /댓글 \$\{Math\.min\(s\.comments, 10\)\}\/10\\n방명록 \$\{Math\.min\(s\.guestbookExchanges, 3\)\}\/3/);
+assert.match(portalLib, /글 \$\{Math\.min\(s\.posts, 5\)\}\/5\\n댓글 \$\{Math\.min\(s\.comments, 10\)\}\/10\\n추천 \$\{Math\.min\(s\.likes, 5\)\}\/5/);
+assert.doesNotMatch(portalLib, /\/10 · 방명록/);
+assert.match(profile, /\.badge \.badge-progress\{[^}]*white-space:pre-line/);
+// 전시대는 큼직하게 유지한다(모바일 타일 118px·메달 96px, 넓은 화면 132px·108px).
+assert.match(profile, /\.badge\{[^}]*flex:0 0 118px/);
+assert.match(profile, /\.badge img\{width:96px;height:96px/);
+assert.match(profile, /\.badge\{flex-basis:132px\}/);
+assert.match(profile, /\.badge img\{width:108px;height:108px\}/);
+assert.match(profile, /#badge-dialog-progress\{white-space:pre-line\}/);
 
 // 게이머 3문 3답: 꾸미기에서 입력하고 카드로 보여준다.
 for (const q of ['요즘 빠져있는 게임', '가장 기다리는 출시작', '선호 플랫폼 / 플레이 성향']) {
