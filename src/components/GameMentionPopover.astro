@@ -21,9 +21,8 @@ const data = catalog.filter((g) => g.slug !== currentSlug).map((g) => ({ slug: g
       const meta = document.createElement('p'); meta.className = 'mt-1 text-[13px] tabular-nums text-body';
       meta.textContent = [g.positiveRate != null ? `스팀 긍정 ${g.positiveRate}%` : null, g.costPerHour != null ? `시간당 ${g.costPerHour.toLocaleString('ko-KR')}원` : null].filter(Boolean).join(', ') || '데이터 수집 중';
       const links = document.createElement('p'); links.className = 'mt-2 flex flex-col gap-1 text-sm font-bold';
-      const a1 = document.createElement('a'); a1.href = g.url; a1.className = 'text-ink hover:text-accent'; a1.textContent = '분석 기사 보기 →';
-      const a2 = document.createElement('a'); a2.href = `/tools/compare/?a=${currentSlug}&b=${g.slug}`; a2.className = 'text-ink hover:text-accent'; a2.textContent = '현재 게임과 1:1 비교 →';
-      links.append(a1, a2); pop.append(title, meta, links);
+      const a1 = document.createElement('a'); a1.href = g.url; a1.className = 'text-ink hover:text-accent'; a1.textContent = '관련 기사 보기 →';
+      links.append(a1); pop.append(title, meta, links);
       const r = el.getBoundingClientRect();
       pop.classList.remove('hidden');
       pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 264)) + 'px';

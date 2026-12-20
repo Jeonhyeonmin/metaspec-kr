@@ -17,7 +17,7 @@ export async function GET() {
   for (const p of posts.filter(p=>p.data.category==='게임 리뷰')) {
     lines.push(`- [${p.data.gameTitle}](https://metaspecdaily.com/posts/${p.id}/) ${p.data.pubDate.toISOString().slice(0,10)} ${p.data.specMetrics?.approvalRate ?? ''} ${p.data.description}`);
   }
-  lines.push('', '## 최신 소식·분석');
+  lines.push('', '## 최신 소식');
   for (const p of posts.filter(p=>p.data.category!=='게임 리뷰')) {
     lines.push(`- [${p.data.title}](https://metaspecdaily.com/posts/${p.id}/) ${p.data.pubDate.toISOString().slice(0,10)} ${p.data.description}`);
   }

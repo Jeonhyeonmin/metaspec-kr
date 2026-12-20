@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const description = '메타스펙(METASPEC)은 PC, 콘솔, 인디 전 장르의 게임 트렌드와 실제 스팀 플레이어 데이터, 시스템 요구 사양을 분석하는 게임 데이터 웹진입니다.';
+const description = '메타스펙(METASPEC)은 게임 소식과 리뷰, 게임별 커뮤니티, 출시 일정과 메타스펙 스코어를 한곳에서 제공하는 게임 포털입니다.';
 const organization = {
   '@type': 'NewsMediaOrganization',
   '@id': 'https://metaspecdaily.com/#organization',
@@ -38,7 +38,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
- title="메타스펙 (METASPEC) 소개 - 게임 데이터 분석 웹진"
+ title="메타스펙 (METASPEC) 소개 - 게임 포털"
  description={description}
  canonicalPath="/about/"
  jsonLd={jsonLd}
@@ -47,12 +47,12 @@ const jsonLd = [
  <span class="badge">사이트 소개</span>
  <h1>메타스펙(METASPEC) 소개</h1>
  <p class="article-description">
- 메타스펙(MetaSpec)은 스팀 유저 평가, 한국 스토어 가격, 공식 시스템 요구 사양을 기록하고 비교하는 독립 데이터 웹진입니다.
+ 메타스펙(MetaSpec)은 게임 소식과 리뷰를 전하고, 게임별 정보와 커뮤니티, 출시 일정, 메타스펙 스코어를 연결하는 게임 포털입니다.
  </p>
 
  <div class="prose prose-neutral prose-lg max-w-none">
  <h2>운영</h2>
-    <p>메타스펙은 편집인 전현민이 운영하는 독립 게임 데이터 웹진입니다. 기사 작성과 편집 책임은 편집인에게 있습니다.</p>
+    <p>메타스펙은 편집인 전현민이 운영하는 게임 포털입니다. 기사 작성과 편집 책임은 편집인에게 있습니다.</p>
     <h2>운영 목적</h2>
  <p>
  게임 소식은 빠르게 쏟아지지만, 정작 구매와 플레이를 결정하는 데 필요한 정보는
@@ -65,8 +65,10 @@ const jsonLd = [
  <ul>
  <li><strong><a href="/category/news/">게임 소식</a></strong> — 신작, 업데이트, 행사 등 전 장르의 주요 소식을 맥락과 함께 정리합니다.</li>
  <li><strong><a href="/category/reviews/">게임 리뷰</a></strong> — 실제 플레이어 리뷰의 호평, 비판 경향과 긍정 비율, 핵심 스펙을 근거로 평가합니다.</li>
- <li><strong><a href="/category/trends/">트렌드</a></strong> — 가격 대비 가치와 장르별 메타 변화, 구매 시점을 판단할 기준을 제시합니다.</li>
- <li><strong><a href="/rumors/">유출 검증</a></strong> — 출처 전적과 교차 물증, 기술적 타당성을 나눠 루머의 신빙성을 판독합니다.</li>
+ <li><strong><a href="/community/">커뮤니티</a></strong> — 게임별 게시판에서 자유, 질문, 공략, 토론, 정보 글을 나눕니다.</li>
+ <li><strong><a href="/games/">게임</a></strong> — 게임별 소식과 리뷰, 게시판, 기본 정보를 한곳에서 봅니다.</li>
+ <li><strong><a href="/calendar/">출시 일정</a></strong> — 출시, 업데이트, 행사와 할인 일정을 날짜별로 확인합니다.</li>
+ <li><strong><a href="/score/">메타스펙 스코어</a></strong> — 확인된 평가를 하나의 점수로 정리해 게임을 고르는 기준을 제시합니다.</li>
  </ul>
 
  <h2>콘텐츠 작성 기준</h2>
@@ -104,6 +106,6 @@ const jsonLd = [
  </p>
  </div>
 
- <a class="back-link" href="/">← 기사 목록으로 돌아가기</a>
+ <a class="back-link" href="/">← 홈으로 돌아가기</a>
  </article>
 </BaseLayout>

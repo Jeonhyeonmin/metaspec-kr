@@ -354,7 +354,7 @@ const webpageJsonLd = {
       if (!renderGalleryGames(games)) showGalleryEmpty();
     })();
     const params = new URLSearchParams(location.search);
-    const legacyCategory = { '게임 소식': '/category/news/', '게임 리뷰': '/category/reviews/', '트렌드': '/category/trends/', '분석': '/category/trends/', '유출 검증': '/category/news/', '게임': '/games/' };
+    const legacyCategory = { '게임 소식': '/category/news/', '게임 리뷰': '/category/reviews/', '트렌드': '/category/news/', '분석': '/category/news/', '유출 검증': '/category/news/', '게임': '/games/' };
     if (params.get('category') && legacyCategory[params.get('category')]) location.replace(legacyCategory[params.get('category')]);
     if (params.get('q')) location.replace(`/search/?q=${encodeURIComponent(params.get('q'))}`);
   </script>

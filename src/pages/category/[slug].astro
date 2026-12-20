@@ -12,16 +12,14 @@ const { category } = Astro.props;
 const posts = (await getPublishedPosts()).filter((post) => post.data.category === category.name);
 const isNews = category.slug === 'news';
 const isReviews = category.slug === 'reviews';
-const isAnalysis = category.slug === 'trends';
-const eyebrow = isNews ? 'News' : isReviews ? 'Reviews' : 'Analysis';
-const leadLabel = isNews ? '가장 최근 소식' : isReviews ? '최근 리뷰' : '최근 분석';
+const eyebrow = isNews ? 'News' : 'Reviews';
+const leadLabel = isNews ? '가장 최근 소식' : '최근 리뷰';
 const tagCounts = new Map();
 for (const post of posts) for (const tag of post.data.tags ?? []) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
 const filterTags = [...tagCounts.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([tag]) => tag);
 const tabs = [
   { href: '/category/news/', label: '게임 소식', slug: 'news' },
   { href: '/category/reviews/', label: '게임 리뷰', slug: 'reviews' },
-  { href: '/category/trends/', label: '분석', slug: 'trends' },
 ];
 const lead = posts[0];
 // 긍정률은 DataBadge가 이미 보여준다. 대표 리뷰는 추천 대상으로 차별화한다.
@@ -81,20 +79,11 @@ const jsonLd = [
           <h2 class="mag-lead-title mt-2"><a class="hover:text-accent-text" href={`/posts/${posts[0].id}/`}>{posts[0].data.title}</a></h2>
           <p class="ms-excerpt ms-excerpt-3 mt-3 text-[15px] leading-[1.7] text-body">{posts[0].data.description}</p>
           {leadMetric && <p class="mt-4 border-t border-line pt-3 text-sm text-body"><span class="font-bold text-faint">추천 플레이어</span> <span class="font-extrabold text-ink">{leadMetric}</span></p>}
-          {isAnalysis && (posts[0].data.metrics?.length ?? 0) > 0 && (
-            <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-3">
-              {posts[0].data.metrics.slice(0, 3).map((m: any) => <div><dt class="text-xs font-bold text-faint">{m.label}</dt><dd class="text-[15px] font-extrabold tabular-nums text-ink">{m.value}</dd></div>)}
-            </dl>
-          )}
           <time class="mt-3 block text-xs tabular-nums text-faint" datetime={posts[0].data.pubDate.toISOString()}>{formatDate(posts[0].data.pubDate)}</time>
         </div>
       </article>
     )}
-    {isAnalysis ? (
-      <div class="mt-8 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
-        {posts.slice(1).map((post) => <div data-list-item data-tags={(post.data.tags ?? []).join('|')} data-date={post.data.pubDate.toISOString()}><ArticleCard post={post} thumb={postThumbnail(post)} variant="analysis" /></div>)}
-      </div>
-    ) : isReviews ? (
+    {isReviews ? (
       <div class="mt-8 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {posts.slice(1).map((post) => <div data-list-item data-tags={(post.data.tags ?? []).join('|')} data-date={post.data.pubDate.toISOString()}><ArticleCard post={post} thumb={postThumbnail(post)} variant="review-card" /></div>)}
       </div>

@@ -27,12 +27,38 @@
 /posts/larian-divinity-gameplay-april-2027 /posts/larian-divinity-gameplay-pax-east-2027/ 301
 /posts/larian-divinity-gameplay-april-2027/ /posts/larian-divinity-gameplay-pax-east-2027/ 301
 
-# 유출 검증 단수형 주소
-/rumor /rumors/ 301
-/rumor/ /rumors/ 301
 
 # 게임 허브 표기 변형과 프랜차이즈 허브 정리
 /games/gta6 /games/gta-6/ 301
 /games/gta6/ /games/gta-6/ 301
 /games/젤다의전설 /search/?q=%EC%A0%A4%EB%8B%A4%EC%9D%98%20%EC%A0%84%EC%84%A4 301
 /games/젤다의전설/ /search/?q=%EC%A0%A4%EB%8B%A4%EC%9D%98%20%EC%A0%84%EC%84%A4 301
+
+# 정리된 옛 섹션 (2026-12-20): 기사 주소는 유지하고 섹션 주소만 301로 연결
+/category/trends /category/news/ 301
+/category/trends/ /category/news/ 301
+/rumor /category/news/ 301
+/rumor/ /category/news/ 301
+/rumors /category/news/ 301
+/rumors/ /category/news/ 301
+/claims /corrections/ 301
+/claims/ /corrections/ 301
+/research /score/ 301
+/research/ /score/ 301
+/weekly / 301
+/weekly/ / 301
+/genre /games/ 301
+/genre/ /games/ 301
+/genre/* /games/ 301
+/collections /score/ 301
+/collections/ /score/ 301
+/collections/* /score/ 301
+/compare /score/ 301
+/compare/ /score/ 301
+/compare/* /score/ 301
+/tools/compare /score/ 301
+/tools/compare/ /score/ 301
+/tools/spec-check /games/ 301
+/tools/spec-check/ /games/ 301
+/rss/trends.xml /rss.xml 301
+/rss/rumors.xml /rss.xml 301
