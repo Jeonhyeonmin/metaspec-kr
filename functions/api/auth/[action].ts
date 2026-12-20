@@ -132,6 +132,18 @@ async function handleSignup(env: AuthEnv, request: Request): Promise<Response> {
     await auditLog(env, 'signup', null, rolledBack ? 'record_failed_rolled_back' : 'record_failed_rollback_failed');
     return json({ error: '가입을 마치지 못했습니다. 잠시 뒤 다시 시도하세요.' }, 500);
   }
+  // 서명이 사용자 메타데이터에 남아 재사용되지 않게 지운다(실패해도 만료가 방어선).
+  await supabaseJson(env, `/auth/v1/admin/users/${encodeURIComponent(String(user.id))}`, {
+    method: 'PUT',
+    serviceRole: true,
+    body: JSON.stringify({
+      user_metadata: {
+        nickname: nicknameResult.nickname,
+        ms_age_version: 'age14-v1-2026-12-20',
+        ms_terms_version: 'terms-v2-2026-12-20',
+      },
+    }),
+  }).catch(() => null);
   await auditLog(env, 'signup', String(user.id), 'created');
   return json({ message: SIGNUP_GENERIC });
 }
@@ -167,9 +179,9 @@ async function handleLogin(env: AuthEnv, request: Request): Promise<Response> {
     { serviceRole: true },
   );
   const profileRow = Array.isArray(profileCheck.data) ? profileCheck.data[0] : null;
-  const blocked = profileRow
-    && profileRow.status !== 'active'
-    && (profileRow.status !== 'suspended' || suspensionActive(profileRow.status, profileRow.suspended_until));
+  const blocked = !profileRow
+    || (profileRow.status !== 'active'
+    && (profileRow.status !== 'suspended' || suspensionActive(profileRow.status, profileRow.suspended_until)));
   if (profileCheck.status >= 300 || blocked) {
     await supabaseJson(env, '/auth/v1/logout', {
       method: 'POST',
@@ -293,6 +305,19 @@ async function handleCallback(env: AuthEnv, request: Request): Promise<Response>
   }
   // 리프레시 토큰을 교환·회전해 액세스 토큰과 같은 계정인지 확인하고
   // 회전된 쌍만 쿠키로 내려간다(토큰 섞기 방지).
+  const profileCheck = await supabaseJson(
+    env,
+    `/rest/v1/profiles?id=eq.${encodeURIComponent(String(userResult.data.id))}&select=status,suspended_until`,
+    { serviceRole: true },
+  );
+  const profileRow = Array.isArray(profileCheck.data) ? profileCheck.data[0] : null;
+  const profileBlocked = !profileRow
+    || (profileRow.status !== 'active'
+      && (profileRow.status !== 'suspended' || suspensionActive(profileRow.status, profileRow.suspended_until)));
+  if (profileCheck.status >= 300 || profileBlocked) {
+    await auditLog(env, 'email_link_callback', String(userResult.data.id), 'blocked_status');
+    return json({ error: '이용이 제한된 계정입니다. 운영자에게 문의하세요.' }, 403);
+  }
   const rotated = await refreshSession(env, refreshToken);
   if (!rotated?.access_token || String(rotated.user?.id ?? '') !== String(userResult.data.id)) {
     return json({ error: '인증 링크가 만료됐거나 올바르지 않습니다.' }, 400);
@@ -521,6 +546,19 @@ async function handleWithdraw(env: AuthEnv, request: Request): Promise<Response>
       ["UPDATE campaign_winners SET nickname = '탈퇴한 회원', status = CASE WHEN status IN ('selected','reserve','info_submitted') THEN 'forfeited' ELSE status END WHERE user_id = ?", [userId]],
       ["UPDATE portal_media SET status = 'deleted' WHERE owner_id = ? AND status = 'uploaded'", [userId]],
     ] as const;
+    // 미첨부 업로드의 R2 객체도 지운다. 실패하면 키를 남겨 고아 정리가 재시도한다.
+    if (env.MEDIA && typeof env.MEDIA.delete === 'function') {
+      const mediaRows = await env.DB.prepare(
+        "SELECT id, r2_key FROM portal_media WHERE owner_id = ? AND status = 'uploaded'",
+      ).bind(userId).all().catch(() => null);
+      for (const row of mediaRows?.results ?? []) {
+        const deleted = await env.MEDIA.delete(row.r2_key).then(() => true).catch(() => false);
+        if (deleted) {
+          await env.DB.prepare('UPDATE portal_media SET r2_key = ? WHERE id = ?')
+            .bind(`deleted/${row.id}`, row.id).run().catch(() => null);
+        }
+      }
+    }
     let anonymized = true;
     for (const [sql, binds] of statements) {
       const result = await env.DB.prepare(sql).bind(...binds).run().catch(() => null);

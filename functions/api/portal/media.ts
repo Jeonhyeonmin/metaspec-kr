@@ -112,37 +112,105 @@ export function stripMetadata(bytes: Uint8Array, type: string): Uint8Array {
     return out;
   }
   if (type === 'image/webp') {
-    const riffSize = 8 + (bytes[4] | (bytes[5] << 8) | (bytes[6] << 16) | (bytes[7] << 24));
-    return bytes.slice(0, Math.min(bytes.length, riffSize));
+    // EXIF·XMP 청크를 버리고 VP8X의 메타데이터 플래그도 끈다.
+    const riffEnd = Math.min(bytes.length,
+      8 + (bytes[4] | (bytes[5] << 8) | (bytes[6] << 16) | (bytes[7] << 24)));
+    const parts: Uint8Array[] = [bytes.slice(0, 12)];
+    let offset = 12;
+    while (offset + 8 <= riffEnd) {
+      const name = String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
+      const size = (bytes[offset + 4] | (bytes[offset + 5] << 8)
+        | (bytes[offset + 6] << 16) | (bytes[offset + 7] << 24)) >>> 0;
+      const chunkEnd = offset + 8 + size + (size % 2);
+      if (chunkEnd > riffEnd) break;
+      if (name !== 'EXIF' && name !== 'XMP ') {
+        const chunk = bytes.slice(offset, chunkEnd);
+        if (name === 'VP8X' && chunk.length > 8) chunk[8] &= ~0x0c; // EXIF·XMP 플래그 해제
+        parts.push(chunk);
+      }
+      offset = chunkEnd;
+    }
+    const total = parts.reduce((sum, part) => sum + part.length, 0);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const part of parts) { out.set(part, pos); pos += part.length; }
+    const riffSize = total - 8;
+    out[4] = riffSize & 0xff; out[5] = (riffSize >> 8) & 0xff;
+    out[6] = (riffSize >> 16) & 0xff; out[7] = (riffSize >> 24) & 0xff;
+    return out;
   }
   if (type === 'image/gif') {
-    let end = bytes.length;
-    for (let i = bytes.length - 1; i > 0; i -= 1) {
-      if (bytes[i] === 0x3b) { end = i + 1; break; }
+    // 블록을 파싱해 주석(0xFE)·일반 텍스트(0x01) 확장을 버리고 트레일러에서 자른다.
+    const parts: Uint8Array[] = [];
+    const packed = bytes[10] ?? 0;
+    let offset = 13 + (packed & 0x80 ? 3 * (2 << (packed & 0x07)) : 0);
+    parts.push(bytes.slice(0, offset));
+    const subBlocksEnd = (start: number): number => {
+      let cursor = start;
+      while (cursor < bytes.length) {
+        const size = bytes[cursor];
+        cursor += 1 + size;
+        if (size === 0) break;
+      }
+      return cursor;
+    };
+    while (offset < bytes.length) {
+      const introducer = bytes[offset];
+      if (introducer === 0x3b) { parts.push(bytes.slice(offset, offset + 1)); break; }
+      if (introducer === 0x21) { // 확장 블록
+        const label = bytes[offset + 1];
+        const end = subBlocksEnd(offset + 2);
+        if (label !== 0xfe && label !== 0x01) parts.push(bytes.slice(offset, end));
+        offset = end;
+        continue;
+      }
+      if (introducer === 0x2c) { // 이미지 기술자
+        const imagePacked = bytes[offset + 9] ?? 0;
+        let cursor = offset + 10
+          + (imagePacked & 0x80 ? 3 * (2 << (imagePacked & 0x07)) : 0) + 1; // + LZW 최소 코드 크기
+        cursor = subBlocksEnd(cursor);
+        parts.push(bytes.slice(offset, cursor));
+        offset = cursor;
+        continue;
+      }
+      break; // 알 수 없는 블록이면 거기서 자른다
     }
-    return bytes.slice(0, end);
+    if (parts[parts.length - 1]?.[0] !== 0x3b) parts.push(new Uint8Array([0x3b]));
+    const total = parts.reduce((sum, part) => sum + part.length, 0);
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (const part of parts) { out.set(part, pos); pos += part.length; }
+    return out;
   }
   return bytes;
 }
 
 // 게시글에 붙지 않은 채 하루가 지난 파일은 고아로 정리한다.
 async function cleanupOrphans(env: PortalEnv): Promise<void> {
+  // 하루 지난 미첨부와, 삭제 표시됐지만 R2 객체가 남은 행(탈퇴 등)을 정리한다.
   const rows = await env.DB.prepare(
-    `SELECT id, r2_key FROM portal_media
-     WHERE status = 'uploaded' AND created_at <= datetime('now', '-1 day') LIMIT 20`,
+    `SELECT id, r2_key, status FROM portal_media
+     WHERE (status = 'uploaded' AND created_at <= datetime('now', '-1 day'))
+        OR (status = 'deleted' AND r2_key NOT LIKE 'deleted/%')
+     LIMIT 20`,
   ).all().catch(() => null);
   for (const row of rows?.results ?? []) {
     // 첨부와 겹치지 않게 상태 조건으로 먼저 선점하고, R2 삭제가 성공한 뒤에만 확정한다.
     const claimed = await env.DB.prepare(
-      "UPDATE portal_media SET status = 'deleted' WHERE id = ? AND status = 'uploaded'",
-    ).bind(row.id).run().catch(() => null);
+      "UPDATE portal_media SET status = 'deleted' WHERE id = ? AND status = ?",
+    ).bind(row.id, row.status).run().catch(() => null);
     if (!claimed?.meta?.changes) continue;
     const deleted = await env.MEDIA.delete(row.r2_key).then(() => true).catch(() => false);
-    if (!deleted) {
+    if (deleted) {
+      await env.DB.prepare(
+        "UPDATE portal_media SET r2_key = ? WHERE id = ? AND status = 'deleted'",
+      ).bind(`deleted/${row.id}`, row.id).run().catch(() => null);
+    } else if (row.status === 'uploaded') {
       await env.DB.prepare(
         "UPDATE portal_media SET status = 'uploaded' WHERE id = ? AND status = 'deleted'",
       ).bind(row.id).run().catch(() => null);
     }
+    // 이미 deleted였던 행은 키를 남겨 다음 정리에서 재시도한다.
   }
 }
 

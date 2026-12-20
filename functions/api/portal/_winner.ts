@@ -93,7 +93,7 @@ export async function purgeExpiredWinnerInfo(env: PortalEnv): Promise<number> {
   if (!env.DB) return 0;
   const result = await env.DB.prepare(
     `UPDATE winner_info SET ciphertext = NULL, iv = NULL, purged_at = datetime('now')
-     WHERE ciphertext IS NOT NULL AND purge_after <= datetime('now')`,
+     WHERE ciphertext IS NOT NULL AND datetime(purge_after) <= datetime('now')`,
   ).run().catch(() => null);
   return Number(result?.meta?.changes ?? 0);
 }
@@ -194,6 +194,10 @@ export async function freezeDraw(
       redrawReason || null,
     ).first().catch(() => null);
     if (row) return { draw: row };
+    const active = await env.DB.prepare(
+      "SELECT id FROM campaign_draws WHERE campaign_id = ? AND status IN ('frozen','drawn') LIMIT 1",
+    ).bind(campaign.id).first().catch(() => null);
+    if (active) return { error: '이미 동결했거나 실행한 추첨이 있습니다. 재추첨을 쓰세요.', status: 409 };
   }
   return { error: '추첨 동결이 겹쳤습니다. 다시 시도하세요.', status: 409 };
 }
@@ -222,22 +226,29 @@ export async function executeDraw(
   const reserveCount = Math.min(Number(draw.reserve_count ?? 0), Math.max(0, shuffled.length - winnerCount));
   const deadline = new Date(Date.now() + WINNER_INFO_DEADLINE_DAYS * 86400000).toISOString();
   const selected = shuffled.slice(0, winnerCount + reserveCount);
-  for (let index = 0; index < selected.length; index += 1) {
+  const inserts = selected.map((entrant, index) => {
     const kind = index < winnerCount ? 'winner' : 'reserve';
-    await env.DB.prepare(
+    return env.DB.prepare(
       `INSERT INTO campaign_winners
         (draw_id, campaign_id, user_id, nickname, rank, kind, status, info_deadline_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(
       draw.id,
       draw.campaign_id,
-      selected[index].user_id,
-      String(selected[index].nickname ?? ''),
+      entrant.user_id,
+      String(entrant.nickname ?? ''),
       index + 1,
       kind,
       kind === 'winner' ? 'selected' : 'reserve',
       kind === 'winner' ? deadline : null,
-    ).run();
+    );
+  });
+  // 부분 당첨자 상태로 굳지 않게 한 batch로 넣는다. 실패하면 아래 개수
+  // 검사에서 동결 상태로 되돌린다.
+  if (typeof env.DB.batch === 'function') {
+    await env.DB.batch(inserts).catch(() => null);
+  } else {
+    for (const statement of inserts) await statement.run().catch(() => null);
   }
   const inserted = await env.DB.prepare(
     'SELECT COUNT(*) AS total FROM campaign_winners WHERE draw_id = ?',
@@ -258,6 +269,8 @@ export async function executeDraw(
 
 // 당첨자가 포기·기한 만료되면 예비 1순위부터 승격한다.
 export async function promoteReserve(env: PortalEnv, campaignId: number, drawId: number): Promise<any | null> {
+  // 동시 포기·만료가 같은 예비를 집으면 진 쪽이 다음 예비를 승격한다.
+  for (let attempt = 0; attempt < 10; attempt += 1) {
   const reserve = await env.DB.prepare(
     `SELECT * FROM campaign_winners
      WHERE campaign_id = ? AND draw_id = ? AND kind = 'reserve' AND status = 'reserve'
@@ -270,7 +283,11 @@ export async function promoteReserve(env: PortalEnv, campaignId: number, drawId:
      SET kind = 'winner', status = 'selected', info_deadline_at = ?, updated_at = datetime('now')
      WHERE id = ? AND status = 'reserve'`,
   ).bind(deadline, reserve.id).run();
-  return result?.meta?.changes ? { ...reserve, kind: 'winner', status: 'selected', info_deadline_at: deadline } : null;
+  if (result?.meta?.changes) {
+    return { ...reserve, kind: 'winner', status: 'selected', info_deadline_at: deadline };
+  }
+  }
+  return null;
 }
 
 export function publicDraw(draw: any, winners: any[]) {

@@ -10,6 +10,8 @@ export async function onRequest(context: any) {
   const env = context.env;
   let post: any = null;
   let comments: any[] = [];
+  let media: any[] = [];
+  const fromGallery = () => post?.type === 'gallery';
   if (portalOpen(env) && await ensurePortalSchema(env)) {
     try {
       post = await env.DB.prepare(
@@ -23,6 +25,12 @@ export async function onRequest(context: any) {
            FROM portal_comments WHERE post_id = ? AND status = 'published' ORDER BY id ASC LIMIT 200`,
         ).bind(id).all();
         comments = rows.results ?? [];
+        const mediaRows = await env.DB.prepare(
+          `SELECT public_token, width, height FROM portal_media
+           WHERE post_id = ? AND status = 'attached' ORDER BY id ASC LIMIT 5`,
+        ).bind(id).all().catch(() => null);
+        media = (mediaRows?.results ?? []).filter((item: any) =>
+          /^[0-9a-f-]{36}$/i.test(String(item.public_token ?? '')));
         const cookie = context.request.headers.get('cookie') ?? '';
         const fetchSite = context.request.headers.get('sec-fetch-site');
         if (!cookie.includes(`ms_view_${id}=1`) && fetchSite !== 'cross-site') {
@@ -56,6 +64,7 @@ h1{font-size:28px;line-height:1.25;letter-spacing:-.03em;margin:8px 0 0;overflow
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #C9D0DA;border-radius:4px;background:#fff;color:#111827;font-weight:700;text-decoration:none;font-size:15px;cursor:pointer}
 .btn.primary{background:#C2410C;border-color:#C2410C;color:#fff}
 section{margin-top:40px;border-top:1px solid #E2E5EA;padding-top:20px}
+.gallery-media{display:grid;gap:16px;margin-top:24px}.gallery-media figure{margin:0}.gallery-media img{display:block;width:100%;height:auto;border:1px solid #E2E5EA;background:#fff}.media-empty{margin-top:24px;padding:20px;border:1px solid #E2E5EA;background:#fff;color:#4B5563}
 .comment{padding:16px 0;border-bottom:1px solid #E2E5EA}.comment.reply{margin-left:24px}
 .comment .meta{margin:0;padding:0;border:0}.comment .body{margin-top:8px}
 textarea{width:100%;box-sizing:border-box;min-height:96px;padding:12px;border:1px solid #C9D0DA;border-radius:4px;font:inherit}
@@ -65,9 +74,12 @@ textarea{width:100%;box-sizing:border-box;min-height:96px;padding:12px;border:1p
 <main>
 <p class="kicker">${post ? esc(CAT[post.category] ?? 'Community') : 'Community'}</p>
 <h1>${esc(title)}</h1>
-${post ? `<p class="meta">${esc(post.author_nickname)} · ${esc(String(post.created_at).slice(0, 16))} · 조회 ${Number(post.view_count ?? 0)} · 추천 <span id="like-count">${Number(post.like_count ?? 0)}</span>${post.game_name ? ` · <a href="/games/${esc(post.game_slug)}/">${esc(post.game_name)}</a>` : ''}</p>
+${post ? `<p class="meta">${esc(post.author_nickname)} · ${esc(String(post.created_at).slice(0, 16))} · 조회 ${Number(post.view_count ?? 0)} · 추천 <span id="like-count">${Number(post.like_count ?? 0)}</span>${post.game_name ? ` · 연결된 게임 <a href="/games/${esc(post.game_slug)}/">${esc(post.game_name)}</a>` : ''}</p>
+${fromGallery() ? (media.length
+  ? `<div class="gallery-media">${media.map((item: any) => `<figure><img src="/api/portal/media/${esc(item.public_token)}" alt="${esc(post.title)}" ${item.width ? `width="${Number(item.width)}"` : ''} ${item.height ? `height="${Number(item.height)}"` : ''} loading="lazy" /></figure>`).join('')}</div>`
+  : '<p class="media-empty">첨부 이미지를 표시할 수 없습니다.</p>') : ''}
 <div class="body">${esc(post.body).replace(/\n/g, '<br>')}</div>
-<div class="actions"><button class="btn" id="react" type="button">추천</button><button class="btn" id="report" type="button">신고</button><a class="btn primary" href="/community/">커뮤니티로 이동</a></div>
+<div class="actions"><button class="btn" id="react" type="button">추천</button><button class="btn" id="report" type="button">신고</button><a class="btn primary" href="${fromGallery() ? '/community/gallery/' : '/community/'}">${fromGallery() ? '갤러리로 이동' : '커뮤니티로 이동'}</a></div>
 <p class="status" id="action-status" role="status"></p>
 <section aria-label="댓글"><h2>댓글 ${comments.length}</h2>${commentHtml}
 <form id="comment-form"><label for="comment-body">댓글</label><textarea id="comment-body" maxlength="2000" placeholder="이메일 인증을 마친 회원만 댓글을 달 수 있습니다."></textarea>

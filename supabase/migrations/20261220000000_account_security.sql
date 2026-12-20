@@ -116,16 +116,22 @@ declare
   domain text := split_part(email, '@', 2);
   nickname text := coalesce(event -> 'user' -> 'user_metadata' ->> 'nickname', '');
   proof text := coalesce(event -> 'user' -> 'user_metadata' ->> 'ms_proof', '');
+  proof_expires bigint := case
+    when split_part(proof, '.', 1) ~ '^[0-9]{1,12}$'
+      then split_part(proof, '.', 1)::bigint else 0 end;
   secret text;
   expected text;
   disposable text[] := array['10minutemail.com', '10minutemail.net', '20minutemail.com', '33mail.com', 'anonaddy.com', 'anonaddy.me', 'burnermail.io', 'deadaddress.com', 'dispostable.com', 'duck.com', 'emailondeck.com', 'fakeinbox.com', 'fakemail.net', 'getairmail.com', 'getnada.com', 'grr.la', 'guerrillamail.biz', 'guerrillamail.com', 'guerrillamail.de', 'guerrillamail.info', 'guerrillamail.net', 'guerrillamail.org', 'guerrillamailblock.com', 'harakirimail.com', 'inboxbear.com', 'inboxkitten.com', 'jetable.org', 'mailcatch.com', 'maildrop.cc', 'mailinator.com', 'mailinator.net', 'mailnesia.com', 'mailnull.com', 'mailsac.com', 'mintemail.com', 'moakt.com', 'mytemp.email', 'nada.email', 'owlymail.com', 'pokemail.net', 'proxygmail.com', 'relay.firefox.com', 'sharklasers.com', 'simplelogin.com', 'simplelogin.co', 'spam4.me', 'spambox.us', 'spamgourmet.com', 'temp-mail.io', 'temp-mail.org', 'tempail.com', 'tempmail.com', 'tempmail.net', 'tempmailaddress.com', 'tempmailo.com', 'temporarymail.com', 'throwawaymail.com', 'trashmail.at', 'trashmail.com', 'trashmail.de', 'trashmail.io', 'trashmail.me', 'trashmail.net', 'trashmail.org', 'yopmail.com', 'yopmail.fr', 'yopmail.net'];
 begin
   select value into secret from private.auth_hook_config where key = 'signup_proof_secret';
-  expected := encode(
-    hmac(email || '|' || nickname || '|age14-v1-2026-12-20|terms-v2-2026-12-20', coalesce(secret, ''), 'sha256'),
+  expected := proof_expires::text || '.' || encode(
+    hmac(email || '|' || nickname || '|age14-v1-2026-12-20|terms-v2-2026-12-20|' || proof_expires::text,
+      coalesce(secret, ''), 'sha256'),
     'hex'
   );
-  if secret is null or proof <> expected then
+  if secret is null or proof <> expected
+     or proof_expires < extract(epoch from now())::bigint
+     or proof_expires > extract(epoch from now())::bigint + 900 then
     return jsonb_build_object(
       'error', jsonb_build_object(
         'http_code', 400,

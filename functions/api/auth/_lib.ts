@@ -504,7 +504,10 @@ export async function deleteAuthUser(env: AuthEnv, userId: string): Promise<bool
 
 // 가입 전 훅이 검증하는 서버 서명. 공개 API 직접 가입은 이 서명을 만들 수 없다.
 export async function signupProof(env: AuthEnv, email: string, nickname: string): Promise<string> {
-  const message = `${email}|${nickname}|${AGE_CONFIRMATION_VERSION}|${TERMS_VERSION}`;
+  // 10분 만료를 서명에 묶는다. 메타데이터에 남은 서명을 나중에 재사용해
+  // 프로필 없는 계정을 만드는 경로를 막는다(훅이 만료를 함께 검증).
+  const expiresAt = Math.floor(Date.now() / 1000) + 600;
+  const message = `${email}|${nickname}|${AGE_CONFIRMATION_VERSION}|${TERMS_VERSION}|${expiresAt}`;
   const key = await crypto.subtle.importKey(
     'raw',
     new TextEncoder().encode(env.AUTH_SIGNUP_PROOF_SECRET!),
@@ -513,7 +516,8 @@ export async function signupProof(env: AuthEnv, email: string, nickname: string)
     ['sign'],
   );
   const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
-  return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const hex = [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${expiresAt}.${hex}`;
 }
 
 export async function auditLog(env: AuthEnv, action: string, userId: string | null, result: string): Promise<void> {

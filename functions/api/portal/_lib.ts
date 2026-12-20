@@ -66,6 +66,7 @@ const SCHEMA = [
     status TEXT NOT NULL DEFAULT 'selected' CHECK (status IN ('selected','reserve','info_submitted','forfeited','expired','completed')),
     info_deadline_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(draw_id, user_id))`,
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_campaign_draws_active ON campaign_draws(campaign_id) WHERE status IN ('frozen','drawn')",
   'CREATE INDEX IF NOT EXISTS idx_campaign_winners_campaign ON campaign_winners(campaign_id, draw_id, rank)',
   'CREATE INDEX IF NOT EXISTS idx_campaign_winners_user ON campaign_winners(user_id, id DESC)',
   // 당첨자 정보는 평문으로 두지 않는다. AES-GCM 암호문만 저장하고

@@ -589,6 +589,7 @@ async function handleDraw(env: Env, adminSub: string, body: any): Promise<Respon
     const ended = campaign.status === 'closed'
       || (campaign.ends_at && Date.parse(campaign.ends_at) <= Date.now());
     if (!ended) return fail(409, 'draw_not_ended', '신청이 마감된 뒤에만 추첨을 동결할 수 있습니다.');
+    let redrawSnapshot: any[] = [];
     const active = await env.DB.prepare(
       "SELECT * FROM campaign_draws WHERE campaign_id = ? AND status IN ('frozen','drawn') ORDER BY attempt_no DESC LIMIT 1",
     ).bind(campaignId).first();
@@ -612,7 +613,16 @@ async function handleDraw(env: Env, adminSub: string, body: any): Promise<Respon
       if (Number(completed?.total ?? 0) > 0) {
         return fail(409, 'redraw_completed', '경품 발송이 완료된 추첨은 재추첨할 수 없습니다.');
       }
-      await env.DB.prepare("UPDATE campaign_draws SET status = 'superseded' WHERE id = ?").bind(active.id).run();
+      const priorWinners = await env.DB.prepare(
+        'SELECT id, status FROM campaign_winners WHERE draw_id = ?',
+      ).bind(active.id).all();
+      redrawSnapshot = priorWinners.results ?? [];
+      const superseded = await env.DB.prepare(
+        "UPDATE campaign_draws SET status = 'superseded' WHERE id = ? AND status = ?",
+      ).bind(active.id, active.status).run();
+      if (!superseded?.meta?.changes) {
+        return fail(409, 'draw_already_handled', '이미 처리된 추첨입니다. 새로고침해 확인하세요.');
+      }
       await cancelQueuedMail(env, { dedupePrefix: `draw:${active.id}:` });
       await env.DB.prepare(
         "UPDATE campaign_winners SET status = 'forfeited', updated_at = datetime('now') WHERE draw_id = ? AND status IN ('selected','reserve','info_submitted')",
@@ -623,10 +633,12 @@ async function handleDraw(env: Env, adminSub: string, body: any): Promise<Respon
       if (action === 'draw_redraw' && active) {
         // 새 동결이 실패하면 이전 추첨과 당첨자 상태를 되돌린다.
         await env.DB.prepare("UPDATE campaign_draws SET status = ? WHERE id = ?").bind(active.status, active.id).run().catch(() => null);
-        await env.DB.prepare(
-          `UPDATE campaign_winners SET status = CASE WHEN kind = 'winner' THEN 'selected' ELSE 'reserve' END,
-             updated_at = datetime('now') WHERE draw_id = ? AND status = 'forfeited'`,
-        ).bind(active.id).run().catch(() => null);
+        // 원래 상태 그대로 되돌린다. 포기·만료됐던 당첨자를 부활시키지 않는다.
+        for (const prior of redrawSnapshot) {
+          await env.DB.prepare(
+            "UPDATE campaign_winners SET status = ?, updated_at = datetime('now') WHERE id = ?",
+          ).bind(prior.status, prior.id).run().catch(() => null);
+        }
       }
       return fail(frozen.status ?? 400, 'draw_freeze_failed', frozen.error);
     }
@@ -704,8 +716,12 @@ async function handleDraw(env: Env, adminSub: string, body: any): Promise<Respon
       return json({ ok: true, message: '경품 발송 완료로 처리했습니다. 정보는 보관 기한 뒤 파기됩니다.', ...auditWarning(recorded) });
     }
     // 포기·기한 만료: 예비 당첨자를 승격한다.
-    if (winner.kind !== 'winner' || !['selected', 'info_submitted'].includes(winner.status)) {
-      return fail(409, 'winner_not_active', '진행 중인 당첨자만 처리할 수 있습니다.');
+    const allowedStatuses = action === 'winner_expire' ? ['selected'] : ['selected', 'info_submitted'];
+    if (winner.kind !== 'winner' || !allowedStatuses.includes(winner.status)) {
+      return fail(409, 'winner_not_active',
+        action === 'winner_expire'
+          ? '정보를 제출하지 않은 당첨자만 기한 만료로 처리할 수 있습니다.'
+          : '진행 중인 당첨자만 처리할 수 있습니다.');
     }
     if (action === 'winner_expire'
       && !(winner.info_deadline_at && Date.parse(winner.info_deadline_at) < Date.now())) {
