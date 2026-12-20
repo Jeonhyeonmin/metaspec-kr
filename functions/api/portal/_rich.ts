@@ -6,7 +6,8 @@ export const RICH_BODY_PREFIX = '<!--ms-rich-v1-->';
 
 const ALLOWED_TAGS = new Set([
   'p', 'div', 'span', 'br', 'hr', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'del',
-  'sub', 'sup', 'h2', 'h3', 'blockquote', 'ul', 'ol', 'li', 'a', 'figure', 'figcaption', 'img',
+  'sub', 'sup', 'h2', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'li', 'a', 'figure', 'figcaption', 'img',
+  'pre', 'code', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
 ]);
 const DROP_CONTENT_TAGS = new Set([
   'script', 'style', 'iframe', 'object', 'embed', 'form', 'button', 'input', 'select',
@@ -14,8 +15,17 @@ const DROP_CONTENT_TAGS = new Set([
   'audio', 'video', 'source', 'canvas',
 ]);
 const VOID_TAGS = new Set(['br', 'hr', 'img']);
-const BLOCK_TAGS = new Set(['p', 'div', 'h2', 'h3', 'blockquote', 'ul', 'ol', 'li', 'figure', 'figcaption']);
+const BLOCK_TAGS = new Set(['p', 'div', 'h2', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'li', 'figure', 'figcaption', 'pre', 'table', 'tr']);
 const FONT_SIZES = new Set([12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 32]);
+// 글꼴은 정해진 묶음만 허용한다. 임의 글꼴 이름은 받지 않는다.
+const FONT_FAMILIES = new Map([
+  ['pretendard', "'Pretendard Variable',Pretendard,-apple-system,sans-serif"],
+  ['serif', "Georgia,'Noto Serif KR','Apple SD Gothic Neo',serif"],
+  ['mono', "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"],
+  ['rounded', "'Apple SD Gothic Neo','Malgun Gothic',sans-serif"],
+]);
+const LINE_HEIGHTS = new Set(['1.4', '1.6', '1.8', '2']);
+const LETTER_SPACINGS = new Set(['-0.02em', '0', '0.02em', '0.05em']);
 const MEDIA_SRC = /^\/api\/portal\/media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -84,6 +94,14 @@ function safeStyle(raw: string | undefined): string {
       kept.set(property, value);
     } else if (property === 'font-weight' && ['400', '600', '700', '800', 'bold', 'normal'].includes(value)) {
       kept.set(property, value === 'bold' ? '700' : value === 'normal' ? '400' : value);
+    } else if (property === 'font-family') {
+      for (const [key, stack] of FONT_FAMILIES) {
+        if (value.replace(/\s+/g, '') === stack.toLowerCase().replace(/\s+/g, '')) kept.set(property, stack);
+      }
+    } else if (property === 'line-height' && LINE_HEIGHTS.has(value)) {
+      kept.set(property, value);
+    } else if (property === 'letter-spacing' && LETTER_SPACINGS.has(value)) {
+      kept.set(property, value);
     } else if (property === 'font-style' && ['italic', 'normal'].includes(value)) {
       kept.set(property, value);
     } else if ((property === 'text-decoration' || property === 'text-decoration-line')) {
@@ -216,8 +234,8 @@ export function sanitizeRichHtml(input: unknown): SanitizedRichBody {
     }
 
     if (tag === 'li' && stack[stack.length - 1] === 'li') closeThrough('li');
-    if (['p', 'div', 'h2', 'h3', 'blockquote', 'ul', 'ol', 'figure'].includes(tag)
-      && ['p', 'h2', 'h3'].includes(stack[stack.length - 1])) {
+    if (['p', 'div', 'h2', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'figure', 'pre', 'table'].includes(tag)
+      && ['p', 'h2', 'h3', 'h4'].includes(stack[stack.length - 1])) {
       closeThrough(stack[stack.length - 1]);
     }
 

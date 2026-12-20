@@ -17,6 +17,7 @@ interface Props {
  articleTags?: string[];
  preloadImage?: string;
  activeCategory?: string;
+ bare?: boolean;
  rssFeed?: { href: string; title: string };
 }
 
@@ -35,6 +36,7 @@ const {
  articleTags = [],
  preloadImage,
  activeCategory,
+ bare = false,
  rssFeed,
 } = Astro.props;
 const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://metaspecdaily.com');
@@ -159,7 +161,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" /></noscript>
  </head>
-<body>
+<body class={bare ? 'bare-editor' : undefined}>
  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-white">본문으로 건너뛰기</a>
  {type === 'article' && <div id="reading-progress" aria-hidden="true" style="position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent-primary);z-index:60;pointer-events:none"></div>}
  <header data-pagefind-ignore class="site-header sticky top-0 z-40 border-b border-[#262B33] bg-dark text-white">

@@ -83,6 +83,7 @@ textarea{min-height:96px}label{display:block;font-weight:700;margin-top:16px}lab
 .btn.delete-confirm{background:#B91C1C;border-color:#B91C1C;color:#fff}
 .btn:disabled{opacity:.55;cursor:wait}
 .body p{margin:0 0 .85em}.body p:last-child{margin-bottom:0}
+.body h4{margin:1em 0 .45em;font-size:16px;color:#111827}.body pre{margin:14px 0;padding:14px;background:#16191E;color:#F2F4F7;border-radius:4px;overflow:auto;font-size:13px;line-height:1.6}.body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.body table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}.body th,.body td{border:1px solid #C9D0DA;padding:8px 10px;text-align:left}.body th{background:#F8F9FB;font-weight:800}
 .body h2{margin:1.2em 0 .55em;font-size:24px;line-height:1.3;color:#111827}.body h3{margin:1.1em 0 .5em;font-size:19px;color:#111827}
 .body blockquote{margin:1em 0;border-left:3px solid #FF5500;padding:.35em 0 .35em 14px;color:#111827}
 .body ul{margin:.8em 0;padding-left:1.5em;list-style:disc}.body ol{margin:.8em 0;padding-left:1.5em;list-style:decimal}.body li{margin:.3em 0}

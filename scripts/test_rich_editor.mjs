@@ -56,4 +56,16 @@ const edit = await readFile(new URL('../functions/api/portal/posts/[id].ts', imp
 assert.ok(edit.includes('storedRichBody(body.body)'));
 assert.ok(edit.includes('allowedTokens'));
 
+const styled = sanitizeRichHtml('<p style="font-family:Georgia,\'Noto Serif KR\',\'Apple SD Gothic Neo\',serif;line-height:1.8;letter-spacing:0.02em">명조</p><h4>소제목</h4><pre><code>const a = 1;</code></pre><table><tr><th>항목</th><td onclick="x()">값</td></tr></table><p style="font-family:evil;line-height:99">차단</p>');
+assert.match(styled.html, /font-family:Georgia/);
+assert.match(styled.html, /line-height:1\.8/);
+assert.match(styled.html, /letter-spacing:0\.02em/);
+assert.match(styled.html, /<h4>소제목<\/h4>/);
+assert.match(styled.html, /<pre><code>const a = 1;<\/code><\/pre>/);
+assert.match(styled.html, /<table><tr><th>항목<\/th><td>값<\/td><\/tr><\/table>/);
+assert.doesNotMatch(styled.html, /evil|line-height:99|onclick/);
+for (const label of ['게임 검색', '임시 저장 글', '표 넣기', '코드 넣기', '체크 목록', '글꼴', '줄 간격', '자간', '들여쓰기', 'ms-write-drafts-v1']) {
+  assert.ok(write.includes(label), `write editor missing ${label}`);
+}
+
 console.log('rich editor ok');
