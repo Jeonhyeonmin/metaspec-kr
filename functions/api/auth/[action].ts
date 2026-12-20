@@ -39,7 +39,7 @@ import {
 } from '../../../src/lib/auth-policy.js';
 
 const SIGNUP_GENERIC = '인증 메일을 보냈습니다. 메일함에서 인증을 마쳐 주세요.';
-const EMAIL_TAKEN = '이미 가입된 이메일입니다. 로그인해 주세요. 인증 메일이 오지 않았다면 아래에서 다시 받을 수 있습니다.';
+const EMAIL_TAKEN = '이미 가입된 이메일입니다. 로그인해 주세요.';
 const RESET_GENERIC = '비밀번호 재설정 안내를 이메일로 보냈습니다. 가입된 이메일이면 메일함에서 확인할 수 있습니다.';
 
 
