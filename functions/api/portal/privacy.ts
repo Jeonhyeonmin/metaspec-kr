@@ -10,6 +10,7 @@ import {
   requireSameOrigin, supabaseJson,
 } from '../auth/_lib';
 import { cleanText, ensurePortalSchema, memberHeaders, portalUnavailable, type PortalEnv } from './_lib';
+import { enqueueMail, renderMail, type MailEnv } from '../_mail';
 
 const TYPES = ['access', 'correction', 'deletion', 'restriction', 'restriction_release'] as const;
 const TYPE_LABELS: Record<string, string> = {
@@ -50,7 +51,7 @@ async function ownRequests(env: PortalEnv, userId: string) {
   return (rows.results ?? []).map(publicRequest);
 }
 
-export async function onRequest(context: { request: Request; env: PortalEnv }): Promise<Response> {
+export async function onRequest(context: { request: Request; env: PortalEnv & MailEnv }): Promise<Response> {
   const { request, env } = context;
   if (request.method === 'GET') {
     const required = await requireMember(env, request, { allowRestricted: true });
@@ -139,7 +140,7 @@ async function rows(env: PortalEnv, sql: string, userId: string): Promise<any[]>
   return result?.results ?? [];
 }
 
-async function exportMyData(env: PortalEnv, request: Request, body: Record<string, any>): Promise<Response> {
+async function exportMyData(env: PortalEnv & MailEnv, request: Request, body: Record<string, any>): Promise<Response> {
   const required = await requireMember(env, request, { emailVerified: true, allowRestricted: true });
   if ('response' in required) return required.response;
   if (!(await ensurePortalSchema(env))) return portalUnavailable();
@@ -212,10 +213,21 @@ async function exportMyData(env: PortalEnv, request: Request, body: Record<strin
       campaignEntries: cap('campaignEntries', entries), campaignWinners: cap('campaignWinners', winners),
       interestGames: cap('interestGames', interests), notifications: cap('notifications', notifications), uploadedMedia: cap('uploadedMedia', media),
       privacyRequests: cap('privacyRequests', requests),
+      mailHistory: await rows(env, `SELECT kind, status, attempts, created_at, sent_at FROM mail_outbox WHERE user_id = ? ORDER BY id DESC LIMIT ${limit + 1}`, userId)
+        .then((list) => cap('mailHistory', list)).catch(() => []),
       authAudit: authAudit && authAudit.status < 300 && Array.isArray(authAudit.data) ? authAudit.data : [],
       adminActionsAboutMe: cap('adminActionsAboutMe', adminActions),
     };
     await auditLog(env, 'privacy_export', userId, 'succeeded');
+    // 내려받기 사실 통지. 발송 비활성이면 큐에 쌓지 않는다.
+    await enqueueMail(
+      env,
+      `data-export:${userId}:${Date.now()}`,
+      'data_export',
+      required.member.user.email,
+      renderMail('data_export', { actionUrl: 'https://metaspecdaily.com/settings/' }),
+      userId,
+    ).catch(() => false);
     const headers = new Headers(memberHeaders(required.member));
     headers.set('content-type', 'application/json; charset=utf-8');
     headers.set('content-disposition', 'attachment; filename="metaspec-my-data.json"');

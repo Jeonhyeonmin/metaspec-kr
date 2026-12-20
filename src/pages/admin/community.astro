@@ -58,7 +58,7 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 <section class="card" style="margin-top:16px">
   <h2>회원 관리</h2>
   <p class="meta">이메일은 표시하지 않습니다. 제재하면 기존 세션도 막히고 진행 중인 캠페인 신청은 무효가 됩니다. 운영자·관리자 계정은 이 화면에서 제재할 수 없습니다.</p>
-  <div class="toolbar"><input id="member-query" placeholder="닉네임 검색" maxlength="40" /><button class="btn" id="member-search" type="button">검색</button></div>
+  <div class="toolbar"><label class="sr-only" for="member-query">회원 닉네임 검색</label><input id="member-query" placeholder="닉네임 검색" maxlength="40" /><button class="btn" id="member-search" type="button">검색</button></div>
   <div class="grid two">
     <div class="field"><label for="member-days">제재 기간</label><select id="member-days"><option value="1">1일</option><option value="7" selected>7일</option><option value="30">30일</option><option value="0">무기한</option></select></div>
     <div class="field"><label for="member-reason">제재 사유</label><input id="member-reason" maxlength="500" placeholder="제재할 때 필수" /></div>
@@ -75,31 +75,37 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 
 <section class="card" style="margin-top:16px">
   <h2>감사 기록</h2>
-  <div class="toolbar"><input id="audit-query" placeholder="작업 이름 검색 (예: privacy, member)" maxlength="60" /><button class="btn" id="audit-search" type="button">검색</button></div>
+  <div class="toolbar"><label class="sr-only" for="audit-query">감사 기록 작업 이름 검색</label><input id="audit-query" placeholder="작업 이름 검색 (예: privacy, member)" maxlength="60" /><button class="btn" id="audit-search" type="button">검색</button></div>
   <div id="portal-action-list" class="list"><p class="empty">불러오는 중…</p></div>
   <div class="row" style="margin-top:8px"><button class="btn small" id="audit-more" type="button" hidden>이전 기록 더 보기</button></div>
   <h3 style="margin-top:16px">인증 감사 기록</h3>
   <div id="auth-audit-list" class="list"><p class="empty">불러오는 중…</p></div>
 </section>
-<section class="card"><h2>포털 바로가기</h2>
+<section class="card" style="margin-top:16px">
+  <h2>거래성 메일 큐</h2>
+  <p class="meta">당첨 안내와 내 데이터 내려받기 통지가 쌓이는 큐입니다. 발송 서비스가 연결되기 전에는 큐에 쌓이지도 않습니다. 광고성 메일은 이 경로로 보내지 않습니다.</p>
+  <p id="mail-status" class="meta" role="status">메일 큐 상태를 불러오는 중…</p>
+  <div class="row"><button class="btn primary" id="mail-flush" type="button">큐 발송 실행 (최대 20건)</button></div>
+</section>
+<section class="card" style="margin-top:16px"><h2>포털 바로가기</h2>
 <p class="meta"><a href="/community/" target="_blank" rel="noopener">커뮤니티 열기</a> · <a href="/community/gallery/" target="_blank" rel="noopener">갤러리 열기</a> · <a href="/admin/games/">게임 관리</a></p></section>
 <section class="card" style="margin-top:16px"><h2>서버·구독 현황</h2><div id="community-status" class="meta">불러오는 중…</div>
 <button class="btn primary" id="broadcast-test" style="margin-top:12px">디스코드 수동 테스트 발송</button> <span id="broadcast-msg" class="meta"></span></section>
 <section class="card" style="margin-top:16px"><h2>라이브 게임 목록 (live-games.json)</h2>
 <p class="meta">id는 서버 체감 API가 받는 값입니다. 새 게임을 추가하면 functions/api/server-pulse.ts의 허용 목록도 함께 늘려야 합니다.</p>
-<div class="field"><label>liveGames 배열</label><textarea id="live-games-json" class="body">{JSON.stringify(liveGames, null, 2)}</textarea></div>
+<div class="field"><label for="live-games-json">liveGames 배열</label><textarea id="live-games-json" class="body">{JSON.stringify(liveGames, null, 2)}</textarea></div>
 <button class="btn primary" id="live-games-save">저장·반영</button> <span id="live-games-msg" class="meta"></span></section>
 <section class="card" style="margin-top:16px"><h2>밸런스 배틀 주제 (clash.json)</h2>
 <p class="meta">id를 바꾸면 투표 집계가 새로 시작됩니다. seedA, seedB는 0으로 두고 실제 투표만 집계합니다.</p>
-<div class="field"><label>clash 객체</label><textarea id="clash-json" class="body">{JSON.stringify(clash, null, 2)}</textarea></div>
+<div class="field"><label for="clash-json">clash 객체</label><textarea id="clash-json" class="body">{JSON.stringify(clash, null, 2)}</textarea></div>
 <button class="btn primary" id="clash-save">주제 교체 저장</button> <span id="clash-msg" class="meta"></span></section>
 <section class="card" style="margin-top:16px"><h2>밸런스 배틀 여론 아카이브 (clash-archive.json)</h2>
 <p class="meta">마감된 쟁점의 최종 결과만 기록합니다. 각 항목은 id, period, question, sideA(label, percent, bestComment), sideB(label, percent, bestComment), relatedSlug(선택)를 갖습니다. 실제 집계가 없는 결과는 만들지 마세요.</p>
-<div class="field"><label>clashArchive 배열</label><textarea id="clash-archive-json" class="body">{JSON.stringify(clashArchive, null, 2)}</textarea></div>
+<div class="field"><label for="clash-archive-json">clashArchive 배열</label><textarea id="clash-archive-json" class="body">{JSON.stringify(clashArchive, null, 2)}</textarea></div>
 <button class="btn primary" id="clash-archive-save">아카이브 저장</button> <span id="clash-archive-msg" class="meta"></span></section>
 <section class="card" style="margin-top:16px"><h2>0원 배포, 무료 주말 (freebies.json)</h2>
 <p class="meta">endsAt이 지난 항목은 사이트에서 자동으로 제외됩니다.</p>
-<div class="field"><label>freebies 배열</label><textarea id="freebies-json" class="body">{JSON.stringify(freebies, null, 2)}</textarea></div>
+<div class="field"><label for="freebies-json">freebies 배열</label><textarea id="freebies-json" class="body">{JSON.stringify(freebies, null, 2)}</textarea></div>
 <button class="btn primary" id="freebies-save">저장·반영</button> <span id="freebies-msg" class="meta"></span></section>
 <section class="card" style="margin-top:16px"><h2>유출 출처 적중률 성적표 미리보기</h2>
 <p class="meta">유출 검증 기사 프론트매터의 rumorSource(없으면 leaker_name)와 판정 상태로 자동 집계됩니다. 적중률은 확정과 판명 표본이 있을 때만 계산합니다.</p>
@@ -237,7 +243,7 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
             ' · 처리 목표 ' + esc(window.MSAdmin.fmtDate(r.due_at)) + '</div>' +
             (r.detail ? '<p class="prose">' + esc(r.detail) + '</p>' : '') +
             (r.admin_note ? '<div class="meta">처리 안내: ' + esc(r.admin_note) + '</div>' : '') +
-            (open ? '<div class="field" style="margin-top:8px"><label>처리 안내 (완료·반려 시 필수, 회원에게 표시)</label><input maxlength="1000" data-privacy-note="' + Number(r.id) + '" /></div><div class="row" style="margin-top:8px">' +
+            (open ? '<div class="field" style="margin-top:8px"><label>처리 안내 (완료·반려 시 필수, 회원에게 표시)</label><input maxlength="1000" aria-label="개인정보 요구 처리 안내" data-privacy-note="' + Number(r.id) + '" /></div><div class="row" style="margin-top:8px">' +
               (r.status === "received" ? '<button class="btn small" data-privacy-status="in_progress" data-privacy-id="' + Number(r.id) + '">처리 중으로</button>' : '') +
               '<button class="btn small primary" data-privacy-status="completed" data-privacy-id="' + Number(r.id) + '">처리 완료</button>' +
               '<button class="btn small danger" data-privacy-status="rejected" data-privacy-id="' + Number(r.id) + '">반려</button></div>' : '') +
@@ -257,6 +263,11 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
       ? data.authAudit.map((a) => '<div class="list-item"><strong>' + esc(a.action) + '</strong><div class="meta">' +
           esc(a.result || "") + ' · ' + esc(window.MSAdmin.fmtDate(a.created_at)) + '</div></div>').join("")
       : '<p class="empty">인증 감사 기록이 없습니다. Supabase 연결 뒤 표시됩니다.</p>';
+    const mail = data.mail || { configured: false, counts: null };
+    document.getElementById("mail-status").textContent = mail.configured
+      ? "발송 연결됨 · 대기 " + Number(mail.counts?.pending || 0) + "건 · 발송 중 " + Number(mail.counts?.sending || 0) + "건 · 보냄 " + Number(mail.counts?.sent || 0) + "건 · 실패 " + Number(mail.counts?.failed || 0) + "건"
+      : "발송 서비스가 아직 연결되지 않았습니다. 당첨 안내는 사이트 안 확인으로만 이뤄집니다.";
+    document.getElementById("mail-flush").disabled = !mail.configured;
     statusEl.textContent = "캠페인 " + campaigns.length + "건 · 신고 대상 " + groups.length + "건";
   }
 
@@ -298,6 +309,12 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
   document.getElementById("member-search").addEventListener("click", () => loadPortalAdmin().catch((e) => { statusEl.textContent = e.message; }));
   document.getElementById("audit-search").addEventListener("click", () => { auditBefore = 0; loadPortalAdmin().catch((e) => { statusEl.textContent = e.message; }); });
   document.getElementById("audit-more").addEventListener("click", () => loadPortalAdmin(true).catch((e) => { statusEl.textContent = e.message; }));
+  document.getElementById("mail-flush").addEventListener("click", async (event) => {
+    const btn = event.currentTarget;
+    if (btn.dataset.armed !== "1") { btn.dataset.armed = "1"; btn.textContent = "정말 발송하려면 다시 클릭"; return; }
+    btn.dataset.armed = ""; btn.textContent = "큐 발송 실행 (최대 20건)";
+    await act({ action: "mail_flush" }, document.getElementById("mail-status"));
+  });
 
   document.addEventListener("click", async (event) => {
     const edit = event.target.closest("[data-campaign-edit]");

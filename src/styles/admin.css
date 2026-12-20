@@ -125,3 +125,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .admin-table td{padding:12px 12px 12px 0;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
 .admin-table tr:hover td{background:var(--bg-subtle)}
 @media(max-width:760px){.admin-side{box-shadow:inset 0 3px 0 var(--accent-primary)}.admin-nav a{min-height:44px}.admin-head h1{font-size:26px}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media(max-width:760px){
+  /* 모바일: 터치 영역 44px, 입력 글자 16px(iOS 포커스 자동 확대 방지) */
+  .btn{min-height:44px}
+  .field input,.field select,.field textarea,.toolbar input,.toolbar select{font-size:16px;min-height:44px}
+  .field textarea.body{font-size:16px}
+}

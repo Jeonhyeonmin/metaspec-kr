@@ -491,6 +491,13 @@ async function handleWithdraw(env: AuthEnv, request: Request): Promise<Response>
       admin_note TEXT NOT NULL DEFAULT '', due_at TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now')), resolved_at TEXT)`).run().catch(() => null);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS mail_outbox (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, dedupe_key TEXT NOT NULL UNIQUE,
+      user_id TEXT, kind TEXT NOT NULL, recipient TEXT NOT NULL,
+      subject TEXT NOT NULL, text_body TEXT NOT NULL, html_body TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0,
+      claimed_at TEXT, last_error TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')), sent_at TEXT)`).run().catch(() => null);
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS member_privacy_controls (
       user_id TEXT PRIMARY KEY, processing_restricted INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL DEFAULT (datetime('now')))`).run().catch(() => null);
@@ -503,6 +510,7 @@ async function handleWithdraw(env: AuthEnv, request: Request): Promise<Response>
       ['DELETE FROM member_notifications WHERE user_id = ?', [userId]],
       ['DELETE FROM privacy_requests WHERE user_id = ?', [userId]],
       ['DELETE FROM member_privacy_controls WHERE user_id = ?', [userId]],
+      ['DELETE FROM mail_outbox WHERE user_id = ?', [userId]],
       // 타인 알림에 복사된 본인 닉네임도 탈퇴 표기로 바꾼다.
       ["UPDATE member_notifications SET body = replace(body, ?, '탈퇴한 회원') WHERE user_id != ?",
         [required.member.profile?.nickname ?? '', userId]],

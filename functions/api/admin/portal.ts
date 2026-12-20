@@ -13,8 +13,11 @@ import { cleanText, ensurePortalSchema, type PortalEnv } from '../portal/_lib';
 import {
   decryptWinnerInfo, executeDraw, freezeDraw, maskNickname, promoteReserve, purgeExpiredWinnerInfo,
 } from '../portal/_winner';
+import {
+  cancelQueuedMail, enqueueMail, flushMailOutbox, mailConfigured, mailOutboxCounts, renderMail, type MailEnv,
+} from '../_mail';
 
-type Env = AdminEnv & AuthEnv & PortalEnv;
+type Env = AdminEnv & AuthEnv & PortalEnv & MailEnv;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,119}$/;
@@ -277,6 +280,7 @@ export async function onRequestGet(context: any) {
       nextAuditBefore,
       privacyRequests: [...(openPrivacy.results ?? []), ...(closedPrivacy.results ?? [])],
       authAudit,
+      mail: { configured: mailConfigured(env), counts: await mailOutboxCounts(env) },
     });
   } catch (error) {
     return serverError(error);
@@ -540,6 +544,36 @@ async function handleMember(env: Env, adminSub: string, body: any): Promise<Resp
 }
 
 
+// 당첨 안내 메일 적재. 발송이 비활성이면 아무것도 하지 않는다(수신자 주소를
+// 보관하지 않는다). 이메일은 Supabase Auth 원본에서 서버 전용 키로만 조회한다.
+async function queueWinnerMail(env: Env, winners: any[], campaignTitle: string, kind: 'winner' | 'reserve_promoted'): Promise<number> {
+  if (!mailConfigured(env) || !supabaseAdminConfigured(env)) return 0;
+  let queued = 0;
+  for (const winner of winners) {
+    if (!UUID_RE.test(String(winner.user_id ?? ''))) continue;
+    const result = await supabaseJson(
+      env,
+      `/auth/v1/admin/users/${encodeURIComponent(String(winner.user_id))}`,
+      { serviceRole: true },
+    ).catch(() => null);
+    const email = String(result?.data?.email ?? '');
+    if (!result || result.status >= 300 || !email) continue;
+    const deadline = winner.info_deadline_at
+      ? new Date(winner.info_deadline_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })
+      : '';
+    const rendered = renderMail(kind, {
+      nickname: String(winner.nickname ?? ''),
+      campaignTitle,
+      deadline,
+      actionUrl: 'https://metaspecdaily.com/events/',
+    });
+    if (await enqueueMail(env, `draw:${winner.draw_id}:winner:${winner.id}:${kind}`, kind, email, rendered, String(winner.user_id))) {
+      queued += 1;
+    }
+  }
+  return queued;
+}
+
 async function handleDraw(env: Env, adminSub: string, body: any): Promise<Response> {
   const action = cleanString(body?.action, 40);
   const note = cleanText(body?.note, 500);
@@ -577,6 +611,7 @@ async function handleDraw(env: Env, adminSub: string, body: any): Promise<Respon
         return fail(409, 'redraw_completed', '경품 발송이 완료된 추첨은 재추첨할 수 없습니다.');
       }
       await env.DB.prepare("UPDATE campaign_draws SET status = 'superseded' WHERE id = ?").bind(active.id).run();
+      await cancelQueuedMail(env, { dedupePrefix: `draw:${active.id}:` });
       await env.DB.prepare(
         "UPDATE campaign_winners SET status = 'forfeited', updated_at = datetime('now') WHERE draw_id = ? AND status IN ('selected','reserve','info_submitted')",
       ).bind(active.id).run();
@@ -614,11 +649,16 @@ async function handleDraw(env: Env, adminSub: string, body: any): Promise<Respon
     }
     const executed = await executeDraw(env, draw);
     if (!executed.winners) return fail(executed.status ?? 400, 'draw_execute_failed', executed.error);
+    const campaign = await env.DB.prepare('SELECT title FROM campaigns WHERE id = ?').bind(draw.campaign_id).first();
+    const selected = await env.DB.prepare(
+      "SELECT * FROM campaign_winners WHERE draw_id = ? AND kind = 'winner' AND status = 'selected'",
+    ).bind(drawId).all();
+    const mailQueued = await queueWinnerMail(env, selected.results ?? [], String(campaign?.title ?? ''), 'winner');
     const recorded = await recordActionSafe(env, adminSub, action, 'campaign', draw.campaign_id,
       `attempt:${draw.attempt_no} winners:${executed.winners.length}`);
     return json({
       ok: true,
-      message: `추첨을 실행했습니다. 당첨·예비 ${executed.winners.length}명을 선정했고 시드가 공개됩니다.`,
+      message: `추첨을 실행했습니다. 당첨·예비 ${executed.winners.length}명을 선정했고 시드가 공개됩니다.${mailQueued ? ` 당첨 안내 메일 ${mailQueued}건을 큐에 넣었습니다.` : ''}`,
       ...auditWarning(recorded),
     });
   }
@@ -674,11 +714,16 @@ async function handleDraw(env: Env, adminSub: string, body: any): Promise<Respon
       "UPDATE campaign_winners SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = ?",
     ).bind(nextStatus, winnerId, winner.status).run();
     if (!changed?.meta?.changes) return fail(409, 'winner_already_handled', '이미 처리된 당첨자입니다.');
+    await cancelQueuedMail(env, { dedupePrefix: `draw:${winner.draw_id}:winner:${winnerId}:` });
     await env.DB.prepare(
       `UPDATE winner_info SET ciphertext = NULL, iv = NULL, purged_at = datetime('now')
        WHERE winner_id = ? AND ciphertext IS NOT NULL`,
     ).bind(winnerId).run();
     const promoted = await promoteReserve(env, winner.campaign_id, winner.draw_id);
+    if (promoted) {
+      const campaign = await env.DB.prepare('SELECT title FROM campaigns WHERE id = ?').bind(winner.campaign_id).first();
+      await queueWinnerMail(env, [promoted], String(campaign?.title ?? ''), 'reserve_promoted');
+    }
     const recorded = await recordActionSafe(env, adminSub, action, 'winner', winnerId,
       `${note}${promoted ? ' promoted_reserve' : ' no_reserve'}`);
     return json({
@@ -762,6 +807,9 @@ async function handlePrivacyRequest(env: Env, adminSub: string, body: any): Prom
     return fail(409, 'privacy_request_transition', '요구 상태가 바뀌었습니다. 새로고침해 주세요.');
   }
   const recorded = Number(results?.[results.length - 1]?.meta?.changes ?? 0) === 1;
+  if (status === 'completed' && existing.type === 'deletion') {
+    await cancelQueuedMail(env, { userId: String(existing.user_id) });
+  }
   await auditLog(env, 'privacy_request_handled', String(existing.user_id), `${existing.type}:${status}`);
   return json({ ok: true, message: '개인정보 요구를 처리했습니다.', ...auditWarning(recorded) });
 }
@@ -781,6 +829,19 @@ export async function onRequestPost(context: any) {
     if (body.action === 'report_handle') return handleReport(env, auth.sub, body);
     if (body.action === 'member_handle') return handleMember(env, auth.sub, body);
     if (body.action === 'privacy_handle') return handlePrivacyRequest(env, auth.sub, body);
+    if (body.action === 'mail_flush') {
+      const flushed = await flushMailOutbox(env);
+      if (!flushed.configured) {
+        return fail(503, 'mail_not_configured', '메일 발송이 아직 연결되지 않았습니다. MAIL_ENABLED와 발송 서비스 설정을 확인하세요.');
+      }
+      const recorded = await recordActionSafe(env, auth.sub, 'mail_flush', 'mail', 'outbox',
+        `sent:${flushed.sent} failed:${flushed.failed} pending:${flushed.pending}`);
+      return json({
+        ok: true,
+        message: `메일을 발송했습니다. 성공 ${flushed.sent}건, 실패 ${flushed.failed}건, 남은 큐 ${flushed.pending}건입니다.`,
+        ...auditWarning(recorded),
+      });
+    }
     if (String(body.action).startsWith('draw_') || String(body.action).startsWith('winner_')) {
       return handleDraw(env, auth.sub, body);
     }

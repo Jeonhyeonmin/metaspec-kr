@@ -190,7 +190,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .btn-secondary:hover{border-color:var(--text-primary)}
 .btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;background:#fff;color:var(--danger);font-weight:700;font-size:15px;border:1px solid var(--danger);border-radius:4px}
 .btn-primary[disabled],.btn-secondary[disabled]{opacity:.45;cursor:not-allowed}
-.portal-input{width:100%;min-height:44px;padding:10px 12px;background:#fff;border:1px solid var(--border-strong);border-radius:4px;font-size:15px;color:var(--text-primary)}
+.portal-input{width:100%;min-height:44px;padding:10px 12px;background:#fff;border:1px solid var(--border-strong);border-radius:4px;font-size:16px;color:var(--text-primary)}
 .portal-input:focus{outline:2px solid var(--accent-text);outline-offset:1px;border-color:var(--accent-text)}
 .portal-label{display:block;font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:6px}
 .portal-error{margin-top:6px;font-size:13px;color:var(--danger)}

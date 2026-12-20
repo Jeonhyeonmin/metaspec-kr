@@ -27,6 +27,9 @@
      한 번만 쓸 수 있다. 비밀값을 잃으면 Cloudflare 환경 변수에서 교체한다.
      함께 비밀번호와 다른 `ADMIN_SESSION_SECRET`를 반드시 등록해야 하며,
      없거나 비밀번호와 같으면 관리자 로그인이 열리지 않는다)
+   - 거래성 메일(당첨 안내·내려받기 통지)은 `MAIL_ENABLED=1`,
+     `MAIL_API_URL`, `MAIL_API_KEY`, `MAIL_FROM`을 모두 등록해야 열린다.
+     없으면 큐에 쌓이지 않는다. 자세한 내용은 `docs/email/README.md`
    - `AUTH_ENABLED`는 끝단 시험과 방침 고지가 끝난 뒤에만 `1`로 등록한다.
      자격 증명만으로는 회원 기능이 열리지 않는다.
 
@@ -41,6 +44,8 @@
   - Site URL: `https://metaspecdaily.com`
   - Redirect URLs: `https://metaspecdaily.com/auth/callback/`
 - Authentication > SMTP: 자체 발송 서비스 연결 (내장 메일은 제한이 큼)
+- Authentication > Email Templates: `docs/email/`의 가입 인증·비밀번호
+  재설정 템플릿과 제목을 붙여 넣는다
 - SQL Editor에서 `supabase/migrations/20261220000000_account_security.sql` 실행
 - 이어서 `supabase/migrations/20261220010000_member_sanctions.sql` 실행
   (회원 제재 기간·사유 열. 관리자 커뮤니티 화면의 제재·해제가 이 열과
@@ -50,7 +55,8 @@
 - D1 마이그레이션 `migrations/0009_auth_rate_limits.sql` 적용
   (서버 코드가 없을 때 만들기도 하지만 운영 적용을 원칙으로 한다)
 - D1 마이그레이션 `migrations/0010_portal_members.sql`,
-  `migrations/0011_portal_admin.sql`, `migrations/0012_event_draw_media.sql`, `migrations/0013_member_interests_notifications.sql` 적용
+  `migrations/0011_portal_admin.sql`, `migrations/0012_event_draw_media.sql`, `migrations/0013_member_interests_notifications.sql`,
+  `migrations/0014_privacy_requests.sql`, `migrations/0015_mail_outbox.sql` 적용
   (이벤트 추첨·당첨자·갤러리 업로드 메타데이터, 관심 게임·알림·관리자 로그인 제한)
 - 갤러리 업로드는 Cloudflare R2 버킷(예: `metaspec-media`)을 만들고
   `wrangler.toml`의 `[[r2_buckets]] binding = "MEDIA"` 주석을 풀어 배포해야

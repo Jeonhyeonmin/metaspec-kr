@@ -100,9 +100,9 @@ const isPrereg = kind === 'preregistration';
             <p class="mt-1 text-sm text-muted">${w.kind === 'winner' ? `당첨 ${w.rank}순위` : '예비 당첨자'}${w.reward ? ` · ${esc(w.reward)}` : ''}${w.info_deadline_at ? ` · 정보 마감 ${esc(String(w.info_deadline_at).slice(0, 10))}` : ''}</p>
             ${w.kind === 'winner' ? `
             <form class="mt-4 grid gap-3" data-winner-form="${w.id}">
-              <label class="text-sm font-bold text-body">이름 <input class="portal-input mt-1" name="name" maxlength="50" required /></label>
-              <label class="text-sm font-bold text-body">휴대폰 번호 <input class="portal-input mt-1" name="phone" inputmode="tel" maxlength="20" required /></label>
-              <label class="text-sm font-bold text-body">배송지 주소 (필요한 경우) <input class="portal-input mt-1" name="address" maxlength="300" /></label>
+              <label class="text-sm font-bold text-body">이름 <input class="portal-input mt-1" name="name" autocomplete="name" maxlength="50" required /></label>
+              <label class="text-sm font-bold text-body">휴대폰 번호 <input class="portal-input mt-1" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required /></label>
+              <label class="text-sm font-bold text-body">배송지 주소 (필요한 경우) <input class="portal-input mt-1" name="address" autocomplete="street-address" maxlength="300" /></label>
               <label class="flex items-start gap-2 text-sm leading-relaxed text-body"><input type="checkbox" name="consent" class="mt-1" required /> 경품 발송을 위한 이름·연락처·주소 수집과 발송 뒤 30일 안 파기에 동의합니다.</label>
               <button class="btn-primary" type="submit">${w.info_submitted ? '정보 다시 제출' : '당첨자 정보 제출'}</button>
               <p class="text-sm text-body" role="status" data-winner-status></p>
