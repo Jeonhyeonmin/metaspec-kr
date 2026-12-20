@@ -23,6 +23,23 @@ const scoreboard = buildRumorScoreboard(await getPublishedPosts());
 </section>
 
 <section class="card" style="margin-top:16px">
+  <h2>회원가입 속도 제한</h2>
+  <p class="meta">이메일은 1시간 3회, IP는 1시간 5회까지 가입을 시도할 수 있습니다. 원문 이메일과 IP는 저장하지 않으므로 조회할 값을 직접 입력하세요. IP를 비워 조회하면 지금 접속한 IP를 보여줍니다.</p>
+  <div class="grid two">
+    <div class="field"><label for="rate-email">이메일</label><input id="rate-email" type="email" maxlength="254" placeholder="name@example.com" autocomplete="off" /></div>
+    <div class="field"><label for="rate-ip">IP</label><input id="rate-ip" maxlength="45" placeholder="비우면 현재 접속 IP" autocomplete="off" /></div>
+  </div>
+  <div class="row">
+    <button class="btn primary" id="rate-check" type="button">상태 조회</button>
+    <button class="btn" id="rate-reset-email" type="button">이메일 제한 초기화</button>
+    <button class="btn" id="rate-reset-ip" type="button">IP 제한 초기화</button>
+    <button class="btn danger" id="rate-reset-both" type="button">둘 다 초기화</button>
+  </div>
+  <p id="rate-msg" class="meta" role="status">아직 조회하지 않았습니다.</p>
+  <div id="rate-status" class="list"></div>
+</section>
+
+<section class="card" style="margin-top:16px">
   <h2>캠페인 등록·수정</h2>
   <form id="campaign-form">
     <input type="hidden" id="campaign-id" />
@@ -505,5 +522,50 @@ document.getElementById("broadcast-test").addEventListener("click", async () => 
     msg.textContent = "발송 " + d.sent + "곳 · 실패 " + d.failed + "곳 (구독자 " + d.subscribers + "곳)";
   } catch (e) { msg.textContent = e.message || "발송에 실패했습니다."; }
 });
+</script>
+<script is:inline>
+(() => {
+  const msg = document.getElementById("rate-msg");
+  const box = document.getElementById("rate-status");
+  const emailEl = document.getElementById("rate-email");
+  const ipEl = document.getElementById("rate-ip");
+  const fmt = (sec) => sec ? new Date(sec * 1000).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "-";
+  function render(data) {
+    if (data.ip && !ipEl.value.trim()) ipEl.value = data.ip;
+    const row = (label, value, st) => st
+      ? '<div class="list-item"><strong>' + label + '</strong> ' + window.MSAdmin.esc(value || "-") +
+        ' <span class="badge">' + (st.blocked ? "제한 중" : "가입 가능") + '</span>' +
+        '<div class="meta">사용 ' + st.count + '회 / 한도 ' + st.limit + '회 · 남은 시도 ' + st.remaining + '회' +
+        (st.resetAt ? ' · 초기화 예정 ' + fmt(st.resetAt) : ' · 현재 창 없음') + '</div></div>'
+      : '<div class="list-item"><strong>' + label + '</strong><div class="meta">조회하지 않음</div></div>';
+    box.innerHTML = row("이메일", data.email, data.status?.email) + row("IP", data.ip, data.status?.ip);
+  }
+  async function check() {
+    await window.MSAdmin.ready;
+    const params = new URLSearchParams();
+    if (emailEl.value.trim()) params.set("email", emailEl.value.trim());
+    if (ipEl.value.trim()) params.set("ip", ipEl.value.trim());
+    const data = await window.MSAdmin.api("/api/admin/rate-limits" + (params.size ? "?" + params.toString() : ""));
+    render(data);
+    msg.textContent = "조회 완료";
+  }
+  async function reset(target, btn) {
+    if (btn.dataset.armed !== "1") { btn.dataset.armed = "1"; btn.textContent = "정말 초기화하려면 다시 클릭"; return; }
+    btn.dataset.armed = "";
+    await window.MSAdmin.ready;
+    const data = await window.MSAdmin.api("/api/admin/rate-limits", {
+      method: "POST",
+      body: { target, email: emailEl.value.trim(), ip: ipEl.value.trim() },
+    });
+    render(data);
+    msg.textContent = data.deleted > 0 ? "초기화 완료" : "지울 제한 기록이 없었습니다.";
+  }
+  document.getElementById("rate-check").addEventListener("click", () => check().catch((e) => { msg.textContent = e.message || "조회 실패"; }));
+  for (const [id, target] of [["rate-reset-email", "email"], ["rate-reset-ip", "ip"], ["rate-reset-both", "both"]]) {
+    const btn = document.getElementById(id);
+    btn.addEventListener("click", () => reset(target, btn).catch((e) => { msg.textContent = e.message || "초기화 실패"; }));
+  }
+  check().catch(() => { msg.textContent = "관리자 로그인 뒤 조회할 수 있습니다."; });
+})();
 </script>
 </AdminLayout>

@@ -302,6 +302,66 @@ export async function clearRateLimit(
   }
 }
 
+export interface RateLimitStatus {
+  count: number;
+  limit: number;
+  remaining: number;
+  blocked: boolean;
+  windowStart: number | null;
+  resetAt: number | null;
+}
+
+// 관리자 화면용 조회. 원문 이메일·IP는 저장돼 있지 않으므로 관리자가
+// 입력한 값으로 같은 HMAC 키를 만들어 현재 창 상태만 읽는다.
+export async function rateLimitStatus(
+  env: AuthEnv,
+  scope: string,
+  value: string,
+  limit: number,
+  windowSeconds: number,
+): Promise<RateLimitStatus | null> {
+  if (!(await ensureRateTable(env))) return null;
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    const key = await rateKey(env, scope, value);
+    const row = await env.DB.prepare('SELECT count, window_start FROM auth_rate_limits WHERE key = ?').bind(key).first();
+    if (!row || now - Number(row.window_start) >= windowSeconds) {
+      return { count: 0, limit, remaining: limit, blocked: false, windowStart: null, resetAt: null };
+    }
+    const count = Number(row.count);
+    const windowStart = Number(row.window_start);
+    return {
+      count,
+      limit,
+      remaining: Math.max(0, limit - count),
+      blocked: count >= limit,
+      windowStart,
+      resetAt: windowStart + windowSeconds,
+    };
+  } catch {
+    return null;
+  }
+}
+
+// 관리자 초기화. 지운 행 수를 돌려줘 실제로 제한이 있었는지 알 수 있게 한다.
+export async function resetRateLimit(
+  env: AuthEnv,
+  entries: Array<{ scope: string; value: string }>,
+): Promise<number | null> {
+  if (!(await ensureRateTable(env))) return null;
+  let deleted = 0;
+  try {
+    for (const entry of entries) {
+      const key = await rateKey(env, entry.scope, entry.value);
+      const result = await env.DB.prepare('DELETE FROM auth_rate_limits WHERE key = ?').bind(key).run();
+      deleted += Number(result?.meta?.changes ?? 0);
+    }
+    return deleted;
+  } catch {
+    return null;
+  }
+}
+
 export function clientIp(request: Request): string {
   return request.headers.get('cf-connecting-ip') ?? 'unknown';
 }

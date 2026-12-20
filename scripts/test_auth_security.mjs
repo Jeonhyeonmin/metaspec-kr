@@ -142,3 +142,11 @@ assert.ok((lib.match(/withdrawn_at: null, created_at: now/g) ?? []).length === 2
   'consent bulk insert objects share identical keys (PGRST102)');
 
 console.log('auth security ok');
+
+// 관리자 속도 제한 인터페이스: 관리자 인증 뒤에서만 조회·초기화한다.
+const rateAdmin = read('functions/api/admin/rate-limits.ts');
+assert.ok(rateAdmin.includes("authorize(context, { minRole: 'admin' })"), 'rate limit admin gate');
+assert.ok(rateAdmin.includes('signup-email') && rateAdmin.includes('signup-ip'), 'signup scopes');
+assert.ok(!rateAdmin.includes('DELETE FROM auth_rate_limits WHERE 1'), 'no blanket reset');
+const communityAdmin = read('src/pages/admin/community.astro');
+assert.ok(communityAdmin.includes('회원가입 속도 제한') && communityAdmin.includes('/api/admin/rate-limits'), 'rate limit UI');
