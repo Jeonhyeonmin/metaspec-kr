@@ -16,17 +16,16 @@ async function listPosts(env: PortalEnv, request: Request): Promise<Response> {
     if (!rate.ok) return json({ error: '검색이 너무 잦습니다. 잠시 뒤 다시 시도하세요.' }, 429);
   }
   const url = new URL(request.url);
-  const type = url.searchParams.get('type') === 'gallery' ? 'gallery' : 'board';
   const category = url.searchParams.get('category') ?? '';
   const game = cleanText(url.searchParams.get('game'), 120);
   const query = cleanText(url.searchParams.get('q'), 80);
   const sort = url.searchParams.get('sort') ?? '';
   const limitParam = Number(url.searchParams.get('limit') ?? 0);
-  const perPage = limitParam > 0 ? Math.min(limitParam, 50) : (type === 'gallery' ? 24 : 20);
+  const perPage = limitParam > 0 ? Math.min(limitParam, 50) : 20;
   const page = Math.max(1, Math.min(Number(url.searchParams.get('page') ?? 1) || 1, 1000));
 
-  const where = ["p.status = 'published'", 'p.type = ?'];
-  const binds: unknown[] = [type];
+  const where = ["p.status = 'published'"];
+  const binds: unknown[] = [];
   if (CATEGORIES.has(category)) { where.push('p.category = ?'); binds.push(category); }
   if (game) { where.push('p.game_slug = ?'); binds.push(game); }
   if (query) {
@@ -74,15 +73,11 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
   if (!(await ensurePortalSchema(env))) return portalUnavailable();
   const body = await readJson(request);
   if (!body) return json({ error: '요청 형식을 확인하세요.' }, 400);
-  const type = body.type === 'gallery' ? 'gallery' : 'board';
+  const type = 'board';
   const mediaIds = Array.isArray(body.mediaIds)
     ? [...new Set(body.mediaIds.map((v: unknown) => Number(v)).filter((v: number) => Number.isInteger(v) && v > 0))]
     : [];
   if (mediaIds.length > 5) return json({ error: '이미지는 최대 5장까지 첨부할 수 있습니다.' }, 400);
-  if (type === 'gallery' && !mediaIds.length) {
-    // 외부 이미지 URL은 받지 않는다. 업로드한 파일만 붙일 수 있다.
-    return json({ error: '갤러리 이미지를 먼저 업로드하세요.', code: 'gallery_image_required' }, 400);
-  }
   if (mediaIds.length && !env.MEDIA) {
     return json({ error: '이미지 첨부는 저장소가 연결된 뒤 열립니다.', code: 'gallery_upload_unavailable' }, 503);
   }
@@ -143,7 +138,7 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
       gameSlug || null,
       gameName,
       type,
-      type === 'gallery' ? 'gallery' : category,
+      category,
       title,
       rich.stored,
       first ? `/api/portal/media/${first.public_token}` : null,

@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import DataBadge from '../../components/DataBadge.astro';
 import GameHubHeader from '../../components/portal/GameHubHeader.astro';
 import BoardList from '../../components/portal/BoardList.astro';
-import GalleryGrid from '../../components/portal/GalleryGrid.astro';
 import { getPublishedPosts, postThumbnail } from '../../utils/posts';
 import { eligibleHubs, type GameHub } from '../../utils/games';
 import { articleTypeOf, hubIndustryArticles, hubUpdateEntries } from '../../utils/articleExperience.mjs';
@@ -135,20 +134,13 @@ const jsonLd = [
       </div>
       <BoardList gameSlug={hub.slug} category="guide" writeHref={`/community/write/?game=${hub.slug}&category=guide`} />
     </section>
-    <section class="mt-12" aria-label={`${hub.displayName} 갤러리`}>
-      <div class="flex items-end justify-between gap-4 border-b border-line pb-3">
-        <h2 class="text-lg font-extrabold tracking-[-0.02em] text-ink">갤러리</h2>
-        <a class="ms-text-link shrink-0 text-sm" href={`/games/${hub.slug}/gallery/`}>갤러리 전체 보기</a>
-      </div>
-      <div class="mt-5"><GalleryGrid gameSlug={hub.slug} limit={8} writeHref={`/community/write/?game=${hub.slug}&type=gallery`} /></div>
-    </section>
     <section id="hub-history" class="mt-12 scroll-mt-24" aria-label="업데이트와 기사 기록">
       <h2 class="border-b border-line pb-3 text-lg font-extrabold tracking-[-0.02em] text-ink">업데이트와 기사 기록</h2>
       {updates.length > 0 ? (
         <ol class="divide-y divide-line">
           {updates.map((entry) => <li class="py-4"><p class="text-xs font-bold tabular-nums text-faint">{entry.date} · {entry.version}</p><p class="mt-1 text-[15px] leading-relaxed text-body">{entry.summary}</p><a class="mt-1 inline-block text-sm font-bold text-ink hover:text-accent-text" href={`/posts/${entry.post.id}/`}>관련 기사 보기</a></li>)}
         </ol>
-      ) : <p class="pt-4 text-sm leading-relaxed text-body">확인된 패치 기록은 아직 없습니다. {hub.posts.length > 0 ? '아래 기사 발행 기록으로 변화의 흐름을 확인할 수 있습니다.' : '게시판과 갤러리에서 글을 남길 수 있습니다.'}</p>}
+      ) : <p class="pt-4 text-sm leading-relaxed text-body">확인된 패치 기록은 아직 없습니다. {hub.posts.length > 0 ? '아래 기사 발행 기록으로 변화의 흐름을 확인할 수 있습니다.' : '게시판에서 글을 남길 수 있습니다.'}</p>}
       <ol class="mt-4 space-y-3 border-l border-line pl-5">
         {hub.posts.map((post) => <li class="relative"><span class="absolute -left-[25px] top-1.5 h-2 w-2 bg-accent" aria-hidden="true"></span><time class="text-xs tabular-nums text-faint" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time><a class="ml-2 text-[15px] font-bold leading-snug text-ink hover:text-accent" href={`/posts/${post.id}/`}>{post.data.title}</a></li>)}
       </ol>

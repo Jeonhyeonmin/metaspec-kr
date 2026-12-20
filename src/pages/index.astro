@@ -13,7 +13,7 @@ import { recommendedByScore } from '../utils/metaspecScore';
 import MetaspecScoreCard from '../components/MetaspecScoreCard.astro';
 
 // Section 5 홈: 편집 신호. 섹션 상한 5개, 같은 기사 반복 금지, 데이터 없는 섹션은 숨김.
-// 1 대표 기사 2 핫한 갤러리 3 게임 일정 4 최신 기사 썸네일 (+커뮤니티 조건부)
+// 1 대표 기사 2 인기 게시글 3 게임 일정 4 최신 기사 썸네일 (+커뮤니티 조건부)
 const posts = await getPublishedPosts();
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })
@@ -94,19 +94,19 @@ const webpageJsonLd = {
 
   {cover && <LeadStory post={cover} thumb={thumb(cover)} subHeads={subHeads.map((post) => ({ post, thumb: thumb(post) }))} editorsPick={Boolean(cover.data.featured)} />}
 
-  <section id="home-gallery" class="ms-section mt-10" aria-label="갤러리">
+  <section id="home-gallery" class="ms-section mt-10" aria-label="인기 게시글">
     <div class="flex items-end justify-between gap-4">
-      <div><p class="ms-kicker">Hot Gallery</p><h2 id="home-gallery-title" class="ms-section-title mt-1">핫한 갤러리</h2></div>
-      <a class="ms-text-link shrink-0 text-sm" href="/community/gallery/">갤러리 전체 보기</a>
+      <div><p class="ms-kicker">Community</p><h2 id="home-gallery-title" class="ms-section-title mt-1">인기 게시글</h2></div>
+      <a class="ms-text-link shrink-0 text-sm" href="/community/?view=gallery">게시판 전체 보기</a>
     </div>
     <div id="home-gallery-items" class="mt-4 space-y-3"></div>
     <div id="home-gallery-loading" class="mt-4 border border-line bg-white px-5 py-8 text-center" role="status">
-      <p class="text-sm font-bold text-faint">갤러리를 불러오는 중입니다.</p>
+      <p class="text-sm font-bold text-faint">게시글을 불러오는 중입니다.</p>
     </div>
     <div id="home-gallery-empty" class="mt-4 border border-line bg-white px-5 py-8 text-center" hidden>
-      <p class="text-[15px] font-bold text-ink">아직 올라온 갤러리 이미지가 없습니다.</p>
-      <p class="mt-1 text-sm text-faint">갤러리 글이 올라오면 이곳에 모입니다.</p>
-      <a href="/community/gallery/" class="btn-secondary mt-4 inline-flex">갤러리 보러 가기</a>
+      <p class="text-[15px] font-bold text-ink">아직 올라온 게시글이 없습니다.</p>
+      <p class="mt-1 text-sm text-faint">게시글이 올라오면 이곳에 모입니다.</p>
+      <a href="/community/?view=gallery" class="btn-secondary mt-4 inline-flex">게시판 보러 가기</a>
     </div>
     <noscript><style is:inline>#home-gallery-loading{display:none}#home-gallery-empty{display:block}</style></noscript>
   </section>
@@ -280,7 +280,7 @@ const webpageJsonLd = {
         `<div class="board-row"><span class="b-cat">${esc(p.game_name ?? '공통')}</span><span class="b-title"><a href="/community/posts/${p.id}/">${esc(p.title)}</a>${p.comment_count ? `<span class="b-comments">[${p.comment_count}]</span>` : ''}</span><span class="b-author">${esc(p.author)}</span><span class="b-num b-date">${esc(p.date_label ?? '')}</span><span class="b-num b-views">${p.view_count ?? 0}</span><span class="b-num b-likes">${p.like_count ?? 0}</span><span class="b-meta">${esc(p.author)} · 댓글 ${p.comment_count ?? 0}</span></div>`).join('');
       document.querySelector('#home-community').hidden = false;
     }).catch(() => {});
-    // 핫한 갤러리: 갤러리를 보유한 게임 목록을 최신 기사와 같은 넓은 목록형으로.
+    // 인기 게시글: 갤러리를 보유한 게임 목록을 최신 기사와 같은 넓은 목록형으로.
     // 각 행 안에 그 게임 갤러리의 최근 게시물 제목을 함께 보여준다.
     const showGalleryEmpty = () => {
       document.querySelector('#home-gallery-loading').hidden = true;
@@ -304,8 +304,8 @@ const webpageJsonLd = {
     };
     (async () => {
       const [popular, latest] = await Promise.all([
-        fetch('/api/portal/posts?type=gallery&sort=popular&limit=50').then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch('/api/portal/posts?type=gallery&limit=50').then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch('/api/portal/posts?view=gallery&sort=popular&limit=50').then((r) => r.ok ? r.json() : null).catch(() => null),
+        fetch('/api/portal/posts?view=gallery&limit=50').then((r) => r.ok ? r.json() : null).catch(() => null),
       ]);
       const byGame = new Map();
       const ensure = (slug, name) => {

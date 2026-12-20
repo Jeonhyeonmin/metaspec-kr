@@ -4,7 +4,7 @@ import { getPublishedPosts } from '../../utils/posts';
 import { eligibleHubs } from '../../utils/games';
 const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.length > 0 || i < 100);
 ---
-<BaseLayout title="글쓰기 | 메타스펙 커뮤니티" description="메타스펙 커뮤니티에 게시글과 갤러리 이미지를 올리는 글쓰기 화면입니다." canonicalPath="/community/write/" activeCategory="커뮤니티" noindex>
+<BaseLayout title="글쓰기 | 메타스펙 커뮤니티" description="메타스펙 커뮤니티에 게시글과 이미지를 올리는 글쓰기 화면입니다." canonicalPath="/community/write/" activeCategory="커뮤니티" noindex>
   <section class="navwrite">
     <form id="write-form" novalidate>
       <div class="navwrite-top">
@@ -74,7 +74,7 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
         <div class="publish-card">
           <div class="publish-head"><h2 id="publish-title">발행 옵션</h2><button type="button" data-publish-close aria-label="닫기">✕</button></div>
           <label class="publish-row"><span>게임</span><select id="write-game" name="game"><option value="">공통 게시판</option>{hubs.map((h) => <option value={h.slug}>{h.displayName}</option>)}</select></label>
-          <label class="publish-row"><span>타입</span><select id="write-type" name="type"><option value="board">게시글</option><option value="gallery">갤러리</option></select></label>
+          <input type="hidden" id="write-type" name="type" value="board">
           <label class="publish-row"><span>카테고리</span><select id="write-category" name="category"><option value="free">자유</option><option value="question">질문</option><option value="guide">공략</option><option value="discussion">토론</option><option value="info">정보</option></select></label>
           <p class="publish-note">사진은 최대 5장, 장당 5MB까지 올릴 수 있습니다. 동영상은 유튜브와 비메오 링크를 넣을 수 있습니다.</p>
           <button type="button" class="btn-primary publish-done" data-publish-close>확인</button>
@@ -115,7 +115,7 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
     if (params.get('game')) loadGameOptions();
     if (params.get('type')) type.value = params.get('type')!;
     if (params.get('category')) category.value = params.get('category')!;
-    const syncCategory = () => { category.disabled = type.value === 'gallery'; };
+    const syncCategory = () => { category.disabled = false; };
     type.addEventListener('change', syncCategory); syncCategory();
     title.addEventListener('input', () => {
       document.querySelector('#title-count')!.textContent = String(title.value.length);
@@ -504,7 +504,7 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
       box.hidden = !open;
       (event.currentTarget as HTMLElement).setAttribute('aria-expanded', String(open));
       const gameLabel = game.selectedOptions[0]?.textContent || '공통 게시판';
-      const catLabel = type.value === 'gallery' ? '갤러리' : category.selectedOptions[0]?.textContent;
+      const catLabel = category.selectedOptions[0]?.textContent;
       document.querySelector('#wp-meta')!.textContent = `${gameLabel} · ${catLabel}`;
       document.querySelector('#wp-title')!.textContent = title.value.trim() || '제목 없음';
       const clean = sanitizeHtml(editor.innerHTML);
@@ -520,11 +520,6 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
       titleError.hidden = Boolean(title.value.trim());
       bodyError.hidden = hasBody;
       imageError.hidden = true;
-      if (type.value === 'gallery' && !mediaIds.length) {
-        imageError.textContent = '갤러리 사진을 넣어 주세요.';
-        imageError.hidden = false;
-        return;
-      }
       if (mediaIds.length > 5) {
         imageError.textContent = '사진은 최대 5장까지 넣을 수 있습니다.';
         imageError.hidden = false;
@@ -569,7 +564,7 @@ const hubs = eligibleHubs(await getPublishedPosts()).filter((h, i) => h.posts.le
 
     const syncSummary = () => {
       const g = game.selectedOptions[0]?.textContent || '공통 게시판';
-      const c = type.value === 'gallery' ? '갤러리' : (category.selectedOptions[0]?.textContent || '자유');
+      const c = category.selectedOptions[0]?.textContent || '자유';
       document.querySelector('#publish-summary')!.textContent = `${g} · ${c}`;
     };
     [game, type, category].forEach((el) => el.addEventListener('change', () => { syncSummary(); saveDraftSoon(); }));

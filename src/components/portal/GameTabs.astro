@@ -5,7 +5,6 @@ const tabs = [
   { key: 'home', label: '홈', href: `/games/${slug}/` },
   { key: 'news', label: '뉴스', href: `/games/${slug}/news/` },
   { key: 'board', label: '게시판', href: `/games/${slug}/board/` },
-  { key: 'gallery', label: '갤러리', href: `/games/${slug}/gallery/` },
   ...(showGuide ? [{ key: 'guide', label: '공략', href: `/games/${slug}/board/?category=guide` }] : []),
   ...(showInfo ? [{ key: 'info', label: '정보', href: `/games/${slug}/info/` }] : []),
 ];

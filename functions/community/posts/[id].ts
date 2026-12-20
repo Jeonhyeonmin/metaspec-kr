@@ -4,7 +4,7 @@ import { editableRichHtml, isRichBody, renderStoredBody, richBodyPlainText } fro
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const renderBody = renderStoredBody;
-const CAT: Record<string, string> = { free: '자유', question: '질문', guide: '공략', discussion: '토론', info: '정보', gallery: '갤러리' };
+const CAT: Record<string, string> = { free: '자유', question: '질문', guide: '공략', discussion: '토론', info: '정보', gallery: '자유' };
 
 export async function onRequest(context: any) {
   const id = Number(context.params.id);
@@ -13,7 +13,7 @@ export async function onRequest(context: any) {
   let post: any = null;
   let comments: any[] = [];
   let media: any[] = [];
-  const fromGallery = () => post?.type === 'gallery';
+  const fromGallery = () => false;
   if (portalOpen(env) && await ensurePortalSchema(env)) {
     try {
       post = await env.DB.prepare(
@@ -108,9 +108,9 @@ textarea{min-height:96px}label{display:block;font-weight:700;margin-top:16px}lab
 <p class="kicker">${post ? esc(CAT[post.category] ?? 'Community') : 'Community'}</p>
 <h1>${esc(title)}</h1>
 ${post ? `<p class="meta">${esc(post.author_nickname)} · ${esc(String(post.created_at).slice(0, 16))} · 조회 ${Number(post.view_count ?? 0)} · 추천 <span id="like-count">${Number(post.like_count ?? 0)}</span>${post.game_name ? ` · 연결된 게임 <a href="/games/${esc(post.game_slug)}/">${esc(post.game_name)}</a>` : ''}</p>
-${fromGallery() && !(isRichBody(post.body) && renderBody(post.body).includes('/api/portal/media/')) ? (media.length
+${media.length && !(isRichBody(post.body) && renderBody(post.body).includes('/api/portal/media/')) ? (media.length
   ? `<div class="gallery-media">${media.map((item: any) => `<figure><img src="/api/portal/media/${esc(item.public_token)}" alt="${esc(post.title)}" ${item.width ? `width="${Number(item.width)}"` : ''} ${item.height ? `height="${Number(item.height)}"` : ''} loading="lazy" /></figure>`).join('')}</div>`
-  : '<p class="media-empty">첨부 이미지를 표시할 수 없습니다.</p>') : ''}
+  : '') : ''}
 <div class="body">${renderBody(post.body)}</div>
 <div class="actions"><button class="btn" id="react" type="button">추천</button><button class="btn" id="report" type="button">신고</button><span id="post-author-actions" hidden><button class="btn" id="post-edit" type="button">수정</button> <button class="btn danger" id="post-delete" type="button">삭제</button></span><a class="btn primary" href="${fromGallery() ? '/community/gallery/' : '/community/'}">${fromGallery() ? '갤러리로 이동' : '커뮤니티로 이동'}</a></div>
 <form class="edit-panel" id="post-edit-form" hidden>
