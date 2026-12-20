@@ -64,8 +64,12 @@ assert.match(styled.html, /<h4>소제목<\/h4>/);
 assert.match(styled.html, /<pre><code>const a = 1;<\/code><\/pre>/);
 assert.match(styled.html, /<table><tr><th>항목<\/th><td>값<\/td><\/tr><\/table>/);
 assert.doesNotMatch(styled.html, /evil|line-height:99|onclick/);
-for (const label of ['게임 검색', '임시 저장 글', '표 넣기', '코드 넣기', '체크 목록', '글꼴', '줄 간격', '자간', '들여쓰기', 'ms-write-drafts-v1']) {
+for (const label of ['게임 검색', '저장한 글', '실행 취소', '다시 실행', 'draft-count', 'game-search-close', '사진은 최대 20장', '표 넣기', '코드 넣기', '체크 목록', '글꼴', '줄 간격', '자간', '들여쓰기', 'ms-write-drafts-v1']) {
   assert.ok(write.includes(label), `write editor missing ${label}`);
 }
+
+assert.ok(!write.includes('다시 하기'), 'awkward redo label remains');
+assert.ok(create.includes('mediaIds.length > 20'), 'create post photo limit is not 20');
+assert.ok(edit.includes('> 20'), 'edit post photo limit is not 20');
 
 console.log('rich editor ok');

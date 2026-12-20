@@ -77,7 +77,7 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
   const mediaIds = Array.isArray(body.mediaIds)
     ? [...new Set(body.mediaIds.map((v: unknown) => Number(v)).filter((v: number) => Number.isInteger(v) && v > 0))]
     : [];
-  if (mediaIds.length > 5) return json({ error: '이미지는 최대 5장까지 첨부할 수 있습니다.' }, 400);
+  if (mediaIds.length > 20) return json({ error: '사진은 최대 20장까지 첨부할 수 있습니다.' }, 400);
   if (mediaIds.length && !env.MEDIA) {
     return json({ error: '이미지 첨부는 저장소가 연결된 뒤 열립니다.', code: 'gallery_upload_unavailable' }, 503);
   }

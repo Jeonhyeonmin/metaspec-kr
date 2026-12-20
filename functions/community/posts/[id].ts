@@ -371,7 +371,7 @@ document.getElementById('edit-image').addEventListener('click', () => { saveEdit
 editImages.addEventListener('change', async () => {
   const files = Array.from(editImages.files || []);
   const current = editEditor.querySelectorAll('img[data-media-id]').length;
-  if (current + files.length > 5) { status.textContent = '사진은 최대 5장까지 넣을 수 있습니다.'; return; }
+  if (current + files.length > 20) { status.textContent = '사진은 최대 20장까지 넣을 수 있습니다.'; return; }
   for (const file of files) {
     if (file.size > 5 * 1024 * 1024) { status.textContent = '사진은 장당 5MB까지 올릴 수 있습니다.'; return; }
     status.textContent = '사진을 올리고 있습니다.';

@@ -160,7 +160,7 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
       const mediaIds = Array.isArray(body.mediaIds)
         ? [...new Set(body.mediaIds.map((v: unknown) => Number(v)).filter((v: number) => Number.isInteger(v) && v > 0))]
         : [];
-      if (mediaIds.length > 5) return json({ error: '이미지는 최대 5장까지 첨부할 수 있습니다.' }, 400);
+      if (mediaIds.length > 20) return json({ error: '사진은 최대 20장까지 첨부할 수 있습니다.' }, 400);
       if (title.length < 2) return json({ error: '제목을 2자 이상 입력하세요.' }, 400);
       if (rich.text.length < 2 && !rich.hasMedia && !rich.hasVideo) return json({ error: '본문을 입력하세요.' }, 400);
       // 본문 사진은 새로 올린 본인 파일이거나 이미 이 글에 붙은 파일만 허용한다.
@@ -177,8 +177,8 @@ async function postAction(env: PortalEnv, request: Request, id: number): Promise
       const attachedCount = await env.DB.prepare(
         "SELECT COUNT(*) AS total FROM portal_media WHERE post_id = ? AND status = 'attached'",
       ).bind(id).first().catch(() => null);
-      if (Number(attachedCount?.total ?? 0) + newMedia.length > 5) {
-        return json({ error: '이미지는 최대 5장까지 첨부할 수 있습니다.' }, 400);
+      if (Number(attachedCount?.total ?? 0) + newMedia.length > 20) {
+        return json({ error: '사진은 최대 20장까지 첨부할 수 있습니다.' }, 400);
       }
       if (rich.mediaTokens.length) {
         const attachedRows = await env.DB.prepare(

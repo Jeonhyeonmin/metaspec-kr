@@ -227,8 +227,8 @@ async function upload(env: PortalEnv, request: Request): Promise<Response> {
   if (!length) return json({ error: '업로드 형식을 확인하세요.' }, 411);
   if (length > MAX_BYTES + 65536) return json({ error: '이미지는 장당 5MB까지 올릴 수 있습니다.' }, 413);
   const rate = await consumeRateLimit(env, [
-    { scope: 'media-user', value: required.member.user.id, limit: 30, windowSeconds: 3600 },
-    { scope: 'media-ip', value: clientIp(request), limit: 60, windowSeconds: 3600 },
+    { scope: 'media-user', value: required.member.user.id, limit: 60, windowSeconds: 3600 },
+    { scope: 'media-ip', value: clientIp(request), limit: 120, windowSeconds: 3600 },
   ]);
   if (!rate.ok) return json({ error: '업로드가 너무 많습니다. 잠시 뒤 다시 시도하세요.' }, 429);
   try {
