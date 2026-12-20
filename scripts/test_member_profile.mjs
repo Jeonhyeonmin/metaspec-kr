@@ -54,11 +54,11 @@ assert.match(layout, /'\/profile\/' \+ encodeURIComponent\(data\.user\.nickname\
 // 탈퇴하면 공개 소개도 지운다.
 assert.match(authLib, /DELETE FROM member_public_profiles WHERE user_id = \?/);
 
-// 닉네임은 배너 아래 흰 본문 위에 있고 아바타 아래쪽에 맞춘다.
-// 아바타만 음수 여백으로 배너에 겹친다.
-assert.match(profile, /\.profile-head\{[^}]*align-items:flex-end/);
+// 닉네임은 배너에 겹치지 않는다. 아바타만 음수 여백으로 겹친다.
+assert.match(profile, /\.profile-head\{[^}]*align-items:flex-start/);
 assert.match(profile, /\.avatar\{[^}]*margin-top:-40px/);
-assert.match(profile, /\.profile-title\{[^}]*padding-bottom:2px/);
+assert.doesNotMatch(profile, /\.profile-head\{[^}]*align-items:flex-end/);
+assert.match(profile, /\.profile-title\{[^}]*padding-top:18px/);
 
 // 프로필 이미지와 배너는 프로필 페이지에서 자르고 바꾼다.
 for (const id of ['avatar-choose', 'avatar-file', 'avatar-crop-frame', 'avatar-save', 'avatar-delete',
@@ -121,13 +121,9 @@ for (const [name, source] of [['profile', profile], ['detail', detail], ['catalo
   assert.match(source, /id="main-content"/, name);
   assert.match(source, /siteFooter\(\)/, name);
 }
-// 프로필 본문은 헤더·푸터와 같은 1240px 컨테이너를 쓰고, 배너와 본문은
-// 한 장의 카드로 묶인다. 닉네임은 흰 본문 위에 있어 배너에 가려지지 않는다.
-assert.match(profile, /main\{width:100%;max-width:1240px;margin:0 auto;padding:20px 16px 8px\}/);
-assert.match(profile, /\.profile-card\{background:#fff;border:1px solid #e2e5ea;border-radius:4px\}/);
-assert.match(profile, /class="profile-card"/);
-assert.match(profile, /class="activity-card"/);
-assert.match(profile, /@media\(min-width:1024px\)\{\s+main\{padding:32px 32px 8px\}\s+\.cover\{height:240px\}\s+\.avatar\{width:128px;height:128px;margin-top:-64px/);
+// 프로필 본문은 헤더·푸터와 같은 1240px 컨테이너를 쓰고, PC에서 배너·아바타가 함께 커진다.
+assert.match(profile, /main\{width:100%;max-width:1240px;margin:0 auto;padding:0 16px 8px\}/);
+assert.match(profile, /@media\(min-width:1024px\)\{\s+main\{padding:0 32px 8px\}\s+\.cover\{height:220px;margin:0 -32px\}\s+\.avatar\{width:120px;height:120px;margin-top:-60px/);
 assert.doesNotMatch(profile, /main\{max-width:760px/);
 // 공개 문의 이메일은 Cloudflare 난독화에서 제외하고, 해제 스크립트도 막지 않는다.
 // 제외하지 않으면 푸터에 [email protected]로 남는다.
