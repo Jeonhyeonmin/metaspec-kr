@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import GameHubHeader from '../../../components/portal/GameHubHeader.astro';
-import { getPublishedPosts, postThumbnail } from '../../../utils/posts';
-import { eligibleHubs, type GameHub } from '../../../utils/games';
+import { getPublishedPosts } from '../../../utils/posts';
+import { eligibleHubs, type GameHub, hubImage } from '../../../utils/games';
 import { metaspecScore } from '../../../utils/metaspecScore';
 
 // 게임 허브 정보 탭. 예전에는 허브 홈의 #hub-info 앵커를 가리켰지만
@@ -35,7 +35,7 @@ const description = seed.description && /[가-힣]/.test(seed.description) ? see
 <BaseLayout title={`${hub.displayName} 게임 정보 | 메타스펙`} description={`${hub.displayName}의 개발사, 장르, 플랫폼, 출시일, 한국어 지원 등 확인된 게임 정보입니다.`} canonicalPath={`/games/${hub.slug}/info/`} activeCategory="게임">
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.displayName}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">정보</span></nav>
-    <div class="mt-5"><GameHubHeader hub={hub} thumb={hub.posts[0] ? postThumbnail(hub.posts[0]) : seed.headerImage} active="info" compact /></div>
+    <div class="mt-5"><GameHubHeader hub={hub} thumb={hubImage(hub)} active="info" compact /></div>
     <h2 class="mt-8 text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.displayName} 정보</h2>
     {description && <p class="mt-3 max-w-[760px] text-[15px] leading-relaxed text-body">{description}</p>}
     {facts.length > 0 ? (

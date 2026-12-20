@@ -3,7 +3,6 @@ import eventsData from '../data/events.json';
 import scheduleData from '../data/schedule.json';
 import gamesDb from '../data/games-db.json';
 import { normalizeSearch } from './games';
-import { postThumbnail } from './posts';
 
 export interface ScheduleItem {
   date: string;
@@ -116,18 +115,13 @@ export function buildSchedule(posts: { id: string; data: any }[]): ScheduleItem[
       if (key && !seedByName.has(key)) seedByName.set(key, g);
     }
   }
-  const postById = new Map(posts.map((post) => [post.id, post]));
   for (const item of all) {
-    // 썸네일 보장: 일정 이미지 → 연결 기사 대표 이미지 → 게임 DB 헤더 이미지 순으로 채운다.
+    // 썸네일: 일정 이미지 → 게임 DB 공식 헤더 이미지만 쓴다. 기사 이미지는 쓰지 않는다.
     const seed = (item.gameSlug ? seedBySlug.get(item.gameSlug) : null)
       ?? seedByName.get(normalizeSearch(item.title.replace(/\s*(할인 종료|에픽 무료 배포.*|정식 출시)$/, '')))
       ?? [...seedByName.entries()]
         .filter(([key, g]) => key.length >= 3 && g.headerImage && normalizeSearch(item.title).startsWith(key))
         .sort((a, b) => b[0].length - a[0].length)[0]?.[1];
-    if (!item.image && item.link) {
-      const post = postById.get(item.link.replace(/^\/posts\//, '').replace(/\/$/, ''));
-      if (post) item.image = postThumbnail(post as any) ?? undefined;
-    }
     if (!item.image && seed?.headerImage) item.image = seed.headerImage;
     if (!item.gameSlug && seed) item.gameSlug = seed.slug;
     // 공식 링크 보장: 등록값 → 스팀 상점(게임 DB appid/이미지 appid) → 플랫폼 공식 스토어.

@@ -41,6 +41,8 @@ CHECKS = [
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "있는 재료를 버리고 짧게 끝내는 것은 금지다"),
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts", "docs/EDITING_PROMPT.md", "docs/WRITING_PROMPT.md"], "80점 미만은 자동 게시하지 않는다"),
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "데이터를 근거로 게임을 비평하고 분석하는 전문 매체"),
+    ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "게임 허브 대표 이미지는 기사 이미지와 독립적으로 공식 헤더 이미지만 쓴다"),
+    ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "시리즈 게임 표시명은 한 시리즈 안에서 언어를 통일한다"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "core_question"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "metrics에는 확인된 경우에만 source와 asOf를 함께 적고, 모르면 지어내지 말고 비워 둔다."),
 ]

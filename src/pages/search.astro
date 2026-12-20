@@ -82,9 +82,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     };
     const render = () => {
       const items = [];
-      if (state.scope === 'all' || state.scope === 'games') for (const g of state.games) items.push({ kind: '게임', url: `/games/${g.slug}/`, title: g.name, excerpt: `관련 기사 ${g.count}편이 모인 게임 허브`, date: g.latest });
-      if (state.scope === 'all' || state.scope === 'posts') for (const p of state.posts) items.push({ kind: p.category || '기사', url: p.url, title: p.title, excerpt: p.excerpt, date: p.date });
-      if (state.scope === 'all' || state.scope === 'board') for (const p of state.board) items.push({ kind: '게시글', url: `/community/posts/${p.id}/`, title: p.title, excerpt: p.excerpt ?? '', date: p.created_at });
+      if (state.scope === 'all' || state.scope === 'games') for (const g of state.games) items.push({ kind: '게임', url: `/games/${g.slug}/`, title: g.name, excerpt: `관련 기사 ${g.count}편이 모인 게임 허브`, date: g.latest, thumb: g.thumb });
+      if (state.scope === 'all' || state.scope === 'posts') for (const p of state.posts) items.push({ kind: p.category || '기사', url: p.url, title: p.title, excerpt: p.excerpt, date: p.date, thumb: p.thumb });
+      if (state.scope === 'all' || state.scope === 'board') for (const p of state.board) items.push({ kind: '게시글', url: `/community/posts/${p.id}/`, title: p.title, excerpt: p.excerpt ?? '', date: p.created_at, thumb: p.image_url });
       const ordered = state.sort === 'latest'
         ? [...items].sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
         : items;
@@ -97,7 +97,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       status.textContent = `“${state.q}” 검색 결과 ${ordered.length}건`;
       for (const item of ordered.slice(0, state.shown)) {
         const li = document.createElement('li');
-        li.className = 'py-4';
+        li.className = 'flex gap-3 py-4 sm:gap-4';
+        // 썸네일: 게임은 공식 대표 이미지, 기사는 기사 대표 이미지, 게시글은 첨부 사진.
+        const thumbLink = document.createElement('a');
+        thumbLink.href = item.url;
+        thumbLink.className = 'block aspect-video w-28 shrink-0 overflow-hidden rounded-[4px] bg-dark sm:w-44';
+        thumbLink.setAttribute('aria-label', item.title);
+        if (item.thumb) {
+          const img = document.createElement('img');
+          img.src = item.thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+          img.className = 'block h-full w-full object-cover';
+          img.onerror = () => { img.remove(); thumbLink.textContent = item.title.slice(0, 1); thumbLink.classList.add('flex','items-center','justify-center','text-lg','font-extrabold','text-white'); };
+          thumbLink.appendChild(img);
+        } else {
+          thumbLink.textContent = item.title.slice(0, 1);
+          thumbLink.classList.add('flex','items-center','justify-center','text-lg','font-extrabold','text-white');
+        }
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1';
         const meta = document.createElement('p');
         meta.className = 'text-[12px] font-extrabold text-accent-text';
         meta.textContent = item.date ? `${item.kind} · ${fmtDate(item.date)}` : item.kind;
@@ -108,7 +125,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         const p = document.createElement('p');
         p.className = 'mt-1.5 line-clamp-2 text-sm leading-relaxed text-body';
         p.textContent = item.excerpt ?? '';
-        li.append(meta, a, p);
+        body.append(meta, a, p);
+        li.append(thumbLink, body);
         list.appendChild(li);
       }
       moreBtn.hidden = ordered.length <= state.shown;
@@ -144,12 +162,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             const slug = data.url.match(/^\/posts\/([^/]+)\//)?.[1];
             const meta = slug ? byId.get(slug) : null;
             if (!meta) continue;
-            state.posts.push({ url: data.url, title: meta.title, category: meta.category, date: meta.date, excerpt: (data.excerpt ?? '').replace(/<[^>]+>/g, '') || meta.description });
+            state.posts.push({ url: data.url, title: meta.title, category: meta.category, date: meta.date, thumb: meta.thumb, excerpt: (data.excerpt ?? '').replace(/<[^>]+>/g, '') || meta.description });
           }
         } catch {
           state.posts = (index.posts ?? [])
             .filter((p) => `${p.title} ${p.game ?? ''} ${(p.gameAliases ?? []).join(' ')} ${(p.tags ?? []).join(' ')}`.toLowerCase().includes(needle) || compact(`${p.game ?? ''} ${(p.gameAliases ?? []).join(' ')}`).includes(needleCompact))
-            .map((p) => ({ url: `/posts/${p.id}/`, title: p.title, category: p.category, date: p.date, excerpt: p.description }));
+            .map((p) => ({ url: `/posts/${p.id}/`, title: p.title, category: p.category, date: p.date, thumb: p.thumb, excerpt: p.description }));
         }
         try {
           const boardRes = await fetch(`/api/portal/posts?q=${encodeURIComponent(query)}`);

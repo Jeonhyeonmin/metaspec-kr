@@ -1,13 +1,13 @@
 ---
 import SectionHeading from './SectionHeading.astro';
 import GameCard from '../portal/GameCard.astro';
-import { postThumbnail } from '../../utils/posts';
+import { hubImage } from '../../utils/games';
 interface Props { games: { hub: any; latest: any }[] }
 const { games } = Astro.props;
 ---
 {games.length > 0 && <section class="ms-section mt-8" aria-label="게임으로 탐색">
   <SectionHeading eyebrow="Games" title="게임으로 탐색" href="/games/" linkLabel="게임 전체 보기" />
   <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-    {games.map(({ hub, latest }) => <li><GameCard hub={hub} thumb={postThumbnail(latest)} latestTitle={latest.data.title} /></li>)}
+    {games.map(({ hub, latest }) => <li><GameCard hub={hub} thumb={hubImage(hub)} latestTitle={latest.data.title} /></li>)}
   </ul>
 </section>}

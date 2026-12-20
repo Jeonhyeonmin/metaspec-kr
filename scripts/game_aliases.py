@@ -6,6 +6,10 @@
 - 국내에서 통용되는 한국어 표기·줄임말은 CURATED에 직접 적는다.
 - 나머지는 영어 제목을 한글 발음으로 옮긴 별칭을 만들어 붙인다(검색용 보조 표기).
 없는 공식 명칭을 지어내지 않는다. 발음 별칭은 표시명이 아니라 검색 색인에만 쓴다.
+시리즈 게임 표시명은 한 시리즈 안에서 언어를 통일한다. 한국어 표기가 있는
+시리즈는 한국어 이름이 없는 작품도 형제 작품의 한국어 어간으로 채워
+영어·한국어가 섞이지 않게 한다(GTA 시리즈는 표시 단계에서 GTA N으로 통일).
+게임 허브 대표 이미지는 기사 이미지와 독립적으로 공식 헤더 이미지만 쓴다.
 """
 from __future__ import annotations
 
@@ -705,6 +709,81 @@ def korean_name(name: str, appid: int | None = None, name_ko: str | None = None)
     return None
 
 
+_ROMAN = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7",
+          "viii": "8", "ix": "9", "x": "10", "xi": "11", "xii": "12",
+          "xiii": "13", "xiv": "14", "xv": "15", "xvi": "16"}
+_EDITION = re.compile(
+    r"\b(enhanced|complete|definitive|remastered|remake|goty|game of the year|"
+    r"director'?s cut|special|deluxe|ultimate|anniversary|edition|reloaded|"
+    r"intergrade|windows|hd|vr)\b", re.I)
+
+
+def _series_stem(name: str) -> str:
+    head = re.split(r"[:–—]|\s-\s", name.replace("®", "").replace("™", ""))[0]
+    head = _EDITION.sub("", head)
+    head = re.sub(r"\s+(?:[\d,]+|[IVX]+)\s*$", "", head, flags=re.I)
+    return re.sub(r"\s+", " ", head.replace("®", "").replace("™", "")).strip().lower()
+
+
+def _korean_stem(display: str) -> str:
+    head = re.split(r"[:–—]|\s-\s", display.replace("®", "").replace("™", ""))[0]
+    words = head.split()
+    for i, w in enumerate(words):
+        if i and re.fullmatch(r"\d+|RE\d+|[IVX]+", w, re.I):
+            words = words[:i]
+            break
+    return " ".join(words).strip()
+
+
+_SERIES_KO_STEM = {"ark": "아크", "warhammer": "워해머", "batman": "배트맨",
+                   "mafia": "마피아", "total war": "토탈워",
+                   "age of empires": "에이지 오브 엠파이어",
+                   "the elder scrolls": "엘더스크롤", "call of duty": "콜 오브 듀티"}
+
+def unify_series_names(games: list[dict]) -> int:
+    """시리즈 표시명 언어 통일. 한국어 표기가 있는 시리즈의 빈 nameKo를
+    형제 작품 한국어 어간으로 채우고, 어간이 다른 잘못 연결된 이름도 고친다.
+    GTA 시리즈는 표시 단계(games.ts)에서 영어 GTA N으로 통일하므로 건드리지 않는다."""
+    from collections import Counter, defaultdict
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for game in games:
+        stem = _series_stem(game.get("name") or "")
+        if len(stem.replace(" ", "")) >= 3:
+            groups[stem].append(game)
+    changed = 0
+    # 다른 게임과 똑같은 한국어 이름은 잘못 연결된 이름으로 본다(예: 카스 소스=식물 vs 좀비).
+    from collections import Counter as _Counter
+    ko_counts = _Counter(g["nameKo"] for g in games if g.get("nameKo"))
+    for stem, group in groups.items():
+        if len(group) < 2 or stem == "grand theft auto":
+            continue
+        if stem in {"left", "the", "life", "code", "love", "foundation", "trails"}:
+            continue
+        korean = [g for g in group if re.search(r"[가-힣]", g.get("nameKo") or "")]
+        if not korean:
+            continue
+        ko_stem = _SERIES_KO_STEM.get(stem) or Counter(_korean_stem(g["nameKo"]) for g in korean).most_common(1)[0][0]
+        for game in group:
+            if game.get("nameKo"):
+                game["nameKo"] = re.sub(r"\s+([IVX]+)$",
+                    lambda m: " " + _ROMAN.get(m.group(1).lower(), m.group(1)), game["nameKo"])
+            if re.search(r"[가-힣]", game.get("nameKo") or "") and ko_counts[game["nameKo"]] < 2:
+                continue
+            if re.search(r"[가-힣]", game.get("nameKo") or "") and _korean_stem(game["nameKo"]) == ko_stem \
+                    and game["nameKo"] != ko_stem and not re.search(r"\d|[IVX]+\s*$", game.get("name") or ""):
+                pass  # 같은 이름이 중복된 원작은 어간만 남긴다
+            elif re.search(r"[가-힣]", game.get("nameKo") or "") and _korean_stem(game["nameKo"]) == ko_stem:
+                continue
+            name_words = (game.get("name") or "").replace("®", "").replace("™", "").split()
+            rest = " ".join(name_words[len(stem.split()):])
+            rest = re.sub(r"\s+", " ", _EDITION.sub("", rest.strip(" :–—-")).replace("®", "").replace("™", "").replace("(", " ").replace(")", " ")).strip()
+            words = [_ROMAN.get(w.strip(":").lower(), w.strip(":")) for w in rest.split() if w not in {"-", "–", "—"} and not re.fullmatch(r"[\d,]{4,}", w.strip(":"))]
+            suffix = " ".join(words).strip()
+            game["nameKo"] = f"{ko_stem} {suffix}".strip() if suffix else ko_stem
+            changed += 1
+    return changed
+
+
 if __name__ == "__main__":
     import json
     from pathlib import Path
@@ -716,6 +795,7 @@ if __name__ == "__main__":
         ko = korean_name(game["name"], game.get("steamAppId"), game.get("nameKo"))
         if ko:
             game["nameKo"] = ko
+    unify_series_names(data["games"])
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     with_ko = sum(1 for g in data["games"] if any(re.search(r"[가-힣]", a) for a in g["aliases"]))
     print(f"게임 {len(data['games'])}개 별칭 등록, 한국어 별칭 보유 {with_ko}개")

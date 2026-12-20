@@ -4,7 +4,7 @@ import DataBadge from '../../components/DataBadge.astro';
 import GameHubHeader from '../../components/portal/GameHubHeader.astro';
 import BoardList from '../../components/portal/BoardList.astro';
 import { getPublishedPosts, postThumbnail } from '../../utils/posts';
-import { eligibleHubs, type GameHub } from '../../utils/games';
+import { eligibleHubs, type GameHub, hubImage } from '../../utils/games';
 import { articleTypeOf, hubIndustryArticles, hubUpdateEntries } from '../../utils/articleExperience.mjs';
 
 // MetaSpec 2.0 게임별 통합 허브. 데이터 원천은 기사 프론트매터 집계뿐이며,
@@ -17,7 +17,7 @@ interface Props { hub: GameHub }
 const { hub } = Astro.props;
 const allPosts = await getPublishedPosts();
 const latest = hub.posts[0] ?? null;
-const thumb = latest ? postThumbnail(latest) : hub.seed?.headerImage ?? null;
+const thumb = hubImage(hub);
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
 const won = (n?: number) => n ? `${n.toLocaleString('ko-KR')}원` : null;
 // 기본 정보는 기사에 실제로 적힌 값만. 출처는 가장 최근 기사다.

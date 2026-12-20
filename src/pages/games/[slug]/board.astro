@@ -2,8 +2,8 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import GameHubHeader from '../../../components/portal/GameHubHeader.astro';
 import BoardList from '../../../components/portal/BoardList.astro';
-import { getPublishedPosts, postThumbnail } from '../../../utils/posts';
-import { eligibleHubs, type GameHub } from '../../../utils/games';
+import { getPublishedPosts } from '../../../utils/posts';
+import { eligibleHubs, type GameHub, hubImage } from '../../../utils/games';
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
   return eligibleHubs(posts).map((hub) => ({ params: { slug: hub.slug }, props: { hub } }));
@@ -15,7 +15,7 @@ const cats = [['', '전체'], ['free', '자유'], ['question', '질문'], ['guid
 <BaseLayout title={`${hub.displayName} 게시판 | 메타스펙`} description={`${hub.displayName} 게임 게시판입니다. 자유, 질문, 공략, 토론 글을 게임 단위로 모읍니다.`} canonicalPath={`/games/${hub.slug}/board/`} activeCategory="게임">
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.displayName}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">게시판</span></nav>
-    <div class="mt-5"><GameHubHeader hub={hub} thumb={hub.posts[0] ? postThumbnail(hub.posts[0]) : hub.seed?.headerImage} active="board" compact /></div>
+    <div class="mt-5"><GameHubHeader hub={hub} thumb={hubImage(hub)} active="board" compact /></div>
     <div class="mt-8 flex items-end justify-between gap-4">
       <h2 class="text-xl font-extrabold tracking-[-0.02em] text-ink">{hub.displayName} 게시판</h2>
       <a class="write-icon-btn hidden md:inline-flex" data-board-write href={`/community/write/?game=${hub.slug}`} aria-label="글쓰기" title="글쓰기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>

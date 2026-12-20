@@ -2,8 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GameCard from '../../components/portal/GameCard.astro';
 import EmptyState from '../../components/portal/EmptyState.astro';
-import { getPublishedPosts, postThumbnail } from '../../utils/posts';
-import { eligibleHubs } from '../../utils/games';
+import { getPublishedPosts } from '../../utils/posts';
+import { eligibleHubs, hubImage } from '../../utils/games';
 import { articleTypeOf } from '../../utils/articleExperience.mjs';
 
 // Section 6 게임 탐색: 장르·플랫폼 원천 데이터가 기사에 없어 지어내지 않는다.
@@ -15,7 +15,7 @@ const hubs = eligibleHubs(posts)
     return {
       hub,
       latest: hub.posts[0],
-      thumb: hub.posts[0] ? postThumbnail(hub.posts[0]) : hub.seed?.headerImage,
+      thumb: hubImage(hub),
       hasReview: types.has('review'),
       hasAnalysis: types.has('analysis') || types.has('industry'),
       hasData: hub.approval != null,

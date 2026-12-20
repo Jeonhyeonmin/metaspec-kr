@@ -34,7 +34,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from game_aliases import aliases_for, korean_name  # noqa: E402
+from game_aliases import aliases_for, korean_name, unify_series_names  # noqa: E402
 from mobile_games import merge_mobile_games, mobile_games  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -999,6 +999,8 @@ def main() -> int:
                 old_mobile = []
         if old_mobile:
             games, _, _ = merge_mobile_games(games, old_mobile)
+    # 시리즈 표시명 언어 통일(영어·한국어 혼합 금지)을 등록 전에 적용한다.
+    unify_series_names(games)
     payload = {
         "updatedAt": datetime.now(KST).isoformat(timespec="seconds"),
         "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",

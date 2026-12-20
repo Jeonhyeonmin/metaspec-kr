@@ -2292,7 +2292,7 @@
    "releaseDate": "2004-11-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/240/header.jpg?t=1745368575",
    "enrichedAt": "2026-12-19",
-   "nameKo": "식물 vs 좀비",
+   "nameKo": "카운터스트라이크 Source",
    "slug": "counter-strike-source",
    "name": "Counter-Strike: Source",
    "steamAppId": 240,
@@ -2370,8 +2370,7 @@
    "aliases": [
     "이풋볼",
     "위닝일레븐",
-    "에 풋발르",
-    "eFootball™"
+    "에 풋발르"
    ],
    "appStoreId": 1117270703,
    "storeUrl": "https://apps.apple.com/kr/app/efootball/id1117270703?uo=4",
@@ -2684,7 +2683,8 @@
    "aliases": [
     "카운터 스트라이크 콘딧훈 제로"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "카운터스트라이크 Condition Zero"
   },
   {
    "genres": [
@@ -3475,7 +3475,8 @@
     "폴아웃 뉴 베가스"
    ],
    "descriptionEn": "Welcome to Vegas. New Vegas. Enjoy your stay!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "폴아웃 New Vegas"
   },
   {
    "genres": [
@@ -5429,7 +5430,8 @@
    "priceKrw": 0,
    "koreanSupport": false,
    "metacriticScore": 85,
-   "metacriticSlug": "star-wars-the-old-republic"
+   "metacriticSlug": "star-wars-the-old-republic",
+   "nameKo": "스타워즈 The Old Republic"
   },
   {
    "genres": [
@@ -6810,7 +6812,8 @@
    "aliases": [
     "마운트 블레이드 워밴드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "마운트 앤 블레이드 Warband"
   },
   {
    "genres": [
@@ -7515,7 +7518,8 @@
    "aliases": [
     "아크 서바이벌 어센디드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "아크 Survival Ascended"
   },
   {
    "genres": [
@@ -7572,7 +7576,8 @@
    "aliases": [
     "워해머 40 000 다크타이드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "워해머 Darktide"
   },
   {
    "genres": [
@@ -7747,7 +7752,8 @@
     "토탈 워 워해머 이이이",
     "Total War: WARHAMMER 3"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "토탈워 WARHAMMER 3"
   },
   {
    "genres": [
@@ -7917,7 +7923,8 @@
    "aliases": [
     "다크 소울 리마스터"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "다크 소울"
   },
   {
    "genres": [
@@ -8061,7 +8068,8 @@
    "aliases": [
     "서브노티카 빌로우 제로"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "서브노티카 Below Zero"
   },
   {
    "genres": [
@@ -8582,7 +8590,8 @@
     "다크 소울 이이 스칼라 오브 퍼스트 신",
     "DARK SOULS 2: Scholar of the First Sin"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "다크 소울 2 Scholar of the First Sin"
   },
   {
    "genres": [
@@ -8612,7 +8621,8 @@
     "토탈 워 워해머 이이",
     "Total War: WARHAMMER 2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "토탈워 WARHAMMER 2"
   },
   {
    "slug": "gris",
@@ -8788,7 +8798,8 @@
    "aliases": [
     "위쳐 인핸스드 에디션 디렉톨 스 컷"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "위쳐"
   },
   {
    "genres": [
@@ -8931,7 +8942,8 @@
    "aliases": [
     "위쳐 2 어쌔신 오브 킹즈 인핸스드 에디션"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "위쳐 2 Assassins of Kings"
   },
   {
    "genres": [
@@ -9157,7 +9169,8 @@
    "aliases": [
     "폴아웃 76"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "폴아웃 76"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/header.jpg",
@@ -9449,7 +9462,8 @@
     "에이지 오브 엠파이어 입 애니버서리 에디션",
     "Age of Empires 4: Anniversary Edition"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "에이지 오브 엠파이어 4"
   },
   {
    "genres": [
@@ -9794,7 +9808,8 @@
    "aliases": [
     "파 크라이 4"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "파 크라이 4"
   },
   {
    "genres": [
@@ -10296,7 +10311,8 @@
    "aliases": [
     "배트맨 아캄 어사일럼 게임 오브 일 에디션"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "배트맨 Arkham Asylum"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582660/header.jpg",
@@ -10584,7 +10600,8 @@
     "엘더 스크롤 입 오블리비언 리마스터",
     "The Elder Scrolls 4: Oblivion Remastered"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "엘더스크롤 4 Oblivion"
   },
   {
    "genres": [
@@ -10841,7 +10858,8 @@
    "aliases": [
     "배트맨 아캄 킷으 게임 오브 일 에디션"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "배트맨 Arkham City"
   },
   {
    "slug": "blasphemous",
@@ -10988,7 +11006,8 @@
     "아웃라스트 2"
    ],
    "descriptionEn": "Outlast 2 introduces you to Sullivan Knoth and his followers, who left our wicked world behind to give birth to Temple Gate, a town, deep in the wilderness and hidden from civilization. Knoth and his flock are preparing for the tribulations of the end of times and you’re right in the thick of it.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "아웃라스트 2"
   },
   {
    "genres": [
@@ -11074,7 +11093,8 @@
     "토탈 워 로마 이이 엠퍼러 에디션",
     "Total War: ROME 2 - Emperor Edition"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "토탈워 ROME 2 Emperor"
   },
   {
    "genres": [
@@ -11332,7 +11352,8 @@
    "aliases": [
     "레지던트 이블 6"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "바이오하자드 6"
   },
   {
    "slug": "death-stranding-director-s-cut",
@@ -11434,7 +11455,7 @@
    "aliases": [
     "와치 독스"
    ],
-   "nameKo": null,
+   "nameKo": "와치 독스",
    "genres": [
     "액션",
     "어드벤처"
@@ -11675,7 +11696,8 @@
    "aliases": [
     "레지던트 이블 5"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "바이오하자드 5"
   },
   {
    "genres": [
@@ -11736,7 +11758,8 @@
     "바인딩 오브 아이작"
    ],
    "descriptionEn": "Now 20% More Evil with the Free Halloween update!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "아이작의 번제"
   },
   {
    "genres": [
@@ -12258,7 +12281,8 @@
    "aliases": [
     "코드 베인"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "코드 베인"
   },
   {
    "genres": [
@@ -12285,7 +12309,8 @@
    "aliases": [
     "배트맨 아캄 오리진"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "배트맨 Arkham Origins"
   },
   {
    "genres": [
@@ -12394,7 +12419,8 @@
     "콜 오브 듀티 월드 앗 워"
    ],
    "descriptionEn": "Call of Duty is back, redefining war like you've never experienced before. Building on the Call of Duty 4®: Modern Warfare engine, Call of Duty: World at War immerses players into the most gritty and chaotic WWII combat ever experienced.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "콜 오브 듀티 World at War"
   },
   {
    "genres": [
@@ -12598,7 +12624,8 @@
     "폴아웃 3 게임 오브 일 에디션"
    ],
    "descriptionEn": "Prepare for the Future™ With Fallout 3: Game of the Year Edition, experience the most acclaimed game of 2008 like never before. Create a character of your choosing and descend into an awe-inspiring, post-apocalyptic world where every minute is a fight for survival.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "폴아웃 3"
   },
   {
    "genres": [
@@ -12642,7 +12669,7 @@
     "엘더 스크롤 입 오블리비언 게임 오브 일 에디션 2009",
     "The Elder Scrolls 4: Oblivion Game of the Year Edition (2009)"
    ],
-   "nameKo": null,
+   "nameKo": "엘더스크롤 4 Oblivion",
    "genres": [
     "RPG"
    ],
@@ -12711,7 +12738,8 @@
     "마피아 이이이 디피니티브 에디션",
     "Mafia 3: Definitive Edition"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "마피아 3"
   },
   {
    "genres": [
@@ -12999,7 +13027,8 @@
     "엑스컴 에너미 언노운"
    ],
    "descriptionEn": "The XCOM: Enemy Unknown - Slingshot Pack is Now Available!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "엑스컴 Enemy Unknown"
   },
   {
    "slug": "graveyard-keeper",
@@ -13362,7 +13391,8 @@
    "aliases": [
     "드래곤 스 도그마 다크 아리센"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "드래곤즈 도그마 Dark Arisen"
   },
   {
    "slug": "thief-simulator",
@@ -13528,7 +13558,7 @@
    "aliases": [
     "콜 오브 듀티 모던 워페어 2 2009"
    ],
-   "nameKo": null,
+   "nameKo": "콜 오브 듀티 Modern Warfare 2",
    "genres": [
     "액션"
    ],
@@ -13571,7 +13601,8 @@
    "aliases": [
     "워해머 40 000 로그 트레이더"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "워해머 Rogue Trader"
   },
   {
    "slug": "wolfenstein-ii-the-new-colossus",
@@ -13828,7 +13859,7 @@
    "aliases": [
     "라이프 잇 스트레인지 베폴 스톰"
    ],
-   "nameKo": null,
+   "nameKo": "라이프 이즈 스트레인지 Before the Storm",
    "genres": [
     "액션",
     "어드벤처"
@@ -13874,7 +13905,8 @@
     "토치라이트 이이",
     "Torchlight 2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "토치라이트 2"
   },
   {
    "slug": "south-park-the-fractured-but-whole",
@@ -13962,7 +13994,8 @@
    "aliases": [
     "토탈 워 워해머"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "토탈워 WARHAMMER"
   },
   {
    "slug": "age-of-mythology-extended-edition",
@@ -14037,7 +14070,8 @@
     "보더랜드 프리 시퀄"
    ],
    "descriptionEn": "Launch into the Borderlands universe and shoot ‘n’ loot your way through a brand new adventure that rockets you onto Pandora’s moon in Borderlands: The Pre-Sequel!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "보더랜드 The Pre-Sequel"
   },
   {
    "slug": "command-conquer-remastered-collection",
@@ -14268,7 +14302,8 @@
     "심즈 3"
    ],
    "descriptionEn": "The Sims 3: Create the perfect world with full customization at your fingertips. Refine personalities and help fulfill destinies.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "심즈 3"
   },
   {
    "genres": [
@@ -14616,7 +14651,7 @@
    "aliases": [
     "레지던트 이블"
    ],
-   "nameKo": null,
+   "nameKo": "바이오하자드",
    "genres": [
     "액션",
     "어드벤처"
@@ -14738,7 +14773,7 @@
     "스트리트 파이터 브",
     "Street Fighter 5"
    ],
-   "nameKo": null,
+   "nameKo": "스트리트 파이터 5",
    "genres": [
     "액션"
    ],
@@ -14928,7 +14963,8 @@
    "aliases": [
     "데드 스페이스 2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "데드 스페이스 2"
   },
   {
    "genres": [
@@ -14983,7 +15019,8 @@
    "aliases": [
     "하프 라이프 어포징 포스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "nameKo": "하프 라이프 Opposing Force"
   },
   {
    "genres": [
@@ -15225,7 +15262,7 @@
     "다키스트 던전 이이",
     "Darkest Dungeon 2"
    ],
-   "nameKo": null,
+   "nameKo": "다키스트 던전 2",
    "genres": [
     "인디",
     "RPG",
@@ -15463,7 +15500,8 @@
    "aliases": [
     "콜 오브 듀티 블랙 옵스 이이",
     "Call of Duty: Black Ops 2"
-   ]
+   ],
+   "nameKo": "콜 오브 듀티 Black Ops 2"
   },
   {
    "slug": "microsoft-flight-simulator-x-steam-edition",
@@ -15688,7 +15726,8 @@
    "aliases": [
     "콜 오브 듀티 블랙 옵스"
    ],
-   "descriptionEn": "The biggest first-person action series of all time and the follow-up to critically acclaimed Call of Duty®: Modern Warfare 2 returns with Call of Duty®: Black Ops."
+   "descriptionEn": "The biggest first-person action series of all time and the follow-up to critically acclaimed Call of Duty®: Modern Warfare 2 returns with Call of Duty®: Black Ops.",
+   "nameKo": "콜 오브 듀티 Black Ops"
   },
   {
    "genres": [
@@ -15714,7 +15753,8 @@
    "aliases": [
     "콜 오브 듀티 4 모던 워페어 2007"
    ],
-   "descriptionEn": "The new action-thriller from the award-winning team at Infinity Ward, the creators of the Call of Duty® series, delivers the most intense and cinematic action experience ever. Call of Duty 4: Modern Warfare arms gamers with an arsenal of advanced and powerful modern day firepower and transports them"
+   "descriptionEn": "The new action-thriller from the award-winning team at Infinity Ward, the creators of the Call of Duty® series, delivers the most intense and cinematic action experience ever. Call of Duty 4: Modern Warfare arms gamers with an arsenal of advanced and powerful modern day firepower and transports them",
+   "nameKo": "콜 오브 듀티 4 Modern Warfare"
   },
   {
    "genres": [
@@ -15965,7 +16005,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "토탈 워 엠파이어 디피니티브 에디션"
-   ]
+   ],
+   "nameKo": "토탈워 EMPIRE"
   },
   {
    "genres": [
@@ -16126,7 +16167,7 @@
    "aliases": [
     "보더랜드 게임 오브 일"
    ],
-   "nameKo": null,
+   "nameKo": "보더랜드",
    "genres": [
     "액션",
     "RPG"
@@ -16276,7 +16317,8 @@
    "aliases": [
     "워해머 40 000 스페이스 마린 애니버서리 에디션"
    ],
-   "descriptionEn": "In Warhammer 40,000 Space Marine you are Captain Titus, a Space Marine of the Ultramarines chapter and a seasoned veteran of countless battles."
+   "descriptionEn": "In Warhammer 40,000 Space Marine you are Captain Titus, a Space Marine of the Ultramarines chapter and a seasoned veteran of countless battles.",
+   "nameKo": "워해머 Space Marine"
   },
   {
    "genres": [
@@ -16569,7 +16611,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "폴아웃 포스트 뉴클리어 롤 플레잉 게임"
-   ]
+   ],
+   "nameKo": "폴아웃 A Post Nuclear Role Playing Game"
   },
   {
    "genres": [
@@ -16725,7 +16768,7 @@
    "aliases": [
     "콜 오브 듀티 모던 워페어 3 2011"
    ],
-   "nameKo": null,
+   "nameKo": "콜 오브 듀티 Modern Warfare 3",
    "genres": [
     "액션"
    ],
@@ -16872,7 +16915,7 @@
    "aliases": [
     "엔드렛스 레전드"
    ],
-   "nameKo": null,
+   "nameKo": "ENDLESS Legend",
    "genres": [
     "RPG",
     "전략"
@@ -17085,7 +17128,8 @@
    "aliases": [
     "비오 스혹 2"
    ],
-   "descriptionEn": "Set approximately 10 years after the events of the original BioShock, the halls of Rapture once again echo with sins of the past. Along the Atlantic coastline, a monster has been snatching little girls and bringing them back to the undersea city of Rapture."
+   "descriptionEn": "Set approximately 10 years after the events of the original BioShock, the halls of Rapture once again echo with sins of the past. Along the Atlantic coastline, a monster has been snatching little girls and bringing them back to the undersea city of Rapture.",
+   "nameKo": "바이오쇼크 2"
   },
   {
    "slug": "double-action-boogaloo",
@@ -17271,7 +17315,7 @@
    "aliases": [
     "배틀필드 4"
    ],
-   "nameKo": null,
+   "nameKo": "배틀필드 4",
    "genres": [
     "액션"
    ],
@@ -17354,7 +17398,7 @@
    "aliases": [
     "파이브 나이츠 앗 프레디 스 세쿠릿으 브릭흐"
    ],
-   "nameKo": null,
+   "nameKo": "프레디의 피자가게 Security Breach",
    "genres": [
     "액션",
     "어드벤처",
@@ -17383,7 +17427,7 @@
    "aliases": [
     "데드 스페이스"
    ],
-   "nameKo": null,
+   "nameKo": "데드 스페이스",
    "genres": [
     "액션",
     "어드벤처"
@@ -17856,7 +17900,7 @@
    "aliases": [
     "페이데이 3"
    ],
-   "nameKo": null,
+   "nameKo": "페이데이 3",
    "genres": [
     "액션",
     "어드벤처",
@@ -18256,7 +18300,7 @@
    "aliases": [
     "딥 락 갤럭틱 술비볼"
    ],
-   "nameKo": null,
+   "nameKo": "딥 락 갤럭틱 Survivor",
    "genres": [
     "액션"
    ],
@@ -18397,7 +18441,7 @@
     "싣 메이엘 스 문명 비이",
     "Sid Meier's Civilization 7"
    ],
-   "nameKo": "시드 마이어의 문명 VII",
+   "nameKo": "시드 마이어의 문명 7",
    "genres": [
     "시뮬레이션",
     "전략"
@@ -18549,7 +18593,7 @@
    "aliases": [
     "콜 오브 듀티 모던 워페어"
    ],
-   "nameKo": null,
+   "nameKo": "콜 오브 듀티 Modern Warfare",
    "genres": [
     "액션"
    ],
@@ -18955,7 +18999,7 @@
    "aliases": [
     "마블 스 스파이더 맨 미렛 모라렛"
    ],
-   "nameKo": null,
+   "nameKo": "마블 스파이더맨 Miles Morales",
    "genres": [
     "액션",
     "어드벤처"
@@ -19838,7 +19882,7 @@
    "aliases": [
     "톰 크란크으 스 디비전 2"
    ],
-   "nameKo": null,
+   "nameKo": "디비전 2",
    "genres": [
     "액션",
     "어드벤처",
@@ -19991,7 +20035,7 @@
    "aliases": [
     "콜 오브 듀티 으위이"
    ],
-   "nameKo": null,
+   "nameKo": "콜 오브 듀티 WWII",
    "genres": [
     "액션"
    ],
@@ -20815,7 +20859,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "디비니티 오리지널 신 인핸스드 에디션"
-   ]
+   ],
+   "nameKo": "디비니티 오리지널 신 Original Sin"
   },
   {
    "slug": "transistor",
@@ -21360,7 +21405,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스타 워즈 스크와드론스"
-   ]
+   ],
+   "nameKo": "스타워즈 Squadrons"
   },
   {
    "slug": "wayfinder",
@@ -21584,7 +21630,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파이브 나이츠 앗 프레디 스 2"
-   ]
+   ],
+   "nameKo": "프레디의 피자가게 2"
   },
   {
    "slug": "gas-station-simulator",
@@ -21888,7 +21935,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "콜 오브 듀티 블랙 옵스 콜드 워"
-   ]
+   ],
+   "nameKo": "콜 오브 듀티 Black Ops Cold War"
   },
   {
    "slug": "danganronpa-v3-killing-harmony",
@@ -21921,7 +21969,8 @@
    "aliases": [
     "엘더 스크롤 이이이 몰라인드 게임 오브 일 에디션",
     "The Elder Scrolls 3: Morrowind Game of the Year Edition"
-   ]
+   ],
+   "nameKo": "엘더스크롤 3 Morrowind"
   },
   {
    "slug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
@@ -22242,7 +22291,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "레고 스타 워즈 컴플리트 사가"
-   ]
+   ],
+   "nameKo": "LEGO Star Wars The Saga"
   },
   {
    "slug": "risk-of-rain-2013",
@@ -22500,7 +22550,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워해머 40 000 인크위시톨 말트으르"
-   ]
+   ],
+   "nameKo": "워해머 Inquisitor Martyr"
   },
   {
    "slug": "assassin-s-creed-revelations",
@@ -22773,7 +22824,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "스쿼드 44"
-   ]
+   ],
+   "nameKo": "스쿼드 44"
   },
   {
    "slug": "half-life-blue-shift",
@@ -22789,7 +22841,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "하프 라이프 브루 스힙트"
-   ]
+   ],
+   "nameKo": "하프 라이프 Blue Shift"
   },
   {
    "slug": "machinarium",
@@ -22821,7 +22874,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파 크라이 3 브룯 드래곤"
-   ]
+   ],
+   "nameKo": "파 크라이 3 Blood Dragon"
   },
   {
    "slug": "mechabellum",
@@ -22853,7 +22907,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "보더랜드 게임 오브 일 인핸스드"
-   ]
+   ],
+   "nameKo": "보더랜드"
   },
   {
    "slug": "greedfall",
@@ -22933,7 +22988,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "토탈 워 나포레온 디피니티브 에디션"
-   ]
+   ],
+   "nameKo": "토탈워 NAPOLEON"
   },
   {
    "slug": "drug-dealer-simulator",
@@ -23013,7 +23069,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "폴아웃 3"
-   ]
+   ],
+   "nameKo": "폴아웃 3"
   },
   {
    "slug": "night-in-the-woods",
@@ -23061,7 +23118,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "콜 오브 듀티 인피니트 워페어"
-   ]
+   ],
+   "nameKo": "콜 오브 듀티 Infinite Warfare"
   },
   {
    "slug": "craftopia",
@@ -23125,7 +23183,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파 크라이 2"
-   ]
+   ],
+   "nameKo": "파 크라이 2"
   },
   {
    "slug": "stronghold-crusader-hd-2012",
@@ -23301,7 +23360,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "데빌 메이 크라이 4 스페셜 에디션"
-   ]
+   ],
+   "nameKo": "데빌 메이 크라이 4"
   },
   {
    "slug": "streets-of-rogue",
@@ -23397,7 +23457,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배틀필드 3"
-   ]
+   ],
+   "nameKo": "배틀필드 3"
   },
   {
    "slug": "travellers-rest",
@@ -23477,7 +23538,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "이스케이프 시뮬레이터"
-   ]
+   ],
+   "nameKo": "방 탈출 시뮬레이터2"
   },
   {
    "slug": "victoria-ii",
@@ -23558,7 +23620,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "데몬 스래엘 키멧수 노 애바 히노카미 크흐로닉렛"
-   ]
+   ],
+   "nameKo": "귀멸의 칼날 히노카미 혈풍담2"
   },
   {
    "slug": "move-or-die",
@@ -23622,7 +23685,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "아르마 2 오퍼레이션 알라힏"
-   ]
+   ],
+   "nameKo": "아르마 2 Operation Arrowhead"
   },
   {
    "slug": "madness-project-nexus",
@@ -23734,7 +23798,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파이브 나이츠 앗 프레디 스 4"
-   ]
+   ],
+   "nameKo": "프레디의 피자가게 4"
   },
   {
    "slug": "spooky-s-jump-scare-mansion",
@@ -23846,7 +23911,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "플랜츠 브스 좀비 배틀 폴 네익흐볼빌르"
-   ]
+   ],
+   "nameKo": "식물 vs 좀비 Battle for Neighborville"
   },
   {
    "slug": "magicraft",
@@ -23958,7 +24024,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "레지던트 이블 0"
-   ]
+   ],
+   "nameKo": "바이오하자드 0"
   },
   {
    "slug": "fable-anniversary",
@@ -24199,7 +24266,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "테일즈 오브 벨세리아"
-   ]
+   ],
+   "nameKo": "테일즈 오브 베르세리아 리마스터"
   },
   {
    "slug": "zombie-army-trilogy",
@@ -24359,7 +24427,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "폴아웃 2 포스트 뉴클리어 롤 플레잉 게임"
-   ]
+   ],
+   "nameKo": "폴아웃 2 A Post Nuclear Role Playing Game"
   },
   {
    "slug": "house-party",
@@ -24568,7 +24637,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워해머 엔드 티멧 버민타이드"
-   ]
+   ],
+   "nameKo": "워해머 End Times Vermintide"
   },
   {
    "slug": "project-winter",
@@ -25147,7 +25217,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "듄 스픽 워즈"
-   ]
+   ],
+   "nameKo": "듄 어웨이크닝 Spice Wars"
   },
   {
    "slug": "brutal-legend",
@@ -25324,7 +25395,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파 크라이 6"
-   ]
+   ],
+   "nameKo": "파 크라이 6"
   },
   {
    "slug": "unpacking",
@@ -25436,7 +25508,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "둠 다크 아겟"
-   ]
+   ],
+   "nameKo": "둠 The Dark Ages"
   },
   {
    "slug": "dark-souls-ii",
@@ -25453,7 +25526,8 @@
    "aliases": [
     "다크 소울 이이",
     "DARK SOULS 2"
-   ]
+   ],
+   "nameKo": "다크 소울 2"
   },
   {
    "slug": "chants-of-sennaar",
@@ -25613,7 +25687,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "아쿠자 릭 드래곤"
-   ]
+   ],
+   "nameKo": "용과 같이0 맹세의 장소 Director's Cut Like a Dragon"
   },
   {
    "slug": "path-of-wuxia",
@@ -26156,7 +26231,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "프로스트펑크 2"
-   ]
+   ],
+   "nameKo": "프로스트펑크 2"
   },
   {
    "slug": "forts",
@@ -26877,7 +26953,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "릭 드래곤 인피니트 웨알트흐"
-   ]
+   ],
+   "nameKo": "용과 같이8 외전 Pirates in Hawaii Infinite Wealth"
   },
   {
    "slug": "crosscode",
@@ -26989,7 +27066,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워해머 40 000 볼트군"
-   ]
+   ],
+   "nameKo": "워해머 Boltgun"
   },
   {
    "slug": "changed",
@@ -27213,7 +27291,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "배트맨 텔르탈 세리엣"
-   ]
+   ],
+   "nameKo": "배트맨 The Telltale Series"
   },
   {
    "slug": "gold-mining-simulator",
@@ -27598,7 +27677,8 @@
    "aliases": [
     "옥토팟흐 트라베렐 이이",
     "OCTOPATH TRAVELER 2"
-   ]
+   ],
+   "nameKo": "옥토패스 트래블러 2"
   },
   {
    "slug": "youtubers-life",
@@ -28094,7 +28174,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파이브 나이츠 앗 프레디 스 헬프 와느텓"
-   ]
+   ],
+   "nameKo": "프레디의 피자가게 HELP WANTED"
   },
   {
    "slug": "monster-prom",
@@ -28303,7 +28384,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "워해머 40 000 멕하니쿳"
-   ]
+   ],
+   "nameKo": "워해머 Mechanicus"
   },
   {
    "slug": "rayman-legends",
@@ -28335,7 +28417,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "파이브 나이츠 앗 프레디 스 싯텔 로캇훈"
-   ]
+   ],
+   "nameKo": "프레디의 피자가게 Sister Location"
   },
   {
    "slug": "motorsport-manager",
@@ -28722,7 +28805,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "로스트 에이도론스"
-   ]
+   ],
+   "nameKo": "로스트 아이돌론스"
   },
   {
    "slug": "pro-soccer-online",
@@ -28834,7 +28918,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "노 몰 룸 인 헬 2"
-   ]
+   ],
+   "nameKo": "노 모어 룸 인 헬 2"
   },
   {
    "slug": "placid-plastic-duck-simulator",
@@ -29872,7 +29957,8 @@
    "source": "SteamSpy·Steam",
    "aliases": [
     "룬 팍톨으 4 스페셜"
-   ]
+   ],
+   "nameKo": "용의 나라 룬 팩토리 4"
   },
   {
    "slug": "conquest-of-elysium-5",
@@ -40568,7 +40654,8 @@
    "source": "Steam",
    "aliases": [
     "콜 오브 듀티 모던 워페어 4"
-   ]
+   ],
+   "nameKo": "콜 오브 듀티 Modern Warfare 4"
   },
   {
    "slug": "drunken-goddess-reflux",
@@ -40699,7 +40786,8 @@
    "source": "Steam",
    "aliases": [
     "슬레이 스파이어 2"
-   ]
+   ],
+   "nameKo": "슬레이 더 스파이어 2"
   },
   {
    "slug": "ea-sports-fc-27",
@@ -40731,7 +40819,8 @@
    "source": "Steam",
    "aliases": [
     "포르자 호라이즌 6"
-   ]
+   ],
+   "nameKo": "포르자 호라이즌 6"
   },
   {
    "slug": "once-human",
@@ -41036,7 +41125,8 @@
    "aliases": [
     "워해머 40 000 던 오브 워 입",
     "Warhammer 40,000: Dawn of War 4"
-   ]
+   ],
+   "nameKo": "워해머 Dawn of War 4"
   },
   {
    "slug": "heartopia",
@@ -41103,7 +41193,8 @@
    "aliases": [
     "시티즈 스카이라인 이이",
     "Cities: Skylines 2"
-   ]
+   ],
+   "nameKo": "시티즈 스카이라인 Skylines 2"
   },
   {
    "slug": "professor-layton-and-the-new-world-of-steam",
@@ -41169,7 +41260,8 @@
    "source": "Steam",
    "aliases": [
     "배틀필드 6"
-   ]
+   ],
+   "nameKo": "배틀필드 6"
   },
   {
    "slug": "bombanana",
@@ -41340,7 +41432,8 @@
    "source": "Steam",
    "aliases": [
     "할로우 나이트 실크손그"
-   ]
+   ],
+   "nameKo": "할로우 나이트 Silksong"
   },
   {
    "slug": "valheim",
@@ -41371,9 +41464,8 @@
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3513350/header.jpg",
    "source": "Steam",
    "aliases": [
-    "우트헤린그 와벳",
     "명조:워더링 웨이브",
-    "명조"
+    "우트헤린그 와벳"
    ],
    "appStoreId": 6475033368,
    "storeUrl": "https://apps.apple.com/kr/app/%EB%AA%85%EC%A1%B0-%EC%9B%8C%EB%8D%94%EB%A7%81-%EC%9B%A8%EC%9D%B4%EB%B8%8C/id6475033368?uo=4",
@@ -41419,9 +41511,7 @@
    "source": "Steam",
    "aliases": [
     "젠레스 존 제로",
-    "젠렛스 존 제로",
-    "젠존제",
-    "ZZZ"
+    "젠렛스 존 제로"
    ],
    "nameKo": "젠레스 존 제로",
    "appStoreId": 1606356401,
@@ -41568,7 +41658,8 @@
    "source": "Steam",
    "aliases": [
     "다잉 라이트 빗트"
-   ]
+   ],
+   "nameKo": "다잉 라이트 The Beast"
   },
   {
    "slug": "delta-force",
@@ -41700,7 +41791,8 @@
    "source": "Steam",
    "aliases": [
     "레드 데드 리뎀션"
-   ]
+   ],
+   "nameKo": "레드 데드 리뎀션"
   },
   {
    "slug": "outlier",
@@ -43222,7 +43314,8 @@
    "source": "Steam",
    "aliases": [
     "레지던트 이블 2"
-   ]
+   ],
+   "nameKo": "바이오하자드 2"
   },
   {
    "slug": "for-the-king-ii",
@@ -43308,7 +43401,7 @@
     "코드 베인 이이",
     "CODE VEIN 2"
    ],
-   "nameKo": "코드 베인 II"
+   "nameKo": "코드 베인 2"
   },
   {
    "slug": "nomad-drive",
@@ -43374,8 +43467,7 @@
    "source": "Steam",
    "aliases": [
     "더 스파이크 크로스",
-    "스픽 크롯스",
-    "The Spike - Volleyball Story"
+    "스픽 크롯스"
    ],
    "nameKo": "더 스파이크 크로스",
    "appStoreId": 1510097347,
@@ -44604,7 +44696,8 @@
    "source": "Steam",
    "aliases": [
     "콜 오브 듀티 모던 워페어 리마스터 2017"
-   ]
+   ],
+   "nameKo": "콜 오브 듀티 Modern Warfare"
   },
   {
    "slug": "loftia",
@@ -44801,7 +44894,8 @@
    "source": "Steam",
    "aliases": [
     "레지던트 이블 3"
-   ]
+   ],
+   "nameKo": "바이오하자드 3"
   },
   {
    "slug": "farmer-s-diary",
@@ -45547,7 +45641,8 @@
    "aliases": [
     "유로파 유니버설리스 브",
     "Europa Universalis 5"
-   ]
+   ],
+   "nameKo": "유로파 유니버설리스 5"
   },
   {
    "slug": "the-artisan-of-glimmith",
@@ -46548,7 +46643,8 @@
    "source": "Steam",
    "aliases": [
     "고트 시뮬레이터 3"
-   ]
+   ],
+   "nameKo": "염소 시뮬레이터 3"
   },
   {
    "slug": "sakura-arms-radiant-duels",
@@ -46766,8 +46862,7 @@
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/945360/header.jpg",
    "source": "Steam",
    "aliases": [
-    "아몬그 웃",
-    "Among Us!"
+    "아몬그 웃"
    ],
    "appStoreId": 1351168404,
    "storeUrl": "https://apps.apple.com/kr/app/among-us/id1351168404?uo=4",
@@ -46830,7 +46925,8 @@
    "source": "Steam",
    "aliases": [
     "콜 오브 듀티 반구알드"
-   ]
+   ],
+   "nameKo": "콜 오브 듀티 Vanguard"
   },
   {
    "slug": "duet-night-abyss",
@@ -47011,6 +47107,8 @@
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4521650/header.jpg",
    "source": "Steam",
    "aliases": [
+    "팜 앤 피스트",
+    "Farm &amp; Feast",
     "팔므 암프 핏트"
    ],
    "nameKo": "팜 앤 피스트 / Farm &amp; Feast"
@@ -47212,7 +47310,8 @@
    "source": "Steam",
    "aliases": [
     "워해머 40 000 볼트군 2"
-   ]
+   ],
+   "nameKo": "워해머 Boltgun 2"
   },
   {
    "slug": "rayman-legends-retold",
@@ -47736,7 +47835,8 @@
    "source": "Steam",
    "aliases": [
     "워해머 40 000 던 오브 워 디피니티브 에디션"
-   ]
+   ],
+   "nameKo": "워해머 Dawn of War"
   },
   {
    "slug": "snowballz",
@@ -48306,7 +48406,8 @@
    "source": "Steam",
    "aliases": [
     "월드 오브 워쉽 레전드"
-   ]
+   ],
+   "nameKo": "월드 오브 워쉽 Legends"
   },
   {
    "slug": "judgment",
@@ -48488,7 +48589,8 @@
    "source": "Steam",
    "aliases": [
     "아쿠자 6 손그 오브 라이프"
-   ]
+   ],
+   "nameKo": "용과 같이0 맹세의 장소 Director's Cut 6 The Song of Life"
   },
   {
    "slug": "chained-echoes",
@@ -48733,7 +48835,8 @@
    "source": "Steam",
    "aliases": [
     "호라이즌 제로 던 컴플리트 에디션"
-   ]
+   ],
+   "nameKo": "Horizon Zero Dawn 리마스터"
   },
   {
    "slug": "romancing-saga-2-revenge-of-the-seven",
@@ -48849,7 +48952,8 @@
    "source": "Steam",
    "aliases": [
     "콜 오브 듀티 블랙 옵스 7"
-   ]
+   ],
+   "nameKo": "콜 오브 듀티 Black Ops 7"
   },
   {
    "slug": "brick-buddies",
@@ -49020,7 +49124,8 @@
    "aliases": [
     "리틀 나이트메어 이이",
     "Little Nightmares 2"
-   ]
+   ],
+   "nameKo": "리틀 나이트메어 2"
   },
   {
    "slug": "trollheim-gnomes",
@@ -49507,8 +49612,8 @@
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4104440/header.jpg",
    "source": "Steam",
    "aliases": [
-    "드래곤 트라베렐",
-    "그놈은 드래곤"
+    "그놈은 드래곤",
+    "드래곤 트라베렐"
    ],
    "appStoreId": 6751086804,
    "storeUrl": "https://apps.apple.com/kr/app/%EA%B7%B8%EB%86%88%EC%9D%80-%EB%93%9C%EB%9E%98%EA%B3%A4/id6751086804?uo=4",
@@ -49552,7 +49657,8 @@
    "source": "Steam",
    "aliases": [
     "듄 임페리움"
-   ]
+   ],
+   "nameKo": "듄 어웨이크닝 Imperium"
   },
   {
    "slug": "the-thaumaturge",
@@ -49671,7 +49777,8 @@
    "source": "Steam",
    "aliases": [
     "딥 락 갤럭틱 로그 코어"
-   ]
+   ],
+   "nameKo": "딥 락 갤럭틱 Rogue Core"
   },
   {
    "slug": "ori-and-the-blind-forest",
@@ -50036,7 +50143,8 @@
    "source": "Steam",
    "aliases": [
     "콜 오브 듀티 그홋트스"
-   ]
+   ],
+   "nameKo": "콜 오브 듀티 Ghosts"
   },
   {
    "slug": "raccoin-coin-pusher-roguelike",
@@ -51083,7 +51191,8 @@
    "aliases": [
     "에이지 오브 엠파이어 이이이 디피니티브 에디션",
     "Age of Empires 3: Definitive Edition"
-   ]
+   ],
+   "nameKo": "에이지 오브 엠파이어 3"
   },
   {
    "slug": "no-umbrellas-allowed",
@@ -52207,7 +52316,7 @@
     "슈퍼 로봇 워즈 브",
     "SUPER ROBOT WARS 5"
    ],
-   "nameKo": "슈퍼로봇대전 V"
+   "nameKo": "슈퍼로봇대전 5"
   },
   {
    "slug": "citizen-sleeper-2-starward-vector",
@@ -53184,7 +53293,8 @@
    "source": "Steam",
    "aliases": [
     "와르리올스 오록히 3 얼티밋 디피니티브 에디션"
-   ]
+   ],
+   "nameKo": "무쌍OROCHI3 3"
   },
   {
    "slug": "nostale-anime-mmorpg",
@@ -53873,7 +53983,8 @@
    "source": "Steam",
    "aliases": [
     "로드 오브 링즈 워 인 놀트흐 레각으 에디션"
-   ]
+   ],
+   "nameKo": "반지의 제왕 War in the North Legacy"
   },
   {
    "slug": "gears-of-war-reloaded",
@@ -54163,7 +54274,8 @@
    "source": "Steam",
    "aliases": [
     "워해머 40 000 그라디웃 레릭스 오브 워"
-   ]
+   ],
+   "nameKo": "워해머 Gladius Relics of War"
   },
   {
    "slug": "house-flipper-remastered-collection",
@@ -54664,7 +54776,8 @@
    "source": "Steam",
    "aliases": [
     "라이프 잇 스트레인지 레우니온"
-   ]
+   ],
+   "nameKo": "라이프 이즈 스트레인지 Reunion"
   },
   {
    "slug": "horse-racing-manager",
@@ -56095,7 +56208,8 @@
    "source": "Steam",
    "aliases": [
     "라이프 잇 스트레인지 리마스터"
-   ]
+   ],
+   "nameKo": "라이프 이즈 스트레인지"
   },
   {
    "slug": "liar-game",
@@ -56339,7 +56453,8 @@
    "source": "Steam",
    "aliases": [
     "플랜츠 브스 좀비 렙란텓"
-   ]
+   ],
+   "nameKo": "식물 vs 좀비 Replanted"
   },
   {
    "slug": "poly-td",
@@ -56390,7 +56505,8 @@
    "aliases": [
     "엘더 스크롤 브 스카이림 브르",
     "The Elder Scrolls 5: Skyrim VR"
-   ]
+   ],
+   "nameKo": "엘더스크롤 5 Skyrim"
   },
   {
    "slug": "underbloom",
@@ -57663,6 +57779,8 @@
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5406550/header.jpg",
    "source": "Steam",
    "aliases": [
+    "Goshiwon",
+    "고시원",
     "곳히워느"
    ],
    "nameKo": "Goshiwon | 고시원"
@@ -57909,7 +58027,8 @@
    "source": "Steam",
    "aliases": [
     "콜 오브 듀티 앋반켇 워페어 골드 에디션"
-   ]
+   ],
+   "nameKo": "콜 오브 듀티 Advanced Warfare Gold"
   },
   {
    "slug": "leafy-corner",
@@ -58149,7 +58268,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "운빨존많겜"
+    "운빨존많겜",
+    "룩으 데펜스"
    ],
    "nameKo": "운빨존많겜",
    "appStoreRating": 4.46,
@@ -58179,7 +58299,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 5.0,
    "appStoreRatingCount": 21,
-   "descriptionEn": "Light Wars AR: Transform Any Space into a Laser Tag Arena! Turn your living room, backyard, or park into a thrilling augmented reality (AR) laser tag battlefield with Light Wars AR! No clunky headsets or extra equipment needed – just your phone or tablet and your friends. This immersive AR party gam"
+   "descriptionEn": "Light Wars AR: Transform Any Space into a Laser Tag Arena! Turn your living room, backyard, or park into a thrilling augmented reality (AR) laser tag battlefield with Light Wars AR! No clunky headsets or extra equipment needed – just your phone or tablet and your friends. This immersive AR party gam",
+   "aliases": [
+    "라이트 워즈 알 라셀 태그 파티"
+   ]
   },
   {
    "slug": "maplestory-idle-rpg",
@@ -58205,8 +58328,7 @@
    "source": "App Store 한국 게임 순위",
    "aliases": [
     "메이플 키우기",
-    "MapleStory Idle RPG",
-    "메키"
+    "맙르 스토리 읻르 르프그"
    ],
    "nameKo": "메이플 키우기",
    "appStoreRating": 4.54,
@@ -58235,7 +58357,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "방 정리!"
+    "방 정리!",
+    "틷으 룸"
    ],
    "nameKo": "방 정리!",
    "appStoreRating": 4.58,
@@ -58265,7 +58388,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "가십하버: 합성 & 스토리 게임"
+    "가십하버: 합성 & 스토리 게임",
+    "곳십 할볼 멜그 스토리"
    ],
    "nameKo": "가십하버: 합성 & 스토리 게임",
    "appStoreRating": 4.57,
@@ -58294,7 +58418,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.72,
-   "appStoreRatingCount": 8700
+   "appStoreRatingCount": 8700,
+   "aliases": [
+    "메아도쿠"
+   ]
   },
   {
    "slug": "royal-match",
@@ -58320,7 +58447,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "로얄 매치 (Royal Match)"
+    "로얄 매치 (Royal Match)",
+    "로알 맛크흐"
    ],
    "nameKo": "로얄 매치 (Royal Match)",
    "appStoreRating": 4.73,
@@ -58349,7 +58477,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Tidy House - 틀린정리정돈 숨은그림찾기"
+    "Tidy House - 틀린정리정돈 숨은그림찾기",
+    "틷으 하우스 크린 룸 솔트"
    ],
    "nameKo": "Tidy House - 틀린정리정돈 숨은그림찾기",
    "appStoreRating": 4.68,
@@ -58380,7 +58509,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "로블록스(Roblox)"
+    "로블록스(Roblox)",
+    "롭록스"
    ],
    "nameKo": "로블록스(Roblox)",
    "appStoreRating": 4.24,
@@ -58410,7 +58540,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "탑 로드"
+    "탑 로드",
+    "톱 로드즈"
    ],
    "nameKo": "탑 로드",
    "appStoreRating": 4.83,
@@ -58441,8 +58572,7 @@
    "source": "App Store 한국 게임 순위",
    "aliases": [
     "배틀그라운드 모바일",
-    "배그모바일",
-    "모배"
+    "풉그 모빌"
    ],
    "nameKo": "배틀그라운드 모바일",
    "appStoreRating": 3.77,
@@ -58472,7 +58602,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "햄도쿠: 햄스터 스도쿠 두뇌 퍼즐"
+    "햄도쿠: 햄스터 스도쿠 두뇌 퍼즐",
+    "함도쿠 수도쿠 로긱 풎즈르"
    ],
    "nameKo": "햄도쿠: 햄스터 스도쿠 두뇌 퍼즐",
    "appStoreRating": 4.73,
@@ -58501,7 +58632,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "리그 오브 레전드: 와일드 리프트"
+    "리그 오브 레전드: 와일드 리프트",
+    "리구 오브 레전드 와일드 립트"
    ],
    "nameKo": "리그 오브 레전드: 와일드 리프트",
    "appStoreRating": 3.44,
@@ -58531,7 +58663,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "타인의 폰 - 방탈출 추리 게임, 범인 찾기"
+    "타인의 폰 - 방탈출 추리 게임, 범인 찾기",
+    "소메온 엘스 스 폰 데텍팁"
    ],
    "nameKo": "타인의 폰 - 방탈출 추리 게임, 범인 찾기",
    "appStoreRating": 4.89,
@@ -58561,7 +58694,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "WOS: 화이트아웃 서바이벌"
+    "WOS: 화이트아웃 서바이벌",
+    "으히테앗 서바이벌"
    ],
    "nameKo": "WOS: 화이트아웃 서바이벌",
    "appStoreRating": 4.69,
@@ -58592,7 +58726,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "왕검 키우기 : 방치형 RPG",
    "appStoreRating": 4.95,
-   "appStoreRatingCount": 431
+   "appStoreRatingCount": 431,
+   "aliases": [
+    "르프그"
+   ]
   },
   {
    "slug": "fc-mobile",
@@ -58617,8 +58754,7 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "FC Mobile",
-    "피파모바일"
+    "프크"
    ],
    "nameKo": "FC 모바일",
    "appStoreRating": 4.45,
@@ -58649,7 +58785,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "마이 시크 몰",
    "appStoreRating": 4.88,
-   "appStoreRatingCount": 1554
+   "appStoreRatingCount": 1554,
+   "aliases": []
   },
   {
    "slug": "lineage-m",
@@ -58674,9 +58811,7 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "리니지엠",
-    "린엠",
-    "Lineage M"
+    "므"
    ],
    "nameKo": "리니지M",
    "appStoreRating": 2.34,
@@ -58706,7 +58841,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "푸드스타（Foodstars）: 합쳐서 요리하기"
+    "푸드스타（Foodstars）: 합쳐서 요리하기",
+    "푿스탈스 멜그 쿡"
    ],
    "nameKo": "푸드스타（Foodstars）: 합쳐서 요리하기",
    "appStoreRating": 4.57,
@@ -58736,7 +58872,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "마비노기 모바일",
    "appStoreRating": 3.26,
-   "appStoreRatingCount": 8514
+   "appStoreRatingCount": 8514,
+   "aliases": []
   },
   {
    "slug": "block-out-color-sort-puzzle",
@@ -58761,7 +58898,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.6,
-   "appStoreRatingCount": 7433
+   "appStoreRatingCount": 7433,
+   "aliases": [
+    "브록 아웃 코롤 솔트 풎즈르"
+   ]
   },
   {
    "slug": "v26",
@@ -58788,7 +58928,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "컴투스프로야구V26",
    "appStoreRating": 4.52,
-   "appStoreRatingCount": 43011
+   "appStoreRatingCount": 43011,
+   "aliases": [
+    "브 26"
+   ]
   },
   {
    "slug": "silver-palace",
@@ -58813,7 +58956,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "실버 팰리스"
+    "실버 팰리스",
+    "실벨 파락"
    ],
    "nameKo": "실버 팰리스",
    "appStoreRating": 3.73,
@@ -58843,7 +58987,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "전략적 팀 전투: 리그 오브 레전드 전략 게임"
+    "전략적 팀 전투: 리그 오브 레전드 전략 게임",
+    "트프트 팀픽흐트 탁틱스"
    ],
    "nameKo": "전략적 팀 전투: 리그 오브 레전드 전략 게임",
    "appStoreRating": 4.25,
@@ -58873,7 +59018,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "로테이트 링스 (Rotate Rings)"
+    "로테이트 링스 (Rotate Rings)",
+    "로탓 링즈"
    ],
    "nameKo": "로테이트 링스 (Rotate Rings)",
    "appStoreRating": 4.69,
@@ -58904,7 +59050,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 3.57,
-   "appStoreRatingCount": 38460
+   "appStoreRatingCount": 38460,
+   "aliases": [
+    "폭 몬 고"
+   ]
   },
   {
    "slug": "block-blast",
@@ -58930,7 +59079,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "블록 블라스트 (Block Blast)"
+    "블록 블라스트 (Block Blast)",
+    "브록 브랏트"
    ],
    "nameKo": "블록 블라스트 (Block Blast)",
    "appStoreRating": 4.65,
@@ -58961,7 +59111,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "일랜시아 모바일",
    "appStoreRating": 4.53,
-   "appStoreRatingCount": 2573
+   "appStoreRatingCount": 2573,
+   "aliases": []
   },
   {
    "slug": "monster-must-die",
@@ -58987,7 +59138,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "괴물은 죽어야 해!"
+    "괴물은 죽어야 해!",
+    "몬스터 머스트 다이"
    ],
    "nameKo": "괴물은 죽어야 해!"
   },
@@ -59015,7 +59167,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "테이스티 트레블: 합성 게임"
+    "테이스티 트레블: 합성 게임",
+    "탓트으 트라벨스 멜그 게임"
    ],
    "nameKo": "테이스티 트레블: 합성 게임",
    "appStoreRating": 4.52,
@@ -59045,7 +59198,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "이 용병단 머지: 디펜스",
    "appStoreRating": 4.76,
-   "appStoreRatingCount": 871
+   "appStoreRatingCount": 871,
+   "aliases": []
   },
   {
    "slug": "mobile-6758975161",
@@ -59070,7 +59224,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "도깨비의세계",
    "appStoreRating": 4.63,
-   "appStoreRatingCount": 5572
+   "appStoreRatingCount": 5572,
+   "aliases": []
   },
   {
    "slug": "bus-fever-party",
@@ -59095,7 +59250,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Bus Fever Party! 교통체증"
+    "Bus Fever Party! 교통체증",
+    "붓 페벨 파티"
    ],
    "nameKo": "Bus Fever Party! 교통체증",
    "appStoreRating": 4.52,
@@ -59123,7 +59279,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "킹샷:Kingshot"
+    "킹샷:Kingshot",
+    "킨그스홋"
    ],
    "nameKo": "킹샷:Kingshot",
    "appStoreRating": 4.7,
@@ -59152,7 +59309,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "마법의 정렬 (Magic Sort!)"
+    "마법의 정렬 (Magic Sort!)",
+    "마긱 솔트"
    ],
    "nameKo": "마법의 정렬 (Magic Sort!)",
    "appStoreRating": 4.62,
@@ -59182,7 +59340,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.65,
-   "appStoreRatingCount": 127108
+   "appStoreRatingCount": 127108,
+   "aliases": [
+    "갈덴스카펫"
+   ]
   },
   {
    "slug": "vita-mahjong",
@@ -59208,7 +59369,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "비타 마작(Vita Mahjong)"
+    "비타 마작(Vita Mahjong)",
+    "비타 마흐존그"
    ],
    "nameKo": "비타 마작(Vita Mahjong)",
    "appStoreRating": 4.8,
@@ -59237,7 +59399,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "씨사이드 익스케이프: 합성 & 스토리 게임"
+    "씨사이드 익스케이프: 합성 & 스토리 게임",
+    "시싣 이스케이프 멜그 스토리"
    ],
    "nameKo": "씨사이드 익스케이프: 합성 & 스토리 게임",
    "appStoreRating": 4.33,
@@ -59266,7 +59429,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Wool Connect: 뜨개질 퍼즐 게임"
+    "Wool Connect: 뜨개질 퍼즐 게임",
+    "워올 콘넥트 알느 픽셀 가멧"
    ],
    "nameKo": "Wool Connect: 뜨개질 퍼즐 게임",
    "appStoreRating": 4.78,
@@ -59296,7 +59460,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "아쿠아랜드: 크레이지 서바이벌"
+    "아쿠아랜드: 크레이지 서바이벌",
+    "와일드 와텔 월드"
    ],
    "nameKo": "아쿠아랜드: 크레이지 서바이벌",
    "appStoreRating": 4.56,
@@ -59327,7 +59492,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "냥코 대전쟁",
    "appStoreRating": 4.08,
-   "appStoreRatingCount": 15879
+   "appStoreRatingCount": 15879,
+   "aliases": []
   },
   {
    "slug": "police-chief",
@@ -59352,7 +59518,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "폴리스 치프"
+    "폴리스 치프",
+    "포릭 크히엡"
    ],
    "nameKo": "폴리스 치프",
    "appStoreRating": 4.83,
@@ -59383,7 +59550,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "할리우드 머지"
+    "할리우드 머지",
+    "홀르으워옫 멜그"
    ],
    "nameKo": "할리우드 머지",
    "appStoreRating": 4.67,
@@ -59412,7 +59580,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.59,
-   "appStoreRatingCount": 102
+   "appStoreRatingCount": 102,
+   "aliases": [
+    "라이징 라켈"
+   ]
   },
   {
    "slug": "homescapes-cafe-makeover",
@@ -59438,7 +59609,7 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Homescapes"
+    "호멧카펫 캅 마케오벨"
    ],
    "appStoreRating": 4.58,
    "appStoreRatingCount": 173924
@@ -59467,7 +59638,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "체스 · 플레이 및 배우기 온라인"
+    "체스 · 플레이 및 배우기 온라인",
+    "체스 콤 프래 앤 릴느"
    ],
    "nameKo": "체스 · 플레이 및 배우기 온라인",
    "appStoreRating": 4.75,
@@ -59493,7 +59665,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "미르의 전설2: 레볼루션",
    "appStoreRating": 4.68,
-   "appStoreRatingCount": 5061
+   "appStoreRatingCount": 5061,
+   "aliases": [
+    "2"
+   ]
   },
   {
    "slug": "mobile-6504389641",
@@ -59518,7 +59693,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "제우스: 오만의 신",
    "appStoreRating": 3.6,
-   "appStoreRatingCount": 544
+   "appStoreRatingCount": 544,
+   "aliases": []
   },
   {
    "slug": "sled-surfers",
@@ -59544,7 +59720,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Sled Surfers - 슬로프 어드벤처"
+    "Sled Surfers - 슬로프 어드벤처",
+    "스렏 술펠스"
    ],
    "nameKo": "Sled Surfers - 슬로프 어드벤처",
    "appStoreRating": 4.54,
@@ -59574,7 +59751,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "FC 온라인 M",
    "appStoreRating": 2.3,
-   "appStoreRatingCount": 39861
+   "appStoreRatingCount": 39861,
+   "aliases": [
+    "프크 므"
+   ]
   },
   {
    "slug": "dragon-knight-idle-rpg",
@@ -59600,7 +59780,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "드래곤 나이트 키우기"
+    "드래곤 나이트 키우기",
+    "드래곤 나이트 읻르 르프그"
    ],
    "nameKo": "드래곤 나이트 키우기",
    "appStoreRating": 4.87,
@@ -59630,7 +59811,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "협타디: 협동 타워 디펜스"
+    "협타디: 협동 타워 디펜스",
+    "쿱 트드 투게더"
    ],
    "nameKo": "협타디: 협동 타워 디펜스",
    "appStoreRating": 4.66,
@@ -59659,7 +59841,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "나 혼자만 상한가 : 회귀 인생게임"
+    "나 혼자만 상한가 : 회귀 인생게임",
+    "온르으 이 겟 릭흐"
    ],
    "nameKo": "나 혼자만 상한가 : 회귀 인생게임",
    "appStoreRating": 4.9,
@@ -59718,7 +59901,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "무한의 계단"
+    "무한의 계단",
+    "인피니트 스탤스"
    ],
    "nameKo": "무한의 계단",
    "appStoreRating": 4.05,
@@ -59747,7 +59931,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.62,
-   "appStoreRatingCount": 1021
+   "appStoreRatingCount": 1021,
+   "aliases": [
+    "알느 룹 크닛 풎즈르"
+   ]
   },
   {
    "slug": "survivor-ace",
@@ -59774,7 +59961,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "탕탕에이스"
+    "탕탕에이스",
+    "술비볼 에이스"
    ],
    "nameKo": "탕탕에이스",
    "appStoreRating": 4.81,
@@ -59802,7 +59990,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.65,
    "appStoreRatingCount": 724,
-   "descriptionEn": "Pull the sand. Fill the pits. Clear the board. Dive into a satisfying puzzle experience where colorful sand flows with realistic physics and every move shapes the board. In this relaxing yet strategic puzzle game, your goal is to clear the level before time runs out. The grid is filled with colorful"
+   "descriptionEn": "Pull the sand. Fill the pits. Clear the board. Dive into a satisfying puzzle experience where colorful sand flows with realistic physics and every move shapes the board. In this relaxing yet strategic puzzle game, your goal is to clear the level before time runs out. The grid is filled with colorful",
+   "aliases": [
+    "산드 브록스 드롭 풎즈르"
+   ]
   },
   {
    "slug": "mobile-1520354659",
@@ -59829,7 +60020,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "오딘: 발할라 라이징",
    "appStoreRating": 4.46,
-   "appStoreRatingCount": 45648
+   "appStoreRatingCount": 45648,
+   "aliases": []
   },
   {
    "slug": "cube-smash-puzzle-game",
@@ -59854,7 +60046,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.72,
    "appStoreRatingCount": 162,
-   "descriptionEn": "Cube Smash is a satisfying 3D puzzle game where every tap removes matching cubes, gradually breaking down colorful creations one piece at a time. Simple to play and deeply satisfying to master, every level offers a fresh puzzle wrapped in vibrant visuals and smooth animations. Features • Satisfying "
+   "descriptionEn": "Cube Smash is a satisfying 3D puzzle game where every tap removes matching cubes, gradually breaking down colorful creations one piece at a time. Simple to play and deeply satisfying to master, every level offers a fresh puzzle wrapped in vibrant visuals and smooth animations. Features • Satisfying ",
+   "aliases": [
+    "쿱 스맛흐 풎즈르 게임"
+   ]
   },
   {
    "slug": "cookierun-crumble-idle-rpg",
@@ -59879,7 +60074,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "쿠키런 키우기 - 쿠키런: 크럼블"
+    "쿠키런 키우기 - 쿠키런: 크럼블",
+    "쿠키 룬 크룸브르 읻르 르프그"
    ],
    "nameKo": "쿠키런 키우기 - 쿠키런: 크럼블",
    "appStoreRating": 4.56,
@@ -59909,7 +60105,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "스도쿠 - 클래식 로직 퍼즐 게임"
+    "스도쿠 - 클래식 로직 퍼즐 게임",
+    "수도쿠 콤 넘버 가멧"
    ],
    "nameKo": "스도쿠 - 클래식 로직 퍼즐 게임",
    "appStoreRating": 4.73,
@@ -59939,7 +60136,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "로얄 킹덤 (Royal Kingdom)"
+    "로얄 킹덤 (Royal Kingdom)",
+    "로알 킹덤"
    ],
    "nameKo": "로얄 킹덤 (Royal Kingdom)",
    "appStoreRating": 4.73,
@@ -59969,7 +60167,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "핫레스토랑: 머지&쿠킹"
+    "핫레스토랑: 머지&쿠킹",
+    "프람브 멜그 앤 쿡"
    ],
    "nameKo": "핫레스토랑: 머지&쿠킹",
    "appStoreRating": 4.63,
@@ -59999,7 +60198,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "응 발로 키우기"
+    "응 발로 키우기",
+    "엡 래신그 핏 웁"
    ],
    "nameKo": "응 발로 키우기",
    "appStoreRating": 4.94,
@@ -60029,7 +60229,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "모아용: SSS급 영웅 지급 중!",
    "appStoreRating": 4.87,
-   "appStoreRatingCount": 345
+   "appStoreRatingCount": 345,
+   "aliases": [
+    "스스스"
+   ]
   },
   {
    "slug": "township",
@@ -60056,7 +60259,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "꿈의 마을 (Township)"
+    "꿈의 마을 (Township)",
+    "탄스힙"
    ],
    "nameKo": "꿈의 마을 (Township)",
    "appStoreRating": 4.75,
@@ -60086,7 +60290,11 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "소드 x 스태프: 코노스바 콜라보",
    "appStoreRating": 4.9,
-   "appStoreRatingCount": 4875
+   "appStoreRatingCount": 4875,
+   "aliases": [
+    "크스",
+    "소드 10 스태프: 코노스바 콜라보"
+   ]
   },
   {
    "slug": "jewel-coloring",
@@ -60112,7 +60320,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.87,
-   "appStoreRatingCount": 6947
+   "appStoreRatingCount": 6947,
+   "aliases": [
+    "제웨르 코로린그"
+   ]
   },
   {
    "slug": "hole-it-3d",
@@ -60137,7 +60348,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.59,
    "appStoreRatingCount": 764,
-   "descriptionEn": "Hole it: Black Hole Puzzle Game Swallow the world, one puzzle at a time! Get ready for Hole it, the most satisfying brain game of the year! Dive into a universe of colorful puzzles where you are the all-powerful black hole. Forget mindless eating—here, your brain is your greatest asset! Can you solv"
+   "descriptionEn": "Hole it: Black Hole Puzzle Game Swallow the world, one puzzle at a time! Get ready for Hole it, the most satisfying brain game of the year! Dive into a universe of colorful puzzles where you are the all-powerful black hole. Forget mindless eating—here, your brain is your greatest asset! Can you solv",
+   "aliases": [
+    "홀 잇 3 드"
+   ]
   },
   {
    "slug": "brawl-stars",
@@ -60164,7 +60378,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "브롤스타즈"
+    "브롤스타즈",
+    "브라으르 스탈스"
    ],
    "nameKo": "브롤스타즈",
    "appStoreRating": 4.47,
@@ -60194,7 +60409,7 @@
    "source": "App Store 한국 게임 순위",
    "aliases": [
     "원신",
-    "겐신"
+    "겐스힌 임팍트"
    ],
    "nameKo": "원신",
    "appStoreRating": 4.11,
@@ -60234,7 +60449,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "축구선수 키우기: 프로 축구 커리어 시뮬레이션"
+    "축구선수 키우기: 프로 축구 커리어 시뮬레이션",
+    "속켈 카릴 심 베 프로"
    ],
    "nameKo": "축구선수 키우기: 프로 축구 커리어 시뮬레이션",
    "appStoreRating": 4.72,
@@ -60263,7 +60479,7 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Hole.io"
+    "홀 이오 오리지널 홀 게임"
    ],
    "appStoreRating": 4.54,
    "appStoreRatingCount": 50333
@@ -60291,7 +60507,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "카트라이더 러쉬플러스"
+    "카트라이더 러쉬플러스",
+    "칼트 리델 룻흐"
    ],
    "nameKo": "카트라이더 러쉬플러스",
    "appStoreRating": 4.44,
@@ -60322,7 +60539,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "미스터리 타운: 합성 게임 (Mystery Town)"
+    "미스터리 타운: 합성 게임 (Mystery Town)",
+    "므으스텔으 탄 멜그 가멧"
    ],
    "nameKo": "미스터리 타운: 합성 게임 (Mystery Town)",
    "appStoreRating": 4.77,
@@ -60352,7 +60570,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "총잡이 고양이 - 방치형 키우기"
+    "총잡이 고양이 - 방치형 키우기",
+    "읻르 캇 군넬 스후텔 르프그"
    ],
    "nameKo": "총잡이 고양이 - 방치형 키우기",
    "appStoreRating": 4.72,
@@ -60382,7 +60601,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "WPL : 홀덤, 토너먼트, 오마하, 올인폴드, 픽앤고",
    "appStoreRating": 4.09,
-   "appStoreRatingCount": 3629
+   "appStoreRatingCount": 3629,
+   "aliases": [
+    "으프르"
+   ]
   },
   {
    "slug": "differences-spot-search-it",
@@ -60407,7 +60629,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "틀린그림찾기 - 숨은 차이 발견"
+    "틀린그림찾기 - 숨은 차이 발견",
+    "딥페렌켓 스폿 실크흐 잇"
    ],
    "nameKo": "틀린그림찾기 - 숨은 차이 발견",
    "appStoreRating": 4.81,
@@ -60437,7 +60660,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "아주르 프로밀리아",
    "appStoreRating": 3.77,
-   "appStoreRatingCount": 176
+   "appStoreRatingCount": 176,
+   "aliases": []
   },
   {
    "slug": "z-route-redemption",
@@ -60462,7 +60686,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Z 루트: 리뎀션"
+    "Z 루트: 리뎀션",
+    "즈 랏 리뎀션"
    ],
    "nameKo": "Z 루트: 리뎀션",
    "appStoreRating": 4.71,
@@ -60491,7 +60716,9 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "드래곤빌리지3 X 리센느"
+    "드래곤빌리지3 X 리센느",
+    "드래곤 빌리지 3 크스 렛켄",
+    "Dragon Village 3 10 RESCENE"
    ],
    "nameKo": "드래곤빌리지3 X 리센느",
    "appStoreRating": 4.78,
@@ -60519,7 +60746,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Top Force: 탑 포스"
+    "Top Force: 탑 포스",
+    "톱 포스 콤만델"
    ],
    "nameKo": "Top Force: 탑 포스",
    "appStoreRating": 4.83,
@@ -60548,7 +60776,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "와르르비버"
+    "와르르비버",
+    "럼블 비벨스"
    ],
    "nameKo": "와르르비버",
    "appStoreRating": 4.59,
@@ -60578,7 +60807,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "한게임 포커",
    "appStoreRating": 4.45,
-   "appStoreRatingCount": 14839
+   "appStoreRatingCount": 14839,
+   "aliases": []
   },
   {
    "slug": "magic-tiles-3-piano-game",
@@ -60604,7 +60834,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "매직 타일 3™: 리듬 피아노 게임"
+    "매직 타일 3™: 리듬 피아노 게임",
+    "마긱 티렛 3 피아노 게임"
    ],
    "nameKo": "매직 타일 3™: 리듬 피아노 게임",
    "appStoreRating": 4.21,
@@ -60633,7 +60864,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "블레이드 워: 삼국"
+    "블레이드 워: 삼국",
+    "블레이드 워 트흐레 킨그돔스"
    ],
    "nameKo": "블레이드 워: 삼국",
    "appStoreRating": 4.61,
@@ -60662,7 +60894,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "쁘띠플래닛"
+    "쁘띠플래닛",
+    "페팃 플래닛"
    ],
    "nameKo": "쁘띠플래닛",
    "appStoreRating": 3.73,
@@ -60692,7 +60925,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "한게임 섯다&맞고",
    "appStoreRating": 4.3,
-   "appStoreRatingCount": 31549
+   "appStoreRatingCount": 31549,
+   "aliases": []
   },
   {
    "slug": "zombie-high-school",
@@ -60717,7 +60951,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "좀비고등학교"
+    "좀비고등학교",
+    "좀비 힉흐 스크훌"
    ],
    "nameKo": "좀비고등학교",
    "appStoreRating": 3.63,
@@ -60747,7 +60982,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "TopTop: 게임, 채팅 & 친구들",
    "appStoreRating": 4.02,
-   "appStoreRatingCount": 297
+   "appStoreRatingCount": 297,
+   "aliases": [
+    "톱 톱"
+   ]
   },
   {
    "slug": "mafia42-mafia-party-game",
@@ -60772,7 +61010,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "마피아42"
+    "마피아42",
+    "마피아 42 마피아 파티 게임"
    ],
    "nameKo": "마피아42",
    "appStoreRating": 3.43,
@@ -60797,7 +61036,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.86,
    "appStoreRatingCount": 14,
-   "descriptionEn": "Base Demolish is a fun casual shooting and demolition game. Enemies are hiding inside fortified bases, and your number of shots is limited. Observe each structure, aim at key spots, break walls, covers, and defenses, then reveal and defeat the hidden targets. Every level tests your judgment and accu"
+   "descriptionEn": "Base Demolish is a fun casual shooting and demolition game. Enemies are hiding inside fortified bases, and your number of shots is limited. Observe each structure, aim at key spots, break walls, covers, and defenses, then reveal and defeat the hidden targets. Every level tests your judgment and accu",
+   "aliases": [
+    "밧 데모릿흐"
+   ]
   },
   {
    "slug": "mobile-1616108452",
@@ -60824,7 +61066,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "우마무스메 프리티 더비",
    "appStoreRating": 3.74,
-   "appStoreRatingCount": 13299
+   "appStoreRatingCount": 13299,
+   "aliases": []
   },
   {
    "slug": "chiikawa-pocket",
@@ -60850,7 +61093,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "먼작귀 포켓"
+    "먼작귀 포켓",
+    "크히이카와 포켓"
    ],
    "nameKo": "먼작귀 포켓",
    "appStoreRating": 4.77,
@@ -60879,7 +61123,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "슬레이어 키우기"
+    "슬레이어 키우기",
+    "스래엘 레전드"
    ],
    "nameKo": "슬레이어 키우기",
    "appStoreRating": 4.56,
@@ -60908,7 +61153,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "구해줄거냥? : 고양이 마을 퍼즐"
+    "구해줄거냥? : 고양이 마을 퍼즐",
+    "알랏 캇스 렛쿠 풎즈르"
    ],
    "nameKo": "구해줄거냥? : 고양이 마을 퍼즐",
    "appStoreRating": 4.7,
@@ -60939,7 +61185,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "메이플스토리M",
    "appStoreRating": 4.41,
-   "appStoreRatingCount": 130171
+   "appStoreRatingCount": 130171,
+   "aliases": [
+    "므"
+   ]
   },
   {
    "slug": "max-level-idle",
@@ -60965,7 +61214,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "나 혼자 만렙 키우기"
+    "나 혼자 만렙 키우기",
+    "맥스 레벨 읻르"
    ],
    "nameKo": "나 혼자 만렙 키우기",
    "appStoreRating": 4.88,
@@ -60995,7 +61245,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "리버스: 1999",
    "appStoreRating": 4.9,
-   "appStoreRatingCount": 14835
+   "appStoreRatingCount": 14835,
+   "aliases": [
+    "1999"
+   ]
   },
   {
    "slug": "mobile-6757360957",
@@ -61020,7 +61273,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "삼국지: 천하결전",
    "appStoreRating": 4.54,
-   "appStoreRatingCount": 661
+   "appStoreRatingCount": 661,
+   "aliases": []
   },
   {
    "slug": "candy-crush-saga",
@@ -61046,7 +61300,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "캔디크러쉬사가"
+    "캔디크러쉬사가",
+    "칸드으 크룻흐 사가"
    ],
    "nameKo": "캔디크러쉬사가",
    "appStoreRating": 4.67,
@@ -61073,7 +61328,10 @@
    "mobileRanks": {
     "free": 64
    },
-   "source": "App Store 한국 게임 순위"
+   "source": "App Store 한국 게임 순위",
+   "aliases": [
+    "알느 솔트 크랒"
+   ]
   },
   {
    "slug": "butcher-hero-monster-idle-rpg",
@@ -61098,7 +61356,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Butcher Hero: 방치형 액션 RPG"
+    "Butcher Hero: 방치형 액션 RPG",
+    "붓크헬 히어로 몬스터 읻르 르프그"
    ],
    "nameKo": "Butcher Hero: 방치형 액션 RPG",
    "appStoreRating": 4.75,
@@ -61128,7 +61387,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "머지 쿠킹 테마 레스토랑（Merge Cooking）"
+    "머지 쿠킹 테마 레스토랑（Merge Cooking）",
+    "멜그 쿠킨그"
    ],
    "nameKo": "머지 쿠킹 테마 레스토랑（Merge Cooking）",
    "appStoreRating": 4.42,
@@ -61158,7 +61418,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 3.55,
    "appStoreRatingCount": 6399,
-   "descriptionEn": "Jump and fly your way through danger in this rhythm-based action platformer! \"Frustratingly wonderful\" - Kotaku \"Geometry Dash provides all of the challenge expected from an “impossible” game while also making it more accessible to newcomers.\" - 148Apps \"Geometry Dash is a fast-paced platformer that"
+   "descriptionEn": "Jump and fly your way through danger in this rhythm-based action platformer! \"Frustratingly wonderful\" - Kotaku \"Geometry Dash provides all of the challenge expected from an “impossible” game while also making it more accessible to newcomers.\" - 148Apps \"Geometry Dash is a fast-paced platformer that",
+   "aliases": [
+    "지오메트리 대시 릿"
+   ]
   },
   {
    "slug": "disney-solitaire",
@@ -61183,7 +61446,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Disney Solitaire 디즈니 솔리테어"
+    "Disney Solitaire 디즈니 솔리테어",
+    "딧네으 소리탤"
    ],
    "nameKo": "Disney Solitaire 디즈니 솔리테어",
    "appStoreRating": 4.69,
@@ -61212,7 +61476,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "라스트 어사일럼: 페스트"
+    "라스트 어사일럼: 페스트",
+    "라스트 어사일럼 플래그"
    ],
    "nameKo": "라스트 어사일럼: 페스트",
    "appStoreRating": 4.75,
@@ -61241,7 +61506,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Cutie Sort - 귀여운 색깔 분류 고양이 퍼즐"
+    "Cutie Sort - 귀여운 색깔 분류 고양이 퍼즐",
+    "쿠티 솔트 캇 코롤 페벨"
    ],
    "nameKo": "Cutie Sort - 귀여운 색깔 분류 고양이 퍼즐",
    "appStoreRating": 4.8,
@@ -61270,7 +61536,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "이클립스: 더 어웨이크닝",
    "appStoreRating": 3.6,
-   "appStoreRatingCount": 250
+   "appStoreRatingCount": 250,
+   "aliases": []
   },
   {
    "slug": "legend-of-avatar",
@@ -61295,7 +61562,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "변신 키우기"
+    "변신 키우기",
+    "레전드 오브 아바탈"
    ],
    "nameKo": "변신 키우기",
    "appStoreRating": 4.76,
@@ -61325,7 +61593,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "호텔 레거시"
+    "호텔 레거시",
+    "호텔 레각으 멜그 게임"
    ],
    "nameKo": "호텔 레거시",
    "appStoreRating": 4.47,
@@ -61354,7 +61623,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "캣 히어로 : 방치형 RPG"
+    "캣 히어로 : 방치형 RPG",
+    "캇 히어로 읻르 르프그"
    ],
    "nameKo": "캣 히어로 : 방치형 RPG",
    "appStoreRating": 4.11,
@@ -61384,7 +61654,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.44,
    "appStoreRatingCount": 289,
-   "descriptionEn": "Test your timing and reflexes in a fast, satisfying game of risk and precision. In Shoot & Hide, every move is a choice — step out, take your shot, then hide before danger hits. This is not about running through maps. It’s about perfect timing, quick decisions, and knowing when to act. TAKE TURNS: S"
+   "descriptionEn": "Test your timing and reflexes in a fast, satisfying game of risk and precision. In Shoot & Hide, every move is a choice — step out, take your shot, then hide before danger hits. This is not about running through maps. It’s about perfect timing, quick decisions, and knowing when to act. TAKE TURNS: S",
+   "aliases": [
+    "스훗 힏"
+   ]
   },
   {
    "slug": "castle-busters",
@@ -61409,7 +61682,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.57,
-   "appStoreRatingCount": 7259
+   "appStoreRatingCount": 7259,
+   "aliases": [
+    "캐슬 붓텔스"
+   ]
   },
   {
    "slug": "goddess-of-victory-nikke",
@@ -61435,9 +61711,7 @@
    "source": "App Store 한국 게임 순위",
    "aliases": [
     "승리의 여신: 니케",
-    "니케",
-    "NIKKE",
-    "Goddess of Victory Nikke"
+    "곧뎃스 오브 빅톨으 닉크"
    ],
    "nameKo": "승리의 여신: 니케",
    "appStoreRating": 4.69,
@@ -61465,7 +61739,8 @@
     "free": 73
    },
    "source": "App Store 한국 게임 순위",
-   "nameKo": "야구 인생 게임"
+   "nameKo": "야구 인생 게임",
+   "aliases": []
   },
   {
    "slug": "mobile-6740026253",
@@ -61490,7 +61765,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "오피스 퀸 키우기",
    "appStoreRating": 4.5,
-   "appStoreRatingCount": 1269
+   "appStoreRatingCount": 1269,
+   "aliases": []
   },
   {
    "slug": "tricky-puzzle-2-brain-test",
@@ -61515,7 +61791,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Tricky Puzzle 2: 두뇌 테스트"
+    "Tricky Puzzle 2: 두뇌 테스트",
+    "트릭으 풎즈르 2 브랜 텟트"
    ],
    "nameKo": "Tricky Puzzle 2: 두뇌 테스트",
    "appStoreRating": 4.64,
@@ -61545,8 +61822,7 @@
    "source": "App Store 한국 게임 순위",
    "aliases": [
     "쿠키런: 킹덤",
-    "쿠킹덤",
-    "Cookie Run Kingdom"
+    "쿠키 룬 킹덤"
    ],
    "nameKo": "쿠키런: 킹덤",
    "appStoreRating": 3.77,
@@ -61575,7 +61851,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.76,
    "appStoreRatingCount": 223,
-   "descriptionEn": "In Slice Away! - Physics Puzzle, swipe to cut objects and make the pieces fall into the grinder below. Your goal is to clear the board within the available moves. Plan your cuts, work around obstacles, and make every move count. Features Colorful 3D levels Fruits, shapes, and other objects to slice "
+   "descriptionEn": "In Slice Away! - Physics Puzzle, swipe to cut objects and make the pieces fall into the grinder below. Your goal is to clear the board within the available moves. Plan your cuts, work around obstacles, and make every move count. Features Colorful 3D levels Fruits, shapes, and other objects to slice ",
+   "aliases": [
+    "스릭 아와으 프으식스 풎즈르"
+   ]
   },
   {
    "slug": "clash-royale",
@@ -61601,7 +61880,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "클래시 로얄 (Clash Royale)"
+    "클래시 로얄 (Clash Royale)",
+    "크랏흐 로알"
    ],
    "nameKo": "클래시 로얄 (Clash Royale)",
    "appStoreRating": 4.34,
@@ -61630,7 +61910,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.61,
    "appStoreRatingCount": 117,
-   "descriptionEn": "Drop coins, watch them bounce, and earn cash with every single bounce! Coin Bounce is a relaxing idle arcade game where your coins never stop working for you. The more they bounce, the more you earn — it's that simple, and impossibly satisfying. BOUNCE TO EARN Every coin that hits your pad earns you"
+   "descriptionEn": "Drop coins, watch them bounce, and earn cash with every single bounce! Coin Bounce is a relaxing idle arcade game where your coins never stop working for you. The more they bounce, the more you earn — it's that simple, and impossibly satisfying. BOUNCE TO EARN Every coin that hits your pad earns you",
+   "aliases": [
+    "코인 반크"
+   ]
   },
   {
    "slug": "travel-town-merge-adventure",
@@ -61656,7 +61939,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Travel Town - 결합 어드벤처"
+    "Travel Town - 결합 어드벤처",
+    "트라벨 탄 멜그 어드벤처"
    ],
    "nameKo": "Travel Town - 결합 어드벤처",
    "appStoreRating": 4.59,
@@ -61685,7 +61969,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.2,
-   "appStoreRatingCount": 48470
+   "appStoreRatingCount": 48470,
+   "aliases": [
+    "파펠 이오 2"
+   ]
   },
   {
    "slug": "mobile-1582390510",
@@ -61712,7 +61999,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "한게임포커 클래식 - 7포커 홀덤 섯다 훌라 슬롯",
    "appStoreRating": 4.57,
-   "appStoreRatingCount": 2840
+   "appStoreRatingCount": 2840,
+   "aliases": [
+    "7"
+   ]
   },
   {
    "slug": "soul-hunter-idle-afk-rpg",
@@ -61737,7 +62027,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "소울 헌터 키우기 : 신규 서버 출시"
+    "소울 헌터 키우기 : 신규 서버 출시",
+    "소울 헌터 읻르 압크 르프그"
    ],
    "nameKo": "소울 헌터 키우기 : 신규 서버 출시",
    "appStoreRating": 4.71,
@@ -61766,7 +62057,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "브레인 테스트 (Brain Test): 까다로운 퍼즐"
+    "브레인 테스트 (Brain Test): 까다로운 퍼즐",
+    "브랜 텟트 트릭으 풎즈렛"
    ],
    "nameKo": "브레인 테스트 (Brain Test): 까다로운 퍼즐",
    "appStoreRating": 4.72,
@@ -61797,7 +62089,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "컴투스프로야구2026",
    "appStoreRating": 4.31,
-   "appStoreRatingCount": 30741
+   "appStoreRatingCount": 30741,
+   "aliases": [
+    "2026"
+   ]
   },
   {
    "slug": "offline-games-no-wifi-games",
@@ -61822,7 +62117,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "데이터 필요없는 게임 - 와이파이 필요없는 게임"
+    "데이터 필요없는 게임 - 와이파이 필요없는 게임",
+    "옵프린 가멧 노 위피 가멧"
    ],
    "nameKo": "데이터 필요없는 게임 - 와이파이 필요없는 게임",
    "appStoreRating": 4.8,
@@ -61852,7 +62148,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "임진왜란: 조선의 반격",
    "appStoreRating": 4.74,
-   "appStoreRatingCount": 2013
+   "appStoreRatingCount": 2013,
+   "aliases": []
   },
   {
    "slug": "2-player-games-offline-games",
@@ -61877,7 +62174,7 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "2 Player Games : the Challenge"
+    "2 프래엘 가멧 옵프린 가멧"
    ],
    "appStoreRating": 4.69,
    "appStoreRatingCount": 8460
@@ -61905,7 +62202,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "앵그리버드 2 (Angry Birds 2)"
+    "앵그리버드 2 (Angry Birds 2)",
+    "안그르으 빌드스 2"
    ],
    "nameKo": "앵그리버드 2 (Angry Birds 2)",
    "appStoreRating": 4.68,
@@ -61933,10 +62231,7 @@
     "grossing": 84
    },
    "source": "App Store 한국 게임 순위",
-   "aliases": [
-    "던파모바일",
-    "DNF Mobile"
-   ],
+   "aliases": [],
    "nameKo": "던전앤파이터 모바일",
    "appStoreRating": 4.74,
    "appStoreRatingCount": 63812
@@ -61964,7 +62259,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "울라리"
+    "울라리",
+    "울트라릿크"
    ],
    "nameKo": "울라리",
    "appStoreRating": 4.94,
@@ -61994,7 +62290,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "놀러와 마이홈",
    "appStoreRating": 2.11,
-   "appStoreRatingCount": 192
+   "appStoreRatingCount": 192,
+   "aliases": []
   },
   {
    "slug": "mobile-6757842125",
@@ -62020,7 +62317,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "삼국지 전기판",
    "appStoreRating": 4.64,
-   "appStoreRatingCount": 928
+   "appStoreRatingCount": 928,
+   "aliases": []
   },
   {
    "slug": "pok-mon-tcg-pocket",
@@ -62045,7 +62343,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "포켓몬 카드 게임 Pocket"
+    "포켓몬 카드 게임 Pocket",
+    "폭 몬 트크그 포켓"
    ],
    "nameKo": "포켓몬 카드 게임 Pocket",
    "appStoreRating": 4.77,
@@ -62074,7 +62373,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "스노우 랜드 서바이벌"
+    "스노우 랜드 서바이벌",
+    "스나 란드 서바이벌"
    ],
    "nameKo": "스노우 랜드 서바이벌",
    "appStoreRating": 5.0,
@@ -62103,7 +62403,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.84,
-   "appStoreRatingCount": 1702
+   "appStoreRatingCount": 1702,
+   "aliases": [
+    "폴그 마스터 읻르 르프그"
+   ]
   },
   {
    "slug": "seven-knights-re-birth",
@@ -62128,7 +62431,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "세븐나이츠 리버스"
+    "세븐나이츠 리버스",
+    "세벤 크닉흐트스 레 빌트흐"
    ],
    "nameKo": "세븐나이츠 리버스",
    "appStoreRating": 4.54,
@@ -62158,7 +62462,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "뚜까펫: 서바이벌"
+    "뚜까펫: 서바이벌",
+    "크랏흐 오브 크릿텔스"
    ],
    "nameKo": "뚜까펫: 서바이벌",
    "appStoreRating": 4.84,
@@ -62187,7 +62492,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "러브앤딥스페이스",
    "appStoreRating": 3.69,
-   "appStoreRatingCount": 2658
+   "appStoreRatingCount": 2658,
+   "aliases": []
   },
   {
    "slug": "dr-gomoku",
@@ -62212,7 +62518,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "오목의 달인"
+    "오목의 달인",
+    "드르 고모쿠"
    ],
    "nameKo": "오목의 달인",
    "appStoreRating": 3.62,
@@ -62242,7 +62549,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "클래시 오브 클랜"
+    "클래시 오브 클랜",
+    "크랏흐 오브 크란스"
    ],
    "nameKo": "클래시 오브 클랜",
    "appStoreRating": 4.73,
@@ -62271,7 +62579,10 @@
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 3.8,
    "appStoreRatingCount": 10,
-   "descriptionEn": "Take control of powerful missiles from different eras and master the art of flight. Launching is only the beginning. Build up your engine power, take off and control your missile through the skies. Every missile has its own physics — manage your speed, momentum, fuel and trajectory to reach your tar"
+   "descriptionEn": "Take control of powerful missiles from different eras and master the art of flight. Launching is only the beginning. Build up your engine power, take off and control your missile through the skies. Every missile has its own physics — manage your speed, momentum, fuel and trajectory to reach your tar",
+   "aliases": [
+    "읻르 밋실 에볼브 게임"
+   ]
   },
   {
    "slug": "2026-go",
@@ -62298,7 +62609,10 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "2026 프로야구GO!",
    "appStoreRating": 3.77,
-   "appStoreRatingCount": 402
+   "appStoreRatingCount": 402,
+   "aliases": [
+    "2026 고"
+   ]
   },
   {
    "slug": "honkai-star-rail",
@@ -62324,9 +62638,7 @@
    "source": "App Store 한국 게임 순위",
    "aliases": [
     "붕괴: 스타레일",
-    "스타레일",
-    "Honkai Star Rail",
-    "붕스"
+    "혼캐 스타 랠"
    ],
    "nameKo": "붕괴: 스타레일",
    "appStoreRating": 3.98,
@@ -62355,7 +62667,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.59,
-   "appStoreRatingCount": 422
+   "appStoreRatingCount": 422,
+   "aliases": [
+    "파밀으 팔므 멜그"
+   ]
   },
   {
    "slug": "toon-blast",
@@ -62380,7 +62695,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.73,
-   "appStoreRatingCount": 56074
+   "appStoreRatingCount": 56074,
+   "aliases": [
+    "툰 브랏트"
+   ]
   },
   {
    "slug": "cell-survivor-shoot-defense",
@@ -62405,7 +62723,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "세포 특공대 - 전략형 타워 디펜스"
+    "세포 특공대 - 전략형 타워 디펜스",
+    "켈르 술비볼 스훗 데펜스"
    ],
    "nameKo": "세포 특공대 - 전략형 타워 디펜스",
    "appStoreRating": 4.37,
@@ -62434,7 +62753,10 @@
    },
    "source": "App Store 한국 게임 순위",
    "appStoreRating": 4.73,
-   "appStoreRatingCount": 8319
+   "appStoreRatingCount": 8319,
+   "aliases": [
+    "알랏 풎즈르 이스케이프"
+   ]
   },
   {
    "slug": "mobile-6443477650",
@@ -62460,7 +62782,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "한게임 로얄홀덤",
    "appStoreRating": 4.25,
-   "appStoreRatingCount": 786
+   "appStoreRatingCount": 786,
+   "aliases": []
   },
   {
    "slug": "ear-cop-hotline-logic-puzzle",
@@ -62486,7 +62809,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "귀만 가지고 수사선 - 논리 퍼즐 게임"
+    "귀만 가지고 수사선 - 논리 퍼즐 게임",
+    "일 콥 핫라인 로긱 풎즈르"
    ],
    "nameKo": "귀만 가지고 수사선 - 논리 퍼즐 게임",
    "appStoreRating": 4.45,
@@ -62516,7 +62840,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "라스트 Z: 서바이벌 슈터"
+    "라스트 Z: 서바이벌 슈터",
+    "라스트 즈 서바이벌 스후텔"
    ],
    "nameKo": "라스트 Z: 서바이벌 슈터",
    "appStoreRating": 4.86,
@@ -62546,7 +62871,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "마작 블래스트 (Mahjong Blast)"
+    "마작 블래스트 (Mahjong Blast)",
+    "마흐존그 브랏트"
    ],
    "nameKo": "마작 블래스트 (Mahjong Blast)",
    "appStoreRating": 4.7,
@@ -62576,7 +62902,8 @@
    },
    "source": "App Store 한국 게임 순위",
    "aliases": [
-    "Marvel 올스타 배틀"
+    "Marvel 올스타 배틀",
+    "마블 콘텟트 오브 크함피온스"
    ],
    "nameKo": "Marvel 올스타 배틀",
    "appStoreRating": 4.68,
@@ -62605,7 +62932,8 @@
    "source": "App Store 한국 게임 순위",
    "nameKo": "템빨: 오버기어드",
    "appStoreRating": 2.93,
-   "appStoreRatingCount": 720
+   "appStoreRatingCount": 720,
+   "aliases": []
   }
  ]
 }

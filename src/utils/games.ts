@@ -23,6 +23,27 @@ const CANONICAL_GAMES: Record<string, { name: string; slug: string }> = {
   plateup: { name: 'PlateUp!', slug: 'plateup' },
 };
 export const canonicalGameName = (name: string) => CANONICAL_GAMES[gameIdentityKey(name)]?.name ?? cleanGameName(name);
+/**
+ * 게임 허브 대표 이미지. 기사와 완전히 독립적으로 운영한다.
+ * 공식 헤더 이미지(수동 지정 > 게임 DB 공식 헤더)만 쓰고, 기사 본문·표지 이미지는
+ * 새 기사가 나올 때마다 대표 이미지가 바뀌므로 절대 쓰지 않는다. 공식 이미지가
+ * 없으면 기사 이미지로 메우지 않고 비운다.
+ */
+const MANUAL_HUB_IMAGES: Record<string, string> = {
+  // Rockstar 공식 사이트 대표 키아트. 스팀에 없어 게임 DB 헤더가 없는 게임.
+  'gta-6': 'https://cms-static-prod.ros.rockstargames.com/images/18izrhn535ym/4Y9ndYVEuDqZwNHX8BBQDw/bb6935bf1cfe88539720ba62536f1278/5JWPvGRU4Kht1msf5Dz8tD.jpg?w=1200&fm=webp',
+};
+const seedImageBySlug = new Map(seedGames.filter((g) => g.headerImage).map((g) => [g.slug, g.headerImage!]));
+const seedImageByKey = new Map<string, string>();
+for (const g of seedGames) {
+  if (!g.headerImage) continue;
+  for (const n of [g.name, g.nameKo, ...(g.aliases ?? [])]) {
+    if (n && !seedImageByKey.has(gameIdentityKey(n))) seedImageByKey.set(gameIdentityKey(n), g.headerImage);
+  }
+}
+export const hubImage = (hub: GameHub): string | null =>
+  MANUAL_HUB_IMAGES[hub.slug] ?? hub.seed?.headerImage ?? seedImageBySlug.get(hub.slug)
+  ?? seedImageByKey.get(gameIdentityKey(hub.name)) ?? seedImageByKey.get(gameIdentityKey(hub.displayName)) ?? null;
 export function gameSlug(name: string): string {
   const canonical = CANONICAL_GAMES[gameIdentityKey(name)];
   if (canonical) return canonical.slug;
@@ -101,10 +122,73 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
   for (const hub of map.values()) for (const alias of HUB_ALIASES[hub.slug] ?? []) addAlias(hub, alias);
   // 표시명은 한국 매체에서 많이 보는 명칭 하나만. 검색은 name·nameKo·aliases 전부로 된다.
   for (const hub of map.values()) hub.displayName = hub.nameKo && /[가-힣]/.test(hub.nameKo) ? hub.nameKo : hub.name;
+  unifySeriesDisplayNames([...map.values()]);
   return [...map.values()].sort((a, b) =>
     b.posts.length - a.posts.length
     || (b.seed?.ccu ?? 0) - (a.seed?.ccu ?? 0)
     || a.name.localeCompare(b.name, 'ko'));
+}
+/**
+ * 시리즈 표시명 언어 통일. 같은 시리즈 안에서 한국어 표기와 영어 표기가
+ * 섞이면 안 된다(GTA 6 옆에 그랜드 테프트 오토 5가 붙는 식).
+ * - GTA 시리즈는 국내 통용 표기인 영어 GTA N으로 통일한다.
+ * - 그 외에는 한국어 표기가 있는 시리즈를 한국어로 통일한다. 한국어 이름이
+ *   없는 작품은 형제 작품의 한국어 어간에 번호·부제를 붙여 만든다.
+ *   잘못 연결된 한국어 이름(어간이 시리즈와 다른 경우)도 함께 바로잡는다.
+ */
+const ROMAN_TO_ARABIC: Record<string, string> = { ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10', xi: '11', xii: '12', xiii: '13', xiv: '14', xv: '15', xvi: '16' };
+const EDITION_WORDS = /\b(enhanced|complete|definitive|remastered|remake|goty|game of the year|director'?s cut|special|deluxe|ultimate|anniversary|edition|reloaded|intergrade|windows|hd|vr)\b/gi;
+function seriesStem(name: string): string {
+  const head = cleanGameName(name).replace(/[®™]/g, '').split(/[:–—]|\s-\s/)[0];
+  return head.replace(EDITION_WORDS, '').replace(/\s+(?:[\d,]+|[IVX]+)\s*$/i, '').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function koreanStem(display: string): string {
+  const words = display.replace(/[®™]/g, '').split(/[:–—]|\s-\s/)[0].split(/\s+/).filter(Boolean);
+  const cut = words.findIndex((w, i) => i > 0 && /^(?:\d+|RE\d+|[IVX]+)$/i.test(w));
+  return (cut > 0 ? words.slice(0, cut) : words).join(' ');
+}
+const SERIES_KO_STEM: Record<string, string> = { ark: '아크', warhammer: '워해머', batman: '배트맨', mafia: '마피아', 'total war': '토탈워', 'age of empires': '에이지 오브 엠파이어', 'the elder scrolls': '엘더스크롤', 'call of duty': '콜 오브 듀티' };
+function unifySeriesDisplayNames(hubs: GameHub[]): void {
+  const groups = new Map<string, GameHub[]>();
+  for (const hub of hubs) {
+    const stem = seriesStem(hub.name) === 'gta' ? 'grand theft auto' : seriesStem(hub.name);
+    if (stem.replace(/\s/g, '').length < 3) continue;
+    if (!groups.has(stem)) groups.set(stem, []);
+    groups.get(stem)!.push(hub);
+  }
+  const koCounts = new Map<string, number>();
+  for (const h of hubs) if (h.nameKo) koCounts.set(h.nameKo, (koCounts.get(h.nameKo) ?? 0) + 1);
+  for (const [stem, group] of groups) {
+    if (group.length < 2) continue;
+    // 어간이 일반 단어라 별개 게임이 섞이는 경우는 시리즈로 보지 않는다.
+    if (['left', 'the', 'life', 'code', 'love', 'foundation', 'trails'].includes(stem)) continue;
+    if (stem === 'grand theft auto' || group.some((h) => h.slug === 'gta-6')) {
+      for (const hub of group) {
+        const m = hub.name.match(/\b(VI|IV|V|\d+)\b/) ?? hub.displayName.match(/(\d+)\s*$/);
+        const num = m ? (ROMAN_TO_ARABIC[m[1].toLowerCase()] ?? m[1]) : null;
+        hub.displayName = hub.slug === 'gta-6' ? 'GTA 6'
+          : /san andreas/i.test(hub.name) ? 'GTA: San Andreas'
+          : num ? `GTA ${num}` : 'GTA';
+        addAlias(hub, hub.nameKo);
+      }
+      continue;
+    }
+    const korean = group.filter((h) => /[가-힣]/.test(h.displayName));
+    if (!korean.length || korean.length === group.length && group.every((h) => koreanStem(h.displayName) === koreanStem(korean[0].displayName))) continue;
+    // 시리즈 한국어 어간은 형제 작품들에서 가장 많이 쓰인 어간으로 정한다.
+    const stemCount = new Map<string, number>();
+    for (const h of korean) stemCount.set(koreanStem(h.displayName), (stemCount.get(koreanStem(h.displayName)) ?? 0) + 1);
+    const koStem = SERIES_KO_STEM[stem] ?? [...stemCount.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    for (const hub of group) {
+      if (/[가-힣]/.test(hub.displayName) && (koCounts.get(hub.nameKo ?? '') ?? 0) < 2) continue;
+      if (/[가-힣]/.test(hub.displayName) && koreanStem(hub.displayName) === koStem && !(hub.nameKo !== koStem && !/\d|[IVX]+\s*$/.test(hub.name))) continue;
+      const rest = cleanGameName(hub.name).replace(/[®™]/g, '').split(/\s+/).slice(stem.split(' ').length).join(' ').replace(/^[\s:\-–—]+/, '').replace(EDITION_WORDS, '').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+      const words = rest.split(' ').map((w) => ROMAN_TO_ARABIC[w.replace(/:$/, '').toLowerCase()] ?? w.replace(/:$/, '')).filter((w) => w && !['-','–','—'].includes(w) && !/^[\d,]{4,}$/.test(w));
+      const suffix = words.join(' ').trim();
+      hub.displayName = suffix ? `${koStem} ${suffix}` : koStem;
+      if (!hub.nameKo) hub.nameKo = hub.displayName;
+    }
+  }
 }
 export function specRequirement(post: Post | null): { min: number; rec: number; vram: number; ram: number; known: boolean } {
   const text = `${post?.data.specMetrics?.optimizationTier ?? ''} ${post?.body ?? ''}`;
