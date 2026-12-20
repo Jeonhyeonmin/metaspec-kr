@@ -113,6 +113,10 @@ assert.match(shell, /@media\(min-width:768px\)\{\.shell-inner\{padding:0 24px\}/
 assert.match(shell, /\.shell-inner\{padding:0 32px\}/);
 assert.match(shell, /\.footer-col h2\{[^}]*font-size:12px[^}]*color:#8a94a3/);
 assert.match(shell, /\.footer-col a\{display:flex;min-height:36px/);
+// 본문이 짧아도 푸터 아래 빈 공간이 남지 않게 하단에 붙이고, PC 하단 메뉴 열 너비를 고정한다.
+assert.match(shell, /body\{display:flex;flex-direction:column;min-height:100dvh\}/);
+assert.match(shell, /main\{flex:1 0 auto;width:100%\}/);
+assert.match(shell, /\.footer-nav\{flex:0 1 560px\}/);
 assert.match(shell, /export function siteShellHead/);
 assert.match(shell, /pretendardvariable-dynamic-subset/);
 assert.match(shell, /id="search-results"/);

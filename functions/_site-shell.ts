@@ -51,6 +51,10 @@ export function siteShellHead(): string {
 
 export const SITE_SHELL_CSS = `
   [hidden]{display:none!important}
+  /* 본문이 짧아도 푸터가 화면 중간에서 끝나고 아래에 빈 회색 공간이
+     남지 않게, 푸터를 화면 하단에 붙인다. */
+  body{display:flex;flex-direction:column;min-height:100dvh}
+  main{flex:1 0 auto;width:100%}
   .skip-link{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.skip-link:focus{width:auto;height:auto;clip:auto;left:16px;top:12px;z-index:70;background:#16191e;color:#fff;padding:8px 12px;font-size:14px;font-weight:700;text-decoration:none}
   .site-header{position:sticky;top:0;z-index:40;background:#16191e;color:#fff;border-bottom:1px solid #262b33;box-shadow:inset 0 3px 0 #ff5500}
   .shell-inner{width:100%;max-width:1240px;margin:0 auto;padding:0 16px}
@@ -119,7 +123,7 @@ export const SITE_SHELL_CSS = `
   .footer-note{margin:40px 0 0;padding-top:24px;border-top:1px solid #262b33;color:#8a94a3;font-size:12px;line-height:1.625}
   .footer-note a{font-weight:700;text-decoration:none}.footer-note a:hover{color:#ff5500}
   @media(min-width:640px){.footer-nav{grid-template-columns:repeat(3,1fr)}.header-signup{display:inline-flex}}
-  @media(min-width:768px){.shell-inner{padding:0 24px}.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}}
+  @media(min-width:768px){.shell-inner{padding:0 24px}.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}.footer-nav{flex:0 1 560px}}
   @media(min-width:1024px){
     .shell-inner{padding:0 32px}.header-inner{gap:16px}.menu-button{display:none}.desktop-nav{display:flex}.mobile-nav{display:none}
     .header-account.member{display:inline-flex}
