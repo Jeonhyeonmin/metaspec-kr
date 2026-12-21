@@ -121,10 +121,10 @@ ${SITE_SHELL_CSS}
   .stat{display:flex;align-items:baseline;gap:5px}
   .stat dt{font-size:12.5px;color:#6b7280;white-space:nowrap}.stat dd{order:-1;margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   /* 본문 제목 규칙이 푸터 메뉴 제목(h2)까지 건드리지 않게 main으로 한정한다. */
-  main h2{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;margin:30px 0 2px;letter-spacing:-.02em}
+  main h2{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;margin:44px 0 12px;letter-spacing:-.02em}
   main h2::before{content:"";flex:none;width:7px;height:7px;background:#ff5500}
   .interest-grid{display:block}
-  .interest-card{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #e2e5ea;text-decoration:none}
+  .interest-card{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #e2e5ea;text-decoration:none}
   .interest-card:hover .interest-name{color:#c73e00}
   .interest-card:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
   .interest-thumb{position:relative;flex:none;width:128px;aspect-ratio:460/215;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;overflow:hidden}
@@ -144,7 +144,7 @@ ${SITE_SHELL_CSS}
   .schedule-date span{display:block;font-size:11px;font-weight:800;color:#c73e00;margin-top:2px}
   .schedule-title{font-size:14px;font-weight:700;line-height:1.45}
   .schedule-meta{font-size:12px;color:#6b7280;margin-top:3px}
-  .tabs{display:flex;gap:20px;border-bottom:1px solid #d5dae1;margin-top:26px;overflow-x:auto}
+  .tabs{display:flex;gap:20px;border-bottom:1px solid #d5dae1;margin-top:44px;overflow-x:auto}
   .tab{border:0;background:none;padding:9px 1px;font-size:15px;transition:color .15s;font-weight:800;color:#6b7280;cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px}
   .tab[aria-selected="true"]{color:#16191e;border-bottom-color:#ff5500}
   ul.list{list-style:none;margin:0;padding:0}
@@ -201,14 +201,14 @@ ${SITE_SHELL_CSS}
   .level-hint{font-size:12px;color:#8a94a3;margin:5px 0 0}
   /* 뱃지: 어두운 세로 직사각형 카드 안에 마름모 메달과 이름, 획득 상태를
      함께 넣고 좌우로 넘겨 본다. 획득은 색 그대로+체크, 미획득은 흑백+자물쇠. */
-  .badge-head{display:flex;align-items:center;gap:8px;margin:30px 0 2px}
+  .badge-head{display:flex;align-items:center;gap:8px;margin:44px 0 4px}
   .badge-head h2{margin:0;padding:0;border:0}
   .badge-codex-link{font-size:12px;font-weight:700;color:#8a94a3;text-decoration:none}.badge-codex-link:hover{text-decoration:underline;text-underline-offset:3px}
   .badge-count{font-size:13px;font-weight:800;color:#8a94a3;font-variant-numeric:tabular-nums}
   .badge-nav{margin-left:auto;display:flex;gap:6px}
   .badge-nav button{width:28px;height:28px;border:1px solid transparent;background:transparent;color:#8a94a3;transition:color .15s,border-color .15s;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
   .badge-nav button:hover{border-color:#d5dae1;color:#16191e}
-  .badge-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .badge-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .badge-rail::-webkit-scrollbar{display:none}
   .badge{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;background:#1d2026;border:1px solid #2c3038;cursor:pointer;font-family:inherit;text-align:center}
   .badge-art{display:block;width:96px;height:96px;padding:3px;background:linear-gradient(145deg,#3a3f47,#23262d);transition:transform .15s}
@@ -240,11 +240,11 @@ ${SITE_SHELL_CSS}
   .badge-dialog p{margin:6px 0;font-size:14px;line-height:1.6;color:#c6ccd6}
   .badge-dialog #badge-dialog-progress{white-space:pre-line}
   .badge-dialog .edit-actions{justify-content:center}
-  .qa-card{margin-top:6px}
-  .qa-head{display:flex;align-items:baseline;gap:8px;margin:0 0 12px}
+  .qa-card{margin-top:44px}
+  .qa-head{display:flex;align-items:baseline;gap:8px;margin:0 0 16px}
   .qa-head h2{margin:0}
   .qa-head span{font-size:12px;font-weight:800;color:#8a94a3}
-  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .qa-game{display:block;text-decoration:none;border:1px solid #e2e5ea;background:#fff;overflow:hidden;border-radius:4px}
   .qa-game:hover{border-color:#c9d0da}
   .qa-game:hover .qa-name{color:#c73e00}
@@ -254,23 +254,24 @@ ${SITE_SHELL_CSS}
   .qa-tag{position:absolute;left:10px;bottom:10px;z-index:1;display:inline-flex;align-items:center;gap:6px;background:rgba(16,19,24,.86);color:#fff;font-size:11.5px;font-weight:800;padding:4px 8px}
   .qa-tag i{width:6px;height:6px;background:#ff5500;flex:none}
   .qa-thumb-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;color:#fff;font-size:17px;font-weight:800;word-break:keep-all}
-  .qa-body{display:block;padding:11px 12px 13px}
+  .qa-body{display:block;padding:14px 16px 16px}
   .qa-q{display:block;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#8a94a3;margin:0}
   .qa-name{display:block;margin-top:3px;font-size:16px;font-weight:800;line-height:1.35;color:#16191e;word-break:keep-all;transition:color .15s}
-  .qa-platform{grid-column:1/-1;border:1px solid #e2e5ea;background:#fff;padding:13px 14px;border-radius:4px}
-  .qa-platform .qa-q{margin-bottom:9px}
-  .qa-chips{display:flex;flex-wrap:wrap;gap:6px}
-  .qa-chip{border:1px solid #d5dae1;background:#f2f4f7;padding:5px 11px;font-size:13px;font-weight:800;color:#16191e;border-radius:999px}
+  .qa-platform{grid-column:1/-1;border:1px solid #e2e5ea;background:#fff;padding:18px;border-radius:4px}
+  .qa-platform .qa-q{margin-bottom:12px}
+  .qa-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .qa-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid #d5dae1;background:#f2f4f7;padding:7px 13px;font-size:13px;font-weight:800;color:#16191e;border-radius:999px}
+  .qa-chip svg,.qa-pick button svg{flex:none;width:16px;height:16px}
   .qa-chip.platform{background:#16191e;border-color:#16191e;color:#fff}
-  .qa-chip.platform::before{content:"";display:inline-block;width:6px;height:6px;background:#ff5500;margin-right:7px;vertical-align:2px}
+  .qa-chip.platform svg{color:#ff7a1a}
   @media(max-width:560px){.qa-grid{grid-template-columns:1fr}.qa-thumb{aspect-ratio:460/200}}
   .qa-pick-group{margin-top:10px}
   .qa-pick-label{display:block;font-size:12.5px;font-weight:800;color:#5b6572;margin-bottom:7px}
-  .qa-pick{display:flex;flex-wrap:wrap;gap:6px}
-  .qa-pick button{border:1px solid #d5dae1;background:#fff;padding:8px 13px;font-size:13.5px;font-weight:800;color:#3c434e;border-radius:999px;font-family:inherit;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+  .qa-pick{display:flex;flex-wrap:wrap;gap:8px}
+  .qa-pick button{display:inline-flex;align-items:center;gap:7px;border:1px solid #d5dae1;background:#fff;padding:9px 14px;font-size:13.5px;font-weight:800;color:#3c434e;border-radius:999px;font-family:inherit;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
   .qa-pick button:hover{border-color:#16191e;color:#16191e}
   .qa-pick button[aria-pressed="true"]{background:#16191e;border-color:#16191e;color:#fff}
-  .qa-pick button[aria-pressed="true"]::before{content:"";display:inline-block;width:6px;height:6px;background:#ff5500;margin-right:7px;vertical-align:2px}
+  .qa-pick button[aria-pressed="true"] svg{color:#ff7a1a}
   .game-picker{position:relative}
   .game-picker-results{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:280px;overflow-y:auto;border:1px solid #d5dae1;background:#fff;box-shadow:0 12px 28px rgba(22,25,30,.16)}
   .game-picker-results button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-bottom:1px solid #eef0f3;background:#fff;text-align:left;font-family:inherit;cursor:pointer}
@@ -329,8 +330,8 @@ ${SITE_SHELL_CSS}
     .cover{height:200px;margin:0 -32px}
     .avatar{width:112px;height:112px;margin-top:-54px;font-size:44px}
     .profile-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:36px;align-items:start}
-    .profile-main .qa-card{margin-top:22px}
-    .profile-main .tabs{margin-top:24px}
+    .profile-main .qa-card{margin-top:44px}
+    .profile-main .tabs{margin-top:44px}
     .profile-title{margin-top:16px}
     h1{font-size:34px}
     .joined{font-size:14px}
@@ -604,13 +605,34 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       ? `<a class="qa-game" href="/games/${encodeURIComponent(slug)}/">${inner}</a>`
       : `<div class="qa-game">${inner}</div>`;
   };
+
+  // 플랫폼은 실제 기기·로고 계열, 성향은 의미가 바로 읽히는 아이콘을 쓴다.
+  const QA_ICONS: Record<string, string> = {
+    'PC': '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M9 20h6M12 16v4"/>',
+    '모바일': '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+    'PlayStation': '<path d="M7 4l3.5 6H3.5z"/><circle cx="17" cy="7" r="3"/><path d="M5 14l6 6M11 14l-6 6"/><rect x="14.5" y="14.5" width="5" height="5"/>',
+    'Xbox': '<circle cx="12" cy="12" r="9"/><path d="M6.5 6.5c3 2 8 2 11 0M6.5 17.5c3-2 8-2 11 0M8 5l8 14M16 5L8 19"/>',
+    'Nintendo Switch': '<path d="M8 3v18M16 3v18M8 3h8v18H8z"/><circle cx="5.5" cy="8" r="1.4"/><circle cx="18.5" cy="15" r="1.4"/>',
+    '여러 플랫폼': '<rect x="3" y="5" width="13" height="9" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1.5"/>',
+    '솔로 플레이': '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/>',
+    '멀티플레이': '<circle cx="9" cy="8.5" r="3"/><path d="M3 19c1.2-3 3.2-4.5 6-4.5s4.8 1.5 6 4.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.7c2.2.3 3.7 1.7 4.5 4.3"/>',
+    '경쟁 위주': '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3.2 3M17 6h3a3 3 0 0 1-3.2 3"/>',
+    '스토리 위주': '<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/>',
+    '수집·육성': '<path d="M12 21v-8"/><path d="M12 13c0-3.5-2.5-6-7-6 0 4.5 2.5 6.5 7 6z"/><path d="M12 10c0-3 2-5.5 6-5.5 0 4-2 5.8-6 5.5z"/>',
+    '짧게 즐기기': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2.5h6"/>',
+    '하드코어': '<path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.7-2.8-1.5-4C15.3 7.6 14 9 13 9c.8-2 .2-4.2-1-6z"/><path d="M6.5 13.5A6 6 0 1 0 12 21a6 6 0 0 0 5.5-7.5"/>',
+    '가볍게 즐기기': '<path d="M20 4c-6 0-12 4-13.5 12L4 20l4.5-2.5C16.5 16 20 10 20 4z"/><path d="M6.5 17.5C9 12 13 8.5 17 6"/>',
+  };
+  const qaIcon = (label: string) => QA_ICONS[label]
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QA_ICONS[label]}</svg>`
+    : '';
   const QA_PLATFORMS = ['PC', '모바일', 'PlayStation', 'Xbox', 'Nintendo Switch', '여러 플랫폼'];
   const qaPlatformParts = qaAnswers[2].a.split('·').map((part) => part.trim()).filter(Boolean);
   const qaRows = (qaAnswers[0].a.trim() || qaAnswers[1].a.trim() || qaAnswers[2].a.trim())
     ? `<div class="qa-head"><h2>게이머 3문 3답</h2><span>취향 카드</span></div><div class="qa-grid">
         ${qaGameCard('요즘 빠져있는 게임', qaAnswers[0].a, String(publicProfile?.qa_current_slug ?? ''), String(publicProfile?.qa_current_thumb ?? ''))}
         ${qaGameCard('가장 기다리는 출시작', qaAnswers[1].a, String(publicProfile?.qa_waiting_slug ?? ''), String(publicProfile?.qa_waiting_thumb ?? ''))}
-        ${qaAnswers[2].a.trim() ? `<div class="qa-platform"><span class="qa-q">선호 플랫폼 / 플레이 성향</span><span class="qa-chips">${qaPlatformParts.map((part) => `<span class="qa-chip${QA_PLATFORMS.includes(part) ? ' platform' : ''}">${esc(part)}</span>`).join('')}</span></div>` : ''}
+        ${qaAnswers[2].a.trim() ? `<div class="qa-platform"><span class="qa-q">선호 플랫폼 / 플레이 성향</span><span class="qa-chips">${qaPlatformParts.map((part) => `<span class="qa-chip${QA_PLATFORMS.includes(part) ? ' platform' : ''}">${qaIcon(part)}${esc(part)}</span>`).join('')}</span></div>` : ''}
       </div>`
     : '';
   const guestbookRows = (guestbook?.results ?? []).slice(0, 10);
@@ -763,14 +785,14 @@ export async function onRequestGet(context: { request: Request; env: Env; params
           <span class="qa-pick-label">플랫폼 · 여러 개 선택 가능</span>
           <div class="qa-pick" data-qa-pick="platform">
             ${QA_PLATFORMS.map((option) =>
-              `<button type="button" data-qa-value="${esc(option)}" aria-pressed="${qaPlatformParts.includes(option)}">${esc(option)}</button>`).join('')}
+              `<button type="button" data-qa-value="${esc(option)}" aria-pressed="${qaPlatformParts.includes(option)}">${qaIcon(option)}${esc(option)}</button>`).join('')}
           </div>
         </div>
         <div class="qa-pick-group">
           <span class="qa-pick-label">플레이 성향 · 여러 개 선택 가능</span>
           <div class="qa-pick" data-qa-pick="style">
             ${['솔로 플레이', '멀티플레이', '경쟁 위주', '스토리 위주', '수집·육성', '짧게 즐기기', '하드코어', '가볍게 즐기기'].map((option) =>
-              `<button type="button" data-qa-value="${esc(option)}" aria-pressed="${qaPlatformParts.includes(option)}">${esc(option)}</button>`).join('')}
+              `<button type="button" data-qa-value="${esc(option)}" aria-pressed="${qaPlatformParts.includes(option)}">${qaIcon(option)}${esc(option)}</button>`).join('')}
           </div>
         </div>
       </div>
