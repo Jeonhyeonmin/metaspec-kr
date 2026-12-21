@@ -43,11 +43,11 @@ const jsonLd = [
       <h1 class="text-[26px] font-extrabold tracking-[-0.03em] text-ink md:text-[32px]">게임으로 탐색</h1>
       <span class="shrink-0 text-[13px] font-bold tabular-nums text-faint" id="game-count" aria-live="polite">전체 게임 {hubs.length}개</span>
     </div>
-    <div class="mt-4 flex gap-2" role="search">
+    <div class="mt-4 grid grid-cols-[minmax(0,1fr)_128px] gap-2 sm:grid-cols-[minmax(0,1fr)_160px]" role="search">
       <label class="sr-only" for="game-filter">게임 이름 검색</label>
-      <input id="game-filter" type="search" placeholder="게임 이름이나 개발사로 검색" class="portal-input min-w-0 flex-1" />
+      <input id="game-filter" type="search" placeholder="게임 이름이나 개발사로 검색" class="portal-input min-w-0" />
       <label class="sr-only" for="game-sort">정렬</label>
-      <select id="game-sort" class="portal-input w-[128px] shrink-0 sm:w-[160px]">
+      <select id="game-sort" class="portal-input min-w-0">
         <option value="activity">최근 활동순</option>
         <option value="articles">기사 많은순</option>
         <option value="approval">스팀 긍정률순</option>
@@ -172,7 +172,7 @@ const jsonLd = [
           li.dataset.analysis = g.hasAnalysis ? '1' : '';
           li.dataset.data = g.approval != null ? '1' : '';
           li.innerHTML = `<article data-game-card data-slug="${esc(g.slug)}" data-name="${esc(g.name.toLowerCase())}" data-search="${esc(g.search)}" data-developer="${esc((g.developer ?? '').toLowerCase())}" data-articles="${g.count}" data-latest="${g.latest ? Date.parse(g.latest) : 0}" data-approval="${g.approval ?? ''}">
-            <a href="/games/${esc(g.slug)}/"${g.count ? '' : ' rel="nofollow"'} aria-label="${esc(g.name)} 허브" class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src="${esc(g.thumb)}" alt="${esc(g.name)} 대표 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.closest('li').hidden=true" /></a>
+            <a href="/games/${esc(g.slug)}/"${g.count ? '' : ' rel="nofollow"'} aria-label="${esc(g.name)} 허브" class="relative block aspect-video overflow-hidden rounded-[4px] bg-dark"><span class="absolute inset-0 flex items-center justify-center px-4 text-center text-lg font-extrabold text-white" aria-hidden="true">${esc(g.name)}</span><img width="616" height="353" src="${esc(g.thumb)}" alt="${esc(g.name)} 대표 이미지" loading="lazy" decoding="async" class="absolute inset-0 block h-full w-full object-cover" onerror="this.remove()" /></a>
             <h2 class="mt-3 line-clamp-2 min-h-[44px] text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent-text" href="/games/${esc(g.slug)}/"${g.count ? '' : ' rel="nofollow"'}>${esc(g.name)}</a></h2>
             <p class="mt-1 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-faint">${g.score ? `<span class="font-extrabold text-accent-text">메타스펙 스코어 ${esc(g.score)}</span>` : g.approval != null ? `<span>스팀 긍정률 ${g.approval}%</span>` : ''}${g.count ? `<span>관련 기사 ${g.count}편</span>` : ''}</p>
           </article>`;

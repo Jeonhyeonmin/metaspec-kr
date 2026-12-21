@@ -270,7 +270,15 @@ SPECIALS = ['crown', 'flame', 'trophy', 'lantern']
 
 def render(name, variant, special=False):
     img, d = base(variant, special)
-    PICTOGRAMS[name](d, variant)
+    # 도형은 별도 레이어에 그려 축소한 뒤 중앙에 얹는다. 프레임 경계와
+    # 상단 홀로그램 패널·하단 띠에 닿지 않게 사방 여백을 보장한다.
+    overlay = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    PICTOGRAMS[name](ImageDraw.Draw(overlay, "RGBA"), variant)
+    scale = 0.80 if special else 0.88
+    size = int(S * scale)
+    overlay = overlay.resize((size, size), Image.LANCZOS)
+    cy = CY + 62 if special else CY + 6
+    img.paste(overlay, (CX - size // 2, cy - int(CY * scale)), overlay)
     return img.resize((320, 320), Image.LANCZOS)
 
 def main():
@@ -315,7 +323,7 @@ def main():
         x = 12 + (i % cols) * cell; y = 110 + (i // cols) * (cell + label_h)
         sheet.paste(out[key].resize((cell-16, cell-16), Image.LANCZOS), (x+8, y))
         sd.text((x+8, y+cell-12), key, font=font(17), fill=(60, 66, 76))
-    sheet_path = os.path.expanduser("~/workspace/your_files/metaspec-badge-sheet-v4.png")
+    sheet_path = os.path.expanduser("~/workspace/your_files/metaspec-badge-sheet-v5.png")
     sheet.save(sheet_path)
     print(sheet_path, sheet.size)
 
