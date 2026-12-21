@@ -9,12 +9,21 @@ import {
 
 async function findMember(env: PortalEnv, nickname: string): Promise<{ id: string; nickname: string } | null> {
   if (!/^[가-힣a-zA-Z0-9_]{2,12}$/.test(nickname)) return null;
-  const result = await supabaseJson(
+  let result = await supabaseJson(
     env,
     `/rest/v1/profiles?nickname_key=eq.${encodeURIComponent(nickname.toLowerCase())}&select=id,nickname,status`,
     { serviceRole: true },
   ).catch(() => null);
-  const profile = result && result.status < 300 && Array.isArray(result.data) ? result.data[0] : null;
+  let profile = result && result.status < 300 && Array.isArray(result.data) ? result.data[0] : null;
+  if (!profile) {
+    // nickname_key가 비어 있는 옛 회원도 닉네임 원본으로 찾는다.
+    result = await supabaseJson(
+      env,
+      `/rest/v1/profiles?nickname=eq.${encodeURIComponent(nickname)}&select=id,nickname,status`,
+      { serviceRole: true },
+    ).catch(() => null);
+    profile = result && result.status < 300 && Array.isArray(result.data) ? result.data[0] : null;
+  }
   if (!profile || profile.status !== 'active') return null;
   return { id: String(profile.id), nickname: String(profile.nickname) };
 }
