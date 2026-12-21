@@ -845,7 +845,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       </form>
       <p class="empty" id="guestbook-owner-note" hidden>내 프로필 방명록입니다. 받은 인사말을 여기서 확인할 수 있습니다.</p>
       <ul class="list" id="guestbook-list">${guestbookItems}</ul>
-      <div class="empty" id="guestbook-empty"${guestbookItems ? ' hidden' : ''}>아직 방명록이 없습니다.</div>
+      <div class="empty" id="guestbook-empty"${guestbookItems ? ' hidden' : ''}>아직 받은 방명록이 없습니다.</div>
       <div class="more-row" id="guestbook-more-wrap"${guestbookHasMore ? '' : ' hidden'}>
         <button type="button" class="btn small" id="guestbook-more">더 보기</button>
       </div>

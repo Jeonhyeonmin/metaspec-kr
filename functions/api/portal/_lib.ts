@@ -615,7 +615,7 @@ export async function syncMemberGrowth(
     // 카탈로그 시드는 개수나 이미지 형식이 어긋날 때만 다시 한다.
     // 확인 자체도 isolate 안에서 한 번만 한다(프로필 열 때마다 조회하지 않는다).
     const catalogState: any = catalogVerified ? null : await env.DB.prepare(
-      `SELECT COUNT(*) AS n, SUM(CASE WHEN image_path LIKE '/badges-art/%?v=6' THEN 1 ELSE 0 END) AS svg_n
+      `SELECT COUNT(*) AS n, SUM(CASE WHEN image_path LIKE '/badges-art/%?v=7' THEN 1 ELSE 0 END) AS svg_n
        FROM badge_catalog WHERE is_active = 1`,
     ).first().catch(() => null);
     if (!catalogVerified && (Number(catalogState?.n ?? 0) !== BADGE_CATALOG.length

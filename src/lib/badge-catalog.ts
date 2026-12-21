@@ -233,5 +233,5 @@ export function badgeArtwork(def: BadgeDef): string {
 }
 
 export function badgeImagePath(def: BadgeDef): string {
-  return `/badges-art/${badgeArtwork(def)}.webp?v=6`;
+  return `/badges-art/${badgeArtwork(def)}.webp?v=7`;
 }

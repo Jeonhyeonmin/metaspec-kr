@@ -218,14 +218,41 @@ def p_compass(d, v):
     circ(d, CX, CY, 22, INK)
 
 def p_gamepad(d, v):
-    d.rounded_rectangle([CX-190, CY-90, CX+190, CY+110], radius=90, fill=INK)
-    rect(d, [CX-128, CY-34, CX-92, CY+42], BG); rect(d, [CX-166, CY-2, CX-54, CY+34], BG)
-    circ(d, CX+104, CY-30, 24, ORANGE); circ(d, CX+150, CY+22, 24, BG)
-    circ(d, CX+58, CY+22, 24, BG); circ(d, CX+104, CY+68, 24, BG)
+    # 게임패드 실루엣: 넓은 몸통에서 좌우 그립이 아래로 꺾여 내려간다.
+    # 알약 형태가 되지 않게 상단은 완만하게, 그립 끝은 둥글게 마감한다.
+    body = [
+        (CX-150, CY-96), (CX+150, CY-96),          # 상단
+        (CX+196, CY-52), (CX+214, CY+58),          # 오른쪽 측면
+        (CX+198, CY+138), (CX+150, CY+158),        # 오른쪽 그립 끝
+        (CX+104, CY+118), (CX+62, CY+78),          # 그립 안쪽
+        (CX-62, CY+78), (CX-104, CY+118),          # 하단 중앙
+        (CX-150, CY+158), (CX-198, CY+138),        # 왼쪽 그립 끝
+        (CX-214, CY+58), (CX-196, CY-52),          # 왼쪽 측면
+    ]
+    poly(d, body)
+    # 그립 음영으로 입체감을 준다
+    poly(d, [(CX+150, CY-96), (CX+196, CY-52), (CX+214, CY+58), (CX+198, CY+138),
+             (CX+150, CY+158), (CX+104, CY+118), (CX+118, CY-20)], MUTED)
+    poly(d, [(CX-150, CY-96), (CX-196, CY-52), (CX-214, CY+58), (CX-198, CY+138),
+             (CX-150, CY+158), (CX-104, CY+118), (CX-118, CY-20)], MUTED)
+    # 십자키 (왼쪽)
+    dx, dy = CX-112, CY-6
+    rect(d, [dx-17, dy-52, dx+17, dy+52], BG)
+    rect(d, [dx-52, dy-17, dx+52, dy+17], BG)
+    circ(d, dx, dy, 10, MUTED)
+    # 액션 버튼 4개 다이아몬드 배치 (오른쪽), 위쪽만 오렌지
+    bx, by = CX+112, CY-6
+    circ(d, bx, by-54, 23, ORANGE)
+    circ(d, bx+54, by, 23, BG)
+    circ(d, bx, by+54, 23, BG)
+    circ(d, bx-54, by, 23, BG)
+    # 중앙 스타트 버튼
+    rect(d, [CX-26, CY-34, CX+26, CY-18], BG)
+    circ(d, CX, CY+22, 13, ORANGE)
 
 def p_profile(d, v):
     circ(d, CX, CY-80, 84)
-    poly(d, [(CX-150, CY+180), (CX-150, CY+70), (CX+150, CY+70), (CX+150, CY+180)])
+    poly(d, [(CX-150, CY+180), (CX-118, CY+52), (CX+118, CY+52), (CX+150, CY+180)])
     rect(d, [CX+96, CY-164, CX+132, CY-92], ORANGE)
 
 def p_layers(d, v):
@@ -323,7 +350,7 @@ def main():
         x = 12 + (i % cols) * cell; y = 110 + (i // cols) * (cell + label_h)
         sheet.paste(out[key].resize((cell-16, cell-16), Image.LANCZOS), (x+8, y))
         sd.text((x+8, y+cell-12), key, font=font(17), fill=(60, 66, 76))
-    sheet_path = os.path.expanduser("~/workspace/your_files/metaspec-badge-sheet-v5.png")
+    sheet_path = os.path.expanduser("~/workspace/your_files/metaspec-badge-sheet-v6.png")
     sheet.save(sheet_path)
     print(sheet_path, sheet.size)
 
