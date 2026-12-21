@@ -601,7 +601,7 @@ export async function syncMemberGrowth(
 
     // 카탈로그 시드는 개수나 이미지 형식이 어긋날 때만 다시 한다.
     const catalogState: any = await env.DB.prepare(
-      `SELECT COUNT(*) AS n, SUM(CASE WHEN image_path LIKE '/badges-art/%?v=5' THEN 1 ELSE 0 END) AS svg_n
+      `SELECT COUNT(*) AS n, SUM(CASE WHEN image_path LIKE '/badges-art/%?v=6' THEN 1 ELSE 0 END) AS svg_n
        FROM badge_catalog WHERE is_active = 1`,
     ).first().catch(() => null);
     if (Number(catalogState?.n ?? 0) !== BADGE_CATALOG.length

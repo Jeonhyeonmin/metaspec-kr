@@ -65,7 +65,7 @@ def base(variant, special=False):
     d.text((48, my), "M", font=font(64), fill=INK)
     d.rectangle([112, my + 6, 128, my + 34], fill=ORANGE)
     if variant == 1 and not special:
-        d.polygon([(S, 0), (S - 150, 0), (S, 150)], fill=ORANGE)
+        d.polygon([(S, 0), (S - 150, 0), (S, 150)], fill=(58, 64, 74))
     # 하단 홀로그램 띠
     hologram_band(d, S - 34, 34)
     d.rectangle([0, S - 40, S, S - 34], fill=ORANGE)

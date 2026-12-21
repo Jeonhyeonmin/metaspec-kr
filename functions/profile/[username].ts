@@ -211,9 +211,9 @@ ${SITE_SHELL_CSS}
   .badge-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .badge-rail::-webkit-scrollbar{display:none}
   .badge{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;background:#1d2026;border:1px solid #2c3038;cursor:pointer;font-family:inherit;text-align:center}
-  .badge-art{display:block;width:96px;height:96px;padding:3px;background:linear-gradient(145deg,#4c525b,#2c3038);transition:transform .15s}
-  .badge-art[data-rarity="희귀"]{background:linear-gradient(145deg,#c9ced6,#7d8590)}
-  .badge-art[data-rarity="영웅"]{background:linear-gradient(145deg,#d8dee8,#a8b6c4 45%,#d9cfd8)}
+  .badge-art{display:block;width:96px;height:96px;padding:3px;background:linear-gradient(145deg,#3a3f47,#23262d);transition:transform .15s}
+  .badge-art[data-rarity="희귀"]{background:linear-gradient(145deg,#6b7684,#454d59)}
+  .badge-art[data-rarity="영웅"]{background:linear-gradient(145deg,#e8ecf1,#9aa3ae 55%,#c9ced6)}
   .badge-art[data-rarity="전설"]{background:linear-gradient(145deg,#ff7a26,#c23e00)}
   .badge-art[data-rarity="신화"]{background:linear-gradient(145deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
   .badge img{width:100%;height:100%;object-fit:cover;display:block}
@@ -228,9 +228,9 @@ ${SITE_SHELL_CSS}
   .badge:focus-visible,.badge-nav button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
   dialog.badge-dialog{border:1px solid #343943;background:#23262d;padding:22px;max-width:min(320px,calc(100vw - 32px));color:#f2f4f7;font-family:inherit;text-align:center}
   dialog.badge-dialog::backdrop{background:rgba(22,25,30,.55)}
-  .badge-dialog-art{display:block;width:176px;height:176px;padding:4px;margin:0 auto 12px;background:linear-gradient(145deg,#4c525b,#2c3038)}
-  .badge-dialog-art[data-rarity="희귀"]{background:linear-gradient(145deg,#c9ced6,#7d8590)}
-  .badge-dialog-art[data-rarity="영웅"]{background:linear-gradient(145deg,#d8dee8,#a8b6c4 45%,#d9cfd8)}
+  .badge-dialog-art{display:block;width:176px;height:176px;padding:4px;margin:0 auto 12px;background:linear-gradient(145deg,#3a3f47,#23262d)}
+  .badge-dialog-art[data-rarity="희귀"]{background:linear-gradient(145deg,#6b7684,#454d59)}
+  .badge-dialog-art[data-rarity="영웅"]{background:linear-gradient(145deg,#e8ecf1,#9aa3ae 55%,#c9ced6)}
   .badge-dialog-art[data-rarity="전설"]{background:linear-gradient(145deg,#ff7a26,#c23e00)}
   .badge-dialog-art[data-rarity="신화"]{background:linear-gradient(145deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
   .badge-dialog img{width:100%;height:100%;object-fit:cover;display:block}
