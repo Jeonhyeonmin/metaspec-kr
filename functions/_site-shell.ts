@@ -208,7 +208,7 @@ export function siteFooter(): string {
       <div class="footer-top">
         <div>
           <p class="footer-brand"><a href="/" aria-label="메타스펙 홈">${brand(23)}</a></p>
-          <p class="footer-about"><a href="/">메타스펙</a> 게임 포털</p>
+          <p class="footer-about"><a href="/">메타스펙</a>은 게임 소식과 리뷰, 게임별 정보와 커뮤니티를 데이터로 분석해 제공하는 게임 포털입니다.</p>
           <p class="footer-contact">
             <a href="https://x.com/metaspecdaily" rel="me noopener" target="_blank">X @metaspecdaily</a>
             <!--email_off--><a href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a><!--/email_off-->

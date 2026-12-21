@@ -79,7 +79,7 @@ assert.doesNotMatch(profile, /설정에서 바꿀 수 있습니다/);
 assert.doesNotMatch(settings, /set-profile-image|set-profile-crop|loadProfileImage|showProfileImage/);
 assert.match(settings, /id="set-nickname-submit"/);
 assert.match(settings, /id="set-my-profile"/);
-assert.match(settings, /프로필 이미지와 배너, 소개는 내 프로필 페이지에서 바꿀 수 있습니다/);
+assert.match(settings, /내 프로필 보기/); assert.doesNotMatch(settings, /바꿀 수 있습니다. 작성 글/);
 
 // 배너 API도 본인 인증·같은 출처·속도 제한·형식과 크기 검사를 거친다.
 assert.match(coverApi, /member_profile_covers/);

@@ -170,6 +170,15 @@ const SCHEMA = [
     created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   'CREATE INDEX IF NOT EXISTS idx_member_guestbook_owner ON member_guestbook(owner_id, status, id DESC)',
   'CREATE INDEX IF NOT EXISTS idx_member_guestbook_author ON member_guestbook(author_id, created_at DESC)',
+  // 팔로우: 관계 한 쌍은 한 행만. 닉네임은 목록 표시용 복사본이다.
+  `CREATE TABLE IF NOT EXISTS member_follows (
+    follower_id TEXT NOT NULL, following_id TEXT NOT NULL,
+    follower_nickname TEXT NOT NULL DEFAULT '', following_nickname TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (follower_id, following_id),
+    CHECK (follower_id <> following_id))`,
+  'CREATE INDEX IF NOT EXISTS idx_member_follows_following ON member_follows(following_id, created_at DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_member_follows_follower ON member_follows(follower_id, created_at DESC)',
 ];
 
 export const PROFILE_COVER_STYLES = ['charcoal', 'orange', 'gray', 'green', 'blue', 'plum'] as const;
@@ -215,16 +224,16 @@ const REQUIRED_COLUMNS: Record<string, string[]> = {
 };
 
 let schemaReady = false;
+let catalogVerified = false;
 export async function ensurePortalSchema(env: PortalEnv): Promise<boolean> {
   if (!env.DB) return false;
   if (schemaReady) return true;
   try {
-    for (const sql of SCHEMA) await env.DB.prepare(sql).run();
+    // DDL을 하나씩 await하면 콜드 스타트마다 수십 번 왕복한다. batch로 한 번에 보낸다.
+    await env.DB.batch(SCHEMA.map((sql) => env.DB.prepare(sql)));
     // 이미 만들어진 운영 테이블에도 관리자 처리 열을 붙인다.
     // 열이 이미 있으면 ALTER만 실패하므로 개별적으로 무시한다.
-    for (const sql of SCHEMA_UPGRADES) {
-      await env.DB.prepare(sql).run().catch(() => null);
-    }
+    await Promise.all(SCHEMA_UPGRADES.map((sql) => env.DB.prepare(sql).run().catch(() => null)));
     // 중복 열이 아닌 이유로 업그레이드가 실패했으면 ready로 캐시하지 않는다.
     for (const [table, columns] of Object.entries(REQUIRED_COLUMNS)) {
       const info = await env.DB.prepare(`PRAGMA table_info(${table})`).all();
@@ -604,12 +613,13 @@ export async function syncMemberGrowth(
     const earnedKeys = new Set(evaluated.badges.filter((b) => b.earned).map((b) => b.key));
 
     // 카탈로그 시드는 개수나 이미지 형식이 어긋날 때만 다시 한다.
-    const catalogState: any = await env.DB.prepare(
+    // 확인 자체도 isolate 안에서 한 번만 한다(프로필 열 때마다 조회하지 않는다).
+    const catalogState: any = catalogVerified ? null : await env.DB.prepare(
       `SELECT COUNT(*) AS n, SUM(CASE WHEN image_path LIKE '/badges-art/%?v=6' THEN 1 ELSE 0 END) AS svg_n
        FROM badge_catalog WHERE is_active = 1`,
     ).first().catch(() => null);
-    if (Number(catalogState?.n ?? 0) !== BADGE_CATALOG.length
-      || Number(catalogState?.svg_n ?? 0) !== BADGE_CATALOG.length) {
+    if (!catalogVerified && (Number(catalogState?.n ?? 0) !== BADGE_CATALOG.length
+      || Number(catalogState?.svg_n ?? 0) !== BADGE_CATALOG.length)) {
       const seed: Array<{ sql: string; binds: unknown[] }> = BADGE_CATALOG.map((def, index) => ({
         sql: `INSERT INTO badge_catalog
                 (badge_key, name, condition, image_path, rarity, category, description, xp, icon, sort_order, is_active)
@@ -627,6 +637,7 @@ export async function syncMemberGrowth(
       }
     }
 
+    catalogVerified = true;
     // 획득 기록과 배지 XP는 바뀐 것만 반영한다.
     const existingRows = await env.DB.prepare(
       'SELECT badge_key, earned_at FROM member_badges WHERE user_id = ?',
@@ -666,8 +677,18 @@ export async function syncMemberGrowth(
       binds: [userId, ...[...earnedKeys].map((key) => `badge:${userId}:${key}`)],
     });
 
-    for (let i = 0; i < statements.length; i += 50) {
-      await env.DB.batch(statements.slice(i, i + 50).map((item) => env.DB.prepare(item.sql).bind(...item.binds)));
+    const badgeChanges = statements.some((item) => item.sql.includes('member_badges'));
+    const xpRow: any = await env.DB.prepare(
+      'SELECT COALESCE(SUM(xp), 0) AS total, COUNT(*) AS n FROM member_xp_events WHERE user_id = ?',
+    ).bind(userId).first().catch(() => null);
+    const expectedEvents = 1 + stats.posts + stats.comments + stats.likes
+      + Math.min(stats.interests, XP_RULES.interestCap) + (stats.qaComplete ? 1 : 0) + earnedKeys.size;
+    const unchanged = !badgeChanges && xpRow
+      && Number(xpRow.total) === evaluated.xp && Number(xpRow.n) === expectedEvents;
+    if (!unchanged) {
+      for (let i = 0; i < statements.length; i += 50) {
+        await env.DB.batch(statements.slice(i, i + 50).map((item) => env.DB.prepare(item.sql).bind(...item.binds)));
+      }
     }
     const [xpRow, badgeRows] = await Promise.all([
       env.DB.prepare('SELECT COALESCE(SUM(xp), 0) AS xp FROM member_xp_events WHERE user_id = ?')

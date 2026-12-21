@@ -241,20 +241,36 @@ ${SITE_SHELL_CSS}
   .badge-dialog #badge-dialog-progress{white-space:pre-line}
   .badge-dialog .edit-actions{justify-content:center}
   .qa-card{margin-top:6px}
+  .qa-head{display:flex;align-items:baseline;gap:8px;margin:0 0 12px}
+  .qa-head h2{margin:0}
+  .qa-head span{font-size:12px;font-weight:800;color:#8a94a3}
   .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .qa-game{display:block;text-decoration:none;border:1px solid #e2e5ea;background:#fff;overflow:hidden}
+  .qa-game{display:block;text-decoration:none;border:1px solid #e2e5ea;background:#fff;overflow:hidden;border-radius:4px}
+  .qa-game:hover{border-color:#c9d0da}
   .qa-game:hover .qa-name{color:#c73e00}
   .qa-thumb{position:relative;display:block;aspect-ratio:460/215;background:#16191e;overflow:hidden}
   .qa-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .qa-thumb::after{content:"";position:absolute;inset:auto 0 0;height:44%;background:linear-gradient(transparent,rgba(10,12,16,.72))}
+  .qa-tag{position:absolute;left:10px;bottom:10px;z-index:1;display:inline-flex;align-items:center;gap:6px;background:rgba(16,19,24,.86);color:#fff;font-size:11.5px;font-weight:800;padding:4px 8px}
+  .qa-tag i{width:6px;height:6px;background:#ff5500;flex:none}
   .qa-thumb-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;color:#fff;font-size:17px;font-weight:800;word-break:keep-all}
-  .qa-body{display:block;padding:10px 12px 12px}
+  .qa-body{display:block;padding:11px 12px 13px}
   .qa-q{display:block;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#8a94a3;margin:0}
-  .qa-name{display:block;margin-top:3px;font-size:15.5px;font-weight:800;line-height:1.35;color:#16191e;word-break:keep-all;transition:color .15s}
-  .qa-platform{grid-column:1/-1;display:flex;align-items:center;gap:12px;border:1px solid #e2e5ea;background:#fff;padding:12px}
-  .qa-platform .qa-q{flex:none}
+  .qa-name{display:block;margin-top:3px;font-size:16px;font-weight:800;line-height:1.35;color:#16191e;word-break:keep-all;transition:color .15s}
+  .qa-platform{grid-column:1/-1;border:1px solid #e2e5ea;background:#fff;padding:13px 14px;border-radius:4px}
+  .qa-platform .qa-q{margin-bottom:9px}
   .qa-chips{display:flex;flex-wrap:wrap;gap:6px}
-  .qa-chip{border:1px solid #d5dae1;background:#f2f4f7;padding:4px 10px;font-size:13px;font-weight:800;color:#16191e}
-  .qa-chip b{color:#ff5500;font-weight:800}
+  .qa-chip{border:1px solid #d5dae1;background:#f2f4f7;padding:5px 11px;font-size:13px;font-weight:800;color:#16191e;border-radius:999px}
+  .qa-chip.platform{background:#16191e;border-color:#16191e;color:#fff}
+  .qa-chip.platform::before{content:"";display:inline-block;width:6px;height:6px;background:#ff5500;margin-right:7px;vertical-align:2px}
+  @media(max-width:560px){.qa-grid{grid-template-columns:1fr}.qa-thumb{aspect-ratio:460/200}}
+  .qa-pick-group{margin-top:10px}
+  .qa-pick-label{display:block;font-size:12.5px;font-weight:800;color:#5b6572;margin-bottom:7px}
+  .qa-pick{display:flex;flex-wrap:wrap;gap:6px}
+  .qa-pick button{border:1px solid #d5dae1;background:#fff;padding:8px 13px;font-size:13.5px;font-weight:800;color:#3c434e;border-radius:999px;font-family:inherit;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+  .qa-pick button:hover{border-color:#16191e;color:#16191e}
+  .qa-pick button[aria-pressed="true"]{background:#16191e;border-color:#16191e;color:#fff}
+  .qa-pick button[aria-pressed="true"]::before{content:"";display:inline-block;width:6px;height:6px;background:#ff5500;margin-right:7px;vertical-align:2px}
   .game-picker{position:relative}
   .game-picker-results{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:280px;overflow-y:auto;border:1px solid #d5dae1;background:#fff;box-shadow:0 12px 28px rgba(22,25,30,.16)}
   .game-picker-results button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-bottom:1px solid #eef0f3;background:#fff;text-align:left;font-family:inherit;cursor:pointer}
@@ -268,6 +284,21 @@ ${SITE_SHELL_CSS}
   .qa-selects{display:flex;gap:8px}
   .qa-selects select{flex:1;min-width:0}
   .qa-empty{padding:10px 0;font-size:13px;color:#8a94a3;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .follow-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+  .follow-counts{display:flex;gap:14px}
+  .follow-counts button{border:0;background:none;padding:0;font-family:inherit;cursor:pointer;font-size:13.5px;color:#5b6572}
+  .follow-counts b{color:#16191e;font-size:15px}
+  .follow-btn{border:1px solid #16191e;background:#16191e;color:#fff;padding:8px 18px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer;border-radius:4px;text-decoration:none}
+  .follow-btn[aria-pressed="true"]{background:#fff;color:#16191e}
+  .follow-btn:disabled{opacity:.55;cursor:wait}
+  .follow-list{margin-top:12px;border:1px solid #e2e5ea;background:#fff;padding:6px 14px}
+  .follow-list h3{font-size:13px;font-weight:800;margin:10px 0 4px;color:#16191e}
+  .follow-list ul{list-style:none;margin:0;padding:0}
+  .follow-list li{padding:8px 0;border-bottom:1px solid #eef0f3;font-size:14px;font-weight:700}
+  .follow-list li:last-child{border-bottom:0}
+  .follow-list a{color:#16191e;text-decoration:none}
+  .follow-list a:hover{color:#c73e00}
+  .follow-list .empty{padding:10px 0;font-size:13px;color:#8a94a3}
   .guestbook-form{margin-top:14px}
   .guestbook-form textarea{width:100%;border:1px solid #d5dae1;padding:10px 12px;font-size:15px;font-family:inherit;resize:vertical;min-height:64px;line-height:1.6}
   .guestbook-actions{display:flex;align-items:center;gap:10px;margin-top:10px}
@@ -526,7 +557,6 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     { q: '가장 기다리는 출시작', a: String(publicProfile?.qa_waiting_game ?? '') },
     { q: '선호 플랫폼 / 플레이 성향', a: String(publicProfile?.qa_platform ?? '') },
   ];
-  const qaComplete = qaAnswers.every((item) => item.a.trim().length > 0);
   const growthStats = await collectGrowthStats(
     env, userId, profile.created_at ?? null, publicProfile, Boolean(avatarToken), Boolean(coverToken),
   );
@@ -538,9 +568,6 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const badges = growth?.badges ?? badgesFromStats(growthStats);
   const level = levelForXp(xp);
   const xpNeeded = level.nextLevelXp - level.xp;
-  const levelHint = qaComplete
-    ? '글 1개 30 XP, 댓글 10 XP, 추천 받기 15 XP'
-    : '3문 3답을 완성하면 30 XP를 받습니다.';
   const earnedBadges = badges.filter((badge) => badge.earned)
     .sort((a, b) => String(b.earnedAt ?? '').localeCompare(String(a.earnedAt ?? '')));
   const earnedBadgeCount = earnedBadges.length;
@@ -567,20 +594,25 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     if (!name.trim()) return '';
     const inner = `<span class="qa-thumb">${thumb
       ? `<img src="${esc(thumb)}" alt="${esc(name)} 대표 이미지" loading="lazy" onerror="this.remove()" />`
-      : `<span class="qa-thumb-name">${esc(name)}</span>`}</span>
-      <span class="qa-body"><span class="qa-q">${esc(label)}</span><span class="qa-name">${esc(name)}</span></span>`;
+      : `<span class="qa-thumb-name">${esc(name)}</span>`}<span class="qa-tag"><i></i>${esc(label)}</span></span>
+      <span class="qa-body"><span class="qa-name">${esc(name)}</span></span>`;
     return slug
       ? `<a class="qa-game" href="/games/${encodeURIComponent(slug)}/">${inner}</a>`
       : `<div class="qa-game">${inner}</div>`;
   };
+  const QA_PLATFORMS = ['PC', '모바일', 'PlayStation', 'Xbox', 'Nintendo Switch', '여러 플랫폼'];
   const qaPlatformParts = qaAnswers[2].a.split('·').map((part) => part.trim()).filter(Boolean);
   const qaRows = (qaAnswers[0].a.trim() || qaAnswers[1].a.trim() || qaAnswers[2].a.trim())
-    ? `<div class="qa-grid">
+    ? `<div class="qa-head"><h2>게이머 3문 3답</h2><span>취향 카드</span></div><div class="qa-grid">
         ${qaGameCard('요즘 빠져있는 게임', qaAnswers[0].a, String(publicProfile?.qa_current_slug ?? ''), String(publicProfile?.qa_current_thumb ?? ''))}
         ${qaGameCard('가장 기다리는 출시작', qaAnswers[1].a, String(publicProfile?.qa_waiting_slug ?? ''), String(publicProfile?.qa_waiting_thumb ?? ''))}
-        ${qaAnswers[2].a.trim() ? `<div class="qa-platform"><span class="qa-q">선호 플랫폼 / 플레이 성향</span><span class="qa-chips">${qaPlatformParts.map((part) => `<span class="qa-chip">${esc(part)}</span>`).join('')}</span></div>` : ''}
+        ${qaAnswers[2].a.trim() ? `<div class="qa-platform"><span class="qa-q">선호 플랫폼 / 플레이 성향</span><span class="qa-chips">${qaPlatformParts.map((part) => `<span class="qa-chip${QA_PLATFORMS.includes(part) ? ' platform' : ''}">${esc(part)}</span>`).join('')}</span></div>` : ''}
       </div>`
     : '';
+  const followCounts = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM member_follows WHERE following_id = ?) AS followers,
+            (SELECT COUNT(*) FROM member_follows WHERE follower_id = ?) AS following`,
+  ).bind(userId, userId).first().catch(() => null);
   const guestbookRows = (guestbook?.results ?? []).slice(0, 10);
   const guestbookHasMore = (guestbook?.results ?? []).length > 10;
   const guestbookCount = growthStats.guestbookCount;
@@ -626,6 +658,15 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         <span id="profile-link-label">${esc(linkLabel || linkUrl)}</span>
       </a>
     </p>
+    <div class="follow-row">
+      <span class="follow-counts">
+        <button type="button" data-follow-list="followers"><b id="followers-count">${Number(followCounts?.followers ?? 0)}</b> 팔로워</button>
+        <button type="button" data-follow-list="following"><b id="following-count">${Number(followCounts?.following ?? 0)}</b> 팔로잉</button>
+      </span>
+      <button type="button" class="follow-btn" id="follow-btn" aria-pressed="false" hidden>팔로우</button>
+      <a class="follow-btn" id="follow-login" href="/login/?next=${encodeURIComponent(`/profile/${nickname}/`)}" hidden>팔로우</a>
+    </div>
+    <div class="follow-list" id="follow-list" hidden></div>
     <div class="owner-tools" id="owner-tools" hidden>
       <button type="button" class="btn primary" id="profile-edit-open" aria-expanded="false">프로필 꾸미기</button>
       <a class="btn" href="/settings/">설정</a>
@@ -633,7 +674,6 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </div>
     <form class="edit-panel" id="profile-edit" hidden>
       <h2>프로필 꾸미기</h2>
-      <p class="joined">프로필 이미지, 배너, 소개와 링크는 다른 회원에게 공개됩니다.</p>
       <div class="field">
         <label>프로필 이미지</label>
         <div class="media-editor">
@@ -649,7 +689,6 @@ export async function onRequestGet(context: { request: Request; env: Env; params
           <input class="file-input" id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="프로필 이미지 파일" />
           <div class="crop-box" id="avatar-crop-box" hidden>
             <div class="crop-frame avatar-crop" id="avatar-crop-frame"><img id="avatar-crop-image" alt="" draggable="false" /></div>
-            <p class="hint">끌어서 위치를 맞추고 크기를 조절하세요.</p>
             <div class="zoom-row"><span>크기</span><input id="avatar-zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="프로필 이미지 크기" /></div>
             <div class="crop-actions">
               <button type="button" class="btn small primary" id="avatar-save">이 이미지로 바꾸기</button>
@@ -672,7 +711,6 @@ export async function onRequestGet(context: { request: Request; env: Env; params
           <input class="file-input" id="banner-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="배너 이미지 파일" />
           <div class="crop-box" id="banner-crop-box" hidden>
             <div class="crop-frame banner-crop" id="banner-crop-frame"><img id="banner-crop-image" alt="" draggable="false" /></div>
-            <p class="hint">끌어서 위치를 맞추고 크기를 조절하세요. 가로로 긴 이미지가 잘 어울립니다.</p>
             <div class="zoom-row"><span>크기</span><input id="banner-zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="배너 이미지 크기" /></div>
             <div class="crop-actions">
               <button type="button" class="btn small primary" id="banner-save">이 배너로 바꾸기</button>
@@ -684,7 +722,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       </div>
       <div class="field">
         <label for="edit-bio">소개</label>
-        <textarea id="edit-bio" maxlength="300" placeholder="어떤 게임을 좋아하는지, 무엇을 주로 쓰는지 적어 보세요.">${esc(bio)}</textarea>
+        <textarea id="edit-bio" maxlength="300" placeholder="소개">${esc(bio)}</textarea>
         <p class="hint"><span id="edit-bio-count">${bio.length}</span>/300</p>
       </div>
       <div class="field">
@@ -703,7 +741,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
             <strong data-picker-name></strong>
             <button type="button" data-picker-clear>바꾸기</button>
           </div>
-          <input id="edit-qa-current-search" type="search" placeholder="게임 이름 검색" autocomplete="off" data-picker-search />
+          <input id="edit-qa-current-search" type="search" placeholder="출시된 게임 이름 검색" autocomplete="off" data-picker-search />
           <div class="game-picker-results" data-picker-results hidden></div>
         </div>
       </div>
@@ -715,30 +753,30 @@ export async function onRequestGet(context: { request: Request; env: Env; params
             <strong data-picker-name></strong>
             <button type="button" data-picker-clear>바꾸기</button>
           </div>
-          <input id="edit-qa-waiting-search" type="search" placeholder="게임 이름 검색" autocomplete="off" data-picker-search />
+          <input id="edit-qa-waiting-search" type="search" placeholder="출시 예정 게임 이름 검색" autocomplete="off" data-picker-search />
           <div class="game-picker-results" data-picker-results hidden></div>
         </div>
       </div>
       <div class="field">
-        <label for="edit-qa-platform">선호 플랫폼 / 플레이 성향</label>
-        <div class="qa-selects">
-          <select id="edit-qa-platform">
-            <option value="">플랫폼 선택</option>
-            ${['PC', '모바일', 'PlayStation', 'Xbox', 'Nintendo Switch', '여러 플랫폼'].map((option) =>
-              `<option value="${option}"${qaAnswers[2].a.startsWith(option) ? ' selected' : ''}>${option}</option>`).join('')}
-          </select>
-          <select id="edit-qa-style" aria-label="플레이 성향">
-            <option value="">성향 선택</option>
-            ${['솔로 플레이', '멀티플레이', '경쟁 위주', '스토리 위주', '수집·육성', '짧게 즐기기'].map((option) =>
-              `<option value="${option}"${qaAnswers[2].a.includes(option) ? ' selected' : ''}>${option}</option>`).join('')}
-          </select>
+        <label>선호 플랫폼 / 플레이 성향</label>
+        <div class="qa-pick-group">
+          <span class="qa-pick-label">플랫폼 · 여러 개 선택 가능</span>
+          <div class="qa-pick" data-qa-pick="platform">
+            ${QA_PLATFORMS.map((option) =>
+              `<button type="button" data-qa-value="${esc(option)}" aria-pressed="${qaPlatformParts.includes(option)}">${esc(option)}</button>`).join('')}
+          </div>
         </div>
-        <p class="hint">세 답변을 모두 채우면 30 XP와 자기소개 마스터 뱃지를 받습니다. 비우면 지워집니다.</p>
+        <div class="qa-pick-group">
+          <span class="qa-pick-label">플레이 성향 · 여러 개 선택 가능</span>
+          <div class="qa-pick" data-qa-pick="style">
+            ${['솔로 플레이', '멀티플레이', '경쟁 위주', '스토리 위주', '수집·육성', '짧게 즐기기', '하드코어', '가볍게 즐기기'].map((option) =>
+              `<button type="button" data-qa-value="${esc(option)}" aria-pressed="${qaPlatformParts.includes(option)}">${esc(option)}</button>`).join('')}
+          </div>
+        </div>
       </div>
       <div class="field">
         <label>배너 색</label>
         <div class="swatches">${swatches}</div>
-        <p class="hint">배너 이미지가 없을 때 보이는 색입니다.</p>
       </div>
       <div class="edit-actions">
         <button type="submit" class="btn primary" id="profile-edit-save">저장</button>
@@ -760,7 +798,6 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         aria-valuemin="${level.levelStartXp}" aria-valuemax="${level.nextLevelXp}" aria-valuenow="${level.xp}">
         <div class="xp-fill" style="width:${Math.round(level.progress * 100)}%"></div>
       </div>
-      <p class="level-hint">${esc(levelHint)}</p>
     </section>
     ${interestItems ? `<h2>관심 게임</h2><div class="interest-grid">${interestItems}</div>` : ''}
     ${upcomingItems ? `<h2>다가오는 일정</h2><ul class="schedule-list">${upcomingItems}</ul>` : ''}
@@ -808,7 +845,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       </form>
       <p class="empty" id="guestbook-owner-note" hidden>내 프로필 방명록입니다. 받은 인사말을 여기서 확인할 수 있습니다.</p>
       <ul class="list" id="guestbook-list">${guestbookItems}</ul>
-      <div class="empty" id="guestbook-empty"${guestbookItems ? ' hidden' : ''}>첫 방명록을 남겨보세요.</div>
+      <div class="empty" id="guestbook-empty"${guestbookItems ? ' hidden' : ''}>아직 방명록이 없습니다.</div>
       <div class="more-row" id="guestbook-more-wrap"${guestbookHasMore ? '' : ' hidden'}>
         <button type="button" class="btn small" id="guestbook-more">더 보기</button>
       </div>
@@ -887,17 +924,86 @@ export async function onRequestGet(context: { request: Request; env: Env; params
               const qaWriteWrap = document.getElementById('qa-write-wrap');
               if (qaWriteWrap) qaWriteWrap.hidden = false;
               document.getElementById('guestbook-owner-note').hidden = false;
+              document.getElementById('guestbook-empty').textContent = '아직 받은 방명록이 없습니다.';
             }
             if (viewerNickname && !isOwner) {
               document.getElementById('guestbook-login').hidden = true;
               document.getElementById('guestbook-form').hidden = false;
+              document.getElementById('guestbook-empty').textContent = '첫 방명록을 남겨보세요.';
             }
             if (viewerNickname) {
               document.getElementById('guestbook-login').hidden = true;
               refreshGuestbookDeleteButtons();
             }
+            setupFollow(viewerNickname, isOwner);
           })
           .catch(() => {});
+
+        // 팔로우: 본인 프로필에는 버튼이 없고, 비로그인은 로그인으로 유도한다.
+        const setupFollow = async (viewer, isOwner) => {
+          const btn = document.getElementById('follow-btn');
+          const loginLink = document.getElementById('follow-login');
+          if (isOwner) return;
+          if (!viewer) { loginLink.hidden = false; return; }
+          btn.hidden = false;
+          const setState = (following, counts) => {
+            btn.setAttribute('aria-pressed', String(Boolean(following)));
+            btn.textContent = following ? '팔로잉' : '팔로우';
+            if (counts) {
+              document.getElementById('followers-count').textContent = String(counts.followers ?? 0);
+              document.getElementById('following-count').textContent = String(counts.following ?? 0);
+            }
+          };
+          const state = await fetch('/api/portal/follows?nickname=' + encodeURIComponent(nickname), { credentials: 'same-origin' })
+            .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+          if (state) setState(state.viewer_following, state.counts);
+          btn.addEventListener('click', async () => {
+            if (btn.disabled) return;
+            const following = btn.getAttribute('aria-pressed') === 'true';
+            btn.disabled = true;
+            const res = await fetch('/api/portal/follows', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ nickname, action: following ? 'unfollow' : 'follow' }),
+            }).catch(() => null);
+            const data = res ? await res.json().catch(() => null) : null;
+            btn.disabled = false;
+            if (res?.ok && data) setState(data.following, data.counts);
+          });
+        };
+        document.querySelectorAll('[data-follow-list]').forEach((button) => {
+          button.addEventListener('click', async () => {
+            const box = document.getElementById('follow-list');
+            const type = button.dataset.followList;
+            if (!box.hidden && box.dataset.type === type) { box.hidden = true; return; }
+            box.hidden = false;
+            box.dataset.type = type;
+            box.textContent = '불러오는 중...';
+            const data = await fetch('/api/portal/follows?nickname=' + encodeURIComponent(nickname) + '&type=' + type)
+              .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+            box.textContent = '';
+            const title = document.createElement('h3');
+            title.textContent = type === 'followers' ? '팔로워' : '팔로잉';
+            box.appendChild(title);
+            if (!data?.members?.length) {
+              const empty = document.createElement('p');
+              empty.className = 'empty';
+              empty.textContent = type === 'followers' ? '아직 팔로워가 없습니다.' : '아직 팔로우한 회원이 없습니다.';
+              box.appendChild(empty);
+              return;
+            }
+            const ul = document.createElement('ul');
+            for (const member of data.members) {
+              const li = document.createElement('li');
+              const a = document.createElement('a');
+              a.href = member.href;
+              a.textContent = member.nickname;
+              li.appendChild(a);
+              ul.appendChild(li);
+            }
+            box.appendChild(ul);
+          });
+        });
 
         // 방명록: 본문은 항상 텍스트로만 넣는다(HTML 해석 없음).
         const guestbookList = document.getElementById('guestbook-list');
@@ -1232,7 +1338,14 @@ export async function onRequestGet(context: { request: Request; env: Env; params
           },
         });
 
+        // 플랫폼·성향 칩은 중복 선택 토글이다.
+        document.querySelectorAll('[data-qa-pick] button').forEach((button) => {
+          button.addEventListener('click', () => {
+            button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+          });
+        });
         // 3문 3답 게임 선택: 게임 DB 검색 색인에서 공식 썸네일이 있는 게임만 고른다.
+        // 기다리는 출시작은 아직 출시하지 않은 게임만, 요즘 빠져있는 게임은 출시된 게임만 보여준다.
         const pickerState = { current: { name: '', slug: '', thumb: '' }, waiting: { name: '', slug: '', thumb: '' } };
         let pickerGames = null;
         const loadPickerGames = () => {
@@ -1270,7 +1383,14 @@ export async function onRequestGet(context: { request: Request; env: Env; params
             const q = search.value.trim().toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
             if (q.length < 1) { results.hidden = true; return; }
             const games = await loadPickerGames();
-            const matched = games.filter((g) => g.search.includes(q)).slice(0, 8);
+            const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+            const matched = games.filter((g) => {
+              if (!g.search.includes(q)) return false;
+              const release = /^\\d{4}-\\d{2}-\\d{2}$/.test(g.releaseDate ?? '') ? g.releaseDate : '';
+              return key === 'waiting' ? release > today : (!release || release <= today);
+            }).sort((a, b) => key === 'waiting'
+              ? String(a.releaseDate).localeCompare(String(b.releaseDate))
+              : (b.ccu ?? 0) - (a.ccu ?? 0)).slice(0, 8);
             results.textContent = '';
             for (const game of matched) {
               const button = document.createElement('button');
@@ -1278,7 +1398,9 @@ export async function onRequestGet(context: { request: Request; env: Env; params
               const img = document.createElement('img');
               img.src = game.thumb; img.alt = ''; img.loading = 'lazy';
               const label = document.createElement('span');
-              label.textContent = game.nameKo && game.nameKo !== game.name ? game.name + ' (' + game.nameKo + ')' : game.name;
+              const releaseLabel = /^\\d{4}-\\d{2}-\\d{2}$/.test(game.releaseDate ?? '')
+                ? ' · ' + game.releaseDate.replaceAll('-', '.') + (key === 'waiting' ? ' 출시 예정' : ' 출시') : '';
+              label.textContent = (game.nameKo && game.nameKo !== game.name ? game.name + ' (' + game.nameKo + ')' : game.name) + releaseLabel;
               button.append(img, label);
               button.addEventListener('click', () => {
                 pickerState[key] = { name: game.name, slug: game.slug, thumb: game.thumb };
@@ -1316,8 +1438,8 @@ export async function onRequestGet(context: { request: Request; env: Env; params
               qa_waiting_slug: pickerState.waiting.slug,
               qa_current_thumb: pickerState.current.thumb,
               qa_waiting_thumb: pickerState.waiting.thumb,
-              qa_platform: [document.getElementById('edit-qa-platform').value,
-                document.getElementById('edit-qa-style').value].filter(Boolean).join(' · '),
+              qa_platform: Array.from(document.querySelectorAll('[data-qa-pick] button[aria-pressed="true"]'))
+                .map((button) => button.dataset.qaValue).join(' · '),
             }),
           }).catch(() => null);
           const data = res ? await res.json().catch(() => null) : null;

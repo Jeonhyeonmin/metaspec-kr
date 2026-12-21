@@ -1,7 +1,7 @@
 import {
   clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
 } from '../auth/_lib';
-import { cleanText, displayGameName, ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, publicPost, type PortalEnv } from './_lib';
+import { cleanText, displayGameName, ensurePortalSchema, memberHeaders, notifyMember, portalOpen, portalUnavailable, publicPost, type PortalEnv } from './_lib';
 import { storedRichBody } from './_rich';
 
 const CATEGORIES = new Set(['free', 'question', 'guide', 'discussion', 'info']);
@@ -161,6 +161,20 @@ async function createPost(env: PortalEnv, request: Request): Promise<Response> {
         ).bind(row.id).run().catch(() => null);
         return json({ error: '첨부 이미지를 확인할 수 없습니다. 다시 업로드하세요.' }, 409);
       }
+    }
+    // 팔로워에게 새 글 알림. 같은 글은 dedupe_key로 한 번만 간다.
+    const followers = await env.DB.prepare(
+      'SELECT follower_id FROM member_follows WHERE following_id = ? LIMIT 500',
+    ).bind(required.member.user.id).all().catch(() => null);
+    for (const follower of followers?.results ?? []) {
+      await notifyMember(env, {
+        userId: String(follower.follower_id),
+        kind: 'comment',
+        title: `${required.member.profile!.nickname}님이 새 글을 썼습니다.`,
+        body: title,
+        href: `/community/posts/${row.id}/`,
+        dedupeKey: `follow-post:${row.id}`,
+      });
     }
     return json({ id: Number(row.id), url: `/community/posts/${row.id}/` }, 201, memberHeaders(required.member));
   } catch {
