@@ -79,7 +79,9 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
  <style is:inline>
   html.ms-auth-member [data-auth-guest] { display: none !important; }
   html:not(.ms-auth-member) [data-auth-member] { display: none !important; }
- </style>
+   .menu-toggle svg { transition: transform .2s; }
+  .menu-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+</style>
  <noscript><style>[data-auth-member] { display: none !important; }</style></noscript>
     <script is:inline>
       // Strip tracking parameters (utm_*, fbclid, gclid, ...) from shared links
@@ -223,34 +225,49 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
    <button type="button" id="menu-close" aria-label="메뉴 닫기" class="px-2 py-1 text-sm font-bold text-body hover:text-accent-text">닫기</button>
   </div>
   <nav class="flex-1 overflow-y-auto px-4 py-4" aria-label="전체 메뉴">
-   <section aria-labelledby="menu-section-content">
-    <h2 id="menu-section-content" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">콘텐츠</h2>
-    <ul class="divide-y divide-line">
+   <ul class="divide-y divide-line">
      <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/">홈</a></li>
      <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/news/">게임 소식</a></li>
      <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/category/reviews/">게임 리뷰</a></li>
-    </ul>
-   </section>
-   <section class="mt-6" aria-labelledby="menu-section-community">
-    <h2 id="menu-section-community" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">커뮤니티</h2>
-    <ul class="divide-y divide-line border-t border-line">
-     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/community/">커뮤니티</a></li>
-    </ul>
-   </section>
-   <section class="mt-6" aria-labelledby="menu-section-game-info">
-    <h2 id="menu-section-game-info" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">게임 정보</h2>
-    <ul class="divide-y divide-line border-t border-line">
-     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/score/">메타스펙 스코어</a></li>
-     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/calendar/">게임 일정</a></li>
-    </ul>
-   </section>
-   <section class="mt-6" aria-labelledby="menu-section-participate">
-    <h2 id="menu-section-participate" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">참여</h2>
-    <ul class="divide-y divide-line border-t border-line">
-     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/preregistration/">사전예약</a></li>
-     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/events/">이벤트</a></li>
-    </ul>
-   </section>
+     <li>
+      <div class="flex items-center">
+       <a class="flex-1 py-3 text-[16px] font-bold text-ink hover:text-accent" href="/community/">커뮤니티</a>
+       <button type="button" class="menu-toggle flex h-11 w-11 items-center justify-center text-faint hover:text-ink" data-menu-toggle data-menu-prefixes="/community/,/badges/" aria-expanded="false" aria-controls="menu-children-community" aria-label="커뮤니티 하위 메뉴 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      <ul id="menu-children-community" class="border-t border-line bg-canvas/60" hidden>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/community/free/">자유 게시판</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/community/question/">질문 게시판</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/community/guide/">공략 게시판</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/community/info/">정보 게시판</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/community/discussion/">토론 게시판</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/community/write/">글쓰기</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/badges/">배지 도감</a></li>
+      </ul>
+     </li>
+     <li>
+      <div class="flex items-center">
+       <a class="flex-1 py-3 text-[16px] font-bold text-ink hover:text-accent" href="/games/">게임 정보</a>
+       <button type="button" class="menu-toggle flex h-11 w-11 items-center justify-center text-faint hover:text-ink" data-menu-toggle data-menu-prefixes="/games/,/score/,/calendar/" aria-expanded="false" aria-controls="menu-children-game-info" aria-label="게임 정보 하위 메뉴 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      <ul id="menu-children-game-info" class="border-t border-line bg-canvas/60" hidden>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/games/">게임 목록</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/score/">메타스펙 스코어</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/calendar/">게임 일정</a></li>
+      </ul>
+     </li>
+     <li>
+      <div class="flex items-center">
+       <a class="flex-1 py-3 text-[16px] font-bold text-ink hover:text-accent" href="/events/">참여</a>
+       <button type="button" class="menu-toggle flex h-11 w-11 items-center justify-center text-faint hover:text-ink" data-menu-toggle data-menu-prefixes="/events/,/preregistration/" aria-expanded="false" aria-controls="menu-children-participate" aria-label="참여 하위 메뉴 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      <ul id="menu-children-participate" class="border-t border-line bg-canvas/60" hidden>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/preregistration/">사전예약</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/events/">이벤트</a></li>
+      </ul>
+     </li>
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/search/">검색</a></li>
+     <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/about/">사이트 소개</a></li>
+   </ul>
    <section class="mt-6" aria-labelledby="menu-section-account">
     <h2 id="menu-section-account" class="pb-1 pt-1 text-[12px] font-extrabold tracking-[0.08em] text-faint">내 계정</h2>
     <ul class="divide-y divide-line border-t border-line">
@@ -341,6 +358,16 @@ addEventListener('scroll', () => {
     menuOpen?.setAttribute('aria-expanded', String(open));
     document.body.style.overflow = open ? 'hidden' : '';
   };
+  document.querySelectorAll('[data-menu-toggle]').forEach((button) => {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    const setOpen = (open) => {
+      button.setAttribute('aria-expanded', String(open));
+      if (panel) panel.hidden = !open;
+    };
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    const prefixes = (button.dataset.menuPrefixes || '').split(',').filter(Boolean);
+    if (prefixes.some((prefix) => location.pathname.startsWith(prefix))) setOpen(true);
+  });
   menuOpen?.addEventListener('click', () => setMenu(true));
   document.querySelector('#menu-close')?.addEventListener('click', () => setMenu(false));
   menuOverlay?.addEventListener('click', () => setMenu(false));

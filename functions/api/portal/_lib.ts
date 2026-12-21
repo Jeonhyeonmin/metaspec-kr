@@ -3,7 +3,7 @@
 // 화면 숨김이 아니라 requireMember로 서버에서 강제한다.
 import { authConfigured, json, sessionHeaders, type AuthEnv, type MemberSession } from '../auth/_lib';
 import { richBodyPlainText } from './_rich';
-import { BADGE_CATALOG, evaluateBadges, type BadgeState, type BadgeStats } from '../../../src/lib/badge-catalog';
+import { BADGE_CATALOG, badgeImagePath, evaluateBadges, type BadgeState, type BadgeStats } from '../../../src/lib/badge-catalog';
 export type { BadgeState } from '../../../src/lib/badge-catalog';
 
 export type PortalEnv = AuthEnv;
@@ -601,7 +601,7 @@ export async function syncMemberGrowth(
 
     // 카탈로그 시드는 개수나 이미지 형식이 어긋날 때만 다시 한다.
     const catalogState: any = await env.DB.prepare(
-      `SELECT COUNT(*) AS n, SUM(CASE WHEN image_path LIKE '%.svg' THEN 1 ELSE 0 END) AS svg_n
+      `SELECT COUNT(*) AS n, SUM(CASE WHEN image_path LIKE '/badges-art/%' THEN 1 ELSE 0 END) AS svg_n
        FROM badge_catalog WHERE is_active = 1`,
     ).first().catch(() => null);
     if (Number(catalogState?.n ?? 0) !== BADGE_CATALOG.length
@@ -615,7 +615,7 @@ export async function syncMemberGrowth(
                 rarity = excluded.rarity, category = excluded.category,
                 description = excluded.description, xp = excluded.xp, icon = excluded.icon,
                 sort_order = excluded.sort_order, is_active = 1, updated_at = datetime('now')`,
-        binds: [def.key, def.name, def.condition, `/badges/${def.key}.svg`, def.rarity,
+        binds: [def.key, def.name, def.condition, badgeImagePath(def), def.rarity,
           def.category, def.description, def.xp, def.icon, index + 1],
       }));
       for (let i = 0; i < seed.length; i += 50) {

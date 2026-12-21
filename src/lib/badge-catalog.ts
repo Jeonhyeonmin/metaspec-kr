@@ -14,7 +14,7 @@ export interface BadgeRequirement { metric: BadgeMetric; threshold: number; labe
 
 export interface BadgeDef {
   key: string; name: string; category: string; description: string;
-  condition: string; rarity: string; xp: number; icon: string; variant: number;
+  condition: string; rarity: string; xp: number; icon: string; variant: number; stage?: number;
   requirements: BadgeRequirement[];
 }
 
@@ -54,6 +54,7 @@ function series(spec: SeriesSpec): BadgeDef[] {
       xp: RARITY_XP[rarity],
       icon: spec.icon,
       variant: i,
+      stage: i + 1,
       requirements: [{ metric: spec.metric, threshold, label: spec.label }],
     };
   });
@@ -186,96 +187,34 @@ export function evaluateBadges(stats: BadgeStats, earnedAtByKey: Map<string, str
     return {
       ...def, earned, progressText, progressRatio: ratio,
       earnedAt: earned ? (earnedAtByKey.get(def.key) ?? null) : null,
-      image: `/badges/${def.key}.svg`,
+      image: badgeImagePath(def),
     };
   });
 }
 
-// ── 엠블럼 디자인 시스템 ──────────────────────────────────────
-// 생성형 그림 대신 카테고리 아이콘과 등급 프레임, 재질 그라데이션을
-// 조합한 벡터 엠블럼이다. 작게 봐도 아이콘과 등급 색으로 구분된다.
-const CATEGORY_STYLE: Record<string, { from: string; to: string; accent: string }> = {
-  '시작': { from: '#f59e0b', to: '#b45309', accent: '#fde68a' },
-  '글쓰기': { from: '#dc2626', to: '#7f1d1d', accent: '#fecaca' },
-  '댓글과 소통': { from: '#0d9488', to: '#134e4a', accent: '#99f6e4' },
-  '추천과 인기': { from: '#2563eb', to: '#172554', accent: '#bfdbfe' },
-  '취향과 관심 게임': { from: '#7c3aed', to: '#3b0764', accent: '#ddd6fe' },
-  '프로필': { from: '#059669', to: '#064e3b', accent: '#a7f3d0' },
-  '레벨과 경험치': { from: '#0891b2', to: '#164e63', accent: '#a5f3fc' },
-  '참여': { from: '#db2777', to: '#500724', accent: '#fbcfe8' },
-  '종합': { from: '#4f46e5', to: '#1e1b4b', accent: '#c7d2fe' },
-  '수집': { from: '#ca8a04', to: '#422006', accent: '#fde68a' },
+// ── 배지 일러스트 ─────────────────────────────────────────────
+// 배지 이미지는 선 아이콘이 아니라 그림이 들어간 일러스트다. 활동군마다
+// 두 장씩 만든 일러스트 64종(badge-artwork-data.ts)을 등급 프레임과
+// 조합해 316종을 한 세트처럼 보이게 한다. 신화 등급의 왕관·불꽃·트로피·
+// 등불은 전용 일러스트를 쓴다.
+const ARTWORK_ICONS = new Set([
+  'rocket', 'pen', 'typewriter', 'scroll', 'book', 'calendar', 'lantern', 'gift',
+  'chat', 'reply', 'users', 'megaphone', 'mail', 'send', 'inbox', 'heart',
+  'thumb', 'eye', 'star', 'chart', 'flame', 'crown', 'compass', 'gamepad',
+  'profile', 'layers', 'image', 'shield', 'coin', 'trophy',
+]);
+const MYTHIC_ARTWORK: Record<string, string> = {
+  crown: 'special-crown', flame: 'special-flame',
+  trophy: 'special-trophy', lantern: 'special-lantern',
 };
 
-const RARITY_FRAME: Record<string, { outer: string; inner: string; gem: string }> = {
-  '일반': { outer: '#8a6d3b', inner: '#c9a45c', gem: '#d6c48f' },
-  '희귀': { outer: '#5b7a99', inner: '#a8c4de', gem: '#7dd3fc' },
-  '영웅': { outer: '#7c5cbf', inner: '#c4b5fd', gem: '#e879f9' },
-  '전설': { outer: '#b8860b', inner: '#f6d365', gem: '#fbbf24' },
-  '신화': { outer: '#1f2430', inner: '#f8fafc', gem: '#ff5500' },
-};
+export function badgeArtwork(def: BadgeDef): string {
+  if (def.rarity === '신화' && MYTHIC_ARTWORK[def.icon]) return MYTHIC_ARTWORK[def.icon];
+  const icon = ARTWORK_ICONS.has(def.icon) ? def.icon : 'star';
+  const step = def.stage ? def.stage - 1 : def.variant;
+  return `${icon}-${step % 2 ? 'b' : 'a'}`;
+}
 
-// 24x24 기준 단순한 선 아이콘. 작은 크기에서도 읽히는 굵은 획만 쓴다.
-const ICON_PATHS: Record<string, string> = {
-  rocket: 'M12 3c3 2 4.5 5.5 4.5 9l-4.5 4-4.5-4C7.5 8.5 9 5 12 3Zm0 6.5a1.8 1.8 0 1 0 0 .01M7.5 12 5 15l3-.5M16.5 12 19 15l-3-.5M10 17c.5 1.5 1 2.5 2 4 1-1.5 1.5-2.5 2-4',
-  pen: 'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Zm10.5-13 3 3',
-  typewriter: 'M6 5h12v6H6zM4 14h16l1.5 6h-19L4 14Zm4 3h.01M9 17h.01M12 17h.01M15 17h.01M18 17h.01',
-  scroll: 'M7 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7M7 4a2 2 0 0 0-2 2v1h13M7 20a2 2 0 0 1-2-2v-1h13M10 9h6M10 13h6',
-  chat: 'M4 5h16v11H9l-5 4V5Zm4 5h.01M12 10h.01M16 10h.01',
-  reply: 'M9 6 4 11l5 5M4 11h9a6 6 0 0 1 6 6v3',
-  users: 'M9 11a3.5 3.5 0 1 0 0-.01M3.5 20c.6-3 2.8-4.5 5.5-4.5S13.9 17 14.5 20M16 8.5a3.5 3.5 0 0 1 0 6M17.5 15.7c1.7.7 2.7 2.1 3 4.3',
-  megaphone: 'M4 11v3l3 .5V10L4 11Zm3-.5L18 5v14l-11-4.5M8 15l1.5 5h3L11 15.5',
-  mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
-  send: 'M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z',
-  inbox: 'M4 5h16v14H4zM4 14h5l1.5 2h3L15 14h5',
-  thumb: 'M7 11v9H4v-9h3Zm0 0 4.5-7c1.8 0 2.5 1.2 2.3 3L13 10h6.5c1 0 1.7 1 1.4 2l-1.2 6c-.2 1.2-1.2 2-2.4 2H7',
-  heart: 'M12 20.5C6 16.5 3.5 13.4 3.5 10A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 3c0 3.4-2.5 6.5-8.5 10.5Z',
-  eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Zm9.5 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
-  star: 'm12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z',
-  chart: 'M4 4v16h16M8 16v-5M12 16V8M16 16v-8',
-  flame: 'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-5 .3 1.2 1 2 2 2.5C10.7 7.8 11 5.3 12 3Z',
-  crown: 'm4 18-1.5-9L8 13l4-7 4 7 5.5-4L20 18H4Zm0 2.5h16',
-  compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5 5-2Z',
-  book: 'M5 4h13v16H5zM5 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2M9 9h6M9 13h4',
-  profile: 'M12 12a4 4 0 1 0 0-.01M4.5 20.5c.8-3.8 3.8-5.5 7.5-5.5s6.7 1.7 7.5 5.5',
-  calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 15h.01M12 15h.01M16 15h.01',
-  layers: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',
-  gamepad: 'M7 8h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.5 0-2.6-.6-3.5-1.5h-3C9.6 17.4 8.5 18 7 18c-2.8 0-5-2.2-5-5a5 5 0 0 1 5-5Zm1 3v4M6 13h4M16 11h.01M18.5 14h.01',
-  image: 'M4 5h16v14H4zM4 16l5-5 3 3 3-3 5 5M9 9.5h.01',
-  shield: 'M12 3l7 2.5V11c0 5-3 8.5-7 10-4-1.5-7-5-7-10V5.5L12 3Zm-3.5 8.5 2.5 2.5 4.5-5',
-  coin: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v8M15 9.5c-.6-1-1.7-1.5-3-1.5-1.8 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.7',
-  gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z',
-  lantern: 'M10 3h4M12 3v3M8 8h8l1.5 10h-11L8 8Zm-1.5 10h11M12 11.5a2 2 0 1 0 0 .01M9 21h6',
-  trophy: 'M7 4h10v5a5 5 0 0 1-10 0V4Zm0 1H4a3 3 0 0 0 3.5 3M17 5h3a3 3 0 0 1-3.5 3M12 14v3M8.5 20h7M10 17h4l.7 3H9.3L10 17Z',
-};
-
-export function badgeEmblemSvg(def: BadgeDef, size = 240): string {
-  const style = CATEGORY_STYLE[def.category] ?? CATEGORY_STYLE['종합'];
-  const frame = RARITY_FRAME[def.rarity] ?? RARITY_FRAME['일반'];
-  const icon = ICON_PATHS[def.icon] ?? ICON_PATHS.star;
-  const gid = `${def.key.replace(/[^a-z0-9]/g, '')}`;
-  const pips = Math.min(5, 1 + (def.variant % 5));
-  const pipDots = Array.from({ length: pips }, (_, i) =>
-    `<circle cx="${104 + i * 16 - (pips - 1) * 8}" cy="204" r="4" fill="${frame.gem}"/>`).join('');
-  const pattern = def.variant % 3 === 0
-    ? '<path d="M40 190 200 40M25 160 170 25M70 215 215 70" stroke="#ffffff" stroke-opacity=".07" stroke-width="10"/>'
-    : def.variant % 3 === 1
-      ? '<circle cx="120" cy="118" r="72" fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="2" stroke-dasharray="3 7"/>'
-      : '<path d="M35 205h170M35 192h170" stroke="#ffffff" stroke-opacity=".08" stroke-width="5"/>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 240 240" role="img" aria-label="${def.name}">
-<defs>
-<linearGradient id="bg${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${style.from}"/><stop offset="1" stop-color="${style.to}"/></linearGradient>
-<linearGradient id="fr${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${frame.inner}"/><stop offset=".5" stop-color="${frame.outer}"/><stop offset="1" stop-color="${frame.inner}"/></linearGradient>
-<radialGradient id="hl${gid}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#ffffff" stop-opacity=".28"/><stop offset=".55" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-</defs>
-<rect x="14" y="14" width="212" height="212" rx="26" fill="url(#fr${gid})"/>
-<rect x="24" y="24" width="192" height="192" rx="20" fill="#14171d"/>
-<rect x="31" y="31" width="178" height="178" rx="16" fill="url(#bg${gid})"/>
-${pattern}
-<rect x="31" y="31" width="178" height="178" rx="16" fill="url(#hl${gid})"/>
-<circle cx="120" cy="112" r="58" fill="#10131a" fill-opacity=".38" stroke="${style.accent}" stroke-opacity=".55" stroke-width="2"/>
-<g transform="translate(72 64) scale(4)" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></g>
-<path d="M120 24l7 9-7 9-7-9 7-9Z" fill="${frame.gem}"/>
-${pipDots}
-</svg>`;
+export function badgeImagePath(def: BadgeDef): string {
+  return `/badges-art/${badgeArtwork(def)}.webp?v=3`;
 }

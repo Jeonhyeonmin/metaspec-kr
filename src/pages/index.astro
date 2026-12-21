@@ -462,11 +462,13 @@ const webpageJsonLd = {
 </BaseLayout>
 
 <style>
-  /* 홈 스코어 얇은 홀로그램 띠: 스코어 페이지 띠(모바일 48px·PC 54px)의 절반 높이. */
+  /* 홈 스코어 얇은 홀로그램 띠: 컨테이너를 벗어나 화면 양끝까지 이어지는 풀블리드. */
+  :global(html) { overflow-x: clip; }
   .home-holo-strip {
-    height: 24px; overflow: hidden; margin-bottom: 14px;
-    border: 1px solid rgba(22, 25, 30, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.45);
+    height: 26px; overflow: hidden; margin-bottom: 16px;
+    width: 100vw; margin-left: calc(50% - 50vw);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
     background:
       linear-gradient(115deg, transparent 32%, rgba(255,255,255,.38) 47%, transparent 62%),
       linear-gradient(100deg, #e3e8ec 0%, #f0eaf0 18%, #e6f0f2 36%, #eef1f4 52%, #f2eee3 68%, #eae7f0 84%, #e3e8ec 100%);
@@ -482,7 +484,7 @@ const webpageJsonLd = {
   .home-holo-verified { background: #16191e; color: #fff; font-size: 6.5px; letter-spacing: 0.08em; line-height: 1; padding: 3px 4px 2.5px 5px; }
   .home-holo-official { font-size: 7px; letter-spacing: 0.1em; line-height: 1; }
   @media (min-width: 768px) {
-    .home-holo-strip { height: 27px; }
+    .home-holo-strip { height: 30px; }
     .home-holo-mark { width: 17px; height: 17px; }
     .home-holo-title { font-size: 11px; }
   }

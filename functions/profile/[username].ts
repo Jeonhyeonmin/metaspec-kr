@@ -203,7 +203,7 @@ ${SITE_SHELL_CSS}
      함께 넣고 좌우로 넘겨 본다. 획득은 색 그대로+체크, 미획득은 흑백+자물쇠. */
   .badge-head{display:flex;align-items:center;gap:8px;margin:30px 0 2px}
   .badge-head h2{margin:0;padding:0;border:0}
-  .badge-codex-link{font-size:13px;font-weight:800;color:#c73e00;text-decoration:none}.badge-codex-link:hover{text-decoration:underline;text-underline-offset:3px}
+  .badge-codex-link{font-size:12px;font-weight:700;color:#8a94a3;text-decoration:none}.badge-codex-link:hover{text-decoration:underline;text-underline-offset:3px}
   .badge-count{font-size:13px;font-weight:800;color:#8a94a3;font-variant-numeric:tabular-nums}
   .badge-nav{margin-left:auto;display:flex;gap:6px}
   .badge-nav button{width:28px;height:28px;border:1px solid transparent;background:transparent;color:#8a94a3;transition:color .15s,border-color .15s;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
@@ -211,20 +211,29 @@ ${SITE_SHELL_CSS}
   .badge-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .badge-rail::-webkit-scrollbar{display:none}
   .badge{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;background:#1d2026;border:1px solid #2c3038;cursor:pointer;font-family:inherit;text-align:center}
-  .badge img{width:96px;height:96px;object-fit:contain;display:block;transition:transform .15s}
+  .badge-art{display:block;width:96px;height:96px;padding:3px;background:linear-gradient(145deg,#8b939d,#4c525b);transition:transform .15s}
+  .badge-art[data-rarity="희귀"]{background:linear-gradient(145deg,#8699ab,#46586a)}
+  .badge-art[data-rarity="영웅"]{background:linear-gradient(145deg,#9689b5,#554a73)}
+  .badge-art[data-rarity="전설"]{background:linear-gradient(145deg,#c2a468,#7d6335)}
+  .badge-art[data-rarity="신화"]{background:linear-gradient(145deg,#d7dae0,#262a31 55%,#9aa0a9)}
+  .badge img{width:100%;height:100%;object-fit:cover;display:block}
   .badge:hover{border-color:#3d434f}
-  .badge:hover img{transform:translateY(-2px)}
+  .badge:hover .badge-art{transform:translateY(-2px)}
   .badge .badge-name{font-size:12.5px;font-weight:800;line-height:1.3;color:#e8ebf0;word-break:keep-all}
   .badge .badge-progress{margin-top:auto;font-size:11px;line-height:1.45;color:#8a94a3;font-variant-numeric:tabular-nums;white-space:pre-line}
   .badge.earned .badge-progress{color:#ff8a3d;font-weight:800}
+  .badge .badge-date{font-size:10.5px;line-height:1.4;color:#8a94a3;font-variant-numeric:tabular-nums}
   .badge:not(.earned) .badge-name{color:#aeb6c2}
   .badge:not(.earned) img{filter:grayscale(1) brightness(.72)}
-  .badge .badge-mark{position:absolute;top:10px;right:8px;font-size:12px;line-height:1.5;color:#ff7a1a;font-weight:900}
-  .badge:not(.earned) .badge-mark{color:#7d8593}
   .badge:focus-visible,.badge-nav button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
   dialog.badge-dialog{border:1px solid #343943;background:#23262d;padding:22px;max-width:min(320px,calc(100vw - 32px));color:#f2f4f7;font-family:inherit;text-align:center}
   dialog.badge-dialog::backdrop{background:rgba(22,25,30,.55)}
-  .badge-dialog img{width:168px;height:168px;object-fit:contain;display:block;margin:0 auto 12px}
+  .badge-dialog-art{display:block;width:176px;height:176px;padding:4px;margin:0 auto 12px;background:linear-gradient(145deg,#8b939d,#4c525b)}
+  .badge-dialog-art[data-rarity="희귀"]{background:linear-gradient(145deg,#8699ab,#46586a)}
+  .badge-dialog-art[data-rarity="영웅"]{background:linear-gradient(145deg,#9689b5,#554a73)}
+  .badge-dialog-art[data-rarity="전설"]{background:linear-gradient(145deg,#c2a468,#7d6335)}
+  .badge-dialog-art[data-rarity="신화"]{background:linear-gradient(145deg,#d7dae0,#262a31 55%,#9aa0a9)}
+  .badge-dialog img{width:100%;height:100%;object-fit:cover;display:block}
   .badge-dialog img.locked{filter:grayscale(1) brightness(.72)}
   .badge-dialog h3{margin:0 0 4px;font-size:18px}
   .badge-dialog .badge-rarity{font-size:12px;font-weight:800;color:#ffb25e;margin:0 0 8px}
@@ -255,7 +264,7 @@ ${SITE_SHELL_CSS}
     .avatar{width:96px;height:96px;margin-top:-46px;font-size:38px}
     .interest-thumb{width:140px}
     .badge{flex-basis:132px}
-    .badge img{width:108px;height:108px}
+    .badge-art{width:108px;height:108px}
     .profile-title{margin-top:14px}
     h1{font-size:31px}
     .bio{max-width:760px}
@@ -513,19 +522,24 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     .sort((a, b) => String(b.earnedAt ?? '').localeCompare(String(a.earnedAt ?? '')));
   const earnedBadgeCount = earnedBadges.length;
   // 전시대에는 획득한 배지만 보여준다. 잠긴 배지는 배지 도감에서만 안내한다.
-  const badgeItems = earnedBadges.map((badge) => `
+  const badgeItems = earnedBadges.map((badge) => {
+    const earnedAt = badge.earnedAt
+      ? String(badge.earnedAt).slice(0, 16).replace('T', ' ').replaceAll('-', '.') : '';
+    const earnedDate = earnedAt.slice(0, 10);
+    return `
     <button type="button" class="badge earned" data-badge
       data-name="${esc(badge.name)}" data-condition="${esc(badge.condition)}"
       data-description="${esc(badge.description)}" data-xp="${badge.xp}"
       data-progress="${esc(badge.progressText)}" data-earned="1"
       data-image="${esc(badge.image)}" data-rarity="${esc(badge.rarity)}"
-      data-earned-at="${esc(badge.earnedAt ? String(badge.earnedAt).slice(0, 16).replace('T', ' ').replaceAll('-', '.') : '')}"
-      aria-label="${esc(badge.name)} 배지 획득">
-      <span class="badge-mark" aria-hidden="true">✓</span>
-      <img src="${esc(badge.image)}" alt="" width="240" height="240" loading="lazy" />
+      data-earned-at="${esc(earnedAt)}"
+      aria-label="${esc(badge.name)} 배지 획득${earnedDate ? `, ${earnedDate}` : ''}">
+      <span class="badge-art" data-rarity="${esc(badge.rarity)}"><img src="${esc(badge.image)}" alt="" width="320" height="320" loading="lazy" /></span>
       <span class="badge-name">${esc(badge.name)}</span>
       <span class="badge-progress">획득 · ${badge.xp} XP</span>
-    </button>`).join('');
+      ${earnedDate ? `<span class="badge-date">${esc(earnedDate)} 획득</span>` : ''}
+    </button>`;
+  }).join('');
   const qaRows = qaAnswers.filter((item) => item.a.trim()).map((item) => `
     <div class="qa-row"><p class="qa-q">${esc(item.q)}</p><p class="qa-a">${esc(item.a)}</p></div>`).join('');
   const guestbookRows = (guestbook?.results ?? []).slice(0, 10);
@@ -736,7 +750,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </div>
     </div>
     <dialog class="badge-dialog" id="badge-dialog" aria-labelledby="badge-dialog-name">
-      <img id="badge-dialog-image" src="" alt="" width="320" height="320" />
+      <span class="badge-dialog-art" id="badge-dialog-art"><img id="badge-dialog-image" src="" alt="" width="320" height="320" /></span>
       <h3 id="badge-dialog-name"></h3>
       <p class="badge-rarity" id="badge-dialog-rarity"></p>
       <p id="badge-dialog-condition"></p>
@@ -774,6 +788,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
             const dialogImage = document.getElementById('badge-dialog-image');
             dialogImage.src = button.dataset.image;
             dialogImage.classList.toggle('locked', !button.dataset.earned);
+            document.getElementById('badge-dialog-art').dataset.rarity = button.dataset.rarity;
             document.getElementById('badge-dialog-name').textContent = button.dataset.name;
             document.getElementById('badge-dialog-rarity').textContent = button.dataset.rarity + ' 배지 · ' + button.dataset.xp + ' XP';
             document.getElementById('badge-dialog-condition').textContent = button.dataset.description;

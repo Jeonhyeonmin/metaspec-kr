@@ -107,8 +107,13 @@ export const SITE_SHELL_CSS = `
   .menu-drawer ul{list-style:none;margin:0;padding:0}
   .menu-drawer li{border-bottom:1px solid #e2e5ea}
   .menu-drawer section:not(:first-child) ul{border-top:1px solid #e2e5ea}
-  .menu-drawer nav a{display:block;padding:12px 0;text-decoration:none;font-size:16px;font-weight:700;color:#111827}.menu-drawer nav a.account-link{font-size:15px}
+  .menu-drawer nav a{display:block;padding:12px 0;text-decoration:none;font-size:16px;font-weight:700;color:#111827}.menu-drawer nav a.account-link{font-size:15px}.menu-drawer nav a.sub-link{font-size:14px;padding-left:12px;color:#4b5563}
   .menu-drawer nav a:hover{color:#c73e00}
+  .menu-parent{display:flex;align-items:center}.menu-parent a{flex:1}
+  .menu-toggle{width:44px;height:44px;border:0;background:transparent;color:#8a94a3;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+  .menu-toggle svg{transition:transform .2s}.menu-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .menu-children{background:#f7f8fa;border-top:1px solid #e2e5ea}
+  .menu-children li:last-child{border-bottom:0}
   /* shell-inner 여백은 좌우만 지정한다. padding 단축으로 쓰면 PC 너비의
      미디어 쿼리가 뒤에 있어 footer-inner 상하 여백(40px)을 0으로 덮는다. */
   .site-footer{margin-top:auto;background:#16191e;color:#fff}
@@ -174,32 +179,16 @@ export function siteHeader(active: SiteShellActive = ''): string {
         <button class="drawer-close" id="menu-close" type="button">닫기</button>
       </div>
       <nav aria-label="전체 메뉴">
-        <section aria-labelledby="menu-section-content">
-          <h2 id="menu-section-content">콘텐츠</h2>
-          <ul>
-            <li><a href="/">홈</a></li>
-            <li><a href="/category/news/">게임 소식</a></li>
-            <li><a href="/category/reviews/">게임 리뷰</a></li>
-          </ul>
-        </section>
-        <section aria-labelledby="menu-section-community">
-          <h2 id="menu-section-community">커뮤니티</h2>
-          <ul><li><a href="/community/">커뮤니티</a></li></ul>
-        </section>
-        <section aria-labelledby="menu-section-game-info">
-          <h2 id="menu-section-game-info">게임 정보</h2>
-          <ul>
-            <li><a href="/score/">메타스펙 스코어</a></li>
-            <li><a href="/calendar/">게임 일정</a></li>
-          </ul>
-        </section>
-        <section aria-labelledby="menu-section-participate">
-          <h2 id="menu-section-participate">참여</h2>
-          <ul>
-            <li><a href="/preregistration/">사전예약</a></li>
-            <li><a href="/events/">이벤트</a></li>
-          </ul>
-        </section>
+        <ul>
+          <li><a href="/">홈</a></li>
+          <li><a href="/category/news/">게임 소식</a></li>
+          <li><a href="/category/reviews/">게임 리뷰</a></li>
+          <li><div class="menu-parent"><a href="/community/">커뮤니티</a><button type="button" class="menu-toggle" data-menu-toggle data-menu-prefixes="/community/,/badges/" aria-expanded="false" aria-controls="menu-children-community" aria-label="커뮤니티 하위 메뉴 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><ul id="menu-children-community" class="menu-children" hidden><li><a class="sub-link" href="/community/free/">자유 게시판</a></li><li><a class="sub-link" href="/community/question/">질문 게시판</a></li><li><a class="sub-link" href="/community/guide/">공략 게시판</a></li><li><a class="sub-link" href="/community/info/">정보 게시판</a></li><li><a class="sub-link" href="/community/discussion/">토론 게시판</a></li><li><a class="sub-link" href="/community/write/">글쓰기</a></li><li><a class="sub-link" href="/badges/">배지 도감</a></li></ul></li>
+          <li><div class="menu-parent"><a href="/games/">게임 정보</a><button type="button" class="menu-toggle" data-menu-toggle data-menu-prefixes="/games/,/score/,/calendar/" aria-expanded="false" aria-controls="menu-children-game-info" aria-label="게임 정보 하위 메뉴 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><ul id="menu-children-game-info" class="menu-children" hidden><li><a class="sub-link" href="/games/">게임 목록</a></li><li><a class="sub-link" href="/score/">메타스펙 스코어</a></li><li><a class="sub-link" href="/calendar/">게임 일정</a></li></ul></li>
+          <li><div class="menu-parent"><a href="/events/">참여</a><button type="button" class="menu-toggle" data-menu-toggle data-menu-prefixes="/events/,/preregistration/" aria-expanded="false" aria-controls="menu-children-participate" aria-label="참여 하위 메뉴 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div><ul id="menu-children-participate" class="menu-children" hidden><li><a class="sub-link" href="/preregistration/">사전예약</a></li><li><a class="sub-link" href="/events/">이벤트</a></li></ul></li>
+          <li><a href="/search/">검색</a></li>
+          <li><a href="/about/">사이트 소개</a></li>
+        </ul>
         <section aria-labelledby="menu-section-account">
           <h2 id="menu-section-account">내 계정</h2>
           <ul>
@@ -254,6 +243,16 @@ export function siteShellScript(): string {
       document.body.style.overflow = open ? 'hidden' : '';
       if (open) closeButton?.focus(); else openButton?.focus();
     };
+    document.querySelectorAll('[data-menu-toggle]').forEach((button) => {
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      const setOpen = (open) => {
+        button.setAttribute('aria-expanded', String(open));
+        if (panel) panel.hidden = !open;
+      };
+      button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+      const prefixes = (button.dataset.menuPrefixes || '').split(',').filter(Boolean);
+      if (prefixes.some((prefix) => location.pathname.startsWith(prefix))) setOpen(true);
+    });
     openButton?.addEventListener('click', () => setMenu(true));
     closeButton?.addEventListener('click', () => setMenu(false));
     overlay?.addEventListener('click', () => setMenu(false));

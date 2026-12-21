@@ -169,7 +169,7 @@ assert.match(profile, /role="progressbar"/);
 assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_xp_events/);
 assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_guestbook/);
 
-// 배지 316종: 획득만 전시, 도감 분리, 벡터 엠블럼, 카탈로그 DB, 배지 XP.
+// 배지 316종: 획득만 전시, 도감 분리, 일러스트 이미지, 카탈로그 DB, 배지 XP.
 const badgeCatalog = await readFile(new URL('../src/lib/badge-catalog.ts', import.meta.url), 'utf8');
 const badgeCodex = await readFile(new URL('../src/pages/badges.astro', import.meta.url), 'utf8');
 const badgeApi = await readFile(new URL('../functions/api/portal/badges.ts', import.meta.url), 'utf8');
@@ -189,11 +189,14 @@ assert.match(profile, /earnedBadges = badges\.filter\(\(badge\) => badge\.earned
 assert.match(profile, /배지 도감/);
 assert.match(profile, /아직 획득한 배지가 없습니다/);
 assert.doesNotMatch(profile, /badge-grid/);
-// 엠블럼은 생성형 그림이 아니라 카테고리 아이콘과 등급 프레임의 벡터 조합이다.
+// 배지 이미지는 선 아이콘이 아니라 일러스트 파일이며, 옛 SVG 주소는 넘긴다.
 const badgeImages = await readFile(new URL('../functions/badges/[key].ts', import.meta.url), 'utf8');
-assert.match(badgeImages, /badgeEmblemSvg/);
-assert.match(badgeImages, /image\/svg\+xml/);
-assert.match(badgeImages, /immutable/);
+assert.match(badgeImages, /badgeImagePath/);
+assert.match(badgeImages, /Response\.redirect/);
+assert.doesNotMatch(badgeCatalog, /badgeEmblemSvg|ICON_PATHS/);
+assert.match(badgeCatalog, /\/badges-art\/\$\{badgeArtwork\(def\)\}\.webp/);
+assert.match(badgeCodex, /badgeImagePath\(badge\)/);
+assert.match(profile, /class="badge-art" data-rarity=/);
 assert.match(badgeCatalog, /BADGE_CATALOG/);
 assert.match(badgeCatalog, /evaluateBadges/);
 const badgeMigration = await readFile(new URL('../migrations/0020_badge_codex.sql', import.meta.url), 'utf8');
@@ -211,10 +214,29 @@ assert.match(profile, /\.badge \.badge-progress\{[^}]*white-space:pre-line/);
 // 전시대는 큼직한 세로 직사각형 카드로 유지한다(모바일 카드 118px·메달 96px, 넓은 화면 132px·108px).
 assert.match(profile, /\.badge\{[^}]*flex:0 0 118px/);
 assert.match(profile, /\.badge\{[^}]*background:#1d2026/);
-assert.match(profile, /\.badge img\{width:96px;height:96px/);
+assert.match(profile, /\.badge-art\{display:block;width:96px;height:96px/);
 assert.match(profile, /\.badge\{flex-basis:132px\}/);
-assert.match(profile, /\.badge img\{width:108px;height:108px\}/);
+assert.match(profile, /\.badge-art\{width:108px;height:108px\}/);
 assert.match(profile, /#badge-dialog-progress\{white-space:pre-line\}/);
+// 도감 첫 로딩에는 전부 미획득으로 확정해 그리지 않고 불러오는 중 상태를 보여준다.
+assert.match(badgeCodex, /id="badge-codex" class="is-pending/);
+assert.match(badgeCodex, /data-badge-state>획득 상태 불러오는 중…/);
+assert.doesNotMatch(badgeCodex, /data-badge-state>미획득</);
+assert.match(badgeCodex, /data-status-filter="earned" class="badge-filter" disabled/);
+assert.match(badgeCodex, /finishLoading\(true\)/);
+// 프로필 전시대 카드 표면에도 획득 날짜를 작게 표시한다.
+assert.match(profile, /class="badge-date">\$\{esc\(earnedDate\)\} 획득/);
+assert.match(profile, /\.badge \.badge-date\{font-size:10\.5px/);
+// 체크 표시는 제거하고, 도감 링크는 작은 회색으로 낮추며 전체 메뉴 하위에 둔다.
+assert.doesNotMatch(profile, /badge-mark/);
+assert.match(profile, /\.badge-codex-link\{font-size:12px;font-weight:700;color:#8a94a3/);
+const baseLayout = await readFile(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
+const siteShell = await readFile(new URL('../functions/_site-shell.ts', import.meta.url), 'utf8');
+assert.match(baseLayout, /href="\/badges\/">배지 도감/);
+assert.match(siteShell, /href="\/badges\/">배지 도감/);
+// 일러스트에 보석·단계 점 같은 장식을 얹지 않는다.
+assert.doesNotMatch(badgeCatalog, /pipDots|frame\.gem/);
+assert.match(badgeCatalog, /stage: i \+ 1/);
 
 // 게이머 3문 3답: 꾸미기에서 입력하고 카드로 보여준다.
 for (const q of ['요즘 빠져있는 게임', '가장 기다리는 출시작', '선호 플랫폼 / 플레이 성향']) {

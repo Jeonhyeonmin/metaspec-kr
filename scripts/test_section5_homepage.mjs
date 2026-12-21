@@ -16,9 +16,15 @@ for (const [label, href] of [['메타스펙 스코어', '/score/'], ['게임 일
   assert(drawerBlock.includes(label) && drawerBlock.includes(`href="${href}"`), `전체 메뉴에 ${label} 누락`);
 }
 assert(!layout.includes("'/community/', '/score/', '/calendar/'"), '스와이프 순서에 스코어/일정 잔존');
-for (const section of ['콘텐츠', '커뮤니티', '게임 정보', '참여', '내 계정']) {
-  assert(drawerBlock.includes(`>${section}</h2>`), `전체 메뉴 구역 누락: ${section}`);
+// 전체 메뉴는 구역명 반복 없이 부모 항목 + 화살표 아코디언으로 구성한다.
+for (const parent of ['커뮤니티', '게임 정보', '참여']) {
+  assert(drawerBlock.includes(`aria-label="${parent} 하위 메뉴 열기"`), `전체 메뉴 부모 누락: ${parent}`);
 }
+assert(drawerBlock.includes('data-menu-toggle') && drawerBlock.includes('aria-expanded="false"'), '아코디언 화살표 누락');
+for (const [label, href] of [['자유 게시판', '/community/free/'], ['글쓰기', '/community/write/'], ['배지 도감', '/badges/'], ['게임 목록', '/games/']]) {
+  assert(drawerBlock.includes(label) && drawerBlock.includes(`href="${href}"`), `전체 메뉴 하위 항목 누락: ${label}`);
+}
+assert(drawerBlock.includes('>내 계정</h2>'), '전체 메뉴 내 계정 구역 누락');
 for (const [label, href] of [['사전예약', '/preregistration/'], ['이벤트', '/events/']]) {
   assert(drawerBlock.includes(label) && drawerBlock.includes(`href="${href}"`), `전체 메뉴에 ${label} 누락`);
 }
