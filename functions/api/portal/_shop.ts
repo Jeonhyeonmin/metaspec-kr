@@ -1,9 +1,9 @@
-// 메타스펙 코인·퀘스트·상점 공통 로직.
+// 스펙코인·퀘스트·상점 공통 로직.
 // 코인은 장부(coin_ledger)의 고유 ref_key로 중복 지급을 막고,
 // 잔액 차감은 balance >= 금액 조건부 UPDATE로 음수를 막는다.
 import type { PortalEnv } from './_lib';
 
-export const COIN_NAME = '메타스펙 코인';
+export const COIN_NAME = '스펙코인';
 export const DAILY_CHECKIN_REWARD = 10;
 
 export type ShopSlot = 'frame' | 'avatar_deco' | 'banner_deco' | 'name_deco';

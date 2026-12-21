@@ -50,7 +50,7 @@ export async function onRequest(context: any): Promise<Response> {
     if (!title) return fail(400, "bad_request", "퀘스트 제목을 입력하세요.");
     if (!(metric in QUEST_METRICS)) return fail(400, "bad_request", "조건 지표를 확인하세요.");
     if (!Number.isInteger(target) || target < 1 || target > 100000) return fail(400, "bad_request", "목표 수치를 확인하세요.");
-    if (!Number.isInteger(reward) || reward < 0 || reward > 100000) return fail(400, "bad_request", "보상 코인을 확인하세요.");
+    if (!Number.isInteger(reward) || reward < 0 || reward > 100000) return fail(400, "bad_request", "보상 스펙코인을 확인하세요.");
     if (partnerImage === null || partnerUrl === null) return fail(400, "bad_request", "협업 이미지와 링크는 https 주소만 넣을 수 있습니다.");
     const startsAt = text(body.startsAt, 40) || null;
     const endsAt = text(body.endsAt, 40) || null;

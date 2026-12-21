@@ -1,4 +1,4 @@
-// 메타스펙 코인·퀘스트·상점 API.
+// 스펙코인·퀘스트·상점 API.
 // 잔액·보상은 전부 서버 집계와 장부로만 움직인다.
 import {
   clientIp, consumeRateLimit, json, readJson, requireMember, requireSameOrigin,
@@ -70,7 +70,7 @@ async function state(env: PortalEnv, userId: string | null) {
     })),
     checkedInToday, checkinReward: DAILY_CHECKIN_REWARD,
     // 실제 결제는 결제 대행·사업자 준비 뒤에 연다. 지금은 충전이 되지 않는다.
-    topup: { available: false, note: '코인 충전은 결제 연동 준비 중입니다. 지금은 퀘스트와 출석으로 모을 수 있습니다.' },
+    topup: { available: false, note: '스펙코인 충전은 결제 연동 준비 중입니다. 지금은 퀘스트와 출석으로 모을 수 있습니다.' },
   };
 }
 
@@ -152,13 +152,13 @@ export async function onRequest(context: { request: Request; env: PortalEnv }): 
     const spent = await spendCoins(
       env, userId, item.price, 'purchase', `purchase:${item.key}:${userId}`, `상점 구매 · ${item.name}`,
     );
-    if (!spent.spent) return json({ error: '코인이 부족합니다.' }, 409);
+    if (!spent.spent) return json({ error: '스펙코인이 부족합니다.' }, 409);
     const inserted = await env.DB.prepare(
       'INSERT OR IGNORE INTO member_items (user_id, item_key, slot, equipped) VALUES (?, ?, ?, 1)',
     ).bind(userId, item.key, item.slot).run().catch(() => null);
     if (!inserted || Number(inserted.meta?.changes ?? 0) === 0) {
       await grantCoins(env, userId, item.price, 'refund', `refund:${item.key}:${userId}`, `구매 취소 환불 · ${item.name}`);
-      return json({ error: '구매를 마치지 못해 코인을 돌려드렸습니다.' }, 409);
+      return json({ error: '구매를 마치지 못해 스펙코인을 돌려드렸습니다.' }, 409);
     }
     await env.DB.prepare(
       'UPDATE member_items SET equipped = 0 WHERE user_id = ? AND slot = ? AND item_key <> ?',

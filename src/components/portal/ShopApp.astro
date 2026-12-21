@@ -5,14 +5,14 @@ const { initialTab = 'shop' } = Astro.props;
 <div id="shop-app" class="pt-8" data-initial-tab={initialTab}>
   <section class="shop-hero">
     <div>
-      <p class="shop-kicker">메타스펙 코인</p>
+      <p class="shop-kicker">스펙코인</p>
       <h1 id="shop-title">{initialTab === 'quests' ? '퀘스트' : '상점'}</h1>
-      <p class="shop-sub">퀘스트와 출석으로 코인을 모아 프로필 꾸미기 아이템을 사 보세요. 산 아이템은 프로필에 바로 적용되고 다른 회원에게도 보입니다.</p>
+      <p class="shop-sub">퀘스트와 출석으로 스펙코인을 모아 프로필 꾸미기 아이템을 사 보세요. 산 아이템은 프로필에 바로 적용되고 다른 회원에게도 보입니다.</p>
     </div>
     <div class="coin-panel">
       <span class="coin-mark" aria-hidden="true">M</span>
       <div>
-        <span class="coin-label">내 코인</span>
+        <span class="coin-label">내 스펙코인</span>
         <strong id="coin-balance">불러오는 중</strong>
       </div>
       <button type="button" id="checkin-btn" class="checkin-btn" disabled>출석 체크</button>
@@ -22,7 +22,7 @@ const { initialTab = 'shop' } = Astro.props;
   <nav class="shop-tabs" aria-label="상점 메뉴">
     <button type="button" data-tab="shop">상점</button>
     <button type="button" data-tab="quests">퀘스트</button>
-    <button type="button" data-tab="wallet">내 코인</button>
+    <button type="button" data-tab="wallet">내 스펙코인</button>
   </nav>
 
   <section data-panel="shop">
@@ -37,11 +37,11 @@ const { initialTab = 'shop' } = Astro.props;
   </section>
 
   <section data-panel="wallet" hidden>
-    <h2 class="shop-h2">코인 충전</h2>
+    <h2 class="shop-h2">스펙코인 충전</h2>
     <div class="wallet-card">
-      <p id="topup-note">코인 충전은 결제 연동 준비 중입니다. 지금은 퀘스트와 출석으로 모을 수 있습니다.</p>
+      <p id="topup-note">스펙코인 충전은 결제 연동 준비 중입니다. 지금은 퀘스트와 출석으로 모을 수 있습니다.</p>
       <div class="topup-row">
-        <span>100 코인</span><span>550 코인</span><span>1,200 코인</span>
+        <span>100 스펙코인</span><span>550 스펙코인</span><span>1,200 스펙코인</span>
         <button type="button" disabled>충전 준비 중</button>
       </div>
     </div>
@@ -50,82 +50,81 @@ const { initialTab = 'shop' } = Astro.props;
   </section>
 </div>
 
-<style>
-  .shop-hero{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;background:#16191e;color:#fff;padding:28px;border-radius:4px}
-  .shop-kicker{font-size:13px;font-weight:800;color:#ff7a1a;margin:0}
-  .shop-hero h1{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:4px 0 0}
-  .shop-sub{margin:8px 0 0;max-width:560px;font-size:14.5px;line-height:1.65;color:#c6ccd6}
-  .coin-panel{display:flex;align-items:center;gap:14px;background:#23262d;border:1px solid #343943;padding:14px 16px;border-radius:4px}
-  .coin-mark{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;background:linear-gradient(145deg,#ffb25e,#ff5500);color:#16191e;font-weight:900;font-size:19px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
-  .coin-label{display:block;font-size:11.5px;font-weight:800;color:#8a94a3}
-  #coin-balance{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
-  .checkin-btn{margin-left:8px;border:0;background:#ff5500;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;padding:10px 14px;border-radius:4px;cursor:pointer}
-  .checkin-btn:disabled{background:#3a3f47;color:#aeb6c2;cursor:default}
-  .shop-status{margin:14px 0 0;padding:11px 14px;background:#fff;border:1px solid #e2e5ea;font-size:14px;font-weight:700}
-  .shop-tabs{display:flex;gap:4px;margin-top:22px;border-bottom:1px solid #d5dae1}
-  .shop-tabs button{border:0;background:none;font-family:inherit;font-size:15.5px;font-weight:800;color:#6b7280;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
-  .shop-tabs button.is-active{color:#16191e;border-bottom-color:#ff5500}
-  .shop-h2{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:30px 0 14px}
-  .bundle-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:24px}
-  .bundle-card{background:linear-gradient(120deg,#23262d,#16191e 60%);color:#fff;padding:20px;border-radius:4px;border:1px solid #343943}
-  .bundle-card .tag{display:inline-block;background:#ff5500;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:2px}
-  .bundle-card h3{margin:10px 0 4px;font-size:19px;font-weight:800}
-  .bundle-card p{margin:0;font-size:13.5px;line-height:1.6;color:#c6ccd6}
-  .item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-  .item-card{background:#fff;border:1px solid #e2e5ea;border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
-  .item-preview{position:relative;height:132px;background:linear-gradient(160deg,#2a303a,#16191e);display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .item-preview.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.14) 17px 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.14) 17px 18px)}
-  .item-preview.banner-holo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(90deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
-  .preview-avatar{position:relative;width:72px;height:72px;border-radius:999px;background:#3a3f47;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;box-shadow:0 0 0 3px #fff}
-  .preview-avatar.frame-orange{box-shadow:0 0 0 4px #ff5500}
-  .preview-avatar.frame-gold{box-shadow:0 0 0 4px #d9a441}
-  .preview-avatar.frame-holo{box-shadow:0 0 0 4px #b9c6d4,0 0 14px rgba(255,85,0,.55)}
-  .preview-deco{position:absolute;right:-8px;top:-10px;width:30px;height:30px;color:#ffb25e;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-  .preview-deco svg{width:100%;height:100%}
-  .preview-name{font-size:19px;font-weight:800;color:#fff}
-  .preview-name.name-orange{color:#ff7a1a}
-  .preview-name.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .item-limited{position:absolute;left:10px;top:10px;z-index:1;background:#ff5500;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:2px}
-  .item-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
-  .item-slot{font-size:11.5px;font-weight:800;color:#8a94a3}
-  .item-name{font-size:15.5px;font-weight:800}
-  .item-desc{font-size:13px;line-height:1.55;color:#5b6572;flex:1}
-  .item-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-  .item-price{font-weight:800;font-variant-numeric:tabular-nums}
-  .item-price::before{content:"";display:inline-block;width:13px;height:13px;border-radius:999px;background:linear-gradient(145deg,#ffb25e,#ff5500);margin-right:6px;vertical-align:-1px}
-  .item-btn{border:1px solid #16191e;background:#16191e;color:#fff;font-family:inherit;font-size:13px;font-weight:800;padding:8px 13px;border-radius:4px;cursor:pointer}
-  .item-btn.ghost{background:#fff;color:#16191e}
-  .item-btn:disabled{opacity:.5;cursor:wait}
-  .quest-list{display:grid;gap:12px}
-  .quest-card{display:flex;gap:16px;background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:18px;align-items:center;flex-wrap:wrap}
-  .quest-thumb{flex:none;width:104px;aspect-ratio:460/215;object-fit:cover;background:#16191e;border-radius:2px}
-  .quest-main{flex:1;min-width:220px}
-  .quest-partner{font-size:11.5px;font-weight:800;color:#c73e00}
-  .quest-title{font-size:16.5px;font-weight:800;margin:2px 0 0}
-  .quest-desc{font-size:13.5px;color:#5b6572;line-height:1.6;margin:4px 0 0}
-  .quest-meta{font-size:12px;color:#8a94a3;margin-top:6px}
-  .quest-bar{height:6px;background:#e6e9ee;margin-top:10px;overflow:hidden;border-radius:999px}
-  .quest-fill{height:100%;background:linear-gradient(90deg,#ff5500,#ff7a1a)}
-  .quest-side{text-align:right}
-  .quest-reward{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
-  .quest-reward::before{content:"";display:inline-block;width:15px;height:15px;border-radius:999px;background:linear-gradient(145deg,#ffb25e,#ff5500);margin-right:6px;vertical-align:-2px}
-  .quest-btn{margin-top:8px;border:0;background:#ff5500;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;padding:9px 16px;border-radius:4px;cursor:pointer}
-  .quest-btn:disabled{background:#e6e9ee;color:#8a94a3;cursor:default}
-  .wallet-card{background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:18px}
-  .wallet-card p{margin:0;font-size:14px;line-height:1.65;color:#4b5563}
-  .topup-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-  .topup-row span{border:1px solid #d5dae1;padding:9px 14px;font-size:13.5px;font-weight:800;border-radius:4px;color:#8a94a3}
-  .topup-row button{border:0;background:#e6e9ee;color:#8a94a3;font-family:inherit;font-size:13.5px;font-weight:800;padding:10px 16px;border-radius:4px}
-  .ledger-list{background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:6px 18px}
-  .ledger-row{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid #eef0f3;font-size:14px}
-  .ledger-row:last-child{border-bottom:0}
-  .ledger-memo{flex:1;font-weight:700}
-  .ledger-date{font-size:12px;color:#8a94a3}
-  .ledger-amount{font-weight:800;font-variant-numeric:tabular-nums}
-  .ledger-amount.plus{color:#c73e00}
-  .shop-empty{font-size:14px;color:#8a94a3;padding:18px 0}
-  @media(max-width:560px){.shop-hero{padding:20px}.quest-side{text-align:left}}
-</style>
+<style is:global>
+#shop-app .shop-hero{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;background:#16191e;color:#fff;padding:28px;border-radius:4px}
+#shop-app .shop-kicker{font-size:13px;font-weight:800;color:#ff7a1a;margin:0}
+#shop-app .shop-hero h1{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:4px 0 0}
+#shop-app .shop-sub{margin:8px 0 0;max-width:560px;font-size:14.5px;line-height:1.65;color:#c6ccd6}
+#shop-app .coin-panel{display:flex;align-items:center;gap:14px;background:#23262d;border:1px solid #343943;padding:14px 16px;border-radius:4px}
+#shop-app .coin-mark{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;background:linear-gradient(145deg,#ffb25e,#ff5500);color:#16191e;font-weight:900;font-size:19px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+#shop-app .coin-label{display:block;font-size:11.5px;font-weight:800;color:#8a94a3}
+#shop-app #coin-balance{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+#shop-app .checkin-btn{margin-left:8px;border:0;background:#ff5500;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;padding:10px 14px;border-radius:4px;cursor:pointer}
+#shop-app .checkin-btn:disabled{background:#3a3f47;color:#aeb6c2;cursor:default}
+#shop-app .shop-status{margin:14px 0 0;padding:11px 14px;background:#fff;border:1px solid #e2e5ea;font-size:14px;font-weight:700}
+#shop-app .shop-tabs{display:flex;gap:4px;margin-top:22px;border-bottom:1px solid #d5dae1}
+#shop-app .shop-tabs button{border:0;background:none;font-family:inherit;font-size:15.5px;font-weight:800;color:#6b7280;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+#shop-app .shop-tabs button.is-active{color:#16191e;border-bottom-color:#ff5500}
+#shop-app .shop-h2{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:30px 0 14px}
+#shop-app .bundle-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:24px}
+#shop-app .bundle-card{background:linear-gradient(120deg,#23262d,#16191e 60%);color:#fff;padding:20px;border-radius:4px;border:1px solid #343943}
+#shop-app .bundle-card .tag{display:inline-block;background:#ff5500;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:2px}
+#shop-app .bundle-card h3{margin:10px 0 4px;font-size:19px;font-weight:800}
+#shop-app .bundle-card p{margin:0;font-size:13.5px;line-height:1.6;color:#c6ccd6}
+#shop-app .item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+#shop-app .item-card{background:#fff;border:1px solid #e2e5ea;border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+#shop-app .item-preview{position:relative;height:132px;background:linear-gradient(160deg,#2a303a,#16191e);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#shop-app .item-preview.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.14) 17px 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.14) 17px 18px)}
+#shop-app .item-preview.banner-holo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(90deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
+#shop-app .preview-avatar{position:relative;width:72px;height:72px;border-radius:999px;background:#3a3f47;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;box-shadow:0 0 0 3px #fff}
+#shop-app .preview-avatar.frame-orange{box-shadow:0 0 0 4px #ff5500}
+#shop-app .preview-avatar.frame-gold{box-shadow:0 0 0 4px #d9a441}
+#shop-app .preview-avatar.frame-holo{box-shadow:0 0 0 4px #b9c6d4,0 0 14px rgba(255,85,0,.55)}
+#shop-app .preview-deco{position:absolute;right:-8px;top:-10px;width:30px;height:30px;color:#ffb25e;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+#shop-app .preview-deco svg{width:100%;height:100%}
+#shop-app .preview-name{font-size:19px;font-weight:800;color:#fff}
+#shop-app .preview-name.name-orange{color:#ff7a1a}
+#shop-app .preview-name.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
+#shop-app .item-limited{position:absolute;left:10px;top:10px;z-index:1;background:#ff5500;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:2px}
+#shop-app .item-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
+#shop-app .item-slot{font-size:11.5px;font-weight:800;color:#8a94a3}
+#shop-app .item-name{font-size:15.5px;font-weight:800}
+#shop-app .item-desc{font-size:13px;line-height:1.55;color:#5b6572;flex:1}
+#shop-app .item-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+#shop-app .item-price{font-weight:800;font-variant-numeric:tabular-nums}
+#shop-app .item-price::before{content:"";display:inline-block;width:13px;height:13px;border-radius:999px;background:linear-gradient(145deg,#ffb25e,#ff5500);margin-right:6px;vertical-align:-1px}
+#shop-app .item-btn{border:1px solid #16191e;background:#16191e;color:#fff;font-family:inherit;font-size:13px;font-weight:800;padding:8px 13px;border-radius:4px;cursor:pointer}
+#shop-app .item-btn.ghost{background:#fff;color:#16191e}
+#shop-app .item-btn:disabled{opacity:.5;cursor:wait}
+#shop-app .quest-list{display:grid;gap:12px}
+#shop-app .quest-card{display:flex;gap:16px;background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:18px;align-items:center;flex-wrap:wrap}
+#shop-app .quest-thumb{flex:none;width:104px;aspect-ratio:460/215;object-fit:cover;background:#16191e;border-radius:2px}
+#shop-app .quest-main{flex:1;min-width:220px}
+#shop-app .quest-partner{font-size:11.5px;font-weight:800;color:#c73e00}
+#shop-app .quest-title{font-size:16.5px;font-weight:800;margin:2px 0 0}
+#shop-app .quest-desc{font-size:13.5px;color:#5b6572;line-height:1.6;margin:4px 0 0}
+#shop-app .quest-meta{font-size:12px;color:#8a94a3;margin-top:6px}
+#shop-app .quest-bar{height:6px;background:#e6e9ee;margin-top:10px;overflow:hidden;border-radius:999px}
+#shop-app .quest-fill{height:100%;background:linear-gradient(90deg,#ff5500,#ff7a1a)}
+#shop-app .quest-side{text-align:right}
+#shop-app .quest-reward{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+#shop-app .quest-reward::before{content:"";display:inline-block;width:15px;height:15px;border-radius:999px;background:linear-gradient(145deg,#ffb25e,#ff5500);margin-right:6px;vertical-align:-2px}
+#shop-app .quest-btn{margin-top:8px;border:0;background:#ff5500;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;padding:9px 16px;border-radius:4px;cursor:pointer}
+#shop-app .quest-btn:disabled{background:#e6e9ee;color:#8a94a3;cursor:default}
+#shop-app .wallet-card{background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:18px}
+#shop-app .wallet-card p{margin:0;font-size:14px;line-height:1.65;color:#4b5563}
+#shop-app .topup-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+#shop-app .topup-row span{border:1px solid #d5dae1;padding:9px 14px;font-size:13.5px;font-weight:800;border-radius:4px;color:#8a94a3}
+#shop-app .topup-row button{border:0;background:#e6e9ee;color:#8a94a3;font-family:inherit;font-size:13.5px;font-weight:800;padding:10px 16px;border-radius:4px}
+#shop-app .ledger-list{background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:6px 18px}
+#shop-app .ledger-row{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+#shop-app .ledger-row:last-child{border-bottom:0}
+#shop-app .ledger-memo{flex:1;font-weight:700}
+#shop-app .ledger-date{font-size:12px;color:#8a94a3}
+#shop-app .ledger-amount{font-weight:800;font-variant-numeric:tabular-nums}
+#shop-app .ledger-amount.plus{color:#c73e00}
+#shop-app .shop-empty{font-size:14px;color:#8a94a3;padding:18px 0}
+@media(max-width:560px){#shop-app .shop-hero{padding:20px}.quest-side{text-align:left}}</style>
 
 <script is:inline>
 (function () {
@@ -149,7 +148,7 @@ const { initialTab = 'shop' } = Astro.props;
   }
   function render() {
     if (!state) return;
-    document.getElementById('coin-balance').textContent = state.balance.toLocaleString() + ' 코인';
+    document.getElementById('coin-balance').textContent = state.balance.toLocaleString() + ' 스펙코인';
     var checkin = document.getElementById('checkin-btn');
     checkin.disabled = state.checkedInToday;
     checkin.textContent = state.checkedInToday ? '오늘 출석 완료' : '출석 체크 +' + state.checkinReward;
@@ -184,7 +183,7 @@ const { initialTab = 'shop' } = Astro.props;
         '<h3 class="quest-title">' + esc(quest.title) + '</h3><p class="quest-desc">' + esc(quest.description) + link + '</p>' +
         '<p class="quest-meta">' + esc(quest.metricLabel) + ' ' + quest.current.toLocaleString() + ' / ' + quest.target.toLocaleString() + period + '</p>' +
         '<div class="quest-bar"><div class="quest-fill" style="width:' + pct + '%"></div></div></div>' +
-        '<div class="quest-side"><div class="quest-reward">' + quest.reward.toLocaleString() + ' 코인</div>' + btn + '</div></article>';
+        '<div class="quest-side"><div class="quest-reward">' + quest.reward.toLocaleString() + ' 스펙코인</div>' + btn + '</div></article>';
     }).join('') : '<p class="shop-empty">진행 중인 퀘스트가 없습니다.</p>';
     document.getElementById('ledger-list').innerHTML = state.ledger.length ? state.ledger.map(function (row) {
       return '<div class="ledger-row"><span class="ledger-memo">' + esc(row.memo || row.kind) + '</span>' +
@@ -212,12 +211,12 @@ const { initialTab = 'shop' } = Astro.props;
   function setTab(tab) {
     root.querySelectorAll('[data-tab]').forEach(function (btn) { btn.classList.toggle('is-active', btn.dataset.tab === tab); });
     root.querySelectorAll('[data-panel]').forEach(function (panel) { panel.hidden = panel.dataset.panel !== tab; });
-    document.getElementById('shop-title').textContent = tab === 'quests' ? '퀘스트' : tab === 'wallet' ? '내 코인' : '상점';
+    document.getElementById('shop-title').textContent = tab === 'quests' ? '퀘스트' : tab === 'wallet' ? '내 스펙코인' : '상점';
   }
   root.querySelectorAll('[data-tab]').forEach(function (btn) {
     btn.addEventListener('click', function () { setTab(btn.dataset.tab); });
   });
-  document.getElementById('checkin-btn').addEventListener('click', function () { post({ action: 'checkin' }, '출석 체크 완료. 코인이 적립됐습니다.'); });
+  document.getElementById('checkin-btn').addEventListener('click', function () { post({ action: 'checkin' }, '출석 체크 완료. 스펙코인이 적립됐습니다.'); });
   root.addEventListener('click', function (event) {
     var claim = event.target.closest('[data-claim]');
     if (claim) { claim.disabled = true; post({ action: 'claim', questId: Number(claim.dataset.claim) }, '퀘스트 보상을 받았습니다.'); return; }

@@ -10,7 +10,7 @@ const searchText = [hub.displayName, hub.displayNameKo ?? '', ...(hub.aliases ??
 ---
 <article data-game-card data-slug={hub.slug} data-name={hub.displayName.toLocaleLowerCase('ko-KR')} data-search={searchText} data-developer={(developer ?? '').toLocaleLowerCase('ko-KR')} data-articles={hub.posts.length} data-latest={hub.posts[0]?.data.pubDate.valueOf() ?? 0} data-approval={hub.approval ?? ""}>
   <a href={`/games/${hub.slug}/`} rel={hub.posts.length ? undefined : 'nofollow'} aria-label={`${hub.displayName} 허브`} class="relative block aspect-video overflow-hidden rounded-[4px] bg-dark">
-    <span class="absolute inset-0 flex items-center justify-center overflow-hidden px-4 py-3 text-center" aria-hidden="true"><span class="line-clamp-3 break-keep text-base font-extrabold leading-tight text-white sm:text-lg">{hub.displayName}</span></span>
+    <span class="absolute inset-0 flex items-center justify-center overflow-hidden px-4 py-3 text-center" aria-hidden="true"><span class="line-clamp-4 break-all text-sm font-extrabold leading-tight text-white sm:text-lg">{hub.displayName}</span></span>
     {thumb && <img width="616" height="353" src={thumb} alt={`${hub.displayName} 대표 이미지`} loading="lazy" decoding="async" class="absolute inset-0 block h-full w-full object-cover" onerror="this.remove()" />}
   </a>
   <h2 class="mt-3 line-clamp-2 min-h-[44px] text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent-text" href={`/games/${hub.slug}/`} rel={hub.posts.length ? undefined : 'nofollow'}>{hub.displayName}</a></h2>
