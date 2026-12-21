@@ -199,24 +199,26 @@ ${SITE_SHELL_CSS}
   .xp-bar{height:5px;background:#e6e9ee;margin-top:7px;overflow:hidden}
   .xp-fill{height:100%;background:linear-gradient(90deg,#ff5500,#ff7a1a)}
   .level-hint{font-size:12px;color:#8a94a3;margin:5px 0 0}
-  /* 뱃지: 흰 카드 그리드 대신 어두운 진열장 타일에 마름모 메달을 걸고
-     좌우로 넘겨 본다. 획득은 색 그대로+체크, 미획득은 흑백+자물쇠. */
+  /* 뱃지: 어두운 세로 직사각형 카드 안에 마름모 메달과 이름, 획득 상태를
+     함께 넣고 좌우로 넘겨 본다. 획득은 색 그대로+체크, 미획득은 흑백+자물쇠. */
   .badge-head{display:flex;align-items:center;gap:8px;margin:30px 0 2px}
   .badge-head h2{margin:0;padding:0;border:0}
   .badge-count{font-size:13px;font-weight:800;color:#8a94a3;font-variant-numeric:tabular-nums}
   .badge-nav{margin-left:auto;display:flex;gap:6px}
   .badge-nav button{width:28px;height:28px;border:1px solid transparent;background:transparent;color:#8a94a3;transition:color .15s,border-color .15s;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
   .badge-nav button:hover{border-color:#d5dae1;color:#16191e}
-  .badge-rail{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .badge-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .badge-rail::-webkit-scrollbar{display:none}
-  .badge{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 4px 6px;background:none;border:0;cursor:pointer;font-family:inherit;text-align:center}
+  .badge{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;background:#1d2026;border:1px solid #2c3038;cursor:pointer;font-family:inherit;text-align:center}
   .badge img{width:96px;height:96px;object-fit:cover;display:block;transition:transform .15s}
+  .badge:hover{border-color:#3d434f}
   .badge:hover img{transform:translateY(-2px)}
-  .badge .badge-name{font-size:12px;font-weight:700;line-height:1.3;color:#2b3038;word-break:keep-all}
-  .badge .badge-progress{font-size:11px;line-height:1.45;color:#8a94a3;font-variant-numeric:tabular-nums;white-space:pre-line}
-  .badge.earned .badge-name{color:#16191e;font-weight:800}
+  .badge .badge-name{font-size:12.5px;font-weight:800;line-height:1.3;color:#e8ebf0;word-break:keep-all}
+  .badge .badge-progress{margin-top:auto;font-size:11px;line-height:1.45;color:#8a94a3;font-variant-numeric:tabular-nums;white-space:pre-line}
+  .badge.earned .badge-progress{color:#ff8a3d;font-weight:800}
+  .badge:not(.earned) .badge-name{color:#aeb6c2}
   .badge:not(.earned) img{filter:grayscale(1) brightness(.72)}
-  .badge .badge-mark{position:absolute;top:2px;right:10px;font-size:13px;line-height:1;color:#ff7a1a;font-weight:900}
+  .badge .badge-mark{position:absolute;top:6px;right:8px;font-size:13px;line-height:1;color:#ff7a1a;font-weight:900}
   .badge:not(.earned) .badge-mark{color:#7d8593}
   .badge:focus-visible,.badge-nav button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
   dialog.badge-dialog{border:1px solid #343943;background:#23262d;padding:22px;max-width:min(320px,calc(100vw - 32px));color:#f2f4f7;font-family:inherit;text-align:center}
@@ -543,7 +545,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       <span class="badge-mark" aria-hidden="true">${badge.earned ? '✓' : '🔒'}</span>
       <img src="${esc(badge.image)}" alt="" width="320" height="320" loading="lazy" />
       <span class="badge-name">${esc(badge.name)}</span>
-      ${badge.earned ? '' : `<span class="badge-progress">${esc(badge.progressText)}</span>`}
+      <span class="badge-progress">${badge.earned ? '획득' : esc(badge.progressText)}</span>
     </button>`).join('');
   const qaRows = qaAnswers.filter((item) => item.a.trim()).map((item) => `
     <div class="qa-row"><p class="qa-q">${esc(item.q)}</p><p class="qa-a">${esc(item.a)}</p></div>`).join('');

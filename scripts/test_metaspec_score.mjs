@@ -41,6 +41,8 @@ assert(scorePage.includes("localStorage.getItem('ms-interest-games')") || scoreP
 assert(scorePage.includes("'ms-gallery-visits'") && scorePage.includes("'metaspec-recent-reads'"), '최근 기록 개인화 신호가 없습니다');
 
 assert(home.includes('id="home-score-list"') && home.includes('data-home-score-item') && home.includes('rankLabel={`추천 ${i + 1}`}') && home.includes("'ms-interest-games'") && home.includes("'ms-gallery-visits'") && home.includes("'metaspec-recent-reads'") && home.includes('dataset.personal'), '홈 메타스펙 스코어 개인 추천순이 없습니다');
+// PC에서는 숨긴 스크롤바 대신 세로 휠·마우스 드래그로 좌우 이동할 수 있어야 한다.
+assert(home.includes("list.addEventListener('wheel'") && home.includes("list.addEventListener('pointerdown'") && home.includes("event.pointerType !== 'mouse'"), '홈 스코어 PC 좌우 스크롤이 없습니다');
 assert(util.includes('recommendationBase') && util.includes('추천 기본 점수순'), '홈 추천 기본 정렬이 점수순으로 남아 있습니다');
 
 const card = readFileSync('src/components/MetaspecScoreCard.astro', 'utf8');

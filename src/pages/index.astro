@@ -114,7 +114,7 @@ const webpageJsonLd = {
   {scorePicks.length > 0 && (
     <section class="ms-section mt-10" aria-label="메타스펙 스코어">
       <SectionHeading eyebrow="Metaspec Score" title="메타스펙 스코어" href="/score/" linkLabel="스코어 전체 보기" />
-      <ol id="home-score-list" class="mt-4 flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-no-swipe>
+      <ol id="home-score-list" class="mt-4 flex cursor-grab snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden active:cursor-grabbing" data-no-swipe>
         {scorePicks.map((item, i) => (
           <li
             class="w-[280px] shrink-0 snap-start sm:w-[320px]"
@@ -135,6 +135,43 @@ const webpageJsonLd = {
         (() => {
           const list = document.querySelector('#home-score-list');
           if (!list) return;
+          // PC에서는 스크롤바가 숨겨져 있어 세로 휠과 마우스 드래그로 좌우 이동하게 한다.
+          // 끝에 닿으면 페이지 스크롤을 막지 않고, 터치 스와이프는 건드리지 않는다.
+          list.querySelectorAll('img').forEach((img) => { img.draggable = false; });
+          list.addEventListener('wheel', (event) => {
+            if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+            const max = list.scrollWidth - list.clientWidth;
+            const next = list.scrollLeft + event.deltaY;
+            if ((event.deltaY > 0 && list.scrollLeft < max) || (event.deltaY < 0 && list.scrollLeft > 0)) {
+              event.preventDefault();
+              list.scrollLeft = Math.max(0, Math.min(max, next));
+            }
+          }, { passive: false });
+          let drag = null;
+          list.addEventListener('pointerdown', (event) => {
+            if (event.pointerType !== 'mouse' || event.button !== 0) return;
+            drag = { x: event.clientX, left: list.scrollLeft, moved: false };
+          });
+          list.addEventListener('pointermove', (event) => {
+            if (!drag) return;
+            const dx = event.clientX - drag.x;
+            if (!drag.moved && Math.abs(dx) > 6) {
+              drag.moved = true;
+              list.style.scrollSnapType = 'none';
+              list.setPointerCapture(event.pointerId);
+            }
+            if (drag.moved) list.scrollLeft = drag.left - dx;
+          });
+          const endDrag = () => {
+            if (!drag) return;
+            if (drag.moved) {
+              list.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); }, { capture: true, once: true });
+              list.style.scrollSnapType = '';
+            }
+            drag = null;
+          };
+          list.addEventListener('pointerup', endDrag);
+          list.addEventListener('pointercancel', endDrag);
           const items = [...list.querySelectorAll('[data-home-score-item]')];
           const readJson = (key) => {
             try {

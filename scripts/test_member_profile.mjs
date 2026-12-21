@@ -202,8 +202,11 @@ assert.match(portalLib, /댓글 \$\{Math\.min\(s\.comments, 10\)\}\/10\\n방명�
 assert.match(portalLib, /글 \$\{Math\.min\(s\.posts, 5\)\}\/5\\n댓글 \$\{Math\.min\(s\.comments, 10\)\}\/10\\n추천 \$\{Math\.min\(s\.likes, 5\)\}\/5/);
 assert.doesNotMatch(portalLib, /\/10 · 방명록/);
 assert.match(profile, /\.badge \.badge-progress\{[^}]*white-space:pre-line/);
-// 전시대는 큼직하게 유지한다(모바일 타일 118px·메달 96px, 넓은 화면 132px·108px).
+// 전시대는 큼직한 세로 직사각형 카드로 유지한다(모바일 카드 118px·메달 96px, 넓은 화면 132px·108px).
+// 카드 안에 메달·이름·획득 상태가 함께 들어가고, 획득한 뱃지도 '획득' 표시를 보여준다.
 assert.match(profile, /\.badge\{[^}]*flex:0 0 118px/);
+assert.match(profile, /\.badge\{[^}]*background:#1d2026/);
+assert.match(profile, /badge\.earned \? '획득' : esc\(badge\.progressText\)/);
 assert.match(profile, /\.badge img\{width:96px;height:96px/);
 assert.match(profile, /\.badge\{flex-basis:132px\}/);
 assert.match(profile, /\.badge img\{width:108px;height:108px\}/);
