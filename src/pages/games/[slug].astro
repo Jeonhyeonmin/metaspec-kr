@@ -61,7 +61,7 @@ const jsonLd = [
     { '@type': 'ListItem', position: 3, name: hub.displayName, item: canonical } ] },
 ];
 ---
-<BaseLayout title={`${hub.displayName}${hub.displayNameKo && hub.displayNameKo !== hub.displayName ? ` (${hub.displayNameKo})` : ''} 소식·리뷰·분석 | 메타스펙 게임 허브`} description={`${hub.displayName} 관련 소식, 리뷰, 분석 기사 ${hub.posts.length}편과 스팀 평가·가격 등 확인된 데이터를 한곳에 모았습니다.`} canonicalPath={`/games/${hub.slug}/`} jsonLd={jsonLd} activeCategory="게임" ogImage={thumb ?? undefined}>
+<BaseLayout title={`${hub.displayName}${hub.displayNameKo && hub.displayNameKo !== hub.displayName ? ` (${hub.displayNameKo})` : ''} 소식·리뷰·분석 | 메타스펙 게임 허브`} description={`${hub.displayName} 관련 소식, 리뷰, 분석 기사 ${hub.posts.length}편과 스팀 평가·가격 등 확인된 데이터를 한곳에 모았습니다.`} canonicalPath={`/games/${hub.slug}/`} noindex={hub.posts.length === 0} jsonLd={jsonLd} activeCategory="게임" ogImage={thumb ?? undefined}>
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">{hub.displayName}</span></nav>
     <div class="mt-5">

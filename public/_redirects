@@ -62,3 +62,23 @@
 /tools/spec-check/ /games/ 301
 /rss/trends.xml /rss.xml 301
 /rss/rumors.xml /rss.xml 301
+
+# 색인 보고서에 남은 옛 주소 (2026-12-21): 장르·옛 카테고리·목록·스팀 섹션
+/category /category/news/ 301
+/category/ /category/news/ 301
+/category/스팀-게임 /games/ 301
+/category/스팀-게임/ /games/ 301
+/category/어드벤처 /games/ 301
+/category/어드벤처/ /games/ 301
+/category/공포게임 /games/ 301
+/category/공포게임/ /games/ 301
+/category/오픈월드 /games/ 301
+/category/오픈월드/ /games/ 301
+/category/시뮬레이션 /games/ 301
+/category/시뮬레이션/ /games/ 301
+/category/무료게임 /games/ 301
+/category/무료게임/ /games/ 301
+/posts /category/news/ 301
+/posts/ /category/news/ 301
+/steam /games/ 301
+/steam/ /games/ 301

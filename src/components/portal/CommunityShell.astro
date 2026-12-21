@@ -13,7 +13,7 @@ const tabs = [
 ];
 const writeHref = category ? `/community/write/?category=${category}` : '/community/write/';
 ---
-<BaseLayout title={title} description={description} canonicalPath={canonicalPath} activeCategory="커뮤니티">
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} activeCategory="커뮤니티" noindex={category !== ''}>
   <section class="mx-auto max-w-[960px] pb-16 pt-8">
     <div class="border-t-[3px] border-accent pt-5">
     <div class="flex items-end justify-between gap-4">

@@ -20,18 +20,24 @@ for (const file of postFiles) {
   bumpHub(categoryPaths[category], isoDate);
 }
 bumpHub('/games/', [...postMeta.values()].sort().at(-1));
-// 게임 허브는 기사 있는 게임만 사이트맵에 올린다. 인기 게임 정적 허브 3,000개와
-// 카탈로그 SSR 허브는 빈 페이지 색인을 막기 위해 제외한다(게시글 승격 시 추가).
-const gamesDb = JSON.parse(readFileSync(new URL('./src/data/games-db.json', import.meta.url), 'utf8'));
-const normName = (v) => String(v ?? '').toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
-const seedSlugByName = new Map();
-for (const g of gamesDb.games ?? []) for (const n of [g.name, g.nameKo, ...(g.aliases ?? [])]) if (n) seedSlugByName.set(normName(n), g.slug);
+// 게임 허브는 기사가 실제로 붙은 허브만 사이트맵에 올린다. 기사 없는 정적 허브
+// 3,000여 개와 그 하위 화면은 noindex이며, 사이트맵에도 넣지 않는다.
+// 슬러그는 src/utils/games.ts의 gameSlug·gameNameOf와 같은 규칙으로 계산한다.
+// 게임 DB의 한국어 이름으로 시드 허브 슬러그를 가져오면 기사 없는 중복 허브가
+// 사이트맵에 들어가고 정작 기사 허브가 빠지므로 그렇게 하지 않는다.
+const GENRE_OR_DEV = /(시뮬레이션|경쟁형\s*FPS|공포\s*게임|액션\s*게임|덱빌딩|오픈월드\s*RPG|장르|스팀\s*세일|PC·콘솔|OmniBook|LarianStudios|스튜디오$|Studios?$|게임즈$|Games$|^(스팀|steam|소니|밸브|닌텐도|마이크로소프트|에픽게임즈 ?스토어|일렉트로닉 ?아츠|rusty ?lake|xbox|xbox ?game ?pass|게임패스|playstation|위쳐|halo|스타워즈|젤다의 ?전설)$)/i;
+const CANONICAL_SLUGS = { gta6: 'gta-6', grandtheftautovi: 'gta-6', grandtheftauto6: 'gta-6', '그랜드테프트오토6': 'gta-6', plateup: 'plateup' };
 const articleGameSlugs = new Set(['gta-6', 'plateup']);
 for (const file of postFiles) {
   const text = readFileSync(new URL(`./src/content/posts/${file}`, import.meta.url), 'utf8');
+  if (/^status:\s*["']?(?!published)/m.test(text) && !/^status:\s*["']?published/m.test(text)) continue;
   const name = (text.match(/^game:\s*["']?([^"'\n]+)/m)?.[1] ?? text.match(/^gameTitle:\s*["']?([^"'\n]+)/m)?.[1] ?? '').trim();
-  if (!name) continue;
-  const slug = seedSlugByName.get(normName(name)) ?? name.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!name || GENRE_OR_DEV.test(name)) continue;
+  const cleaned = name.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  const identity = cleaned.toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
+  const paren = name.match(/\(([^)]*)\)\s*$/)?.[1];
+  const base = paren && /[a-zA-Z]/.test(paren) ? paren : cleaned;
+  const slug = CANONICAL_SLUGS[identity] ?? base.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-+|-+$/g, '');
   if (slug) articleGameSlugs.add(slug);
 }
 
@@ -110,7 +116,10 @@ export default defineConfig({
   markdown: { processor: satteri({ mdastPlugins: [chartPlugin, imagePlugin] }) },
   redirects: { '/posts/news-23778f5bae63fc6e': '/posts/cd-projekt-ai-tools-human-developers-witcher/', '/posts/news-59a0f0f2c59e29f4': '/posts/half-life-3-missing-game-awards-again/', '/posts/news-6425b25f87272e39': '/posts/bioshock-remake-ken-levine-feedback/', '/posts/news-7eb94153072f271f': '/posts/queens-domain-devs-legend-of-melda-free-game/', '/posts/news-e37e3cdcc769a786': '/posts/injustice-3-official-reveal-trailer/', '/posts/news-e917de7de6664dbe': '/posts/mandrake-river-objects-overfishing-life-sim/', '/posts/review-2288340': '/posts/ace-combat-8-wings-of-theve-review/', '/posts/review-3384600': '/posts/professor-layton-new-world-of-steam-review/', '/posts/review-4150720': '/posts/pukey-goddess-shot-trick-review/', '/posts/review-4530370': '/posts/football-manager-27-review/', '/posts/review-5099290': '/posts/dub-night-live-review/', '/posts/pc-action-optimization-spec-2026': '/posts/pc-action-optimization-spec-guide/', '/posts/larian-divinity-gameplay-april-2027': '/posts/larian-divinity-gameplay-pax-east-2027/' },
   integrations: [sitemap({
-    filter: (page) => { const path = new URL(page).pathname; const noindex = ['/login/', '/signup/', '/settings/', '/search/', '/community/write/', '/auth/callback/', '/community/gallery/']; const gameHub = path.match(/^\/games\/([^/]+)\/$/)?.[1]; return !noindex.includes(path) && !(gameHub && !articleGameSlugs.has(gameHub)) && !/^\/games\/[^/]+\/(board|gallery|news|info)\/$/.test(path) && !path.startsWith('/admin/') && !path.startsWith('/sns/') && !path.startsWith('/og/'); },
+    // 사이트맵에는 색인 대상만 올린다. noindex 화면(로그인·검색·게시판 카테고리·
+    // 이벤트/사전예약 빈 화면·기사 없는 허브와 허브 하위 화면), 리디렉션 옛 주소
+    // (장르·옛 카테고리·/posts/·/steam/), 관리자·이미지 생성 경로는 제외한다.
+    filter: (page) => { const path = decodeURI(new URL(page).pathname); const noindex = ['/login/', '/signup/', '/settings/', '/search/', '/community/write/', '/community/gallery/', '/community/free/', '/community/question/', '/community/guide/', '/community/discussion/', '/community/info/', '/auth/callback/', '/events/', '/preregistration/', '/posts/', '/steam/', '/category/']; const gameHub = path.match(/^\/games\/([^/]+)\/$/)?.[1]; const category = path.match(/^\/category\/([^/]+)\/$/)?.[1]; return !noindex.includes(path) && !(gameHub && !articleGameSlugs.has(gameHub)) && !/^\/games\/[^/]+\/(board|gallery|news|info)\/$/.test(path) && !(category && !['news', 'reviews'].includes(category)) && !path.startsWith('/genre/') && !path.startsWith('/admin/') && !path.startsWith('/sns/') && !path.startsWith('/og/'); },
     serialize: (item) => { const path = new URL(item.url).pathname; const slug = path.match(/^\/posts\/([^/]+)\/$/)?.[1]; const latestPost = [...postMeta.values()].sort().at(-1); const lastmod = slug ? postMeta.get(slug) : path === '/' ? latestPost : hubMeta.get(path) ?? hubMeta.get(decodeURI(path)); return lastmod ? { ...item, lastmod } : item; },
   })],
 });

@@ -12,7 +12,7 @@ interface Props { hub: GameHub }
 const { hub } = Astro.props;
 const formatDate = (date: Date) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' }).format(date).replaceAll('-', '.');
 ---
-<BaseLayout title={`${hub.displayName} 뉴스, 소식과 리뷰 | 메타스펙`} description={`${hub.displayName} 관련 메타스펙 기사 ${hub.posts.length}편을 소식과 리뷰로 구분해 모았습니다.`} canonicalPath={`/games/${hub.slug}/news/`} activeCategory="게임">
+<BaseLayout title={`${hub.displayName} 뉴스, 소식과 리뷰 | 메타스펙`} description={`${hub.displayName} 관련 메타스펙 기사 ${hub.posts.length}편을 소식과 리뷰로 구분해 모았습니다.`} canonicalPath={`/games/${hub.slug}/news/`} activeCategory="게임" noindex>
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.displayName}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">뉴스</span></nav>
     <div class="mt-5"><GameHubHeader hub={hub} thumb={hubImage(hub)} active="news" compact /></div>

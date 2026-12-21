@@ -81,7 +81,7 @@ const { gameSlug = '', writeHref, limit = 0 } = Astro.props;
         const dims = p.image_width && p.image_height ? ` width="${Number(p.image_width)}" height="${Number(p.image_height)}"` : '';
         const count = Number(p.image_count ?? 1);
         const gameLink = p.game_name
-          ? (p.game_slug ? `<a class="font-bold text-body hover:text-accent" href="/games/${esc(p.game_slug)}/gallery/">${esc(p.game_name)}</a> · ` : `${esc(p.game_name)} · `)
+          ? (p.game_slug ? `<a class="font-bold text-body hover:text-accent" href="/games/${esc(p.game_slug)}/board/?view=gallery">${esc(p.game_name)}</a> · ` : `${esc(p.game_name)} · `)
           : '';
         return `
         <article class="gallery-item">

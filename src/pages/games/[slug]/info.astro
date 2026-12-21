@@ -32,7 +32,7 @@ const score = seed.metascoreEnabled ? metaspecScore(hub) : null;
 const steamAppId = hub.posts.map((post) => post.data.steamAppId ?? post.data.appId).find(Boolean) ?? seed.steamAppId;
 const description = seed.description && /[가-힣]/.test(seed.description) ? seed.description : null;
 ---
-<BaseLayout title={`${hub.displayName} 게임 정보 | 메타스펙`} description={`${hub.displayName}의 개발사, 장르, 플랫폼, 출시일, 한국어 지원 등 확인된 게임 정보입니다.`} canonicalPath={`/games/${hub.slug}/info/`} activeCategory="게임">
+<BaseLayout title={`${hub.displayName} 게임 정보 | 메타스펙`} description={`${hub.displayName}의 개발사, 장르, 플랫폼, 출시일, 한국어 지원 등 확인된 게임 정보입니다.`} canonicalPath={`/games/${hub.slug}/info/`} activeCategory="게임" noindex>
   <section class="pb-16 pt-8">
     <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href="/games/">게임</a> <span aria-hidden="true">›</span> <a class="hover:text-accent" href={`/games/${hub.slug}/`}>{hub.displayName}</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">정보</span></nav>
     <div class="mt-5"><GameHubHeader hub={hub} thumb={hubImage(hub)} active="info" compact /></div>
