@@ -3,7 +3,7 @@
 // 본인에게는 소개·링크·커버를 꾸미는 편집과 설정 진입을 보여준다.
 import { supabaseJson, type AuthEnv } from '../api/auth/_lib';
 import {
-  badgesFromStats, dateLabel, displayGameName, ensurePortalSchema, levelForXp, portalOpen,
+  badgesFromStats, collectGrowthStats, dateLabel, displayGameName, ensurePortalSchema, levelForXp, portalOpen,
   PROFILE_COVER_STYLES, syncMemberGrowth, xpFromStats, type GrowthStats, type PortalEnv,
 } from '../api/portal/_lib';
 import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../_site-shell';
@@ -203,6 +203,7 @@ ${SITE_SHELL_CSS}
      함께 넣고 좌우로 넘겨 본다. 획득은 색 그대로+체크, 미획득은 흑백+자물쇠. */
   .badge-head{display:flex;align-items:center;gap:8px;margin:30px 0 2px}
   .badge-head h2{margin:0;padding:0;border:0}
+  .badge-codex-link{font-size:13px;font-weight:800;color:#c73e00;text-decoration:none}.badge-codex-link:hover{text-decoration:underline;text-underline-offset:3px}
   .badge-count{font-size:13px;font-weight:800;color:#8a94a3;font-variant-numeric:tabular-nums}
   .badge-nav{margin-left:auto;display:flex;gap:6px}
   .badge-nav button{width:28px;height:28px;border:1px solid transparent;background:transparent;color:#8a94a3;transition:color .15s,border-color .15s;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
@@ -210,7 +211,7 @@ ${SITE_SHELL_CSS}
   .badge-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .badge-rail::-webkit-scrollbar{display:none}
   .badge{position:relative;flex:0 0 118px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;background:#1d2026;border:1px solid #2c3038;cursor:pointer;font-family:inherit;text-align:center}
-  .badge img{width:96px;height:96px;object-fit:cover;display:block;transition:transform .15s}
+  .badge img{width:96px;height:96px;object-fit:contain;display:block;transition:transform .15s}
   .badge:hover{border-color:#3d434f}
   .badge:hover img{transform:translateY(-2px)}
   .badge .badge-name{font-size:12.5px;font-weight:800;line-height:1.3;color:#e8ebf0;word-break:keep-all}
@@ -223,7 +224,7 @@ ${SITE_SHELL_CSS}
   .badge:focus-visible,.badge-nav button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
   dialog.badge-dialog{border:1px solid #343943;background:#23262d;padding:22px;max-width:min(320px,calc(100vw - 32px));color:#f2f4f7;font-family:inherit;text-align:center}
   dialog.badge-dialog::backdrop{background:rgba(22,25,30,.55)}
-  .badge-dialog img{width:168px;height:168px;object-fit:cover;display:block;margin:0 auto 12px}
+  .badge-dialog img{width:168px;height:168px;object-fit:contain;display:block;margin:0 auto 12px}
   .badge-dialog img.locked{filter:grayscale(1) brightness(.72)}
   .badge-dialog h3{margin:0 0 4px;font-size:18px}
   .badge-dialog .badge-rarity{font-size:12px;font-weight:800;color:#ffb25e;margin:0 0 8px}
@@ -328,25 +329,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const nickname = String(profile.nickname);
   // 댓글 수는 목록과 같은 기준이다. 삭제한 댓글은 물론, 삭제·숨김된 글에
   // 달린 댓글도 세지 않는다. 글만 지우면 댓글 행은 published로 남기 때문이다.
-  const [counts, publicProfile, avatarRow, coverRow, posts, comments, interests, guestbook] = await Promise.all([
-    env.DB.prepare(
-      `SELECT
-         (SELECT COUNT(*) FROM portal_posts WHERE author_id = ? AND status = 'published') AS posts,
-         (SELECT COUNT(*) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
-           WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published') AS comments,
-         (SELECT COUNT(*) FROM portal_reactions r JOIN portal_posts p ON p.id = r.post_id
-           WHERE p.author_id = ? AND p.status = 'published') AS likes,
-         (SELECT COUNT(*) FROM member_interest_games WHERE user_id = ?) AS interests,
-         (SELECT COUNT(*) FROM member_guestbook WHERE status = 'published'
-           AND (owner_id = ? OR author_id = ?)) AS guestbook_exchanges,
-         (SELECT COUNT(*) FROM member_guestbook WHERE owner_id = ? AND status = 'published') AS guestbook_count,
-         (SELECT MIN(created_at) FROM portal_posts WHERE author_id = ? AND status = 'published') AS first_post_at,
-         (SELECT MIN(c.created_at) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
-           WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published') AS first_comment_at,
-         (SELECT MIN(r.created_at) FROM portal_reactions r JOIN portal_posts p ON p.id = r.post_id
-           WHERE p.author_id = ? AND p.status = 'published') AS first_like_at,
-         (SELECT MIN(created_at) FROM member_interest_games WHERE user_id = ?) AS first_interest_at`,
-    ).bind(userId, userId, userId, userId, userId, userId, userId, userId, userId, userId, userId).first().catch(() => null),
+  const [publicProfile, avatarRow, coverRow, posts, comments, interests, guestbook] = await Promise.all([
     env.DB.prepare('SELECT bio, link_url, link_label, cover_style, qa_current_game, qa_waiting_game, qa_platform FROM member_public_profiles WHERE user_id = ?')
       .bind(userId).first().catch(() => null),
     env.DB.prepare('SELECT public_token FROM member_profile_images WHERE user_id = ?')
@@ -512,18 +495,11 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     { q: '선호 플랫폼 / 플레이 성향', a: String(publicProfile?.qa_platform ?? '') },
   ];
   const qaComplete = qaAnswers.every((item) => item.a.trim().length > 0);
-  const growthStats: GrowthStats = {
-    posts: Number(counts?.posts ?? 0),
-    comments: Number(counts?.comments ?? 0),
-    likes: Number(counts?.likes ?? 0),
-    interests: Number(counts?.interests ?? 0),
-    qaComplete,
-    guestbookExchanges: Number(counts?.guestbook_exchanges ?? 0),
-    joinedAt: profile.created_at ?? null,
-    firstPostAt: counts?.first_post_at ?? null,
-    firstCommentAt: counts?.first_comment_at ?? null,
-    firstLikeAt: counts?.first_like_at ?? null,
-    firstInterestAt: counts?.first_interest_at ?? null,
+  const growthStats = await collectGrowthStats(
+    env, userId, profile.created_at ?? null, publicProfile, Boolean(avatarToken), Boolean(coverToken),
+  );
+  const counts = {
+    posts: growthStats.posts, comments: growthStats.comments, likes: growthStats.likes,
   };
   const growth = await syncMemberGrowth(env, userId, growthStats);
   const xp = growth?.xp ?? xpFromStats(growthStats);
@@ -533,25 +509,28 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const levelHint = qaComplete
     ? '글 1개 30 XP, 댓글 10 XP, 추천 받기 15 XP'
     : '3문 3답을 완성하면 30 XP를 받습니다.';
-  const earnedBadgeCount = badges.filter((badge) => badge.earned).length;
-  // 전시대는 획득한 메달을 먼저 보여주고, 잠긴 메달은 그 뒤에 이어진다.
-  const badgeItems = [...badges].sort((a, b) => Number(b.earned) - Number(a.earned)).map((badge) => `
-    <button type="button" class="badge${badge.earned ? ' earned' : ''}" data-badge
+  const earnedBadges = badges.filter((badge) => badge.earned)
+    .sort((a, b) => String(b.earnedAt ?? '').localeCompare(String(a.earnedAt ?? '')));
+  const earnedBadgeCount = earnedBadges.length;
+  // 전시대에는 획득한 배지만 보여준다. 잠긴 배지는 배지 도감에서만 안내한다.
+  const badgeItems = earnedBadges.map((badge) => `
+    <button type="button" class="badge earned" data-badge
       data-name="${esc(badge.name)}" data-condition="${esc(badge.condition)}"
-      data-progress="${esc(badge.progressText)}" data-earned="${badge.earned ? '1' : ''}"
+      data-description="${esc(badge.description)}" data-xp="${badge.xp}"
+      data-progress="${esc(badge.progressText)}" data-earned="1"
       data-image="${esc(badge.image)}" data-rarity="${esc(badge.rarity)}"
-      data-earned-at="${esc(badge.earnedAt ? String(badge.earnedAt).slice(0, 10).replaceAll('-', '.') : '')}"
-      aria-label="${esc(badge.name)} 뱃지 ${badge.earned ? '획득' : '미획득'}">
-      <span class="badge-mark" aria-hidden="true">${badge.earned ? '✓' : '🔒'}</span>
-      <img src="${esc(badge.image)}" alt="" width="320" height="320" loading="lazy" />
+      data-earned-at="${esc(badge.earnedAt ? String(badge.earnedAt).slice(0, 16).replace('T', ' ').replaceAll('-', '.') : '')}"
+      aria-label="${esc(badge.name)} 배지 획득">
+      <span class="badge-mark" aria-hidden="true">✓</span>
+      <img src="${esc(badge.image)}" alt="" width="240" height="240" loading="lazy" />
       <span class="badge-name">${esc(badge.name)}</span>
-      <span class="badge-progress">${badge.earned ? '획득' : esc(badge.progressText)}</span>
+      <span class="badge-progress">획득 · ${badge.xp} XP</span>
     </button>`).join('');
   const qaRows = qaAnswers.filter((item) => item.a.trim()).map((item) => `
     <div class="qa-row"><p class="qa-q">${esc(item.q)}</p><p class="qa-a">${esc(item.a)}</p></div>`).join('');
   const guestbookRows = (guestbook?.results ?? []).slice(0, 10);
   const guestbookHasMore = (guestbook?.results ?? []).length > 10;
-  const guestbookCount = Number(counts?.guestbook_count ?? guestbookRows.length);
+  const guestbookCount = growthStats.guestbookCount;
   const guestbookItems = guestbookRows.map((entry: any) => {
     const author = String(entry.author_nickname ?? '');
     const authorHref = entry.author_id && /^[가-힣a-zA-Z0-9_]{2,12}$/.test(author)
@@ -706,13 +685,16 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     ${interestItems ? `<h2>관심 게임</h2><div class="interest-grid">${interestItems}</div>` : ''}
     ${upcomingItems ? `<h2>다가오는 일정</h2><ul class="schedule-list">${upcomingItems}</ul>` : ''}
     <div class="badge-head">
-      <h2>뱃지 전시대</h2><span class="badge-count">${earnedBadgeCount} / ${badges.length}</span>
-      <span class="badge-nav">
-        <button type="button" id="badge-prev" aria-label="이전 뱃지">‹</button>
-        <button type="button" id="badge-next" aria-label="다음 뱃지">›</button>
-      </span>
+      <h2>배지 전시대</h2><span class="badge-count">${earnedBadgeCount} / ${badges.length}</span>
+      <a class="badge-codex-link" href="/badges/?member=${encodeURIComponent(nickname)}">배지 도감</a>
+      ${earnedBadgeCount ? `<span class="badge-nav">
+        <button type="button" id="badge-prev" aria-label="이전 배지">‹</button>
+        <button type="button" id="badge-next" aria-label="다음 배지">›</button>
+      </span>` : ''}
     </div>
-    <div class="badge-rail" id="badge-rail" aria-label="뱃지 전시대, 좌우로 넘겨 볼 수 있습니다">${badgeItems}</div>
+    ${earnedBadgeCount
+      ? `<div class="badge-rail" id="badge-rail" aria-label="획득한 배지, 좌우로 넘겨 볼 수 있습니다">${badgeItems}</div>`
+      : `<p class="empty">아직 획득한 배지가 없습니다. <a href="/badges/?member=${encodeURIComponent(nickname)}">배지 도감</a>에서 획득 조건을 확인하세요.</p>`}
     </div>
     <div class="profile-main">
     <section class="qa-card" aria-label="게이머 3문 3답" id="qa-card">
@@ -793,8 +775,8 @@ export async function onRequestGet(context: { request: Request; env: Env; params
             dialogImage.src = button.dataset.image;
             dialogImage.classList.toggle('locked', !button.dataset.earned);
             document.getElementById('badge-dialog-name').textContent = button.dataset.name;
-            document.getElementById('badge-dialog-rarity').textContent = button.dataset.rarity + ' 뱃지';
-            document.getElementById('badge-dialog-condition').textContent = '획득 조건: ' + button.dataset.condition;
+            document.getElementById('badge-dialog-rarity').textContent = button.dataset.rarity + ' 배지 · ' + button.dataset.xp + ' XP';
+            document.getElementById('badge-dialog-condition').textContent = button.dataset.description;
             document.getElementById('badge-dialog-progress').textContent = '진행도: ' + button.dataset.progress;
             document.getElementById('badge-dialog-earned').textContent = button.dataset.earned
               ? '획득' + (button.dataset.earnedAt ? ' · ' + button.dataset.earnedAt : '')
@@ -805,9 +787,9 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         });
         document.getElementById('badge-dialog-close').addEventListener('click', () => badgeDialog.close());
         const badgeRail = document.getElementById('badge-rail');
-        const scrollBadges = (dir) => badgeRail.scrollBy({ left: dir * 260, behavior: 'smooth' });
-        document.getElementById('badge-prev').addEventListener('click', () => scrollBadges(-1));
-        document.getElementById('badge-next').addEventListener('click', () => scrollBadges(1));
+        const scrollBadges = (dir) => badgeRail?.scrollBy({ left: dir * 260, behavior: 'smooth' });
+        document.getElementById('badge-prev')?.addEventListener('click', () => scrollBadges(-1));
+        document.getElementById('badge-next')?.addEventListener('click', () => scrollBadges(1));
         badgeDialog.addEventListener('click', (event) => {
           if (event.target === badgeDialog) badgeDialog.close();
         });

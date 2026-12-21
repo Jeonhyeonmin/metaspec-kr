@@ -3,6 +3,8 @@
 // 화면 숨김이 아니라 requireMember로 서버에서 강제한다.
 import { authConfigured, json, sessionHeaders, type AuthEnv, type MemberSession } from '../auth/_lib';
 import { richBodyPlainText } from './_rich';
+import { BADGE_CATALOG, evaluateBadges, type BadgeState, type BadgeStats } from '../../../src/lib/badge-catalog';
+export type { BadgeState } from '../../../src/lib/badge-catalog';
 
 export type PortalEnv = AuthEnv;
 
@@ -149,6 +151,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS badge_catalog (
     badge_key TEXT PRIMARY KEY, name TEXT NOT NULL, condition TEXT NOT NULL,
     image_path TEXT NOT NULL, rarity TEXT NOT NULL DEFAULT '일반',
+    category TEXT NOT NULL DEFAULT '종합', description TEXT NOT NULL DEFAULT '',
+    xp INTEGER NOT NULL DEFAULT 0, icon TEXT NOT NULL DEFAULT 'star',
     sort_order INTEGER NOT NULL DEFAULT 0, is_active INTEGER NOT NULL DEFAULT 1
       CHECK (is_active IN (0,1)),
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -188,6 +192,10 @@ const SCHEMA_UPGRADES = [
   "ALTER TABLE member_public_profiles ADD COLUMN qa_current_game TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE member_public_profiles ADD COLUMN qa_waiting_game TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE member_public_profiles ADD COLUMN qa_platform TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE badge_catalog ADD COLUMN category TEXT NOT NULL DEFAULT '종합'",
+  "ALTER TABLE badge_catalog ADD COLUMN description TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE badge_catalog ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE badge_catalog ADD COLUMN icon TEXT NOT NULL DEFAULT 'star'",
 ];
 
 const REQUIRED_COLUMNS: Record<string, string[]> = {
@@ -390,48 +398,159 @@ export function levelForXp(xp: number): {
   };
 }
 
-export interface GrowthStats {
-  posts: number; comments: number; likes: number; interests: number;
-  qaComplete: boolean; guestbookExchanges: number;
+export interface GrowthStats extends BadgeStats {
   joinedAt?: string | null; firstPostAt?: string | null; firstCommentAt?: string | null;
   firstLikeAt?: string | null; firstInterestAt?: string | null;
+  guestbookCount: number;
 }
 
-export interface BadgeState {
-  key: string; name: string; condition: string; earned: boolean;
-  progressText: string; earnedAt: string | null;
-  image: string; rarity: string;
+export function emptyGrowthStats(): GrowthStats {
+  return {
+    accountDays: 0, posts: 0, comments: 0, replies: 0, likes: 0, likesGiven: 0,
+    views: 0, maxPostLikes: 0, maxPostViews: 0, commentsReceived: 0,
+    interests: 0, guestbook: 0, guestbookWritten: 0, guestbookReceived: 0,
+    categories: 0, gameBoards: 0, imagePosts: 0, longPosts: 0,
+    qaCount: 0, profilePoints: 0, level: 1, xp: 0, totalActions: 0,
+    activeDays: 0, campaignEntries: 0, badgeCount: 0,
+    commentPosts: 0, interestAlerts: 0, guestbookOwners: 0,
+    qaComplete: false, guestbookCount: 0,
+  };
 }
 
-const BADGE_DEFS: Array<{
-  key: string; name: string; condition: string; rarity: string;
-  earned: (s: GrowthStats) => boolean;
-  progress: (s: GrowthStats) => string;
-  earnedAt: (s: GrowthStats) => string | null | undefined;
-}> = [
-  { key: 'open_member', name: '오픈 멤버', condition: '메타스펙에 가입하기', rarity: '일반', earned: () => true, progress: () => '1/1', earnedAt: (s) => s.joinedAt },
-  { key: 'first_post', name: '첫 글 작성', condition: '게시글 1개 이상 작성', rarity: '일반', earned: (s) => s.posts >= 1, progress: (s) => `${Math.min(s.posts, 1)}/1`, earnedAt: (s) => s.firstPostAt },
-  { key: 'first_comment', name: '첫 댓글', condition: '댓글 1개 이상 작성', rarity: '일반', earned: (s) => s.comments >= 1, progress: (s) => `${Math.min(s.comments, 1)}/1`, earnedAt: (s) => s.firstCommentAt },
-  { key: 'popular_start', name: '인기 시작', condition: '추천 1개 이상 받기', rarity: '희귀', earned: (s) => s.likes >= 1, progress: (s) => `${Math.min(s.likes, 1)}/1`, earnedAt: (s) => s.firstLikeAt },
-  { key: 'taste_open', name: '취향 공개', condition: '관심 게임 1개 이상 등록', rarity: '일반', earned: (s) => s.interests >= 1, progress: (s) => `${Math.min(s.interests, 1)}/1`, earnedAt: (s) => s.firstInterestAt },
-  { key: 'intro_master', name: '자기소개 마스터', condition: '게이머 3문 3답 전부 작성', rarity: '희귀', earned: (s) => s.qaComplete, progress: (s) => (s.qaComplete ? '3/3' : '미완성'), earnedAt: () => null },
-  { key: 'social', name: '소통왕', condition: '댓글 10개 이상 또는 방명록 교류 3건 이상', rarity: '영웅', earned: (s) => s.comments >= 10 || s.guestbookExchanges >= 3, progress: (s) => `댓글 ${Math.min(s.comments, 10)}/10\n방명록 ${Math.min(s.guestbookExchanges, 3)}/3`, earnedAt: () => null },
-  { key: 'veteran_writer', name: '베테랑 리뷰어', condition: '게시글 5개 이상 작성', rarity: '영웅', earned: (s) => s.posts >= 5, progress: (s) => `${Math.min(s.posts, 5)}/5`, earnedAt: () => null },
-  { key: 'guestbook_1', name: '첫 인사', condition: '방명록 교류 1건 이상', rarity: '일반', earned: (s) => s.guestbookExchanges >= 1, progress: (s) => `${Math.min(s.guestbookExchanges, 1)}/1`, earnedAt: () => null },
-  { key: 'interest_5', name: '취향 탐험가', condition: '관심 게임 5개 이상 등록', rarity: '희귀', earned: (s) => s.interests >= 5, progress: (s) => `${Math.min(s.interests, 5)}/5`, earnedAt: () => null },
-  { key: 'writer_10', name: '열 편의 기록', condition: '게시글 10개 이상 작성', rarity: '희귀', earned: (s) => s.posts >= 10, progress: (s) => `${Math.min(s.posts, 10)}/10`, earnedAt: () => null },
-  { key: 'comment_30', name: '대화의 중심', condition: '댓글 30개 이상 작성', rarity: '영웅', earned: (s) => s.comments >= 30, progress: (s) => `${Math.min(s.comments, 30)}/30`, earnedAt: () => null },
-  { key: 'likes_10', name: '뜨거운 반응', condition: '추천 10개 이상 받기', rarity: '희귀', earned: (s) => s.likes >= 10, progress: (s) => `${Math.min(s.likes, 10)}/10`, earnedAt: () => null },
-  { key: 'all_rounder', name: '만능 플레이어', condition: '게시글 5개, 댓글 10개, 추천 5개 모두 달성', rarity: '영웅', earned: (s) => s.posts >= 5 && s.comments >= 10 && s.likes >= 5, progress: (s) => `글 ${Math.min(s.posts, 5)}/5\n댓글 ${Math.min(s.comments, 10)}/10\n추천 ${Math.min(s.likes, 5)}/5`, earnedAt: () => null },
-  { key: 'lantern_50', name: '등불 지킴이', condition: '게시글, 댓글, 방명록 교류 합계 50건 이상', rarity: '영웅', earned: (s) => s.posts + s.comments + s.guestbookExchanges >= 50, progress: (s) => `${Math.min(s.posts + s.comments + s.guestbookExchanges, 50)}/50`, earnedAt: () => null },
-  { key: 'likes_50', name: '인기의 왕관', condition: '추천 50개 이상 받기', rarity: '전설', earned: (s) => s.likes >= 50, progress: (s) => `${Math.min(s.likes, 50)}/50`, earnedAt: () => null },
-];
+// 배지 조건에 쓰는 활동 지표를 한 번의 집계로 모은다. 전부 실제 행에서 센다.
+export async function collectGrowthStats(
+  env: PortalEnv, userId: string,
+  joinedAt: string | null,
+  publicProfile: any, hasAvatar: boolean, hasCover: boolean,
+): Promise<GrowthStats> {
+  const row: any = await env.DB.prepare(
+    `SELECT
+       (SELECT COUNT(*) FROM portal_posts WHERE author_id = ? AND status = 'published') AS posts,
+       (SELECT COUNT(*) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
+         WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published') AS comments,
+       (SELECT COUNT(*) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
+         WHERE c.author_id = ? AND c.parent_id IS NOT NULL AND c.status = 'published' AND p.status = 'published') AS replies,
+       (SELECT COUNT(DISTINCT c.post_id) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
+         WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published') AS comment_posts,
+       (SELECT COUNT(*) FROM portal_reactions r JOIN portal_posts p ON p.id = r.post_id
+         WHERE p.author_id = ? AND p.status = 'published') AS likes,
+       (SELECT COUNT(*) FROM portal_reactions WHERE user_id = ?) AS likes_given,
+       (SELECT COALESCE(SUM(view_count), 0) FROM portal_posts WHERE author_id = ? AND status = 'published') AS views,
+       (SELECT COALESCE(MAX(view_count), 0) FROM portal_posts WHERE author_id = ? AND status = 'published') AS max_post_views,
+       (SELECT COALESCE(MAX(n), 0) FROM (SELECT COUNT(*) AS n FROM portal_reactions r
+          JOIN portal_posts p ON p.id = r.post_id WHERE p.author_id = ? AND p.status = 'published' GROUP BY r.post_id)) AS max_post_likes,
+       (SELECT COUNT(*) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
+         WHERE p.author_id = ? AND c.author_id IS NOT ? AND c.status = 'published' AND p.status = 'published') AS comments_received,
+       (SELECT COUNT(*) FROM member_interest_games WHERE user_id = ?) AS interests,
+       (SELECT COUNT(*) FROM member_interest_games WHERE user_id = ? AND release_alert = 1) AS interest_alerts,
+       (SELECT COUNT(*) FROM member_guestbook WHERE status = 'published' AND (owner_id = ? OR author_id = ?)) AS guestbook,
+       (SELECT COUNT(*) FROM member_guestbook WHERE author_id = ? AND status = 'published') AS guestbook_written,
+       (SELECT COUNT(*) FROM member_guestbook WHERE owner_id = ? AND status = 'published') AS guestbook_received,
+       (SELECT COUNT(DISTINCT owner_id) FROM member_guestbook WHERE author_id = ? AND status = 'published') AS guestbook_owners,
+       (SELECT COUNT(DISTINCT category) FROM portal_posts WHERE author_id = ? AND status = 'published') AS categories,
+       (SELECT COUNT(DISTINCT game_slug) FROM portal_posts WHERE author_id = ? AND status = 'published' AND game_slug IS NOT NULL AND game_slug <> '') AS game_boards,
+       (SELECT COUNT(*) FROM portal_posts WHERE author_id = ? AND status = 'published' AND (image_count > 0 OR image_url IS NOT NULL)) AS image_posts,
+       (SELECT COUNT(*) FROM portal_posts WHERE author_id = ? AND status = 'published' AND length(body) >= 1000) AS long_posts,
+       (SELECT COUNT(*) FROM campaign_entries WHERE user_id = ? AND status = 'entered') AS campaign_entries,
+       (SELECT COUNT(DISTINCT d) FROM (
+          SELECT date(created_at) AS d FROM portal_posts WHERE author_id = ? AND status = 'published'
+          UNION SELECT date(c.created_at) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
+            WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published'
+          UNION SELECT date(created_at) FROM member_guestbook WHERE author_id = ? AND status = 'published')) AS active_days,
+       (SELECT MIN(created_at) FROM portal_posts WHERE author_id = ? AND status = 'published') AS first_post_at,
+       (SELECT MIN(c.created_at) FROM portal_comments c JOIN portal_posts p ON p.id = c.post_id
+         WHERE c.author_id = ? AND c.status = 'published' AND p.status = 'published') AS first_comment_at,
+       (SELECT MIN(r.created_at) FROM portal_reactions r JOIN portal_posts p ON p.id = r.post_id
+         WHERE p.author_id = ? AND p.status = 'published') AS first_like_at,
+       (SELECT MIN(created_at) FROM member_interest_games WHERE user_id = ?) AS first_interest_at`,
+  ).bind(...Array(30).fill(userId)).first().catch(() => null);
+  const stats = emptyGrowthStats();
+  const num = (v: unknown) => Number(v ?? 0) || 0;
+  stats.posts = num(row?.posts); stats.comments = num(row?.comments);
+  stats.replies = num(row?.replies); stats.commentPosts = num(row?.comment_posts);
+  stats.likes = num(row?.likes); stats.likesGiven = num(row?.likes_given);
+  stats.views = num(row?.views); stats.maxPostViews = num(row?.max_post_views);
+  stats.maxPostLikes = num(row?.max_post_likes);
+  stats.commentsReceived = num(row?.comments_received);
+  stats.interests = num(row?.interests); stats.interestAlerts = num(row?.interest_alerts);
+  stats.guestbook = num(row?.guestbook);
+  stats.guestbookWritten = num(row?.guestbook_written);
+  stats.guestbookReceived = num(row?.guestbook_received);
+  stats.guestbookCount = stats.guestbookReceived;
+  stats.guestbookOwners = num(row?.guestbook_owners);
+  stats.categories = num(row?.categories); stats.gameBoards = num(row?.game_boards);
+  stats.imagePosts = num(row?.image_posts); stats.longPosts = num(row?.long_posts);
+  stats.campaignEntries = num(row?.campaign_entries);
+  stats.activeDays = num(row?.active_days);
+  stats.totalActions = stats.posts + stats.comments + stats.guestbook;
+  stats.joinedAt = joinedAt;
+  stats.firstPostAt = row?.first_post_at ?? null;
+  stats.firstCommentAt = row?.first_comment_at ?? null;
+  stats.firstLikeAt = row?.first_like_at ?? null;
+  stats.firstInterestAt = row?.first_interest_at ?? null;
+  const joinedMs = joinedAt ? Date.parse(String(joinedAt).replace(' ', 'T')) : NaN;
+  stats.accountDays = Number.isFinite(joinedMs)
+    ? Math.max(0, Math.floor((Date.now() - joinedMs) / 86400000)) : 0;
+  const qa = [publicProfile?.qa_current_game, publicProfile?.qa_waiting_game, publicProfile?.qa_platform]
+    .filter((v) => String(v ?? '').trim()).length;
+  stats.qaCount = qa;
+  stats.qaComplete = qa >= 3;
+  stats.profilePoints = [
+    String(publicProfile?.bio ?? '').trim(),
+    String(publicProfile?.link_url ?? '').trim(),
+    hasAvatar ? 'avatar' : '', hasCover ? 'cover' : '',
+    qa >= 1 ? 'qa' : '', stats.qaComplete ? 'qa-complete' : '',
+  ].filter(Boolean).length;
+  return stats;
+}
 
-// XP 이벤트와 뱃지를 현재 활동에 맞게 다시 맞추고 합계를 돌려준다.
+export function baseXpFromStats(stats: GrowthStats): number {
+  return XP_RULES.signup
+    + stats.posts * XP_RULES.post
+    + stats.comments * XP_RULES.comment
+    + stats.likes * XP_RULES.like
+    + Math.min(stats.interests, XP_RULES.interestCap) * XP_RULES.interest
+    + (stats.qaComplete ? XP_RULES.qa : 0);
+}
+
+// 배지 XP는 회원 XP에 더해진다. 이벤트 고유 키로 멱등하게 쌓이고,
+// 조건이 깨져 배지가 회수되면 XP 이벤트도 함께 빠진다.
+export function evaluateGrowth(stats: GrowthStats): { xp: number; badgeXp: number; badges: BadgeState[] } {
+  const base = baseXpFromStats(stats);
+  let badgeXp = 0;
+  let badges: BadgeState[] = [];
+  for (let i = 0; i < 4; i += 1) {
+    const total = base + badgeXp;
+    const withXp: GrowthStats = { ...stats, xp: total, level: levelForXp(total).level };
+    badges = evaluateBadges(withXp, new Map());
+    const next = badges.filter((b) => b.earned).reduce((sum, b) => sum + b.xp, 0);
+    if (next === badgeXp) break;
+    badgeXp = next;
+  }
+  return { xp: base + badgeXp, badgeXp, badges };
+}
+
+export function badgesFromStats(stats: GrowthStats): BadgeState[] {
+  return evaluateGrowth(stats).badges;
+}
+
+export function xpFromStats(stats: GrowthStats): number {
+  return evaluateGrowth(stats).xp;
+}
+
+const LEGACY_EARNED_AT: Record<string, (s: GrowthStats) => string | null | undefined> = {
+  open_member: (s) => s.joinedAt,
+  first_post: (s) => s.firstPostAt,
+  first_comment: (s) => s.firstCommentAt,
+  popular_start: (s) => s.firstLikeAt,
+  taste_open: (s) => s.firstInterestAt,
+};
+
+// XP 이벤트와 배지를 현재 활동에 맞게 다시 맞추고 합계를 돌려준다.
 // 실패해도 프로필 자체는 열려야 하므로 호출 쪽에서 폴백을 쓴다.
 export async function syncMemberGrowth(
   env: PortalEnv, userId: string, stats: GrowthStats,
-): Promise<{ xp: number; badges: BadgeState[] } | null> {
+): Promise<{ xp: number; badgeXp: number; badges: BadgeState[] } | null> {
   try {
     const statements: Array<{ sql: string; binds: unknown[] }> = [
       { sql: `INSERT OR IGNORE INTO member_xp_events (event_key, user_id, kind, xp) VALUES (?, ?, 'signup', ?)`,
@@ -476,79 +595,91 @@ export async function syncMemberGrowth(
     } else {
       statements.push({ sql: `DELETE FROM member_xp_events WHERE event_key = ?`, binds: [`qa:${userId}`] });
     }
-    const badgeStates: BadgeState[] = BADGE_DEFS.map((def) => ({
-      key: def.key, name: def.name, condition: def.condition,
-      earned: def.earned(stats), progressText: def.progress(stats), earnedAt: null,
-      image: `/badges/${def.key}.webp`, rarity: def.rarity,
-    }));
-    // 카탈로그를 시드한다. 이미 있으면 표시 정보만 최신으로 맞춘다.
-    for (const [index, def] of BADGE_DEFS.entries()) {
-      statements.push({
-        sql: `INSERT INTO badge_catalog (badge_key, name, condition, image_path, rarity, sort_order, is_active)
-              VALUES (?, ?, ?, ?, ?, ?, 1)
+
+    const evaluated = evaluateGrowth(stats);
+    const earnedKeys = new Set(evaluated.badges.filter((b) => b.earned).map((b) => b.key));
+
+    // 카탈로그 시드는 개수나 이미지 형식이 어긋날 때만 다시 한다.
+    const catalogState: any = await env.DB.prepare(
+      `SELECT COUNT(*) AS n, SUM(CASE WHEN image_path LIKE '%.svg' THEN 1 ELSE 0 END) AS svg_n
+       FROM badge_catalog WHERE is_active = 1`,
+    ).first().catch(() => null);
+    if (Number(catalogState?.n ?? 0) !== BADGE_CATALOG.length
+      || Number(catalogState?.svg_n ?? 0) !== BADGE_CATALOG.length) {
+      const seed: Array<{ sql: string; binds: unknown[] }> = BADGE_CATALOG.map((def, index) => ({
+        sql: `INSERT INTO badge_catalog
+                (badge_key, name, condition, image_path, rarity, category, description, xp, icon, sort_order, is_active)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
               ON CONFLICT(badge_key) DO UPDATE SET name = excluded.name,
                 condition = excluded.condition, image_path = excluded.image_path,
-                rarity = excluded.rarity, sort_order = excluded.sort_order,
-                is_active = 1, updated_at = datetime('now')`,
-        binds: [def.key, def.name, def.condition, `/badges/${def.key}.webp`, def.rarity, index + 1],
-      });
-    }
-    for (const [index, def] of BADGE_DEFS.entries()) {
-      if (badgeStates[index].earned) {
-        const at = def.earnedAt(stats);
-        statements.push(at
-          ? { sql: `INSERT OR IGNORE INTO member_badges (user_id, badge_key, earned_at) VALUES (?, ?, ?)`,
-              binds: [userId, def.key, String(at).replace('T', ' ').slice(0, 19)] }
-          : { sql: `INSERT OR IGNORE INTO member_badges (user_id, badge_key) VALUES (?, ?)`,
-              binds: [userId, def.key] });
-      } else {
-        statements.push({ sql: `DELETE FROM member_badges WHERE user_id = ? AND badge_key = ?`,
-          binds: [userId, def.key] });
+                rarity = excluded.rarity, category = excluded.category,
+                description = excluded.description, xp = excluded.xp, icon = excluded.icon,
+                sort_order = excluded.sort_order, is_active = 1, updated_at = datetime('now')`,
+        binds: [def.key, def.name, def.condition, `/badges/${def.key}.svg`, def.rarity,
+          def.category, def.description, def.xp, def.icon, index + 1],
+      }));
+      for (let i = 0; i < seed.length; i += 50) {
+        await env.DB.batch(seed.slice(i, i + 50).map((item) => env.DB.prepare(item.sql).bind(...item.binds)));
       }
     }
-    await env.DB.batch(statements.map((item) => env.DB.prepare(item.sql).bind(...item.binds)));
+
+    // 획득 기록과 배지 XP는 바뀐 것만 반영한다.
+    const existingRows = await env.DB.prepare(
+      'SELECT badge_key, earned_at FROM member_badges WHERE user_id = ?',
+    ).bind(userId).all().catch(() => null);
+    const existing = new Map<string, string>(
+      (existingRows?.results ?? []).map((row: any) => [String(row.badge_key), String(row.earned_at ?? '')]),
+    );
+    for (const badge of evaluated.badges) {
+      if (badge.earned && !existing.has(badge.key)) {
+        const at = LEGACY_EARNED_AT[badge.key]?.(stats);
+        statements.push(at
+          ? { sql: 'INSERT OR IGNORE INTO member_badges (user_id, badge_key, earned_at) VALUES (?, ?, ?)',
+              binds: [userId, badge.key, String(at).replace('T', ' ').slice(0, 19)] }
+          : { sql: 'INSERT OR IGNORE INTO member_badges (user_id, badge_key) VALUES (?, ?)',
+              binds: [userId, badge.key] });
+      } else if (!badge.earned && existing.has(badge.key)) {
+        statements.push({ sql: 'DELETE FROM member_badges WHERE user_id = ? AND badge_key = ?',
+          binds: [userId, badge.key] });
+      }
+      if (badge.earned) {
+        statements.push({
+          sql: `INSERT INTO member_xp_events (event_key, user_id, kind, xp) VALUES (?, ?, 'badge', ?)
+                ON CONFLICT(event_key) DO UPDATE SET xp = excluded.xp`,
+          binds: [`badge:${userId}:${badge.key}`, userId, badge.xp],
+        });
+      }
+    }
+    for (const key of existing.keys()) {
+      if (!earnedKeys.has(key) && !BADGE_CATALOG.some((def) => def.key === key)) {
+        // 카탈로그에서 사라진 옛 배지 기록은 지우지 않는다.
+        continue;
+      }
+    }
+    statements.push({
+      sql: `DELETE FROM member_xp_events WHERE user_id = ? AND kind = 'badge'
+            AND event_key NOT IN (${[...earnedKeys].map(() => '?').join(',') || "''"})`,
+      binds: [userId, ...[...earnedKeys].map((key) => `badge:${userId}:${key}`)],
+    });
+
+    for (let i = 0; i < statements.length; i += 50) {
+      await env.DB.batch(statements.slice(i, i + 50).map((item) => env.DB.prepare(item.sql).bind(...item.binds)));
+    }
     const [xpRow, badgeRows] = await Promise.all([
       env.DB.prepare('SELECT COALESCE(SUM(xp), 0) AS xp FROM member_xp_events WHERE user_id = ?')
         .bind(userId).first(),
-      env.DB.prepare(`SELECT c.badge_key, c.name, c.condition, c.image_path, c.rarity,
-          m.earned_at FROM badge_catalog c
-          LEFT JOIN member_badges m ON m.badge_key = c.badge_key AND m.user_id = ?
-          WHERE c.is_active = 1 ORDER BY c.sort_order ASC`)
+      env.DB.prepare('SELECT badge_key, earned_at FROM member_badges WHERE user_id = ?')
         .bind(userId).all(),
     ]);
-    const catalogByKey = new Map((badgeRows.results ?? []).map((row: any) => [String(row.badge_key), row]));
-    for (const badge of badgeStates) {
-      const row: any = catalogByKey.get(badge.key);
-      if (row) {
-        // 화면 표시는 뱃지 DB(카탈로그)를 따른다.
-        badge.name = String(row.name ?? badge.name);
-        badge.condition = String(row.condition ?? badge.condition);
-        if (/^\/badges\/[a-z0-9_]+\.webp$/.test(String(row.image_path ?? ''))) badge.image = String(row.image_path);
-        badge.rarity = String(row.rarity ?? badge.rarity);
-        badge.earnedAt = badge.earned ? (String(row.earned_at ?? '') || null) : null;
-      }
-    }
-    return { xp: Number(xpRow?.xp ?? 0), badges: badgeStates };
+    const earnedAtByKey = new Map<string, string>(
+      (badgeRows.results ?? []).map((row: any) => [String(row.badge_key), String(row.earned_at ?? '')]),
+    );
+    const badges = evaluated.badges.map((badge) => ({
+      ...badge,
+      earnedAt: badge.earned ? (earnedAtByKey.get(badge.key) || null) : null,
+    }));
+    return { xp: Number(xpRow?.xp ?? evaluated.xp), badgeXp: evaluated.badgeXp, badges };
   } catch {
     return null;
   }
-}
-
-// 동기화에 실패했을 때 쓰는 서버 집계 폴백. 저장값과 같은 규칙이다.
-export function xpFromStats(stats: GrowthStats): number {
-  return XP_RULES.signup
-    + stats.posts * XP_RULES.post
-    + stats.comments * XP_RULES.comment
-    + stats.likes * XP_RULES.like
-    + Math.min(stats.interests, XP_RULES.interestCap) * XP_RULES.interest
-    + (stats.qaComplete ? XP_RULES.qa : 0);
-}
-
-export function badgesFromStats(stats: GrowthStats): BadgeState[] {
-  return BADGE_DEFS.map((def) => ({
-    key: def.key, name: def.name, condition: def.condition,
-    earned: def.earned(stats), progressText: def.progress(stats),
-    earnedAt: def.earned(stats) ? (def.earnedAt(stats) ?? null) : null,
-    image: `/badges/${def.key}.webp`, rarity: def.rarity,
-  }));
 }

@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BADGE_CATALOG, BADGE_CATEGORIES, BADGE_RARITIES } from '../lib/badge-catalog';
+
+const total = BADGE_CATALOG.length;
+const rarityCounts = BADGE_RARITIES.map((rarity) => ({
+  rarity, count: BADGE_CATALOG.filter((badge) => badge.rarity === rarity).length,
+}));
+---
+<BaseLayout
+  title="배지 도감 | 메타스펙"
+  description={`메타스펙 배지 ${total}종의 획득 조건과 경험치를 한곳에서 확인하세요. 글쓰기, 댓글, 추천, 관심 게임 등 활동으로 배지를 모을 수 있습니다.`}
+  canonicalPath="/badges/"
+  activeCategory="커뮤니티"
+>
+  <main class="mx-auto w-full max-w-[1240px] px-4 pb-16 pt-8 sm:px-6">
+    <p class="text-[13px] font-extrabold text-[#c73e00]">커뮤니티</p>
+    <h1 class="mt-1 text-[28px] font-extrabold tracking-tight text-[#16191e]">배지 도감</h1>
+    <p class="mt-2 max-w-[720px] text-[15px] leading-relaxed text-[#4b5563]">
+      활동으로 모으는 배지 {total}종입니다. 프로필 전시대에는 획득한 배지만 보이고,
+      아직 못 얻은 배지의 조건과 진행도는 이 도감에서 확인할 수 있습니다.
+      배지를 얻으면 표시된 경험치가 회원 경험치에 더해집니다.
+    </p>
+    <p id="badge-summary" class="mt-4 text-[14px] font-bold text-[#16191e]" aria-live="polite">
+      전체 {total}종 · {rarityCounts.map((item) => `${item.rarity} ${item.count}`).join(' · ')}
+    </p>
+
+    <div class="mt-6 flex flex-col gap-3 border-y border-[#e2e5ea] py-4 lg:flex-row lg:items-center">
+      <label class="sr-only" for="badge-search">배지 검색</label>
+      <input id="badge-search" type="search" placeholder="배지 이름이나 조건 검색"
+        class="h-11 w-full border border-[#d5dae1] bg-white px-3 text-[15px] text-[#16191e] outline-none focus:border-[#16191e] lg:max-w-[320px]" />
+      <div class="flex flex-wrap gap-2" role="group" aria-label="획득 여부">
+        <button type="button" data-status-filter="all" class="badge-filter is-active">전체</button>
+        <button type="button" data-status-filter="earned" class="badge-filter">획득</button>
+        <button type="button" data-status-filter="locked" class="badge-filter">미획득</button>
+      </div>
+      <label class="sr-only" for="badge-category">카테고리</label>
+      <select id="badge-category" class="h-11 border border-[#d5dae1] bg-white px-3 text-[14px] font-bold text-[#16191e]">
+        <option value="">모든 카테고리</option>
+        {BADGE_CATEGORIES.map((category) => <option value={category}>{category}</option>)}
+      </select>
+      <label class="sr-only" for="badge-rarity">등급</label>
+      <select id="badge-rarity" class="h-11 border border-[#d5dae1] bg-white px-3 text-[14px] font-bold text-[#16191e]">
+        <option value="">모든 등급</option>
+        {BADGE_RARITIES.map((rarity) => <option value={rarity}>{rarity}</option>)}
+      </select>
+    </div>
+    <p id="badge-result-count" class="mt-4 text-[13px] font-bold text-[#8a94a3]" aria-live="polite"></p>
+
+    {BADGE_CATEGORIES.map((category) => (
+      <section class="badge-section mt-10" data-category-section={category}>
+        <h2 class="flex items-center gap-2 text-[18px] font-extrabold tracking-tight text-[#16191e]">
+          <span class="h-[8px] w-[8px] flex-none bg-[#ff5500]" aria-hidden="true"></span>{category}
+          <span class="text-[13px] font-bold text-[#8a94a3]">{BADGE_CATALOG.filter((b) => b.category === category).length}종</span>
+        </h2>
+        <ul class="mt-4 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
+          {BADGE_CATALOG.filter((badge) => badge.category === category).map((badge) => (
+            <li class="badge-card" data-badge-card data-key={badge.key} data-category={badge.category}
+              data-rarity={badge.rarity} data-earned=""
+              data-search={`${badge.name} ${badge.description} ${badge.condition} ${badge.category} ${badge.rarity}`}>
+              <span class="badge-emblem-wrap">
+                <img src={`/badges/${badge.key}.svg`} alt="" width="240" height="240" loading="lazy" class="badge-emblem" />
+                <span class="badge-lock" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                </span>
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <h3 class="text-[15px] font-extrabold text-[#e8ebf0]">{badge.name}</h3>
+                  <span class="text-[12px] font-extrabold text-[#ffb25e]">{badge.rarity} · {badge.xp} XP</span>
+                </div>
+                <p class="mt-1 text-[13px] leading-relaxed text-[#aeb6c2]">{badge.description}</p>
+                <p class="mt-2 text-[12.5px] font-bold text-[#c6ccd6]">조건: {badge.condition}</p>
+                <p class="badge-state mt-1 text-[12.5px] font-bold text-[#8a94a3]" data-badge-state>미획득</p>
+                <div class="mt-2 h-[5px] overflow-hidden bg-[#2c3038]" aria-hidden="true">
+                  <div class="badge-progress-bar h-full bg-[#ff5500]" data-badge-progress style="width:0%"></div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p id="badge-empty" class="hidden py-16 text-center text-[14px] text-[#8a94a3]">조건에 맞는 배지가 없습니다.</p>
+  </main>
+</BaseLayout>
+
+<style>
+  .badge-filter { height: 44px; padding: 0 14px; border: 1px solid #d5dae1; background: #fff; font-size: 14px; font-weight: 800; color: #4b5563; cursor: pointer; font-family: inherit; }
+  .badge-filter.is-active { background: #16191e; border-color: #16191e; color: #fff; }
+  .badge-card { display: flex; gap: 14px; align-items: flex-start; background: #1d2026; border: 1px solid #2c3038; padding: 14px; }
+  .badge-emblem-wrap { position: relative; flex: none; width: 76px; height: 76px; overflow: hidden; }
+  .badge-emblem { width: 76px; height: 76px; display: block; object-fit: contain; filter: grayscale(1) brightness(.72); }
+  /* 자물쇠는 카드 경계 밖으로 밀리지 않게 엠블럼 안쪽 여백 안에 둔다. */
+  .badge-lock { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; background: rgba(16,19,26,.82); border: 1px solid #3d434f; color: #c6ccd6; }
+  .badge-card[data-earned="1"] .badge-lock { display: none; }
+  .badge-card[data-earned="1"] { border-color: #57432a; }
+  .badge-card[data-earned="1"] .badge-emblem { filter: none; }
+  .badge-card[data-earned="1"] .badge-state { color: #ff8a3d; }
+</style>
+
+<script>
+  (() => {
+    const cards = [...document.querySelectorAll('[data-badge-card]')];
+    const sections = [...document.querySelectorAll('[data-category-section]')];
+    const search = document.getElementById('badge-search');
+    const category = document.getElementById('badge-category');
+    const rarity = document.getElementById('badge-rarity');
+    const count = document.getElementById('badge-result-count');
+    const empty = document.getElementById('badge-empty');
+    let status = 'all';
+
+    const apply = () => {
+      const query = search.value.trim().toLocaleLowerCase('ko-KR');
+      let visible = 0;
+      for (const card of cards) {
+        const show = (!query || card.dataset.search.toLocaleLowerCase('ko-KR').includes(query))
+          && (!category.value || card.dataset.category === category.value)
+          && (!rarity.value || card.dataset.rarity === rarity.value)
+          && (status === 'all' || (status === 'earned') === (card.dataset.earned === '1'));
+        card.hidden = !show;
+        if (show) visible += 1;
+      }
+      for (const section of sections) {
+        section.hidden = ![...section.querySelectorAll('[data-badge-card]')].some((card) => !card.hidden);
+      }
+      count.textContent = `${visible}종 표시 중`;
+      empty.classList.toggle('hidden', visible > 0);
+    };
+    search.addEventListener('input', apply);
+    category.addEventListener('change', apply);
+    rarity.addEventListener('change', apply);
+    document.querySelectorAll('[data-status-filter]').forEach((button) => {
+      button.addEventListener('click', () => {
+        status = button.dataset.statusFilter;
+        document.querySelectorAll('[data-status-filter]').forEach((item) =>
+          item.classList.toggle('is-active', item === button));
+        apply();
+      });
+    });
+    apply();
+
+    const formatEarnedAt = (value) => {
+      if (!value) return '';
+      const text = String(value).replace('T', ' ').slice(0, 16).replaceAll('-', '.');
+      return ` · ${text} 획득`;
+    };
+    const loadMember = async () => {
+      const params = new URLSearchParams(location.search);
+      let member = params.get('member') || '';
+      if (!member) {
+        const session = await fetch('/api/auth/session', { credentials: 'same-origin' })
+          .then((res) => (res.ok ? res.json() : null)).catch(() => null);
+        member = session?.user?.nickname || '';
+      }
+      if (!member) return;
+      const data = await fetch(`/api/portal/badges?member=${encodeURIComponent(member)}`, { credentials: 'same-origin' })
+        .then((res) => (res.ok ? res.json() : null)).catch(() => null);
+      if (!data?.badges) return;
+      const byKey = new Map(data.badges.map((badge) => [badge.key, badge]));
+      for (const card of cards) {
+        const badge = byKey.get(card.dataset.key);
+        if (!badge) continue;
+        card.dataset.earned = badge.earned ? '1' : '';
+        const state = card.querySelector('[data-badge-state]');
+        state.textContent = badge.earned
+          ? `획득${formatEarnedAt(badge.earnedAt)}`
+          : `미획득 · ${badge.progressText.replaceAll('\n', ' · ')}`;
+        card.querySelector('[data-badge-progress]').style.width =
+          `${Math.round((badge.progressRatio || 0) * 100)}%`;
+      }
+      document.getElementById('badge-summary').textContent =
+        `${data.member}님 획득 ${data.earnedCount} / ${data.total}종 · 배지 경험치 ${data.badgeXp} XP`;
+      apply();
+    };
+    loadMember();
+  })();
+</script>

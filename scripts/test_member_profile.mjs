@@ -106,7 +106,7 @@ for (const label of ['콘텐츠', '커뮤니티', '게임 정보', '참여', '�
 }
 
 // 댓글 수는 삭제한 댓글과 삭제·숨김된 글의 댓글을 빼고 센다. 목록과 같은 기준이다.
-assert.match(profile, /COUNT\(\*\) FROM portal_comments c JOIN portal_posts p ON p\.id = c\.post_id\s+WHERE c\.author_id = \? AND c\.status = 'published' AND p\.status = 'published'\) AS comments/);
+assert.match(portalLib, /COUNT\(\*\) FROM portal_comments c JOIN portal_posts p ON p\.id = c\.post_id\s+WHERE c\.author_id = \? AND c\.status = 'published' AND p\.status = 'published'\) AS comments/);
 
 // 서버 화면 상하단은 홈페이지(BaseLayout)와 같은 수치와 구성을 쓴다.
 assert.match(shell, /\.site-header\{[^}]*box-shadow:inset 0 3px 0 #ff5500/);
@@ -169,46 +169,48 @@ assert.match(profile, /role="progressbar"/);
 assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_xp_events/);
 assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_guestbook/);
 
-// 뱃지 16종: 실제 활동 연동, 메달 스와이프 전시대, 상세 모달, 카탈로그 DB.
+// 배지 316종: 획득만 전시, 도감 분리, 벡터 엠블럼, 카탈로그 DB, 배지 XP.
+const badgeCatalog = await readFile(new URL('../src/lib/badge-catalog.ts', import.meta.url), 'utf8');
+const badgeCodex = await readFile(new URL('../src/pages/badges.astro', import.meta.url), 'utf8');
+const badgeApi = await readFile(new URL('../functions/api/portal/badges.ts', import.meta.url), 'utf8');
 for (const name of ['오픈 멤버', '첫 글 작성', '첫 댓글', '인기 시작', '취향 공개', '자기소개 마스터', '소통왕', '베테랑 리뷰어', '첫 인사', '취향 탐험가', '열 편의 기록', '대화의 중심', '뜨거운 반응', '만능 플레이어', '등불 지킴이', '인기의 왕관']) {
-  assert.match(portalLib, new RegExp(name), name);
+  assert.match(badgeCatalog, new RegExp(name), name);
 }
 assert.match(portalLib, /CREATE TABLE IF NOT EXISTS member_badges/);
 assert.match(portalLib, /CREATE TABLE IF NOT EXISTS badge_catalog/);
 assert.match(portalLib, /INSERT INTO badge_catalog/);
-assert.match(portalLib, /FROM badge_catalog c/);
+assert.match(portalLib, /collectGrowthStats/);
+assert.match(portalLib, /kind = 'badge'/);
 assert.match(profile, /class="badge-rail" id="badge-rail"/);
 assert.match(profile, /id="badge-dialog"/);
 assert.match(profile, /\.badge-rail\{display:flex;[^}]*overflow-x:auto/);
 assert.match(profile, /scroll-snap-type:x mandatory/);
-assert.match(profile, /\.badge:not\(\.earned\) img\{filter:grayscale\(1\)/);
-// 미획득 자물쇠가 카드 모서리에 걸려 잘리지 않게 안쪽에 둔다.
-assert.match(profile, /\.badge \.badge-mark\{position:absolute;top:10px;right:8px/);
+assert.match(profile, /earnedBadges = badges\.filter\(\(badge\) => badge\.earned\)/);
+assert.match(profile, /배지 도감/);
+assert.match(profile, /아직 획득한 배지가 없습니다/);
 assert.doesNotMatch(profile, /badge-grid/);
-// 메달 이미지 16종이 서빙 함수에 실제로 있고 카탈로그 경로와 맞는다.
+// 엠블럼은 생성형 그림이 아니라 카테고리 아이콘과 등급 프레임의 벡터 조합이다.
 const badgeImages = await readFile(new URL('../functions/badges/[key].ts', import.meta.url), 'utf8');
-for (const key of ['open_member','first_post','first_comment','popular_start','taste_open','intro_master','social','veteran_writer','guestbook_1','interest_5','writer_10','comment_30','likes_10','all_rounder','lantern_50','likes_50']) {
-  assert.match(badgeImages, new RegExp(`^  ${key}:`, 'm'), `badge image ${key}`);
-  assert.match(portalLib, new RegExp(key));
-}
-assert.match(badgeImages, /image\/webp/);
+assert.match(badgeImages, /badgeEmblemSvg/);
+assert.match(badgeImages, /image\/svg\+xml/);
 assert.match(badgeImages, /immutable/);
-const badgeMigration = await readFile(new URL('../migrations/0019_badge_catalog.sql', import.meta.url), 'utf8');
-assert.match(badgeMigration, /CREATE TABLE IF NOT EXISTS badge_catalog/);
-assert.match(badgeMigration, /\/badges\/veteran_writer\.webp/);
-assert.match(badgeMigration, /\/badges\/likes_50\.webp/);
-assert.match(profile, /뱃지 전시대/);
+assert.match(badgeCatalog, /BADGE_CATALOG/);
+assert.match(badgeCatalog, /evaluateBadges/);
+const badgeMigration = await readFile(new URL('../migrations/0020_badge_codex.sql', import.meta.url), 'utf8');
+assert.match(badgeMigration, /ALTER TABLE badge_catalog ADD COLUMN category/);
+assert.match(badgeCodex, /배지 도감/);
+assert.match(badgeCodex, /data-status-filter="earned"/);
+assert.match(badgeCodex, /\/api\/portal\/badges\?member=/);
+// 도감 자물쇠는 카드 경계 밖으로 밀리지 않게 엠블럼 안쪽에 둔다.
+assert.match(badgeCodex, /\.badge-lock \{ position: absolute; top: 6px; right: 6px;/);
+assert.match(badgeCodex, /\.badge-emblem-wrap \{ position: relative;[^}]*overflow: hidden;/);
+assert.match(badgeApi, /syncMemberGrowth/);
+assert.match(profile, /배지 전시대/);
 assert.doesNotMatch(profile, /활동 뱃지/);
-// 여러 항목 진행도는 가운데 점으로 잇지 않고 줄바꿈해 좁은 타일에서 잘리지 않게 한다.
-assert.match(portalLib, /댓글 \$\{Math\.min\(s\.comments, 10\)\}\/10\\n방명록 \$\{Math\.min\(s\.guestbookExchanges, 3\)\}\/3/);
-assert.match(portalLib, /글 \$\{Math\.min\(s\.posts, 5\)\}\/5\\n댓글 \$\{Math\.min\(s\.comments, 10\)\}\/10\\n추천 \$\{Math\.min\(s\.likes, 5\)\}\/5/);
-assert.doesNotMatch(portalLib, /\/10 · 방명록/);
 assert.match(profile, /\.badge \.badge-progress\{[^}]*white-space:pre-line/);
 // 전시대는 큼직한 세로 직사각형 카드로 유지한다(모바일 카드 118px·메달 96px, 넓은 화면 132px·108px).
-// 카드 안에 메달·이름·획득 상태가 함께 들어가고, 획득한 뱃지도 '획득' 표시를 보여준다.
 assert.match(profile, /\.badge\{[^}]*flex:0 0 118px/);
 assert.match(profile, /\.badge\{[^}]*background:#1d2026/);
-assert.match(profile, /badge\.earned \? '획득' : esc\(badge\.progressText\)/);
 assert.match(profile, /\.badge img\{width:96px;height:96px/);
 assert.match(profile, /\.badge\{flex-basis:132px\}/);
 assert.match(profile, /\.badge img\{width:108px;height:108px\}/);
