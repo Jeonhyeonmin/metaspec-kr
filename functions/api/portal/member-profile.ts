@@ -38,6 +38,22 @@ export async function onRequest(context: { request: Request; env: PortalEnv }): 
   const qaCurrentGame = cleanText(body.qa_current_game, 120);
   const qaWaitingGame = cleanText(body.qa_waiting_game, 120);
   const qaPlatform = cleanText(body.qa_platform, 120);
+  // 게임 선택: DB에서 고른 게임의 슬러그와 공식 썸네일만 받는다.
+  const cleanSlug = (value: unknown) => {
+    const slug = cleanText(value, 120);
+    return /^[a-z0-9][a-z0-9-]*$/.test(slug) ? slug : '';
+  };
+  const cleanThumb = (value: unknown) => {
+    const thumb = cleanText(value, 500);
+    try {
+      const parsed = new URL(thumb);
+      return parsed.protocol === 'https:' ? parsed.toString() : '';
+    } catch { return ''; }
+  };
+  const qaCurrentSlug = qaCurrentGame ? cleanSlug(body.qa_current_slug) : '';
+  const qaWaitingSlug = qaWaitingGame ? cleanSlug(body.qa_waiting_slug) : '';
+  const qaCurrentThumb = qaCurrentSlug ? cleanThumb(body.qa_current_thumb) : '';
+  const qaWaitingThumb = qaWaitingSlug ? cleanThumb(body.qa_waiting_thumb) : '';
   const coverStyle = (PROFILE_COVER_STYLES as readonly string[]).includes(String(body.cover_style))
     ? String(body.cover_style)
     : 'charcoal';
@@ -51,17 +67,22 @@ export async function onRequest(context: { request: Request; env: PortalEnv }): 
 
   const saved = await env.DB.prepare(
     `INSERT INTO member_public_profiles
-       (user_id, bio, link_url, link_label, cover_style, qa_current_game, qa_waiting_game, qa_platform, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+       (user_id, bio, link_url, link_label, cover_style, qa_current_game, qa_waiting_game, qa_platform,
+        qa_current_slug, qa_waiting_slug, qa_current_thumb, qa_waiting_thumb, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
      ON CONFLICT(user_id) DO UPDATE SET bio=excluded.bio, link_url=excluded.link_url,
        link_label=excluded.link_label, cover_style=excluded.cover_style,
        qa_current_game=excluded.qa_current_game, qa_waiting_game=excluded.qa_waiting_game,
-       qa_platform=excluded.qa_platform, updated_at=datetime('now')`,
-  ).bind(userId, bio, linkUrl, linkUrl ? linkLabel : '', coverStyle, qaCurrentGame, qaWaitingGame, qaPlatform).run().catch(() => null);
+       qa_platform=excluded.qa_platform, qa_current_slug=excluded.qa_current_slug,
+       qa_waiting_slug=excluded.qa_waiting_slug, qa_current_thumb=excluded.qa_current_thumb,
+       qa_waiting_thumb=excluded.qa_waiting_thumb, updated_at=datetime('now')`,
+  ).bind(userId, bio, linkUrl, linkUrl ? linkLabel : '', coverStyle, qaCurrentGame, qaWaitingGame, qaPlatform,
+    qaCurrentSlug, qaWaitingSlug, qaCurrentThumb, qaWaitingThumb).run().catch(() => null);
   if (!saved) return portalUnavailable();
   return json(
     { ok: true, bio, link_url: linkUrl, link_label: linkUrl ? linkLabel : '', cover_style: coverStyle,
       qa_current_game: qaCurrentGame, qa_waiting_game: qaWaitingGame, qa_platform: qaPlatform,
+      qa_current_slug: qaCurrentSlug, qa_waiting_slug: qaWaitingSlug,
       message: '프로필을 저장했습니다.' },
     200,
     memberHeaders(required.member),

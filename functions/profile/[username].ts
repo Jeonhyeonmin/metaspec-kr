@@ -241,9 +241,32 @@ ${SITE_SHELL_CSS}
   .badge-dialog #badge-dialog-progress{white-space:pre-line}
   .badge-dialog .edit-actions{justify-content:center}
   .qa-card{margin-top:6px}
-  .qa-row{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #e2e5ea}
-  .qa-q{flex:none;width:124px;font-size:12.5px;font-weight:800;color:#4b5563;margin:2px 0 0;line-height:1.45}
-  .qa-a{font-size:15px;font-weight:600;margin:0;line-height:1.55;word-break:break-word}
+  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .qa-game{display:block;text-decoration:none;border:1px solid #e2e5ea;background:#fff;overflow:hidden}
+  .qa-game:hover .qa-name{color:#c73e00}
+  .qa-thumb{position:relative;display:block;aspect-ratio:460/215;background:#16191e;overflow:hidden}
+  .qa-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .qa-thumb-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;color:#fff;font-size:17px;font-weight:800;word-break:keep-all}
+  .qa-body{display:block;padding:10px 12px 12px}
+  .qa-q{display:block;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#8a94a3;margin:0}
+  .qa-name{display:block;margin-top:3px;font-size:15.5px;font-weight:800;line-height:1.35;color:#16191e;word-break:keep-all;transition:color .15s}
+  .qa-platform{grid-column:1/-1;display:flex;align-items:center;gap:12px;border:1px solid #e2e5ea;background:#fff;padding:12px}
+  .qa-platform .qa-q{flex:none}
+  .qa-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .qa-chip{border:1px solid #d5dae1;background:#f2f4f7;padding:4px 10px;font-size:13px;font-weight:800;color:#16191e}
+  .qa-chip b{color:#ff5500;font-weight:800}
+  .game-picker{position:relative}
+  .game-picker-results{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:280px;overflow-y:auto;border:1px solid #d5dae1;background:#fff;box-shadow:0 12px 28px rgba(22,25,30,.16)}
+  .game-picker-results button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-bottom:1px solid #eef0f3;background:#fff;text-align:left;font-family:inherit;cursor:pointer}
+  .game-picker-results button:hover{background:#f2f4f7}
+  .game-picker-results img{flex:none;width:76px;aspect-ratio:460/215;object-fit:cover;background:#16191e}
+  .game-picker-results span{font-size:14px;font-weight:700;color:#16191e}
+  .game-selected{display:flex;align-items:center;gap:10px;border:1px solid #d5dae1;background:#f7f8fa;padding:8px 10px}
+  .game-selected img{flex:none;width:76px;aspect-ratio:460/215;object-fit:cover;background:#16191e}
+  .game-selected strong{flex:1;font-size:14.5px;font-weight:800;color:#16191e;word-break:keep-all}
+  .game-selected button{flex:none;border:1px solid #d5dae1;background:#fff;padding:6px 10px;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer}
+  .qa-selects{display:flex;gap:8px}
+  .qa-selects select{flex:1;min-width:0}
   .qa-empty{padding:10px 0;font-size:13px;color:#8a94a3;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .guestbook-form{margin-top:14px}
   .guestbook-form textarea{width:100%;border:1px solid #d5dae1;padding:10px 12px;font-size:15px;font-family:inherit;resize:vertical;min-height:64px;line-height:1.6}
@@ -339,7 +362,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   // 댓글 수는 목록과 같은 기준이다. 삭제한 댓글은 물론, 삭제·숨김된 글에
   // 달린 댓글도 세지 않는다. 글만 지우면 댓글 행은 published로 남기 때문이다.
   const [publicProfile, avatarRow, coverRow, posts, comments, interests, guestbook] = await Promise.all([
-    env.DB.prepare('SELECT bio, link_url, link_label, cover_style, qa_current_game, qa_waiting_game, qa_platform FROM member_public_profiles WHERE user_id = ?')
+    env.DB.prepare('SELECT bio, link_url, link_label, cover_style, qa_current_game, qa_waiting_game, qa_platform, qa_current_slug, qa_waiting_slug, qa_current_thumb, qa_waiting_thumb FROM member_public_profiles WHERE user_id = ?')
       .bind(userId).first().catch(() => null),
     env.DB.prepare('SELECT public_token FROM member_profile_images WHERE user_id = ?')
       .bind(userId).first().catch(() => null),
@@ -540,8 +563,24 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       ${earnedDate ? `<span class="badge-date">${esc(earnedDate)} 획득</span>` : ''}
     </button>`;
   }).join('');
-  const qaRows = qaAnswers.filter((item) => item.a.trim()).map((item) => `
-    <div class="qa-row"><p class="qa-q">${esc(item.q)}</p><p class="qa-a">${esc(item.a)}</p></div>`).join('');
+  const qaGameCard = (label: string, name: string, slug: string, thumb: string) => {
+    if (!name.trim()) return '';
+    const inner = `<span class="qa-thumb">${thumb
+      ? `<img src="${esc(thumb)}" alt="${esc(name)} 대표 이미지" loading="lazy" onerror="this.remove()" />`
+      : `<span class="qa-thumb-name">${esc(name)}</span>`}</span>
+      <span class="qa-body"><span class="qa-q">${esc(label)}</span><span class="qa-name">${esc(name)}</span></span>`;
+    return slug
+      ? `<a class="qa-game" href="/games/${encodeURIComponent(slug)}/">${inner}</a>`
+      : `<div class="qa-game">${inner}</div>`;
+  };
+  const qaPlatformParts = qaAnswers[2].a.split('·').map((part) => part.trim()).filter(Boolean);
+  const qaRows = (qaAnswers[0].a.trim() || qaAnswers[1].a.trim() || qaAnswers[2].a.trim())
+    ? `<div class="qa-grid">
+        ${qaGameCard('요즘 빠져있는 게임', qaAnswers[0].a, String(publicProfile?.qa_current_slug ?? ''), String(publicProfile?.qa_current_thumb ?? ''))}
+        ${qaGameCard('가장 기다리는 출시작', qaAnswers[1].a, String(publicProfile?.qa_waiting_slug ?? ''), String(publicProfile?.qa_waiting_thumb ?? ''))}
+        ${qaAnswers[2].a.trim() ? `<div class="qa-platform"><span class="qa-q">선호 플랫폼 / 플레이 성향</span><span class="qa-chips">${qaPlatformParts.map((part) => `<span class="qa-chip">${esc(part)}</span>`).join('')}</span></div>` : ''}
+      </div>`
+    : '';
   const guestbookRows = (guestbook?.results ?? []).slice(0, 10);
   const guestbookHasMore = (guestbook?.results ?? []).length > 10;
   const guestbookCount = growthStats.guestbookCount;
@@ -657,16 +696,43 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         <input id="edit-link-label" type="text" maxlength="30" placeholder="블로그, 유튜브 등" value="${esc(linkLabel)}" />
       </div>
       <div class="field">
-        <label for="edit-qa-current">요즘 빠져있는 게임</label>
-        <input id="edit-qa-current" type="text" maxlength="120" placeholder="예: 엘든 링 DLC" value="${esc(qaAnswers[0].a)}" />
+        <label for="edit-qa-current-search">요즘 빠져있는 게임</label>
+        <div class="game-picker" data-game-picker="current" data-name="${esc(qaAnswers[0].a)}" data-slug="${esc(String(publicProfile?.qa_current_slug ?? ''))}" data-thumb="${esc(String(publicProfile?.qa_current_thumb ?? ''))}">
+          <div class="game-selected" data-picker-selected hidden>
+            <img data-picker-thumb alt="" />
+            <strong data-picker-name></strong>
+            <button type="button" data-picker-clear>바꾸기</button>
+          </div>
+          <input id="edit-qa-current-search" type="search" placeholder="게임 이름 검색" autocomplete="off" data-picker-search />
+          <div class="game-picker-results" data-picker-results hidden></div>
+        </div>
       </div>
       <div class="field">
-        <label for="edit-qa-waiting">가장 기다리는 출시작</label>
-        <input id="edit-qa-waiting" type="text" maxlength="120" placeholder="예: GTA 6" value="${esc(qaAnswers[1].a)}" />
+        <label for="edit-qa-waiting-search">가장 기다리는 출시작</label>
+        <div class="game-picker" data-game-picker="waiting" data-name="${esc(qaAnswers[1].a)}" data-slug="${esc(String(publicProfile?.qa_waiting_slug ?? ''))}" data-thumb="${esc(String(publicProfile?.qa_waiting_thumb ?? ''))}">
+          <div class="game-selected" data-picker-selected hidden>
+            <img data-picker-thumb alt="" />
+            <strong data-picker-name></strong>
+            <button type="button" data-picker-clear>바꾸기</button>
+          </div>
+          <input id="edit-qa-waiting-search" type="search" placeholder="게임 이름 검색" autocomplete="off" data-picker-search />
+          <div class="game-picker-results" data-picker-results hidden></div>
+        </div>
       </div>
       <div class="field">
         <label for="edit-qa-platform">선호 플랫폼 / 플레이 성향</label>
-        <input id="edit-qa-platform" type="text" maxlength="120" placeholder="예: PC, 솔로 플레이 위주" value="${esc(qaAnswers[2].a)}" />
+        <div class="qa-selects">
+          <select id="edit-qa-platform">
+            <option value="">플랫폼 선택</option>
+            ${['PC', '모바일', 'PlayStation', 'Xbox', 'Nintendo Switch', '여러 플랫폼'].map((option) =>
+              `<option value="${option}"${qaAnswers[2].a.startsWith(option) ? ' selected' : ''}>${option}</option>`).join('')}
+          </select>
+          <select id="edit-qa-style" aria-label="플레이 성향">
+            <option value="">성향 선택</option>
+            ${['솔로 플레이', '멀티플레이', '경쟁 위주', '스토리 위주', '수집·육성', '짧게 즐기기'].map((option) =>
+              `<option value="${option}"${qaAnswers[2].a.includes(option) ? ' selected' : ''}>${option}</option>`).join('')}
+          </select>
+        </div>
         <p class="hint">세 답변을 모두 채우면 30 XP와 자기소개 마스터 뱃지를 받습니다. 비우면 지워집니다.</p>
       </div>
       <div class="field">
@@ -963,7 +1029,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         if (qaWrite) qaWrite.addEventListener('click', () => {
           form.hidden = false;
           openButton.setAttribute('aria-expanded', 'true');
-          document.getElementById('edit-qa-current').focus();
+          document.getElementById('edit-qa-current-search')?.focus();
           form.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         document.getElementById('profile-edit-cancel').addEventListener('click', () => {
@@ -1165,6 +1231,66 @@ export async function onRequestGet(context: { request: Request; env: Env; params
             setBoxImage(document.getElementById('banner-preview'), 'banner-preview-image', url);
           },
         });
+
+        // 3문 3답 게임 선택: 게임 DB 검색 색인에서 공식 썸네일이 있는 게임만 고른다.
+        const pickerState = { current: { name: '', slug: '', thumb: '' }, waiting: { name: '', slug: '', thumb: '' } };
+        let pickerGames = null;
+        const loadPickerGames = () => {
+          if (!pickerGames) {
+            pickerGames = fetch('/search-index.json').then((r) => r.json())
+              .then((index) => (index.games ?? []).filter((g) => g.thumb)).catch(() => []);
+          }
+          return pickerGames;
+        };
+        document.querySelectorAll('[data-game-picker]').forEach((picker) => {
+          const key = picker.dataset.gamePicker;
+          const selected = picker.querySelector('[data-picker-selected]');
+          const search = picker.querySelector('[data-picker-search]');
+          const results = picker.querySelector('[data-picker-results]');
+          const render = () => {
+            const state = pickerState[key];
+            selected.hidden = !state.name;
+            search.hidden = Boolean(state.name);
+            if (state.name) {
+              picker.querySelector('[data-picker-name]').textContent = state.name;
+              const thumb = picker.querySelector('[data-picker-thumb]');
+              thumb.src = state.thumb || '';
+              thumb.style.display = state.thumb ? '' : 'none';
+            }
+          };
+          pickerState[key] = { name: picker.dataset.name || '', slug: picker.dataset.slug || '', thumb: picker.dataset.thumb || '' };
+          render();
+          picker.querySelector('[data-picker-clear]').addEventListener('click', () => {
+            pickerState[key] = { name: '', slug: '', thumb: '' };
+            render();
+            search.value = '';
+            search.focus();
+          });
+          search.addEventListener('input', async () => {
+            const q = search.value.trim().toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+            if (q.length < 1) { results.hidden = true; return; }
+            const games = await loadPickerGames();
+            const matched = games.filter((g) => g.search.includes(q)).slice(0, 8);
+            results.textContent = '';
+            for (const game of matched) {
+              const button = document.createElement('button');
+              button.type = 'button';
+              const img = document.createElement('img');
+              img.src = game.thumb; img.alt = ''; img.loading = 'lazy';
+              const label = document.createElement('span');
+              label.textContent = game.nameKo && game.nameKo !== game.name ? game.name + ' (' + game.nameKo + ')' : game.name;
+              button.append(img, label);
+              button.addEventListener('click', () => {
+                pickerState[key] = { name: game.name, slug: game.slug, thumb: game.thumb };
+                results.hidden = true;
+                render();
+              });
+              results.appendChild(button);
+            }
+            results.hidden = matched.length === 0;
+          });
+          search.addEventListener('blur', () => setTimeout(() => { results.hidden = true; }, 150));
+        });
         form.addEventListener('submit', async (event) => {
           event.preventDefault();
           const save = document.getElementById('profile-edit-save');
@@ -1184,9 +1310,14 @@ export async function onRequestGet(context: { request: Request; env: Env; params
               link_url: document.getElementById('edit-link-url').value,
               link_label: document.getElementById('edit-link-label').value,
               cover_style: cover,
-              qa_current_game: document.getElementById('edit-qa-current').value,
-              qa_waiting_game: document.getElementById('edit-qa-waiting').value,
-              qa_platform: document.getElementById('edit-qa-platform').value,
+              qa_current_game: pickerState.current.name,
+              qa_waiting_game: pickerState.waiting.name,
+              qa_current_slug: pickerState.current.slug,
+              qa_waiting_slug: pickerState.waiting.slug,
+              qa_current_thumb: pickerState.current.thumb,
+              qa_waiting_thumb: pickerState.waiting.thumb,
+              qa_platform: [document.getElementById('edit-qa-platform').value,
+                document.getElementById('edit-qa-style').value].filter(Boolean).join(' · '),
             }),
           }).catch(() => null);
           const data = res ? await res.json().catch(() => null) : null;
@@ -1211,32 +1342,8 @@ export async function onRequestGet(context: { request: Request; env: Env; params
           const coverEl = document.getElementById('profile-cover');
           coverEl.className = 'cover cover-' + data.cover_style + (coverEl.querySelector('img') ? ' has-image' : '');
           document.getElementById('banner-preview').className = 'banner-preview cover-' + data.cover_style;
-          const qaCard = document.getElementById('qa-card');
-          const qaPairs = [
-            ['요즘 빠져있는 게임', data.qa_current_game],
-            ['가장 기다리는 출시작', data.qa_waiting_game],
-            ['선호 플랫폼 / 플레이 성향', data.qa_platform],
-          ].filter((pair) => pair[1]);
-          qaCard.textContent = '';
-          if (qaPairs.length) {
-            for (const [question, answer] of qaPairs) {
-              const row = document.createElement('div');
-              row.className = 'qa-row';
-              const q = document.createElement('p');
-              q.className = 'qa-q';
-              q.textContent = question;
-              const a = document.createElement('p');
-              a.className = 'qa-a';
-              a.textContent = answer;
-              row.append(q, a);
-              qaCard.appendChild(row);
-            }
-          } else {
-            const empty = document.createElement('div');
-            empty.className = 'qa-empty';
-            empty.textContent = '아직 3문 3답이 없습니다.';
-            qaCard.appendChild(empty);
-          }
+          location.reload();
+          return;
           status.textContent = data.message ?? '프로필을 저장했습니다.';
           status.hidden = false;
         });
