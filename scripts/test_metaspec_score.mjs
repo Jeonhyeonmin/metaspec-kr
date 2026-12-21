@@ -43,6 +43,10 @@ assert(scorePage.includes("'ms-gallery-visits'") && scorePage.includes("'metaspe
 assert(home.includes('id="home-score-list"') && home.includes('data-home-score-item') && home.includes('rankLabel={`추천 ${i + 1}`}') && home.includes("'ms-interest-games'") && home.includes("'ms-gallery-visits'") && home.includes("'metaspec-recent-reads'") && home.includes('dataset.personal'), '홈 메타스펙 스코어 개인 추천순이 없습니다');
 // PC에서는 숨긴 스크롤바 대신 세로 휠·마우스 드래그로 좌우 이동할 수 있어야 한다.
 assert(home.includes("list.addEventListener('wheel'") && home.includes("list.addEventListener('pointerdown'") && home.includes("event.pointerType !== 'mouse'"), '홈 스코어 PC 좌우 스크롤이 없습니다');
+// 천천히 자동 왕복하되 조작·호버 시 멈추고 모션 감소 설정에서는 꺼져야 한다.
+assert(home.includes('prefers-reduced-motion') && home.includes('requestAnimationFrame(step)') && home.includes('direction = -1') && home.includes("list.addEventListener('pointerenter'"), '홈 스코어 자동 좌우 이동이 없습니다');
+// 연속 휠이 스냅에 막히지 않고, 이미지 위 드래그도 네이티브 드래그에 끊기지 않아야 한다.
+assert(home.includes("list.addEventListener('dragstart'") && home.includes("img.style.pointerEvents = 'none'") && home.includes('event.deltaMode'), '홈 스코어 휠·이미지 드래그 처리가 없습니다');
 assert(util.includes('recommendationBase') && util.includes('추천 기본 점수순'), '홈 추천 기본 정렬이 점수순으로 남아 있습니다');
 
 const card = readFileSync('src/components/MetaspecScoreCard.astro', 'utf8');

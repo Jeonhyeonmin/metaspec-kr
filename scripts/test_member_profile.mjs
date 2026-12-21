@@ -182,6 +182,8 @@ assert.match(profile, /id="badge-dialog"/);
 assert.match(profile, /\.badge-rail\{display:flex;[^}]*overflow-x:auto/);
 assert.match(profile, /scroll-snap-type:x mandatory/);
 assert.match(profile, /\.badge:not\(\.earned\) img\{filter:grayscale\(1\)/);
+// 미획득 자물쇠가 카드 모서리에 걸려 잘리지 않게 안쪽에 둔다.
+assert.match(profile, /\.badge \.badge-mark\{position:absolute;top:10px;right:8px/);
 assert.doesNotMatch(profile, /badge-grid/);
 // 메달 이미지 16종이 서빙 함수에 실제로 있고 카탈로그 경로와 맞는다.
 const badgeImages = await readFile(new URL('../functions/badges/[key].ts', import.meta.url), 'utf8');

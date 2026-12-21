@@ -218,7 +218,7 @@ ${SITE_SHELL_CSS}
   .badge.earned .badge-progress{color:#ff8a3d;font-weight:800}
   .badge:not(.earned) .badge-name{color:#aeb6c2}
   .badge:not(.earned) img{filter:grayscale(1) brightness(.72)}
-  .badge .badge-mark{position:absolute;top:6px;right:8px;font-size:13px;line-height:1;color:#ff7a1a;font-weight:900}
+  .badge .badge-mark{position:absolute;top:10px;right:8px;font-size:12px;line-height:1.5;color:#ff7a1a;font-weight:900}
   .badge:not(.earned) .badge-mark{color:#7d8593}
   .badge:focus-visible,.badge-nav button:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
   dialog.badge-dialog{border:1px solid #343943;background:#23262d;padding:22px;max-width:min(320px,calc(100vw - 32px));color:#f2f4f7;font-family:inherit;text-align:center}
