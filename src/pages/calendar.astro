@@ -102,8 +102,9 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
     </div>
 
 
-    <div class="mt-5 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div class="lg:sticky lg:top-20">
+    <!-- PC에서도 캘린더 아래 목록이 이어지는 일렬 배치로 강제한다. -->
+    <div class="mt-5 grid grid-cols-1 items-start gap-10">
+      <div>
         <div aria-label="월 선택">
           <div class="flex items-center justify-center gap-2">
             <button type="button" data-cal-prev-year aria-label="이전 해" class="flex h-9 w-8 shrink-0 items-center justify-center text-lg font-extrabold text-faint hover:text-accent">‹</button>

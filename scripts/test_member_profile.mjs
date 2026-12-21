@@ -99,8 +99,8 @@ for (const [name, source] of [['profile', profile], ['detail', detail]]) {
   assert.match(source, /siteFooter\(\)/, name);
   assert.match(source, /SITE_SHELL_CSS/, name);
 }
-for (const label of ['콘텐츠', '커뮤니티', '게임 정보', '참여', '내 계정',
-  '메타스펙 스코어', '게임 일정', '사전예약', '이벤트', '주요 메뉴', '운영 정책']) {
+for (const label of ['커뮤니티', '게임 정보', '참여', '내 계정',
+  '메타스펙 스코어', '게임 일정', '사전예약', '이벤트', '메뉴', '안내']) {
   assert.match(shell, new RegExp(label), label);
   assert.match(layout, new RegExp(label), `layout ${label}`);
 }

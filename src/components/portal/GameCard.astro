@@ -1,6 +1,9 @@
 ---
+import { metaspecScore } from '../../utils/metaspecScore';
 interface Props { hub: any; thumb?: string | null; latestTitle?: string }
 const { hub, thumb, latestTitle } = Astro.props;
+// 메타스펙 스코어가 켜진 게임은 스코어만, 없는 게임만 스팀 긍정률을 쓴다.
+const score = hub.seed?.metascoreEnabled ? metaspecScore(hub) : null;
 const developer = hub.posts.find((p: any) => p.data.developer)?.data.developer ?? hub.seed?.developer;
 // 한·영 어느 쪽으로 검색해도 찾게 이름·한국어 이름·별칭·개발사를 한 색인으로 묶는다.
 const searchText = [hub.displayName, hub.displayNameKo ?? '', ...(hub.aliases ?? []), developer ?? '', hub.slug].join(' ').toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
@@ -14,9 +17,10 @@ const searchText = [hub.displayName, hub.displayNameKo ?? '', ...(hub.aliases ??
   <h2 class="mt-3 line-clamp-2 min-h-[44px] text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent-text" href={`/games/${hub.slug}/`} rel={hub.posts.length ? undefined : 'nofollow'}>{hub.displayName}</a></h2>
   {hub.displayNameKo && hub.displayNameKo !== hub.displayName && <p class="mt-0.5 text-[13px] font-semibold text-faint">{hub.displayNameKo}</p>}
   <p class="mt-1 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-faint">
-    {developer && <span>{developer}</span>}
-    <span>관련 기사 {hub.posts.length}편</span>
-    {hub.approval != null && <span>스팀 긍정률 {hub.approval}%</span>}
+    {score
+      ? <span class="font-extrabold text-accent-text">메타스펙 스코어 {score.display}</span>
+      : hub.approval != null && <span>스팀 긍정률 {hub.approval}%</span>}
+    {hub.posts.length > 0 && <span>관련 기사 {hub.posts.length}편</span>}
   </p>
   {latestTitle && <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-body">{latestTitle}</p>}
 </article>

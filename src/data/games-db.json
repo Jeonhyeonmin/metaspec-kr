@@ -35,7 +35,16 @@
     "글옵",
     "카운터 스트라이크 글로벌 오펜시브"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 11,
+   "opencriticId": 9752,
+   "opencriticSlug": "counter-strike-global-offensive",
+   "metacriticScore": 83,
+   "metacriticSlug": "counter-strike-global-offensive",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -67,7 +76,16 @@
     "도타 2",
     "도타"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 91.0,
+   "opencriticReviewCount": 17,
+   "opencriticId": 9753,
+   "opencriticSlug": "dota-2",
+   "metacriticScore": 90,
+   "metacriticSlug": "dota-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -101,7 +119,20 @@
     "펍지",
     "풉그 배틀그라운드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "appStoreId": 1366526331,
+   "appStoreRating": 3.77,
+   "appStoreRatingCount": 177647,
+   "bundleId": "com.pubg.krmobile",
+   "googlePlayRating": 4.05,
+   "googlePlayRatingCount": 1190566,
+   "googlePlayPackageId": "com.pubg.krmobile",
+   "galaxyRating": 4.5,
+   "galaxyRatingCount": 6419,
+   "galaxyPackageId": "com.pubg.krmobile",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -132,7 +163,12 @@
     "팀포2",
     "팀포"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "metacriticScore": 92,
+   "metacriticSlug": "team-fortress-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -163,7 +199,16 @@
     "에이펙스",
     "에펙"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 80.0,
+   "opencriticReviewCount": 84,
+   "opencriticId": 7267,
+   "opencriticSlug": "apex-legends",
+   "metacriticScore": 89,
+   "metacriticSlug": "apex-legends",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -195,7 +240,16 @@
    "aliases": [
     "러스트"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 21000,
+   "koreanSupport": true,
+   "opencriticScore": 67.0,
+   "opencriticReviewCount": 29,
+   "opencriticId": 5452,
+   "opencriticSlug": "rust",
+   "metacriticScore": 69,
+   "metacriticSlug": "rust",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -227,7 +281,16 @@
     "오공",
     "블랙 신화 우콘그"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 45360,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 105,
+   "opencriticId": 17160,
+   "opencriticSlug": "black-myth-wukong",
+   "metacriticScore": 81,
+   "metacriticSlug": "black-myth-wukong",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -257,7 +320,28 @@
     "워프레임",
     "와르프람"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "appStoreId": 1520001008,
+   "appStoreRating": 4.8,
+   "appStoreRatingCount": 264,
+   "bundleId": "com.digitalextremes.warframemobile",
+   "googlePlayRating": 3.39,
+   "googlePlayRatingCount": 32502,
+   "googlePlayPackageId": "com.digitalextremes.warframemobile",
+   "galaxyRating": 4.5,
+   "galaxyRatingCount": 12,
+   "galaxyPackageId": "com.digitalextremes.warframemobile.samsung",
+   "epicNamespace": "244aaaa06bfa49d088205b13b9d2d115",
+   "epicSlug": "warframe",
+   "opencriticScore": 73.0,
+   "opencriticReviewCount": 38,
+   "opencriticId": 319,
+   "opencriticSlug": "warframe",
+   "metacriticScore": 64,
+   "metacriticSlug": "warframe",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -291,7 +375,10 @@
     "운툴넫"
    ],
    "descriptionEn": "Unturned is an open-world zombie survival sandbox game. As one of the few not yet turned, you must fight to remain among the living.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -323,7 +410,16 @@
     "팔월드",
     "팔워르르드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 22400,
+   "koreanSupport": true,
+   "opencriticScore": 77.0,
+   "opencriticReviewCount": 34,
+   "opencriticId": 16166,
+   "opencriticSlug": "palworld",
+   "metacriticScore": 79,
+   "metacriticSlug": "palworld",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -357,7 +453,16 @@
    "aliases": [
     "마블 라이벌즈"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 78.0,
+   "opencriticReviewCount": 61,
+   "opencriticId": 17210,
+   "opencriticSlug": "marvel-rivals",
+   "metacriticScore": 74,
+   "metacriticSlug": "marvel-rivals",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599340/header.jpg?t=1763571534",
@@ -377,7 +482,14 @@
     "로스트아크",
     "로아"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 44,
+   "opencriticId": 12680,
+   "opencriticSlug": "lost-ark",
+   "metacriticScore": 81,
+   "metacriticSlug": "lost-ark",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -408,7 +520,12 @@
     "시즈",
     "톰 크란크으 스 레인보우 식스 시즈"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "metacriticScore": 73,
+   "metacriticSlug": "tom-clancys-rainbow-six-siege",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -440,7 +557,20 @@
     "테라리아"
    ],
    "descriptionEn": "Dig, fight, explore, build! Nothing is impossible in this action-packed adventure game. Four Pack also available!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5500,
+   "koreanSupport": true,
+   "appStoreId": 640364616,
+   "appStoreRating": 3.59,
+   "appStoreRatingCount": 899,
+   "bundleId": "com.505games.terraria",
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 33,
+   "opencriticId": 148,
+   "opencriticSlug": "terraria",
+   "metacriticScore": 81,
+   "metacriticSlug": "terraria",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -472,7 +602,10 @@
     "갈르으 스 몯"
    ],
    "descriptionEn": "Garry's Mod is a physics sandbox. There aren't any predefined aims or goals. We give you the tools and leave you to play.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5250,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -505,7 +638,10 @@
     "월페이퍼 엔진",
     "배경화면 엔진"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 4480,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -545,11 +681,11 @@
    "appStoreRatingCount": 24871,
    "bundleId": "com.chucklefish.stardewvalley",
    "googlePlayRating": 4.37,
-   "googlePlayRatingCount": 204970,
+   "googlePlayRatingCount": 205018,
    "googlePlayPackageId": "com.chucklefish.stardewvalley",
    "metacriticScore": 89,
    "metacriticSlug": "stardew-valley",
-   "metascoreCollectedAt": "2026-12-19",
+   "metascoreCollectedAt": "2026-12-21",
    "opencriticScore": 90.0,
    "opencriticReviewCount": 77,
    "opencriticId": 2242,
@@ -581,7 +717,12 @@
     "헬다이버즈 2",
     "헬다이버즈"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 33600,
+   "koreanSupport": true,
+   "metacriticScore": 82,
+   "metacriticSlug": "helldivers-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -611,7 +752,16 @@
     "위처3",
     "위쳐 3 와일드 헌트 리마스터"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 21960,
+   "koreanSupport": true,
+   "opencriticScore": 91.0,
+   "opencriticReviewCount": 32,
+   "opencriticId": 21276,
+   "opencriticSlug": "the-witcher-3-wild-hunt-remastered",
+   "metacriticScore": 92,
+   "metacriticSlug": "the-witcher-3-wild-hunt-remastered",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -644,7 +794,7 @@
    "koreanSupport": true,
    "metacriticScore": 96,
    "metacriticSlug": "elden-ring",
-   "metascoreCollectedAt": "2026-12-19",
+   "metascoreCollectedAt": "2026-12-21",
    "opencriticScore": 95.0,
    "opencriticReviewCount": 219,
    "opencriticId": 12090,
@@ -678,7 +828,12 @@
     "레포데"
    ],
    "descriptionEn": "Set in the zombie apocalypse, Left 4 Dead 2 is a co-operative action horror FPS takes you and your friends through the cities, swamps and cemeteries of the Deep South, from Savannah to New Orleans across five expansive campaigns.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2200,
+   "koreanSupport": true,
+   "metacriticScore": 89,
+   "metacriticSlug": "left-4-dead-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -710,7 +865,16 @@
    "aliases": [
     "워 썬더"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 75.0,
+   "opencriticReviewCount": 13,
+   "opencriticId": 249,
+   "opencriticSlug": "war-thunder",
+   "metacriticScore": 76,
+   "metacriticSlug": "war-thunder",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -741,7 +905,14 @@
     "포레스트"
    ],
    "descriptionEn": "As the lone survivor of a passenger jet crash, you find yourself in a mysterious forest battling to stay alive against a society of cannibalistic mutants. Build, explore, survive in this terrifying first person survival horror simulator.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3890,
+   "koreanSupport": true,
+   "opencriticScore": 81.0,
+   "opencriticReviewCount": 27,
+   "opencriticId": 6029,
+   "opencriticSlug": "the-forest",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -772,7 +943,16 @@
    "aliases": [
     "할로우 나이트"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 8250,
+   "koreanSupport": true,
+   "opencriticScore": 89.0,
+   "opencriticReviewCount": 76,
+   "opencriticId": 4002,
+   "opencriticSlug": "hollow-knight",
+   "metacriticScore": 90,
+   "metacriticSlug": "hollow-knight",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -803,7 +983,20 @@
     "브라으르할라"
    ],
    "descriptionEn": "An epic platform fighter for up to 8 players online or local. Try casual free-for-alls, ranked matches, or invite friends to a private room. And it's free! Play cross-platform with millions of players on PlayStation, Xbox, Nintendo Switch, iOS, Android &amp; Steam! Frequent updates. Over sixty Legen",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "appStoreId": 1491520571,
+   "appStoreRating": 3.62,
+   "appStoreRatingCount": 295,
+   "bundleId": "com.ubisoft.brawl.halla.platform.fighting.action.pvp",
+   "epicNamespace": "15e6680a0c164ee189fcc3eb10398fd6",
+   "epicSlug": "brawlhalla",
+   "opencriticScore": 68.0,
+   "opencriticReviewCount": 12,
+   "opencriticId": 5034,
+   "opencriticSlug": "brawlhalla",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -838,7 +1031,10 @@
     "브르 크핫"
    ],
    "descriptionEn": "Join our growing community as you explore, play, and help craft the future of social VR. Create worlds and custom avatars. Welcome to VRChat.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238960/header.jpg",
@@ -859,7 +1055,12 @@
     "POE",
     "포이"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "epicNamespace": "7ad5508d382e46228056f1d1a0189ae2",
+   "epicSlug": "path-of-exile",
+   "metacriticScore": 86,
+   "metacriticSlug": "path-of-exile",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/header.jpg",
@@ -880,7 +1081,10 @@
     "POE2",
     "포이2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "epicNamespace": "58a18be6bbba41a0bf52b014bb81d33b",
+   "epicSlug": "path-of-exile-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -911,7 +1115,16 @@
     "몬헌 와일즈",
     "몬스터헌터"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 34350,
+   "koreanSupport": true,
+   "opencriticScore": 88.0,
+   "opencriticReviewCount": 232,
+   "opencriticId": 17483,
+   "opencriticSlug": "monster-hunter-wilds",
+   "metacriticScore": 88,
+   "metacriticSlug": "monster-hunter-wilds",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -941,7 +1154,12 @@
     "카운터스트라이크",
     "카스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2200,
+   "koreanSupport": true,
+   "metacriticScore": 74,
+   "metacriticSlug": "counter-strike",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -976,7 +1194,18 @@
     "월드 오브 워쉽",
     "워쉽"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "epicNamespace": "84c76746bce94effb8e1047fabfd7eb7",
+   "epicSlug": "world-of-warships",
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 18,
+   "opencriticId": 1892,
+   "opencriticSlug": "world-of-warships",
+   "metacriticScore": 81,
+   "metacriticSlug": "world-of-warships",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1005,7 +1234,16 @@
     "팬텀 블레이드 제로",
     "팬텀블레이드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 69800,
+   "koreanSupport": true,
+   "opencriticScore": 88.0,
+   "opencriticReviewCount": 119,
+   "opencriticId": 19914,
+   "opencriticSlug": "phantom-blade-zero",
+   "metacriticScore": 88,
+   "metacriticSlug": "phantom-blade-zero",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1037,7 +1275,23 @@
     "마듀",
     "우 기 오흐 마스터 듀얼"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "appStoreId": 1554247785,
+   "appStoreRating": 4.88,
+   "appStoreRatingCount": 11819,
+   "bundleId": "jp.konami.masterduel",
+   "googlePlayRating": 4.29,
+   "googlePlayRatingCount": 262563,
+   "googlePlayPackageId": "jp.konami.masterduel",
+   "opencriticScore": 78.0,
+   "opencriticReviewCount": 19,
+   "opencriticId": 12648,
+   "opencriticSlug": "yu-gi-oh-master-duel",
+   "metacriticScore": 80,
+   "metacriticSlug": "yu-gi-oh-master-duel",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1049,8 +1303,7 @@
    ],
    "platforms": [
     "Windows",
-    "macOS",
-    "iOS"
+    "macOS"
    ],
    "releaseDate": "2021-10-03",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1568590/header.jpg?t=1797366731",
@@ -1077,8 +1330,15 @@
     "free": 63
    },
    "appStoreRating": 4.37,
-   "appStoreRatingCount": 7831,
-   "metascoreEnabled": true
+   "appStoreRatingCount": 7846,
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "bundleId": "com.Gaggle.fun.GooseGooseDuck",
+   "googlePlayRating": 4.63,
+   "googlePlayRatingCount": 71284,
+   "googlePlayPackageId": "com.Gaggle.fun.GooseGooseDuck",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1108,7 +1368,18 @@
     "레데리2",
     "레데리"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 18250,
+   "koreanSupport": true,
+   "epicNamespace": "b30b6d1b4dfd4dcc93b5490be5e094e5",
+   "epicSlug": "red-dead-redemption-2",
+   "opencriticScore": 95.0,
+   "opencriticReviewCount": 223,
+   "opencriticId": 3717,
+   "opencriticSlug": "red-dead-redemption-2",
+   "metacriticScore": 97,
+   "metacriticSlug": "red-dead-redemption-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1140,7 +1411,12 @@
     "유로트럭",
     "ETS2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6750,
+   "koreanSupport": true,
+   "metacriticScore": 79,
+   "metacriticSlug": "euro-truck-simulator-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1170,7 +1446,16 @@
     "파스모"
    ],
    "descriptionEn": "Phasmophobia is a 4 player online co-op psychological horror. Paranormal activity is on the rise and it’s up to you and your team to use all the ghost-hunting equipment at your disposal in order to gather as much evidence as you can.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 15050,
+   "koreanSupport": true,
+   "opencriticScore": 76.0,
+   "opencriticReviewCount": 13,
+   "opencriticId": 17566,
+   "opencriticSlug": "phasmophobia",
+   "metacriticScore": 76,
+   "metacriticSlug": "phasmophobia",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1200,7 +1485,18 @@
     "DBD",
     "데드 브으 데이라이트"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 8600,
+   "koreanSupport": true,
+   "epicNamespace": "611482b8586142cda48a0786eb8a127c",
+   "epicSlug": "dead-by-daylight",
+   "opencriticScore": 70.0,
+   "opencriticReviewCount": 57,
+   "opencriticId": 2844,
+   "opencriticSlug": "dead-by-daylight",
+   "metacriticScore": 64,
+   "metacriticSlug": "dead-by-daylight",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1228,7 +1524,14 @@
     "지오메트리 대시"
    ],
    "descriptionEn": "Jump and fly your way through danger in this rhythm-based action platformer!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2800,
+   "koreanSupport": false,
+   "appStoreId": 625334537,
+   "appStoreRating": 3.85,
+   "appStoreRatingCount": 4068,
+   "bundleId": "com.robtop.geometryjump",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1261,7 +1564,16 @@
     "아크"
    ],
    "descriptionEn": "Stranded on the shores of a mysterious island, you must learn to survive. Use your cunning to kill or tame the primeval creatures roaming the land, and encounter other players to survive, dominate... and escape!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 10890,
+   "koreanSupport": true,
+   "opencriticScore": 61.0,
+   "opencriticReviewCount": 53,
+   "opencriticId": 4657,
+   "opencriticSlug": "ark-survival-evolved",
+   "metacriticScore": 70,
+   "metacriticSlug": "ark-survival-evolved",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1290,7 +1602,12 @@
     "페이데이 2",
     "페이데이"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 1070,
+   "koreanSupport": true,
+   "metacriticScore": 79,
+   "metacriticSlug": "payday-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1321,7 +1638,20 @@
     "바인딩 오브 아이작 리버스"
    ],
    "descriptionEn": "The Binding of Isaac: Rebirth is a randomly generated action RPG shooter with heavy Rogue-like elements. Following Isaac on his journey players will find bizarre treasures that change Isaac’s form giving him super human abilities and enabling him to fight off droves of mysterious creatures, discover",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5110,
+   "koreanSupport": false,
+   "appStoreId": 1069549814,
+   "appStoreRating": 2.37,
+   "appStoreRatingCount": 579,
+   "bundleId": "com.Nicalis.Isaac-iOS",
+   "opencriticScore": 87.0,
+   "opencriticReviewCount": 27,
+   "opencriticId": 171,
+   "opencriticSlug": "the-binding-of-isaac-rebirth",
+   "metacriticScore": 88,
+   "metacriticSlug": "the-binding-of-isaac-rebirth",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1351,7 +1681,10 @@
     "리썰 컴퍼니"
    ],
    "descriptionEn": "A co-op horror about scavenging at abandoned moons to sell scrap to the Company.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 11000,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1379,7 +1712,10 @@
    "aliases": [
     "빔 드립"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 21600,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1409,7 +1745,12 @@
     "포탈 2",
     "포탈"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2200,
+   "koreanSupport": true,
+   "metacriticScore": 95,
+   "metacriticSlug": "portal-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1440,7 +1781,16 @@
     "데이즈고",
     "대"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 26550,
+   "koreanSupport": false,
+   "opencriticScore": 41.0,
+   "opencriticReviewCount": 18,
+   "opencriticId": 1736,
+   "opencriticSlug": "dayz",
+   "metacriticScore": 31,
+   "metacriticSlug": "dayz",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1477,7 +1827,12 @@
     "돈스타브",
     "돈 트 스타브 투게더"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5110,
+   "koreanSupport": true,
+   "metacriticScore": 83,
+   "metacriticSlug": "dont-starve-together",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1511,7 +1866,10 @@
     "프로젝트 좀보읻"
    ],
    "descriptionEn": "Project Zomboid is the ultimate in zombie survival. Alone or in MP: you loot, build, craft, fight, farm and fish in a struggle to survive. A hardcore RPG skillset, a vast map, massively customisable sandbox and a cute tutorial raccoon await the unwary. So how will you die? All it takes is a bite..",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 17750,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1542,7 +1900,18 @@
    "aliases": [
     "다잉 라이트"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2740,
+   "koreanSupport": true,
+   "epicNamespace": "2c42520d342a46d7a6e0cfa77b4715de",
+   "epicSlug": "dying-light",
+   "opencriticScore": 74.0,
+   "opencriticReviewCount": 119,
+   "opencriticId": 123,
+   "opencriticSlug": "dying-light",
+   "metacriticScore": 74,
+   "metacriticSlug": "dying-light",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1571,7 +1940,10 @@
     "르 에 프 오"
    ],
    "descriptionEn": "An online co-op horror game with up to 6 players. Locate valuable, fully physics-based objects and handle them with care as you retrieve and extract to satisfy your creator's desires.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6950,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1603,7 +1975,16 @@
     "파라딘스"
    ],
    "descriptionEn": "Paladins is the ultimate fantasy team-based shooter experience, with over 50 customizable Champions fighting in 5v5 action across a diverse Realm of modes and maps!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "epicNamespace": "badb0ee71b474ed591ec43212547cfc8",
+   "epicSlug": "paladins",
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 19,
+   "opencriticId": 4540,
+   "opencriticSlug": "paladins",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1632,7 +2013,10 @@
     "래프트"
    ],
    "descriptionEn": "Raft™ throws you and your friends into an epic oceanic adventure! Alone or together, players battle to survive a perilous voyage across a vast sea! Gather debris, scavenge reefs and build your own floating home, but be wary of the man-eating sharks!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 14070,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1661,7 +2045,16 @@
     "몬헌 월드",
     "몬스터헌터"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 9570,
+   "koreanSupport": true,
+   "opencriticScore": 90.0,
+   "opencriticReviewCount": 190,
+   "opencriticId": 4903,
+   "opencriticSlug": "monster-hunter-world",
+   "metacriticScore": 90,
+   "metacriticSlug": "monster-hunter-world",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1689,7 +2082,16 @@
     "딥 락 갤럭틱",
     "딥락"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 9600,
+   "koreanSupport": true,
+   "opencriticScore": 85.0,
+   "opencriticReviewCount": 32,
+   "opencriticId": 9436,
+   "opencriticSlug": "deep-rock-galactic",
+   "metacriticScore": 85,
+   "metacriticSlug": "deep-rock-galactic",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1721,7 +2123,16 @@
     "나라카",
     "나라카 브라데포인트"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 72.0,
+   "opencriticReviewCount": 22,
+   "opencriticId": 11827,
+   "opencriticSlug": "naraka-bladepoint",
+   "metacriticScore": 71,
+   "metacriticSlug": "naraka-bladepoint",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1754,7 +2165,10 @@
     "스케줄 이"
    ],
    "descriptionEn": "From small-time dope pusher to kingpin - manufacture and distribute a range of drugs throughout the grungy city of Hyland Point. Expand your empire with properties, businesses, employees and more.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 12900,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1786,7 +2200,16 @@
     "포레스트2",
     "선즈 오브 포레스트"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 8640,
+   "koreanSupport": true,
+   "opencriticScore": 78.0,
+   "opencriticReviewCount": 12,
+   "opencriticId": 14371,
+   "opencriticSlug": "sons-of-the-forest",
+   "metacriticScore": 86,
+   "metacriticSlug": "sons-of-the-forest",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1816,7 +2239,10 @@
     "세키로 섀도우 다이 트와이스",
     "세키로 섀도우 다이 트와이스 곳으 에디션"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 37500,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1846,7 +2272,16 @@
     "배틀필드 2042",
     "배필"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3300,
+   "koreanSupport": true,
+   "opencriticScore": 65.0,
+   "opencriticReviewCount": 160,
+   "opencriticId": 11561,
+   "opencriticSlug": "battlefield-2042",
+   "metacriticScore": 68,
+   "metacriticSlug": "battlefield-2042",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1883,7 +2318,7 @@
    "metascoreEnabled": true,
    "priceKrw": 18390,
    "koreanSupport": true,
-   "metascoreCollectedAt": "2026-12-19"
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1913,7 +2348,18 @@
     "새티스팩토리"
    ],
    "descriptionEn": "Satisfactory is a first-person open-world factory building game with a dash of exploration and combat. Play alone or with friends, explore an alien planet, create multi-story factories, and enter conveyor belt heaven!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 29400,
+   "koreanSupport": true,
+   "epicNamespace": "crab",
+   "epicSlug": "satisfactory",
+   "opencriticScore": 91.0,
+   "opencriticReviewCount": 29,
+   "opencriticId": 17273,
+   "opencriticSlug": "satisfactory",
+   "metacriticScore": 91,
+   "metacriticSlug": "satisfactory",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1948,7 +2394,12 @@
     "마운트 블레이드 이이 배너로드",
     "Mount & Blade 2: Bannerlord"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 24000,
+   "koreanSupport": true,
+   "metacriticScore": 77,
+   "metacriticSlug": "mount-and-blade-ii-bannerlord",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -1976,7 +2427,18 @@
    "aliases": [
     "잇 테이크스 투"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 8800,
+   "koreanSupport": true,
+   "epicNamespace": "8ae7b3c0f490471b967ce26cc2f6e0e6",
+   "epicSlug": "it-takes-two",
+   "opencriticScore": 88.0,
+   "opencriticReviewCount": 153,
+   "opencriticId": 10974,
+   "opencriticSlug": "it-takes-two",
+   "metacriticScore": 88,
+   "metacriticSlug": "it-takes-two",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2007,7 +2469,18 @@
     "보더랜드 2",
     "보더랜드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2100,
+   "koreanSupport": true,
+   "epicNamespace": "f4a7772a4da24870a3ea6dfb8aeac662",
+   "epicSlug": "borderlands-2",
+   "opencriticScore": 86.0,
+   "opencriticReviewCount": 24,
+   "opencriticId": 9755,
+   "opencriticSlug": "borderlands-2",
+   "metacriticScore": 89,
+   "metacriticSlug": "borderlands-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2035,7 +2508,12 @@
    "aliases": [
     "하프 라이프 2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2200,
+   "koreanSupport": true,
+   "metacriticScore": 96,
+   "metacriticSlug": "half-life-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2066,7 +2544,16 @@
     "심즈 4",
     "심즈"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 70.0,
+   "opencriticReviewCount": 78,
+   "opencriticId": 572,
+   "opencriticSlug": "the-sims-4",
+   "metacriticScore": 70,
+   "metacriticSlug": "the-sims-4",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2095,7 +2582,10 @@
     "즈 1 배틀 로알"
    ],
    "descriptionEn": "Z1 Battle Royale is a Free to Play, fast-paced, action arcade, competitive Battle Royale. Staying true to its &quot;King of the Kill&quot; roots, the game has been revamped and restored to the classic feel, look, and gameplay everyone fell in love with. Play solo, duos, or fives and be the last ones",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2125,7 +2615,16 @@
     "레지던트 이블 4",
     "바하4"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 12450,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 52,
+   "opencriticId": 3227,
+   "opencriticSlug": "resident-evil-4",
+   "metacriticScore": 93,
+   "metacriticSlug": "resident-evil-4",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2156,7 +2655,10 @@
     "롭 룬"
    ],
    "descriptionEn": "ROB RUN is a brutal crime sandbox featuring thousands of players. Rise above everyone through the grit, the grime, and the struggle. Break free and take yourself from squalor by any means.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2185,7 +2687,16 @@
     "헤일로 인피니트",
     "헤일로"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 87.0,
+   "opencriticReviewCount": 177,
+   "opencriticId": 12088,
+   "opencriticSlug": "halo-infinite",
+   "metacriticScore": 87,
+   "metacriticSlug": "halo-infinite",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2215,7 +2726,12 @@
     "엘더 스크롤 브 스카이림",
     "The Elder Scrolls 5: Skyrim"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 21000,
+   "koreanSupport": false,
+   "metacriticScore": 96,
+   "metacriticSlug": "the-elder-scrolls-v-skyrim",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2246,7 +2762,20 @@
    "aliases": [
     "휴먼 폴 플랫"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6150,
+   "koreanSupport": true,
+   "appStoreId": 1438091392,
+   "appStoreRating": 2.7,
+   "appStoreRatingCount": 404,
+   "bundleId": "com.505games.humanfallflat",
+   "opencriticScore": 68.0,
+   "opencriticReviewCount": 64,
+   "opencriticId": 2906,
+   "opencriticSlug": "human-fall-flat",
+   "metacriticScore": 70,
+   "metacriticSlug": "human-fall-flat",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2279,7 +2808,12 @@
     "월드 오브 탱크 블리츠",
     "월탱 블리츠"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "metacriticScore": 83,
+   "metacriticSlug": "world-of-tanks-blitz",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2309,7 +2843,12 @@
     "카운터 스트라이크 소스"
    ],
    "descriptionEn": "Counter-Strike: Source blends Counter-Strike's award-winning teamplay action with the advanced technology of Source™ technology.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2200,
+   "koreanSupport": true,
+   "metacriticScore": 88,
+   "metacriticSlug": "counter-strike-source",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2340,7 +2879,16 @@
     "나이트레인",
     "엘든 링 닉흐트레익느"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 34860,
+   "koreanSupport": true,
+   "opencriticScore": 80.0,
+   "opencriticReviewCount": 184,
+   "opencriticId": 18502,
+   "opencriticSlug": "elden-ring-nightreign",
+   "metacriticScore": 77,
+   "metacriticSlug": "elden-ring-nightreign",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2349,8 +2897,7 @@
     "무료 플레이"
    ],
    "platforms": [
-    "Windows",
-    "iOS"
+    "Windows"
    ],
    "releaseDate": "2021-09-29",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/86619d0fb7126b3d5276004175f9a62181223c0f/header.jpg?t=1796263208",
@@ -2378,8 +2925,12 @@
     "grossing": 22
    },
    "appStoreRating": 3.9,
-   "appStoreRatingCount": 53450,
-   "metascoreEnabled": true
+   "appStoreRatingCount": 53507,
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "bundleId": "jp.konami.pesactionmobile",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2414,7 +2965,18 @@
     "스마이트"
    ],
    "descriptionEn": "Join 40+ million players in SMITE, the Battleground of the Gods! Wield Thor’s hammer, turn your foes to stone as Medusa, or flex your divine power as one of 100+ other mythological icons. Become a God and play FREE today!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "epicNamespace": "076207fa2b5c4803a636af606c3c28b7",
+   "epicSlug": "smite",
+   "opencriticScore": 81.0,
+   "opencriticReviewCount": 29,
+   "opencriticId": 535,
+   "opencriticSlug": "smite",
+   "metacriticScore": 80,
+   "metacriticSlug": "smite",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2443,7 +3005,12 @@
    "aliases": [
     "하프 라이프"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2200,
+   "koreanSupport": true,
+   "metacriticScore": 96,
+   "metacriticSlug": "half-life",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2475,7 +3042,12 @@
    "aliases": [
     "캐슬 크래셔즈"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 4650,
+   "koreanSupport": true,
+   "metacriticScore": 82,
+   "metacriticSlug": "castle-crashers",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2506,7 +3078,16 @@
     "월드 오브 탱크",
     "월탱"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 75.0,
+   "opencriticReviewCount": 19,
+   "opencriticId": 9754,
+   "opencriticSlug": "world-of-tanks",
+   "metacriticScore": 80,
+   "metacriticSlug": "world-of-tanks",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2536,7 +3117,16 @@
     "그림 던"
    ],
    "descriptionEn": "Enter an apocalyptic fantasy world where humanity is on the brink of extinction, iron is valued above gold and trust is hard earned. This ARPG features complex character development, hundreds of unique items, crafting and quests with choice &amp; consequence.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2650,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 24,
+   "opencriticId": 2179,
+   "opencriticSlug": "grim-dawn",
+   "metacriticScore": 83,
+   "metacriticSlug": "grim-dawn",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2568,7 +3158,16 @@
     "트로브"
    ],
    "descriptionEn": "Grab your friends, hone your blades, and set off for an epic procedurally generated adventure in Trove! Battle the Shadow in realms filled with dungeons and items created by your fellow players. Whether hunting treasure or building realms of your own, it’s never been this good to be square!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "opencriticScore": 67.0,
+   "opencriticReviewCount": 12,
+   "opencriticId": 4074,
+   "opencriticSlug": "trove",
+   "metacriticScore": 65,
+   "metacriticSlug": "trove",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2597,7 +3196,10 @@
     "블스"
    ],
    "descriptionEn": "Black Squad is a free-to-play military first-person-shooter. Players can master their skills and show off their strategies with a wide range of game maps, modes, and weapons to choose from. Join thousands of FPS players worldwide in one of the most played games on Steam!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2627,7 +3229,12 @@
     "라이프 잇 스트레인지 2"
    ],
    "descriptionEn": "After a tragic incident, brothers Sean and Daniel Diaz run away from home. Fearing the police, and dealing with Daniel's new telekinetic power, the boys head to Mexico. Each stop on their journey brings new friends and new challenges.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metacriticScore": 78,
+   "metacriticSlug": "life-is-strange-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2655,7 +3262,10 @@
    "aliases": [
     "워 로봇"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2684,7 +3294,12 @@
     "카운터 스트라이크 콘딧훈 제로"
    ],
    "metascoreEnabled": true,
-   "nameKo": "카운터스트라이크 Condition Zero"
+   "nameKo": "카운터스트라이크 Condition Zero",
+   "priceKrw": 2200,
+   "koreanSupport": true,
+   "metacriticScore": 65,
+   "metacriticSlug": "counter-strike-condition-zero",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2713,7 +3328,18 @@
    "aliases": [
     "서브노티카"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 8420,
+   "koreanSupport": true,
+   "epicNamespace": "jaguar",
+   "epicSlug": "subnautica",
+   "opencriticScore": 84.0,
+   "opencriticReviewCount": 58,
+   "opencriticId": 5437,
+   "opencriticSlug": "subnautica",
+   "metacriticScore": 87,
+   "metacriticSlug": "subnautica",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2743,7 +3369,12 @@
     "노 맨즈 스카이",
     "노 맨 스 스카이"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 25200,
+   "koreanSupport": true,
+   "metacriticScore": 71,
+   "metacriticSlug": "no-mans-sky",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2772,7 +3403,10 @@
     "씨 오브 시브즈",
     "씨 오브 시브즈 2026 에디션"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 9970,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2802,7 +3436,16 @@
     "언더테일"
    ],
    "descriptionEn": "UNDERTALE! The RPG game where you don't have to destroy anyone.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2100,
+   "koreanSupport": false,
+   "opencriticScore": 93.0,
+   "opencriticReviewCount": 76,
+   "opencriticId": 1907,
+   "opencriticSlug": "undertale",
+   "metacriticScore": 92,
+   "metacriticSlug": "undertale",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2832,7 +3475,10 @@
     "피플 플레이그라운드"
    ],
    "descriptionEn": "Shoot, stab, burn, poison, tear, vaporise, or crush ragdolls in a large open space.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 1050,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2860,7 +3506,16 @@
     "폴아웃 4",
     "폴아웃"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5500,
+   "koreanSupport": false,
+   "opencriticScore": 87.0,
+   "opencriticReviewCount": 163,
+   "opencriticId": 1508,
+   "opencriticSlug": "fallout-4",
+   "metacriticScore": 87,
+   "metacriticSlug": "fallout-4",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2895,11 +3550,13 @@
    "koreanSupport": true,
    "metacriticScore": 93,
    "metacriticSlug": "hades",
-   "metascoreCollectedAt": "2026-12-19",
+   "metascoreCollectedAt": "2026-12-21",
    "opencriticScore": 94.0,
    "opencriticReviewCount": 191,
    "opencriticId": 10181,
-   "opencriticSlug": "hades"
+   "opencriticSlug": "hades",
+   "epicNamespace": "min",
+   "epicSlug": "hades"
   },
   {
    "genres": [
@@ -2928,7 +3585,16 @@
     "다크 소울 이이이",
     "DARK SOULS 3"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 49800,
+   "koreanSupport": true,
+   "opencriticScore": 90.0,
+   "opencriticReviewCount": 168,
+   "opencriticId": 1520,
+   "opencriticSlug": "dark-souls-iii",
+   "metacriticScore": 89,
+   "metacriticSlug": "dark-souls-iii",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2961,7 +3627,20 @@
     "싣 메이엘 스 문명 비",
     "Sid Meier’s Civilization 6"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6500,
+   "koreanSupport": true,
+   "appStoreId": 1235863443,
+   "appStoreRating": 2.81,
+   "appStoreRatingCount": 236,
+   "bundleId": "com.aspyr.civilization6.ios",
+   "opencriticScore": 89.0,
+   "opencriticReviewCount": 95,
+   "opencriticId": 2719,
+   "opencriticSlug": "sid-meiers-civilization-vi",
+   "metacriticScore": 88,
+   "metacriticSlug": "sid-meiers-civilization-vi",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -2996,7 +3675,16 @@
     "7 데이즈 토 다이"
    ],
    "descriptionEn": "『7 Days to Dir』は、FPS、サバイバルホラー、タワーディフェンス、ロールプレイングゲームをユニークに組み合わせたオープンワールド型のゲームです。元祖ゾンビサバイバルなサンドボックスRPGゲームをプレイしましょう。ネーブズジェーンがあなたを待っています！",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 25850,
+   "koreanSupport": true,
+   "opencriticScore": 39.0,
+   "opencriticReviewCount": 34,
+   "opencriticId": 2809,
+   "opencriticSlug": "7-days-to-die",
+   "metacriticScore": 47,
+   "metacriticSlug": "7-days-to-die",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -3026,7 +3714,16 @@
     "레디 오어 낫",
     "레디올낫"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 21200,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 62,
+   "opencriticId": 15971,
+   "opencriticSlug": "ready-or-not",
+   "metacriticScore": 80,
+   "metacriticSlug": "ready-or-not",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -3059,7 +3756,16 @@
     "Hearts of Iron 4"
    ],
    "descriptionEn": "Victory is at your fingertips! Your ability to lead your nation is your supreme weapon, the strategy game Hearts of Iron IV lets you take command of any nation in World War II; the most engaging conflict in world history.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 16500,
+   "koreanSupport": true,
+   "opencriticScore": 83.0,
+   "opencriticReviewCount": 22,
+   "opencriticId": 2813,
+   "opencriticSlug": "hearts-of-iron-iv",
+   "metacriticScore": 83,
+   "metacriticSlug": "hearts-of-iron-iv",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -3091,7 +3797,16 @@
     "포르자 호라이즌 5",
     "포르자"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 23960,
+   "koreanSupport": true,
+   "opencriticScore": 92.0,
+   "opencriticReviewCount": 185,
+   "opencriticId": 11624,
+   "opencriticSlug": "forza-horizon-5",
+   "metacriticScore": 92,
+   "metacriticSlug": "forza-horizon-5",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -3117,7 +3832,16 @@
    "aliases": [
     "타이탄폴 2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 4950,
+   "koreanSupport": false,
+   "opencriticScore": 87.0,
+   "opencriticReviewCount": 140,
+   "opencriticId": 2834,
+   "opencriticSlug": "titanfall-2",
+   "metacriticScore": 89,
+   "metacriticSlug": "titanfall-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [

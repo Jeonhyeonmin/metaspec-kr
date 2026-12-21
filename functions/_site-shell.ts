@@ -208,20 +208,18 @@ export function siteFooter(): string {
       <div class="footer-top">
         <div>
           <p class="footer-brand"><a href="/" aria-label="메타스펙 홈">${brand(23)}</a></p>
-          <p class="footer-about"><a href="/">메타스펙</a>은 게임 소식과 리뷰, 게임별 커뮤니티, 출시 일정과 메타스펙 스코어를 연결하는 게임 포털입니다.</p>
+          <p class="footer-about"><a href="/">메타스펙</a> 게임 포털</p>
           <p class="footer-contact">
             <a href="https://x.com/metaspecdaily" rel="me noopener" target="_blank">X @metaspecdaily</a>
-            <a href="https://github.com/Jeonhyeonmin/metaspec-kr" rel="me noopener" target="_blank">GitHub</a>
             <!--email_off--><a href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a><!--/email_off-->
           </p>
         </div>
         <nav class="footer-nav" aria-label="사이트 안내">
-          <div class="footer-col"><h2>주요 메뉴</h2><a href="/community/">커뮤니티</a><a href="/score/">메타스펙 스코어</a><a href="/calendar/">게임 일정</a><a href="/search/">검색</a></div>
-          <div class="footer-col"><h2>콘텐츠</h2><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a></div>
-          <div class="footer-col"><h2>운영 정책</h2><a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의하기</a></div>
+          <div class="footer-col"><h2>메뉴</h2><a href="/category/news/">게임 소식</a><a href="/category/reviews/">게임 리뷰</a><a href="/community/">커뮤니티</a><a href="/score/">메타스펙 스코어</a><a href="/calendar/">게임 일정</a></div>
+          <div class="footer-col"><h2>안내</h2><a href="/about/">사이트 소개</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/contact/">문의하기</a></div>
         </nav>
       </div>
-      <p class="footer-note">© 2026 <a href="/">메타스펙</a>. 편집인 전현민. 게임명, 상표와 원천 데이터의 권리는 각 개발사, 퍼블리셔 및 Valve(Steam)에 있습니다.</p>
+      <p class="footer-note">© 2026 <a href="/">메타스펙</a>. 편집인 전현민.</p>
     </div>
   </footer>`;
 }

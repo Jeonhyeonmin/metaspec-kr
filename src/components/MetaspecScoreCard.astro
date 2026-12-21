@@ -11,8 +11,8 @@ const seed: any = hub.seed ?? {};
 const release = seed.releaseDate ? String(seed.releaseDate).replaceAll('-', '.') : '정보 없음';
 const platforms = (seed.platforms ?? []).join(' ') || '정보 없음';
 const price = seed.priceKrw === 0 || (seed.genres ?? []).includes('무료 플레이') ? '무료'
-  : typeof seed.priceKrw === 'number' ? `${seed.priceKrw.toLocaleString('ko-KR')}원` : '가격 확인 중';
-const korean = seed.koreanSupport === true ? '한국어 지원' : seed.koreanSupport === false ? '한국어 미지원' : '한국어 확인 중';
+  : typeof seed.priceKrw === 'number' ? `${seed.priceKrw.toLocaleString('ko-KR')}원` : '정보 없음';
+const korean = seed.koreanSupport === true ? '한국어 지원' : seed.koreanSupport === false ? '한국어 미지원' : '정보 없음';
 ---
 <article class="flex h-full flex-col border border-line bg-white">
   <a href={`/games/${hub.slug}/`} rel={hub.posts.length ? undefined : 'nofollow'} class="block aspect-video overflow-hidden bg-dark">

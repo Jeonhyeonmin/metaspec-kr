@@ -18,8 +18,8 @@ assert.ok(!read('public/site.webmanifest').includes('게임 웹진 메타스펙'
 
 for (const path of ['src/layouts/BaseLayout.astro', 'functions/_site-shell.ts']) {
   const source = read(path);
-  assert.ok(source.includes('>메타스펙</a>은 게임 소식과 리뷰'), `${path} 푸터 브랜드 앵커`);
-  assert.ok(source.includes('https://github.com/Jeonhyeonmin/metaspec-kr'), `${path} 공식 GitHub 링크`);
+  assert.ok(source.includes('>메타스펙</a> 게임 포털'), `${path} 푸터 브랜드 앵커`);
+  assert.ok(!source.includes('>GitHub</a>'), `${path} 푸터 GitHub 링크 없음`);
   assert.ok(source.includes('?v=4') && !source.includes('?v=3'), `${path} 아이콘 버전 갱신`);
 }
 

@@ -1750,21 +1750,20 @@ def main() -> int:
             errors.append(f"작업 B 실패: {exc}")
             log(errors[-1])
 
-    # 게임 캘린더 일정은 매일 가볍게만 확인한다. 기존 6시간 주기 실행 중
-    # 한국시간 오전 9시 실행에서만 일정 크롤링을 돌리고(수동 실행은 항상),
-    # 게임 DB 전체 크롤링·보강은 하지 않는다. 결과만 main에 커밋한다.
+    # 게임 캘린더 일정은 매일 가볍게만 확인한다(한국시간 오전 9시 실행).
+    # 메타스펙 스코어 수집은 매 실행(6시간마다) 50개씩 회전해 주요 500개를
+    # 이틀 반이면 한 바퀴 돈다. 결과는 main에 커밋한다.
     try:
         from datetime import datetime, timedelta, timezone
         kst_hour = datetime.now(timezone(timedelta(hours=9))).hour
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
         if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and kst_hour != 9:
             log("캘린더 일정 확인은 하루 한 번만 한다")
         else:
-            sys.path.insert(0, str(Path(__file__).resolve().parent))
             import crawl_calendar
             crawl_calendar.light_calendar_check()
-            # 메타스코어: 주요 500개 기본 활성화, 하루 50개만 회전 수집한다.
-            import collect_metaspec_scores
-            collect_metaspec_scores.main()
+        import collect_metaspec_scores
+        collect_metaspec_scores.main()
         if os.environ.get("GITHUB_ACTIONS"):
             import subprocess
             paths = ["src/data/schedule.json", "src/data/games-db.json"]
@@ -1776,9 +1775,29 @@ def main() -> int:
                                 "41898282+github-actions[bot]@users.noreply.github.com"], check=False)
                 subprocess.run(["git", "add", *paths], check=False)
                 subprocess.run(["git", "commit", "-m", "chore: 게임 캘린더 일정과 메타스코어 갱신"], check=False)
-                subprocess.run(["git", "push", "origin", "HEAD:main"], check=False)
+                # 실행 중 main이 앞서가면 푸시가 거부돼 수집 결과가 조용히
+                # 사라졌다. 최신 main 위로 리베이스해 다시 푸시하고,
+                # 끝내 실패하면 오류로 남긴다.
+                pushed = False
+                for attempt in range(3):
+                    result = subprocess.run(["git", "push", "origin", "HEAD:main"],
+                                            capture_output=True, text=True)
+                    if result.returncode == 0:
+                        pushed = True
+                        break
+                    log(f"메타스코어 커밋 푸시 거부({attempt + 1}/3): {result.stderr.strip()[-300:]}")
+                    subprocess.run(["git", "fetch", "origin", "main"], check=False)
+                    rebase = subprocess.run(["git", "rebase", "-X", "ours", "origin/main"],
+                                            capture_output=True, text=True)
+                    if rebase.returncode != 0:
+                        subprocess.run(["git", "rebase", "--abort"], check=False)
+                        log(f"메타스코어 커밋 리베이스 실패: {rebase.stderr.strip()[-300:]}")
+                        break
+                if not pushed:
+                    errors.append("메타스코어 수집 결과 푸시 실패")
     except Exception as exc:  # 크롤링 실패가 기사 수집을 막지 않는다
-        log(f"캘린더 크롤링 실패(기사 수집은 계속): {exc}")
+        log(f"캘린더·메타스코어 수집 실패(기사 수집은 계속): {exc}")
+        errors.append(f"캘린더·메타스코어 수집 실패: {exc}")
 
     update_last_checked_if_needed(processed, created)
     log(f"완료: 새 기사 {created}건")

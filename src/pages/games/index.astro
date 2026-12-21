@@ -21,6 +21,7 @@ const hubs = eligibleHubs(posts)
       hasData: hub.approval != null,
     };
   })
+  .filter((item) => Boolean(item.thumb))
   .sort((a, b) => (b.latest?.data.pubDate.valueOf() ?? 0) - (a.latest?.data.pubDate.valueOf() ?? 0) || (b.hub.seed?.ccu ?? 0) - (a.hub.seed?.ccu ?? 0));
 const filters = [
   ['', '전체 게임'],
@@ -37,36 +38,32 @@ const jsonLd = [
 ];
 ---
 <BaseLayout title="게임 허브, 게임별 소식·리뷰·분석 모음 | 메타스펙" description="메타스펙이 다룬 게임별 최신 소식, 리뷰, 분석 기사와 평가·가격 데이터를 한곳에서 탐색하는 게임 허브입니다." canonicalPath="/games/" jsonLd={jsonLd} activeCategory="게임">
-  <section class="pb-16 pt-8">
-    <nav aria-label="브레드크럼" class="text-[13px] text-faint"><a class="hover:text-accent" href="/">홈</a> <span aria-hidden="true">›</span> <span class="font-bold text-ink" aria-current="page">게임</span></nav>
-    <div class="mt-4 border-b-2 border-ink pb-5">
-      <p class="text-[11px] font-extrabold tracking-[0.14em] text-accent-text">GAME PORTAL</p>
-      <h1 class="mt-1 text-[32px] font-extrabold tracking-[-0.03em] text-ink md:text-[40px]">게임으로 탐색</h1>
-      <p class="mt-2 max-w-[680px] text-[15px] leading-relaxed text-body">게임을 고르면 그 게임의 소식, 리뷰, 분석, 게시판가 한곳에 모입니다. 주요 게임은 게시판, 기본 정보까지 미리 세팅해 둡니다.</p>
+  <section class="pb-16 pt-6 md:pt-8">
+    <div class="flex items-baseline justify-between gap-3">
+      <h1 class="text-[26px] font-extrabold tracking-[-0.03em] text-ink md:text-[32px]">게임으로 탐색</h1>
+      <span class="shrink-0 text-[13px] font-bold tabular-nums text-faint" id="game-count" aria-live="polite">전체 게임 {hubs.length}개</span>
     </div>
-    <div class="filter-bar mt-2" role="search">
+    <div class="mt-4 flex gap-2" role="search">
       <label class="sr-only" for="game-filter">게임 이름 검색</label>
-      <input id="game-filter" type="search" placeholder="게임 이름이나 개발사로 검색, 한글과 영어 모두 됩니다" class="portal-input max-w-[280px]" />
+      <input id="game-filter" type="search" placeholder="게임 이름이나 개발사로 검색" class="portal-input min-w-0 flex-1" />
       <label class="sr-only" for="game-sort">정렬</label>
-      <select id="game-sort" class="portal-input max-w-[180px]">
+      <select id="game-sort" class="portal-input w-[128px] shrink-0 sm:w-[160px]">
         <option value="activity">최근 활동순</option>
         <option value="articles">기사 많은순</option>
         <option value="approval">스팀 긍정률순</option>
         <option value="name">이름순</option>
       </select>
-      <span class="ml-auto shrink-0 text-[13px] font-bold tabular-nums text-faint" id="game-count" aria-live="polite">전체 게임 {hubs.length}개</span>
     </div>
     <nav class="filter-bar" aria-label="게임 필터">
       {filters.map(([key, label], i) => <button type="button" class="filter-chip" data-game-filter={key} aria-current={i === 0 ? 'page' : undefined}>{label}</button>)}
     </nav>
     <div id="game-related" class="mt-3 hidden flex-wrap items-center gap-1.5" aria-label="연관 검색어"></div>
-    <p class="mt-2 text-[13px] leading-relaxed text-faint">스팀 긍정률은 수집 기준이며 기사 제목의 수치는 발행 시점 기록이라 다를 수 있습니다. 확인되지 않은 장르·플랫폼 정보는 표시하지 않습니다.</p>
     {hubs.length === 0
       ? <EmptyState message="아직 허브를 열 만큼 기사와 데이터가 쌓인 게임이 없습니다." />
-      : <ul id="game-grid" data-total={hubs.length} class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+      : <ul id="game-grid" data-total={hubs.length} class="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
           {hubs.slice(0, 60).map(({ hub, latest, thumb, hasReview, hasAnalysis, hasData }) => (
             <li data-review={hasReview ? '1' : ''} data-analysis={hasAnalysis ? '1' : ''} data-data={hasData ? '1' : ''}>
-              <GameCard hub={hub} thumb={thumb} latestTitle={latest?.data.title ?? (hub.seed?.description && /[가-힣]/.test(hub.seed.description) ? hub.seed.description : undefined)} />
+              <GameCard hub={hub} thumb={thumb} />
             </li>
           ))}
         </ul>}
@@ -169,14 +166,15 @@ const jsonLd = [
         const existing = new Set(Array.from(grid.querySelectorAll<HTMLElement>('[data-game-card]')).map((el) => el.dataset.slug));
         const frag = document.createDocumentFragment();
         for (const g of indexGames) {
-          if (existing.has(g.slug)) continue;
+          if (existing.has(g.slug) || !g.thumb) continue;
           const li = document.createElement('li');
           li.dataset.review = g.hasReview ? '1' : '';
           li.dataset.analysis = g.hasAnalysis ? '1' : '';
           li.dataset.data = g.approval != null ? '1' : '';
           li.innerHTML = `<article data-game-card data-slug="${esc(g.slug)}" data-name="${esc(g.name.toLowerCase())}" data-search="${esc(g.search)}" data-developer="${esc((g.developer ?? '').toLowerCase())}" data-articles="${g.count}" data-latest="${g.latest ? Date.parse(g.latest) : 0}" data-approval="${g.approval ?? ''}">
-            <a href="/games/${esc(g.slug)}/"${g.count ? '' : ' rel="nofollow"'} aria-label="${esc(g.name)} 허브" class="block aspect-video overflow-hidden rounded-[4px] bg-dark">${g.thumb ? `<img width="616" height="353" src="${esc(g.thumb)}" alt="${esc(g.name)} 대표 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.parentElement.style.display='none'" />` : `<span class="flex h-full items-center justify-center px-4 text-center text-lg font-extrabold text-white">${esc(g.name)}</span>`}</a>
-            <h2 class="mt-3 line-clamp-2 min-h-[44px] text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent-text" href="/games/${esc(g.slug)}/"${g.count ? '' : ' rel="nofollow"'}>${esc(g.name)}</a></h2>            <p class="mt-1 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-faint">${g.developer ? `<span>${esc(g.developer)}</span>` : ''}<span>관련 기사 ${g.count}편</span>${g.approval != null ? `<span>스팀 긍정률 ${g.approval}%</span>` : ''}</p>
+            <a href="/games/${esc(g.slug)}/"${g.count ? '' : ' rel="nofollow"'} aria-label="${esc(g.name)} 허브" class="block aspect-video overflow-hidden rounded-[4px] bg-dark"><img width="616" height="353" src="${esc(g.thumb)}" alt="${esc(g.name)} 대표 이미지" loading="lazy" decoding="async" class="block h-full w-full object-cover" onerror="this.closest('li').hidden=true" /></a>
+            <h2 class="mt-3 line-clamp-2 min-h-[44px] text-[17px] font-extrabold leading-snug tracking-[-0.02em] text-ink"><a class="hover:text-accent-text" href="/games/${esc(g.slug)}/"${g.count ? '' : ' rel="nofollow"'}>${esc(g.name)}</a></h2>
+            <p class="mt-1 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-faint">${g.score ? `<span class="font-extrabold text-accent-text">메타스펙 스코어 ${esc(g.score)}</span>` : g.approval != null ? `<span>스팀 긍정률 ${g.approval}%</span>` : ''}${g.count ? `<span>관련 기사 ${g.count}편</span>` : ''}</p>
           </article>`;
           frag.append(li);
         }
