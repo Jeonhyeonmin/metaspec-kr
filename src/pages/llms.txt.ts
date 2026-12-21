@@ -4,7 +4,7 @@ export async function GET() {
   const lines = [
     '# 메타스펙 (METASPEC)',
     '',
-    '> 메타스펙(METASPEC)은 PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양을 데이터로 분석하는 한국어 게임 웹진입니다.',
+    '> 메타스펙(METASPEC)은 게임 소식과 리뷰, 게임별 정보와 커뮤니티, 출시 일정, 메타스펙 스코어를 데이터로 분석해 한곳에서 제공하는 게임 포털입니다.',
     '',
     '- 공식 사이트: https://metaspecdaily.com/',
     '- 사이트 소개: https://metaspecdaily.com/about/',

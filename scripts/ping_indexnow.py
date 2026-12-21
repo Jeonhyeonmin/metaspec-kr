@@ -6,8 +6,9 @@ URLS = [
     "https://metaspecdaily.com/about/",
     "https://metaspecdaily.com/category/news/",
     "https://metaspecdaily.com/category/reviews/",
-    "https://metaspecdaily.com/category/trends/",
-    "https://metaspecdaily.com/rumors/",
+    "https://metaspecdaily.com/score/",
+    "https://metaspecdaily.com/calendar/",
+    "https://metaspecdaily.com/games/",
     "https://metaspecdaily.com/rss.xml",
 ]
 payload = {

@@ -1,17 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const description = '메타스펙(METASPEC)은 게임 소식과 리뷰, 게임별 커뮤니티, 출시 일정과 메타스펙 스코어를 한곳에서 제공하는 게임 포털입니다.';
+const description = '메타스펙(METASPEC)은 게임 소식과 리뷰, 게임별 정보와 커뮤니티, 출시 일정, 메타스펙 스코어를 데이터로 분석해 한곳에서 제공하는 게임 포털입니다.';
 const organization = {
   '@type': 'NewsMediaOrganization',
   '@id': 'https://metaspecdaily.com/#organization',
   name: '메타스펙',
-  alternateName: ['METASPEC', 'MetaSpec', '메타스펙 웹진', 'MetaSpec Daily'],
+  alternateName: ['METASPEC', 'MetaSpec', '메타스펙 게임 포털', 'MetaSpec Daily'],
   url: 'https://metaspecdaily.com/',
   description,
   foundingDate: '2026-12-12',
   email: 'contact@metaspecdaily.com',
-  logo: { '@type': 'ImageObject', url: 'https://metaspecdaily.com/icon-512x512.png', width: 512, height: 512 },
+  logo: { '@type': 'ImageObject', url: 'https://metaspecdaily.com/icon-512x512.png?v=4', width: 512, height: 512 },
   sameAs: ['https://x.com/metaspecdaily', 'https://github.com/Jeonhyeonmin/metaspec-kr'],
 };
 const jsonLd = [
@@ -20,7 +20,7 @@ const jsonLd = [
     '@type': 'AboutPage',
     '@id': 'https://metaspecdaily.com/about/#about',
     url: 'https://metaspecdaily.com/about/',
-    name: '메타스펙 (METASPEC) 소개',
+    name: '메타스펙(METASPEC) 소개',
     description,
     inLanguage: 'ko-KR',
     isPartOf: { '@id': 'https://metaspecdaily.com/#website' },
@@ -38,7 +38,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
- title="메타스펙 (METASPEC) 소개 - 게임 포털"
+ title="메타스펙(METASPEC) 소개 - 게임 포털"
  description={description}
  canonicalPath="/about/"
  jsonLd={jsonLd}
@@ -47,7 +47,7 @@ const jsonLd = [
  <span class="badge">사이트 소개</span>
  <h1>메타스펙(METASPEC) 소개</h1>
  <p class="article-description">
- 메타스펙(MetaSpec)은 게임 소식과 리뷰를 전하고, 게임별 정보와 커뮤니티, 출시 일정, 메타스펙 스코어를 연결하는 게임 포털입니다.
+ 메타스펙(METASPEC)은 게임 소식과 리뷰, 게임별 정보와 커뮤니티, 출시 일정, 메타스펙 스코어를 데이터로 분석해 한곳에서 제공하는 게임 포털입니다.
  </p>
 
  <div class="prose prose-neutral prose-lg max-w-none">
@@ -106,6 +106,6 @@ const jsonLd = [
  </p>
  </div>
 
- <a class="back-link" href="/">← 홈으로 돌아가기</a>
+ <a class="back-link" href="/">← 메타스펙 홈으로 돌아가기</a>
  </article>
 </BaseLayout>

@@ -94,7 +94,7 @@ const canonicalUrl = `https://metaspecdaily.com/posts/${post.id}/`;
 const editLogDates = (post.data.editLog ?? []).map((e) => new Date(e.date.replace(/\.(\d)/g, '-$1').replace(' ', 'T') + (e.date.includes(':') ? ':00+09:00' : 'T00:00:00+09:00'))).filter((d) => !Number.isNaN(d.valueOf()));
 const modifiedDate = new Date(Math.max(post.data.pubDate.valueOf(), post.data.updatedDate?.valueOf() ?? 0, ...editLogDates.map((d) => d.valueOf())));
 const approvalMatch = post.data.specMetrics?.approvalRate?.match(/(\d+(?:\.\d+)?)/);
-const publisher = { '@type': 'NewsMediaOrganization', '@id': 'https://metaspecdaily.com/#organization', name: '메타스펙', alternateName: 'MetaSpec', url: 'https://metaspecdaily.com/', logo: { '@type': 'ImageObject', url: 'https://metaspecdaily.com/icon-512x512.png', width: 512, height: 512 } };
+const publisher = { '@type': 'NewsMediaOrganization', '@id': 'https://metaspecdaily.com/#organization', name: '메타스펙', alternateName: 'MetaSpec', url: 'https://metaspecdaily.com/', logo: { '@type': 'ImageObject', url: 'https://metaspecdaily.com/icon-512x512.png?v=4', width: 512, height: 512 } };
 
 const summaryScore = post.data.category === '유출 검증'
  ? (post.data.credibility_score ?? post.data.rumor_score ?? null)

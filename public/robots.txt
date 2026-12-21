@@ -1,11 +1,10 @@
 User-agent: Yeti
 Allow: /
-Disallow: /admin/
-Disallow: /api/admin/
 
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /api/admin/
+
+# /admin/과 /api/는 robots로 막지 않는다. 막으면 크롤러가 noindex 헤더·메타를
+# 읽지 못해 URL만 색인될 수 있어, 각 응답의 noindex로 제외한다.
 
 Sitemap: https://metaspecdaily.com/sitemap-index.xml

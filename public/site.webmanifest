@@ -1,7 +1,7 @@
 {
   "name": "메타스펙",
   "short_name": "메타스펙",
-  "description": "PC, 콘솔, 인디 게임 트렌드와 실제 유저 평가, 시스템 요구 사양, 프레임 안정성을 데이터로 분석하는 게임 웹진 메타스펙입니다.",
+  "description": "메타스펙(METASPEC)은 게임 소식과 리뷰, 게임별 정보와 커뮤니티, 출시 일정, 메타스펙 스코어를 데이터로 분석해 한곳에서 제공하는 게임 포털입니다.",
   "lang": "ko-KR",
   "start_url": "/",
   "display": "standalone",
@@ -9,13 +9,13 @@
   "theme_color": "#16191E",
   "icons": [
     {
-      "src": "/favicon-192x192.png?v=3",
+      "src": "/favicon-192x192.png?v=4",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512x512.png?v=3",
+      "src": "/icon-512x512.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

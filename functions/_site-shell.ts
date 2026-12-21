@@ -20,13 +20,13 @@ const brand = (size = 28) => `
 // 시스템 폰트로 그려져 상하단까지 다르게 보인다. 캐시된 프로필 이미지도
 // 헤더가 그려지기 전에 미리 받아 깜빡임을 막는다.
 export function siteShellHead(): string {
-  return `<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=3" />
-<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=3" />
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=3" />
-<link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
-<link rel="manifest" href="/site.webmanifest?v=3" />
+  return `<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=4" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=4" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=4" />
+<link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
+<link rel="manifest" href="/site.webmanifest?v=4" />
 <meta name="theme-color" content="#F2F4F7" />
 <meta name="apple-mobile-web-app-title" content="메타스펙" />
 <meta name="application-name" content="메타스펙" />
@@ -118,6 +118,7 @@ export const SITE_SHELL_CSS = `
   .footer-top{display:flex;flex-direction:column;gap:32px}
   .footer-brand{margin:0;font-size:24px;line-height:32px}
   .footer-brand a{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:-.025em}
+  .footer-about{max-width:384px;margin:12px 0 0;color:#b6bec9;font-size:14px;line-height:1.625}.footer-about a{color:#fff;font-weight:700;text-decoration:none}.footer-about a:hover{color:#ff5500}
   .footer-contact{display:flex;flex-wrap:wrap;gap:4px 16px;line-height:20px;margin:12px 0 0;font-size:14px;font-weight:700;color:#b6bec9}
   .footer-contact a{text-decoration:none}.footer-contact a:hover{color:#fff}
   .footer-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:32px 48px}
@@ -218,8 +219,10 @@ export function siteFooter(): string {
       <div class="footer-top">
         <div>
           <p class="footer-brand"><a href="/" aria-label="메타스펙 홈">${brand(23)}</a></p>
+          <p class="footer-about"><a href="/">메타스펙</a>은 게임 소식과 리뷰, 게임별 커뮤니티, 출시 일정과 메타스펙 스코어를 연결하는 게임 포털입니다.</p>
           <p class="footer-contact">
             <a href="https://x.com/metaspecdaily" rel="me noopener" target="_blank">X @metaspecdaily</a>
+            <a href="https://github.com/Jeonhyeonmin/metaspec-kr" rel="me noopener" target="_blank">GitHub</a>
             <!--email_off--><a href="mailto:contact@metaspecdaily.com">contact@metaspecdaily.com</a><!--/email_off-->
           </p>
         </div>
