@@ -8621,7 +8621,16 @@
    "aliases": [
     "인서전시 샌드스톰"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6960,
+   "koreanSupport": true,
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 59,
+   "opencriticId": 6762,
+   "opencriticSlug": "insurgency-sandstorm",
+   "metacriticScore": 78,
+   "metacriticSlug": "insurgency-sandstorm",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8648,7 +8657,16 @@
     "다크 소울 리마스터"
    ],
    "metascoreEnabled": true,
-   "nameKo": "다크 소울"
+   "nameKo": "다크 소울",
+   "priceKrw": 43800,
+   "koreanSupport": true,
+   "opencriticScore": 84.0,
+   "opencriticReviewCount": 103,
+   "opencriticId": 5508,
+   "opencriticSlug": "dark-souls-remastered",
+   "metacriticScore": 84,
+   "metacriticSlug": "dark-souls-remastered",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8675,7 +8693,12 @@
    "aliases": [
     "톰 크란크으 스 고스트 리콘 와일드랜드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 10960,
+   "koreanSupport": true,
+   "metacriticScore": 70,
+   "metacriticSlug": "tom-clancys-ghost-recon-wildlands",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8704,7 +8727,12 @@
     "스페이스 엔지니어"
    ],
    "descriptionEn": "Space Engineers is a sandbox engineering game where you design and build ships, stations, and planetary bases in a fully destructible environment. Explore planets and space, mine resources, survive hazards, and engage in combat alone or with friends in Creative or Survival modes.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 14500,
+   "koreanSupport": false,
+   "metacriticScore": 68,
+   "metacriticSlug": "space-engineers",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8734,7 +8762,16 @@
    "aliases": [
     "헬 렛 루스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 11000,
+   "koreanSupport": true,
+   "opencriticScore": 76.0,
+   "opencriticReviewCount": 29,
+   "opencriticId": 9278,
+   "opencriticSlug": "hell-let-loose",
+   "metacriticScore": 79,
+   "metacriticSlug": "hell-let-loose",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8764,7 +8801,12 @@
    "aliases": [
     "켄시"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 12400,
+   "koreanSupport": true,
+   "metacriticScore": 75,
+   "metacriticSlug": "kenshi",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8793,7 +8835,18 @@
     "서브노티카 빌로우 제로"
    ],
    "metascoreEnabled": true,
-   "nameKo": "서브노티카 Below Zero"
+   "nameKo": "서브노티카 Below Zero",
+   "priceKrw": 8420,
+   "koreanSupport": true,
+   "epicNamespace": "foxglove",
+   "epicSlug": "subnautica-below-zero",
+   "opencriticScore": 83.0,
+   "opencriticReviewCount": 62,
+   "opencriticId": 11360,
+   "opencriticSlug": "subnautica-below-zero",
+   "metacriticScore": 82,
+   "metacriticSlug": "subnautica-below-zero",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8822,7 +8875,10 @@
     "스컴"
    ],
    "descriptionEn": "Welcome to SCUM, a ruthless open-world survival game where deep character customization defines the prisoner you become. Loot, craft, hunt, build, and fight to outlast a hostile island where every choice can change your fate. Stay alive. Stay dangerous. Become harder to kill.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 19600,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8853,7 +8909,16 @@
     "크루세이더 킹즈 이이이",
     "Crusader Kings 3"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 16500,
+   "koreanSupport": true,
+   "opencriticScore": 90.0,
+   "opencriticReviewCount": 94,
+   "opencriticId": 9593,
+   "opencriticSlug": "crusader-kings-iii",
+   "metacriticScore": 91,
+   "metacriticSlug": "crusader-kings-iii",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8880,7 +8945,10 @@
    "aliases": [
     "사운드패드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 4480,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8910,7 +8978,12 @@
     "돈 트 스타브"
    ],
    "descriptionEn": "Don’t Starve is an uncompromising wilderness survival game full of science and magic. Enter a strange and unexplored world full of strange creatures, dangers, and surprises. Gather resources to craft items and structures that match your survival style.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2620,
+   "koreanSupport": false,
+   "metacriticScore": 78,
+   "metacriticSlug": "dont-starve",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "slug": "persona-5-royal",
@@ -8939,7 +9012,15 @@
    "description": "낮에는 극히 평범한 고등학생, 방과 후에는 부패한 어른들의 왜곡된 욕망을 훔치는 괴도로 암약.",
    "priceKrw": 20940,
    "enrichedAt": "2026-12-19",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "koreanSupport": true,
+   "opencriticScore": 94.0,
+   "opencriticReviewCount": 170,
+   "opencriticId": 8785,
+   "opencriticSlug": "persona-5-royal",
+   "metacriticScore": 95,
+   "metacriticSlug": "persona-5-royal",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8968,7 +9049,16 @@
     "파이어워치"
    ],
    "descriptionEn": "Firewatch is a single-player first-person mystery set in the Wyoming wilderness, where your only emotional lifeline is the person on the other end of a handheld radio.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 21500,
+   "koreanSupport": false,
+   "opencriticScore": 80.0,
+   "opencriticReviewCount": 134,
+   "opencriticId": 2129,
+   "opencriticSlug": "firewatch",
+   "metacriticScore": 81,
+   "metacriticSlug": "firewatch",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -8996,7 +9086,16 @@
    "aliases": [
     "하프 라이프 알릭스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 16750,
+   "koreanSupport": true,
+   "opencriticScore": 93.0,
+   "opencriticReviewCount": 78,
+   "opencriticId": 8996,
+   "opencriticSlug": "half-life-alyx",
+   "metacriticScore": 93,
+   "metacriticSlug": "half-life-alyx",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9029,7 +9128,16 @@
    "aliases": [
     "하우스 플리퍼"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2350,
+   "koreanSupport": true,
+   "opencriticScore": 62.0,
+   "opencriticReviewCount": 27,
+   "opencriticId": 6206,
+   "opencriticSlug": "house-flipper",
+   "metacriticScore": 67,
+   "metacriticSlug": "house-flipper",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "slug": "outer-wilds",
@@ -9058,7 +9166,15 @@
    "description": "Giant Bomb, Polygon, Eurogamer, The Guardian에 의해 2019년 올해의 게임에 이름을 올리며 냉정한 호평과 수상 실적이 있는 Outer Wilds는 무한 시간 루프에 갇힌 태양계에 관한 공개된 세계의 미스터리 게임입니다. 플레이어는 멈추지 않고 진화하는 기이한 태양계의 진실을 찾고 있는 신생 우주 프로그램인 아우터 와일즈 벤처스에 새로 영입된 일원입니다.",
    "priceKrw": 14750,
    "enrichedAt": "2026-12-19",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "koreanSupport": true,
+   "opencriticScore": 85.0,
+   "opencriticReviewCount": 61,
+   "opencriticId": 7815,
+   "opencriticSlug": "outer-wilds",
+   "metacriticScore": 85,
+   "metacriticSlug": "outer-wilds",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9085,7 +9201,16 @@
    "aliases": [
     "레지던트 이블 7 바이오하자드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 9920,
+   "koreanSupport": true,
+   "opencriticScore": 86.0,
+   "opencriticReviewCount": 179,
+   "opencriticId": 2886,
+   "opencriticSlug": "resident-evil-7-biohazard",
+   "metacriticScore": 86,
+   "metacriticSlug": "resident-evil-7-biohazard",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9115,7 +9240,10 @@
    "aliases": [
     "쿠키 클리커"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2800,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9144,7 +9272,16 @@
    "aliases": [
     "건파이어 리본"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 11270,
+   "koreanSupport": true,
+   "opencriticScore": 77.0,
+   "opencriticReviewCount": 18,
+   "opencriticId": 12360,
+   "opencriticSlug": "gunfire-reborn",
+   "metacriticScore": 75,
+   "metacriticSlug": "gunfire-reborn",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9172,7 +9309,12 @@
     "스타 워즈 배틀프론트 이이",
     "STAR WARS Battlefront 2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 4400,
+   "koreanSupport": false,
+   "metacriticScore": 68,
+   "metacriticSlug": "star-wars-battlefront-ii",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9200,7 +9342,10 @@
     "토탈리 어큐레이트 배틀그라운드"
    ],
    "descriptionEn": "Grab your balloon crossbow and trusty inflatable hammer, because things are about to get wobbly! Be the last weirdo standing in the world-leading physics-based Battle Royale game.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9232,7 +9377,16 @@
     "스타바운드"
    ],
    "descriptionEn": "You’ve fled your home, only to find yourself lost in space with a damaged ship. Your only option is to beam down to the planet below, repair your ship and set off to explore the universe...",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6400,
+   "koreanSupport": false,
+   "opencriticScore": 85.0,
+   "opencriticReviewCount": 19,
+   "opencriticId": 2974,
+   "opencriticSlug": "starbound",
+   "metacriticScore": 81,
+   "metacriticSlug": "starbound",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9258,7 +9412,18 @@
     "킬링 플로어 2"
    ],
    "descriptionEn": "In KILLING FLOOR 2, players descend into continental Europe after it has been overrun by horrific, murderous clones called Zeds that were created by rogue elements of the Horzine Corporation. 6-player Co-Op &amp; 12-player VS Zed-slaughtering mayhem.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3200,
+   "koreanSupport": true,
+   "epicNamespace": "affc33b82405457595a032f00284abd2",
+   "epicSlug": "killing-floor-2",
+   "opencriticScore": 78.0,
+   "opencriticReviewCount": 62,
+   "opencriticId": 3282,
+   "opencriticSlug": "killing-floor-2",
+   "metacriticScore": 75,
+   "metacriticSlug": "killing-floor-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9286,7 +9451,18 @@
    "aliases": [
     "크루 2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 10200,
+   "koreanSupport": true,
+   "epicNamespace": "599d248ca46b45a8b40a3b4e484712cb",
+   "epicSlug": "the-crew-2",
+   "opencriticScore": 67.0,
+   "opencriticReviewCount": 124,
+   "opencriticId": 6014,
+   "opencriticSlug": "the-crew-2",
+   "metacriticScore": 64,
+   "metacriticSlug": "the-crew-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9315,7 +9491,16 @@
     "DARK SOULS 2: Scholar of the First Sin"
    ],
    "metascoreEnabled": true,
-   "nameKo": "다크 소울 2 Scholar of the First Sin"
+   "nameKo": "다크 소울 2 Scholar of the First Sin",
+   "priceKrw": 49800,
+   "koreanSupport": true,
+   "opencriticScore": 87.0,
+   "opencriticReviewCount": 45,
+   "opencriticId": 49,
+   "opencriticSlug": "dark-souls-ii-scholar-of-the-first-sin",
+   "metacriticScore": 87,
+   "metacriticSlug": "dark-souls-ii-scholar-of-the-first-sin",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9346,7 +9531,16 @@
     "Total War: WARHAMMER 2"
    ],
    "metascoreEnabled": true,
-   "nameKo": "토탈워 WARHAMMER 2"
+   "nameKo": "토탈워 WARHAMMER 2",
+   "priceKrw": 14950,
+   "koreanSupport": true,
+   "opencriticScore": 86.0,
+   "opencriticReviewCount": 64,
+   "opencriticId": 4520,
+   "opencriticSlug": "total-war-warhammer-ii",
+   "metacriticScore": 87,
+   "metacriticSlug": "total-war-warhammer-ii",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "slug": "gris",
@@ -9376,7 +9570,19 @@
    "description": "Gris는 인생에서 고통스러운 경험을 가지며 자신의 세계에서 길을 잃은 희망에 찬 어린 소녀입니다. 슬픔을 통한 소녀의 여행은 퇴색된 현실을 잘 탐색할 수 있도록 새로운 능력을 부여해주는 옷을 통해 드러납니다. 이야기가 전개되며, Gris는 새로운 능력을 사용하여 탐험할 새로운 길을 밝히며 정서적으로 성장하고 세계를 다른 방식으로 보게 될 것입니다.",
    "priceKrw": 3300,
    "enrichedAt": "2026-12-19",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "koreanSupport": true,
+   "appStoreId": 1445379072,
+   "appStoreRating": 4.47,
+   "appStoreRatingCount": 160,
+   "bundleId": "com.devolver.gris",
+   "opencriticScore": 86.0,
+   "opencriticReviewCount": 125,
+   "opencriticId": 6890,
+   "opencriticSlug": "gris",
+   "metacriticScore": 83,
+   "metacriticSlug": "gris",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9403,7 +9609,18 @@
    "aliases": [
     "데이즈 곤"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 14780,
+   "koreanSupport": true,
+   "epicNamespace": "9f4875c1b0cf4cf19b28e203fc7aff07",
+   "epicSlug": "days-gone",
+   "opencriticScore": 72.0,
+   "opencriticReviewCount": 185,
+   "opencriticId": 6846,
+   "opencriticSlug": "days-gone",
+   "metacriticScore": 71,
+   "metacriticSlug": "days-gone",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9432,7 +9649,10 @@
     "다이슨 스피어 프로그램"
    ],
    "descriptionEn": "Build the most efficient intergalactic factory in space simulation strategy game Dyson Sphere Program! Harness the power of stars, collect resources, plan and design production lines and develop your interstellar factory from a small space workshop to a galaxy-wide industrial empire.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 16400,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9463,7 +9683,16 @@
    "aliases": [
     "엘리트 데인저러스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5370,
+   "koreanSupport": false,
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 71,
+   "opencriticId": 567,
+   "opencriticSlug": "elite-dangerous",
+   "metacriticScore": 80,
+   "metacriticSlug": "elite-dangerous",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9494,7 +9723,10 @@
     "카 드리프트 레이싱 온라인"
    ],
    "descriptionEn": "Master realistic drift physics, tune 120+ cars and drift online with up to 16 players across platforms. Compete in TOP-32, build unique setups and explore hundreds of community-made Workshop maps.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3300,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9523,7 +9755,10 @@
     "위쳐 인핸스드 에디션 디렉톨 스 컷"
    ],
    "metascoreEnabled": true,
-   "nameKo": "위쳐"
+   "nameKo": "위쳐",
+   "priceKrw": 1570,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9552,7 +9787,16 @@
    "aliases": [
     "그린 헬"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2600,
+   "koreanSupport": true,
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 49,
+   "opencriticId": 8233,
+   "opencriticSlug": "green-hell",
+   "metacriticScore": 78,
+   "metacriticSlug": "green-hell",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9579,7 +9823,16 @@
    "aliases": [
     "몬스터 헌터 라이즈"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 9960,
+   "koreanSupport": true,
+   "opencriticScore": 87.0,
+   "opencriticReviewCount": 224,
+   "opencriticId": 10841,
+   "opencriticSlug": "monster-hunter-rise",
+   "metacriticScore": 88,
+   "metacriticSlug": "monster-hunter-rise",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9610,7 +9863,18 @@
     "디스 워 오브 마인",
     "트힛 워 오브 마인"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2150,
+   "koreanSupport": true,
+   "epicNamespace": "91189432bbad4478afd611edff7f0339",
+   "epicSlug": "this-war-of-mine",
+   "opencriticScore": 85.0,
+   "opencriticReviewCount": 57,
+   "opencriticId": 929,
+   "opencriticSlug": "this-war-of-mine",
+   "metacriticScore": 83,
+   "metacriticSlug": "this-war-of-mine",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9638,7 +9902,16 @@
    "aliases": [
     "플래닛 주"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 11500,
+   "koreanSupport": true,
+   "opencriticScore": 81.0,
+   "opencriticReviewCount": 67,
+   "opencriticId": 7900,
+   "opencriticSlug": "planet-zoo",
+   "metacriticScore": 81,
+   "metacriticSlug": "planet-zoo",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9667,7 +9940,10 @@
     "위쳐 2 어쌔신 오브 킹즈 인핸스드 에디션"
    ],
    "metascoreEnabled": true,
-   "nameKo": "위쳐 2 Assassins of Kings"
+   "nameKo": "위쳐 2 Assassins of Kings",
+   "priceKrw": 3150,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9698,7 +9974,10 @@
    "aliases": [
     "코난 엑자일즈 인핸스드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 22500,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9726,7 +10005,18 @@
    "aliases": [
     "스플릿 픽션"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 33600,
+   "koreanSupport": true,
+   "epicNamespace": "578f39d17be846e7a6fa335f757012aa",
+   "epicSlug": "split-fiction",
+   "opencriticScore": 91.0,
+   "opencriticReviewCount": 192,
+   "opencriticId": 18192,
+   "opencriticSlug": "split-fiction",
+   "metacriticScore": 91,
+   "metacriticSlug": "split-fiction",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9755,7 +10045,10 @@
    "aliases": [
     "슈퍼마켓 시뮬레이터"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 12900,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9782,7 +10075,12 @@
    "aliases": [
     "앗삿신 스 크리드 유니티"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 8250,
+   "koreanSupport": true,
+   "metacriticScore": 72,
+   "metacriticSlug": "assassins-creed-unity",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9809,7 +10107,12 @@
    "aliases": [
     "레지던트 이블 4 2005"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6200,
+   "koreanSupport": false,
+   "metacriticScore": 96,
+   "metacriticSlug": "resident-evil-4-2005",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9838,7 +10141,12 @@
     "드래곤즈 도그마 2",
     "드래곤 스 도그마 2"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 34350,
+   "koreanSupport": true,
+   "metacriticScore": 86,
+   "metacriticSlug": "dragons-dogma-2",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9867,7 +10175,18 @@
    "aliases": [
     "엔터 건전"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3300,
+   "koreanSupport": true,
+   "epicNamespace": "be13f6c4fb11427fbf3313ce93b97cc0",
+   "epicSlug": "enter-the-gungeon",
+   "opencriticScore": 84.0,
+   "opencriticReviewCount": 79,
+   "opencriticId": 1678,
+   "opencriticSlug": "enter-the-gungeon",
+   "metacriticScore": 82,
+   "metacriticSlug": "enter-the-gungeon",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9894,7 +10213,16 @@
     "폴아웃 76"
    ],
    "metascoreEnabled": true,
-   "nameKo": "폴아웃 76"
+   "nameKo": "폴아웃 76",
+   "priceKrw": 8900,
+   "koreanSupport": true,
+   "opencriticScore": 54.0,
+   "opencriticReviewCount": 150,
+   "opencriticId": 6227,
+   "opencriticSlug": "fallout-76",
+   "metacriticScore": 52,
+   "metacriticSlug": "fallout-76",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/39210/header.jpg",
@@ -9916,7 +10244,10 @@
     "FF14",
     "파이널 판타지 크십 온라인"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "metacriticScore": 49,
+   "metacriticSlug": "final-fantasy-xiv-online",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9944,7 +10275,16 @@
    "aliases": [
     "웨이 아웃"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3300,
+   "koreanSupport": false,
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 109,
+   "opencriticId": 5413,
+   "opencriticSlug": "a-way-out",
+   "metacriticScore": 78,
+   "metacriticSlug": "a-way-out",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -9972,7 +10312,14 @@
    "aliases": [
     "매너 로드즈"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 25930,
+   "koreanSupport": true,
+   "opencriticScore": 71.0,
+   "opencriticReviewCount": 14,
+   "opencriticId": 16697,
+   "opencriticSlug": "manor-lords",
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -10003,7 +10350,10 @@
     "피싱 플래닛"
    ],
    "descriptionEn": "Fishing Planet® is a highly realistic first-person online multiplayer fishing simulator. Developed by avid fishing enthusiasts to bring you the full thrill of actual angling on your PC. Free-to-Play and just a download away!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
@@ -10034,7 +10384,10 @@
     "에버라스팅 섬머"
    ],
    "descriptionEn": "Visual novel loved by many – Everlasting Summer – now on Steam!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-21"
   },
   {
    "genres": [
