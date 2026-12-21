@@ -392,7 +392,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const nickname = String(profile.nickname);
   // 댓글 수는 목록과 같은 기준이다. 삭제한 댓글은 물론, 삭제·숨김된 글에
   // 달린 댓글도 세지 않는다. 글만 지우면 댓글 행은 published로 남기 때문이다.
-  const [publicProfile, avatarRow, coverRow, posts, comments, interests, guestbook] = await Promise.all([
+  const [publicProfile, avatarRow, coverRow, posts, comments, interests, guestbook, followCounts] = await Promise.all([
     env.DB.prepare('SELECT bio, link_url, link_label, cover_style, qa_current_game, qa_waiting_game, qa_platform, qa_current_slug, qa_waiting_slug, qa_current_thumb, qa_waiting_thumb FROM member_public_profiles WHERE user_id = ?')
       .bind(userId).first().catch(() => null),
     env.DB.prepare('SELECT public_token FROM member_profile_images WHERE user_id = ?')
@@ -440,6 +440,10 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       `SELECT id, author_id, author_nickname, body, created_at FROM member_guestbook
        WHERE owner_id = ? AND status = 'published' ORDER BY id DESC LIMIT 11`,
     ).bind(userId).all().catch(() => null),
+    env.DB.prepare(
+      `SELECT (SELECT COUNT(*) FROM member_follows WHERE following_id = ?) AS followers,
+              (SELECT COUNT(*) FROM member_follows WHERE follower_id = ?) AS following`,
+    ).bind(userId, userId).first().catch(() => null),
   ]);
 
   const bio = String(publicProfile?.bio ?? '');
@@ -609,10 +613,6 @@ export async function onRequestGet(context: { request: Request; env: Env; params
         ${qaAnswers[2].a.trim() ? `<div class="qa-platform"><span class="qa-q">선호 플랫폼 / 플레이 성향</span><span class="qa-chips">${qaPlatformParts.map((part) => `<span class="qa-chip${QA_PLATFORMS.includes(part) ? ' platform' : ''}">${esc(part)}</span>`).join('')}</span></div>` : ''}
       </div>`
     : '';
-  const followCounts = await env.DB.prepare(
-    `SELECT (SELECT COUNT(*) FROM member_follows WHERE following_id = ?) AS followers,
-            (SELECT COUNT(*) FROM member_follows WHERE follower_id = ?) AS following`,
-  ).bind(userId, userId).first().catch(() => null);
   const guestbookRows = (guestbook?.results ?? []).slice(0, 10);
   const guestbookHasMore = (guestbook?.results ?? []).length > 10;
   const guestbookCount = growthStats.guestbookCount;

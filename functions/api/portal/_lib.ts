@@ -690,7 +690,16 @@ export async function syncMemberGrowth(
         await env.DB.batch(statements.slice(i, i + 50).map((item) => env.DB.prepare(item.sql).bind(...item.binds)));
       }
     }
-    const [xpRow, badgeRows] = await Promise.all([
+    // 변경이 없으면 이미 읽은 획득 기록과 계산한 XP를 그대로 쓴다.
+    // 프로필을 열 때마다 같은 조회를 두 번 더 하지 않기 위해서다.
+    if (unchanged) {
+      const badges = evaluated.badges.map((badge) => ({
+        ...badge,
+        earnedAt: badge.earned ? (existing.get(badge.key) || null) : null,
+      }));
+      return { xp: evaluated.xp, badgeXp: evaluated.badgeXp, badges };
+    }
+    const [xpTotalRow, badgeRows] = await Promise.all([
       env.DB.prepare('SELECT COALESCE(SUM(xp), 0) AS xp FROM member_xp_events WHERE user_id = ?')
         .bind(userId).first(),
       env.DB.prepare('SELECT badge_key, earned_at FROM member_badges WHERE user_id = ?')
@@ -703,7 +712,7 @@ export async function syncMemberGrowth(
       ...badge,
       earnedAt: badge.earned ? (earnedAtByKey.get(badge.key) || null) : null,
     }));
-    return { xp: Number(xpRow?.xp ?? evaluated.xp), badgeXp: evaluated.badgeXp, badges };
+    return { xp: Number(xpTotalRow?.xp ?? evaluated.xp), badgeXp: evaluated.badgeXp, badges };
   } catch {
     return null;
   }
