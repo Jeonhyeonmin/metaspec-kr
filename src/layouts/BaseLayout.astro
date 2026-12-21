@@ -258,11 +258,13 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
      <li>
       <div class="flex items-center">
        <a class="flex-1 py-3 text-[16px] font-bold text-ink hover:text-accent" href="/events/">참여</a>
-       <button type="button" class="menu-toggle flex h-11 w-11 items-center justify-center text-faint hover:text-ink" data-menu-toggle data-menu-prefixes="/events/,/preregistration/" aria-expanded="false" aria-controls="menu-children-participate" aria-label="참여 하위 메뉴 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+       <button type="button" class="menu-toggle flex h-11 w-11 items-center justify-center text-faint hover:text-ink" data-menu-toggle data-menu-prefixes="/events/,/preregistration/,/quests/,/shop/" aria-expanded="false" aria-controls="menu-children-participate" aria-label="참여 하위 메뉴 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
       <ul id="menu-children-participate" class="border-t border-line bg-canvas/60" hidden>
        <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/preregistration/">사전예약</a></li>
        <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/events/">이벤트</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/quests/">퀘스트</a></li>
+       <li><a class="block py-2.5 pl-4 text-[14px] font-bold text-body hover:text-accent" href="/shop/">상점</a></li>
       </ul>
      </li>
      <li><a class="block py-3 text-[16px] font-bold text-ink hover:text-accent" href="/search/">검색</a></li>

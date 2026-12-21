@@ -1,0 +1,113 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+---
+<AdminLayout title="퀘스트 관리" active="quests">
+<div class="admin-head"><div><h1>퀘스트 관리</h1><p>퀘스트를 등록·수정·종료하고 보상 코인을 설정합니다. 조건은 서버가 실제 집계하는 지표만 쓸 수 있습니다. 기업·게임 협업 퀘스트는 협업처 이름과 이미지, 외부 링크를 넣으면 협업 퀘스트로 표시됩니다.</p></div></div>
+<section class="card">
+  <h2 id="quest-form-title">새 퀘스트 등록</h2>
+  <div class="field"><label>제목</label><input id="q-title" maxlength="80" placeholder="예: 주말 글쓰기" /></div>
+  <div class="field"><label>설명</label><input id="q-desc" maxlength="300" placeholder="회원에게 보일 설명" /></div>
+  <div class="field"><label>조건 지표</label><select id="q-metric"></select></div>
+  <div class="field"><label>목표 수치</label><input id="q-target" type="number" min="1" value="1" /></div>
+  <div class="field"><label>보상 코인</label><input id="q-reward" type="number" min="0" value="50" /></div>
+  <div class="field"><label>시작일 (선택)</label><input id="q-starts" type="date" /></div>
+  <div class="field"><label>종료일 (선택)</label><input id="q-ends" type="date" /></div>
+  <div class="field"><label>협업처 이름 (협업 퀘스트만)</label><input id="q-partner" maxlength="60" placeholder="실제 협업한 기업·게임 이름만" /></div>
+  <div class="field"><label>협업 이미지 https 주소 (선택)</label><input id="q-partner-image" placeholder="https://…" /></div>
+  <div class="field"><label>협업 외부 링크 https 주소 (선택)</label><input id="q-partner-url" placeholder="https://…" /></div>
+  <div class="field"><label>상태</label><select id="q-status"><option value="open">진행 중</option><option value="draft">임시 저장</option><option value="closed">종료</option></select></div>
+  <button class="btn primary" id="q-save">저장</button>
+  <button class="btn" id="q-reset">새로 입력</button>
+  <span id="q-msg" class="meta"></span>
+</section>
+<section class="card" style="margin-top:16px"><h2>등록된 퀘스트</h2><div id="quest-list">불러오는 중…</div></section>
+<script is:inline>
+(function () {
+  var editingId = null;
+  var quests = [];
+  var msg = document.getElementById('q-msg');
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function load() {
+    window.MSAdmin.api('/api/admin/quests').then(function (data) {
+      quests = data.quests || [];
+      var select = document.getElementById('q-metric');
+      select.innerHTML = Object.keys(data.metrics).map(function (key) {
+        return '<option value="' + esc(key) + '">' + esc(data.metrics[key]) + '</option>';
+      }).join('');
+      document.getElementById('quest-list').innerHTML = quests.length ? quests.map(function (q) {
+        return '<div class="list-item"><strong>' + esc(q.title) + '</strong>' +
+          '<div class="meta">' + esc(data.metrics[q.metric] || q.metric) + ' ' + q.target + ' · 보상 ' + q.reward + ' 코인 · ' +
+          esc(q.status) + ' · 보상 수령 ' + (q.claims || 0) + '명' +
+          (q.partner_name ? ' · 협업: ' + esc(q.partner_name) : '') +
+          (q.ends_at ? ' · ' + esc(String(q.ends_at).slice(0, 10)) + '까지' : '') + '</div>' +
+          '<button class="btn" data-edit="' + q.id + '">수정</button> ' +
+          (q.status === 'closed'
+            ? '<button class="btn" data-open="' + q.id + '">다시 열기</button>'
+            : '<button class="btn" data-close="' + q.id + '">종료</button>') + '</div>';
+      }).join('') : '등록된 퀘스트가 없습니다.';
+    }).catch(function (e) { msg.textContent = e.message || '불러오지 못했습니다.'; });
+  }
+  function reset() {
+    editingId = null;
+    document.getElementById('quest-form-title').textContent = '새 퀘스트 등록';
+    ['q-title', 'q-desc', 'q-starts', 'q-ends', 'q-partner', 'q-partner-image', 'q-partner-url'].forEach(function (id) { document.getElementById(id).value = ''; });
+    document.getElementById('q-target').value = '1';
+    document.getElementById('q-reward').value = '50';
+    document.getElementById('q-status').value = 'open';
+  }
+  document.getElementById('q-reset').addEventListener('click', reset);
+  document.getElementById('q-save').addEventListener('click', function () {
+    var starts = document.getElementById('q-starts').value;
+    var ends = document.getElementById('q-ends').value;
+    window.MSAdmin.api('/api/admin/quests', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'save', id: editingId,
+        title: document.getElementById('q-title').value,
+        description: document.getElementById('q-desc').value,
+        metric: document.getElementById('q-metric').value,
+        target: Number(document.getElementById('q-target').value),
+        reward: Number(document.getElementById('q-reward').value),
+        startsAt: starts ? starts + 'T00:00:00.000Z' : '',
+        endsAt: ends ? ends + 'T23:59:59.999Z' : '',
+        partnerName: document.getElementById('q-partner').value,
+        partnerImage: document.getElementById('q-partner-image').value,
+        partnerUrl: document.getElementById('q-partner-url').value,
+        status: document.getElementById('q-status').value
+      })
+    }).then(function () { msg.textContent = '저장했습니다.'; reset(); load(); })
+      .catch(function (e) { msg.textContent = e.message || '저장하지 못했습니다.'; });
+  });
+  document.getElementById('quest-list').addEventListener('click', function (event) {
+    var edit = event.target.closest('[data-edit]');
+    var close = event.target.closest('[data-close]');
+    var open = event.target.closest('[data-open]');
+    if (edit) {
+      var q = quests.find(function (item) { return String(item.id) === edit.dataset.edit; });
+      if (!q) return;
+      editingId = q.id;
+      document.getElementById('quest-form-title').textContent = '퀘스트 수정';
+      document.getElementById('q-title').value = q.title || '';
+      document.getElementById('q-desc').value = q.description || '';
+      document.getElementById('q-metric').value = q.metric;
+      document.getElementById('q-target').value = q.target;
+      document.getElementById('q-reward').value = q.reward;
+      document.getElementById('q-starts').value = q.starts_at ? String(q.starts_at).slice(0, 10) : '';
+      document.getElementById('q-ends').value = q.ends_at ? String(q.ends_at).slice(0, 10) : '';
+      document.getElementById('q-partner').value = q.partner_name || '';
+      document.getElementById('q-partner-image').value = q.partner_image || '';
+      document.getElementById('q-partner-url').value = q.partner_url || '';
+      document.getElementById('q-status').value = q.status;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (close || open) {
+      window.MSAdmin.api('/api/admin/quests', {
+        method: 'POST',
+        body: JSON.stringify({ action: close ? 'close' : 'open', id: Number((close || open).dataset.close || (close || open).dataset.open) })
+      }).then(load).catch(function (e) { msg.textContent = e.message || '처리하지 못했습니다.'; });
+    }
+  });
+  load();
+})();
+</script>
+</AdminLayout>

@@ -95,8 +95,8 @@ ${SITE_SHELL_CSS}
   /* 아바타만 배너에 겹치고 닉네임·가입일은 아바타 아래에 둔다.
      옆에 두면 배너 경계와 아바타 높이에 끼어 위치가 애매해진다. */
   .profile-head{display:flex;flex-direction:column;align-items:flex-start;position:relative;z-index:2}
-  .avatar{position:relative;width:80px;height:80px;flex:none;margin-top:-40px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;overflow:hidden;box-shadow:0 0 0 3px #fff,0 2px 10px rgba(22,25,30,.18)}
-  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .avatar{position:relative;width:80px;height:80px;flex:none;margin-top:-40px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;box-shadow:0 0 0 3px #fff,0 2px 10px rgba(22,25,30,.18)}
+  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:999px}
   .profile-title{min-width:0;margin-top:12px}
   h1{font-size:24px;font-weight:800;display:inline;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
   .joined{display:flex;flex-wrap:wrap;gap:3px 9px;color:#6b7280;font-size:12.5px;margin:5px 0 0}
@@ -240,6 +240,16 @@ ${SITE_SHELL_CSS}
   .badge-dialog p{margin:6px 0;font-size:14px;line-height:1.6;color:#c6ccd6}
   .badge-dialog #badge-dialog-progress{white-space:pre-line}
   .badge-dialog .edit-actions{justify-content:center}
+
+  .avatar.frame-orange{box-shadow:0 0 0 4px #ff5500,0 2px 10px rgba(22,25,30,.18)}
+  .avatar.frame-gold{box-shadow:0 0 0 4px #d9a441,0 2px 10px rgba(22,25,30,.18)}
+  .avatar.frame-holo{box-shadow:0 0 0 4px #b9c6d4,0 0 16px rgba(255,85,0,.5)}
+  .avatar-deco{position:absolute;right:-7px;top:-9px;width:30px;height:30px;color:#ffb25e;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+  .avatar-deco svg{width:100%;height:100%}
+  .cover.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.16) 17px 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.16) 17px 18px)}
+  .cover.banner-holo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(90deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
+  h1.name-orange{color:#ff5500}
+  h1.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
   .qa-card{margin-top:44px}
   .qa-head{display:flex;align-items:baseline;gap:8px;margin:0 0 16px}
   .qa-head h2{margin:0}
@@ -393,7 +403,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const nickname = String(profile.nickname);
   // 댓글 수는 목록과 같은 기준이다. 삭제한 댓글은 물론, 삭제·숨김된 글에
   // 달린 댓글도 세지 않는다. 글만 지우면 댓글 행은 published로 남기 때문이다.
-  const [publicProfile, avatarRow, coverRow, posts, comments, interests, guestbook, followCounts] = await Promise.all([
+  const [publicProfile, avatarRow, coverRow, posts, comments, interests, guestbook, followCounts, equippedItems] = await Promise.all([
     env.DB.prepare('SELECT bio, link_url, link_label, cover_style, qa_current_game, qa_waiting_game, qa_platform, qa_current_slug, qa_waiting_slug, qa_current_thumb, qa_waiting_thumb FROM member_public_profiles WHERE user_id = ?')
       .bind(userId).first().catch(() => null),
     env.DB.prepare('SELECT public_token FROM member_profile_images WHERE user_id = ?')
@@ -445,6 +455,8 @@ export async function onRequestGet(context: { request: Request; env: Env; params
       `SELECT (SELECT COUNT(*) FROM member_follows WHERE following_id = ?) AS followers,
               (SELECT COUNT(*) FROM member_follows WHERE follower_id = ?) AS following`,
     ).bind(userId, userId).first().catch(() => null),
+    env.DB.prepare('SELECT item_key, slot FROM member_items WHERE user_id = ? AND equipped = 1')
+      .bind(userId).all().catch(() => null),
   ]);
 
   const bio = String(publicProfile?.bio ?? '');
@@ -462,6 +474,26 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const avatarUrl = avatarToken ? `/api/portal/profile-image?token=${avatarToken}` : '';
   const coverUrl = coverToken ? `/api/portal/profile-cover?token=${coverToken}` : '';
   const initial = nickname.charAt(0).toUpperCase() || 'M';
+  // 상점에서 장착한 꾸미기 아이템. 카탈로그에 있는 키만 화면에 반영한다.
+  const EQUIP_STYLES: Record<string, string> = {
+    'frame-orange': 'frame-orange', 'frame-gold': 'frame-gold', 'frame-holo': 'frame-holo',
+    'deco-crown': 'crown', 'deco-star': 'star', 'deco-flame': 'flame',
+    'banner-grid': 'banner-grid', 'banner-holo': 'banner-holo',
+    'name-orange': 'name-orange', 'name-gradient': 'name-gradient',
+  };
+  const equipped: Record<string, string> = {};
+  for (const row of equippedItems?.results ?? []) {
+    const style = EQUIP_STYLES[String(row.item_key)];
+    if (style) equipped[String(row.slot)] = style;
+  }
+  const DECO_PATHS: Record<string, string> = {
+    crown: 'M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z',
+    star: 'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z',
+    flame: 'M12 2c1 3.4-2.2 5-2.2 7.8a4.4 4.4 0 0 0 8.8 0c0-1.6-.8-3-1.6-4.3C16.2 7 14.8 8.4 13.6 8.4 14.5 6.2 13.8 3.8 12 2zM6.3 13.4A6.4 6.4 0 1 0 12 22a6.4 6.4 0 0 0 5.7-8.6c-.9 1.5-2.2 2.4-3.7 2.4a4.9 4.9 0 0 1-4.9-4.9c0-.8.2-1.6.5-2.4-1.3.8-2.4 2.1-3.3 4.9z',
+  };
+  const avatarDeco = equipped.avatar_deco && DECO_PATHS[equipped.avatar_deco]
+    ? `<span class="avatar-deco" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${DECO_PATHS[equipped.avatar_deco]}"/></svg></span>`
+    : '';
   const joined = profile.created_at ? String(profile.created_at).slice(0, 10).replaceAll('-', '.') : '';
 
   const postItems = (posts?.results ?? []).map((post: any) => {
@@ -659,17 +691,17 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     </label>`).join('');
 
   return shell(nickname, `
-    <div class="cover cover-${coverStyle}${coverUrl ? ' has-image' : ''}" id="profile-cover" aria-hidden="true">${coverUrl
+    <div class="cover cover-${coverStyle}${coverUrl ? ' has-image' : ''}${equipped.banner_deco ? ` ${equipped.banner_deco}` : ''}" id="profile-cover" aria-hidden="true">${coverUrl
       ? `<img id="profile-cover-image" src="${coverUrl}" alt="" onerror="this.remove()" />`
       : ''}</div>
     <div class="profile-layout">
     <div class="profile-side">
     <div class="profile-head">
-      <span class="avatar" id="profile-avatar" aria-hidden="true"><span>${esc(initial)}</span>${avatarUrl
+      <span class="avatar${equipped.frame ? ` ${equipped.frame}` : ''}" id="profile-avatar" aria-hidden="true">${avatarDeco}<span>${esc(initial)}</span>${avatarUrl
         ? `<img id="profile-avatar-image" src="${avatarUrl}" alt="" onerror="this.remove()" />`
         : ''}</span>
       <div class="profile-title">
-        <h1>${esc(nickname)}</h1>
+        <h1${equipped.name_deco ? ` class="${equipped.name_deco}"` : ''}>${esc(nickname)}</h1>
         <p class="joined"><span class="level-text"><b>Lv.${level.level}</b> ${esc(level.name)}</span>${joined ? `<span>${esc(joined)} 가입</span>` : ''}</p>
       </div>
     </div>
