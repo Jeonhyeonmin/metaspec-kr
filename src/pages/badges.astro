@@ -13,7 +13,8 @@ const rarityCounts = BADGE_RARITIES.map((rarity) => ({
   canonicalPath="/badges/"
   activeCategory="커뮤니티"
 >
-  <main id="badge-codex" class="is-pending mx-auto w-full max-w-[1240px] px-4 pb-16 pt-8 sm:px-6" aria-busy="true">
+  <!-- 좌우 여백은 공통 레이아웃 ms-container가 담당한다. 여기서 다시 주면 겹친다. -->
+  <div id="badge-codex" class="is-pending pt-8" aria-busy="true">
     <p class="text-[13px] font-extrabold text-[#c73e00]">커뮤니티</p>
     <h1 class="mt-1 text-[28px] font-extrabold tracking-tight text-[#16191e]">배지 도감</h1>
     <p class="mt-2 max-w-[720px] text-[15px] leading-relaxed text-[#4b5563]">
@@ -82,7 +83,7 @@ const rarityCounts = BADGE_RARITIES.map((rarity) => ({
       </section>
     ))}
     <p id="badge-empty" class="hidden py-16 text-center text-[14px] text-[#8a94a3]">조건에 맞는 배지가 없습니다.</p>
-  </main>
+  </div>
 </BaseLayout>
 
 <style>
@@ -99,11 +100,11 @@ const rarityCounts = BADGE_RARITIES.map((rarity) => ({
   .badge-card { display: flex; gap: 14px; align-items: flex-start; background: #1d2026; border: 1px solid #2c3038; padding: 14px; height: 100%; }
   .badge-card > div { display: flex; flex-direction: column; align-self: stretch; }
   .badge-card .badge-state { margin-top: auto; padding-top: 6px; }
-  .badge-emblem-wrap { position: relative; flex: none; width: 76px; height: 76px; overflow: hidden; padding: 3px; background: linear-gradient(145deg, #8b939d, #4c525b); }
-  .badge-emblem-wrap[data-rarity="희귀"] { background: linear-gradient(145deg, #8699ab, #46586a); }
-  .badge-emblem-wrap[data-rarity="영웅"] { background: linear-gradient(145deg, #9689b5, #554a73); }
-  .badge-emblem-wrap[data-rarity="전설"] { background: linear-gradient(145deg, #c2a468, #7d6335); }
-  .badge-emblem-wrap[data-rarity="신화"] { background: linear-gradient(145deg, #d7dae0, #262a31 55%, #9aa0a9); }
+  .badge-emblem-wrap { position: relative; flex: none; width: 76px; height: 76px; overflow: hidden; padding: 3px; background: linear-gradient(145deg, #4c525b, #2c3038); }
+  .badge-emblem-wrap[data-rarity="희귀"] { background: linear-gradient(145deg, #c9ced6, #7d8590); }
+  .badge-emblem-wrap[data-rarity="영웅"] { background: linear-gradient(145deg, #d8dee8, #a8b6c4 45%, #d9cfd8); }
+  .badge-emblem-wrap[data-rarity="전설"] { background: linear-gradient(145deg, #ff7a26, #c23e00); }
+  .badge-emblem-wrap[data-rarity="신화"] { background: linear-gradient(145deg, #e6eaef, #b9c6d4 30%, #ff5500 55%, #d9cfd8 80%, #e6eaef); }
   .badge-emblem { width: 100%; height: 100%; display: block; object-fit: cover; filter: grayscale(1) brightness(.72); }
   /* 자물쇠는 카드 경계 밖으로 밀리지 않게 엠블럼 안쪽 여백 안에 둔다. */
   .badge-lock { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; background: rgba(16,19,26,.82); border: 1px solid #3d434f; color: #c6ccd6; }

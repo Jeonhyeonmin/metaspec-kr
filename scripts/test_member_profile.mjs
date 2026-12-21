@@ -169,11 +169,11 @@ assert.match(profile, /role="progressbar"/);
 assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_xp_events/);
 assert.match(growthMigration, /CREATE TABLE IF NOT EXISTS member_guestbook/);
 
-// 배지 316종: 획득만 전시, 도감 분리, 일러스트 이미지, 카탈로그 DB, 배지 XP.
+// 배지 300종: 획득만 전시, 도감 분리, 브랜드 스타일 이미지, 카탈로그 DB, 배지 XP. 조건은 어렵게 조정됐다.
 const badgeCatalog = await readFile(new URL('../src/lib/badge-catalog.ts', import.meta.url), 'utf8');
 const badgeCodex = await readFile(new URL('../src/pages/badges.astro', import.meta.url), 'utf8');
 const badgeApi = await readFile(new URL('../functions/api/portal/badges.ts', import.meta.url), 'utf8');
-for (const name of ['오픈 멤버', '첫 글 작성', '첫 댓글', '인기 시작', '취향 공개', '자기소개 마스터', '소통왕', '베테랑 리뷰어', '첫 인사', '취향 탐험가', '열 편의 기록', '대화의 중심', '뜨거운 반응', '만능 플레이어', '등불 지킴이', '인기의 왕관']) {
+for (const name of ['오픈 멤버', '첫 글 작성', '첫 댓글', '인기 시작', '취향 공개', '자기소개 마스터', '소통왕', '베테랑 리뷰어', '첫 인사', '취향 탐험가', '서른 편의 기록', '대화의 중심', '뜨거운 반응', '만능 플레이어', '등불 지킴이', '인기의 왕관']) {
   assert.match(badgeCatalog, new RegExp(name), name);
 }
 assert.match(portalLib, /CREATE TABLE IF NOT EXISTS member_badges/);
@@ -189,7 +189,7 @@ assert.match(profile, /earnedBadges = badges\.filter\(\(badge\) => badge\.earned
 assert.match(profile, /배지 도감/);
 assert.match(profile, /아직 획득한 배지가 없습니다/);
 assert.doesNotMatch(profile, /badge-grid/);
-// 배지 이미지는 선 아이콘이 아니라 일러스트 파일이며, 옛 SVG 주소는 넘긴다.
+// 배지 이미지는 메타스펙 브랜드 스타일 타일 파일이며, 옛 SVG 주소는 넘긴다.
 const badgeImages = await readFile(new URL('../functions/badges/[key].ts', import.meta.url), 'utf8');
 assert.match(badgeImages, /badgeImagePath/);
 assert.match(badgeImages, /Response\.redirect/);
@@ -208,6 +208,10 @@ assert.match(badgeCodex, /\/api\/portal\/badges\?member=/);
 assert.match(badgeCodex, /\.badge-lock \{ position: absolute; top: 6px; right: 6px;/);
 assert.match(badgeCodex, /\.badge-emblem-wrap \{ position: relative;[^}]*overflow: hidden;/);
 assert.match(badgeApi, /syncMemberGrowth/);
+// 획득 조건 난이도: 최소 임계값과 등급 구간이 있어야 한다.
+assert.match(badgeCatalog, /MIN_THRESHOLD/);
+assert.match(badgeCatalog, /posts: 5, comments: 10/);
+assert.match(badgeCatalog, /stage >= 10.*신화/s);
 assert.match(profile, /배지 전시대/);
 assert.doesNotMatch(profile, /활동 뱃지/);
 assert.match(profile, /\.badge \.badge-progress\{[^}]*white-space:pre-line/);
