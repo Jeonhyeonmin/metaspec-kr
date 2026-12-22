@@ -78,7 +78,7 @@ export async function onRequest(context: any) {
       const parentId = c.parent_id ? Number(c.parent_id) : Number(c.id);
       const href = profileHref(c.author_nickname, c.author_id);
       return `<article class="comment${c.parent_id ? ' reply' : ''}" data-comment-id="${Number(c.id)}">
-        ${href ? `<a class="author-link" href="${href}" aria-label="${esc(c.author_nickname)} 프로필">${avatarHtml(c.author_nickname, c.author_profile_token, 'avatar-sm')}</a>` : avatarHtml(c.author_nickname, c.author_profile_token, 'avatar-sm')}
+        ${href ? `<a class="author-link" href="${href}" aria-label="${esc(c.author_nickname)} 프로필">${avatarHtml(c.author_nickname, c.author_profile_token, 'avatar-sm', c.author_frame, c.author_deco)}</a>` : avatarHtml(c.author_nickname, c.author_profile_token, 'avatar-sm', c.author_frame, c.author_deco)}
         <div class="comment-main">
           <p class="comment-meta">${href ? `<a class="author-name" href="${href}"><strong>${esc(c.author_nickname)}</strong></a>` : `<strong>${esc(c.author_nickname)}</strong>`}<time>${esc(kstLabel(c.created_at))}</time></p>
           <p class="comment-body" data-comment-body>${esc(c.body).replace(/\n/g, '<br>')}</p>
@@ -252,7 +252,7 @@ ${post ? `<article>
     </div>
     <div class="post-meta">
       <div class="author-line">
-        ${profileHref(post.author_nickname, post.author_id) ? `<a class="author-link" href="${profileHref(post.author_nickname, post.author_id)}" aria-label="${esc(post.author_nickname)} 프로필">${avatarHtml(post.author_nickname, post.author_profile_token)}</a>` : avatarHtml(post.author_nickname, post.author_profile_token)}
+        ${profileHref(post.author_nickname, post.author_id) ? `<a class="author-link" href="${profileHref(post.author_nickname, post.author_id)}" aria-label="${esc(post.author_nickname)} 프로필">${avatarHtml(post.author_nickname, post.author_profile_token, '', post.author_frame, post.author_deco)}</a>` : avatarHtml(post.author_nickname, post.author_profile_token, '', post.author_frame, post.author_deco)}
         <span class="author-text">${profileHref(post.author_nickname, post.author_id) ? `<a class="author-name" href="${profileHref(post.author_nickname, post.author_id)}"><strong>${esc(post.author_nickname)}</strong></a>` : `<strong>${esc(post.author_nickname)}</strong>`}<time>${esc(kstLabel(post.created_at))}</time></span>
       </div>
       <span class="stats"><span>조회 <strong>${Number(post.view_count ?? 0)}</strong></span><span>추천 <strong data-like-count>${Number(post.like_count ?? 0)}</strong></span><span>댓글 <strong>${comments.length}</strong></span></span>
