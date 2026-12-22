@@ -174,20 +174,35 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-modal-card{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px 10px 0 0;color:var(--text)}
 @media(min-width:640px){#shop-app .ms-modal{align-items:center;padding:24px}#shop-app .ms-modal-card{border-radius:10px}}
 #shop-app .ms-modal-close{position:absolute;right:12px;top:12px;z-index:3;width:36px;height:36px;border-radius:999px;border:0;background:rgba(16,18,22,.75);color:#fff;font-size:15px;cursor:pointer}
-#shop-app .ms-modal-preview{position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f2f4f7}
-#shop-app .ms-modal-preview .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#shop-app .ms-modal-preview .pv-profile{position:absolute;inset:0}
-#shop-app .ms-modal-body{padding:22px 24px 26px}
+#shop-app .ms-modal-preview{position:relative;min-height:340px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2b2f38 0%,#1b1e24 55%,#14161b 100%)}
+#shop-app .pv-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:36px 20px 30px}
+#shop-app .pv-stage-bg{position:absolute;inset:0;overflow:hidden}
+#shop-app .pv-stage-bg.banner-grid{background:linear-gradient(120deg,#16191e 55%,#2a303a)}
+#shop-app .pv-stage-bg.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.16) 17px 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.16) 17px 18px)}
+#shop-app .pv-stage-bg.banner-holo{background:linear-gradient(120deg,#16191e 55%,#2a303a)}
+#shop-app .pv-stage-bg.banner-holo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(90deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
+#shop-app .pv-stage-bg.banner-ember{background:linear-gradient(120deg,#16191e 55%,#2a303a)}
+#shop-app .pv-stage-bg.banner-ember::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,85,0,.35) 45%,rgba(185,198,212,.35) 60%,transparent 85%);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
+#shop-app .pv-stage-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,18,22,.08),transparent 40%,rgba(16,18,22,.55))}
+#shop-app .pv-stage .pv-avatar{width:148px;height:148px;font-size:56px;box-shadow:0 0 0 4px rgba(255,255,255,.92),0 14px 44px rgba(0,0,0,.55)}
+#shop-app .pv-stage .pv-deco{width:52px;height:52px;right:-12px;top:-16px}
+#shop-app .pv-stage-name{position:relative;z-index:2;font-size:27px;font-weight:900;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.65);line-height:1.2;text-align:center}
+#shop-app .pv-stage-name.name-orange{color:#ff6a1f}
+#shop-app .pv-stage-name.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#shop-app .pv-stage-name.name-holo{background:linear-gradient(90deg,#b9c6d4,#ff7a1a,#d9cfd8,#b9c6d4);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:ms-aurora 6s ease-in-out infinite}
+#shop-app .ms-modal-body{padding:24px 24px 28px}
 #shop-app .ms-modal-body h3{margin:5px 0 0;font-size:24px;font-weight:900;letter-spacing:-.02em}
 #shop-app .ms-modal-body p{margin:9px 0 0;font-size:14.5px;line-height:1.7;color:#c6ccd6}
 #shop-app .ms-modal-contents{margin-top:16px;display:grid;gap:8px}
 #shop-app .ms-content-row{display:flex;align-items:center;gap:11px;background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:10px 13px;font-size:13.5px;font-weight:800}
 #shop-app .ms-content-row .grow{flex:1}
 #shop-app .ms-content-row .owned{color:#3ddc84;font-size:12px}
-#shop-app .ms-modal-foot{display:flex;align-items:center;gap:14px;margin-top:22px}
-#shop-app .ms-modal-foot .ms-btn{flex:1}
+#shop-app .ms-modal-foot{display:flex;flex-direction:column;gap:14px;margin-top:24px}
+#shop-app .ms-modal-foot .ms-price{font-size:20px}
+#shop-app .ms-modal-foot #modal-action{display:block}
+#shop-app .ms-modal-foot .ms-btn{width:100%;padding:16px 18px;font-size:16px;border-radius:6px}
 @media(max-width:560px){#shop-app [data-panel]{padding:6px 14px 0}#shop-app .ms-hero{min-height:260px}#shop-app .ms-hero-body{padding:22px 18px 4px}#shop-app .ms-hero h1{font-size:32px}#shop-app .item-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}#shop-app .item-preview{height:190px}}
-@media(prefers-reduced-motion:reduce){#shop-app .coin-orb,#shop-app .pv-avatar,#shop-app .pv-deco,#shop-app .pv-name.name-holo,#shop-app .pv-cover.banner-ember::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#shop-app .coin-orb,#shop-app .pv-avatar,#shop-app .pv-deco,#shop-app .pv-name.name-holo,#shop-app .pv-cover.banner-ember::after,#shop-app .pv-stage-bg.banner-ember::after,#shop-app .pv-stage-name.name-holo{animation:none!important}}
 </style>
 
 <script is:inline>
@@ -220,6 +235,20 @@ const { initialTab = 'shop' } = Astro.props;
       (opts.deco ? '<span class="pv-deco">' + (DECO_SVG[opts.deco] || '') + '</span>' : '') + '</span>' +
       '<span class="pv-profile-name pv-name' + (opts.name ? ' name-' + esc(opts.name) : '') + '">' + esc(myNick()) + '</span></span></span>';
   }
+  function stageMock(opts) {
+    return '<span class="pv-stage">' +
+      (opts.banner ? '<span class="pv-stage-bg banner-' + esc(opts.banner) + '"></span><span class="pv-stage-shade"></span>' : '') +
+      '<span class="pv-avatar">' + myAvatar() +
+      (opts.frame ? '<img class="ms-frame-art frame-' + esc(opts.frame) + '" src="/shop-art/' + ({ orange: 'frame-ember-ring', gold: 'frame-gold-ring', holo: 'frame-holo-ring' }[opts.frame] || '') + '.webp" alt="" />' : '') +
+      (opts.deco ? '<span class="pv-deco">' + (DECO_SVG[opts.deco] || '') + '</span>' : '') + '</span>' +
+      '<span class="pv-stage-name' + (opts.name ? ' name-' + esc(opts.name) : '') + '">' + esc(myNick()) + '</span></span>';
+  }
+  function stagePreview(item) {
+    if (item.slot === 'banner_deco') return stageMock({ banner: item.style });
+    if (item.slot === 'name_deco') return stageMock({ name: item.style });
+    if (item.slot === 'avatar_deco') return stageMock({ deco: item.style });
+    return stageMock({ frame: item.style });
+  }
   function preview(item) {
     if (item.slot === 'banner_deco') return profileMock({ banner: item.style });
     if (item.slot === 'name_deco') return profileMock({ name: item.style });
@@ -234,7 +263,7 @@ const { initialTab = 'shop' } = Astro.props;
     return '<button type="button" class="ms-btn" data-action="purchase" data-key="' + esc(item.key) + '">구매하기</button>';
   }
   function openItem(item) {
-    document.getElementById('modal-preview').innerHTML = preview(item);
+    document.getElementById('modal-preview').innerHTML = stagePreview(item);
     document.getElementById('modal-preview').className = 'ms-modal-preview';
     document.getElementById('modal-slot').textContent = (SLOT_LABELS[item.slot] || item.slot) + (item.bundle ? ' · ' + item.bundle : '');
     document.getElementById('modal-name').textContent = item.name;
@@ -250,7 +279,7 @@ const { initialTab = 'shop' } = Astro.props;
     var decoItem = items.find(function (i) { return i.slot === 'avatar_deco'; });
     var bannerItem = items.find(function (i) { return i.slot === 'banner_deco'; });
     var nameItem = items.find(function (i) { return i.slot === 'name_deco'; });
-    document.getElementById('modal-preview').innerHTML = profileMock({
+    document.getElementById('modal-preview').innerHTML = stageMock({
       frame: frameItem && frameItem.style, deco: decoItem && decoItem.style,
       banner: bannerItem && bannerItem.style, name: nameItem && nameItem.style
     });
