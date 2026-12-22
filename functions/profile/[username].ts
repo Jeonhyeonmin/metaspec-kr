@@ -241,9 +241,10 @@ ${SITE_SHELL_CSS}
   .badge-dialog #badge-dialog-progress{white-space:pre-line}
   .badge-dialog .edit-actions{justify-content:center}
 
-  .avatar.frame-orange{box-shadow:0 0 0 4px #ff5500,0 0 18px rgba(255,85,0,.55);animation:ms-frame-pulse 2.6s ease-in-out infinite}
-  .avatar.frame-gold{box-shadow:0 0 0 4px #d9a441,0 2px 10px rgba(22,25,30,.18)}
-  .avatar.frame-holo{box-shadow:0 0 0 4px #b9c6d4,0 0 16px rgba(255,85,0,.5)}
+.ms-frame-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;max-width:none;pointer-events:none;z-index:2}
+.ms-frame-art.frame-orange{width:156%}
+.ms-frame-art.frame-gold{width:167%}
+.ms-frame-art.frame-holo{width:187%}
   
 @keyframes ms-frame-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes ms-deco-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
@@ -704,7 +705,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     <div class="profile-layout">
     <div class="profile-side">
     <div class="profile-head">
-      <span class="avatar${equipped.frame ? ` ${equipped.frame}` : ''}" id="profile-avatar" aria-hidden="true">${avatarDeco}<span>${esc(initial)}</span>${avatarUrl
+      <span class="avatar" id="profile-avatar" aria-hidden="true">${equipped.frame ? `<img class="ms-frame-art ${equipped.frame}" src="/shop-art/${{ 'frame-orange': 'frame-ember-ring', 'frame-gold': 'frame-gold-ring', 'frame-holo': 'frame-holo-ring' }[equipped.frame]}.webp" alt="" />` : ''}${avatarDeco}<span>${esc(initial)}</span>${avatarUrl
         ? `<img id="profile-avatar-image" src="${avatarUrl}" alt="" onerror="this.remove()" />`
         : ''}</span>
       <div class="profile-title">

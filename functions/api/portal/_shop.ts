@@ -48,6 +48,20 @@ export const AVATAR_DECO_PATHS: Record<string, string> = {
 };
 export const avatarFrameClass = (key: unknown) =>
   (AVATAR_FRAME_KEYS as readonly string[]).includes(String(key ?? '')) ? String(key) : '';
+// 상점 아트와 같은 프레임 이미지를 아바타 위에 겹친다. 미리보기와 장착 모습이 같다.
+export const FRAME_ART: Record<string, string> = {
+  'frame-orange': '/shop-art/frame-ember-ring.webp',
+  'frame-gold': '/shop-art/frame-gold-ring.webp',
+  'frame-holo': '/shop-art/frame-holo-ring.webp',
+};
+export const avatarFrameArtHtml = (key: unknown) => {
+  const frame = avatarFrameClass(key);
+  return frame ? `<img class="ms-frame-art ${frame}" src="${FRAME_ART[frame]}" alt="" aria-hidden="true" loading="lazy" />` : '';
+};
+export const FRAME_ART_CSS = `.ms-frame-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;max-width:none;pointer-events:none;z-index:2}
+.ms-frame-art.frame-orange{width:156%}
+.ms-frame-art.frame-gold{width:167%}
+.ms-frame-art.frame-holo{width:187%}`;
 export const avatarDecoHtml = (key: unknown) => {
   const path = AVATAR_DECO_PATHS[String(key ?? '')];
   return path ? `<span class="ms-avatar-deco" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${path}"/></svg></span>` : '';

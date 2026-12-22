@@ -2,7 +2,7 @@
 import { displayGameName, ensurePortalSchema, kstParts, portalOpen } from '../../api/portal/_lib';
 import { isRichBody, renderStoredBody, richBodyPlainText } from '../../api/portal/_rich';
 import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../../_site-shell';
-import { avatarDecoHtml, avatarFrameClass } from '../../api/portal/_shop';
+import { avatarDecoHtml, avatarFrameArtHtml, avatarFrameClass, FRAME_ART_CSS } from '../../api/portal/_shop';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const renderBody = renderStoredBody;
@@ -22,9 +22,9 @@ const avatarHtml = (nickname: unknown, token: unknown, sizeClass = '', frame?: u
   const initial = esc(name.charAt(0).toUpperCase() || 'M');
   const validToken = /^[0-9a-f-]{36}$/i.test(String(token ?? '')) ? String(token) : '';
   const frameClass = avatarFrameClass(frame);
-  return `<span class="avatar-wrap" aria-hidden="true"><span class="avatar ${sizeClass}${frameClass ? ` ${frameClass}` : ''}">${validToken
+  return `<span class="avatar-wrap" aria-hidden="true"><span class="avatar ${sizeClass}">${validToken
     ? `<img src="/api/portal/profile-image?token=${validToken}" alt="" loading="lazy" onerror="this.remove()" /><span>${initial}</span>`
-    : `<span>${initial}</span>`}</span>${avatarDecoHtml(deco)}</span>`;
+    : `<span>${initial}</span>`}</span>${avatarFrameArtHtml(frame)}${avatarDecoHtml(deco)}</span>`;
 };
 
 export async function onRequest(context: any) {
@@ -151,9 +151,10 @@ h1{font-size:28px;line-height:1.28;letter-spacing:-.03em;margin:10px 0 0;padding
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .avatar-sm{width:34px;height:34px;font-size:14px}
 .avatar-wrap{position:relative;flex:none;display:inline-flex}
-.avatar.frame-orange{box-shadow:0 0 0 2.5px #ff5500,0 0 8px rgba(255,85,0,.65);animation:ms-frame-pulse 2.6s ease-in-out infinite}
-.avatar.frame-gold{box-shadow:0 0 0 2.5px #d9a441}
-.avatar.frame-holo{box-shadow:0 0 0 2.5px #b9c6d4,0 0 10px rgba(255,85,0,.5)}
+.ms-frame-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;max-width:none;pointer-events:none;z-index:2}
+.ms-frame-art.frame-orange{width:156%}
+.ms-frame-art.frame-gold{width:167%}
+.ms-frame-art.frame-holo{width:187%}
 
 @keyframes ms-frame-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes ms-deco-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
@@ -352,7 +353,12 @@ try {
   } catch {}
   const element = document.getElementById('comment-avatar');
   if (!element) return;
-  if (['frame-orange','frame-gold','frame-holo'].includes(frame)) element.classList.add(frame);
+  const frameArt = {'frame-orange':'frame-ember-ring','frame-gold':'frame-gold-ring','frame-holo':'frame-holo-ring'}[frame];
+  if (frameArt && element.parentElement) {
+    const art = document.createElement('img');
+    art.className = 'ms-frame-art ' + frame; art.src = '/shop-art/' + frameArt + '.webp'; art.alt = '';
+    element.parentElement.appendChild(art);
+  }
   const decoPaths = {'deco-crown':'M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z','deco-star':'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z','deco-flame':'M12 2c1 3.4-2.2 5-2.2 7.8a4.4 4.4 0 0 0 8.8 0c0-1.6-.8-3-1.6-4.3C16.2 7 14.8 8.4 13.6 8.4 14.5 6.2 13.8 3.8 12 2z'};
   if (decoPaths[deco] && element.parentElement) {
     const badge = document.createElement('span');

@@ -92,9 +92,10 @@ export const SITE_SHELL_CSS = `
   .search-results .empty{padding:12px;font-size:14px;color:#5b6472;margin:0}
   .header-profile{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   .header-profile>span{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#2a303a;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3a424e}
-  .header-profile>span.ms-frame-orange{box-shadow:0 0 0 2.5px #ff5500,0 0 8px rgba(255,85,0,.65);animation:ms-frame-pulse 2.6s ease-in-out infinite}
-  .header-profile>span.ms-frame-gold{box-shadow:0 0 0 2.5px #d9a441}
-  .header-profile>span.ms-frame-holo{box-shadow:0 0 0 2.5px #b9c6d4,0 0 10px rgba(255,85,0,.5)}
+.ms-frame-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;max-width:none;pointer-events:none;z-index:2}
+.ms-frame-art.frame-orange{width:156%}
+.ms-frame-art.frame-gold{width:167%}
+.ms-frame-art.frame-holo{width:187%}
   
 @keyframes ms-frame-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes ms-deco-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
@@ -378,8 +379,13 @@ export function siteShellScript(): string {
     const applyAvatarDecor = () => {
       const box = document.getElementById('header-profile-image');
       if (!box) return;
-      box.classList.remove('ms-frame-orange','ms-frame-gold','ms-frame-holo');
-      if (['frame-orange','frame-gold','frame-holo'].includes(equippedFrame)) box.classList.add('ms-' + equippedFrame);
+      box.querySelector('.ms-frame-art')?.remove();
+      const frameArt = {'frame-orange':'frame-ember-ring','frame-gold':'frame-gold-ring','frame-holo':'frame-holo-ring'}[equippedFrame];
+      if (frameArt) {
+        const art = document.createElement('img');
+        art.className = 'ms-frame-art ' + equippedFrame; art.src = '/shop-art/' + frameArt + '.webp'; art.alt = '';
+        box.appendChild(art);
+      }
       box.querySelector('.ms-avatar-deco')?.remove();
       if (decoPaths[equippedDeco]) {
         const badge = document.createElement('span');
