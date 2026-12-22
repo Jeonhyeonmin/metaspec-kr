@@ -7,11 +7,13 @@ export interface AdminEnv {
   ADMIN_PASSWORD?: string;
   ADMIN_SESSION_SECRET?: string;
   ADMIN_EMAIL?: string;
+  ADMIN_EDITOR_EMAILS?: string;
+  ADMIN_REVIEWER_EMAILS?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
   GEMINI_DRAFT_MODEL?: string;
 }
-export interface Session { sub: string; role: AdminRole; exp: number; jti: string; mfa?: boolean; authAt?: number; }
+export interface Session { sub: string; role: AdminRole; exp: number; jti: string; mfa?: boolean; authAt?: number; via?: "password" | "member"; }
 export const SESSION_COOKIE = "metaspec_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 8;
 const ROLE_RANK: Record<AdminRole, number> = { reviewer: 1, editor: 2, admin: 3 };
@@ -121,18 +123,55 @@ function sameOrigin(request: Request): boolean {
   return !fetchSite || fetchSite === "same-origin" || fetchSite === "none";
 }
 export interface AuthorizeOptions { minRole?: AdminRole; csrf?: boolean; }
+
+const emailList = (value: unknown): string[] =>
+  typeof value === "string" ? value.split(",").map((v) => v.trim().toLowerCase()).filter(Boolean) : [];
+
+/* 회원 계정 연동: 이메일 인증을 마친 회원이면서 서버 설정 이메일 목록
+   (ADMIN_EMAIL·ADMIN_EDITOR_EMAILS·ADMIN_REVIEWER_EMAILS)에 있거나
+   user_roles 역할이 operator·admin인 경우에만 관리자 권한을 준다.
+   권한 부여는 서버 설정과 DB 역할로만 하며 회원이 스스로 얻을 수 없다. */
+async function memberAdminSession(env: AdminEnv, request: Request): Promise<Session | null> {
+  try {
+    const { requireMember } = await import("../auth/_lib");
+    const required = await requireMember(env as any, request, { emailVerified: true });
+    if ("response" in required) return null;
+    const member = required.member;
+    const email = String(member.user.email ?? "").trim().toLowerCase();
+    let role: AdminRole | null = null;
+    if (member.role === "operator" || member.role === "admin") role = "admin";
+    else if (email && email === String(env.ADMIN_EMAIL || "").trim().toLowerCase()) role = "admin";
+    else if (email && emailList(env.ADMIN_EDITOR_EMAILS).includes(email)) role = "editor";
+    else if (email && emailList(env.ADMIN_REVIEWER_EMAILS).includes(email)) role = "reviewer";
+    if (!role) return null;
+    return {
+      sub: email || member.profile?.nickname || member.user.id,
+      role,
+      exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+      jti: "member:" + member.user.id,
+      mfa: false,
+      authAt: Math.floor(Date.now() / 1000),
+      via: "member",
+    };
+  } catch { return null; }
+}
+
 /* Gate for every /api/admin handler. Returns session, or a Response to return as-is. */
 export async function authorize(context: any, options: AuthorizeOptions = {}): Promise<Session | Response> {
   const env = context.env as AdminEnv;
   const request = context.request as Request;
-  if (!env.ADMIN_PASSWORD) return fail(503, "admin_not_configured", "ADMIN_PASSWORD 환경변수가 설정되지 않았습니다.");
-  const session = await readSession(request, env);
-  if (!session) return fail(401, "unauthorized", "관리자 로그인이 필요합니다.");
-  // 2단계 인증 비밀값이 등록되면 코드 없이 만든 옛 세션은 모두 무효다.
-  const mfaConfigError = adminMfaConfigError(env);
-  if (mfaConfigError) return fail(503, "admin_mfa_not_configured", mfaConfigError);
-  if (totpConfigured(env) && session.mfa !== true) {
-    return fail(401, "mfa_required", "2단계 인증을 마친 관리자 로그인이 필요합니다.");
+  let session = env.ADMIN_PASSWORD ? await readSession(request, env) : null;
+  if (session) {
+    // 2단계 인증 비밀값이 등록되면 코드 없이 만든 옛 세션은 모두 무효다.
+    const mfaConfigError = adminMfaConfigError(env);
+    if (mfaConfigError) return fail(503, "admin_mfa_not_configured", mfaConfigError);
+    if (totpConfigured(env) && session.mfa !== true) session = null;
+  }
+  // 비밀번호+OTP 세션이 없으면 권한 있는 회원 로그인으로 들어갈 수 있다.
+  if (!session) session = await memberAdminSession(env, request);
+  if (!session) {
+    if (!env.ADMIN_PASSWORD) return fail(503, "admin_not_configured", "ADMIN_PASSWORD 환경변수가 설정되지 않았습니다.");
+    return fail(401, "unauthorized", "관리자 로그인이 필요합니다.");
   }
   const minRole = options.minRole || "reviewer";
   if (ROLE_RANK[session.role] < ROLE_RANK[minRole]) return fail(403, "forbidden", "이 작업에는 " + minRole + " 이상 권한이 필요합니다.");

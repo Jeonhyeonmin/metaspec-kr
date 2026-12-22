@@ -15,6 +15,20 @@ export async function onRequestGet(context: any) {
   try {
     const session = await authorize(context);
     if (isResponse(session)) return session;
+    /* 회원 로그인으로 들어온 경우 관리자 쿠키로 바꾸지 않는다.
+       회원 세션이 끝나면 관리자 권한도 함께 끝난다. */
+    if (session.via === "member") {
+      const { csrfFor } = await import("./_lib");
+      return json({
+        ok: true,
+        user: { email: session.sub, role: session.role },
+        csrfToken: await csrfFor(context.env, session),
+        mfaVerified: false,
+        via: "member",
+        editorialDbBound: Boolean(context.env.EDITORIAL_DB),
+        aiConfigured: Boolean(context.env.GEMINI_API_KEY),
+      });
+    }
     /* 페이지 로드·주기 확인 때마다 만료를 연장한다(슬라이딩 갱신). */
     const refreshed = await refreshSession(context.env, session);
     return json({
