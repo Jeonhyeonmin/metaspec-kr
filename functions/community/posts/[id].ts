@@ -38,8 +38,8 @@ export async function onRequest(context: any) {
     try {
       post = await env.DB.prepare(
         `SELECT p.*, pi.public_token AS author_profile_token,
-          (SELECT item_key FROM member_items WHERE user_id = p.author_id AND slot = 'frame' AND equipped = 1 LIMIT 1) AS author_frame,
-          (SELECT item_key FROM member_items WHERE user_id = p.author_id AND slot = 'avatar_deco' AND equipped = 1 LIMIT 1) AS author_deco,
+          (SELECT item_key FROM member_items WHERE user_id = p.author_id AND item_key LIKE 'frame-%' AND equipped = 1 LIMIT 1) AS author_frame,
+          (SELECT item_key FROM member_items WHERE user_id = p.author_id AND item_key LIKE 'deco-%' AND equipped = 1 LIMIT 1) AS author_deco,
           (SELECT COUNT(*) FROM portal_reactions r WHERE r.post_id = p.id) AS like_count
          FROM portal_posts p
          LEFT JOIN member_profile_images pi ON pi.user_id = p.author_id
@@ -49,8 +49,8 @@ export async function onRequest(context: any) {
         const rows = await env.DB.prepare(
           `SELECT c.id, c.parent_id, c.author_id, c.author_nickname, c.body, c.created_at,
              pi.public_token AS author_profile_token,
-             (SELECT item_key FROM member_items WHERE user_id = c.author_id AND slot = 'frame' AND equipped = 1 LIMIT 1) AS author_frame,
-             (SELECT item_key FROM member_items WHERE user_id = c.author_id AND slot = 'avatar_deco' AND equipped = 1 LIMIT 1) AS author_deco
+             (SELECT item_key FROM member_items WHERE user_id = c.author_id AND item_key LIKE 'frame-%' AND equipped = 1 LIMIT 1) AS author_frame,
+             (SELECT item_key FROM member_items WHERE user_id = c.author_id AND item_key LIKE 'deco-%' AND equipped = 1 LIMIT 1) AS author_deco
            FROM portal_comments c
            LEFT JOIN member_profile_images pi ON pi.user_id = c.author_id
            WHERE c.post_id = ? AND c.status = 'published' ORDER BY c.id ASC LIMIT 200`,

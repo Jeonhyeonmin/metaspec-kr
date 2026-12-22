@@ -50,11 +50,11 @@ export async function handleProfileMedia(
     // 헤더 아바타에도 장착 프레임·장식을 적용할 수 있게 함께 내려준다.
     if (config.route === '/api/portal/profile-image') {
       const rows = await env.DB.prepare(
-        "SELECT item_key, slot FROM member_items WHERE user_id = ? AND equipped = 1 AND slot IN ('frame', 'avatar_deco')",
+        "SELECT item_key, slot FROM member_items WHERE user_id = ? AND equipped = 1 AND (item_key LIKE 'frame-%' OR item_key LIKE 'deco-%')",
       ).bind(userId).all().catch(() => null);
       for (const row of rows?.results ?? []) {
-        if (row.slot === 'frame') body.frame = avatarFrameClass(row.item_key) || null;
-        if (row.slot === 'avatar_deco' && AVATAR_DECO_PATHS[String(row.item_key)]) body.deco = String(row.item_key);
+        if (String(row.item_key).startsWith('frame-')) body.frame = avatarFrameClass(row.item_key) || null;
+        if (String(row.item_key).startsWith('deco-') && AVATAR_DECO_PATHS[String(row.item_key)]) body.deco = String(row.item_key);
       }
       body.frame ??= null; body.deco ??= null;
     }
