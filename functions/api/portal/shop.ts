@@ -77,7 +77,7 @@ async function state(env: PortalEnv, userId: string | null) {
     checkedInToday = Boolean(checkin);
   }
   return {
-    ok: true, coinName: COIN_NAME, balance, ledger, quests,
+    ok: true, coinName: COIN_NAME, loggedIn: Boolean(userId), balance, ledger, quests,
     items: SHOP_ITEMS.slice().sort((a, b) => ({ frame: 0, banner_deco: 1, name_deco: 2 }[a.slot] ?? 9) - ({ frame: 0, banner_deco: 1, name_deco: 2 }[b.slot] ?? 9)).map((item) => ({
       ...item, owned: Boolean(owned[item.key]), equipped: Boolean(owned[item.key]?.equipped),
     })),

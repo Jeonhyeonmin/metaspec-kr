@@ -9,12 +9,10 @@ const { initialTab = 'shop' } = Astro.props;
       <button type="button" data-tab="quests">퀘스트</button>
       <button type="button" data-tab="wallet">내 스펙코인</button>
     </nav>
-    <div class="ms-balance" title="내 스펙코인"><span class="coin-orb" aria-hidden="true"></span><strong id="coin-balance">–</strong></div>
+    <div class="ms-balance" id="coin-chip" title="내 스펙코인" hidden><span class="coin-orb" aria-hidden="true"></span><strong id="coin-balance">–</strong></div>
   </div>
 
   <section class="ms-hero">
-    <img class="ms-hero-art" src="/shop-art/hero-orb.webp" alt="" fetchpriority="high" />
-    <div class="ms-hero-shade"></div>
     <div class="ms-hero-body">
       <h1 id="shop-title">{initialTab === 'quests' ? '퀘스트' : '상점'}</h1>
       <button type="button" id="checkin-btn" class="ms-checkin" disabled>출석 체크</button>
@@ -241,6 +239,23 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-hero-body{padding:14px 16px}
 #shop-app .ms-hero h1{font-size:22px}
 }
+
+#shop-app .ms-hero{background:linear-gradient(120deg,#1e2129,#14161b 70%);border-bottom:1px solid var(--line);min-height:0}
+#shop-app .ms-balance[hidden]{display:none}
+#shop-app .bundle-art::after{display:none}
+#shop-app .bundle-art .pv-profile{background:#14161b}
+#shop-app .bundle-art .pv-profile-name{color:#fff}
+#shop-app .bundle-art .pv-profile-name.name-orange{color:#ff6a1f}
+#shop-app .bundle-count{background:rgba(16,18,22,.78);padding:3px 8px;border-radius:3px}
+#shop-app .pv-framefill{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#14161b}
+#shop-app .pv-framefill .pv-avatar{width:84px;height:84px;font-size:34px}
+#shop-app .pv-bannerfill{position:absolute;inset:0;display:block;background:#14161b}
+#shop-app .pv-bannerfill .pv-cover{position:absolute;inset:0;height:auto}
+#shop-app .pv-bannerfill .pv-avatar{position:absolute;left:14px;bottom:12px;width:44px;height:44px;font-size:18px;box-shadow:0 0 0 3px #14161b}
+#shop-app .pv-namefill{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#14161b;padding:12px}
+#shop-app .pv-namefill .pv-avatar{width:46px;height:46px;font-size:19px;box-shadow:none}
+#shop-app .pv-namefill .pv-name{font-size:30px;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shop-app .pv-namefill .pv-name.name-orange{color:#ff6a1f}
 </style>
 
 <script is:inline>
@@ -293,10 +308,27 @@ const { initialTab = 'shop' } = Astro.props;
     return esc(item.name) + '<span>' + esc(SLOT_LABELS[item.slot] || item.slot) + '</span>' +
       (item.owned ? '<span class="owned">보유 중</span>' : '');
   }
+  function frameAvatar(style) {
+    return '<span class="pv-avatar has-frame">' + myAvatar() +
+      '<img class="ms-frame-art frame-' + esc(style) + '" src="/shop-art/' + ({ orange: 'frame-ember-ring', gold: 'frame-gold-ring', holo: 'frame-holo-ring' }[style] || '') + '.webp" alt="" /></span>';
+  }
   function preview(item) {
-    if (item.slot === 'banner_deco') return profileMock({ banner: item.style });
-    if (item.slot === 'name_deco') return profileMock({ name: item.style });
-    return profileMock({ frame: item.style });
+    if (item.slot === 'banner_deco') return '<span class="pv-bannerfill"><span class="pv-cover banner-' + esc(item.style) + '"></span>' +
+      '<span class="pv-avatar">' + myAvatar() + '</span></span>';
+    if (item.slot === 'name_deco') return '<span class="pv-namefill"><span class="pv-avatar">' + myAvatar() + '</span>' +
+      '<span class="pv-name name-' + esc(item.style) + '">' + esc(myNick()) + '</span></span>';
+    return '<span class="pv-framefill">' + frameAvatar(item.style) + '</span>';
+  }
+  function bundlePreview(bundle) {
+    var opts = {};
+    (bundle.itemKeys || []).forEach(function (k) {
+      var i = state.items.find(function (x) { return x.key === k; });
+      if (!i) return;
+      if (i.slot === 'frame') opts.frame = i.style;
+      if (i.slot === 'banner_deco') opts.banner = i.style;
+      if (i.slot === 'name_deco') opts.name = i.style;
+    });
+    return profileMock(opts);
   }
   function wishBtn(key) {
     return '<button type="button" class="ms-wish' + (wish[key] ? ' on' : '') + '" data-wish="' + esc(key) + '" aria-label="찜하기">' + (wish[key] ? '♥' : '♡') + '</button>';
@@ -339,16 +371,18 @@ const { initialTab = 'shop' } = Astro.props;
   function render() {
     if (!state) return;
     document.getElementById('coin-balance').textContent = state.balance.toLocaleString();
+    document.getElementById('coin-chip').hidden = !state.loggedIn;
     var checkin = document.getElementById('checkin-btn');
-    checkin.disabled = state.checkedInToday;
-    checkin.textContent = state.checkedInToday ? '오늘 출석 완료' : '출석 체크 +' + state.checkinReward + ' 스펙코인';
+    checkin.disabled = state.loggedIn && state.checkedInToday;
+    checkin.textContent = !state.loggedIn ? '로그인하고 출석 체크'
+      : state.checkedInToday ? '오늘 출석 완료' : '출석 체크 +' + state.checkinReward + ' 스펙코인';
     document.getElementById('topup-note').textContent = state.topup.note;
     document.getElementById('bundle-row').innerHTML = (state.bundles || []).map(function (b) {
       var price = b.missingKeys.length ? b.missingPrice : b.price;
       var list = b.missingKeys.length ? b.missingList : b.listPrice;
       return '<article class="bundle-card" data-bundle="' + esc(b.key) + '" tabindex="0" role="button" aria-label="' + esc(b.name) + ' 상세 보기">' +
         (b.limited ? '<span class="ms-limited">' + esc(b.limited) + '</span>' : '') + wishBtn('bundle:' + b.key) +
-        '<div class="bundle-art"><img src="' + esc(b.art) + '" alt="" loading="lazy" />' +
+        '<div class="bundle-art">' + bundlePreview(b) +
         '<span class="bundle-count">아이템 ' + b.itemKeys.length + '개' + (b.ownedCount ? ' · ' + b.ownedCount + '개 보유' : '') + '</span></div>' +
         '<div class="bundle-body"><h3>' + esc(b.name) + '</h3>' +
         '<div class="ms-price-row"><span class="ms-price">' + price.toLocaleString() + '</span>' +
@@ -410,7 +444,10 @@ const { initialTab = 'shop' } = Astro.props;
     document.getElementById('shop-title').textContent = tab === 'quests' ? '퀘스트' : tab === 'wallet' ? '내 스펙코인' : '상점';
   }
   root.querySelectorAll('[data-tab]').forEach(function (btn) { btn.addEventListener('click', function () { setTab(btn.dataset.tab); }); });
-  document.getElementById('checkin-btn').addEventListener('click', function () { post({ action: 'checkin' }, '출석 체크 완료. 스펙코인이 적립됐습니다.'); });
+  document.getElementById('checkin-btn').addEventListener('click', function () {
+    if (state && !state.loggedIn) { location.href = '/login/?next=' + encodeURIComponent(location.pathname); return; }
+    post({ action: 'checkin' }, '출석 체크 완료. 스펙코인이 적립됐습니다.');
+  });
   modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-close]')) modal.hidden = true; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal.hidden = true; });
   root.addEventListener('click', function (event) {
