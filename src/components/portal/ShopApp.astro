@@ -322,7 +322,10 @@ const { initialTab = 'shop' } = Astro.props;
         '<div class="ms-price-row"><span class="ms-price">' + price.toLocaleString() + '</span>' +
         '<span class="ms-list-price">' + list.toLocaleString() + '</span><span class="ms-discount">-30%</span></div></div></article>';
     }).join('');
-    document.getElementById('item-grid').innerHTML = state.items.map(function (item) {
+    var SLOT_ORDER = { frame: 0, avatar_deco: 1, banner_deco: 2, name_deco: 3 };
+    document.getElementById('item-grid').innerHTML = state.items.slice().sort(function (a, b) {
+      return (SLOT_ORDER[a.slot] != null ? SLOT_ORDER[a.slot] : 9) - (SLOT_ORDER[b.slot] != null ? SLOT_ORDER[b.slot] : 9);
+    }).map(function (item) {
       return '<article class="item-card" data-item="' + esc(item.key) + '" tabindex="0" role="button" aria-label="' + esc(item.name) + ' 상세 보기">' +
         (item.limited ? '<span class="ms-limited">' + esc(item.limited) + '</span>' : '') + wishBtn(item.key) +
         '<div class="item-preview">' + preview(item) + '</div>' +
