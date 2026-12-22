@@ -48,6 +48,12 @@
   .ms-excerpt-2 { -webkit-line-clamp: 2; line-clamp: 2; }
   .ms-excerpt-3 { -webkit-line-clamp: 3; line-clamp: 3; }
   .ms-text-link { @apply font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text; }
+  /* 상점 장착 프레임·장식은 아바타가 보이는 모든 곳에서 같은 모양으로 쓴다. */
+  .ms-frame-orange { box-shadow: 0 0 0 2.5px #ff5500 !important; }
+  .ms-frame-gold { box-shadow: 0 0 0 2.5px #d9a441 !important; }
+  .ms-frame-holo { box-shadow: 0 0 0 2.5px #b9c6d4, 0 0 10px rgba(255,85,0,.5) !important; }
+  .ms-avatar-deco { position:absolute; right:-5px; top:-6px; width:16px; height:16px; color:#ffb25e; filter:drop-shadow(0 1px 2px rgba(0,0,0,.45)); pointer-events:none; z-index:1; }
+  .ms-avatar-deco svg { width:100%; height:100%; display:block; }
   .badge {
     @apply inline-flex items-center text-[11px] font-extrabold tracking-[0.02em] text-accent-text;
   }

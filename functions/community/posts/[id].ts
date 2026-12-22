@@ -2,6 +2,7 @@
 import { displayGameName, ensurePortalSchema, kstParts, portalOpen } from '../../api/portal/_lib';
 import { isRichBody, renderStoredBody, richBodyPlainText } from '../../api/portal/_rich';
 import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../../_site-shell';
+import { avatarDecoHtml, avatarFrameClass } from '../../api/portal/_shop';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const renderBody = renderStoredBody;
@@ -16,13 +17,14 @@ const profileHref = (nickname: unknown, authorId: unknown) => {
   if (!authorId || !/^[가-힣a-zA-Z0-9_]{2,12}$/.test(name)) return '';
   return `/profile/${name}/`;
 };
-const avatarHtml = (nickname: unknown, token: unknown, sizeClass = '') => {
+const avatarHtml = (nickname: unknown, token: unknown, sizeClass = '', frame?: unknown, deco?: unknown) => {
   const name = String(nickname ?? '').trim() || '회원';
   const initial = esc(name.charAt(0).toUpperCase() || 'M');
   const validToken = /^[0-9a-f-]{36}$/i.test(String(token ?? '')) ? String(token) : '';
-  return `<span class="avatar ${sizeClass}" aria-hidden="true">${validToken
-    ? `<img src="/api/portal/profile-image?token=${esc(validToken)}" alt="" loading="lazy" onerror="this.remove()" /><span>${initial}</span>`
-    : `<span>${initial}</span>`}</span>`;
+  const frameClass = avatarFrameClass(frame);
+  return `<span class="avatar-wrap" aria-hidden="true"><span class="avatar ${sizeClass}${frameClass ? ` ${frameClass}` : ''}">${validToken
+    ? `<img src="/api/portal/profile-image?token=${validToken}" alt="" loading="lazy" onerror="this.remove()" /><span>${initial}</span>`
+    : `<span>${initial}</span>`}</span>${avatarDecoHtml(deco)}</span>`;
 };
 
 export async function onRequest(context: any) {
@@ -36,6 +38,8 @@ export async function onRequest(context: any) {
     try {
       post = await env.DB.prepare(
         `SELECT p.*, pi.public_token AS author_profile_token,
+          (SELECT item_key FROM member_items WHERE user_id = p.author_id AND slot = 'frame' AND equipped = 1 LIMIT 1) AS author_frame,
+          (SELECT item_key FROM member_items WHERE user_id = p.author_id AND slot = 'avatar_deco' AND equipped = 1 LIMIT 1) AS author_deco,
           (SELECT COUNT(*) FROM portal_reactions r WHERE r.post_id = p.id) AS like_count
          FROM portal_posts p
          LEFT JOIN member_profile_images pi ON pi.user_id = p.author_id
@@ -44,7 +48,9 @@ export async function onRequest(context: any) {
       if (post) {
         const rows = await env.DB.prepare(
           `SELECT c.id, c.parent_id, c.author_id, c.author_nickname, c.body, c.created_at,
-             pi.public_token AS author_profile_token
+             pi.public_token AS author_profile_token,
+             (SELECT item_key FROM member_items WHERE user_id = c.author_id AND slot = 'frame' AND equipped = 1 LIMIT 1) AS author_frame,
+             (SELECT item_key FROM member_items WHERE user_id = c.author_id AND slot = 'avatar_deco' AND equipped = 1 LIMIT 1) AS author_deco
            FROM portal_comments c
            LEFT JOIN member_profile_images pi ON pi.user_id = c.author_id
            WHERE c.post_id = ? AND c.status = 'published' ORDER BY c.id ASC LIMIT 200`,
@@ -144,6 +150,12 @@ h1{font-size:28px;line-height:1.28;letter-spacing:-.03em;margin:10px 0 0;padding
 .avatar{position:relative;width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#2A303A;color:#fff;font-size:15px;font-weight:800}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .avatar-sm{width:34px;height:34px;font-size:14px}
+.avatar-wrap{position:relative;flex:none;display:inline-flex}
+.avatar.frame-orange{box-shadow:0 0 0 2.5px #ff5500}
+.avatar.frame-gold{box-shadow:0 0 0 2.5px #d9a441}
+.avatar.frame-holo{box-shadow:0 0 0 2.5px #b9c6d4,0 0 10px rgba(255,85,0,.5)}
+.ms-avatar-deco{position:absolute;right:-5px;top:-6px;width:16px;height:16px;color:#ffb25e;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));pointer-events:none;z-index:1}
+.ms-avatar-deco svg{width:100%;height:100%;display:block}
 .stats{display:inline-flex;gap:14px;color:#6B7280;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stats strong{color:#111827}
 .body{margin-top:26px;font-size:16px;line-height:1.72;color:#26303D;overflow-wrap:anywhere}
@@ -284,7 +296,7 @@ ${post ? `<article>
   <div id="comment-list">${commentHtml}</div>
   <form class="comment-form" id="comment-form">
     <div class="comment-form-top">
-      <span class="avatar avatar-sm" id="comment-avatar" aria-hidden="true"><span>M</span></span>
+      <span class="avatar-wrap" aria-hidden="true"><span class="avatar avatar-sm" id="comment-avatar"><span>M</span></span></span>
       <label class="sr-only" for="comment-body">댓글</label>
       <textarea id="comment-body" maxlength="2000" rows="3" placeholder="댓글을 입력하세요"></textarea>
     </div>
@@ -328,13 +340,23 @@ try {
 
 // 댓글 입력란 아바타는 기기 캐시로 채운다. 헤더는 공통 셸이 맡는다.
 (() => {
-  let nickname = '', avatar = '';
+  let nickname = '', avatar = '', frame = '', deco = '';
   try {
     nickname = localStorage.getItem('ms_member_nickname') ?? '';
     avatar = localStorage.getItem('ms_member_avatar') ?? '';
+    frame = localStorage.getItem('ms_member_frame') ?? '';
+    deco = localStorage.getItem('ms_member_deco') ?? '';
   } catch {}
   const element = document.getElementById('comment-avatar');
   if (!element) return;
+  if (['frame-orange','frame-gold','frame-holo'].includes(frame)) element.classList.add(frame);
+  const decoPaths = {'deco-crown':'M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z','deco-star':'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z','deco-flame':'M12 2c1 3.4-2.2 5-2.2 7.8a4.4 4.4 0 0 0 8.8 0c0-1.6-.8-3-1.6-4.3C16.2 7 14.8 8.4 13.6 8.4 14.5 6.2 13.8 3.8 12 2z'};
+  if (decoPaths[deco] && element.parentElement) {
+    const badge = document.createElement('span');
+    badge.className = 'ms-avatar-deco';
+    badge.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="' + decoPaths[deco] + '"/></svg>';
+    element.parentElement.appendChild(badge);
+  }
   const initial = nickname.trim().charAt(0).toUpperCase() || 'M';
   element.textContent = initial;
   if (/^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i.test(avatar)) {

@@ -21,6 +21,17 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
   <span id="q-msg" class="meta"></span>
 </section>
 <section class="card" style="margin-top:16px"><h2>등록된 퀘스트</h2><div id="quest-list">불러오는 중…</div></section>
+<section class="card" style="margin-top:16px">
+  <h2>스펙코인 지급</h2>
+  <p class="meta">테스트·보상용으로 회원에게 스펙코인을 지급합니다. 지급 내역은 코인 장부에 남습니다.</p>
+  <div class="field"><label>회원 닉네임</label><input id="g-nickname" maxlength="12" placeholder="예: 테스트회원02" /></div>
+  <div class="field"><label>지급 금액</label><input id="g-amount" type="number" min="1" max="100000" value="100" /></div>
+  <div class="field"><label>지급 사유</label><input id="g-reason" maxlength="100" placeholder="예: 테스트 지급" /></div>
+  <button class="btn primary" id="g-save">지급하기</button>
+  <span id="g-msg" class="meta"></span>
+  <h2 style="margin-top:20px">지급 내역</h2>
+  <div id="grant-list">불러오는 중…</div>
+</section>
 <script is:inline>
 (function () {
   var editingId = null;
@@ -34,6 +45,10 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
       select.innerHTML = Object.keys(data.metrics).map(function (key) {
         return '<option value="' + esc(key) + '">' + esc(data.metrics[key]) + '</option>';
       }).join('');
+      document.getElementById('grant-list').innerHTML = (data.grants && data.grants.length) ? data.grants.map(function (g) {
+        return '<div class="list-item"><strong>+' + g.amount + ' 스펙코인</strong>' +
+          '<div class="meta">' + esc(g.memo) + ' · 지급 후 잔액 ' + g.balance_after + ' · ' + esc(String(g.created_at || '').slice(0, 16)) + '</div></div>';
+      }).join('') : '지급 내역이 없습니다.';
       document.getElementById('quest-list').innerHTML = quests.length ? quests.map(function (q) {
         return '<div class="list-item"><strong>' + esc(q.title) + '</strong>' +
           '<div class="meta">' + esc(data.metrics[q.metric] || q.metric) + ' ' + q.target + ' · 보상 ' + q.reward + ' 스펙코인 · ' +
@@ -106,6 +121,22 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         body: JSON.stringify({ action: close ? 'close' : 'open', id: Number((close || open).dataset.close || (close || open).dataset.open) })
       }).then(load).catch(function (e) { msg.textContent = e.message || '처리하지 못했습니다.'; });
     }
+  });
+  document.getElementById('g-save').addEventListener('click', function () {
+    var gmsg = document.getElementById('g-msg');
+    gmsg.textContent = '지급 중…';
+    window.MSAdmin.api('/api/admin/quests', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'grant_coins',
+        nickname: document.getElementById('g-nickname').value.trim(),
+        amount: Number(document.getElementById('g-amount').value),
+        reason: document.getElementById('g-reason').value.trim()
+      })
+    }).then(function (data) {
+      gmsg.textContent = data.nickname + '님에게 ' + data.amount + ' 스펙코인을 지급했습니다. 잔액 ' + data.balance + ' 스펙코인';
+      load();
+    }).catch(function (e) { gmsg.textContent = e.message || '지급하지 못했습니다.'; });
   });
   load();
 })();

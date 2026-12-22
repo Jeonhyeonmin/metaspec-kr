@@ -28,6 +28,20 @@ export const SHOP_ITEMS: ShopItem[] = [
 ];
 export const shopItem = (key: string) => SHOP_ITEMS.find((item) => item.key === key) ?? null;
 
+// 아바타가 보이는 모든 곳(헤더·게시글·댓글·프로필)에서 같은 프레임·장식을 쓴다.
+export const AVATAR_FRAME_KEYS = ['frame-orange', 'frame-gold', 'frame-holo'] as const;
+export const AVATAR_DECO_PATHS: Record<string, string> = {
+  'deco-crown': 'M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z',
+  'deco-star': 'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z',
+  'deco-flame': 'M12 2c1 3.4-2.2 5-2.2 7.8a4.4 4.4 0 0 0 8.8 0c0-1.6-.8-3-1.6-4.3C16.2 7 14.8 8.4 13.6 8.4 14.5 6.2 13.8 3.8 12 2zM6.3 13.4A6.4 6.4 0 1 0 12 22a6.4 6.4 0 0 0 5.7-8.6c-.9 1.5-2.2 2.4-3.7 2.4a4.9 4.9 0 0 1-4.9-4.9c0-.8.2-1.6.5-2.4-1.3.8-2.4 2.1-3.3 4.9z',
+};
+export const avatarFrameClass = (key: unknown) =>
+  (AVATAR_FRAME_KEYS as readonly string[]).includes(String(key ?? '')) ? String(key) : '';
+export const avatarDecoHtml = (key: unknown) => {
+  const path = AVATAR_DECO_PATHS[String(key ?? '')];
+  return path ? `<span class="ms-avatar-deco" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${path}"/></svg></span>` : '';
+};
+
 // 퀘스트 조건은 서버가 실제 집계하는 지표만 쓴다.
 export const QUEST_METRICS: Record<string, string> = {
   posts: '게시글 작성',

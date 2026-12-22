@@ -2,7 +2,8 @@
 // 관리자가 직접 넣은 경우에만 협업으로 표시된다.
 import { authorize, fail, isResponse, json, readJson } from "./_lib";
 import { ensurePortalSchema } from "../portal/_lib";
-import { QUEST_METRICS, ensureSeedQuests } from "../portal/_shop";
+import { QUEST_METRICS, ensureSeedQuests, grantCoins } from "../portal/_shop";
+import { supabaseJson } from "../auth/_lib";
 
 const text = (value: unknown, max: number) => String(value ?? "").replace(/\u0000/g, "").trim().slice(0, max);
 const httpsUrl = (value: unknown) => {
@@ -24,12 +25,42 @@ export async function onRequest(context: any): Promise<Response> {
        FROM quests q ORDER BY q.id DESC`,
     ).all().catch(() => null);
     if (!rows) return fail(503, "portal_unavailable", "퀘스트를 불러오지 못했습니다.");
-    return json({ ok: true, metrics: QUEST_METRICS, quests: rows.results ?? [] });
+    const grants = await env.DB.prepare(
+      `SELECT amount, balance_after, memo, created_at FROM coin_ledger
+       WHERE kind = 'admin_grant' ORDER BY id DESC LIMIT 50`,
+    ).all().catch(() => null);
+    return json({ ok: true, metrics: QUEST_METRICS, quests: rows.results ?? [], grants: grants?.results ?? [] });
   }
   if (request.method !== "POST") return fail(405, "method_not_allowed", "지원하지 않는 요청입니다.");
   const body = await readJson(request);
   if (!body) return fail(400, "bad_request", "요청을 확인하세요.");
   const action = text(body.action, 20);
+
+  // 테스트·보상용 스펙코인 지급. 관리자 인증과 CSRF는 authorize가 맡고,
+  // 지급은 장부(coin_ledger)에 admin_grant로 남는다.
+  if (action === "grant_coins") {
+    const nickname = text(body.nickname, 20);
+    const amount = Number(body.amount);
+    const reason = text(body.reason, 100);
+    if (!/^[가-힣a-zA-Z0-9_]{2,12}$/.test(nickname)) return fail(400, "bad_request", "회원 닉네임을 확인하세요.");
+    if (!Number.isInteger(amount) || amount < 1 || amount > 100000) return fail(400, "bad_request", "지급 금액은 1에서 100000 사이로 입력하세요.");
+    if (!reason) return fail(400, "bad_request", "지급 사유를 입력하세요.");
+    let result = await supabaseJson(env,
+      `/rest/v1/profiles?nickname_key=eq.${encodeURIComponent(nickname.toLowerCase())}&select=id,nickname,status`,
+      { serviceRole: true }).catch(() => null);
+    let profile = result && result.status < 300 && Array.isArray(result.data) ? result.data[0] : null;
+    if (!profile) {
+      result = await supabaseJson(env,
+        `/rest/v1/profiles?nickname=eq.${encodeURIComponent(nickname)}&select=id,nickname,status`,
+        { serviceRole: true }).catch(() => null);
+      profile = result && result.status < 300 && Array.isArray(result.data) ? result.data[0] : null;
+    }
+    if (!profile || profile.status !== "active") return fail(404, "member_not_found", "해당 닉네임의 회원을 찾을 수 없습니다.");
+    const granted = await grantCoins(env, String(profile.id), amount, "admin_grant",
+      `admin-grant:${crypto.randomUUID()}`, `${profile.nickname} · ${reason}`);
+    if (!granted.granted) return fail(503, "portal_unavailable", "지급에 실패했습니다.");
+    return json({ ok: true, nickname: profile.nickname, amount, balance: granted.balance });
+  }
 
   if (action === "close" || action === "open" || action === "draft") {
     const id = Number(body.id);

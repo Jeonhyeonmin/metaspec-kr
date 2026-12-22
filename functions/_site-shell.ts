@@ -91,8 +91,13 @@ export const SITE_SHELL_CSS = `
   .search-results .chips a:hover{border-color:#16191e;color:#16191e}
   .search-results .empty{padding:12px;font-size:14px;color:#5b6472;margin:0}
   .header-profile{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-  .header-profile>span{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#2a303a;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3a424e}
-  .header-profile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .header-profile>span{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#2a303a;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3a424e}
+  .header-profile>span.ms-frame-orange{box-shadow:0 0 0 2.5px #ff5500}
+  .header-profile>span.ms-frame-gold{box-shadow:0 0 0 2.5px #d9a441}
+  .header-profile>span.ms-frame-holo{box-shadow:0 0 0 2.5px #b9c6d4,0 0 10px rgba(255,85,0,.5)}
+  .ms-avatar-deco{position:absolute;right:-5px;top:-6px;width:16px;height:16px;color:#ffb25e;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));pointer-events:none;z-index:1}
+  .ms-avatar-deco svg{width:100%;height:100%;display:block}
+  .header-profile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:999px}
   .mobile-nav{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;border-top:1px solid #262b33;scrollbar-width:none}
   .mobile-nav::-webkit-scrollbar{display:none}
   .mobile-nav a{min-height:44px;display:flex;align-items:center;color:#b6bec9;text-decoration:none;font-size:14px;font-weight:700}
@@ -361,6 +366,25 @@ export function siteShellScript(): string {
     })();
 
     const avatarPattern = /^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i;
+    let equippedFrame = '', equippedDeco = '';
+    try {
+      equippedFrame = localStorage.getItem('ms_member_frame') ?? '';
+      equippedDeco = localStorage.getItem('ms_member_deco') ?? '';
+    } catch {}
+    const decoPaths = {'deco-crown':'M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z','deco-star':'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z','deco-flame':'M12 2c1 3.4-2.2 5-2.2 7.8a4.4 4.4 0 0 0 8.8 0c0-1.6-.8-3-1.6-4.3C16.2 7 14.8 8.4 13.6 8.4 14.5 6.2 13.8 3.8 12 2z'};
+    const applyAvatarDecor = () => {
+      const box = document.getElementById('header-profile-image');
+      if (!box) return;
+      box.classList.remove('ms-frame-orange','ms-frame-gold','ms-frame-holo');
+      if (['frame-orange','frame-gold','frame-holo'].includes(equippedFrame)) box.classList.add('ms-' + equippedFrame);
+      box.querySelector('.ms-avatar-deco')?.remove();
+      if (decoPaths[equippedDeco]) {
+        const badge = document.createElement('span');
+        badge.className = 'ms-avatar-deco';
+        badge.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="' + decoPaths[equippedDeco] + '"/></svg>';
+        box.appendChild(badge);
+      }
+    };
     const applyMember = (nickname, avatar) => {
       const ownProfile = nickname ? '/profile/' + encodeURIComponent(nickname) + '/' : '/login/';
       const bell = document.getElementById('header-bell');
@@ -399,11 +423,13 @@ export function siteShellScript(): string {
           img.setAttribute('fetchpriority', 'high');
           img.addEventListener('error', () => img.remove());
           box.appendChild(img);
+          applyAvatarDecor();
         });
         probe.src = avatar;
       } else if (!shown || !nickname) {
         box.textContent = initial;
       }
+      applyAvatarDecor();
     };
 
     let cachedNickname = '', cachedAvatar = '';
@@ -425,7 +451,10 @@ export function siteShellScript(): string {
             localStorage.removeItem('ms_member');
             localStorage.removeItem('ms_member_nickname');
             localStorage.removeItem('ms_member_avatar');
+            localStorage.removeItem('ms_member_frame');
+            localStorage.removeItem('ms_member_deco');
           } catch {}
+          equippedFrame = ''; equippedDeco = '';
           applyMember('', '');
           return;
         }
@@ -441,7 +470,12 @@ export function siteShellScript(): string {
             try {
               if (image.url) localStorage.setItem('ms_member_avatar', image.url);
               else localStorage.removeItem('ms_member_avatar');
+              if (image.frame) localStorage.setItem('ms_member_frame', image.frame);
+              else localStorage.removeItem('ms_member_frame');
+              if (image.deco) localStorage.setItem('ms_member_deco', image.deco);
+              else localStorage.removeItem('ms_member_deco');
             } catch {}
+            equippedFrame = image.frame ?? ''; equippedDeco = image.deco ?? '';
             applyMember(nickname, image.url ?? '');
           }).catch(() => {});
         let notificationCheckedAt = 0;
