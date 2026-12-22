@@ -152,9 +152,9 @@ h1{font-size:28px;line-height:1.28;letter-spacing:-.03em;margin:10px 0 0;padding
 .avatar-sm{width:34px;height:34px;font-size:14px}
 .avatar-wrap{position:relative;flex:none;display:inline-flex}
 span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:2}
-.ms-frame-art.frame-orange{width:156%}
-.ms-frame-art.frame-gold{width:167%}
-.ms-frame-art.frame-holo{width:187%}
+.ms-frame-art.frame-orange{width:122%}
+.ms-frame-art.frame-gold{width:126%}
+.ms-frame-art.frame-holo{width:132%}
 
 @keyframes ms-frame-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes ms-deco-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}

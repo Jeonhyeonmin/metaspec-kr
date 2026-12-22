@@ -93,9 +93,9 @@ export const SITE_SHELL_CSS = `
   .header-profile{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   .header-profile>span{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#2a303a;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3a424e}
 span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:2}
-.ms-frame-art.frame-orange{width:156%}
-.ms-frame-art.frame-gold{width:167%}
-.ms-frame-art.frame-holo{width:187%}
+.ms-frame-art.frame-orange{width:122%}
+.ms-frame-art.frame-gold{width:126%}
+.ms-frame-art.frame-holo{width:132%}
   
 @keyframes ms-frame-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes ms-deco-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}

@@ -66,7 +66,7 @@ async function state(env: PortalEnv, userId: string | null) {
   }
   return {
     ok: true, coinName: COIN_NAME, balance, ledger, quests,
-    items: SHOP_ITEMS.map((item) => ({
+    items: SHOP_ITEMS.slice().sort((a, b) => ({ frame: 0, avatar_deco: 1, banner_deco: 2, name_deco: 3 }[a.slot] ?? 9) - ({ frame: 0, avatar_deco: 1, banner_deco: 2, name_deco: 3 }[b.slot] ?? 9)).map((item) => ({
       ...item, owned: Boolean(owned[item.key]), equipped: Boolean(owned[item.key]?.equipped),
     })),
     bundles: SHOP_BUNDLES.map((bundle) => {
