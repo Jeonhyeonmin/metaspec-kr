@@ -256,6 +256,20 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .pv-namefill .pv-avatar{width:46px;height:46px;font-size:19px;box-shadow:none}
 #shop-app .pv-namefill .pv-name{font-size:30px;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #shop-app .pv-namefill .pv-name.name-orange{color:#ff6a1f}
+
+#shop-app .bundle-art{aspect-ratio:auto;height:132px;background:#171a20}
+#shop-app .bundle-art img{width:auto;height:auto;object-fit:contain}
+#shop-app .pv-bundlestage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#shop-app .pv-bundlestage .pv-avatar{width:76px;height:76px;font-size:30px;box-shadow:none}
+#shop-app .bundle-meta{margin:3px 0 0;font-size:12.5px;color:var(--muted);font-weight:700}
+#shop-app .pv-framefill .pv-avatar{width:76px;height:76px;font-size:30px}
+#shop-app .pv-namefill{gap:8px;padding:10px}
+#shop-app .pv-namefill .pv-avatar{width:38px;height:38px;font-size:16px}
+#shop-app .pv-namefill .pv-name{font-size:19px;white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:-.02em}
+#shop-app .pv-bannerfill .pv-avatar{left:12px;bottom:10px;width:42px;height:42px;font-size:17px}
+#shop-app .item-name{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+#shop-app .item-owned{margin-left:0;white-space:nowrap}
+@media(max-width:640px){#shop-app .bundle-art{height:118px}#shop-app .pv-bundlestage .pv-avatar{width:68px;height:68px}}
 </style>
 
 <script is:inline>
@@ -328,7 +342,7 @@ const { initialTab = 'shop' } = Astro.props;
       if (i.slot === 'banner_deco') opts.banner = i.style;
       if (i.slot === 'name_deco') opts.name = i.style;
     });
-    return profileMock(opts);
+    return '<span class="pv-bundlestage">' + frameAvatar(opts.frame || 'orange') + '</span>';
   }
   function wishBtn(key) {
     return '<button type="button" class="ms-wish' + (wish[key] ? ' on' : '') + '" data-wish="' + esc(key) + '" aria-label="찜하기">' + (wish[key] ? '♥' : '♡') + '</button>';
@@ -382,9 +396,9 @@ const { initialTab = 'shop' } = Astro.props;
       var list = b.missingKeys.length ? b.missingList : b.listPrice;
       return '<article class="bundle-card" data-bundle="' + esc(b.key) + '" tabindex="0" role="button" aria-label="' + esc(b.name) + ' 상세 보기">' +
         (b.limited ? '<span class="ms-limited">' + esc(b.limited) + '</span>' : '') + wishBtn('bundle:' + b.key) +
-        '<div class="bundle-art">' + bundlePreview(b) +
-        '<span class="bundle-count">아이템 ' + b.itemKeys.length + '개' + (b.ownedCount ? ' · ' + b.ownedCount + '개 보유' : '') + '</span></div>' +
+        '<div class="bundle-art">' + bundlePreview(b) + '</div>' +
         '<div class="bundle-body"><h3>' + esc(b.name) + '</h3>' +
+        '<p class="bundle-meta">아이템 ' + b.itemKeys.length + '개' + (b.ownedCount ? ' · ' + b.ownedCount + '개 보유' : '') + '</p>' +
         '<div class="ms-price-row"><span class="ms-price">' + price.toLocaleString() + '</span>' +
         '<span class="ms-list-price">' + list.toLocaleString() + '</span><span class="ms-discount">-30%</span></div></div></article>';
     }).join('');
