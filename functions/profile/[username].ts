@@ -241,14 +241,21 @@ ${SITE_SHELL_CSS}
   .badge-dialog #badge-dialog-progress{white-space:pre-line}
   .badge-dialog .edit-actions{justify-content:center}
 
-  .avatar.frame-orange{box-shadow:0 0 0 4px #ff5500,0 2px 10px rgba(22,25,30,.18)}
+  .avatar.frame-orange{box-shadow:0 0 0 4px #ff5500,0 0 18px rgba(255,85,0,.55);animation:ms-frame-pulse 2.6s ease-in-out infinite}
   .avatar.frame-gold{box-shadow:0 0 0 4px #d9a441,0 2px 10px rgba(22,25,30,.18)}
   .avatar.frame-holo{box-shadow:0 0 0 4px #b9c6d4,0 0 16px rgba(255,85,0,.5)}
-  .avatar-deco{position:absolute;right:-7px;top:-9px;width:30px;height:30px;color:#ffb25e;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+  
+@keyframes ms-frame-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes ms-deco-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
+.avatar-deco{animation:ms-deco-float 2.8s ease-in-out infinite;position:absolute;right:-7px;top:-9px;width:30px;height:30px;color:#ffb25e;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
   .avatar-deco svg{width:100%;height:100%}
   .cover.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.16) 17px 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.16) 17px 18px)}
   .cover.banner-holo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(90deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
   h1.name-orange{color:#ff5500}
+  .cover.banner-ember::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,85,0,.35) 45%,rgba(185,198,212,.35) 60%,transparent 85%);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
+  @keyframes ms-aurora{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+  h1.name-holo{background:linear-gradient(90deg,#b9c6d4,#ff7a1a,#d9cfd8,#b9c6d4);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ms-aurora 6s ease-in-out infinite}
+  @media(prefers-reduced-motion:reduce){.cover.banner-ember::after,h1.name-holo{animation:none}}
   h1.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
   .qa-card{margin-top:44px}
   .qa-head{display:flex;align-items:baseline;gap:8px;margin:0 0 16px}
@@ -478,8 +485,8 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   const EQUIP_STYLES: Record<string, string> = {
     'frame-orange': 'frame-orange', 'frame-gold': 'frame-gold', 'frame-holo': 'frame-holo',
     'deco-crown': 'crown', 'deco-star': 'star', 'deco-flame': 'flame',
-    'banner-grid': 'banner-grid', 'banner-holo': 'banner-holo',
-    'name-orange': 'name-orange', 'name-gradient': 'name-gradient',
+    'banner-grid': 'banner-grid', 'banner-holo': 'banner-holo', 'banner-ember': 'banner-ember',
+    'name-orange': 'name-orange', 'name-gradient': 'name-gradient', 'name-holo': 'name-holo',
   };
   const equipped: Record<string, string> = {};
   for (const row of equippedItems?.results ?? []) {

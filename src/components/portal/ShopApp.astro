@@ -2,194 +2,307 @@
 interface Props { initialTab?: string }
 const { initialTab = 'shop' } = Astro.props;
 ---
-<div id="shop-app" class="pt-8" data-initial-tab={initialTab}>
-  <section class="shop-hero">
-    <div>
-      <p class="shop-kicker">스펙코인</p>
+<div id="shop-app" data-initial-tab={initialTab}>
+  <div class="ms-bar">
+    <nav class="ms-tabs" aria-label="상점 메뉴">
+      <button type="button" data-tab="shop">상점</button>
+      <button type="button" data-tab="quests">퀘스트</button>
+      <button type="button" data-tab="wallet">내 스펙코인</button>
+    </nav>
+    <div class="ms-balance" title="내 스펙코인"><span class="coin-orb" aria-hidden="true"></span><strong id="coin-balance">–</strong></div>
+  </div>
+
+  <section class="ms-hero">
+    <img class="ms-hero-art" src="/shop-art/hero-orb.webp" alt="" fetchpriority="high" />
+    <div class="ms-hero-shade"></div>
+    <div class="ms-hero-body">
+      <p class="ms-kicker">METASPEC SHOP</p>
       <h1 id="shop-title">{initialTab === 'quests' ? '퀘스트' : '상점'}</h1>
-      <p class="shop-sub">퀘스트와 출석으로 스펙코인을 모아 프로필 꾸미기 아이템을 사 보세요. 산 아이템은 프로필에 바로 적용되고 다른 회원에게도 보입니다.</p>
-    </div>
-    <div class="coin-panel">
-      <span class="coin-mark" aria-hidden="true">M</span>
-      <div>
-        <span class="coin-label">내 스펙코인</span>
-        <strong id="coin-balance">불러오는 중</strong>
-      </div>
-      <button type="button" id="checkin-btn" class="checkin-btn" disabled>출석 체크</button>
+      <p class="ms-hero-sub">퀘스트로 스펙코인을 모으고, 컨셉 세트와 프로필 꾸미기 아이템으로 나만의 프로필을 완성하세요.</p>
+      <button type="button" id="checkin-btn" class="ms-checkin" disabled>출석 체크</button>
     </div>
   </section>
-  <p id="shop-status" class="shop-status" role="status" aria-live="polite" hidden></p>
-  <nav class="shop-tabs" aria-label="상점 메뉴">
-    <button type="button" data-tab="shop">상점</button>
-    <button type="button" data-tab="quests">퀘스트</button>
-    <button type="button" data-tab="wallet">내 스펙코인</button>
-  </nav>
+  <p id="shop-status" class="ms-status" role="status" aria-live="polite" hidden></p>
 
   <section data-panel="shop">
-    <div id="bundle-row" class="bundle-row"></div>
-    <h2 class="shop-h2">프로필 꾸미기</h2>
-    <div id="item-grid" class="item-grid"><p class="shop-empty">아이템을 불러오는 중입니다.</p></div>
+    <div class="ms-section-head"><h2>컨셉 세트</h2><span>세트로 사면 30% 할인, 개별 구매도 가능합니다</span></div>
+    <div id="bundle-row" class="bundle-row"><p class="ms-empty">불러오는 중입니다.</p></div>
+    <div class="ms-section-head"><h2>개별 아이템</h2><span>아이템을 누르면 내 프로필에 적용한 모습을 볼 수 있습니다</span></div>
+    <div id="item-grid" class="item-grid"></div>
   </section>
 
   <section data-panel="quests" hidden>
-    <h2 class="shop-h2">진행 중인 퀘스트</h2>
-    <div id="quest-list" class="quest-list"><p class="shop-empty">퀘스트를 불러오는 중입니다.</p></div>
+    <div class="ms-section-head"><h2>진행 중인 퀘스트</h2><span>조건을 채우면 스펙코인을 받습니다</span></div>
+    <div id="quest-list" class="quest-list"><p class="ms-empty">불러오는 중입니다.</p></div>
   </section>
 
   <section data-panel="wallet" hidden>
-    <h2 class="shop-h2">스펙코인 충전</h2>
+    <div class="ms-section-head"><h2>스펙코인 충전</h2></div>
     <div class="wallet-card">
-      <p id="topup-note">스펙코인 충전은 결제 연동 준비 중입니다. 지금은 퀘스트와 출석으로 모을 수 있습니다.</p>
-      <div class="topup-row">
-        <span>100 스펙코인</span><span>550 스펙코인</span><span>1,200 스펙코인</span>
-        <button type="button" disabled>충전 준비 중</button>
+      <p id="topup-note">스펙코인 충전은 결제 연동 준비 중입니다.</p>
+      <div class="topup-row"><span>100</span><span>550</span><span>1,200</span><button type="button" disabled>충전 준비 중</button></div>
+    </div>
+    <div class="ms-section-head"><h2>적립·사용 내역</h2></div>
+    <div id="ledger-list" class="ledger-list"><p class="ms-empty">로그인하면 내역을 볼 수 있습니다.</p></div>
+  </section>
+
+  <div id="item-modal" class="ms-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <div class="ms-modal-card">
+      <button type="button" class="ms-modal-close" data-close aria-label="닫기">✕</button>
+      <div id="modal-preview" class="ms-modal-preview"></div>
+      <div class="ms-modal-body">
+        <span id="modal-slot" class="ms-slot"></span>
+        <h3 id="modal-name"></h3>
+        <p id="modal-desc"></p>
+        <div id="modal-contents" class="ms-modal-contents"></div>
+        <div class="ms-modal-foot"><span id="modal-price" class="ms-price"></span><span id="modal-action"></span></div>
       </div>
     </div>
-    <h2 class="shop-h2">적립·사용 내역</h2>
-    <div id="ledger-list" class="ledger-list"><p class="shop-empty">로그인하면 내역을 볼 수 있습니다.</p></div>
-  </section>
+  </div>
 </div>
 
 <style is:global>
-#shop-app .shop-hero{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;background:#16191e;color:#fff;padding:28px;border-radius:4px}
-#shop-app .shop-kicker{font-size:13px;font-weight:800;color:#ff7a1a;margin:0}
-#shop-app .shop-hero h1{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:4px 0 0}
-#shop-app .shop-sub{margin:8px 0 0;max-width:560px;font-size:14.5px;line-height:1.65;color:#c6ccd6}
-#shop-app .coin-panel{display:flex;align-items:center;gap:14px;background:#23262d;border:1px solid #343943;padding:14px 16px;border-radius:4px}
-#shop-app .coin-mark{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;background:linear-gradient(145deg,#ffb25e,#ff5500);color:#16191e;font-weight:900;font-size:19px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
-#shop-app .coin-label{display:block;font-size:11.5px;font-weight:800;color:#8a94a3}
-#shop-app #coin-balance{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
-#shop-app .checkin-btn{margin-left:8px;border:0;background:#ff5500;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;padding:10px 14px;border-radius:4px;cursor:pointer}
-#shop-app .checkin-btn:disabled{background:#3a3f47;color:#aeb6c2;cursor:default}
-#shop-app .shop-status{margin:14px 0 0;padding:11px 14px;background:#fff;border:1px solid #e2e5ea;font-size:14px;font-weight:700}
-#shop-app .shop-tabs{display:flex;gap:4px;margin-top:22px;border-bottom:1px solid #d5dae1}
-#shop-app .shop-tabs button{border:0;background:none;font-family:inherit;font-size:15.5px;font-weight:800;color:#6b7280;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
-#shop-app .shop-tabs button.is-active{color:#16191e;border-bottom-color:#ff5500}
-#shop-app .shop-h2{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:30px 0 14px}
-#shop-app .bundle-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:24px}
-#shop-app .bundle-card{background:linear-gradient(120deg,#23262d,#16191e 60%);color:#fff;padding:20px;border-radius:4px;border:1px solid #343943}
-#shop-app .bundle-card .tag{display:inline-block;background:#ff5500;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:2px}
-#shop-app .bundle-card h3{margin:10px 0 4px;font-size:19px;font-weight:800}
-#shop-app .bundle-card p{margin:0;font-size:13.5px;line-height:1.6;color:#c6ccd6}
-#shop-app .item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-#shop-app .item-card{background:#fff;border:1px solid #e2e5ea;border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
-#shop-app .item-preview{position:relative;height:132px;background:linear-gradient(160deg,#2a303a,#16191e);display:flex;align-items:center;justify-content:center;overflow:hidden}
-#shop-app .item-preview.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.14) 17px 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.14) 17px 18px)}
-#shop-app .item-preview.banner-holo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(90deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
-#shop-app .preview-avatar{position:relative;width:72px;height:72px;border-radius:999px;background:#3a3f47;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;box-shadow:0 0 0 3px #fff}
-#shop-app .preview-avatar.frame-orange{box-shadow:0 0 0 4px #ff5500}
-#shop-app .preview-avatar.frame-gold{box-shadow:0 0 0 4px #d9a441}
-#shop-app .preview-avatar.frame-holo{box-shadow:0 0 0 4px #b9c6d4,0 0 14px rgba(255,85,0,.55)}
-#shop-app .preview-deco{position:absolute;right:-8px;top:-10px;width:30px;height:30px;color:#ffb25e;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-#shop-app .preview-deco svg{width:100%;height:100%}
-#shop-app .preview-name{font-size:19px;font-weight:800;color:#fff}
-#shop-app .preview-name.name-orange{color:#ff7a1a}
-#shop-app .preview-name.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
-#shop-app .item-limited{position:absolute;left:10px;top:10px;z-index:1;background:#ff5500;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:2px}
-#shop-app .item-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
-#shop-app .item-slot{font-size:11.5px;font-weight:800;color:#8a94a3}
-#shop-app .item-name{font-size:15.5px;font-weight:800}
-#shop-app .item-desc{font-size:13px;line-height:1.55;color:#5b6572;flex:1}
-#shop-app .item-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-#shop-app .item-price{font-weight:800;font-variant-numeric:tabular-nums}
-#shop-app .item-price::before{content:"";display:inline-block;width:13px;height:13px;border-radius:999px;background:linear-gradient(145deg,#ffb25e,#ff5500);margin-right:6px;vertical-align:-1px}
-#shop-app .item-btn{border:1px solid #16191e;background:#16191e;color:#fff;font-family:inherit;font-size:13px;font-weight:800;padding:8px 13px;border-radius:4px;cursor:pointer}
-#shop-app .item-btn.ghost{background:#fff;color:#16191e}
-#shop-app .item-btn:disabled{opacity:.5;cursor:wait}
-#shop-app .quest-list{display:grid;gap:12px}
-#shop-app .quest-card{display:flex;gap:16px;background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:18px;align-items:center;flex-wrap:wrap}
-#shop-app .quest-thumb{flex:none;width:104px;aspect-ratio:460/215;object-fit:cover;background:#16191e;border-radius:2px}
-#shop-app .quest-main{flex:1;min-width:220px}
-#shop-app .quest-partner{font-size:11.5px;font-weight:800;color:#c73e00}
-#shop-app .quest-title{font-size:16.5px;font-weight:800;margin:2px 0 0}
-#shop-app .quest-desc{font-size:13.5px;color:#5b6572;line-height:1.6;margin:4px 0 0}
-#shop-app .quest-meta{font-size:12px;color:#8a94a3;margin-top:6px}
-#shop-app .quest-bar{height:6px;background:#e6e9ee;margin-top:10px;overflow:hidden;border-radius:999px}
-#shop-app .quest-fill{height:100%;background:linear-gradient(90deg,#ff5500,#ff7a1a)}
-#shop-app .quest-side{text-align:right}
-#shop-app .quest-reward{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
-#shop-app .quest-reward::before{content:"";display:inline-block;width:15px;height:15px;border-radius:999px;background:linear-gradient(145deg,#ffb25e,#ff5500);margin-right:6px;vertical-align:-2px}
-#shop-app .quest-btn{margin-top:8px;border:0;background:#ff5500;color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;padding:9px 16px;border-radius:4px;cursor:pointer}
-#shop-app .quest-btn:disabled{background:#e6e9ee;color:#8a94a3;cursor:default}
-#shop-app .wallet-card{background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:18px}
-#shop-app .wallet-card p{margin:0;font-size:14px;line-height:1.65;color:#4b5563}
-#shop-app .topup-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-#shop-app .topup-row span{border:1px solid #d5dae1;padding:9px 14px;font-size:13.5px;font-weight:800;border-radius:4px;color:#8a94a3}
-#shop-app .topup-row button{border:0;background:#e6e9ee;color:#8a94a3;font-family:inherit;font-size:13.5px;font-weight:800;padding:10px 16px;border-radius:4px}
-#shop-app .ledger-list{background:#fff;border:1px solid #e2e5ea;border-radius:4px;padding:6px 18px}
-#shop-app .ledger-row{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+#shop-app{--bg:#101216;--card:#1b1e24;--card2:#23262e;--line:#2e323b;--text:#f2f4f7;--muted:#9aa3b2;--orange:#ff5500;--orange2:#ff7a1a;background:var(--bg);color:var(--text);border-radius:6px;padding:0 0 36px;margin-top:18px;overflow:hidden}
+#shop-app .ms-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(16,18,22,.92);backdrop-filter:blur(10px);padding:12px 18px;border-bottom:1px solid var(--line)}
+#shop-app .ms-tabs{display:flex;gap:6px}
+#shop-app .ms-tabs button{border:0;background:none;font-family:inherit;font-size:15px;font-weight:800;color:var(--muted);padding:8px 12px;border-radius:4px;cursor:pointer}
+#shop-app .ms-tabs button.is-active{color:#fff;background:var(--card2);box-shadow:inset 0 -2px 0 var(--orange)}
+#shop-app .ms-balance{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);padding:7px 14px 7px 9px;border-radius:999px;font-variant-numeric:tabular-nums}
+#shop-app .coin-orb{width:20px;height:20px;border-radius:999px;background:radial-gradient(circle at 32% 30%,#ffd9a8,#ff7a1a 55%,#c73e00);box-shadow:0 0 10px rgba(255,85,0,.65),inset 0 0 0 2px rgba(255,255,255,.35);animation:ms-orb 3s ease-in-out infinite}
+@keyframes ms-orb{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+#shop-app .ms-hero{position:relative;min-height:300px;display:flex;align-items:flex-end}
+#shop-app .ms-hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
+#shop-app .ms-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,18,22,.05) 30%,rgba(16,18,22,.88) 82%,var(--bg))}
+#shop-app .ms-hero-body{position:relative;padding:28px 26px 8px;max-width:620px}
+#shop-app .ms-kicker{margin:0;font-size:12px;font-weight:900;letter-spacing:.22em;color:var(--orange2)}
+#shop-app .ms-hero h1{margin:6px 0 0;font-size:40px;font-weight:900;letter-spacing:-.03em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+#shop-app .ms-hero-sub{margin:10px 0 0;font-size:15px;line-height:1.65;color:#d6dbe3;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+#shop-app .ms-checkin{margin-top:16px;border:0;background:linear-gradient(135deg,var(--orange2),var(--orange));color:#fff;font-family:inherit;font-size:14px;font-weight:900;padding:12px 20px;border-radius:4px;cursor:pointer;box-shadow:0 6px 22px rgba(255,85,0,.4)}
+#shop-app .ms-checkin:disabled{background:#2c3038;color:#8a94a3;box-shadow:none;cursor:default}
+#shop-app .ms-status{margin:16px 22px 0;padding:12px 16px;background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--orange);font-size:14px;font-weight:700;border-radius:4px}
+#shop-app [data-panel]{padding:6px 22px 0}
+#shop-app .ms-section-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:34px 0 16px}
+#shop-app .ms-section-head h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em}
+#shop-app .ms-section-head span{font-size:13px;color:var(--muted)}
+#shop-app .bundle-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+#shop-app .bundle-card{position:relative;border-radius:6px;overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;font-family:inherit;color:var(--text);padding:0;transition:transform .18s,border-color .18s}
+#shop-app .bundle-card:hover{transform:translateY(-3px);border-color:#4a4f5a}
+#shop-app .bundle-art{position:relative;height:210px;overflow:hidden}
+#shop-app .bundle-art img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+#shop-app .bundle-card:hover .bundle-art img{transform:scale(1.05)}
+#shop-app .bundle-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(16,18,22,.92))}
+#shop-app .bundle-count{position:absolute;left:14px;bottom:12px;z-index:1;font-size:12.5px;font-weight:800;color:#e8ecf2}
+#shop-app .ms-limited{position:absolute;left:12px;top:12px;z-index:2;background:#fff;color:#16191e;font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:3px}
+#shop-app .ms-wish{position:absolute;right:10px;top:10px;z-index:2;width:34px;height:34px;border-radius:999px;border:0;background:rgba(16,18,22,.72);color:#fff;font-size:16px;cursor:pointer;line-height:1}
+#shop-app .ms-wish.on{color:#ff5a5a}
+#shop-app .bundle-body{padding:16px 18px 18px}
+#shop-app .bundle-body h3{margin:0;font-size:18px;font-weight:900}
+#shop-app .bundle-concept{margin:5px 0 0;font-size:13.5px;color:var(--muted);line-height:1.55}
+#shop-app .ms-price-row{display:flex;align-items:baseline;gap:9px;margin-top:14px;font-variant-numeric:tabular-nums}
+#shop-app .ms-price{display:inline-flex;align-items:center;gap:7px;font-size:17px;font-weight:900}
+#shop-app .ms-price::before{content:"";width:16px;height:16px;border-radius:999px;background:radial-gradient(circle at 32% 30%,#ffd9a8,#ff7a1a 55%,#c73e00);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#shop-app .ms-list-price{color:#7c8594;text-decoration:line-through;font-size:13.5px;font-weight:700}
+#shop-app .ms-discount{color:#3ddc84;font-size:13.5px;font-weight:900}
+#shop-app .item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+#shop-app .item-card{position:relative;border-radius:6px;overflow:hidden;background:var(--card);border:1px solid var(--line);cursor:pointer;text-align:left;font-family:inherit;color:var(--text);padding:0;transition:transform .18s,border-color .18s}
+#shop-app .item-card:hover{transform:translateY(-3px);border-color:#4a4f5a}
+#shop-app .item-preview{position:relative;height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(120% 120% at 50% 0%,#2b2f38,#14161b 70%)}
+#shop-app .item-preview .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#shop-app .item-preview.banner-ember{background:linear-gradient(115deg,#1b1e24,#3a1c08 45%,#23303c 70%,#1b1e24);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
+#shop-app .item-preview.banner-holo{background:linear-gradient(160deg,#2b2f38,#16191e)}
+#shop-app .item-preview.banner-holo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(90deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef);background-size:220% 100%;animation:ms-aurora 6s ease-in-out infinite}
+#shop-app .item-preview.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.13) 17px 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.13) 17px 18px)}
+@keyframes ms-aurora{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+#shop-app .pv-avatar{position:relative;width:86px;height:86px;border-radius:999px;background:#3a3f47;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;box-shadow:0 0 0 3px rgba(255,255,255,.85);overflow:visible}
+#shop-app .pv-avatar img{width:100%;height:100%;border-radius:999px;object-fit:cover}
+#shop-app .pv-avatar.frame-orange{box-shadow:0 0 0 4px #ff5500,0 0 22px rgba(255,85,0,.65);animation:ms-pulse 2.6s ease-in-out infinite}
+#shop-app .pv-avatar.frame-gold{box-shadow:0 0 0 4px #d9a441,0 0 22px rgba(217,164,65,.6);animation:ms-pulse 3.2s ease-in-out infinite}
+#shop-app .pv-avatar.frame-holo{box-shadow:0 0 0 4px #b9c6d4,0 0 26px rgba(185,198,212,.85),0 0 34px rgba(255,85,0,.4);animation:ms-pulse 2.2s ease-in-out infinite}
+@keyframes ms-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
+#shop-app .pv-deco{position:absolute;right:-12px;top:-14px;width:40px;height:40px;color:#ffb25e;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55));animation:ms-float 2.8s ease-in-out infinite;z-index:2}
+#shop-app .pv-deco svg{width:100%;height:100%}
+@keyframes ms-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+#shop-app .pv-name{font-size:22px;font-weight:900;color:#fff}
+#shop-app .pv-name.name-orange{color:#ff7a1a}
+#shop-app .pv-name.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
+#shop-app .pv-name.name-holo{background:linear-gradient(90deg,#b9c6d4,#ff7a1a,#d9cfd8,#b9c6d4);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ms-aurora 6s ease-in-out infinite}
+#shop-app .item-body{padding:15px 17px 17px}
+#shop-app .ms-slot{font-size:11.5px;font-weight:900;letter-spacing:.06em;color:#8a94a3}
+#shop-app .item-name{display:block;margin-top:4px;font-size:16px;font-weight:900}
+#shop-app .item-owned{color:#3ddc84;font-size:12px;font-weight:900;margin-left:7px}
+#shop-app .quest-list{display:grid;gap:14px}
+#shop-app .quest-card{position:relative;border-radius:6px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+#shop-app .quest-art{position:relative;height:128px;overflow:hidden}
+#shop-app .quest-art img{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+#shop-app .quest-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,rgba(16,18,22,.94))}
+#shop-app .quest-ends{position:absolute;right:14px;top:12px;z-index:1;font-size:12.5px;font-weight:800;color:#e8ecf2;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+#shop-app .quest-body{padding:4px 20px 20px;margin-top:-34px;position:relative;z-index:1}
+#shop-app .quest-partner{font-size:12px;font-weight:900;color:var(--orange2);letter-spacing:.04em}
+#shop-app .quest-title{margin:3px 0 0;font-size:19px;font-weight:900}
+#shop-app .quest-reward{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16px;font-weight:900}
+#shop-app .quest-reward .coin-orb{width:18px;height:18px}
+#shop-app .quest-desc{margin:7px 0 0;font-size:14px;line-height:1.65;color:#c6ccd6}
+#shop-app .quest-desc a{color:var(--orange2);font-weight:800}
+#shop-app .quest-meta{margin-top:12px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+#shop-app .quest-bar{height:7px;background:#2c3038;border-radius:999px;margin-top:8px;overflow:hidden}
+#shop-app .quest-fill{height:100%;background:linear-gradient(90deg,var(--orange),#ffb25e);border-radius:999px;transition:width .5s}
+#shop-app .quest-actions{display:flex;gap:10px;margin-top:16px}
+#shop-app .ms-btn{flex:1;border:0;background:linear-gradient(135deg,var(--orange2),var(--orange));color:#fff;font-family:inherit;font-size:14.5px;font-weight:900;padding:13px 18px;border-radius:4px;cursor:pointer;box-shadow:0 6px 20px rgba(255,85,0,.35)}
+#shop-app .ms-btn.ghost{background:#2c3038;color:#e8ecf2;box-shadow:none}
+#shop-app .ms-btn:disabled{background:#262a31;color:#7c8594;box-shadow:none;cursor:default}
+#shop-app .wallet-card,#shop-app .ledger-list{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
+#shop-app .wallet-card p{margin:0;font-size:14.5px;line-height:1.65;color:#c6ccd6}
+#shop-app .topup-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px;align-items:center}
+#shop-app .topup-row span{border:1px solid var(--line);padding:10px 16px;font-weight:900;border-radius:4px;color:#7c8594}
+#shop-app .topup-row button{border:0;background:#262a31;color:#7c8594;font-family:inherit;font-weight:900;padding:11px 18px;border-radius:4px}
+#shop-app .ledger-list{padding:6px 20px}
+#shop-app .ledger-row{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid #262a31;font-size:14px}
 #shop-app .ledger-row:last-child{border-bottom:0}
 #shop-app .ledger-memo{flex:1;font-weight:700}
-#shop-app .ledger-date{font-size:12px;color:#8a94a3}
-#shop-app .ledger-amount{font-weight:800;font-variant-numeric:tabular-nums}
-#shop-app .ledger-amount.plus{color:#c73e00}
-#shop-app .shop-empty{font-size:14px;color:#8a94a3;padding:18px 0}
-@media(max-width:560px){#shop-app .shop-hero{padding:20px}.quest-side{text-align:left}}</style>
+#shop-app .ledger-date{font-size:12px;color:#7c8594}
+#shop-app .ledger-amount{font-weight:900;font-variant-numeric:tabular-nums}
+#shop-app .ledger-amount.plus{color:#ff8a3d}
+#shop-app .ms-empty{font-size:14px;color:var(--muted);padding:14px 0}
+#shop-app .ms-modal{position:fixed;inset:0;z-index:60;background:rgba(8,9,11,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+#shop-app .ms-modal[hidden]{display:none}
+#shop-app .ms-modal-card{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px 10px 0 0;color:var(--text)}
+@media(min-width:640px){#shop-app .ms-modal{align-items:center;padding:24px}#shop-app .ms-modal-card{border-radius:10px}}
+#shop-app .ms-modal-close{position:absolute;right:12px;top:12px;z-index:3;width:36px;height:36px;border-radius:999px;border:0;background:rgba(16,18,22,.75);color:#fff;font-size:15px;cursor:pointer}
+#shop-app .ms-modal-preview{position:relative;height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(120% 120% at 50% 0%,#2b2f38,#121419 72%)}
+#shop-app .ms-modal-preview .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#shop-app .ms-modal-preview .pv-avatar{width:128px;height:128px;font-size:46px}
+#shop-app .ms-modal-preview .pv-deco{width:56px;height:56px;right:-16px;top:-18px}
+#shop-app .ms-modal-body{padding:22px 24px 26px}
+#shop-app .ms-modal-body h3{margin:5px 0 0;font-size:24px;font-weight:900;letter-spacing:-.02em}
+#shop-app .ms-modal-body p{margin:9px 0 0;font-size:14.5px;line-height:1.7;color:#c6ccd6}
+#shop-app .ms-modal-contents{margin-top:16px;display:grid;gap:8px}
+#shop-app .ms-content-row{display:flex;align-items:center;gap:11px;background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:10px 13px;font-size:13.5px;font-weight:800}
+#shop-app .ms-content-row .grow{flex:1}
+#shop-app .ms-content-row .owned{color:#3ddc84;font-size:12px}
+#shop-app .ms-modal-foot{display:flex;align-items:center;gap:14px;margin-top:22px}
+#shop-app .ms-modal-foot .ms-btn{flex:1}
+@media(max-width:560px){#shop-app [data-panel]{padding:6px 14px 0}#shop-app .ms-hero{min-height:260px}#shop-app .ms-hero-body{padding:22px 18px 4px}#shop-app .ms-hero h1{font-size:32px}#shop-app .item-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}#shop-app .item-preview{height:150px}#shop-app .pv-avatar{width:70px;height:70px}}
+@media(prefers-reduced-motion:reduce){#shop-app .coin-orb,#shop-app .pv-avatar,#shop-app .pv-deco,#shop-app .pv-name.name-holo,#shop-app .item-preview.banner-ember,#shop-app .item-preview.banner-holo::after{animation:none!important}}
+</style>
 
 <script is:inline>
 (function () {
   var root = document.getElementById('shop-app');
   var status = document.getElementById('shop-status');
+  var modal = document.getElementById('item-modal');
   var state = null;
+  var wish = {};
+  try { wish = JSON.parse(localStorage.getItem('ms_shop_wish') || '{}'); } catch (e) { wish = {}; }
   var SLOT_LABELS = { frame: '프로필 프레임', avatar_deco: '아바타 장식', banner_deco: '배너 장식', name_deco: '이름 장식' };
+  var FRAME_ART = { 'frame-orange': '/shop-art/frame-ember.webp', 'frame-gold': '/shop-art/frame-gold.webp', 'frame-holo': '/shop-art/frame-holo.webp' };
   var DECO_SVG = {
     crown: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',
     flame: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.4-2.2 5-2.2 7.8a4.4 4.4 0 0 0 8.8 0c0-1.6-.8-3-1.6-4.3C16.2 7 14.8 8.4 13.6 8.4 14.5 6.2 13.8 3.8 12 2zM6.3 13.4A6.4 6.4 0 1 0 12 22a6.4 6.4 0 0 0 5.7-8.6c-.9 1.5-2.2 2.4-3.7 2.4a4.9 4.9 0 0 1-4.9-4.9c0-.8.2-1.6.5-2.4-1.3.8-2.4 2.1-3.3 4.9z"/></svg>'
   };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function say(message) { status.textContent = message; status.hidden = !message; }
-  function preview(item) {
-    if (item.slot === 'name_deco') return '<span class="preview-name name-' + esc(item.style) + '">닉네임</span>';
-    if (item.slot === 'banner_deco') return '<span class="preview-avatar">M</span>';
-    var deco = item.slot === 'avatar_deco' ? '<span class="preview-deco">' + (DECO_SVG[item.style] || '') + '</span>' : '';
+  function say(m) { status.textContent = m; status.hidden = !m; if (m) status.scrollIntoView({ block: 'nearest' }); }
+  function myAvatar() {
+    var url = '', nick = '';
+    try { url = localStorage.getItem('ms_member_avatar') || ''; nick = localStorage.getItem('ms_member_nickname') || ''; } catch (e) {}
+    if (/^\/api\/portal\/profile-image\?token=/.test(url)) return '<img src="' + esc(url) + '" alt="" />';
+    return esc((nick || 'M').slice(0, 1));
+  }
+  function myNick() { try { return localStorage.getItem('ms_member_nickname') || '닉네임'; } catch (e) { return '닉네임'; } }
+  function preview(item, withArt) {
+    if (item.slot === 'name_deco') return '<span class="pv-name name-' + esc(item.style) + '">' + esc(myNick()) + '</span>';
+    var deco = item.slot === 'avatar_deco' ? '<span class="pv-deco">' + (DECO_SVG[item.style] || '') + '</span>' : '';
     var frame = item.slot === 'frame' ? ' frame-' + esc(item.style) : '';
-    return '<span class="preview-avatar' + frame + '">M' + deco + '</span>';
+    var art = withArt && FRAME_ART[item.key] ? '<img class="art" src="' + FRAME_ART[item.key] + '" alt="" loading="lazy" />' : '';
+    return art + '<span class="pv-avatar' + frame + '">' + myAvatar() + deco + '</span>';
+  }
+  function wishBtn(key) {
+    return '<button type="button" class="ms-wish' + (wish[key] ? ' on' : '') + '" data-wish="' + esc(key) + '" aria-label="찜하기">' + (wish[key] ? '♥' : '♡') + '</button>';
+  }
+  function itemAction(item) {
+    if (item.owned) return '<button type="button" class="ms-btn' + (item.equipped ? ' ghost' : '') + '" data-action="' + (item.equipped ? 'unequip' : 'equip') + '" data-key="' + esc(item.key) + '">' + (item.equipped ? '장착 해제' : '장착하기') + '</button>';
+    return '<button type="button" class="ms-btn" data-action="purchase" data-key="' + esc(item.key) + '">구매하기</button>';
+  }
+  function openItem(item) {
+    document.getElementById('modal-preview').innerHTML = preview(item, true);
+    document.getElementById('modal-preview').className = 'ms-modal-preview' + (item.slot === 'banner_deco' ? ' item-preview banner-' + esc(item.style) : '');
+    document.getElementById('modal-slot').textContent = (SLOT_LABELS[item.slot] || item.slot) + (item.bundle ? ' · ' + item.bundle : '');
+    document.getElementById('modal-name').textContent = item.name;
+    document.getElementById('modal-desc').textContent = item.description;
+    document.getElementById('modal-contents').innerHTML = '';
+    document.getElementById('modal-price').textContent = item.price.toLocaleString();
+    document.getElementById('modal-action').innerHTML = itemAction(item);
+    modal.hidden = false;
+  }
+  function openBundle(bundle) {
+    var items = bundle.itemKeys.map(function (k) { return state.items.find(function (i) { return i.key === k; }); }).filter(Boolean);
+    document.getElementById('modal-preview').innerHTML = '<img class="art" src="' + esc(bundle.art) + '" alt="" />';
+    document.getElementById('modal-preview').className = 'ms-modal-preview';
+    document.getElementById('modal-slot').textContent = '컨셉 세트 · 아이템 ' + items.length + '개';
+    document.getElementById('modal-name').textContent = bundle.name;
+    document.getElementById('modal-desc').textContent = bundle.concept + '. 세트로 사면 개별 합산보다 30% 저렴하고, 각 아이템은 따로도 살 수 있습니다.';
+    document.getElementById('modal-contents').innerHTML = items.map(function (i) {
+      return '<div class="ms-content-row"><span class="grow">' + esc(i.name) + '</span>' +
+        (i.owned ? '<span class="owned">보유 중</span>' : '<span>' + i.price.toLocaleString() + '</span>') + '</div>';
+    }).join('');
+    var price = bundle.missingKeys.length ? bundle.missingPrice : bundle.price;
+    document.getElementById('modal-price').innerHTML = price.toLocaleString() +
+      ' <span class="ms-list-price">' + (bundle.missingKeys.length ? bundle.missingList : bundle.listPrice).toLocaleString() + '</span>' +
+      ' <span class="ms-discount">-30%</span>';
+    document.getElementById('modal-action').innerHTML = bundle.missingKeys.length
+      ? '<button type="button" class="ms-btn" data-action="purchase_bundle" data-key="' + esc(bundle.key) + '">세트 구매하기</button>'
+      : '<button type="button" class="ms-btn ghost" disabled>세트 보유 중</button>';
+    modal.hidden = false;
   }
   function render() {
     if (!state) return;
-    document.getElementById('coin-balance').textContent = state.balance.toLocaleString() + ' 스펙코인';
+    document.getElementById('coin-balance').textContent = state.balance.toLocaleString();
     var checkin = document.getElementById('checkin-btn');
     checkin.disabled = state.checkedInToday;
-    checkin.textContent = state.checkedInToday ? '오늘 출석 완료' : '출석 체크 +' + state.checkinReward;
+    checkin.textContent = state.checkedInToday ? '오늘 출석 완료' : '출석 체크 +' + state.checkinReward + ' 스펙코인';
     document.getElementById('topup-note').textContent = state.topup.note;
-    var bundles = {};
-    state.items.forEach(function (item) { if (item.bundle) (bundles[item.bundle] = bundles[item.bundle] || []).push(item); });
-    document.getElementById('bundle-row').innerHTML = Object.keys(bundles).map(function (name) {
-      var items = bundles[name];
-      return '<article class="bundle-card"><span class="tag">번들</span><h3>' + esc(name) + '</h3><p>' +
-        items.map(function (i) { return esc(i.name); }).join(' · ') + ' — 각 아이템을 따로 사서 장착할 수 있습니다.</p></article>';
+    document.getElementById('bundle-row').innerHTML = (state.bundles || []).map(function (b) {
+      var price = b.missingKeys.length ? b.missingPrice : b.price;
+      var list = b.missingKeys.length ? b.missingList : b.listPrice;
+      return '<article class="bundle-card" data-bundle="' + esc(b.key) + '" tabindex="0" role="button" aria-label="' + esc(b.name) + ' 상세 보기">' +
+        (b.limited ? '<span class="ms-limited">' + esc(b.limited) + '</span>' : '') + wishBtn('bundle:' + b.key) +
+        '<div class="bundle-art"><img src="' + esc(b.art) + '" alt="" loading="lazy" />' +
+        '<span class="bundle-count">아이템 ' + b.itemKeys.length + '개' + (b.ownedCount ? ' · ' + b.ownedCount + '개 보유' : '') + '</span></div>' +
+        '<div class="bundle-body"><h3>' + esc(b.name) + '</h3><p class="bundle-concept">' + esc(b.concept) + '</p>' +
+        '<div class="ms-price-row"><span class="ms-price">' + price.toLocaleString() + '</span>' +
+        '<span class="ms-list-price">' + list.toLocaleString() + '</span><span class="ms-discount">-30%</span></div></div></article>';
     }).join('');
     document.getElementById('item-grid').innerHTML = state.items.map(function (item) {
-      var btn = item.owned
-        ? '<button type="button" class="item-btn' + (item.equipped ? ' ghost' : '') + '" data-action="' + (item.equipped ? 'unequip' : 'equip') + '" data-key="' + esc(item.key) + '">' + (item.equipped ? '장착 해제' : '장착하기') + '</button>'
-        : '<button type="button" class="item-btn" data-action="purchase" data-key="' + esc(item.key) + '">구매하기</button>';
-      return '<article class="item-card"><div class="item-preview' + (item.slot === 'banner_deco' ? ' banner-' + esc(item.style) : '') + '">' +
-        (item.limited ? '<span class="item-limited">' + esc(item.limited) + '</span>' : '') + preview(item) + '</div>' +
-        '<div class="item-body"><span class="item-slot">' + esc(SLOT_LABELS[item.slot] || item.slot) + (item.owned ? ' · 보유 중' : '') + '</span>' +
-        '<span class="item-name">' + esc(item.name) + '</span><span class="item-desc">' + esc(item.description) + '</span>' +
-        '<div class="item-foot"><span class="item-price">' + item.price.toLocaleString() + '</span>' + btn + '</div></div></article>';
+      return '<article class="item-card" data-item="' + esc(item.key) + '" tabindex="0" role="button" aria-label="' + esc(item.name) + ' 상세 보기">' +
+        (item.limited ? '<span class="ms-limited">' + esc(item.limited) + '</span>' : '') + wishBtn(item.key) +
+        '<div class="item-preview' + (item.slot === 'banner_deco' ? ' banner-' + esc(item.style) : '') + '">' + preview(item, true) + '</div>' +
+        '<div class="item-body"><span class="ms-slot">' + esc(SLOT_LABELS[item.slot] || item.slot) + '</span>' +
+        '<span class="item-name">' + esc(item.name) + (item.owned ? '<span class="item-owned">보유 중</span>' : '') + '</span>' +
+        '<div class="ms-price-row"><span class="ms-price">' + item.price.toLocaleString() + '</span></div></div></article>';
     }).join('');
-    document.getElementById('quest-list').innerHTML = state.quests.length ? state.quests.map(function (quest) {
-      var pct = Math.min(100, Math.round(quest.current / quest.target * 100));
-      var period = quest.endsAt ? ' · ' + esc(String(quest.endsAt).slice(0, 10)) + '까지' : '';
-      var partner = quest.partnerName ? '<span class="quest-partner">' + esc(quest.partnerName) + ' 협업 퀘스트</span>' : '';
-      var thumb = quest.partnerImage ? '<img class="quest-thumb" src="' + esc(quest.partnerImage) + '" alt="" loading="lazy" onerror="this.remove()" />' : '';
-      var link = quest.partnerUrl ? ' <a href="' + esc(quest.partnerUrl) + '" target="_blank" rel="noopener noreferrer nofollow">자세히 보기</a>' : '';
-      var btn = quest.claimed
-        ? '<button type="button" class="quest-btn" disabled>보상 받음</button>'
-        : '<button type="button" class="quest-btn" data-claim="' + quest.id + '"' + (quest.completable ? '' : ' disabled') + '>' + (quest.completable ? '보상 받기' : '진행 중') + '</button>';
-      return '<article class="quest-card">' + thumb + '<div class="quest-main">' + partner +
-        '<h3 class="quest-title">' + esc(quest.title) + '</h3><p class="quest-desc">' + esc(quest.description) + link + '</p>' +
-        '<p class="quest-meta">' + esc(quest.metricLabel) + ' ' + quest.current.toLocaleString() + ' / ' + quest.target.toLocaleString() + period + '</p>' +
-        '<div class="quest-bar"><div class="quest-fill" style="width:' + pct + '%"></div></div></div>' +
-        '<div class="quest-side"><div class="quest-reward">' + quest.reward.toLocaleString() + ' 스펙코인</div>' + btn + '</div></article>';
-    }).join('') : '<p class="shop-empty">진행 중인 퀘스트가 없습니다.</p>';
+    document.getElementById('quest-list').innerHTML = state.quests.length ? state.quests.map(function (q, idx) {
+      var pct = Math.min(100, Math.round(q.current / q.target * 100));
+      var art = q.partnerImage || ['/shop-art/hero-orb.webp', '/shop-art/frame-ember.webp', '/shop-art/frame-holo.webp', '/shop-art/frame-gold.webp'][idx % 4];
+      var ends = q.endsAt ? String(q.endsAt).slice(5, 10).replace('-', '. ') + '에 종료' : '';
+      var partner = q.partnerName ? '<span class="quest-partner">' + esc(q.partnerName) + ' 협업 퀘스트</span>' : '<span class="quest-partner">메타스펙 퀘스트</span>';
+      var link = q.partnerUrl ? ' <a href="' + esc(q.partnerUrl) + '" target="_blank" rel="noopener noreferrer nofollow">자세히 보기</a>' : '';
+      var btn = q.claimed
+        ? '<button type="button" class="ms-btn ghost" disabled>보상 받음</button>'
+        : '<button type="button" class="ms-btn" data-claim="' + q.id + '"' + (q.completable ? '' : ' disabled') + '>' + (q.completable ? '보상 받기' : '진행 중 ' + q.current.toLocaleString() + ' / ' + q.target.toLocaleString()) + '</button>';
+      return '<article class="quest-card"><div class="quest-art"><img src="' + esc(art) + '" alt="" loading="lazy" onerror="this.src=\'/shop-art/hero-orb.webp\'" />' +
+        (ends ? '<span class="quest-ends">' + esc(ends) + '</span>' : '') + '</div>' +
+        '<div class="quest-body">' + partner + '<h3 class="quest-title">' + esc(q.title) + '</h3>' +
+        '<div class="quest-reward"><span class="coin-orb"></span>스펙코인 ' + q.reward.toLocaleString() + '개</div>' +
+        '<p class="quest-desc">' + esc(q.description) + link + '</p>' +
+        '<p class="quest-meta">' + esc(q.metricLabel) + ' ' + q.current.toLocaleString() + ' / ' + q.target.toLocaleString() + '</p>' +
+        '<div class="quest-bar"><div class="quest-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="quest-actions">' + btn + '</div></div></article>';
+    }).join('') : '<p class="ms-empty">진행 중인 퀘스트가 없습니다.</p>';
     document.getElementById('ledger-list').innerHTML = state.ledger.length ? state.ledger.map(function (row) {
       return '<div class="ledger-row"><span class="ledger-memo">' + esc(row.memo || row.kind) + '</span>' +
         '<span class="ledger-date">' + esc(String(row.createdAt).slice(0, 10)) + '</span>' +
         '<span class="ledger-amount' + (row.amount > 0 ? ' plus' : '') + '">' + (row.amount > 0 ? '+' : '') + row.amount.toLocaleString() + '</span></div>';
-    }).join('') : '<p class="shop-empty">아직 적립·사용 내역이 없습니다. 출석 체크부터 해 보세요.</p>';
+    }).join('') : '<p class="ms-empty">아직 적립·사용 내역이 없습니다. 출석 체크부터 해 보세요.</p>';
   }
   function load() {
     return fetch('/api/portal/shop', { headers: { accept: 'application/json' } })
@@ -198,13 +311,11 @@ const { initialTab = 'shop' } = Astro.props;
       .catch(function () { say('상점 정보를 불러오지 못했습니다.'); });
   }
   function post(body, done) {
-    return fetch('/api/portal/shop', {
-      method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(body)
-    }).then(function (r) { return r.json().then(function (data) { return { status: r.status, data: data }; }); })
+    return fetch('/api/portal/shop', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (data) { return { status: r.status, data: data }; }); })
       .then(function (result) {
-        if (result.data && result.data.ok) { state = result.data.state; render(); say(done); }
-        else if (result.status === 401) { say('로그인한 회원만 이용할 수 있습니다.'); }
+        if (result.data && result.data.ok) { state = result.data.state; modal.hidden = true; render(); say(done); }
+        else if (result.status === 401) say('로그인한 회원만 이용할 수 있습니다.');
         else say((result.data && result.data.error) || '요청을 처리하지 못했습니다.');
       }).catch(function () { say('요청을 처리하지 못했습니다.'); });
   }
@@ -213,18 +324,35 @@ const { initialTab = 'shop' } = Astro.props;
     root.querySelectorAll('[data-panel]').forEach(function (panel) { panel.hidden = panel.dataset.panel !== tab; });
     document.getElementById('shop-title').textContent = tab === 'quests' ? '퀘스트' : tab === 'wallet' ? '내 스펙코인' : '상점';
   }
-  root.querySelectorAll('[data-tab]').forEach(function (btn) {
-    btn.addEventListener('click', function () { setTab(btn.dataset.tab); });
-  });
+  root.querySelectorAll('[data-tab]').forEach(function (btn) { btn.addEventListener('click', function () { setTab(btn.dataset.tab); }); });
   document.getElementById('checkin-btn').addEventListener('click', function () { post({ action: 'checkin' }, '출석 체크 완료. 스펙코인이 적립됐습니다.'); });
+  modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-close]')) modal.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') modal.hidden = true; });
   root.addEventListener('click', function (event) {
+    var wishEl = event.target.closest('[data-wish]');
+    if (wishEl) {
+      event.stopPropagation();
+      var k = wishEl.dataset.wish;
+      if (wish[k]) delete wish[k]; else wish[k] = 1;
+      try { localStorage.setItem('ms_shop_wish', JSON.stringify(wish)); } catch (e) {}
+      render(); return;
+    }
     var claim = event.target.closest('[data-claim]');
     if (claim) { claim.disabled = true; post({ action: 'claim', questId: Number(claim.dataset.claim) }, '퀘스트 보상을 받았습니다.'); return; }
     var btn = event.target.closest('[data-action]');
-    if (!btn) return;
-    btn.disabled = true;
-    var messages = { purchase: '구매 완료. 프로필에 바로 적용됐습니다.', equip: '장착했습니다. 프로필에서 확인할 수 있습니다.', unequip: '장착을 해제했습니다.' };
-    post({ action: btn.dataset.action, itemKey: btn.dataset.key }, messages[btn.dataset.action] || '완료했습니다.');
+    if (btn) {
+      btn.disabled = true;
+      var messages = { purchase: '구매 완료. 프로필에 바로 적용됐습니다.', purchase_bundle: '세트 구매 완료. 프로필에 바로 적용됐습니다.', equip: '장착했습니다. 프로필에서 확인할 수 있습니다.', unequip: '장착을 해제했습니다.' };
+      var body = btn.dataset.action === 'purchase_bundle'
+        ? { action: 'purchase_bundle', bundleKey: btn.dataset.key }
+        : { action: btn.dataset.action, itemKey: btn.dataset.key };
+      post(body, messages[btn.dataset.action] || '완료했습니다.');
+      return;
+    }
+    var bundleCard = event.target.closest('[data-bundle]');
+    if (bundleCard && state) { var b = (state.bundles || []).find(function (x) { return x.key === bundleCard.dataset.bundle; }); if (b) openBundle(b); return; }
+    var itemCard = event.target.closest('[data-item]');
+    if (itemCard && state) { var i = state.items.find(function (x) { return x.key === itemCard.dataset.item; }); if (i) openItem(i); }
   });
   setTab(root.dataset.initialTab || 'shop');
   load();

@@ -9,6 +9,7 @@ import {
 import {
   COIN_NAME, DAILY_CHECKIN_REWARD, QUEST_METRICS, SHOP_ITEMS, coinBalance,
   ensureSeedQuests, grantCoins, kstDay, questProgress, shopItem, spendCoins,
+  SHOP_BUNDLES, bundleListPrice, bundlePrice, shopBundle,
 } from './_shop';
 
 async function state(env: PortalEnv, userId: string | null) {
@@ -68,6 +69,16 @@ async function state(env: PortalEnv, userId: string | null) {
     items: SHOP_ITEMS.map((item) => ({
       ...item, owned: Boolean(owned[item.key]), equipped: Boolean(owned[item.key]?.equipped),
     })),
+    bundles: SHOP_BUNDLES.map((bundle) => {
+      const missing = bundle.itemKeys.filter((k) => !owned[k]);
+      const listPrice = bundleListPrice(bundle);
+      const price = bundlePrice(bundle);
+      // 이미 가진 아이템이 있으면 남은 구성만 세트 할인율로 산다.
+      const missingList = missing.reduce((sum, k) => sum + (shopItem(k)?.price ?? 0), 0);
+      const missingPrice = Math.round(missingList * (1 - bundle.discountRate) / 10) * 10;
+      return { ...bundle, listPrice, price, missingKeys: missing, missingList, missingPrice,
+        ownedCount: bundle.itemKeys.length - missing.length };
+    }),
     checkedInToday, checkinReward: DAILY_CHECKIN_REWARD,
     // 실제 결제는 결제 대행·사업자 준비 뒤에 연다. 지금은 충전이 되지 않는다.
     topup: { available: false, note: '스펙코인 충전은 결제 연동 준비 중입니다. 지금은 퀘스트와 출석으로 모을 수 있습니다.' },
@@ -163,6 +174,29 @@ export async function onRequest(context: { request: Request; env: PortalEnv }): 
     await env.DB.prepare(
       'UPDATE member_items SET equipped = 0 WHERE user_id = ? AND slot = ? AND item_key <> ?',
     ).bind(userId, item.slot, item.key).run().catch(() => null);
+    return json({ ok: true, balance: spent.balance, state: await state(env, userId) }, 200, memberHeaders(member));
+  }
+
+  if (action === 'purchase_bundle') {
+    const bundle = shopBundle(cleanText(body.bundleKey, 60));
+    if (!bundle) return json({ error: '세트를 확인하세요.' }, 400);
+    const ownedRows = await env.DB.prepare('SELECT item_key FROM member_items WHERE user_id = ?')
+      .bind(userId).all().catch(() => null);
+    const ownedKeys = new Set((ownedRows?.results ?? []).map((r: any) => String(r.item_key)));
+    const missing = bundle.itemKeys.map((k) => shopItem(k)!).filter((i) => i && !ownedKeys.has(i.key));
+    if (!missing.length) return json({ error: '이미 세트 전체를 보유하고 있습니다.' }, 409);
+    const list = missing.reduce((sum, i) => sum + i.price, 0);
+    const price = Math.round(list * (1 - bundle.discountRate) / 10) * 10;
+    const spent = await spendCoins(env, userId, price, 'purchase',
+      `purchase-bundle:${bundle.key}:${userId}:${missing.map((i) => i.key).join(',')}`,
+      `세트 구매 · ${bundle.name}`);
+    if (!spent.spent) return json({ error: '스펙코인이 부족합니다.' }, 409);
+    for (const item of missing) {
+      await env.DB.prepare('INSERT OR IGNORE INTO member_items (user_id, item_key, slot, equipped) VALUES (?, ?, ?, 1)')
+        .bind(userId, item.key, item.slot).run().catch(() => null);
+      await env.DB.prepare('UPDATE member_items SET equipped = 0 WHERE user_id = ? AND slot = ? AND item_key <> ?')
+        .bind(userId, item.slot, item.key).run().catch(() => null);
+    }
     return json({ ok: true, balance: spent.balance, state: await state(env, userId) }, 200, memberHeaders(member));
   }
 

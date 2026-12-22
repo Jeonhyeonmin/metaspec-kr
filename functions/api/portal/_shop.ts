@@ -15,17 +15,28 @@ export interface ShopItem {
 // 프로필에 실제로 적용되는 꾸미기 아이템만 판다. style은 프로필 화면의
 // 장식 클래스 이름과 1:1로 맞춘다.
 export const SHOP_ITEMS: ShopItem[] = [
-  { key: 'frame-orange', slot: 'frame', name: '오렌지 프레임', description: '프로필 사진 둘레에 메타스펙 오렌지 링을 두릅니다.', price: 120, style: 'orange' },
-  { key: 'frame-gold', slot: 'frame', name: '골드 프레임', description: '프로필 사진 둘레에 금빛 링을 두릅니다.', price: 350, style: 'gold', bundle: '프리미엄 번들' },
-  { key: 'frame-holo', slot: 'frame', name: '홀로그램 프레임', description: '메타스펙 스코어 홀로그램 띠와 같은 무지갯빛 링입니다.', price: 600, style: 'holo', bundle: '프리미엄 번들', limited: '기간 한정' },
-  { key: 'deco-crown', slot: 'avatar_deco', name: '왕관 장식', description: '프로필 사진 오른쪽 위에 작은 왕관을 얹습니다.', price: 250, style: 'crown' },
-  { key: 'deco-star', slot: 'avatar_deco', name: '별 장식', description: '프로필 사진 오른쪽 위에 오렌지 별을 얹습니다.', price: 150, style: 'star' },
-  { key: 'deco-flame', slot: 'avatar_deco', name: '불꽃 장식', description: '프로필 사진 오른쪽 위에 불꽃을 얹습니다.', price: 300, style: 'flame', limited: '기간 한정' },
-  { key: 'banner-grid', slot: 'banner_deco', name: '그리드 배너', description: '프로필 배너 위에 얇은 격자 무늬를 얹습니다.', price: 200, style: 'grid' },
-  { key: 'banner-holo', slot: 'banner_deco', name: '홀로그램 배너', description: '프로필 배너 아래쪽에 홀로그램 띠를 두릅니다.', price: 450, style: 'holo', bundle: '프리미엄 번들' },
-  { key: 'name-orange', slot: 'name_deco', name: '오렌지 닉네임', description: '프로필 닉네임을 메타스펙 오렌지로 표시합니다.', price: 180, style: 'orange' },
-  { key: 'name-gradient', slot: 'name_deco', name: '그라데이션 닉네임', description: '프로필 닉네임에 오렌지 그라데이션을 입힙니다.', price: 400, style: 'gradient', bundle: '프리미엄 번들' },
+  { key: 'frame-orange', slot: 'frame', name: '엠버 포지 프레임', description: '용암이 흐르는 흑석 링이 프로필 사진을 감쌉니다.', price: 120, style: 'orange', bundle: '엠버 포지 세트' },
+  { key: 'deco-flame', slot: 'avatar_deco', name: '엠버 불꽃 장식', description: '프로필 사진 오른쪽 위에서 불꽃이 일렁입니다.', price: 300, style: 'flame', bundle: '엠버 포지 세트', limited: '기간 한정' },
+  { key: 'banner-grid', slot: 'banner_deco', name: '포지 그리드 배너', description: '프로필 배너 위에 대장간 격자 무늬를 얹습니다.', price: 200, style: 'grid', bundle: '엠버 포지 세트' },
+  { key: 'name-orange', slot: 'name_deco', name: '엠버 닉네임', description: '프로필 닉네임을 메타스펙 오렌지로 표시합니다.', price: 180, style: 'orange', bundle: '엠버 포지 세트' },
+  { key: 'frame-gold', slot: 'frame', name: '로열 골드 프레임', description: '월계 문양이 새겨진 금빛 링입니다.', price: 350, style: 'gold', bundle: '로열 골드 세트' },
+  { key: 'deco-crown', slot: 'avatar_deco', name: '로열 왕관 장식', description: '프로필 사진 오른쪽 위에 작은 왕관을 얹습니다.', price: 250, style: 'crown', bundle: '로열 골드 세트' },
+  { key: 'banner-holo', slot: 'banner_deco', name: '로열 홀로그램 배너', description: '프로필 배너 아래쪽에 홀로그램 띠를 두릅니다.', price: 450, style: 'holo', bundle: '로열 골드 세트' },
+  { key: 'name-gradient', slot: 'name_deco', name: '골드 그라데이션 닉네임', description: '프로필 닉네임에 오렌지 그라데이션을 입힙니다.', price: 400, style: 'gradient', bundle: '로열 골드 세트' },
+  { key: 'frame-holo', slot: 'frame', name: '프리즘 홀로그램 프레임', description: '빛에 따라 색이 바뀌는 무지갯빛 링입니다.', price: 600, style: 'holo', bundle: '프리즘 세트', limited: '기간 한정' },
+  { key: 'deco-star', slot: 'avatar_deco', name: '프리즘 별 장식', description: '프로필 사진 오른쪽 위에서 별이 반짝입니다.', price: 150, style: 'star', bundle: '프리즘 세트' },
+  { key: 'banner-ember', slot: 'banner_deco', name: '프리즘 오로라 배너', description: '프로필 배너에 오로라빛 흐름을 얹습니다.', price: 380, style: 'ember', bundle: '프리즘 세트' },
+  { key: 'name-holo', slot: 'name_deco', name: '프리즘 닉네임', description: '프로필 닉네임에 홀로그램 그라데이션을 입힙니다.', price: 420, style: 'holo', bundle: '프리즘 세트' },
 ];
+export interface ShopBundle { key: string; name: string; concept: string; art: string; itemKeys: string[]; discountRate: number; limited?: string }
+export const SHOP_BUNDLES: ShopBundle[] = [
+  { key: 'ember-forge', name: '엠버 포지 세트', concept: '흑석과 용암, 대장간의 불꽃', art: '/shop-art/frame-ember.webp', itemKeys: ['frame-orange','deco-flame','banner-grid','name-orange'], discountRate: 0.3, limited: '기간 한정' },
+  { key: 'royal-gold', name: '로열 골드 세트', concept: '월계와 왕관, 금빛 위엄', art: '/shop-art/frame-gold.webp', itemKeys: ['frame-gold','deco-crown','banner-holo','name-gradient'], discountRate: 0.3 },
+  { key: 'prism', name: '프리즘 세트', concept: '홀로그램 빛과 별의 반짝임', art: '/shop-art/frame-holo.webp', itemKeys: ['frame-holo','deco-star','banner-ember','name-holo'], discountRate: 0.3, limited: '기간 한정' },
+];
+export const shopBundle = (key: string) => SHOP_BUNDLES.find((b) => b.key === key) ?? null;
+export const bundleListPrice = (b: ShopBundle) => b.itemKeys.reduce((sum, k) => sum + (SHOP_ITEMS.find((i) => i.key === k)?.price ?? 0), 0);
+export const bundlePrice = (b: ShopBundle) => Math.round(bundleListPrice(b) * (1 - b.discountRate) / 10) * 10;
 export const shopItem = (key: string) => SHOP_ITEMS.find((item) => item.key === key) ?? null;
 
 // 아바타가 보이는 모든 곳(헤더·게시글·댓글·프로필)에서 같은 프레임·장식을 쓴다.

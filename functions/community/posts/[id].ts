@@ -151,10 +151,13 @@ h1{font-size:28px;line-height:1.28;letter-spacing:-.03em;margin:10px 0 0;padding
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .avatar-sm{width:34px;height:34px;font-size:14px}
 .avatar-wrap{position:relative;flex:none;display:inline-flex}
-.avatar.frame-orange{box-shadow:0 0 0 2.5px #ff5500}
+.avatar.frame-orange{box-shadow:0 0 0 2.5px #ff5500,0 0 8px rgba(255,85,0,.65);animation:ms-frame-pulse 2.6s ease-in-out infinite}
 .avatar.frame-gold{box-shadow:0 0 0 2.5px #d9a441}
 .avatar.frame-holo{box-shadow:0 0 0 2.5px #b9c6d4,0 0 10px rgba(255,85,0,.5)}
-.ms-avatar-deco{position:absolute;right:-5px;top:-6px;width:16px;height:16px;color:#ffb25e;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));pointer-events:none;z-index:1}
+
+@keyframes ms-frame-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes ms-deco-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
+.ms-avatar-deco{animation:ms-deco-float 2.8s ease-in-out infinite;position:absolute;right:-5px;top:-6px;width:16px;height:16px;color:#ffb25e;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));pointer-events:none;z-index:1}
 .ms-avatar-deco svg{width:100%;height:100%;display:block}
 .stats{display:inline-flex;gap:14px;color:#6B7280;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stats strong{color:#111827}
