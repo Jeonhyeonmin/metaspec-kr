@@ -2,7 +2,7 @@
 import { displayGameName, ensurePortalSchema, kstParts, portalOpen } from '../../api/portal/_lib';
 import { isRichBody, renderStoredBody, richBodyPlainText } from '../../api/portal/_rich';
 import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../../_site-shell';
-import { avatarDecoHtml, avatarFrameArtHtml, avatarFrameClass, FRAME_ART_CSS } from '../../api/portal/_shop';
+import { avatarFrameArtHtml, avatarFrameClass, FRAME_ART_CSS } from '../../api/portal/_shop';
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 const renderBody = renderStoredBody;
@@ -24,7 +24,7 @@ const avatarHtml = (nickname: unknown, token: unknown, sizeClass = '', frame?: u
   const frameClass = avatarFrameClass(frame);
   return `<span class="avatar-wrap" aria-hidden="true"><span class="avatar ${sizeClass}">${validToken
     ? `<img src="/api/portal/profile-image?token=${validToken}" alt="" loading="lazy" onerror="this.remove()" /><span>${initial}</span>`
-    : `<span>${initial}</span>`}</span>${avatarFrameArtHtml(frame)}${avatarDecoHtml(deco)}</span>`;
+    : `<span>${initial}</span>`}</span>${avatarFrameArtHtml(frame)}</span>`;
 };
 
 export async function onRequest(context: any) {

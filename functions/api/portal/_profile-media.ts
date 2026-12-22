@@ -2,7 +2,7 @@
 // 본인만 바꿀 수 있고, 파일 형식·크기·메타데이터 제거와 속도 제한을
 // 서버에서 강제한다. 공개 조회는 무작위 토큰으로만 열린다.
 import { clientIp, consumeRateLimit, json, requireMember, requireSameOrigin } from '../auth/_lib';
-import { AVATAR_DECO_PATHS, avatarFrameClass } from './_shop';
+import { avatarFrameClass } from './_shop';
 import { ensurePortalSchema, memberHeaders, portalOpen, portalUnavailable, type PortalEnv } from './_lib';
 import { mediaReady, sniffImage, stripMetadata } from './media';
 
@@ -47,16 +47,15 @@ export async function handleProfileMedia(
   const userId = required.member.user.id;
   if (request.method === 'GET') {
     const body: Record<string, unknown> = { url: urlFor(await current(userId)) };
-    // 헤더 아바타에도 장착 프레임·장식을 적용할 수 있게 함께 내려준다.
+    // 헤더 아바타에도 장착 프레임을 적용할 수 있게 함께 내려준다.
     if (config.route === '/api/portal/profile-image') {
       const rows = await env.DB.prepare(
-        "SELECT item_key, slot FROM member_items WHERE user_id = ? AND equipped = 1 AND (item_key LIKE 'frame-%' OR item_key LIKE 'deco-%')",
+        "SELECT item_key, slot FROM member_items WHERE user_id = ? AND equipped = 1 AND item_key LIKE 'frame-%'",
       ).bind(userId).all().catch(() => null);
       for (const row of rows?.results ?? []) {
         if (String(row.item_key).startsWith('frame-')) body.frame = avatarFrameClass(row.item_key) || null;
-        if (String(row.item_key).startsWith('deco-') && AVATAR_DECO_PATHS[String(row.item_key)]) body.deco = String(row.item_key);
       }
-      body.frame ??= null; body.deco ??= null;
+      body.frame ??= null;
     }
     return json(body, 200, memberHeaders(required.member));
   }

@@ -96,6 +96,7 @@ ${SITE_SHELL_CSS}
      옆에 두면 배너 경계와 아바타 높이에 끼어 위치가 애매해진다. */
   .profile-head{display:flex;flex-direction:column;align-items:flex-start;position:relative;z-index:2}
   .avatar{position:relative;width:80px;height:80px;flex:none;margin-top:-40px;margin-bottom:12px;margin-left:10px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;box-shadow:0 0 0 3px #fff,0 2px 10px rgba(22,25,30,.18)}
+  .avatar.has-frame{box-shadow:0 2px 10px rgba(22,25,30,.18)}
   .avatar img:not(.ms-frame-art){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:999px}
   .profile-title{min-width:0;margin-top:12px}
   h1{font-size:24px;font-weight:800;display:inline;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
@@ -485,7 +486,6 @@ export async function onRequestGet(context: { request: Request; env: Env; params
   // 상점에서 장착한 꾸미기 아이템. 카탈로그에 있는 키만 화면에 반영한다.
   const EQUIP_STYLES: Record<string, string> = {
     'frame-orange': 'frame-orange', 'frame-gold': 'frame-gold', 'frame-holo': 'frame-holo',
-    'deco-crown': 'crown', 'deco-star': 'star', 'deco-flame': 'flame',
     'banner-grid': 'banner-grid', 'banner-holo': 'banner-holo', 'banner-ember': 'banner-ember',
     'name-orange': 'name-orange', 'name-gradient': 'name-gradient', 'name-holo': 'name-holo',
   };
@@ -494,14 +494,6 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     const style = EQUIP_STYLES[String(row.item_key)];
     if (style) equipped[String(row.slot)] = style;
   }
-  const DECO_PATHS: Record<string, string> = {
-    crown: 'M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z',
-    star: 'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z',
-    flame: 'M12 2c1 3.4-2.2 5-2.2 7.8a4.4 4.4 0 0 0 8.8 0c0-1.6-.8-3-1.6-4.3C16.2 7 14.8 8.4 13.6 8.4 14.5 6.2 13.8 3.8 12 2zM6.3 13.4A6.4 6.4 0 1 0 12 22a6.4 6.4 0 0 0 5.7-8.6c-.9 1.5-2.2 2.4-3.7 2.4a4.9 4.9 0 0 1-4.9-4.9c0-.8.2-1.6.5-2.4-1.3.8-2.4 2.1-3.3 4.9z',
-  };
-  const avatarDeco = equipped.avatar_deco && DECO_PATHS[equipped.avatar_deco]
-    ? `<span class="avatar-deco" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${DECO_PATHS[equipped.avatar_deco]}"/></svg></span>`
-    : '';
   const joined = profile.created_at ? String(profile.created_at).slice(0, 10).replaceAll('-', '.') : '';
 
   const postItems = (posts?.results ?? []).map((post: any) => {
@@ -705,7 +697,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     <div class="profile-layout">
     <div class="profile-side">
     <div class="profile-head">
-      <span class="avatar" id="profile-avatar" aria-hidden="true">${equipped.frame ? `<img class="ms-frame-art ${equipped.frame}" src="/shop-art/${{ 'frame-orange': 'frame-ember-ring', 'frame-gold': 'frame-gold-ring', 'frame-holo': 'frame-holo-ring' }[equipped.frame]}.webp" alt="" />` : ''}${avatarDeco}<span>${esc(initial)}</span>${avatarUrl
+      <span class="avatar${equipped.frame ? ' has-frame' : ''}" id="profile-avatar" aria-hidden="true">${equipped.frame ? `<img class="ms-frame-art ${equipped.frame}" src="/shop-art/${{ 'frame-orange': 'frame-ember-ring', 'frame-gold': 'frame-gold-ring', 'frame-holo': 'frame-holo-ring' }[equipped.frame]}.webp" alt="" />` : ''}<span>${esc(initial)}</span>${avatarUrl
         ? `<img id="profile-avatar-image" src="${avatarUrl}" alt="" onerror="this.remove()" />`
         : ''}</span>
       <div class="profile-title">

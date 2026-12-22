@@ -16,23 +16,21 @@ const { initialTab = 'shop' } = Astro.props;
     <img class="ms-hero-art" src="/shop-art/hero-orb.webp" alt="" fetchpriority="high" />
     <div class="ms-hero-shade"></div>
     <div class="ms-hero-body">
-      <p class="ms-kicker">METASPEC SHOP</p>
       <h1 id="shop-title">{initialTab === 'quests' ? '퀘스트' : '상점'}</h1>
-      <p class="ms-hero-sub">퀘스트로 스펙코인을 모으고, 컨셉 세트와 프로필 꾸미기 아이템으로 나만의 프로필을 완성하세요.</p>
       <button type="button" id="checkin-btn" class="ms-checkin" disabled>출석 체크</button>
     </div>
   </section>
   <p id="shop-status" class="ms-status" role="status" aria-live="polite" hidden></p>
 
   <section data-panel="shop">
-    <div class="ms-section-head"><h2>컨셉 세트</h2><span>세트로 사면 30% 할인, 개별 구매도 가능합니다</span></div>
+    <div class="ms-section-head"><h2>컨셉 세트</h2></div>
     <div id="bundle-row" class="bundle-row"><p class="ms-empty">불러오는 중입니다.</p></div>
-    <div class="ms-section-head"><h2>개별 아이템</h2><span>아이템을 누르면 내 프로필에 적용한 모습을 볼 수 있습니다</span></div>
+    <div class="ms-section-head"><h2>개별 아이템</h2></div>
     <div id="item-grid" class="item-grid"></div>
   </section>
 
   <section data-panel="quests" hidden>
-    <div class="ms-section-head"><h2>진행 중인 퀘스트</h2><span>조건을 채우면 스펙코인을 받습니다</span></div>
+    <div class="ms-section-head"><h2>진행 중인 퀘스트</h2></div>
     <div id="quest-list" class="quest-list"><p class="ms-empty">불러오는 중입니다.</p></div>
   </section>
 
@@ -109,14 +107,15 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .item-preview .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @keyframes ms-aurora{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
 #shop-app .pv-avatar{position:relative;width:80px;height:80px;flex:none;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;box-shadow:0 0 0 3px #fff,0 2px 10px rgba(22,25,30,.18);overflow:visible}
+#shop-app .pv-avatar.has-frame{box-shadow:0 2px 10px rgba(22,25,30,.18)}
+#shop-app .pv-stage .pv-avatar.has-frame{box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#shop-app .ms-thumb .pv-avatar.has-frame{box-shadow:none}
 #shop-app .pv-avatar img:not(.ms-frame-art){width:100%;height:100%;border-radius:999px;object-fit:cover}
 #shop-app span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:2}
 #shop-app .ms-frame-art.frame-orange{width:122%}
 #shop-app .ms-frame-art.frame-gold{width:126%}
 #shop-app .ms-frame-art.frame-holo{width:132%}
 @keyframes ms-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
-#shop-app .pv-deco{position:absolute;right:-7px;top:-9px;width:30px;height:30px;color:#ffb25e;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));animation:ms-float 2.8s ease-in-out infinite;z-index:2}
-#shop-app .pv-deco svg{width:100%;height:100%}
 @keyframes ms-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
 #shop-app .pv-profile{position:absolute;inset:0;display:block;background:#f2f4f7;text-align:center}
 #shop-app .pv-cover{display:block;height:96px;position:relative;overflow:hidden;background:linear-gradient(120deg,#16191e 55%,#2a303a)}
@@ -176,7 +175,13 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-modal-preview{position:relative;min-height:340px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2b2f38 0%,#1b1e24 55%,#14161b 100%)}
 #shop-app .pv-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:36px 20px}
 #shop-app .pv-stage .pv-avatar{width:168px;height:168px;font-size:64px;box-shadow:0 0 0 4px rgba(255,255,255,.92),0 14px 44px rgba(0,0,0,.55)}
-#shop-app .pv-stage .pv-deco{width:52px;height:52px;right:-12px;top:-16px}
+#shop-app .pv-stage-banner{flex-direction:column;align-items:stretch;justify-content:center;padding:0}
+#shop-app .pv-stage-banner .pv-cover{height:200px;flex:none}
+#shop-app .pv-stage-banner .pv-avatar{width:88px;height:88px;font-size:34px;margin:-44px 0 0 24px;box-shadow:0 0 0 3px #14161b,0 10px 30px rgba(0,0,0,.5)}
+#shop-app .pv-stage-name{flex-direction:column;gap:20px}
+#shop-app .pv-stage-name .pv-avatar{width:96px;height:96px;font-size:38px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+#shop-app .pv-stage-name .pv-name{font-size:44px;color:#fff}
+#shop-app .pv-stage-name .pv-name.name-orange{color:#ff6a1f}
 #shop-app .ms-modal-body{padding:24px 24px 28px}
 #shop-app .ms-modal-body h3{margin:0;font-size:24px;font-weight:900;letter-spacing:-.02em}
 #shop-app .ms-modal-body p{margin:9px 0 0;font-size:14.5px;line-height:1.7;color:#c6ccd6}
@@ -185,7 +190,6 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-thumb{width:64px;height:64px;border-radius:8px;border:2px solid var(--line);background:#14161b;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;font-family:inherit}
 #shop-app .ms-thumb.is-active{border-color:#fff}
 #shop-app .ms-thumb .pv-avatar{width:40px;height:40px;font-size:16px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
-#shop-app .ms-thumb .pv-deco{width:20px;height:20px;right:-4px;top:-6px}
 #shop-app .ms-thumb-banner{position:absolute;inset:0;background:linear-gradient(120deg,#16191e 55%,#2a303a)}
 #shop-app .ms-thumb-banner.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,255,255,.18) 9px 10px),repeating-linear-gradient(90deg,transparent 0 9px,rgba(255,255,255,.18) 9px 10px)}
 #shop-app .ms-thumb-banner.banner-holo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(90deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
@@ -205,7 +209,38 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-modal-foot #modal-action{display:block}
 #shop-app .ms-modal-foot .ms-btn{width:100%;padding:16px 18px;font-size:16px;border-radius:6px}
 @media(max-width:560px){#shop-app [data-panel]{padding:6px 14px 0}#shop-app .ms-hero{min-height:260px}#shop-app .ms-hero-body{padding:22px 18px 4px}#shop-app .ms-hero h1{font-size:32px}#shop-app .item-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}#shop-app .item-preview{height:190px}}
-@media(prefers-reduced-motion:reduce){#shop-app .coin-orb,#shop-app .pv-avatar,#shop-app .pv-deco,#shop-app .pv-name.name-holo,#shop-app .pv-cover.banner-ember::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#shop-app .coin-orb,#shop-app .pv-avatar,#shop-app .pv-name.name-holo,#shop-app .pv-cover.banner-ember::after{animation:none!important}}
+
+#shop-app .ms-hero{min-height:118px;align-items:center}
+#shop-app .ms-hero-body{display:flex;align-items:center;gap:16px;padding:18px 22px;max-width:none;width:100%}
+#shop-app .ms-hero h1{margin:0;font-size:26px;text-shadow:none}
+#shop-app .ms-checkin{margin:0 0 0 auto;padding:9px 16px;box-shadow:none}
+#shop-app .coin-orb{animation:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#shop-app .ms-section-head{margin:26px 0 12px}
+#shop-app .ms-section-head h2{font-size:18px}
+#shop-app .bundle-row{grid-template-columns:repeat(3,1fr);gap:12px}
+#shop-app .bundle-art{height:auto;aspect-ratio:4/3}
+#shop-app .bundle-card:hover,#shop-app .item-card:hover{transform:none}
+#shop-app .bundle-card:hover .bundle-art img{transform:none}
+#shop-app .bundle-body{padding:12px 14px 14px}
+#shop-app .bundle-body h3{font-size:15px}
+#shop-app .item-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+#shop-app .item-preview{height:132px}
+#shop-app .pv-cover{height:62px}
+#shop-app .pv-profile-head .pv-avatar{width:56px;height:56px;font-size:22px;margin-top:-26px}
+#shop-app .pv-profile-name{margin-top:8px;font-size:16px}
+#shop-app .item-body{padding:11px 14px 13px}
+#shop-app .item-name{margin-top:0;font-size:14.5px}
+#shop-app .ms-price-row{margin-top:7px;gap:7px}
+#shop-app .ms-price{font-size:15px}
+@media(max-width:640px){
+#shop-app [data-panel]{padding:2px 14px 0}
+#shop-app .bundle-row{grid-template-columns:repeat(2,1fr);gap:10px}
+#shop-app .item-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+#shop-app .item-preview{height:118px}
+#shop-app .ms-hero-body{padding:14px 16px}
+#shop-app .ms-hero h1{font-size:22px}
+}
 </style>
 
 <script is:inline>
@@ -216,12 +251,7 @@ const { initialTab = 'shop' } = Astro.props;
   var state = null;
   var wish = {};
   try { wish = JSON.parse(localStorage.getItem('ms_shop_wish') || '{}'); } catch (e) { wish = {}; }
-  var SLOT_LABELS = { frame: '프로필 프레임', avatar_deco: '아바타 장식', banner_deco: '배너 장식', name_deco: '이름 장식' };
-  var DECO_SVG = {
-    crown: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z"/></svg>',
-    star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>',
-    flame: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.4-2.2 5-2.2 7.8a4.4 4.4 0 0 0 8.8 0c0-1.6-.8-3-1.6-4.3C16.2 7 14.8 8.4 13.6 8.4 14.5 6.2 13.8 3.8 12 2zM6.3 13.4A6.4 6.4 0 1 0 12 22a6.4 6.4 0 0 0 5.7-8.6c-.9 1.5-2.2 2.4-3.7 2.4a4.9 4.9 0 0 1-4.9-4.9c0-.8.2-1.6.5-2.4-1.3.8-2.4 2.1-3.3 4.9z"/></svg>'
-  };
+  var SLOT_LABELS = { frame: '프로필 프레임', banner_deco: '배너 장식', name_deco: '이름 장식' };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function say(m) { status.textContent = m; status.hidden = !m; if (m) status.scrollIntoView({ block: 'nearest' }); }
   function myAvatar() {
@@ -233,28 +263,31 @@ const { initialTab = 'shop' } = Astro.props;
   function myNick() { try { return localStorage.getItem('ms_member_nickname') || '닉네임'; } catch (e) { return '닉네임'; } }
   function profileMock(opts) {
     return '<span class="pv-profile"><span class="pv-cover' + (opts.banner ? ' banner-' + esc(opts.banner) : '') + '"></span>' +
-      '<span class="pv-profile-head"><span class="pv-avatar">' + myAvatar() +
-      (opts.frame ? '<img class="ms-frame-art frame-' + esc(opts.frame) + '" src="/shop-art/' + ({ orange: 'frame-ember-ring', gold: 'frame-gold-ring', holo: 'frame-holo-ring' }[opts.frame] || '') + '.webp" alt="" />' : '') +
-      (opts.deco ? '<span class="pv-deco">' + (DECO_SVG[opts.deco] || '') + '</span>' : '') + '</span>' +
+      "<span class=\"pv-profile-head\"><span class=\"pv-avatar" + (opts.frame ? ' has-frame' : '') + "\">" + myAvatar() +
+      (opts.frame ? '<img class="ms-frame-art frame-' + esc(opts.frame) + '" src="/shop-art/' + ({ orange: 'frame-ember-ring', gold: 'frame-gold-ring', holo: 'frame-holo-ring' }[opts.frame] || '') + '.webp" alt="" />' : '') + '</span>' +
       '<span class="pv-profile-name pv-name' + (opts.name ? ' name-' + esc(opts.name) : '') + '">' + esc(myNick()) + '</span></span></span>';
   }
   function stageMock(opts) {
     return '<span class="pv-stage">' +
-      '<span class="pv-avatar">' + myAvatar() +
-      (opts.frame ? '<img class="ms-frame-art frame-' + esc(opts.frame) + '" src="/shop-art/' + ({ orange: 'frame-ember-ring', gold: 'frame-gold-ring', holo: 'frame-holo-ring' }[opts.frame] || '') + '.webp" alt="" />' : '') +
-      (opts.deco ? '<span class="pv-deco">' + (DECO_SVG[opts.deco] || '') + '</span>' : '') + '</span></span>';
+      "<span class=\"pv-avatar" + (opts.frame ? ' has-frame' : '') + "\">" + myAvatar() +
+      (opts.frame ? '<img class="ms-frame-art frame-' + esc(opts.frame) + '" src="/shop-art/' + ({ orange: 'frame-ember-ring', gold: 'frame-gold-ring', holo: 'frame-holo-ring' }[opts.frame] || '') + '.webp" alt="" />' : '') + '</span></span>';
   }
   function stagePreview(item) {
-    if (item.slot === 'avatar_deco') return stageMock({ deco: item.style });
-    if (item.slot === 'frame') return stageMock({ frame: item.style });
-    return stageMock({});
+    if (item.slot === 'banner_deco') {
+      return '<span class="pv-stage pv-stage-banner"><span class="pv-cover banner-' + esc(item.style) + '"></span>' +
+        '<span class="pv-avatar">' + myAvatar() + '</span></span>';
+    }
+    if (item.slot === 'name_deco') {
+      return '<span class="pv-stage pv-stage-name"><span class="pv-avatar">' + myAvatar() + '</span>' +
+        '<span class="pv-name name-' + esc(item.style) + '">' + esc(myNick()) + '</span></span>';
+    }
+    return stageMock({ frame: item.style });
   }
   function thumbArt(item) {
     if (item.slot === 'banner_deco') return '<span class="ms-thumb-banner banner-' + esc(item.style) + '"></span>';
     if (item.slot === 'name_deco') return '<span class="ms-thumb-name name-' + esc(item.style) + '">가</span>';
-    return '<span class="pv-avatar">' + myAvatar() +
-      (item.slot === 'frame' ? '<img class="ms-frame-art frame-' + esc(item.style) + '" src="/shop-art/' + ({ orange: 'frame-ember-ring', gold: 'frame-gold-ring', holo: 'frame-holo-ring' }[item.style] || '') + '.webp" alt="" />' : '') +
-      (item.slot === 'avatar_deco' ? '<span class="pv-deco">' + (DECO_SVG[item.style] || '') + '</span>' : '') + '</span>';
+    return "<span class=\"pv-avatar" + (item.slot === 'frame' ? ' has-frame' : '') + "\">" + myAvatar() +
+      (item.slot === 'frame' ? '<img class="ms-frame-art frame-' + esc(item.style) + '" src="/shop-art/' + ({ orange: 'frame-ember-ring', gold: 'frame-gold-ring', holo: 'frame-holo-ring' }[item.style] || '') + '.webp" alt="" />' : '') + '</span>';
   }
   function selectedLabel(item) {
     return esc(item.name) + '<span>' + esc(SLOT_LABELS[item.slot] || item.slot) + '</span>' +
@@ -263,7 +296,6 @@ const { initialTab = 'shop' } = Astro.props;
   function preview(item) {
     if (item.slot === 'banner_deco') return profileMock({ banner: item.style });
     if (item.slot === 'name_deco') return profileMock({ name: item.style });
-    if (item.slot === 'avatar_deco') return profileMock({ deco: item.style });
     return profileMock({ frame: item.style });
   }
   function wishBtn(key) {
@@ -318,18 +350,18 @@ const { initialTab = 'shop' } = Astro.props;
         (b.limited ? '<span class="ms-limited">' + esc(b.limited) + '</span>' : '') + wishBtn('bundle:' + b.key) +
         '<div class="bundle-art"><img src="' + esc(b.art) + '" alt="" loading="lazy" />' +
         '<span class="bundle-count">아이템 ' + b.itemKeys.length + '개' + (b.ownedCount ? ' · ' + b.ownedCount + '개 보유' : '') + '</span></div>' +
-        '<div class="bundle-body"><h3>' + esc(b.name) + '</h3><p class="bundle-concept">' + esc(b.concept) + '</p>' +
+        '<div class="bundle-body"><h3>' + esc(b.name) + '</h3>' +
         '<div class="ms-price-row"><span class="ms-price">' + price.toLocaleString() + '</span>' +
         '<span class="ms-list-price">' + list.toLocaleString() + '</span><span class="ms-discount">-30%</span></div></div></article>';
     }).join('');
-    var SLOT_ORDER = { frame: 0, avatar_deco: 1, banner_deco: 2, name_deco: 3 };
+    var SLOT_ORDER = { frame: 0, banner_deco: 1, name_deco: 2 };
     document.getElementById('item-grid').innerHTML = state.items.slice().sort(function (a, b) {
       return (SLOT_ORDER[a.slot] != null ? SLOT_ORDER[a.slot] : 9) - (SLOT_ORDER[b.slot] != null ? SLOT_ORDER[b.slot] : 9);
     }).map(function (item) {
       return '<article class="item-card" data-item="' + esc(item.key) + '" tabindex="0" role="button" aria-label="' + esc(item.name) + ' 상세 보기">' +
         (item.limited ? '<span class="ms-limited">' + esc(item.limited) + '</span>' : '') + wishBtn(item.key) +
         '<div class="item-preview">' + preview(item) + '</div>' +
-        '<div class="item-body"><span class="ms-slot">' + esc(SLOT_LABELS[item.slot] || item.slot) + '</span>' +
+        '<div class="item-body">' +
         '<span class="item-name">' + esc(item.name) + (item.owned ? '<span class="item-owned">보유 중</span>' : '') + '</span>' +
         '<div class="ms-price-row"><span class="ms-price">' + item.price.toLocaleString() + '</span></div></div></article>';
     }).join('');

@@ -9,7 +9,7 @@ import {
 import {
   COIN_NAME, DAILY_CHECKIN_REWARD, QUEST_METRICS, SHOP_ITEMS, coinBalance,
   ensureSeedQuests, grantCoins, kstDay, questProgress, shopItem, spendCoins,
-  SHOP_BUNDLES, bundleListPrice, bundlePrice, shopBundle,
+  SHOP_BUNDLES, bundleListPrice, bundlePrice, shopBundle, REMOVED_SHOP_ITEMS,
 } from './_shop';
 
 async function state(env: PortalEnv, userId: string | null) {
@@ -46,6 +46,18 @@ async function state(env: PortalEnv, userId: string | null) {
   let owned: Record<string, { equipped: boolean }> = {};
   let checkedInToday = false;
   if (userId) {
+    // 판매 중단된 아바타 장식은 구매가를 돌려주고 보유 기록을 지운다.
+    const removedRows = await env.DB.prepare(
+      `SELECT item_key FROM member_items WHERE user_id = ? AND item_key IN (${Object.keys(REMOVED_SHOP_ITEMS).map(() => '?').join(',')})`,
+    ).bind(userId, ...Object.keys(REMOVED_SHOP_ITEMS)).all().catch(() => null);
+    for (const row of removedRows?.results ?? []) {
+      const removed = REMOVED_SHOP_ITEMS[String(row.item_key)];
+      if (!removed) continue;
+      await grantCoins(env, userId, removed.price, 'refund',
+        `removed-item-refund:${String(row.item_key)}:${userId}`, `판매 중단 환불 · ${removed.name}`);
+      await env.DB.prepare('DELETE FROM member_items WHERE user_id = ? AND item_key = ?')
+        .bind(userId, String(row.item_key)).run().catch(() => null);
+    }
     balance = await coinBalance(env, userId);
     const [ledgerRows, itemRows, checkin] = await Promise.all([
       env.DB.prepare(
@@ -66,7 +78,7 @@ async function state(env: PortalEnv, userId: string | null) {
   }
   return {
     ok: true, coinName: COIN_NAME, balance, ledger, quests,
-    items: SHOP_ITEMS.slice().sort((a, b) => ({ frame: 0, avatar_deco: 1, banner_deco: 2, name_deco: 3 }[a.slot] ?? 9) - ({ frame: 0, avatar_deco: 1, banner_deco: 2, name_deco: 3 }[b.slot] ?? 9)).map((item) => ({
+    items: SHOP_ITEMS.slice().sort((a, b) => ({ frame: 0, banner_deco: 1, name_deco: 2 }[a.slot] ?? 9) - ({ frame: 0, banner_deco: 1, name_deco: 2 }[b.slot] ?? 9)).map((item) => ({
       ...item, owned: Boolean(owned[item.key]), equipped: Boolean(owned[item.key]?.equipped),
     })),
     bundles: SHOP_BUNDLES.map((bundle) => {
