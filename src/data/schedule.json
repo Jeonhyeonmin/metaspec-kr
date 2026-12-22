@@ -1,90 +1,5 @@
 [
   {
-    "date": "2026-11-04",
-    "title": "ROB RUN",
-    "type": "출시",
-    "detail": "Windows",
-    "source": "Steam",
-    "gameSlug": "rob-run",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4262460/db8e0cf43c9475b96fb9446b4908de79fcb9f619/header.jpg?t=1795595062",
-    "official": "https://store.steampowered.com/app/4262460/",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 55
-  },
-  {
-    "date": "2026-11-04",
-    "title": "Hull Rupture",
-    "type": "출시",
-    "detail": "Team17 · 신작",
-    "source": "Wikipedia 출시 목록",
-    "gameSlug": "hull-rupture",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4358660/04d218c7c6a585e79309edf91738186dd0073697/header_koreana.jpg?t=1796910030",
-    "official": "https://store.steampowered.com/app/4358660/",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 50
-  },
-  {
-    "date": "2026-11-05",
-    "title": "Faraway",
-    "type": "출시",
-    "detail": "Annapurna Interactive · 신작",
-    "source": "Wikipedia 출시 목록",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2831000/69bf63682c48ab02ba61b6cbfe8e637f7401a627/header.jpg?t=1793887212",
-    "platforms": [
-      "PC",
-      "PS",
-      "Xbox",
-      "Nintendo"
-    ],
-    "priority": 89
-  },
-  {
-    "date": "2026-11-05",
-    "title": "Where The Seeds Fall",
-    "type": "출시",
-    "detail": "Cygames · 신작",
-    "source": "Wikipedia 출시 목록",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/%D0%A0%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D0%B5_%D1%81%D0%B5%D0%BC%D1%8F%D0%BD.jpg/960px-%D0%A0%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D0%B5_%D1%81%D0%B5%D0%BC%D1%8F%D0%BD.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "platforms": [
-      "PC",
-      "PS",
-      "Nintendo"
-    ],
-    "priority": 81
-  },
-  {
-    "date": "2026-11-05",
-    "title": "사이코 슬루스",
-    "type": "출시",
-    "detail": "Thermite Games, Smilegate · 신작",
-    "source": "Wikipedia 출시 목록",
-    "gameSlug": "psycho-sleuth",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3432860/b86b3a2adb5ad121484fd3af736f65caead07abd/header_koreana.jpg?t=1797310191",
-    "official": "https://store.steampowered.com/app/3432860/",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 50
-  },
-  {
-    "date": "2026-11-06",
-    "title": "그랜드 테프트 오토 5 이벤트",
-    "type": "이벤트",
-    "detail": "Take Down the Kortz Center and More High-Value Targets in The Heist Event",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "grand-theft-auto-v-enhanced",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/header_koreana.jpg?t=1781187782",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643345922",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 60
-  },
-  {
     "date": "2026-11-09",
     "title": "Hozy",
     "type": "출시",
@@ -186,6 +101,7 @@
     "detail": "Rockstar Games · 신작",
     "source": "Wikipedia 출시 목록",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546990/header.jpg?t=1781138647",
+    "link": "/posts/gta-6-online-multiplayer-leak-unconfirmed/",
     "platforms": [
       "PS",
       "Xbox"
@@ -452,7 +368,7 @@
     "detail": "Deep Silver · 신작",
     "source": "Wikipedia 출시 목록",
     "gameSlug": "warhammer-40-000-dawn-of-war-iv",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2272360/f50a309da98ef75cbdae400a7d492e36314ce415/header.jpg?t=1796889810",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2272360/f50a309da98ef75cbdae400a7d492e36314ce415/header.jpg?t=1797861289",
     "official": "https://store.steampowered.com/app/2272360/",
     "platforms": [
       "PC"
@@ -834,28 +750,26 @@
     "priority": 60
   },
   {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "title": "페이데이 2 업데이트",
     "type": "업데이트",
-    "detail": "PAYDAY 2: Update 250 Changelog",
+    "detail": "PAYDAY 2: Update 250.1 Changelog",
     "source": "Steam 공식 뉴스",
     "gameSlug": "payday-2",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/218620/687224c82461927fd7acd91c4c3f9e9b515bd4f5/header_alt_assets_2.jpg?t=1797602975",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463737300",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463741486",
     "platforms": [
       "PC"
     ],
     "priority": 60
   },
   {
-    "date": "2026-12-18",
-    "title": "PlateUp! 에픽 무료 배포 시작",
+    "date": "2026-12-22",
+    "title": "Mystery Game 7 - Holiday Sale 2026 에픽 무료 배포 시작",
     "type": "이벤트",
     "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
     "source": "Epic Games",
-    "gameSlug": "plateup",
-    "image": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
-    "link": "/posts/epic-games-store-plateup-free-distribution/",
+    "image": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-22f2e717cf57489bb6d4ec544532dcf5",
     "official": "https://store.epicgames.com/ko/free-games",
     "platforms": [
       "PC"
@@ -863,14 +777,12 @@
     "priority": 50
   },
   {
-    "date": "2026-12-19",
-    "title": "PlateUp! 에픽 무료 배포 종료",
+    "date": "2026-12-23",
+    "title": "Mystery Game 7 - Holiday Sale 2026 에픽 무료 배포 종료",
     "type": "이벤트",
     "detail": "에픽게임즈 스토어 무료 배포 마감",
     "source": "Epic Games",
-    "gameSlug": "plateup",
-    "image": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
-    "link": "/posts/epic-games-store-plateup-free-distribution/",
+    "image": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-22f2e717cf57489bb6d4ec544532dcf5",
     "official": "https://store.epicgames.com/ko/free-games",
     "platforms": [
       "PC"
@@ -883,7 +795,7 @@
     "type": "할인",
     "detail": "DJMAX RESPECT V - V STAGE PACK 등 1개 게임 할인 종료",
     "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5684650/c286be49747004cb4f12cc3f6f3befff53bcf945/header.jpg?t=1797476423",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5684650/c286be49747004cb4f12cc3f6f3befff53bcf945/header.jpg?t=1797834122",
     "official": "https://store.steampowered.com/specials",
     "platforms": [
       "PC"
@@ -894,7 +806,7 @@
     "date": "2027-01-05",
     "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "ELDEN RING, Baldur's Gate 3, 검은 신화: 오공, Football Manager 27 등 13개 게임 할인 종료",
+    "detail": "ELDEN RING, Baldur's Gate 3, Football Manager 27, Red Dead Redemption 2 등 12개 게임 할인 종료",
     "source": "Steam",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
     "official": "https://store.steampowered.com/specials",

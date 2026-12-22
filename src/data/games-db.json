@@ -10418,7 +10418,10 @@
    "aliases": [
     "바디캠"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 28120,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10448,7 +10451,16 @@
     "디비전",
     "톰 크란크으 스 디비전"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6600,
+   "koreanSupport": true,
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 121,
+   "opencriticId": 1530,
+   "opencriticSlug": "tom-clancys-the-division",
+   "metacriticScore": 80,
+   "metacriticSlug": "tom-clancys-the-division",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "slug": "ravenfield",
@@ -10480,7 +10492,9 @@
    "priceKrw": 11700,
    "enrichedAt": "2026-12-19",
    "descriptionEn": "Fight upon the Ravenfield together with your Eagle allies! Take down those pesky Ravens using helicopters, tanks, guns, and active ragdoll physics!",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10512,7 +10526,12 @@
     "Crusader Kings 2"
    ],
    "descriptionEn": "Explore one of the defining periods in world history in an experience crafted by the masters of Grand Strategy.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": false,
+   "metacriticScore": 82,
+   "metacriticSlug": "crusader-kings-ii",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10540,7 +10559,12 @@
     "Age of Empires 4: Anniversary Edition"
    ],
    "metascoreEnabled": true,
-   "nameKo": "에이지 오브 엠파이어 4"
+   "nameKo": "에이지 오브 엠파이어 4",
+   "priceKrw": 13960,
+   "koreanSupport": true,
+   "metacriticScore": 83,
+   "metacriticSlug": "age-of-empires-iv-anniversary-edition",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10568,7 +10592,16 @@
     "METAL GEAR SOLID 5: THE PHANTOM PAIN"
    ],
    "descriptionEn": "Ushering in a new era for the METAL GEAR franchise with cutting-edge technology powered by the Fox Engine, METAL GEAR SOLID V: The Phantom Pain, will provide players a first-rate gaming experience as they are offered tactical freedom to carry out open-world missions.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 21000,
+   "koreanSupport": false,
+   "opencriticScore": 92.0,
+   "opencriticReviewCount": 123,
+   "opencriticId": 1887,
+   "opencriticSlug": "metal-gear-solid-v-the-phantom-pain",
+   "metacriticScore": 93,
+   "metacriticSlug": "metal-gear-solid-v-the-phantom-pain",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10598,7 +10631,12 @@
     "페이퍼스 플리즈"
    ],
    "descriptionEn": "Congratulations. The October labor lottery is complete. Your name was pulled. For immediate placement, report to the Ministry of Admission at Grestin Border Checkpoint. An apartment will be provided for you and your family in East Grestin. Expect a Class-8 dwelling.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5500,
+   "koreanSupport": true,
+   "metacriticScore": 85,
+   "metacriticSlug": "papers-please",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10626,7 +10664,10 @@
    "aliases": [
     "콘텐츠 워닝"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5330,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10655,7 +10696,12 @@
    "aliases": [
     "섀도우 오브 툼 레이더 디피니티브 에디션"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 4400,
+   "koreanSupport": true,
+   "metacriticScore": 76,
+   "metacriticSlug": "shadow-of-the-tomb-raider-definitive-edition",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10683,7 +10729,18 @@
    "aliases": [
     "메트로 라스트 라이트 리덕스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2030,
+   "koreanSupport": false,
+   "epicNamespace": "c5e786eddfd041caa9984213e3f9621d",
+   "epicSlug": "metro-last-light-redux",
+   "opencriticScore": 80.0,
+   "opencriticReviewCount": 11,
+   "opencriticId": 956,
+   "opencriticSlug": "metro-last-light-redux",
+   "metacriticScore": 76,
+   "metacriticSlug": "metro-last-light-redux",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10710,7 +10767,16 @@
    "aliases": [
     "나루토 질풍전 얼티밋 닌자 스톰 4"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 9920,
+   "koreanSupport": true,
+   "opencriticScore": 79.0,
+   "opencriticReviewCount": 47,
+   "opencriticId": 1751,
+   "opencriticSlug": "naruto-shippuden-ultimate-ninja-storm-4",
+   "metacriticScore": 79,
+   "metacriticSlug": "naruto-shippuden-ultimate-ninja-storm-4",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10739,7 +10805,10 @@
    "aliases": [
     "그레이 존 워페어"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 31200,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10768,7 +10837,16 @@
     "슬리핑 독스 디피니티브 에디션"
    ],
    "descriptionEn": "The Definitive Edition of the critically acclaimed, award winning open-world action adventure, reworked, rebuilt and re-mastered for the new generation. With all previously available DLC included and a wealth of tech and visual improvements, Hong Kong has never felt so alive.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3690,
+   "koreanSupport": false,
+   "opencriticScore": 77.0,
+   "opencriticReviewCount": 40,
+   "opencriticId": 189,
+   "opencriticSlug": "sleeping-dogs-definitive-edition",
+   "metacriticScore": 77,
+   "metacriticSlug": "sleeping-dogs-definitive-edition",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10797,7 +10875,16 @@
     "핫라인 마이애미 2 롱 넘버"
    ],
    "descriptionEn": "Hotline Miami 2: Wrong Number is the brutal conclusion to the Hotline Miami saga, set against a backdrop of escalating violence and retribution over spilled blood in the original game.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2470,
+   "koreanSupport": false,
+   "opencriticScore": 74.0,
+   "opencriticReviewCount": 71,
+   "opencriticId": 87,
+   "opencriticSlug": "hotline-miami-2-wrong-number",
+   "metacriticScore": 74,
+   "metacriticSlug": "hotline-miami-2-wrong-number",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10826,7 +10913,18 @@
    "aliases": [
     "인사이드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2600,
+   "koreanSupport": true,
+   "epicNamespace": "13bb5776b9e1424d84ce42d9ba61c0ca",
+   "epicSlug": "inside",
+   "opencriticScore": 91.0,
+   "opencriticReviewCount": 170,
+   "opencriticId": 2848,
+   "opencriticSlug": "inside",
+   "metacriticScore": 93,
+   "metacriticSlug": "inside",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "slug": "to-the-moon",
@@ -10858,7 +10956,22 @@
    "description": "로잘린 박사와 와츠 박사는 특이한 직업을 가지고 있습니다: 사람들에게 다시 살아갈 기회를 주는 거죠. 가장 시작부터... 하지만 그 모든 과정은 오직 환자의 뇌 속에서만 벌어집니다. 수술의 위험성 때문에, 그 '새로운 삶'은 환자들이 숨을 거두기 전 마지막으로 갖는 기억이 됩니다. 그리하여 이 수술은 오직 죽기 직전의 환자들에게만 수행됩니다. 그들이 간절히 원했으나 끝내 이루지 못했던 꿈을 이뤄 주기 위하여.",
    "priceKrw": 2160,
    "enrichedAt": "2026-12-19",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "koreanSupport": true,
+   "appStoreId": 1159700098,
+   "appStoreRating": 4.06,
+   "appStoreRatingCount": 372,
+   "bundleId": "com.xd.tothemoon",
+   "googlePlayRating": 4.38,
+   "googlePlayRatingCount": 4971,
+   "googlePlayPackageId": "com.xd.tothemoon",
+   "opencriticScore": 86.0,
+   "opencriticReviewCount": 16,
+   "opencriticId": 8836,
+   "opencriticSlug": "to-the-moon",
+   "metacriticScore": 81,
+   "metacriticSlug": "to-the-moon",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10886,7 +10999,18 @@
     "파 크라이 4"
    ],
    "metascoreEnabled": true,
-   "nameKo": "파 크라이 4"
+   "nameKo": "파 크라이 4",
+   "priceKrw": 6600,
+   "koreanSupport": true,
+   "epicNamespace": "cf87285950ba492bbdc370b9d265ea36",
+   "epicSlug": "far-cry-4",
+   "opencriticScore": 84.0,
+   "opencriticReviewCount": 98,
+   "opencriticId": 159,
+   "opencriticSlug": "far-cry-4",
+   "metacriticScore": 85,
+   "metacriticSlug": "far-cry-4",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10913,7 +11037,16 @@
    "aliases": [
     "파밍 시뮬레이터 22"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 33900,
+   "koreanSupport": true,
+   "opencriticScore": 74.0,
+   "opencriticReviewCount": 31,
+   "opencriticId": 11764,
+   "opencriticSlug": "farming-simulator-22",
+   "metacriticScore": 75,
+   "metacriticSlug": "farming-simulator-22",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10943,7 +11076,16 @@
    "aliases": [
     "듄 어웨이크닝"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 24950,
+   "koreanSupport": true,
+   "opencriticScore": 80.0,
+   "opencriticReviewCount": 102,
+   "opencriticId": 18178,
+   "opencriticSlug": "dune-awakening",
+   "metacriticScore": 78,
+   "metacriticSlug": "dune-awakening",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -10970,7 +11112,16 @@
    "aliases": [
     "비트 세이버"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 23100,
+   "koreanSupport": true,
+   "opencriticScore": 86.0,
+   "opencriticReviewCount": 34,
+   "opencriticId": 6151,
+   "opencriticSlug": "beat-saber",
+   "metacriticScore": 86,
+   "metacriticSlug": "beat-saber",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/235460/header.jpg",
@@ -10988,7 +11139,14 @@
    "aliases": [
     "메탈 기어 라이징 리벤전스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "opencriticScore": 84.0,
+   "opencriticReviewCount": 19,
+   "opencriticId": 1014,
+   "opencriticSlug": "metal-gear-rising-revengeance",
+   "metacriticScore": 80,
+   "metacriticSlug": "metal-gear-rising-revengeance",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11015,7 +11173,10 @@
    "aliases": [
     "디바우어"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5500,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11043,7 +11204,16 @@
    "aliases": [
     "철권 7"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 6570,
+   "koreanSupport": true,
+   "opencriticScore": 82.0,
+   "opencriticReviewCount": 131,
+   "opencriticId": 3599,
+   "opencriticSlug": "tekken-7",
+   "metacriticScore": 82,
+   "metacriticSlug": "tekken-7",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11070,7 +11240,12 @@
    "aliases": [
     "디스아너드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 2880,
+   "koreanSupport": false,
+   "metacriticScore": 88,
+   "metacriticSlug": "dishonored",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11099,7 +11274,14 @@
    "aliases": [
     "노 렛트 폴 위켇"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 29400,
+   "koreanSupport": true,
+   "opencriticScore": 73.0,
+   "opencriticReviewCount": 18,
+   "opencriticId": 16698,
+   "opencriticSlug": "no-rest-for-the-wicked",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11128,7 +11310,16 @@
     "아머드 코어 비 파이어 오브 루비콘",
     "ARMORED CORE 6 FIRES OF RUBICON"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 34900,
+   "koreanSupport": true,
+   "opencriticScore": 85.0,
+   "opencriticReviewCount": 148,
+   "opencriticId": 15125,
+   "opencriticSlug": "armored-core-vi-fires-of-rubicon",
+   "metacriticScore": 86,
+   "metacriticSlug": "armored-core-vi-fires-of-rubicon",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11157,7 +11348,12 @@
     "고스트 오브 쓰시마",
     "고스트 오브 쓰시마 디렉톨 스 컷"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 31400,
+   "koreanSupport": true,
+   "metacriticScore": 87,
+   "metacriticSlug": "ghost-of-tsushima-directors-cut",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11188,7 +11384,12 @@
     "스포어"
    ],
    "descriptionEn": "Be the architect of your own universe with Spore, an exciting single-player adventure. From Single Cell to Galactic God, evolve your creature in a universe of your own creations.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 5500,
+   "koreanSupport": false,
+   "metacriticScore": 84,
+   "metacriticSlug": "spore",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11216,7 +11417,12 @@
    "aliases": [
     "헬블레이드 세누아 스 새크리파이스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 8700,
+   "koreanSupport": true,
+   "metacriticScore": 81,
+   "metacriticSlug": "hellblade-senuas-sacrifice",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11245,7 +11451,16 @@
    "aliases": [
     "카타나 제로"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 9900,
+   "koreanSupport": true,
+   "opencriticScore": 84.0,
+   "opencriticReviewCount": 72,
+   "opencriticId": 7596,
+   "opencriticSlug": "katana-zero",
+   "metacriticScore": 83,
+   "metacriticSlug": "katana-zero",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11275,7 +11490,16 @@
    "aliases": [
     "뮤제닉스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 22400,
+   "koreanSupport": true,
+   "opencriticScore": 89.0,
+   "opencriticReviewCount": 70,
+   "opencriticId": 20055,
+   "opencriticSlug": "mewgenics",
+   "metacriticScore": 88,
+   "metacriticSlug": "mewgenics",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11302,7 +11526,18 @@
    "aliases": [
     "파밍 시뮬레이터 19"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 22900,
+   "koreanSupport": true,
+   "epicNamespace": "493e9ad801e8487497fe7840cb8404bb",
+   "epicSlug": "farming-simulator-19",
+   "opencriticScore": 70.0,
+   "opencriticReviewCount": 40,
+   "opencriticId": 6897,
+   "opencriticSlug": "farming-simulator-19",
+   "metacriticScore": 73,
+   "metacriticSlug": "farming-simulator-19",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "slug": "barotrauma",
@@ -11335,7 +11570,11 @@
    "description": "Barotrauma는 FTL: Faster Than Light, Rimworld, Dwarf Fortress 및 Space Station 13과 같은 게임에서 영감을 받은 2D 협동 서바이벌 호러 잠수함 시뮬레이션 게임입니다. 래그돌 물리 엔진과 기괴한 바다 몬스터, 팀워크 플레이와 미지의 공포가 어우러진 SF 게임의 세계를 만나보세요.",
    "priceKrw": 18250,
    "enrichedAt": "2026-12-19",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "koreanSupport": true,
+   "metacriticScore": 81,
+   "metacriticSlug": "barotrauma",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11361,7 +11600,16 @@
    "aliases": [
     "오리 앤 블라인드 포레스트 디피니티브 에디션"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 4970,
+   "koreanSupport": false,
+   "opencriticScore": 88.0,
+   "opencriticReviewCount": 47,
+   "opencriticId": 1658,
+   "opencriticSlug": "ori-and-the-blind-forest-definitive-edition",
+   "metacriticScore": 88,
+   "metacriticSlug": "ori-and-the-blind-forest-definitive-edition",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11389,7 +11637,10 @@
     "배트맨 아캄 어사일럼 게임 오브 일 에디션"
    ],
    "metascoreEnabled": true,
-   "nameKo": "배트맨 Arkham Asylum"
+   "nameKo": "배트맨 Arkham Asylum",
+   "priceKrw": 3150,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582660/header.jpg",
@@ -11409,7 +11660,10 @@
     "검은사막",
     "블랙 데저트"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "metacriticScore": 75,
+   "metacriticSlug": "black-desert",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11440,7 +11694,16 @@
     "토탈 워 삼국",
     "토탈 워 트흐레 킨그돔스"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 13440,
+   "koreanSupport": true,
+   "opencriticScore": 85.0,
+   "opencriticReviewCount": 70,
+   "opencriticId": 7088,
+   "opencriticSlug": "total-war-three-kingdoms",
+   "metacriticScore": 85,
+   "metacriticSlug": "total-war-three-kingdoms",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11470,7 +11733,12 @@
     "프트르 패스터 댄 라이트"
    ],
    "descriptionEn": "This &quot;spaceship simulation roguelike-like&quot; allows you to take your ship and crew on an adventure through a randomly generated galaxy filled with glory and bitter defeat.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3250,
+   "koreanSupport": false,
+   "metacriticScore": 84,
+   "metacriticSlug": "ftl-faster-than-light",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11504,7 +11772,16 @@
     "디아블로 입",
     "Diablo 4"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 37440,
+   "koreanSupport": true,
+   "opencriticScore": 88.0,
+   "opencriticReviewCount": 181,
+   "opencriticId": 14353,
+   "opencriticSlug": "diablo-iv",
+   "metacriticScore": 86,
+   "metacriticSlug": "diablo-iv",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11532,7 +11809,10 @@
    "aliases": [
     "히트맨 월드 오브 어쌔시네이션"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3200,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11560,7 +11840,16 @@
     "사우스 파크 스틱 오브 트루스"
    ],
    "descriptionEn": "From the perilous battlefields of the fourth-grade playground, a young hero will rise, destined to be South Park’s savior. From the creators of South Park, Trey Parker and Matt Stone, comes an epic quest to become… cool. Introducing South Park™: The Stick of Truth™.For a thousand years, the battle h",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 8250,
+   "koreanSupport": false,
+   "opencriticScore": 85.0,
+   "opencriticReviewCount": 72,
+   "opencriticId": 537,
+   "opencriticSlug": "south-park-the-stick-of-truth",
+   "metacriticScore": 85,
+   "metacriticSlug": "south-park-the-stick-of-truth",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11589,7 +11878,16 @@
     "울센 로드즈 오브 메이헴"
    ],
    "descriptionEn": "A dynamic hack’n’slash with no class restrictions. Choose your path as you level-up and play your character the way you want! Explore this shattered and corrupted world to uncover its ancient secrets and hidden truths.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 16500,
+   "koreanSupport": true,
+   "opencriticScore": 59.0,
+   "opencriticReviewCount": 18,
+   "opencriticId": 9016,
+   "opencriticSlug": "wolcen-lords-of-mayhem",
+   "metacriticScore": 60,
+   "metacriticSlug": "wolcen-lords-of-mayhem",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11617,7 +11915,10 @@
    "aliases": [
     "앋 벤툴 캐피탈리스트"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11650,7 +11951,12 @@
     "전염병 주식회사",
     "플래그 인크 이볼브드"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 3300,
+   "koreanSupport": true,
+   "metacriticScore": 80,
+   "metacriticSlug": "plague-inc-evolved",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11678,7 +11984,16 @@
     "The Elder Scrolls 4: Oblivion Remastered"
    ],
    "metascoreEnabled": true,
-   "nameKo": "엘더스크롤 4 Oblivion"
+   "nameKo": "엘더스크롤 4 Oblivion",
+   "priceKrw": 33540,
+   "koreanSupport": false,
+   "opencriticScore": 81.0,
+   "opencriticReviewCount": 137,
+   "opencriticId": 18437,
+   "opencriticSlug": "the-elder-scrolls-iv-oblivion-remastered",
+   "metacriticScore": 80,
+   "metacriticSlug": "the-elder-scrolls-iv-oblivion-remastered",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11706,7 +12021,10 @@
     "스테이트 오브 디케이 2 저거너트 에디션"
    ],
    "descriptionEn": "The dead have risen and civilization has fallen. Now it's up to you to gather survivors, scavenge for resources and build a community in a post-apocalyptic world – a world where you define what it means to survive in this ultimate zombie survival simulation.",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 7750,
+   "koreanSupport": false,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "slug": "red-dead-online",
@@ -11735,7 +12053,9 @@
    "description": "끊임없이 진화하는 생생한 Red Dead 온라인의 세상에서 미국 개척지의 삶을 경험하십시오. 보안관, 무법자 갱단, 흉포한 야생 동물과 맞서 싸우며 미국 개척지에서 자신만의 삶을 개척해 보세요. 캠프를 준비하고 혼자 또는 갱단과 함께 북쪽의 눈 덮인 산부터 남쪽의 늪지대, 외딴곳의 전초 기지부터 분주한 농장과 북적거리는 마을까지 구석구석을 탐험해 보세요.",
    "priceKrw": 12400,
    "enrichedAt": "2026-12-19",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "slug": "blade-and-sorcery",
@@ -11767,7 +12087,9 @@
    "description": "《Blade & Sorcery》는 독특한 중세 판타지 세계를 배경으로 한 게임으로, 근접 전투, 원거리 전투, 마법 전투에 집중하며, 사실적이고 독창적인 물리 기반 상호작용 및 전투 시스템을 전면적으로 활용합니다. 이 게임은 VR 전용으로 개발되었으며, 충돌은 정밀하게 계산되고, 오브젝트는 무게감을 가지며 물리 법칙을 따릅니다. 생물은 전신 물리 반응과 존재감을 갖고 있으며, 칼날은 부드러운 재질을 관통하거나 마법을 튕겨낼 수 있습니다.",
    "priceKrw": 24800,
    "enrichedAt": "2026-12-19",
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "koreanSupport": true,
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11798,7 +12120,16 @@
    "aliases": [
     "플래닛 코스터"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 9750,
+   "koreanSupport": true,
+   "opencriticScore": 84.0,
+   "opencriticReviewCount": 58,
+   "opencriticId": 1791,
+   "opencriticSlug": "planet-coaster",
+   "metacriticScore": 84,
+   "metacriticSlug": "planet-coaster",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
@@ -11825,7 +12156,16 @@
    "aliases": [
     "배틀라이트"
    ],
-   "metascoreEnabled": true
+   "metascoreEnabled": true,
+   "priceKrw": 0,
+   "koreanSupport": true,
+   "opencriticScore": 85.0,
+   "opencriticReviewCount": 11,
+   "opencriticId": 5166,
+   "opencriticSlug": "battlerite",
+   "metacriticScore": 85,
+   "metacriticSlug": "battlerite",
+   "metascoreCollectedAt": "2026-12-22"
   },
   {
    "genres": [
