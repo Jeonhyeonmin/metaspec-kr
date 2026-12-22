@@ -7,6 +7,8 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 # 초안 생성 전용: 무료 등급 최상위 모델. 번역·SNS는 위 경량 모델을 쓴다.
 GEMINI_DRAFT_MODEL = "gemini-4-hydrogen"
 PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAGskvJ-LgxsYj6y2"
+# 운영자 회원 계정: 이 이메일로 가입·인증한 회원은 로그인만으로 관리자 화면에 들어간다.
+ADMIN_EMAIL = "fudrim06@gmail.com"
 
 [[d1_databases]]
 binding = "DB"
