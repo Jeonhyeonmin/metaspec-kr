@@ -33,7 +33,7 @@ export async function onRequest(context: any): Promise<Response> {
   }
   if (request.method !== "POST") return fail(405, "method_not_allowed", "지원하지 않는 요청입니다.");
   const body = await readJson(request);
-  if (!body) return fail(400, "bad_request", "요청을 확인하세요.");
+  if (!body) return fail(400, "bad_request", "요청 본문이 JSON 형식이 아닙니다. 화면을 새로고침한 뒤 다시 시도하세요.");
   const action = text(body.action, 20);
 
   // 테스트·보상용 스펙코인 지급. 관리자 인증과 CSRF는 authorize가 맡고,
@@ -109,5 +109,5 @@ export async function onRequest(context: any): Promise<Response> {
     if (!inserted) return fail(503, "portal_unavailable", "퀘스트를 저장하지 못했습니다.");
     return json({ ok: true, id: Number(inserted.meta?.last_row_id ?? 0) });
   }
-  return fail(400, "bad_request", "요청을 확인하세요.");
+  return fail(400, "bad_request", `알 수 없는 작업입니다: ${action || "(action 없음)"}. 화면을 새로고침한 뒤 다시 시도하세요.`);
 }

@@ -76,7 +76,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     var ends = document.getElementById('q-ends').value;
     window.MSAdmin.api('/api/admin/quests', {
       method: 'POST',
-      body: JSON.stringify({
+      body: {
         action: 'save', id: editingId,
         title: document.getElementById('q-title').value,
         description: document.getElementById('q-desc').value,
@@ -89,7 +89,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
         partnerImage: document.getElementById('q-partner-image').value,
         partnerUrl: document.getElementById('q-partner-url').value,
         status: document.getElementById('q-status').value
-      })
+      }
     }).then(function () { msg.textContent = '저장했습니다.'; reset(); load(); })
       .catch(function (e) { msg.textContent = e.message || '저장하지 못했습니다.'; });
   });
@@ -118,7 +118,7 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     if (close || open) {
       window.MSAdmin.api('/api/admin/quests', {
         method: 'POST',
-        body: JSON.stringify({ action: close ? 'close' : 'open', id: Number((close || open).dataset.close || (close || open).dataset.open) })
+        body: { action: close ? 'close' : 'open', id: Number((close || open).dataset.close || (close || open).dataset.open) }
       }).then(load).catch(function (e) { msg.textContent = e.message || '처리하지 못했습니다.'; });
     }
   });
@@ -127,12 +127,12 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
     gmsg.textContent = '지급 중…';
     window.MSAdmin.api('/api/admin/quests', {
       method: 'POST',
-      body: JSON.stringify({
+      body: {
         action: 'grant_coins',
         nickname: document.getElementById('g-nickname').value.trim(),
         amount: Number(document.getElementById('g-amount').value),
         reason: document.getElementById('g-reason').value.trim()
-      })
+      }
     }).then(function (data) {
       gmsg.textContent = data.nickname + '님에게 ' + data.amount + ' 스펙코인을 지급했습니다. 잔액 ' + data.balance + ' 스펙코인';
       load();

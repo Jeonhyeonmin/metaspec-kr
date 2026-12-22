@@ -26,7 +26,14 @@ export function fail(status: number, error: string, detail?: string): Response {
 }
 export async function readJson(request: Request): Promise<any> {
   if (!(request.headers.get("content-type") || "").includes("application/json")) return null;
-  try { return await request.json(); } catch { return null; }
+  try {
+    const parsed = await request.json();
+    /* 이중 인코딩된 본문(JSON 문자열)은 한 번 더 풀어 객체로 돌려준다. */
+    if (typeof parsed === "string") {
+      try { const inner = JSON.parse(parsed); return inner && typeof inner === "object" ? inner : null; } catch { return null; }
+    }
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch { return null; }
 }
 function secretOf(env: AdminEnv): string { return env.ADMIN_SESSION_SECRET || env.ADMIN_PASSWORD || ""; }
 export function totpConfigured(env: AdminEnv): boolean {
