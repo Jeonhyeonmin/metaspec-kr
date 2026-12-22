@@ -92,7 +92,7 @@ export const SITE_SHELL_CSS = `
   .search-results .empty{padding:12px;font-size:14px;color:#5b6472;margin:0}
   .header-profile{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   .header-profile>span{position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#2a303a;color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #3a424e}
-.ms-frame-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;max-width:none;pointer-events:none;z-index:2}
+span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:2}
 .ms-frame-art.frame-orange{width:156%}
 .ms-frame-art.frame-gold{width:167%}
 .ms-frame-art.frame-holo{width:187%}
@@ -101,7 +101,7 @@ export const SITE_SHELL_CSS = `
 @keyframes ms-deco-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
 .ms-avatar-deco{animation:ms-deco-float 2.8s ease-in-out infinite;position:absolute;right:-5px;top:-6px;width:16px;height:16px;color:#ffb25e;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));pointer-events:none;z-index:1}
   .ms-avatar-deco svg{width:100%;height:100%;display:block}
-  .header-profile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:999px}
+  .header-profile img:not(.ms-frame-art){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:999px}
   .mobile-nav{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;border-top:1px solid #262b33;scrollbar-width:none}
   .mobile-nav::-webkit-scrollbar{display:none}
   .mobile-nav a{min-height:44px;display:flex;align-items:center;color:#b6bec9;text-decoration:none;font-size:14px;font-weight:700}

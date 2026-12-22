@@ -147,11 +147,11 @@ h1{font-size:28px;line-height:1.28;letter-spacing:-.03em;margin:10px 0 0;padding
 .author-text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .author-text strong{font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .author-text time{color:#6B7280;font-size:13px;font-variant-numeric:tabular-nums}
-.avatar{position:relative;width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#2A303A;color:#fff;font-size:15px;font-weight:800}
-.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.avatar{position:relative;width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;overflow:visible;border-radius:999px;background:#2A303A;color:#fff;font-size:15px;font-weight:800}
+.avatar img:not(.ms-frame-art){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:999px}
 .avatar-sm{width:34px;height:34px;font-size:14px}
 .avatar-wrap{position:relative;flex:none;display:inline-flex}
-.ms-frame-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;max-width:none;pointer-events:none;z-index:2}
+span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:2}
 .ms-frame-art.frame-orange{width:156%}
 .ms-frame-art.frame-gold{width:167%}
 .ms-frame-art.frame-holo{width:187%}

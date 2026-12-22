@@ -58,7 +58,7 @@ export const avatarFrameArtHtml = (key: unknown) => {
   const frame = avatarFrameClass(key);
   return frame ? `<img class="ms-frame-art ${frame}" src="${FRAME_ART[frame]}" alt="" aria-hidden="true" loading="lazy" />` : '';
 };
-export const FRAME_ART_CSS = `.ms-frame-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;max-width:none;pointer-events:none;z-index:2}
+export const FRAME_ART_CSS = `span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:2}
 .ms-frame-art.frame-orange{width:156%}
 .ms-frame-art.frame-gold{width:167%}
 .ms-frame-art.frame-holo{width:187%}`;

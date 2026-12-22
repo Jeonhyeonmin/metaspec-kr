@@ -96,7 +96,7 @@ ${SITE_SHELL_CSS}
      옆에 두면 배너 경계와 아바타 높이에 끼어 위치가 애매해진다. */
   .profile-head{display:flex;flex-direction:column;align-items:flex-start;position:relative;z-index:2}
   .avatar{position:relative;width:80px;height:80px;flex:none;margin-top:-40px;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;box-shadow:0 0 0 3px #fff,0 2px 10px rgba(22,25,30,.18)}
-  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:999px}
+  .avatar img:not(.ms-frame-art){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:999px}
   .profile-title{min-width:0;margin-top:12px}
   h1{font-size:24px;font-weight:800;display:inline;letter-spacing:-.03em;margin:0;word-break:break-all;line-height:1.2}
   .joined{display:flex;flex-wrap:wrap;gap:3px 9px;color:#6b7280;font-size:12.5px;margin:5px 0 0}
@@ -241,7 +241,7 @@ ${SITE_SHELL_CSS}
   .badge-dialog #badge-dialog-progress{white-space:pre-line}
   .badge-dialog .edit-actions{justify-content:center}
 
-.ms-frame-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;max-width:none;pointer-events:none;z-index:2}
+span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:2}
 .ms-frame-art.frame-orange{width:156%}
 .ms-frame-art.frame-gold{width:167%}
 .ms-frame-art.frame-holo{width:187%}
