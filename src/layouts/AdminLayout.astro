@@ -37,6 +37,7 @@ const nav = [
     <div class="field"><label for="login-totp">2단계 인증 코드 (설정된 경우)</label><input id="login-totp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6자리 코드" /></div>
     <p id="login-error" class="meta hidden" style="color:#f87171;margin-bottom:12px"></p>
     <button class="btn primary" type="submit" style="width:100%;justify-content:center">로그인</button>
+    <p class="meta" style="margin-top:14px">운영자로 지정한 이메일의 회원 계정으로 로그인돼 있으면 비밀번호 없이 열립니다. <a href="/login/?next=/admin/" style="text-decoration:underline">회원 로그인하기</a></p>
   </form>
 </div>
 <div class="admin-shell">
@@ -115,12 +116,21 @@ window.MSAdmin = (() => {
   const label = (v) => LABELS[v] || v || "-";
   const ready = (async () => {
     try {
+      /* 회원 액세스 토큰이 만료됐어도 리프레시 쿠키(/api/auth 경로)로
+         먼저 갱신해야 운영자 회원 로그인이 관리자 API까지 닿는다.
+         이 호출이 없으면 한 시간쯤 지나 관리자 로그인 폼이 다시 뜬다. */
+      await fetch("/api/auth/session", { credentials: "same-origin" }).catch(() => null);
       const data = await api("/api/admin/session");
       csrfToken = data.csrfToken; user = data.user;
       document.getElementById("admin-user").textContent = user.email + " · " + label(user.role);
       return data;
     } catch (err) {
       document.getElementById("login-wrap").classList.remove("hidden");
+      if (err && err.message) {
+        const errorEl = document.getElementById("login-error");
+        errorEl.textContent = err.message;
+        errorEl.classList.remove("hidden");
+      }
       throw err;
     }
   })();
@@ -129,7 +139,10 @@ window.MSAdmin = (() => {
      서버가 슬라이딩 갱신으로 만료를 다시 8시간 뒤로 민다. */
   const refreshSession = async () => {
     if (!user) return;
-    try { const data = await api("/api/admin/session"); csrfToken = data.csrfToken; } catch (e) {}
+    try {
+      await fetch("/api/auth/session", { credentials: "same-origin" }).catch(() => null);
+      const data = await api("/api/admin/session"); csrfToken = data.csrfToken;
+    } catch (e) {}
   };
   setInterval(refreshSession, 30 * 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshSession(); });
