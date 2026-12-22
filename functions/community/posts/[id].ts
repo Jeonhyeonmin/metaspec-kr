@@ -359,13 +359,6 @@ try {
     art.className = 'ms-frame-art ' + frame; art.src = '/shop-art/' + frameArt + '.webp'; art.alt = '';
     element.parentElement.appendChild(art);
   }
-  const decoPaths = {'deco-crown':'M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z','deco-star':'M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z','deco-flame':'M12 2c1 3.4-2.2 5-2.2 7.8a4.4 4.4 0 0 0 8.8 0c0-1.6-.8-3-1.6-4.3C16.2 7 14.8 8.4 13.6 8.4 14.5 6.2 13.8 3.8 12 2z'};
-  if (decoPaths[deco] && element.parentElement) {
-    const badge = document.createElement('span');
-    badge.className = 'ms-avatar-deco';
-    badge.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="' + decoPaths[deco] + '"/></svg>';
-    element.parentElement.appendChild(badge);
-  }
   const initial = nickname.trim().charAt(0).toUpperCase() || 'M';
   element.textContent = initial;
   if (/^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i.test(avatar)) {
