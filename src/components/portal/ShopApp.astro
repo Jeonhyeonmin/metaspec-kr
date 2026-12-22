@@ -122,6 +122,15 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .pv-deco{position:absolute;right:-12px;top:-14px;width:40px;height:40px;color:#ffb25e;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55));animation:ms-float 2.8s ease-in-out infinite;z-index:2}
 #shop-app .pv-deco svg{width:100%;height:100%}
 @keyframes ms-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+#shop-app .pv-banner{position:absolute;inset:0}
+#shop-app .pv-banner .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#shop-app .pv-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(16,18,22,.82))}
+#shop-app .pv-banner-row{position:absolute;left:16px;bottom:14px;z-index:2;display:flex;align-items:center;gap:11px}
+#shop-app .pv-banner-row .pv-avatar{width:52px;height:52px;font-size:20px;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
+#shop-app .pv-banner-name{font-size:16px;font-weight:900;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+#shop-app .pv-banner-sub{display:block;font-size:11.5px;font-weight:700;color:#c6ccd6}
+#shop-app .pv-namecard{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px}
+#shop-app .pv-namecard .pv-avatar{width:64px;height:64px;font-size:24px}
 #shop-app .pv-name{font-size:22px;font-weight:900;color:#fff}
 #shop-app .pv-name.name-orange{color:#ff7a1a}
 #shop-app .pv-name.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -130,23 +139,23 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-slot{font-size:11.5px;font-weight:900;letter-spacing:.06em;color:#8a94a3}
 #shop-app .item-name{display:block;margin-top:4px;font-size:16px;font-weight:900}
 #shop-app .item-owned{color:#3ddc84;font-size:12px;font-weight:900;margin-left:7px}
-#shop-app .quest-list{display:grid;gap:14px}
+#shop-app .quest-list{display:grid;gap:12px}
 #shop-app .quest-card{position:relative;border-radius:6px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
-#shop-app .quest-art{position:relative;height:128px;overflow:hidden}
-#shop-app .quest-art img{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+#shop-app .quest-art{position:relative;height:74px;overflow:hidden}
+#shop-app .quest-art img{width:100%;height:100%;object-fit:cover;object-position:center 45%}
 #shop-app .quest-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,rgba(16,18,22,.94))}
 #shop-app .quest-ends{position:absolute;right:14px;top:12px;z-index:1;font-size:12.5px;font-weight:800;color:#e8ecf2;text-shadow:0 1px 8px rgba(0,0,0,.8)}
-#shop-app .quest-body{padding:4px 20px 20px;margin-top:-34px;position:relative;z-index:1}
+#shop-app .quest-body{padding:2px 18px 16px;margin-top:-26px;position:relative;z-index:1}
 #shop-app .quest-partner{font-size:12px;font-weight:900;color:var(--orange2);letter-spacing:.04em}
-#shop-app .quest-title{margin:3px 0 0;font-size:19px;font-weight:900}
+#shop-app .quest-title{margin:2px 0 0;font-size:17px;font-weight:900}
 #shop-app .quest-reward{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16px;font-weight:900}
 #shop-app .quest-reward .coin-orb{width:18px;height:18px}
-#shop-app .quest-desc{margin:7px 0 0;font-size:14px;line-height:1.65;color:#c6ccd6}
+#shop-app .quest-desc{margin:5px 0 0;font-size:13.5px;line-height:1.55;color:#c6ccd6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #shop-app .quest-desc a{color:var(--orange2);font-weight:800}
 #shop-app .quest-meta{margin-top:12px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 #shop-app .quest-bar{height:7px;background:#2c3038;border-radius:999px;margin-top:8px;overflow:hidden}
 #shop-app .quest-fill{height:100%;background:linear-gradient(90deg,var(--orange),#ffb25e);border-radius:999px;transition:width .5s}
-#shop-app .quest-actions{display:flex;gap:10px;margin-top:16px}
+#shop-app .quest-actions{display:flex;gap:10px;margin-top:12px}
 #shop-app .ms-btn{flex:1;border:0;background:linear-gradient(135deg,var(--orange2),var(--orange));color:#fff;font-family:inherit;font-size:14.5px;font-weight:900;padding:13px 18px;border-radius:4px;cursor:pointer;box-shadow:0 6px 20px rgba(255,85,0,.35)}
 #shop-app .ms-btn.ghost{background:#2c3038;color:#e8ecf2;box-shadow:none}
 #shop-app .ms-btn:disabled{background:#262a31;color:#7c8594;box-shadow:none;cursor:default}
@@ -172,6 +181,9 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-modal-preview .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #shop-app .ms-modal-preview .pv-avatar{width:128px;height:128px;font-size:46px}
 #shop-app .ms-modal-preview .pv-deco{width:56px;height:56px;right:-16px;top:-18px}
+#shop-app .ms-modal-profile{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px}
+#shop-app .ms-modal-profile .pv-name{font-size:20px;text-shadow:0 1px 10px rgba(0,0,0,.85)}
+#shop-app .ms-modal-preview::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,18,22,.08),rgba(16,18,22,.55));pointer-events:none}
 #shop-app .ms-modal-body{padding:22px 24px 26px}
 #shop-app .ms-modal-body h3{margin:5px 0 0;font-size:24px;font-weight:900;letter-spacing:-.02em}
 #shop-app .ms-modal-body p{margin:9px 0 0;font-size:14.5px;line-height:1.7;color:#c6ccd6}
@@ -209,8 +221,17 @@ const { initialTab = 'shop' } = Astro.props;
     return esc((nick || 'M').slice(0, 1));
   }
   function myNick() { try { return localStorage.getItem('ms_member_nickname') || '닉네임'; } catch (e) { return '닉네임'; } }
+  var BANNER_ART = { 'banner-grid': '/shop-art/frame-ember.webp', 'banner-holo': '/shop-art/frame-gold.webp', 'banner-ember': '/shop-art/frame-holo.webp' };
   function preview(item, withArt) {
-    if (item.slot === 'name_deco') return '<span class="pv-name name-' + esc(item.style) + '">' + esc(myNick()) + '</span>';
+    if (item.slot === 'banner_deco') {
+      return '<span class="pv-banner"><img class="art" src="' + (BANNER_ART[item.key] || '/shop-art/hero-orb.webp') + '" alt="" loading="lazy" /></span>' +
+        '<span class="pv-banner-row"><span class="pv-avatar">' + myAvatar() + '</span>' +
+        '<span><span class="pv-banner-name">' + esc(myNick()) + '</span><span class="pv-banner-sub">프로필 배너 미리보기</span></span></span>';
+    }
+    if (item.slot === 'name_deco') {
+      return '<span class="pv-namecard"><span class="pv-avatar">' + myAvatar() + '</span>' +
+        '<span class="pv-name name-' + esc(item.style) + '">' + esc(myNick()) + '</span></span>';
+    }
     var deco = item.slot === 'avatar_deco' ? '<span class="pv-deco">' + (DECO_SVG[item.style] || '') + '</span>' : '';
     var frame = item.slot === 'frame' ? ' frame-' + esc(item.style) : '';
     var art = withArt && FRAME_ART[item.key] ? '<img class="art" src="' + FRAME_ART[item.key] + '" alt="" loading="lazy" />' : '';
@@ -236,7 +257,13 @@ const { initialTab = 'shop' } = Astro.props;
   }
   function openBundle(bundle) {
     var items = bundle.itemKeys.map(function (k) { return state.items.find(function (i) { return i.key === k; }); }).filter(Boolean);
-    document.getElementById('modal-preview').innerHTML = '<img class="art" src="' + esc(bundle.art) + '" alt="" />';
+    var frameItem = items.find(function (i) { return i.slot === 'frame'; });
+    var decoItem = items.find(function (i) { return i.slot === 'avatar_deco'; });
+    var nameItem = items.find(function (i) { return i.slot === 'name_deco'; });
+    document.getElementById('modal-preview').innerHTML = '<img class="art" src="' + esc(bundle.art) + '" alt="" />' +
+      '<span class="ms-modal-profile"><span class="pv-avatar' + (frameItem ? ' frame-' + esc(frameItem.style) : '') + '">' + myAvatar() +
+      (decoItem ? '<span class="pv-deco">' + (DECO_SVG[decoItem.style] || '') + '</span>' : '') + '</span>' +
+      '<span class="pv-name' + (nameItem ? ' name-' + esc(nameItem.style) : '') + '">' + esc(myNick()) + '</span></span>';
     document.getElementById('modal-preview').className = 'ms-modal-preview';
     document.getElementById('modal-slot').textContent = '컨셉 세트 · 아이템 ' + items.length + '개';
     document.getElementById('modal-name').textContent = bundle.name;
@@ -282,7 +309,7 @@ const { initialTab = 'shop' } = Astro.props;
     }).join('');
     document.getElementById('quest-list').innerHTML = state.quests.length ? state.quests.map(function (q, idx) {
       var pct = Math.min(100, Math.round(q.current / q.target * 100));
-      var art = q.partnerImage || ['/shop-art/hero-orb.webp', '/shop-art/frame-ember.webp', '/shop-art/frame-holo.webp', '/shop-art/frame-gold.webp'][idx % 4];
+      var art = q.partnerImage || '/shop-art/hero-orb.webp';
       var ends = q.endsAt ? String(q.endsAt).slice(5, 10).replace('-', '. ') + '에 종료' : '';
       var partner = q.partnerName ? '<span class="quest-partner">' + esc(q.partnerName) + ' 협업 퀘스트</span>' : '<span class="quest-partner">메타스펙 퀘스트</span>';
       var link = q.partnerUrl ? ' <a href="' + esc(q.partnerUrl) + '" target="_blank" rel="noopener noreferrer nofollow">자세히 보기</a>' : '';
