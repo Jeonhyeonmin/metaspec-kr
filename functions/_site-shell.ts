@@ -498,5 +498,3 @@ export function siteShellScript(): string {
   })();
   </script>`;
 }
-
-@media(prefers-reduced-motion:reduce){.ms-avatar-deco{animation:none}}
