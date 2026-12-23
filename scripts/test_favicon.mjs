@@ -6,12 +6,12 @@ const manifest = readFileSync('public/site.webmanifest', 'utf8');
 const config = readFileSync('astro.config.mjs', 'utf8');
 const iconLinks = [...layout.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
 
-assert.equal(iconLinks[0], '/favicon-192x192.png?v=4', '구글 검색용 큰 PNG가 첫 아이콘 선언이어야 한다');
-assert.ok(iconLinks.indexOf('/favicon.svg?v=4') > iconLinks.indexOf('/favicon.ico?v=4'), 'SVG는 PNG/ICO 뒤에 선언한다');
-assert.ok(iconLinks.every((href) => href.endsWith('?v=4')), '모든 아이콘 URL은 옛 로고 캐시를 끊은 ?v=4여야 한다');
-assert.match(layout, /<link rel="manifest" href="\/site\.webmanifest\?v=4" \/>/, '매니페스트도 ?v=4로 캐시를 끊는다');
+assert.equal(iconLinks[0], '/favicon-192x192.png?v=5', '구글 검색용 큰 PNG가 첫 아이콘 선언이어야 한다');
+assert.ok(iconLinks.indexOf('/favicon.svg?v=5') > iconLinks.indexOf('/favicon.ico?v=5'), 'SVG는 PNG/ICO 뒤에 선언한다');
+assert.ok(iconLinks.every((href) => href.endsWith('?v=5')), '모든 아이콘 URL은 옛 로고 캐시를 끊은 ?v=5여야 한다');
+assert.match(layout, /<link rel="manifest" href="\/site\.webmanifest\?v=5" \/>/, '매니페스트도 ?v=5로 캐시를 끊는다');
 assert.ok(!manifest.includes('?v=3'), '매니페스트에 옛 아이콘 버전이 남으면 안 된다');
-assert.equal((manifest.match(/\?v=4/g) || []).length, 2, '매니페스트 아이콘 2개 모두 ?v=4');
+assert.equal((manifest.match(/\?v=5/g) || []).length, 2, '매니페스트 아이콘 2개 모두 ?v=5');
 
 for (const [file, size] of [['public/favicon-48x48.png', 48], ['public/favicon-96x96.png', 96], ['public/favicon-192x192.png', 192], ['public/apple-touch-icon.png', 180]]) {
   const png = readFileSync(file);

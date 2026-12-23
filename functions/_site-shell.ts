@@ -20,13 +20,13 @@ const brand = (size = 28) => `
 // 시스템 폰트로 그려져 상하단까지 다르게 보인다. 캐시된 프로필 이미지도
 // 헤더가 그려지기 전에 미리 받아 깜빡임을 막는다.
 export function siteShellHead(): string {
-  return `<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=4" />
-<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=4" />
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=4" />
-<link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
-<link rel="manifest" href="/site.webmanifest?v=4" />
+  return `<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=5" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=5" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=5" />
+<link rel="icon" href="/favicon.ico?v=5" sizes="48x48" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=5" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5" />
+<link rel="manifest" href="/site.webmanifest?v=5" />
 <meta name="theme-color" content="#F2F4F7" />
 <meta name="apple-mobile-web-app-title" content="메타스펙" />
 <meta name="application-name" content="메타스펙" />
@@ -142,16 +142,16 @@ span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;
   .footer-note{margin:40px 0 0;padding-top:24px;border-top:1px solid #262b33;color:#8a94a3;font-size:12px;line-height:1.625}
   .footer-note a{font-weight:700;text-decoration:none}.footer-note a:hover{color:#ff5500}
   @media(min-width:640px){.footer-nav{grid-template-columns:repeat(3,1fr)}.header-signup{display:inline-flex}}
-  @media(min-width:768px){.shell-inner{padding-left:24px;padding-right:24px}.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}.footer-nav{flex:0 1 560px}.desktop-nav{display:flex;gap:16px}.mobile-nav{display:none}}
+  @media(min-width:768px){.shell-inner{padding-left:24px;padding-right:24px}.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}.footer-nav{flex:0 1 560px}}
   @media(min-width:1024px){
-    .shell-inner{padding-left:32px;padding-right:32px}.header-inner{gap:16px}.desktop-nav{gap:20px}
+    .shell-inner{padding-left:32px;padding-right:32px}.header-inner{gap:16px}.menu-button{display:none}.desktop-nav{display:flex}.mobile-nav{display:none}
     .header-account.member{display:inline-flex}
   }
   @media(min-width:1280px){.desktop-nav{gap:24px}.header-search-form{display:block}.header-search-icon{display:none!important}}
 `;
 
 export function siteHeader(active: SiteShellActive = ''): string {
-  const desktop = CORE.map((item) => (
+  const desktop = CORE.slice(1).map((item) => (
     `<a href="${item.href}"${item.key === active ? ' class="active" aria-current="page"' : ''}>${item.label}</a>`
   )).join('');
   const mobile = CORE.map((item) => (

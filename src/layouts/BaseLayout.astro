@@ -46,14 +46,13 @@ const canonical = canonicalUrl;
 // 상단 핵심 메뉴만 둔다. 메타스펙 스코어와 게임 일정, 사전예약과 이벤트는
 // 햄버거 전체 메뉴에서 구역을 나눠 보여준다.
 const navItems = [
- { label: '홈', href: '/', category: '홈' },
  { label: '게임 소식', href: '/category/news/', category: '게임 소식' },
  { label: '게임 리뷰', href: '/category/reviews/', category: '게임 리뷰' },
  { label: '커뮤니티', href: '/community/', category: '커뮤니티' },
 ];
 const pathname = Astro.url.pathname;
 const isActive = (item: typeof navItems[number]) => activeCategory ? item.category === activeCategory
- : item.href === '/' ? pathname === '/' : pathname === item.href || pathname.startsWith(item.href);
+ : pathname === item.href || pathname.startsWith(item.href);
 ---
 
 <!doctype html>
@@ -106,14 +105,14 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
         } catch (e) {}
       })();
     </script>
- <!-- 구글 검색은 홈페이지의 PNG/ICO 아이콘을 읽으므로 큰 PNG를 먼저 선언하고 SVG는 뒤에 둔다. ?v=4는 옛 로고 캐시를 끊기 위한 버전이다. -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=4" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=4" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=4" />
-    <link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
-    <link rel="manifest" href="/site.webmanifest?v=4" />
+ <!-- 구글 검색은 홈페이지의 PNG/ICO 아이콘을 읽으므로 큰 PNG를 먼저 선언하고 SVG는 뒤에 둔다. ?v=5는 옛 로고 캐시를 끊기 위한 버전이다. -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=5" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=5" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=5" />
+    <link rel="icon" href="/favicon.ico?v=5" sizes="48x48" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=5" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5" />
+    <link rel="manifest" href="/site.webmanifest?v=5" />
     <meta name="theme-color" content="#F2F4F7" />
     <meta name="apple-mobile-web-app-title" content="메타스펙" />
     <meta name="application-name" content="메타스펙" />
@@ -184,10 +183,10 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
    <div class="flex shrink-0 items-center gap-2.5">
     <!-- 햄버거 버튼(44px) 안 아이콘(18px)의 안쪽 여백 13px만큼 당겨,
      아이콘 왼쪽 끝이 오른쪽 로그인·회원가입 글자 끝과 같은 여백에 오게 한다. -->
-    <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-expanded="false" class="-ml-[13px] flex h-11 w-11 items-center justify-center text-white hover:text-accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <button type="button" id="menu-open" aria-label="전체 메뉴 열기" aria-expanded="false" class="-ml-[13px] flex h-11 w-11 items-center justify-center text-white hover:text-accent lg:hidden"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <a href="/" class="flex shrink-0 items-center py-1 leading-none" aria-label="METASPEC 메타스펙 홈"><BrandLogo size={28} variant="dark" /></a>
    </div>
-   <nav class="hidden items-center gap-4 md:flex lg:gap-5 xl:gap-6" aria-label="카테고리">
+   <nav class="hidden items-center gap-5 lg:flex xl:gap-6" aria-label="카테고리">
     {navItems.map((item) => (
      <a href={item.href} aria-current={isActive(item) ? 'page' : undefined} class:list={['flex h-16 items-center whitespace-nowrap px-0.5 text-[15px] font-bold leading-none tracking-[-0.01em] transition-colors hover:text-white', isActive(item) ? 'shadow-[inset_0_-2px_0_#FF5500] text-white' : 'text-[#B6BEC9]']}>{item.label}</a>
     ))}
@@ -204,7 +203,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
     <a href="/login/" data-auth-login data-auth-guest class="flex min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white">로그인</a>
     <a href="/settings/" data-auth-nickname data-auth-member class="hidden min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-[#B6BEC9] hover:text-white lg:flex">회원 설정</a>
     <a href="/settings/" data-auth-profile data-auth-member aria-label="회원 설정" class="flex h-11 w-11 items-center justify-center"><span data-auth-profile-image class="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#2A303A] text-sm font-extrabold text-white ring-1 ring-[#3A424E]">M</span></a>
-    <a href="/signup/" data-auth-signup data-auth-guest class="hidden min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-white hover:text-accent lg:flex">회원가입</a>
+    <a href="/signup/" data-auth-signup data-auth-guest class="hidden min-h-[44px] items-center whitespace-nowrap text-sm font-bold text-white hover:text-accent sm:flex">회원가입</a>
     <button type="button" id="mobile-search-toggle" aria-label="검색 열기" class="hidden p-2 text-white"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
    </div>
   </div>
@@ -212,7 +211,7 @@ const isActive = (item: typeof navItems[number]) => activeCategory ? item.catego
    <form action="/search/" method="get" role="search"><label class="sr-only" for="mobile-search">기사 검색</label><input id="mobile-search" name="q" type="search" placeholder="제목, 게임명 검색" autocomplete="off" class="h-9 w-full border border-line bg-white px-3 text-sm text-ink outline-none focus:border-ink" /></form>
   </div>
  </div>
- <nav class="border-t border-[#262B33] md:hidden" aria-label="핵심 메뉴">
+ <nav class="border-t border-[#262B33] lg:hidden" aria-label="핵심 메뉴">
   <div class="ms-container flex gap-5 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
    {[{label:'홈',href:'/'},{label:'게임 소식',href:'/category/news/'},{label:'게임 리뷰',href:'/category/reviews/'},{label:'커뮤니티',href:'/community/'}].map((item) => (
     <a href={item.href} aria-current={(item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)) ? 'page' : undefined} class:list={['flex min-h-[44px] items-center text-sm font-bold', (item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)) ? 'shadow-[inset_0_-2px_0_#FF5500] text-white' : 'text-[#B6BEC9]']}>{item.label}</a>
