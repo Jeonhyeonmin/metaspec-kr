@@ -23,10 +23,9 @@ editorialContentHash: "5695a66f07a668aa35cf7dc0a669450f501907c450306d38f92247092
 
 이번 할인 행사는 한국 시간 기준으로 2027년 1월 4일까지 진행된다. Steam 공식 뉴스 및 PC Gamer 등의 보도를 통해 할인 진행 사실이 교차 확인되었다.
 
-![Rusty Lake, 프리미엄 게임 최대 45% 할인 겨울 이벤트 2027년 1월 4일까지 진행](https://clan.cloudflare.steamstatic.com/images/33593611/42875e5a472e6086c6b9b4ea49252407a4ccced6.jpg)
-*Rusty Lake, 프리미엄 게임 최대 45% 할인 겨울 이벤트 같은 날까지 진행. 이미지 출처: Steam*
+![액자 안에 ‘Rusty Lake Winter sale’ 문구와 호수 풍경이 그려지고 전구 장식이 둘러싼 겨울 할인 배너](https://clan.cloudflare.steamstatic.com/images/33593611/42875e5a472e6086c6b9b4ea49252407a4ccced6.jpg)
+*액자 안에 ‘Rusty Lake Winter sale’ 문구와 호수 풍경이 그려지고 전구 장식이 둘러싼 겨울 할인 배너. 이미지 출처: Steam*
 
-*이미지 출처: Steam*
 
 ## 왜 이슈인지
 

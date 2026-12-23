@@ -25,8 +25,8 @@ editorialContentHash: "72f1487f58f7e51b960a587119f612769fcb4772aa5ea2542a49cbac3
 
 이번 베데스다 콘텐츠의 합류는 연말 연휴 시즌을 맞아 구독자들에게 실질적인 플레이 선택지를 넓혀주는 중요한 지점이다. 기존에 본편만 플레이하고 확장팩 구매를 망설였던 이용자들에게는 구독 유지 비용 대비 체감 효용을 높이는 요소로 작용한다. 특히 대형 확장팩은 개별 구매 시 적지 않은 비용이 소모되기 때문에, 단기 구독자나 연말 휴가를 앞둔 게이머들에게 경제적인 대안이 될 수 있다.
 
-![Xbox Game Pass, 베데스다 확장팩 포함 DLC 6종 추가](https://xboxwire.thesourcemediaassets.com/sites/2/2024/08/Starfield-Shattered-Space-Hero-9e0b7ed5175e67a52190.jpg)
-*이미지 출처: Xbox Wire*
+![붉은 하늘 아래 푸른 빛을 내는 바위 구조물이 솟은 외계 행성 풍경](https://xboxwire.thesourcemediaassets.com/sites/2/2024/08/Starfield-Shattered-Space-Hero-9e0b7ed5175e67a52190.jpg)
+*붉은 하늘 아래 푸른 빛을 내는 바위 구조물이 솟은 외계 행성 풍경. 이미지 출처: Xbox Wire*
 
 ## 구독 서비스 연말 혜택의 실효성과 플랫폼별 정책
 

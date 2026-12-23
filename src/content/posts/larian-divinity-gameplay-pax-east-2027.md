@@ -21,24 +21,24 @@ editorialArticleId: 10
 
 라리안 스튜디오가 오는 2027년 4월 22일 미국 보스턴에서 개막하는 PAX East 현장에서 차기작 '디비니티'의 첫 게임플레이를 공개한다. 2017년 9월 '디비니티: 오리지널 신 2' 출시 이후 약 10년 만에 베일을 벗는 본가 시리즈의 첫 실기 시연이다. 특히 편집된 트레일러가 아닌 1시간 이상 분량의 라이브 플레이가 예고되면서, '발더스 게이트 3' 이후 확장된 라리안의 개발 역량이 어떤 형태로 구현될지 업계의 시선이 쏠리고 있다.
 
-![디비니티 커뮤니티 업데이트 헤더 이미지](https://assetsio.gnwcdn.com/Divinity-header-natasia.jpg?width=1200&height=630&fit=crop&enable=upscale&auto=webp)
-*디비니티 커뮤니티 업데이트 영상의 헤더 이미지. 이미지 출처: Eurogamer*
+![넓은 모자를 쓴 금발 여성과 붉은 머리의 여성이 화면을 나눠 등장하는 〈디비니티〉 이미지](https://assetsio.gnwcdn.com/Divinity-header-natasia.jpg?width=1200&height=630&fit=crop&enable=upscale&auto=webp)
+*넓은 모자를 쓴 금발 여성과 붉은 머리의 여성이 화면을 나눠 등장하는 〈디비니티〉 이미지. 이미지 출처: Eurogamer*
 
 ## 핵심 사실
 이번 공개는 PAX East 메인 스테이지와 공식 스트리밍을 통해 실시간 라이브 시연 형태로 진행된다. 짧은 티저 영상이나 사전 녹화된 연출 위주 데모가 아니라, 실제 게임 내 시스템과 전투, 대화 분기가 이어지는 60분 이상의 연속 플레이를 직접 선보이겠다는 구성이다.
 
 발표 시점 기준으로 구체적인 정식 출시일과 PC 최소·권장 시스템 사양, 콘솔 동시 발매 여부는 공개되지 않았다. 다만 라리안 스튜디오가 통상적으로 대규모 라이브 시연을 기점으로 본격적인 커뮤니티 피드백 수집과 마케팅 사이클에 돌입해 온 전례를 감안하면, 2027년 상반기가 차기작 정보 공개의 실질적인 분수령이 될 전망이다.
 
-![디비니티 커뮤니티 업데이트 영상 표지](https://i.ytimg.com/vi/auLNxjs8-ME/hqdefault.jpg)
-*유튜브에 공개된 디비니티 커뮤니티 업데이트 영상 표지. 이미지 출처: Eurogamer*
+![갑옷을 입은 백발 남성이 바다를 배경으로 서 있고 ‘DIVINITY’ 로고와 ‘COMMUNITY UPDATE #1’ 문구가 적힌 영상 썸네일](https://i.ytimg.com/vi/auLNxjs8-ME/hqdefault.jpg)
+*갑옷을 입은 백발 남성이 바다를 배경으로 서 있고 ‘DIVINITY’ 로고와 ‘COMMUNITY UPDATE #1’ 문구가 적힌 영상 썸네일. 이미지 출처: YouTube*
 
 ## 왜 이슈인지
 가장 주목할 대목은 라리안 스튜디오가 '발더스 게이트 3'의 전 세계적 흥행 이후 외부 IP가 아닌 자체 대표 프랜차이즈 '디비니티'로 회귀했다는 점이다. D&D(던전 앤 드래곤) 5판 룰셋이라는 기존 규칙 체계 위에서 시스템을 구축했던 '발더스 게이트 3'와 달리, '디비니티' 시리즈는 액션 포인트(AP) 기반 전투와 원소 상호작용, 자유도 높은 빌드 설계를 스튜디오가 바닥부터 직접 통제할 수 있는 무대다.
 
 제작 규모와 기술적 기반 역시 전작들과 체급이 다르다. 라리안은 최근 몇 년간 글로벌 스튜디오 확장을 통해 개발 인력을 대폭 늘렸으며, 자체 디비니티 엔진의 연출 파이프라인과 물리 연산 구조를 지속적으로 개량해 왔다. '발더스 게이트 3' 후반부 도심 구간에서 드러났던 대규모 NPC 처리 및 CPU 스트리밍 병목 문제를 차기작 엔진에서 얼마나 해결했는지, 그리고 시네마틱 컷신 밀도를 유지하면서도 전투 템포를 어떻게 조율했는지가 1시간 라이브 시연에서 가장 먼저 검증될 핵심 포인트다.
 
-![디비니티 스크린샷 속 고블린 캐릭터](https://assetsio.gnwcdn.com/Divinity-screenshot-showing-a-goblin-like-character-holding-up-a-flaggon.jpg?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
-*디비니티 스크린샷에 등장하는 고블린 형태의 캐릭터. 이미지 출처: Eurogamer*
+![천막 앞에서 나무잔을 치켜들고 소리치는 근육질의 오크형 캐릭터](https://assetsio.gnwcdn.com/Divinity-screenshot-showing-a-goblin-like-character-holding-up-a-flaggon.jpg?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
+*천막 앞에서 나무잔을 치켜들고 소리치는 근육질의 오크형 캐릭터. 이미지 출처: Eurogamer*
 
 ## 데이터로 본 차이
 라리안 스튜디오의 역대 주요 타이틀 개발 및 공개 주기를 대조해 보면, 이번 PAX East 시연 일정은 전작 정식 출시 후 약 3년 8개월(44개월) 만에 잡힌 행보다. '오리지널 신 2'에서 '발더스 게이트 3' 정식 출시까지 약 6년이 걸렸던 흐름과 비교하면, 확장된 개발 조직을 바탕으로 차기작의 실기 공개 시점을 앞당긴 셈이다.
@@ -63,8 +63,8 @@ editorialArticleId: 10
 }
 ```
 
-![라리안 디비니티 영상 스틸 컷](https://assetsio.gnwcdn.com/larian-divinity-fire.jpg?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
-*라리안 스튜디오의 디비니티 관련 영상 스틸 컷. 이미지 출처: Eurogamer*
+![어두운 불빛 아래 왕관을 쓴 수염 난 노인의 얼굴을 가까이 비춘 장면](https://assetsio.gnwcdn.com/larian-divinity-fire.jpg?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
+*어두운 불빛 아래 왕관을 쓴 수염 난 노인의 얼굴을 가까이 비춘 장면. 이미지 출처: Eurogamer*
 
 ## 독자 판단
 2027년 4월 첫 시연까지 아직 시간이 남아 있는 만큼, 현시점에서 성급하게 PC 하드웨어를 업그레이드하거나 출시 시점을 단정할 필요는 없다. 대신 시연 당일과 후속 발표에서 아래 세 가지 기준을 순서대로 점검하는 것이 합리적이다.

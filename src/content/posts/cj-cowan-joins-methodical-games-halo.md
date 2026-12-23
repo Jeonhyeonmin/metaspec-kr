@@ -16,15 +16,15 @@ correctionLog: [{"date": "2026-12-19", "target": "전수 점검 수정", "before
 
 유로게이머(Eurogamer)의 2026년 12월 17일 보도에 따르면, 번지(Bungie)에서 13년간 재직하며 프랜차이즈의 핵심 서사를 이끌었던 CJ Cowan이 미공개 헤일로(Halo) 신작의 내러티브 디자인 디렉터로 Methodical Games에 합류했다. 이번 영입은 헤일로 스튜디오(Halo Studios)의 리더십 개편과 맞물려 프랜차이즈 개발 체계에 변화가 일어나고 있음을 보여준다. CJ Cowan은 2003년부터 번지에 합류해 헤일로 2, 헤일로 3, ODST, 리치(Reach)를 비롯해 오리지널 데스티니(Destiny)와 확장팩인 테이큰 킹(The Taken King)의 스토리 팀을 이끈 경력을 지니고 있다. 그는 링크드인을 통해 헤일로 세계관으로의 복귀가 최근까지 계획되지 않은 일이었다고 밝혔다. 이번 인사는 오리지널 시리즈의 서사적 감성을 회복하려는 개발진의 움직임으로 해석할 수 있으며, 초기작의 핵심 제작진이 새로운 개발 스튜디오에서 다시 손을 잡는다는 점에서 업계와 유저들의 이목을 집중시키고 있다. 다만 신작의 구체적인 타이틀이나 플랫폼, 출시 일정은 아직 공식적으로 발표되지 않은 상태이며, 번지에서의 활동 이후 어떤 방식으로 새로운 스튜디오의 작업에 녹아들 것인지에 대한 세부적인 정보는 제한적이다.
 
-![Master Chief stands in front of greenery and looks up at the sky in a screenshot from Halo Infinite.](https://assetsio.gnwcdn.com/halo-infinite-master-chief.png?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
-*Master Chief stands in front of greenery and looks up at the sky in a screenshot from Halo Infinite. 이미지 출처: Eurogamer*
+![금빛 바이저 헬멧과 녹색 갑옷을 입은 마스터 치프가 건물과 소나무를 배경으로 서 있는 〈헤일로 인피니트〉 장면](https://assetsio.gnwcdn.com/halo-infinite-master-chief.png?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
+*금빛 바이저 헬멧과 녹색 갑옷을 입은 마스터 치프가 건물과 소나무를 배경으로 서 있는 〈헤일로 인피니트〉 장면. 이미지 출처: Eurogamer*
 
 ## 왜 이슈인가
 
 헤일로 프랜차이즈는 그간 후속작들이 이어지면서 초기작이 보여주었던 서사적 깊이와 인물 묘사 측면에서 유저들 사이의 평가가 엇갈려 왔다. 번지 출신의 베테랑 내러티브 디렉터가 새로운 개발 스튜디오에서 제작하는 신작에 합류했다는 점은 과거 오리지널 시리즈의 향수를 기억하는 유저들에게 큰 관심사가 된다. 개발사 및 프랜차이즈 운영 주체의 변동은 유저들의 구매 및 플레이 판단에 직접적인 영향을 미치는 요인이다. 과거 시리즈의 영광을 함께했던 핵심 인물이 새로운 체제에서 서사를 총괄한다는 소식은 신작에 대한 기대감을 높이는 동시에, 스튜디오의 리더십 개편이라는 불확실성과 맞물려 관망세를 유지하게 만드는 원인이 된다. 특히 헤일로 스튜디오의 리더십 전환 보도가 함께 전해지면서 프랜차이즈 전체의 개발 방향성이 어떻게 재편될 것인지에 대한 시장의 분석이 이어지고 있다. 유저들은 신작의 타이틀이나 구체적인 플레이 방식이 공개되기 전까지 개발진의 이력과 과거 성과를 바탕으로 역량을 가늠할 수밖에 없는 상황이다.
 
-![A squad of four Spartans fight back alien Covenant in Halo Campaign Evolved Firefight](https://assetsio.gnwcdn.com/Halo-Firefight-header.jpg?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
-*A squad of four Spartans fight back alien Covenant in Halo Campaign Evolved Firefight. 이미지 출처: Eurogamer*
+![어두운 배경에서 소총을 겨눈 스파르탄을 중심으로 네 명의 스파르탄이 사방을 경계하는 〈헤일로: 캠페인 이볼브드〉 파이어파이트 아트](https://assetsio.gnwcdn.com/Halo-Firefight-header.jpg?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
+*어두운 배경에서 소총을 겨눈 스파르탄을 중심으로 네 명의 스파르탄이 사방을 경계하는 〈헤일로: 캠페인 이볼브드〉 파이어파이트 아트. 이미지 출처: Eurogamer*
 
 ## 데이터 비교
 
@@ -35,11 +35,11 @@ correctionLog: [{"date": "2026-12-19", "target": "전수 점검 수정", "before
 | CJ Cowan | Halo 2, Halo 3, ODST, Reach, Destiny | 내러티브 디자인 디렉터 | 번지 13년 경력, Methodical Games 신작 합류 |
 | Halo Studios | 신작 개발 총괄 (기존 체제) | 리더십 개편 진행 중 | 프랜차이즈 운영 주체 변동 보도 포함 |
 
-![Master Chief and two other Spartans fight off Covenant, alien forces](https://assetsio.gnwcdn.com/Campaign-firefight-halo.jpg?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
-*Master Chief and two other Spartans fight off Covenant, alien forces. 이미지 출처: Eurogamer*
+![보라색 에너지 무기를 든 적과 맞서 소총을 겨눈 스파르탄들의 〈헤일로: 캠페인 이볼브드〉 전투 아트](https://assetsio.gnwcdn.com/Campaign-firefight-halo.jpg?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp)
+*보라색 에너지 무기를 든 적과 맞서 소총을 겨눈 스파르탄들의 〈헤일로: 캠페인 이볼브드〉 전투 아트. 이미지 출처: Eurogamer*
 
-![Methodical Games 합류 소식을 전한 유튜브 영상 썸네일](https://i.ytimg.com/vi/A2irdPhMUxQ/hqdefault.jpg)
-*Methodical Games 합류 소식을 전한 유튜브 영상 썸네일. 이미지 출처: Eurogamer*
+![‘HALO CAMPAIGN EVOLVED’와 ‘FIREFIGHT UPDATE TRAILER’ 문구 아래 스파르탄들이 전투 자세를 취한 예고편 썸네일](https://i.ytimg.com/vi/A2irdPhMUxQ/hqdefault.jpg)
+*‘HALO CAMPAIGN EVOLVED’와 ‘FIREFIGHT UPDATE TRAILER’ 문구 아래 스파르탄들이 전투 자세를 취한 예고편 썸네일. 이미지 출처: YouTube*
 
 ## 독자 판단
 

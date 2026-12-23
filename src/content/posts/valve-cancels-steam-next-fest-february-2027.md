@@ -21,8 +21,8 @@ editorialContentHash: "e1c03f219186520672da40e83ab2229130409f59b5ef18e3e74d93eca
 
 GamesRadar+ 보도에 따르면 밸브는 개발자들이 자체적으로 대체 데모 행사를 조직하는 것도 허용하지 않는다. 공식 행사 취소와 대체 행사 금지가 함께 나왔다는 점이 중요하다. 전자는 밸브가 자기 행사를 접는 결정이지만, 후자는 개발자가 스스로 만들 수 있는 홍보 경로까지 좁히는 결정이기 때문이다.
 
-![밸브, AI 생성 게임 범람으로 2027년 2월 Steam Next Fest 취소](https://cdn.mos.cms.futurecdn.net/Akh2QCcXR3ysWNXUPDdn2g-1920-80.jpg)
-*이미지 출처: GamesRadar+*
+![어두운 배경에 찡그린 표정의 연두색 캐릭터가 그려진 이미지](https://cdn.mos.cms.futurecdn.net/Akh2QCcXR3ysWNXUPDdn2g-1920-80.jpg)
+*어두운 배경에 찡그린 표정의 연두색 캐릭터가 그려진 이미지. 이미지 출처: GamesRadar+*
 
 ## 왜 이슈인지
 

@@ -24,8 +24,8 @@ Steam 공식 뉴스와 Xbox Wire 보도에 따르면 RGG Studio의 액션 어드
 
 참여 아티스트는 스눕 독, 토리 켈리, 후지와라 사토시, Ado다. 힙합과 팝, 일본 음악계 이름이 한 곡에 모인 구성이라 용과 같이 시리즈의 기존 팬층 밖에서도 곡을 통해 게임을 처음 접하는 경로가 생긴다. 다만 테마곡의 완성도는 게임 완성도의 근거가 되지 않는다. 곡이 좋다는 판단과 게임을 살 가치가 있다는 판단은 분리해서 봐야 하며, 후자는 데모와 출시 정보로 검증해야 한다.
 
-![Stranger Than Heaven Special Show hosted by Jay Pharoah key art](https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/STHSpecialShow-497a1fc4842c4f87c93f-1600x900.jpg)
-*Stranger Than Heaven Special Show hosted by Jay Pharoah key art. 이미지 출처: Xbox Wire*
+![‘STRANGER THAN HEAVEN SPECIAL SHOW’ 문구 옆 책상에 앉은 진행자 제이 패로가 정면을 바라보는 키 아트](https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/STHSpecialShow-497a1fc4842c4f87c93f-1600x900.jpg)
+*‘STRANGER THAN HEAVEN SPECIAL SHOW’ 문구 옆 책상에 앉은 진행자 제이 패로가 정면을 바라보는 키 아트. 이미지 출처: Xbox Wire*
 
 ## 데모와 출시 정보로 본 구매 판단
 
