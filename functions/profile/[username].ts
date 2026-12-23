@@ -251,14 +251,14 @@ span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;
 @keyframes ms-deco-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-2px) rotate(4deg)}}
 .avatar-deco{animation:ms-deco-float 2.8s ease-in-out infinite;position:absolute;right:-7px;top:-9px;width:30px;height:30px;color:#ffb25e;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
   .avatar-deco svg{width:100%;height:100%}
-  .cover.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.16) 17px 18px),repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.16) 17px 18px)}
-  .cover.banner-holo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(90deg,#e6eaef,#b9c6d4 30%,#ff5500 55%,#d9cfd8 80%,#e6eaef)}
+  .cover.banner-grid{background:linear-gradient(135deg,#2a1a12,#16191e 70%)}.cover.banner-grid::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 15px,rgba(255,122,26,.32) 15px 16px),repeating-linear-gradient(90deg,transparent 0 15px,rgba(255,122,26,.32) 15px 16px),repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.07) 7px 8px)}
+  .cover.banner-holo{background:linear-gradient(115deg,#dfe6ee,#b9c6d4 25%,#e8d9e8 45%,#cfe3dd 65%,#f0e6cf 85%,#dfe6ee);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}.cover.banner-holo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
   h1.name-orange{color:#ff5500}
-  .cover.banner-ember::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,85,0,.35) 45%,rgba(185,198,212,.35) 60%,transparent 85%);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
+  .cover.banner-ember{background:radial-gradient(90% 140% at 15% 0%,rgba(94,200,255,.5),transparent 55%),radial-gradient(90% 140% at 85% 10%,rgba(180,94,255,.5),transparent 55%),linear-gradient(120deg,#123a3a,#1b1e3a 55%,#3a1b2e)}.cover.banner-ember::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(94,224,138,.35) 45%,rgba(94,200,255,.3) 60%,transparent 80%);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
   @keyframes ms-aurora{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
-  h1.name-holo{background:linear-gradient(90deg,#b9c6d4,#ff7a1a,#d9cfd8,#b9c6d4);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ms-aurora 6s ease-in-out infinite}
+  h1.name-holo{background:linear-gradient(90deg,#ff5a5a,#ffb25e,#ffe95e,#5ee08a,#5ec8ff,#b45eff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ms-aurora 6s ease-in-out infinite}
   @media(prefers-reduced-motion:reduce){.cover.banner-ember::after,h1.name-holo{animation:none}}
-  h1.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1.name-gradient{background:linear-gradient(90deg,#b8860b,#ffd700 40%,#fff2b0 55%,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
   .qa-card{margin-top:44px}
   .qa-head{display:flex;align-items:baseline;gap:8px;margin:0 0 16px}
   .qa-head h2{margin:0}

@@ -279,6 +279,35 @@ const { initialTab = 'shop' } = Astro.props;
 /* 닉네임 그라데이션·홀로그램이 흰 글자 규칙에 덮이지 않게 */
 #shop-app .pv-namefill .pv-name.name-gradient,#shop-app .pv-stage-name .pv-name.name-gradient,#shop-app .bundle-art .pv-profile-name.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
 #shop-app .pv-namefill .pv-name.name-holo,#shop-app .pv-stage-name .pv-name.name-holo,#shop-app .bundle-art .pv-profile-name.name-holo{background:linear-gradient(90deg,#b9c6d4,#ff7a1a,#d9cfd8,#b9c6d4);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ms-aurora 6s ease-in-out infinite}
+
+/* 완성도 정리: 가격·배너·닉네임·세트 구성·카드 규격 통일 */
+#shop-app .bundle-card,#shop-app .item-card{display:flex;flex-direction:column;height:100%}
+#shop-app .bundle-body,#shop-app .item-body{display:flex;flex-direction:column;flex:1;padding:12px 14px 14px}
+#shop-app .bundle-body h3{font-size:15px;line-height:1.3}
+#shop-app .item-name{font-size:14.5px;line-height:1.3;min-height:2.6em;align-content:flex-start}
+#shop-app .bundle-meta{font-size:12px}
+#shop-app .ms-price-row{flex-wrap:nowrap;white-space:nowrap;gap:6px;margin-top:auto;padding-top:10px;overflow:hidden}
+#shop-app .ms-price{font-size:15px;gap:6px}
+#shop-app .ms-price::before{width:14px;height:14px;flex:none}
+#shop-app .ms-list-price,#shop-app .ms-discount{font-size:12px}
+/* 배너는 커버 전체에 무늬가 깔린다 */
+#shop-app .pv-cover.banner-grid,#shop-app .ms-thumb-banner.banner-grid{background:linear-gradient(135deg,#2a1a12,#16191e 70%)}
+#shop-app .pv-cover.banner-grid::after,#shop-app .ms-thumb-banner.banner-grid::after{inset:0;height:auto;background:repeating-linear-gradient(0deg,transparent 0 15px,rgba(255,122,26,.32) 15px 16px),repeating-linear-gradient(90deg,transparent 0 15px,rgba(255,122,26,.32) 15px 16px),repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.07) 7px 8px)}
+#shop-app .pv-cover.banner-holo,#shop-app .ms-thumb-banner.banner-holo{background:linear-gradient(115deg,#dfe6ee,#b9c6d4 25%,#e8d9e8 45%,#cfe3dd 65%,#f0e6cf 85%,#dfe6ee);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
+#shop-app .pv-cover.banner-holo::after,#shop-app .ms-thumb-banner.banner-holo::after{inset:0;height:auto;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
+#shop-app .pv-cover.banner-ember,#shop-app .ms-thumb-banner.banner-ember{background:radial-gradient(90% 140% at 15% 0%,rgba(94,200,255,.5),transparent 55%),radial-gradient(90% 140% at 85% 10%,rgba(180,94,255,.5),transparent 55%),linear-gradient(120deg,#123a3a,#1b1e3a 55%,#3a1b2e)}
+#shop-app .pv-cover.banner-ember::after,#shop-app .ms-thumb-banner.banner-ember::after{inset:0;height:auto;background:linear-gradient(115deg,transparent 25%,rgba(94,224,138,.35) 45%,rgba(94,200,255,.3) 60%,transparent 80%);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
+/* 닉네임: 엠버 오렌지 / 골드 금색 / 프리즘 무지갯빛 */
+#shop-app .pv-name.name-gradient,#shop-app .pv-namefill .pv-name.name-gradient,#shop-app .pv-stage-name .pv-name.name-gradient,#shop-app .bundle-art .pv-profile-name.name-gradient,#shop-app .ms-thumb-name.name-gradient{background:linear-gradient(90deg,#b8860b,#ffd700 40%,#fff2b0 55%,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+#shop-app .pv-name.name-holo,#shop-app .pv-namefill .pv-name.name-holo,#shop-app .pv-stage-name .pv-name.name-holo,#shop-app .bundle-art .pv-profile-name.name-holo,#shop-app .ms-thumb-name.name-holo{background:linear-gradient(90deg,#ff5a5a,#ffb25e,#ffe95e,#5ee08a,#5ec8ff,#b45eff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ms-aurora 6s ease-in-out infinite}
+/* 세트 카드: 배너 위에 프레임 아바타와 닉네임이 겹침 없이 함께 보인다 */
+#shop-app .bundle-art .pv-profile{background:#14161b}
+#shop-app .bundle-art .pv-cover{height:52px}
+#shop-app .bundle-art .pv-profile-head{padding:0 10px}
+#shop-app .bundle-art .pv-profile-head .pv-avatar{width:52px;height:52px;font-size:20px;margin-top:-24px;box-shadow:0 0 0 3px #14161b}
+#shop-app .bundle-art .pv-profile-head .pv-avatar.has-frame{box-shadow:none}
+#shop-app .bundle-art .pv-profile-name{margin-top:10px;font-size:15px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){#shop-app .pv-cover.banner-holo,#shop-app .pv-cover.banner-holo::after,#shop-app .pv-cover.banner-ember::after,#shop-app .pv-name.name-holo{animation:none!important}}
 </style>
 
 <script is:inline>
@@ -351,7 +380,7 @@ const { initialTab = 'shop' } = Astro.props;
       if (i.slot === 'banner_deco') opts.banner = i.style;
       if (i.slot === 'name_deco') opts.name = i.style;
     });
-    return '<span class="pv-bundlestage">' + frameAvatar(opts.frame || 'orange') + '</span>';
+    return profileMock(opts);
   }
   function wishBtn(key) {
     return '<button type="button" class="ms-wish' + (wish[key] ? ' on' : '') + '" data-wish="' + esc(key) + '" aria-label="찜하기">' + (wish[key] ? '♥' : '♡') + '</button>';
