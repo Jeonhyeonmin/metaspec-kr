@@ -121,11 +121,18 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
   }
   // 주요 게임 DB 사전 세팅: 기사가 없어도 허브·게시판·갤러리·정보가 미리 열린다.
   const usedSlugs = new Set([...map.values()].map((h) => h.slug));
+  // 기사 허브를 이름·별칭·주소로 한 번만 색인한다. 시드마다 전체를 훑으면 빌드가 느려진다.
+  const hubByIdentity = new Map<string, GameHub>();
+  for (const hub of map.values()) {
+    for (const n of [hub.name, hub.slug, ...hub.aliases]) {
+      const k = gameIdentityKey(n);
+      if (!hubByIdentity.has(k)) hubByIdentity.set(k, hub);
+    }
+  }
   for (const seed of seedGames) {
     const key = gameIdentityKey(seed.name);
     // 한국어 정식명으로 먼저 만들어진 기사 허브와 같은 작품이면 주소로 합친다.
-    const seedKeys = new Set([seed.name, seed.nameKo, ...(seed.aliases ?? [])].filter(Boolean).map((n) => gameIdentityKey(n as string)));
-    const existing = map.get(key) ?? [...map.values()].find((hub) => hub.slug === seed.slug || seedKeys.has(gameIdentityKey(hub.name)) || hub.aliases.some((a) => seedKeys.has(gameIdentityKey(a))));
+    const existing = map.get(key) ?? [seed.slug, seed.nameKo, ...(seed.aliases ?? [])].filter(Boolean).map((n) => hubByIdentity.get(gameIdentityKey(n as string))).find(Boolean);
     if (existing) {
       existing.seed = seed;
       existing.nameKo = seed.nameKo;
