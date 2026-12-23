@@ -124,7 +124,8 @@ export function buildGameHubs(posts: Post[]): GameHub[] {
   for (const seed of seedGames) {
     const key = gameIdentityKey(seed.name);
     // 한국어 정식명으로 먼저 만들어진 기사 허브와 같은 작품이면 주소로 합친다.
-    const existing = map.get(key) ?? [...map.values()].find((hub) => hub.slug === seed.slug);
+    const seedKeys = new Set([seed.name, seed.nameKo, ...(seed.aliases ?? [])].filter(Boolean).map((n) => gameIdentityKey(n as string)));
+    const existing = map.get(key) ?? [...map.values()].find((hub) => hub.slug === seed.slug || seedKeys.has(gameIdentityKey(hub.name)) || hub.aliases.some((a) => seedKeys.has(gameIdentityKey(a))));
     if (existing) {
       existing.seed = seed;
       existing.nameKo = seed.nameKo;

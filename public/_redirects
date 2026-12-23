@@ -1,3 +1,4 @@
+/sitemap.xml /sitemap-index.xml 301
 # Old numeric/hash post slugs -> English word slugs (301)
 /posts/news-23778f5bae63fc6e /posts/cd-projekt-ai-tools-human-developers-witcher/ 301
 /posts/news-23778f5bae63fc6e/ /posts/cd-projekt-ai-tools-human-developers-witcher/ 301

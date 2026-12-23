@@ -64,7 +64,7 @@ function series(spec: SeriesSpec): BadgeDef[] {
       key: `${spec.prefix}_${threshold}`,
       name: name ?? `${spec.category} ${i + 1}단계`,
       category: spec.category,
-      description: `${spec.flavor} ${condition}을 달성하면 받습니다.`,
+      description: spec.flavor,
       condition,
       rarity,
       xp: RARITY_XP[rarity],
@@ -83,7 +83,7 @@ function combo(
   const condition = requirements.map((r) => `${r.label} ${fmt(r.threshold)} 이상`).join(', ');
   return {
     key, name, category, icon, rarity, xp: RARITY_XP[rarity], variant: requirements.length,
-    description: `${flavor} ${condition}을 모두 달성하면 받습니다.`,
+    description: flavor,
     condition, requirements,
   };
 }

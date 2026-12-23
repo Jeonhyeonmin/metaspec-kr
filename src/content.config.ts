@@ -36,6 +36,7 @@ const posts = defineCollection({
     matchTags: z.array(z.string()).optional(),
     editLog: z.array(z.object({ date: z.string(), status: z.string(), note: z.string() })).optional(),
     maintenanceEnd: z.string().optional(),
+    eventEndsAt: z.coerce.date().optional(),
     aiDisclosure: z.enum(['none', 'partial', 'heavy', 'undisclosed']).optional(),
     pcPortScorecard: z.object({
       shaderStutter: z.string(),

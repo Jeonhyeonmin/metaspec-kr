@@ -249,6 +249,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
      카테고리 배지를 또 붙이면 "게임 소식"이 두 번 표시된다. */}
  <DataBadge data={post.data} slug={post.id} />
  <AiDisclosureBadge value={post.data.aiDisclosure} />
+ {post.data.eventEndsAt && post.data.eventEndsAt.valueOf() < Date.now() && <span class="border border-line bg-white px-2 py-1 text-[12px] font-extrabold text-faint">종료된 일정</span>}
  {isUpcoming && <WatchlistToggle watchId={post.data.gameTitle} title={post.data.gameTitle} slug={post.id} date={post.data.releaseDate} />}
  </div>
 

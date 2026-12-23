@@ -35,9 +35,15 @@ export function metaspecScore(hub: GameHub): MetaspecScore | null {
 export interface ScoredGame { hub: GameHub; score: MetaspecScore }
 
 /** 표본이 너무 작은 게임이 100점으로 상위를 차지하지 않게 최소 표본을 둔다. */
+const NON_GAME_GENRES = new Set(['유틸리티', '애니메이션과 모델링', '디자인과 일러스트레이션', '사진 편집', '오디오 제작', '동영상 제작', '소프트웨어 교육', '웹 퍼블리싱']);
+const GAME_GENRES = new Set(['액션', '어드벤처', 'RPG', '인디', '시뮬레이션', '전략', '캐주얼', '대규모 멀티플레이어', '레이싱', '스포츠', 'Free To Play', '앞서 해보기']);
+export const isNonGameTool = (hub: GameHub) => {
+  const genres: string[] = hub.seed?.genres ?? [];
+  return genres.some((g) => NON_GAME_GENRES.has(g)) && !genres.some((g) => GAME_GENRES.has(g) && g !== '캐주얼' && g !== '인디');
+};
 export function rankedByScore(hubs: GameHub[], limit = 100): ScoredGame[] {
   return hubs
-    .filter((hub) => hub.seed?.metascoreEnabled)
+    .filter((hub) => hub.seed?.metascoreEnabled && !isNonGameTool(hub))
     .map((hub) => ({ hub, score: metaspecScore(hub) }))
     .filter((x): x is ScoredGame => Boolean(x.score) && x.score!.sample >= 1000 && Boolean(x.hub.seed?.headerImage))
     .sort((a, b) => b.score.score - a.score.score || b.score.sample - a.score.sample)
