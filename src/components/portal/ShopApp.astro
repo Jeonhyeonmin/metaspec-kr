@@ -270,6 +270,15 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .item-name{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
 #shop-app .item-owned{margin-left:0;white-space:nowrap}
 @media(max-width:640px){#shop-app .bundle-art{height:118px}#shop-app .pv-bundlestage .pv-avatar{width:68px;height:68px}}
+
+/* 프레임은 호버·클릭에도 중심에서 움직이지 않는다 */
+#shop-app .bundle-art img.ms-frame-art,#shop-app .bundle-card:hover .bundle-art img.ms-frame-art,#shop-app .item-card:hover .item-preview img.ms-frame-art{transform:translate(-50%,-50%);transition:none}
+#shop-app .bundle-art img:not(.ms-frame-art){transition:none}
+/* 기간 한정 푯말과 찜 버튼은 상품보다 앞 */
+#shop-app .ms-limited,#shop-app .ms-wish{z-index:5}
+/* 닉네임 그라데이션·홀로그램이 흰 글자 규칙에 덮이지 않게 */
+#shop-app .pv-namefill .pv-name.name-gradient,#shop-app .pv-stage-name .pv-name.name-gradient,#shop-app .bundle-art .pv-profile-name.name-gradient{background:linear-gradient(90deg,#ff5500,#ffb25e);-webkit-background-clip:text;background-clip:text;color:transparent}
+#shop-app .pv-namefill .pv-name.name-holo,#shop-app .pv-stage-name .pv-name.name-holo,#shop-app .bundle-art .pv-profile-name.name-holo{background:linear-gradient(90deg,#b9c6d4,#ff7a1a,#d9cfd8,#b9c6d4);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ms-aurora 6s ease-in-out infinite}
 </style>
 
 <script is:inline>
