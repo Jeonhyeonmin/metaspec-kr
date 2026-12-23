@@ -19,7 +19,15 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 <button class="btn small danger" id="bulk-delete-btn" type="button" disabled>선택 삭제</button>
 <button class="btn small danger" id="all-delete-btn" type="button">후보 전체 삭제</button>
 </div></section>
-<section class="card" style="margin-bottom:14px"><h2>후보 직접 추가</h2><form id="add-form" class="row"><input name="title" required placeholder="제목" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="url" required type="url" placeholder="https://원문 URL" style="flex:2;min-width:200px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><button class="btn primary" type="submit">추가</button></form></section>
+<section class="card" style="margin-bottom:14px"><h2>후보 직접 추가</h2>
+<form id="add-form">
+<div class="row"><input name="title" required placeholder="제목" style="flex:2;min-width:220px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="url" required type="url" placeholder="https://원문 URL" style="flex:2;min-width:220px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /></div>
+<div class="row" style="margin-top:10px"><select name="category" style="padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)"><option value="">카테고리 자동</option><option>게임 소식</option><option>게임 리뷰</option><option>트렌드</option><option>유출 검증</option></select><input name="priority" type="number" min="0" max="100" placeholder="우선순위 0~100" style="width:150px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /><input name="topic" placeholder="주제 (선택)" style="flex:1;min-width:160px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)" /></div>
+<textarea name="summary" rows="3" placeholder="요약 — 검증된 수치와 맥락을 적으세요" style="width:100%;margin-top:10px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)"></textarea>
+<textarea name="analysis_angle" rows="2" placeholder="분석 각도 — 데이터로 볼 지점과 한계" style="width:100%;margin-top:10px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)"></textarea>
+<textarea name="cross_sources" rows="3" placeholder="교차 출처 — 한 줄에 하나씩: 출처명 | https://URL | 제목" style="width:100%;margin-top:10px;padding:10px;border-radius:2px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text)"></textarea>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn primary" type="submit">추가</button></div>
+</form></section>
 <div id="list"><p class="empty">불러오는 중…</p></div>
 <div id="confirm-wrap" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px">
 <div class="card" style="max-width:420px;width:100%"><h2 id="confirm-title">확인</h2><p class="meta" id="confirm-msg" style="font-size:14px;line-height:1.6"></p>
@@ -233,7 +241,12 @@ document.getElementById("list").addEventListener("click", async (event) => {
 document.getElementById("add-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = new FormData(event.target);
-  try { await A.api("/api/admin/candidates", { method: "POST", body: { title: form.get("title"), url: form.get("url") } }); event.target.reset(); A.toast("후보를 추가했습니다."); load(); } catch (err) { A.toast(err.message); }
+  const cross = String(form.get("cross_sources") || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+    const parts = line.split("|").map((v) => v.trim());
+    if (parts.length >= 2) return { source_name: parts[0], url: parts[1], title: parts[2] || parts[0] };
+    return { source_name: "", url: parts[0], title: parts[0] };
+  }).filter((c) => /^https?:\/\//.test(c.url));
+  try { await A.api("/api/admin/candidates", { method: "POST", body: { title: form.get("title"), url: form.get("url"), summary: form.get("summary"), category: form.get("category"), priority: form.get("priority") === "" ? undefined : Number(form.get("priority")), topic: form.get("topic"), analysis_angle: form.get("analysis_angle"), cross_sources: cross } }); event.target.reset(); A.toast("후보를 추가했습니다."); load(); } catch (err) { A.toast(err.message); }
 });
 A.ready.then(load).catch(() => {});
 </script>

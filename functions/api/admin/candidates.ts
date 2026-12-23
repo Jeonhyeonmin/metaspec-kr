@@ -327,7 +327,36 @@ export async function onRequestPost(context: any) {
     const title = cleanString(body?.title, 300);
     const url = cleanString(body?.url, 2000);
     if (!title || !/^https?:\/\//.test(url)) return fail(400, "invalid_candidate", "제목과 http(s) URL이 필요합니다.");
-    const inserted = await db.prepare("INSERT INTO article_candidates (title, url, canonical_url, summary, topic, category, status, priority) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(title, url, url, cleanString(body?.summary, 2000) || null, cleanString(body?.topic, 200) || null, resolveCandidateCategory({ title, summary: body?.summary, category: cleanString(body?.category, 100) }), "discovered", 35).run();
-    return json({ ok: true, id: inserted.meta?.last_row_id }, 201);
+    /* 직접 추가 후보도 수집 후보와 같은 재료를 갖춰야 초안이
+       단일 매체·빈 요약으로 시작하지 않는다. 요약·카테고리·
+       우선순위·분석 각도·교차 출처를 함께 받는다. */
+    await ensureCandidateColumns(db);
+    const summary = cleanString(body?.summary, 4000) || null;
+    const rawPriority = body?.priority === undefined || body?.priority === null || body?.priority === "" ? 35 : Number(body.priority);
+    if (!Number.isFinite(rawPriority)) return fail(400, "invalid_priority", "우선순위가 올바르지 않습니다.");
+    const priority = Math.min(100, Math.max(0, Math.round(rawPriority)));
+    const crossInput = Array.isArray(body?.cross_sources) ? body.cross_sources : [];
+    const seenCross = new Set([url]);
+    const crossSources: any[] = [];
+    for (const item of crossInput.slice(0, 10)) {
+      const crossUrl = cleanString(item?.url, 2000);
+      if (!/^https?:\/\//.test(crossUrl) || seenCross.has(crossUrl)) continue;
+      seenCross.add(crossUrl);
+      crossSources.push({
+        title: cleanString(item?.title, 300) || cleanString(item?.source_name, 100) || crossUrl,
+        url: crossUrl,
+        source_name: cleanString(item?.source_name, 100) || null,
+        summary: cleanString(item?.summary, 2000) || "",
+      });
+    }
+    const hasHangul = /[\uAC00-\uD7A3]/.test(title);
+    const inserted = await db.prepare("INSERT INTO article_candidates (title, title_ko, url, canonical_url, summary, summary_ko, topic, category, status, priority, analysis_angle, cross_source_count, cross_sources_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(title, cleanString(body?.title_ko, 300) || (hasHangul ? title : null), url, url, summary,
+        cleanString(body?.summary_ko, 4000) || (summary && /[\uAC00-\uD7A3]/.test(summary) ? summary : null),
+        cleanString(body?.topic, 200) || null,
+        resolveCandidateCategory({ title, summary, category: cleanString(body?.category, 100) }),
+        "discovered", priority, cleanString(body?.analysis_angle, 2000) || null,
+        1 + crossSources.length, crossSources.length ? JSON.stringify(crossSources) : null).run();
+    return json({ ok: true, id: inserted.meta?.last_row_id, cross_source_count: 1 + crossSources.length }, 201);
   } catch (error) { return serverError(error); }
 }
