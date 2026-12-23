@@ -206,6 +206,20 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
       await saveOutputDataFeatures(db, opts.articleId, output, effects);
     } else {
       await ensureEditorialColumns(db);
+      /* 후보에 이미 초안이 있으면 새 기사를 만들지 않고 같은
+         기사를 고친다. 후보당 초안 1건이 불변식이다. 예전에는
+         candidate_id 유일 제약이 없는 환경에서 중복 초안이
+         생겼고, 제약이 있으면 슬러그 오류로 오인됐다. */
+      if (opts.candidateId) {
+        const existing = await db.prepare("SELECT id, status FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(opts.candidateId).first().catch(() => null);
+        if (existing?.id && ["draft", "rejected", "in_review"].includes(existing.status)) {
+          await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), existing.id).run();
+          effects.articleCreated = existing.id;
+          effects.articleReused = existing.id;
+          await saveOutputDataFeatures(db, existing.id, output, effects);
+          return effects;
+        }
+      }
       const baseSlug = englishSlug(output.slug_en);
       let inserted: any = null;
       for (const slug of [baseSlug, baseSlug + "-update", baseSlug + "-analysis", baseSlug + "-report", baseSlug + "-briefing", baseSlug + "-overview", baseSlug + "-details", ...(opts.candidateId ? [baseSlug + "-" + opts.candidateId, baseSlug + "-update-" + opts.candidateId] : [])]) {

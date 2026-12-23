@@ -350,6 +350,24 @@ export async function onRequestPost(context: any) {
       });
     }
     const hasHangul = /[\uAC00-\uD7A3]/.test(title);
+    /* 같은 주제를 다시 등록하면 후보와 초안이 쌍으로 생긴다
+       (아크 레이더스 id=42·43). 원문 URL 정규화나 제목이 같은
+       기존 후보가 있으면 새로 만들지 않고 그 후보를 돌려준다. */
+    const normalizeUrl = (value: string) => {
+      try {
+        const parsed = new URL(value);
+        parsed.hostname = parsed.hostname.replace(/^www\./, "");
+        parsed.search = "";
+        parsed.hash = "";
+        return (parsed.origin + parsed.pathname).replace(/\/+$/, "").toLowerCase();
+      } catch { return value.trim().toLowerCase(); }
+    };
+    const normalizedTitle = title.replace(/[^0-9a-z가-힣]+/gi, "").toLowerCase();
+    const existingRows = await db.prepare("SELECT id, title, title_ko, url, canonical_url FROM article_candidates ORDER BY id DESC LIMIT 500").all().catch(() => ({ results: [] }));
+    const duplicate = (existingRows.results || []).find((row: any) =>
+      normalizeUrl(row.canonical_url || row.url || "") === normalizeUrl(url)
+      || [row.title, row.title_ko].some((value: any) => value && String(value).replace(/[^0-9a-z가-힣]+/gi, "").toLowerCase() === normalizedTitle));
+    if (duplicate) return json({ ok: true, id: duplicate.id, duplicate: true, cross_source_count: 1 + crossSources.length }, 200);
     const inserted = await db.prepare("INSERT INTO article_candidates (title, title_ko, url, canonical_url, summary, summary_ko, topic, category, status, priority, analysis_angle, cross_source_count, cross_sources_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(title, cleanString(body?.title_ko, 300) || (hasHangul ? title : null), url, url, summary,
         cleanString(body?.summary_ko, 4000) || (summary && /[\uAC00-\uD7A3]/.test(summary) ? summary : null),

@@ -9,6 +9,7 @@ import { storedCrossSources } from "./_candidate-i18n";
 import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
+import { fetchSteamDataByAppId, registerArticleSources, steamAppIdsFromUrls } from "./_article-sources.js";
 
 export const REPAIRABLE_STATUSES = ["draft", "in_review", "rejected", "approved"];
 
@@ -29,8 +30,9 @@ export function draftContextFor(article: any, sources: any[]) {
     const url = s.source_url || s.canonical_url;
     if (url && s.source_name) sourceNames[url] = s.source_name;
   }
+  const fallbackCredit = Object.values(sourceNames)[0] || "";
   const imageCandidates = [...String(article.body_markdown || "").matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g)]
-    .map((m: any) => ({ url: m[2], alt: m[1], source: (() => { try { return new URL(m[2]).host; } catch { return ""; } })() }));
+    .map((m: any) => ({ url: m[2], alt: m[1], source: fallbackCredit }));
   let tags: any[] = [];
   try { tags = JSON.parse(article.tags_json || "[]"); } catch { tags = []; }
   return { sourceUrls, sourceNames, imageCandidates, tags };
@@ -62,13 +64,10 @@ export async function deterministicRepair(db: any, articleId: number) {
       const wanted = [
         ...(candidate.url ? [{ url: candidate.url, title: candidate.title, source_name: null }] : []),
         ...storedCrossSources(candidate),
-      ];
-      for (const item of wanted) {
-        if (!/^https?:\/\//.test(item.url || "") || known.has(normalizeSourceUrl(item.url))) continue;
-        const inserted = await db.prepare("INSERT OR IGNORE INTO article_sources (article_id, source_id, relation_type, source_url, canonical_url, citation_title) VALUES (?, ?, ?, ?, ?, ?)")
-          .bind(articleId, candidate.source_id || null, "supporting", item.url, item.url, item.title || candidate.title).run().catch(() => null);
-        if (inserted) { sourcesRegistered++; known.add(normalizeSourceUrl(item.url)); }
-      }
+      ].filter((item: any) => /^https?:\/\//.test(item.url || "") && !known.has(normalizeSourceUrl(item.url)));
+      /* 직접 추가 후보는 source_id가 비어 있어 예전 등록이 NOT NULL
+         위반으로 조용히 무시됐다. URL마다 sources 행을 확보한다. */
+      sourcesRegistered = await registerArticleSources(db, articleId, wanted, candidate.title);
       if (sourcesRegistered) inputs = await loadGateInputs(db, articleId) || inputs;
     }
   }
@@ -125,6 +124,16 @@ export async function deterministicRepair(db: any, articleId: number) {
   /* 데이터 기능도 결정적으로 채운다: 본문 수치 지표와 독자 판단
      질문 투표를 기존 메타데이터에 얹는다(없는 수치는 만들지 않음). */
   const derived = deriveDataFeatures({ draft: repaired });
+  /* appId만 있고 긍정률·가격이 비면 스팀 실측으로 채운다. 재료
+     단계 이름 대조에서 탈락한 한국어 제목 후보가 이 상태로 남아
+     data_steam 차단이 수정 요청으로도 풀리지 않았다. 후보 교차
+     출처의 스팀 앱 ID도 같은 경로로 쓴다. */
+  const steamAppId = Number(beforeMeta.appId || beforeMeta.steamAppId || derived.appId || derived.steamAppId
+    || steamAppIdsFromUrls([candidate?.url, ...storedCrossSources(candidate || {}).map((c: any) => c.url), ...ctx.sourceUrls])[0] || 0);
+  if (steamAppId && (beforeMeta.steamPositiveRate === undefined || beforeMeta.priceKrw === undefined)) {
+    const steam = await fetchSteamDataByAppId(steamAppId).catch(() => null);
+    if (steam?.data) Object.assign(derived, steam.data);
+  }
   /* 저장 실패를 조용히 삼키면 투표·반응이 안 채워진 채 차단
      사유만 남아 이유를 알 수 없다. 실패는 그대로 드러낸다. */
   const savedMeta = await saveReconciledArticleMetadata(db, articleId, derived, repaired.body_markdown);

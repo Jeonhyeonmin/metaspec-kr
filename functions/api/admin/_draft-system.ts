@@ -18,6 +18,7 @@ import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveRecon
 import { deterministicRepair } from "./_deterministic-repair";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
+import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
 
 async function fetchPage(url: string) {
   try {
@@ -42,13 +43,20 @@ function steamNameMatches(query: string, appName: string) {
   return aTokens.length > 0 && aTokens.filter((t) => qTokens.has(t)).length >= Math.ceil(aTokens.length / 2);
 }
 
-async function steamLookup(title: string) {
-  const queries = [...new Set([title.split(/[-:|]/)[0].trim(), title.split(/\s+/).slice(0, 4).join(" ")].filter(Boolean))];
+async function steamLookup(title: string, topic = "", sourceUrls: string[] = []) {
+  /* 재료 출처에 스팀 앱 ID가 있으면 이름 대조 없이 그 앱을 쓴다.
+     한국어 제목은 스팀 영문명과 토큰이 겹치지 않아 검색 대조에서
+     탈락하고 appId만 남아 긍정률·가격이 비었다. */
+  for (const appId of steamAppIdsFromUrls(sourceUrls)) {
+    const found = await fetchSteamDataByAppId(appId);
+    if (found?.data) return found;
+  }
+  const queries = [...new Set([topic, title.split(/[-:|]/)[0].trim(), title.split(/\s+/).slice(0, 4).join(" ")].filter(Boolean))];
   const results = await Promise.all(queries.map(async (q) => {
     try {
       const search = await fetch("https://store.steampowered.com/api/storesearch/?term=" + encodeURIComponent(q) + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
       const data: any = await search.json().catch(() => null);
-      const app = (data?.items || []).find((item: any) => steamNameMatches(title, item?.name || "")) || data?.items?.[0];
+      const app = (data?.items || []).find((item: any) => steamNameMatches(title, item?.name || "") || steamNameMatches(topic, item?.name || ""));
       if (!app?.id) return { images: [], data: null };
       const detail = await fetch("https://store.steampowered.com/api/appdetails?appids=" + app.id + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
       const detailData: any = await detail.json().catch(() => null);
@@ -56,7 +64,7 @@ async function steamLookup(title: string) {
       const shots = (info?.screenshots || []).map((s: any) => ({ url: s.path_full, alt: `${app.name} 공식 스크린샷`, source: "Steam 공식 스토어" }));
       if (info?.header_image) shots.unshift({ url: info.header_image, alt: `${app.name} 공식 대표 이미지`, source: "Steam 공식 스토어" });
       let steamData: any = null;
-      if (info && steamNameMatches(title, info.name || app.name || "")) {
+      if (info && (steamNameMatches(title, info.name || app.name || "") || steamNameMatches(topic, info.name || app.name || ""))) {
         steamData = { game: info.name, appId: Number(app.id), steamAppId: Number(app.id) };
         if (info.developers?.[0]) steamData.developer = info.developers[0];
         if (info.publishers?.[0]) steamData.publisher = info.publishers[0];
@@ -94,7 +102,7 @@ export async function gatherMaterial(db: any, candidate: any) {
      쌓여 재료 단계만으로 30초를 넘길 수 있었다. */
   const [pages, steam] = await Promise.all([
     Promise.all(sourceUrls.slice(0, 4).map(async (url) => ({ url, page: await fetchPage(url) }))),
-    steamLookup(String(candidate.title || "")),
+    steamLookup(String(candidate.title || ""), String(candidate.topic || ""), sourceUrls),
   ]);
   const materials: any[] = [];
   let images: any[] = [];
@@ -142,11 +150,13 @@ export function initialDraftState(existingArticleId?: number) {
 /* 재료 출처를 article_sources에 등록한다. 등록이 빠진 경로는 본문
    출처 링크가 전부 "원자료에 없는 링크"로 차단되고 게이트 재실행
    수리 컨텍스트에도 없어 차단이 사라지지 않았다. */
-async function registerArticleSources(db: any, candidate: any, articleId: number, sourceUrls: string[]) {
-  for (const url of sourceUrls || []) {
-    await db.prepare("INSERT OR IGNORE INTO article_sources (article_id, source_id, relation_type, source_url, canonical_url, citation_title) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(articleId, candidate.source_id || null, "supporting", url, url, candidate.title).run().catch(() => null);
-  }
+async function registerArticleSources(db: any, candidate: any, articleId: number, sourceUrls: string[], cross: any[] = []) {
+  /* source_id가 비어 있는 직접 추가 후보도 URL마다 sources 행을
+     확보해 등록한다. 예전 INSERT OR IGNORE는 NOT NULL 위반을
+     조용히 무시해 구조화 출처 목록이 비었다. */
+  const byUrl = new Map((cross || []).map((c: any) => [c.url, c]));
+  const items = (sourceUrls || []).map((url) => ({ url, title: byUrl.get(url)?.title || candidate.title, source_name: byUrl.get(url)?.source_name || null }));
+  return registerSourcesShared(db, articleId, items, candidate.title);
 }
 
 function slimCandidate(candidate: any) {
@@ -265,7 +275,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
           body_markdown: existing.body_markdown, category: candidate.category,
           tags: (() => { try { return JSON.parse(existing.tags_json || "[]"); } catch { return []; } })(),
         }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
-        await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls);
+        await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls, state.material.cross);
         state.stage = "fact_check";
         return state;
       }
@@ -281,7 +291,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     /* 수리가 본문 출처 목록에 넣는 링크(최대 4곳)가 전부 등록 출처여야
        게이트가 원자료에 없는 링크로 반려하지 않는다. 예전에는 3곳만
        등록해 네 번째 교차 출처 링크가 항상 차단됐다. */
-    await registerArticleSources(db, candidate, articleId, state.material.sourceUrls);
+    await registerArticleSources(db, candidate, articleId, state.material.sourceUrls, state.material.cross);
     state.draft = repairDraftBasics({ ...writing.output, category: state.planning.category }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
     state.stage = "fact_check";
     return state;
@@ -317,7 +327,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       state.draft.body_markdown);
     const toppedUp = await ensureFactCheckClaims(db, state.articleId, { ...input, draft: state.draft, research: state.research });
     state.factCheck = { ...state.factCheck, claimsTotal: toppedUp.after, claimsSupplemented: Number(state.factCheck?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(state.factCheck?.evidenceInserted || 0) + toppedUp.evidenceInserted };
-    await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls);
+    await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls, state.material.cross);
     let gate = await runQualityGate(db, state.articleId, actor);
     /* 초안 완료 판정은 품질 게이트 통과와 같아야 한다. 결정적으로
        풀 수 있는 차단(지표·출처·차트·기본기)은 AI 보강으로 토큰을
