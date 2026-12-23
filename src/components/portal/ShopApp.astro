@@ -57,37 +57,38 @@ const { initialTab = 'shop' } = Astro.props;
 </div>
 
 <style is:global>
-/* 메타스펙 상점: 다크 차콜 + 오렌지 절제, 사각 모서리, 장식 없는 절제된 카드 */
-#shop-app{--bg:#131519;--panel:#191c21;--panel2:#20232b;--line:#2a2e36;--text:#f2f4f7;--muted:#9aa3b2;--faint:#6e7684;--orange:#ff5500;--green:#3ddc84;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;margin-top:24px;padding:0 0 44px;overflow:hidden;font-variant-numeric:tabular-nums}
+/* 메타스펙 상점: 사이트 본체와 같은 쿨 그레이 바탕·흰 카드·차콜/오렌지 절제 */
+#shop-app{--panel:#fff;--panel2:#eef1f5;--line:#e2e5ea;--text:#16191e;--muted:#5b6472;--faint:#8a94a3;--orange:#ff5500;--green:#16794c;background:transparent;color:var(--text);margin-top:4px;padding:0 0 56px;font-variant-numeric:tabular-nums}
 #shop-app button{font-family:inherit}
 /* 상단 바: 탭 + 잔액 */
-#shop-app .ms-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(19,21,25,.94);backdrop-filter:blur(10px);padding:0 20px;border-bottom:1px solid var(--line)}
+#shop-app .ms-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(242,244,247,.94);backdrop-filter:blur(10px);padding:0;border-bottom:1px solid var(--line)}
 #shop-app .ms-tabs{display:flex;gap:22px}
 #shop-app .ms-tabs button{border:0;background:none;font-size:15px;font-weight:700;color:var(--muted);padding:15px 2px 13px;border-bottom:2px solid transparent;cursor:pointer}
 #shop-app .ms-tabs button:hover{color:var(--text)}
-#shop-app .ms-tabs button.is-active{color:#fff;border-bottom-color:var(--orange)}
-#shop-app .ms-balance{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);padding:6px 13px 6px 8px;border-radius:999px;font-size:14.5px}
+#shop-app .ms-tabs button.is-active{color:var(--text);border-bottom-color:var(--orange)}
+#shop-app .ms-balance{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);padding:5px 13px 5px 7px;border-radius:999px;font-size:14.5px}
 #shop-app .ms-balance[hidden]{display:none}
-#shop-app .coin-orb{width:18px;height:18px;flex:none;border-radius:999px;background:radial-gradient(circle at 35% 32%,#ffb25e,#ff7a1a 58%,#e04a00);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+#shop-app .coin-orb{width:20px;height:20px;flex:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%20cx%3D%2735%25%27%20cy%3D%2730%25%27%20r%3D%2780%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23ffe3a3%27%2F%3E%3Cstop%20offset%3D%2745%25%27%20stop-color%3D%27%23ffb25e%27%2F%3E%3Cstop%20offset%3D%2778%25%27%20stop-color%3D%27%23ff7a1a%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23d94f00%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2722%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23b93e00%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2717.5%27%20fill%3D%27none%27%20stroke%3D%27%23fff3d6%27%20stroke-width%3D%271.6%27%20opacity%3D%27.85%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2715%27%20fill%3D%27none%27%20stroke%3D%27%23c2410c%27%20stroke-width%3D%271%27%20opacity%3D%27.55%27%2F%3E%3Cpath%20d%3D%27M15%2032V16l9%209%209-9v16h-5.4v-8.6L24%2027l-3.6-3.6V32z%27%20fill%3D%27%237c2d12%27%2F%3E%3Cpath%20d%3D%27M15%2031V15.4l9%209%209-9V31h-5.4v-8.6L24%2026l-3.6-3.6V31z%27%20fill%3D%27%23fff7e6%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
 /* 머리글 */
-#shop-app .ms-hero{display:flex;align-items:center;gap:16px;padding:26px 20px 4px}
+#shop-app .ms-hero{display:flex;align-items:center;gap:16px;padding:28px 0 4px}
 #shop-app .ms-hero-body{display:flex;align-items:center;gap:16px;width:100%}
 #shop-app .ms-hero h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em}
 #shop-app .ms-hero-sub{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
 #shop-app .ms-checkin{margin-left:auto;flex:none;border:0;background:var(--orange);color:#fff;font-size:13.5px;font-weight:800;padding:10px 16px;border-radius:4px;cursor:pointer}
 #shop-app .ms-checkin:hover{background:#ff6a1f}
-#shop-app .ms-checkin:disabled{background:var(--panel2);color:var(--faint);cursor:default}
-#shop-app .ms-status{margin:16px 20px 0;padding:12px 16px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--orange);font-size:14px;font-weight:700;border-radius:4px}
+#shop-app .ms-checkin:disabled{background:#fff;border:1px solid var(--line);color:var(--faint);cursor:default}
+#shop-app .ms-status{margin:16px 0 0;padding:12px 16px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--orange);font-size:14px;font-weight:700;border-radius:4px}
 /* 섹션 */
-#shop-app [data-panel]{padding:0 20px}
-#shop-app .ms-section-head{margin:34px 0 14px}
-#shop-app .ms-section-head h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+#shop-app [data-panel]{padding:0}
+#shop-app .ms-section-head{margin:38px 0 14px}
+#shop-app .ms-section-head h2{display:flex;align-items:center;gap:7px;margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+#shop-app .ms-section-head h2::before{content:"";flex:none;width:7px;height:7px;background:var(--orange)}
 #shop-app .ms-empty{font-size:14px;color:var(--muted);padding:14px 0;margin:0}
 /* 카드 공통 */
 #shop-app .bundle-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 #shop-app .item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 #shop-app .bundle-card,#shop-app .item-card{position:relative;display:flex;flex-direction:column;height:100%;border-radius:4px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:pointer;text-align:left;color:var(--text);padding:0;transition:border-color .15s}
-#shop-app .bundle-card:hover,#shop-app .item-card:hover{border-color:#434956}
+#shop-app .bundle-card:hover,#shop-app .item-card:hover{border-color:#c9d0da}
 #shop-app .bundle-art{position:relative;height:168px;overflow:hidden;background:var(--panel2)}
 #shop-app .item-preview{position:relative;height:140px;overflow:hidden;background:var(--panel2)}
 #shop-app .bundle-body,#shop-app .item-body{display:flex;flex-direction:column;flex:1;padding:13px 15px 15px}
@@ -96,19 +97,20 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .item-name{display:block;font-size:14.5px;font-weight:800;line-height:1.35;min-height:2.7em}
 #shop-app .ms-price-row{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;white-space:nowrap;margin-top:auto;padding-top:11px}
 #shop-app .ms-price{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800}
-#shop-app .ms-price::before{content:"";width:15px;height:15px;flex:none;border-radius:999px;background:radial-gradient(circle at 35% 32%,#ffb25e,#ff7a1a 58%,#e04a00);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+#shop-app .ms-price::before{content:"";width:17px;height:17px;flex:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%20cx%3D%2735%25%27%20cy%3D%2730%25%27%20r%3D%2780%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23ffe3a3%27%2F%3E%3Cstop%20offset%3D%2745%25%27%20stop-color%3D%27%23ffb25e%27%2F%3E%3Cstop%20offset%3D%2778%25%27%20stop-color%3D%27%23ff7a1a%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23d94f00%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2722%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23b93e00%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2717.5%27%20fill%3D%27none%27%20stroke%3D%27%23fff3d6%27%20stroke-width%3D%271.6%27%20opacity%3D%27.85%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2715%27%20fill%3D%27none%27%20stroke%3D%27%23c2410c%27%20stroke-width%3D%271%27%20opacity%3D%27.55%27%2F%3E%3Cpath%20d%3D%27M15%2032V16l9%209%209-9v16h-5.4v-8.6L24%2027l-3.6-3.6V32z%27%20fill%3D%27%237c2d12%27%2F%3E%3Cpath%20d%3D%27M15%2031V15.4l9%209%209-9V31h-5.4v-8.6L24%2026l-3.6-3.6V31z%27%20fill%3D%27%23fff7e6%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
 #shop-app .ms-list-price{color:var(--faint);text-decoration:line-through;font-size:12.5px;font-weight:600}
 #shop-app .ms-discount{color:var(--green);font-size:12.5px;font-weight:800}
 #shop-app .item-owned{margin-left:auto;color:var(--green);font-size:12px;font-weight:800}
-#shop-app .ms-limited{position:absolute;left:10px;top:10px;z-index:5;background:rgba(10,11,14,.82);color:#fff;font-size:11px;font-weight:800;padding:4px 8px;border-radius:3px;letter-spacing:.02em}
-#shop-app .ms-wish{position:absolute;right:8px;top:8px;z-index:5;width:30px;height:30px;border-radius:999px;border:0;background:rgba(10,11,14,.55);color:#d6dbe3;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#shop-app .ms-limited{position:absolute;left:10px;top:10px;z-index:5;background:#16191e;color:#fff;font-size:11px;font-weight:800;padding:4px 8px;border-radius:3px;letter-spacing:.02em}
+#shop-app .ms-wish{position:absolute;right:8px;top:8px;z-index:5;width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.92);color:#8a94a3;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #shop-app .ms-wish svg{width:16px;height:16px}
-#shop-app .ms-wish:hover{color:#fff}
+#shop-app .ms-wish:hover{color:#16191e}
 #shop-app .ms-wish.on{color:#ff5a5a}
 /* 아바타와 프레임 */
 #shop-app .pv-avatar{position:relative;flex:none;border-radius:999px;background:#2a303a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:visible}
-#shop-app .pv-avatar img:not(.ms-frame-art){width:100%;height:100%;border-radius:999px;object-fit:cover}
-#shop-app span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:2;transition:none}
+#shop-app .pv-avatar img:not(.ms-frame-art){width:100%;height:100%;border-radius:999px;object-fit:cover;position:relative;z-index:1}
+#shop-app .pv-avatar.has-frame img:not(.ms-frame-art){width:94%;height:94%}
+#shop-app span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:3;transition:none}
 #shop-app .ms-frame-art.frame-orange{width:122%}
 #shop-app .ms-frame-art.frame-gold{width:126%}
 #shop-app .ms-frame-art.frame-holo{width:132%}
@@ -122,7 +124,7 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .pv-cover.banner-ember::after,#shop-app .ms-thumb-banner.banner-ember::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(94,224,138,.35) 45%,rgba(94,200,255,.3) 60%,transparent 80%);background-size:220% 100%;animation:ms-aurora 7s ease-in-out infinite}
 @keyframes ms-aurora{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
 /* 닉네임 스타일: 엠버 오렌지 / 골드 금색 / 프리즘 무지갯빛 */
-#shop-app .pv-name{font-weight:800;letter-spacing:-.02em;color:#fff}
+#shop-app .pv-name{font-weight:800;letter-spacing:-.02em;color:#16191e}
 #shop-app .pv-name.name-orange{color:#ff6a1f}
 #shop-app .pv-name.name-gradient,#shop-app .ms-thumb-name.name-gradient{background:linear-gradient(90deg,#b8860b,#ffd700 40%,#fff2b0 55%,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
 #shop-app .pv-name.name-holo,#shop-app .ms-thumb-name.name-holo{background:linear-gradient(90deg,#ff5a5a,#ffb25e,#ffe95e,#5ee08a,#5ec8ff,#b45eff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ms-aurora 6s ease-in-out infinite}
@@ -132,7 +134,7 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .pv-set-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,14,.08) 30%,rgba(10,11,14,.72) 88%)}
 #shop-app .pv-set-main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:14px 10px 12px}
 #shop-app .pv-set-main .pv-avatar{width:70px;height:70px;font-size:28px}
-#shop-app .pv-set-main .pv-name{font-size:16px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.65)}
+#shop-app .pv-set-main .pv-name{color:#fff;font-size:16px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.65)}
 /* 개별 카드 미리보기: 종류별로 그 자체를 보여준다 */
 #shop-app .pv-framefill{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #shop-app .pv-framefill .pv-avatar{width:82px;height:82px;font-size:33px}
@@ -146,48 +148,50 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .quest-list{display:grid;gap:10px}
 #shop-app .quest-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:17px 18px}
 #shop-app .quest-top{display:flex;align-items:baseline;gap:10px}
-#shop-app .quest-partner{font-size:11.5px;font-weight:800;color:#ff8a3d;letter-spacing:.03em}
+#shop-app .quest-partner{font-size:11.5px;font-weight:800;color:#c2410c;letter-spacing:.03em}
 #shop-app .quest-ends{margin-left:auto;font-size:12px;font-weight:600;color:var(--faint);flex:none}
 #shop-app .quest-title{margin:5px 0 0;font-size:16.5px;font-weight:800}
-#shop-app .quest-desc{margin:5px 0 0;font-size:13.5px;line-height:1.6;color:#c6ccd6}
-#shop-app .quest-desc a{color:#ff8a3d;font-weight:700}
+#shop-app .quest-desc{margin:5px 0 0;font-size:13.5px;line-height:1.6;color:#2b3038}
+#shop-app .quest-desc a{color:#c2410c;font-weight:700}
 #shop-app .quest-foot{display:flex;align-items:center;gap:14px;margin-top:14px}
 #shop-app .quest-progress{flex:1;min-width:0}
 #shop-app .quest-meta{font-size:12px;color:var(--muted);font-weight:600}
-#shop-app .quest-bar{height:6px;background:#2c3038;border-radius:999px;margin-top:6px;overflow:hidden}
+#shop-app .quest-bar{height:6px;background:#eef1f5;border-radius:999px;margin-top:6px;overflow:hidden}
 #shop-app .quest-fill{height:100%;background:var(--orange);border-radius:999px;transition:width .5s}
 #shop-app .quest-reward{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;flex:none}
-#shop-app .quest-reward .coin-orb{width:16px;height:16px}
+#shop-app .quest-reward .coin-orb{width:18px;height:18px}
 #shop-app .quest-actions{flex:none}
 #shop-app .ms-btn{border:0;background:var(--orange);color:#fff;font-size:14px;font-weight:800;padding:11px 18px;border-radius:4px;cursor:pointer}
 #shop-app .ms-btn:hover{background:#ff6a1f}
-#shop-app .ms-btn.ghost{background:#2c3038;color:#e8ecf2}
-#shop-app .ms-btn:disabled{background:#262a31;color:#7c8594;cursor:default}
+#shop-app .ms-btn.ghost{background:#fff;border:1px solid var(--line);color:#16191e}
+#shop-app .ms-btn:disabled{background:#eef1f5;color:#8a94a3;cursor:default}
 /* 지갑 */
 #shop-app .wallet-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px}
-#shop-app .wallet-card p{margin:0;font-size:14px;line-height:1.65;color:#c6ccd6}
+#shop-app .wallet-card p{margin:0;font-size:14px;line-height:1.65;color:#2b3038}
 #shop-app .topup-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
-#shop-app .topup-row span{border:1px solid var(--line);padding:9px 15px;font-weight:800;border-radius:4px;color:var(--faint);font-size:14px}
-#shop-app .topup-row button{border:0;background:#262a31;color:#7c8594;font-weight:800;padding:10px 16px;border-radius:4px;font-size:14px}
+#shop-app .topup-row span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:8px 14px;font-weight:800;border-radius:4px;color:var(--muted);font-size:14px}
+#shop-app .topup-row span::before{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%20cx%3D%2735%25%27%20cy%3D%2730%25%27%20r%3D%2780%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23ffe3a3%27%2F%3E%3Cstop%20offset%3D%2745%25%27%20stop-color%3D%27%23ffb25e%27%2F%3E%3Cstop%20offset%3D%2778%25%27%20stop-color%3D%27%23ff7a1a%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23d94f00%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2722%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23b93e00%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2717.5%27%20fill%3D%27none%27%20stroke%3D%27%23fff3d6%27%20stroke-width%3D%271.6%27%20opacity%3D%27.85%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2715%27%20fill%3D%27none%27%20stroke%3D%27%23c2410c%27%20stroke-width%3D%271%27%20opacity%3D%27.55%27%2F%3E%3Cpath%20d%3D%27M15%2032V16l9%209%209-9v16h-5.4v-8.6L24%2027l-3.6-3.6V32z%27%20fill%3D%27%237c2d12%27%2F%3E%3Cpath%20d%3D%27M15%2031V15.4l9%209%209-9V31h-5.4v-8.6L24%2026l-3.6-3.6V31z%27%20fill%3D%27%23fff7e6%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#shop-app .topup-row button{border:1px solid var(--line);background:#eef1f5;color:#8a94a3;font-weight:800;padding:10px 16px;border-radius:4px;font-size:14px}
 #shop-app .ledger-list{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:4px 18px}
-#shop-app .ledger-row{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid #23262e;font-size:14px}
+#shop-app .ledger-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #eef1f5;font-size:14px}
 #shop-app .ledger-row:last-child{border-bottom:0}
 #shop-app .ledger-memo{flex:1;font-weight:700}
 #shop-app .ledger-date{font-size:12px;color:var(--faint)}
-#shop-app .ledger-amount{font-weight:800}
-#shop-app .ledger-amount.plus{color:#ff8a3d}
+#shop-app .ledger-amount{display:inline-flex;align-items:center;gap:5px;font-weight:800}
+#shop-app .ledger-amount::before{content:"";width:15px;height:15px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%20cx%3D%2735%25%27%20cy%3D%2730%25%27%20r%3D%2780%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23ffe3a3%27%2F%3E%3Cstop%20offset%3D%2745%25%27%20stop-color%3D%27%23ffb25e%27%2F%3E%3Cstop%20offset%3D%2778%25%27%20stop-color%3D%27%23ff7a1a%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23d94f00%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2722%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%23b93e00%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2717.5%27%20fill%3D%27none%27%20stroke%3D%27%23fff3d6%27%20stroke-width%3D%271.6%27%20opacity%3D%27.85%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2715%27%20fill%3D%27none%27%20stroke%3D%27%23c2410c%27%20stroke-width%3D%271%27%20opacity%3D%27.55%27%2F%3E%3Cpath%20d%3D%27M15%2032V16l9%209%209-9v16h-5.4v-8.6L24%2027l-3.6-3.6V32z%27%20fill%3D%27%237c2d12%27%2F%3E%3Cpath%20d%3D%27M15%2031V15.4l9%209%209-9V31h-5.4v-8.6L24%2026l-3.6-3.6V31z%27%20fill%3D%27%23fff7e6%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#shop-app .ledger-amount.plus{color:#c2410c}
 /* 상세 모달 */
-#shop-app .ms-modal{position:fixed;inset:0;z-index:60;background:rgba(8,9,11,.8);display:flex;align-items:flex-end;justify-content:center}
+#shop-app .ms-modal{position:fixed;inset:0;z-index:60;background:rgba(22,25,30,.55);display:flex;align-items:flex-end;justify-content:center}
 #shop-app .ms-modal[hidden]{display:none}
 #shop-app .ms-modal-card{position:relative;width:min(540px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px 8px 0 0;color:var(--text)}
 @media(min-width:640px){#shop-app .ms-modal{align-items:center;padding:24px}#shop-app .ms-modal-card{border-radius:8px}}
-#shop-app .ms-modal-close{position:absolute;right:12px;top:12px;z-index:5;width:34px;height:34px;border-radius:999px;border:0;background:rgba(10,11,14,.6);color:#fff;font-size:14px;cursor:pointer}
-#shop-app .ms-modal-preview{position:relative;min-height:318px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#171a20}
+#shop-app .ms-modal-close{position:absolute;right:12px;top:12px;z-index:5;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.94);color:#16191e;font-size:14px;cursor:pointer}
+#shop-app .ms-modal-preview{position:relative;min-height:318px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#eef1f5}
 #shop-app .pv-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:34px 20px}
 #shop-app .pv-stage .pv-avatar{width:164px;height:164px;font-size:62px}
 #shop-app .pv-stage-banner{flex-direction:column;align-items:stretch;justify-content:center;padding:0}
 #shop-app .pv-stage-banner .pv-cover{height:196px;flex:none}
-#shop-app .pv-stage-banner .pv-avatar{width:86px;height:86px;font-size:34px;margin:-43px 0 0 24px;box-shadow:0 0 0 3px #171a20}
+#shop-app .pv-stage-banner .pv-avatar{width:86px;height:86px;font-size:34px;margin:-43px 0 0 24px;box-shadow:0 0 0 3px #fff}
 #shop-app .pv-stage-name{flex-direction:column;gap:20px}
 #shop-app .pv-stage-name .pv-avatar{width:92px;height:92px;font-size:37px}
 #shop-app .pv-stage-name .pv-name{font-size:42px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -196,12 +200,12 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-modal-body p{margin:7px 0 0;font-size:14px;line-height:1.65;color:var(--muted)}
 #shop-app .ms-modal-contents{margin-top:17px}
 #shop-app .ms-thumb-row{display:flex;gap:9px;flex-wrap:wrap}
-#shop-app .ms-thumb{width:58px;height:58px;border-radius:4px;border:2px solid var(--line);background:#14161b;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-#shop-app .ms-thumb.is-active{border-color:#fff}
+#shop-app .ms-thumb{width:58px;height:58px;border-radius:4px;border:2px solid var(--line);background:#f8f9fb;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#shop-app .ms-thumb.is-active{border-color:#16191e}
 #shop-app .ms-thumb .pv-avatar{width:38px;height:38px;font-size:15px}
 #shop-app .ms-thumb-banner{position:absolute;inset:0}
-#shop-app .ms-thumb-name{font-size:21px;font-weight:800;color:#fff}
-#shop-app .ms-thumb-name.name-orange{color:#ff6a1f}
+#shop-app .ms-thumb-name{font-size:21px;font-weight:800;color:#16191e}
+#shop-app .ms-thumb-name.name-orange{color:#ff5500}
 #shop-app .ms-selected{margin-top:13px;font-size:14.5px;font-weight:800}
 #shop-app .ms-selected span{color:var(--muted);font-weight:600;font-size:12.5px;margin-left:8px}
 #shop-app .ms-selected .owned{color:var(--green)}
@@ -209,16 +213,16 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-modal-foot .ms-price{font-size:19px}
 #shop-app .ms-modal-foot .ms-btn{width:100%;padding:15px 18px;font-size:15.5px}
 @media(max-width:640px){
-#shop-app{margin-top:16px}
-#shop-app .ms-bar{padding:0 14px}
+#shop-app{margin-top:0}
+#shop-app .ms-bar{padding:0}
 #shop-app .ms-tabs{gap:16px}
 #shop-app .ms-tabs button{font-size:14.5px}
-#shop-app .ms-hero{padding:20px 14px 2px}
+#shop-app .ms-hero{padding:22px 0 2px}
 #shop-app .ms-hero h1{font-size:22px}
 #shop-app .ms-hero-sub{display:none}
 #shop-app .ms-checkin{padding:9px 13px;font-size:13px}
-#shop-app [data-panel]{padding:0 14px}
-#shop-app .ms-status{margin:14px 14px 0}
+#shop-app [data-panel]{padding:0}
+#shop-app .ms-status{margin:14px 0 0}
 #shop-app .ms-section-head{margin:28px 0 12px}
 #shop-app .bundle-row{grid-template-columns:repeat(2,1fr);gap:10px}
 #shop-app .bundle-art{height:150px}

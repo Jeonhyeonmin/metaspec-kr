@@ -50,7 +50,8 @@
   .ms-text-link { @apply font-bold text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text; }
   
 @keyframes ms-frame-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
-span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:2}
+[data-auth-profile-image] img:not(.ms-frame-art){z-index:1}
+span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);height:auto;max-width:none;object-fit:contain;border-radius:0;pointer-events:none;z-index:3}
 .ms-frame-art.frame-orange{width:122%}
 .ms-frame-art.frame-gold{width:126%}
 .ms-frame-art.frame-holo{width:132%}
