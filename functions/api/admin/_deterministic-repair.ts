@@ -9,7 +9,7 @@ import { storedCrossSources } from "./_candidate-i18n";
 import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
-import { fetchSteamDataByAppId, registerArticleSources, steamAppIdsFromUrls } from "./_article-sources.js";
+import { bodySourceLinks, fetchSteamDataByAppId, registerArticleSources, steamAppIdsFromUrls } from "./_article-sources.js";
 
 export const REPAIRABLE_STATUSES = ["draft", "in_review", "rejected", "approved"];
 
@@ -68,9 +68,18 @@ export async function deterministicRepair(db: any, articleId: number) {
       /* 직접 추가 후보는 source_id가 비어 있어 예전 등록이 NOT NULL
          위반으로 조용히 무시됐다. URL마다 sources 행을 확보한다. */
       sourcesRegistered = await registerArticleSources(db, articleId, wanted, candidate.title);
-      if (sourcesRegistered) inputs = await loadGateInputs(db, articleId) || inputs;
     }
   }
+  /* 후보 연결이 끊겼거나 후보 교차 출처가 비어 있으면 위 등록만으로
+     구조화 출처가 0건으로 남는다. 본문이 인용한 출처 링크에서도
+     등록해 게이트 재실행이 실제로 수리하게 한다(id=43). */
+  {
+    const known = new Set((inputs.sources || []).map((x: any) => normalizeSourceUrl(x.source_url || x.canonical_url || "")));
+    const wanted = bodySourceLinks(article.body_markdown)
+      .filter((item: any) => !known.has(normalizeSourceUrl(item.url)));
+    if (wanted.length) sourcesRegistered += await registerArticleSources(db, articleId, wanted, article.title);
+  }
+  if (sourcesRegistered) inputs = await loadGateInputs(db, articleId) || inputs;
   const { sources } = inputs;
   const ctx = draftContextFor(article, sources);
   /* 주장 근거(claim_evidence)에 AI가 지어 넣은 미등록 URL이 남으면
@@ -129,7 +138,7 @@ export async function deterministicRepair(db: any, articleId: number) {
      data_steam 차단이 수정 요청으로도 풀리지 않았다. 후보 교차
      출처의 스팀 앱 ID도 같은 경로로 쓴다. */
   const steamAppId = Number(beforeMeta.appId || beforeMeta.steamAppId || derived.appId || derived.steamAppId
-    || steamAppIdsFromUrls([candidate?.url, ...storedCrossSources(candidate || {}).map((c: any) => c.url), ...ctx.sourceUrls])[0] || 0);
+    || steamAppIdsFromUrls([candidate?.url, ...storedCrossSources(candidate || {}).map((c: any) => c.url), ...ctx.sourceUrls, ...bodySourceLinks(article.body_markdown).map((c: any) => c.url)])[0] || 0);
   if (steamAppId && (beforeMeta.steamPositiveRate === undefined || beforeMeta.priceKrw === undefined)) {
     const steam = await fetchSteamDataByAppId(steamAppId).catch(() => null);
     if (steam?.data) Object.assign(derived, steam.data);

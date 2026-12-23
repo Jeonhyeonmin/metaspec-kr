@@ -75,6 +75,30 @@ export async function registerArticleSources(db, articleId, items, fallbackTitle
   return registered;
 }
 
+/* 본문 출처 링크에서 구조화 출처를 복원한다.
+   후보 연결이 끊겼거나(candidate_id 없음) 후보 교차 출처가 비어
+   있으면 결정적 수리가 등록할 출처를 찾지 못해, 본문에 출처
+   링크가 있어도 구조화 출처 0건으로 게이트가 반복 차단됐다
+   (id=43 재실행). 이미지 링크와 내부 링크, 이미지 CDN은 제외하고
+   본문이 실제로 인용한 외부 링크만 출처로 등록한다. */
+const IMAGE_HOST_RE = /(^|\.)(cdn|images?|img|media|static|assets)\.|futurecdn\.net$|akamaihd\.net$|steamstatic\.com$/i;
+export function bodySourceLinks(body) {
+  const out = [];
+  const seen = new Set();
+  for (const match of String(body || "").matchAll(/(?<!!)\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g)) {
+    const url = match[2].replace(/[.,;]+$/, "");
+    const host = sourceHost(url);
+    if (!host || host === "metaspecdaily.com" || host.endsWith(".metaspecdaily.com")) continue;
+    if (IMAGE_HOST_RE.test(host) || /\.(?:jpe?g|png|webp|gif|svg)(?:\?|$)/i.test(url)) continue;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const label = String(match[1] || "").trim();
+    out.push({ url, title: label && !/^(원본 출처|출처|참고 자료|링크|여기)\s*\d*$/.test(label) ? label : null, source_name: null });
+    if (out.length >= 10) break;
+  }
+  return out;
+}
+
 /* 재료 출처 URL에 스팀 앱 ID가 박혀 있으면(steamcharts·스토어
    링크) 이름 검색 없이 그 앱의 실측을 가져온다. 한국어 제목
    "아크 레이더스"는 스팀 검색 결과명 "ARC Raiders"와 토큰이

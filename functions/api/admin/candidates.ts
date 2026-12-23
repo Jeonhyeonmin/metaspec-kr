@@ -363,11 +363,27 @@ export async function onRequestPost(context: any) {
       } catch { return value.trim().toLowerCase(); }
     };
     const normalizedTitle = title.replace(/[^0-9a-z가-힣]+/gi, "").toLowerCase();
-    const existingRows = await db.prepare("SELECT id, title, title_ko, url, canonical_url FROM article_candidates ORDER BY id DESC LIMIT 500").all().catch(() => ({ results: [] }));
+    const existingRows = await db.prepare("SELECT id, title, title_ko, url, canonical_url, summary, summary_ko, analysis_angle, cross_sources_json FROM article_candidates ORDER BY id DESC LIMIT 500").all().catch(() => ({ results: [] }));
     const duplicate = (existingRows.results || []).find((row: any) =>
       normalizeUrl(row.canonical_url || row.url || "") === normalizeUrl(url)
       || [row.title, row.title_ko].some((value: any) => value && String(value).replace(/[^0-9a-z가-힣]+/gi, "").toLowerCase() === normalizedTitle));
-    if (duplicate) return json({ ok: true, id: duplicate.id, duplicate: true, cross_source_count: 1 + crossSources.length }, 200);
+    if (duplicate) {
+      /* 재료 없이 먼저 등록된 후보를 다시 등록하면, 새로 준 요약·
+         분석 각도·교차 출처를 기존 후보에 합쳐야 한다. 그냥
+         돌려주면 초안이 빈 재료로 남아 게이트가 반복 차단된다. */
+      let storedCross: any[] = [];
+      try { storedCross = JSON.parse(duplicate.cross_sources_json || "[]"); } catch { storedCross = []; }
+      if (!Array.isArray(storedCross)) storedCross = [];
+      const mergedCross = [...storedCross];
+      for (const item of crossSources) {
+        if (!mergedCross.some((c: any) => normalizeUrl(c.url || "") === normalizeUrl(item.url))) mergedCross.push(item);
+      }
+      await db.prepare("UPDATE article_candidates SET summary = COALESCE(?, summary), summary_ko = COALESCE(?, summary_ko), analysis_angle = COALESCE(?, analysis_angle), cross_source_count = ?, cross_sources_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+        .bind(summary, cleanString(body?.summary_ko, 4000) || (summary && /[\uAC00-\uD7A3]/.test(summary) ? summary : null),
+          cleanString(body?.analysis_angle, 2000) || null,
+          1 + mergedCross.length, mergedCross.length ? JSON.stringify(mergedCross) : null, duplicate.id).run().catch(() => null);
+      return json({ ok: true, id: duplicate.id, duplicate: true, cross_source_count: 1 + mergedCross.length }, 200);
+    }
     const inserted = await db.prepare("INSERT INTO article_candidates (title, title_ko, url, canonical_url, summary, summary_ko, topic, category, status, priority, analysis_angle, cross_source_count, cross_sources_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(title, cleanString(body?.title_ko, 300) || (hasHangul ? title : null), url, url, summary,
         cleanString(body?.summary_ko, 4000) || (summary && /[\uAC00-\uD7A3]/.test(summary) ? summary : null),

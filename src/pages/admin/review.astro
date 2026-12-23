@@ -197,7 +197,7 @@ async function loadQuality() {
   catch (e) { renderQuality(null); }
 }
 async function runQuality() {
-  try { const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id } }); renderQuality(d.result); A.toast("품질 게이트 결과: " + A.label(d.result.outcome) + " (" + d.result.total_score + "/35)"); }
+  try { const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id } }); renderQuality(d.result); A.toast(d.repairError ? "수리 실패: " + d.repairError : "품질 게이트 결과: " + A.label(d.result.outcome) + " (" + d.result.total_score + "/35)"); }
   catch (err) { A.toast(err.message); }
 }
 async function runRevise(comment) {

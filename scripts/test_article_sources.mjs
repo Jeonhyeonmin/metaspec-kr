@@ -2,7 +2,7 @@
    아크 레이더스 id=43: 본문 출처 링크는 있는데 article_sources가
    비어 사실 6/15, 품질 74/100으로 막혔다. */
 import assert from "node:assert/strict";
-import { fetchSteamDataByAppId, registerArticleSources, sourceNameFor, steamAppIdsFromUrls } from "../functions/api/admin/_article-sources.js";
+import { bodySourceLinks, fetchSteamDataByAppId, registerArticleSources, sourceNameFor, steamAppIdsFromUrls } from "../functions/api/admin/_article-sources.js";
 import { qualityScore100 } from "../functions/api/admin/agents/_editorial-contract.js";
 
 /* D1 최소 흉내: sources/article_sources 두 테이블만. */
@@ -86,5 +86,21 @@ const withSources = qualityScore100({ factScore: 12, logicScore: 10, editingScor
 assert.ok(withSources.breakdown.evidence_cases > noSources.breakdown.evidence_cases);
 assert.ok(withSources.breakdown.factual_accuracy > noSources.breakdown.factual_accuracy);
 assert.ok(withSources.overall_score >= 80, `출처 등록 후 80점 이상이어야 한다: ${withSources.overall_score}`);
+
+/* 후보 연결이 끊긴 초안도 본문 출처 링크에서 구조화 출처를 복원한다.
+   이미지·내부 링크는 출처가 아니다. */
+const bodyLinks = bodySourceLinks([
+  "본문이다. [조선비즈](https://prod.chosunbiz.com/it-science/ict/2026/12/23/ABC/) 보도와",
+  "[SteamCharts](https://steamcharts.com/app/1808500) 수치를 썼다.",
+  "![대표 이미지](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/header.jpg)",
+  "[내부 링크](https://metaspecdaily.com/games/arc-raiders/)",
+  "*이미지 출처: Steam 공식 스토어*",
+].join("\n"));
+assert.deepEqual(bodyLinks.map((l) => l.url), [
+  "https://prod.chosunbiz.com/it-science/ict/2026/12/23/ABC/",
+  "https://steamcharts.com/app/1808500",
+]);
+assert.equal(bodyLinks[0].title, "조선비즈");
+assert.deepEqual(steamAppIdsFromUrls(bodyLinks.map((l) => l.url)), [1808500]);
 
 console.log("test_article_sources: ok", withSources);

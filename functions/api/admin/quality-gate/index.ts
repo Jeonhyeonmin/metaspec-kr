@@ -222,9 +222,15 @@ export async function onRequestPost(context: any) {
     // 사실 검증 주장·근거를 먼저 복구하고 그 상태로 점수를 다시 매긴다.
     const factCheckRepair = await repairMissingFactCheck(context, db, articleId, session.sub);
     if (!factCheckRepair) return fail(404, "not_found", "기사를 찾을 수 없습니다.");
-    const repair = await deterministicRepair(db, articleId);
+    /* 수리가 던지면 옛 점수 화면만 남아 "다시 눌러도 같다"로 보인다.
+       수리 실패 이유를 응답에 실어 화면이 드러내게 하고, 게이트는
+       현재 상태로라도 다시 매긴다. */
+    let repair: any = null;
+    let repairError = "";
+    try { repair = await deterministicRepair(db, articleId); }
+    catch (error: any) { repairError = String(error?.message || error); }
     const result = await runQualityGate(db, articleId, session.sub);
     if (!result) return fail(404, "not_found", "기사를 찾을 수 없습니다.");
-    return json({ ok: true, result, factCheckRepair, deterministicRepair: repair }, 201);
+    return json({ ok: true, result, factCheckRepair, deterministicRepair: repair, ...(repairError ? { repairError } : {}) }, 201);
   } catch (error) { return serverError(error); }
 }
