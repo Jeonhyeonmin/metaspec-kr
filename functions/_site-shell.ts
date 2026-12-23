@@ -142,16 +142,16 @@ span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;
   .footer-note{margin:40px 0 0;padding-top:24px;border-top:1px solid #262b33;color:#8a94a3;font-size:12px;line-height:1.625}
   .footer-note a{font-weight:700;text-decoration:none}.footer-note a:hover{color:#ff5500}
   @media(min-width:640px){.footer-nav{grid-template-columns:repeat(3,1fr)}.header-signup{display:inline-flex}}
-  @media(min-width:768px){.shell-inner{padding-left:24px;padding-right:24px}.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}.footer-nav{flex:0 1 560px}}
+  @media(min-width:768px){.shell-inner{padding-left:24px;padding-right:24px}.footer-top{flex-direction:row;align-items:flex-start;justify-content:space-between}.footer-nav{flex:0 1 560px}.desktop-nav{display:flex;gap:16px}.mobile-nav{display:none}}
   @media(min-width:1024px){
-    .shell-inner{padding-left:32px;padding-right:32px}.header-inner{gap:16px}.menu-button{display:none}.desktop-nav{display:flex}.mobile-nav{display:none}
+    .shell-inner{padding-left:32px;padding-right:32px}.header-inner{gap:16px}.desktop-nav{gap:20px}
     .header-account.member{display:inline-flex}
   }
   @media(min-width:1280px){.desktop-nav{gap:24px}.header-search-form{display:block}.header-search-icon{display:none!important}}
 `;
 
 export function siteHeader(active: SiteShellActive = ''): string {
-  const desktop = CORE.slice(1).map((item) => (
+  const desktop = CORE.map((item) => (
     `<a href="${item.href}"${item.key === active ? ' class="active" aria-current="page"' : ''}>${item.label}</a>`
   )).join('');
   const mobile = CORE.map((item) => (
