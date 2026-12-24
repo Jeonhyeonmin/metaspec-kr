@@ -2,7 +2,7 @@
 
 목표: 사건이 발생한 배경과 산업적 의미를 분석한다.
 
-공통 규칙은 `docs/WRITING_PROMPT.md`와 `docs/EDITORIAL_GUIDELINES.md`를 따른다. 이 모듈은 기사 유형이 해당 유형으로 기획됐을 때 작성 단계 시스템 프롬프트에 주입된다(`functions/api/admin/agents/_editorial-contract.js`의 `ARTICLE_TYPES`).
+공통 규칙은 `docs/MASTER_EDITORIAL_SEO_V3.md`(Master Editorial & SEO Writing System v3.0 전문, 최상위)를 먼저 따르고, 그 아래 `docs/EDITORIAL_GUIDELINES.md`와 `docs/WRITING_PROMPT.md`를 따른다. 산업 분석: 시장, 기업, 사업 구조 중심. 모든 기사에 동일한 글 구조를 강제하지 않는다. 이 모듈은 기사 유형이 해당 유형으로 기획됐을 때 작성 단계 시스템 프롬프트에 주입된다(`functions/api/admin/agents/_editorial-contract.js`의 `ARTICLE_TYPES`).
 
 ## 작성 규칙
 

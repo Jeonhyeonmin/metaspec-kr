@@ -878,11 +878,16 @@ def common_rules(category: str = "게임 소식") -> str:
     """
     return "\n\n".join(
         [
-            "[문서 우선순위] 아래 EDITORIAL_GUIDELINES.md가 최상위 지침이다. "
-            "WRITING_PROMPT.md와 충돌하면 편집 지침을 우선하되, 사실 확인처럼 "
+            "[문서 우선순위] 아래 MASTER_EDITORIAL_SEO_V3.md(Master Editorial "
+            "& SEO Writing System v3.0 전문)가 최상위 편집 기준이다. 그 아래 "
+            "EDITORIAL_GUIDELINES.md, WRITING_PROMPT.md 순이며, 사실 확인처럼 "
             "더 엄격한 규칙은 엄격한 쪽을 따른다. RUMOR_PROMPT.md는 카테고리가 "
-            "'유출 검증'일 때만 적용한다. 문서 안의 출력 형식 예시보다 이 "
-            "프롬프트의 JSON 스키마 지시가 우선한다.",
+            "'유출 검증'일 때만 적용한다. v3.0 15절 출력 형식 A~E와 구성 항목은 "
+            "이 프롬프트의 JSON 스키마 필드에 대응시켜 적용하고, A~E 제목이나 "
+            "자기평가를 기사 본문에 넣지 않는다. 모든 기사에 동일한 글 구조를 "
+            "강제하지 않으며, 길이와 구성 요소에 제한이 없다. 내부 링크는 "
+            "제공된 실제 URL만 쓰고 만들지 않는다.",
+            "===== docs/MASTER_EDITORIAL_SEO_V3.md (Master Editorial & SEO Writing System v3.0 전문) =====\n" + load_editorial_doc("MASTER_EDITORIAL_SEO_V3.md"),
             "===== docs/LONGFORM_EDITORIAL_PROMPT.md (장문 에디토리얼 System Prompt) =====\n" + load_editorial_doc("LONGFORM_EDITORIAL_PROMPT.md"),
             "===== docs/EDITORIAL_GUIDELINES.md =====\n" + load_editorial_doc("EDITORIAL_GUIDELINES.md"),
             "===== docs/WRITING_PROMPT.md =====\n" + load_editorial_doc("WRITING_PROMPT.md"),
@@ -1268,6 +1273,7 @@ def edit_article(
     """EDITING_PROMPT 교정 2단계. 숫자·링크·이미지를 바꾸면 원본을 유지한다."""
     prompt = "\n\n".join(
         [
+            "===== docs/MASTER_EDITORIAL_SEO_V3.md (Master Editorial & SEO Writing System v3.0 전문) =====\n" + load_editorial_doc("MASTER_EDITORIAL_SEO_V3.md"),
             "===== docs/EDITORIAL_GUIDELINES.md =====\n" + load_editorial_doc("EDITORIAL_GUIDELINES.md"),
             "===== docs/EDITING_PROMPT.md =====\n" + load_editorial_doc("EDITING_PROMPT.md"),
             f"[입력] 카테고리: {article.category} / 에디터 플레이 메모: 없음",

@@ -58,6 +58,21 @@ for doc, code_files, phrase in CHECKS:
 
 # 수집기가 문서를 실제로 읽는지, 조용히 삼키는 except가 없는지 확인한다.
 fetch = (ROOT / "scripts/fetch_and_parse.py").read_text(encoding="utf-8")
+# Master Editorial v3.0 전문이 수집기와 Functions 양쪽에 원문 그대로 들어갔는지 검사한다.
+import json as _json
+_master_doc = (ROOT / "docs/MASTER_EDITORIAL_SEO_V3.md").read_text(encoding="utf-8")
+_master_ts = (ROOT / "functions/api/admin/agents/_master-editorial-v3.ts").read_text(encoding="utf-8")
+if _json.dumps(_master_doc, ensure_ascii=False) not in _master_ts:
+    failed.append("_master-editorial-v3.ts가 MASTER_EDITORIAL_SEO_V3.md 전문 원문과 다릅니다.")
+_definitions = (ROOT / "functions/api/admin/agents/_definitions.ts").read_text(encoding="utf-8")
+if _definitions.count("MASTER_EDITORIAL + COMMON") < 3:
+    failed.append("_definitions.ts 기획·작성·편집 단계에 MASTER_EDITORIAL 주입이 없습니다.")
+if 'load_editorial_doc("MASTER_EDITORIAL_SEO_V3.md")' not in fetch:
+    failed.append("fetch_and_parse.py가 MASTER_EDITORIAL_SEO_V3.md를 읽지 않습니다.")
+for _phrase in ("모든 기사에 동일한 글 구조를 강제하지 않는다", "게임 뉴스 최신 사실과 공식 발표 중심", "심층 분석 데이터, 비교, 원인 분석 중심", "리뷰 실제 플레이 경험과 평가 중심", "루머 출처 검증과 신뢰도 판단 중심", "산업 분석 시장, 기업, 사업 구조 중심"):
+    if _phrase not in _master_doc:
+        failed.append(f"MASTER_EDITORIAL_SEO_V3.md에 핵심 문구가 없습니다: {_phrase}")
+
 for doc in ("EDITORIAL_GUIDELINES.md", "WRITING_PROMPT.md", "EDITING_PROMPT.md", "RUMOR_PROMPT.md"):
     if f'load_editorial_doc("{doc}")' not in fetch:
         failed.append(f"fetch_and_parse.py가 {doc}를 읽지 않습니다.")
