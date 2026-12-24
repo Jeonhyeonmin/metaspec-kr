@@ -22,14 +22,14 @@ const { initialTab = 'shop' } = Astro.props;
 
   <section data-panel="shop" hidden={initialTab !== 'shop'}>
     <div class="ms-section-head"><h2>컨셉 세트</h2></div>
-    <div id="bundle-row" class="bundle-row"><ul class="ms-static-list"><li>엠버 포지 세트 350 스펙코인 (정가 500, 30% 할인)</li><li>로열 골드 세트 840 스펙코인 (정가 1,200, 30% 할인)</li><li>프리즘 세트 980 스펙코인 (정가 1,400, 30% 할인)</li></ul></div>
+    <div id="bundle-row" class="bundle-row"><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art bundle"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span><span class="ms-skel-line w50"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art bundle"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span><span class="ms-skel-line w50"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art bundle"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span><span class="ms-skel-line w50"></span></div></div><ul class="ms-static-list"><li>엠버 포지 세트 350 스펙코인 (정가 500, 30% 할인)</li><li>로열 골드 세트 840 스펙코인 (정가 1,200, 30% 할인)</li><li>프리즘 세트 980 스펙코인 (정가 1,400, 30% 할인)</li></ul></div>
     <div class="ms-section-head"><h2>개별 아이템</h2></div>
-    <div id="item-grid" class="item-grid"><ul class="ms-static-list"><li>엠버 포지 프레임 120</li><li>로열 골드 프레임 350</li><li>프리즘 홀로그램 프레임 600</li><li>포지 그리드 배너 200</li><li>로열 홀로그램 배너 450</li><li>프리즘 오로라 배너 380</li><li>엠버 닉네임 180</li><li>골드 그라데이션 닉네임 400</li><li>프리즘 닉네임 420</li></ul></div>
+    <div id="item-grid" class="item-grid"><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art item"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art item"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art item"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art item"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art item"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art item"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span></div></div><ul class="ms-static-list"><li>엠버 포지 프레임 120</li><li>로열 골드 프레임 350</li><li>프리즘 홀로그램 프레임 600</li><li>포지 그리드 배너 200</li><li>로열 홀로그램 배너 450</li><li>프리즘 오로라 배너 380</li><li>엠버 닉네임 180</li><li>골드 그라데이션 닉네임 400</li><li>프리즘 닉네임 420</li></ul></div>
   </section>
 
   <section data-panel="quests" hidden={initialTab !== 'quests'}>
     <div class="ms-section-head"><h2>진행 중인 퀘스트</h2></div>
-    <div id="quest-list" class="quest-list"><ul class="ms-static-list"><li>첫 글 남기기 보상 50 스펙코인</li><li>댓글 다섯 개 보상 80 스펙코인</li><li>관심 게임 세 개 보상 60 스펙코인</li><li>첫 출석 보상 30 스펙코인</li><li>첫 방명록 보상 40 스펙코인</li><li>추천 열 번 보상 70 스펙코인</li><li>첫 팔로우 보상 40 스펙코인</li><li>사흘 활동하기 보상 120 스펙코인</li></ul><p class="ms-empty">로그인하면 진행도와 보상 수령을 확인할 수 있습니다.</p></div>
+    <div id="quest-list" class="quest-list"><div class="ms-skel-quest" aria-hidden="true"><span class="ms-skel-line w40"></span><span class="ms-skel-line w70"></span><span class="ms-skel-line w90"></span></div><div class="ms-skel-quest" aria-hidden="true"><span class="ms-skel-line w40"></span><span class="ms-skel-line w70"></span><span class="ms-skel-line w90"></span></div><div class="ms-skel-quest" aria-hidden="true"><span class="ms-skel-line w40"></span><span class="ms-skel-line w70"></span><span class="ms-skel-line w90"></span></div><div class="ms-skel-quest" aria-hidden="true"><span class="ms-skel-line w40"></span><span class="ms-skel-line w70"></span><span class="ms-skel-line w90"></span></div><ul class="ms-static-list"><li>첫 글 남기기 보상 50 스펙코인</li><li>댓글 다섯 개 보상 80 스펙코인</li><li>관심 게임 세 개 보상 60 스펙코인</li><li>첫 출석 보상 30 스펙코인</li><li>첫 방명록 보상 40 스펙코인</li><li>추천 열 번 보상 70 스펙코인</li><li>첫 팔로우 보상 40 스펙코인</li><li>사흘 활동하기 보상 120 스펙코인</li></ul><p class="ms-empty ms-static-list">로그인하면 진행도와 보상 수령을 확인할 수 있습니다.</p></div>
   </section>
 
   <section data-panel="wallet" hidden>
@@ -78,6 +78,23 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-checkin:hover{background:#ff6a1f}
 #shop-app .ms-checkin:disabled{background:#fff;border:1px solid var(--line);color:var(--faint);cursor:default}
 #shop-app .ms-status{margin:16px 0 0;padding:12px 16px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--orange);font-size:14px;font-weight:700;border-radius:4px}
+/* 초기 HTML 상품 목록은 SEO용으로만 두고 화면에는 스켈레톤 카드만 보인다 */
+#shop-app .ms-static-list{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+#shop-app .ms-skel-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+#shop-app .ms-skel-art{background:var(--panel2)}
+#shop-app .ms-skel-art.bundle{height:168px}
+#shop-app .ms-skel-art.item{height:140px}
+#shop-app .ms-skel-body{display:flex;flex-direction:column;gap:9px;padding:15px}
+#shop-app .ms-skel-quest{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px}
+#shop-app .ms-skel-line{display:block;height:13px;border-radius:2px;background:linear-gradient(90deg,#eef1f5 25%,#e2e5ea 50%,#eef1f5 75%);background-size:200% 100%;animation:ms-skel 1.4s ease-in-out infinite}
+#shop-app .ms-skel-line.w40{width:40%}
+#shop-app .ms-skel-line.w50{width:50%}
+#shop-app .ms-skel-line.w60{width:60%}
+#shop-app .ms-skel-line.w70{width:70%}
+#shop-app .ms-skel-line.w90{width:90%}
+@keyframes ms-skel{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media(max-width:640px){#shop-app .ms-skel-art.bundle{height:150px}#shop-app .ms-skel-art.item{height:126px}#shop-app .ms-skel-body{padding:12px}}
+@media(prefers-reduced-motion:reduce){#shop-app .ms-skel-line{animation:none}}
 /* 섹션 */
 #shop-app [data-panel]{padding:0}
 #shop-app .ms-section-head{margin:38px 0 14px}
