@@ -1,7 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ShopApp from '../components/portal/ShopApp.astro';
+// 2026-12-24 격리: 상점·퀘스트를 잠시 닫았다. ShopApp과 데이터는
+// 지우지 않았고, 되살릴 때 이 페이지를 원래대로 되돌리면 된다.
 ---
-<BaseLayout title="퀘스트 | 메타스펙" description="글쓰기, 댓글, 출석, 관심 게임 등록 같은 활동으로 퀘스트를 완료하고 스펙코인을 받으세요." canonicalPath="/quests/">
-  <ShopApp initialTab="quests" />
+<BaseLayout title="메타스펙" description="메타스펙 게임 포털" canonicalPath="/" noindex={true}>
+  <meta http-equiv="refresh" content="0;url=/" />
+  <script is:inline>location.replace('/');</script>
+  <p class="py-16 text-center text-sm text-body">홈으로 이동합니다. <a class="font-bold text-accent underline" href="/">메타스펙 홈</a></p>
 </BaseLayout>

@@ -98,6 +98,9 @@ async function state(env: PortalEnv, userId: string | null) {
 }
 
 export async function onRequest(context: { request: Request; env: PortalEnv }): Promise<Response> {
+  // 2026-12-24 격리: 상점·퀘스트를 잠시 닫았다. 데이터와 아래 코드는
+  // 그대로 두고 진입만 막는다. 되살릴 때 이 반환만 지우면 된다.
+  return json({ error: 'not_found' }, 404);
   const { request, env } = context;
   if (!portalOpen(env)) return json({ error: '회원 기능을 사용할 수 없습니다.' }, 503);
   if (!(await ensurePortalSchema(env))) return portalUnavailable();
