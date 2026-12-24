@@ -21,6 +21,7 @@ const { initialTab = 'shop' } = Astro.props;
   <p id="shop-status" class="ms-status" role="status" aria-live="polite" hidden></p>
 
   <section data-panel="shop" hidden={initialTab !== 'shop'}>
+    <div id="featured-set" class="ms-featured" aria-hidden="true"><div class="ms-skel-art featured"></div></div>
     <div class="ms-section-head"><h2>컨셉 세트</h2></div>
     <div id="bundle-row" class="bundle-row"><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art bundle"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span><span class="ms-skel-line w50"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art bundle"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span><span class="ms-skel-line w50"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art bundle"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span><span class="ms-skel-line w50"></span></div></div><ul class="ms-static-list"><li>엠버 포지 세트 350 스펙코인 (정가 500, 30% 할인)</li><li>로열 골드 세트 840 스펙코인 (정가 1,200, 30% 할인)</li><li>프리즘 세트 980 스펙코인 (정가 1,400, 30% 할인)</li></ul></div>
     <div class="ms-section-head"><h2>개별 아이템</h2></div>
@@ -253,6 +254,41 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .quest-actions{width:100%}
 #shop-app .quest-actions .ms-btn{width:100%}
 }
+
+/* 컨셉아트: 대표 세트 배너와 세트 카드 썸네일 */
+#shop-app .ms-featured{position:relative;margin-top:26px;border-radius:4px;overflow:hidden;border:1px solid var(--line);background:#16191e;cursor:pointer}
+#shop-app .ms-skel-art.featured{height:300px}
+#shop-app .ms-featured img.ms-concept{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%}
+#shop-app .ms-featured-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,14,.78) 0%,rgba(10,11,14,.42) 46%,transparent 72%)}
+#shop-app .ms-featured-body{position:relative;z-index:2;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:26px 28px;color:#fff;max-width:560px}
+#shop-app .ms-featured-tag{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#ffb25e}
+#shop-app .ms-featured-body h2{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+#shop-app .ms-featured-body p{margin:0;font-size:14px;color:rgba(255,255,255,.82)}
+#shop-app .ms-featured-price{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:17px;font-weight:800}
+#shop-app .ms-featured-price .ms-list-price{color:rgba(255,255,255,.6)}
+#shop-app .ms-featured-price .ms-discount{color:#5ee08a}
+#shop-app .ms-featured-dots{position:absolute;right:16px;bottom:16px;z-index:3;display:flex;gap:6px}
+#shop-app .ms-featured-dots button{width:22px;height:4px;border:0;border-radius:2px;background:rgba(255,255,255,.4);cursor:pointer;padding:0}
+#shop-app .ms-featured-dots button.is-active{background:#fff}
+#shop-app .bundle-art{height:196px;background:#16191e}
+#shop-app .ms-skel-art.bundle{height:196px}
+#shop-app .pv-set img.ms-concept{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%}
+#shop-app .pv-set-chip{position:absolute;left:10px;bottom:10px;z-index:2;display:flex;align-items:center;gap:9px;background:rgba(10,11,14,.58);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 13px 5px 6px;max-width:calc(100% - 20px)}
+#shop-app .pv-set-chip .pv-avatar{width:36px;height:36px;font-size:15px}
+#shop-app .pv-set-chip .pv-name{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:drop-shadow(0 1px 5px rgba(0,0,0,.6))}
+#shop-app .bundle-card:hover img.ms-concept{transform:scale(1.04)}
+#shop-app img.ms-concept{transition:transform .35s ease}
+@media(max-width:640px){
+#shop-app .ms-featured{margin-top:20px}
+#shop-app .ms-skel-art.featured{height:210px}
+#shop-app .ms-featured-body{min-height:210px;padding:18px}
+#shop-app .ms-featured-body h2{font-size:23px}
+#shop-app .bundle-art{height:172px}
+#shop-app .ms-skel-art.bundle{height:172px}
+#shop-app .pv-set-chip .pv-avatar{width:32px;height:32px;font-size:13px}
+#shop-app .pv-set-chip .pv-name{font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){#shop-app img.ms-concept{transition:none}#shop-app .bundle-card:hover img.ms-concept{transform:none}}
 @media(prefers-reduced-motion:reduce){#shop-app .pv-cover.banner-holo,#shop-app .pv-cover.banner-holo::after,#shop-app .pv-cover.banner-ember::after,#shop-app .pv-name.name-holo,#shop-app .ms-thumb-name.name-holo{animation:none!important}}
 </style>
 
@@ -326,8 +362,8 @@ const { initialTab = 'shop' } = Astro.props;
       if (i.slot === 'banner_deco') opts.banner = i.style;
       if (i.slot === 'name_deco') opts.name = i.style;
     });
-    return '<span class="pv-set"><span class="pv-cover banner-' + esc(opts.banner || 'grid') + '"></span><span class="pv-set-shade"></span>' +
-      '<span class="pv-set-main">' + frameAvatar(opts.frame || 'orange') +
+    return '<span class="pv-set"><img class="ms-concept" src="' + esc(bundle.art || '') + '" alt="" loading="lazy" /><span class="pv-set-shade"></span>' +
+      '<span class="pv-set-chip">' + frameAvatar(opts.frame || 'orange') +
       '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></span></span>';
   }
   function wishBtn(key) {
@@ -350,7 +386,9 @@ const { initialTab = 'shop' } = Astro.props;
   function openBundle(bundle) {
     var items = bundle.itemKeys.map(function (k) { return state.items.find(function (i) { return i.key === k; }); }).filter(Boolean);
     var first = items[0];
-    document.getElementById('modal-preview').innerHTML = first ? stagePreview(first) : stageMock({});
+    document.getElementById('modal-preview').innerHTML = bundle.art
+      ? '<span class="pv-set"><img class="ms-concept" src="' + esc(bundle.art) + '" alt="" /><span class="pv-set-shade"></span></span>'
+      : (first ? stagePreview(first) : stageMock({}));
     document.getElementById('modal-preview').className = 'ms-modal-preview';
     document.getElementById('modal-name').textContent = bundle.name;
     document.getElementById('modal-desc').textContent = '아이템 ' + items.length + '개가 들어있어요';
@@ -368,6 +406,39 @@ const { initialTab = 'shop' } = Astro.props;
       : '<button type="button" class="ms-btn ghost" disabled>번들 보유 중</button>';
     modal.hidden = false;
   }
+
+  var featuredIdx = 0, featuredTimer = null;
+  function renderFeatured() {
+    var host = document.getElementById('featured-set');
+    var bundles = state.bundles || [];
+    if (!host || !bundles.length) return;
+    if (featuredIdx >= bundles.length) featuredIdx = 0;
+    var b = bundles[featuredIdx];
+    var price = b.missingKeys.length ? b.missingPrice : b.price;
+    var list = b.missingKeys.length ? b.missingList : b.listPrice;
+    host.removeAttribute('aria-hidden');
+    host.setAttribute('data-bundle', b.key);
+    host.setAttribute('role', 'button');
+    host.setAttribute('tabindex', '0');
+    host.setAttribute('aria-label', b.name + ' 상세 보기');
+    host.innerHTML = '<img class="ms-concept" src="' + esc(b.art || '') + '" alt="" />' +
+      '<span class="ms-featured-shade"></span>' +
+      '<div class="ms-featured-body"><span class="ms-featured-tag">' + esc(b.limited || '컨셉 세트') + '</span>' +
+      '<h2>' + esc(b.name) + '</h2><p>' + esc(b.concept || '') + ' · 아이템 ' + b.itemKeys.length + '개</p>' +
+      '<div class="ms-featured-price"><span class="ms-price">' + price.toLocaleString() + '</span>' +
+      '<span class="ms-list-price">' + list.toLocaleString() + '</span><span class="ms-discount">-30%</span></div></div>' +
+      '<div class="ms-featured-dots">' + bundles.map(function (x, i) {
+        return '<button type="button" data-featured="' + i + '" class="' + (i === featuredIdx ? 'is-active' : '') + '" aria-label="' + esc(x.name) + ' 보기"></button>';
+      }).join('') + '</div>';
+    if (featuredTimer) clearInterval(featuredTimer);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      featuredTimer = setInterval(function () {
+        if (document.hidden || !modal.hidden) return;
+        featuredIdx = (featuredIdx + 1) % bundles.length;
+        renderFeatured();
+      }, 6000);
+    }
+  }
   function render() {
     if (!state) return;
     document.getElementById('coin-balance').textContent = state.balance.toLocaleString();
@@ -377,6 +448,7 @@ const { initialTab = 'shop' } = Astro.props;
     checkin.textContent = !state.loggedIn ? '로그인하고 출석 체크'
       : state.checkedInToday ? '오늘 출석 완료' : '출석 체크 +' + state.checkinReward + ' 스펙코인';
     document.getElementById('topup-note').textContent = state.topup.note;
+    renderFeatured();
     document.getElementById('bundle-row').innerHTML = (state.bundles || []).map(function (b) {
       var price = b.missingKeys.length ? b.missingPrice : b.price;
       var list = b.missingKeys.length ? b.missingList : b.listPrice;
@@ -485,6 +557,8 @@ const { initialTab = 'shop' } = Astro.props;
       }
       return;
     }
+    var dot = event.target.closest('[data-featured]');
+    if (dot) { event.stopPropagation(); featuredIdx = Number(dot.dataset.featured); renderFeatured(); return; }
     var bundleCard = event.target.closest('[data-bundle]');
     if (bundleCard && state) { var b = (state.bundles || []).find(function (x) { return x.key === bundleCard.dataset.bundle; }); if (b) openBundle(b); return; }
     var itemCard = event.target.closest('[data-item]');
