@@ -124,9 +124,31 @@ export async function fetchWithRetry(url: string, attempts = 2, fetchFn: typeof 
   throw lastError || new Error("fetch failed");
 }
 
+/* Cloudflare 무료 플랜은 한 실행의 하위 요청이 50건까지다. 수집 한
+   번에 피드 21곳(재시도 포함 최대 42건) + 스팀 실측 + 공개 데이터
+   + 한글 번역까지 겹치면 한도를 넘어 마지막 단계가 죽었다. 외부
+   조회는 예산 안에서만 하고, 한글 번역은 별도 실행으로 분리한다. */
+export const COLLECT_FETCH_BUDGET = 30;
+export function budgetedFetch(limit = COLLECT_FETCH_BUDGET, baseFetch: typeof fetch = fetch) {
+  let used = 0;
+  const fetchFn = (async (input: any, init?: any) => {
+    if (used >= limit) throw Object.assign(new Error("수집 외부 조회 예산(" + limit + "건)을 다 써서 이 조회는 건너뜁니다."), { code: "fetch_budget" });
+    used += 1;
+    return baseFetch(input, init);
+  }) as typeof fetch;
+  return { fetchFn, used: () => used };
+}
+
+let opsTablesReady = false;
 export async function ensureOpsTables(db: any) {
-  await db.prepare("CREATE TABLE IF NOT EXISTS ops_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, run_type TEXT NOT NULL, status TEXT NOT NULL, idempotency_key TEXT UNIQUE, actor TEXT, collected INTEGER NOT NULL DEFAULT 0, duplicates INTEGER NOT NULL DEFAULT 0, failures INTEGER NOT NULL DEFAULT 0, duration_ms INTEGER, metadata_json TEXT, error_message TEXT, started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, finished_at TEXT)").run();
-  await db.prepare("CREATE TABLE IF NOT EXISTS cost_records (id INTEGER PRIMARY KEY AUTOINCREMENT, agent_run_id INTEGER, agent_name TEXT, model TEXT, prompt_tokens INTEGER NOT NULL DEFAULT 0, completion_tokens INTEGER NOT NULL DEFAULT 0, total_tokens INTEGER NOT NULL DEFAULT 0, estimated_cost_usd REAL NOT NULL DEFAULT 0, rate_note TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+  if (opsTablesReady) return;
+  const statements = [
+    db.prepare("CREATE TABLE IF NOT EXISTS ops_runs (id INTEGER PRIMARY KEY AUTOINCREMENT, run_type TEXT NOT NULL, status TEXT NOT NULL, idempotency_key TEXT UNIQUE, actor TEXT, collected INTEGER NOT NULL DEFAULT 0, duplicates INTEGER NOT NULL DEFAULT 0, failures INTEGER NOT NULL DEFAULT 0, duration_ms INTEGER, metadata_json TEXT, error_message TEXT, started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, finished_at TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS cost_records (id INTEGER PRIMARY KEY AUTOINCREMENT, agent_run_id INTEGER, agent_name TEXT, model TEXT, prompt_tokens INTEGER NOT NULL DEFAULT 0, completion_tokens INTEGER NOT NULL DEFAULT 0, total_tokens INTEGER NOT NULL DEFAULT 0, estimated_cost_usd REAL NOT NULL DEFAULT 0, rate_note TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+  ];
+  if (typeof db.batch === "function") await db.batch(statements);
+  else for (const statement of statements) await statement.run();
+  opsTablesReady = true;
 }
 
 /* 플랫폼이 수집 요청을 중간에 죽이면(CPU·시간 한도) catch가 돌지 않아
@@ -176,10 +198,9 @@ export const DEFAULT_FEED_SOURCES = [
   { name: "디스이즈게임", domain: "thisisgame.com", feedUrl: "https://www.thisisgame.com/main/RSS.php", reliability: 0.8, language: "ko" },
 ];
 
-export async function ensureDefaultSources(db: any) {
+export async function ensureDefaultSources(db: any, existingInput?: any[]) {
   let added = 0;
-  const existingRows = await db.prepare("SELECT name, domain, feed_url, canonical_url FROM sources").all().catch(() => ({ results: [] }));
-  const existing = existingRows.results || [];
+  const existing = existingInput || (await db.prepare("SELECT name, domain, feed_url, canonical_url FROM sources").all().catch(() => ({ results: [] }))).results || [];
   const known = new Set<string>();
   for (const row of existing) {
     for (const value of [row.feed_url, row.canonical_url]) if (value) known.add(String(value).replace(/\/+$/, ""));
@@ -369,8 +390,9 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
       if (item?.id && item?.name && !byId.has(item.id)) byId.set(item.id, { ...item, bucket: key });
     }
   }
-  const games = [...byId.values()].slice(0, 8);
+  const games = [...byId.values()].slice(0, 4); /* 하위 요청 예산: 리뷰 조회는 게임당 1건 */
   const entries: any[] = [];
+  let playerLookups = 0;
   for (const game of games) {
     let positivePercent: number | null = null;
     let totalReviews: number | null = null;
@@ -388,6 +410,8 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
     } catch { /* 리뷰 집계가 없으면 이 게임은 건너뛴다 */ }
     if (positivePercent === null || !totalReviews || totalReviews < 500) continue;
     try {
+      if (playerLookups >= 2) throw new Error("동접 조회 예산 소진");
+      playerLookups += 1;
       const playersRes = await fetchFn("https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=" + game.id, { signal: AbortSignal.timeout(5000) });
       if (playersRes.ok) {
         const playersData: any = await playersRes.json();
@@ -443,13 +467,16 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
 /* 후보 대표 이미지 컬럼. 자체 데이터 후보는 수치만 있어 수집
    시점에 붙인 대표 이미지를 저장해 두지 않으면 초안 단계에서
    넣을 이미지가 없어 대표 이미지 차단이 수정 요청으로도 안 풀린다. */
+let candidateImageColumnsReady = false;
 async function ensureCandidateImageColumns(db: any) {
+  if (candidateImageColumnsReady) return;
   try {
     const info = await db.prepare("PRAGMA table_info(article_candidates)").all();
     const have = new Set((info.results || []).map((r: any) => r.name));
     for (const name of ["image_url", "image_alt", "image_source"]) {
       if (!have.has(name)) await db.prepare("ALTER TABLE article_candidates ADD COLUMN " + name + " TEXT").run();
     }
+    candidateImageColumnsReady = true;
   } catch { /* 컬럼 추가 실패 시 이미지 없는 기존 삽입으로 폴백한다 */ }
 }
 
@@ -469,10 +496,16 @@ export async function collectCandidates(db: any, actor: string, force = false, o
   const runId = insertedRun.meta?.last_row_id || null;
   let collected = 0; let duplicates = 0; let failures = 0;
   const sourceResults: any[] = [];
+  const budget = budgetedFetch();
   try {
-    await ensureDefaultSources(db);
-    const sourcesRows = await db.prepare("SELECT * FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL AND feed_url != \"\"").all();
-    const sources = sourcesRows.results || [];
+    const allSourcesRows = await db.prepare("SELECT * FROM sources").all();
+    const allSources = allSourcesRows.results || [];
+    await ensureDefaultSources(db, allSources);
+    const activeSources = allSources.filter((s: any) => s.is_active && s.feed_url);
+    /* 출처가 늘어도 한 실행에 21곳까지만 본다. 시작점을 시간대마다
+       돌려 모든 출처가 번갈아 수집되게 한다. */
+    const rotateStart = activeSources.length ? Math.floor(Date.now() / 3600000) % activeSources.length : 0;
+    const sources = [...activeSources.slice(rotateStart), ...activeSources.slice(0, rotateStart)].slice(0, 21);
     let existingRows: any;
     try {
       existingRows = await db.prepare("SELECT id, source_id, title, title_ko, status, category, canonical_url, content_hash FROM article_candidates ORDER BY id DESC LIMIT 500").all();
@@ -512,7 +545,7 @@ export async function collectCandidates(db: any, actor: string, force = false, o
     const processSource = async (source: any) => {
       const entries: any[] = [];
       try {
-        const fetched = await fetchWithRetry(source.feed_url, 2, fetch, options.feedTimeoutMs || 8000);
+        const fetched = await fetchWithRetry(source.feed_url, 1, budget.fetchFn, options.feedTimeoutMs || 8000); /* 재시도는 하위 요청을 두 배로 쓴다. 실패한 피드는 다음 수집에서 다시 본다. */
         const items = parseFeed(await fetched.response.text());
         let sourceDuplicates = 0; let sourceTopicDuplicates = 0;
         for (const item of items.slice(0, 25)) {
@@ -548,10 +581,10 @@ export async function collectCandidates(db: any, actor: string, force = false, o
        단독 후보다. RSS가 전부 실패해도 자체 데이터로 후보를 만들
        수 있다. */
     const ownDataJobs: { def: any; fetchEntries: (source: any) => Promise<any[]> }[] = [
-      { def: STEAM_DATA_SOURCE, fetchEntries: (source) => fetchSteamOwnDataEntries(source) },
+      { def: STEAM_DATA_SOURCE, fetchEntries: (source) => fetchSteamOwnDataEntries(source, budget.fetchFn) },
       ...publicDataSourcesForHour().map((def) => ({
         def,
-        fetchEntries: (source: any) => PUBLIC_DATA_FETCHERS[def.key](source),
+        fetchEntries: (source: any) => PUBLIC_DATA_FETCHERS[def.key](source, budget.fetchFn),
       })),
     ];
     for (const job of ownDataJobs) {
@@ -646,7 +679,7 @@ export async function collectCandidates(db: any, actor: string, force = false, o
     }
     const status = failures && !collected && sources.length ? "failed" : "succeeded";
     if (runId) await db.prepare("UPDATE ops_runs SET status = ?, collected = ?, duplicates = ?, failures = ?, duration_ms = ?, metadata_json = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind(status, collected, duplicates, failures, Date.now() - started, JSON.stringify({ sources: sourceResults }), runId).run();
-    return { runId, status, collected, duplicates, topicDuplicates, failures, selected, desiredCategory, sources: sourceResults, durationMs: Date.now() - started, note: sources.length ? undefined : "활성 RSS 출처가 없습니다. Operations 화면에서 출처를 추가하세요." };
+    return { runId, status, collected, duplicates, topicDuplicates, failures, selected, desiredCategory, sources: sourceResults, externalFetches: budget.used(), durationMs: Date.now() - started, note: sources.length ? undefined : "활성 RSS 출처가 없습니다. Operations 화면에서 출처를 추가하세요." };
   } catch (error: any) {
     if (runId) await db.prepare("UPDATE ops_runs SET status = \"failed\", error_message = ?, duration_ms = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?").bind(String(error?.message || error).slice(0, 1000), Date.now() - started, runId).run().catch(() => {});
     throw error;

@@ -25,12 +25,18 @@ const COLUMNS: Record<string, string> = {
   image_source: "TEXT",
 };
 
+let candidateColumnsReady = false;
 export async function ensureCandidateColumns(db: any) {
+  if (candidateColumnsReady) return;
   const info = await db.prepare("PRAGMA table_info(article_candidates)").all();
   const have = new Set((info.results || []).map((r: any) => r.name));
-  for (const [name, type] of Object.entries(COLUMNS)) {
-    if (!have.has(name)) await db.prepare(`ALTER TABLE article_candidates ADD COLUMN ${name} ${type}`).run();
+  const missing = Object.entries(COLUMNS).filter(([name]) => !have.has(name))
+    .map(([name, type]) => db.prepare(`ALTER TABLE article_candidates ADD COLUMN ${name} ${type}`));
+  if (missing.length) {
+    if (typeof db.batch === "function") await db.batch(missing);
+    else for (const statement of missing) await statement.run();
   }
+  candidateColumnsReady = true;
 }
 
 const hasHangul = (s: string) => /[\uAC00-\uD7A3]/.test(String(s || ""));
@@ -164,8 +170,16 @@ async function geminiJson(env: any, prompt: string): Promise<{ value: any; error
         try {
           const parsed = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
           return { value: Array.isArray(parsed) ? parsed : parsed?.items || null, error: null };
-        } catch { lastError = "Gemini 출력이 JSON 배열이 아닙니다 (" + model + ")."; break; }
-      } catch (e: any) { lastError = "Gemini 호출 예외 (" + model + "): " + (e?.message || e); break; }
+        } catch { lastError = "AI 번역 결과가 올바른 형식이 아니어서 저장하지 못했습니다. 다시 시도하면 자동으로 이어서 번역합니다."; break; }
+      } catch (e: any) {
+        const raw = String(e?.message || e);
+        lastError = /too many subrequests/i.test(raw)
+          ? "한 번의 실행에서 외부 요청 한도를 넘어 한글 번역을 마치지 못했습니다. 다시 시도하면 자동으로 이어서 번역합니다."
+          : /timeout|aborted/i.test(raw)
+            ? "AI 번역 응답이 늦어 한글 번역을 마치지 못했습니다. 다시 시도하면 자동으로 이어서 번역합니다."
+            : "AI 번역 연결에 실패해 한글 번역을 마치지 못했습니다. 다시 시도하면 자동으로 이어서 번역합니다.";
+        break;
+      }
     }
   }
   return { value: null, error: lastError };

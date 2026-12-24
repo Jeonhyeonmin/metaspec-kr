@@ -68,8 +68,8 @@ export async function onRequestPost(context: any) {
       if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
       return json({ ok: true, result: await flushMailForCron(context.env) });
     }
-    if (action === "collect" && (await isCronRequest(context))) {
-      /* Scheduled collection only. Cron can never publish. */
+    if ((action === "collect" || action === "translate_pending") && (await isCronRequest(context))) {
+      /* Scheduled collection/translation only. Cron can never publish. */
     } else {
       const session = await authorize(context, { minRole: "editor" });
       if (isResponse(session)) return session;
@@ -81,24 +81,37 @@ export async function onRequestPost(context: any) {
     if (action === "collect") {
       await ensureCandidateColumns(db).catch(() => null);
       const result: any = await collectCandidates(db, actor, Boolean(body?.force));
-      /* 수집 시점에 선별된 1건을 바로 한글화해 저장한다.
-         나중에 번역 버튼으로 바꾸는 방식은 쓰지 않는다. */
-      try {
-        await ensureCandidateColumns(db);
-        if (result.selected?.id) {
-          const rows = await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id WHERE c.id = ?").bind(result.selected.id).all();
-          result.translation = await translateCandidates(db, context.env, rows.results || [], 1);
-          const row = (rows.results || [])[0];
-          if (row?.title_ko) result.selected.title_ko = row.title_ko;
-        } else {
-          result.translation = { attempted: 0, translated: 0, error: null };
-        }
-      } catch (e: any) { result.translation = { attempted: 0, translated: 0, error: String(e?.message || e) }; }
-      // 기존 6시간 운영 크론에 메일 큐 발송을 함께 태운다. 별도
-      // 워크플로를 만들지 않아도 자동 발송이 돌고, 15분 주기가
-      // 필요해지면 같은 mail_flush 액션을 따로 호출하면 된다.
-      if (actor === "cron") result.mail = await flushMailForCron(context.env);
+      /* 한글 번역은 수집과 같은 실행에서 하지 않는다. 피드 조회로
+         하위 요청 한도를 거의 다 쓴 뒤 AI를 부르면 한도 초과로
+         번역만 죽는다. 번역은 별도 실행(translate_pending)으로
+         분리하고, 실패한 후보는 그 실행이 자동으로 이어서 번역한다.
+         관리자 화면은 수집 직후 번역 실행을 자동으로 호출한다. */
+      result.translation = { pending: true, attempted: 0, translated: 0, error: null };
+      if (actor === "cron") {
+        /* 크론도 같은 방식으로 자기 자신을 다시 불러 새 실행에서
+           번역과 메일 발송을 한다. 각 호출이 하위 요청 1건이다. */
+        const origin = new URL(context.request.url).origin;
+        const followUp = (async () => {
+          for (const followAction of ["translate_pending", "mail_flush"]) {
+            await fetch(origin + "/api/admin/operations", {
+              method: "POST",
+              headers: { "content-type": "application/json", "x-ops-secret": String(context.env.OPS_CRON_SECRET || "") },
+              body: JSON.stringify({ action: followAction }),
+            }).catch(() => null);
+          }
+        })();
+        if (context.waitUntil) context.waitUntil(followUp);
+        else await followUp;
+      }
       return json({ ok: true, result });
+    }
+    if (action === "translate_pending") {
+      /* 한글화가 안 된 후보를 새 실행에서 번역한다. 수집에서 번역이
+         실패했거나 영어 제목으로 남은 후보가 자동으로 복구된다. */
+      await ensureCandidateColumns(db);
+      const rows = await db.prepare("SELECT c.*, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id WHERE c.status = \"discovered\" AND (c.title_ko IS NULL OR c.title_ko = \"\") ORDER BY c.priority DESC, c.id DESC LIMIT 3").all();
+      const translation = await translateCandidates(db, context.env, rows.results || [], 3);
+      return json({ ok: true, result: { translation } });
     }
     if (action === "dedupe_scan") return json({ ok: true, result: await dedupeScan(db) });
     if (action === "add_source") {
@@ -123,7 +136,7 @@ export async function onRequestPost(context: any) {
       const result = await runAgent(context.env, run.agent_name, { candidateId: metadata.candidateId || undefined, articleId: metadata.articleId || undefined, input: { ...(metadata.input || {}), retryCount: retryCount + 1, retryOfRunId: runId }, dryRun: Boolean(metadata.dryRun), mock: Boolean(metadata.mock), actor });
       return json({ ok: true, result });
     }
-    return fail(400, "invalid_action", "action은 collect, mail_flush, dedupe_scan, add_source, retry_agent 중 하나여야 합니다.");
+    return fail(400, "invalid_action", "action은 collect, translate_pending, mail_flush, dedupe_scan, add_source, retry_agent 중 하나여야 합니다.");
   } catch (error: any) {
     if (error?.status) return fail(error.status, error.code || "ops_failed", error.message);
     return serverError(error);

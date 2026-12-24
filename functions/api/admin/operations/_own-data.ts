@@ -39,13 +39,12 @@ export const PUBLIC_DATA_SOURCES: OwnDataSourceDef[] = [
   },
 ];
 
-/* 수집 한 번에 공개 데이터 출처를 전부 돌리면 하위 요청 한도에
-   걸린다. 시간대 기준으로 두 곳씩 번갈아 돌려, 하루 동안 네 곳이
-   모두 후보 풀에 들어오게 한다. */
+/* 수집 한 번에 공개 데이터 출처를 여럿 돌리면 하위 요청 한도
+   (무료 플랜 한 실행 50건)에 걸린다. 시간대 기준으로 한 곳씩
+   번갈아 돌려, 하루 동안 네 곳이 모두 후보 풀에 들어오게 한다. */
 export function publicDataSourcesForHour(date = new Date()): OwnDataSourceDef[] {
   const hour = Math.floor(date.getTime() / 3600000);
-  const start = (hour * 2) % PUBLIC_DATA_SOURCES.length;
-  return [PUBLIC_DATA_SOURCES[start], PUBLIC_DATA_SOURCES[(start + 1) % PUBLIC_DATA_SOURCES.length]];
+  return [PUBLIC_DATA_SOURCES[hour % PUBLIC_DATA_SOURCES.length]];
 }
 
 const UA = { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspecdaily.com; contact@metaspecdaily.com)" };

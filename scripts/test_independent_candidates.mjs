@@ -186,7 +186,7 @@ assert.ok(polyEntries[0].item.summary.includes("확률 72%"), "예측시장 확�
 assert.ok(polyEntries[0].item.image?.url.includes("gta-vi.jpg"), "예측시장 이벤트 이미지를 대표 이미지로 붙인다");
 const rotationA = ops.publicDataSourcesForHour(new Date("2026-12-19T00:00:00Z")).map((d) => d.key);
 const rotationB = ops.publicDataSourcesForHour(new Date("2026-12-19T01:00:00Z")).map((d) => d.key);
-assert.equal(rotationA.length, 2, "수집마다 공개 데이터 두 곳");
+assert.equal(rotationA.length, 1, "수집마다 공개 데이터 한 곳 (하위 요청 한도)");
 assert.ok(rotationA.some((k) => !rotationB.includes(k)), "시간대마다 출처가 번갈아 돈다");
 
 assert.equal(ops.classifyCandidateOrigin({ candidate: { analysis_angle: "메타스펙 독자 데이터 후보: SEC 공시를 직접 조회했다." }, crossCount: 0 }).originType, "own_data", "공개 데이터 후보도 독자 데이터로 인식");
