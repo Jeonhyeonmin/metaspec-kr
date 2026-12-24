@@ -71,14 +71,17 @@ export function isRetryableDraftError(error) {
   if (error.status === 429 || (error.status >= 500 && error.status !== 503)) return true;
   return /429|quota|rate.?limit|resource.?exhausted|사용량 한도|503|high demand|overloaded|과부하|timeout|timed out|aborted|시간 초과|fetch failed|network|연결|스키마|JSON|출력 형식|AI 서비스 오류|AI 호출|HTTP 5\d\d|D1_|SQLITE|UNIQUE constraint|슬러그|초안 기사 생성/i.test(raw);
 }
-/* 재시도 전 대기 시간. 한도 초과와 모델 과부하(503)는 길게 쉬고,
-   그 외 일시 오류는 짧게 쉬었다가 같은 단계를 다시 실행한다.
-   모델 회전이 함께 걸리므로 길게 쉴 필요가 없다. 예전 15초·30초·60초 대기는 재시도 한 번에 1분 이상을 버렸다. attempt는 1부터 센다. */
+/* 재시도 전 대기 시간. 한도 초과·모델 과부하(503)·연결 실패는
+   길게 쉬고, 그 외 일시 오류는 짧게 쉬었다가 같은 단계를 다시
+   실행한다. 연결 실패(fetch failed)는 모델을 바꿔도 같은
+   generativelanguage.googleapis.com 주소로 가므로 폴백이 소용없고,
+   짧은 네트워크 장애 구간 안에서 1·3·6초 재시도를 다 써버리면
+   회복 전에 failed로 굳는다. attempt는 1부터 센다. */
 export function draftRetryDelayMs(error, attempt = 1) {
   const raw = String(error?.message || error || "");
   const slowRecovery = error?.code === "ai_quota" || error?.code === "ai_overloaded"
     || error?.status === 429 || error?.status === 503
-    || /429|quota|rate.?limit|resource.?exhausted|사용량 한도|503|high demand|overloaded|과부하/i.test(raw);
+    || /429|quota|rate.?limit|resource.?exhausted|사용량 한도|503|high demand|overloaded|과부하|fetch failed|network|연결 실패/i.test(raw);
   const table = slowRecovery ? [5000, 10000, 20000] : [1000, 3000, 6000];
   return table[Math.min(Math.max(attempt, 1), table.length) - 1];
 }

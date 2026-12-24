@@ -171,6 +171,10 @@ assert.ok(draftRetryDelayMs(Object.assign(new Error("quota"), { code: "ai_quota"
 const overloaded = Object.assign(new Error("AI 모델 과부하로 실패했습니다. [gemini-3.5-flash-lite HTTP 503: This model is currently experiencing high demand]"), { code: "ai_overloaded", status: 503 });
 assert.ok(isRetryableDraftError(overloaded), "overloaded retries");
 assert.deepEqual([1, 2, 3].map((attempt) => draftRetryDelayMs(overloaded, attempt)), [5000, 10000, 20000], "overloaded waits like quota");
+/* 연결 실패 회귀: fetch failed는 모델을 바꿔도 같은 주소라 짧은
+   대기로 재시도를 소진하면 안 된다. */
+const connFailed = Object.assign(new Error("AI 서비스 연결에 실패했습니다. [gemini-4-hydrogen: TypeError fetch failed]"), { code: "ai_unavailable", status: 502 });
+assert.deepEqual([1, 2, 3].map((attempt) => draftRetryDelayMs(connFailed, attempt)), [5000, 10000, 20000], "connection failure waits like quota");
 assert.match(runner, /ai_overloaded/, "runner classifies 503 as overloaded, not generic");
 assert.match(candidatesApi, /AI 모델 과부하로 초안 생성에 실패/, "admin error names overload");
 assert.match(candidatesApi, /retrying: true/, "server returns retrying instead of failing transient errors");
