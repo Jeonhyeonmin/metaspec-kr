@@ -143,7 +143,7 @@ const { initialTab = 'shop' } = Astro.props;
 @keyframes ms-aurora{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
 /* 닉네임 스타일: 엠버 오렌지 / 골드 금색 / 프리즘 무지갯빛 */
 #shop-app .pv-name{font-weight:800;letter-spacing:-.02em;color:#16191e}
-#shop-app .pv-name.name-orange{color:#ff6a1f}
+#shop-app .pv-name.name-orange{color:#ff5500}
 #shop-app .pv-name.name-gradient,#shop-app .ms-thumb-name.name-gradient{background:linear-gradient(90deg,#b8860b,#ffd700 40%,#fff2b0 55%,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
 #shop-app .pv-name.name-holo,#shop-app .ms-thumb-name.name-holo{background:linear-gradient(90deg,#ff5a5a,#ffb25e,#ffe95e,#5ee08a,#5ec8ff,#b45eff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ms-aurora 6s ease-in-out infinite}
 /* 세트 카드 미리보기: 절제된 컨셉아트 위에 프레임 아바타와 닉네임. 세 세트 같은 구도 */
@@ -158,8 +158,11 @@ const { initialTab = 'shop' } = Astro.props;
 /* 대표 배너: 전체 폭 컨셉아트, 세트 이름과 가격을 얹는다 */
 #shop-app .shop-banner{position:relative;margin-top:18px;border-radius:16px;overflow:hidden;background:#1b1e24;cursor:pointer;aspect-ratio:21/8;min-height:190px}
 #shop-app .shop-banner .ms-skel-art.banner{position:absolute;inset:0}
-#shop-app .shop-banner img.banner-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%}
-#shop-app .shop-banner .banner-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,13,16,.78) 0%,rgba(12,13,16,.35) 46%,rgba(12,13,16,0) 72%)}
+#shop-app .shop-banner .pv-cover{position:absolute;inset:0}
+#shop-app .shop-banner .banner-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,13,16,.74) 0%,rgba(12,13,16,.38) 48%,rgba(12,13,16,0) 74%)}
+#shop-app .banner-preview{position:absolute;right:76px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:13px}
+#shop-app .banner-preview .pv-avatar{width:112px;height:112px;font-size:44px}
+#shop-app .banner-preview .pv-name{font-size:19px;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:drop-shadow(0 1px 6px rgba(0,0,0,.55))}
 #shop-app .banner-copy{position:absolute;left:26px;bottom:24px;z-index:2;color:#fff;max-width:70%}
 #shop-app .banner-copy .banner-kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:#ffb25e}
 #shop-app .banner-copy h2{margin:5px 0 0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
@@ -177,13 +180,9 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .bundle-card{flex:0 0 300px;scroll-snap-align:start;background:#2b2d31;border:0;border-radius:16px;color:#fff}
 #shop-app .bundle-card:hover{border-color:transparent;background:#313338}
 #shop-app .bundle-art{height:190px;background:#1e1f22}
-#shop-app .bundle-art .pv-set-art{object-position:center 60%}
-#shop-app .bundle-panel{position:absolute;right:14px;top:22px;width:44%;height:128px;border-radius:10px;overflow:hidden;transform:rotate(5deg);box-shadow:0 10px 24px rgba(0,0,0,.45)}
-#shop-app .bundle-panel .pv-cover{position:absolute;inset:0}
-#shop-app .bundle-panel .panel-avatar{position:absolute;left:10px;top:10px;width:30px;height:30px}
-#shop-app .bundle-main{position:absolute;left:16px;bottom:14px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
-#shop-app .bundle-main .pv-avatar{width:76px;height:76px;font-size:30px}
-#shop-app .bundle-main .pv-name{font-size:15px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:drop-shadow(0 1px 6px rgba(0,0,0,.6))}
+#shop-app .bundle-art .pv-cover{position:absolute;inset:0}
+#shop-app .bundle-art .pv-set-main .pv-avatar{width:80px;height:80px;font-size:32px}
+#shop-app .bundle-art .pv-set-main .pv-name{font-size:16px}
 #shop-app .bundle-body{padding:14px 16px 16px}
 #shop-app .bundle-body h3{font-size:16px;color:#fff}
 #shop-app .bundle-body .ms-price-row{padding-top:8px}
@@ -284,7 +283,10 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .ms-status{margin:14px 0 0}
 #shop-app .ms-section-head{margin:28px 0 12px}
 #shop-app .shop-banner{aspect-ratio:4/3;min-height:230px;border-radius:14px}
-#shop-app .banner-copy{left:18px;bottom:18px;max-width:82%}
+#shop-app .banner-copy{left:18px;bottom:18px;max-width:66%}
+#shop-app .banner-preview{right:58px;top:38%}
+#shop-app .banner-preview .pv-avatar{width:74px;height:74px;font-size:30px}
+#shop-app .banner-preview .pv-name{font-size:15px;max-width:130px}
 #shop-app .banner-copy h2{font-size:24px}
 #shop-app .bundle-card{flex-basis:78%}
 #shop-app .bundle-row .ms-skel-card{flex-basis:78%}
@@ -373,7 +375,7 @@ const { initialTab = 'shop' } = Astro.props;
       if (i.slot === 'banner_deco') opts.banner = i.style;
       if (i.slot === 'name_deco') opts.name = i.style;
     });
-    return '<span class="pv-set"><img class="pv-set-art" src="/shop-art/set3-' + esc(bundle.key) + '.webp" alt="" loading="lazy" /><span class="pv-set-shade"></span>' +
+    return '<span class="pv-set"><span class="pv-cover banner-' + esc(opts.banner || 'grid') + '"></span><span class="pv-set-shade"></span>' +
       '<span class="pv-set-main">' + frameAvatar(opts.frame || 'orange') +
       '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></span></span>';
   }
@@ -390,10 +392,8 @@ const { initialTab = 'shop' } = Astro.props;
   }
   function bundleCardPreview(bundle) {
     var opts = bundleOpts(bundle);
-    return '<img class="pv-set-art" src="/shop-art/set3-' + esc(bundle.key) + '.webp" alt="" loading="lazy" />' +
-      '<span class="bundle-panel"><span class="pv-cover banner-' + esc(opts.banner || 'grid') + '"></span>' +
-      '<span class="pv-avatar panel-avatar">' + myAvatar() + '</span></span>' +
-      '<span class="bundle-main">' + frameAvatar(opts.frame || 'orange') +
+    return '<span class="pv-cover banner-' + esc(opts.banner || 'grid') + '"></span><span class="pv-set-shade"></span>' +
+      '<span class="pv-set-main">' + frameAvatar(opts.frame || 'orange') +
       '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></span>';
   }
   var bannerIdx = 0, bannerTimer = null;
@@ -408,8 +408,11 @@ const { initialTab = 'shop' } = Astro.props;
     el.dataset.bundle = b.key;
     el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
     el.setAttribute('aria-label', b.name + ' 상세 보기');
-    el.innerHTML = '<img class="banner-art" src="/shop-art/set3-' + esc(b.key) + '.webp" alt="" />' +
+    var opts = bundleOpts(b);
+    el.innerHTML = '<span class="pv-cover banner-' + esc(opts.banner || 'grid') + '"></span>' +
       '<span class="banner-shade"></span>' +
+      '<div class="banner-preview">' + frameAvatar(opts.frame || 'orange') +
+      '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></div>' +
       '<div class="banner-copy"><span class="banner-kicker">컨셉 세트' + (b.limited ? ' · ' + esc(b.limited) : '') + '</span>' +
       '<h2>' + esc(b.name) + '</h2><p>프레임, 배너, 닉네임 스타일 ' + b.itemKeys.length + '개 구성</p>' +
       '<div class="banner-price"><span class="ms-price">' + price.toLocaleString() + '</span>' +
