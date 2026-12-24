@@ -42,7 +42,9 @@ class FakeDb {
   constructor() {
     this.claims = [];
     this.evidence = [];
+    this.sources = [];
     this.nextClaimId = 1;
+    this.nextSourceId = 1;
   }
   prepare(sql) {
     const db = this;
@@ -57,16 +59,31 @@ class FakeDb {
           else db.claims.push({ id: db.nextClaimId++, article_id: articleId, created_by_run_id: runId, claim_text: text, normalized_claim_hash: hash, claim_type: type, verification_status: status, confidence });
           return { meta: { changes: 1 } };
         }
+        if (sql.startsWith("INSERT OR IGNORE INTO sources")) {
+          const [name, publisher, baseUrl, canonicalUrl] = this.binds;
+          let row = db.sources.find((s) => s.canonical_url === canonicalUrl);
+          if (!row) { row = { id: db.nextSourceId++, name, canonical_url: canonicalUrl }; db.sources.push(row); }
+          return { meta: { changes: 1, last_row_id: row.id } };
+        }
         if (sql.startsWith("INSERT OR IGNORE INTO claim_evidence")) {
-          const [claimId, url, canonicalUrl, excerpt, excerptHash, stance] = this.binds;
+          const [claimId, sourceId, url, canonicalUrl, excerpt, excerptHash, stance] = this.binds;
           const duplicate = db.evidence.some((row) => row.claim_id === claimId && row.canonical_url === canonicalUrl && row.excerpt_hash === excerptHash);
-          if (!duplicate) db.evidence.push({ claim_id: claimId, evidence_url: url, canonical_url: canonicalUrl, excerpt, excerpt_hash: excerptHash, stance });
+          if (!duplicate) db.evidence.push({ claim_id: claimId, source_id: sourceId, evidence_url: url, canonical_url: canonicalUrl, excerpt, excerpt_hash: excerptHash, stance });
           return { meta: { changes: duplicate ? 0 : 1 } };
         }
+        if (sql.startsWith("UPDATE claim_evidence SET source_id")) {
+          const [sourceId, claimId, canonicalUrl] = this.binds;
+          for (const row of db.evidence) if (row.claim_id === claimId && row.canonical_url === canonicalUrl && row.source_id == null) row.source_id = sourceId;
+          return { meta: { changes: 1 } };
+        }
+        if (sql.startsWith("ALTER TABLE")) return { meta: { changes: 0 } };
         throw new Error("unexpected run SQL: " + sql);
       },
       async first() {
         if (sql.startsWith("SELECT COUNT(*)")) return { count: db.claims.filter((row) => row.article_id === this.binds[0]).length };
+        if (sql.startsWith("SELECT id FROM sources")) {
+          return db.sources.find((row) => row.canonical_url === this.binds[0]) || null;
+        }
         if (sql.startsWith("SELECT id FROM claims")) {
           return db.claims.find((row) => row.article_id === this.binds[0] && row.normalized_claim_hash === this.binds[1]) || null;
         }
@@ -90,6 +107,7 @@ assert.ok(repaired.after >= 3, "claims stored for existing draft");
 assert.ok(repaired.evidenceInserted >= 3, "evidence stored for existing draft");
 assert.equal(db.claims.length, repaired.after);
 assert.ok(db.evidence.length >= 3);
+assert.ok(db.evidence.every((row) => row.source_id), "claim_evidence.source_id filled via ensureSourceId");
 
 // 다시 실행해도 중복 주장이 늘지 않는다.
 const again = await ensureFactCheckClaims(db, 11, context);

@@ -23,14 +23,15 @@ class DecidePublicationTest(unittest.TestCase):
     def test_trend_is_pending_review(self):
         self.assertEqual(decide_publication('트렌드', 'Sale trend'), PENDING_REVIEW)
 
-    def test_leak_with_source_signal_is_published(self):
+    def test_leak_with_source_signal_is_pending_review(self):
+        # 유출 기사도 자동 발행하지 않는다. 사람 승인이 필요하다.
         self.assertEqual(
             decide_publication('유출 검증', 'Unannounced game leaked online'),
-            PUBLISHED,
+            PENDING_REVIEW,
         )
         self.assertEqual(
             decide_publication('유출 검증', '신작 정보 유출'),
-            PUBLISHED,
+            PENDING_REVIEW,
         )
 
     def test_leak_category_without_source_signal_is_pending_review(self):

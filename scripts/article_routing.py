@@ -1,8 +1,8 @@
 """AI 기사 생성과 발행을 분리하는 라우팅 규칙.
 
-기본값은 운영자 검토 대기(pending_review)다. 유출 검증 카테고리이면서
-원본 제목/요약에도 유출 신호가 명시된 경우에만 즉시 발행(published)으로
-분류한다. 어느 한쪽 신호만 있으면 검토 대기로 보내는 fail-safe 방식이다.
+공통 정책(src/data/editorial-policy.json)이 자동 발행을 금지하므로
+유출 검증을 포함해 모든 AI 생성 기사는 운영자 검토 대기
+(pending_review)로만 저장한다. 발행은 사람 승인을 거친다.
 """
 
 from __future__ import annotations
@@ -36,11 +36,9 @@ def has_leak_signal(*source_texts: str) -> bool:
 def decide_publication(category: str, *source_texts: str) -> str:
     """기사 상태를 결정한다.
 
-    유출 검증 카테고리 + 원본 유출 신호가 모두 있을 때만 즉시 발행하고,
-    그 외 모든 AI 생성 기사는 운영자 검토 대기로 저장한다.
+    공통 정책 approval.auto_publish=false, leak_auto_publish=false라
+    카테고리·유출 신호와 무관하게 항상 운영자 검토 대기다.
     """
-    if category == LEAK_CATEGORY and has_leak_signal(*source_texts):
-        return PUBLISHED
     return PENDING_REVIEW
 
 

@@ -15,17 +15,30 @@ functions/api/admin/_post-rules.ts가 같은 상수를 TypeScript로 옮긴 것�
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 GATE_VERSION = "post-rules-v2"
 
+# 관리자·수집기 공통 정책 단일 파일. 분량·품질·승인·자료 부족 보류
+# 기준은 여기서만 바꾸고 양쪽 파이프라인이 같은 파일을 읽는다.
+_POLICY_PATH = __file__.rsplit("/scripts/", 1)[0] + "/src/data/editorial-policy.json"
+try:
+    with open(_POLICY_PATH, encoding="utf-8") as _fh:
+        EDITORIAL_POLICY = json.load(_fh)
+except Exception:
+    EDITORIAL_POLICY = {}
+_POLICY_BODY = EDITORIAL_POLICY.get("body_chars") or {}
+BODY_MIN = int(_POLICY_BODY.get("min") or 3000)
+BODY_MAX = int(_POLICY_BODY.get("max") or 5000)
+
 CATEGORIES = ("게임 소식", "게임 리뷰", "트렌드", "유출 검증")
 
 # 본문(산문) 글자수 목표. docs/ARTICLE_LENGTH_DENSITY.md 기준.
 # 제목·태그·출처 목록·SEO 메타데이터는 제외한다.
-BODY_CHARS = {"게임 리뷰": (3000, 5000), "게임 소식": (3000, 5000), "트렌드": (3000, 5000), "유출 검증": (3000, 5000)}
+BODY_CHARS = {name: (BODY_MIN, BODY_MAX) for name in ("게임 리뷰", "게임 소식", "트렌드", "유출 검증")}
 
 # 이미지 장수는 강제하지 않는다(2026-12-19). 장수 채우기가 추천
 # 썸네일·메뉴 아이콘·무관한 게임 사진을 본문에 넣었다. 대표 1장만 요구.

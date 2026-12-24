@@ -63,6 +63,23 @@ class RepairArticleTest(unittest.TestCase):
         self.assertTrue(repaired.body_markdown.rstrip().endswith("?"))
 
 
+class ExtractArticleTextTest(unittest.TestCase):
+    def test_extracts_article_paragraphs_without_chrome(self):
+        body = "개발사는 이번 업데이트에서 새로운 지역과 보스를 추가한다고 공식 발표했으며 적용 시점은 다음 달로 정해졌다."
+        html_text = (
+            "<html><body><nav><p>메뉴 항목이 길게 이어지는 내비게이션 문장입니다 여기를 누르세요</p></nav>"
+            f"<article><p>{body}</p><p>{body} 후속 일정도 함께 공개됐다.</p></article>"
+            "<footer><p>회사 소개와 약관 링크가 이어지는 푸터 문장입니다</p></footer></body></html>"
+        )
+        text = f.extract_article_text("https://example.com/news", html_text)
+        self.assertIn("새로운 지역과 보스", text)
+        self.assertNotIn("내비게이션", text)
+        self.assertNotIn("푸터", text)
+
+    def test_empty_html_returns_empty(self):
+        self.assertEqual(f.extract_article_text("https://example.com/x", "<html><body></body></html>"), "")
+
+
 class NewsFallbackTest(unittest.TestCase):
     def test_tries_next_candidates_until_created(self):
         candidates = [
@@ -81,6 +98,7 @@ class NewsFallbackTest(unittest.TestCase):
             return make_article()
 
         with (
+            mock.patch.object(f, "extract_article_text", return_value="원문 본문 " * 200),
             mock.patch.object(f, "generate_article", return_value=probe),
             mock.patch.object(f, "search_steam_app", return_value=(1, "https://cdn.example.com/cover.jpg")),
             mock.patch.object(f, "fetch_game_details", return_value={"website": "https://capcom.example.com"}),
@@ -112,6 +130,7 @@ class NewsFallbackTest(unittest.TestCase):
         ]
         processed = {"news_ids": [], "reviewed_app_ids": [], "last_checked": ""}
         with (
+            mock.patch.object(f, "extract_article_text", return_value="원문 본문 " * 200),
             mock.patch.object(f, "generate_article", return_value=make_article()),
             mock.patch.object(f, "search_steam_app", return_value=None),
             mock.patch.object(f, "fetch_og_image", return_value=None),
@@ -119,6 +138,20 @@ class NewsFallbackTest(unittest.TestCase):
         ):
             with self.assertRaises(f.GateBlocked):
                 f.create_news_articles(object(), processed, candidates)
+
+
+    def test_short_source_text_holds_without_generating(self):
+        candidates = [{"id": "1", "title": "뉴스", "link": "https://example.com/1",
+                       "description": "짧은 설명", "pub_date": "", "image_urls": []}]
+        processed = {"news_ids": [], "reviewed_app_ids": [], "last_checked": ""}
+        with (
+            mock.patch.object(f, "extract_article_text", return_value="짧음"),
+            mock.patch.object(f, "generate_article") as generate,
+        ):
+            with self.assertRaises(f.GateBlocked):
+                f.create_news_articles(object(), processed, candidates)
+        generate.assert_not_called()
+        self.assertEqual(processed["news_ids"], [])
 
 
 class MainExitCodeTest(unittest.TestCase):

@@ -61,7 +61,8 @@ assert.equal(legacy[0].heading, "핵심 사실");
 /* 단일 규칙 원천과 Python 게이트 미러 대조. */
 const py = readFileSync(new URL("./post_rules.py", import.meta.url), "utf8");
 for (const [cat, [low]] of Object.entries(BODY_CHARS)) {
-  assert.ok(py.includes(`"${cat}": (${low},`), `post_rules.py BODY_CHARS ${cat}`);
+  assert.ok(py.includes("EDITORIAL_POLICY") && py.includes("editorial-policy.json"), "post_rules.py 공통 정책 파일");
+  assert.equal(low, 3000, `BODY_CHARS ${cat} 하한은 정책 파일 기준`);
   assert.ok(py.includes(`"${cat}": ${MIN_HEADINGS[cat]}`), `post_rules.py MIN_HEADINGS ${cat}`);
   assert.ok(py.includes(`"${cat}": ${MIN_SECTION_PROSE[cat]}`), `post_rules.py MIN_SECTION_PROSE ${cat}`);
 }

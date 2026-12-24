@@ -10,9 +10,12 @@
    아래 상수를 공유한다. Python 게이트(scripts/post_rules.py)는 같은
    값을 미러링하고 test_article_contract가 대조한다. */
 
+import EDITORIAL_POLICY from "../../../src/data/editorial-policy.json" with { type: "json" };
+export { EDITORIAL_POLICY };
 export const CONTRACT_VERSION = "article-contract-v1";
 export const CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
-export const BODY_CHARS = { "게임 리뷰": [3000, 5000], "게임 소식": [3000, 5000], "트렌드": [3000, 5000], "유출 검증": [3000, 5000] }; /* 본문 산문 공백 포함 목표(2026-12-25 분량 규칙). 제목·태그·출처 목록·SEO 메타데이터 제외 */
+const _bodyRange = [EDITORIAL_POLICY.body_chars.min, EDITORIAL_POLICY.body_chars.max];
+export const BODY_CHARS = Object.fromEntries(EDITORIAL_POLICY.body_chars.categories.map((c) => [c, _bodyRange])); /* 공통 정책 파일 기준. 제목·태그·출처 목록·SEO 메타데이터 제외 */
 export const MIN_HEADINGS = { "게임 리뷰": 0, "게임 소식": 0, "트렌드": 0, "유출 검증": 0 };
 export const MIN_SECTION_PROSE = { "게임 리뷰": 1, "게임 소식": 1, "트렌드": 1, "유출 검증": 1 } /* 산문 0자 섹션만 차단 */;
 export const TITLE_CHARS = [0, null];

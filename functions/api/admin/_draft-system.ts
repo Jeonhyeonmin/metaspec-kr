@@ -332,8 +332,17 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     state.dataFeatures = await saveReconciledArticleMetadata(db, state.articleId,
       mergeDataFeatures(deriveDataFeatures({ material: state.material, draft: state.draft }), state.draft.data_features),
       state.draft.body_markdown);
-    const toppedUp = await ensureFactCheckClaims(db, state.articleId, { ...input, draft: state.draft, research: state.research });
-    state.factCheck = { ...state.factCheck, claimsTotal: toppedUp.after, claimsSupplemented: Number(state.factCheck?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(state.factCheck?.evidenceInserted || 0) + toppedUp.evidenceInserted };
+    /* 편집본 기준 사실 검증 재실행. 편집 전 주장만 남으면 편집이
+       바꾼 문장이 검증 없이 게이트로 간다. 에이전트 실패 시에는
+       결정적 보충으로 대체하고 오류를 상태에 남긴다. */
+    const editedFactContext = { ...input, draft: state.draft, research: state.research };
+    try {
+      const rerun = await runAgent(env, "fact_check", { candidateId: candidate.id, articleId: state.articleId, input: editedFactContext, actor });
+      state.factCheck = { ...state.factCheck, ...(rerun.effects as any), rerunAfterEditing: true, claimsTotal: await countFactCheckClaims(db, state.articleId) };
+    } catch (error: any) {
+      const toppedUp = await ensureFactCheckClaims(db, state.articleId, editedFactContext);
+      state.factCheck = { ...state.factCheck, claimsTotal: toppedUp.after, claimsSupplemented: Number(state.factCheck?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(state.factCheck?.evidenceInserted || 0) + toppedUp.evidenceInserted, rerunAfterEditing: true, rerunError: String(error?.message || error) };
+    }
     await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls, state.material.cross);
     let gate = await runQualityGate(db, state.articleId, actor);
     /* 초안 완료 판정은 품질 게이트 통과와 같아야 한다. 결정적으로

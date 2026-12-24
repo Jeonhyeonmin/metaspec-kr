@@ -34,7 +34,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 from article_routing import LEAK_CATEGORY, decide_publication, has_leak_signal, target_dir
-from post_rules import GATE_VERSION, MIN_IMAGES, validate_article
+from post_rules import EDITORIAL_POLICY, GATE_VERSION, MIN_IMAGES, validate_article
 
 ROOT = Path(__file__).resolve().parents[1]
 POSTS_DIR = ROOT / "src" / "content" / "posts"
@@ -957,6 +957,44 @@ def fetch_og_image(page_url: str) -> Optional[str]:
     return urllib.parse.urljoin(page_url, html.unescape(match.group(1))).split("?")[0]
 
 
+def extract_article_text(page_url: str, html_text: Optional[str] = None) -> str:
+    """원문 페이지에서 기사 본문만 추출한다.
+
+    RSS 제목·설명만으로 장문 기사를 쓰지 않기 위한 재료 확보 단계다.
+    article/main을 우선하고 내비게이션·헤더·푸터·사이드바를 제거한 뒤
+    문단 텍스트를 모은다. 실패하면 빈 문자열을 돌려 호출자가 보류한다.
+    """
+    if html_text is None:
+        if not page_url or not page_url.startswith("http"):
+            return ""
+        try:
+            request = urllib.request.Request(page_url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=20) as response:
+                html_text = response.read(2_000_000).decode("utf-8", errors="replace")
+        except Exception as exc:
+            log(f"원문 본문 추출 실패({page_url}): {exc}")
+            return ""
+    try:
+        soup = BeautifulSoup(html_text, "html.parser")
+    except Exception:
+        return ""
+    for tag in soup(["script", "style", "noscript", "nav", "header", "footer", "aside", "form", "iframe", "svg"]):
+        tag.decompose()
+    root = soup.find("article") or soup.find("main") or soup.body or soup
+    paragraphs = []
+    seen = set()
+    for node in root.find_all(["p", "h2", "h3", "li", "blockquote"]):
+        text = re.sub(r"\s+", " ", node.get_text(" ", strip=True)).strip()
+        if len(text) < 30 or text in seen:
+            continue
+        seen.add(text)
+        paragraphs.append(text)
+    if not paragraphs:
+        text = re.sub(r"\s+", " ", root.get_text(" ", strip=True)).strip()
+        return text[:12000]
+    return "\n\n".join(paragraphs)[:12000]
+
+
 def collect_image_candidates(
     *,
     steam_details: Optional[dict] = None,
@@ -1315,6 +1353,16 @@ def create_news_articles(
         try:
             if created:
                 time.sleep(2)  # Gemini 무료 티어 RPM 보호
+            # 원문 본문 확보가 먼저다. RSS 설명만으로 장문을 쓰지 않는다.
+            article_text = extract_article_text(item["link"])
+            min_chars = int((EDITORIAL_POLICY.get("research") or {}).get("min_single_source_extracted_chars") or 500)
+            if len(article_text) < min_chars:
+                log(
+                    f"작업 A: 원문 본문 부족으로 보류 "
+                    f"(추출 {len(article_text)}자, 필요 {min_chars}자): {item['title']}"
+                )
+                editorial_failures += 1
+                continue
             # 1단계: 핵심 게임과 카테고리만 식별해 공식 이미지 후보를 모은다.
             # 후보 없이 본문을 쓰게 하면 모델이 이미지 URL을 지어내기 때문이다.
             probe = generate_article(
@@ -1323,7 +1371,7 @@ def create_news_articles(
                 "카테고리만 식별하라. category는 기본 '게임 소식'이고, 원자료가 "
                 "미공개 정보의 유출·루머를 명시적으로 다룰 때만 '유출 검증'이다. "
                 "title·description·body_markdown에는 식별 결과 한 문장만 넣어라.\n\n"
-                f"제목: {item['title']}\n설명: {item['description']}",
+                f"제목: {item['title']}\n설명: {item['description']}\n원문 본문:\n{article_text[:4000]}",
             )
             category = probe.category if probe.category == LEAK_CATEGORY else "게임 소식"
             if category == LEAK_CATEGORY and not has_leak_signal(item.get("title", ""), item.get("description", "")):
@@ -1383,6 +1431,9 @@ spec_metrics는 null로 둬라.
 링크: {item['link']}
 발행 정보: {item['pub_date']}
 설명: {item['description']}
+
+[원문 본문 — 추출 재료. 이 범위 밖 사실을 만들지 마라]
+{article_text}
 """.strip()
 
             def prepare(article: Article) -> Article:

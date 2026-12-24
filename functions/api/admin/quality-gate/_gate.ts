@@ -5,6 +5,7 @@
 import { normalizeSourceUrl, proseChars, validatePost } from "../_post-rules";
 import { criticalReviewChecks, qualityScore100 } from "../agents/_editorial-contract.js";
 import { dataFeatureBlockers, parseArticleMetadata } from "../_data-features.js";
+import EDITORIAL_POLICY from "../../../../src/data/editorial-policy.json" with { type: "json" };
 export type GateOutcome = "publish_candidate" | "needs_revision" | "hold" | "rejected";
 export interface Blocker { code: string; severity: "block" | "hold" | "revise"; message: string; }
 export interface GateResult {
@@ -66,7 +67,7 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   breakdown.subtitle = article?.subtitle ? 1 : 0;
   const prose = proseChars(body);
   breakdown.prose_chars = prose;
-  breakdown.body_length = prose >= 3000 && prose <= 5000 ? 3 : prose >= 2000 && prose <= 6000 ? 2 : prose >= 1000 ? 1 : 0; /* 분량 차단 사유는 validatePost가 실제 글자수와 함께 낸다 */
+  breakdown.body_length = prose >= EDITORIAL_POLICY.body_chars.min && prose <= EDITORIAL_POLICY.body_chars.max ? 3 : prose >= 2000 && prose <= 6000 ? 2 : prose >= 1000 ? 1 : 0; /* 분량 차단 사유는 validatePost가 실제 글자수와 함께 낸다 */
   const headings = (body.match(/^#{1,3}\s/gm) || []).length;
   breakdown.structure = headings >= 2 ? 2 : headings === 1 ? 1 : 0;
   // 이미지·캡션·표·소제목 블록은 문단으로 세지 않는다. 빈 섹션을 이미지로 채워도 논리 점수가 오르지 않게 한다.
@@ -143,14 +144,14 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   const score100 = qualityScore100({ factScore: fact, logicScore: logicAdjusted, editingScore: editingAdjusted, sources, claims, violations: postGate.violations, critical, body, category: article?.category || "", title, summary, tags });
   breakdown.overall_score_100 = score100.overall_score;
   breakdown.score_breakdown_100 = score100.breakdown;
-  if (score100.overall_score < 80 && !blockers.some((b) => b.code === "quality_below_80")) {
+  if (score100.overall_score < EDITORIAL_POLICY.quality.pass_score && !blockers.some((b) => b.code === "quality_below_80")) {
     const weak = Object.entries(score100.breakdown).sort((a: any, b: any) => a[1] - b[1]).slice(0, 2).map(([k, v]: any) => k + " " + v).join(", ");
-    blockers.push({ code: "quality_below_80", severity: "revise", message: "품질 점수 " + score100.overall_score + "/100으로 80점 미만이라 자동 게시하지 않습니다. 약한 항목: " + weak + ". 재료에 있는 구체 사실과 비교·해석을 보강하거나 근거 없는 부분을 지우세요." });
+    blockers.push({ code: "quality_below_80", severity: "revise", message: "품질 점수 " + score100.overall_score + "/100으로 " + EDITORIAL_POLICY.quality.pass_score + "점 미만이라 자동 게시하지 않습니다. 약한 항목: " + weak + ". 재료에 있는 구체 사실과 비교·해석을 보강하거나 근거 없는 부분을 지우세요." });
   }
   let outcome: GateOutcome;
   if (total < 15 || falseClaims > 0 || placeholder || blockers.some((b) => b.severity === "block")) outcome = "rejected";
   else if (blockers.some((b) => b.severity === "hold") || total < 25) outcome = "hold";
-  else if (total < 30 || score100.overall_score < 80 || blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
+  else if (total < EDITORIAL_POLICY.quality.gate35_publish_min || score100.overall_score < EDITORIAL_POLICY.quality.pass_score || blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
   else outcome = "publish_candidate";
   return { fact_score: fact, logic_score: logicAdjusted, editing_score: editingAdjusted, total_score: total, outcome, blockers, breakdown, overall_score: score100.overall_score, score_breakdown_100: score100.breakdown, publication_recommendation: outcome === "rejected" ? "rewrite_or_discard" : score100.publication_recommendation, critical_issues: critical };
 }

@@ -7,6 +7,8 @@
    - Critical Editor 결정적 검사 (AI 검수와 별개로 기계가 잡는 패턴)
    - 100점 품질 평가 (35점 게이트와 병행, 발행 차단은 기존 게이트가 담당) */
 
+import EDITORIAL_POLICY from "../../../../src/data/editorial-policy.json" with { type: "json" };
+export { EDITORIAL_POLICY };
 export const ARTICLE_TYPES = {
   breaking_news: {
     label: "Breaking News", category: "게임 소식", depth: "fast",
@@ -271,7 +273,7 @@ export function qualityScore100({ factScore = 0, logicScore = 0, editingScore = 
   return {
     overall_score: total,
     breakdown,
-    publication_recommendation: total >= 80 ? "publish_candidate" : total >= 65 ? "revise_and_recheck" : "rewrite_or_discard",
+    publication_recommendation: total >= EDITORIAL_POLICY.quality.pass_score ? "publish_candidate" : total >= EDITORIAL_POLICY.quality.revise_score ? "revise_and_recheck" : "rewrite_or_discard",
   };
 }
 
@@ -281,6 +283,7 @@ export async function ensureEditorialColumns(db) {
     "ALTER TABLE articles ADD COLUMN editorial_state TEXT",
     "ALTER TABLE claims ADD COLUMN registry_status TEXT",
     "ALTER TABLE claims ADD COLUMN notes TEXT",
+    "ALTER TABLE claim_evidence ADD COLUMN source_id INTEGER",
   ];
   for (const sql of alters) {
     try { await db.prepare(sql).run(); } catch { /* 이미 있으면 무시 */ }
@@ -338,9 +341,10 @@ export function assessResearchDossier(dossier = {}) {
   const extractedChars = sources.reduce((sum, s) => sum + (s.extracted_chars || String(s.extracted_content || "").length), 0);
   const linkedFacts = facts.filter((f) => f.source_id && sources.some((s) => s.source_id === f.source_id && (s.extracted_chars || 0) > 0)).length;
   const reasons = [];
-  if (!sources.some((s) => (s.extracted_chars || 0) >= 500)) reasons.push("원문 본문이 추출된 출처가 없습니다. RSS 설명만으로 장문 기사를 쓰지 않습니다.");
-  if (extractedChars < 1500) reasons.push(`추출된 원문 재료가 ${extractedChars}자로 부족합니다. 추가 자료를 확보하거나 보류하세요.`);
-  if (linkedFacts < 3) reasons.push(`source_id가 연결된 확인 사실이 ${linkedFacts}건으로 3건 미만입니다.`);
+  const researchPolicy = EDITORIAL_POLICY.research;
+  if (!sources.some((s) => (s.extracted_chars || 0) >= researchPolicy.min_single_source_extracted_chars)) reasons.push("원문 본문이 추출된 출처가 없습니다. RSS 설명만으로 장문 기사를 쓰지 않습니다.");
+  if (extractedChars < researchPolicy.min_total_extracted_chars) reasons.push(`추출된 원문 재료가 ${extractedChars}자로 부족합니다. 추가 자료를 확보하거나 보류하세요.`);
+  if (linkedFacts < researchPolicy.min_linked_facts) reasons.push(`source_id가 연결된 확인 사실이 ${linkedFacts}건으로 ${researchPolicy.min_linked_facts}건 미만입니다.`);
   return {
     sufficient: reasons.length === 0,
     reasons,

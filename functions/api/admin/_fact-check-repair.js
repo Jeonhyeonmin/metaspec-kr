@@ -6,6 +6,7 @@
 
 import { ensureEditorialColumns, registryStatusFor } from "./agents/_editorial-contract.js";
 import { normalizeSourceUrl } from "./_draft-repair.js";
+import { ensureSourceId } from "./_article-sources.js";
 
 const CLAIM_TYPES = ["fact", "statistic", "quote", "opinion", "prediction", "other"];
 const STATUSES = ["unverified", "supported", "partially_true", "disputed", "false"];
@@ -212,6 +213,7 @@ export async function persistFactCheckClaims(db, articleId, claims, runId = null
   await ensureEditorialColumns(db);
   let claimsInserted = 0;
   let evidenceInserted = 0;
+  const sourceIdByUrl = new Map();
   const seen = new Set();
   for (const claim of claims || []) {
     const text = clean(claim?.claim_text, 2000);
@@ -240,9 +242,25 @@ export async function persistFactCheckClaims(db, articleId, claims, runId = null
       }
       const stance = STANCES.includes(evidence.stance) ? evidence.stance : "neutral";
       const excerpt = clean(evidence.excerpt, 2000) || null;
-      const result = await db.prepare(
-        "INSERT OR IGNORE INTO claim_evidence (claim_id, evidence_url, canonical_url, excerpt, excerpt_hash, stance) VALUES (?, ?, ?, ?, ?, ?)",
-      ).bind(row.id, url, url, excerpt, await sha256Hex(String(excerpt || url)), stance).run();
+      if (!sourceIdByUrl.has(url)) {
+        sourceIdByUrl.set(url, await ensureSourceId(db, { url, name: evidence.source_name || evidence.name }).catch(() => null));
+      }
+      const sourceId = sourceIdByUrl.get(url);
+      let result;
+      try {
+        result = await db.prepare(
+          "INSERT OR IGNORE INTO claim_evidence (claim_id, source_id, evidence_url, canonical_url, excerpt, excerpt_hash, stance) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        ).bind(row.id, sourceId, url, url, excerpt, await sha256Hex(String(excerpt || url)), stance).run();
+      } catch {
+        /* source_id 열이 없는 옛 스키마면 열 없이 저장한다. */
+        result = await db.prepare(
+          "INSERT OR IGNORE INTO claim_evidence (claim_id, evidence_url, canonical_url, excerpt, excerpt_hash, stance) VALUES (?, ?, ?, ?, ?, ?)",
+        ).bind(row.id, url, url, excerpt, await sha256Hex(String(excerpt || url)), stance).run();
+      }
+      if (sourceId) {
+        await db.prepare("UPDATE claim_evidence SET source_id = ? WHERE claim_id = ? AND canonical_url = ? AND source_id IS NULL")
+          .bind(sourceId, row.id, url).run().catch(() => null);
+      }
       evidenceInserted += Number(result?.meta?.changes || 0);
     }
   }
