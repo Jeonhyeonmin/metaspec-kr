@@ -21,6 +21,7 @@ const { initialTab = 'shop' } = Astro.props;
   <p id="shop-status" class="ms-status" role="status" aria-live="polite" hidden></p>
 
   <section data-panel="shop" hidden={initialTab !== 'shop'}>
+    <div id="shop-banner" class="shop-banner"><div class="ms-skel-art banner" aria-hidden="true"></div></div>
     <div class="ms-section-head"><h2>컨셉 세트</h2></div>
     <div id="bundle-row" class="bundle-row"><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art bundle"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span><span class="ms-skel-line w50"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art bundle"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span><span class="ms-skel-line w50"></span></div></div><div class="ms-skel-card" aria-hidden="true"><div class="ms-skel-art bundle"></div><div class="ms-skel-body"><span class="ms-skel-line w60"></span><span class="ms-skel-line w40"></span><span class="ms-skel-line w50"></span></div></div><ul class="ms-static-list"><li>엠버 포지 세트 350 스펙코인 (정가 500, 30% 할인)</li><li>로열 골드 세트 840 스펙코인 (정가 1,200, 30% 할인)</li><li>프리즘 세트 980 스펙코인 (정가 1,400, 30% 할인)</li></ul></div>
     <div class="ms-section-head"><h2>개별 아이템</h2></div>
@@ -153,6 +154,46 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app .pv-set-main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:14px 10px 12px}
 #shop-app .pv-set-main .pv-avatar{width:70px;height:70px;font-size:28px}
 #shop-app .pv-set-main .pv-name{font-size:16px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:drop-shadow(0 1px 6px rgba(0,0,0,.55))}
+
+/* 대표 배너: 전체 폭 컨셉아트, 세트 이름과 가격을 얹는다 */
+#shop-app .shop-banner{position:relative;margin-top:18px;border-radius:16px;overflow:hidden;background:#1b1e24;cursor:pointer;aspect-ratio:21/8;min-height:190px}
+#shop-app .shop-banner .ms-skel-art.banner{position:absolute;inset:0}
+#shop-app .shop-banner img.banner-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%}
+#shop-app .shop-banner .banner-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,13,16,.78) 0%,rgba(12,13,16,.35) 46%,rgba(12,13,16,0) 72%)}
+#shop-app .banner-copy{position:absolute;left:26px;bottom:24px;z-index:2;color:#fff;max-width:70%}
+#shop-app .banner-copy .banner-kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:#ffb25e}
+#shop-app .banner-copy h2{margin:5px 0 0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+#shop-app .banner-copy p{margin:7px 0 0;font-size:13.5px;color:rgba(255,255,255,.82);font-weight:600}
+#shop-app .banner-price{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:16px;font-weight:800}
+#shop-app .banner-price .ms-list-price{color:rgba(255,255,255,.55)}
+#shop-app .banner-price .ms-discount{color:#3ddc84}
+#shop-app .banner-next{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:999px;border:0;background:rgba(12,13,16,.55);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#shop-app .banner-dots{position:absolute;right:18px;bottom:16px;z-index:3;display:flex;gap:6px}
+#shop-app .banner-dots button{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.4);cursor:pointer}
+#shop-app .banner-dots button.is-active{background:#fff;width:18px}
+/* 번들 줄: 가로로 이어지고 다음 카드가 살짝 보인다 */
+#shop-app .bundle-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
+#shop-app .bundle-row::-webkit-scrollbar{display:none}
+#shop-app .bundle-card{flex:0 0 300px;scroll-snap-align:start;background:#2b2d31;border:0;border-radius:16px;color:#fff}
+#shop-app .bundle-card:hover{border-color:transparent;background:#313338}
+#shop-app .bundle-art{height:190px;background:#1e1f22}
+#shop-app .bundle-art .pv-set-art{object-position:center 60%}
+#shop-app .bundle-panel{position:absolute;right:14px;top:22px;width:44%;height:128px;border-radius:10px;overflow:hidden;transform:rotate(5deg);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+#shop-app .bundle-panel .pv-cover{position:absolute;inset:0}
+#shop-app .bundle-panel .panel-avatar{position:absolute;left:10px;top:10px;width:30px;height:30px}
+#shop-app .bundle-main{position:absolute;left:16px;bottom:14px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+#shop-app .bundle-main .pv-avatar{width:76px;height:76px;font-size:30px}
+#shop-app .bundle-main .pv-name{font-size:15px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:drop-shadow(0 1px 6px rgba(0,0,0,.6))}
+#shop-app .bundle-body{padding:14px 16px 16px}
+#shop-app .bundle-body h3{font-size:16px;color:#fff}
+#shop-app .bundle-body .ms-price-row{padding-top:8px}
+#shop-app .bundle-body .ms-price{color:#fff}
+#shop-app .bundle-body .ms-list-price{color:#949ba4}
+#shop-app .bundle-body .ms-discount{color:#3ddc84}
+#shop-app .bundle-card .ms-wish{background:rgba(12,13,16,.55);border:0;color:#fff;width:34px;height:34px}
+#shop-app .bundle-card .ms-wish:hover{color:#fff}
+#shop-app .bundle-card .ms-limited{background:rgba(12,13,16,.65)}
+#shop-app .bundle-row .ms-skel-card{flex:0 0 300px;border-radius:16px}
 /* 개별 카드 미리보기: 종류별로 그 자체를 보여준다 */
 #shop-app .pv-framefill{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #shop-app .pv-framefill .pv-avatar{width:82px;height:82px;font-size:33px}
@@ -242,8 +283,12 @@ const { initialTab = 'shop' } = Astro.props;
 #shop-app [data-panel]{padding:0}
 #shop-app .ms-status{margin:14px 0 0}
 #shop-app .ms-section-head{margin:28px 0 12px}
-#shop-app .bundle-row{grid-template-columns:repeat(2,1fr);gap:10px}
-#shop-app .bundle-art{height:150px}
+#shop-app .shop-banner{aspect-ratio:4/3;min-height:230px;border-radius:14px}
+#shop-app .banner-copy{left:18px;bottom:18px;max-width:82%}
+#shop-app .banner-copy h2{font-size:24px}
+#shop-app .bundle-card{flex-basis:78%}
+#shop-app .bundle-row .ms-skel-card{flex-basis:78%}
+#shop-app .bundle-art{height:190px}
 #shop-app .pv-set-main .pv-avatar{width:62px;height:62px;font-size:25px}
 #shop-app .pv-set-main .pv-name{font-size:14.5px}
 #shop-app .item-grid{grid-template-columns:repeat(2,1fr);gap:10px}
@@ -328,9 +373,55 @@ const { initialTab = 'shop' } = Astro.props;
       if (i.slot === 'banner_deco') opts.banner = i.style;
       if (i.slot === 'name_deco') opts.name = i.style;
     });
-    return '<span class="pv-set"><img class="pv-set-art" src="/shop-art/set2-' + esc(bundle.key) + '.webp" alt="" loading="lazy" /><span class="pv-set-shade"></span>' +
+    return '<span class="pv-set"><img class="pv-set-art" src="/shop-art/set3-' + esc(bundle.key) + '.webp" alt="" loading="lazy" /><span class="pv-set-shade"></span>' +
       '<span class="pv-set-main">' + frameAvatar(opts.frame || 'orange') +
       '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></span></span>';
+  }
+  function bundleOpts(bundle) {
+    var opts = {};
+    (bundle.itemKeys || []).forEach(function (k) {
+      var i = state.items.find(function (x) { return x.key === k; });
+      if (!i) return;
+      if (i.slot === 'frame') opts.frame = i.style;
+      if (i.slot === 'banner_deco') opts.banner = i.style;
+      if (i.slot === 'name_deco') opts.name = i.style;
+    });
+    return opts;
+  }
+  function bundleCardPreview(bundle) {
+    var opts = bundleOpts(bundle);
+    return '<img class="pv-set-art" src="/shop-art/set3-' + esc(bundle.key) + '.webp" alt="" loading="lazy" />' +
+      '<span class="bundle-panel"><span class="pv-cover banner-' + esc(opts.banner || 'grid') + '"></span>' +
+      '<span class="pv-avatar panel-avatar">' + myAvatar() + '</span></span>' +
+      '<span class="bundle-main">' + frameAvatar(opts.frame || 'orange') +
+      '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></span>';
+  }
+  var bannerIdx = 0, bannerTimer = null;
+  function renderBanner() {
+    var bundles = state.bundles || [];
+    var el = document.getElementById('shop-banner');
+    if (!bundles.length) { el.hidden = true; return; }
+    el.hidden = false;
+    var b = bundles[bannerIdx % bundles.length];
+    var price = b.missingKeys.length ? b.missingPrice : b.price;
+    var list = b.missingKeys.length ? b.missingList : b.listPrice;
+    el.dataset.bundle = b.key;
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', b.name + ' 상세 보기');
+    el.innerHTML = '<img class="banner-art" src="/shop-art/set3-' + esc(b.key) + '.webp" alt="" />' +
+      '<span class="banner-shade"></span>' +
+      '<div class="banner-copy"><span class="banner-kicker">컨셉 세트' + (b.limited ? ' · ' + esc(b.limited) : '') + '</span>' +
+      '<h2>' + esc(b.name) + '</h2><p>프레임, 배너, 닉네임 스타일 ' + b.itemKeys.length + '개 구성</p>' +
+      '<div class="banner-price"><span class="ms-price">' + price.toLocaleString() + '</span>' +
+      '<span class="ms-list-price">' + list.toLocaleString() + '</span><span class="ms-discount">-30%</span></div></div>' +
+      '<button type="button" class="banner-next" data-banner-next aria-label="다음 세트">›</button>' +
+      '<div class="banner-dots">' + bundles.map(function (_, i) {
+        return '<button type="button" data-banner-dot="' + i + '" aria-label="' + (i + 1) + '번째 세트"' + (i === bannerIdx % bundles.length ? ' class="is-active"' : '') + '></button>';
+      }).join('') + '</div>';
+    if (bannerTimer) clearInterval(bannerTimer);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      bannerTimer = setInterval(function () { bannerIdx += 1; renderBanner(); }, 6000);
+    }
   }
   function wishBtn(key) {
     return '<button type="button" class="ms-wish' + (wish[key] ? ' on' : '') + '" data-wish="' + esc(key) + '" aria-label="찜하기"><svg viewBox="0 0 24 24" fill="' + (wish[key] ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg></button>';
@@ -380,14 +471,14 @@ const { initialTab = 'shop' } = Astro.props;
     checkin.textContent = !state.loggedIn ? '로그인하고 출석 체크'
       : state.checkedInToday ? '오늘 출석 완료' : '출석 체크 +' + state.checkinReward + ' 스펙코인';
     document.getElementById('topup-note').textContent = state.topup.note;
+    renderBanner();
     document.getElementById('bundle-row').innerHTML = (state.bundles || []).map(function (b) {
       var price = b.missingKeys.length ? b.missingPrice : b.price;
       var list = b.missingKeys.length ? b.missingList : b.listPrice;
       return '<article class="bundle-card" data-bundle="' + esc(b.key) + '" tabindex="0" role="button" aria-label="' + esc(b.name) + ' 상세 보기">' +
         (b.limited ? '<span class="ms-limited">' + esc(b.limited) + '</span>' : '') + wishBtn('bundle:' + b.key) +
-        '<div class="bundle-art">' + bundlePreview(b) + '</div>' +
-        '<div class="bundle-body"><h3>' + esc(b.name) + '</h3>' +
-        '<p class="bundle-meta">아이템 ' + b.itemKeys.length + '개' + (b.ownedCount ? ' · ' + b.ownedCount + '개 보유' : '') + '</p>' +
+        '<div class="bundle-art">' + bundleCardPreview(b) + '</div>' +
+        '<div class="bundle-body"><h3>' + esc(b.name) + ' ' + b.itemKeys.length + '개</h3>' +
         '<div class="ms-price-row"><span class="ms-price">' + price.toLocaleString() + '</span>' +
         '<span class="ms-list-price">' + list.toLocaleString() + '</span><span class="ms-discount">-30%</span></div></div></article>';
     }).join('');
@@ -488,6 +579,10 @@ const { initialTab = 'shop' } = Astro.props;
       }
       return;
     }
+    var bannerNext = event.target.closest('[data-banner-next]');
+    if (bannerNext) { bannerIdx += 1; renderBanner(); return; }
+    var bannerDot = event.target.closest('[data-banner-dot]');
+    if (bannerDot) { bannerIdx = Number(bannerDot.dataset.bannerDot); renderBanner(); return; }
     var bundleCard = event.target.closest('[data-bundle]');
     if (bundleCard && state) { var b = (state.bundles || []).find(function (x) { return x.key === bundleCard.dataset.bundle; }); if (b) openBundle(b); return; }
     var itemCard = event.target.closest('[data-item]');
