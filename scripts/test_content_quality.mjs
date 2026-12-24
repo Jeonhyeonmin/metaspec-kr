@@ -83,7 +83,8 @@ assert.ok(maxRun < 3, "images redistributed, max run " + maxRun);
 const derived = deriveDataFeatures({ draft: { body_markdown: repaired.body_markdown } });
 assert.equal(derived.poll?.question, questionLines[0].trim(), "poll follows reader question");
 
-/* 고친 발행 기사는 게이트를 통과한다 */
+/* 고친 발행 기사는 분량 목표(3,000~5,000자) 외 게이트를 통과한다.
+   기존 발행 기사는 새 분량 규칙 소급 대상이 아니다. */
 const fixed = readFileSync(new URL("../src/content/posts/sony-no-rush-for-ps6-ps5-doing-well.md", import.meta.url), "utf8");
 const fmEnd = fixed.indexOf("\n---", 3);
 const frontmatter = fixed.slice(3, fmEnd);
@@ -91,7 +92,7 @@ const fixedBody = fixed.slice(fmEnd + 4);
 const fixedTitle = frontmatter.match(/title: "(.*)"/)[1];
 const fixedDesc = frontmatter.match(/description: "(.*)"/)[1];
 const fixedResult = validatePost({ category: "게임 소식", title: fixedTitle, description: fixedDesc, body: fixedBody, tags: ["소니", "PS5", "PS6"] });
-assert.deepEqual(fixedResult.violations, [], "fixed sony article passes: " + JSON.stringify(fixedResult.violations));
+assert.deepEqual(fixedResult.violations.map((v) => v.code), ["body_too_short"], "fixed sony article passes except length target: " + JSON.stringify(fixedResult.violations));
 
 /* 남은 문제: 차트 한정어 누락·캡션-alt 불일치 차단, 수리 보장.
    소니 기사의 2항목 차트는 걷어냈으므로 한정어 검사는 합성
@@ -156,7 +157,7 @@ const epicFmEnd = epicFixed.indexOf("\n---", 3);
 const epicFm = epicFixed.slice(3, epicFmEnd);
 const epicBody = epicFixed.slice(epicFmEnd + 4);
 const epicResult = validatePost({ category: "게임 소식", title: epicFm.match(/title: "(.*)"/)[1], description: epicFm.match(/description: "(.*)"/)[1], body: epicBody, tags: ["에픽게임즈", "GTA6", "생성형AI"] });
-assert.deepEqual(epicResult.violations, [], "fixed epic article passes: " + JSON.stringify(epicResult.violations));
+assert.deepEqual(epicResult.violations.map((v) => v.code).filter((c) => c !== "body_too_short" && c !== "body_too_long"), [], "fixed epic article passes: " + JSON.stringify(epicResult.violations));
 assert.ok(!epicFixed.includes("steamReviewRadar"), "no zero steam radar in fixed article");
 assert.ok(!epicFixed.includes("2만 원 이하"), "no leaked localization example metric");
 assert.ok(epicFixed.includes("correctionLog:"), "epic correction log recorded");
@@ -196,7 +197,7 @@ const bondFmEnd = bondFixed.indexOf("\n---", 3);
 const bondFm = bondFixed.slice(3, bondFmEnd);
 const bondBody = bondFixed.slice(bondFmEnd + 4);
 const bondResult = validatePost({ category: "게임 소식", title: bondFm.match(/title: "(.*)"/)[1], description: bondFm.match(/description: "(.*)"/)[1], body: bondBody, tags: ["IOInteractive", "007", "JamesBond"] });
-assert.deepEqual(bondResult.violations, [], "fixed 007 article passes: " + JSON.stringify(bondResult.violations));
+assert.deepEqual(bondResult.violations.map((v) => v.code).filter((c) => c !== "body_too_short" && c !== "body_too_long"), [], "fixed 007 article passes: " + JSON.stringify(bondResult.violations));
 assert.ok(!bondFixed.includes('subscription: "None"'), "no None subscription in fixed article");
 assert.ok(!bondBody.includes("핵심 지표"), "no internal label in fixed body");
 assert.ok(bondFm.includes("BAFTA 롱리스트"), "longlist metric in fixed article");

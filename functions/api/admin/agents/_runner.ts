@@ -427,8 +427,9 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       }
       /* 위반 개수만 세면 분량을 채운 재작성이 다른 위반 1개 때문에
          버려진다. 분량 부족분을 벌점에 넣어 실제로 나아진 쪽을 고른다. */
+      /* 분량 부족분을 벌점에 넣으면 반복으로 늘린 재작성이 선택된다.
+         위반 개수만으로 고르고, 분량은 게이트 사유로 남긴다. */
       const penalty = (g: any) => g.violations.length * 1000
-        + Math.max(0, 1800 - Number(g.stats.proseChars || 0))
         + g.violations.filter((v: any) => v.code === "empty_section").length * 300;
       const better = retryGate && penalty(retryGate) < penalty(gate);
       if (better) { output = retryOutput; model = retry.model; usage = retry.usage; gate = retryGate; contractErrors = retryNormalized.contractErrors; }

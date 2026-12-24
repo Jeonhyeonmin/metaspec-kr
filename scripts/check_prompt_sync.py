@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 # (문서 파일, 코드 파일들, 양쪽에 있어야 하는 핵심 문구)
 CHECKS = [
     ("docs/EDITORIAL_GUIDELINES.md", ["functions/api/admin/agents/_definitions.ts"], "최상위"),
-    ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "길이와 구성 요소에 제한이 없다"),
+    ("docs/ARTICLE_LENGTH_DENSITY.md", ["functions/api/admin/agents/_definitions.ts", "scripts/fetch_and_parse.py"], "3,000~5,000자"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_definitions.ts"], "데이터 위주"),
     ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "분석 설계"),
     ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "교차 출처"),
@@ -65,10 +65,18 @@ _master_ts = (ROOT / "functions/api/admin/agents/_master-editorial-v3.ts").read_
 if _json.dumps(_master_doc, ensure_ascii=False) not in _master_ts:
     failed.append("_master-editorial-v3.ts가 MASTER_EDITORIAL_SEO_V3.md 전문 원문과 다릅니다.")
 _definitions = (ROOT / "functions/api/admin/agents/_definitions.ts").read_text(encoding="utf-8")
-if _definitions.count("MASTER_EDITORIAL + COMMON") < 3:
+if _definitions.count("MASTER_EDITORIAL + LENGTH_DENSITY + COMMON") < 3:
     failed.append("_definitions.ts 기획·작성·편집 단계에 MASTER_EDITORIAL 주입이 없습니다.")
 if 'load_editorial_doc("MASTER_EDITORIAL_SEO_V3.md")' not in fetch:
     failed.append("fetch_and_parse.py가 MASTER_EDITORIAL_SEO_V3.md를 읽지 않습니다.")
+_length_doc = (ROOT / "docs/ARTICLE_LENGTH_DENSITY.md").read_text(encoding="utf-8")
+_length_ts = (ROOT / "functions/api/admin/agents/_article-length-density.ts").read_text(encoding="utf-8")
+if _json.dumps(_length_doc, ensure_ascii=False) not in _length_ts:
+    failed.append("_article-length-density.ts가 ARTICLE_LENGTH_DENSITY.md 전문 원문과 다릅니다.")
+if _definitions.count("MASTER_EDITORIAL + LENGTH_DENSITY + COMMON") < 3:
+    failed.append("_definitions.ts 기획·작성·편집 단계에 분량 규칙 주입이 없습니다.")
+if fetch.count('load_editorial_doc("ARTICLE_LENGTH_DENSITY.md")') < 2:
+    failed.append("fetch_and_parse.py 생성·교정 경로가 ARTICLE_LENGTH_DENSITY.md를 읽지 않습니다.")
 for _phrase in ("모든 기사에 동일한 글 구조를 강제하지 않는다", "게임 뉴스 최신 사실과 공식 발표 중심", "심층 분석 데이터, 비교, 원인 분석 중심", "리뷰 실제 플레이 경험과 평가 중심", "루머 출처 검증과 신뢰도 판단 중심", "산업 분석 시장, 기업, 사업 구조 중심"):
     if _phrase not in _master_doc:
         failed.append(f"MASTER_EDITORIAL_SEO_V3.md에 핵심 문구가 없습니다: {_phrase}")

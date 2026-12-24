@@ -1,4 +1,4 @@
-/* 기계 검증 게이트 post-rules-v1 — scripts/post_rules.py와 같은 상수·규칙.
+/* 기계 검증 게이트 post-rules-v2 — scripts/post_rules.py와 같은 상수·규칙.
    상수를 바꿀 때는 Python 쪽과 테스트를 함께 바꾼다.
    캡션-이미지 일치, 분석 독창성, 번역 복사 여부는 기계 판정 불가라
    여기서 통과로 간주하지 않는다(프롬프트 지시 + 사람 검수 영역). */
@@ -7,7 +7,7 @@
    프롬프트가 각자 값을 들고 있으면 자기 모순이 반복된다. */
 import { BODY_CHARS, BROKEN_QUESTION_RE, CATEGORIES, FILLER_CAPTION_RE, GENERIC_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE, isFilenameAlt } from "./_article-contract.js";
 export { BODY_CHARS, CATEGORIES };
-export const GATE_VERSION = "post-rules-v1";
+export const GATE_VERSION = "post-rules-v2";
 /* 이미지 장수는 강제하지 않는다. 장수 채우기가 무관한 이미지를 넣었다.
    대표 이미지 1장만 요구한다(post_rules.py와 동일). */
 const MAX_SINGLE_HOST_SHARE = 0.75;
@@ -108,9 +108,12 @@ const LINK_RE = /(?<!!)\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g;
 
 export function proseChars(body: string): number {
   const lines: string[] = [];
+  let inSources = false;
   for (const raw of String(body || "").replace(/```[\s\S]*?```/g, "").split("\n")) {
     const line = raw.trim();
-    if (!line || line.startsWith("#") || line.startsWith("|")) continue;
+    if (!line) continue;
+    if (line.startsWith("#")) { inSources = /^(출처|원본 출처|참고 자료)$/.test(line.replace(/^#+\s*/, "").trim()); continue; }
+    if (inSources || line.startsWith("|")) continue;
     if (/!\[[^\]]*\]\(https?:\/\/[^)\s]+\)/.test(line)) continue;
     if (line.includes("이미지 출처") || line.startsWith("출처:") || line.startsWith("*출처")) continue;
     if (line.startsWith("현재 한국 스토어 가격:") || line.startsWith(">") || line.startsWith("---")) continue;
@@ -192,7 +195,13 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     category = "게임 소식";
   }
 
-  const chars = proseChars(body); /* 길이 제한 없음 */
+  const chars = proseChars(body);
+  const [bodyLow, bodyHigh] = BODY_CHARS[category] || [3000, 5000];
+  if (chars < bodyLow) {
+    violations.push({ code: "body_too_short", severity: "revise", message: `본문 산문이 ${chars}자로 목표 ${bodyLow.toLocaleString()}~${bodyHigh.toLocaleString()}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 검증된 배경·공식 발언·실제 시스템·사례 비교 중 재료에 있는 것만 추가하세요. 추가할 검증된 재료가 없으면 분량을 억지로 늘리지 말고 보류하세요.` });
+  } else if (bodyHigh !== null && chars > bodyHigh) {
+    violations.push({ code: "body_too_long", severity: "revise", message: `본문 산문이 ${chars}자로 목표 ${bodyLow.toLocaleString()}~${bodyHigh.toLocaleString()}자를 넘습니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 핵심 정보를 유지한 채 같은 주장의 반복과 불필요한 수식을 줄이세요.` });
+  }
 
   const headings = body.match(/^#{1,6}\s+.*$/gm) || [];
   for (const part of body.split(/^#{1,6}\s+/m).slice(1)) {

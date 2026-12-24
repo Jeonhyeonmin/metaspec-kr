@@ -12,7 +12,7 @@
 
 export const CONTRACT_VERSION = "article-contract-v1";
 export const CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
-export const BODY_CHARS = { "게임 리뷰": [0, null], "게임 소식": [0, null], "트렌드": [0, null], "유출 검증": [0, null] }; /* 길이 제한 없음(2026-12-19 방향 전환) */
+export const BODY_CHARS = { "게임 리뷰": [3000, 5000], "게임 소식": [3000, 5000], "트렌드": [3000, 5000], "유출 검증": [3000, 5000] }; /* 본문 산문 공백 포함 목표(2026-12-25 분량 규칙). 제목·태그·출처 목록·SEO 메타데이터 제외 */
 export const MIN_HEADINGS = { "게임 리뷰": 0, "게임 소식": 0, "트렌드": 0, "유출 검증": 0 };
 export const MIN_SECTION_PROSE = { "게임 리뷰": 1, "게임 소식": 1, "트렌드": 1, "유출 검증": 1 } /* 산문 0자 섹션만 차단 */;
 export const TITLE_CHARS = [0, null];

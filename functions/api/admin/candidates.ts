@@ -3,7 +3,6 @@ import { isOwnDataCandidate } from "./operations/_ops";
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
 import { advanceDraftStage, initialDraftState } from "./_draft-system";
 import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, isRetryableDraftError, isStaleDraft } from "./_draft-state.js";
-import { BODY_CHARS, proseChars } from "./_post-rules";
 import { MIN_FACT_CHECK_CLAIMS } from "./_fact-check-repair.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 
@@ -80,8 +79,9 @@ export async function isDraftComplete(db: any, existing: any) {
   const body = String(existing.body_markdown || "");
   if (body.length < 500 || body.includes("편집 브리프")) return false;
   if (existing.status !== "in_review") return false;
-  const proseMin = (BODY_CHARS[existing.category] || BODY_CHARS["게임 소식"])[0];
-  if (proseChars(body) < proseMin) return false;
+  /* 분량 목표(3,000~5,000자)는 품질 게이트 차단 사유로 남긴다.
+     완성 판정에 넣으면 재료가 부족한 초안을 재생성으로 억지로
+     늘리게 되므로, 여기서는 본문 존재만 확인한다. */
   const row = await db.prepare("SELECT COUNT(*) AS count FROM claims WHERE article_id = ?").bind(existing.id).first().catch(() => null);
   return Number(row?.count || 0) >= MIN_FACT_CHECK_CLAIMS;
 }

@@ -20,7 +20,7 @@ def images(count, hosts=("cdn.example.com", "media.example.org")):
     return "\n\n".join(out), {f"https://{hosts[i % len(hosts)]}/img{i}.jpg" for i in range(count)}
 
 
-def news_body(prose_target=1950):
+def news_body(prose_target=3200):
     sentence = "개발사는 출시 일정을 공식 채널에 공지했고 플랫폼별 가격도 함께 공개했다. "
     prose = sentence * (prose_target // len(sentence) + 1)
     imgs, urls = images(4)
@@ -46,11 +46,14 @@ class PostRulesTest(unittest.TestCase):
         )
         self.assertTrue(result.ok, result.describe())
 
-    def test_short_review_not_blocked_by_length(self):
-        body, urls = news_body()
+    def test_short_body_blocked_with_hold_guidance(self):
+        body, urls = news_body(prose_target=800)
         result = validate_article(category="게임 리뷰", title="신작 리뷰", body=body, tags=["a", "b", "c"])
         codes = {v.code for v in result.violations}
-        self.assertNotIn("body_too_short", codes)  # 길이 제한 없음
+        self.assertIn("body_too_short", codes)
+        message = next(v.message for v in result.violations if v.code == "body_too_short")
+        self.assertIn("3,000~5,000자", message)
+        self.assertIn("억지로 늘리지 말고 보류", message)
         self.assertNotIn("image_count", codes)
         self.assertNotIn("review_section", codes)
         self.assertNotIn("title_length", codes)

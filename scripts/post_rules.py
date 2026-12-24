@@ -1,4 +1,4 @@
-"""메타스펙 기사 기계 검증 게이트 (post-rules-v1).
+"""메타스펙 기사 기계 검증 게이트 (post-rules-v2).
 
 docs/EDITORIAL_GUIDELINES.md(최상위), WRITING_PROMPT.md, EDITING_PROMPT.md,
 RUMOR_PROMPT.md 중 기계로 판정할 수 있는 항목만 강제한다. 판정할 수 없는
@@ -19,14 +19,13 @@ import re
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
-GATE_VERSION = "post-rules-v1"
+GATE_VERSION = "post-rules-v2"
 
 CATEGORIES = ("게임 소식", "게임 리뷰", "트렌드", "유출 검증")
 
-# 카테고리별 본문(산문) 글자수. WRITING_PROMPT 4절 기준.
-# - 유출 검증: 문서에 분량 기준이 없어 최소 500자만 기계 기준으로 둔다.
-#   (문서 기준이 아니므로 운영자가 바꾸면 여기도 바꾼다.)
-BODY_CHARS = {"게임 리뷰": (0, None), "게임 소식": (0, None), "트렌드": (0, None), "유출 검증": (0, None)}
+# 본문(산문) 글자수 목표. docs/ARTICLE_LENGTH_DENSITY.md 기준.
+# 제목·태그·출처 목록·SEO 메타데이터는 제외한다.
+BODY_CHARS = {"게임 리뷰": (3000, 5000), "게임 소식": (3000, 5000), "트렌드": (3000, 5000), "유출 검증": (3000, 5000)}
 
 # 이미지 장수는 강제하지 않는다(2026-12-19). 장수 채우기가 추천
 # 썸네일·메뉴 아이콘·무관한 게임 사진을 본문에 넣었다. 대표 1장만 요구.
@@ -171,11 +170,16 @@ def prose_text(body: str) -> str:
     """
     text = re.sub(r"```[\s\S]*?```", "", _strip_frontmatter(body or ""))
     lines: list[str] = []
+    in_sources = False
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
             continue
         if line.startswith("#"):  # 소제목
+            heading = line.lstrip("#").strip()
+            in_sources = heading in ("출처", "원본 출처", "참고 자료")
+            continue
+        if in_sources:  # 출처 목록은 분량에서 제외
             continue
         if line.startswith("|"):  # 표
             continue
@@ -281,9 +285,9 @@ def validate_article(
     result.stats["prose_chars"] = chars
     low, high = BODY_CHARS[category]
     if chars < low:
-        v.append(Violation("body_too_short", f"{category} 본문 산문이 {chars}자로 최소 {low}자에 못 미칩니다. 표·캡션·소제목은 분량에 넣지 않습니다."))
+        v.append(Violation("body_too_short", f"본문 산문이 {chars}자로 목표 {low:,}~{high:,}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 검증된 배경·공식 발언·실제 시스템·사례 비교 중 재료에 있는 것만 추가하세요. 추가할 검증된 재료가 없으면 분량을 억지로 늘리지 말고 보류하세요."))
     if high is not None and chars > high:
-        v.append(Violation("body_too_long", f"{category} 본문 산문이 {chars}자로 상한 {high}자를 넘습니다."))
+        v.append(Violation("body_too_long", f"본문 산문이 {chars}자로 목표 {low:,}~{high:,}자를 넘습니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 핵심 정보를 유지한 채 같은 주장의 반복과 불필요한 수식을 줄이세요."))
 
     # --- 구조 ---
     headings = HEADING_RE.findall(body)

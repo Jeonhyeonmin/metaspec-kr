@@ -41,7 +41,7 @@ Research → Planning → Writing → Fact-check → Editing 에이전트를 분
 - 에이전트 프롬프트는 docs/ 편집 문서를 런타임에 읽을 수 없어 핵심 규칙을
   `_definitions.ts`의 EDITORIAL_RULES에 옮겨 적고 promptVersion을 v2로
   올렸다. 문서가 원본이며 동기화는 `scripts/check_prompt_sync.py`가 검사한다.
-- writing/editing 출력은 post-rules-v1 기계 검증 게이트를 통과해야 저장된다.
+- writing/editing 출력은 post-rules-v2 기계 검증 게이트를 통과해야 저장된다.
   위반 시 위반 목록을 주고 최대 3회 재작성시키고, 끝까지 실패하면
   422 `post_rules_blocked`로 저장하지 않는다. mock은 게이트를 적용하지 않는다.
 - 입력에 `play_memo`, `image_candidates`, `source_urls`를 줄 수 있다.

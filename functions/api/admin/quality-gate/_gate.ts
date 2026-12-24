@@ -1,6 +1,6 @@
 /* Editorial Quality Gate (stage 5): deterministic 35-point scoring. Fact 15 + Logic 10 + Editing 10.
    발행 기준은 EDITORIAL_GUIDELINES 35점 평가와 맞춘다: 30~35 발행,
-   25~29 보완 후 재평가, 24 이하 재작성. 여기에 post-rules-v1 기계 검증
+   25~29 보완 후 재평가, 24 이하 재작성. 여기에 post-rules-v2 기계 검증
    (분량·이미지·금지 표현·1인칭·표·출처 링크 등) 위반을 차단 사유로 더한다. */
 import { normalizeSourceUrl, proseChars, validatePost } from "../_post-rules";
 import { criticalReviewChecks, qualityScore100 } from "../agents/_editorial-contract.js";
@@ -66,8 +66,7 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   breakdown.subtitle = article?.subtitle ? 1 : 0;
   const prose = proseChars(body);
   breakdown.prose_chars = prose;
-  breakdown.body_length = prose >= 800 ? 3 : prose >= 400 ? 2 : prose >= 200 ? 1 : 0;
-  if (prose < 200) blockers.push({ code: "body_too_short", severity: "revise", message: "본문 산문이 200자 미만입니다." });
+  breakdown.body_length = prose >= 3000 && prose <= 5000 ? 3 : prose >= 2000 && prose <= 6000 ? 2 : prose >= 1000 ? 1 : 0; /* 분량 차단 사유는 validatePost가 실제 글자수와 함께 낸다 */
   const headings = (body.match(/^#{1,3}\s/gm) || []).length;
   breakdown.structure = headings >= 2 ? 2 : headings === 1 ? 1 : 0;
   // 이미지·캡션·표·소제목 블록은 문단으로 세지 않는다. 빈 섹션을 이미지로 채워도 논리 점수가 오르지 않게 한다.
@@ -91,7 +90,7 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   breakdown.author = article?.author_name ? 1 : 0;
   const editing = clamp(breakdown.category + breakdown.tags + breakdown.slug + breakdown.no_placeholder + breakdown.title_tone + breakdown.author, 10);
 
-  /* post-rules-v1 기계 검증: 위반은 점수와 무관하게 발행을 막는다. */
+  /* post-rules-v2 기계 검증: 위반은 점수와 무관하게 발행을 막는다. */
   const sourceUrls = sources
     .map((s: any) => s?.url || s?.source_url || s?.canonical_url)
     .filter((url: any) => typeof url === "string" && /^https?:\/\//.test(url));
