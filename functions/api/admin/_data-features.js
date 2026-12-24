@@ -7,6 +7,7 @@
    (data_features)을 articles.metadata_json에 모아 발행 때 그대로
    frontmatter로 내보낸다. 확인되지 않은 값은 만들지 않는다. */
 import { cleanReaderQuestion, numericChartRows, OPEN_QUESTION_RE, priceTableRows, readerQuestionOf, toYesNoQuestion } from "./_draft-repair.js";
+import { BROKEN_QUESTION_RE } from "./_article-contract.js";
 
 const STR_FIELDS = ["game", "engine", "developer", "publisher", "koreanSupport", "drm", "steamDeck", "gamepad", "releaseDate", "specScore", "steamDeckStatus", "steamDeckNote", "refundWindowStatus", "maintenanceEnd", "leaker_name", "rumorSource", "claim_summary"];
 const NUM_FIELDS = { appId: [1, 1e9], steamAppId: [1, 1e9], priceKrw: [0, 1e8], avgPlaytimeHours: [0, 1e5], criticScore: [0, 100], steamPositiveRate: [0, 100], credibility_score: [0, 100], rumor_score: [0, 100] };
@@ -727,6 +728,11 @@ export function dataFeatureBlockers(metadata, article = null) {
   /* 개방형 질문(어떠한 변화를 가져올 것인가?)에 그렇다/아니다
      선택지를 붙이면 투표가 성립하지 않는다. 질문을 예/아니오로
      답할 수 있는 형태로 다시 쓰게 한다. */
+  /* 주어·보어가 빠진 투표 질문("이유가 라고 생각하십니까?")은
+     본문 질문과 같아도 발행하면 안 된다(id=43). */
+  if (meta.poll?.question && BROKEN_QUESTION_RE.test(meta.poll.question)) {
+    blockers.push({ code: "question_incomplete", severity: "revise", message: "투표 질문 문장이 완성되지 않았습니다. 주어와 보어를 채워 예/아니오로 답할 수 있는 질문으로 다시 쓰세요." });
+  }
   if (meta.poll?.question && OPEN_QUESTION_RE.test(meta.poll.question)
     && (meta.poll.options || []).every((o) => /^(그렇다|아니다|예|아니오|맞다|아니다)$/.test(String(o).trim()))) {
     blockers.push({ code: "poll_option_mismatch", severity: "revise", message: "투표 질문은 개방형인데 선택지가 그렇다/아니다입니다. 질문을 예/아니오로 답할 수 있게 다시 쓰거나 선택지를 질문에 맞게 바꾸세요." });

@@ -5,7 +5,7 @@
    표는 입력 metrics에 있는 수치로만, 이미지는 후보 URL로만,
    출처 링크는 제공된 source_urls로만 채운다. */
 import { localizeForeignCurrency } from "./_localize.js";
-import { GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
+import { BROKEN_QUESTION_RE, GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
 
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 /* 이미지 장수는 강제하지 않는다(2026-12-19). 최소 4장·리뷰 7장을
@@ -347,7 +347,7 @@ export function normalizeImageMetadata(body, ctx = {}) {
          제거에서 이미지만 지워지고 캡션이 남아 발행된 사례(밸브 기사)가
          있었다. 이미지 바로 아래 캡션은 아래 이미지 분기가 수집하므로,
          여기로 오는 캡션 줄은 붙을 이미지가 없는 것이다. */
-      if (/^\*[^*].*이미지 출처:.*\*$/.test(lines[i].trim())) continue;
+      if (/^\*[^*]*이미지 출처:.*\*$/.test(lines[i].trim())) continue;
       let line = lines[i];
       if (line.includes("이미지 출처")) {
         line = line.replace(CAPTION_FILLER_RE, "");
@@ -365,8 +365,17 @@ export function normalizeImageMetadata(body, ctx = {}) {
     let j = i + 1;
     while (j < lines.length) {
       const t = lines[j].trim();
-      if (!t && captions.length) break;
-      if (!t) { j++; continue; }
+      if (!t) {
+        /* 빈 줄 뒤에 캡션이 또 있으면 같은 이미지의 중복 캡션이다.
+           빈 줄에서 수집을 끊으면 두 번째 출처 줄이 그대로 남아
+           "공식 자료"와 "조선비즈"가 두 줄로 발행됐다(id=43). */
+        let k = j + 1;
+        while (k < lines.length && !lines[k].trim()) k++;
+        const next = (lines[k] || "").trim();
+        if (captions.length && /^\*[^*]*이미지 출처:.*\*$/.test(next)) { j = k; continue; }
+        if (!captions.length) { j++; continue; }
+        break;
+      }
       if (/^\*[^*].*\*$/.test(t) && (t.includes("이미지 출처") || captions.length)) { captions.push(t); j++; continue; }
       break;
     }
@@ -378,7 +387,10 @@ export function normalizeImageMetadata(body, ctx = {}) {
       const scene = inner.split(/\.?\s*이미지 출처:/)[0].replace(/[.\s]+$/, "").trim();
       if (scene && !scenes.includes(scene)) scenes.push(scene);
       const name = creditName(creditMatch?.[1]?.trim() || "", url, fallback);
-      if (name && !credit) credit = name;
+      /* 중복 캡션을 합칠 때는 "공식 자료" 같은 일반 표기보다 실제
+         매체명을 남긴다. 먼저 나온 일반 표기가 실제 출처를 덮으면
+         캡션 출처가 틀린 표기로 발행된다(id=43). */
+      if (name && (!credit || (/^(공식 자료|공식|자료)$/.test(credit) && !/^(공식 자료|공식|자료)$/.test(name)))) credit = name;
     }
     if (!credit) credit = creditName(candidateByUrl.get(url)?.source || "", url, fallback);
     /* 기사 제목을 그대로 복사한 캡션은 장면 설명이 아니다. 제목과 같은
@@ -912,6 +924,11 @@ export function toYesNoQuestion(value) {
   /* 술어 자체가 의문사인 형태는 먼저 바꾼다. 뒤에서 의문사만
      지우면 "핵심은?"처럼 술어 없는 질문이 남는다. */
   out = out
+    /* "이유가 무엇이라고 생각하십니까?"에서 무엇만 걷어내면
+       "이유가 라고 생각하십니까?"로 주어·보어가 빠진 문장이 된다
+       (아크 레이더스 id=43). 술어째 예/아니오 형태로 바꾼다. */
+    .replace(/\s*(무엇|뭐)(이라고|이라|라고|으로|로)\s*(생각하십니까|생각하는가|생각합니까|보는가|보십니까|봅니까)\?$/, " 있다고 보는가?")
+    .replace(/\s*(무엇|뭐)(이라고|이라|라고)\s*(할 수 있는가|할 수 있을까)\?$/, " 있다고 보는가?")
     .replace(/\s*(무엇|어떤 것)(인가|일까|일까요)\?$/, " 있다고 보는가?")
     .replace(/\s*(어떤가|어떠한가|어떨까|어떻겠는가)\?$/, " 긍정적이라고 보는가?")
     .replace(/어떻게 될( 것인가|까|까요)?\?$/, "성공할 것으로 보는가?");
@@ -958,8 +975,10 @@ export function toYesNoQuestion(value) {
       return jong === 8 ? ch + " 것으로 보는가?" : m;
     })
     .replace(/\s{2,}/g, " ");
-  /* 개방형 표현이 남았거나 너무 짧아지면 반쯤 바꾼 질문을 쓰지 않는다. */
-  if (OPEN_QUESTION_RE.test(out) || out.length < 8) return question;
+  /* 개방형 표현이 남았거나, 변환으로 주어·보어가 빠졌거나, 너무
+     짧아지면 반쯤 바꾼 질문을 쓰지 않는다. 원래 질문이 남으면
+     게이트가 개방형으로 막아 AI가 다시 쓰게 된다. */
+  if (OPEN_QUESTION_RE.test(out) || BROKEN_QUESTION_RE.test(out) || out.length < 8) return question;
   return out;
 }
 
@@ -1115,7 +1134,7 @@ export function repairDraftBasics(output, ctx = {}) {
      게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
   body = ensureChartBlock(repairPriceTables(body));
   /* 캡션·출처 없는 기존 이미지 보정 */
-  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료"}*`);
+  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n(?:\s*\n)?\*[^*\n]*이미지 출처:)(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료"}*`);
   /* 이미 적힌 도메인 출처(eurogamer.net 등)는 매체명으로 바꾼다. */
   body = body.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
     const name = creditName(domain, "", Object.values(ctx.sourceNames || {}).find((v) => v) || "");

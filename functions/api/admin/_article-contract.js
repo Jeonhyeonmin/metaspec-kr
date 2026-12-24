@@ -28,6 +28,13 @@ export const FILLER_CAPTION_RE = /(기사에서 다룬 발표와 함께 공개�
    같은 정규식을 쓴다. 예전에는 게이트만 이 패턴을 알아서, 수정
    요청을 반복해도 "Layton Br 대표 이미지" 같은 캡션이 그대로
    남아 차단이 풀리지 않았다(id=33). */
+/* 주어·보어가 빠진 질문. 개방형 질문 변환이 "이유가 무엇이라고
+   생각하십니까?"에서 무엇만 걷어내 "이유가 라고 생각하십니까?"를
+   만들어 발행됐다(아크 레이더스 기사 id=43). 조사 뒤에 라고·보는가가
+   바로 붙거나 조사만 남고 끝나는 질문은 문장이 완성되지 않은 것이다.
+   게이트(_post-rules·post_rules.py)와 수리(toYesNoQuestion)가 같은
+   정규식을 쓴다. */
+export const BROKEN_QUESTION_RE = /(가|이|은|는|을|를)\s+(라고|이라고)\s*(생각|보)|\s(가|이|은|는|을|를|에|의)\s*\?$/;
 export const GENERIC_CAPTION_RE = /(관련\s*(공식\s*)?이미지|공식 이미지|기기 모습|홍보 이미지|게임 화면|플랫폼에서 구동|콘솔 관련|관련 하드웨어|제품 이미지|대표 이미지|핵심 아트워크|인게임 장면|인터뷰 장면|게임 로고|공식 아트워크)\s*\.?$/;
 const UNUSABLE_IMAGE_RE = /(images\.purexbox\.com|scorecardresearch|doubleclick|googlesyndication|facebook\.com\/tr|analytics|tracking|pixel|beacon|sponsored_image_url|placeholder|image_url|spoiler[-_ ]?warning|warning[-_ ]?banner|spoiler[-_ ]?banner|signup|newsletter|smart[-_]?slot|hamburger|menu[-_]?icon|[-_/]icon[-_.]|[-_/]pattern[-_.]|[-_/]sprite|social[-_]?share|share[-_]?button|avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture))/i;
 const DOMAIN_SOURCE_RE = /\b[a-z0-9-]+(?:\.[a-z0-9-]+){2,}\b/i;

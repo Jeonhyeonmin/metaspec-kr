@@ -226,6 +226,10 @@ console.log("draft repair sale screenshot regression passed");
   assert.equal(toYesNoQuestion("누가 링크를 맡을 것인가?"), "링크를 맡을 것으로 보는가?");
   assert.equal(toYesNoQuestion("얼마나 흥행할 것인가?"), "흥행할 것으로 보는가?");
   assert.equal(toYesNoQuestion("무엇이 달라질 것인가?"), "달라질 것으로 보는가?");
+  /* 아크 레이더스 id=43: 무엇만 걷어내 "이유가 라고 생각하십니까?"가 되면 안 된다. */
+  assert.equal(toYesNoQuestion("아크 레이더스의 대규모 업데이트 이후 이탈률이 높은 이유가 무엇이라고 생각하십니까?"),
+    "아크 레이더스의 대규모 업데이트 이후 이탈률이 높은 이유가 있다고 보는가?");
+  assert.equal(toYesNoQuestion("핵심은 무엇으로 보는가?"), "핵심은 있다고 보는가?");
   assert.equal(toYesNoQuestion("주목할 점은 무엇인가?"), "주목할 점은 있다고 보는가?");
   assert.equal(toYesNoQuestion("예고편은 어떤 반응을 얻을 수 있을까?"), "예고편은 반응을 얻을 수 있다고 보는가?");
   assert.equal(toYesNoQuestion("팬들은 어떤 반응을 보일까?"), "팬들은 반응을 보일 것으로 보는가?");
@@ -426,4 +430,24 @@ console.log("draft repair sale screenshot regression passed");
   assert.ok(fixed.includes("*이미지 출처: GamesRadar+*"), "title-copy scene dropped, credit kept: " + fixed);
   assert.equal(normalizeImageMetadata(fixed, { title }), fixed, "idempotent");
   console.log("orphan/title-copy caption regression passed");
+}
+
+/* 아크 레이더스 id=43 회귀: 출처만 있는 캡션 두 줄이 빈 줄을 사이에
+   두고 겹쳐 발행됐다. 수리가 하나로 합치고 실제 매체명을 남겨야 한다. */
+{
+  const { normalizeImageMetadata } = await import("../functions/api/admin/_draft-repair.js");
+  const body = [
+    "## 핵심 사실", "",
+    "누적 판매량과 동접 수치를 문장으로 설명한다. ".repeat(6), "",
+    "![아크 레이더스, 1,700만 장 판매 후 스팀 동접 13% 수준 하락… 업데이트 반등](https://biz.chosun.com/resizer/a.jpg)",
+    "*이미지 출처: 공식 자료*", "",
+    "*이미지 출처: 조선비즈*", "",
+    "## 독자 판단", "", "업데이트 이후에도 이탈을 막지 못했다고 보는가?",
+  ].join("\n");
+  const fixed = normalizeImageMetadata(body, { title: "아크 레이더스, 1,700만 장 판매 후 스팀 동접 13% 수준 하락… 업데이트 반등" });
+  assert.equal((fixed.match(/이미지 출처/g) || []).length, 1, "one credit line: " + fixed);
+  assert.ok(fixed.includes("이미지 출처: 조선비즈"), "actual outlet kept: " + fixed);
+  assert.ok(!fixed.includes("공식 자료"), "generic credit dropped: " + fixed);
+  assert.equal(normalizeImageMetadata(fixed, { title: "아크 레이더스, 1,700만 장 판매 후 스팀 동접 13% 수준 하락… 업데이트 반등" }), fixed, "idempotent");
+  console.log("duplicate source-only caption regression passed");
 }

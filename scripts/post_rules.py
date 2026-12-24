@@ -437,6 +437,25 @@ def validate_article(
     question_lines=[q for q in (re.sub(r"(\*\*|__|\*|_|`|“|”|\"|')+$", "", l.strip().replace("？", "?")) for l in body.splitlines()) if q.endswith("?") and len(q)>=10 and not q.startswith(("|", "!["))]
     if len(question_lines)>1:
         v.append(Violation("duplicate_question", f"독자 질문이 {len(question_lines)}개입니다. 독자 판단 마지막 줄 질문 하나만 남기세요."))
+    # 주어·보어가 빠진 질문 차단 (TS 게이트 question_incomplete와 동일, id=43)
+    for q in question_lines:
+        if re.search(r"(가|이|은|는|을|를)\s+(라고|이라고)\s*(생각|보)|\s(가|이|은|는|을|를|에|의)\s*\?$", q):
+            v.append(Violation("question_incomplete", f"독자 질문 문장이 완성되지 않았습니다: {q}. 주어와 보어를 채워 예/아니오로 답할 수 있는 질문으로 다시 쓰세요."))
+            break
+    # 출처만 있는 캡션도 캡션이다. 같은 이미지에 캡션·출처 줄이 두 개면
+    # 중복이고, 이미지 없이 홀로 있으면 고아 캡션이다 (TS 게이트와 동일, id=43).
+    _lines = body.splitlines()
+    for _i, _line in enumerate(_lines):
+        if not re.match(r"^\*[^*]*이미지 출처:.*\*$", _line.strip()):
+            continue
+        _p = _i - 1
+        while _p >= 0 and not _lines[_p].strip():
+            _p -= 1
+        _prev = _lines[_p].strip() if _p >= 0 else ""
+        if re.match(r"^\*[^*]*이미지 출처:", _prev):
+            v.append(Violation("caption_source_duplicate", f"같은 이미지에 캡션·출처 줄이 두 개입니다: {_prev} / {_line.strip()}. 실제 출처 하나로 합치세요."))
+        elif "![" not in _prev:
+            v.append(Violation("orphan_caption", f"이미지 없이 캡션만 홀로 남아 있습니다: {_line.strip()}. 붙을 이미지가 없으면 캡션 줄을 지우세요."))
     blocks=[b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]
     run=max_run=0
     for b in blocks:

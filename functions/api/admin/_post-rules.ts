@@ -5,7 +5,7 @@
 
 /* 규칙 상수는 _article-contract.js가 단일 원천이다. 게이트·수리·
    프롬프트가 각자 값을 들고 있으면 자기 모순이 반복된다. */
-import { BODY_CHARS, CATEGORIES, FILLER_CAPTION_RE, GENERIC_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE, isFilenameAlt } from "./_article-contract.js";
+import { BODY_CHARS, BROKEN_QUESTION_RE, CATEGORIES, FILLER_CAPTION_RE, GENERIC_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE, isFilenameAlt } from "./_article-contract.js";
 export { BODY_CHARS, CATEGORIES };
 export const GATE_VERSION = "post-rules-v1";
 /* 이미지 장수는 강제하지 않는다. 장수 채우기가 무관한 이미지를 넣었다.
@@ -373,6 +373,15 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     if (questionLines.length > 1) {
       violations.push({ code: "duplicate_question", severity: "revise", message: `독자 질문이 ${questionLines.length}개입니다. 독자 판단 마지막 줄 질문 하나만 남기고 나머지는 판단 문장으로 바꾸세요.` });
     }
+    /* 주어·보어가 빠진 질문("이유가 라고 생각하십니까?")은 개방형
+       변환이 무엇만 걷어내 만든 문장이라 형식 검사를 통과했다
+       (아크 레이더스 id=43). 완성된 질문으로 다시 쓰게 막는다. */
+    for (const q of questionLines) {
+      if (BROKEN_QUESTION_RE.test(q)) {
+        violations.push({ code: "question_incomplete", severity: "revise", message: `독자 질문 문장이 완성되지 않았습니다: ${q}. 주어와 보어를 채워 예/아니오로 답할 수 있는 질문으로 다시 쓰세요.` });
+        break;
+      }
+    }
     /* 이미지 몰림: 산문 없이 이미지 블록만 연속되거나 본문 끝
        섹션 뒤에 전부 몰리면 장식이다. 섹션마다 분산한다. */
     const blocks = body.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
@@ -409,11 +418,18 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
        이미지만 지워지고 캡션이 남아 발행됐다(밸브 기사). 이미지 줄
        바로 아래(빈 줄 1개 허용)가 아닌 캡션 줄은 차단한다. */
     bodyLines.forEach((line, i) => {
-      if (!/^\*[^*].*이미지 출처:.*\*$/.test(line.trim())) return;
-      const prev = [bodyLines[i - 1] || "", bodyLines[i - 2] || ""].map((x) => x.trim());
-      const attached = /^!\[/.test(prev[0]) || (!prev[0] && /^!\[/.test(prev[1]))
-        || /^\*[^*].*이미지 출처:/.test(prev[0]);
-      if (!attached) violations.push({ code: "orphan_caption", severity: "revise", message: `이미지 없이 캡션만 홀로 남아 있습니다: ${line.trim()}. 붙을 이미지가 없으면 캡션 줄을 지우세요.` });
+      /* 출처만 있는 캡션("*이미지 출처: 조선비즈*")도 캡션이다.
+         예전 정규식은 장면 문구가 앞에 있어야 걸려서, 출처만 있는
+         중복 캡션 두 줄이 게이트를 통과해 발행됐다(id=43). */
+      if (!/^\*[^*]*이미지 출처:.*\*$/.test(line.trim())) return;
+      let p = i - 1;
+      while (p >= 0 && !bodyLines[p].trim()) p--;
+      const prev = p >= 0 ? bodyLines[p].trim() : "";
+      if (/^\*[^*]*이미지 출처:/.test(prev)) {
+        violations.push({ code: "caption_source_duplicate", severity: "revise", message: `같은 이미지에 캡션·출처 줄이 두 개입니다: ${prev} / ${line.trim()}. 실제 출처 하나로 합치세요.` });
+        return;
+      }
+      if (!prev.includes("![")) violations.push({ code: "orphan_caption", severity: "revise", message: `이미지 없이 캡션만 홀로 남아 있습니다: ${line.trim()}. 붙을 이미지가 없으면 캡션 줄을 지우세요.` });
     });
     /* 제목 복사 캡션: 기사 제목을 그대로 옮긴 캡션은 장면 설명이 아니다. */
     {

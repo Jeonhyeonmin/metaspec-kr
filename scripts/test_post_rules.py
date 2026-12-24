@@ -187,5 +187,22 @@ class OriginClaimTest(unittest.TestCase):
         self.assertNotIn("exclusive_claim_mismatch", {v.code for v in own.violations})
 
 
+class ArcRaidersRegressionTest(unittest.TestCase):
+    def test_duplicate_source_only_caption_and_broken_question_blocked(self):
+        # 아크 레이더스 id=43: 출처만 있는 캡션 두 줄과 "이유가 라고
+        # 생각하십니까?"가 게이트를 통과해 발행됐다 (TS 게이트와 동일).
+        title = "아크 레이더스, 1,700만 장 판매 후 스팀 동접 13% 수준 하락… 업데이트 반등"
+        body = (
+            "## 핵심 사실\n\n" + "누적 판매량과 동접 수치를 문장으로 설명한다. " * 10 + "\n\n"
+            f"![{title}](https://biz.chosun.com/resizer/a.jpg)\n"
+            "*이미지 출처: 공식 자료*\n\n*이미지 출처: 조선비즈*\n\n"
+            "## 독자 판단\n\n아크 레이더스의 대규모 업데이트 이후 이탈률이 높은 이유가 라고 생각하십니까?\n"
+        )
+        result = validate_article(category="트렌드", title=title, body=body, tags=["아크레이더스"])
+        codes = {v.code for v in result.violations}
+        self.assertIn("caption_source_duplicate", codes)
+        self.assertIn("question_incomplete", codes)
+
+
 if __name__ == "__main__":
     unittest.main()

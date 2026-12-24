@@ -230,7 +230,24 @@ assert.ok(!ownDataCodes.has("exclusive_claim_mismatch"), "own data claim allowed
     `*${title}. 이미지 출처: Steam 공식 뉴스*`, "",
     "## 출처", "", "- [GamesRadar+](https://www.gamesradar.com/example)"].join("\n");
   const codes2 = new Set(validatePost({ category: "게임 소식", title, description: "밸브가 2027년 2월 Steam Next Fest를 취소했다고 발표했다.", body, tags: ["스팀"] }).violations.map((v) => v.code));
-  assert.ok(codes2.has("orphan_caption"), "orphan caption blocked: " + [...codes2].join(","));
+  assert.ok(codes2.has("caption_source_duplicate"), "duplicate caption blocked: " + [...codes2].join(","));
   assert.ok(codes2.has("caption_title_copy"), "title copy caption blocked: " + [...codes2].join(","));
+}
+/* 아크 레이더스 id=43 회귀: 출처만 있는 캡션 두 줄과 주어·보어 없는
+   질문이 게이트를 통과해 발행됐다. 둘 다 차단돼야 한다. */
+{
+  const title = "아크 레이더스, 1,700만 장 판매 후 스팀 동접 13% 수준 하락… 업데이트 반등";
+  const body = ["## 핵심 사실", "", prose(10, 700), "",
+    `![${title}](https://biz.chosun.com/resizer/a.jpg)`,
+    "*이미지 출처: 공식 자료*", "",
+    "*이미지 출처: 조선비즈*", "",
+    "## 독자 판단", "", "아크 레이더스의 대규모 업데이트 이후 이탈률이 높은 이유가 라고 생각하십니까?", "",
+    "## 출처", "", "- [조선비즈](https://prod.chosunbiz.com/example)"].join("\n");
+  const arcCodes = new Set(validatePost({ category: "트렌드", title, description: "누적 판매 1,700만 장을 기록한 아크 레이더스의 스팀 동접이 1월 대비 13% 수준으로 감소했다.", body, tags: ["아크레이더스"] }).violations.map((v) => v.code));
+  assert.ok(arcCodes.has("caption_source_duplicate"), "source-only duplicate caption blocked: " + [...arcCodes].join(","));
+  assert.ok(arcCodes.has("question_incomplete"), "broken question blocked: " + [...arcCodes].join(","));
+  const orphanBody = ["## 핵심 사실", "", prose(10, 800), "", "*이미지 출처: 조선비즈*", ""].join("\n");
+  const orphanCodes = new Set(validatePost({ category: "트렌드", title, description: "누적 판매 1,700만 장을 기록한 아크 레이더스의 스팀 동접이 1월 대비 13% 수준으로 감소했다.", body: orphanBody, tags: ["아크레이더스"] }).violations.map((v) => v.code));
+  assert.ok(orphanCodes.has("orphan_caption"), "source-only orphan caption blocked: " + [...orphanCodes].join(","));
 }
 console.log("content quality tests ok:", [...codes].join(","));
