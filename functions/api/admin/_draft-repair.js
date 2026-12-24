@@ -102,8 +102,14 @@ export function extractImages(html, baseUrl, sourceName, topicText = "") {
 }
 
 export function extractText(html, limit = 6000) {
-  return String(html || "")
+  let text = String(html || "");
+  // 본문 영역 우선: article/main이 있으면 그 안만 쓴다. 내비게이션·
+  // 헤더·푸터·사이드바 텍스트가 재료 길이를 채우는 것을 막는다.
+  const main = text.match(/<article[\s\S]*?<\/article>/i) || text.match(/<main[\s\S]*?<\/main>/i);
+  if (main) text = main[0];
+  return text
     .replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<(nav|header|footer|aside|form)[\s\S]*?<\/\1>/gi, " ")
     .replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/\s+/g, " ").trim().slice(0, limit);
 }

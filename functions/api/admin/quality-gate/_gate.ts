@@ -140,7 +140,7 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
     if (!blockers.some((b) => b.message === issue)) blockers.push({ code: "source_mismatch", severity: "revise", message: issue });
   }
   const total = fact + logicAdjusted + editingAdjusted;
-  const score100 = qualityScore100({ factScore: fact, logicScore: logicAdjusted, editingScore: editingAdjusted, sources, claims, violations: postGate.violations, critical, body, category: article?.category || "" });
+  const score100 = qualityScore100({ factScore: fact, logicScore: logicAdjusted, editingScore: editingAdjusted, sources, claims, violations: postGate.violations, critical, body, category: article?.category || "", title, summary, tags });
   breakdown.overall_score_100 = score100.overall_score;
   breakdown.score_breakdown_100 = score100.breakdown;
   if (score100.overall_score < 80 && !blockers.some((b) => b.code === "quality_below_80")) {

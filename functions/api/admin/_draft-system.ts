@@ -12,7 +12,7 @@ import { runAgent } from "./agents/_runner";
 import { runQualityGate } from "./quality-gate/_gate";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
 import { slugify } from "./_lib";
-import { editorialDecision } from "./agents/_editorial-contract.js";
+import { assessResearchDossier, buildResearchDossier, editorialDecision } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
 import { deterministicRepair } from "./_deterministic-repair";
@@ -178,7 +178,7 @@ function draftInput(candidate: any, state: any, stage = "research") {
     ...(["writing", "editing", "expand"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
     source_urls: material.sourceUrls,
     ...(material.steamData ? { steam_data: material.steamData } : {}),
-    _basics_checklist: "길이·구성 요소 제한 없음. 확인된 데이터와 구체적 사실만으로 쓴다. 구체성 원칙: 길이와 구성 요소에 제한은 없지만 요약으로 뭉개지 않는다. 재료에 있는 구체 사실(누가·언제·어디서·플랫폼·가격·수치·비교 대상·계산식·독자가 할 행동과 마감)은 빠짐없이 본문에 풀어 쓰고, 각 사실이 독자 판단에 무슨 의미인지 해석한다. 재료가 적을 때만 짧아지며, 있는 재료를 버리고 짧게 끝내는 것은 금지다. '확인되지 않았다' 나열로 섹션을 채우지 말고 미확인 항목은 독자 판단에 꼭 필요할 때만 한 번 짧게 밝히며, 빈 독자 판단 섹션과 막연한 투표 질문을 만들지 않는다. 제목·description은 게임명·개발사·핵심 수치·날짜·가격을 정확히 담은 SEO 완결 문장으로 쓴다. 표·차트·지표·이미지·질문은 판단 가치가 있을 때만 넣고 없으면 비운다. 캡션은 실제 장면만, 출처는 매체명으로 쓴다. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
+    _basics_checklist: "본문 공백 포함 3,000~5,000자(기본 목표 3,500~4,500자), 구성 요소 개수 제한 없음. 확인된 데이터와 구체적 사실만으로 쓴다. 구체성 원칙: 목표 분량 안에서도 요약으로 뭉개지 않는다. 재료에 있는 구체 사실(누가·언제·어디서·플랫폼·가격·수치·비교 대상·계산식·독자가 할 행동과 마감)은 빠짐없이 본문에 풀어 쓰고, 각 사실이 독자 판단에 무슨 의미인지 해석한다. 재료가 적으면 분량 목표보다 정확성을 우선하고, 있는 재료를 버리고 짧게 끝내는 것은 금지다. '확인되지 않았다' 나열로 섹션을 채우지 말고 미확인 항목은 독자 판단에 꼭 필요할 때만 한 번 짧게 밝히며, 빈 독자 판단 섹션과 막연한 투표 질문을 만들지 않는다. 제목·description은 게임명·개발사·핵심 수치·날짜·가격을 정확히 담은 SEO 완결 문장으로 쓴다. 표·차트·지표·이미지·질문은 판단 가치가 있을 때만 넣고 없으면 비운다. 캡션은 실제 장면만, 출처는 매체명으로 쓴다. 값은 재료·steam_data에 있는 것만 쓰고 확인 안 된 값은 비워 둔다.",
     _category_instruction: candidate?.category
       ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 기획·작성·편집 어느 단계에서도 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "공식 발표나 다른 매체 보도를 인용하면 인용 출처를 밝히고, 단독·독자·독립 기사라고 쓰지 않는다.")
       : undefined,
@@ -231,11 +231,18 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (stage === "research") {
     const research = await runAgent(env, "research", { candidateId: candidate.id, input, actor });
     state.research = research.output;
+    /* Research Dossier: 사실마다 source_id를 연결하고, 원문 추출
+       재료가 부족하면 RSS 설명만으로 장문을 쓰지 않고 보류한다. */
+    state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
+    state.dossierAssessment = assessResearchDossier(state.dossier);
+    if (!state.dossierAssessment.sufficient) {
+      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: " + state.dossierAssessment.reasons.join(" ")), { status: 422, code: "research_insufficient" });
+    }
     state.stage = "planning";
     return state;
   }
   if (stage === "planning") {
-    const planning = await runAgent(env, "planning", { candidateId: candidate.id, input: { ...input, research: state.research }, actor });
+    const planning = await runAgent(env, "planning", { candidateId: candidate.id, input: { ...input, research: state.research, research_dossier: state.dossier }, actor });
     state.planning = planning.output;
     /* 주제 형식으로 확정한 카테고리는 기획 AI가 바꾸지 못한다.
        로테이션은 맞는 형식의 후보를 고르는 가산점일 뿐, 소식
@@ -282,7 +289,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     }
     const writing = await runAgent(env, "writing", {
       candidateId: candidate.id, articleId: state.existingArticleId || undefined,
-      input: { ...input, research: state.research, plan: state.planning, article_type: state.planning?.article_type, editorial: state.editorial, _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
+      input: { ...input, research: state.research, research_dossier: state.dossier, plan: state.planning, article_type: state.planning?.article_type, editorial: state.editorial, _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
       actor,
     });
     const articleId = Number((writing.effects as any)?.articleCreated || state.existingArticleId);
@@ -315,7 +322,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (stage === "editing" || stage === "expand") {
     const proseNow = proseChars(state.draft?.body_markdown || "");
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
-    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. 본문 3,000~5,000자 목표는 검증된 재료로만 채우고, 반복·수식어로 길이를 늘리거나 구성 요소를 채우는 것이 목표가 아니다. 추가할 검증된 재료가 없으면 억지로 늘리지 마라. 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함만 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, research_dossier: state.dossier, plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. 본문 3,000~5,000자 목표는 검증된 재료로만 채우고, 반복·수식어로 길이를 늘리거나 구성 요소를 채우는 것이 목표가 아니다. 추가할 검증된 재료가 없으면 억지로 늘리지 마라. 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함만 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
     state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();

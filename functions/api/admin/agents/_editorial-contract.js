@@ -210,8 +210,9 @@ export function criticalReviewChecks(article = {}) {
   return { factual_issues, source_issues, logical_issues, redundancy_issues, style_issues };
 }
 
-/* 100점 품질 평가 (2026-12-19 개편). 사실 정확성 25, 분석 깊이 25,
-   구체적인 사례와 근거 20, 논리적 완성도 15, 문체와 가독성 15.
+/* 100점 품질 평가 (2026-12-25 재구축). 사실 정확성 25, 정보 충실도 20,
+   논리적 구성 15, 자연스러운 문체 15, 가독성 10, 독창적인 맥락과 해석 10,
+   SEO 기본 품질 5. 80점 이상 통과, 치명 오류는 총점과 무관하게 탈락.
    80점 미만은 자동 게시하지 않는다(게이트가 needs_revision으로 막는다).
    분석 깊이는 문장 자연스러움이 아니라 본문에 실제로 있는 비교·계산·
    해석·사례 신호로만 센다. 신호가 없으면 요약 기사로 보고 감점한다. */
@@ -229,33 +230,42 @@ const CATEGORY_SIGNALS = {
   "트렌드": [/데이터|동시 접속|판매량|매출|긍정률|비교|사례|변화/],
   "유출 검증": [/출처|전적|교차|공식 입장|신뢰|미확인|원본/],
 };
-export function qualityScore100({ factScore = 0, logicScore = 0, editingScore = 0, sources = [], claims = [], violations = [], critical = {}, body = "", category = "" } = {}) {
+export function qualityScore100({ factScore = 0, logicScore = 0, editingScore = 0, sources = [], claims = [], violations = [], critical = {}, body = "", category = "", title = "", summary = "", tags = [] } = {}) {
   const supported = claims.filter((c) => c.verification_status === "supported").length;
   const partially = claims.filter((c) => c.verification_status === "partially_true").length;
   const claimRatio = claims.length ? (supported + partially * 0.5) / claims.length : 0;
   const factual = Math.round(Math.min(25, (factScore / 15) * 17 + claimRatio * 8));
   const text = String(body || "");
-  const paragraphs = text.split(/\n\s*\n/).filter((p) => { const s = p.trim(); return s.length > 20 && !s.startsWith("#") && !s.startsWith("|") && !s.startsWith("![") && !s.startsWith("*"); });
+  const paragraphs = paragraphsOf(text);
   const signalHits = ANALYSIS_SIGNALS.filter((re) => re.test(text)).length;
   const categoryHits = (CATEGORY_SIGNALS[category] || []).filter((re) => re.test(text)).length;
   const numericFacts = (text.match(/\d[\d,.]*\s*(%|원|달러|장|건|명|시간|분|개|위|배|GB|fps)/g) || []).length;
-  let analysis = Math.min(25, signalHits * 3 + categoryHits * 2 + Math.min(5, paragraphs.length) + (numericFacts >= 3 ? 3 : numericFacts));
-  if (paragraphs.length < 3) analysis = Math.min(analysis, 10);
-  analysis = Math.round(Math.max(0, analysis));
   const reliabilities = sources.map((s) => Number(s.reliability_score ?? s.reliability)).filter((v) => Number.isFinite(v) && v > 0);
   const avgRel = reliabilities.length ? reliabilities.reduce((a, b) => a + b, 0) / reliabilities.length : 0;
   const relNorm = avgRel > 1 ? avgRel / 100 : avgRel;
-  // 근거 없는 수치는 사례·근거 점수를 주지 않는다: 검증 주장이 있을 때만 수치 구체성을 인정한다.
-  const evidence = Math.round(Math.min(20,
-    (sources.length >= 2 ? 6 : sources.length === 1 ? 3 : 0) + relNorm * 4 +
-    claimRatio * 5 + (claims.length ? Math.min(5, numericFacts) : 0)));
+  const information = Math.round(Math.min(20,
+    (sources.length >= 2 ? 5 : sources.length === 1 ? 2 : 0) + relNorm * 3 +
+    claimRatio * 5 + (claims.length ? Math.min(4, numericFacts) : 0) +
+    Math.min(3, Math.floor(paragraphs.length / 3))));
   const logic = Math.round(Math.max(0, Math.min(15, (logicScore / 10) * 13 + (paragraphs.length >= 4 ? 2 : paragraphs.length >= 2 ? 1 : 0) - (critical.logical_issues || []).length * 2)));
   const style = Math.round(Math.max(0, Math.min(15,
     (editingScore / 10) * 11 + Math.max(0, 4 - violations.length) -
     (critical.redundancy_issues || []).length * 2 - (critical.style_issues || []).length)));
+  const avgPara = paragraphs.length ? paragraphs.reduce((a, p) => a + p.length, 0) / paragraphs.length : 0;
+  const readability = Math.round(Math.max(0, Math.min(10,
+    (paragraphs.length >= 6 ? 4 : paragraphs.length >= 4 ? 3 : paragraphs.length >= 2 ? 1 : 0) +
+    (avgPara >= 120 && avgPara <= 450 ? 3 : avgPara > 0 ? 1 : 0) +
+    Math.max(0, 3 - (critical.redundancy_issues || []).length))));
+  let context = Math.min(10, signalHits * 1.5 + categoryHits + (numericFacts >= 3 ? 1 : 0));
+  if (paragraphs.length < 3) context = Math.min(context, 4);
+  context = Math.round(Math.max(0, context));
+  const seo = Math.round(Math.max(0, Math.min(5,
+    (title && title.length >= 10 ? 2 : title ? 1 : 0) +
+    (summary && summary.length >= 30 ? 2 : summary ? 1 : 0) +
+    (Array.isArray(tags) && tags.length >= 3 ? 1 : 0))));
   const breakdown = {
-    factual_accuracy: factual, analysis_depth: analysis, evidence_cases: evidence,
-    logic_structure: logic, style_readability: style,
+    factual_accuracy: factual, information_depth: information, logic_structure: logic,
+    natural_style: style, readability, context_interpretation: context, seo_quality: seo,
   };
   const total = Object.values(breakdown).reduce((a, b) => a + b, 0);
   return {
@@ -275,4 +285,68 @@ export async function ensureEditorialColumns(db) {
   for (const sql of alters) {
     try { await db.prepare(sql).run(); } catch { /* 이미 있으면 무시 */ }
   }
+}
+
+/* Research Dossier (2026-12-25 재구축). 수집 재료와 Research 출력을
+   구조화된 자료집으로 묶는다. 사실마다 source_id를 연결하고, 연결이
+   없거나 원문 추출 재료가 부족하면 장문 작성을 보류한다. 출처 URL만
+   있는 것은 근거 확보로 세지 않는다. */
+export function buildResearchDossier({ candidate = {}, material = {}, research = {} } = {}) {
+  const materials = Array.isArray(material.materials) ? material.materials : [];
+  const registry = Array.isArray(research.source_registry) ? research.source_registry : [];
+  const sources = materials.map((m, i) => {
+    const reg = registry.find((r) => r.url === m.url) || {};
+    return {
+      source_id: `src-${i + 1}`,
+      source_name: reg.publisher || m.host || "",
+      source_url: m.url || "",
+      published_at: reg.published_at || "",
+      source_type: reg.source_kind || "unknown",
+      source_reliability: reg.is_original ? "original" : "reported",
+      extracted_content: String(m.excerpt || ""),
+      extracted_chars: String(m.excerpt || "").length,
+    };
+  });
+  const byUrl = new Map(sources.map((s) => [s.source_url, s.source_id]));
+  // 재료에 없는 출처는 편입하지 않는다. AI가 지어낸 출처가
+  // 레지스트리에 들어가 근거처럼 보이는 것을 막는다.
+  const rawFacts = Array.isArray(research.verified_facts) && research.verified_facts.length
+    ? research.verified_facts
+    : (Array.isArray(research.key_facts) ? research.key_facts : []);
+  const verified_facts = rawFacts.map((f) => {
+    if (typeof f === "string") return { fact: f, source_id: null }; // 문자열 사실은 자동 연결하지 않는다
+    const source_id = f.source_id && sources.some((s) => s.source_id === f.source_id)
+      ? f.source_id
+      : (f.source_url ? byUrl.get(f.source_url) || null : null);
+    return { fact: String(f.fact || f.text || ""), source_id };
+  }).filter((f) => f.fact);
+  return {
+    article_topic: candidate.title_ko || candidate.title || candidate.topic || "",
+    sources,
+    verified_facts,
+    direct_quotes: Array.isArray(research.direct_quotes) ? research.direct_quotes : [],
+    statistics: Array.isArray(research.statistics) ? research.statistics : [],
+    contextual_information: Array.isArray(research.contextual_information) ? research.contextual_information : (research.summary ? [research.summary] : []),
+    uncertain_claims: Array.isArray(research.unverified_claims) ? research.unverified_claims : (Array.isArray(research.unknowns) ? research.unknowns : []),
+    contradictions: Array.isArray(research.contradictions) ? research.contradictions : [],
+  };
+}
+
+export function assessResearchDossier(dossier = {}) {
+  const sources = Array.isArray(dossier.sources) ? dossier.sources : [];
+  const facts = Array.isArray(dossier.verified_facts) ? dossier.verified_facts : [];
+  const extractedChars = sources.reduce((sum, s) => sum + (s.extracted_chars || String(s.extracted_content || "").length), 0);
+  const linkedFacts = facts.filter((f) => f.source_id && sources.some((s) => s.source_id === f.source_id && (s.extracted_chars || 0) > 0)).length;
+  const reasons = [];
+  if (!sources.some((s) => (s.extracted_chars || 0) >= 500)) reasons.push("원문 본문이 추출된 출처가 없습니다. RSS 설명만으로 장문 기사를 쓰지 않습니다.");
+  if (extractedChars < 1500) reasons.push(`추출된 원문 재료가 ${extractedChars}자로 부족합니다. 추가 자료를 확보하거나 보류하세요.`);
+  if (linkedFacts < 3) reasons.push(`source_id가 연결된 확인 사실이 ${linkedFacts}건으로 3건 미만입니다.`);
+  return {
+    sufficient: reasons.length === 0,
+    reasons,
+    extracted_chars: extractedChars,
+    fact_count: facts.length,
+    linked_fact_count: linkedFacts,
+    source_count: sources.length,
+  };
 }

@@ -82,8 +82,8 @@ assert.equal(steam.data.steamReviewRadar.totalReviews, 1000);
 const claims = [{ verification_status: "supported" }, { verification_status: "supported" }, { verification_status: "supported" }];
 const body = "판매량 1,700만 장, 동접 31,687명, 감소율 86.9%다. 비교하면 반등 유지율은 21.8%다.\n\n".repeat(4);
 const noSources = qualityScore100({ factScore: 6, logicScore: 10, editingScore: 10, sources: [], claims, body, category: "트렌드" });
-const withSources = qualityScore100({ factScore: 12, logicScore: 10, editingScore: 10, sources: db.sources, claims, body, category: "트렌드" });
-assert.ok(withSources.breakdown.evidence_cases > noSources.breakdown.evidence_cases);
+const withSources = qualityScore100({ factScore: 12, logicScore: 10, editingScore: 10, sources: db.sources, claims, body, category: "트렌드", title: "아크 레이더스 동접 분석 기사", summary: "판매량과 동접 변화를 수치로 비교한 분석 요약 문장이다. 독자 판단 근거를 담았다.", tags: ["아크 레이더스", "스팀", "동접"] });
+assert.ok(withSources.breakdown.information_depth > noSources.breakdown.information_depth);
 assert.ok(withSources.breakdown.factual_accuracy > noSources.breakdown.factual_accuracy);
 assert.ok(withSources.overall_score >= 80, `출처 등록 후 80점 이상이어야 한다: ${withSources.overall_score}`);
 

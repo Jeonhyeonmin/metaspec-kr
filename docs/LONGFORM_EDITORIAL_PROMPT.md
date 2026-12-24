@@ -1,3 +1,5 @@
+> **폐기(2026-12-25)**: 이 문서는 분량 기준(1,800~2,500자)과 고정 섹션 강제가 ARTICLE_LENGTH_DENSITY.md·MASTER_EDITORIAL_SEO_V3.md와 충돌해 더 이상 프롬프트에 주입되지 않는다. 역사 기록으로만 남긴다.
+
 # 신규 장문 에디토리얼 System Prompt
 
 # 역할 및 매체 정체성

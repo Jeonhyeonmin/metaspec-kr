@@ -889,7 +889,6 @@ def common_rules(category: str = "게임 소식") -> str:
             "제공된 실제 URL만 쓰고 만들지 않는다.",
             "===== docs/MASTER_EDITORIAL_SEO_V3.md (Master Editorial & SEO Writing System v3.0 전문) =====\n" + load_editorial_doc("MASTER_EDITORIAL_SEO_V3.md"),
             "===== docs/ARTICLE_LENGTH_DENSITY.md (기사 분량 및 콘텐츠 밀도 규칙 전문) =====\n" + load_editorial_doc("ARTICLE_LENGTH_DENSITY.md"),
-            "===== docs/LONGFORM_EDITORIAL_PROMPT.md (장문 에디토리얼 System Prompt) =====\n" + load_editorial_doc("LONGFORM_EDITORIAL_PROMPT.md"),
             "===== docs/EDITORIAL_GUIDELINES.md =====\n" + load_editorial_doc("EDITORIAL_GUIDELINES.md"),
             "===== docs/WRITING_PROMPT.md =====\n" + load_editorial_doc("WRITING_PROMPT.md"),
             "===== docs/RUMOR_PROMPT.md =====\n" + load_editorial_doc("RUMOR_PROMPT.md"),

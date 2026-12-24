@@ -411,7 +411,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
         _gate_violations: gate.violations,
         _gate_stats: gate.stats,
         _previous_output: output,
-        _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. _gate_violations를 전부 고쳐 전체를 다시 써라. 본문이 짧으면 source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 게임 소식 산문 1,950~2,300자(표·캡션·소제목 제외), 트렌드 2,100~2,700자, 리뷰 3,200자 이상으로 맞춰라. 표만 있는 섹션에는 표 내용을 해석하는 산문 문단을 표 앞에 반드시 넣어라. 이미지는 image_candidates 안에서 한 출처가 75%를 넘지 않게 골라라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
+        _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. _gate_violations를 전부 고쳐 전체를 다시 써라. 본문이 짧으면 source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 본문 산문 3,000~5,000자(기본 목표 3,500~4,500자, 표·캡션·소제목·출처 목록 제외)로 맞춰라. 재료가 부족하면 반복으로 채우지 마라. 표만 있는 섹션에는 표 내용을 해석하는 산문 문단을 표 앞에 반드시 넣어라. 이미지는 image_candidates 안에서 한 출처가 75%를 넘지 않게 골라라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
       };
       let retry;
       try { retry = await callGemini(env, def, retryInput, stageDeadline, budget.maxOutputTokens); }

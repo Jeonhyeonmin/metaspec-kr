@@ -65,7 +65,7 @@ const richBody = [
 const good = qualityScore100({ factScore: 15, logicScore: 10, editingScore: 10, sources: [{ reliability_score: 0.9 }, { reliability_score: 0.9 }], claims: [{ verification_status: "supported" }, { verification_status: "supported" }], violations: [], critical: {}, body: richBody, category: "게임 리뷰" });
 assert.ok(good.overall_score >= 80, String(good.overall_score) + JSON.stringify(good.breakdown));
 assert.equal(good.publication_recommendation, "publish_candidate");
-assert.deepEqual(Object.keys(good.breakdown), ["factual_accuracy", "analysis_depth", "evidence_cases", "logic_structure", "style_readability"]);
+assert.deepEqual(Object.keys(good.breakdown), ["factual_accuracy", "information_depth", "logic_structure", "natural_style", "readability", "context_interpretation", "seo_quality"]);
 // 요약식 글은 형식 점수가 높아도 분석 깊이가 없어 80점 미만이 된다
 const summaryOnly = qualityScore100({ factScore: 15, logicScore: 10, editingScore: 10, sources: [{ reliability_score: 0.9 }, { reliability_score: 0.9 }], claims: [{ verification_status: "supported" }], violations: [], critical: {}, body: "개발사가 새 소식을 발표했다. 자세한 내용은 공식 채널에서 확인할 수 있다.", category: "게임 소식" });
 assert.ok(summaryOnly.overall_score < 80, String(summaryOnly.overall_score) + JSON.stringify(summaryOnly.breakdown));

@@ -10,7 +10,7 @@ const ts = read("functions/api/admin/agents/_article-length-density.ts");
 assert.ok(ts.includes(JSON.stringify(doc)), "전문 원문 불일치");
 const definitions = read("functions/api/admin/agents/_definitions.ts");
 assert.equal(definitions.split("MASTER_EDITORIAL + LENGTH_DENSITY + COMMON").length - 1, 3);
-assert.ok(definitions.includes('promptVersion: "writing-v18"'));
+assert.ok(definitions.includes('promptVersion: "writing-v19"'));
 assert.ok(!definitions.includes("분량 제한 없음"));
 const fetch = read("scripts/fetch_and_parse.py");
 assert.ok(fetch.split('load_editorial_doc("ARTICLE_LENGTH_DENSITY.md")').length - 1 >= 2);
