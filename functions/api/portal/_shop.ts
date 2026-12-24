@@ -25,11 +25,11 @@ export const SHOP_ITEMS: ShopItem[] = [
   { key: 'banner-ember', slot: 'banner_deco', name: '프리즘 오로라 배너', description: '프로필 배너에 오로라빛 흐름을 얹습니다.', price: 380, style: 'ember', bundle: '프리즘 세트' },
   { key: 'name-holo', slot: 'name_deco', name: '프리즘 닉네임', description: '프로필 닉네임에 홀로그램 그라데이션을 입힙니다.', price: 420, style: 'holo', bundle: '프리즘 세트' },
 ];
-export interface ShopBundle { key: string; name: string; concept: string; art: string; itemKeys: string[]; discountRate: number; limited?: string }
+export interface ShopBundle { key: string; name: string; itemKeys: string[]; discountRate: number; limited?: string }
 export const SHOP_BUNDLES: ShopBundle[] = [
-  { key: 'ember-forge', name: '엠버 포지 세트', concept: '흑석과 용암, 대장간의 불꽃', art: '/shop-art/set-ember-forge.webp', itemKeys: ['frame-orange','banner-grid','name-orange'], discountRate: 0.3, limited: '기간 한정' },
-  { key: 'royal-gold', name: '로열 골드 세트', concept: '월계 문양과 금빛 위엄', art: '/shop-art/set-royal-gold.webp', itemKeys: ['frame-gold','banner-holo','name-gradient'], discountRate: 0.3 },
-  { key: 'prism', name: '프리즘 세트', concept: '빛에 따라 바뀌는 홀로그램', art: '/shop-art/set-prism.webp', itemKeys: ['frame-holo','banner-ember','name-holo'], discountRate: 0.3, limited: '기간 한정' },
+  { key: 'ember-forge', name: '엠버 포지 세트', itemKeys: ['frame-orange','banner-grid','name-orange'], discountRate: 0.3, limited: '기간 한정' },
+  { key: 'royal-gold', name: '로열 골드 세트', itemKeys: ['frame-gold','banner-holo','name-gradient'], discountRate: 0.3 },
+  { key: 'prism', name: '프리즘 세트', itemKeys: ['frame-holo','banner-ember','name-holo'], discountRate: 0.3, limited: '기간 한정' },
 ];
 export const shopBundle = (key: string) => SHOP_BUNDLES.find((b) => b.key === key) ?? null;
 export const bundleListPrice = (b: ShopBundle) => b.itemKeys.reduce((sum, k) => sum + (SHOP_ITEMS.find((i) => i.key === k)?.price ?? 0), 0);
