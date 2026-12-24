@@ -158,7 +158,7 @@ const { initialTab = 'shop' } = Astro.props;
 /* 대표 배너: 전체 폭 컨셉아트, 세트 이름과 가격을 얹는다 */
 #shop-app .shop-banner{position:relative;margin-top:18px;border-radius:16px;overflow:hidden;background:#1b1e24;cursor:pointer;aspect-ratio:21/8;min-height:190px}
 #shop-app .shop-banner .ms-skel-art.banner{position:absolute;inset:0}
-#shop-app .shop-banner .pv-cover{position:absolute;inset:0}
+#shop-app .shop-banner .pv-set-art{object-position:center 58%}
 #shop-app .shop-banner .banner-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,13,16,.74) 0%,rgba(12,13,16,.38) 48%,rgba(12,13,16,0) 74%)}
 #shop-app .banner-preview{position:absolute;right:76px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:13px}
 #shop-app .banner-preview .pv-avatar{width:112px;height:112px;font-size:44px}
@@ -366,6 +366,9 @@ const { initialTab = 'shop' } = Astro.props;
       '<span class="pv-name name-' + esc(item.style) + '">' + esc(myNick()) + '</span></span>';
     return '<span class="pv-framefill">' + frameAvatar(item.style) + '</span>';
   }
+  function bundleArt(bundle) {
+    return '<img class="pv-set-art" src="/shop-art/set4-' + esc(bundle.key) + '.webp" alt="" />';
+  }
   function bundlePreview(bundle) {
     var opts = {};
     (bundle.itemKeys || []).forEach(function (k) {
@@ -375,7 +378,7 @@ const { initialTab = 'shop' } = Astro.props;
       if (i.slot === 'banner_deco') opts.banner = i.style;
       if (i.slot === 'name_deco') opts.name = i.style;
     });
-    return '<span class="pv-set"><span class="pv-cover banner-' + esc(opts.banner || 'grid') + '"></span><span class="pv-set-shade"></span>' +
+    return '<span class="pv-set">' + bundleArt(bundle) + '<span class="pv-set-shade"></span>' +
       '<span class="pv-set-main">' + frameAvatar(opts.frame || 'orange') +
       '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></span></span>';
   }
@@ -392,7 +395,7 @@ const { initialTab = 'shop' } = Astro.props;
   }
   function bundleCardPreview(bundle) {
     var opts = bundleOpts(bundle);
-    return '<span class="pv-cover banner-' + esc(opts.banner || 'grid') + '"></span><span class="pv-set-shade"></span>' +
+    return bundleArt(bundle) + '<span class="pv-set-shade"></span>' +
       '<span class="pv-set-main">' + frameAvatar(opts.frame || 'orange') +
       '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></span>';
   }
@@ -409,7 +412,7 @@ const { initialTab = 'shop' } = Astro.props;
     el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
     el.setAttribute('aria-label', b.name + ' 상세 보기');
     var opts = bundleOpts(b);
-    el.innerHTML = '<span class="pv-cover banner-' + esc(opts.banner || 'grid') + '"></span>' +
+    el.innerHTML = bundleArt(b) +
       '<span class="banner-shade"></span>' +
       '<div class="banner-preview">' + frameAvatar(opts.frame || 'orange') +
       '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></div>' +
