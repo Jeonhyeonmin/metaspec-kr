@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-24T05:34:07+00:00",
+ "updatedAt": "2026-12-24T13:54:02+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -8753,7 +8753,7 @@
    ],
    "releaseDate": "2020-02-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/412020/header.jpg?t=1796835825",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "메트로 엑소더스",
    "slug": "metro-exodus",
    "name": "Metro Exodus",
@@ -8762,8 +8762,8 @@
    "publisher": "Deep Silver",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 90,
-   "reviewCount": 120315,
-   "ccu": 2456,
+   "reviewCount": 120397,
+   "ccu": 1923,
    "source": "SteamSpy·Steam",
    "aliases": [
     "메트로 엑소더스"
@@ -8781,7 +8781,7 @@
    "opencriticReviewCount": 174,
    "opencriticId": 6847,
    "opencriticSlug": "metro-exodus",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -8795,7 +8795,7 @@
    ],
    "releaseDate": "2012-11-02",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/223470/header.jpg?t=1794195312",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "postal-2",
    "name": "POSTAL 2",
    "steamAppId": 223470,
@@ -8803,8 +8803,8 @@
    "publisher": "Running With Scissors",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 97,
-   "reviewCount": 120290,
-   "ccu": 1025,
+   "reviewCount": 120421,
+   "ccu": 979,
    "source": "SteamSpy·Steam",
    "aliases": [
     "포스탈 2"
@@ -8816,7 +8816,7 @@
    "description": "Live a week in the life of \"The POSTAL Dude\"; a hapless everyman just trying to check off some chores. Buying milk, returning an overdue library book, getting Gary Coleman's autograph, what could possibly go wrong?",
    "metacriticScore": 50,
    "metacriticSlug": "postal-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -8829,7 +8829,7 @@
    "releaseDate": "2017-03-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/524220/header.jpg?t=1796386144",
    "description": "『NieR:Automata』는 SQUARE ENIX가 프로듀스하고 PlatinumGames가 개발을 담당한 액션 RPG입니다. 무대는 우주인이 조종하는 「기계생명체」의 압도적인 전력 앞에 인류가 달로 쫓겨난 먼 미래. 플레이어는 새로 조직된 안드로이드 부대 「요르하」 소속의 「2B」가 되어 지구 탈환을 위한 치열한 싸움에 몸을 던지게 됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "니어 오토마타",
    "slug": "nier-automata",
    "name": "NieR:Automata",
@@ -8838,8 +8838,8 @@
    "publisher": "Square Enix",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 88,
-   "reviewCount": 117255,
-   "ccu": 918,
+   "reviewCount": 117346,
+   "ccu": 1030,
    "source": "SteamSpy·Steam",
    "aliases": [
     "니어 오토마타",
@@ -8854,7 +8854,7 @@
    "opencriticReviewCount": 157,
    "opencriticId": 3540,
    "opencriticSlug": "nier-automata",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -8873,7 +8873,7 @@
    "releaseDate": "2023-06-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1942280/f98281910016f8924be37cce3d4b119f5223a358/header.jpg?t=1797559420",
    "description": "Potato World에서 온 우주선이 외계 행성에 충돌했습니다. 홀로 살아남은 Brotato는 한 번에 무기 6개를 다룰 수 있는 유일한 감자입니다. 동료에게 구출되기를 기다리며, Brotato는 이 적대적 환경에서 살아남아야만 합니다. 선택할 수 있는 수백가지 아이템과 무기들 (화염방사기, SMG, 로켓 런처, 막대기와 돌)",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "브로테이토",
    "slug": "brotato",
    "name": "Brotato",
@@ -8882,8 +8882,8 @@
    "publisher": "Blobfish",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 116949,
-   "ccu": 15437,
+   "reviewCount": 117066,
+   "ccu": 14325,
    "source": "SteamSpy·Steam",
    "aliases": [
     "브로테이토"
@@ -8896,7 +8896,7 @@
    "appStoreRating": 4.73,
    "appStoreRatingCount": 952,
    "googlePlayRating": 4.7,
-   "googlePlayRatingCount": 142795,
+   "googlePlayRatingCount": 142882,
    "googlePlayPackageId": "com.brotato.shooting.survivors.action.roguelike",
    "opencriticScore": 76.0,
    "opencriticReviewCount": 7,
@@ -8904,7 +8904,7 @@
    "opencriticSlug": "brotato",
    "metacriticScore": 76,
    "metacriticSlug": "brotato",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -8917,7 +8917,7 @@
    "releaseDate": "2018-04-24",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/323190/abcd2bf3c275092d637d7dd98e0061dbdd2fd2da/header.jpg?t=1796730944",
    "description": "해당 게임은 2027년 출시를 목표로 개발하고 있습니다. 출시일이 가까워질수록 더 많은 업데이트 소식과 게임플레이 공개, 제작 비하인드 등의 콘텐츠를 공개할 예정이오니 게임을 찜 목록에 추가하고 소셜 미디어도 팔로우하여 최신 소식을 가장 먼저 받아보세요! 프로스트펑크는 열기가 생존을 의미하며 모든 결정에 대가가 따르는 사회 생존 게임입니다. 온 세상이 얼어붙었지만 사람들은 증기 동력을 활용한 기술을 개발하여 혹한에 맞섰습니다. 여러분은 지구 최후의 도시를 건설하고 시민의 생존에 필요한 여러 수단을 확보해야 합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "프로스트펑크",
    "slug": "frostpunk",
    "name": "Frostpunk",
@@ -8926,8 +8926,8 @@
    "publisher": "11 bit studios",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 93,
-   "reviewCount": 116181,
-   "ccu": 3821,
+   "reviewCount": 116242,
+   "ccu": 3277,
    "source": "SteamSpy·Steam",
    "aliases": [
     "프로스트펑크"
@@ -8941,7 +8941,7 @@
    "opencriticReviewCount": 109,
    "opencriticId": 5948,
    "opencriticSlug": "frostpunk",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -8953,7 +8953,7 @@
    "releaseDate": "2023-09-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1716740/header.jpg?t=1786648030",
    "description": "Starfield는 Elder Scrolls V: Skyrim과 Fallout 4로 수상 경력에 빛나는 Bethesda Game Studios가 25년이 넘는 세월만에 선보이는 새로운 세계입니다. 별들 사이에서 진행되는 이 차세대 롤플레잉 게임에서 플레이어들은 마음대로 원하는 캐릭터를 만들고, 그 무엇과도 비교할 수 없는 엄청난 자유도 속에서 인류의 가장 큰 의문을 풀기 위한 장대한 여정을 떠나게 됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "스타필드",
    "slug": "starfield",
    "name": "Starfield",
@@ -8962,8 +8962,8 @@
    "publisher": "Bethesda Softworks",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 59,
-   "reviewCount": 116093,
-   "ccu": 5102,
+   "reviewCount": 116143,
+   "ccu": 4486,
    "source": "SteamSpy·Steam",
    "aliases": [
     "스타필드"
@@ -8977,7 +8977,7 @@
    "opencriticSlug": "starfield",
    "metacriticScore": 83,
    "metacriticSlug": "starfield",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -8994,7 +8994,7 @@
    "releaseDate": "2022-08-11",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1313140/19f32bb477a6e9d058e05193b4e282149bd70644/header.jpg?t=1786554901",
    "description": "Cult of the Lamb의 세계에서 플레이어는 낯선 자로부터의 전멸을 면한 신앙심 있는 양들을 이끌게 됩니다. 그의 이름으로 충성스러운 추종자를 만들어 빚을 갚도록 하십시오. 거짓된 예언자들의 대륙에서 당신만의 종교를 창시하고, 다양하고 신비로운 지역으로 모험을 떠나십시오. 충성스러운 삼림 추종자들의 공동체를 만들고 당신의 말씀을 전파하여 하나의 진정한 종교가 되십시오.무리를 지어라",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "컬트 오브 더 램",
    "slug": "cult-of-the-lamb",
    "name": "Cult of the Lamb",
@@ -9003,8 +9003,8 @@
    "publisher": "Devolver Digital",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 115506,
-   "ccu": 3726,
+   "reviewCount": 115644,
+   "ccu": 3355,
    "source": "SteamSpy·Steam",
    "aliases": [
     "컬트 오브 더 램",
@@ -9021,7 +9021,9 @@
    "opencriticReviewCount": 145,
    "opencriticId": 13509,
    "opencriticSlug": "cult-of-the-lamb",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 2
   },
   {
    "genres": [
@@ -9036,7 +9038,7 @@
    "releaseDate": "2024-04-04",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2835570/header.jpg?t=1797423320",
    "description": "새롭게 마련된 4인용 멀티플레이어 테이블에 앉아보시지요. 협상하십시오. 구걸하십시오. 배신하십시오. 최후의 승자가 되십시오. 부를 거머쥐고 떠나버리십시오. 플레이타임은 짧고 굵은 15 - 20분 가량이 됩니다. 아레나에 입장하여 딜러를 상대로 3라운드 게임을 벌인 뒤 상금을 들고 빠져나가십시오. 이기지 못하면 죽음 뿐. 메탈 레일이 잊혀진 드럼머신의 비트에 맞춰 약동하는 지하세계 나이트클럽에 오신 걸 환영합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "벅샷 룰렛",
    "slug": "buckshot-roulette",
    "name": "Buckshot Roulette",
@@ -9045,8 +9047,8 @@
    "publisher": "CRITICAL REFLEX",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 95,
-   "reviewCount": 114802,
-   "ccu": 5058,
+   "reviewCount": 115080,
+   "ccu": 3522,
    "source": "SteamSpy·Steam",
    "aliases": [
     "벅샷 룰렛"
@@ -9060,7 +9062,7 @@
    "opencriticSlug": "buckshot-roulette",
    "metacriticScore": 85,
    "metacriticSlug": "buckshot-roulette",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9077,7 +9079,7 @@
    "releaseDate": "2019-06-19",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/774171/header.jpg?t=1797229345",
    "description": "바로 열혈 파쿠르와 전통 리듬게임이 조화를 이룬 세계 ★★★ —— “Muse Dash “입니다!! 음악 리듬에 따라 공중과 지면에서 나타나는 적들을 물리치세요, 물론 장애물도도 피해야 해요!! 깜찍하고 패션감 넘치는 아트 스타일, 음악 스타일에 따라 공들여 디자인한 다양한 배경, 적, 그리고 보스(깜찍하기만 하면 보스라도 상관없겠죠?)",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "뮤즈 대시",
    "slug": "muse-dash",
    "name": "Muse Dash",
@@ -9086,8 +9088,8 @@
    "publisher": "peropero, XD",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 92,
-   "reviewCount": 114141,
-   "ccu": 1247,
+   "reviewCount": 114158,
+   "ccu": 1168,
    "source": "SteamSpy·Steam",
    "aliases": [
     "뮤즈 대시"
@@ -9098,9 +9100,9 @@
    "appStoreId": 1361473095,
    "bundleId": "com.xd.musedash",
    "appStoreRating": 4.84,
-   "appStoreRatingCount": 3067,
+   "appStoreRatingCount": 3068,
    "googlePlayRating": 4.61,
-   "googlePlayRatingCount": 65897,
+   "googlePlayRatingCount": 65904,
    "googlePlayPackageId": "com.prpr.musedash",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 19,
@@ -9108,7 +9110,7 @@
    "opencriticSlug": "muse-dash",
    "metacriticScore": 73,
    "metacriticSlug": "muse-dash",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9121,7 +9123,7 @@
    "releaseDate": "2015-06-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/208650/header.jpg?t=1794605442",
    "description": "Rocksteady Studios의 수차례 상을 받은 아캄 3부작 시리즈가 배트맨™: 아캄 나이트에서 웅장한 결말을 맞이합니다. 차세대 플랫폼용으로 독점 개발된 배트맨™: 아캄 나이트에는 Rocksteady가 독창적으로 설계한 버전의 배트모빌이 등장합니다. 이 전설적인 차량의 등장이 매우 기대되지 않습니까? 호평을 받은 아캄 시리즈의 게임플레이에 배트모빌이 추가되어, 게이머는 고담시 전역의 거리를 누비고, 고담시 상공을 활공하며 가장 완벽한 배트맨이 될 수 있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "배트맨 아캄 나이트",
    "slug": "batman-arkham-knight",
    "name": "Batman: Arkham Knight",
@@ -9147,7 +9149,7 @@
    "opencriticSlug": "batman-arkham-knight",
    "metacriticScore": 87,
    "metacriticSlug": "batman-arkham-knight",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9164,7 +9166,7 @@
    "releaseDate": "2017-08-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/305620/6c82ea1073946b0e83974a0ae6bd9d29d93911f9/header.jpg?t=1792088805",
    "description": "어두운 하늘에 밝은 빛이 번쩍입니다. 오두막집의 얇은 벽을 거친 바람이 사납게 두드립니다. 저 멀리 늑대 울음 소리가 들립니다. 배낭 속 물품은 얼마 남지 않았습니다. 알 수 없는 이유로 전기가 끊어졌던 때 그 이전이 그립습니다. 당신은 얼마나 더 오래 살아 남을 수 있을까요? The Long Dark에 오신 것을 환영합니다. Wired가 \"장르 전체 중 정점\"이라고 극찬한 혁신적인 탐험-생존을 체험해 보십시오.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "the-long-dark",
    "name": "The Long Dark",
    "steamAppId": 305620,
@@ -9172,8 +9174,8 @@
    "publisher": "Hinterland Studio Inc.",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 89,
-   "reviewCount": 112694,
-   "ccu": 5871,
+   "reviewCount": 112746,
+   "ccu": 4711,
    "source": "SteamSpy·Steam",
    "aliases": [
     "롱 다크"
@@ -9189,7 +9191,7 @@
    "opencriticSlug": "the-long-dark",
    "metacriticScore": 77,
    "metacriticSlug": "the-long-dark",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9206,7 +9208,7 @@
    "releaseDate": "2023-10-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2399830/d934813ca531af0fce69fe36bc972f1c90d1aa19/header.jpg?t=1797457053",
    "description": "ARK가 Unreal Engine 5를 사용하여 다음 세대의 비디오 게임 기술로 다시 상상하면서 ARK가 가장 큰 꿈을 넘어 새로운 공룡 생존 경험으로 부활하십시오! 당신은 신비한 섬에서 깨어 있습니다. 당신의 감각은 눈부신 햇빛과 당신 주변의 모든 표면에서 튀는 눈부신 색상, 맨발로 랩핑하는 귀여운 섬의 푸른 물에 압도됩니다. 안개가 자욱한 정글에서 깊은 포효가 울려 퍼져서 당신을 실천하고, 당신은 일어 서서 두려워하지 않고 흥미 롭습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "ark-survival-ascended",
    "name": "ARK: Survival Ascended",
    "steamAppId": 2399830,
@@ -9214,8 +9216,8 @@
    "publisher": "Studio Wildcard, Snail Games USA",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 60,
-   "reviewCount": 112889,
-   "ccu": 44921,
+   "reviewCount": 113281,
+   "ccu": 36611,
    "source": "SteamSpy·Steam",
    "aliases": [
     "아크 서바이벌 어센디드"
@@ -9224,7 +9226,7 @@
    "nameKo": "아크 Survival Ascended",
    "priceKrw": 15250,
    "koreanSupport": true,
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9238,7 +9240,7 @@
    ],
    "releaseDate": "2012-10-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219150/header.jpg?t=1785434922",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "hotline-miami",
    "name": "Hotline Miami",
    "steamAppId": 219150,
@@ -9259,7 +9261,7 @@
    "description": "Hotline Miami is a high-octane action game overflowing with raw brutality, hard-boiled gunplay and skull crushing close combat.",
    "metacriticScore": 85,
    "metacriticSlug": "hotline-miami",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9273,7 +9275,7 @@
    "releaseDate": "2022-11-30",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1361210/ac845891f8918f8e8aade533c5f26cd5d2e3cdf9/header_alt_assets_22.jpg?t=1796672718",
    "description": "이 격렬하고 잔혹한 액션 슈팅 게임에서 피에 굶주린 적들로부터 테르티움을 되찾으세요. Warhammer 40,000: Darktide는 Vermintide 시리즈로 상을 받은 팀이 선보이는 새로운 협동 중심의 경험입니다. 하이브의 깊은 곳에서 부패의 씨앗이 어둠의 물결로 변하려 꿈틀거리고 있습니다. 정체 불명의 새로운 불길한 적이 도시 전체를 집어삼키려 합니다. 이단심문관 휘하에 있는 당신과 당신의 동료들만이 도시가 카오스에 먹히기 전에 적들을 몰아낼 수 있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "warhammer-40-000-darktide",
    "name": "Warhammer 40,000: Darktide",
    "steamAppId": 1361210,
@@ -9281,8 +9283,8 @@
    "publisher": "Fatshark",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 73,
-   "reviewCount": 111707,
-   "ccu": 15183,
+   "reviewCount": 111812,
+   "ccu": 11781,
    "source": "SteamSpy·Steam",
    "aliases": [
     "워해머 40 000 다크타이드"
@@ -9297,7 +9299,7 @@
    "opencriticSlug": "warhammer-40-000-darktide",
    "metacriticScore": 74,
    "metacriticSlug": "warhammer-40000-darktide",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9311,7 +9313,7 @@
    "releaseDate": "2024-05-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1604030/be49834ab147ad22ba17005fb847c93917d18b97/header.jpg?t=1793181016",
    "description": "당신은 수백 년의 깊은 잠에서 깨어난 허약한 뱀파이어입니다. 피 사냥을 통해 힘을 회복하며 치명적인 뜨거운 햇빛을 피하고 성채를 재건하고 인간을 충실한 종복으로 만들어 당신만의 뱀파이어 제국을 세우세요. 온라인으로 동맹을 맺거나 적을 만들거나 로컬에서 혼자 놀아도 좋습니다. 갈등으로 가득 찬 이 세상에서 신성한 병사를 막아내고 전쟁을 일으킵니다. 자신의 운명과 드라큘라를 장악하고 밤의 지배자가 되세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "브이 라이징",
    "slug": "v-rising",
    "name": "V Rising",
@@ -9320,8 +9322,8 @@
    "publisher": "Stunlock Studios",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 89,
-   "reviewCount": 111480,
-   "ccu": 3955,
+   "reviewCount": 111523,
+   "ccu": 3413,
    "source": "SteamSpy·Steam",
    "aliases": [
     "브이 라이징",
@@ -9337,7 +9339,7 @@
    "opencriticSlug": "v-rising",
    "metacriticScore": 83,
    "metacriticSlug": "v-rising",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9351,7 +9353,7 @@
    "releaseDate": "2024-11-20",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1643320/9c8da5440ab033af46b9c7fecfd37166479d2ea6/header.jpg?t=1797411860",
    "description": "이상 현상, 돌연변이, 라이벌 세력이 길을 막는 방대한 오픈 월드, 초르노빌 이상 현상 구역에 뛰어드세요. 탐험하고, 자원을 수집하고, 가혹하면서도 위험한 땅에서 생존하세요. 업데이트마다 진화를 거듭한 끝에 대대적 개편을 거친 2.0 업데이트를 출시합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "s-t-a-l-k-e-r-2-heart-of-chornobyl",
    "name": "S.T.A.L.K.E.R. 2: Heart of Chornobyl",
    "steamAppId": 1643320,
@@ -9359,8 +9361,8 @@
    "publisher": "GSC Game World (worldwide), SEGA (Japan), 4Divinity (China and South East Asia)",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 82,
-   "reviewCount": 111343,
-   "ccu": 11249,
+   "reviewCount": 111545,
+   "ccu": 9498,
    "source": "SteamSpy·Steam",
    "aliases": [
     "스 트 르 크 에 르 2 하트 오브 초르노빌"
@@ -9374,7 +9376,7 @@
    "opencriticSlug": "s-t-a-l-k-e-r-2-heart-of-chornobyl",
    "metacriticScore": 73,
    "metacriticSlug": "stalker-2-heart-of-chornobyl",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9389,7 +9391,7 @@
    "releaseDate": "2022-01-20",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1832640/header.jpg?t=1673932541",
    "description": "UE4 엔진을 기반으로 한 캐릭터 렌더링 스타일의 어드벤처 게임입니다. 게임 중 캐릭터에 따른 평행세계로 이동하게 되며, 당신의 모든 선택은 게임의 결말에 영향을 줄 수 있습니다.캐릭터 소개 인간 부잣집 아가씨로부터 뱀파이어가 된 그녀는 장원에서 60년이라는 시간을 홀로 쓸쓸히 보냈다. 극북에서 태어나 인류사회를 살아온 프로스트 드래곤 소녀. 어머니 프로스트 드래곤 족장의 명을 받아 사자로 인간 왕궁에 상주하고 있다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "mirror-2-project-x",
    "name": "Mirror 2: Project X",
    "steamAppId": 1832640,
@@ -9397,7 +9399,7 @@
    "publisher": "NIJICO",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 25,
-   "reviewCount": 111040,
+   "reviewCount": 111023,
    "ccu": 8,
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -9407,7 +9409,7 @@
    "metascoreEnabled": true,
    "priceKrw": 920,
    "koreanSupport": true,
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9419,17 +9421,17 @@
    "releaseDate": "2021-05-06",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1196590/header_koreana.jpg?t=1776927117",
    "description": "'BIOHAZARD 7 resident evil'에서 일어난 악몽같던 사건으로부터 수년이 흐르고,",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "바이오하자드 빌리지",
    "slug": "resident-evil-village",
    "name": "Resident Evil Village",
    "steamAppId": 1196590,
    "developer": "CAPCOM Co., Ltd.",
    "publisher": "CAPCOM Co., Ltd.",
-   "owners": "5,000,000 .. 10,000,000",
+   "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 110909,
-   "ccu": 3513,
+   "reviewCount": 111049,
+   "ccu": 2876,
    "source": "SteamSpy·Steam",
    "aliases": [
     "바이오하자드 빌리지",
@@ -9444,7 +9446,7 @@
    "opencriticReviewCount": 220,
    "opencriticId": 10995,
    "opencriticSlug": "resident-evil-village",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9457,7 +9459,7 @@
    ],
    "releaseDate": "2025-01-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/516750/header.jpg?t=1736372299",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "my-summer-car",
    "name": "My Summer Car",
    "steamAppId": 516750,
@@ -9465,8 +9467,8 @@
    "publisher": "Amistech Games",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 95,
-   "reviewCount": 110806,
-   "ccu": 1845,
+   "reviewCount": 110941,
+   "ccu": 2107,
    "source": "SteamSpy·Steam",
    "aliases": [
     "마이 섬머 카"
@@ -9476,7 +9478,7 @@
    "priceKrw": 12500,
    "koreanSupport": false,
    "description": "My Summer Car is the ultimate car owning, building, fixing, tuning, maintenance AND permadeath life survival simulator. You start the game with hundreds of loose parts and assemble both car and engine.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9491,7 +9493,7 @@
    "releaseDate": "2022-02-16",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1142710/header.jpg?t=1795791045",
    "description": "죽어 가는 신의 단말마가 세상의 경계선을 찢어 발기면서 카오스의 영역으로 통하는 차원문을 열어 젖힙니다. 파멸의 권능 넷, 즉 코른, 너글, 젠취와 슬라네쉬는 이 소용돌이로부터 암흑과 절망을 퍼뜨립니다. 키슬레프의 강인한 전사들과 광대한 제국 케세이는 벼랑 끝까지 몰려 있으며, 이제는 복수심에 불타는 악마 대공까지 나타나 자신을 타락시킨 자들을 모조리 멸망시키겠다 맹세합니다. 앞으로 찾아 올 전쟁은 모두를 집어삼킬 것입니다. 자신의 악마를 정복하시겠습니까? 아니면 뜻대로 부리시겠습니까?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "total-war-warhammer-iii",
    "name": "Total War: WARHAMMER III",
    "steamAppId": 1142710,
@@ -9499,8 +9501,8 @@
    "publisher": "SEGA, Feral Interactive",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 73,
-   "reviewCount": 109410,
-   "ccu": 31744,
+   "reviewCount": 109525,
+   "ccu": 27188,
    "source": "SteamSpy·Steam",
    "aliases": [
     "토탈 워 워해머 이이이",
@@ -9516,7 +9518,7 @@
    "opencriticReviewCount": 73,
    "opencriticId": 12560,
    "opencriticSlug": "total-war-warhammer-iii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9531,7 +9533,7 @@
    "releaseDate": "2026-10-15",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203620/731368301f231d622bd0b1e34afd2afcd86a1dcf/header.jpg?t=1797346238",
    "description": "당신은 몰락한 왕국의 마지막 희망으로 깨어납니다. 방어구로 무장한 저거너트, 치명적인 감시자, 파괴적인 전투 마법사 등 심도 있는 스킬 트리를 통해 영웅을 육성하거나, 자신만의 독특한 플레이 스타일을 만들어 보세요. 숨 막히게 아름다운 풍경과 몰락한 문명의 비밀을 발견하세요. 울창한 숲, 태양에 달궈진 모래 언덕, 눈 덮인 봉우리, 그리고 어둠의 장막에 삼켜진 폐허를 가로지르며 여정을 떠나세요. 갈고리를 사용해 절벽 사이를 건너고, 아찔한 높이에서 활공하며, 수면 아래로 잠수해 그 어떤 길도 닿지 않는 곳까지 도달하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "인슈라우디드",
    "slug": "enshrouded",
    "name": "Enshrouded",
@@ -9540,8 +9542,8 @@
    "publisher": "Keen Games GmbH",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 87,
-   "reviewCount": 108464,
-   "ccu": 30889,
+   "reviewCount": 108594,
+   "ccu": 25054,
    "source": "SteamSpy·Steam",
    "aliases": [
     "인슈라우디드"
@@ -9550,12 +9552,12 @@
    "priceKrw": 34320,
    "koreanSupport": true,
    "opencriticScore": 83.0,
-   "opencriticReviewCount": 47,
+   "opencriticReviewCount": 48,
    "opencriticId": 16119,
    "opencriticSlug": "enshrouded",
    "metacriticScore": 87,
    "metacriticSlug": "enshrouded",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9570,7 +9572,7 @@
    ],
    "releaseDate": "2013-09-04",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238320/header.jpg?t=1666817106",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "아웃라스트",
    "slug": "outlast",
    "name": "Outlast",
@@ -9579,8 +9581,8 @@
    "publisher": "Red Barrels",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 97,
-   "reviewCount": 108162,
-   "ccu": 1488,
+   "reviewCount": 108343,
+   "ccu": 1464,
    "source": "SteamSpy·Steam",
    "aliases": [
     "아웃라스트"
@@ -9598,7 +9600,7 @@
    "opencriticReviewCount": 30,
    "opencriticId": 290,
    "opencriticSlug": "outlast",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9612,7 +9614,7 @@
    "releaseDate": "2022-08-12",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1817070/header.jpg?t=1787838689",
    "description": "Marvel과 협력하여 Insomniac Games가 개발하고, Nixxes Software와의 협업으로 PC 사용을 위해 최적화한 Marvel’s Spider-Man Remastered는 마블의 뉴욕시에서 거대 범죄 및 상징적인 빌런과 싸우는 노련한 피터 파커를 소개합니다. 동시에, 수많은 뉴욕 시민들의 운명을 어깨에 짊어진 그는 자신의 혼란스러운 사생활과 직장 사이에서 균형을 맞추려 노력합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "마블 스파이더맨",
    "slug": "marvel-s-spider-man-remastered",
    "name": "Marvel’s Spider-Man Remastered",
@@ -9621,8 +9623,8 @@
    "publisher": "PlayStation Publishing LLC",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 106230,
-   "ccu": 5338,
+   "reviewCount": 106464,
+   "ccu": 4975,
    "source": "SteamSpy·Steam",
    "aliases": [
     "마블 스파이더맨",
@@ -9639,7 +9641,7 @@
    "opencriticSlug": "marvels-spider-man-remastered",
    "metacriticScore": 87,
    "metacriticSlug": "marvels-spider-man-remastered",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9651,7 +9653,7 @@
    ],
    "releaseDate": "2015-11-30",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225540/header.jpg?t=1796387858",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "just-cause-3",
    "name": "Just Cause 3",
    "steamAppId": 225540,
@@ -9659,8 +9661,8 @@
    "publisher": "Square Enix",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 85,
-   "reviewCount": 105006,
-   "ccu": 1171,
+   "reviewCount": 105038,
+   "ccu": 1000,
    "source": "SteamSpy·Steam",
    "aliases": [
     "저스트 코즈 3"
@@ -9676,7 +9678,7 @@
    "opencriticReviewCount": 109,
    "opencriticId": 1528,
    "opencriticSlug": "just-cause-3",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9688,7 +9690,7 @@
    "releaseDate": "2018-12-12",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/581320/5cea6f39f733394deda9f85e36722d4ca5e3db5f/header.jpg?t=1791994390",
    "description": "Insurgency: Sandstorm에서는 실력과 협력 없이는 승리할 수 없는 하드코어 전술 전투를 맛볼 수 있습니다. 탄약은 귀할 것이며, 죽음은 순식간에 찾아올 것입니다. 치명적 탄도, 파괴적 포격, 경량 공격 차량, 전투의 공포를 되살리는 HDR 오디오를 통해 잔혹한 현대전을 날것 그대로 체험하세요. 전쟁으로 황폐해진 거리를 돌파하며 목표를 확보하고 치명적인 총격전에서 살아남으세요. HUD가 최소한이며 조준선이 없고 피해가 현실적인 만큼 모든 교전에서 전술적 판단과 정확성이 필요합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "insurgency-sandstorm",
    "name": "Insurgency: Sandstorm",
    "steamAppId": 581320,
@@ -9696,8 +9698,8 @@
    "publisher": "Focus Entertainment",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 86,
-   "reviewCount": 104750,
-   "ccu": 960,
+   "reviewCount": 104763,
+   "ccu": 1037,
    "source": "SteamSpy·Steam",
    "aliases": [
     "인서전시 샌드스톰"
@@ -9711,7 +9713,7 @@
    "opencriticReviewCount": 59,
    "opencriticId": 6762,
    "opencriticSlug": "insurgency-sandstorm",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9723,7 +9725,7 @@
    "releaseDate": "2018-05-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570940/header.jpg?t=1778518110",
    "description": "기억하시나요? 불이 있었습니다. 굉장한 호평을 받으며 장르를 재정립한 게임의 모든 것을 다시 경험해보세요. 아름답게 리마스터되어 60fps로 돌아가는 고해상도로 그려진 로드란으로 돌아가세요. 다크 소울 리마스터에는 본편과 심연의 아르토리우스 DLC가 포함됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "dark-souls-remastered",
    "name": "DARK SOULS: REMASTERED",
    "steamAppId": 570940,
@@ -9731,8 +9733,8 @@
    "publisher": "FromSoftware, Inc., Bandai Namco Entertainment",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 92,
-   "reviewCount": 103969,
-   "ccu": 3171,
+   "reviewCount": 104138,
+   "ccu": 3137,
    "source": "SteamSpy·Steam",
    "aliases": [
     "다크 소울 리마스터"
@@ -9747,7 +9749,7 @@
    "opencriticReviewCount": 103,
    "opencriticId": 5508,
    "opencriticSlug": "dark-souls-remastered",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9760,7 +9762,7 @@
    "releaseDate": "2017-03-06",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/460930/36ca0e082902bb8b6f4f0f3ae20de41b1a3c54c6/header.jpg?t=1790268185",
    "description": "거대하고, 위험천만하며, 반응성이 뛰어난 오픈 월드를 배경으로 한 최고의 밀리터리 슈팅 게임을 즐겨보세요. 더욱 어두워진 볼리비아로 돌아가 긴장감 넘치는 무료 신규 임무에서 라 요로나를 추적하세요. 60FPS, 4K 그래픽, 편의성 업데이트, 새로운 치장품 등으로 향상된 게임플레이를 경험하세요! 가까운 미래, 볼리비아는 무자비한 마약 카르텔의 지배에 놓입니다. 정예 병력으로 구성된 팀을 이끌고 급습을 지휘하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "tom-clancy-s-ghost-recon-wildlands",
    "name": "Tom Clancy's Ghost Recon Wildlands",
    "steamAppId": 460930,
@@ -9768,8 +9770,8 @@
    "publisher": "Ubisoft",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 79,
-   "reviewCount": 101985,
-   "ccu": 1775,
+   "reviewCount": 102076,
+   "ccu": 2082,
    "source": "SteamSpy·Steam",
    "aliases": [
     "톰 크란크으 스 고스트 리콘 와일드랜드"
@@ -9779,7 +9781,7 @@
    "koreanSupport": true,
    "metacriticScore": 70,
    "metacriticSlug": "tom-clancys-ghost-recon-wildlands",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9793,7 +9795,7 @@
    ],
    "releaseDate": "2019-02-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/244850/315370aa8bd35ad8dcf37987df5eccf2a4a975e2/header.jpg?t=1794852618",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "space-engineers",
    "name": "Space Engineers",
    "steamAppId": 244850,
@@ -9801,8 +9803,8 @@
    "publisher": "Keen Software House",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 90,
-   "reviewCount": 101194,
-   "ccu": 4516,
+   "reviewCount": 101210,
+   "ccu": 3645,
    "source": "SteamSpy·Steam",
    "aliases": [
     "스페이스 엔지니어"
@@ -9814,7 +9816,7 @@
    "description": "Space Engineers is a sandbox engineering game where you design and build ships, stations, and planetary bases in a fully destructible environment. Explore planets and space, mine resources, survive hazards, and engage in combat alone or with friends in Creative or Survival modes.",
    "metacriticScore": 68,
    "metacriticSlug": "space-engineers",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9830,7 +9832,7 @@
    "releaseDate": "2021-07-27",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/686810/e6ed2c89de329524797fb1d7c6c711eb1a26f857/header_alt_assets_7.jpg?t=1797604699",
    "description": "Carentan, Omaha Beach, Foy와 같은 서부 전선의 대표 전투에 참여해보세요. 전혀 다른 규모의 전투에서... 천천히 전장을 집어삼키는 탱크와 최전선에 연료를 공급하는 가운데, 여러분은 거대한 전쟁 제병협동에 합류하게 됩니다. Hell Let Loose는 여러분을 처참한 전쟁의 현장 속에 배치하여, 강력한 플레이어가 조종하는 차량과 예측할 수 없이 변하는 최전선, 주요 전투의 흐름을 중심으로 진행되는 게임 플레이를 제공합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "hell-let-loose",
    "name": "Hell Let Loose",
    "steamAppId": 686810,
@@ -9838,8 +9840,8 @@
    "publisher": "Team17",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 84,
-   "reviewCount": 100577,
-   "ccu": 4742,
+   "reviewCount": 100615,
+   "ccu": 4149,
    "source": "SteamSpy·Steam",
    "aliases": [
     "헬 렛 루스"
@@ -9853,7 +9855,7 @@
    "opencriticReviewCount": 29,
    "opencriticId": 9278,
    "opencriticSlug": "hell-let-loose",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9869,7 +9871,7 @@
    "releaseDate": "2018-12-06",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233860/fa72ac8a032fd876780cd5b554e4c03b4976ef74/header.jpg?t=1779293333",
    "description": "자유롭게 돌아다니는 분대 기반의 RPG. 스토리를 따라가는 대신 제한 없는 샌드박스식 게임플레이에 중점을 두었습니다. 무역상, 도둑, 반란군, 전쟁 군주, 모험가, 농부, 노예 등 다양한 삶을 체험할 수 있습니다. 운이 나쁘면 식인종의 먹잇감으로 전락할지도 모르죠. 스토리를 따라가는 대신 제한 없는 샌드박스식 게임플레이에 중점을 둔 분대 기반의 RPG 게임입니다. 무역상, 도둑, 반란군, 전쟁 군주, 모험가, 농부, 노예 등 다양한 삶을 체험할 수 있습니다. 운이 나쁘면 식인종의 먹잇감으로 전락할지도 모르죠.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "kenshi",
    "name": "Kenshi",
    "steamAppId": 233860,
@@ -9877,8 +9879,8 @@
    "publisher": "Lo-Fi Games",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 100354,
-   "ccu": 5707,
+   "reviewCount": 100404,
+   "ccu": 5100,
    "source": "SteamSpy·Steam",
    "aliases": [
     "켄시"
@@ -9888,7 +9890,7 @@
    "koreanSupport": true,
    "metacriticScore": 75,
    "metacriticSlug": "kenshi",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9904,7 +9906,7 @@
    "releaseDate": "2021-05-13",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/848450/header.jpg?t=1797241306",
    "description": "빌로우 제로(Below Zero)는 외계의 바다에서 펼쳐지는 수중 모험 게임입니다. 서브노티카 세계관의 새로운 장을 여는 스토리이며, Unknown Worlds에서 개발하였습니다.행성 4546B로 귀환하십시오 행성 4546B의 극지방에서 새롭게 탄생한 영하의 바다로 잠수하세요. 재치와 약간의 생존 장비만 받은 채로 도착한 당신. 이제 여동생에게 무슨 일이 일어났는지 조사해야 합니다...진실을 밝히십시오",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "subnautica-below-zero",
    "name": "Subnautica: Below Zero",
    "steamAppId": 848450,
@@ -9912,8 +9914,8 @@
    "publisher": "Unknown Worlds",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 90,
-   "reviewCount": 100125,
-   "ccu": 1163,
+   "reviewCount": 100172,
+   "ccu": 959,
    "source": "SteamSpy·Steam",
    "aliases": [
     "서브노티카 빌로우 제로"
@@ -9925,7 +9927,7 @@
    "appStoreId": 6749406060,
    "bundleId": "com.UnknownWorlds.SubnauticaBelowZero",
    "googlePlayRating": 4.33,
-   "googlePlayRatingCount": 1403,
+   "googlePlayRatingCount": 1409,
    "googlePlayPackageId": "com.unknownworlds.subnauticabelowzero",
    "epicNamespace": "foxglove",
    "epicSlug": "subnautica-below-zero",
@@ -9935,7 +9937,9 @@
    "opencriticSlug": "subnautica-below-zero",
    "metacriticScore": 82,
    "metacriticSlug": "subnautica-below-zero",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24",
+   "appStoreRating": 4.67,
+   "appStoreRatingCount": 6
   },
   {
    "genres": [
@@ -9949,7 +9953,7 @@
    ],
    "releaseDate": "2025-06-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/513710/a33eb72f52841f591b296f78e46824d7aabb2c87/header.jpg?t=1794834746",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "scum",
    "name": "SCUM",
    "steamAppId": 513710,
@@ -9957,8 +9961,8 @@
    "publisher": "Gamepires",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 75,
-   "reviewCount": 99634,
-   "ccu": 10818,
+   "reviewCount": 99692,
+   "ccu": 10718,
    "source": "SteamSpy·Steam",
    "aliases": [
     "스컴"
@@ -9968,7 +9972,7 @@
    "priceKrw": 19600,
    "koreanSupport": false,
    "description": "Welcome to SCUM, a ruthless open-world survival game where deep character customization defines the prisoner you become. Loot, craft, hunt, build, and fight to outlast a hostile island where every choice can change your fate. Stay alive. Stay dangerous. Become harder to kill.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -9984,7 +9988,7 @@
    "releaseDate": "2020-09-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158310/8a7e814d13f8e73c0d40471f585ece908f9be282/header.jpg?t=1797612368",
    "description": "유산이 여러분을 기다립니다. 귀족 가문을 선택하고, 세대에서 세대로 내려오는 중세 시대의 대서사시에서 왕조를 위대하게 이끌어 보세요. 전쟁은 치세를 쌓아 올리는 수많은 수단 중 하나일 뿐입니다. 진짜 전략에는 외교적 기술, 왕국 장악력, 그리고 진정한 교활함이 필요하죠. Crusader Kings III는 Paradox Development Studio가 만들어 낸 인기 시리즈를 이어가며, 널리 찬사를 받은 몰입도 높은 대전략 게임과 깊이 있고 드라마틱한 중세 롤플레잉의 결합을 보여줍니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "crusader-kings-iii",
    "name": "Crusader Kings III",
    "steamAppId": 1158310,
@@ -9992,8 +9996,8 @@
    "publisher": "Paradox Interactive",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 87,
-   "reviewCount": 98938,
-   "ccu": 21498,
+   "reviewCount": 99391,
+   "ccu": 18908,
    "source": "SteamSpy·Steam",
    "aliases": [
     "크루세이더 킹즈 이이이",
@@ -10008,7 +10012,7 @@
    "opencriticReviewCount": 94,
    "opencriticId": 9593,
    "opencriticSlug": "crusader-kings-iii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10021,7 +10025,7 @@
    "releaseDate": "2017-09-30",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/629520/ab89598a7a660ab510473c72e3cf64886c85421c/header.jpg?t=1788253332",
    "description": "아마도, 인기 있는 Duke Nukem 사운드처럼 사람들이 함께 소리를 내는 사운드보드에 대해 들어보셨을 것입니다. Soundpad를 사용하면 자신뿐만 아니라 다른 사람들에게도 사운드를 재생할 수 있습니다. Teamspeak, Mumble, Skype, Discord나 Dota2, CS:GO 또는 PUBG 같은 음성 관련 애플리케이션에서 작동합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "soundpad",
    "name": "Soundpad",
    "steamAppId": 629520,
@@ -10029,8 +10033,8 @@
    "publisher": "Leppsoft",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 98082,
-   "ccu": 15994,
+   "reviewCount": 98154,
+   "ccu": 15114,
    "source": "SteamSpy·Steam",
    "aliases": [
     "사운드패드"
@@ -10038,7 +10042,7 @@
    "metascoreEnabled": true,
    "priceKrw": 4480,
    "koreanSupport": true,
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10053,7 +10057,7 @@
    ],
    "releaseDate": "2013-04-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219740/88641e235d75934ea9f7ed4e947edfd9da682732/header.jpg?t=1790876891",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "don-t-starve",
    "name": "Don't Starve",
    "steamAppId": 219740,
@@ -10074,7 +10078,7 @@
    "description": "Don’t Starve is an uncompromising wilderness survival game full of science and magic. Enter a strange and unexplored world full of strange creatures, dangers, and surprises. Gather resources to craft items and structures that match your survival style.",
    "metacriticScore": 78,
    "metacriticSlug": "dont-starve",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "slug": "persona-5-royal",
@@ -10084,8 +10088,8 @@
    "publisher": "SEGA",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 95593,
-   "ccu": 8565,
+   "reviewCount": 95726,
+   "ccu": 7768,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1687950/header_koreana.jpg?t=1783356822",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -10102,7 +10106,7 @@
    "releaseDate": "2022-10-20",
    "description": "낮에는 극히 평범한 고등학생, 방과 후에는 부패한 어른들의 왜곡된 욕망을 훔치는 괴도로 암약.",
    "priceKrw": 20940,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "metascoreEnabled": true,
    "koreanSupport": true,
    "metacriticScore": 95,
@@ -10111,7 +10115,7 @@
    "opencriticReviewCount": 170,
    "opencriticId": 8785,
    "opencriticSlug": "persona-5-royal",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10125,7 +10129,7 @@
    ],
    "releaseDate": "2016-02-09",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383870/41a7d0ff4c2dab4ed69c53c9a29c931e6f62948d/header.jpg?t=1755789801",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "firewatch",
    "name": "Firewatch",
    "steamAppId": 383870,
@@ -10133,8 +10137,8 @@
    "publisher": "Panic, Campo Santo",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 90,
-   "reviewCount": 94724,
-   "ccu": 126,
+   "reviewCount": 94736,
+   "ccu": 120,
    "source": "SteamSpy·Steam",
    "aliases": [
     "파이어워치"
@@ -10150,7 +10154,7 @@
    "opencriticReviewCount": 134,
    "opencriticId": 2129,
    "opencriticSlug": "firewatch",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10163,7 +10167,7 @@
    "releaseDate": "2020-03-23",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/546560/header.jpg?t=1790202165",
    "description": "﻿Half-Life: Alyx는 Valve가 선보이는 Half-Life 시리즈의 새로운 VR 게임입니다. Half-Life와 Half-Life 2 사이에 일어난 일들을 배경으로, 콤바인이라 불리는 악랄한 외계인 종족과의 불가능한 싸움을 다룬 이야기입니다. 알릭스 밴스가 된 당신은 인류를 구할 수 있는 유일한 희망입니다. 블랙 메사에서 발생한 사고 이후 지구에 대한 콤바인의 통제는 남아있는 인구를 도시에 몰아넣으면서 더욱 강해져만 갔습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "nameKo": "하프 라이프 알릭스",
    "slug": "half-life-alyx",
    "name": "Half-Life: Alyx",
@@ -10172,8 +10176,8 @@
    "publisher": "Valve",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 98,
-   "reviewCount": 94174,
-   "ccu": 553,
+   "reviewCount": 94250,
+   "ccu": 617,
    "source": "SteamSpy·Steam",
    "aliases": [
     "하프 라이프 알릭스"
@@ -10187,7 +10191,7 @@
    "opencriticReviewCount": 78,
    "opencriticId": 8996,
    "opencriticSlug": "half-life-alyx",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10206,7 +10210,7 @@
    "releaseDate": "2018-05-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/613100/header_koreana.jpg?t=1797367252",
    "description": "벽에 페인트를 칠하고, 난방 및 샤워 시설, 에어컨을 설치하고, 심지어 가구 전체를 세팅할 수도 있습니다. 고객이 만족했다면 여러분의 작업에 좋은 보상을 지급할 것이고, 여러분도 내집마련의 꿈에 점점 더 가까워 질 것입니다. 고객이 원하는 요구사항에 맞춰 주문을 완료할 지, 여러분의 사업을 운영할 완벽한 사무실로 꾸밀지는 오로지 당신에게 달려있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "house-flipper",
    "name": "House Flipper",
    "steamAppId": 613100,
@@ -10214,8 +10218,8 @@
    "publisher": "Frozen District, PlayWay S.A.",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 94,
-   "reviewCount": 93206,
-   "ccu": 3808,
+   "reviewCount": 93274,
+   "ccu": 4288,
    "source": "SteamSpy·Steam",
    "aliases": [
     "하우스 플리퍼"
@@ -10230,7 +10234,7 @@
    "opencriticReviewCount": 27,
    "opencriticId": 6206,
    "opencriticSlug": "house-flipper",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "slug": "outer-wilds",
@@ -10240,8 +10244,8 @@
    "publisher": "Annapurna Interactive",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 92660,
-   "ccu": 1825,
+   "reviewCount": 92778,
+   "ccu": 1566,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/079ae4a7ff4b5875adc5c63c4c0b84e5a3e6966b/header.jpg?t=1785424341",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -10258,7 +10262,7 @@
    "releaseDate": "2020-06-18",
    "description": "Giant Bomb, Polygon, Eurogamer, The Guardian에 의해 2019년 올해의 게임에 이름을 올리며 냉정한 호평과 수상 실적이 있는 Outer Wilds는 무한 시간 루프에 갇힌 태양계에 관한 공개된 세계의 미스터리 게임입니다. 플레이어는 멈추지 않고 진화하는 기이한 태양계의 진실을 찾고 있는 신생 우주 프로그램인 아우터 와일즈 벤처스에 새로 영입된 일원입니다.",
    "priceKrw": 14750,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "metascoreEnabled": true,
    "koreanSupport": true,
    "metacriticScore": 85,
@@ -10267,7 +10271,7 @@
    "opencriticReviewCount": 61,
    "opencriticId": 7815,
    "opencriticSlug": "outer-wilds",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10280,7 +10284,7 @@
    "releaseDate": "2017-01-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/418370/header_koreana.jpg?t=1778464947",
    "description": "미국 남부의 폐옥에서 교착되는 \"위협\"과 \"고독\". 서바이벌호러의 신기원 『7』의 막이 올라간다.\" \"아이솔레이트뷰\"로 풀모델체인지, 새로이 개발된 \"RE엔진\"에 의한 포토리얼 표현이 만들어내는 \"공포\"는 눈돌릴 틈조차 없다. 악의에 찬 미지의 참극에서 살아 남아라!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "resident-evil-7-biohazard",
    "name": "Resident Evil 7 Biohazard",
    "steamAppId": 418370,
@@ -10288,8 +10292,8 @@
    "publisher": "CAPCOM Co., Ltd.",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 95,
-   "reviewCount": 90875,
-   "ccu": 2134,
+   "reviewCount": 91067,
+   "ccu": 1982,
    "source": "SteamSpy·Steam",
    "aliases": [
     "레지던트 이블 7 바이오하자드"
@@ -10303,7 +10307,7 @@
    "opencriticReviewCount": 179,
    "opencriticId": 2886,
    "opencriticSlug": "resident-evil-7-biohazard",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10319,7 +10323,7 @@
    "releaseDate": "2021-09-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1454400/header.jpg?t=1793915203",
    "description": "Cookie Clicker는 어마어마한 양의 쿠키를 만드는 게임입니다. 이 목표를 달성하기 위해 친근한 할머니, 농장, 공장, 그리고 이계의 포털 같은 다양한 쿠키 제조자들을 모집할 것입니다. Cookie Clicker는 원래 2013년에 출시되었으나 그 이후로 매우 활발하게 개발되고 있습니다. 이전에 플레이한 적이 있다면 새로운 기능을 확인해 보세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "cookie-clicker",
    "name": "Cookie Clicker",
    "steamAppId": 1454400,
@@ -10327,8 +10331,8 @@
    "publisher": "Playsaurus",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 89844,
-   "ccu": 9448,
+   "reviewCount": 89921,
+   "ccu": 9295,
    "source": "SteamSpy·Steam",
    "aliases": [
     "쿠키 클리커"
@@ -10336,7 +10340,7 @@
    "metascoreEnabled": true,
    "priceKrw": 2800,
    "koreanSupport": true,
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10351,7 +10355,7 @@
    "releaseDate": "2021-11-17",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1217060/88cd30392a3430cebf6d28be76db2f886ea7af25/header_alt_assets_1.jpg?t=1797563932",
    "description": "《Gunfire Reborn》은 1인칭 시점 사격과 Roguelite의 랜덤 요소, RPG의 전략성이 조화롭게 어우러진 스테이지 돌파 게임입니다. 플레이어는 게임 안에서 서로 다른 능력을 가진 영웅들을 조작하여, 랜덤하게 구성되는 스테이지에서 무작위로 드롭되는 아이템을 사용해 다양한 빌드를 구상하며 모험에 도전하게 됩니다. 솔로 플레이만으로도 100% 즐기실 수 있으며, 최대 4명의 파티 플레이까지 가능합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "gunfire-reborn",
    "name": "Gunfire Reborn",
    "steamAppId": 1217060,
@@ -10359,8 +10363,8 @@
    "publisher": "Duoyi Games",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 93,
-   "reviewCount": 89051,
-   "ccu": 3741,
+   "reviewCount": 89069,
+   "ccu": 2848,
    "source": "SteamSpy·Steam",
    "aliases": [
     "건파이어 리본"
@@ -10374,7 +10378,7 @@
    "opencriticSlug": "gunfire-reborn",
    "metacriticScore": 75,
    "metacriticSlug": "gunfire-reborn",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10387,7 +10391,7 @@
    "releaseDate": "2020-06-11",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1237950/header.jpg?t=1777393714",
    "description": "새로운 Star Wars™ Battlefront™ II: Celebration 에디션과 함께 환상적인 전투가 가득한 업그레이드하고, 영웅이 되어보세요! Star Wars™: THE RISE OF SKYWALKER™*의 영감을 받은 아이템을 포함하여 Star Wars Battlefront II와 출시부터 게임 내 구매를 통해 획득 가능한 커스터마이즈 콘텐츠 컬렉션을 획득해보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "star-wars-battlefront-ii",
    "name": "STAR WARS Battlefront II",
    "steamAppId": 1237950,
@@ -10395,8 +10399,8 @@
    "publisher": "Electronic Arts",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 88,
-   "reviewCount": 88799,
-   "ccu": 2620,
+   "reviewCount": 88894,
+   "ccu": 2633,
    "source": "SteamSpy·Steam",
    "aliases": [
     "스타 워즈 배틀프론트 이이",
@@ -10407,7 +10411,7 @@
    "koreanSupport": false,
    "metacriticScore": 68,
    "metacriticSlug": "star-wars-battlefront-ii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10420,7 +10424,7 @@
    ],
    "releaseDate": "2018-06-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/823130/header.jpg?t=1736758204",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "totally-accurate-battlegrounds",
    "name": "Totally Accurate Battlegrounds",
    "steamAppId": 823130,
@@ -10428,8 +10432,8 @@
    "publisher": "Landfall",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 88,
-   "reviewCount": 87771,
-   "ccu": 117,
+   "reviewCount": 87773,
+   "ccu": 112,
    "source": "SteamSpy·Steam",
    "aliases": [
     "토탈리 어큐레이트 배틀그라운드"
@@ -10439,7 +10443,7 @@
    "priceKrw": 0,
    "koreanSupport": false,
    "description": "Grab your balloon crossbow and trusty inflatable hammer, because things are about to get wobbly! Be the last weirdo standing in the world-leading physics-based Battle Royale game.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10456,7 +10460,7 @@
    ],
    "releaseDate": "2016-07-22",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211820/3ec8855d056d8695de0256594f893a9e3cb826e3/header.jpg?t=1782391980",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "starbound",
    "name": "Starbound",
    "steamAppId": 211820,
@@ -10481,7 +10485,7 @@
    "opencriticReviewCount": 19,
    "opencriticId": 2974,
    "opencriticSlug": "starbound",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10492,7 +10496,7 @@
    ],
    "releaseDate": "2016-11-18",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/232090/header.jpg?t=1774538987",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "killing-floor-2",
    "name": "Killing Floor 2",
    "steamAppId": 232090,
@@ -10500,8 +10504,8 @@
    "publisher": "Tripwire Interactive",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 89,
-   "reviewCount": 87496,
-   "ccu": 2575,
+   "reviewCount": 87502,
+   "ccu": 2463,
    "source": "SteamSpy·Steam",
    "aliases": [
     "킬링 플로어 2"
@@ -10519,7 +10523,7 @@
    "opencriticReviewCount": 62,
    "opencriticId": 3282,
    "opencriticSlug": "killing-floor-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10533,7 +10537,7 @@
    "releaseDate": "2018-06-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646910/header.jpg?t=1787130932",
    "description": "3천만 명에 달하는 플레이어가 모인 커뮤니티에 동참하세요! 역대 가장 완벽한 오픈 월드 액션 드라이빙 경험을 즐기며 전속력으로 미국을 가로지를 수 있습니다. 시즌마다 수십 가지의 새로운 게임 모드, 트랙, 탑승물, 이벤트 등이 추가되는 더 크루 2에서 평생 잊지 못할 주행을 즐겨볼 시간입니다. 수백 가지 탑승물 중 하나를 골라 미국식 모터스포츠를 즐기며 생동감 넘치는 풍경을 탐험하세요. 미국 대륙 전체를 무대 삼아 다양한 종류의 방식으로 자신의 운전 기술을 시험하면서 짜릿하고 흥미진진한 경쟁을 즐겨보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "the-crew-2",
    "name": "The Crew 2",
    "steamAppId": 646910,
@@ -10541,8 +10545,8 @@
    "publisher": "Ubisoft",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 79,
-   "reviewCount": 86817,
-   "ccu": 569,
+   "reviewCount": 86831,
+   "ccu": 586,
    "source": "SteamSpy·Steam",
    "aliases": [
     "크루 2"
@@ -10558,7 +10562,7 @@
    "opencriticSlug": "the-crew-2",
    "metacriticScore": 64,
    "metacriticSlug": "the-crew-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10571,7 +10575,7 @@
    "releaseDate": "2015-04-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335300/header.jpg?t=1760721873",
    "description": "여러분은 DARK SOULS™ II: Scholar of the First Sin에 크게 놀랄 것입니다. 기존 DARK SOULS™ II를 플레이 하셨다 해도 이 특별한 \"디렉터즈 컷\" 버전의 게임을 통해 완전히 새로운 경험을 하게 될 것입니다. 지금까지 발매된 DARK SOULS™ II의 모든 콘텐츠 뿐 만 아니라 동작의 부드러움이 향상된 1080p 해상도와 60fps을 지원하며, 기존 DARK SOULS™ II와 비교하여 놀라울 정도의 시각적 충실도를 자랑합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "dark-souls-ii-scholar-of-the-first-sin",
    "name": "DARK SOULS II: Scholar of the First Sin",
    "steamAppId": 335300,
@@ -10579,8 +10583,8 @@
    "publisher": "Bandai Namco Entertainment, FromSoftware, Inc.",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 85,
-   "reviewCount": 86273,
-   "ccu": 2892,
+   "reviewCount": 86314,
+   "ccu": 2479,
    "source": "SteamSpy·Steam",
    "aliases": [
     "다크 소울 이이 스칼라 오브 퍼스트 신",
@@ -10596,7 +10600,7 @@
    "opencriticReviewCount": 45,
    "opencriticId": 49,
    "opencriticSlug": "dark-souls-ii-scholar-of-the-first-sin",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "genres": [
@@ -10611,7 +10615,7 @@
    "releaseDate": "2017-09-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/594570/header.jpg?t=1780389571",
    "description": "토탈워: 워해머 2는 거대한 스케일을 자랑하는 전략 게임입니다. 독특하고 다양한 4개의 진영 중 하나를 골라 자신만의 방식으로 전쟁을 수행하세요. 거침없는 정복에 나서 광활하고 생생한 판타지 세계를 구원하거나 파괴하세요. 이 게임은 크게 두 가지 방식으로 진행됩니다. 하나는 턴제 오픈 월드 캠페인, 다른 하나는 뉴 월드의 환상적인 배경에서 펼쳐지는 격렬하고 전술적인 실시간 전투입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-24",
    "slug": "total-war-warhammer-ii",
    "name": "Total War: WARHAMMER II",
    "steamAppId": 594570,
@@ -10619,8 +10623,8 @@
    "publisher": "SEGA, Feral Interactive (Mac), Feral Interactive (Linux)",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 93,
-   "reviewCount": 85219,
-   "ccu": 958,
+   "reviewCount": 85220,
+   "ccu": 981,
    "source": "SteamSpy·Steam",
    "aliases": [
     "토탈 워 워해머 이이",
@@ -10636,7 +10640,7 @@
    "opencriticReviewCount": 64,
    "opencriticId": 4520,
    "opencriticSlug": "total-war-warhammer-ii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-24"
   },
   {
    "slug": "gris",
