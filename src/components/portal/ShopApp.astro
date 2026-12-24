@@ -328,7 +328,7 @@ const { initialTab = 'shop' } = Astro.props;
       if (i.slot === 'banner_deco') opts.banner = i.style;
       if (i.slot === 'name_deco') opts.name = i.style;
     });
-    return '<span class="pv-set"><img class="pv-set-art" src="/shop-art/set-' + esc(bundle.key) + '.webp" alt="" loading="lazy" /><span class="pv-set-shade"></span>' +
+    return '<span class="pv-set"><img class="pv-set-art" src="/shop-art/set2-' + esc(bundle.key) + '.webp" alt="" loading="lazy" /><span class="pv-set-shade"></span>' +
       '<span class="pv-set-main">' + frameAvatar(opts.frame || 'orange') +
       '<span class="pv-name name-' + esc(opts.name || 'orange') + '">' + esc(myNick()) + '</span></span></span>';
   }
