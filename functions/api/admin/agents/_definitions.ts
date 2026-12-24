@@ -105,7 +105,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
       contextual_information: strArr,
       contradictions: strArr,
     }, ["summary", "key_facts", "sources", "unknowns", "angles", "source_registry", "event_timeline", "unverified_claims", "verified_facts", "direct_quotes", "statistics", "contextual_information", "contradictions"]),
-    mockOutput: { summary: "모의 조사 결과입니다.", key_facts: ["확인된 사실 예시"], sources: [{ title: "예시 출처", url: "https://example.com", publisher: "Example", reliability: 0.8 }], unknowns: ["미확인 사항 예시"], angles: ["독자 관점의 각도 예시"], source_registry: [{ url: "https://example.com", publisher: "Example", source_kind: "specialist_media", published_at: "2026-12-17", is_original: true }], event_timeline: [{ date: "2026-12-17", event: "예시 사건", kind: "announced" }], unverified_claims: ["미확인 주장 예시"] },
+    mockOutput: { summary: "모의 조사 결과입니다.", key_facts: ["확인된 사실 예시"], sources: [{ title: "예시 출처", url: "https://example.com", publisher: "Example", reliability: 0.8 }], unknowns: ["미확인 사항 예시"], angles: ["독자 관점의 각도 예시"], source_registry: [{ url: "https://example.com", publisher: "Example", source_kind: "specialist_media", published_at: "2026-12-17", is_original: true }], event_timeline: [{ date: "2026-12-17", event: "예시 사건", kind: "announced" }], unverified_claims: ["미확인 주장 예시"], verified_facts: [{ fact: "확인된 사실 예시", source_url: "https://example.com" }], direct_quotes: [], statistics: [], contextual_information: ["배경 예시"], contradictions: [] },
   },
   planning: {
     name: "planning", label: "Planning", description: "조사 결과를 기사 기획·구성안으로 바꾼다.", promptVersion: "planning-v7", schemaVersion: "planning-schema-v2",

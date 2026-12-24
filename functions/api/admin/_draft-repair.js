@@ -213,7 +213,7 @@ function proseLength(body) {
     return t && !t.startsWith("#") && !t.startsWith("|") && !/^!\[/.test(t) && !t.includes("이미지 출처") && !t.startsWith("출처:");
   }).join("\n").length;
 }
-const BODY_MAX = { "게임 소식": 2500, "트렌드": 3000 };
+const BODY_MAX = { "게임 소식": 5000, "트렌드": 5000, "게임 리뷰": 5000, "유출 검증": 5000 };
 function trimBodyToMax(body, category) {
   const max = BODY_MAX[category];
   if (!max) return body;
