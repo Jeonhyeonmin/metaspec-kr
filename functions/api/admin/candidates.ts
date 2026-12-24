@@ -2,7 +2,7 @@ import { candidateOrigin, mergedCrossSources, effectivePriority, ensureCandidate
 import { isOwnDataCandidate } from "./operations/_ops";
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
 import { advanceDraftStage, initialDraftState } from "./_draft-system";
-import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, isRetryableDraftError, isStaleDraft } from "./_draft-state.js";
+import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, isAutoRecoverableDraft, isRetryableDraftError, isStaleDraft } from "./_draft-state.js";
 import { MIN_FACT_CHECK_CLAIMS } from "./_fact-check-repair.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 
@@ -15,13 +15,16 @@ export function koreanDraftError(error: any): string {
   if (error?.code === "image_candidates_short" || error?.code === "fact_check_no_claims" || error?.code === "post_rules_blocked") {
     return raw + " 후보 화면에서 '기사 초안 만들기'를 다시 눌러 재시도할 수 있습니다.";
   }
-  if (/429|quota|rate.?limit|resource.?exhausted|사용량 한도/i.test(raw)) return "AI 사용량 한도를 초과해 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요.";
+  if (/429|quota|rate.?limit|resource.?exhausted|사용량 한도/i.test(raw)) return "AI 사용량 한도를 초과해 초안 생성에 실패했습니다. 자동 복구를 기다리거나 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + raw.slice(0, 400);
   if (error?.code === "ai_overloaded" || /503|high demand|overloaded|과부하/i.test(raw)) return "AI 모델 과부하로 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + raw.slice(0, 260);
-  if (/timeout|timed out|aborted|시간 초과/i.test(raw)) return "AI 응답 시간이 초과돼 초안 생성에 실패했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요.";
-  if (/404|model.*not found|모델/i.test(raw)) return "AI 모델 설정 문제로 초안 생성에 실패했습니다. 모델 설정을 확인한 뒤 다시 시도하세요.";
+  if (/timeout|timed out|aborted|시간 초과/i.test(raw)) return "AI 응답 시간이 초과돼 초안 생성에 실패했습니다. 자동 복구를 기다리거나 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + raw.slice(0, 400);
+  if (/HTTP 404|model.*not found|모델을 찾을 수 없/i.test(raw)) return "AI 모델 설정 문제로 초안 생성에 실패했습니다. 모델 설정을 확인한 뒤 다시 시도하세요. 원인: " + raw.slice(0, 400);
   if (/GEMINI_API_KEY|ai_not_configured|설정되지/i.test(raw)) return "AI 키가 설정되지 않아 초안 생성에 실패했습니다. 환경변수를 확인한 뒤 다시 시도하세요.";
-  if (/D1_|SQLITE|UNIQUE constraint|no such/i.test(raw)) return "데이터베이스 저장 중 오류가 발생해 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 다시 시도하세요.";
-  if (/fetch failed|network|연결/i.test(raw)) return "외부 서비스 연결에 실패해 초안 생성에 실패했습니다. 잠시 후 후보 화면에서 다시 시도하세요.";
+  if (/D1_|SQLITE|UNIQUE constraint|no such/i.test(raw)) return "데이터베이스 저장 중 오류가 발생해 초안 생성에 실패했습니다. 자동 복구를 기다리거나 후보 화면에서 다시 시도하세요. 원인: " + raw.slice(0, 400);
+  /* 연결 실패는 뭉뚱그리지 않는다. 어느 모델이 어떤 오류로 죽었는지
+     (fetch failed·원인 체인)가 원문에 들어 있으니 그대로 보여준다.
+     예전 문구는 실제 원인을 버려 "이유가 뭐야"에 답할 수 없었다. */
+  if (/fetch failed|network|연결/i.test(raw)) return "AI 서비스 연결에 실패해 초안 생성에 실패했습니다. 자동 복구를 기다리거나 후보 화면에서 다시 시도하세요. 원인: " + raw.slice(0, 400);
   if (/스키마|JSON|출력 형식/i.test(raw)) return "AI 출력 형식이 올바르지 않아 초안 생성에 실패했습니다. 후보 화면에서 다시 시도하세요. 원인: " + raw.slice(0, 260);
   if (/기사 작성 보류|editorial_hold/i.test(raw)) return raw + " 후보 화면에서 다른 후보를 고르거나 재료를 보강한 뒤 다시 시도하세요.";
   if (/슬러그|초안 기사 생성/i.test(raw)) return "초안 기사 저장에 실패했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + raw.slice(0, 260);
@@ -48,9 +51,24 @@ async function reapStaleDrafts(db: any, onlyId?: number) {
      정리하면 다른 후보가 드라이버를 기다리는 동안 복구 횟수만
      소모해 상한을 넘겨 실패로 굳을 수 있다. */
   const scope = onlyId ? " AND id = ?" : "";
-  const query = db.prepare("SELECT id, draft_status, draft_started_at, draft_heartbeat_at, draft_error, draft_state_json FROM article_candidates WHERE draft_started_at IS NOT NULL AND (draft_status = 'generating' OR draft_status IS NULL) AND draft_error IS NULL" + scope);
+  const query = db.prepare("SELECT id, draft_status, draft_started_at, draft_heartbeat_at, draft_error, draft_state_json, updated_at FROM article_candidates WHERE ((draft_started_at IS NOT NULL AND (draft_status = 'generating' OR draft_status IS NULL) AND draft_error IS NULL) OR draft_status = 'failed')" + scope + " ORDER BY updated_at ASC");
   const rows = await (onlyId ? query.bind(onlyId) : query).all();
+  let autoRecovered = 0;
   for (const row of rows.results || []) {
+    /* 재시도를 소진해 failed가 된 일시 오류(연결 실패·과부하·한도)는
+       쿨다운 뒤 자동으로 generating으로 되돌려 화면 드라이버가
+       이어서 실행하게 한다. 한 번에 1건만 되살린다. 전부 되살리면
+       드라이버가 닿지 못한 후보들이 stale 복구 횟수만 소모한다. */
+    if (row.draft_status === "failed") {
+      const state = parseDraftState(row) || { stage: "material" };
+      if (autoRecovered > 0 || !isAutoRecoverableDraft(row, state)) continue;
+      state.autoRecoveries = Number(state.autoRecoveries || 0) + 1;
+      state.retryStage = null; state.retryCount = 0; state.staleRecoveries = 0;
+      const flipped = await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'failed'")
+        .bind(state.stage || "material", JSON.stringify(state), row.id).run().catch(() => null);
+      if (flipped?.meta?.changes) autoRecovered++;
+      continue;
+    }
     if (!isStaleDraft(row)) continue;
     const state = parseDraftState(row) || { stage: "material" };
     const recoveries = Number(state.staleRecoveries || 0) + 1;
@@ -249,7 +267,7 @@ export async function onRequestPost(context: any) {
         if (!state || state.stage === "done") state = initialDraftState(existing && !broken ? existing.id : broken ? existing.id : undefined);
         /* 사람이 다시 누른 시작은 자동 재시도·복구 횟수를 새로 준다.
            자동 재개(advance 직접 호출)는 횟수를 이어받아 무한 재시도를 막는다. */
-        state.retryStage = null; state.retryCount = 0; state.staleRecoveries = 0; state.lastRetryError = null;
+        state.retryStage = null; state.retryCount = 0; state.staleRecoveries = 0; state.autoRecoveries = 0; state.lastRetryError = null;
         await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, status = CASE WHEN status = 'discovered' THEN 'reviewing' ELSE status END, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
           .bind(state.stage, JSON.stringify(state), candidateId).run();
         return json({ ok: true, creating: true, candidateId, stage: state.stage, resumed: state.stage !== "material", message: "초안 생성을 시작했습니다." }, 202);
@@ -279,7 +297,7 @@ export async function onRequestPost(context: any) {
         const next = await advanceDraftStage(stageEnv, db, candidate, session.sub, state);
         const done = next.stage === "done";
         /* 단계를 넘겼으면 재시도·복구 횟수는 다음 단계 기준으로 초기화한다. */
-        next.retryStage = null; next.retryCount = 0; next.staleRecoveries = 0; next.lastRetryError = null;
+        next.retryStage = null; next.retryCount = 0; next.staleRecoveries = 0; next.autoRecoveries = 0; next.lastRetryError = null;
         const saved = await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_started_at = CASE WHEN ? THEN NULL ELSE draft_started_at END, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
           .bind(done ? "done" : "generating", next.stage, done ? 1 : 0, JSON.stringify(next), candidateId, attemptId).run();
         if (!saved.meta?.changes && !done) return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);

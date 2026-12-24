@@ -48,6 +48,13 @@ export function isStaleDraft(row, now = Date.now()) {
    즉시 실패로 남겨 할당량과 시간을 낭비하지 않는다. */
 export const DRAFT_STAGE_MAX_RETRIES = 3;
 export const DRAFT_STALE_MAX_RECOVERIES = 3;
+/* 단계 재시도(3회)를 소진해 failed가 돼도 일시 오류면 사람이 다시
+   누르지 않아도 쿨다운 뒤 자동으로 재개한다. 연결 실패·과부하·한도는
+   시간이 지나면 풀리는 장애라, failed로 굳혀 두면 후보가 영원히
+   멈춘다. 무한 재시도는 막는다: 자동 복구 라운드는 최대 2회,
+   라운드 사이 쿨다운 60초. */
+export const DRAFT_AUTO_RECOVERY_MAX = 2;
+export const DRAFT_AUTO_RECOVERY_COOLDOWN_MS = 60000;
 const TERMINAL_DRAFT_CODES = new Set([
   "editorial_hold",
   "ai_not_configured",
@@ -74,4 +81,12 @@ export function draftRetryDelayMs(error, attempt = 1) {
     || /429|quota|rate.?limit|resource.?exhausted|사용량 한도|503|high demand|overloaded|과부하/i.test(raw);
   const table = slowRecovery ? [5000, 10000, 20000] : [1000, 3000, 6000];
   return table[Math.min(Math.max(attempt, 1), table.length) - 1];
+}
+
+export function isAutoRecoverableDraft(row, state, now = Date.now()) {
+  if (!row || row.draft_status !== "failed" || !row.draft_error) return false;
+  if (Number(state?.autoRecoveries || 0) >= DRAFT_AUTO_RECOVERY_MAX) return false;
+  if (!isRetryableDraftError(new Error(String(row.draft_error)))) return false;
+  const failedAt = parseDbTime(row.updated_at);
+  return failedAt > 0 && now - failedAt >= DRAFT_AUTO_RECOVERY_COOLDOWN_MS;
 }

@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 /* Pages Functions TS를 번들링해 실제 핸들러를 그대로 실행한다. */
 const out = mkdtempSync(join(tmpdir(), "metaspec-draft-test-"));
-execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/candidates.ts", "--format", "esm", "--file", join(out, "candidates.mjs")], { stdio: "ignore" });
-execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/_lib.ts", "--format", "esm", "--file", join(out, "lib.mjs")], { stdio: "ignore" });
-const { onRequestPost, onRequestGet } = await import(join(out, "candidates.mjs"));
+execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/candidates.ts", "--format", "esm", "--no-codeSplitting", "--file", join(out, "candidates.mjs")], { stdio: "ignore" });
+execFileSync("./node_modules/.bin/rolldown", ["functions/api/admin/_lib.ts", "--format", "esm", "--no-codeSplitting", "--file", join(out, "lib.mjs")], { stdio: "ignore" });
+const { onRequestPost, onRequestGet, koreanDraftError } = await import(join(out, "candidates.mjs"));
 const { createSession } = await import(join(out, "lib.mjs"));
 
 /* 실제 D1 없이 엔드포인트의 상태 전이만 검증하는 가짜 DB.
@@ -29,7 +29,7 @@ const db = {
       },
       async all() {
         if (sql.includes("PRAGMA")) return { results: columns.map((name) => ({ name })) };
-        if (sql.includes("draft_started_at IS NOT NULL")) return { results: candidate.draft_started_at && !candidate.draft_error ? [candidate] : [] };
+        if (sql.includes("draft_started_at IS NOT NULL")) return { results: (candidate.draft_started_at && !candidate.draft_error) || candidate.draft_status === "failed" ? [candidate] : [] };
         if (sql.includes("LEFT JOIN sources")) return { results: [{ ...candidate, source_name: "테스트", article_id: null }] };
         return { results: [] };
       },
@@ -232,3 +232,32 @@ try {
   delete env.GEMINI_API_KEY;
 }
 console.log("draft auto-retry endpoint tests ok");
+
+/* 연결 실패 원인 표시: fetch failed가 뭉뚱그린 문구로 사라지지 않고
+   모델·원인 체인이 관리자 문구에 남는다. */
+const connMsg = koreanDraftError(Object.assign(new Error("AI 서비스 연결에 실패했습니다. [gemini-4-hydrogen: TypeError fetch failed] (모델별 실패: gemini-4-hydrogen: TypeError fetch failed / gemini-3.8-flash: TypeError fetch failed)"), { code: "ai_unavailable", status: 502 }));
+assert.match(connMsg, /gemini-4-hydrogen/, "connection error names the model");
+assert.match(connMsg, /fetch failed/, "connection error keeps raw cause");
+assert.match(runner, /causeChain/, "runner captures fetch cause chain");
+assert.match(runner, /모델별 실패/, "runner aggregates per-model failures");
+assert.match(candidatesPage, /data-draft-error/, "stale failure text is cleared when generation resumes");
+
+/* failed 자동 복구: 재시도를 소진한 일시 오류도 쿨다운 뒤 GET만으로
+   generating으로 돌아와 드라이버가 이어받는다. 사람이 다시 누르거나
+   초기화하지 않아도 된다. */
+candidate = { ...candidate, draft_status: "failed", draft_stage: "research", draft_error: "AI 서비스 연결에 실패해 초안 생성에 실패했습니다. 원인: [gemini-4-hydrogen: TypeError fetch failed] (자동 재시도 3회 후에도 실패했습니다.)", draft_state_json: JSON.stringify({ stage: "research", retryStage: "research", retryCount: 3 }), updated_at: "2026-12-17 00:00:00" };
+res = await get();
+assert.equal(res.status, 200);
+assert.equal(candidate.draft_status, "generating", "failed transient draft auto-recovers on list load");
+assert.equal(candidate.draft_error, null);
+assert.equal(JSON.parse(candidate.draft_state_json).autoRecoveries, 1);
+assert.equal(JSON.parse(candidate.draft_state_json).retryCount, 0, "recovery round gets fresh stage retries");
+/* 쿨다운 전에는 되살리지 않는다(즉시 재실패 루프 방지). */
+candidate = { ...candidate, draft_status: "failed", draft_error: "AI 서비스 연결에 실패했습니다. 원인: fetch failed", draft_state_json: JSON.stringify({ stage: "research", autoRecoveries: 1 }), updated_at: new Date().toISOString().slice(0,19).replace("T"," ") };
+res = await get();
+assert.equal(candidate.draft_status, "failed", "cooldown prevents immediate recovery loop");
+/* 자동 복구 상한을 넘기면 failed로 남는다(무한 재시도 금지). */
+candidate = { ...candidate, draft_status: "failed", draft_state_json: JSON.stringify({ stage: "research", autoRecoveries: 2 }), updated_at: "2026-12-17 00:00:00" };
+res = await get();
+assert.equal(candidate.draft_status, "failed", "auto recovery is bounded");
+console.log("draft auto-recovery tests ok");
