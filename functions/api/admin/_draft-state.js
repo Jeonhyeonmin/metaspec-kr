@@ -40,6 +40,43 @@ export function isStaleDraft(row, now = Date.now()) {
   return draftUiState(row, now) === "stale";
 }
 
+/* 단계 전체 나이 상한. 단계 한 번의 호출은 90초 마감으로 bounded지만,
+   실패·자동 복구·stale 복구가 횟수를 초기화하며 같은 단계에서
+   맴돌면 heartbeat만 갱신돼 1시간 넘게 "생성 중"으로 보였다.
+   단계에 처음 들어간 시각(stageStartedAt)을 상태에 기록하고,
+   재시도·복구로 연장하지 않는다. 같은 단계가 10분을 넘기면
+   자동 복구로 되살리지 않고 실패로 확정해 단계명과 마지막
+   원인을 남긴다. 사람이 다시 누르면 그 단계부터 새 나이로 재개된다.
+   정상 단계는 재시도 3회·대기를 다 써도 약 6분 안에 끝나므로
+   10분은 정상 진행을 자르지 않는다. */
+export const DRAFT_STAGE_AGE_LIMIT_MS = 600000;
+export function stampStageStart(state, now = Date.now()) {
+  if (!state) return state;
+  state.stageStartedStage = state.stage || "material";
+  state.stageStartedAt = now;
+  state.stageTimedOut = false;
+  return state;
+}
+export function ensureStageStart(state, now = Date.now()) {
+  if (!state) return state;
+  if (state.stageStartedStage !== (state.stage || "material") || !Number(state.stageStartedAt)) {
+    return stampStageStart(state, now);
+  }
+  return state;
+}
+export function stageAgeExceeded(state, now = Date.now()) {
+  if (!state || state.stageStartedStage !== (state.stage || "material")) return false;
+  const startedAt = Number(state.stageStartedAt || 0);
+  return startedAt > 0 && now - startedAt > DRAFT_STAGE_AGE_LIMIT_MS;
+}
+export function stageAgeError(state) {
+  const stageLabel = DRAFT_STAGE_LABELS[state?.stage] || state?.stage || "준비";
+  const cause = String(state?.lastRetryError || "").trim();
+  return stageLabel + " 단계가 10분을 넘겨 초안 생성을 중단했습니다."
+    + (cause ? " 마지막 원인: " + cause : "")
+    + " '기사 초안 다시 만들기'를 누르면 이 단계부터 이어서 생성합니다.";
+}
+
 /* 자동 재시도 정책. 단계 상태(draft_state_json)가 보존되므로 일시
    오류는 같은 단계부터 다시 실행하면 된다. 예전에는 오류 종류를
    가리지 않고 즉시 failed로 바꿔, 429·시간 초과·JSON 파싱 실패
@@ -88,6 +125,10 @@ export function draftRetryDelayMs(error, attempt = 1) {
 
 export function isAutoRecoverableDraft(row, state, now = Date.now()) {
   if (!row || row.draft_status !== "failed" || !row.draft_error) return false;
+  /* 단계 나이 상한으로 확정된 실패는 자동 복구로 되살리지 않는다.
+     되살리면 같은 단계에서 다시 맴돌아 상한이 무의미해진다.
+     사람이 다시 누를 때만 그 단계부터 재개된다. */
+  if (state?.stageTimedOut) return false;
   if (Number(state?.autoRecoveries || 0) >= DRAFT_AUTO_RECOVERY_MAX) return false;
   if (!isRetryableDraftError(new Error(String(row.draft_error)))) return false;
   const failedAt = parseDbTime(row.updated_at);

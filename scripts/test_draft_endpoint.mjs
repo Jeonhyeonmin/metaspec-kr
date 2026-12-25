@@ -41,7 +41,7 @@ const db = {
         else if (sql.includes("draft_status = 'generating'") && sql.includes("draft_error = NULL")) { candidate = { ...candidate, draft_status: "generating", draft_error: null, draft_heartbeat_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_attempt_id: null, draft_state_json: args[0] }; }
         if (sql.includes("draft_attempt_id = ?") && sql.includes("draft_status = 'generating' AND")) { candidate = { ...candidate, draft_attempt_id: args[0] }; }
         if (sql.includes("draft_status = ?") && sql.includes("draft_stage = ?")) { candidate = { ...candidate, draft_status: args[0], draft_stage: args[1], draft_error: null, draft_attempt_id: null, draft_state_json: args[3] }; }
-        if (sql.includes("draft_status = 'failed'") && sql.includes("draft_error = ?")) { candidate = { ...candidate, draft_status: "failed", draft_error: args[0], draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: args[1] ?? candidate.draft_state_json }; }
+        if (sql.includes("draft_status = 'failed'") && sql.includes("draft_error = ?")) { const off = sql.includes("draft_stage = ?") ? 1 : 0; candidate = { ...candidate, draft_status: "failed", draft_stage: off ? args[0] : candidate.draft_stage, draft_error: args[off], draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: args[off + 1] ?? candidate.draft_state_json }; }
         if (sql.includes("draft_status = 'done'")) { candidate = { ...candidate, status: "drafted", draft_status: "done", draft_stage: "done", draft_error: null, draft_started_at: null, draft_heartbeat_at: null, draft_attempt_id: null }; }
         if (sql.includes("draft_status = NULL")) { candidate = { ...candidate, draft_status: null, draft_stage: null, draft_error: null, draft_started_at: null, draft_heartbeat_at: null, draft_attempt_id: null, draft_state_json: null }; }
         return { meta: { changes: 1, last_row_id: 1 } };
@@ -265,3 +265,50 @@ candidate = { ...candidate, draft_status: "failed", draft_state_json: JSON.strin
 res = await get();
 assert.equal(candidate.draft_status, "failed", "auto recovery is bounded");
 console.log("draft auto-recovery tests ok");
+
+/* 단계 나이 상한 회귀: 실패·복구가 맴돌아 같은 단계가 10분을 넘기면
+   heartbeat가 살아 있어도 실패로 확정되고 단계명·마지막 원인이 남는다.
+   자동 복구로 되살아나지 않으며, 사람이 다시 누르면 그 단계부터
+   새 나이로 재개된다. */
+const { DRAFT_STAGE_AGE_LIMIT_MS, ensureStageStart, stageAgeExceeded, stageAgeError, stampStageStart, isAutoRecoverableDraft } = await import("../functions/api/admin/_draft-state.js");
+assert.equal(DRAFT_STAGE_AGE_LIMIT_MS, 600000);
+const ageState = { stage: "planning", lastRetryError: "AI 응답 시간이 초과됐습니다. 원인: timeout" };
+stampStageStart(ageState, 1000000);
+assert.equal(ageState.stageStartedStage, "planning");
+assert.ok(!stageAgeExceeded(ageState, 1000000 + 600000), "exactly at limit is not exceeded");
+assert.ok(stageAgeExceeded(ageState, 1000000 + 600001), "over limit fails");
+ensureStageStart(ageState, 2000000);
+assert.equal(ageState.stageStartedAt, 1000000, "retry does not extend stage age");
+ageState.stage = "writing";
+ensureStageStart(ageState, 2000000);
+assert.equal(ageState.stageStartedAt, 2000000, "new stage gets fresh age");
+assert.match(stageAgeError({ stage: "planning", lastRetryError: "원인X" }), /기획 단계가 10분을 넘겨.*마지막 원인: 원인X/);
+assert.ok(!isAutoRecoverableDraft({ draft_status: "failed", draft_error: "시간 초과", updated_at: "2026-12-17 00:00:00" }, { stage: "planning", stageTimedOut: true }), "age timeout is not auto-recovered");
+assert.match(candidatesPage, /DRAFT_DRIVER_LIMIT_MS = 20 \* 60 \* 1000/, "driver has overall time limit");
+assert.match(candidatesPage, /const claimBlocked/, "claim block is distinguished from progress");
+assert.match(candidatesPage, /if \(!claimBlocked\) transientWaits = 0;/, "claim block does not reset transient waits");
+assert.doesNotMatch(candidatesPage, /^\s+transientWaits = 0;$/m, "no unconditional transient reset");
+
+article = null;
+candidate = { ...candidate, status: "reviewing", draft_status: "generating", draft_stage: "planning", draft_error: null,
+  draft_started_at: "2026-12-17 00:00:00", draft_heartbeat_at: new Date().toISOString().slice(0,19).replace("T"," "), draft_attempt_id: null,
+  draft_state_json: JSON.stringify({ stage: "planning", stageStartedStage: "planning", stageStartedAt: Date.now() - 11 * 60 * 1000, lastRetryError: "AI 응답 시간이 초과됐습니다. 원인: timeout" }) };
+res = await get();
+assert.equal(res.status, 200);
+assert.equal(candidate.draft_status, "failed", "stage over age limit fails even with fresh heartbeat");
+assert.match(candidate.draft_error, /기획 단계가 10분을 넘겨/, "failure names the stage");
+assert.match(candidate.draft_error, /마지막 원인: AI 응답 시간이 초과/, "failure keeps last cause");
+assert.equal(JSON.parse(candidate.draft_state_json).stageTimedOut, true);
+/* 자동 복구로 되살아나지 않는다. */
+candidate = { ...candidate, updated_at: "2026-12-17 00:00:00" };
+res = await get();
+assert.equal(candidate.draft_status, "failed", "age timeout stays failed until human resumes");
+/* 사람이 다시 누르면 같은 단계부터 새 나이로 재개된다. */
+res = await post({ action: "create_draft", candidateId: 1 });
+assert.equal(res.status, 202);
+assert.equal(candidate.draft_status, "generating");
+assert.equal(candidate.draft_stage, "planning", "human resume keeps the stage");
+const resumedState = JSON.parse(candidate.draft_state_json);
+assert.equal(resumedState.stageTimedOut, false);
+assert.ok(Date.now() - resumedState.stageStartedAt < 60000, "human resume restarts stage age");
+console.log("draft stage age limit tests ok");

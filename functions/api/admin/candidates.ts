@@ -2,7 +2,7 @@ import { candidateOrigin, mergedCrossSources, effectivePriority, ensureCandidate
 import { isOwnDataCandidate } from "./operations/_ops";
 import { authorize, clampInt, cleanString, editorialDb, fail, isResponse, json, readJson, serverError } from "./_lib";
 import { advanceDraftStage, initialDraftState } from "./_draft-system";
-import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, isAutoRecoverableDraft, isRetryableDraftError, isStaleDraft } from "./_draft-state.js";
+import { DRAFT_STAGE_LABELS, DRAFT_STAGE_MAX_RETRIES, DRAFT_STALE_MAX_RECOVERIES, draftRetryDelayMs, ensureStageStart, isAutoRecoverableDraft, isRetryableDraftError, isStaleDraft, stageAgeError, stageAgeExceeded, stampStageStart } from "./_draft-state.js";
 import { MIN_FACT_CHECK_CLAIMS } from "./_fact-check-repair.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 
@@ -64,13 +64,32 @@ async function reapStaleDrafts(db: any, onlyId?: number) {
       if (autoRecovered > 0 || !isAutoRecoverableDraft(row, state)) continue;
       state.autoRecoveries = Number(state.autoRecoveries || 0) + 1;
       state.retryStage = null; state.retryCount = 0; state.staleRecoveries = 0;
+      stampStageStart(state);
       const flipped = await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'failed'")
         .bind(state.stage || "material", JSON.stringify(state), row.id).run().catch(() => null);
       if (flipped?.meta?.changes) autoRecovered++;
       continue;
     }
-    if (!isStaleDraft(row)) continue;
     const state = parseDraftState(row) || { stage: "material" };
+    /* 단계 시작 시각이 없는 옛 상태는 지금부터 나이를 센다. 기록을
+       남기지 않으면 조회할 때마다 나이가 0으로 돌아가 상한이
+       영원히 닿지 않는다. 실행 중인 claim이 있으면 건드리지 않는다. */
+    const stampBefore = state.stageStartedAt;
+    ensureStageStart(state);
+    if (state.stageStartedAt !== stampBefore) {
+      await db.prepare("UPDATE article_candidates SET draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id IS NULL")
+        .bind(JSON.stringify(state), row.id).run().catch(() => null);
+    }
+    /* 단계 나이 상한: heartbeat가 살아 있어도 같은 단계가 10분을
+       넘기면 실패·복구가 맴도는 상태다. stale 복구로 연장하지 않고
+       실패로 확정해 단계명과 마지막 원인을 화면에 남긴다. */
+    if (stageAgeExceeded(state)) {
+      state.stageTimedOut = true;
+      await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_stage = ?, draft_error = ?, draft_heartbeat_at = NULL, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND (draft_status = 'generating' OR draft_status IS NULL)")
+        .bind(state.stage || "material", stageAgeError(state), JSON.stringify(state), row.id).run().catch(() => null);
+      continue;
+    }
+    if (!isStaleDraft(row)) continue;
     const recoveries = Number(state.staleRecoveries || 0) + 1;
     state.staleRecoveries = recoveries;
     if (recoveries > DRAFT_STALE_MAX_RECOVERIES) {
@@ -268,6 +287,9 @@ export async function onRequestPost(context: any) {
         /* 사람이 다시 누른 시작은 자동 재시도·복구 횟수를 새로 준다.
            자동 재개(advance 직접 호출)는 횟수를 이어받아 무한 재시도를 막는다. */
         state.retryStage = null; state.retryCount = 0; state.staleRecoveries = 0; state.autoRecoveries = 0; state.lastRetryError = null;
+        /* 사람이 다시 누른 재개는 그 단계의 나이를 새로 시작한다.
+           단계 나이 상한으로 확정됐던 실패도 여기서만 풀린다. */
+        stampStageStart(state);
         await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, status = CASE WHEN status = 'discovered' THEN 'reviewing' ELSE status END, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
           .bind(state.stage, JSON.stringify(state), candidateId).run();
         return json({ ok: true, creating: true, candidateId, stage: state.stage, resumed: state.stage !== "material", message: "초안 생성을 시작했습니다." }, 202);
@@ -298,6 +320,9 @@ export async function onRequestPost(context: any) {
         const done = next.stage === "done";
         /* 단계를 넘겼으면 재시도·복구 횟수는 다음 단계 기준으로 초기화한다. */
         next.retryStage = null; next.retryCount = 0; next.staleRecoveries = 0; next.autoRecoveries = 0; next.lastRetryError = null;
+        /* 다음 단계의 나이는 지금부터 센다. 같은 단계 재시도에서는
+           시작 시각을 유지해 상한이 연장되지 않는다. */
+        stampStageStart(next);
         const saved = await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_started_at = CASE WHEN ? THEN NULL ELSE draft_started_at END, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
           .bind(done ? "done" : "generating", next.stage, done ? 1 : 0, JSON.stringify(next), candidateId, attemptId).run();
         if (!saved.meta?.changes && !done) return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
@@ -316,6 +341,16 @@ export async function onRequestPost(context: any) {
            대기 후 같은 단계를 자동으로 다시 실행한다. 단계 상태는
            보존되므로 완료된 앞 단계는 반복하지 않는다. */
         const retriesUsed = state.retryStage === state.stage ? Number(state.retryCount || 0) : 0;
+        /* 같은 단계가 10분을 넘겼으면 재시도가 남아 있어도 연장하지
+           않는다. 실패로 확정하고 단계명과 마지막 원인을 남긴다. */
+        if (stageAgeExceeded(state)) {
+          state.stageTimedOut = true;
+          state.lastRetryError = message;
+          const ageMessage = stageAgeError(state);
+          await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_stage = ?, draft_error = ?, draft_heartbeat_at = NULL, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+            .bind(state.stage, ageMessage, JSON.stringify(state), candidateId).run().catch(() => null);
+          return fail(502, "draft_stage_timeout", ageMessage);
+        }
         if (isRetryableDraftError(error) && retriesUsed < DRAFT_STAGE_MAX_RETRIES) {
           state.retryStage = state.stage;
           state.retryCount = retriesUsed + 1;
