@@ -126,27 +126,160 @@ export function buildSearchQueries(candidate) {
 
 const KIND_CAPS = { official: 3, news: 6, community: 4, reference: 2, unknown: 0 };
 
+/* 라이브(Cloudflare)에서는 Bing RSS가 봇 UA·데이터센터 IP 조합으로
+   빈 응답·차단을 돌려줘 검색 재료가 0건이 되고, 후보 기사 1건
+   3,500자에서 재료가 멈췄다(2026-12-25, 세 번 재시도 동일).
+   로컬에서는 같은 코드로 9곳 16,880자가 모였다. 그래서 검색
+   경로를 하나로 두지 않는다: Bing RSS(브라우저 UA) → 결과가
+   모자라면 Bing HTML → 위키피디아 API → 스팀 공식 설명까지
+   겹쳐 모으고, 엔진별 응답·결과 수를 진단으로 남긴다. */
+const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const BOT_UA = "MetaSpecEditorialBot/1.0 (+https://metaspecdaily.com)";
+
+export function parseBingHtml(html) {
+  const items = [];
+  for (const block of String(html || "").split(/<li class="b_algo"/).slice(1)) {
+    const link = block.match(/<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+    if (!link) continue;
+    let url = decodeEntities(link[1]);
+    /* Bing 리다이렉트(ck/a?u=a1...)는 실제 주소로 푼다. */
+    const encoded = url.match(/[?&]u=a1([A-Za-z0-9_-]+)/);
+    if (encoded) {
+      try { url = atob(encoded[1].replace(/-/g, "+").replace(/_/g, "/")); } catch { /* 원본 유지 */ }
+    }
+    const snippet = decodeEntities((block.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1]);
+    const title = decodeEntities(link[2]);
+    if (title && /^https?:\/\//.test(url)) items.push({ title, url, snippet });
+  }
+  return items;
+}
+
+async function fetchText(fetchImpl, url, ua) {
+  const res = await fetchImpl(url, {
+    headers: { "user-agent": ua, "accept-language": "en-US,en;q=0.9,ko;q=0.8" },
+    signal: AbortSignal.timeout(8000),
+  });
+  return { ok: !!res.ok, status: res.status || (res.ok ? 200 : 0), text: res.ok ? await res.text() : "", finalUrl: res.url || url };
+}
+
+/* 위키피디아 API 검색. 데이터센터 IP에서도 막히지 않는 공개 API라
+   검색 엔진이 전부 막혀도 백과 재료는 확보된다. */
+async function wikipediaResults(fetchImpl, candidate, diag) {
+  const topic = deriveSearchTopic(candidate);
+  const langs = /[가-힣]/.test(String(candidate?.title_ko || "")) ? ["en", "ko"] : ["en"];
+  const out = [];
+  for (const lang of langs) {
+    const q = lang === "ko" ? String(candidate.title_ko).split(/\s+/).slice(0, 2).join(" ") : topic;
+    try {
+      const { ok, status, text } = await fetchText(fetchImpl,
+        `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&srsearch=${encodeURIComponent(q)}&format=json`, BOT_UA);
+      const data = ok ? JSON.parse(text) : null;
+      const wikiTokens = topicTokensOf(candidate);
+      const hits = (data?.query?.search || [])
+        .filter((h) => lang !== "en" || !wikiTokens.length || wikiTokens.every((t) => String(h.title).toLowerCase().includes(t)))
+        .map((h) => ({
+        title: h.title,
+        url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}`,
+        snippet: decodeEntities(h.snippet || ""),
+      }));
+      diag.push({ engine: `wikipedia-${lang}`, ok, status, items: hits.length });
+      out.push(...hits);
+    } catch (e) {
+      diag.push({ engine: `wikipedia-${lang}`, ok: false, status: 0, items: 0, error: String(e?.message || e).slice(0, 80) });
+    }
+  }
+  return out;
+}
+
+/* 스팀 공식 설명을 재료로 직접 확보한다. 검색 엔진이 막혀도
+   공식 출처 재료가 후보 기사 외에 최소 한 곳은 생긴다. */
+async function steamOfficialMaterial(fetchImpl, candidate, diag) {
+  const topic = deriveSearchTopic(candidate);
+  if (!/[A-Za-z]/.test(topic)) return null;
+  try {
+    const search = await fetchText(fetchImpl,
+      "https://store.steampowered.com/api/storesearch/?term=" + encodeURIComponent(topic) + "&l=koreana&cc=KR", BOT_UA);
+    const items = search.ok ? (JSON.parse(search.text)?.items || []) : [];
+    const tokens = topicTokensOf(candidate);
+    const app = items.find((item) => {
+      const name = String(item?.name || "").toLowerCase();
+      return tokens.length && tokens.every((t) => name.includes(t));
+    });
+    diag.push({ engine: "steam-search", ok: search.ok, status: search.status, items: items.length });
+    if (!app?.id) return null;
+    const detail = await fetchText(fetchImpl,
+      `https://store.steampowered.com/api/appdetails?appids=${app.id}&l=koreana&cc=KR`, BOT_UA);
+    const info = detail.ok ? JSON.parse(detail.text)?.[app.id]?.data : null;
+    diag.push({ engine: "steam-detail", ok: detail.ok, status: detail.status, items: info ? 1 : 0 });
+    if (!info) return null;
+    const excerpt = extractText(`<div>${info.detailed_description || info.about_the_game || info.short_description || ""}</div>`).slice(0, 3200);
+    if (excerpt.length < 200) return null;
+    return {
+      url: `https://store.steampowered.com/app/${app.id}/`,
+      host: "store.steampowered.com",
+      title: `${info.name} - Steam 공식 스토어`,
+      kind: "official",
+      searched: true,
+      excerpt,
+    };
+  } catch (e) {
+    diag.push({ engine: "steam-search", ok: false, status: 0, items: 0, error: String(e?.message || e).slice(0, 80) });
+    return null;
+  }
+}
+
+export function summarizeSearchDiagnostics(diag = []) {
+  if (!diag.length) return "검색 진단 없음";
+  return diag.map((d) => `${d.engine} ${d.ok ? "응답" : "실패" + (d.status ? " " + d.status : "")} 결과 ${d.items}건`).join(", ");
+}
+
 /* 검색 → 관련 결과 선별 → 본문 추출까지 한 번에.
    fetchImpl을 주입할 수 있어 테스트에서 네트워크 없이 검증한다.
-   하위 요청 예산: 검색 7 + 페이지 최대 12 = 19건. 재료 단계는
-   advance 요청 하나를 통째로 쓰므로 Cloudflare 한도(50) 안이다. */
+   하위 요청 예산: 검색 최대 15 + 페이지 최대 12 = 27건. 재료
+   단계는 advance 요청 하나를 통째로 쓰므로 한도(50) 안이다.
+   반환 배열에 diagnostics(엔진별 응답·결과 수)를 붙인다. */
 export async function gatherWebMaterial(candidate, { fetchImpl = fetch, excludeUrls = [], officialOnly = false } = {}) {
   const tokens = topicTokensOf(candidate);
   const excluded = new Set(excludeUrls.map((u) => String(u).split("#")[0]));
   const queries = buildSearchQueries(candidate);
-  const searchPages = await Promise.all(queries.map(async (q) => {
+  const diag = [];
+  const bingPages = await Promise.all(queries.map(async (q) => {
     try {
-      const res = await fetchImpl("https://www.bing.com/search?format=rss&q=" + encodeURIComponent(q), {
-        headers: { "user-agent": "Mozilla/5.0 (compatible; MetaSpecEditorialBot/1.0; +https://metaspecdaily.com)" },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!res.ok) return [];
-      return parseSearchRss(await res.text());
-    } catch { return []; }
+      const { ok, status, text } = await fetchText(fetchImpl,
+        "https://www.bing.com/search?format=rss&q=" + encodeURIComponent(q), BROWSER_UA);
+      const items = ok ? parseSearchRss(text) : [];
+      diag.push({ engine: "bing-rss", ok, status, items: items.length });
+      return items;
+    } catch (e) {
+      diag.push({ engine: "bing-rss", ok: false, status: 0, items: 0, error: String(e?.message || e).slice(0, 80) });
+      return [];
+    }
   }));
+  let results = bingPages.flat();
+  /* RSS가 막히거나 비면 HTML 검색으로 다시 던진다. */
+  if (results.length < 5) {
+    const htmlPages = await Promise.all(queries.slice(0, 4).map(async (q) => {
+      try {
+        const { ok, status, text } = await fetchText(fetchImpl,
+          "https://www.bing.com/search?q=" + encodeURIComponent(q) + "&count=10", BROWSER_UA);
+        const items = ok ? parseBingHtml(text) : [];
+        diag.push({ engine: "bing-html", ok, status, items: items.length });
+        return items;
+      } catch (e) {
+        diag.push({ engine: "bing-html", ok: false, status: 0, items: 0, error: String(e?.message || e).slice(0, 80) });
+        return [];
+      }
+    }));
+    results.push(...htmlPages.flat());
+  }
+  const [wiki, steam] = await Promise.all([
+    wikipediaResults(fetchImpl, candidate, diag),
+    steamOfficialMaterial(fetchImpl, candidate, diag),
+  ]);
+  results.push(...wiki);
   const seen = new Set();
   const byKind = { official: [], news: [], community: [], reference: [] };
-  for (const result of searchPages.flat()) {
+  for (const result of results) {
     const cleanUrl = result.url.split("#")[0];
     if (seen.has(cleanUrl) || excluded.has(cleanUrl)) continue;
     if (!isRelevantResult(result, tokens)) continue;
@@ -165,19 +298,21 @@ export async function gatherWebMaterial(candidate, { fetchImpl = fetch, excludeU
   const picked = [...byKind.official, ...byKind.news, ...byKind.reference, ...byKind.community].slice(0, 12);
   const materials = await Promise.all(picked.map(async (result) => {
     let excerpt = "";
+    let finalUrl = result.url;
     try {
-      const res = await fetchImpl(result.url, {
-        headers: { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspecdaily.com)" },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (res.ok) excerpt = extractText(await res.text()).slice(0, 3200);
+      const res = await fetchText(fetchImpl, result.url, BOT_UA);
+      if (res.ok) {
+        excerpt = extractText(res.text).slice(0, 3200);
+        /* 리다이렉트 최종 주소를 출처로 남긴다. */
+        if (/^https?:\/\//.test(res.finalUrl) && !/bing\.com|google\.com/.test(hostOf(res.finalUrl))) finalUrl = res.finalUrl.split("#")[0];
+      }
     } catch { /* 본문 추출 실패 시 검색 요약으로 대체 */ }
     const snippetOnly = excerpt.length < 200;
     if (snippetOnly) excerpt = result.snippet.slice(0, 600);
     if (excerpt.length < 80) return null;
     return {
-      url: result.url,
-      host: hostOf(result.url),
+      url: finalUrl,
+      host: hostOf(finalUrl),
       title: result.title,
       kind: result.kind,
       searched: true,
@@ -185,5 +320,9 @@ export async function gatherWebMaterial(candidate, { fetchImpl = fetch, excludeU
       excerpt,
     };
   }));
-  return materials.filter(Boolean);
+  const out = materials.filter(Boolean);
+  const steamAppId = (steam?.url.match(/\/app\/(\d+)/) || [])[1];
+  if (steam && !excluded.has(steam.url) && !out.some((m) => steamAppId && m.url.includes(`/app/${steamAppId}/`))) out.unshift(steam);
+  out.diagnostics = diag;
+  return out;
 }

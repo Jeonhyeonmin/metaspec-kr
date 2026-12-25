@@ -94,5 +94,22 @@ import { readFileSync } from "node:fs";
 const draftSystem = readFileSync(new URL("../functions/api/admin/_draft-system.ts", import.meta.url), "utf8");
 const candidatesApi = readFileSync(new URL("../functions/api/admin/candidates.ts", import.meta.url), "utf8");
 assert.ok(draftSystem.includes('state.stage = "material";\n      delete state.material'), "보류 시 재료 단계 복귀 없음");
-assert.ok(candidatesApi.includes("state.material.searchedCount === undefined"), "옛 재료 상태 재개 차단 없음");
+assert.ok(candidatesApi.includes("!state.material.searchedCount"), "옛 재료 상태 재개 차단 없음");
 console.log("test_web_research stale-material regression: ok");
+
+// 회귀: 라이브에서 Bing이 막혀도 위키피디아·스팀 공식 재료로 채운다
+const blockedFetch = async (url) => {
+  const u = String(url);
+  if (u.includes("bing.com")) return { ok: false, status: 403, text: async () => "blocked" };
+  if (u.includes("wikipedia.org/w/api.php")) return { ok: true, status: 200, text: async () => JSON.stringify({ query: { search: [{ title: "Invincible VS", snippet: "Invincible VS fighting game" }] } }) };
+  if (u.includes("storesearch")) return { ok: true, status: 200, text: async () => JSON.stringify({ items: [{ id: 2353060, name: "Invincible VS" }] }) };
+  if (u.includes("appdetails")) return { ok: true, status: 200, text: async () => JSON.stringify({ 2353060: { data: { name: "Invincible VS", detailed_description: "<p>" + "공식 설명 문장입니다. ".repeat(80) + "</p>" } } }) };
+  return { ok: true, status: 200, url: u, text: async () => `<html><body><article><p>${"Invincible VS is a tag fighting game. ".repeat(60)}</p></article></body></html>` };
+};
+const fallbackMats = await gatherWebMaterial(candidate, { fetchImpl: blockedFetch, excludeUrls: [] });
+assert.ok(fallbackMats.length >= 2, "Bing 차단 시 대체 재료 없음");
+assert.ok(fallbackMats.some((m) => m.kind === "official" && m.host.includes("steampowered")), "스팀 공식 재료 없음");
+assert.ok(fallbackMats.some((m) => m.kind === "reference"), "위키피디아 재료 없음");
+assert.ok(fallbackMats.reduce((a, m) => a + m.excerpt.length, 0) > 3500, "대체 재료 총량이 3,500자 이하");
+assert.ok(fallbackMats.diagnostics.some((d) => d.engine === "bing-rss" && !d.ok), "검색 진단 없음");
+console.log("test_web_research bing-blocked fallback: ok");
