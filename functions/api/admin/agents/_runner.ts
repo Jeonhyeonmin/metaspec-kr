@@ -382,6 +382,12 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     }
     const normalized = normalizeOutput(agent, output, input);
     output = normalized.output;
+    /* 카테고리·기사 유형은 시스템이 확정한다. AI 출력 스키마에서
+       뺐으므로 여기서 채운다. */
+    if (agent === "writing" || agent === "editing") {
+      if (!output.category) output.category = input?.plan?.category || input?.draft?.category || input?.article?.category || input?.candidate?.category || "게임 소식";
+      if (!output.article_type) output.article_type = inferArticleType(input);
+    }
     let contractErrors = normalized.contractErrors;
     if ((agent === "writing" || agent === "editing") && input?._draft_context) output = repairDraftBasics(output, input._draft_context);
     if (agent === "editing" && output && typeof output === "object") {
@@ -422,7 +428,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
         ...input,
         _gate_violations: gate.violations,
         _gate_stats: gate.stats,
-        _previous_output: output,
+        _previous_output: { title: output.title, summary: output.summary, sections: output.sections, reader_question: output.reader_question, sources: output.sources, tags: output.tags, slug_en: output.slug_en },
         _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. _gate_violations를 전부 고쳐 전체를 다시 써라. 본문이 짧으면 source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 본문 산문 3,000~5,000자(기본 목표 3,500~4,500자, 표·캡션·소제목·출처 목록 제외)로 맞춰라. 재료가 부족하면 반복으로 채우지 마라. 표만 있는 섹션에는 표 내용을 해석하는 산문 문단을 표 앞에 반드시 넣어라. 이미지는 image_candidates 안에서 한 출처가 75%를 넘지 않게 골라라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
       };
       let retry;

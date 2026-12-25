@@ -24,11 +24,12 @@ for (const stage of ["research", "writing", "expand", "editing"]) {
   assert.ok(input.some((m) => m.kind === "community"), `${stage}: 커뮤니티 재료가 입력에서 버려짐`);
   assert.ok(input.some((m) => m.kind === "reference"), `${stage}: 백과 재료가 입력에서 버려짐`);
   assert.equal(input.length, materials.length, `${stage}: 출처가 통째로 버려짐 (${input.length}/${materials.length})`);
-  assert.ok(total <= 18000, `${stage}: 입력 상한 초과 ${total}`);
+  assert.ok(total <= 12000, `${stage}: 입력 상한 초과 ${total}`);
   console.log(stage, "sources", input.length, "chars", total);
 }
 const expand = buildSourceMaterial(materials, "expand");
-assert.ok(expand.reduce((s, m) => s + m.excerpt.length, 0) >= 13000, "보강 입력이 수집 재료보다 지나치게 좁음");
+const expandTotal = expand.reduce((s, m) => s + m.excerpt.length, 0);
+assert.ok(expandTotal >= 8500 && expandTotal <= 9000, `보강 재료 상한 9,000자 위반 ${expandTotal}`);
 
 // 상점 내비게이션 앞부분은 본문 표지부터 쓴다
 assert.equal(cleanMaterialExcerpt("Sign in Store Home Wishlist " + "x".repeat(200) + "About This Game 실제 게임 설명이다."), "실제 게임 설명이다.");

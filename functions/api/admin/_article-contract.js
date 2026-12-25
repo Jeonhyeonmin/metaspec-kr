@@ -317,7 +317,7 @@ export const SECTION_SCHEMA = {
     properties: {
       heading: { type: "string" },
       paragraphs: { type: "array", items: { type: "string" } },
-      image: { type: "object", properties: { url: { type: "string" }, alt: { type: "string" }, caption: { type: "string" }, source: { type: "string" } } },
+      image: { type: "object", properties: { url: { type: "string" }, alt: { type: "string" }, caption: { type: "string" } } }, /* 출처는 후보 메타데이터로 시스템이 채운다 */
       table: {
         type: "object",
         properties: {

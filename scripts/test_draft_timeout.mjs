@@ -41,7 +41,7 @@ assert.ok(definitions.includes("const CORE"), "프롬프트는 최소 공통 규
 assert.ok(!definitions.includes("MASTER_EDITORIAL"), "규칙 전문 주입 제거");
 assert.ok(runner.includes('const deep = def.name === "editing"'), "편집은 thinking MEDIUM");
 assert.ok(runner.includes("aiVisibleInput"), "내부 수리 컨텍스트는 AI 입력에서 제외");
-assert.ok(system.includes("slimDossier(state.dossier)"), "Dossier 원문 중복 제거");
+assert.ok(!system.includes("research_dossier"), "Dossier 중복 입력 제거");
 assert.ok(system.includes("slimResearch(state.research)"), "조사 결과 중복 제거");
 assert.ok(!system.includes("_basics_checklist"), "시스템 프롬프트와 겹치는 체크리스트 입력 제거");
 

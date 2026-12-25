@@ -104,18 +104,18 @@ Category = Literal["게임 소식", "게임 리뷰", "트렌드", "유출 검증
 
 
 class Metric(BaseModel):
-    label: str = Field(description="핵심 지표 이름")
-    value: str = Field(description="핵심 지표 값 (날짜·수치·짧은 상태)")
-    source: Optional[str] = Field(default=None, description="확인된 지표 출처. 모르면 null")
-    asOf: Optional[str] = Field(default=None, description="확인된 지표 기준일. 모르면 null")
+    label: str
+    value: str
+    source: Optional[str] = None
+    asOf: Optional[str] = None
 
 class SpecMetrics(BaseModel):
     """리뷰 기사 정량 스펙 지표."""
 
-    approval_rate: str = Field(description="실제 스팀 긍정률 및 평가 등급")
-    optimization_tier: str = Field(description="유저 리뷰 기반 최적화·요구 사양 체감")
-    playtime_value: str = Field(description="평균 플레이타임 및 가격 대비 가치")
-    target_player: str = Field(description="가장 만족할 핵심 유저 유형 1줄 요약")
+    approval_rate: str
+    optimization_tier: str
+    playtime_value: str
+    target_player: str
 
 
 
@@ -148,42 +148,24 @@ def unique_english_slug(base, fallback="game-news-update"):
 class Article(BaseModel):
     """Gemini가 반환해야 하는 기사 구조."""
 
-    title: str = Field(description="게임명·개발사·핵심 사실을 구체적으로 담은 한국어 제목(길이 제한 없음, 상투 꼬리 금지)")
-    description: str = Field(description="핵심 수치와 결론을 담은 완결 문장(길이 제한 없음)")
-    category: Category = Field(description="기사 카테고리")
-    game_title: str = Field(description="기사의 대상 게임명 또는 주제")
-    game: str = Field(default="", description="단일 게임 공식 타이틀만. 장르명·개발사명 금지, 특정 게임이 아니면 빈 문자열")
-    metrics: list[Metric] = Field(default_factory=list, description="독자 판단에 실제로 쓰이는 핵심 지표만 최대 4개. 출처·기준 시점·연도는 지표가 아니며, 없으면 비워 둔다")
-    spec_score: Optional[str] = Field(
-        default=None,
-        description="예: 긍정률 91%. 근거가 없으면 null",
-    )
-    slug_en: str = Field(
-        default="",
-        description=(
-            "URL slug made of English words joined by hyphens that describe the article, "
-            "e.g. queens-domain-devs-legend-of-melda-free-game. Never use a numeric-only, "
-            "hash, or app-id slug. A number that is part of a game title is allowed."
-        ),
-    )
-    game_title_en: str = Field(
-        default="",
-        description="핵심 게임의 공식 영문 타이틀. 특정 게임이 아닌 업계 전반 뉴스면 빈 문자열",
-    )
-    spec_metrics: Optional[SpecMetrics] = Field(
-        default=None,
-        description="게임 리뷰일 때만 채우는 정량 스펙 지표. 그 외에는 null",
-    )
-    tags: list[str] = Field(description="한국어 태그 3~6개")
+    title: str
+    description: str
+    category: Category
+    game_title: str
+    game: str = ""
+    metrics: list[Metric] = Field(default_factory=list)
+    spec_score: Optional[str] = None
+    slug_en: str = ""
+    game_title_en: str = ""
+    spec_metrics: Optional[SpecMetrics] = None
+    tags: list[str]
     # 유출 검증 전용 (docs/RUMOR_PROMPT.md). 그 외 카테고리는 null.
     evidence_level: Optional[Literal["evidence", "reviewing", "low"]] = Field(default=None)
     verification_status: Optional[Literal["unconfirmed", "confirmed", "debunked"]] = Field(default=None)
-    credibility_score: Optional[int] = Field(default=None, description="0~100. 밴드: 80 이상 evidence, 45~79 reviewing, 44 이하 low")
+    credibility_score: Optional[int] = None
     leaker_name: Optional[str] = Field(default=None)
-    claim_summary: Optional[str] = Field(default=None, description="검증할 주장을 한 문장으로")
-    body_markdown: str = Field(
-        description="프론트매터를 제외한 한국어 본문 마크다운"
-    )
+    claim_summary: Optional[str] = None
+    body_markdown: str
 
 
 def log(message: str) -> None:
@@ -963,7 +945,7 @@ def image_candidate_block(candidates: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def download_image_parts(candidates: list[dict], limit: int = 10) -> list:
+def download_image_parts(candidates: list[dict], limit: int = 6) -> list:
     """캡션을 실제 이미지로 쓰도록 후보 이미지를 모델 입력에 첨부한다."""
     parts = []
     mime_by_ext = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
@@ -1211,7 +1193,7 @@ def generate_with_gate(
             "없는 사실·수치·이미지·링크를 만들지 마라.\n"
             + result.describe()
             + "\n\n[이전 초안 JSON]\n"
-            + article.model_dump_json()
+            + article.model_dump_json(exclude_none=True)
         )
     raise GateBlocked(
         "기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n"
@@ -1235,7 +1217,7 @@ def edit_article(
             "교정 결과를 같은 JSON 스키마로 반환하라. 숫자·날짜·고유명사·가격·사양, "
             "출처 링크 URL, 이미지 URL과 캡션 출처 표기는 한 글자도 바꾸지 마라. "
             "표와 이미지 줄은 그대로 둔다. 본문을 3,000자 아래로 줄이지 마라.",
-            "[초안 JSON]\n" + article.model_dump_json(),
+            "[초안 JSON]\n" + article.model_dump_json(exclude_none=True),
         ]
     )
     try:
@@ -1349,7 +1331,7 @@ spec_metrics는 null로 둬라.
 설명: {item['description']}
 
 [원문 본문 — 추출 재료. 이 범위 밖 사실을 만들지 마라]
-{article_text}
+{article_text[:8000]}
 """.strip()
 
             def prepare(article: Article) -> Article:
@@ -1454,14 +1436,28 @@ def create_review_articles(
     positive_rate = review_data["positive_rate_percent"]
     spec_score = f"긍정률 {positive_rate}%" if positive_rate is not None else None
 
+    # 프롬프트 재료 축소: 리뷰는 10건·600자까지, 상점 상세는
+    # 판단에 쓰는 필드만 남긴다(스크린샷 URL·카테고리 나열 제외).
     source = {
-        "featured": game,
-        "store_details": details,
-        "kr_price_and_specs": kr_details,
+        "game": {k: game.get(k) for k in ("name", "appid") if game.get(k) is not None},
+        "store_details": {
+            k: details.get(k)
+            for k in ("name", "short_description", "genres", "release_date",
+                      "price_overview", "pc_requirements", "developers", "publishers")
+            if details.get(k)
+        },
+        "kr_price_and_specs": {
+            k: kr_details.get(k)
+            for k in ("price_text", "price_overview", "minimum", "recommended")
+            if kr_details.get(k)
+        },
         "review_summary": {
             key: value for key, value in review_data.items() if key != "reviews"
         },
-        "player_reviews": review_data["reviews"],
+        "player_reviews": [
+            {**r, "review": str(r.get("review") or "")[:600]}
+            for r in review_data["reviews"][:10]
+        ],
     }
     cover_image = kr_details.get("header_image") or details.get("header_image") or (
         "https://shared.akamai.steamstatic.com/store_item_assets/"

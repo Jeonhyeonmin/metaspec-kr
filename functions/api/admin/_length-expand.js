@@ -6,17 +6,20 @@
    몫을 먼저 주고 남은 상한을 종류 순으로 나눠, 수집한 재료가
    작성·보강 입력에 실제로 들어가게 한다. */
 
+/* 재료 상한(2026-12-25 축소): 조사 결과가 사실을 이미 추려 주므로
+   작성 입력에 원문 14,000자를 또 넣으면 글쓰기 집중만 떨어진다.
+   출처 다양성은 최소 몫으로 지키고 총량만 줄인다. */
 export const STAGE_MATERIAL_CAPS = {
-  research: { excerptLimit: 3500, totalCap: 18000 },
-  writing: { excerptLimit: 2200, totalCap: 14000 },
-  expand: { excerptLimit: 2200, totalCap: 14000 },
-  editing: { excerptLimit: 1800, totalCap: 12000 },
-  fact_check: { excerptLimit: 2000, totalCap: 9000 },
+  research: { excerptLimit: 2200, totalCap: 12000 },
+  writing: { excerptLimit: 1500, totalCap: 9000 },
+  expand: { excerptLimit: 1500, totalCap: 9000 },
+  editing: { excerptLimit: 1300, totalCap: 8000 },
+  fact_check: { excerptLimit: 1200, totalCap: 6000 },
   planning: { excerptLimit: 0, totalCap: 0 },
 };
 
 const KIND_RANK = { official: 0, news: 1, reference: 2, unknown: 3, community: 4 };
-const MIN_SHARE = 700;
+const MIN_SHARE = 500;
 
 /* 상점 페이지 발췌 앞부분의 내비게이션·법적 문구가 재료 몫을
    먹는 것을 줄인다. 본문 시작 표지가 앞부분에 있으면 그 지점부터

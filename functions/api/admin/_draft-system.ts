@@ -196,7 +196,7 @@ function slimCandidate(candidate: any) {
      내용이 재귀적으로 중복돼 입력이 수만 자로 불어나고 응답이
      느려져 시간 초과가 났다. 필요한 필드만 넘긴다. */
   const { id, title, title_ko, url, summary, summary_ko, topic, category, analysis_angle } = candidate || {};
-  return { id, title, title_ko, url, summary: String(summary || "").slice(0, 1200), summary_ko: String(summary_ko || "").slice(0, 1200), topic, category, analysis_angle: String(normalizeCandidateAnalysisAngle(candidate) || "").slice(0, 800) };
+  return { id, title, title_ko, url, summary: String(summary || "").slice(0, 600), summary_ko: String(summary_ko || "").slice(0, 600), topic, category, analysis_angle: String(normalizeCandidateAnalysisAngle(candidate) || "").slice(0, 400) };
 }
 
 /* 단계 입력 중복 제거. 조사 결과 전체와 Research Dossier 전체를
@@ -204,39 +204,29 @@ function slimCandidate(candidate: any) {
    source_material과 겹쳐 입력이 수만 자로 불어났고, 기획·작성
    호출이 시간 초과로 반복 실패했다. Dossier는 사실-출처 연결만
    남기고 원문은 source_material 한 곳으로만 보낸다. */
-export function slimDossier(dossier: any) {
-  if (!dossier) return dossier;
-  return {
-    article_topic: dossier.article_topic,
-    sources: (dossier.sources || []).map((s: any) => ({
-      source_id: s.source_id, source_name: s.source_name, source_url: s.source_url,
-      published_at: s.published_at, source_type: s.source_type,
-      source_reliability: s.source_reliability, extracted_chars: s.extracted_chars,
-    })),
-    verified_facts: dossier.verified_facts || [],
-    community_reactions: dossier.community_reactions || [],
-    direct_quotes: dossier.direct_quotes || [],
-    statistics: dossier.statistics || [],
-    contextual_information: dossier.contextual_information || [],
-    uncertain_claims: dossier.uncertain_claims || [],
-    contradictions: dossier.contradictions || [],
-  };
-}
 export function slimResearch(research: any) {
   if (!research) return research;
+  const cap = (list: any, n: number) => (Array.isArray(list) ? list.slice(0, n) : []);
   return {
-    summary: research.summary,
-    verified_facts: research.verified_facts || [],
-    key_facts: (research.verified_facts?.length ? [] : research.key_facts || []),
-    unknowns: research.unknowns || [],
-    angles: research.angles || [],
-    direct_quotes: research.direct_quotes || [],
-    statistics: research.statistics || [],
-    contextual_information: research.contextual_information || [],
-    contradictions: research.contradictions || [],
-    event_timeline: research.event_timeline || [],
-    unverified_claims: research.unverified_claims || [],
-    community_reactions: research.community_reactions || [],
+    summary: String(research.summary || "").slice(0, 800),
+    verified_facts: cap(research.verified_facts, 20),
+    direct_quotes: cap(research.direct_quotes, 6),
+    statistics: cap(research.statistics, 10),
+    contextual_information: cap(research.contextual_information, 10),
+    community_reactions: cap(research.community_reactions, 6),
+    unknowns: cap(research.unknowns, 6),
+  };
+}
+
+/* 보강 입력 초안: sections와 body_markdown을 둘 다 넣으면 본문이
+   두 번 들어간다. 섹션만 남기고, 섹션이 없을 때만 본문을 쓴다. */
+function slimDraft(draft: any) {
+  if (!draft) return draft;
+  const { title, subtitle, summary, sections, body_markdown, reader_question, sources, tags, slug_en, category } = draft;
+  return {
+    title, subtitle, summary, reader_question, sources, tags, slug_en, category,
+    ...(Array.isArray(sections) && sections.length ? { sections } : { body_markdown }),
+    data_features: draft.data_features?.metrics ? { metrics: draft.data_features.metrics } : undefined,
   };
 }
 
@@ -252,9 +242,8 @@ function draftInput(candidate: any, state: any, stage = "research") {
   return {
     candidate: slimCandidate(candidate),
     ...(excerptLimit ? { source_material: sourceMaterial } : {}),
-    cross_sources: (material.cross || []).map((c: any) => ({ title: c.title, title_ko: c.title_ko, url: c.url, source_name: c.source_name })),
-    ...(["writing", "expand", "gate"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
-    source_urls: material.sourceUrls,
+    ...(["writing", "expand", "gate"].includes(stage) ? { image_candidates: (material.imageCandidates || []).slice(0, 10).map((c: any) => ({ url: c.url, alt: c.alt, source: c.source })), _draft_context: state.draftContext } : {}),
+    source_urls: [...new Set([candidate.url, ...sourceMaterial.map((m: any) => m.url)].filter(Boolean))],
     ...(material.steamData ? { steam_data: material.steamData } : {}),
     _category_instruction: candidate?.category
       ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 작성 단계에서 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "공식 발표나 다른 매체 보도를 인용하면 인용 출처를 밝히고, 단독·독자·독립 기사라고 쓰지 않는다.")
@@ -399,7 +388,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     }
     const writing = await runAgent(env, "writing", {
       candidateId: candidate.id, articleId: state.existingArticleId || undefined,
-      input: { ...input, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: state.planning, article_type: state.planning?.article_type, _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
+      input: { ...input, research: slimResearch(state.research), plan: state.planning, _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
       actor,
     });
     const articleId = Number((writing.effects as any)?.articleCreated || state.existingArticleId);
@@ -421,9 +410,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       const unused = unusedMaterialFacts(state.research, state.draft.body_markdown || "");
       const expand = await runAgent(env, "writing", {
         candidateId: candidate.id, articleId,
-        input: { ...buildExpandInput(candidate, state), draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: state.planning,
+        input: { ...buildExpandInput(candidate, state), draft: slimDraft(state.draft), research: slimResearch(state.research), plan: state.planning,
           _unused_material_facts: unused,
-          _expand_instruction: expandInstruction({ prose: before, unusedCount: unused.length }) + " steam_data의 appId·steamPositiveRate·priceKrw는 data_features에 그대로 유지하라.",
+          _expand_instruction: expandInstruction({ prose: before, unusedCount: unused.length }),
           _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
         actor,
       }).catch(() => null);
@@ -441,7 +430,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     return state;
   }
   if (stage === "fact_check") {
-    const factContext = { ...input, draft: state.draft, research: slimResearch(state.research) };
+    const factContext = { ...input, draft: { title: state.draft?.title, body_markdown: state.draft?.body_markdown, category: state.draft?.category }, research: slimResearch(state.research) };
     try {
       const factCheck = await runAgent(env, "fact_check", { candidateId: candidate.id, articleId: state.articleId, input: factContext, actor });
       state.factCheck = { ...(factCheck.effects as any), claimsTotal: await countFactCheckClaims(db, state.articleId) };
@@ -488,7 +477,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       const beforeProse = proseChars(state.draft?.body_markdown || "");
       const attemptUnused = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
       const attemptShort = beforeProse < proseMin;
-      const expand = await runAgent(env, "writing", { candidateId: candidate.id, articleId: state.articleId, input: { ...buildExpandInput(candidate, state), draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), _unused_material_facts: attemptUnused, _expand_instruction: `품질 게이트 차단 사유를 고쳐라. ${attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}`, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+      const expand = await runAgent(env, "writing", { candidateId: candidate.id, articleId: state.articleId, input: { ...buildExpandInput(candidate, state), draft: slimDraft(state.draft), research: slimResearch(state.research), _unused_material_facts: attemptUnused, _expand_instruction: `품질 게이트 차단 사유를 고쳐라. ${attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}`, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
       const expandedDraft = repairDraftBasics({ ...state.draft, ...expand.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
       const afterProse = proseChars(expandedDraft.body_markdown || "");
       if (acceptEditedProse(beforeProse, afterProse, proseMin)) {
