@@ -129,6 +129,19 @@ export async function fetchWithRetry(url: string, attempts = 2, fetchFn: typeof 
    + 한글 번역까지 겹치면 한도를 넘어 마지막 단계가 죽었다. 외부
    조회는 예산 안에서만 하고, 한글 번역은 별도 실행으로 분리한다. */
 export const COLLECT_FETCH_BUDGET = 30;
+/* 수집 전체 마감. 화면 제한(90초)보다 먼저 끝나야 한다. 느린 출처가
+   겹치면 순차 조회 합이 90초를 넘어 화면만 시간 초과로 실패하고
+   서버 기록과 어긋났다. 마감 안에 못 끝낸 출처는 건너뛰고 모인
+   재료로 후보를 확정한다. */
+export const COLLECT_DEADLINE_MS = 45000;
+export function withCollectDeadline(promise: Promise<any>, ms: number, label: string): Promise<any> {
+  if (ms <= 0) return Promise.reject(new Error(label + " 수집 마감 초과로 건너뜀"));
+  let timer: any;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label + " 수집 마감 초과로 건너뜀")), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
 export function budgetedFetch(limit = COLLECT_FETCH_BUDGET, baseFetch: typeof fetch = fetch) {
   let used = 0;
   const fetchFn = (async (input: any, init?: any) => {
@@ -381,7 +394,7 @@ const won = (cents: any) => {
    따라가는 대신, 수치 자체가 주제가 되는 후보다. 수치는 API
    응답에 있는 것만 쓰고, 리뷰 집계가 없으면 후보를 만들지 않는다. */
 export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetch = fetch): Promise<any[]> {
-  const featuredRes = await fetchFn(STEAM_DATA_SOURCE.canonical_url, { headers: { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspecdaily.com)" }, signal: AbortSignal.timeout(8000) });
+  const featuredRes = await fetchFn(STEAM_DATA_SOURCE.canonical_url, { headers: { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspecdaily.com)" }, signal: AbortSignal.timeout(6000) });
   if (!featuredRes.ok) throw new Error("Steam featured HTTP " + featuredRes.status);
   const featured: any = await featuredRes.json();
   const byId = new Map<number, any>();
@@ -392,13 +405,15 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
   }
   const games = [...byId.values()].slice(0, 4); /* 하위 요청 예산: 리뷰 조회는 게임당 1건 */
   const entries: any[] = [];
-  let playerLookups = 0;
-  for (const game of games) {
+  /* 게임별 리뷰·동접 조회를 병렬로 한다. 순차면 게임 4개에
+     최대 약 34초가 쌓인다. 동접 조회는 앞 2개 게임만 한다. */
+  const perGame = await Promise.all(games.map(async (game, gameIndex) => {
+    const gameEntries: any[] = [];
     let positivePercent: number | null = null;
     let totalReviews: number | null = null;
     let currentPlayers: number | null = null;
     try {
-      const reviewRes = await fetchFn("https://store.steampowered.com/appreviews/" + game.id + "?json=1&language=all&purchase_type=all&num_per_page=0", { signal: AbortSignal.timeout(6000) });
+      const reviewRes = await fetchFn("https://store.steampowered.com/appreviews/" + game.id + "?json=1&language=all&purchase_type=all&num_per_page=0", { signal: AbortSignal.timeout(5000) });
       if (reviewRes.ok) {
         const reviewData: any = await reviewRes.json();
         const summary = reviewData?.query_summary;
@@ -408,11 +423,10 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
         }
       }
     } catch { /* 리뷰 집계가 없으면 이 게임은 건너뛴다 */ }
-    if (positivePercent === null || !totalReviews || totalReviews < 500) continue;
+    if (positivePercent === null || !totalReviews || totalReviews < 500) return gameEntries;
     try {
-      if (playerLookups >= 2) throw new Error("동접 조회 예산 소진");
-      playerLookups += 1;
-      const playersRes = await fetchFn("https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=" + game.id, { signal: AbortSignal.timeout(5000) });
+      if (gameIndex >= 2) throw new Error("동접 조회 예산 소진");
+      const playersRes = await fetchFn("https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=" + game.id, { signal: AbortSignal.timeout(4000) });
       if (playersRes.ok) {
         const playersData: any = await playersRes.json();
         const count = Number(playersData?.response?.player_count);
@@ -433,7 +447,7 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
       source, canonical: canonicalizeUrl(url), ownData: true, official: true,
       steamAppId: game.id,
     };
-    entries.push({
+    gameEntries.push({
       ...base,
       category: "게임 리뷰",
       item: {
@@ -446,7 +460,7 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
       analysisAngle: "메타스펙 독자 데이터(자체 실측 리뷰): 다른 웹진 리뷰를 따라 쓰지 않고 스팀 유저 평가(" + facts + ")와 공식 사양을 직접 집계해 구매 판단을 내린다. 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않는다.",
     });
     if (discount >= 30 || (currentPlayers && currentPlayers >= 10000)) {
-      entries.push({
+      gameEntries.push({
         ...base,
         category: "트렌드",
         item: {
@@ -459,9 +473,10 @@ export async function fetchSteamOwnDataEntries(source: any, fetchFn: typeof fetc
         analysisAngle: "메타스펙 독자 데이터(자체 실측 트렌드): 스팀 할인·동접·긍정률(" + facts + ")을 직접 집계해 가격 방어력과 수요를 분석한다. 다른 웹진 할인 목록을 옮기지 않는다.",
       });
     }
-    if (entries.length >= 6) break;
-  }
-  return entries;
+    return gameEntries;
+  }));
+  for (const gameEntries of perGame) entries.push(...gameEntries);
+  return entries.slice(0, 6);
 }
 
 /* 후보 대표 이미지 컬럼. 자체 데이터 후보는 수치만 있어 수집
@@ -480,7 +495,7 @@ async function ensureCandidateImageColumns(db: any) {
   } catch { /* 컬럼 추가 실패 시 이미지 없는 기존 삽입으로 폴백한다 */ }
 }
 
-export async function collectCandidates(db: any, actor: string, force = false, options: { feedTimeoutMs?: number; concurrency?: number } = {}) {
+export async function collectCandidates(db: any, actor: string, force = false, options: { feedTimeoutMs?: number; concurrency?: number; deadlineMs?: number } = {}) {
   await ensureCandidateImageColumns(db);
   await reapStaleCollectRuns(db);
   const started = Date.now();
@@ -492,6 +507,10 @@ export async function collectCandidates(db: any, actor: string, force = false, o
     const existing = await db.prepare("SELECT * FROM ops_runs WHERE idempotency_key = ? AND status = \"succeeded\"").bind(idempotencyKey).first();
     if (existing) return { skipped: true, reason: "같은 시간대 수집이 이미 완료되었습니다.", runId: existing.id };
   }
+  /* 이미 도는 수집이 있으면 새로 시작하지 않는다. 화면이 시간 초과로
+     자동 재시도해도 후보가 중복 등록되지 않는다. */
+  const running = await db.prepare("SELECT id FROM ops_runs WHERE run_type = \"collect\" AND status = \"running\" AND started_at >= datetime(\"now\", \"-3 minutes\") ORDER BY id DESC LIMIT 1").first().catch(() => null);
+  if (running?.id) return { skipped: true, reason: "수집이 이미 진행 중입니다. 잠시 뒤 후보 화면에서 확인하세요.", runId: running.id };
   const insertedRun = await db.prepare("INSERT OR IGNORE INTO ops_runs (run_type, status, idempotency_key, actor) VALUES (?, ?, ?, ?)").bind("collect", "running", force ? idempotencyKey + ":" + Date.now() : idempotencyKey, actor).run();
   const runId = insertedRun.meta?.last_row_id || null;
   let collected = 0; let duplicates = 0; let failures = 0;
@@ -545,10 +564,10 @@ export async function collectCandidates(db: any, actor: string, force = false, o
     const processSource = async (source: any) => {
       const entries: any[] = [];
       try {
-        const fetched = await fetchWithRetry(source.feed_url, 1, budget.fetchFn, options.feedTimeoutMs || 8000); /* 재시도는 하위 요청을 두 배로 쓴다. 실패한 피드는 다음 수집에서 다시 본다. */
+        const fetched = await fetchWithRetry(source.feed_url, 1, budget.fetchFn, options.feedTimeoutMs || 5000); /* 재시도는 하위 요청을 두 배로 쓴다. 실패한 피드는 다음 수집에서 다시 본다. */
         const items = parseFeed(await fetched.response.text());
         let sourceDuplicates = 0; let sourceTopicDuplicates = 0;
-        for (const item of items.slice(0, 25)) {
+        for (const item of items.slice(0, 15)) {
           const canonical = canonicalizeUrl(item.url);
           const hash = await sha256Hex(normalizeTitle(item.title) + "|" + canonical);
           const titleSet = titleTokenSet(item.title);
@@ -563,8 +582,14 @@ export async function collectCandidates(db: any, actor: string, force = false, o
         return { entries, duplicates: 0, topicDuplicates: 0, failed: true, result: { source: source.name, error: String(error?.message || error).slice(0, 300) } };
       }
     };
-    const concurrency = Math.max(1, Math.min(10, options.concurrency || 7));
+    const concurrency = Math.max(1, Math.min(12, options.concurrency || 10));
+    const deadlineMs = options.deadlineMs || COLLECT_DEADLINE_MS;
+    const remainingMs = () => deadlineMs - (Date.now() - started);
     for (let i = 0; i < sources.length; i += concurrency) {
+      if (remainingMs() <= 3000) {
+        for (const source of sources.slice(i)) { failures += 1; sourceResults.push({ source: source.name, error: "수집 마감 초과로 건너뜀" }); }
+        break;
+      }
       const batch = await Promise.all(sources.slice(i, i + concurrency).map(processSource));
       for (const part of batch) {
         pool.push(...part.entries);
@@ -587,10 +612,23 @@ export async function collectCandidates(db: any, actor: string, force = false, o
         fetchEntries: (source: any) => PUBLIC_DATA_FETCHERS[def.key](source, budget.fetchFn),
       })),
     ];
-    for (const job of ownDataJobs) {
+    /* 자체 데이터는 서로 기다리지 않는다. 순차로 돌리면 스팀 실측
+       최대 약 42초에 공개 데이터까지 쌓여 전체 마감을 넘긴다. */
+    const ownParts = await Promise.all(ownDataJobs.map(async (job) => {
       try {
         const ownSource = await ensureOwnDataSource(db, job.def);
-        const ownEntries = await job.fetchEntries(ownSource);
+        const ownEntries = await withCollectDeadline(job.fetchEntries(ownSource), remainingMs() - 2000, job.def.name);
+        return { job, ownSource, ownEntries };
+      } catch (error: any) {
+        return { job, error };
+      }
+    }));
+    for (const part of ownParts) {
+      const job = part.job;
+      try {
+        if (part.error) throw part.error;
+        const ownSource = part.ownSource;
+        const ownEntries = part.ownEntries;
         let ownCollected = 0;
         for (const entry of ownEntries) {
           const canonical = entry.canonical || canonicalizeUrl(entry.item.url);
@@ -605,7 +643,6 @@ export async function collectCandidates(db: any, actor: string, force = false, o
         }
         sourceResults.push({ source: ownSource.name, items: ownEntries.length, collected: 0, duplicates: ownEntries.length - ownCollected, ownData: true });
       } catch (error: any) {
-        /* 자체 데이터 실패는 RSS 수집을 실패로 만들지 않는다. 기록만 남긴다. */
         sourceResults.push({ source: job.def.name, error: String(error?.message || error).slice(0, 300), ownData: true });
       }
     }

@@ -55,3 +55,17 @@ assert.equal(result.collected, 1, "정상 피드에서 후보 1건 수집: " + J
 assert.equal(result.failures, 1, "느린 피드만 실패로 기록");
 assert.ok(sqlSeen.some((sql) => sql.includes("status = \"failed\"") && sql.includes("-3 minutes")), "멈춘 실행 기록 자동 정리 쿼리 실행");
 console.log("test_collect_resilience ok:", result.selected.title, "| failures", result.failures, "|", Date.now() - started, "ms");
+
+/* 전체 마감: 느린 자체 데이터 조회가 마감을 넘기면 건너뛴다. */
+const { withCollectDeadline, COLLECT_DEADLINE_MS } = await import(join(out, "ops.mjs"));
+assert.equal(COLLECT_DEADLINE_MS, 45000, "수집 전체 마감 45초");
+await assert.rejects(() => withCollectDeadline(new Promise(() => {}), 100, "느린 조회"), /마감 초과/);
+assert.equal(await withCollectDeadline(Promise.resolve(3), 1000, "빠른 조회"), 3);
+/* 화면 자동 복구와 실행 중 중복 방지가 코드에 있어야 한다. */
+import { readFileSync } from "node:fs";
+const opsPage = readFileSync("src/pages/admin/operations.astro", "utf8");
+assert.ok(opsPage.includes("autoRecovered"), "시간 초과 시 자동 복구");
+const opsSrc = readFileSync("functions/api/admin/operations/_ops.ts", "utf8");
+assert.ok(opsSrc.includes("수집이 이미 진행 중입니다"), "실행 중 중복 수집 방지");
+assert.ok(opsSrc.includes("Promise.all(ownDataJobs.map"), "자체 데이터 병렬 조회");
+console.log("test_collect_deadline ok");

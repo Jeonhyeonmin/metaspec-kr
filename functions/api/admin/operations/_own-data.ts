@@ -49,7 +49,7 @@ export function publicDataSourcesForHour(date = new Date()): OwnDataSourceDef[] 
 
 const UA = { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspecdaily.com; contact@metaspecdaily.com)" };
 
-async function fetchJson(fetchFn: typeof fetch, url: string, timeoutMs = 7000): Promise<any> {
+async function fetchJson(fetchFn: typeof fetch, url: string, timeoutMs = 5000): Promise<any> {
   const res = await fetchFn(url, { headers: UA, signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error("HTTP " + res.status + " " + url.slice(0, 80));
   return res.json();

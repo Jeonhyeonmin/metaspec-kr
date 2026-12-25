@@ -104,6 +104,31 @@ async function runAction(action, extra = {}) {
     lastResult = summarize(action, d.result);
     A.toast(lastResult);
   } catch (err) {
+    /* 화면만 시간 초과여도 서버 수집은 끝났거나 돌고 있을 수 있다.
+       실패로 확정하지 말고 실행 기록을 확인해 결과를 이어받는다.
+       기록이 없으면 한 번만 자동으로 다시 수집한다(서버가 실행 중
+       중복을 막으므로 후보가 겹치지 않는다). */
+    if (action === "collect" && /시간 초과|timeout/i.test(String(err.message || "")) && !extra.autoRecovered) {
+      lastResult = "응답이 늦어 수집 결과를 확인 중…";
+      await load();
+      for (let i = 0; i < 12; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        try {
+          const d = await A.api("/api/admin/operations");
+          const latest = (d.recentOps || []).find((r) => r.run_type === "collect");
+          if (latest && latest.status === "succeeded") {
+            lastResult = "수집 완료: 새 후보 " + num(latest.collected) + "건, 중복 차단 " + num(latest.duplicates) + "건, 실패 " + num(latest.failures) + "건.";
+            A.toast(lastResult);
+            buttons.forEach((b) => { if (b) b.disabled = false; });
+            await load();
+            return;
+          }
+          if (!latest || latest.status !== "running") break;
+        } catch { /* 확인 실패 시 아래 자동 재시도로 넘어간다 */ break; }
+      }
+      buttons.forEach((b) => { if (b) b.disabled = false; });
+      return runAction("collect", { force: true, autoRecovered: true });
+    }
     lastResult = "실패: " + (errorSummary(err.message) || "알 수 없는 오류");
     A.toast(lastResult);
   }
