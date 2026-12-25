@@ -10,26 +10,39 @@ const hasFallback = (fallback?.totalReviews ?? 0) > 0 && fallback?.overallPositi
 const show = Boolean(hasFallback || appId);
 const hasRecent = fallback?.recentPositive != null;
 const hasDist = fallback?.negativeUnder2h != null || fallback?.negativeOver50h != null;
+/* 막대는 HTML이 아니라 메타스펙 로고·출처가 들어간 그래프 이미지로 그린다.
+   수치는 /api/chart가 코드로 그려 정확하고, 기존 기사도 렌더링 경로에서 바뀐다. */
+const chartUrl = (d: Radar) => {
+  const items = [
+    d.overallPositive != null ? { label: '전체 긍정률', value: d.overallPositive, display: `${d.overallPositive}%` } : null,
+    d.recentPositive != null ? { label: '최근 30일 긍정률', value: d.recentPositive, display: `${d.recentPositive}%`, highlight: true } : null,
+    d.negativeUnder2h != null ? { label: '비추천 2시간 미만', value: d.negativeUnder2h, display: `${d.negativeUnder2h}%` } : null,
+    d.negativeOver50h != null ? { label: '비추천 50시간 이상', value: d.negativeOver50h, display: `${d.negativeOver50h}%` } : null,
+  ].filter(Boolean);
+  if (items.length < 2) return '';
+  const chart = { title: '스팀 리뷰 긍정률', unit: '%', source: `스팀 공개 리뷰${d.totalReviews ? ` ${Number(d.totalReviews).toLocaleString('ko-KR')}건` : ''} 기준`, items };
+  const b64 = Buffer.from(JSON.stringify(chart), 'utf8').toString('base64url');
+  return `/api/chart?d=${b64}`;
+};
+const fallbackChart = hasFallback && fallback ? chartUrl(fallback) : '';
 ---
 {show && (
   <section class="mt-4" aria-label="스팀 리뷰" data-steam-radar data-appid={appId ?? ''} data-fallback={JSON.stringify(fallback ?? {})} data-radar-pending={hasFallback ? undefined : ''} style={hasFallback ? undefined : 'display:none'}>
     <h2 class="text-base font-extrabold text-ink">스팀 리뷰</h2>
     <p class="mt-2 hidden border border-accent px-3 py-2 text-sm font-bold text-accent" data-radar-alert></p>
+    <figure class="mt-3">
+      <img data-radar-chart src={fallbackChart || undefined} alt="스팀 리뷰 긍정률 그래프" loading="lazy" class="w-full border border-line" style={fallbackChart ? undefined : 'display:none'} />
+      <figcaption class="mt-1 text-xs text-faint">이미지 출처: 메타스펙 데이터 그래프</figcaption>
+    </figure>
     <div class="mt-3 space-y-3 text-sm">
       <div>
         <p class="flex justify-between"><span class="font-bold text-body">전체 긍정률</span><strong class="tabular-nums text-ink" data-radar-overall>{fallback?.overallPositive != null ? `${fallback.overallPositive}%` : '-'}</strong></p>
-        <div class="mt-1 h-4 bg-[#E5E5E0]"><div class="h-full bg-[#222222]" data-radar-overall-bar style={`width:${fallback?.overallPositive ?? 0}%`}></div></div>
       </div>
       <div data-radar-recent-row style={hasRecent ? undefined : 'display:none'}>
         <p class="flex justify-between"><span class="font-bold text-body">최근 30일 긍정률</span><strong class="tabular-nums text-accent" data-radar-recent>{fallback?.recentPositive != null ? `${fallback.recentPositive}%` : '-'}</strong></p>
-        <div class="mt-1 h-4 bg-[#E5E5E0]"><div class="h-full bg-accent" data-radar-recent-bar style={`width:${fallback?.recentPositive ?? 0}%`}></div></div>
       </div>
       <div data-radar-dist-row style={hasDist ? undefined : 'display:none'}>
         <p class="font-bold text-body">비추천 리뷰 플레이타임 분포</p>
-        <div class="mt-1 flex h-4 w-full bg-[#E5E5E0]">
-          <div class="h-full bg-accent" data-radar-under style={`width:${fallback?.negativeUnder2h ?? 0}%`}></div>
-          <div class="h-full bg-[#222222]" data-radar-over style={`width:${fallback?.negativeOver50h ?? 0}%`}></div>
-        </div>
         <p class="mt-1.5 flex flex-wrap gap-x-4 text-xs text-body">
           <span>2시간 미만(실행/서버/최적화) <strong class="tabular-nums text-ink" data-radar-under-label>{fallback?.negativeUnder2h != null ? `${fallback.negativeUnder2h}%` : '-'}</strong></span>
           <span>50시간 이상(엔드게임/운영/밸런스) <strong class="tabular-nums text-ink" data-radar-over-label>{fallback?.negativeOver50h != null ? `${fallback.negativeOver50h}%` : '-'}</strong></span>
@@ -61,14 +74,28 @@ const hasDist = fallback?.negativeUnder2h != null || fallback?.negativeOver50h !
       const render = (d:any) => {
         if (!d || d.overallPositive == null || !(Number(d.totalReviews) > 0)) return false;
         const set = (sel:string, txt:string) => { const el = root.querySelector(sel); if (el) el.textContent = txt; };
-        const bar = (sel:string, v:number) => { const el = root.querySelector<HTMLElement>(sel); if (el) el.style.width = `${Math.max(0,Math.min(100,v))}%`; };
+        const chart = (d:any) => {
+          const items = [
+            d.overallPositive != null ? { label: '전체 긍정률', value: d.overallPositive, display: `${d.overallPositive}%` } : null,
+            d.recentPositive != null ? { label: '최근 30일 긍정률', value: d.recentPositive, display: `${d.recentPositive}%`, highlight: true } : null,
+            d.negativeUnder2h != null ? { label: '비추천 2시간 미만', value: d.negativeUnder2h, display: `${d.negativeUnder2h}%` } : null,
+            d.negativeOver50h != null ? { label: '비추천 50시간 이상', value: d.negativeOver50h, display: `${d.negativeOver50h}%` } : null,
+          ].filter(Boolean);
+          const img = root.querySelector<HTMLImageElement>('[data-radar-chart]');
+          if (!img || items.length < 2) return;
+          const payload = { title: '스팀 리뷰 긍정률', unit: '%', source: `스팀 공개 리뷰 ${Number(d.totalReviews).toLocaleString('ko-KR')}건 기준`, items };
+          const bytes = new TextEncoder().encode(JSON.stringify(payload));
+          let bin = ''; bytes.forEach((b) => { bin += String.fromCharCode(b); });
+          img.src = `/api/chart?d=${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+          img.style.display = '';
+        };
         const row = (sel:string, on:boolean) => { const el = root.querySelector<HTMLElement>(sel); if (el) el.style.display = on ? '' : 'none'; };
-        set('[data-radar-overall]', `${d.overallPositive}%`); bar('[data-radar-overall-bar]', d.overallPositive);
+        set('[data-radar-overall]', `${d.overallPositive}%`); chart(d);
         row('[data-radar-recent-row]', d.recentPositive != null);
-        if (d.recentPositive != null) { set('[data-radar-recent]', `${d.recentPositive}%`); bar('[data-radar-recent-bar]', d.recentPositive); }
+        if (d.recentPositive != null) set('[data-radar-recent]', `${d.recentPositive}%`);
         row('[data-radar-dist-row]', d.negativeUnder2h != null || d.negativeOver50h != null);
-        if (d.negativeUnder2h != null) { bar('[data-radar-under]', d.negativeUnder2h); set('[data-radar-under-label]', `${d.negativeUnder2h}%`); }
-        if (d.negativeOver50h != null) { bar('[data-radar-over]', d.negativeOver50h); set('[data-radar-over-label]', `${d.negativeOver50h}%`); }
+        if (d.negativeUnder2h != null) set('[data-radar-under-label]', `${d.negativeUnder2h}%`);
+        if (d.negativeOver50h != null) set('[data-radar-over-label]', `${d.negativeOver50h}%`);
         const gap = d.recentPositive != null ? d.overallPositive - d.recentPositive : 0;
         const alert = root.querySelector<HTMLElement>('[data-radar-alert]');
         if (alert && gap >= 15) { alert.textContent = `⚠ 최근 패치/최적화 이슈 경보 (-${gap}%p)`; alert.classList.remove('hidden'); }
