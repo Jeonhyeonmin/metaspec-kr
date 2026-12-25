@@ -759,7 +759,7 @@ def write_article(
         lines.append(f"game: {yaml_string(article.game.strip())}")
     if article.metrics:
         lines.append("metrics:")
-        for m in article.metrics[:4]:
+        for m in article.metrics[:3]:
             lines.append(f"  - label: {yaml_string(m.label.strip())}")
             lines.append(f"    value: {yaml_string(m.value.strip())}")
             if m.source and m.source.strip():
@@ -805,7 +805,7 @@ SHORT_RULES = (
     "본문은 공백 포함 3,000자 이상(상한 없음)(목표 3,800자)로, 소제목 섹션 5개·섹션당 산문 650~800자 구조로 처음부터 분량을 채워라. 반환 전에 본문 글자수를 세어 3,400자 미만이면 재료의 사실로 문단을 더 써라. 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. "
     "반복·수식어로 분량을 채우지 말고, 재료가 부족하면 억지로 늘리지 마라. "
     "이미지는 제공된 후보 중 본문과 직접 맞는 것만 쓰고 캡션과 출처를 표기하라. 맞는 이미지가 없으면 비워라. "
-    "그래프·표는 실제 비교 수치가 있을 때만 넣고, 플레이 메모가 없으면 1인칭 체험을 만들지 마라. "
+    "그래프·표·지표는 문맥상 비교와 판단에 실제로 필요할 때만 넣고, 날짜·편수·배경 수치를 도배하지 마라. 플레이 메모가 없으면 1인칭 체험을 만들지 마라. "
     "출처 링크는 허용 목록의 URL만 그대로 쓴다."
 )
 
@@ -1008,7 +1008,7 @@ def repair_article(
         if fallback and fallback not in tags:
             tags.append(fallback)
     article.tags = tags[:6]
-    article.metrics = (article.metrics or [])[:4]
+    article.metrics = (article.metrics or [])[:3]
 
     # description: 130자를 넘으면 문장·공백 경계에서 자른다.
     description = (article.description or "").strip()
@@ -1314,7 +1314,7 @@ spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, �
 game_title_en은 "{probe.game_title_en}"으로 지정하라.
 - slug_en에는 기사 내용을 설명하는 영단어를 하이픈으로 이은 URL 슬러그를 쓴다. 숫자만으로 된 슬러그, 해시 슬러그, 앱 ID 슬러그는 금지한다.
 - 출처 링크는 아래 허용 목록의 URL만 그대로 쓴다. 허용 목록에 없는 링크를 만들지 않는다. 허용 출처가 둘 이상이면 본문에서 둘 이상을 인용해 교차 확인 결과를 나눠 쓴다.
-- 본문 구성: 핵심 사실 → 왜 이슈인지 → 데이터 비교 표 → 게이머가 확인할 판단. 본문 3,000자 이상(상한 없음) 목표 안에서 데이터 위주로 쓴다.
+- 본문은 재료의 흐름에 맞게 구성한다. 표·지표는 비교가 실제로 필요할 때만 넣고, metrics는 기사 판단에 직접 쓰이는 것만 최대 3개까지 넣는다. 날짜·편수·배경 수치를 지표로 도배하지 마라. 본문 3,000자 이상(상한 없음)을 목표로 쓴다.
 spec_metrics는 null로 둬라.
 
 [허용 출처 링크]

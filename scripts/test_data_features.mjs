@@ -32,9 +32,10 @@ const derived = deriveDataFeatures({
   },
   draft: { body_markdown: "## 독자 판단\n\n출시일에 바로 구매하겠는가?\n" },
 });
-assert.ok(derived.metrics.length >= 3, "metrics 3개 이상: " + JSON.stringify(derived.metrics));
-assert.equal(derived.metrics[0].label, "스팀 긍정률");
-assert.ok(derived.poll?.question.includes("구매"), "독자 질문 투표 파생");
+assert.equal(derived.metrics, undefined, "지표는 자동 생성하지 않는다");
+assert.equal(derived.poll, undefined, "투표는 자동 생성하지 않는다");
+assert.equal(derived.reactions, undefined, "반응은 자동 생성하지 않는다");
+assert.equal(derived.steamPositiveRate, 91, "스팀 실측 필드는 유지");
 assert.equal(dataFeatureBlockers(derived).length, 0, "채워진 메타데이터는 차단 없음");
 
 /* 비어 있으면 게이트 차단 사유가 나온다. */
@@ -48,9 +49,10 @@ assert.ok(dataFeatureBlockers({ appId: 1, metrics: derived.metrics, poll: derive
 const merged = mergeDataFeatures(derived, {
   sentimentSplit: [{ bucket: "최근", positiveRate: 88, focus: "최적화" }],
   metrics: [{ label: "판매량", value: "200만 개" }],
+  poll: { question: "출시일에 바로 구매하겠는가?", options: ["그렇다", "아니다"] },
 });
 assert.ok(merged.sentimentSplit?.length === 1);
-assert.ok(merged.metrics.some((m) => m.label === "판매량") && merged.metrics.length <= 4);
+assert.ok(merged.metrics.some((m) => m.label === "판매량") && merged.metrics.length <= 3);
 assert.equal(merged.priceKrw, 66000, "재료 실측 유지");
 
 /* 발행 frontmatter 왕복: buildMarkdown이 데이터 필드를 내보낸다. */
@@ -93,8 +95,9 @@ const saleDerived = deriveDataFeatures({ draft: { body_markdown: [
   "| A | $40.00 | $4.00 | 90% 할인 |", "| B | $25.00 | $7.49 | 70% 할인 |", "| C | $25.00 | $20.00 | 20% 할인 |",
   "", "## 독자 판단", "", "할인 때 구매하겠는가?",
 ].join("\n") } });
-assert.ok(saleDerived.metrics.some((m) => m.label === "최고 할인율" && m.value === "90%"), "table metrics derived: " + JSON.stringify(saleDerived.metrics));
-assert.ok(saleDerived.poll && saleDerived.reactions?.length === 3, "poll and reactions both derived");
+assert.equal(saleDerived.metrics, undefined, "표에서 지표를 자동 생성하지 않는다");
+assert.equal(saleDerived.poll, undefined, "투표 자동 생성 없음");
+assert.equal(saleDerived.reactions, undefined, "반응 자동 생성 없음");
 /* 일반 지표는 저장 입구에서 버려져 품질 차단이 아니라 지표 부족으로
    잡히고, 수리가 본문 판단 지표로 채워야 한다. */
 assert.equal(sanitizeDataFeatures({ metrics: [{ label: "연도", value: "2026년" }, { label: "연도", value: "2027년" }, { label: "기간", value: "4일" }] }).metrics, undefined, "generic metrics dropped at sanitize");
@@ -112,17 +115,13 @@ const sonyBody = [
   "", "## 독자 판단", "", "PS5를 더 오래 쓰는 선택이 합리적인가?",
 ].join("\n");
 const sonyDerived = deriveDataFeatures({ draft: { body_markdown: sonyBody } });
-assert.ok(sonyDerived.metrics.length >= 3, "sony metrics 3개 이상: " + JSON.stringify(sonyDerived.metrics));
-assert.ok(sonyDerived.metrics.some((m) => m.label === "PS5 누적 판매량" && m.value === "1억 대 이상"), "판매량 지표: " + JSON.stringify(sonyDerived.metrics));
-assert.ok(sonyDerived.metrics.some((m) => m.label === "PS Plus 활성 이용자"), "활성 이용자 지표: " + JSON.stringify(sonyDerived.metrics));
-assert.ok(sonyDerived.metrics.some((m) => m.label === "PS6 예상 가격" && m.value === "1,000달러"), "예상 가격 지표: " + JSON.stringify(sonyDerived.metrics));
-assert.ok(!sonyDerived.metrics.some((m) => /^(연도|기간|확인된 수치)$/.test(m.label)), "일반 라벨 없음: " + JSON.stringify(sonyDerived.metrics));
+assert.equal(sonyDerived.metrics, undefined, "본문 수치를 지표로 자동 도배하지 않는다");
 const storedGeneric = {
   metrics: [
     { label: "연도", value: "2026년" }, { label: "기간", value: "26일" },
     { label: "가격", value: "1,000달러" }, { label: "PS5 누적 판매량", value: "1억 대 이상" },
   ],
-  poll: sonyDerived.poll, reactions: sonyDerived.reactions,
+  poll: { question: "PS5를 더 오래 쓰는 선택이 합리적인가?", options: ["그렇다", "아니다"] }, reactions: ["유용함", "관망 중", "아쉽다"],
 };
 assert.ok(!sanitizeDataFeatures(storedGeneric).metrics.some((m) => /^(연도|기간)$/.test(m.label)), "저장된 일반 지표는 버려진다");
 const repairedMeta = mergeDataFeatures(storedGeneric, sonyDerived);
@@ -133,8 +132,8 @@ console.log("test_data_features sony metrics regression ok");
 /* 회귀: 굵은 글씨 질문도 투표로 뽑히고 본문 질문과 일치해야 한다. */
 {
   const boldDerived = deriveDataFeatures({ draft: { body_markdown: "## 독자 판단\n\n기준을 확인했다.\n\n**지금 사도 되는가?**\n" } });
-  assert.equal(boldDerived.poll?.question, "지금 사도 되는가?", "bold reader question derived as poll");
-  assert.ok(boldDerived.reactions?.length === 3, "reactions derived with poll");
+  assert.equal(boldDerived.poll, undefined, "질문만으로 투표를 만들지 않는다");
+  assert.equal(boldDerived.reactions, undefined, "반응 자동 생성 없음");
   console.log("test_data_features bold reader question ok");
 }
 
@@ -169,12 +168,12 @@ console.log("test_data_features sony metrics regression ok");
   const reconciled = reconcileDataFeatures(stored, body);
   assert.equal(reconciled.developer, "IO Interactive", "developer moved out of metrics");
   assert.equal(reconciled.publisher, "Amazon MGM Studios", "publisher moved out of metrics");
-  assert.ok(!reconciled.metrics.some((m) => /^(개발사|퍼블리셔)$/.test(m.label)), "company metrics removed");
+  assert.ok(!(reconciled.metrics || []).some((m) => /^(개발사|퍼블리셔)$/.test(m.label)), "company metrics removed");
   /* 발표일은 판단 지표가 아니라 지표에서 빠진다(id=26: 발표일
      지표를 본문에 맞추려 같은 날짜를 다섯 번 반복했다). */
-  assert.ok(!reconciled.metrics.some((m) => m.label === "발표일"), "announcement date not a metric: " + JSON.stringify(reconciled.metrics));
-  assert.ok(reconciled.metrics.some((m) => m.label === "판매량" && m.value === "500만 장 이상"), "sales copies metric extracted: " + JSON.stringify(reconciled.metrics));
-  assert.ok(reconciled.metrics.length >= 3, "body metrics refill to 3: " + JSON.stringify(reconciled.metrics));
+  assert.ok(!(reconciled.metrics || []).some((m) => m.label === "발표일"), "announcement date not a metric: " + JSON.stringify(reconciled.metrics));
+  assert.ok(!(reconciled.metrics || []).some((m) => m.label === "판매량"), "본문 수치를 지표로 자동 채우지 않는다: " + JSON.stringify(reconciled.metrics));
+  assert.deepEqual(reconciled.metrics.map((m) => m.label), ["BAFTA 후보"], "명시 지표만 남는다");
   assert.equal(dataFeatureBlockers(reconciled, { body_markdown: body }).length, 0,
     "reconciled metadata has no blockers: " + JSON.stringify(dataFeatureBlockers(reconciled, { body_markdown: body })));
 
@@ -182,11 +181,11 @@ console.log("test_data_features sony metrics regression ok");
     metrics: [{ label: "발표일", value: "2026-12-19" }, { label: "판매량", value: "999만 대" }, { label: "긍정률", value: "12%" }],
     poll: stored.poll, reactions: stored.reactions,
   }, body);
-  assert.ok(!stale.metrics.some((m) => ["2026-12-19", "999만 대", "12%"].includes(m.value)), "stale metrics do not survive reconcile");
+  assert.ok(!(stale.metrics || []).some((m) => ["2026-12-19", "999만 대", "12%"].includes(m.value)), "stale metrics do not survive reconcile");
   /* 발표일은 지표로 세지 않으므로, BAFTA 하나뿐인 본문은 전용
      필드의 스팀 실측(긍정률·리뷰 수)으로 채워야 3개가 된다. */
   const filled = reconcileDataFeatures({ ...stored, steamPositiveRate: 91, steamReviewRadar: { overallPositive: 91, totalReviews: 15000 } }, "## 핵심 사실\n\n2026년 12월 18일 발표했다. BAFTA 후보 10개 부문에 올랐다.\n\n## 독자 판단\n\n후속작을 기다리겠는가?");
-  assert.ok(filled.metrics.length >= 3 && filled.metrics.some((m) => m.label === "스팀 긍정률"), "steam field metric fills to 3: " + JSON.stringify(filled.metrics));
+  assert.ok(!(filled.metrics || []).some((m) => m.label === "스팀 긍정률"), "스팀 실측을 지표로 자동 도배하지 않는다: " + JSON.stringify(filled.metrics));
   /* 실제 id=26 본문 형태: 발표와 출시가 한 문장에 있고, 판매량은
      "500만 장을 넘겼다"로만 쓰였다. 날짜 라벨을 문장 전체에서
      발표 우선으로 잡으면 출시일이 발표일로 중복 제거되고, 장
@@ -199,9 +198,8 @@ console.log("test_data_features sony metrics regression ok");
     "## 독자 판단", "", "후속작을 기다리겠는가?",
   ].join("\n");
   const variant = reconcileDataFeatures(stored, variantBody);
-  assert.ok(variant.metrics.some((m) => m.label === "판매량" && m.value === "500만 장"), "copies unit alone is sales: " + JSON.stringify(variant.metrics));
-  assert.ok(variant.metrics.some((m) => m.label === "스위치 2 출시일" && m.value === "2027년 3월 18일"), "nearest keyword labels release date: " + JSON.stringify(variant.metrics));
-  assert.ok(variant.metrics.length >= 3, "variant body refills metrics: " + JSON.stringify(variant.metrics));
+  assert.ok(!(variant.metrics || []).some((m) => m.label === "판매량"), "본문 판매량을 지표로 자동 채우지 않는다: " + JSON.stringify(variant.metrics));
+  assert.ok(!(variant.metrics || []).some((m) => m.label === "스위치 2 출시일"), "본문 날짜를 지표로 자동 채우지 않는다: " + JSON.stringify(variant.metrics));
   assert.equal(dataFeatureBlockers(variant, { body_markdown: variantBody }).length, 0,
     "variant body has no blockers: " + JSON.stringify(dataFeatureBlockers(variant, { body_markdown: variantBody })));
   /* 전용 필드 평점·리뷰 수로 채운 지표는 산문에 없어도 근거가
@@ -211,7 +209,7 @@ console.log("test_data_features sony metrics regression ok");
   assert.equal(dataFeatureBlockers(criticFilled, { body_markdown: thinBody }).length, 0,
     "critic score field metric not blocked: " + JSON.stringify(dataFeatureBlockers(criticFilled, { body_markdown: thinBody })));
   const radarFilled = reconcileDataFeatures({ ...stored, steamReviewRadar: { totalReviews: 12345, recentPositive: 90, overallPositive: 91 } }, thinBody);
-  assert.ok(radarFilled.metrics.length >= 3, "radar field metrics fill: " + JSON.stringify(radarFilled.metrics));
+  assert.ok(!(radarFilled.metrics || []).some((m) => m.label === "스팀 리뷰 수"), "리뷰 수를 지표로 자동 도배하지 않는다: " + JSON.stringify(radarFilled.metrics));
   assert.equal(dataFeatureBlockers(radarFilled, { body_markdown: thinBody }).length, 0,
     "radar field metrics not blocked: " + JSON.stringify(dataFeatureBlockers(radarFilled, { body_markdown: thinBody })));
   /* 실제 id=26 메타데이터: 스팀 긍정률 90, 출시일 "2026"(맨 연도),
@@ -221,8 +219,8 @@ console.log("test_data_features sony metrics regression ok");
     ...stored, steamPositiveRate: 90, releaseDate: "2026",
     steamReviewRadar: { overallPositive: 90, totalReviews: 15000 },
   }, thinBody);
-  assert.ok(actual.metrics.some((m) => m.label === "스팀 리뷰 수" && m.value === "15,000건"), "review count metric: " + JSON.stringify(actual.metrics));
-  assert.ok(!actual.metrics.some((m) => m.value === "2026"), "bare year release date not a metric: " + JSON.stringify(actual.metrics));
+  assert.ok(!(actual.metrics || []).some((m) => m.label === "스팀 리뷰 수"), "리뷰 수 자동 지표 없음: " + JSON.stringify(actual.metrics));
+  assert.ok(!(actual.metrics || []).some((m) => m.value === "2026"), "bare year release date not a metric: " + JSON.stringify(actual.metrics));
   assert.equal(dataFeatureBlockers(actual, { body_markdown: thinBody }).length, 0,
     "actual id=26 metadata has no blockers: " + JSON.stringify(dataFeatureBlockers(actual, { body_markdown: thinBody })));
   /* id=26 재발 방지: 빈 값 문자열, 맨 연도 지표, 롱리스트 표기,
@@ -233,7 +231,7 @@ console.log("test_data_features sony metrics regression ok");
   assert.equal(nullish.publisher, undefined, "undefined publisher dropped at sanitize");
   assert.ok(!nullish.metrics.some((m) => m.value === "2026" || m.label === "발표일"), "bare year and announcement date metrics dropped: " + JSON.stringify(nullish.metrics));
   const longlist = reconcileDataFeatures(stored, "## 핵심 사실\n\n전작은 500만 장 이상 팔렸고 2027년 BAFTA 게임 어워드 10개 부문 롱리스트에 올랐다.\n\n## 독자 판단\n\n후속작을 기다리겠는가?");
-  assert.ok(longlist.metrics.some((m) => m.label === "BAFTA 롱리스트"), "longlist not inflated to nominee: " + JSON.stringify(longlist.metrics));
+  assert.ok(!(longlist.metrics || []).some((m) => m.label === "BAFTA 롱리스트"), "본문 수치를 지표로 자동 채우지 않는다: " + JSON.stringify(longlist.metrics));
   const notInBody = dataFeatureBlockers({ metrics: [{ label: "판매량", value: "999만 장" }, { label: "스팀 긍정률", value: "90%" }, { label: "스팀 리뷰 수", value: "15,000건" }], poll: stored.poll, reactions: stored.reactions }, { body_markdown: body });
   const metricBlocker = notInBody.find((b) => b.code === "metric_not_in_body");
   assert.ok(metricBlocker && !metricBlocker.message.includes("핵심 지표"), "blocker message has no copyable internal label: " + JSON.stringify(metricBlocker));
@@ -250,8 +248,7 @@ console.log("test_data_features sony metrics regression ok");
     "실사 영화 예고편은 어떤 영향을 미칠 것인가?",
   ].join("\n");
   const derived = deriveDataFeatures({ draft: { body_markdown: openBody } });
-  assert.equal(derived.poll?.question, "실사 영화 예고편은 영향을 미칠 것으로 보는가?",
-    "derived poll question converted: " + JSON.stringify(derived.poll));
+  assert.equal(derived.poll, undefined, "질문만으로 투표를 자동 생성하지 않는다");
   const codes = dataFeatureBlockers(derived, { body_markdown: openBody }).map((b) => b.code);
   assert.ok(!codes.includes("poll_option_mismatch"), "no poll_option_mismatch: " + codes.join(","));
   /* 본문에 질문이 없어 파생 투표가 비어도 옛 개방형 투표는 변환된다. */
@@ -286,8 +283,7 @@ console.log("test_data_features sony metrics regression ok");
     "## 독자 판단", "", "예고편이 원작 팬의 기대를 충족할 것으로 보는가?",
   ].join("\n");
   const derived = deriveDataFeatures({ draft: { body_markdown: zeldaBody } });
-  assert.ok(derived.metrics.some((m) => m.label === "개봉일"), "개봉일 지표 유지: " + JSON.stringify(derived.metrics));
-  assert.ok(!derived.metrics.some((m) => /교차 출처|출처|기준/.test(m.label)), "메타 지표 없음: " + JSON.stringify(derived.metrics));
+  assert.equal(derived.metrics, undefined, "본문·표 수치를 지표로 자동 도배하지 않는다");
   const codes = dataFeatureBlockers(derived, { body_markdown: zeldaBody }).map((b) => b.code);
   assert.ok(!codes.includes("data_metrics"), "no data_metrics: " + codes.join(","));
   assert.ok(!codes.includes("metric_not_in_body"), "metrics supported by body: " + codes.join(","));
@@ -310,14 +306,13 @@ console.log("test_data_features sony metrics regression ok");
     "## 독자 판단", "", "예고편이 기대를 충족할 것으로 보는가?",
   ].join("\n");
   const derived = deriveDataFeatures({ draft: { body_markdown: body } });
-  assert.ok(!derived.metrics.some((m) => /교차 출처/.test(m.label)), "교차 출처 지표 없음: " + JSON.stringify(derived.metrics));
-  assert.ok(derived.metrics.every((m) => !/비고$/.test(m.label)), "no 비고 label: " + JSON.stringify(derived.metrics));
+  assert.equal(derived.metrics, undefined, "표 수치를 지표로 자동 도배하지 않는다");
   const codes = dataFeatureBlockers(derived, { body_markdown: body }).map((b) => b.code);
   assert.ok(!codes.includes("data_metrics"), "no data_metrics: " + codes.join(","));
   assert.ok(!codes.includes("metric_not_in_body"), "metrics supported: " + codes.join(","));
   const reconciled = reconcileDataFeatures(
     { metrics: [{ label: "개봉일", value: "2027년 4월" }, { label: "교차 출처", value: "4곳" }] }, body);
-  assert.ok(!reconciled.metrics.some((m) => /교차 출처/.test(m.label)), "교차 출처 지표 제거: " + JSON.stringify(reconciled.metrics));
+  assert.ok(!(reconciled.metrics || []).some((m) => /교차 출처/.test(m.label)), "교차 출처 지표 제거: " + JSON.stringify(reconciled.metrics));
   console.log("test_data_features id27 variant metrics regression ok");
 }
 
@@ -375,8 +370,7 @@ console.log("test_data_features sony metrics regression ok");
   assert.equal(reconciled.releaseDate, undefined);
   assert.deepEqual(reconciled.metrics, [
     { label: "할인율", value: "45%" },
-    { label: "할인 종료일", value: "2027년 1월 4일" },
-  ], "수리가 할인 종료일로 교체: " + JSON.stringify(reconciled.metrics));
+  ], "명시 지표만 남고 본문 날짜를 자동 채우지 않는다: " + JSON.stringify(reconciled.metrics));
   /* 실제 출시일은 그대로 남아야 한다. */
   const release = sanitizeDataFeatures({ releaseDate: "2027년 3월 18일", metrics: [{ label: "스위치 2 출시일", value: "2027년 3월 18일" }] });
   assert.equal(release.releaseDate, "2027년 3월 18일");

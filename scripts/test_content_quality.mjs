@@ -79,9 +79,10 @@ let run = 0, maxRun = 0;
 for (const b of blocks) { run = b.trim().startsWith("![") ? run + 1 : 0; maxRun = Math.max(maxRun, run); }
 assert.ok(maxRun < 3, "images redistributed, max run " + maxRun);
 
-/* 투표 질문은 독자 판단 질문을 따른다 */
+/* 투표는 시스템이 자동 생성하지 않는다. */
 const derived = deriveDataFeatures({ draft: { body_markdown: repaired.body_markdown } });
-assert.equal(derived.poll?.question, questionLines[0].trim(), "poll follows reader question");
+assert.equal(derived.poll, undefined, "poll is not auto-derived");
+assert.equal(derived.reactions, undefined, "reactions are not auto-derived");
 
 /* 고친 발행 기사는 분량 목표(3,000~5,000자) 외 게이트를 통과한다.
    기존 발행 기사는 새 분량 규칙 소급 대상이 아니다. */

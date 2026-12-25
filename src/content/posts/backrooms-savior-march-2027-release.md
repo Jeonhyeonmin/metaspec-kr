@@ -4,19 +4,9 @@ pubDate: 2026-12-25T07:58:14.318Z
 description: "해외 매체 Screen Rant의 보도를 인용한 스팀 뉴스를 통해 신작 공포 게임 'Backrooms: Savior'가 2027년 3월 출시될 예정이다."
 category: "게임 소식"
 status: "published"
-gameTitle: "Benny's Backrooms"
+gameTitle: "Backrooms: Savior"
 tags: ["Backrooms Savior","백룸","스팀 신작","공포 게임","크리피파스타"]
-game: "Benny's Backrooms"
-developer: "GameName"
-publisher: "GameName"
-koreanSupport: "한국어 지원"
-releaseDate: "2026년 10월 27일"
-appId: 2562390
-steamAppId: 2562390
-priceKrw: 8250
-metrics: [{"label":"출시일","value":"2027년 3월"},{"label":"개봉일","value":"2026년 5월"},{"label":"이용자 수","value":"4명"},{"label":"영화 편수","value":"25편"}]
-reactions: ["유용함","관망 중","아쉽다"]
-poll: {"question":"Backrooms: Savior는 기존 백룸 게임들과 비교해 독창적인 게임플레이 메커니즘을 선보이게 될 것으로 보는가?","options":["그렇다","아니다"]}
+game: "Backrooms: Savior"
 editorialArticleId: 53
 editorialContentHash: "52bdd732da683a1fc6e716bcb7e1ba26842fb68540acf797570ce5603463abd6"
 ---
@@ -25,16 +15,7 @@ editorialContentHash: "52bdd732da683a1fc6e716bcb7e1ba26842fb68540acf797570ce5603
 
 해외 게임 전문 매체인 Screen Rant의 보도 내용을 인용한 스팀(Steam) 플랫폼의 공식 뉴스를 통해 신작 공포 게임 'Backrooms: Savior'가 오는 2027년 3월 출시될 예정이라는 소식이 전해졌다. 이번 발표는 전 세계적으로 두터운 팬층을 보유한 백룸(The Backrooms) IP를 활용한 또 하나의 상업적 시도로, 많은 게이머의 관심을 끌고 있다. 다만 현재 공개된 정보는 출시 시점에 국한되어 있으며, 구체적인 개발사 정보나 배급사, 지원 플랫폼, 그리고 게임플레이의 핵심 메커니즘에 대해서는 공식적인 상세 정보가 아직 베일에 가려진 상태다.
 
-![Benny's Backrooms 공식 스크린샷 4](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2562390/1ff6a453a55a85bdfeef63e0827f0cbae9d1be73/ss_1ff6a453a55a85bdfeef63e0827f0cbae9d1be73.1920x1080.jpg?t=1796832959)
-*Benny's Backrooms 공식 스크린샷 4. 이미지 출처: Steam 공식 스토어*
-
-![Benny's Backrooms 공식 스크린샷 1](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2562390/817f72b82386d941c587afa51781fe0734b88ceb/ss_817f72b82386d941c587afa51781fe0734b88ceb.1920x1080.jpg?t=1796832959)
-*Benny's Backrooms 공식 스크린샷 1. 이미지 출처: Steam 공식 스토어*
-
 스팀 플랫폼을 통해 출시 소식이 전해지면서 게이머들은 해당 게임이 과연 기존의 백룸 기반 게임들과 어떤 차별점을 가질지에 대해 여러 추측을 내놓고 있다. 특히 백룸이라는 소재가 가진 리미널 스페이스 특유의 기괴함과 고립감을 얼마나 효과적으로 시각화하고 청각적으로 구현해 낼지가 관건이다. 현재까지는 공식적인 스토어 페이지의 세부 사항이 완전히 공개되지 않았으나, 출시일이 2027년 3월로 확정됨에 따라 향후 몇 달 내에 개발사로부터 구체적인 트레일러나 게임플레이 시스템에 대한 추가 발표가 이어질 것으로 기대된다. 팬들은 이 게임이 단순한 양산형 공포 게임을 넘어 백룸의 설화를 깊이 있게 탐구하는 프로젝트가 되기를 바라고 있다.
-
-![Benny's Backrooms 공식 스크린샷 5](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2562390/6b97e6d31d2f23ae68d6eef3613d7f61b422aa14/ss_6b97e6d31d2f23ae68d6eef3613d7f61b422aa14.1920x1080.jpg?t=1796832959)
-*Benny's Backrooms 공식 스크린샷 5. 이미지 출처: Steam 공식 스토어*
 
 ## 4chan에서 시작된 백룸 크리피파스타의 기원과 역사
 
@@ -51,7 +32,6 @@ editorialContentHash: "52bdd732da683a1fc6e716bcb7e1ba26842fb68540acf797570ce5603
 ![케인 파슨스의 백룸 시리즈 스타일](https://static0.srcdn.com/wordpress/wp-content/uploads/2026/03/renate-reinsve-running-through-a-tight-hallway-with-blood-on-her-face-in-backrooms.jpg)
 *케인 파슨스의 백룸 시리즈 스타일. 이미지 출처: 공식 자료*
 
-*케인 파슨스가 제작한 백룸 웹 시리즈는 아날로그 호러의 정점으로 평가받으며 영화화까지 이어졌다*
 
 ## 여러 형태로 진화해 온 기존 백룸 기반 게임들
 
@@ -65,10 +45,6 @@ editorialContentHash: "52bdd732da683a1fc6e716bcb7e1ba26842fb68540acf797570ce5603
 
 개발사의 추가적인 정보 공개와 플랫폼 확장 여부에 따라 본작이 스팀 생태계에서 어떤 성과를 거둘지 귀추가 주목된다. 공식 발표를 통해 윤곽을 드러내기 시작한 만큼, 향후 공개될 구체적인 게임플레이 메커니즘과 콘텐츠 구성에 게이머들의 시선이 모이고 있다. 커뮤니티에서는 이번 신작이 기존 백룸 게임들의 단점을 보완하고, 더욱 몰입감 있는 그래픽과 사운드 디자인을 선보일 것이라는 긍정적인 반응이 지배적이다. 2027년 3월이라는 구체적인 일정이 발표된 만큼, 개발사가 약속한 기간 내에 완성도 높은 결과물을 내놓을 수 있을지 전 세계 백룸 팬들의 시선이 쏠려 있다.
 
-## 독자 판단
-
-Backrooms: Savior는 기존 백룸 게임들과 비교해 독창적인 게임플레이 메커니즘을 선보이게 될 것으로 보는가?
-
 ## 출처
 
 - [Steam News](https://store.steampowered.com/news/group/38666666/view/759583093144160964)
@@ -79,7 +55,3 @@ Backrooms: Savior는 기존 백룸 게임들과 비교해 독창적인 게임플
 - [backrooms-wiki.wikidot.com](https://backrooms-wiki.wikidot.com/)
 - [backrooms-map.dev](https://backrooms-map.dev/)
 
-| 항목 | 수치 | 비고 |
-| --- | --- | --- |
-| 출시일 | 2027년 3월 | 후보 원문 기준 |
-| 이용자 수 | 4명 | 후보 원문 기준 |

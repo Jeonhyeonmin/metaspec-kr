@@ -6,7 +6,11 @@ const items = [
   { label: 'DRM / 안티치트', value: p.drm },
   { label: '스팀덱 / UMPC', value: p.steamDeck },
   { label: '컨트롤러', value: p.gamepad },
-].filter((i) => i.value);
+].map((i) => {
+  const value = String(i.value ?? '').trim();
+  // 라벨과 값이 같은 '한국어 지원 / 한국어 지원' 중복을 없앤다.
+  return { ...i, value: value === i.label ? '지원' : value.startsWith(`${i.label} `) ? value.slice(i.label.length + 1) : value };
+}).filter((i) => i.value);
 ---
 {items.length > 0 && (
   <section class="mt-4 grid grid-cols-2 border border-line bg-white md:grid-cols-4" aria-label="구매 체크">

@@ -14,7 +14,7 @@ import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repai
 import { slugify } from "./_lib";
 import { assessResearchDossier, buildResearchDossier, mergeResearchOutputs } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
-import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
+import { deriveDataFeatures, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
 import { deterministicRepair } from "./_deterministic-repair";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
@@ -149,10 +149,10 @@ export async function gatherMaterial(db: any, candidate: any) {
     const hero = await findHeroImage(candidate).catch(() => null);
     if (hero) images.push(hero);
   }
-  /* 재료 지표도 연도·기간 나열이 아니라 판매량·이용자·가격처럼
-     판단에 쓰는 수치만 문맥 라벨과 함께 뽑는다. */
-  const summaryText = `${candidate.summary_ko || ""} ${candidate.summary || ""} ${candidate.analysis_angle || ""} ${materials.map((m: any) => m.excerpt).join(" ")}`;
-  const metrics: any[] = extractContextMetrics(summaryText, 6).map((m: any) => ({ ...m, note: "후보 원문 기준" }));
+  /* 재료 전체에서 수치를 긁어 지표로 만들지 않는다. 배경 재료의
+     날짜·편수·인원까지 지표가 되면 기사 주제와 무관한 도배가 된다.
+     지표는 작성 AI가 판단에 직접 쓰는 것만 골라 data_features로 낸다. */
+  const metrics: any[] = [];
   /* 스팀 앱은 확인됐는데 긍정률·가격이 비면 작성 전에 실측으로
      채운다. appId만 넘기면 AI가 빈 필드를 그대로 두고
      data_steam 차단이 검수까지 따라온다. */

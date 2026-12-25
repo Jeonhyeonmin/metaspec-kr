@@ -1137,13 +1137,8 @@ export function repairDraftBasics(output, ctx = {}) {
     /* 빈 섹션을 만들지 않는다. 소제목이 부족하면 게이트가 표시하고
        초안은 검수 대기로 저장돼 사람이 채울 수 있다. */
   }
-  /* 수치 표: 입력 metrics가 있을 때만 */
-  const hasTable = /^\|.*\|$/m.test(body) && /\d/.test(body);
-  const metrics = (ctx.metrics || []).filter((m) => m && m.label && /\d/.test(String(m.value)));
-  if (!hasTable && metrics.length >= 2) {
-    const rows = metrics.slice(0, 8).map((m) => `| ${m.label} | ${m.value} | ${m.note || "-"} |`).join("\n");
-    body += `\n\n## 지표 비교\n\n| 항목 | 수치 | 비고 |\n| --- | --- | --- |\n${rows}\n`;
-  }
+  /* 지표만으로 표를 자동 생성하지 않는다. 비교 대상·단위가 실제로
+     맞는 표는 작성 단계가 본문 문맥 안에 직접 넣을 때만 남긴다. */
   /* 기자 아바타 등 프로필 사진은 본문 이미지가 아니다. */
   body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, alt, url) => isAvatarImage({ alt, url }) || !isUsableImageUrl(url) ? "" : m).replace(/\n{3,}/g, "\n\n");
   /* 같은 이미지 중복 제거: 첫 등장만 남기고 뒤 중복과 그 캡션 줄 제거 */

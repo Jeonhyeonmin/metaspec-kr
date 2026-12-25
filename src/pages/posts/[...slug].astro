@@ -24,7 +24,6 @@ import FpsCheatSheet from '../../components/FpsCheatSheet.astro';
 import AiDisclosureBadge from '../../components/AiDisclosureBadge.astro';
 import PcPortScorecard from '../../components/PcPortScorecard.astro';
 import CriticVsUserGap from '../../components/CriticVsUserGap.astro';
-import SaleCycleWidget from '../../components/SaleCycleWidget.astro';
 import GameMentionPopover from '../../components/GameMentionPopover.astro';
 import PatchImpactTimeline from '../../components/PatchImpactTimeline.astro';
 import PatchDeltaTracker from '../../components/PatchDeltaTracker.astro';
@@ -195,6 +194,15 @@ const gameHub = hubName ? eligibleHubs(allPosts).find((h) => h.key === gameIdent
 // 투표는 기사에 실제로 설계된 질문이 있을 때만 띄운다. 카테고리 기본 질문을
 // 모든 기사에 붙이면 본문과 무관한 억지 투표가 된다.
 const poll = post.data.poll ?? null;
+// 지표는 기사 판단에 직접 쓰이는 것만 최대 3개까지 보여준다. 출시·개봉
+// 날짜, 비교 대상 수, 작품 편수처럼 본문 맥락을 반복하는 값은 지표가 아니다.
+const displayMetrics = (post.data.metrics ?? [])
+  .filter((m) => !/(출시일|개봉일|발표일|공개일|방송 일정|행사 기간|비교 대상|영화 편수|작품 편수)$/.test(m.label.trim()))
+  .slice(0, 3);
+const genericReactions = ['유용함', '관망 중', '아쉽다'];
+const reactionLabels = post.data.reactions && post.data.reactions.some((label, i) => label !== genericReactions[i])
+  ? post.data.reactions
+  : undefined;
 const articleType = articleTypeOf(post);
 const verdictCells = articleType === 'review' ? [
   post.data.specMetrics?.approvalRate ? { label: '스팀 유저 긍정률', value: post.data.specMetrics.approvalRate, score: true } : null,
@@ -272,9 +280,9 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  
 
  {hubName && <p class="mb-5 mt-2 border-b border-line pb-2 text-right"><a href={gameHub ? `/games/${gameHub.slug}/` : `/search/?q=${encodeURIComponent(canonicalGameName(hubName))}`} class="text-sm font-bold text-body hover:text-accent-text">{gameHub ? `${gameHub.name} 허브에서 소식·리뷰·분석 모아보기` : '같은 게임 기사 보기'}</a></p>}
-{post.data.metrics && post.data.metrics.length > 0 && (
+{displayMetrics.length > 0 && (
   <section class="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-3" aria-label="주요 수치">
-    {post.data.metrics.map((m) => (
+    {displayMetrics.map((m) => (
       <p class="text-[13px]"><span class="flex items-baseline gap-1.5"><span class="font-bold text-faint">{m.label}</span><span class="text-[15px] font-extrabold tabular-nums tracking-[-0.02em] text-ink">{m.value}</span></span>{(m.source || m.asOf) && <span class="mt-0.5 block text-[11px] leading-snug text-faint">{[m.source, m.asOf ? `${m.asOf} 기준` : ''].filter(Boolean).join(', ')}</span>}</p>
     ))}
   </section>
@@ -364,14 +372,13 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
   <DeveloperTrackRecord track={devTrack} />
   <MarketingClaimAudit data={post.data.claimAudits} />
   {(post.data.category === '게임 리뷰' || post.data.tags?.some((t) => /사양/.test(t))) && <ReaderRigBenchmarkLog slug={post.id} appId={post.data.steamAppId ?? post.data.appId} />}
- </DataAccordion>
- <DataAccordion title="가격 정보" slotKind="late">
   <PurchaseCheckStrip koreanSupport={post.data.koreanSupport} drm={post.data.drm} steamDeck={post.data.steamDeck} gamepad={post.data.gamepad} />
   <OwnershipDrmSpec data={post.data.ownershipSpec} />
+ </DataAccordion>
+ <DataAccordion title="가격 정보" slotKind="late">
   <BuyVsSubCalculator data={post.data.subscriptionInfo} priceKrw={post.data.priceKrw} currentPrice={post.data.priceHistory?.currentPrice} avgPlaytimeHours={post.data.avgPlaytimeHours} />
   <ValueIndexBanner priceKrw={post.data.priceKrw} avgPlaytimeHours={post.data.avgPlaytimeHours} />
   <PricePositionGauge data={post.data.priceHistory} slug={post.id} />
-  <SaleCycleWidget releaseDate={post.data.releaseDate} gameName={post.data.gameTitle} slug={post.id} appId={post.data.steamAppId ?? post.data.appId} priceKrw={post.data.priceKrw} hasPriceHistory={Boolean(post.data.priceHistory)} />
   {isGameReview(post.data) && <RefundWindowCard status={post.data.refundWindowStatus} />}
  </DataAccordion>
  <EditorialEditLog editLog={post.data.editLog} />
@@ -424,10 +431,16 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
     const body = document.querySelector('#article-body');
     if (!pollEl || !body) return;
     const q = [...body.querySelectorAll(':scope > p')].find((el) => el.textContent.trim() === pollQuestion.trim());
-    if (q) q.replaceWith(pollEl);
+    if (q) {
+      const heading = q.previousElementSibling;
+      q.replaceWith(pollEl);
+      pollEl.classList.remove('mt-8', 'border-t', 'pt-5');
+      // 질문만 있는 '독자 판단' 제목은 투표와 중복되는 빈 섹션이다.
+      if (heading?.tagName === 'H2' && heading.textContent.trim() === '독자 판단') heading.remove();
+    }
   })();
 </script>
- <Reactions slug={post.id} category={post.data.category} labels={post.data.reactions} />
+ {reactionLabels && <Reactions slug={post.id} category={post.data.category} labels={reactionLabels} />}
  {post.data.category === '게임 리뷰' && <div class="mt-8"><SpecChecker gameName={post.data.gameTitle} min={req.min} rec={req.rec} vram={req.vram} ram={req.ram} known={req.known} /></div>}
  {post.data.category === '게임 리뷰' && hubName && <Engage kind="gpu" target={gameSlug(hubName)} />}
  <ShareBar title={post.data.title} url={canonicalUrl} />
@@ -478,7 +491,6 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </div>
  <div class="flex gap-3">
  <a class="btn-secondary" href={`/games/${gameHub.slug}/board/`}>게시판 보기</a>
- <a class="btn-secondary" href={`/games/${gameHub.slug}/board/?view=gallery`}>게시판 보기</a>
  </div>
  </div>
  <div id="article-game-posts" class="mt-3" data-game-slug={gameHub.slug}></div>

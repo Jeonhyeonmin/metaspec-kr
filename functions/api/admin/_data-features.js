@@ -135,7 +135,7 @@ function cleanMetrics(raw) {
       : row;
     if (out.some((x) => x.label === normalized.label || metricValueKey(x.value) === metricValueKey(normalized.value))) continue;
     out.push(normalized);
-    if (out.length >= 4) break;
+    if (out.length >= 3) break;
   }
   return out.length ? out : null;
 }
@@ -321,7 +321,7 @@ export function isGenericMetric(metric) {
   /* 발표일·공개일은 사건 시점일 뿐 독자 판단 지표가 아니다.
      지표로 올리면 AI가 그 날짜를 섹션마다 반복해 본문을 채운다
      (id=26). 출시일·개봉일처럼 독자 일정과 닿은 날짜만 남긴다. */
-  if (/^(발표일|공개일|보도일)$/.test(label)) return true;
+  if (/^(발표일|공개일|보도일|방송 일정|행사 기간|비교 대상|영화 편수|작품 편수)$/.test(label)) return true;
   /* 출처·기준 시점·교차 출처 수는 기사 작성 메타데이터이지 독자
      판단 지표가 아니다. 지표 개수를 채우려고 표의 출처·기준
      열을 지표로 올린 사례가 있다(젤다 영화 기사: "방송 일정
@@ -586,59 +586,9 @@ export function deriveDataFeatures({ material, draft } = {}) {
   const derived = {};
   const steam = material?.steamData;
   if (steam && typeof steam === "object") Object.assign(derived, steam);
-  const metrics = [];
-  /* 가격 표가 있으면 표 자체에서 의미 있는 지표를 계산한다.
-     연도·기간 같은 원문 숫자 나열은 핵심 지표가 아니다. */
-  const tableRows = [];
-  for (const line of String(draft?.body_markdown || "").split("\n")) {
-    if (!line.trim().startsWith("|")) continue;
-    const cells = line.split("|").map((c) => c.trim()).filter(Boolean);
-    const money = cells.map((c) => Number(c.replace(/[^0-9.]/g, ""))).filter((n) => Number.isFinite(n) && n > 0);
-    if (cells.length >= 3 && money.length >= 2 && !/게임명|정가/.test(cells[0])) {
-      const [regular, sale] = money;
-      if (sale <= regular) tableRows.push({ name: cells[0], regular, sale, rate: Math.round((1 - sale / regular) * 100), saving: regular - sale });
-    }
-  }
-  if (tableRows.length >= 3) {
-    const totalRegular = tableRows.reduce((a, r) => a + r.regular, 0);
-    const totalSale = tableRows.reduce((a, r) => a + r.sale, 0);
-    metrics.push({ label: "비교 대상", value: tableRows.length + "종" });
-    metrics.push({ label: "최고 할인율", value: Math.max(...tableRows.map((r) => r.rate)) + "%" });
-    metrics.push({ label: "합산 할인율", value: Math.round((1 - totalSale / totalRegular) * 100) + "%" });
-    metrics.push({ label: "최대 절약액", value: "$" + Math.max(...tableRows.map((r) => r.saving)).toFixed(2) });
-  }
-  metrics.push(...fieldMetrics(derived));
-  for (const m of material?.metrics || []) {
-    const value = cleanStr(m?.value, 60);
-    if (!value || isGenericMetric(m)) continue;
-    const label = m.label && m.label !== "확인된 수치" ? m.label : metricLabelFor(value);
-    if (isGenericMetric({ label, value })) continue;
-    if (!metrics.some((x) => x.value === value || x.label === label)) metrics.push({ label, value });
-    if (metrics.length >= 4) break;
-  }
-  /* 재료가 없는 기존 초안(게이트 재실행·수정 흐름)은 본문에 이미
-     쓰인 수치에서 문맥 라벨과 함께 지표를 뽑는다. 본문에 없는
-     수치는 만들지 않고, 연도·기간 수치는 지표로 쓰지 않는다. */
-  if (metrics.length < 4) {
-    for (const m of extractContextMetrics(draft?.body_markdown, 4)) {
-      if (!metrics.some((x) => x.value === m.value || x.label === m.label)) metrics.push(m);
-      if (metrics.length >= 4) break;
-    }
-  }
-  if (metrics.length) derived.metrics = metrics.slice(0, 4);
-  const body = String(draft?.body_markdown || "");
-  /* 투표 질문은 독자 판단 마지막 질문과 같아야 한다. 본문 끝의
-     다른 질문을 집으면 투표와 본문이 서로 다른 쟁점을 묻는다. */
-  /* 굵은 글씨·따옴표·전각 물음표 질문도 투표로 뽑는다. 예전에는
-     줄이 정확히 ?로 끝나고 10~140자일 때만 뽑아, 본문에 질문이
-     있어도 옛 투표가 남았다. */
-  /* 개방형 질문에 그렇다/아니다를 붙이면 poll_option_mismatch로
-     막힌다. 본문 수리와 같은 변환을 거쳐 질문을 예/아니오 형태로
-     맞춘다. 바꿀 수 없는 질문은 그대로 둬 게이트가 막게 한다. */
-  const question = toYesNoQuestion(readerQuestionOf(body)
-    || body.split("\n").map((l) => cleanReaderQuestion(l)).filter(Boolean).pop());
-  if (question && question.length <= 160) derived.poll = { question, options: ["그렇다", "아니다"] };
-  derived.reactions = ["유용함", "관망 중", "아쉽다"];
+  /* 지표·투표·반응을 시스템이 자동 생성하지 않는다. 본문·표·스팀
+     실측에서 수치를 긁어 채우면 기사 주제와 무관한 지표 도배와
+     억지 투표가 된다. 작성 AI가 문맥에 맞는 것만 명시할 때 남긴다. */
   return sanitizeDataFeatures(derived);
 }
 
@@ -679,7 +629,7 @@ export function reconcileDataFeatures(metadata, body) {
      data_metrics 차단이 새로 생길 수 있다(id=26: 발표일·BAFTA만
      남음). 이미 확인돼 전용 필드에 있는 스팀 실측·출시일은
      지표로 다시 채운다. 없는 값은 만들지 않는다. */
-  const metrics = cleanMetrics([...(derived.metrics || []), ...supportedExisting, ...fieldMetrics(merged)]);
+  const metrics = cleanMetrics(supportedExisting);
   if (metrics) merged.metrics = metrics; else delete merged.metrics;
   /* 본문에 질문이 없어 파생 투표가 비면 옛 개방형 투표가 그대로
      살아남아 같은 차단이 반복된다. 그렇다/아니다 선택지일 때만

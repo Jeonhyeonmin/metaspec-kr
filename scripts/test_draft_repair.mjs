@@ -27,7 +27,7 @@ for (let n = 0; n < 30; n++) {
   assert.ok((out.body_markdown.match(/^## /gm) || []).length >= 2, "headings");
   assert.ok((out.body_markdown.match(/!\[/g) || []).length <= 4, "장수를 채우지 않는다");
   assert.ok(!out.body_markdown.includes("기사에서 다룬 발표와 함께 공개된 자료다"), "no caption filler");
-  assert.ok(out.body_markdown.includes("| 용량 | 250GB |"), "table");
+  assert.ok(!out.body_markdown.includes("## 지표 비교"), "지표만으로 표를 자동 생성하지 않는다");
   assert.ok(out.body_markdown.includes("https://example.com/a"), "source link");
   assert.ok(!out.body_markdown.includes("편집 브리프"), "no brief");
 }
