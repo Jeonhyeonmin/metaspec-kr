@@ -101,6 +101,19 @@ export function unusedMaterialFacts(research, draftBody, limit = 12) {
   return unused;
 }
 
+/* 검증·편집이 본문을 잘라 분량을 무너뜨리는 것을 코드로 막는다.
+   프롬프트로 "90% 미만으로 줄이지 마라"고 해도 편집 AI가 배경·
+   맥락까지 지워 3,000자 아래로 떨어지는 일이 반복됐다
+   (2026-12-25 본문 2,270자 차단). 핵심 주장만 검증하면 되므로,
+   편집 결과가 하한 아래로 떨어지거나 하한 미만 초안을 더 줄이면
+   그 편집본을 받지 않고 편집 전 본문을 유지한다. 5,000자 초과
+   정리는 허용한다. */
+export function acceptEditedProse(before, after, min = 3000) {
+  if (before > 5000) return after >= min;
+  if (before >= min) return after >= min;
+  return after >= before;
+}
+
 /* 보강 지시: 현재 분량과 필요한 추가 분량을 숫자로 주고, 미사용
    사실이 있으면 보류 권고로 빠져나가지 못하게 한다. */
 export function expandInstruction({ prose, unusedCount = 0, target = 3400 }) {

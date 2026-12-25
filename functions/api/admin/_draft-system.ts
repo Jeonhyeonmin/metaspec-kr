@@ -20,7 +20,7 @@ import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
 import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
 import { classifySourceKind, deriveSearchTopic, gatherWebMaterial, summarizeSearchDiagnostics } from "./_web-research.js";
-import { buildSourceMaterial, expandInstruction, STAGE_MATERIAL_CAPS, unusedMaterialFacts } from "./_length-expand.js";
+import { acceptEditedProse, buildSourceMaterial, expandInstruction, STAGE_MATERIAL_CAPS, unusedMaterialFacts } from "./_length-expand.js";
 
 async function fetchPage(url: string) {
   try {
@@ -401,7 +401,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        돌려 하한을 채운다. 1,173자 초안이 편집·게이트까지 가서
        차단 사유로 돌아오는 구조를 끊는다. 재료가 정말 부족하면
        늘어난 만큼만 유지하고 차단 사유를 남긴다(지어내지 않음). */
-    for (let round = 0; round < 2 && proseChars(state.draft.body_markdown || "") < 3000; round++) {
+    for (let round = 0; round < 3 && proseChars(state.draft.body_markdown || "") < 3000; round++) {
       const before = proseChars(state.draft.body_markdown || "");
       const unused = unusedMaterialFacts(state.research, state.draft.body_markdown || "");
       const expand = await runAgent(env, "editing", {
@@ -446,8 +446,27 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
     const unusedFacts = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
     const shortNow = proseNow < proseMin;
-    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _unused_material_facts: unusedFacts, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. ${shortNow ? expandInstruction({ prose: proseNow, unusedCount: unusedFacts.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : (shortNow ? expandInstruction({ prose: proseNow, unusedCount: unusedFacts.length }) : undefined), _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
-    state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
+    /* 핵심 주장만 검증하면 된다. 편집 AI가 배경·맥락까지 잘라
+       분량을 무너뜨리면 그 편집본을 받지 않고, 하한 미만이면
+       검수 대기로 넘기지 않고 이 단계 안에서 자동으로 보강을
+       반복한다. 사람이 AI 수정 버튼을 누르게 하지 않는다. */
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const beforeProse = proseChars(state.draft?.body_markdown || "");
+      const attemptUnused = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
+      const attemptShort = beforeProse < proseMin;
+      const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _unused_material_facts: attemptUnused, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. ${attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : (attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : undefined), _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+      const editedDraft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
+      const afterProse = proseChars(editedDraft.body_markdown || "");
+      if (acceptEditedProse(beforeProse, afterProse, proseMin)) {
+        state.draft = editedDraft;
+      } else if (attempt === 2) {
+        /* 마지막 시도에서도 잘라내면 편집 전 본문을 유지한다.
+           제목·요약 같은 메타만 편집본을 받는다. */
+        state.draft = { ...editedDraft, body_markdown: state.draft.body_markdown };
+      }
+      if (proseChars(state.draft?.body_markdown || "") >= proseMin) break;
+      if (!attemptShort) break;
+    }
     if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();
@@ -502,7 +521,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     const unfixable = new Set(["false_claim", "disputed_claim", "no_sources", "unverified_majority"]);
     const fixable = gate?.outcome !== "publish_candidate"
       && !(gate?.blockers || []).some((b: any) => unfixable.has(b.code));
-    const maxExpandRounds = (gate?.blockers || []).some((b: any) => b.code === "body_too_short") ? 2 : 1;
+    const maxExpandRounds = (gate?.blockers || []).some((b: any) => b.code === "body_too_short") ? 3 : 1;
     if (fixable && Number(state.round || 0) < maxExpandRounds) {
       state.round = Number(state.round || 0) + 1;
       state.stage = "expand";
