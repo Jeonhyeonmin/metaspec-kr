@@ -5,7 +5,7 @@
 import { normalizeSourceUrl, proseChars, validatePost } from "../_post-rules";
 import { criticalReviewChecks, qualityScore100 } from "../agents/_editorial-contract.js";
 import { dataFeatureBlockers, parseArticleMetadata } from "../_data-features.js";
-import EDITORIAL_POLICY from "../../../../src/data/editorial-policy.json" with { type: "json" };
+import EDITORIAL_POLICY from "../_editorial-policy.js"; /* 원본: src/data/editorial-policy.json (생성 모듈, check_prompt_sync 검사) */
 export type GateOutcome = "publish_candidate" | "needs_revision" | "hold" | "rejected";
 export interface Blocker { code: string; severity: "block" | "hold" | "revise"; message: string; }
 export interface GateResult {
