@@ -67,7 +67,9 @@ async function reapStaleDrafts(db: any, onlyId?: number) {
       if (autoRecovered > 0 || !isAutoRecoverableDraft(row, state)) continue;
       state.autoRecoveries = Number(state.autoRecoveries || 0) + 1;
       state.retryStage = null; state.retryCount = 0; state.staleRecoveries = 0;
-      stampStageStart(state);
+      /* 자동 복구는 같은 단계 재개다. 단계 시작 시각을 초기화하면
+         10분 상한이 복구마다 연장돼 맴도는 단계를 못 끊는다. */
+      ensureStageStart(state);
       const flipped = await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_started_at = CURRENT_TIMESTAMP, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'failed'")
         .bind(state.stage || "material", JSON.stringify(state), row.id).run().catch(() => null);
       if (flipped?.meta?.changes) autoRecovered++;
@@ -325,13 +327,17 @@ export async function onRequestPost(context: any) {
            시간 예산의 큰 몫을 한 번씩 받게 한다. */
         const retryAttempt = state.retryStage === state.stage ? Number(state.retryCount || 0) : 0;
         const stageEnv = retryAttempt > 0 ? { ...context.env, GEMINI_DRAFT_RETRY_ATTEMPT: String(retryAttempt) } : context.env;
+        const stageBefore = state.stage;
         const next = await advanceDraftStage(stageEnv, db, candidate, session.sub, state);
         const done = next.stage === "done";
         /* 단계를 넘겼으면 재시도·복구 횟수는 다음 단계 기준으로 초기화한다. */
         next.retryStage = null; next.retryCount = 0; next.staleRecoveries = 0; next.autoRecoveries = 0; next.lastRetryError = null;
-        /* 다음 단계의 나이는 지금부터 센다. 같은 단계 재시도에서는
-           시작 시각을 유지해 상한이 연장되지 않는다. */
-        stampStageStart(next);
+        /* 다음 단계의 나이는 지금부터 센다. 같은 단계에 머무는
+           경우(조사 재시도·보강 반복)에는 시작 시각을 유지해
+           10분 상한이 연장되지 않는다. 예전에는 성공할 때마다
+           초기화해 같은 단계가 영원히 상한에 닿지 않았다. */
+        if (next.stage !== stageBefore) stampStageStart(next);
+        else ensureStageStart(next);
         const saved = await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_started_at = CASE WHEN ? THEN NULL ELSE draft_started_at END, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
           .bind(done ? "done" : "generating", next.stage, done ? 1 : 0, JSON.stringify(next), candidateId, attemptId).run();
         if (!saved.meta?.changes && !done) return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);

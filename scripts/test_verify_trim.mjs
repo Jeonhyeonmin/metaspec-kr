@@ -18,9 +18,9 @@ assert.equal(acceptEditedProse(6000, 2500), false);
 
 const draft = readFileSync(new URL("../functions/api/admin/_draft-system.ts", import.meta.url), "utf8");
 assert.ok(draft.includes("acceptEditedProse(beforeProse, afterProse, proseMin)"), "편집 축소 거부가 파이프라인에 없음");
-assert.ok(draft.includes("attempt < 3"), "편집 단계 자동 보강 반복이 없음");
+assert.ok(draft.includes("state.expandAttempts < 3"), "편집 단계 자동 보강 반복이 없음");
 assert.ok(draft.includes('body_too_short") ? 3 : 1'), "게이트 보강 라운드가 3회가 아님");
 
 const defs = readFileSync(new URL("../functions/api/admin/agents/_definitions.ts", import.meta.url), "utf8");
-assert.ok(defs.includes("핵심 주장만 검증하면 되며"), "사실 검증 핵심 주장 한정이 없음");
+assert.ok(defs.includes("핵심 주장(수치·날짜·가격·인용·공식 발표·고유명사)만 검증하라"), "사실 검증 핵심 주장 한정이 없음");
 console.log("test_verify_trim ok");

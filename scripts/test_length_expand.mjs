@@ -58,7 +58,7 @@ const gateIndex = readFileSync(new URL("../functions/api/admin/quality-gate/inde
 assert.ok(gateIndex.includes("buildSourceMaterial(savedState?.material?.materials"), "수동 수정에 검색 재료 미전달");
 assert.ok(!gateIndex.includes("길이 제한은 없다"), "옛 모순 지시 잔존");
 const draftSystem = readFileSync(new URL("../functions/api/admin/_draft-system.ts", import.meta.url), "utf8");
-assert.ok(draftSystem.includes("_unused_material_facts: unused"), "작성 보강에 미사용 사실 미전달");
+assert.ok(draftSystem.includes("_unused_material_facts: attemptUnused"), "작성 보강에 미사용 사실 미전달");
 assert.ok(draftSystem.includes("buildSourceMaterial(material.materials"), "단계 입력 배분 미적용");
 
 console.log("test_length_expand: ok");

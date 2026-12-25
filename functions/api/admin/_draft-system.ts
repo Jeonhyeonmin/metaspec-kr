@@ -318,23 +318,37 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   }
   const input = draftInput(candidate, state, stage);
   if (stage === "research") {
-    const research = await runAgent(env, "research", { candidateId: candidate.id, input, actor });
-    state.research = research.output;
-    /* Research Dossier: 사실마다 source_id를 연결하고, 원문 추출
-       재료가 부족하면 RSS 설명만으로 장문을 쓰지 않고 보류한다. */
-    state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
-    state.dossierAssessment = assessResearchDossier(state.dossier);
-    /* 재료는 충분한데 확인 사실 연결만 모자라면 보류로 확정하지
-       않고 조사만 한 번 다시 돌린다. 재료 부족과 사실 추출 부족을
-       같은 보류로 처리하면 사람이 같은 실패를 반복해서 본다. */
-    if (!state.dossierAssessment.sufficient && state.dossierAssessment.extracted_chars >= 3500 && state.dossierAssessment.linked_fact_count < 2) {
-      const retry = await runAgent(env, "research", { candidateId: candidate.id, actor, input: { ...input, _research_retry_instruction: `이전 조사에서 source_id 연결 확인 사실이 ${state.dossierAssessment.linked_fact_count}건뿐이라 보류됐다. source_material 전체를 다시 읽고 verified_facts를 가능한 만큼 반환하라. 각 사실의 source_url은 source_material의 url을 글자 그대로 복사하고, official·news·reference 출처에서 골고루 뽑아라. community 내용은 community_reactions에만 넣어라.` } }).catch(() => null);
+    /* 한 번의 advance 요청에서는 AI를 한 번만 부른다. 조사 재시도를
+       같은 요청에 이어 붙이면 단계 예산이 쌓여 화면 제한(105초)과
+       claim 만료(150초)를 넘기고, 저장되지 못한 단계가 처음부터
+       반복돼 10분 넘게 "완료 확인 중"으로 굳었다(2026-12-25).
+       재시도가 필요하면 상태를 저장하고 다음 advance에서 부른다. */
+    if (state.researchRetryPending) {
+      state.researchRetryPending = false;
+      const retry = await runAgent(env, "research", { candidateId: candidate.id, actor, input: { ...input, _research_retry_instruction: `이전 조사에서 source_id 연결 확인 사실이 ${state.dossierAssessment?.linked_fact_count ?? 0}건뿐이라 보류됐다. source_material 전체를 다시 읽고 verified_facts를 가능한 만큼 반환하라. 각 사실의 source_url은 source_material의 url을 글자 그대로 복사하고, official·news·reference 출처에서 골고루 뽑아라. community 내용은 community_reactions에만 넣어라.` } }).catch(() => null);
       if (retry?.output) {
         /* 재시도 결과로 교체하면 첫 조사에서 연결된 사실을 잃는다.
            합쳐서 연결 사실을 누적한다. */
         state.research = mergeResearchOutputs(state.research, retry.output);
         state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
         state.dossierAssessment = assessResearchDossier(state.dossier);
+      }
+    } else {
+      const research = await runAgent(env, "research", { candidateId: candidate.id, input, actor });
+      state.research = research.output;
+      /* Research Dossier: 사실마다 source_id를 연결하고, 원문 추출
+         재료가 부족하면 RSS 설명만으로 장문을 쓰지 않고 보류한다. */
+      state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
+      state.dossierAssessment = assessResearchDossier(state.dossier);
+      /* 재료는 충분한데 확인 사실 연결만 모자라면 보류로 확정하지
+         않고 조사만 한 번 다시 돌린다. 재료 부족과 사실 추출 부족을
+         같은 보류로 처리하면 사람이 같은 실패를 반복해서 본다.
+         재시도는 다음 advance 요청에서 한 번만 실행한다. */
+      if (!state.dossierAssessment.sufficient && state.dossierAssessment.extracted_chars >= 3500 && state.dossierAssessment.linked_fact_count < 2 && !state.researchRetried) {
+        state.researchRetried = true;
+        state.researchRetryPending = true;
+        state.stage = "research";
+        return state;
       }
     }
     if (!state.dossierAssessment.sufficient) {
@@ -401,30 +415,17 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     state.draft = repairDraftBasics({ ...writing.output, category: state.planning.category }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
     if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
     /* 최소 조건은 생성 단계에서 지킨다. 작성 결과가 3,000자
-       미만이면 검수로 넘기지 않고 같은 재료로 보강을 최대 2회
-       돌려 하한을 채운다. 1,173자 초안이 편집·게이트까지 가서
-       차단 사유로 돌아오는 구조를 끊는다. 재료가 정말 부족하면
-       늘어난 만큼만 유지하고 차단 사유를 남긴다(지어내지 않음). */
-    for (let round = 0; round < 3 && proseChars(state.draft.body_markdown || "") < 3000; round++) {
-      const before = proseChars(state.draft.body_markdown || "");
-      const unused = unusedMaterialFacts(state.research, state.draft.body_markdown || "");
-      const expand = await runAgent(env, "writing", {
-        candidateId: candidate.id, articleId,
-        input: { ...buildExpandInput(candidate, state), draft: slimDraft(state.draft), research: slimResearch(state.research), plan: state.planning,
-          _unused_material_facts: unused,
-          _expand_instruction: expandInstruction({ prose: before, unusedCount: unused.length }),
-          _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
-        actor,
-      }).catch(() => null);
-      if (!expand?.output) break;
-      const candidateDraft = repairDraftBasics({ ...state.draft, ...expand.output, category: state.planning.category }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
-      /* 한 번 안 늘었다고 포기하면 2,469자에서 멈춘다. 남은
-         라운드에서 미사용 사실을 다시 지목해 한 번 더 보강한다. */
-      if (proseChars(candidateDraft.body_markdown || "") <= before) continue;
-      state.draft = candidateDraft;
-      if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
-      await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-        .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), articleId).run();
+       미만이면 검수로 넘기지 않고 보강 단계로 넘긴다. 예전에는
+       이 요청 안에서 보강을 최대 3회 이어 불러 한 advance가
+       최대 약 320초까지 늘어났고, 화면 제한(105초)과 claim
+       만료(150초)를 넘겨 저장되지 못한 작성이 처음부터 반복됐다
+       (2026-12-25 10분 멈춤). 보강은 별도 단계에서 한 번씩만
+       실행하고 단계마다 상태를 저장한다. */
+    if (proseChars(state.draft.body_markdown || "") < 3000) {
+      state.writingExpandRounds = 0;
+      state.expandReturn = "fact_check";
+      state.stage = "expand";
+      return state;
     }
     state.stage = "fact_check";
     return state;
@@ -461,6 +462,8 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       state.dossierAssessment = assessResearchDossier(state.dossier);
     }
     state.round = 0;
+    state.expandReturn = "gate";
+    state.expandAttempts = 0;
     state.stage = "expand";
     return state;
   }
@@ -470,24 +473,68 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     return state;
   }
   if (stage === "expand") {
-    /* 보강은 작성 단계 안에서만 한다. 게이트 차단·분량 부족을
-       작성 모델(헬륨·사고 높음)로 고치고 다시 게이트로 간다. */
+    /* 보강은 한 advance 요청에 한 번만 실행한다. 예전에는 이 단계
+       안에서 최대 3회를 이어 불러 한 요청이 최대 약 240초까지
+       늘어났고, 화면 제한과 claim 만료를 넘겨 같은 단계가 처음부터
+       반복됐다(2026-12-25). 시도마다 상태를 저장하고, 분량이
+       모자라면 다음 advance에서 다시 한 번만 보강한다.
+       expandReturn이 fact_check면 작성 직후 분량 보강(최대 3회)
+       이고, 아니면 게이트 차단 수정 뒤 게이트로 돌아간다. */
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const beforeProse = proseChars(state.draft?.body_markdown || "");
-      const attemptUnused = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
-      const attemptShort = beforeProse < proseMin;
-      const expand = await runAgent(env, "writing", { candidateId: candidate.id, articleId: state.articleId, input: { ...buildExpandInput(candidate, state), draft: slimDraft(state.draft), research: slimResearch(state.research), _unused_material_facts: attemptUnused, _expand_instruction: `품질 게이트 차단 사유를 고쳐라. ${attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}`, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+    const returnStage = state.expandReturn === "fact_check" ? "fact_check" : "gate";
+    const beforeProse = proseChars(state.draft?.body_markdown || "");
+    const attemptUnused = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
+    const attemptShort = beforeProse < proseMin;
+    const instruction = returnStage === "fact_check"
+      ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length })
+      : `품질 게이트 차단 사유를 고쳐라. ${attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}`;
+    const expand = await runAgent(env, "writing", {
+      candidateId: candidate.id, articleId: state.articleId,
+      input: { ...buildExpandInput(candidate, state), draft: slimDraft(state.draft), research: slimResearch(state.research), plan: state.planning, _unused_material_facts: attemptUnused, _expand_instruction: instruction, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } },
+      actor,
+    }).catch((error: any) => {
+      /* 작성 직후 보강 실패로 초안 전체를 잃지 않는다. 짧은 채로
+         사실 검증·게이트로 넘기면 게이트 보강·재서치·보류 판정이
+         뒤에서 처리한다. 게이트 차단 수정 실패는 재시도 정책에 맡긴다. */
+      if (returnStage === "fact_check") return null;
+      throw error;
+    });
+    if (expand?.output) {
       const expandedDraft = repairDraftBasics({ ...state.draft, ...expand.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
       const afterProse = proseChars(expandedDraft.body_markdown || "");
-      if (acceptEditedProse(beforeProse, afterProse, proseMin)) {
+      if (returnStage === "fact_check") {
+        /* 한 번 안 늘었다고 포기하면 2,469자에서 멈춘다. 남은
+           라운드에서 미사용 사실을 다시 지목해 한 번 더 보강한다. */
+        if (afterProse > beforeProse) state.draft = expandedDraft;
+      } else if (acceptEditedProse(beforeProse, afterProse, proseMin)) {
         state.draft = expandedDraft;
-      } else if (attempt === 2) {
+      } else if (!attemptShort) {
         state.draft = { ...expandedDraft, body_markdown: state.draft.body_markdown };
       }
-      if (proseChars(state.draft?.body_markdown || "") >= proseMin) break;
-      if (!attemptShort) break;
+      if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
+      await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+        .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), state.articleId).run();
     }
+    if (returnStage === "fact_check") {
+      state.writingExpandRounds = Number(state.writingExpandRounds || 0) + 1;
+      if (expand?.output && proseChars(state.draft?.body_markdown || "") < proseMin && state.writingExpandRounds < 3) {
+        state.stage = "expand";
+        return state;
+      }
+      state.expandReturn = null;
+      state.stage = "fact_check";
+      return state;
+    }
+    /* 게이트 차단 보강도 분량이 모자라면 다음 advance에서 한 번씩
+       더 보강한다(라운드 상한은 게이트가 정한다). */
+    if (attemptShort && proseChars(state.draft?.body_markdown || "") < proseMin) {
+      state.expandAttempts = Number(state.expandAttempts || 0) + 1;
+      if (state.expandAttempts < 3) {
+        state.stage = "expand";
+        return state;
+      }
+    }
+    state.expandAttempts = 0;
     state.stage = "gate";
     return state;
   }
@@ -539,6 +586,8 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     const maxExpandRounds = (gate?.blockers || []).some((b: any) => b.code === "body_too_short") ? 3 : 1;
     if (fixable && Number(state.round || 0) < maxExpandRounds) {
       state.round = Number(state.round || 0) + 1;
+      state.expandReturn = "gate";
+      state.expandAttempts = 0;
       state.stage = "expand";
       return state;
     }
@@ -566,6 +615,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       state.stage = "material"; state.round = 0; state.reresearchRounds = 0;
       delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
       delete state.planning; delete state.draft; delete state.factCheck; delete state.gate; delete state.gateBlockers;
+      delete state.expandReturn; delete state.expandAttempts; delete state.writingExpandRounds; delete state.researchRetried; delete state.researchRetryPending;
       throw Object.assign(new Error("자료 부족으로 기사 작성 보류: 작성·보강·재서치를 거쳐도 " + state.holdReason + holdNote + " 검증된 재료를 더 확보한 뒤 다시 만드세요."), { status: 422, code: "research_insufficient" });
     }
     await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
@@ -579,7 +629,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
 /* 동기 실행이 필요한 호출자용 래퍼. 단계 머신을 끝까지 돌린다. */
 export async function createDraftFromCandidate(env: any, db: any, candidate: any, actor: string, existingArticleId?: number) {
   let state: any = initialDraftState(existingArticleId);
-  for (let i = 0; i < 24 && state.stage !== "done"; i++) {
+  for (let i = 0; i < 48 && state.stage !== "done"; i++) {
     state = await advanceDraftStage(env, db, candidate, actor, state);
   }
   return { articleId: state.articleId, gate: state.gate, factCheck: state.factCheck, imageCandidates: state.material?.imageCandidates?.length || 0, sourceUrls: state.material?.sourceUrls || [] };
