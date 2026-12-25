@@ -69,7 +69,7 @@ function githubHeaders(env: any) {
 }
 
 async function enqueueSocial(env: any, db: any, article: any, slug: string) {
-  await enqueueXPost(db, article.id, slug, article.title).catch(() => null);
+  await enqueueXPost(db, article.id, slug, article.title, article.summary || article.subtitle || "", (() => { try { return JSON.parse(article.tags_json || "[]"); } catch { return []; } })()).catch(() => null);
   await enqueueInstagramPost(db, article, slug).catch(() => null);
   const xPost = await flushXQueue(env, db).catch(() => []);
   const instagramPost = await flushInstagramQueue(env, db).catch(() => []);
@@ -137,7 +137,7 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
   await db.prepare("INSERT OR IGNORE INTO publish_records (article_id, slug, file_path, content_hash, github_commit_sha, github_commit_url, status, published_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(articleId, slug, filePath, contentHash, commitSha, commitUrl, "published", actor).run();
   await db.prepare("UPDATE articles SET status = \"published\", published_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(articleId).run();
   if (article.candidate_id) await db.prepare("UPDATE article_candidates SET status = \"published\", updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(article.candidate_id).run();
-  /* 발행하면 무조건 X·인스타그램 게시 큐에 넣는다. 카드 PNG는 배포 후
+  /* 발행하면 무조건 X 모션 영상·인스타그램 게시 큐에 넣는다. 영상·카드는 배포 후
      생성되므로 지금 게시가 안 되면 큐가 남아 크론·관리자 접속 때 자동 게시된다. */
   const social = await enqueueSocial(env, db, article, slug);
   return { published: true, ...social, articleId, slug, filePath, contentHash, githubCommitSha: commitSha, githubCommitUrl: commitUrl, deploy: "GitHub main 커밋으로 Cloudflare Pages 배포가 시작됩니다.", qualityGate: gate.latest };

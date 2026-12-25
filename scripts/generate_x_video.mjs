@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+/* 기사 발행 시 X에 올릴 모션 영상을 만든다.
+   장면 4장(카드뉴스 구도, 배경은 본문 이미지로 장마다 다르게) +
+   직접 합성한 BGM·숫자 틱 효과음 + 한국어 음성(edge-tts, 실패 시
+   BGM·효과음만으로 진행하고 경고 로그를 남긴다).
+   사용: node scripts/generate_x_video.mjs <slug> [--out <path>] */
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import satori from 'satori';
+import { Resvg } from '@resvg/resvg-js';
+import { buildScene, buildScenes, narrationText } from '../src/lib/x-video.js';
+import { firstImageSource } from '../src/lib/cardnews.js';
+
+const run = promisify(execFile);
+const slug = process.argv[2];
+if (!slug) { console.error('usage: generate_x_video.mjs <slug> [--out path]'); process.exit(2); }
+const outArg = process.argv.indexOf('--out');
+const outPath = outArg > 0 ? process.argv[outArg + 1] : path.join('public/sns-video', `${slug}.mp4`);
+const SCENE_SEC = 3.5;
+const TOTAL = SCENE_SEC * 4;
+
+function parsePost(md) {
+  const m = md.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const fm = {}; const body = m ? m[2] : md;
+  for (const line of (m ? m[1] : '').split('\n')) {
+    const kv = line.match(/^(\w+):\s*(.*)$/);
+    if (!kv) continue;
+    let v = kv[2].trim();
+    try { v = JSON.parse(v); } catch { v = v.replace(/^"|"$/g, ''); }
+    fm[kv[1]] = v;
+  }
+  const images = [...new Set([...body.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?/g)].map((x) => x[1]))];
+  if (fm.coverImage) images.unshift(fm.coverImage);
+  if (fm.appId) images.push(`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${fm.appId}/header.jpg`);
+  return { fm, body, images: [...new Set(images)] };
+}
+
+async function fetchImage(url) {
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 MetaSpecXVideo' } });
+    const type = r.headers.get('content-type') || '';
+    const buf = Buffer.from(await r.arrayBuffer());
+    return r.ok && type.startsWith('image/') && buf.length < 8_000_000
+      ? `data:${type.split(';')[0]};base64,${buf.toString('base64')}` : null;
+  } catch { return null; }
+}
+
+/* BGM(Am–F–C–E 패드+베이스 펄스)과 숫자 촤르륵 틱·전환 우쉬를
+   직접 합성한 WAV. 외부 음원을 쓰지 않아 저작권 문제가 없다. */
+function synthBgmWav(seconds) {
+  const sr = 44100; const n = Math.floor(sr * seconds);
+  const pcm = new Int16Array(n * 2);
+  const chords = [[220, 261.63, 329.63], [174.61, 220, 261.63], [130.81, 196, 261.63], [164.81, 207.65, 246.94]];
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    const chord = chords[Math.min(3, Math.floor(t / SCENE_SEC))];
+    let v = 0;
+    for (const f of chord) v += 0.055 * Math.sin(2 * Math.PI * f * t) + 0.02 * Math.sin(2 * Math.PI * f * 2 * t);
+    const pulse = Math.max(0, Math.sin(2 * Math.PI * 2 * t)) ** 8;
+    v += 0.09 * pulse * Math.sin(2 * Math.PI * (chord[0] / 2) * t);
+    // 숫자 틱 롤: 장면 시작 0.4~1.6초, 음이 오르내리는 빠른 틱
+    const lt = t % SCENE_SEC;
+    if (lt > 0.4 && lt < 1.7) {
+      const step = Math.floor((lt - 0.4) / 0.045);
+      const f = 900 + (step % 12) * 90;
+      const env = Math.max(0, 1 - ((lt - 0.4) % 0.045) / 0.02);
+      v += 0.05 * env * Math.sin(2 * Math.PI * f * t);
+    }
+    // 전환 우쉬 + 낮은 쿵
+    if (lt < 0.35 && t > 0.1) v += 0.05 * (1 - lt / 0.35) * Math.sin(2 * Math.PI * 70 * t);
+    const fade = Math.min(1, t / 0.4, (seconds - t) / 0.6);
+    const s = Math.max(-1, Math.min(1, v * fade));
+    pcm[i * 2] = s * 32767; pcm[i * 2 + 1] = s * 32767;
+  }
+  const buf = Buffer.alloc(44 + pcm.length * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + pcm.length * 2, 4); buf.write('WAVEfmt ', 8);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22);
+  buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34);
+  buf.write('data', 36); buf.writeUInt32LE(pcm.length * 2, 40);
+  pcm.forEach((v, i) => buf.writeInt16LE(v, 44 + i * 2));
+  return buf;
+}
+
+async function makeVoice(text, dir) {
+  const out = path.join(dir, 'voice.mp3');
+  const cmds = [
+    ['edge-tts', ['--voice', 'ko-KR-InJoonNeural', '--rate=+8%', '--text', text, '--write-media', out]],
+    ['python3', ['-m', 'edge_tts', '--voice', 'ko-KR-InJoonNeural', '--rate=+8%', '--text', text, '--write-media', out]],
+  ];
+  for (const [cmd, args] of cmds) {
+    try {
+      await run(cmd, args, { timeout: 60_000 });
+      const buf = await readFile(out).catch(() => null);
+      if (buf && buf.length > 2000) return out;
+    } catch { /* 다음 방법 */ }
+  }
+  console.warn('WARN voice_tts_failed: 음성 없이 BGM·효과음만으로 만듭니다');
+  return null;
+}
+
+const md = await readFile(path.join('src/content/posts', `${slug}.md`), 'utf8');
+const { fm, body, images } = parsePost(md);
+const scenes = buildScenes({
+  title: fm.title, summary: fm.description,
+  metrics: Array.isArray(fm.metrics) ? fm.metrics : [], gameTitle: fm.gameTitle || fm.game || '',
+});
+const font = await readFile('src/assets/fonts/Pretendard-Bold.otf');
+const dir = await mkdtemp(path.join(tmpdir(), 'x-video-'));
+const fetched = [];
+for (const url of images.slice(0, 8)) { const d = await fetchImage(url); if (d) fetched.push(d); }
+const scenePngs = [];
+for (let i = 0; i < scenes.length; i++) {
+  // 배경은 장마다 다른 이미지를 우선하고, 모자라면 순환하되 크롭 위치를 바꾼다
+  const imageUrl = fetched.length ? fetched[i % fetched.length] : null;
+  const svg = await satori(buildScene({
+    scene: scenes[i], imageUrl, source: firstImageSource(body), index: i, total: scenes.length,
+  }), { width: 1080, height: 1350, fonts: [{ name: 'Pretendard', data: font, weight: 700, style: 'normal' }] });
+  const png = path.join(dir, `scene-${i}.png`);
+  await writeFile(png, new Resvg(svg, { fitTo: { mode: 'width', value: 1080 } }).render().asPng());
+  scenePngs.push(png);
+}
+const bgmPath = path.join(dir, 'bgm.wav');
+await writeFile(bgmPath, synthBgmWav(TOTAL));
+const voicePath = await makeVoice(narrationText({ title: fm.title, summary: fm.description }), dir);
+
+await mkdir(path.dirname(outPath), { recursive: true });
+const inputs = [];
+scenePngs.forEach((p) => inputs.push('-i', p)); // zoompan d가 장면 길이를 만든다
+inputs.push('-i', bgmPath);
+if (voicePath) inputs.push('-i', voicePath);
+const zoom = scenePngs.map((_, i) =>
+  `[${i}:v]scale=1188:1485,zoompan=z='min(1+0.0009*on,1.09)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${SCENE_SEC * 30}:s=1080x1350:fps=30,setsar=1[v${i}]`).join(';');
+const concat = `${scenePngs.map((_, i) => `[v${i}]`).join('')}concat=n=4:v=1:a=0[vout]`;
+const audio = voicePath
+  ? `[4:a]volume=0.55[bgm];[5:a]adelay=300|300,apad,atrim=0:${TOTAL},volume=1.25[voice];[bgm][voice]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-16:TP=-1.5[aout]`
+  : `[4:a]loudnorm=I=-16:TP=-1.5[aout]`;
+await run('ffmpeg', ['-y', ...inputs, '-filter_complex', `${zoom};${concat};${audio}`,
+  '-map', '[vout]', '-map', '[aout]', '-t', String(TOTAL),
+  '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', '-crf', '23', '-preset', 'medium',
+  '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outPath], { timeout: 300_000 });
+console.log(`x_video_ok ${outPath} voice=${voicePath ? 'yes' : 'no'} backgrounds=${fetched.length}`);

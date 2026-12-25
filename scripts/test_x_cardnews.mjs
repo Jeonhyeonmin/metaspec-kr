@@ -31,7 +31,7 @@ await import('node:fs').then(fs => fs.writeFileSync('/tmp/cardnews-test.png', pn
 const publish = await readFile('functions/api/admin/publishing/_publish.ts', 'utf8');
 assert.ok(publish.includes('enqueueXPost') && publish.includes('flushXQueue'));
 const xpost = await readFile('functions/api/admin/publishing/_x-post.ts', 'utf8');
-assert.ok(xpost.includes('api.x.com/2/media/upload') && xpost.includes('api.x.com/2/tweets'));
+assert.ok(xpost.includes('api.x.com/2/media/upload/initialize') && xpost.includes('api.x.com/2/tweets'));
 assert.ok(xpost.includes('config_missing:'));
 assert.ok(xpost.includes('api.x.com/2/oauth2/token') && xpost.includes("grant_type: 'refresh_token'"));
 assert.ok(xpost.includes('x_oauth_token') && xpost.includes('X_REFRESH_TOKEN') && xpost.includes('X_CLIENT_ID'));
