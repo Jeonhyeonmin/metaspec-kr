@@ -25,7 +25,7 @@ assert.ok(ts.includes(JSON.stringify(doc)), "전문 원문 불일치");
 // 기획·작성·편집 단계가 모두 전문을 시스템 프롬프트 앞에 읽는다.
 const definitions = read("functions/api/admin/agents/_definitions.ts");
 assert.equal(definitions.split("MASTER_EDITORIAL + LENGTH_DENSITY").length - 1, 3);
-assert.ok(definitions.includes('promptVersion: "writing-v20"'));
+assert.ok(definitions.includes('promptVersion: "writing-v21"'));
 assert.ok(!definitions.includes("핵심 사실 → 왜 이슈인지 → 데이터 비교 표 → 독자 판단 순서를 따르고"));
 
 // 수집기 생성·교정 경로가 문서를 실제로 읽는다.

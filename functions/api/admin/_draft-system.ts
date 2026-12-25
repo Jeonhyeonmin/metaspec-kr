@@ -131,7 +131,16 @@ export async function gatherMaterial(db: any, candidate: any) {
      판단에 쓰는 수치만 문맥 라벨과 함께 뽑는다. */
   const summaryText = `${candidate.summary_ko || ""} ${candidate.summary || ""} ${candidate.analysis_angle || ""} ${materials.map((m: any) => m.excerpt).join(" ")}`;
   const metrics: any[] = extractContextMetrics(summaryText, 6).map((m: any) => ({ ...m, note: "후보 원문 기준" }));
-  return { cross, sourceUrls: [...new Set(sourceUrls)], materials, imageCandidates: selectImages(images, 6), metrics, steamData: steam.data };
+  /* 스팀 앱은 확인됐는데 긍정률·가격이 비면 작성 전에 실측으로
+     채운다. appId만 넘기면 AI가 빈 필드를 그대로 두고
+     data_steam 차단이 검수까지 따라온다. */
+  let steamData = steam.data;
+  const steamAppId = Number(steamData?.appId || steamData?.steamAppId || steamAppIdsFromUrls(sourceUrls)[0] || 0);
+  if (steamAppId && (!steamData || steamData.steamPositiveRate === undefined || steamData.priceKrw === undefined)) {
+    const filled = await fetchSteamDataByAppId(steamAppId).catch(() => null);
+    if (filled?.data) steamData = { ...(steamData || {}), ...filled.data };
+  }
+  return { cross, sourceUrls: [...new Set(sourceUrls)], materials, imageCandidates: selectImages(images, 6), metrics, steamData };
 }
 
 
@@ -338,6 +347,29 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        등록해 네 번째 교차 출처 링크가 항상 차단됐다. */
     await registerArticleSources(db, candidate, articleId, state.material.sourceUrls, state.material.cross);
     state.draft = repairDraftBasics({ ...writing.output, category: state.planning.category }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
+    if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
+    /* 최소 조건은 생성 단계에서 지킨다. 작성 결과가 3,000자
+       미만이면 검수로 넘기지 않고 같은 재료로 보강을 최대 2회
+       돌려 하한을 채운다. 1,173자 초안이 편집·게이트까지 가서
+       차단 사유로 돌아오는 구조를 끊는다. 재료가 정말 부족하면
+       늘어난 만큼만 유지하고 차단 사유를 남긴다(지어내지 않음). */
+    for (let round = 0; round < 2 && proseChars(state.draft.body_markdown || "") < 3000; round++) {
+      const before = proseChars(state.draft.body_markdown || "");
+      const expand = await runAgent(env, "editing", {
+        candidateId: candidate.id, articleId,
+        input: { ...input, draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: state.planning,
+          _expand_instruction: `본문 산문이 ${before}자로 최소 조건 3,000자에 못 미친다. 검증된 배경·공식 발언·실제 시스템·사례 비교 중 재료에 있는 사실만으로 3,500~4,500자까지 채워 전체를 반환하라. 반복·수식어·없는 사실로 채우지 마라. steam_data의 appId·steamPositiveRate·priceKrw는 data_features에 그대로 유지하라.`,
+          _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
+        actor,
+      }).catch(() => null);
+      if (!expand?.output) break;
+      const candidateDraft = repairDraftBasics({ ...state.draft, ...expand.output, category: state.planning.category }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
+      if (proseChars(candidateDraft.body_markdown || "") <= before) break;
+      state.draft = candidateDraft;
+      if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
+      await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+        .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), articleId).run();
+    }
     state.stage = "fact_check";
     return state;
   }
@@ -362,6 +394,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
     const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, research_dossier: slimDossier(state.dossier), plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. 본문 3,000~5,000자 목표는 검증된 재료로만 채우고, 반복·수식어로 길이를 늘리거나 구성 요소를 채우는 것이 목표가 아니다. 추가할 검증된 재료가 없으면 억지로 늘리지 마라. 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함만 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
     state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
+    if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();
     /* 데이터 기능 저장: 재료 실측(스팀·원문 수치·투표)을 바닥으로
@@ -415,7 +448,8 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     const unfixable = new Set(["false_claim", "disputed_claim", "no_sources", "unverified_majority"]);
     const fixable = gate?.outcome !== "publish_candidate"
       && !(gate?.blockers || []).some((b: any) => unfixable.has(b.code));
-    if (fixable && Number(state.round || 0) < 1) {
+    const maxExpandRounds = (gate?.blockers || []).some((b: any) => b.code === "body_too_short") ? 2 : 1;
+    if (fixable && Number(state.round || 0) < maxExpandRounds) {
       state.round = Number(state.round || 0) + 1;
       state.stage = "expand";
       return state;

@@ -205,8 +205,12 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
   throw lastError || new Error("AI 호출에 실패했습니다. 잠시 후 다시 시도하세요.");
 }
 
-async function saveOutputDataFeatures(db: any, articleId: number, output: any, effects: Record<string, unknown>) {
-  if (!output.data_features || !articleId) return;
+async function saveOutputDataFeatures(db: any, articleId: number, output: any, effects: Record<string, unknown>, input: any = {}) {
+  if (!articleId) return;
+  /* 스팀 실측은 AI 출력보다 재료 실측값이 우선이다. AI가 appId만
+     채우고 긍정률·가격을 비우면 data_steam 차단이 남았다. */
+  if (input?.steam_data) output.data_features = { ...(output.data_features || {}), ...input.steam_data };
+  if (!output.data_features) return;
   try {
     effects.dataFeatures = await saveReconciledArticleMetadata(db, articleId, output.data_features, output.body_markdown || "");
   } catch (error: any) {
@@ -227,7 +231,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     if (opts.articleId) {
       await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), opts.articleId).run();
       effects.articleUpdated = opts.articleId;
-      await saveOutputDataFeatures(db, opts.articleId, output, effects);
+      await saveOutputDataFeatures(db, opts.articleId, output, effects, input);
     } else {
       await ensureEditorialColumns(db);
       /* 후보에 이미 초안이 있으면 새 기사를 만들지 않고 같은
@@ -240,7 +244,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
           await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || []), existing.id).run();
           effects.articleCreated = existing.id;
           effects.articleReused = existing.id;
-          await saveOutputDataFeatures(db, existing.id, output, effects);
+          await saveOutputDataFeatures(db, existing.id, output, effects, input);
           return effects;
         }
       }
@@ -256,7 +260,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
       }
       if (!inserted) throw new Error("같은 슬러그의 기사가 있어 초안을 저장하지 못했습니다.");
       effects.articleCreated = inserted.meta?.last_row_id || (await db.prepare("SELECT id FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(opts.candidateId || null).first().catch(() => null))?.id;
-      await saveOutputDataFeatures(db, effects.articleCreated, output, effects);
+      await saveOutputDataFeatures(db, effects.articleCreated, output, effects, input);
       /* 작성만 끝난 상태는 완료가 아니다. 후보를 drafted로 바꾸면
          사실 검증·편집 전에 끊겨도 복구 경로가 완성으로 오인해
          짧은 본문·빈 주장 목록인 채로 끝난다. drafted 전환은
@@ -286,7 +290,7 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
   if (agent === "editing" && opts.articleId) {
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = COALESCE(?, category), tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"in_review\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || output.seo?.tags || []), opts.articleId).run();
     effects.articleUpdated = opts.articleId;
-    await saveOutputDataFeatures(db, opts.articleId, output, effects);
+    await saveOutputDataFeatures(db, opts.articleId, output, effects, input);
   }
   if (agent === "planning" && opts.articleId) {
     await ensureEditorialColumns(db);
@@ -451,9 +455,11 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       }
       /* 위반 개수만 세면 분량을 채운 재작성이 다른 위반 1개 때문에
          버려진다. 분량 부족분을 벌점에 넣어 실제로 나아진 쪽을 고른다. */
-      /* 분량 부족분을 벌점에 넣으면 반복으로 늘린 재작성이 선택된다.
-         위반 개수만으로 고르고, 분량은 게이트 사유로 남긴다. */
+      /* 분량 부족분도 벌점에 넣는다. 위반 개수만 세면 1,173자
+         초안과 2,800자 재작성이 동점으로 취급돼 짧은 쪽이 남았다.
+         부족분은 최대 900으로 눌러 위반 1개보다 무겁지 않게 한다. */
       const penalty = (g: any) => g.violations.length * 1000
+        + Math.min(900, Math.max(0, 3000 - Number(g.stats?.proseChars || 0)))
         + g.violations.filter((v: any) => v.code === "empty_section").length * 300;
       const better = retryGate && penalty(retryGate) < penalty(gate);
       if (better) { output = retryOutput; model = retry.model; usage = retry.usage; gate = retryGate; contractErrors = retryNormalized.contractErrors; }
