@@ -4,7 +4,8 @@
    승인된 초안(id=22)이 지표 차단으로 발행에서 처음 막혔다.
    승인 상태도 결정적 기본기 수리는 허용한다. 발행·예약·보관된
    기사는 건드리지 않는다. 없는 사실·수치는 만들지 않는다. */
-import { normalizeSourceUrl, repairDraftBasics } from "./_draft-repair.js";
+import { normalizeSourceUrl, repairDraftBasics, targetBodyImageCount } from "./_draft-repair.js";
+import { searchBodyImages } from "./_body-images.js";
 import { storedCrossSources } from "./_candidate-i18n";
 import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
@@ -112,11 +113,24 @@ export async function deterministicRepair(db: any, articleId: number) {
      후보에 저장된 대표 이미지를 쓰거나 주제와 연결된 이미지를
      결정적으로 확보해 수리 후보로 넘긴다. 이 경로가 없으면
      수정 요청을 반복해도 같은 차단이 그대로 남는다. */
-  if (!ctx.imageCandidates.length) {
-    const hero = candidate?.image_url
-      ? { url: candidate.image_url, alt: candidate.image_alt || "", source: candidate.image_source || "" }
-      : await findHeroImage({ title: article.title, summary: article.summary, title_ko: candidate?.title_ko, summary_ko: candidate?.summary_ko, topic: candidate?.topic }).catch(() => null);
-    if (hero) ctx.imageCandidates = [hero];
+  /* 본문 이미지가 분량 기준(3~6장)에 못 미치면 인터넷 이미지
+     검색으로 후보를 채운다. 게이트 재실행·발행 시점에도 같은
+     수리가 돌아, 이제부터 발행되는 모든 글에 적용된다. */
+  {
+    const proseChars = String(article.body_markdown || "").length;
+    if (ctx.imageCandidates.length < targetBodyImageCount(proseChars)) {
+      const input = { title: candidate?.title || article.title, title_ko: candidate?.title_ko || article.title, summary: article.summary, summary_ko: candidate?.summary_ko, topic: candidate?.topic };
+      const [searchedImages, hero] = await Promise.all([
+        searchBodyImages(input).catch(() => []),
+        candidate?.image_url
+          ? Promise.resolve({ url: candidate.image_url, alt: candidate.image_alt || "", source: candidate.image_source || "" })
+          : findHeroImage(input).catch(() => null),
+      ]);
+      const seen = new Set(ctx.imageCandidates.map((c: any) => c.url));
+      for (const img of [hero, ...searchedImages]) {
+        if (img?.url && !seen.has(img.url)) { ctx.imageCandidates.push(img); seen.add(img.url); }
+      }
+    }
   }
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,

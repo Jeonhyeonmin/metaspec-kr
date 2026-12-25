@@ -18,9 +18,10 @@ import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveRecon
 import { deterministicRepair } from "./_deterministic-repair";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
+import { searchBodyImages } from "./_body-images.js";
 import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
 import { classifySourceKind, deriveSearchTopic, gatherWebMaterial, summarizeSearchDiagnostics } from "./_web-research.js";
-import { acceptEditedProse, buildSourceMaterial, expandInstruction, MAX_RERESEARCH_ROUNDS, mergeMaterial, shouldReresearch, STAGE_MATERIAL_CAPS, unusedMaterialFacts } from "./_length-expand.js";
+import { acceptEditedProse, buildSourceMaterial, expandInstruction, STAGE_MATERIAL_CAPS, unusedMaterialFacts } from "./_length-expand.js";
 
 async function fetchPage(url: string) {
   try {
@@ -63,7 +64,7 @@ async function steamLookup(title: string, topic = "", sourceUrls: string[] = [])
       const detail = await fetch("https://store.steampowered.com/api/appdetails?appids=" + app.id + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
       const detailData: any = await detail.json().catch(() => null);
       const info = detailData?.[app.id]?.data;
-      const shots = (info?.screenshots || []).map((s: any) => ({ url: s.path_full, alt: `${app.name} 공식 스크린샷`, source: "Steam 공식 스토어" }));
+      const shots = (info?.screenshots || []).map((s: any, i: number) => ({ url: s.path_full, alt: `${app.name} 공식 스크린샷 ${i + 1}`, source: "Steam 공식 스토어" }));
       if (info?.header_image) shots.unshift({ url: info.header_image, alt: `${app.name} 공식 대표 이미지`, source: "Steam 공식 스토어" });
       let steamData: any = null;
       if (info && (steamNameMatches(title, info.name || app.name || "") || steamNameMatches(topic, info.name || app.name || ""))) {
@@ -107,10 +108,15 @@ export async function gatherMaterial(db: any, candidate: any) {
      취합한다. 독자 데이터 후보는 다른 매체 인용이 되면 안 되므로
      공식·백과 출처만 검색으로 보강한다. */
   const ownData = isOwnDataCandidate(candidate);
-  const [pages, steam, searched] = await Promise.all([
+  const [pages, steam, searched, searchedImages] = await Promise.all([
     Promise.all(sourceUrls.slice(0, 4).map(async (url) => ({ url, page: await fetchPage(url) }))),
     steamLookup(String(candidate.title || ""), String(candidate.topic || ""), sourceUrls),
     gatherWebMaterial(candidate, { excludeUrls: sourceUrls, officialOnly: ownData }).catch(() => []),
+    /* 본문 이미지는 후보 기사에만 기대지 않고 주제를 이미지
+       검색으로 직접 찾아 섞는다(검증되지 않은 출처도 캡션·출처
+       표기와 함께 쓴다). 독자 데이터 후보는 다른 매체 이미지가
+       인용처럼 보이지 않게 공식 이미지 경로만 쓴다. */
+    ownData ? Promise.resolve([]) : searchBodyImages(candidate).catch(() => []),
   ]);
   const materials: any[] = [];
   let images: any[] = [];
@@ -121,6 +127,8 @@ export async function gatherMaterial(db: any, candidate: any) {
     images.push(...extractImages(page.html, url, host, `${candidate.title || ""} ${candidate.topic || ""}`));
   }
   materials.push(...searched);
+  for (const m of searched) images.push(...(m.images || []));
+  images.push(...searchedImages);
   const allSourceUrls = [...new Set([...sourceUrls, ...searched.map((m: any) => m.url)])];
   /* 이미지 장수·출처 다양성을 채우려고 스팀 이미지를 섞지 않는다.
      그 보강이 무관한 게임 사진을 후보에 넣었다. 출처 페이지에서
@@ -129,11 +137,13 @@ export async function gatherMaterial(db: any, candidate: any) {
      먼저 쓰고, 그것도 없으면 주제와 연결된 이미지를 결정적으로
      확보한다. 이 보장이 없으면 재무 공시처럼 이미지 없는 후보는
      대표 이미지 차단에 걸려 수정 요청으로도 풀리지 않는다. */
-  if (!images.length && candidate.image_url) {
-    images.push({ url: candidate.image_url, alt: candidate.image_alt || "", source: candidate.image_source || "" });
+  if (candidate.image_url) {
+    images.unshift({ url: candidate.image_url, alt: candidate.image_alt || "", source: candidate.image_source || "" });
   }
-  if (!images.length) images.push(...steam.images.slice(0, 1));
-  if (!images.length) {
+  /* 스팀 공식 스크린샷도 본문 이미지 후보로 섞는다. 예전에는
+     이미지가 0장일 때만 대표 1장을 써서 본문이 글만 이어졌다. */
+  images.push(...steam.images.slice(0, 5));
+  if (images.length < 3) {
     const hero = await findHeroImage(candidate).catch(() => null);
     if (hero) images.push(hero);
   }
@@ -150,7 +160,7 @@ export async function gatherMaterial(db: any, candidate: any) {
     const filled = await fetchSteamDataByAppId(steamAppId).catch(() => null);
     if (filled?.data) steamData = { ...(steamData || {}), ...filled.data };
   }
-  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, searchDiagnostics: searched.diagnostics || [], materialChars: materials.reduce((sum: number, m: any) => sum + String(m.excerpt || "").length, 0), imageCandidates: selectImages(images, 6), metrics, steamData };
+  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, searchDiagnostics: searched.diagnostics || [], materialChars: materials.reduce((sum: number, m: any) => sum + String(m.excerpt || "").length, 0), imageCandidates: selectImages(images, 10), metrics, steamData };
 }
 
 
@@ -299,32 +309,6 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     } else { state.stage = "writing"; return state; }
   }
   const input = draftInput(candidate, state, stage);
-  if (stage === "reresearch") {
-    /* 본문 분량이 모자라면 같은 재료로 보강만 반복하지 않는다.
-       인터넷 검색 취합을 다시 돌려 새 재료를 기존 재료에 붙이고,
-       조사로 새 사실을 뽑아 보강 단계가 본문에 녹이게 한다.
-       최대 MAX_RERESEARCH_ROUNDS회까지만 돈다. */
-    const fresh = await gatherMaterial(db, candidate);
-    state.material = mergeMaterial(state.material, fresh);
-    if (state.draftContext) {
-      state.draftContext.imageCandidates = state.material.imageCandidates;
-      state.draftContext.sourceUrls = state.material.sourceUrls;
-      state.draftContext.metrics = state.material.metrics;
-    }
-    const prose = proseChars(state.draft?.body_markdown || "");
-    const researchInput = draftInput(candidate, state, "research");
-    const retry = await runAgent(env, "research", { candidateId: candidate.id, actor, input: { ...researchInput, _research_retry_instruction: `본문 산문이 ${prose}자로 최소 조건 3,000자에 못 미쳐 재서치한다. source_material 전체에서 본문에 아직 안 들어간 검증된 배경·공식 발언·실제 시스템·사례 비교를 새로 뽑아 verified_facts를 가능한 만큼 반환하라. 각 사실의 source_url은 source_material의 url을 글자 그대로 복사하고, community 내용은 community_reactions에만 넣어라.` } }).catch(() => null);
-    if (retry?.output) {
-      state.research = mergeResearchOutputs(state.research, retry.output);
-      state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
-      state.dossierAssessment = assessResearchDossier(state.dossier);
-    }
-    if (state.articleId) await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls, state.material.cross);
-    state.reresearchRounds = Number(state.reresearchRounds || 0) + 1;
-    state.round = 0;
-    state.stage = "expand";
-    return state;
-  }
   if (stage === "research") {
     const research = await runAgent(env, "research", { candidateId: candidate.id, input, actor });
     state.research = research.output;
@@ -448,12 +432,6 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
         .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), articleId).run();
     }
-    /* 보강을 다 돌려도 짧으면 사실 검증으로 넘기지 않고 재서치로
-       새 재료를 붙인다. 사람이 AI 수정을 누르게 하지 않는다. */
-    if (shouldReresearch(proseChars(state.draft.body_markdown || ""), state.reresearchRounds)) {
-      state.stage = "reresearch";
-      return state;
-    }
     state.stage = "fact_check";
     return state;
   }
@@ -564,23 +542,15 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        버튼을 반복하지 않게 하고, 기사는 검수 대기가 아닌 초안
        상태로 되돌린다. 재료를 보강한 뒤 다시 만들면 재개된다. */
     const shortBlocker = (gate?.blockers || []).find((b: any) => b.code === "body_too_short");
-    if (shortBlocker && shouldReresearch(proseChars(state.draft?.body_markdown || ""), state.reresearchRounds)) {
-      /* 게이트에서 분량 차단이면 보류로 확정하기 전에 재서치로
-         새 재료를 붙여 보강을 다시 돌린다(최대 2회). */
-      state.stage = "reresearch";
-      return state;
-    }
     if (shortBlocker) {
       await db.prepare("UPDATE articles SET status = 'draft', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(state.articleId).run().catch(() => null);
       state.holdReason = shortBlocker.message || "본문 분량이 최소 조건에 못 미칩니다.";
-      /* 보류 문구는 재료 삭제 전에 실제 수치로 캡처한다. */
-      const holdNote = ` (본문 ${proseChars(state.draft?.body_markdown || "")}자, 재료 ${state.material?.materialChars ?? "?"}자, 검색 재료 ${state.material?.searchedCount ?? 0}곳, 재서치 ${Number(state.reresearchRounds || 0)}/${MAX_RERESEARCH_ROUNDS}회, ${summarizeSearchDiagnostics(state.material?.searchDiagnostics || [])})`;
       /* 다시 만들 때 같은 재료·같은 초안으로 게이트만 반복하지 않게
          재료 단계부터 다시 모은다. 기존 기사 id는 유지한다. */
-      state.stage = "material"; state.round = 0; state.reresearchRounds = 0;
+      state.stage = "material"; state.round = 0;
       delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
       delete state.planning; delete state.draft; delete state.factCheck; delete state.gate; delete state.gateBlockers;
-      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: 검색 취합·재서치와 보강을 거쳐도 " + state.holdReason + holdNote + " 검증된 재료를 더 확보한 뒤 다시 만드세요."), { status: 422, code: "research_insufficient" });
+      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: 검색 취합과 보강을 거쳐도 " + state.holdReason + " 검증된 재료를 더 확보한 뒤 다시 만드세요."), { status: 422, code: "research_insufficient" });
     }
     await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
     state.stage = "done";
@@ -593,7 +563,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
 /* 동기 실행이 필요한 호출자용 래퍼. 단계 머신을 끝까지 돌린다. */
 export async function createDraftFromCandidate(env: any, db: any, candidate: any, actor: string, existingArticleId?: number) {
   let state: any = initialDraftState(existingArticleId);
-  for (let i = 0; i < 24 && state.stage !== "done"; i++) {
+  for (let i = 0; i < 12 && state.stage !== "done"; i++) {
     state = await advanceDraftStage(env, db, candidate, actor, state);
   }
   return { articleId: state.articleId, gate: state.gate, factCheck: state.factCheck, imageCandidates: state.material?.imageCandidates?.length || 0, sourceUrls: state.material?.sourceUrls || [] };

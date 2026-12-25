@@ -5,7 +5,7 @@
    직접 검색해 공식 발표·개발사 자료·뉴스·인터넷 커뮤니티 글까지
    취합한다. 커뮤니티 글은 반응·여론 재료로 구분하고, 사실 주장은
    공식·교차 출처로 검증된 것만 쓴다(분류는 kind로 남긴다). */
-import { extractText } from "./_draft-repair.js";
+import { extractImages, extractText } from "./_draft-repair.js";
 
 const COMMUNITY_HOSTS = [
   "reddit.com", "steamcommunity.com", "dcinside.com", "fmkorea.com",
@@ -304,10 +304,15 @@ export async function gatherWebMaterial(candidate, { fetchImpl = fetch, excludeU
   const materials = await Promise.all(picked.map(async (result) => {
     let excerpt = "";
     let finalUrl = result.url;
+    let images = [];
     try {
       const res = await fetchText(fetchImpl, result.url, BOT_UA);
       if (res.ok) {
         excerpt = extractText(res.text).slice(0, 3200);
+        /* 검색으로 찾은 페이지의 본문 이미지도 후보로 남긴다.
+           예전에는 HTML을 버려 이미지가 후보 기사에서만 왔다. */
+        images = extractImages(res.text, result.url, hostOf(result.url),
+          `${deriveSearchTopic(candidate)} ${result.title}`).slice(0, 4);
         /* 리다이렉트 최종 주소를 출처로 남긴다. */
         if (/^https?:\/\//.test(res.finalUrl) && !/bing\.com|google\.com/.test(hostOf(res.finalUrl))) finalUrl = res.finalUrl.split("#")[0];
       }
@@ -323,6 +328,7 @@ export async function gatherWebMaterial(candidate, { fetchImpl = fetch, excludeU
       searched: true,
       snippet_only: snippetOnly || undefined,
       excerpt,
+      images,
     };
   }));
   const out = materials.filter(Boolean);

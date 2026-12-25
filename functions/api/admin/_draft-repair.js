@@ -8,10 +8,10 @@ import { localizeForeignCurrency } from "./_localize.js";
 import { BROKEN_QUESTION_RE, GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
 
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
-/* 이미지 장수는 강제하지 않는다(2026-12-19). 최소 4장·리뷰 7장을
-   채우려고 출처 페이지의 추천 기사 썸네일·메뉴 아이콘·무관한 게임
-   사진이 본문에 들어갔다. 대표 이미지 1장만 보장하고, 나머지는
-   주제와 맞는 이미지가 있을 때만 AI가 넣는다. */
+/* 이미지 장수: 분량에 맞는 3~6장을 본문에 섞는다(2026-12-25
+   지시로 2026-12-19의 대표 1장 보장 규칙을 대체). 후보는 주제
+   토큰이 출처 페이지에 있는 검색 이미지와 공식 스크린샷만이라
+   추천 기사 썸네일·메뉴 아이콘은 후보 단계에서 걸러진다. */
 const MIN_HEADINGS = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2 };
 const DEFAULT_HEADINGS = ["핵심 사실", "왜 이슈인가", "데이터로 본 차이", "독자 판단", "남은 확인 사항"];
 
@@ -132,6 +132,13 @@ export function selectImages(candidates, needed) {
   }
   for (const c of uniq) { if (picked.length >= needed) break; if (!picked.includes(c)) picked.push(c); }
   return picked;
+}
+
+/* 본문 분량에 맞는 이미지 장수. 3,000자 기사에 3장, 5,000자에
+   6장까지 섹션 산문 사이에 나눠 넣는다. */
+export function targetBodyImageCount(proseChars) {
+  const n = Number(proseChars) || 0;
+  return Math.max(3, Math.min(6, Math.round(n / 900)));
 }
 
 function imageBlock(img, title) {
@@ -1141,22 +1148,39 @@ export function repairDraftBasics(output, ctx = {}) {
       seenImg.add(key); return m;
     }).replace(/\n{3,}/g, "\n\n");
   }
-  /* 이미지 기본기: 장수를 채우지 않는다. 본문에 이미지가 하나도
-     없을 때만 대표 이미지 1장을 첫 산문 문단 뒤에 넣는다. 나머지는
-     주제와 맞는 이미지를 작성 AI가 골랐을 때만 본문에 있다. */
+  /* 이미지 기본기: 본문이 글만으로 이어지지 않게 분량에 맞는
+     장수(3~6장)를 섹션 산문 사이에 나눠 넣는다(2026-12-25 지시:
+     인터넷 검색 이미지를 본문과 적절하게 섞어라). 후보에 없는
+     이미지는 만들지 않고, 이미 본문에 있는 이미지·같은 캡션은
+     다시 넣지 않는다. 캡션과 출처는 imageBlock이 표기한다. */
   {
-    const existing = [...body.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)];
-    if (!existing.length) {
-      const first = selectImages(ctx.imageCandidates || [], 1)[0];
-      if (first) {
-        const blocks = body.split(/\n\s*\n/);
-        const anchor = blocks.findIndex((b) => {
-          const t = b.trim();
-          return t.length >= 40 && !t.startsWith("#") && !t.startsWith("|") && !t.startsWith("![") && !t.startsWith("*");
-        });
-        blocks.splice((anchor >= 0 ? anchor : blocks.length - 1) + 1, 0, imageBlock(first, title));
-        body = blocks.join("\n\n");
+    const existing = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g)];
+    const proseChars = body.replace(/!\[[^\]]*\]\([^)]+\)/g, "").replace(/^\*[^\n]*이미지 출처[^\n]*\*$/gm, "").length;
+    const target = targetBodyImageCount(proseChars);
+    if (existing.length < target) {
+      const usedKeys = new Set(existing.map((m) => normalizedImageKey(m[2])));
+      const usedAlts = new Set(existing.map((m) => m[1].trim()));
+      const fresh = selectImages(ctx.imageCandidates || [], 12)
+        .filter((c) => !usedKeys.has(normalizedImageKey(c.url)));
+      const blocks = body.split(/\n\s*\n/);
+      const proseIdx = blocks.map((b, i) => ({ b, i })).filter(({ b }) => {
+        const t = b.trim();
+        return t.length >= 40 && !t.startsWith("#") && !t.startsWith("|") && !t.startsWith("![") && !t.startsWith("*") && !t.startsWith("```");
+      }).map(({ i }) => i);
+      let inserted = 0;
+      for (const cand of fresh) {
+        if (existing.length + inserted >= target || !proseIdx.length) break;
+        const block = imageBlock(cand, title);
+        const alt = (block.match(/^!\[([^\]]*)\]/) || [])[1] || "";
+        if (!alt || usedAlts.has(alt.trim())) continue;
+        /* 남은 장수를 산문 전체에 고르게 나눠 배치한다. */
+        const slot = Math.min(proseIdx.length - 1,
+          Math.floor(((existing.length + inserted + 1) * proseIdx.length) / (target + 1)));
+        blocks.splice(proseIdx[slot] + 1 + inserted, 0, block);
+        usedAlts.add(alt.trim());
+        inserted++;
       }
+      if (inserted) body = blocks.join("\n\n");
     }
   }
   /* 한 출처 75% 초과 보정: 다른 출처 이미지로 바꿔 채우지 않는다.
