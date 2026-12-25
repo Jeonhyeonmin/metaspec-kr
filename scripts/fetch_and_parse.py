@@ -678,9 +678,9 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     response_schema=Article,
-                    max_output_tokens=16384,
+                    max_output_tokens=8192,
                     thinking_config=types.ThinkingConfig(
-                        thinking_level="HIGH" if model == "gemini-helium" else "LOW"
+                        thinking_level="MEDIUM" if model == "gemini-helium" else "LOW"
                     ),
                 ),
             )

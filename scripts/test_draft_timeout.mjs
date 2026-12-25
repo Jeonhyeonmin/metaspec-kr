@@ -25,8 +25,8 @@ assert.ok(page.includes("timeoutMs: 105000"), "화면 타임아웃은 단계 마
 /* 속도 회귀 방지: 순차 단계 예산 합계(보강 1회 포함)가 5분을 넘지 않는다. */
 const sequentialMs = Object.values(AGENT_TIME_BUDGETS).reduce((sum, b) => sum + b.initialMs + b.rewriteMs, 0);
 assert.ok(sequentialMs <= 270000, "순차 단계 예산 합계 과다: " + sequentialMs);
-assert.ok(runner.includes('writingHigh ? "HIGH"'), "글쓰기 Helium 사고 수준 높음");
-assert.ok(runner.includes('def.name === "writing" && model === "gemini-helium"'), "HIGH는 글쓰기 Helium에만");
+assert.ok(runner.includes('writing || deep ? "MEDIUM"'), "글쓰기 Helium 사고 수준 중간");
+assert.ok(runner.includes('def.name === "writing" && model === "gemini-helium"'), "MEDIUM은 글쓰기 Helium에만");
 assert.ok(runner.includes("modelIndex === 0"), "첫 모델 대기 상한");
 
 /* 2026-12-25 기획·작성 시간 초과 회귀 방지.

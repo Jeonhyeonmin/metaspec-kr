@@ -19,9 +19,9 @@ export const DRAFT_STALE_MS = 150000;
    일찍 끝났을 때만 남은 풀 안에서 돈다. */
 export const AGENT_TIME_BUDGETS = {
   research: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
-  writing: { initialMs: 80000, rewriteMs: 0, maxOutputTokens: 16384 },
+  writing: { initialMs: 80000, rewriteMs: 0, maxOutputTokens: 8192 },
   fact_check: { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 2048 },
-  editing: { initialMs: 80000, rewriteMs: 0, maxOutputTokens: 16384 },
+  editing: { initialMs: 80000, rewriteMs: 0, maxOutputTokens: 8192 },
 };
 /* 한 번의 AI 호출에 줄 시간. 폴백 모델 전부에 몫을 예약하면
    어느 모델도 끝낼 시간을 받지 못한다. 첫 모델에 예산의 약 65%를
