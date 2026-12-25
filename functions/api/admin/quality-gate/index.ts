@@ -133,7 +133,7 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
     const snapshot = current.article;
     const ctx = draftContextFor(snapshot, current.sources);
     const requiredChanges = [
-      ...(pass > 1 ? ["이전 수정에서도 아래 차단 사유가 풀리지 않았다. 다른 다듬기보다 이 항목들을 먼저, 실제로 본문에서 고쳐라. 고칠 재료가 없으면 해당 구성 요소(빈 소제목·상투 캡션·쓸모없는 표·차트)를 지워라."] : []),
+      ...(pass > 1 ? [proseChars(snapshot.body_markdown || "") < 3000 ? "이전 수정에서도 본문이 거의 늘지 않았다. 이번에는 기존 문장을 다듬지 말고, source_material과 _unused_material_facts에서 아직 안 쓴 내용으로 새 문단을 최소 3개 추가해 산문을 3,400자 안팎으로 만들어라. 문단을 지우거나 줄이지 마라." : "이전 수정에서도 아래 차단 사유가 풀리지 않았다. 다른 다듬기보다 이 항목들을 먼저, 실제로 본문에서 고쳐라. 고칠 재료가 없으면 해당 구성 요소(빈 소제목·상투 캡션·쓸모없는 표·차트)를 지워라."] : []),
       ...current.gate.blockers.map((b: any) => b.message),
       ...(comment && pass === 1 ? ["검수 코멘트: " + comment] : []),
     ];
@@ -168,9 +168,9 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
           _draft_context: { title: snapshot.title, summary: snapshot.summary || "", category: snapshot.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [] },
         },
         actor,
-        budgetOverride: { initialMs: 35000, rewriteMs: 15000, maxOutputTokens: 6144 },
+        budgetOverride: { initialMs: 50000, rewriteMs: 20000, maxOutputTokens: 8192 },
         thinkingLevel: "LOW",
-        firstModelMs: 20000,
+        firstModelMs: 32000,
       });
       await deterministicRepair(db, articleId);
       const after = await evaluateNow(db, articleId);

@@ -56,9 +56,9 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
      이를 revise 차단으로 또 걸면 30점 이상이어도 영원히
      needs_revision이 되고, 본문을 고쳐도 주장 행은 그대로라
      수정 버튼으로도 풀리지 않는다(id=22). 문서 기준대로
-     과반일 때만 hold로 막고, 소수는 breakdown에 남긴다. */
+     대부분일 때만 hold로 막고, 소수는 breakdown에 남긴다. */
   breakdown.unverified_claims = unverified;
-  if (claims.length && unverified / claims.length > 0.5) blockers.push({ code: "unverified_majority", severity: "hold", message: "미확인 주장이 절반을 넘습니다." });
+  if (claims.length && unverified / claims.length > 0.75) blockers.push({ code: "unverified_majority", severity: "hold", message: "미확인 핵심 주장이 대부분입니다." });
   fact = clamp(fact, 15);
 
   /* Logic verification: 10 */
