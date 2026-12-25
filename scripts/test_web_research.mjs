@@ -1,0 +1,73 @@
+/* 조사 단계 웹 검색 취합 회귀 테스트.
+   후보 기사 하나만 읽어 본문이 1,495자에서 멈추던 구조를 막는다. */
+import assert from "node:assert/strict";
+import { buildSearchQueries, classifySourceKind, gatherWebMaterial, isRelevantResult, parseSearchRss, topicTokensOf } from "../functions/api/admin/_web-research.js";
+import { assessResearchDossier, buildResearchDossier } from "../functions/api/admin/agents/_editorial-contract.js";
+
+const candidate = { title: "Invincible VS developer isn't worried about tag fighters", title_ko: "Invincible VS 개발진 인터뷰", topic: "Invincible VS" };
+
+// 분류: 커뮤니티는 반응 재료, 공식 도메인과 주제 슬러그 호스트는 공식
+assert.equal(classifySourceKind("https://www.reddit.com/r/Games/comments/x", "Invincible VS"), "community");
+assert.equal(classifySourceKind("https://steamcommunity.com/app/1/discussions", "Invincible VS"), "community");
+assert.equal(classifySourceKind("https://store.steampowered.com/app/2353060", "Invincible VS"), "official");
+assert.equal(classifySourceKind("https://invinciblevs.com/", "Invincible VS"), "official");
+assert.equal(classifySourceKind("https://en.wikipedia.org/wiki/Invincible_VS", "Invincible VS"), "reference");
+assert.equal(classifySourceKind("https://www.gamesradar.com/invincible-vs", "Invincible VS"), "news");
+
+// 쿼리는 공식·커뮤니티·한국어를 나눠 던진다
+const queries = buildSearchQueries(candidate);
+assert.ok(queries.some((q) => q.includes("site:reddit.com")), "커뮤니티 쿼리 없음");
+assert.ok(queries.some((q) => q.includes("official")), "공식 쿼리 없음");
+assert.ok(queries.length >= 5);
+
+// 관련성: 드라마 Invincible 결과는 거르고 게임 결과만 남긴다
+const tokens = topicTokensOf(candidate);
+assert.equal(isRelevantResult({ title: "Invincible (TV series) - Wikipedia", snippet: "Mark Grayson" }, tokens), false);
+assert.equal(isRelevantResult({ title: "Invincible VS - Wikipedia", snippet: "fighting game" }, tokens), true);
+
+// RSS 파싱
+const rss = `<rss><channel><item><title>Invincible VS &amp; roster</title><link>https://example.com/a</link><description>tag fighter</description></item></channel></rss>`;
+assert.deepEqual(parseSearchRss(rss), [{ title: "Invincible VS & roster", url: "https://example.com/a", snippet: "tag fighter" }]);
+
+// 취합: 검색 결과 본문을 추출하고 종류를 붙인다
+const longText = "Invincible VS is a tag fighting game. ".repeat(60);
+const fetchImpl = async (url) => {
+  if (String(url).includes("bing.com")) {
+    return { ok: true, text: async () => `<rss><channel>
+      <item><title>Invincible VS official</title><link>https://invinciblevs.com/</link><description>official site</description></item>
+      <item><title>Invincible VS hands-on</title><link>https://www.gamesradar.com/invincible-vs</link><description>preview</description></item>
+      <item><title>Invincible VS thoughts</title><link>https://www.reddit.com/r/Games/comments/abc</link><description>community reaction</description></item>
+      <item><title>Invincible TV</title><link>https://en.wikipedia.org/wiki/Invincible_(TV_series)</link><description>drama</description></item>
+    </channel></rss>` };
+  }
+  return { ok: true, text: async () => `<html><body><article><p>${longText}</p></article></body></html>` };
+};
+const materials = await gatherWebMaterial(candidate, { fetchImpl, excludeUrls: ["https://www.gamesradar.com/invincible-vs"] });
+assert.ok(materials.some((m) => m.kind === "official"), "공식 재료 없음");
+assert.ok(materials.some((m) => m.kind === "community"), "커뮤니티 재료 없음");
+assert.ok(!materials.some((m) => m.url.includes("gamesradar")), "제외 URL이 다시 들어옴");
+assert.ok(!materials.some((m) => m.url.includes("TV_series")), "무관 결과가 들어옴");
+assert.ok(materials.every((m) => m.excerpt.length >= 80));
+
+// Dossier: 커뮤니티 연결 주장은 사실에서 빠지고 반응으로 분리된다
+const dossier = buildResearchDossier({
+  candidate,
+  material: { materials: [
+    { url: "https://invinciblevs.com/", host: "invinciblevs.com", kind: "official", excerpt: "x".repeat(3000) },
+    { url: "https://www.reddit.com/r/Games/comments/abc", host: "reddit.com", kind: "community", excerpt: "y".repeat(3000) },
+  ] },
+  research: { verified_facts: [
+    { fact: "공식 사실", source_url: "https://invinciblevs.com/" },
+    { fact: "커뮤니티 주장", source_url: "https://www.reddit.com/r/Games/comments/abc" },
+  ], community_reactions: ["기대 반응"] },
+});
+assert.deepEqual(dossier.verified_facts.map((f) => f.fact), ["공식 사실"]);
+assert.ok(dossier.community_reactions.includes("커뮤니티 주장"));
+assert.ok(dossier.community_reactions.includes("기대 반응"));
+
+// 평가: 커뮤니티 글자 수는 재료 총량에 세지 않는다
+const assessment = assessResearchDossier(dossier);
+assert.equal(assessment.extracted_chars, 3000);
+assert.equal(assessment.sufficient, false);
+
+console.log("test_web_research: ok");

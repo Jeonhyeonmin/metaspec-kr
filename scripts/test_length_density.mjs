@@ -31,5 +31,5 @@ assert.ok(draftSystem.includes("최소 조건은 생성 단계에서 지킨다")
 assert.ok(draftSystem.includes("steamAppIdsFromUrls(sourceUrls)"), "작성 전 스팀 실측 완성");
 assert.ok(runner.includes("3000 - Number(g.stats?.proseChars"), "재작성 선택에 분량 부족분 반영");
 assert.ok(runner.includes("...input.steam_data"), "스팀 실측이 AI 데이터보다 우선");
-assert.equal(policy.research.min_total_extracted_chars, 3500);
-assert.equal(policy.research.min_linked_facts, 5);
+assert.equal(policy.research.min_total_extracted_chars, 6000);
+assert.equal(policy.research.min_linked_facts, 8);

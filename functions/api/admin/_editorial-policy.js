@@ -39,9 +39,9 @@ const EDITORIAL_POLICY = {
     }
   },
   "research": {
-    "min_linked_facts": 5,
+    "min_linked_facts": 8,
     "min_single_source_extracted_chars": 1000,
-    "min_total_extracted_chars": 3500,
+    "min_total_extracted_chars": 6000,
     "rss_summary_only_longform": false
   },
   "version": "editorial-policy-v1"

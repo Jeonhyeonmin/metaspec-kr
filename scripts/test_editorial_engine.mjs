@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 // 사실마다 source_id 연결, 재료 밖 출처는 편입하지 않는다.
 const dossier = buildResearchDossier({
   candidate: { title: "예시" },
-  material: { materials: [{ url: "https://example.com/a", host: "example.com", excerpt: "본문 ".repeat(1200) }] },
+  material: { materials: [{ url: "https://example.com/a", host: "example.com", excerpt: "본문 ".repeat(2200) }] },
   research: {
     verified_facts: [
       { fact: "사실 1", source_url: "https://example.com/a" },
@@ -15,13 +15,16 @@ const dossier = buildResearchDossier({
       { fact: "사실 3", source_url: "https://example.com/a" },
       { fact: "사실 4", source_url: "https://example.com/a" },
       { fact: "사실 5", source_url: "https://example.com/a" },
+      { fact: "사실 6", source_url: "https://example.com/a" },
+      { fact: "사실 7", source_url: "https://example.com/a" },
+      { fact: "사실 8", source_url: "https://example.com/a" },
       { fact: "지어낸 사실", source_url: "https://fabricated.example/x" },
     ],
     sources: [{ title: "지어낸 출처", url: "https://fabricated.example/x" }],
   },
 });
 assert.equal(dossier.sources.length, 1);
-assert.equal(dossier.verified_facts.filter((f) => f.source_id).length, 5);
+assert.equal(dossier.verified_facts.filter((f) => f.source_id).length, 8);
 assert.ok(assessResearchDossier(dossier).sufficient);
 
 // 재료 부족이면 보류 사유가 나온다.

@@ -304,8 +304,9 @@ export function buildResearchDossier({ candidate = {}, material = {}, research =
       source_name: reg.publisher || m.host || "",
       source_url: m.url || "",
       published_at: reg.published_at || "",
-      source_type: reg.source_kind || "unknown",
-      source_reliability: reg.is_original ? "original" : "reported",
+      source_type: m.kind || reg.source_kind || "unknown",
+      source_reliability: (m.kind === "community" || reg.source_kind === "community") ? "community"
+        : (m.kind === "official" || reg.is_original) ? "original" : "reported",
       extracted_content: String(m.excerpt || ""),
       extracted_chars: String(m.excerpt || "").length,
     };
@@ -323,10 +324,20 @@ export function buildResearchDossier({ candidate = {}, material = {}, research =
       : (f.source_url ? byUrl.get(f.source_url) || null : null);
     return { fact: String(f.fact || f.text || ""), source_id };
   }).filter((f) => f.fact);
+  /* 커뮤니티 출처에 연결된 주장은 사실이 아니라 반응·여론이다.
+     verified_facts에서 빼고 community_reactions로 분리해, 작성
+     단계가 커뮤니티 글을 사실 근거로 쓰지 못하게 한다. */
+  const communityIds = new Set(sources.filter((x) => x.source_reliability === "community").map((x) => x.source_id));
+  const community_reactions = [
+    ...(Array.isArray(research.community_reactions) ? research.community_reactions : []),
+    ...verified_facts.filter((f) => f.source_id && communityIds.has(f.source_id)).map((f) => f.fact),
+  ];
+  const factOnly = verified_facts.filter((f) => !(f.source_id && communityIds.has(f.source_id)));
   return {
     article_topic: candidate.title_ko || candidate.title || candidate.topic || "",
     sources,
-    verified_facts,
+    verified_facts: factOnly,
+    community_reactions,
     direct_quotes: Array.isArray(research.direct_quotes) ? research.direct_quotes : [],
     statistics: Array.isArray(research.statistics) ? research.statistics : [],
     contextual_information: Array.isArray(research.contextual_information) ? research.contextual_information : (research.summary ? [research.summary] : []),
@@ -338,11 +349,12 @@ export function buildResearchDossier({ candidate = {}, material = {}, research =
 export function assessResearchDossier(dossier = {}) {
   const sources = Array.isArray(dossier.sources) ? dossier.sources : [];
   const facts = Array.isArray(dossier.verified_facts) ? dossier.verified_facts : [];
-  const extractedChars = sources.reduce((sum, s) => sum + (s.extracted_chars || String(s.extracted_content || "").length), 0);
-  const linkedFacts = facts.filter((f) => f.source_id && sources.some((s) => s.source_id === f.source_id && (s.extracted_chars || 0) > 0)).length;
+  const factSources = sources.filter((s) => s.source_reliability !== "community");
+  const extractedChars = factSources.reduce((sum, s) => sum + (s.extracted_chars || String(s.extracted_content || "").length), 0);
+  const linkedFacts = facts.filter((f) => f.source_id && factSources.some((s) => s.source_id === f.source_id && (s.extracted_chars || 0) > 0)).length;
   const reasons = [];
   const researchPolicy = EDITORIAL_POLICY.research;
-  if (!sources.some((s) => (s.extracted_chars || 0) >= researchPolicy.min_single_source_extracted_chars)) reasons.push("원문 본문이 추출된 출처가 없습니다. RSS 설명만으로 장문 기사를 쓰지 않습니다.");
+  if (!factSources.some((s) => (s.extracted_chars || 0) >= researchPolicy.min_single_source_extracted_chars)) reasons.push("원문 본문이 추출된 출처가 없습니다. RSS 설명만으로 장문 기사를 쓰지 않습니다.");
   if (extractedChars < researchPolicy.min_total_extracted_chars) reasons.push(`추출된 원문 재료가 ${extractedChars}자로 부족합니다. 추가 자료를 확보하거나 보류하세요.`);
   if (linkedFacts < researchPolicy.min_linked_facts) reasons.push(`source_id가 연결된 확인 사실이 ${linkedFacts}건으로 ${researchPolicy.min_linked_facts}건 미만입니다.`);
   return {

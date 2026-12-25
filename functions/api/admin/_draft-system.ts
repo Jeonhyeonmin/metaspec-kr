@@ -19,6 +19,7 @@ import { deterministicRepair } from "./_deterministic-repair";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
 import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
+import { classifySourceKind, gatherWebMaterial } from "./_web-research.js";
 
 async function fetchPage(url: string) {
   try {
@@ -100,18 +101,26 @@ export async function gatherMaterial(db: any, candidate: any) {
   const sourceUrls = [candidate.url, ...cross.map((c: any) => c.url)].filter((u: any) => /^https?:\/\//.test(u || ""));
   /* 출처 페이지를 병렬로 가져온다. 순차 fetch는 페이지마다 8초씩
      쌓여 재료 단계만으로 30초를 넘길 수 있었다. */
-  const [pages, steam] = await Promise.all([
+  /* 후보 기사 하나만 읽으면 쓸 사실이 모자라 본문이 짧게 멈춘다.
+     주제를 직접 검색해 공식 발표·개발사 자료·뉴스·커뮤니티 글까지
+     취합한다. 독자 데이터 후보는 다른 매체 인용이 되면 안 되므로
+     공식·백과 출처만 검색으로 보강한다. */
+  const ownData = isOwnDataCandidate(candidate);
+  const [pages, steam, searched] = await Promise.all([
     Promise.all(sourceUrls.slice(0, 4).map(async (url) => ({ url, page: await fetchPage(url) }))),
     steamLookup(String(candidate.title || ""), String(candidate.topic || ""), sourceUrls),
+    gatherWebMaterial(candidate, { excludeUrls: sourceUrls, officialOnly: ownData }).catch(() => []),
   ]);
   const materials: any[] = [];
   let images: any[] = [];
   for (const { url, page } of pages) {
     if (!page) continue;
     const host = (() => { try { return new URL(url).host; } catch { return url; } })();
-    materials.push({ url, host, excerpt: page.text.slice(0, 3500) });
+    materials.push({ url, host, kind: classifySourceKind(url, candidate.topic || ""), excerpt: page.text.slice(0, 3500) });
     images.push(...extractImages(page.html, url, host, `${candidate.title || ""} ${candidate.topic || ""}`));
   }
+  materials.push(...searched);
+  const allSourceUrls = [...new Set([...sourceUrls, ...searched.map((m: any) => m.url)])];
   /* 이미지 장수·출처 다양성을 채우려고 스팀 이미지를 섞지 않는다.
      그 보강이 무관한 게임 사진을 후보에 넣었다. 출처 페이지에서
      주제와 맞는 이미지가 하나도 없을 때만 대표 이미지 1장을 쓴다.
@@ -140,7 +149,7 @@ export async function gatherMaterial(db: any, candidate: any) {
     const filled = await fetchSteamDataByAppId(steamAppId).catch(() => null);
     if (filled?.data) steamData = { ...(steamData || {}), ...filled.data };
   }
-  return { cross, sourceUrls: [...new Set(sourceUrls)], materials, imageCandidates: selectImages(images, 6), metrics, steamData };
+  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, imageCandidates: selectImages(images, 6), metrics, steamData };
 }
 
 
@@ -192,6 +201,7 @@ export function slimDossier(dossier: any) {
       source_reliability: s.source_reliability, extracted_chars: s.extracted_chars,
     })),
     verified_facts: dossier.verified_facts || [],
+    community_reactions: dossier.community_reactions || [],
     direct_quotes: dossier.direct_quotes || [],
     statistics: dossier.statistics || [],
     contextual_information: dossier.contextual_information || [],
@@ -213,15 +223,31 @@ export function slimResearch(research: any) {
     contradictions: research.contradictions || [],
     event_timeline: research.event_timeline || [],
     unverified_claims: research.unverified_claims || [],
+    community_reactions: research.community_reactions || [],
   };
 }
 
 function draftInput(candidate: any, state: any, stage = "research") {
   const material = state.material;
   const excerptLimit = stage === "research" ? 3500 : stage === "writing" ? 2200 : stage === "expand" ? 1800 : stage === "editing" ? 1600 : stage === "fact_check" ? 2000 : 0;
+  /* 검색 재료까지 합치면 출처가 15곳을 넘어 입력이 수만 자로
+     불어난다. 단계별 총량 상한 안에서 공식·뉴스를 먼저, 커뮤니티를
+     뒤에 배치해 시간 초과 없이 재료 폭을 확보한다. */
+  const totalCap = stage === "research" ? 18000 : stage === "writing" ? 14000 : stage === "fact_check" ? 9000 : 11000;
+  const kindRank: any = { official: 0, news: 1, reference: 2, unknown: 3, community: 4 };
+  let usedChars = 0;
+  const sourceMaterial = [...(material.materials || [])]
+    .sort((a: any, b: any) => (kindRank[a.kind] ?? 3) - (kindRank[b.kind] ?? 3))
+    .map((m: any) => {
+      const room = Math.max(0, totalCap - usedChars);
+      const excerpt = String(m.excerpt || "").slice(0, Math.min(excerptLimit, room));
+      usedChars += excerpt.length;
+      return { url: m.url, host: m.host, kind: m.kind || "news", title: m.title, snippet_only: m.snippet_only, excerpt };
+    })
+    .filter((m: any) => m.excerpt.length >= 80);
   return {
     candidate: slimCandidate(candidate),
-    ...(excerptLimit ? { source_material: material.materials.map((m: any) => ({ ...m, excerpt: String(m.excerpt || "").slice(0, excerptLimit) })) } : {}),
+    ...(excerptLimit ? { source_material: sourceMaterial } : {}),
     cross_sources: (material.cross || []).map((c: any) => ({ title: c.title, title_ko: c.title_ko, url: c.url, source_name: c.source_name })),
     ...(["writing", "editing", "expand"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
     source_urls: material.sourceUrls,
@@ -392,7 +418,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (stage === "editing" || stage === "expand") {
     const proseNow = proseChars(state.draft?.body_markdown || "");
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
-    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: { key_facts: state.research?.key_facts || [], unknowns: state.research?.unknowns || [] }, research_dossier: slimDossier(state.dossier), plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. 본문 3,000~5,000자 목표는 검증된 재료로만 채우고, 반복·수식어로 길이를 늘리거나 구성 요소를 채우는 것이 목표가 아니다. 추가할 검증된 재료가 없으면 억지로 늘리지 마라. 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함만 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. 본문 3,000~5,000자 목표는 검증된 재료로만 채우고, 반복·수식어로 길이를 늘리거나 구성 요소를 채우는 것이 목표가 아니다. 추가할 검증된 재료가 없으면 억지로 늘리지 마라. 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함만 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
     state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
     if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
@@ -453,6 +479,16 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       state.round = Number(state.round || 0) + 1;
       state.stage = "expand";
       return state;
+    }
+    /* 보강을 다 돌려도 분량 하한을 못 채우면 검수 대기에 차단
+       상태로 남기지 않는다. 재료 부족 보류로 확정해 사람이 수정
+       버튼을 반복하지 않게 하고, 기사는 검수 대기가 아닌 초안
+       상태로 되돌린다. 재료를 보강한 뒤 다시 만들면 재개된다. */
+    const shortBlocker = (gate?.blockers || []).find((b: any) => b.code === "body_too_short");
+    if (shortBlocker) {
+      await db.prepare("UPDATE articles SET status = 'draft', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(state.articleId).run().catch(() => null);
+      state.holdReason = shortBlocker.message || "본문 분량이 최소 조건에 못 미칩니다.";
+      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: 검색 취합과 보강을 거쳐도 " + state.holdReason + " 검증된 재료를 더 확보한 뒤 다시 만드세요."), { status: 422, code: "research_insufficient" });
     }
     await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
     state.stage = "done";

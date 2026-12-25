@@ -100,8 +100,8 @@ const COMMON_SLIM = [
 
 export const AGENTS: Record<AgentName, AgentDefinition> = {
   research: {
-    name: "research", label: "Research", description: "후보 주제의 사실·출처·미확인 사항을 조사한다.", promptVersion: "research-v6", schemaVersion: "research-schema-v3",
-    systemPrompt: COMMON_SLIM + " 역할: Research. 후보와 제공된 출처에서 확인 가능한 사실만 추출하고, 출처별 신뢰도와 남은 의문을 정리하라. 같은 원문을 인용한 출처는 독립 출처 하나로 세고, 교차 확인된 사실과 한쪽만 주장하는 내용을 나눠라. 데이터 비교에 쓸 수치와 그 출처·시점·표본을 key_facts에 남겨라. key_facts는 확인된 사실을 각각 한 문장으로 구체적으로 적어라. 개수를 채우려고 같은 사실을 쪼개지 말고, 발표작·일정·플랫폼·수치·가격처럼 구체 정보를 빠짐없이 나눠 적어라. Research Dossier로 source_registry(출처별 원본/공식/전문/익명 여부와 최초 게시일), event_timeline(사건 발생일과 보도일 구분), unverified_claims(확인되지 않은 주장)를 함께 반환하라. 최초 출처를 확인하고 공식 발표·관계자 발언을 확보하라. Research Dossier로 verified_facts(사실마다 근거 source_url 필수, 출처 URL만 있고 원문 내용이 없으면 사실로 세지 마라), direct_quotes, statistics, contextual_information, contradictions를 반환하라. 자료가 부족하면 unknowns에 부족한 항목을 적어 보류 판단이 가능하게 하라.",
+    name: "research", label: "Research", description: "후보 주제의 사실·출처·미확인 사항을 조사한다.", promptVersion: "research-v7", schemaVersion: "research-schema-v4",
+    systemPrompt: COMMON_SLIM + " 역할: Research. 후보와 제공된 출처에서 확인 가능한 사실만 추출하고, 출처별 신뢰도와 남은 의문을 정리하라. 같은 원문을 인용한 출처는 독립 출처 하나로 세고, 교차 확인된 사실과 한쪽만 주장하는 내용을 나눠라. 데이터 비교에 쓸 수치와 그 출처·시점·표본을 key_facts에 남겨라. key_facts는 확인된 사실을 각각 한 문장으로 구체적으로 적어라. 개수를 채우려고 같은 사실을 쪼개지 말고, 발표작·일정·플랫폼·수치·가격처럼 구체 정보를 빠짐없이 나눠 적어라. Research Dossier로 source_registry(출처별 원본/공식/전문/익명 여부와 최초 게시일), event_timeline(사건 발생일과 보도일 구분), unverified_claims(확인되지 않은 주장)를 함께 반환하라. 최초 출처를 확인하고 공식 발표·관계자 발언을 확보하라. Research Dossier로 verified_facts(사실마다 근거 source_url 필수, 출처 URL만 있고 원문 내용이 없으면 사실로 세지 마라), direct_quotes, statistics, contextual_information, contradictions를 반환하라. 자료가 부족하면 unknowns에 부족한 항목을 적어 보류 판단이 가능하게 하라. 입력 source_material에는 후보 기사만이 아니라 주제를 직접 검색해 취합한 공식 발표·개발사 자료·뉴스·인터넷 커뮤니티 글이 kind(official/news/reference/community)로 구분돼 들어 있다. 전부 읽고 취합하라. 사실 주장은 official·news·reference 출처로 검증된 것만 verified_facts에 넣고, community 출처 내용은 사실이 아니라 반응·여론이므로 community_reactions에 따로 적어라. 커뮤니티에서만 나온 주장을 사실로 쓰지 마라. snippet_only 출처는 검색 요약뿐이니 핵심 사실 근거로 쓰지 마라.",
     inputSchema: obj({ topic: str, candidate: { type: "object" }, sources: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       summary: str, key_facts: strArr, unknowns: strArr, angles: strArr,
@@ -113,9 +113,9 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
       direct_quotes: { type: "array", items: obj({ quote: str, speaker: str, source_url: str }, ["quote", "source_url"]) },
       statistics: { type: "array", items: obj({ label: str, value: str, source_url: str }, ["label", "value", "source_url"]) },
       contextual_information: strArr,
-      contradictions: strArr,
-    }, ["summary", "key_facts", "sources", "unknowns", "angles", "source_registry", "event_timeline", "unverified_claims", "verified_facts", "direct_quotes", "statistics", "contextual_information", "contradictions"]),
-    mockOutput: { summary: "모의 조사 결과입니다.", key_facts: ["확인된 사실 예시"], sources: [{ title: "예시 출처", url: "https://example.com", publisher: "Example", reliability: 0.8 }], unknowns: ["미확인 사항 예시"], angles: ["독자 관점의 각도 예시"], source_registry: [{ url: "https://example.com", publisher: "Example", source_kind: "specialist_media", published_at: "2026-12-17", is_original: true }], event_timeline: [{ date: "2026-12-17", event: "예시 사건", kind: "announced" }], unverified_claims: ["미확인 주장 예시"], verified_facts: [{ fact: "확인된 사실 예시", source_url: "https://example.com" }], direct_quotes: [], statistics: [], contextual_information: ["배경 예시"], contradictions: [] },
+      contradictions: strArr, community_reactions: strArr,
+    }, ["summary", "key_facts", "sources", "unknowns", "angles", "source_registry", "event_timeline", "unverified_claims", "verified_facts", "direct_quotes", "statistics", "contextual_information", "contradictions", "community_reactions"]),
+    mockOutput: { summary: "모의 조사 결과입니다.", key_facts: ["확인된 사실 예시"], sources: [{ title: "예시 출처", url: "https://example.com", publisher: "Example", reliability: 0.8 }], unknowns: ["미확인 사항 예시"], angles: ["독자 관점의 각도 예시"], source_registry: [{ url: "https://example.com", publisher: "Example", source_kind: "specialist_media", published_at: "2026-12-17", is_original: true }], event_timeline: [{ date: "2026-12-17", event: "예시 사건", kind: "announced" }], unverified_claims: ["미확인 주장 예시"], verified_facts: [{ fact: "확인된 사실 예시", source_url: "https://example.com" }], direct_quotes: [], statistics: [], contextual_information: ["배경 예시"], contradictions: [], community_reactions: ["커뮤니티 반응 예시"] },
   },
   planning: {
     name: "planning", label: "Planning", description: "조사 결과를 기사 기획·구성안으로 바꾼다.", promptVersion: "planning-v9", schemaVersion: "planning-schema-v2",
