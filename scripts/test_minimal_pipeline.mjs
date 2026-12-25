@@ -1,0 +1,12 @@
+import assert from "node:assert";
+import fs from "node:fs";
+const def=fs.readFileSync("functions/api/admin/agents/_definitions.ts","utf8");
+assert.ok(!def.includes("MASTER_EDITORIAL_SEO_V3"),"master 주입 제거");
+assert.ok(!def.includes("EDITORIAL_RULES"),"규칙 전문 제거");
+assert.ok(def.includes("3,000~5,000자"));
+assert.ok(def.length<20000,"프롬프트 파일 축소");
+const draft=fs.readFileSync("functions/api/admin/_draft-system.ts","utf8");
+assert.ok(draft.includes('state.stage = "writing"'));
+assert.ok(!draft.includes('state.stage = "planning"'),"기획 단계 제거");
+assert.ok(draft.includes('stage === "editing" && !shortNow ? 0 : 3'),"편집 건너뛰기");
+console.log("test_minimal_pipeline ok");

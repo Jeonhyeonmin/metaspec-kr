@@ -13,18 +13,7 @@ import { normalizeArticleOutput } from "../_article-contract.js";
 /* 기사 유형별 작성 모듈을 실제 호출 시스템 프롬프트에 주입한다.
    프롬프트 파일만 만들고 호출하지 않는 상태를 만들지 않기 위해서다.
    유형은 기획 결과(article_type)를 우선하고 없으면 카테고리·제목으로 추론한다. */
-function effectiveDefinition(agent: AgentName, input: any) {
-  const def: any = AGENTS[agent];
-  if (agent === "writing") {
-    const articleType = inferArticleType(input || {});
-    const module = ARTICLE_TYPES[articleType];
-    return { ...def, systemPrompt: def.systemPrompt + `\n[기사 유형 모듈: ${articleType} ${module.label}, 파이프라인 깊이 ${pipelineDepthFor(articleType)}] ${module.prompt} 출력 article_type은 "${articleType}"로 반환하라.` };
-  }
-  if (agent === "fact_check" && (input?.draft?.category === "유출 검증" || input?.article?.category === "유출 검증")) {
-    return { ...def, systemPrompt: def.systemPrompt + "\n[루머 검증 엄격 모드] 최초 유포 출처, 원본 게시물, 정보 제공자 신뢰성, 과거 적중 이력, 독립 교차 검증, 공식 입장, 확인 가능한 사실, 미확인 사항을 필수로 나눠라. 근거가 부족하면 임의의 확률을 만들지 마라." };
-  }
-  return def;
-}
+function effectiveDefinition(agent: AgentName, input: any) { return AGENTS[agent]; }
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
