@@ -320,7 +320,14 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       }
     }
     if (!state.dossierAssessment.sufficient) {
-      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: " + state.dossierAssessment.reasons.join(" ")), { status: 422, code: "research_insufficient" });
+      const reasons = state.dossierAssessment.reasons.join(" ");
+      /* 보류 상태로 research 단계에 남으면 다시 만들기가 옛 재료를
+         그대로 재사용해 검색 취합을 영원히 다시 하지 않는다.
+         재료 단계로 되돌리고 옛 재료를 버려, 재시도 때 주제 검색부터
+         다시 모으게 한다(2026-12-25 Invincible VS 3,500자 고정). */
+      state.stage = "material";
+      delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
+      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: " + reasons), { status: 422, code: "research_insufficient" });
     }
     state.stage = "planning";
     return state;
@@ -499,6 +506,11 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     if (shortBlocker) {
       await db.prepare("UPDATE articles SET status = 'draft', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(state.articleId).run().catch(() => null);
       state.holdReason = shortBlocker.message || "본문 분량이 최소 조건에 못 미칩니다.";
+      /* 다시 만들 때 같은 재료·같은 초안으로 게이트만 반복하지 않게
+         재료 단계부터 다시 모은다. 기존 기사 id는 유지한다. */
+      state.stage = "material"; state.round = 0;
+      delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
+      delete state.planning; delete state.draft; delete state.factCheck; delete state.gate; delete state.gateBlockers;
       throw Object.assign(new Error("자료 부족으로 기사 작성 보류: 검색 취합과 보강을 거쳐도 " + state.holdReason + " 검증된 재료를 더 확보한 뒤 다시 만드세요."), { status: 422, code: "research_insufficient" });
     }
     await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();

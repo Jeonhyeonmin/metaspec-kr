@@ -284,6 +284,12 @@ export async function onRequestPost(context: any) {
            남아 있어도 처음 단계부터 다시 돌려 보강한다. 기존 기사 id를
            넘겨 새 기사를 만들지 않고 같은 초안을 고친다. */
         if (!state || state.stage === "done") state = initialDraftState(existing && !broken ? existing.id : broken ? existing.id : undefined);
+        /* 검색 취합 도입 전 재료(searchedCount 없음)나 자료 부족 보류
+           상태로 재개하면 옛 재료 3,500자만 반복한다. 사람이 다시
+           누른 시작에서는 재료 단계부터 주제 검색을 다시 모은다. */
+        if (state.stage !== "material" && state.material && state.material.searchedCount === undefined) {
+          state = { ...initialDraftState(state.existingArticleId || existing?.id), articleId: state.articleId || null };
+        }
         /* 사람이 다시 누른 시작은 자동 재시도·복구 횟수를 새로 준다.
            자동 재개(advance 직접 호출)는 횟수를 이어받아 무한 재시도를 막는다. */
         state.retryStage = null; state.retryCount = 0; state.staleRecoveries = 0; state.autoRecoveries = 0; state.lastRetryError = null;

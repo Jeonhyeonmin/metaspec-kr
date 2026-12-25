@@ -88,3 +88,11 @@ const dossier2 = buildResearchDossier({
 });
 assert.equal(dossier2.verified_facts[0].source_id, "src-1");
 console.log("test_web_research regression: ok");
+
+// 회귀: 자료 부족 보류 뒤 다시 만들기가 옛 재료를 재사용하면 안 된다
+import { readFileSync } from "node:fs";
+const draftSystem = readFileSync(new URL("../functions/api/admin/_draft-system.ts", import.meta.url), "utf8");
+const candidatesApi = readFileSync(new URL("../functions/api/admin/candidates.ts", import.meta.url), "utf8");
+assert.ok(draftSystem.includes('state.stage = "material";\n      delete state.material'), "보류 시 재료 단계 복귀 없음");
+assert.ok(candidatesApi.includes("state.material.searchedCount === undefined"), "옛 재료 상태 재개 차단 없음");
+console.log("test_web_research stale-material regression: ok");
