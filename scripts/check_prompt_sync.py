@@ -87,6 +87,18 @@ for doc in ("EDITORIAL_GUIDELINES.md", "WRITING_PROMPT.md", "EDITING_PROMPT.md",
 if "pathlib.Path(\"docs/" in fetch:
     failed.append("fetch_and_parse.py에 상대 경로 문서 읽기가 남아 있습니다.")
 
+# editorial-policy.json이 단일 원본이고 Functions 생성 모듈은 그 사본이다.
+# JSON import 속성 구문은 Pages wrangler/esbuild가 파싱하지 못하므로 금지한다.
+_policy = _json.loads((ROOT / "src/data/editorial-policy.json").read_text(encoding="utf-8"))
+_policy_js = (ROOT / "functions/api/admin/_editorial-policy.js").read_text(encoding="utf-8")
+_policy_body = _policy_js.split("const EDITORIAL_POLICY = ", 1)[1].rsplit(";\nexport default", 1)[0]
+if _json.loads(_policy_body) != _policy:
+    failed.append("_editorial-policy.js가 src/data/editorial-policy.json과 다릅니다. JSON을 고친 뒤 생성 모듈을 다시 만드세요.")
+import re as _re
+for _f in (ROOT / "functions").rglob("*"):
+    if _f.suffix in (".js", ".ts") and _re.search(r'import\s+[^;]*\bwith\s*\{', _f.read_text(encoding="utf-8")):
+        failed.append(f"{_f.relative_to(ROOT)}에 JSON import 속성 구문이 있습니다. Pages 번들러가 파싱하지 못합니다.")
+
 if failed:
     print("\n".join(failed))
     sys.exit(1)
