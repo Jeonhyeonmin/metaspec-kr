@@ -294,6 +294,29 @@ export async function ensureEditorialColumns(db) {
    구조화된 자료집으로 묶는다. 사실마다 source_id를 연결하고, 연결이
    없거나 원문 추출 재료가 부족하면 장문 작성을 보류한다. 출처 URL만
    있는 것은 근거 확보로 세지 않는다. */
+/* 조사 재시도 결과는 첫 결과를 교체하지 않고 합친다. 교체하면
+   첫 조사에서 연결됐던 사실을 잃어 확인 사실이 오히려 줄어든다
+   (2026-12-25 FF Resonance 3건 고정). 배열 필드는 중복 제거해
+   누적하고, 나머지 필드는 재시도 값을 우선하되 비면 첫 값을 쓴다. */
+export function mergeResearchOutputs(first = {}, retry = {}) {
+  const merged = { ...(first || {}), ...(retry || {}) };
+  const listFields = ["verified_facts", "key_facts", "source_registry", "direct_quotes", "statistics", "contextual_information", "community_reactions", "unverified_claims", "unknowns", "contradictions"];
+  for (const field of listFields) {
+    const seen = new Set(); const out = [];
+    for (const item of [...(Array.isArray(first?.[field]) ? first[field] : []), ...(Array.isArray(retry?.[field]) ? retry[field] : [])]) {
+      const key = typeof item === "string" ? item.replace(/\s+/g, " ").trim()
+        : String(item?.fact || item?.text || item?.url || JSON.stringify(item)).replace(/\s+/g, " ").trim();
+      if (!key || seen.has(key)) continue;
+      seen.add(key); out.push(item);
+    }
+    if (out.length) merged[field] = out;
+  }
+  for (const [key, value] of Object.entries(merged)) {
+    if ((value === "" || value === null || value === undefined) && first?.[key]) merged[key] = first[key];
+  }
+  return merged;
+}
+
 export function buildResearchDossier({ candidate = {}, material = {}, research = {} } = {}) {
   const materials = Array.isArray(material.materials) ? material.materials : [];
   const registry = Array.isArray(research.source_registry) ? research.source_registry : [];
@@ -315,27 +338,49 @@ export function buildResearchDossier({ candidate = {}, material = {}, research =
      확인 사실이 1건으로 떨어졌다. 정규화한 주소로도 찾는다. */
   const normUrl = (u) => String(u || "").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").split(/[?#]/)[0].replace(/\/$/, "");
   const byUrl = new Map(sources.flatMap((s) => [[s.source_url, s.source_id], [normUrl(s.source_url), s.source_id]]));
+  /* AI가 리다이렉트 최종 주소 등 재료와 다른 경로를 적으면 연결이
+     끊긴다. 같은 호스트 출처가 재료에 하나뿐이면 그 출처로 연결한다.
+     같은 호스트가 여럿이면 어느 글인지 확정할 수 없어 연결하지 않는다. */
+  const hostOf = (u) => normUrl(u).split("/")[0];
+  const byHost = new Map();
+  for (const s of sources) {
+    const host = hostOf(s.source_url);
+    if (!host) continue;
+    byHost.set(host, byHost.has(host) ? null : s.source_id);
+  }
   // 재료에 없는 출처는 편입하지 않는다. AI가 지어낸 출처가
   // 레지스트리에 들어가 근거처럼 보이는 것을 막는다.
-  const rawFacts = Array.isArray(research.verified_facts) && research.verified_facts.length
-    ? research.verified_facts
-    : (Array.isArray(research.key_facts) ? research.key_facts : []);
+  /* verified_facts가 1건이라도 있으면 key_facts를 통째로 버리던
+     구조라 사실이 모자랐다. 둘 다 받아 중복만 제거한다. */
+  const rawFacts = [
+    ...(Array.isArray(research.verified_facts) ? research.verified_facts : []),
+    ...(Array.isArray(research.key_facts) ? research.key_facts : []),
+  ];
   const verified_facts = rawFacts.map((f) => {
     if (typeof f === "string") return { fact: f, source_id: null }; // 문자열 사실은 자동 연결하지 않는다
     const source_id = f.source_id && sources.some((s) => s.source_id === f.source_id)
       ? f.source_id
-      : (f.source_url ? byUrl.get(f.source_url) || byUrl.get(normUrl(f.source_url)) || null : null);
+      : (f.source_url ? byUrl.get(f.source_url) || byUrl.get(normUrl(f.source_url)) || byHost.get(hostOf(f.source_url)) || null : null);
     return { fact: String(f.fact || f.text || ""), source_id };
   }).filter((f) => f.fact);
+  /* 같은 사실이 연결본과 문자열본으로 겹치면 연결본만 남긴다. */
+  const dedupedFacts = [];
+  const seenFacts = new Map();
+  for (const f of verified_facts) {
+    const key = f.fact.replace(/\s+/g, " ").trim();
+    const prev = seenFacts.get(key);
+    if (prev) { if (!prev.source_id && f.source_id) prev.source_id = f.source_id; continue; }
+    seenFacts.set(key, f); dedupedFacts.push(f);
+  }
   /* 커뮤니티 출처에 연결된 주장은 사실이 아니라 반응·여론이다.
      verified_facts에서 빼고 community_reactions로 분리해, 작성
      단계가 커뮤니티 글을 사실 근거로 쓰지 못하게 한다. */
   const communityIds = new Set(sources.filter((x) => x.source_reliability === "community").map((x) => x.source_id));
   const community_reactions = [
     ...(Array.isArray(research.community_reactions) ? research.community_reactions : []),
-    ...verified_facts.filter((f) => f.source_id && communityIds.has(f.source_id)).map((f) => f.fact),
+    ...dedupedFacts.filter((f) => f.source_id && communityIds.has(f.source_id)).map((f) => f.fact),
   ];
-  const factOnly = verified_facts.filter((f) => !(f.source_id && communityIds.has(f.source_id)));
+  const factOnly = dedupedFacts.filter((f) => !(f.source_id && communityIds.has(f.source_id)));
   return {
     article_topic: candidate.title_ko || candidate.title || candidate.topic || "",
     sources,

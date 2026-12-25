@@ -12,7 +12,7 @@ import { runAgent } from "./agents/_runner";
 import { runQualityGate } from "./quality-gate/_gate";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
 import { slugify } from "./_lib";
-import { assessResearchDossier, buildResearchDossier, editorialDecision } from "./agents/_editorial-contract.js";
+import { assessResearchDossier, buildResearchDossier, editorialDecision, mergeResearchOutputs } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
 import { deterministicRepair } from "./_deterministic-repair";
@@ -312,7 +312,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     if (!state.dossierAssessment.sufficient && state.dossierAssessment.extracted_chars >= 3500 && state.dossierAssessment.linked_fact_count < 8) {
       const retry = await runAgent(env, "research", { candidateId: candidate.id, actor, input: { ...input, _research_retry_instruction: `이전 조사에서 source_id 연결 확인 사실이 ${state.dossierAssessment.linked_fact_count}건뿐이라 보류됐다. source_material 전체를 다시 읽고 verified_facts를 최소 10건 반환하라. 각 사실의 source_url은 source_material의 url을 글자 그대로 복사하고, official·news·reference 출처에서 골고루 뽑아라. community 내용은 community_reactions에만 넣어라.` } }).catch(() => null);
       if (retry?.output) {
-        state.research = retry.output;
+        /* 재시도 결과로 교체하면 첫 조사에서 연결된 사실을 잃는다.
+           합쳐서 연결 사실을 누적한다. */
+        state.research = mergeResearchOutputs(state.research, retry.output);
         state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
         state.dossierAssessment = assessResearchDossier(state.dossier);
       }
@@ -324,8 +326,12 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
          재료 단계로 되돌리고 옛 재료를 버려, 재시도 때 주제 검색부터
          다시 모으게 한다(2026-12-25 Invincible VS 3,500자 고정). */
       state.stage = "material";
+      /* 문구는 재료 삭제 전에 캡처한다. 삭제 뒤에 읽으면 실제 검색
+         결과와 무관하게 항상 "?자, 검색 재료 0곳, 검색 진단 없음"이
+         돼 거짓 표시가 됐다(2026-12-25 FF Resonance). */
+      const materialNote = ` (재료 ${state.material?.materialChars ?? state.dossierAssessment.extracted_chars ?? "?"}자, 검색 재료 ${state.material?.searchedCount ?? 0}곳, ${summarizeSearchDiagnostics(state.material?.searchDiagnostics || [])})`;
       delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
-      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: " + reasons + ` (재료 ${state.material?.materialChars ?? "?"}자, 검색 재료 ${state.material?.searchedCount ?? 0}곳, ${summarizeSearchDiagnostics(state.material?.searchDiagnostics || [])})`), { status: 422, code: "research_insufficient" });
+      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: " + reasons + materialNote), { status: 422, code: "research_insufficient" });
     }
     state.stage = "planning";
     return state;

@@ -24,9 +24,12 @@ export function koreanDraftError(error: any): string {
   /* 연결 실패는 뭉뚱그리지 않는다. 어느 모델이 어떤 오류로 죽었는지
      (fetch failed·원인 체인)가 원문에 들어 있으니 그대로 보여준다.
      예전 문구는 실제 원인을 버려 "이유가 뭐야"에 답할 수 없었다. */
-  if (/fetch failed|network|연결/i.test(raw)) return "AI 서비스 연결에 실패해 초안 생성에 실패했습니다. 자동 복구를 기다리거나 후보 화면에서 다시 시도하세요. 원인: " + raw.slice(0, 400);
+  /* 보류 판정이 연결 실패보다 먼저다. 보류 사유의 "source_id가
+     연결된 확인 사실"에 연결 판정이 걸려 자료 부족 보류가
+     "AI 서비스 연결에 실패"로 거짓 표시됐다(2026-12-25 FF Resonance). */
+  if (error?.code === "research_insufficient" || error?.code === "editorial_hold" || /기사 작성 보류|자료 부족|editorial_hold|research_insufficient/i.test(raw)) return raw + " 후보 화면에서 다른 후보를 고르거나 재료를 보강한 뒤 다시 시도하세요.";
+  if (/fetch failed|network|연결에 실패|연결 실패|connection (failed|refused|reset)/i.test(raw)) return "AI 서비스 연결에 실패해 초안 생성에 실패했습니다. 자동 복구를 기다리거나 후보 화면에서 다시 시도하세요. 원인: " + raw.slice(0, 400);
   if (/스키마|JSON|출력 형식/i.test(raw)) return "AI 출력 형식이 올바르지 않아 초안 생성에 실패했습니다. 후보 화면에서 다시 시도하세요. 원인: " + raw.slice(0, 260);
-  if (/기사 작성 보류|editorial_hold/i.test(raw)) return raw + " 후보 화면에서 다른 후보를 고르거나 재료를 보강한 뒤 다시 시도하세요.";
   if (/슬러그|초안 기사 생성/i.test(raw)) return "초안 기사 저장에 실패했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + raw.slice(0, 260);
   if (/AI 서비스 오류|AI 호출|HTTP \d{3}/i.test(raw)) return "AI 서비스 오류로 초안 생성에 실패했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + raw.slice(0, 260);
   return "초안 생성 중 오류가 발생했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + (raw.slice(0, 260) || "알 수 없음");
