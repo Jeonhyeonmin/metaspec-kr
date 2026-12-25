@@ -678,7 +678,7 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     response_schema=Article,
-                    max_output_tokens=8192,
+                    max_output_tokens=16384,
                     thinking_config=types.ThinkingConfig(
                         thinking_level="HIGH" if model == "gemini-helium" else "LOW"
                     ),
@@ -802,7 +802,7 @@ def write_article(
 SHORT_RULES = (
     "재료에 있는 사실만 쓰고 없는 수치·날짜·인용·링크를 만들지 마라. "
     "자연스러운 한국어로, 번역투와 상투구 없이 쓴다. "
-    "본문은 공백 포함 3,000~5,000자(목표 3,800자)로, 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. "
+    "본문은 공백 포함 3,000~5,000자(목표 3,800자)로, 소제목 섹션 5개·섹션당 산문 650~800자 구조로 처음부터 분량을 채워라. 반환 전에 본문 글자수를 세어 3,400자 미만이면 재료의 사실로 문단을 더 써라. 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. "
     "반복·수식어로 분량을 채우지 말고, 재료가 부족하면 억지로 늘리지 마라. "
     "이미지는 제공된 후보 중 본문과 직접 맞는 것만 쓰고 캡션과 출처를 표기하라. 맞는 이미지가 없으면 비워라. "
     "그래프·표는 실제 비교 수치가 있을 때만 넣고, 플레이 메모가 없으면 1인칭 체험을 만들지 마라. "

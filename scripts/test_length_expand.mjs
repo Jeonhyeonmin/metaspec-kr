@@ -2,7 +2,7 @@
    검색 수집 18,562자가 보강 입력에서 11,000자로 줄고 백과·
    커뮤니티가 통째로 버려져 2,469자에서 멈추던 구조를 막는다. */
 import assert from "node:assert/strict";
-import { buildSourceMaterial, cleanMaterialExcerpt, expandInstruction, unusedMaterialFacts } from "../functions/api/admin/_length-expand.js";
+import { STAGE_MATERIAL_CAPS, buildSourceMaterial, cleanMaterialExcerpt, expandInstruction, unusedMaterialFacts } from "../functions/api/admin/_length-expand.js";
 import { readFileSync } from "node:fs";
 
 const mat = (kind, host, chars) => ({ kind, host, url: `https://${host}/x`, title: host, excerpt: "가".repeat(chars) });
@@ -24,12 +24,12 @@ for (const stage of ["research", "writing", "expand", "editing"]) {
   assert.ok(input.some((m) => m.kind === "community"), `${stage}: 커뮤니티 재료가 입력에서 버려짐`);
   assert.ok(input.some((m) => m.kind === "reference"), `${stage}: 백과 재료가 입력에서 버려짐`);
   assert.equal(input.length, materials.length, `${stage}: 출처가 통째로 버려짐 (${input.length}/${materials.length})`);
-  assert.ok(total <= 12000, `${stage}: 입력 상한 초과 ${total}`);
+  assert.ok(total <= STAGE_MATERIAL_CAPS[stage].totalCap, `${stage}: 입력 상한 초과 ${total}`);
   console.log(stage, "sources", input.length, "chars", total);
 }
 const expand = buildSourceMaterial(materials, "expand");
 const expandTotal = expand.reduce((s, m) => s + m.excerpt.length, 0);
-assert.ok(expandTotal >= 8500 && expandTotal <= 9000, `보강 재료 상한 9,000자 위반 ${expandTotal}`);
+assert.ok(expandTotal >= 8500 && expandTotal <= 14000, `보강 재료 상한 14,000자 위반 ${expandTotal}`);
 
 // 상점 내비게이션 앞부분은 본문 표지부터 쓴다
 assert.equal(cleanMaterialExcerpt("Sign in Store Home Wishlist " + "x".repeat(200) + "About This Game 실제 게임 설명이다."), "실제 게임 설명이다.");

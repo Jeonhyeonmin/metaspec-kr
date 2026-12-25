@@ -7,7 +7,7 @@ import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS, DRAFT_STALE_MS } from "../
    초기+재작성 합계가 단계 마감 안에 들어와야 한다. */
 for (const [agent, budget] of Object.entries(AGENT_TIME_BUDGETS)) {
   assert.ok(budget.initialMs + budget.rewriteMs <= DRAFT_STAGE_DEADLINE_MS - 5000, agent + " 예산이 단계 마감을 넘음");
-  assert.ok(budget.maxOutputTokens <= 6144, agent + " 출력 상한 과다");
+  assert.ok(budget.maxOutputTokens <= 16384, agent + " 출력 상한 과다");
 }
 assert.ok(DRAFT_STALE_MS > DRAFT_STAGE_DEADLINE_MS, "stale 기준은 단계 마감보다 길어야 함");
 
@@ -35,7 +35,7 @@ import { modelAttemptMs } from "../functions/api/admin/_draft-state.js";
 assert.ok(modelAttemptMs(60000, true, "writing") >= 39000, "작성 첫 모델은 39초 이상");
 assert.equal(modelAttemptMs(17500, false, "writing"), 17500, "폴백은 남은 시간 전부");
 assert.ok(!AGENT_TIME_BUDGETS.planning, "기획 단계 예산 제거");
-assert.ok(AGENT_TIME_BUDGETS.writing.initialMs >= 60000, "작성 예산 60초 이상");
+assert.ok(AGENT_TIME_BUDGETS.writing.rewriteMs >= 35000, "작성 재작성 예산 35초 이상 (822자 회귀 방지)");
 const definitions = readFileSync(new URL("../functions/api/admin/agents/_definitions.ts", import.meta.url), "utf8");
 assert.ok(definitions.includes("const CORE"), "프롬프트는 최소 공통 규칙만");
 assert.ok(!definitions.includes("MASTER_EDITORIAL"), "규칙 전문 주입 제거");

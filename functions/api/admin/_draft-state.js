@@ -13,9 +13,9 @@ export const DRAFT_STALE_MS = 150000;
    예산을 기획·작성·편집으로 옮겼다. 합계는 단계 마감(90초) 안이다. */
 export const AGENT_TIME_BUDGETS = {
   research: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
-  writing: { initialMs: 60000, rewriteMs: 20000, maxOutputTokens: 6144 },
+  writing: { initialMs: 45000, rewriteMs: 40000, maxOutputTokens: 16384 },
   fact_check: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
-  editing: { initialMs: 60000, rewriteMs: 20000, maxOutputTokens: 6144 },
+  editing: { initialMs: 45000, rewriteMs: 40000, maxOutputTokens: 16384 },
 };
 /* 한 번의 AI 호출에 줄 시간. 폴백 모델 전부에 몫을 예약하면
    어느 모델도 끝낼 시간을 받지 못한다. 첫 모델에 예산의 약 65%를

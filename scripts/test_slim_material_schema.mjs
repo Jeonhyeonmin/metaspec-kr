@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { STAGE_MATERIAL_CAPS, buildSourceMaterial } from "../functions/api/admin/_length-expand.js";
 
-assert.deepEqual(STAGE_MATERIAL_CAPS.writing, { excerptLimit: 1500, totalCap: 9000 });
-assert.deepEqual(STAGE_MATERIAL_CAPS.expand, { excerptLimit: 1500, totalCap: 9000 });
+assert.deepEqual(STAGE_MATERIAL_CAPS.writing, { excerptLimit: 2200, totalCap: 14000 });
+assert.deepEqual(STAGE_MATERIAL_CAPS.expand, { excerptLimit: 2200, totalCap: 14000 });
 assert.deepEqual(STAGE_MATERIAL_CAPS.research, { excerptLimit: 2200, totalCap: 12000 });
 assert.deepEqual(STAGE_MATERIAL_CAPS.fact_check, { excerptLimit: 1200, totalCap: 6000 });
 

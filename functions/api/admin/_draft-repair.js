@@ -225,7 +225,14 @@ function fitSummary(summary, body, title) {
     }
   }
   while (text.length > 130 && sentences.length > 1) { sentences.pop(); text = sentences.join(" "); }
-  return text || title;
+  if (text && SUMMARY_PREDICATE_RE.test(text)) return text;
+  /* 제목을 그대로 요약으로 쓰면 술어 없는 파편이 description이 된다.
+     본문의 완결 문장을 쓰고, 없으면 완결 문장으로 만든다. */
+  const bodySentences = completeSentences(cleanForbidden(String(body || "")).replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/[*_`#>]/g, ""));
+  const pick = bodySentences.find((s) => s.length >= 80 && s.length <= 130) || bodySentences[0];
+  if (pick) return pick;
+  const cleanTitle = String(title || "").trim().replace(/[.。]+$/, "");
+  return cleanTitle ? cleanTitle + " 소식을 정리했다." : "게임 소식을 정리했다.";
 }
 function proseLength(body) {
   return String(body || "").replace(/```[\s\S]*?```/g, "").split("\n").filter((line) => {

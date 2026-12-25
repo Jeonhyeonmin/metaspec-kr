@@ -37,8 +37,8 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     mockOutput: { summary: "모의 조사 결과입니다.", verified_facts: [{ fact: "확인된 사실 예시", source_url: "https://example.com" }], direct_quotes: [], statistics: [], contextual_information: ["배경 예시"], community_reactions: ["커뮤니티 반응 예시"], unknowns: ["미확인 사항 예시"] },
   },
   writing: {
-    name: "writing", label: "Writing", description: "조사 재료를 바탕으로 기사 초안을 쓴다.", promptVersion: "minimal-v2", schemaVersion: "writing-schema-v4",
-    systemPrompt: CORE + " 재료로 기사를 써라. 본문 산문은 공백 포함 3,000~5,000자, 목표 3,800자다. 재료의 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. 이미지는 image_candidates 중 본문과 직접 맞는 것을 적극적으로 골라 최대 6장까지 넣어라. 맞는 후보가 여럿인데 대표 썸네일 한 장으로 끝내지 마라. 플레이 메모가 없으면 1인칭 체험을 쓰지 마라. steam_data 수치는 본문에 쓰고 data_features에는 판단 지표만 넣어라.",
+    name: "writing", label: "Writing", description: "조사 재료를 바탕으로 기사 초안을 쓴다.", promptVersion: "minimal-v3", schemaVersion: "writing-schema-v4",
+    systemPrompt: CORE + " 재료로 기사를 써라. 본문 산문은 공백 포함 3,000~5,000자, 목표 3,800자다. 처음부터 분량을 채워라: 소제목 섹션 5개를 만들고 섹션마다 문단 2개 이상, 섹션당 산문 650~800자를 써라. 반환 전에 paragraphs 글자수를 합산해 3,400자 미만이면 재료의 사실로 문단을 더 써서 채운 뒤 반환하라. 1,000자 안팎 요약본은 실패다. 재료의 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. summary는 술어로 끝나는 완결 문장 2개, 110~130자로 써라." + " 이미지는 image_candidates 중 본문과 직접 맞는 것을 적극적으로 골라 최대 6장까지 넣어라. 맞는 후보가 여럿인데 대표 썸네일 한 장으로 끝내지 마라. 플레이 메모가 없으면 1인칭 체험을 쓰지 마라. steam_data 수치는 본문에 쓰고 data_features에는 판단 지표만 넣어라.",
     inputSchema: obj({ candidate: { type: "object" }, research: { type: "object" }, source_material: { type: "array", items: { type: "object" } }, image_candidates: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str,
@@ -63,7 +63,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   editing: {
     name: "editing", label: "Critical Editor", description: "지시된 것만 고쳐 기사 전체를 반환한다.", promptVersion: "minimal-v2", schemaVersion: "editing-schema-v5",
-    systemPrompt: CORE + " 지시된 것만 고쳐라. 본문을 3,000자 아래로 줄이지 마라. 짧으면 재료의 사실로 새 문단을 써서 3,500자 안팎으로 채워라. 배경·맥락 문장은 지우지 마라.",
+    systemPrompt: CORE + " 지시된 것만 고쳐라. 본문을 3,000자 아래로 줄이지 마라. 짧으면 재료의 사실로 새 문단을 써서 3,500자 안팎으로 채워라. 배경·맥락 문장은 지우지 마라. summary는 술어로 끝나는 완결 문장 2개, 110~130자로 써라.",
     inputSchema: obj({ draft: { type: "object" }, required_changes: strArr, source_material: { type: "array", items: { type: "object" } }, image_candidates: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str,

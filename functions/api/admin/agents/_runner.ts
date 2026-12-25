@@ -58,7 +58,7 @@ export function generationConfigFor(model: string, def: any, maxOutputTokens: nu
     const deep = def.name === "editing";
     const writingHigh = def.name === "writing" && model === "gemini-helium";
     base.thinkingConfig = { thinkingLevel: def._thinkingLevel || (writingHigh ? "HIGH" : deep ? "MEDIUM" : "LOW"), includeThoughts: false };
-    if (model === "gemini-helium" || model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep || writingHigh ? 8192 : 4096);
+    if (model === "gemini-helium" || model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep || writingHigh ? 16384 : 4096);
     return base;
   }
   base.temperature = 0.4;
@@ -429,7 +429,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
         _gate_violations: gate.violations,
         _gate_stats: gate.stats,
         _previous_output: { title: output.title, summary: output.summary, sections: output.sections, reader_question: output.reader_question, sources: output.sources, tags: output.tags, slug_en: output.slug_en },
-        _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. _gate_violations를 전부 고쳐 전체를 다시 써라. 본문이 짧으면 source_material과 research.key_facts에 있는 사실만으로 각 소제목 섹션을 늘려 본문 산문 3,000~5,000자(기본 목표 3,500~4,500자, 표·캡션·소제목·출처 목록 제외)로 맞춰라. 재료가 부족하면 반복으로 채우지 마라. 표만 있는 섹션에는 표 내용을 해석하는 산문 문단을 표 앞에 반드시 넣어라. 이미지는 image_candidates 안에서 한 출처가 75%를 넘지 않게 골라라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
+        _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. 현재 본문 산문은 " + Number(gate.stats?.proseChars || 0) + "자다. _gate_violations를 전부 고쳐 전체를 다시 써라. 본문이 짧으면 기존 문장을 다듬지 말고 source_material과 research에 있는 사실로 섹션 5개·섹션당 650~800자 구조로 새로 써서 본문 산문 3,400자 이상(3,000~5,000자 안, 표·캡션·소제목·출처 목록 제외)으로 맞춰라. 반환 전에 paragraphs 글자수를 합산해 확인하라. 재료가 부족하면 반복으로 채우지 마라. 표만 있는 섹션에는 표 내용을 해석하는 산문 문단을 표 앞에 반드시 넣어라. 이미지는 image_candidates 안에서 한 출처가 75%를 넘지 않게 골라라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
       };
       let retry;
       try { retry = await callGemini(env, def, retryInput, stageDeadline, budget.maxOutputTokens); }
@@ -449,7 +449,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
          초안과 2,800자 재작성이 동점으로 취급돼 짧은 쪽이 남았다.
          부족분은 최대 900으로 눌러 위반 1개보다 무겁지 않게 한다. */
       const penalty = (g: any) => g.violations.length * 1000
-        + Math.min(900, Math.max(0, 3000 - Number(g.stats?.proseChars || 0)))
+        + Math.max(0, 3000 - Number(g.stats?.proseChars || 0))
         + g.violations.filter((v: any) => v.code === "empty_section").length * 300;
       const better = retryGate && penalty(retryGate) < penalty(gate);
       if (better) { output = retryOutput; model = retry.model; usage = retry.usage; gate = retryGate; contractErrors = retryNormalized.contractErrors; }

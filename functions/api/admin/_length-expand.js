@@ -11,8 +11,8 @@
    출처 다양성은 최소 몫으로 지키고 총량만 줄인다. */
 export const STAGE_MATERIAL_CAPS = {
   research: { excerptLimit: 2200, totalCap: 12000 },
-  writing: { excerptLimit: 1500, totalCap: 9000 },
-  expand: { excerptLimit: 1500, totalCap: 9000 },
+  writing: { excerptLimit: 2200, totalCap: 14000 },
+  expand: { excerptLimit: 2200, totalCap: 14000 },
   editing: { excerptLimit: 1300, totalCap: 8000 },
   fact_check: { excerptLimit: 1200, totalCap: 6000 },
   planning: { excerptLimit: 0, totalCap: 0 },
