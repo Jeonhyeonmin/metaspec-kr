@@ -1,9 +1,10 @@
 import rss from '@astrojs/rss';
 import { getPublishedPosts } from './posts';
+import { belongsToCategory } from './categories';
 
 export async function categoryRss(context: any, category: string, label: string) {
   const posts = (await getPublishedPosts())
-    .filter((post) => post.data.category === category)
+    .filter((post) => belongsToCategory(post.data.category, category))
     .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
   return rss({
     title: `메타스펙 ${label} RSS`,

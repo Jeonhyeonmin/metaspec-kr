@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedPosts, postThumbnail } from '../../utils/posts';
-import { CATEGORIES } from '../../utils/categories';
+import { CATEGORIES, belongsToCategory } from '../../utils/categories';
 import ArticleCard from '../../components/editorial/ArticleCard.astro';
 import DataBadge from '../../components/DataBadge.astro';
 
@@ -9,7 +9,7 @@ export function getStaticPaths() {
   return CATEGORIES.map((category) => ({ params: { slug: category.slug }, props: { category } }));
 }
 const { category } = Astro.props;
-const posts = (await getPublishedPosts()).filter((post) => post.data.category === category.name);
+const posts = (await getPublishedPosts()).filter((post) => belongsToCategory(post.data.category, category.name));
 const isNews = category.slug === 'news';
 const isReviews = category.slug === 'reviews';
 const eyebrow = isNews ? 'News' : 'Reviews';

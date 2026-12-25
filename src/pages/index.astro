@@ -32,7 +32,9 @@ const cover = withThumb.find((p) => p.data.featured) ?? withThumb.find((p) => p.
 if (cover) used.add(cover.id);
 const subHeads = take(posts, 3);
 
-const latest = take(posts, 8);
+// 최신 기사는 대표·보조 제외 없이 발행 기사 전체를 날짜순으로 보여준다.
+// 대표로 뽑힌 새 기사가 최신 목록에서 사라지면 안 된다.
+const latest = posts.slice(0, 8);
 
 
 
