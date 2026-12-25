@@ -142,6 +142,17 @@ span img.ms-frame-art{position:absolute;left:50%;top:50%;right:auto;bottom:auto;
     object-fit: cover;
     background: #EEF1F5;
   }
+
+  /* 그래프 이미지는 로고·라벨·수치가 잘리면 안 되므로 16:9 크롭에서 제외한다.
+     원본 비율 그대로 화면 너비에 맞춰 줄어든다. */
+  .prose img[src^="/api/chart"],
+  img[data-radar-chart] {
+    aspect-ratio: auto;
+    object-fit: contain;
+    height: auto;
+    max-width: 100%;
+    width: 100%;
+  }
 }
 
 ins.adsbygoogle[data-ad-status="unfilled"] {
