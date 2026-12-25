@@ -10,7 +10,7 @@
    아래 상수를 공유한다. Python 게이트(scripts/post_rules.py)는 같은
    값을 미러링하고 test_article_contract가 대조한다. */
 
-import EDITORIAL_POLICY from "../../../src/data/editorial-policy.json" with { type: "json" };
+import EDITORIAL_POLICY from "./_editorial-policy.js"; /* 원본: src/data/editorial-policy.json (생성 모듈, check_prompt_sync 검사) */
 export { EDITORIAL_POLICY };
 export const CONTRACT_VERSION = "article-contract-v1";
 export const CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
