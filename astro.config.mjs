@@ -46,11 +46,24 @@ function chartHtml(raw) {
   let d; try { d = JSON.parse(raw); } catch { return ''; }
   /* 차트는 HTML 막대가 아니라 로고·축·범례·출처가 들어간 그래프
      이미지로 보여준다. 수치는 /api/chart가 SVG로 실시간 생성한다. */
+  /* FPS 벤치마크는 해상도마다 그래프 이미지를 따로 만든다. 첫 해상도만
+     이미지로 바꾸고 나머지를 버리지 않는다. */
+  if (d.type === 'fps-benchmark' && d.resolutions) {
+    const labels = { FHD: 'FHD 1080p', QHD: 'QHD 1440p', '4K': '4K 2160p' };
+    const figures = Object.entries(d.resolutions)
+      .filter(([, rows]) => Array.isArray(rows) && rows.length >= 2)
+      .map(([key, rows]) => {
+        const chart = { title: `${d.title || 'FPS 벤치마크'} · ${labels[key] ?? key}`, unit: 'FPS', source: d.source || '', items: rows };
+        const encoded = Buffer.from(JSON.stringify(chart), 'utf8').toString('base64url');
+        return `<figure class="chart-card" style="margin:24px 0"><img data-chart-image src="/api/chart?d=${encoded}" alt="${esc(chart.title)} 그래프" width="1200" height="${264 + rows.length * 58}" loading="lazy" decoding="async" style="width:100%;height:auto;display:block;border:1px solid #E2E5EA;border-radius:4px;object-fit:contain;aspect-ratio:auto" />${d.source ? `<figcaption style="font-size:12px;color:#6B7280;margin-top:8px">이미지 출처: 메타스펙 데이터 그래프 · ${esc(d.source)}</figcaption>` : ''}</figure>`;
+      });
+    if (figures.length) return figures.join('');
+  }
   const chartItems = Array.isArray(d.items) ? d.items : (d.resolutions ? Object.values(d.resolutions)[0] : []);
   if (Array.isArray(chartItems) && chartItems.length >= 2 && d.type !== 'milestone') {
     const encoded = Buffer.from(JSON.stringify(d), 'utf8').toString('base64url');
     const alt = esc(d.title || '데이터 비교 그래프');
-    return `<figure class="chart-card" style="margin:24px 0"><img src="/api/chart?d=${encoded}" alt="${alt}" width="1200" height="${264 + chartItems.length * 58}" loading="lazy" decoding="async" style="width:100%;height:auto;display:block;border:1px solid #E2E5EA;border-radius:4px" />${d.source ? `<figcaption style="font-size:12px;color:#6B7280;margin-top:8px">이미지 출처: 메타스펙 데이터 그래프 · ${esc(d.source)}</figcaption>` : ''}</figure>`;
+    return `<figure class="chart-card" style="margin:24px 0"><img data-chart-image src="/api/chart?d=${encoded}" alt="${alt}" width="1200" height="${264 + chartItems.length * 58}" loading="lazy" decoding="async" style="width:100%;height:auto;display:block;border:1px solid #E2E5EA;border-radius:4px" />${d.source ? `<figcaption style="font-size:12px;color:#6B7280;margin-top:8px">이미지 출처: 메타스펙 데이터 그래프 · ${esc(d.source)}</figcaption>` : ''}</figure>`;
   }
   const items = Array.isArray(d.items) ? d.items : [];
   let body = '';

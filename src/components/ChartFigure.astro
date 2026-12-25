@@ -1,0 +1,22 @@
+---
+import { chartImageUrl, chartImageHeight, type ChartSpec } from '../utils/chartImage';
+interface Props extends ChartSpec { caption?: string }
+const { title, unit, source, items, caption } = Astro.props;
+const src = chartImageUrl({ title, unit, source, items });
+---
+{src && (
+  <figure class="mt-3">
+    <img
+      data-chart-image
+      src={src}
+      alt={`${title} 그래프`}
+      width="1200"
+      height={chartImageHeight(items.length)}
+      loading="lazy"
+      decoding="async"
+      class="block w-full max-w-full border border-line"
+      style="height:auto;object-fit:contain;aspect-ratio:auto"
+    />
+    <figcaption class="mt-1 text-xs text-faint">{caption ?? '이미지 출처: 메타스펙 데이터 그래프'}{source ? ` · ${source}` : ''}</figcaption>
+  </figure>
+)}

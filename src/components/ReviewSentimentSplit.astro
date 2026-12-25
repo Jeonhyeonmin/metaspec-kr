@@ -1,4 +1,5 @@
 ---
+import ChartFigure from './ChartFigure.astro';
 const { data } = Astro.props;
 const items = Array.isArray(data) ? data : [];
 const rates = items.map((i) => i.positiveRate);
@@ -10,6 +11,16 @@ const diff = rates.length ? Math.max(...rates) - Math.min(...rates) : 0;
     <h2 class="text-base font-extrabold text-ink">플레이 시간별 평가</h2>
     {diff >= 20 && <span class="bg-accent px-2 py-1 text-xs font-extrabold tabular-nums text-white">구간별 차이 큼 (최대 {diff}%p)</span>}
   </div>
+  {items.length >= 2 ? (
+    <>
+      <ChartFigure title="플레이 시간별 긍정률" unit="%" source="스팀 리뷰 플레이 시간 구간 기준" items={items.map((item) => ({ label: item.bucket, value: item.positiveRate, display: `${item.positiveRate}%`, highlight: item.positiveRate >= 75 }))} />
+      {items.some((item) => item.focus) && (
+        <ul class="mt-2 space-y-1 text-[13px] text-faint">
+          {items.filter((item) => item.focus).map((item) => <li><strong class="text-ink">{item.bucket}</strong> {item.focus}</li>)}
+        </ul>
+      )}
+    </>
+  ) : (
   <div class="mt-3 space-y-3">
     {items.map((item) => (
       <div>
@@ -19,4 +30,5 @@ const diff = rates.length ? Math.max(...rates) - Math.min(...rates) : 0;
       </div>
     ))}
   </div>
+  )}
 </section>)}
