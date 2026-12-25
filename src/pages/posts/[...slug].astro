@@ -1,5 +1,5 @@
 ---
-import { render, type CollectionEntry } from 'astro:content'; import { getPublishedPosts, postThumbnail } from '../../utils/posts';
+import { render, type CollectionEntry } from 'astro:content'; import { getPublishedPosts, postThumbnail, firstBodyImage } from '../../utils/posts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ShareBar from '../../components/ShareBar.astro';
 import CommentsBoard from '../../components/CommentsBoard.astro';
@@ -221,7 +221,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  description={post.data.description}
  canonicalPath={`/posts/${post.id}/`}
  type="article"
- ogImage={`/og/${post.id}.png`}
+ ogImage={firstBodyImage(post) ?? post.data.coverImage ?? heroImage ?? undefined}
  preloadImage={heroImage ?? undefined}
  publishedTime={post.data.pubDate.toISOString()}
  modifiedTime={modifiedDate.toISOString()}
