@@ -113,3 +113,27 @@ assert.ok(fallbackMats.some((m) => m.kind === "reference"), "위키피디아 재
 assert.ok(fallbackMats.reduce((a, m) => a + m.excerpt.length, 0) > 3500, "대체 재료 총량이 3,500자 이하");
 assert.ok(fallbackMats.diagnostics.some((d) => d.engine === "bing-rss" && !d.ok), "검색 진단 없음");
 console.log("test_web_research bing-blocked fallback: ok");
+
+// 회귀: 역할 단어가 검색 이름에 붙으면 스팀·위키 대조가 깨진다
+const ff = { title: "Final Fantasy Resonance Producer Explains Why It Avoids 3D Action", title_ko: "Final Fantasy Resonance 프로듀서, 3D 액션 트렌드를 피한 이유를 설명하다", topic: null };
+assert.equal(deriveSearchTopic(ff), "Final Fantasy Resonance");
+assert.deepEqual(topicTokensOf(ff), ["final", "fantasy", "resonance"]);
+
+// 회귀: 재료 충분 + 연결 사실 2건이면 보류하지 않는다(널널하게)
+const ffDossier = buildResearchDossier({
+  candidate: ff,
+  material: { materials: [
+    { url: "https://store.steampowered.com/app/1/", host: "store.steampowered.com", kind: "official", excerpt: "x".repeat(5000) },
+    { url: "https://www.gamesradar.com/ff/", host: "gamesradar.com", kind: "news", excerpt: "y".repeat(4381) },
+  ] },
+  research: { verified_facts: [
+    { fact: "턴제 전투를 채택했다", source_url: "https://www.gamesradar.com/ff/" },
+    { fact: "접근성을 높이기 위해서다", source_url: "https://store.steampowered.com/app/1/" },
+    { fact: "연결 안 된 배경 사실", source_url: "https://example.com/other" },
+  ] },
+});
+const ffAssess = assessResearchDossier(ffDossier);
+assert.equal(ffAssess.linked_fact_count, 2);
+assert.equal(ffAssess.sufficient, true, ffAssess.reasons.join(" "));
+assert.ok(ffDossier.contextual_information.includes("연결 안 된 배경 사실"), "연결 안 된 사실은 배경·맥락으로 보존");
+console.log("test_web_research linked-relax: ok");

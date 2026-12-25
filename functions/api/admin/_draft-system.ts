@@ -309,8 +309,8 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     /* 재료는 충분한데 확인 사실 연결만 모자라면 보류로 확정하지
        않고 조사만 한 번 다시 돌린다. 재료 부족과 사실 추출 부족을
        같은 보류로 처리하면 사람이 같은 실패를 반복해서 본다. */
-    if (!state.dossierAssessment.sufficient && state.dossierAssessment.extracted_chars >= 3500 && state.dossierAssessment.linked_fact_count < 8) {
-      const retry = await runAgent(env, "research", { candidateId: candidate.id, actor, input: { ...input, _research_retry_instruction: `이전 조사에서 source_id 연결 확인 사실이 ${state.dossierAssessment.linked_fact_count}건뿐이라 보류됐다. source_material 전체를 다시 읽고 verified_facts를 최소 10건 반환하라. 각 사실의 source_url은 source_material의 url을 글자 그대로 복사하고, official·news·reference 출처에서 골고루 뽑아라. community 내용은 community_reactions에만 넣어라.` } }).catch(() => null);
+    if (!state.dossierAssessment.sufficient && state.dossierAssessment.extracted_chars >= 3500 && state.dossierAssessment.linked_fact_count < 2) {
+      const retry = await runAgent(env, "research", { candidateId: candidate.id, actor, input: { ...input, _research_retry_instruction: `이전 조사에서 source_id 연결 확인 사실이 ${state.dossierAssessment.linked_fact_count}건뿐이라 보류됐다. source_material 전체를 다시 읽고 verified_facts를 가능한 만큼 반환하라. 각 사실의 source_url은 source_material의 url을 글자 그대로 복사하고, official·news·reference 출처에서 골고루 뽑아라. community 내용은 community_reactions에만 넣어라.` } }).catch(() => null);
       if (retry?.output) {
         /* 재시도 결과로 교체하면 첫 조사에서 연결된 사실을 잃는다.
            합쳐서 연결 사실을 누적한다. */

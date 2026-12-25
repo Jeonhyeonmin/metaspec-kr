@@ -381,6 +381,12 @@ export function buildResearchDossier({ candidate = {}, material = {}, research =
     ...dedupedFacts.filter((f) => f.source_id && communityIds.has(f.source_id)).map((f) => f.fact),
   ];
   const factOnly = dedupedFacts.filter((f) => !(f.source_id && communityIds.has(f.source_id)));
+  /* 연결 안 된 사실도 버리지 않는다. 핵심 주장 근거로는 못 쓰지만
+     배경·맥락 재료로는 쓸 수 있게 contextual_information으로 옮긴다.
+     연결 사실 개수가 모자라다는 이유만으로 재료 충분한 후보를
+     보류하지 않는다(2026-12-25 널널하게 지시). 치명 오류와
+     출처 없는 핵심 주장 차단은 품질 게이트가 따로 막는다. */
+  const unlinkedFacts = factOnly.filter((f) => !f.source_id).map((f) => f.fact);
   return {
     article_topic: candidate.title_ko || candidate.title || candidate.topic || "",
     sources,
@@ -388,7 +394,7 @@ export function buildResearchDossier({ candidate = {}, material = {}, research =
     community_reactions,
     direct_quotes: Array.isArray(research.direct_quotes) ? research.direct_quotes : [],
     statistics: Array.isArray(research.statistics) ? research.statistics : [],
-    contextual_information: Array.isArray(research.contextual_information) ? research.contextual_information : (research.summary ? [research.summary] : []),
+    contextual_information: [...(Array.isArray(research.contextual_information) ? research.contextual_information : (research.summary ? [research.summary] : [])), ...unlinkedFacts],
     uncertain_claims: Array.isArray(research.unverified_claims) ? research.unverified_claims : (Array.isArray(research.unknowns) ? research.unknowns : []),
     contradictions: Array.isArray(research.contradictions) ? research.contradictions : [],
   };

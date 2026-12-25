@@ -32,4 +32,4 @@ assert.ok(draftSystem.includes("steamAppIdsFromUrls(sourceUrls)"), "작성 전 �
 assert.ok(runner.includes("3000 - Number(g.stats?.proseChars"), "재작성 선택에 분량 부족분 반영");
 assert.ok(runner.includes("...input.steam_data"), "스팀 실측이 AI 데이터보다 우선");
 assert.equal(policy.research.min_total_extracted_chars, 6000);
-assert.equal(policy.research.min_linked_facts, 8);
+assert.equal(policy.research.min_linked_facts, 2);

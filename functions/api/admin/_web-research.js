@@ -86,6 +86,11 @@ export function deriveSearchTopic(candidate) {
     const proper = [];
     for (const word of words) {
       const clean = word.replace(/[^A-Za-z0-9&'.-]/g, "");
+      /* "Final Fantasy Resonance Producer..."처럼 역할 단어가
+         검색 이름에 붙으면 스팀·위키피디아 이름 대조가 깨져
+         검색 재료가 2곳으로 줄었다(2026-12-25). 역할·직함
+         단어에서 멈춘다. */
+      if (/^(Producer|Director|Developer|Designer|Writer|Creator|Studio|Team|Dev|CEO|President)$/i.test(clean)) break;
       if (/^[A-Z0-9]/.test(clean) && /[A-Za-z0-9]/.test(clean)) { proper.push(clean); if (proper.length >= 4) break; }
       else break;
     }
@@ -100,7 +105,7 @@ export function deriveSearchTopic(candidate) {
 export function topicTokensOf(candidate) {
   const raw = deriveSearchTopic(candidate);
   const tokens = raw.toLowerCase().replace(/[^a-z0-9가-힣 ]+/g, " ").split(/\s+/)
-    .filter((t) => t.length >= 2 && !["the", "and", "for", "with", "game", "games"].includes(t));
+    .filter((t) => t.length >= 2 && !["the", "and", "for", "with", "game", "games", "producer", "director", "developer", "designer", "writer", "creator", "studio", "team"].includes(t));
   return [...new Set(tokens)].slice(0, 4);
 }
 
@@ -176,7 +181,7 @@ async function wikipediaResults(fetchImpl, candidate, diag) {
       const data = ok ? JSON.parse(text) : null;
       const wikiTokens = topicTokensOf(candidate);
       const hits = (data?.query?.search || [])
-        .filter((h) => lang !== "en" || !wikiTokens.length || wikiTokens.every((t) => String(h.title).toLowerCase().includes(t)))
+        .filter((h) => lang !== "en" || !wikiTokens.length || wikiTokens.filter((t) => String(h.title).toLowerCase().includes(t)).length >= Math.min(wikiTokens.length, 2))
         .map((h) => ({
         title: h.title,
         url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}`,
@@ -203,7 +208,7 @@ async function steamOfficialMaterial(fetchImpl, candidate, diag) {
     const tokens = topicTokensOf(candidate);
     const app = items.find((item) => {
       const name = String(item?.name || "").toLowerCase();
-      return tokens.length && tokens.every((t) => name.includes(t));
+      return tokens.length && name.includes(tokens[0]) && tokens.filter((t) => name.includes(t)).length >= Math.min(tokens.length, 2);
     });
     diag.push({ engine: "steam-search", ok: search.ok, status: search.status, items: items.length });
     if (!app?.id) return null;
