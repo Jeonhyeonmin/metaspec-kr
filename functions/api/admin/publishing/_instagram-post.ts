@@ -1,0 +1,223 @@
+/* 기사 발행 시 인스타그램(@metaspec.daily) 캐러셀 자동 게시.
+   X 자동 게시와 같은 구조: 발행과 함께 큐에 넣고, 카드 이미지가 배포 후
+   /sns/instagram/<slug>/<n>.png 로 뜨는 대로 게시한다. 실패하면 큐에 남아
+   크론·관리자 접속 때 재시도한다.
+
+   필요한 Cloudflare Pages 환경변수:
+   - INSTAGRAM_ACCESS_TOKEN: Instagram Login 장기 액세스 토큰
+     (instagram_business_basic, instagram_business_content_publish 권한)
+   - INSTAGRAM_USER_ID: 인스타그램 사용자 ID (없으면 metaspec.daily 기본값)
+   - INSTAGRAM_GRAPH_HOST / INSTAGRAM_GRAPH_VERSION: 선택
+   토큰이 없으면 config_missing으로 대기만 하고 게시한 것처럼 처리하지 않는다.
+   장기 토큰은 60일 만료라 게시 전에 갱신을 시도하고 회전 토큰을 D1에 저장한다.
+
+   하트(좋아요)는 Instagram Graph API에 엔드포인트가 없어 서버에서 누를 수
+   없다. 게시 후 like_status='unsupported_api'로 남겨 수동 확인 대상으로 표시한다. */
+
+export const INSTAGRAM_USERNAME = 'metaspec.daily';
+const DEFAULT_USER_ID = '47158280589';
+
+export function instagramSlideUrl(slug: string, index: number): string {
+  return `https://metaspecdaily.com/sns/instagram/${encodeURIComponent(slug)}/${index}.png`;
+}
+
+/** 본문에서 서로 다른 배경 이미지 수 (src/lib/instagram-carousel.js와 같은 규칙). */
+export function distinctImageCount(body = '', coverImage: string | null = null): number {
+  const urls: string[] = [];
+  const re = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+["'][^"']*["'])?\s*\)|<img[^>]+src=["']([^"']+)["']/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(String(body || '')))) urls.push(m[1] || m[2]);
+  if (coverImage) urls.unshift(coverImage);
+  const seen = new Set<string>();
+  for (const raw of urls) {
+    const url = String(raw || '').trim();
+    if (!/^https?:\/\//.test(url)) continue;
+    seen.add(url.split('?')[0].replace(/\.\d+x\d+\./, '.'));
+    if (seen.size >= 5) break;
+  }
+  return seen.size;
+}
+
+function hashtags(article: any): string[] {
+  let tags: string[] = [];
+  try { tags = JSON.parse(article?.tags_json || '[]'); } catch { tags = []; }
+  if (!Array.isArray(tags)) tags = [];
+  const clean = tags.map((t) => '#' + String(t).replace(/[\s#]/g, '')).filter((t) => t.length > 1);
+  const base = ['#게임소식', '#메타스펙'];
+  return [...new Set([...clean, ...base])].slice(0, 5);
+}
+
+/** 알고리즘 방식 캡션: 첫 줄 훅, 짧은 줄, 정보·출처, 질문·저장·공유, 해시태그 5개. */
+export function buildInstagramCaption(article: any, slug: string): string {
+  const title = String(article?.title || '').trim();
+  const summary = String(article?.summary || article?.subtitle || '').trim();
+  const game = String(article?.game_title || article?.gameTitle || '').trim();
+  const lines = [title, ''];
+  if (summary) {
+    for (const part of summary.split(/(?<=[.。!?])\s+/).filter(Boolean).slice(0, 3)) lines.push(part.trim());
+    lines.push('');
+  }
+  lines.push('옆으로 넘기면서 핵심만 확인하세요 👉', '');
+  if (game) lines.push(`🎮 ${game}`);
+  lines.push('📰 메타스펙', `🔗 metaspecdaily.com/posts/${slug}/`, '');
+  lines.push('여러분은 어떻게 생각하세요? 댓글로 알려주세요.');
+  lines.push('나중에 다시 보려면 저장, 함께 얘기할 친구에게 공유해 주세요.', '');
+  lines.push(hashtags(article).join(' '));
+  return lines.join('\n').slice(0, 2200);
+}
+
+export async function ensureInstagramPostTable(db: any) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS instagram_post_queue (
+    article_id INTEGER PRIMARY KEY, slug TEXT NOT NULL, title TEXT NOT NULL,
+    caption TEXT NOT NULL, slide_count INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT, external_id TEXT, external_url TEXT,
+    like_status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, posted_at TEXT)`).run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS instagram_oauth_token (
+    id INTEGER PRIMARY KEY CHECK (id = 1), access_token TEXT,
+    expires_at INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
+}
+
+export async function enqueueInstagramPost(db: any, article: any, slug: string) {
+  await ensureInstagramPostTable(db);
+  let metadata: any = {};
+  try { metadata = JSON.parse(article?.metadata_json || '{}'); } catch { metadata = {}; }
+  const bodyImages = distinctImageCount(article?.body_markdown || '', article?.cover_image || null);
+  // 스팀 앱 ID가 있으면 빌드 때 공식 스크린샷으로 배경 5장을 채운다.
+  const slideCount = Math.min(5, Math.max(bodyImages, metadata.appId || metadata.steamAppId ? 5 : 0));
+  await db.prepare(
+    'INSERT OR IGNORE INTO instagram_post_queue(article_id, slug, title, caption, slide_count) VALUES(?,?,?,?,?)',
+  ).bind(article.id, slug, article.title, buildInstagramCaption(article, slug), slideCount).run();
+}
+
+function graphBase(env: any): string {
+  const host = env.INSTAGRAM_GRAPH_HOST || 'graph.instagram.com';
+  const version = env.INSTAGRAM_GRAPH_VERSION || 'v24.0';
+  return `https://${host}/${version}`;
+}
+
+/** 장기 토큰 갱신. 실패하면 기존 토큰을 그대로 쓴다. */
+export async function getInstagramToken(env: any, db: any): Promise<string> {
+  await ensureInstagramPostTable(db);
+  const row = await db.prepare('SELECT access_token, expires_at FROM instagram_oauth_token WHERE id = 1').first();
+  const token = row?.access_token || env.INSTAGRAM_ACCESS_TOKEN;
+  if (!token) {
+    throw Object.assign(new Error('config_missing:INSTAGRAM_ACCESS_TOKEN'), { code: 'config_missing' });
+  }
+  const expiresAt = Number(row?.expires_at || 0);
+  // 만료가 7일 안으로 다가왔거나 만료 시각을 모르는 씨앗 토큰이면 갱신을 시도한다.
+  if (!expiresAt || expiresAt < Date.now() + 7 * 24 * 3600 * 1000) {
+    try {
+      const r = await fetch(
+        `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`,
+      );
+      const j: any = await r.json().catch(() => ({}));
+      if (r.ok && j?.access_token) {
+        const nextExpiry = Date.now() + Math.max(3600, Number(j.expires_in || 5184000)) * 1000;
+        await db.prepare(`INSERT INTO instagram_oauth_token(id, access_token, expires_at, updated_at)
+          VALUES(1, ?, ?, CURRENT_TIMESTAMP)
+          ON CONFLICT(id) DO UPDATE SET access_token = excluded.access_token,
+            expires_at = excluded.expires_at, updated_at = CURRENT_TIMESTAMP`)
+          .bind(j.access_token, nextExpiry).run();
+        return j.access_token;
+      }
+    } catch { /* 갱신 실패 시 기존 토큰으로 게시를 시도한다 */ }
+  }
+  return token;
+}
+
+async function graphPost(env: any, token: string, path: string, params: Record<string, string>) {
+  const r = await fetch(`${graphBase(env)}/${path}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(params),
+  });
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok || !j?.id) {
+    throw Object.assign(
+      new Error(`instagram_api_failed:${r.status}:${JSON.stringify(j).slice(0, 300)}`),
+      { status: r.status, code: r.status === 401 || r.status === 403 ? 'instagram_auth' : 'instagram_api' },
+    );
+  }
+  return String(j.id);
+}
+
+async function waitFinished(env: any, token: string, containerId: string) {
+  for (let i = 0; i < 12; i++) {
+    const r = await fetch(`${graphBase(env)}/${containerId}?fields=status_code`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    const j: any = await r.json().catch(() => ({}));
+    if (j?.status_code === 'FINISHED') return;
+    if (j?.status_code === 'ERROR' || j?.status_code === 'EXPIRED') {
+      throw Object.assign(new Error(`instagram_container_${String(j.status_code).toLowerCase()}`), { code: 'instagram_api' });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+  throw Object.assign(new Error('instagram_container_timeout'), { code: 'card_not_ready' });
+}
+
+async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: string }> {
+  const slideCount = Number(row.slide_count || 0);
+  if (slideCount < 2) {
+    throw Object.assign(new Error(`not_enough_distinct_images:${slideCount}`), { code: 'not_enough_images' });
+  }
+  // 배포가 끝나 슬라이드 이미지가 실제로 뜨는지 먼저 확인한다.
+  for (let i = 1; i <= slideCount; i++) {
+    const head = await fetch(instagramSlideUrl(row.slug, i), { method: 'HEAD' }).catch(() => null);
+    if (!head?.ok) throw Object.assign(new Error(`card_not_ready:${i}:${head?.status || 0}`), { code: 'card_not_ready' });
+  }
+  const token = await getInstagramToken(env, db);
+  const userId = String(env.INSTAGRAM_USER_ID || DEFAULT_USER_ID);
+  const children: string[] = [];
+  for (let i = 1; i <= slideCount; i++) {
+    children.push(await graphPost(env, token, `${userId}/media`, {
+      image_url: instagramSlideUrl(row.slug, i),
+      is_carousel_item: 'true',
+    }));
+  }
+  const containerId = await graphPost(env, token, `${userId}/media`, {
+    media_type: 'CAROUSEL',
+    children: children.join(','),
+    caption: row.caption,
+  });
+  await waitFinished(env, token, containerId);
+  const mediaId = await graphPost(env, token, `${userId}/media_publish`, { creation_id: containerId });
+  // 게시물 주소는 permalink 조회로 확정한다. 실패하면 프로필 주소로 남긴다.
+  let url = `https://www.instagram.com/${INSTAGRAM_USERNAME}/`;
+  try {
+    const r = await fetch(`${graphBase(env)}/${mediaId}?fields=permalink`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    const j: any = await r.json().catch(() => ({}));
+    if (j?.permalink) url = String(j.permalink);
+  } catch { /* permalink 실패가 게시 실패는 아니다 */ }
+  return { id: mediaId, url };
+}
+
+/** 대기 중인 인스타그램 게시를 전부 시도한다. */
+export async function flushInstagramQueue(env: any, db: any) {
+  await ensureInstagramPostTable(db);
+  const { results } = await db.prepare(
+    "SELECT * FROM instagram_post_queue WHERE status IN ('pending','failed') AND attempts < 20 ORDER BY created_at LIMIT 5",
+  ).all();
+  const out: any[] = [];
+  for (const row of results || []) {
+    try {
+      const posted = await postOne(env, db, row);
+      await db.prepare(`UPDATE instagram_post_queue
+        SET status='posted', external_id=?, external_url=?, posted_at=CURRENT_TIMESTAMP,
+            last_error=NULL, like_status='unsupported_api'
+        WHERE article_id=?`).bind(posted.id, posted.url, row.article_id).run();
+      out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api' });
+    } catch (e: any) {
+      const waiting = ['config_missing', 'card_not_ready', 'instagram_auth'].includes(e?.code);
+      await db.prepare('UPDATE instagram_post_queue SET status=?, attempts=attempts+?, last_error=? WHERE article_id=?')
+        .bind(waiting ? 'pending' : 'failed', waiting ? 0 : 1, String(e?.message || e).slice(0, 300), row.article_id).run();
+      out.push({ slug: row.slug, status: waiting ? 'pending' : 'failed', error: String(e?.message || e) });
+    }
+  }
+  return out;
+}
