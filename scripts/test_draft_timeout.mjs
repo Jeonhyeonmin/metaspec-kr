@@ -24,7 +24,24 @@ const page = readFileSync(new URL("../src/pages/admin/candidates.astro", import.
 assert.ok(page.includes("timeoutMs: 105000"), "화면 타임아웃은 단계 마감보다 조금 길게");
 /* 속도 회귀 방지: 순차 단계 예산 합계(보강 1회 포함)가 5분을 넘지 않는다. */
 const sequentialMs = Object.values(AGENT_TIME_BUDGETS).reduce((sum, b) => sum + b.initialMs + b.rewriteMs, 0);
-assert.ok(sequentialMs <= 255000, "순차 단계 예산 합계 과다: " + sequentialMs);
+assert.ok(sequentialMs <= 270000, "순차 단계 예산 합계 과다: " + sequentialMs);
 assert.ok(!runner.includes('"HIGH"'), "thinking HIGH 금지");
 assert.ok(runner.includes("modelIndex === 0"), "첫 모델 대기 상한");
+
+/* 2026-12-25 기획·작성 시간 초과 회귀 방지.
+   예산을 모델 5개에 쪼개면 어느 모델도 끝낼 시간을 받지 못한다. */
+import { modelAttemptMs } from "../functions/api/admin/_draft-state.js";
+assert.ok(modelAttemptMs(50000, true, "planning") >= 32000, "기획 첫 모델은 32초 이상");
+assert.ok(modelAttemptMs(60000, true, "writing") >= 39000, "작성 첫 모델은 39초 이상");
+assert.equal(modelAttemptMs(17500, false, "planning"), 17500, "폴백은 남은 시간 전부");
+assert.ok(AGENT_TIME_BUDGETS.planning.initialMs >= 50000, "기획 예산 50초 이상");
+assert.ok(AGENT_TIME_BUDGETS.writing.initialMs >= 60000, "작성 예산 60초 이상");
+const definitions = readFileSync(new URL("../functions/api/admin/agents/_definitions.ts", import.meta.url), "utf8");
+assert.ok(definitions.includes("COMMON_SLIM"), "조사·기획·사실 검증은 축소 프롬프트");
+assert.ok(definitions.includes('const deep = def.name === "editing"') || runner.includes('const deep = def.name === "editing"'), "작성은 thinking LOW");
+assert.ok(runner.includes("aiVisibleInput"), "내부 수리 컨텍스트는 AI 입력에서 제외");
+assert.ok(system.includes("slimDossier(state.dossier)"), "Dossier 원문 중복 제거");
+assert.ok(system.includes("slimResearch(state.research)"), "조사 결과 중복 제거");
+assert.ok(!system.includes("_basics_checklist"), "시스템 프롬프트와 겹치는 체크리스트 입력 제거");
+
 console.log("draft timeout tests passed");

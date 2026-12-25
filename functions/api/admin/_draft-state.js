@@ -6,13 +6,35 @@
    예산을 나눠 쓴다. */
 export const DRAFT_STAGE_DEADLINE_MS = 90000;
 export const DRAFT_STALE_MS = 150000;
+/* 2026-12-25 시간 초과 기록: 기획 35초·작성 50초를 모델 5개에
+   쪼개 나눠 주면 첫 모델 17~30초, 폴백 12초만 받아 긴 시스템
+   프롬프트(v3.0 전문+분량 규칙+편집 규칙)와 3,000~5,000자 JSON
+   출력을 끝내지 못했다. 조사·사실 검증은 프롬프트를 줄인 만큼
+   예산을 기획·작성·편집으로 옮겼다. 합계는 단계 마감(90초) 안이다. */
 export const AGENT_TIME_BUDGETS = {
-  research: { initialMs: 40000, rewriteMs: 0, maxOutputTokens: 2048 },
-  planning: { initialMs: 35000, rewriteMs: 0, maxOutputTokens: 1536 },
-  writing: { initialMs: 50000, rewriteMs: 20000, maxOutputTokens: 6144 },
-  fact_check: { initialMs: 40000, rewriteMs: 0, maxOutputTokens: 2048 },
-  editing: { initialMs: 50000, rewriteMs: 20000, maxOutputTokens: 6144 },
+  research: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
+  planning: { initialMs: 50000, rewriteMs: 0, maxOutputTokens: 1536 },
+  writing: { initialMs: 60000, rewriteMs: 20000, maxOutputTokens: 6144 },
+  fact_check: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
+  editing: { initialMs: 60000, rewriteMs: 20000, maxOutputTokens: 6144 },
 };
+/* 한 번의 AI 호출에 줄 시간. 폴백 모델 전부에 몫을 예약하면
+   어느 모델도 끝낼 시간을 받지 못한다. 첫 모델에 예산의 약 65%를
+   주고, 시간 초과로 죽으면 남은 시간 전부를 다음 모델에 준다.
+   할당량·과부하처럼 빨리 실패하면 남은 시간이 커서 그다음 모델도
+   시도할 수 있다. */
+export function modelAttemptMs(remainingMs, isFirstModel, agentName) {
+  const remaining = Math.floor(Number(remainingMs) || 0);
+  if (remaining <= 0) return 0;
+  if (!isFirstModel) {
+    /* 빨리 실패한 경우에만 세 번째 모델 몫 12초를 남긴다. */
+    return remaining > 35000 ? remaining - 12000 : remaining;
+  }
+  const reserve = Math.min(25000, Math.max(12000, Math.floor(remaining * 0.35)));
+  const cap = agentName === "writing" || agentName === "editing" ? 45000
+    : agentName === "planning" ? 35000 : 25000;
+  return Math.min(cap, Math.max(12000, remaining - reserve));
+}
 export const DRAFT_STAGE_LABELS = {
   material: "출처 재료 수집",
   research: "조사",

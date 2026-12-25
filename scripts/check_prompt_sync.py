@@ -65,7 +65,7 @@ _master_ts = (ROOT / "functions/api/admin/agents/_master-editorial-v3.ts").read_
 if _json.dumps(_master_doc, ensure_ascii=False) not in _master_ts:
     failed.append("_master-editorial-v3.ts가 MASTER_EDITORIAL_SEO_V3.md 전문 원문과 다릅니다.")
 _definitions = (ROOT / "functions/api/admin/agents/_definitions.ts").read_text(encoding="utf-8")
-if _definitions.count("MASTER_EDITORIAL + LENGTH_DENSITY + COMMON") < 3:
+if _definitions.count("MASTER_EDITORIAL + LENGTH_DENSITY") < 3:
     failed.append("_definitions.ts 기획·작성·편집 단계에 MASTER_EDITORIAL 주입이 없습니다.")
 if 'load_editorial_doc("MASTER_EDITORIAL_SEO_V3.md")' not in fetch:
     failed.append("fetch_and_parse.py가 MASTER_EDITORIAL_SEO_V3.md를 읽지 않습니다.")
@@ -73,7 +73,7 @@ _length_doc = (ROOT / "docs/ARTICLE_LENGTH_DENSITY.md").read_text(encoding="utf-
 _length_ts = (ROOT / "functions/api/admin/agents/_article-length-density.ts").read_text(encoding="utf-8")
 if _json.dumps(_length_doc, ensure_ascii=False) not in _length_ts:
     failed.append("_article-length-density.ts가 ARTICLE_LENGTH_DENSITY.md 전문 원문과 다릅니다.")
-if _definitions.count("MASTER_EDITORIAL + LENGTH_DENSITY + COMMON") < 3:
+if _definitions.count("MASTER_EDITORIAL + LENGTH_DENSITY") < 3:
     failed.append("_definitions.ts 기획·작성·편집 단계에 분량 규칙 주입이 없습니다.")
 if fetch.count('load_editorial_doc("ARTICLE_LENGTH_DENSITY.md")') < 2:
     failed.append("fetch_and_parse.py 생성·교정 경로가 ARTICLE_LENGTH_DENSITY.md를 읽지 않습니다.")

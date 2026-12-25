@@ -6,7 +6,7 @@ import { repairDraftBasics } from "../_draft-repair.js";
 import { extractFactCheckClaims, MIN_FACT_CHECK_CLAIMS, persistFactCheckClaims } from "../_fact-check-repair.js";
 import type { AgentName } from "./_definitions";
 import { ARTICLE_TYPES, criticalReviewChecks, ensureEditorialColumns, inferArticleType, normalizeClaimRegistry, pipelineDepthFor } from "./_editorial-contract.js";
-import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS } from "../_draft-state.js";
+import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS, modelAttemptMs } from "../_draft-state.js";
 import { saveReconciledArticleMetadata } from "../_data-features.js";
 import { normalizeArticleOutput } from "../_article-contract.js";
 
@@ -60,12 +60,14 @@ export function draftModels(env: any): string[] {
   return [...models.slice(rotate), ...models.slice(0, rotate)];
 }
 /* Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후 오류로 바뀐다.
-   대신 thinkingLevel로 추론 깊이를 정한다. 작성·편집은 중간, 나머지는 낮게 둔다. HIGH는 호출 자체를 수십 초로 늘렸다. Hydrogen은 사고 토큰도
-   maxOutputTokens에 포함되므로 출력 상한을 넉넉히 잡아 JSON 잘림을 막는다. */
+   대신 thinkingLevel로 추론 깊이를 정한다. 기획서와 재료가 이미
+   주어지는 작성은 낮게, 검수 판단이 필요한 편집만 중간으로 둔다.
+   작성까지 MEDIUM이면 긴 본문 JSON 생성에 사고 시간이 겹쳐
+   시간 초과가 반복됐다. HIGH는 호출 자체를 수십 초로 늘렸다. */
 export function generationConfigFor(model: string, def: any, maxOutputTokens: number) {
   const base: any = { responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens };
   if (/^gemini-(4|3\.[6-9])/.test(model)) {
-    const deep = def.name === "writing" || def.name === "editing";
+    const deep = def.name === "editing";
     base.thinkingConfig = { thinkingLevel: def._thinkingLevel || (deep ? "MEDIUM" : "LOW"), includeThoughts: false };
     if (model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep ? 8192 : 4096);
     return base;
@@ -80,6 +82,15 @@ export function parseAiJson(text: string) {
   const start = cleaned.indexOf("{"); const end = cleaned.lastIndexOf("}");
   if (start >= 0 && end > start) return JSON.parse(cleaned.slice(start, end + 1));
   throw new Error("no json object");
+}
+
+/* _draft_context는 결정적 수리용 내부 상태(이미지 후보·출처가
+   최상위 필드와 중복)라 AI에 보내지 않는다. _gate_blockers도
+   보강 지시문에 이미 들어 있어 중복이다. */
+export function aiVisibleInput(input: any) {
+  if (!input || typeof input !== "object") return input;
+  const { _draft_context, _gate_blockers, ...visible } = input;
+  return visible;
 }
 
 async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number, maxOutputTokens = 4096) {
@@ -100,21 +111,13 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
     for (let variant = 0; variant < 2; variant++) {
       const remaining = deadline - Date.now();
       if (remaining < 8000) break;
-      /* 뒤 모델 몫을 남기되, 남은 시간의 38%만 예약한다. 예전처럼
-         모델 수 x 10초를 예약하면 45초 예산에서 모든 모델이 8초씩만
-         받아 작성·편집이 전부 시간 초과로 끝났다. 400 재시도(variant 1)도
-         폴백 몫을 남겨 단순 설정 실패가 전체 예산을 먹지 않게 한다. */
-      const modelsLeft = models.length - modelIndex - 1;
-      const reserve = modelsLeft > 0 ? Math.min(30000, Math.max(18000, remaining * 0.38)) : 0;
-      /* AbortSignal.timeout은 정수만 받는다. remaining * 0.38이
-         소수라 attemptMs가 소수가 되면 뒤 모델 몫이 있는 모든
-         호출이 fetch 전에 RangeError로 죽고, reserve가 0인 마지막
-         모델만 실제로 호출됐다. 그래서 오류 화면에는 항상 마지막
-         모델(Flash-Lite) 503만 남았다. 반드시 정수로 내린다. */
-      let attemptMs = Math.max(12000, Math.floor(remaining - reserve));
-      /* 첫 모델이 느리면 오래 붙잡지 않는다. 작성·편집 30초, 그 외
-         20초 안에 답이 없으면 다음 모델로 넘어간다. */
-      if (modelIndex === 0) attemptMs = Math.min(attemptMs, def._firstModelMs || ((def.name === "writing" || def.name === "editing") ? 30000 : 20000));
+      /* 폴백 전부에 몫을 예약하면 어느 모델도 끝낼 시간을 받지
+         못한다(기획 35초에서 첫 모델 17초·폴백 12초). 첫 모델에
+         예산의 약 65%를 주고, 시간 초과하면 남은 전부를 다음
+         모델에 준다. 빨리 실패하면 남은 시간이 커서 다음 모델도
+         시도된다. AbortSignal.timeout은 정수만 받는다. */
+      let attemptMs = modelAttemptMs(remaining, modelIndex === 0, def.name);
+      if (modelIndex === 0 && def._firstModelMs) attemptMs = Math.min(attemptMs, def._firstModelMs);
       const fullConfig = generationConfigFor(model, def, maxOutputTokens);
       const config = variant === 0 ? fullConfig : {
         responseMimeType: "application/json",
@@ -129,7 +132,7 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
           signal: AbortSignal.timeout(Math.floor(Math.min(attemptMs, remaining))),
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: def.systemPrompt + (variant ? "\n반드시 JSON 객체 하나만 반환하라." : "") }] },
-            contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
+            contents: [{ role: "user", parts: [{ text: JSON.stringify(aiVisibleInput(input)) }] }],
             generationConfig: config,
           }),
         });
