@@ -20,6 +20,7 @@ import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
 import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
 import { classifySourceKind, deriveSearchTopic, gatherWebMaterial, summarizeSearchDiagnostics } from "./_web-research.js";
+import { buildSourceMaterial, expandInstruction, STAGE_MATERIAL_CAPS, unusedMaterialFacts } from "./_length-expand.js";
 
 async function fetchPage(url: string) {
   try {
@@ -229,22 +230,13 @@ export function slimResearch(research: any) {
 
 function draftInput(candidate: any, state: any, stage = "research") {
   const material = state.material;
-  const excerptLimit = stage === "research" ? 3500 : stage === "writing" ? 2200 : stage === "expand" ? 1800 : stage === "editing" ? 1600 : stage === "fact_check" ? 2000 : 0;
+  const excerptLimit = (STAGE_MATERIAL_CAPS as any)[stage]?.excerptLimit || 0;
   /* 검색 재료까지 합치면 출처가 15곳을 넘어 입력이 수만 자로
-     불어난다. 단계별 총량 상한 안에서 공식·뉴스를 먼저, 커뮤니티를
-     뒤에 배치해 시간 초과 없이 재료 폭을 확보한다. */
-  const totalCap = stage === "research" ? 18000 : stage === "writing" ? 14000 : stage === "fact_check" ? 9000 : 11000;
-  const kindRank: any = { official: 0, news: 1, reference: 2, unknown: 3, community: 4 };
-  let usedChars = 0;
-  const sourceMaterial = [...(material.materials || [])]
-    .sort((a: any, b: any) => (kindRank[a.kind] ?? 3) - (kindRank[b.kind] ?? 3))
-    .map((m: any) => {
-      const room = Math.max(0, totalCap - usedChars);
-      const excerpt = String(m.excerpt || "").slice(0, Math.min(excerptLimit, room));
-      usedChars += excerpt.length;
-      return { url: m.url, host: m.host, kind: m.kind || "news", title: m.title, snippet_only: m.snippet_only, excerpt };
-    })
-    .filter((m: any) => m.excerpt.length >= 80);
+     불어난다. 다만 상한을 공식 출처부터 순서대로 채우면 상점
+     내비게이션이 앞자리를 차지하고 백과·커뮤니티 재료가 통째로
+     버려졌다. 모든 출처에 최소 몫을 먼저 주고 남은 상한을
+     종류 순으로 나눈다(_length-expand.js). */
+  const sourceMaterial = buildSourceMaterial(material.materials || [], stage);
   return {
     candidate: slimCandidate(candidate),
     ...(excerptLimit ? { source_material: sourceMaterial } : {}),
@@ -260,6 +252,12 @@ function draftInput(candidate: any, state: any, stage = "research") {
       : "이 후보는 독자·단독 기사가 아니다. 공식 발표나 다른 매체 보도를 인용하는 기사이므로 제목·본문·요약에 단독, 독자 보도, 독자 기사, 독립 분석이라고 쓰지 말고 인용 매체나 발표 주체를 밝혀라. 분석 관점이 독창적이어도 기사 기원은 인용 기반이다.",
     ...(state.gateBlockers ? { _gate_blockers: state.gateBlockers } : {}),
   };
+}
+
+/* 보강 입력은 작성 입력과 같은 재료 폭을 쓴다. 보강 단계 상한이
+   작성보다 좁으면 수집한 재료가 정작 늘려야 할 때 버려진다. */
+function buildExpandInput(candidate: any, state: any) {
+  return draftInput(candidate, state, "expand");
 }
 
 /* 한 단계만 실행하고 다음 상태(state)를 돌려준다. 던지면 호출자가
@@ -399,16 +397,20 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        늘어난 만큼만 유지하고 차단 사유를 남긴다(지어내지 않음). */
     for (let round = 0; round < 2 && proseChars(state.draft.body_markdown || "") < 3000; round++) {
       const before = proseChars(state.draft.body_markdown || "");
+      const unused = unusedMaterialFacts(state.research, state.draft.body_markdown || "");
       const expand = await runAgent(env, "editing", {
         candidateId: candidate.id, articleId,
-        input: { ...input, draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: state.planning,
-          _expand_instruction: `본문 산문이 ${before}자로 최소 조건 3,000자에 못 미친다. 검증된 배경·공식 발언·실제 시스템·사례 비교 중 재료에 있는 사실만으로 3,500~4,500자까지 채워 전체를 반환하라. 반복·수식어·없는 사실로 채우지 마라. steam_data의 appId·steamPositiveRate·priceKrw는 data_features에 그대로 유지하라.`,
+        input: { ...buildExpandInput(candidate, state), draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: state.planning,
+          _unused_material_facts: unused,
+          _expand_instruction: expandInstruction({ prose: before, unusedCount: unused.length }) + " steam_data의 appId·steamPositiveRate·priceKrw는 data_features에 그대로 유지하라.",
           _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
         actor,
       }).catch(() => null);
       if (!expand?.output) break;
       const candidateDraft = repairDraftBasics({ ...state.draft, ...expand.output, category: state.planning.category }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
-      if (proseChars(candidateDraft.body_markdown || "") <= before) break;
+      /* 한 번 안 늘었다고 포기하면 2,469자에서 멈춘다. 남은
+         라운드에서 미사용 사실을 다시 지목해 한 번 더 보강한다. */
+      if (proseChars(candidateDraft.body_markdown || "") <= before) continue;
       state.draft = candidateDraft;
       if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
       await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
@@ -436,7 +438,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (stage === "editing" || stage === "expand") {
     const proseNow = proseChars(state.draft?.body_markdown || "");
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
-    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. 본문 3,000~5,000자 목표는 검증된 재료로만 채우고, 반복·수식어로 길이를 늘리거나 구성 요소를 채우는 것이 목표가 아니다. 추가할 검증된 재료가 없으면 억지로 늘리지 마라. 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함만 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : undefined, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+    const unusedFacts = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
+    const shortNow = proseNow < proseMin;
+    const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _unused_material_facts: unusedFacts, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. ${shortNow ? expandInstruction({ prose: proseNow, unusedCount: unusedFacts.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : (shortNow ? expandInstruction({ prose: proseNow, unusedCount: unusedFacts.length }) : undefined), _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
     state.draft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
     if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")

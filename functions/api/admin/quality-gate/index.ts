@@ -5,6 +5,7 @@ import { ensureQualityGateTable, evaluateQualityGate, runQualityGate } from "./_
 import { proseChars } from "../_post-rules";
 import { parseArticleMetadata } from "../_data-features.js";
 import { deterministicRepair } from "../_deterministic-repair";
+import { buildSourceMaterial, expandInstruction, unusedMaterialFacts } from "../_length-expand.js";
 
 export async function onRequestGet(context: any) {
   try {
@@ -136,6 +137,18 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
       ...current.gate.blockers.map((b: any) => b.message),
       ...(comment && pass === 1 ? ["검수 코멘트: " + comment] : []),
     ];
+    /* 수동 수정에도 검색 취합 재료를 넘긴다. 예전에는 본문과 출처
+       URL만 넘기고 "본문에 있는 재료만으로 고쳐라, 길이를 늘리지
+       말라"고 지시해 분량 차단이 수정을 해도 풀리지 않았다. */
+    let savedState: any = null;
+    if (snapshot.candidate_id) {
+      const cand = await db.prepare("SELECT draft_state_json FROM article_candidates WHERE id = ?").bind(snapshot.candidate_id).first().catch(() => null);
+      try { savedState = JSON.parse(cand?.draft_state_json || "null"); } catch { savedState = null; }
+    }
+    const proseBeforePass = proseChars(snapshot.body_markdown || "");
+    const shortPass = current.gate.blockers.some((b: any) => b.code === "body_too_short") || proseBeforePass < 3000;
+    const unusedFacts = unusedMaterialFacts(savedState?.research, snapshot.body_markdown || "");
+    const sourceMaterial = buildSourceMaterial(savedState?.material?.materials || [], "expand");
     try {
       const editing = await runAgent(context.env, "editing", {
         candidateId: snapshot.candidate_id || undefined,
@@ -143,7 +156,10 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
         input: {
           required_changes: requiredChanges,
           _gate_blockers: current.gate.blockers,
-          _revise_instruction: "required_changes를 최우선으로 전부 반영해 같은 기사의 제목·요약·본문을 직접 수정하라. 검수 코멘트 항목은 다른 어떤 다듬기보다 먼저 반영하고, 반영 내용을 changes에 항목별로 적어라. 후보를 다시 만들거나 새 기사를 쓰지 마라. 없는 사실·수치·인용·이미지·링크를 만들지 말고, 등록 출처(source_urls)와 본문에 있는 재료만으로 고쳐라. 길이와 구성 요소에 제한은 없다. 내용을 채우려고 늘리지 말되, 재료에 있는 구체 사실(일정·플랫폼·가격·수치·비교·독자 행동과 마감)은 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. '확인되지 않았다' 나열과 빈 독자 판단 섹션은 지워라. 산문 없는 소제목은 실제 해석 문장을 쓰거나 소제목을 지우고, 상투 캡션은 실제 장면으로 바꾸거나 캡션을 지우며, 본문이 인용한 매체는 출처 목록에 매체명과 함께 남겨라. data_features의 기존 metrics를 확인하라. metric_not_in_body 차단이면 같은 값을 본문에 자연스럽게 한 번만 넣거나, data_features.metrics에서 그 지표를 본문 수치로 교체·삭제하라. 날짜를 섹션마다 반복해 맞추지 말고, 개발사·퍼블리셔는 metrics가 아니라 developer·publisher 필드에 넣어라.",
+          ...(sourceMaterial.length ? { source_material: sourceMaterial } : {}),
+          ...(unusedFacts.length ? { _unused_material_facts: unusedFacts } : {}),
+          ...(shortPass ? { _expand_instruction: expandInstruction({ prose: proseBeforePass, unusedCount: unusedFacts.length }) } : {}),
+          _revise_instruction: "required_changes를 최우선으로 전부 반영해 같은 기사의 제목·요약·본문을 직접 수정하라. 검수 코멘트 항목은 다른 어떤 다듬기보다 먼저 반영하고, 반영 내용을 changes에 항목별로 적어라. 후보를 다시 만들거나 새 기사를 쓰지 마라. 없는 사실·수치·인용·이미지·링크를 만들지 말고, 등록 출처(source_urls)와 source_material·_unused_material_facts에 있는 재료로 고쳐라. " + (shortPass ? "본문이 3,000자 미만이므로 _expand_instruction의 추가 분량을 실제로 채워라. " : "") + "재료에 있는 구체 사실(일정·플랫폼·가격·수치·비교·독자 행동과 마감)은 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. '확인되지 않았다' 나열과 빈 독자 판단 섹션은 지워라. 산문 없는 소제목은 실제 해석 문장을 쓰거나 소제목을 지우고, 상투 캡션은 실제 장면으로 바꾸거나 캡션을 지우며, 본문이 인용한 매체는 출처 목록에 매체명과 함께 남겨라. data_features의 기존 metrics를 확인하라. metric_not_in_body 차단이면 같은 값을 본문에 자연스럽게 한 번만 넣거나, data_features.metrics에서 그 지표를 본문 수치로 교체·삭제하라. 날짜를 섹션마다 반복해 맞추지 말고, 개발사·퍼블리셔는 metrics가 아니라 developer·publisher 필드에 넣어라.",
           data_features: parseArticleMetadata(snapshot),
           draft: { title: snapshot.title, subtitle: snapshot.subtitle, summary: snapshot.summary, body_markdown: snapshot.body_markdown, category: snapshot.category, tags: ctx.tags },
           sources: current.sources.map((x: any) => ({ source_name: x.source_name || null, source_url: x.source_url || x.canonical_url })),

@@ -122,7 +122,7 @@ console.log("draft endpoint tests ok");
 const draftSystem = readFileSync("functions/api/admin/_draft-system.ts", "utf8");
 assert.match(draftSystem, /stage === "expand"/, "expand stage exists");
 assert.match(draftSystem, /gate\?\.outcome !== "publish_candidate"/, "gate failure triggers expansion");
-assert.match(draftSystem, /stage === "editing" \? 1600/, "editing receives source material");
+assert.match(draftSystem, /buildSourceMaterial\(material\.materials/, "editing receives source material");
 const candidatesApi = readFileSync("functions/api/admin/candidates.ts", "utf8");
 assert.match(candidatesApi, /isDraftComplete/, "completion requires prose and claims");
 assert.match(candidatesApi, /MIN_FACT_CHECK_CLAIMS/, "completion requires claims");
