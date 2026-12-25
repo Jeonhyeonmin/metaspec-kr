@@ -104,13 +104,16 @@ export function normalizeCandidateAnalysisAngle(row: any, crossCount = 0): strin
   if (/^메타스펙 자체 실측/.test(angle)) {
     return angle.replace(/^메타스펙 자체 실측 (리뷰|트렌드):/, "메타스펙 독자 데이터(자체 실측 $1):");
   }
+  if (/^(보도 인용 분석|단일 매체 인용|공식 발표 기반 분석)/.test(angle)) {
+    return "보도 기반 의견(독자 기사 아님): 보도를 재료로 읽고 메타스펙의 의견·해석을 담아 쓴다. 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다.";
+  }
   if (!angle.startsWith("메타스펙 독립 분석")) return angle;
   const rest = angle.replace(/^메타스펙 독립 분석:\s*/, "");
   if (isOwnDataCandidate(row)) return "메타스펙 독자 데이터: " + rest;
   if (/공식 1차 발표/.test(rest) && crossCount === 0) {
-    return "공식 발표 기반 분석(독자 기사 아님): " + rest.replace(/다른 웹진 보도를 따라가지 않는다\.?/, "제목·본문에 단독·독자·독립 기사라고 쓰지 않고 발표 주체를 밝힌다.");
+    return "보도 기반 의견(독자 기사 아님): 보도를 재료로 읽고 메타스펙의 의견·해석을 담아 쓴다. 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다.";
   }
-  return "보도 인용 분석(독자 기사 아님): " + rest.replace(/단일 매체 번역이 아니라 메타스펙이 직접 분석한 뉴스로 쓴다\.?/, "다른 매체 보도를 인용한 기사이므로 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다.");
+  return "보도 기반 의견(독자 기사 아님): 보도를 재료로 읽고 메타스펙의 의견·해석을 담아 쓴다. 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다.";
 }
 
 /* 교차 출처가 많을수록 높게 매기던 옛 규칙은 이미 여러 웹진이
@@ -236,7 +239,7 @@ async function translateBatch(db: any, env: any, targets: any[], strict = false)
     ...(strict ? ["중요: title_ko, summary_ko, analysis_angle은 반드시 한글 문장으로 써라. 영어로 답하면 실패로 처리된다. 게임명만 원어 표기를 유지하라."] : []),
     "규칙: title_ko는 원문 제목을 자연스러운 한국어로 번역하되 게임명·고유명사는 원어 표기를 유지한다. summary_ko는 요약을 2문장 이내 한국어로 옮긴다(요약이 없으면 제목에서 확인되는 사실만).",
     "현지화: 해외 웹진의 통화·가격 기준을 그대로 옮기지 마라. '10파운드 이하', 'under $20' 같은 해외 문턱은 한국 독자 기준 원화 구간으로 바꿔 쓴다(예: 10파운드 이하 -> 2만 원 이하, 20달러 이하 -> 3만 원 이하). 가격 금액도 원화 약값으로 쓰고, 한국 스토어 가격이 원문에 있으면 그 값을 우선한다. 날짜·시간은 한국 시간 기준으로, 해외 지역 한정 혜택은 한국 적용 여부를 밝혀라.",
-    "analysis_angle은 세 항목을 한 문자열로 쓴다: '왜 이슈인가: ... / 데이터로 볼 각도: 수치·표·지표로 검증할 수 있는 지점(없으면 어떤 데이터를 모아야 하는지) / 흥미 요소: 한국 독자가 궁금해할 지점'. 원문에 없는 사실을 지어내지 마라. 단일 출처 주장이라는 한계가 있으면 밝혀라. 다른 매체 보도를 인용하는 후보를 독자·단독·독립 기사라고 부르지 마라. 독자 표기는 메타스펙이 직접 집계한 데이터에서 주제가 나온 경우에만 쓴다.",
+    "analysis_angle은 세 항목을 한 문자열로 쓴다: '왜 이슈인가: ... / 우리 의견: 이 보도를 보고 메타스펙이 어떻게 해석하는지 / 흥미 요소: 한국 독자가 궁금해할 지점'. 원문에 없는 사실을 지어내지 마라. 단일 출처 주장이라는 한계가 있으면 밝혀라. 다른 매체 보도를 인용하는 후보를 독자·단독·독립 기사라고 부르지 마라. 독자 표기는 메타스펙이 직접 집계한 데이터에서 주제가 나온 경우에만 쓴다.",
     'JSON 배열만 출력하라: [{"id":숫자,"title_ko":"...","summary_ko":"...","analysis_angle":"..."}]',
     JSON.stringify(input),
   ].join("\n");
@@ -252,7 +255,7 @@ async function translateBatch(db: any, env: any, targets: any[], strict = false)
     /* 수집 시점에 붙은 기원 표기는 번역 각도로 덮지 않고 앞에 남긴다.
        옛 독립 분석 표기는 실제 기원으로 바꾼 뒤 보존한다. */
     const normalized = normalizeCandidateAnalysisAngle(row, Math.max(0, Number(row.cross_source_count || 1) - 1)) || "";
-    const presetAngle = /^(메타스펙 독자 데이터|보도 인용 분석|공식 발표 기반 분석|단일 매체 인용)/.test(normalized) ? normalized : "";
+    const presetAngle = /^(메타스펙 독자 데이터|보도 기반 의견)/.test(normalized) ? normalized : "";
     row.analysis_angle = item.analysis_angle
       ? localizeForeignCurrency(presetAngle ? presetAngle + " / " + String(item.analysis_angle) : String(item.analysis_angle)).slice(0, 1200)
       : row.analysis_angle;

@@ -279,7 +279,7 @@ export function classifyCandidateOrigin(input: {
     return { originType: "own_data", originLabel: "독자 데이터", isExclusiveOwnData: true };
   }
   if (crossCount > 0) {
-    return { originType: "cited_media", originLabel: "보도 인용 분석", isExclusiveOwnData: false };
+    return { originType: "cited_media", originLabel: "보도 기반 의견", isExclusiveOwnData: false };
   }
   const official = Boolean(input.official) || isOfficialSource(input.source || input.candidate);
   if (official) {
@@ -301,13 +301,13 @@ export function candidateAnalysisAngle(input: {
   });
   if (origin.originType === "cited_media") {
     const names = [input.sourceName, ...crossItems.map((c: any) => c.source_name)].filter(Boolean);
-    return "보도 인용 분석(독자 기사 아님): 같은 이슈를 다룬 출처 " + (crossItems.length + 1) + "곳(" + names.join(", ") + ")의 보도 차이를 대조하고, 교차 확인된 사실과 한쪽 주장만 있는 내용을 나눈 뒤 수치·일정·플랫폼 지표를 검증해 한국 독자 판단으로 연결한다. 다른 매체 보도를 인용한 기사이므로 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다. 해외 통화·가격 기준(10파운드 이하 등)은 한국 독자 기준 원화 구간으로 바꿔 쓰고, 한국 스토어 가격과 한국 적용 여부를 우선 확인한다.";
+    return "보도 기반 의견(독자 기사 아님): 출처 " + (crossItems.length + 1) + "곳(" + names.join(", ") + ") 보도를 재료로 읽고 메타스펙의 의견·해석을 담아 쓴다. 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다.";
   }
   if (origin.originType === "official") {
-    return "공식 발표 기반 분석(독자 기사 아님): 공식 1차 발표를 기준으로 수치·일정·플랫폼 지표를 검증하고 한국 독자 판단으로 연결한다. 누구나 볼 수 있는 공식 발표이므로 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 발표 주체를 밝힌다.";
+    return "공식 발표 기반 의견(독자 기사 아님): 공식 발표를 재료로 읽고 메타스펙의 의견·해석을 담아 쓴다. 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 발표 주체를 밝힌다.";
   }
   if (origin.originType === "single_media") {
-    return "단일 매체 인용(독자 기사 아님): " + (input.sourceName || "한 매체") + " 보도를 인용해 사실을 확인하고 한국 독자 판단에 필요한 수치만 검증한다. 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다.";
+    return "보도 기반 의견(독자 기사 아님): " + (input.sourceName || "한 매체") + " 보도를 재료로 읽고 메타스펙의 의견·해석을 담아 쓴다. 제목·본문에 단독·독자·독립 기사라고 쓰지 않고 인용 매체를 밝힌다.";
   }
   return null;
 }

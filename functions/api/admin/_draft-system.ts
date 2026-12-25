@@ -1,7 +1,7 @@
 /* 후보 → 초안 시스템.
    예전 create_draft는 편집 브리프 주석만 넣은 빈 껍데기를 만들어
    분류·태그·분량·표·이미지·출처 기본기로 품질 게이트에서 막혔다.
-   이제 후보 1건을 출처 재료 수집 → 조사 → 작성 → 핵심 주장 검증 →
+   이제 후보 1건을 출처 재료 수집 → 작성 → 핵심 주장 검증 →
    품질 게이트까지 한 번에 돌리고, 기본기는 결정적 수리로
    보장한다. 게이트를 통과하지 못하면 통과한 척 저장하지 않고
    차단 사유를 그대로 돌려준다. */
@@ -12,7 +12,6 @@ import { runAgent } from "./agents/_runner";
 import { runQualityGate } from "./quality-gate/_gate";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
 import { slugify } from "./_lib";
-import { assessResearchDossier, buildResearchDossier, mergeResearchOutputs } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { deriveDataFeatures, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
 import { deterministicRepair } from "./_deterministic-repair";
@@ -21,7 +20,7 @@ import { findHeroImage } from "./_hero-image.js";
 import { searchBodyImages } from "./_body-images.js";
 import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
 import { classifySourceKind, deriveSearchTopic, gatherWebMaterial, summarizeSearchDiagnostics } from "./_web-research.js";
-import { acceptEditedProse, buildSourceMaterial, expandInstruction, mergeMaterial, shouldReresearch, STAGE_MATERIAL_CAPS, unusedMaterialFacts } from "./_length-expand.js";
+import { acceptEditedProse, buildSourceMaterial, expandInstruction, mergeMaterial, STAGE_MATERIAL_CAPS, unusedMaterialFacts } from "./_length-expand.js";
 
 async function fetchPage(url: string) {
   try {
@@ -246,11 +245,11 @@ function draftInput(candidate: any, state: any, stage = "research") {
     source_urls: [...new Set([candidate.url, ...sourceMaterial.map((m: any) => m.url)].filter(Boolean))],
     ...(material.steamData ? { steam_data: material.steamData } : {}),
     _category_instruction: candidate?.category
-      ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 작성 단계에서 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "공식 발표나 다른 매체 보도를 인용하면 인용 출처를 밝히고, 단독·독자·독립 기사라고 쓰지 않는다.")
+      ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 작성 단계에서 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "보도를 재료로 우리 의견·해석을 담아 쓰고, 인용 출처를 밝히며 단독·독자·독립 기사라고 쓰지 않는다.")
       : undefined,
     _origin_instruction: isOwnDataCandidate(candidate)
       ? "이 후보는 메타스펙이 직접 집계한 데이터에서 나온 독자 데이터 기사다. 다른 매체 보도를 인용하지 말고, 데이터 원천(스팀 등)과 집계 시점을 밝혀라. 독자 표기는 이 경우에만 허용한다."
-      : "이 후보는 독자·단독 기사가 아니다. 공식 발표나 다른 매체 보도를 인용하는 기사이므로 제목·본문·요약에 단독, 독자 보도, 독자 기사, 독립 분석이라고 쓰지 말고 인용 매체나 발표 주체를 밝혀라. 분석 관점이 독창적이어도 기사 기원은 인용 기반이다.",
+      : "이 후보는 독자·단독 기사가 아니다. 보도를 재료로 메타스펙의 의견·해석을 담아 써라. 제목·본문·요약에 단독, 독자 보도, 독자 기사라고 쓰지 말고 인용 매체나 발표 주체를 밝혀라.",
     ...(state.gateBlockers ? { _gate_blockers: state.gateBlockers } : {}),
   };
 }
@@ -304,7 +303,8 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       sourceUrls: material.sourceUrls,
       metrics: material.metrics,
     };
-    state.stage = "research";
+    ensurePlan(state, candidate);
+    state.stage = "writing";
     return state;
   }
   /* 저장된 상태에 재료·초안이 없으면(중간 저장 유실 등) 죽지 않고
@@ -317,59 +317,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     } else { state.stage = "writing"; return state; }
   }
   const input = draftInput(candidate, state, stage);
-  if (stage === "research") {
-    /* 한 번의 advance 요청에서는 AI를 한 번만 부른다. 조사 재시도를
-       같은 요청에 이어 붙이면 단계 예산이 쌓여 화면 제한(105초)과
-       claim 만료(150초)를 넘기고, 저장되지 못한 단계가 처음부터
-       반복돼 10분 넘게 "완료 확인 중"으로 굳었다(2026-12-25).
-       재시도가 필요하면 상태를 저장하고 다음 advance에서 부른다. */
-    if (state.researchRetryPending) {
-      state.researchRetryPending = false;
-      const retry = await runAgent(env, "research", { candidateId: candidate.id, actor, input: { ...input, _research_retry_instruction: `이전 조사에서 source_id 연결 확인 사실이 ${state.dossierAssessment?.linked_fact_count ?? 0}건뿐이라 보류됐다. source_material 전체를 다시 읽고 verified_facts를 가능한 만큼 반환하라. 각 사실의 source_url은 source_material의 url을 글자 그대로 복사하고, official·news·reference 출처에서 골고루 뽑아라. community 내용은 community_reactions에만 넣어라.` } }).catch(() => null);
-      if (retry?.output) {
-        /* 재시도 결과로 교체하면 첫 조사에서 연결된 사실을 잃는다.
-           합쳐서 연결 사실을 누적한다. */
-        state.research = mergeResearchOutputs(state.research, retry.output);
-        state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
-        state.dossierAssessment = assessResearchDossier(state.dossier);
-      }
-    } else {
-      const research = await runAgent(env, "research", { candidateId: candidate.id, input, actor });
-      state.research = research.output;
-      /* Research Dossier: 사실마다 source_id를 연결하고, 원문 추출
-         재료가 부족하면 RSS 설명만으로 장문을 쓰지 않고 보류한다. */
-      state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
-      state.dossierAssessment = assessResearchDossier(state.dossier);
-      /* 재료는 충분한데 확인 사실 연결만 모자라면 보류로 확정하지
-         않고 조사만 한 번 다시 돌린다. 재료 부족과 사실 추출 부족을
-         같은 보류로 처리하면 사람이 같은 실패를 반복해서 본다.
-         재시도는 다음 advance 요청에서 한 번만 실행한다. */
-      if (!state.dossierAssessment.sufficient && state.dossierAssessment.extracted_chars >= 3500 && state.dossierAssessment.linked_fact_count < 2 && !state.researchRetried) {
-        state.researchRetried = true;
-        state.researchRetryPending = true;
-        state.stage = "research";
-        return state;
-      }
-    }
-    if (!state.dossierAssessment.sufficient && Number(state.reresearchRounds || 0) < 2) {
-      /* 검증 재료가 부족하면 보류하지 않는다(2026-12-25 지시).
-         커뮤니티까지 다시 리서치해 재료를 붙이고 조사를 다시 돈다. */
-      state.reresearchRounds = Number(state.reresearchRounds || 0) + 1;
-      const fresh = await gatherMaterial(db, candidate);
-      state.material = mergeMaterial(state.material, fresh);
-      state.draftContext = { ...state.draftContext, imageCandidates: state.material.imageCandidates, sourceUrls: state.material.sourceUrls, metrics: state.material.metrics };
-      state.researchRetried = false;
-      state.stage = "research";
-      return state;
-    }
-    /* 재서치 뒤에도 검증 재료가 부족하면 보류하지 않고 작성으로 간다.
-       핵심 주장만 엄격히 보고 배경·맥락·커뮤니티 반응으로 채운다. */
-    ensurePlan(state, candidate);
-    state.stage = "writing";
-    return state;
-  }
-  if (stage === "planning") {
-    /* 옛 상태 호환: 기획 AI를 부르지 않고 바로 작성으로 넘긴다. */
+  if (stage === "research" || stage === "planning") {
+    /* 조사·기획 AI 단계는 제거했다(2026-12-25). 옛 상태도 AI를
+       부르지 않고 바로 작성으로 넘긴다. 재료는 작성 입력에 그대로 간다. */
     ensurePlan(state, candidate);
     state.stage = "writing";
     return state;
@@ -446,24 +396,8 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     return state;
   }
   if (stage === "reresearch") {
-    /* 본문이 모자라면 같은 재료로 보강만 반복하지 않는다. 인터넷
-       검색 취합을 다시 돌려 새 재료를 기존 재료에 붙이고, 조사로
-       본문에 없는 새 사실을 뽑은 뒤 보강으로 이어간다. 병행 푸시가
-       이 단계를 덮어써 헬퍼만 남았던 것을 복원한다. */
-    const fresh = await gatherMaterial(db, candidate);
-    state.material = mergeMaterial(state.material, fresh);
-    state.draftContext = { ...state.draftContext, imageCandidates: state.material.imageCandidates, sourceUrls: state.material.sourceUrls, metrics: state.material.metrics };
-    const researchInput = draftInput(candidate, state, "research");
-    const retry = await runAgent(env, "research", { candidateId: candidate.id, actor, input: { ...researchInput, _research_retry_instruction: "본문 분량이 모자라 재서치했다. 새로 붙은 source_material에서 본문에 아직 안 들어간 확인 사실을 가능한 만큼 반환하라. 각 사실의 source_url은 source_material의 url을 글자 그대로 복사하라." } }).catch(() => null);
-    if (retry?.output) {
-      state.research = mergeResearchOutputs(state.research, retry.output);
-      state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
-      state.dossierAssessment = assessResearchDossier(state.dossier);
-    }
-    state.round = 0;
-    state.expandReturn = "gate";
-    state.expandAttempts = 0;
-    state.stage = "expand";
+    /* 재서치 반복은 제거했다. 옛 상태는 게이트로 넘겨 검수 대기로 확정한다. */
+    state.stage = "gate";
     return state;
   }
   if (stage === "editing") {
@@ -516,7 +450,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     }
     if (returnStage === "fact_check") {
       state.writingExpandRounds = Number(state.writingExpandRounds || 0) + 1;
-      if (expand?.output && proseChars(state.draft?.body_markdown || "") < proseMin && state.writingExpandRounds < 3) {
+      if (expand?.output && proseChars(state.draft?.body_markdown || "") < proseMin && state.writingExpandRounds < 1) {
         state.stage = "expand";
         return state;
       }
@@ -528,7 +462,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        더 보강한다(라운드 상한은 게이트가 정한다). */
     if (attemptShort && proseChars(state.draft?.body_markdown || "") < proseMin) {
       state.expandAttempts = Number(state.expandAttempts || 0) + 1;
-      if (state.expandAttempts < 3) {
+      if (state.expandAttempts < 1) {
         state.stage = "expand";
         return state;
       }
@@ -582,7 +516,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     const unfixable = new Set(["false_claim", "disputed_claim", "no_sources", "unverified_majority"]);
     const fixable = gate?.outcome !== "publish_candidate"
       && !(gate?.blockers || []).some((b: any) => unfixable.has(b.code));
-    const maxExpandRounds = (gate?.blockers || []).some((b: any) => b.code === "body_too_short") ? 3 : 1;
+    const maxExpandRounds = 1;
     if (fixable && Number(state.round || 0) < maxExpandRounds) {
       state.round = Number(state.round || 0) + 1;
       state.expandReturn = "gate";
@@ -594,16 +528,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        상태로 남기지 않는다. 재료 부족 보류로 확정해 사람이 수정
        버튼을 반복하지 않게 하고, 기사는 검수 대기가 아닌 초안
        상태로 되돌린다. 재료를 보강한 뒤 다시 만들면 재개된다. */
-    const shortBlocker = (gate?.blockers || []).find((b: any) => b.code === "body_too_short");
-    const proseFinal = proseChars(state.draft?.body_markdown || "");
-    if (shortBlocker && shouldReresearch(proseFinal, state.reresearchRounds, proseMin)) {
-      /* 보강을 다 돌려도 짧으면 보류로 확정하기 전에 재서치로
-         새 재료를 붙여 한 번 더 보강한다(최대 2회). */
-      state.reresearchRounds = Number(state.reresearchRounds || 0) + 1;
-      state.stage = "reresearch";
-      return state;
-    }
-    /* 재서치·보강을 다 돌려도 짧으면 보류로 확정하지 않는다.
+    /* 보강 1회를 다 돌려도 짧으면 보류로 확정하지 않는다.
        차단 사유를 남긴 채 검수 대기로 저장해 사람이 판단한다. */
     await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
     state.stage = "done";
@@ -616,7 +541,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
 /* 동기 실행이 필요한 호출자용 래퍼. 단계 머신을 끝까지 돌린다. */
 export async function createDraftFromCandidate(env: any, db: any, candidate: any, actor: string, existingArticleId?: number) {
   let state: any = initialDraftState(existingArticleId);
-  for (let i = 0; i < 48 && state.stage !== "done"; i++) {
+  for (let i = 0; i < 16 && state.stage !== "done"; i++) {
     state = await advanceDraftStage(env, db, candidate, actor, state);
   }
   return { articleId: state.articleId, gate: state.gate, factCheck: state.factCheck, imageCandidates: state.material?.imageCandidates?.length || 0, sourceUrls: state.material?.sourceUrls || [] };

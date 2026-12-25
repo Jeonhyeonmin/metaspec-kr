@@ -21,8 +21,8 @@ assert.deepEqual(ops.classifyCandidateOrigin({ ownData: true, crossCount: 0 }), 
 assert.equal(ops.classifyCandidateOrigin({ ownData: true, crossCount: 2 }).originType, "cited_media", "매체 인용이 붙으면 독자 아님");
 assert.equal(ops.classifyCandidateOrigin({ official: true, crossCount: 0 }).originType, "official", "공식 발표는 독자 아님");
 assert.equal(ops.classifyCandidateOrigin({ official: false, crossCount: 0 }).originType, "single_media", "단일 매체 인용은 독자 아님");
-assert.ok(ops.candidateAnalysisAngle({ official: true, sourceName: "Xbox Wire" }).startsWith("공식 발표 기반 분석(독자 기사 아님)"));
-assert.ok(ops.candidateAnalysisAngle({ sourceName: "IGN" }).startsWith("단일 매체 인용(독자 기사 아님)"));
+assert.ok(ops.candidateAnalysisAngle({ official: true, sourceName: "Xbox Wire" }).startsWith("공식 발표 기반 의견(독자 기사 아님)"));
+assert.ok(ops.candidateAnalysisAngle({ sourceName: "IGN" }).startsWith("보도 기반 의견(독자 기사 아님)"));
 assert.equal(ops.desiredCategoryFromHistory([]), "게임 리뷰", "이력이 없으면 리뷰부터");
 assert.equal(ops.desiredCategoryFromHistory(["게임 리뷰", "트렌드", "게임 소식"]), "게임 소식", "목표 비율상 소식 차례");
 assert.equal(ops.classifyCandidateCategory("Example Game review: a verdict"), "게임 리뷰");

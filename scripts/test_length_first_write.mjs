@@ -7,9 +7,9 @@ import { STAGE_MATERIAL_CAPS } from "../functions/api/admin/_length-expand.js";
 import { repairDraftBasics } from "../functions/api/admin/_draft-repair.js";
 
 const defs = readFileSync(new URL("../functions/api/admin/agents/_definitions.ts", import.meta.url), "utf8");
-assert.ok(defs.includes("섹션 5개") && defs.includes("650~800자"), "작성 구조 예산(섹션 5개×650~800자)");
-assert.ok(defs.includes("3,400자 미만이면"), "반환 전 분량 합산 지시");
-assert.ok(defs.includes("완결 문장 2개, 110~130자"), "summary 완결 문장 지시");
+assert.ok(defs.includes("3,000자 이상(상한 없음)으로 처음부터 길게"), "기본 프롬프트 분량 지시");
+assert.ok(defs.includes("의견·해석을 담아"), "우리 의견 지시");
+assert.ok(defs.includes("완결 문장 2개"), "summary 완결 문장 지시");
 assert.ok(AGENT_TIME_BUDGETS.writing.maxOutputTokens >= 16384, "사고+긴 JSON 출력 상한");
 assert.ok(AGENT_TIME_BUDGETS.writing.rewriteMs >= 35000, "재작성 시간 확보");
 assert.ok(STAGE_MATERIAL_CAPS.writing.totalCap >= 14000, "작성 재료 폭");
@@ -23,7 +23,7 @@ const out = repairDraftBasics(
 assert.ok(/(했다|이다|예정이다)\.?$/.test(out.summary.trim()), "summary 완결 문장: " + out.summary);
 assert.ok(defs.includes("검증은 핵심 주장만 엄격히"), "검증 프롬프트 핵심 주장만");
 assert.ok(defs.includes("커뮤니티 반응은 반응으로 구분해 쓰면 그 자체로 문제 삼지 마라"), "커뮤니티 반응 자르지 않음");
-assert.ok(defs.includes("보류하지 말고 커뮤니티 반응"), "재료 부족 시 커뮤니티로 채우기");
+assert.ok(!defs.includes("보도 차이를 대조하고"), "보도 대조 지시 없음");
 const policy = JSON.parse(readFileSync(new URL("../src/data/editorial-policy.json", import.meta.url), "utf8"));
 assert.equal(policy.body_chars.max, null, "본문 상한 없음");
 console.log("test_length_first_write ok");

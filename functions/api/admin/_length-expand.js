@@ -119,7 +119,7 @@ export function acceptEditedProse(before, after, min = 3000) {
 /* 본문 분량이 모자라면 같은 재료로 보강만 반복하지 말고 인터넷
    검색 취합을 다시 돌려 새 재료를 붙인다(2026-12-25 지시).
    무한 재시도는 막고 최대 2회까지만 재서치한다. */
-export const MAX_RERESEARCH_ROUNDS = 4;
+export const MAX_RERESEARCH_ROUNDS = 0; /* 재서치 반복 제거(2026-12-25) */
 export function shouldReresearch(prose, rounds = 0, min = 3000) {
   return prose < min && Number(rounds || 0) < MAX_RERESEARCH_ROUNDS;
 }

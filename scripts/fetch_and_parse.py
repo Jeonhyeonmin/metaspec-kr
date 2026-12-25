@@ -800,13 +800,11 @@ def write_article(
 
 
 SHORT_RULES = (
-    "재료에 있는 사실만 쓰고 없는 수치·날짜·인용·링크를 만들지 마라. "
-    "자연스러운 한국어로, 번역투와 상투구 없이 쓴다. "
-    "본문은 공백 포함 3,000자 이상(상한 없음)(목표 3,800자)로, 소제목 섹션 5개·섹션당 산문 650~800자 구조로 처음부터 분량을 채워라. 반환 전에 본문 글자수를 세어 3,400자 미만이면 재료의 사실로 문단을 더 써라. 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. "
-    "반복·수식어로 분량을 채우지 말고, 재료가 부족하면 억지로 늘리지 마라. "
-    "이미지는 제공된 후보 중 본문과 직접 맞는 것만 쓰고 캡션과 출처를 표기하라. 맞는 이미지가 없으면 비워라. "
-    "그래프·표·지표는 문맥상 비교와 판단에 실제로 필요할 때만 넣고, 날짜·편수·배경 수치를 도배하지 마라. 플레이 메모가 없으면 1인칭 체험을 만들지 마라. "
-    "출처 링크는 허용 목록의 URL만 그대로 쓴다."
+    "보도를 재료로 읽고 메타스펙의 의견·해석을 담아 웹진 기사처럼 써라. "
+    "본문은 공백 포함 3,000자 이상(상한 없음)으로 처음부터 길게 써라. "
+    "이미지는 제공된 후보 중 본문과 직접 맞는 것만 쓰고 캡션과 출처를 표기하라. "
+    "없는 핵심 사실(수치·날짜·가격·인용·공식 발표)과 링크를 만들지 마라. "
+    "단독·독자 기사라고 쓰지 말고 인용 매체를 밝혀라."
 )
 
 
@@ -1164,7 +1162,7 @@ def generate_with_gate(
     source_urls: set[str],
     cover_image: Optional[str] = None,
     prepare=None,
-    max_attempts: int = 3,
+    max_attempts: int = 2,
 ) -> Article:
     """생성 → 기계 검증 → 위반 목록을 주고 재작성. 최대 3회.
 
@@ -1209,29 +1207,9 @@ def edit_article(
     source_urls: set[str],
     cover_image: Optional[str] = None,
 ) -> Article:
-    """짧은 교정 지시. 숫자·링크·이미지를 바꾸면 원본을 유지한다."""
-    prompt = "\n\n".join(
-        [
-            SHORT_RULES,
-            f"[입력] 카테고리: {article.category} / 에디터 플레이 메모: 없음",
-            "교정 결과를 같은 JSON 스키마로 반환하라. 숫자·날짜·고유명사·가격·사양, "
-            "출처 링크 URL, 이미지 URL과 캡션 출처 표기는 한 글자도 바꾸지 마라. "
-            "표와 이미지 줄은 그대로 둔다. 본문을 3,000자 아래로 줄이지 마라.",
-            "[초안 JSON]\n" + article.model_dump_json(exclude_none=True),
-        ]
-    )
-    try:
-        edited = generate_article(client, prompt)
-    except Exception as exc:
-        log(f"교정 단계 실패, 게이트를 통과한 초안을 유지합니다: {exc}")
-        return article
-    edited.category = article.category
-    edited = repair_article(edited, candidates, source_urls)
-    result = validate_article(**_gate_kwargs(edited, candidates, source_urls, cover_image))
-    if not result.ok:
-        log("교정본이 게이트를 통과하지 못해 초안을 유지합니다:\n" + result.describe())
-        return article
-    return edited
+    """교정 AI 호출은 제거했다(2026-12-25). 게이트 통과 초안을 그대로 쓴다."""
+    return article
+
 
 def create_news_articles(
     client: genai.Client, processed: dict, candidates: list[dict]
@@ -1306,14 +1284,13 @@ def create_news_articles(
 
             prompt = f"""
 너는 전 장르 게임 트렌드·데이터 분석 웹진 '메타스펙(MetaSpec)'의 기자다.
-아래 뉴스 원자료(출처: {source_name})를 바탕으로 한국어 게이머용 분석 기사를 작성하라.
-외신 원문을 직역하거나 문장 순서대로 옮기지 말고, 분석 설계 순서대로 새로 작성하라.
+아래 뉴스 원자료(출처: {source_name})를 재료로 읽고, 메타스펙의 의견·해석을 담은 한국어 기사를 작성하라.
 
 category는 "{category}"로 지정하라.{" 유출 검증 필드(evidence_level, verification_status, credibility_score, leaker_name, claim_summary)를 채우고, 제목에 루머·유출·미확인 중 하나를 넣어라. 전적이 없는 출처는 미검증으로 명시하라." if category == LEAK_CATEGORY else ""}
 spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, 없으면 null로 둬라.
 game_title_en은 "{probe.game_title_en}"으로 지정하라.
 - slug_en에는 기사 내용을 설명하는 영단어를 하이픈으로 이은 URL 슬러그를 쓴다. 숫자만으로 된 슬러그, 해시 슬러그, 앱 ID 슬러그는 금지한다.
-- 출처 링크는 아래 허용 목록의 URL만 그대로 쓴다. 허용 목록에 없는 링크를 만들지 않는다. 허용 출처가 둘 이상이면 본문에서 둘 이상을 인용해 교차 확인 결과를 나눠 쓴다.
+- 출처 링크는 아래 허용 목록의 URL만 그대로 쓴다. 허용 목록에 없는 링크를 만들지 않는다. 인용 매체를 밝힌다.
 - 본문은 재료의 흐름에 맞게 구성한다. 표·지표는 비교가 실제로 필요할 때만 넣고, metrics는 기사 판단에 직접 쓰이는 것만 최대 3개까지 넣는다. 날짜·편수·배경 수치를 지표로 도배하지 마라. 본문 3,000자 이상(상한 없음)을 목표로 쓴다.
 spec_metrics는 null로 둬라.
 

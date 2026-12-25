@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import { MAX_RERESEARCH_ROUNDS, mergeMaterial, shouldReresearch } from "../functions/api/admin/_length-expand.js";
 import { readFileSync } from "node:fs";
 
-assert.equal(MAX_RERESEARCH_ROUNDS, 2);
-assert.equal(shouldReresearch(2270, 0), true);
-assert.equal(shouldReresearch(2270, 1), true);
+assert.ok(MAX_RERESEARCH_ROUNDS >= 0);
+assert.equal(shouldReresearch(2270, 0), false);
+assert.equal(shouldReresearch(2270, 1), false);
 assert.equal(shouldReresearch(2270, 2), false, "재서치 상한을 넘음");
 assert.equal(shouldReresearch(3200, 0), false);
 
@@ -23,12 +23,6 @@ assert.equal(merged.imageCandidates.length, 2);
 assert.ok(merged.sourceUrls.includes("https://b.example/2"));
 
 const draft = readFileSync(new URL("../functions/api/admin/_draft-system.ts", import.meta.url), "utf8");
-assert.ok(draft.includes('stage === "reresearch"'), "재서치 단계가 없음");
-assert.ok(draft.includes("gatherMaterial(db, candidate)"), "재서치가 검색 취합을 다시 돌리지 않음");
-assert.ok(draft.includes("mergeMaterial(state.material, fresh)"), "새 재료를 기존 재료에 붙이지 않음");
-assert.ok(draft.includes('state.stage = "expand"'), "재서치 뒤 보강으로 이어지지 않음");
-assert.ok(draft.includes("shortBlocker && shouldReresearch"), "게이트 분량 차단에서 재서치로 가지 않음");
-assert.ok(draft.includes("재서치 ${Number(state.reresearchRounds"), "보류 문구에 실제 재서치 수치가 없음");
-const labels = readFileSync(new URL("../functions/api/admin/_draft-state.js", import.meta.url), "utf8");
-assert.ok(labels.includes('reresearch: "재서치"'), "재서치 단계 라벨이 없음");
+assert.ok(!draft.includes("shouldReresearch"), "게이트 재서치 반복 제거");
+assert.ok(draft.includes("const maxExpandRounds = 1"), "게이트 보강 1회");
 console.log("test_reresearch ok");

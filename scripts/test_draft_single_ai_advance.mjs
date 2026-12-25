@@ -19,8 +19,8 @@ for (const block of stageBlocks) {
 }
 assert.ok(!/for \(let (round|attempt) = 0;[^)]*\) \{[^}]*runAgent/.test(system), "보강 반복문이 한 요청에서 AI를 반복 호출함");
 assert.ok(system.includes('state.expandReturn = "fact_check"'), "작성 뒤 보강은 별도 단계로 넘겨야 함");
-assert.ok(system.includes("state.researchRetryPending = true"), "조사 재시도는 다음 advance로 넘겨야 함");
-assert.ok(system.includes("state.writingExpandRounds < 3"), "작성 보강 라운드 상한 유지");
+assert.ok(!system.includes('runAgent(env, "research"'), "조사 AI 단계 제거");
+assert.ok(system.includes("state.writingExpandRounds < 1"), "작성 보강 1회");
 
 /* 같은 단계에 머무는 동안 단계 시작 시각을 초기화하면 10분
    상한이 연장돼 맴도는 단계를 못 끊는다. */

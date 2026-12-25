@@ -70,16 +70,16 @@ const result = await collectCandidates(db, "test", true);
 assert.equal(result.collected, 1, "후보 1건 수집");
 assert.equal(result.selected.independentAnalysis, false, "교차 출처 인용 후보는 독자 기사가 아니다");
 assert.equal(result.selected.originType, "cited_media", "교차 출처 후보 기원은 보도 인용 분석");
-assert.equal(result.selected.originLabel, "보도 인용 분석");
+assert.equal(result.selected.originLabel, "보도 기반 의견");
 assert.ok(result.selected.crossSources >= 2, "교차 출처 2곳 이상 보존: " + JSON.stringify(result.selected));
 assert.ok(insertedCandidate.sql.includes("cross_sources_json"), "교차 출처를 후보 행에 저장");
 const crossJson = JSON.parse(insertedCandidate.args[10]);
 assert.ok(crossJson.length >= 2 && crossJson.every((c) => c.url && c.source_name), "교차 출처 링크·매체명 저장");
-assert.ok(String(insertedCandidate.args[11]).startsWith("보도 인용 분석(독자 기사 아님)"), "인용 기원 각도 저장: " + insertedCandidate.args[11]);
+assert.ok(String(insertedCandidate.args[11]).startsWith("보도 기반 의견(독자 기사 아님)"), "인용 기원 각도 저장: " + insertedCandidate.args[11]);
 assert.ok(!String(insertedCandidate.args[11]).includes("메타스펙 독립 분석"), "옛 독립 분석 표기 없음");
 /* 이미 저장된 옛 표기도 읽을 때 실제 기원으로 바뀐다. */
-assert.ok(normalizeCandidateAnalysisAngle({ analysis_angle: "메타스펙 독립 분석: 같은 이슈를 다룬 출처 3곳의 보도 차이를 대조한다. 단일 매체 번역이 아니라 메타스펙이 직접 분석한 뉴스로 쓴다." }, 2).startsWith("보도 인용 분석(독자 기사 아님)"), "옛 교차 표기 교정");
-assert.ok(normalizeCandidateAnalysisAngle({ analysis_angle: "메타스펙 독립 분석: 공식 1차 발표를 기준으로 검증한다. 다른 웹진 보도를 따라가지 않는다." }, 0).startsWith("공식 발표 기반 분석(독자 기사 아님)"), "옛 공식 표기 교정");
+assert.ok(normalizeCandidateAnalysisAngle({ analysis_angle: "메타스펙 독립 분석: 같은 이슈를 다룬 출처 3곳의 보도 차이를 대조한다. 단일 매체 번역이 아니라 메타스펙이 직접 분석한 뉴스로 쓴다." }, 2).startsWith("보도 기반 의견(독자 기사 아님)"), "옛 교차 표기 교정");
+assert.ok(normalizeCandidateAnalysisAngle({ analysis_angle: "메타스펙 독립 분석: 공식 1차 발표를 기준으로 검증한다. 다른 웹진 보도를 따라가지 않는다." }, 0).startsWith("보도 기반 의견(독자 기사 아님)"), "옛 공식 표기 교정");
 assert.equal(normalizeCandidateAnalysisAngle({ analysis_angle: "메타스펙 자체 실측 리뷰: 스팀 평가를 집계한다." }), "메타스펙 독자 데이터(자체 실측 리뷰): 스팀 평가를 집계한다.", "자체 실측만 독자 데이터");
 
 /* 초안 단계가 저장된 교차 출처를 그대로 받는지 확인한다. */
