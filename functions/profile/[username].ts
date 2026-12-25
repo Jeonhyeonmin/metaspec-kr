@@ -7,6 +7,7 @@ import {
   PROFILE_COVER_STYLES, syncMemberGrowth, xpFromStats, type GrowthStats, type PortalEnv,
 } from '../api/portal/_lib';
 import { siteFooter, siteHeader, siteShellHead, siteShellScript, SITE_SHELL_CSS } from '../_site-shell';
+import { SHOP_COSMETICS_ENABLED } from '../api/portal/_shop';
 // 게임 일정은 캘린더와 같은 정적 데이터를 쓴다. 관심 게임 일정만 골라 보여준다.
 import scheduleData from '../../src/data/schedule.json';
 import eventsData from '../../src/data/events.json';
@@ -491,7 +492,7 @@ export async function onRequestGet(context: { request: Request; env: Env; params
     'name-orange': 'name-orange', 'name-gradient': 'name-gradient', 'name-holo': 'name-holo',
   };
   const equipped: Record<string, string> = {};
-  for (const row of equippedItems?.results ?? []) {
+  for (const row of SHOP_COSMETICS_ENABLED ? (equippedItems?.results ?? []) : []) {
     const style = EQUIP_STYLES[String(row.item_key)];
     if (style) equipped[String(row.slot)] = style;
   }

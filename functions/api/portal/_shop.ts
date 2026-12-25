@@ -44,8 +44,11 @@ export const REMOVED_SHOP_ITEMS: Record<string, { name: string; price: number }>
 
 // 아바타가 보이는 모든 곳(헤더·게시글·댓글·프로필)에서 같은 프레임을 쓴다.
 export const AVATAR_FRAME_KEYS = ['frame-orange', 'frame-gold', 'frame-holo'] as const;
+// 상점·퀘스트 격리 중에는 이미 장착한 꾸미기도 화면에 표시하지 않는다.
+// 보유·장착 데이터는 그대로 두고 표시만 끈다. 복원 시 true로 되돌린다.
+export const SHOP_COSMETICS_ENABLED = false;
 export const avatarFrameClass = (key: unknown) =>
-  (AVATAR_FRAME_KEYS as readonly string[]).includes(String(key ?? '')) ? String(key) : '';
+  SHOP_COSMETICS_ENABLED && (AVATAR_FRAME_KEYS as readonly string[]).includes(String(key ?? '')) ? String(key) : '';
 // 상점 아트와 같은 프레임 이미지를 아바타 위에 겹친다. 미리보기와 장착 모습이 같다.
 export const FRAME_ART: Record<string, string> = {
   'frame-orange': '/shop-art/frame-ember-ring.webp',

@@ -63,7 +63,7 @@ export const SITE_SHELL_CSS = `
   .brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:-.025em;line-height:1;white-space:nowrap}.header-left .brand{padding:4px 0}
   .brand svg{flex:none}.brand-dark{color:#111827;font-size:17px}
   .icon-button{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:#fff;text-decoration:none;cursor:pointer;position:relative}
-  .icon-button svg{width:19px;height:19px}.header-search-icon svg{width:18px;height:18px}.menu-button{margin-left:-13px}.menu-button svg{width:18px;height:18px}
+  .icon-button svg{width:20px;height:20px}.header-search-icon svg{width:20px;height:20px}.menu-button{margin-left:-13px}.menu-button svg{width:18px;height:18px}
   .icon-button:hover{color:#ff5500}
   .notification-count{position:absolute;right:3px;top:3px;min-width:16px;border-radius:999px;background:#ff5500;color:#fff;padding:0 4px;font-size:10px;font-weight:800;line-height:16px;text-align:center}
   .desktop-nav{display:none;align-items:center;gap:20px;height:64px}
@@ -372,8 +372,7 @@ export function siteShellScript(): string {
     const avatarPattern = /^\\/api\\/portal\\/profile-image\\?token=[0-9a-f-]{36}$/i;
     let equippedFrame = '', equippedDeco = '';
     try {
-      equippedFrame = localStorage.getItem('ms_member_frame') ?? '';
-      equippedDeco = localStorage.getItem('ms_member_deco') ?? '';
+      localStorage.removeItem('ms_member_frame'); localStorage.removeItem('ms_member_deco');
     } catch {}
     const applyAvatarDecor = () => {
       const box = document.getElementById('header-profile-image');

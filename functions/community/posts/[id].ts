@@ -348,8 +348,7 @@ try {
   try {
     nickname = localStorage.getItem('ms_member_nickname') ?? '';
     avatar = localStorage.getItem('ms_member_avatar') ?? '';
-    frame = localStorage.getItem('ms_member_frame') ?? '';
-    deco = localStorage.getItem('ms_member_deco') ?? '';
+    localStorage.removeItem('ms_member_frame'); localStorage.removeItem('ms_member_deco');
   } catch {}
   const element = document.getElementById('comment-avatar');
   if (!element) return;
