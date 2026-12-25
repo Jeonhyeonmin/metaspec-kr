@@ -1,8 +1,8 @@
 /* 후보 → 초안 시스템.
    예전 create_draft는 편집 브리프 주석만 넣은 빈 껍데기를 만들어
    분류·태그·분량·표·이미지·출처 기본기로 품질 게이트에서 막혔다.
-   이제 후보 1건을 출처 재료 수집 → 조사 → 기획 → 작성 → 사실 검증 →
-   편집 → 품질 게이트까지 한 번에 돌리고, 기본기는 결정적 수리로
+   이제 후보 1건을 출처 재료 수집 → 조사 → 작성 → 핵심 주장 검증 →
+   품질 게이트까지 한 번에 돌리고, 기본기는 결정적 수리로
    보장한다. 게이트를 통과하지 못하면 통과한 척 저장하지 않고
    차단 사유를 그대로 돌려준다. */
 import { ensureCandidateColumns, mergedCrossSources, normalizeCandidateAnalysisAngle } from "./_candidate-i18n";
@@ -12,7 +12,7 @@ import { runAgent } from "./agents/_runner";
 import { runQualityGate } from "./quality-gate/_gate";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
 import { slugify } from "./_lib";
-import { assessResearchDossier, buildResearchDossier, editorialDecision, mergeResearchOutputs } from "./agents/_editorial-contract.js";
+import { assessResearchDossier, buildResearchDossier, mergeResearchOutputs } from "./agents/_editorial-contract.js";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { deriveDataFeatures, extractContextMetrics, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
 import { deterministicRepair } from "./_deterministic-repair";
@@ -253,11 +253,11 @@ function draftInput(candidate: any, state: any, stage = "research") {
     candidate: slimCandidate(candidate),
     ...(excerptLimit ? { source_material: sourceMaterial } : {}),
     cross_sources: (material.cross || []).map((c: any) => ({ title: c.title, title_ko: c.title_ko, url: c.url, source_name: c.source_name })),
-    ...(["writing", "editing", "expand"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
+    ...(["writing", "expand", "gate"].includes(stage) ? { image_candidates: material.imageCandidates, _draft_context: state.draftContext } : {}),
     source_urls: material.sourceUrls,
     ...(material.steamData ? { steam_data: material.steamData } : {}),
     _category_instruction: candidate?.category
-      ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 기획·작성·편집 어느 단계에서도 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "공식 발표나 다른 매체 보도를 인용하면 인용 출처를 밝히고, 단독·독자·독립 기사라고 쓰지 않는다.")
+      ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 작성 단계에서 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "공식 발표나 다른 매체 보도를 인용하면 인용 출처를 밝히고, 단독·독자·독립 기사라고 쓰지 않는다.")
       : undefined,
     _origin_instruction: isOwnDataCandidate(candidate)
       ? "이 후보는 메타스펙이 직접 집계한 데이터에서 나온 독자 데이터 기사다. 다른 매체 보도를 인용하지 말고, 데이터 원천(스팀 등)과 집계 시점을 밝혀라. 독자 표기는 이 경우에만 허용한다."
@@ -270,6 +270,23 @@ function draftInput(candidate: any, state: any, stage = "research") {
    작성보다 좁으면 수집한 재료가 정작 늘려야 할 때 버려진다. */
 function buildExpandInput(candidate: any, state: any) {
   return draftInput(candidate, state, "expand");
+}
+
+/* 기획 AI 단계는 제거했다(2026-12-25). 카테고리·태그·유형은 후보
+   값으로 확정하고, 구성은 작성 모델이 재료로 판단한다. */
+function ensurePlan(state: any, candidate: any) {
+  if (!state.planning) {
+    state.planning = {
+      category: candidate.category || "게임 소식",
+      tags: state.draftContext?.tags || [candidate.topic].filter(Boolean),
+      article_type: candidate.category === "게임 리뷰" ? "review_buying_guide"
+        : candidate.category === "트렌드" ? "data_analysis"
+        : candidate.category === "유출 검증" ? "rumor_verification" : "breaking_news",
+    };
+  }
+  state.planning.category = candidate.category || state.planning.category;
+  if (!Array.isArray(state.planning.tags)) state.planning.tags = state.draftContext?.tags || [];
+  return state.planning;
 }
 
 /* 한 단계만 실행하고 다음 상태(state)를 돌려준다. 던지면 호출자가
@@ -304,7 +321,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   /* 저장된 상태에 재료·초안이 없으면(중간 저장 유실 등) 죽지 않고
      해당 단계부터 다시 수집·작성한다. */
   if (!state.material) { state.stage = "material"; return state; }
-  if ((stage === "fact_check" || stage === "editing" || stage === "expand") && !state.draft) {
+  if ((stage === "fact_check" || stage === "editing" || stage === "expand" || stage === "gate") && !state.draft) {
     const existing = state.articleId ? await db.prepare("SELECT * FROM articles WHERE id = ?").bind(state.articleId).first().catch(() => null) : null;
     if (existing?.body_markdown) {
       state.draft = { title: existing.title, subtitle: existing.subtitle, summary: existing.summary, body_markdown: existing.body_markdown, category: candidate.category, tags: (() => { try { return JSON.parse(existing.tags_json || "[]"); } catch { return []; } })() };
@@ -345,32 +362,18 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
       throw Object.assign(new Error("자료 부족으로 기사 작성 보류: " + reasons + materialNote), { status: 422, code: "research_insufficient" });
     }
-    state.stage = "planning";
+    ensurePlan(state, candidate);
+    state.stage = "writing";
     return state;
   }
   if (stage === "planning") {
-    const planning = await runAgent(env, "planning", { candidateId: candidate.id, input: { ...input, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier) }, actor });
-    state.planning = planning.output;
-    /* 주제 형식으로 확정한 카테고리는 기획 AI가 바꾸지 못한다.
-       로테이션은 맞는 형식의 후보를 고르는 가산점일 뿐, 소식
-       주제를 리뷰로 바꾸는 근거가 아니다. */
-    if (["게임 소식", "게임 리뷰", "트렌드", "유출 검증"].includes(candidate.category)) {
-      state.planning.category = candidate.category;
-      state.planning.article_type = candidate.category === "게임 리뷰" ? "review_buying_guide"
-        : candidate.category === "트렌드" ? "data_analysis"
-        : candidate.category === "유출 검증" ? "rumor_verification" : "breaking_news";
-    }
-    /* Editorial Agent 판단: 재료와 확인된 사실이 모두 없으면 길게
-       쓰지 말고 보류 사유를 남기고 멈춘다. 그 외에는 판단 근거와
-       기사 유형·파이프라인 깊이를 상태에 남겨 작성·검수가 이어받는다. */
-    state.editorial = editorialDecision({ research: state.research, planning: state.planning, material: state.material });
-    if (state.editorial.hard_hold) {
-      throw Object.assign(new Error("기사 작성 보류: " + state.editorial.reasons.join(" ")), { status: 422, code: "editorial_hold" });
-    }
+    /* 옛 상태 호환: 기획 AI를 부르지 않고 바로 작성으로 넘긴다. */
+    ensurePlan(state, candidate);
     state.stage = "writing";
     return state;
   }
   if (stage === "writing") {
+    ensurePlan(state, candidate);
     /* 자동 재시도: 이전 시도가 기사 저장과 본문 확보까지 마치고 그
        뒤에서 끊겼으면 다시 쓰지 않고 사실 검증으로 넘긴다. 그대로
        재실행하면 같은 후보로 기사가 하나 더 생긴다. */
@@ -396,7 +399,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     }
     const writing = await runAgent(env, "writing", {
       candidateId: candidate.id, articleId: state.existingArticleId || undefined,
-      input: { ...input, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: state.planning, article_type: state.planning?.article_type, editorial: state.editorial, _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
+      input: { ...input, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: state.planning, article_type: state.planning?.article_type, _draft_context: { ...state.draftContext, category: state.planning.category, tags: state.planning.tags } },
       actor,
     });
     const articleId = Number((writing.effects as any)?.articleCreated || state.existingArticleId);
@@ -416,7 +419,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     for (let round = 0; round < 3 && proseChars(state.draft.body_markdown || "") < 3000; round++) {
       const before = proseChars(state.draft.body_markdown || "");
       const unused = unusedMaterialFacts(state.research, state.draft.body_markdown || "");
-      const expand = await runAgent(env, "editing", {
+      const expand = await runAgent(env, "writing", {
         candidateId: candidate.id, articleId,
         input: { ...buildExpandInput(candidate, state), draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: state.planning,
           _unused_material_facts: unused,
@@ -450,7 +453,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     if (!state.factCheck?.claimsTotal) {
       throw Object.assign(new Error("사실 검증 주장을 저장하지 못해 초안을 검수 단계로 넘기지 않았습니다."), { status: 422, code: "fact_check_no_claims" });
     }
-    state.stage = "editing";
+    state.stage = "gate";
     return state;
   }
   if (stage === "reresearch") {
@@ -472,32 +475,35 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     state.stage = "expand";
     return state;
   }
-  if (stage === "editing" || stage === "expand") {
-    const proseNow = proseChars(state.draft?.body_markdown || "");
+  if (stage === "editing") {
+    /* 옛 상태 호환: 편집 AI 단계는 제거했다. 바로 게이트로 넘긴다. */
+    state.stage = "gate";
+    return state;
+  }
+  if (stage === "expand") {
+    /* 보강은 작성 단계 안에서만 한다. 게이트 차단·분량 부족을
+       작성 모델(헬륨·사고 높음)로 고치고 다시 게이트로 간다. */
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
-    const unusedFacts = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
-    const shortNow = proseNow < proseMin;
-    /* 핵심 주장만 검증하면 된다. 편집 AI가 배경·맥락까지 잘라
-       분량을 무너뜨리면 그 편집본을 받지 않고, 하한 미만이면
-       검수 대기로 넘기지 않고 이 단계 안에서 자동으로 보강을
-       반복한다. 사람이 AI 수정 버튼을 누르게 하지 않는다. */
     for (let attempt = 0; attempt < 3; attempt++) {
       const beforeProse = proseChars(state.draft?.body_markdown || "");
       const attemptUnused = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
       const attemptShort = beforeProse < proseMin;
-      const editing = await runAgent(env, "editing", { candidateId: candidate.id, articleId: state.articleId, input: { ...input, draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), plan: { angle: state.planning?.angle, outline: state.planning?.outline }, _unused_material_facts: attemptUnused, _expand_instruction: stage === "expand" ? `품질 게이트 차단 사유를 고쳐라. ${attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}` : (attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : undefined), _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
-      const editedDraft = repairDraftBasics({ ...state.draft, ...editing.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
-      const afterProse = proseChars(editedDraft.body_markdown || "");
+      const expand = await runAgent(env, "writing", { candidateId: candidate.id, articleId: state.articleId, input: { ...buildExpandInput(candidate, state), draft: state.draft, research: slimResearch(state.research), research_dossier: slimDossier(state.dossier), _unused_material_facts: attemptUnused, _expand_instruction: `품질 게이트 차단 사유를 고쳐라. ${attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}`, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } }, actor });
+      const expandedDraft = repairDraftBasics({ ...state.draft, ...expand.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
+      const afterProse = proseChars(expandedDraft.body_markdown || "");
       if (acceptEditedProse(beforeProse, afterProse, proseMin)) {
-        state.draft = editedDraft;
+        state.draft = expandedDraft;
       } else if (attempt === 2) {
-        /* 마지막 시도에서도 잘라내면 편집 전 본문을 유지한다.
-           제목·요약 같은 메타만 편집본을 받는다. */
-        state.draft = { ...editedDraft, body_markdown: state.draft.body_markdown };
+        state.draft = { ...expandedDraft, body_markdown: state.draft.body_markdown };
       }
       if (proseChars(state.draft?.body_markdown || "") >= proseMin) break;
       if (!attemptShort) break;
     }
+    state.stage = "gate";
+    return state;
+  }
+  if (stage === "gate") {
+    const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
     if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();
@@ -507,17 +513,6 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     state.dataFeatures = await saveReconciledArticleMetadata(db, state.articleId,
       mergeDataFeatures(deriveDataFeatures({ material: state.material, draft: state.draft }), state.draft.data_features),
       state.draft.body_markdown);
-    /* 편집본 기준 사실 검증 재실행. 편집 전 주장만 남으면 편집이
-       바꾼 문장이 검증 없이 게이트로 간다. 에이전트 실패 시에는
-       결정적 보충으로 대체하고 오류를 상태에 남긴다. */
-    const editedFactContext = { ...input, draft: state.draft, research: slimResearch(state.research) };
-    try {
-      const rerun = await runAgent(env, "fact_check", { candidateId: candidate.id, articleId: state.articleId, input: editedFactContext, actor });
-      state.factCheck = { ...state.factCheck, ...(rerun.effects as any), rerunAfterEditing: true, claimsTotal: await countFactCheckClaims(db, state.articleId) };
-    } catch (error: any) {
-      const toppedUp = await ensureFactCheckClaims(db, state.articleId, editedFactContext);
-      state.factCheck = { ...state.factCheck, claimsTotal: toppedUp.after, claimsSupplemented: Number(state.factCheck?.claimsSupplemented || 0) + toppedUp.supplemented, evidenceInserted: Number(state.factCheck?.evidenceInserted || 0) + toppedUp.evidenceInserted, rerunAfterEditing: true, rerunError: String(error?.message || error) };
-    }
     await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls, state.material.cross);
     let gate = await runQualityGate(db, state.articleId, actor);
     /* 초안 완료 판정은 품질 게이트 통과와 같아야 한다. 결정적으로
@@ -582,7 +577,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       state.stage = "material"; state.round = 0; state.reresearchRounds = 0;
       delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
       delete state.planning; delete state.draft; delete state.factCheck; delete state.gate; delete state.gateBlockers;
-      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: 작성·편집·보강·재서치를 거쳐도 " + state.holdReason + holdNote + " 검증된 재료를 더 확보한 뒤 다시 만드세요."), { status: 422, code: "research_insufficient" });
+      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: 작성·보강·재서치를 거쳐도 " + state.holdReason + holdNote + " 검증된 재료를 더 확보한 뒤 다시 만드세요."), { status: 422, code: "research_insufficient" });
     }
     await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
     state.stage = "done";

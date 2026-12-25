@@ -92,9 +92,10 @@ MAX_REVIEW_ATTEMPTS_PER_RUN = 6
 # 모델별 할당량이 따로 잡히므로 대체 모델이 많을수록 한 모델의 한도가
 # 실행 전체를 막을 가능성이 줄어든다.
 GEMINI_MODELS = (
-    "gemini-3.5-flash-lite",
+    "gemini-helium",
     "gemini-3.8-flash",
     "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
 )
 USER_AGENT = "MetaSpecBot/1.0 (+https://metaspecdaily.com)"
@@ -695,8 +696,10 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     response_schema=Article,
-                    temperature=0.4,
                     max_output_tokens=8192,
+                    thinking_config=types.ThinkingConfig(
+                        thinking_level="HIGH" if model == "gemini-helium" else "LOW"
+                    ),
                 ),
             )
             break
@@ -814,113 +817,29 @@ def write_article(
     return path
 
 
-_DOC_CACHE: dict[str, str] = {}
-
-
-def load_editorial_doc(name: str) -> str:
-    """docs/ 문서를 저장소 루트 기준으로 읽는다.
-
-    예전 코드는 임포트하지 않은 pathlib를 쓰고 bare except로 삼켜서
-    편집 지침이 한 번도 프롬프트에 들어가지 않았다. 이제는 문서가
-    없으면 조용히 넘어가지 않고 실행을 멈춘다.
-    """
-    if name not in _DOC_CACHE:
-        path = ROOT / "docs" / name
-        _DOC_CACHE[name] = path.read_text(encoding="utf-8")
-    return _DOC_CACHE[name]
-
-
-ANALYSIS_DESIGN = """
-[분석 설계 — 해외 웹진 번역 복사가 되지 않기 위한 필수 순서]
-1. 핵심 사실: 원자료에서 확인되는 사실만 먼저 확정한다. 날짜·가격·수치·인용은 원자료에 있는 것만 쓴다.
-2. 왜 이슈인지: 한국 독자에게 어떤 판단(구매·플레이·관망)이 달라지는지 한 문단으로 설명한다. 원문에 없는 맥락을 사실처럼 쓰지 않는다.
-3. 교차 출처: 제공된 출처가 둘 이상이면 서로 다른 경로로 확인된 내용과 한쪽만 주장하는 내용을 나눠 쓴다. 같은 원문을 인용한 매체가 여럿이어도 독립 출처는 하나로 센다.
-   기사 기원: 독자·단독 표기는 다른 매체 보도를 인용하지 않고 메타스펙이 직접 집계한 데이터에서 주제가 나온 경우에만 쓴다. 공식 발표 분석과 보도 인용 분석은 분석 관점이 독창적이어도 독자 기사가 아니며, 인용 매체나 발표 주체를 밝힌다. 독자 데이터 기사도 데이터 원천과 집계 시점은 출처로 밝힌다.
-4. 데이터 비교: 비교할 수치가 있으면 표로 만들고, 증감·비율을 계산할 때는 원수치와 계산식을 함께 적는다. 기준(시점·표본·지역)이 다른 수치는 같은 선상에서 비교하지 않는다.
-5. 데이터는 개수가 아니라 판단 가치로 고른다. 비교할 수치가 있을 때만 표·차트를 넣고, 출처·기준 시점·연도를 지표로 올리거나 연도 막대 차트를 만들지 않는다. 값이 없는 비고 열이나 '확인되지 않았다'가 반복되는 열은 만들지 않는다. 데이터가 없으면 비워 둔다.
-6. 번역 복사 금지: 원문 문장 순서와 구조를 따라가지 않는다. 사실만 가져와 메타스펙 구성(핵심 사실 → 왜 이슈인지 → 데이터 비교 → 독자 판단)으로 새로 쓴다. 직접 인용은 한 문장 이내로 제한한다.
-7. 데이터가 없으면 지어내지 않기: 판매량·동시 접속자·프레임·플레이타임 같은 수치가 원자료에 없으면 추정치를 확정 수치처럼 쓰지 않는다. 추정할 근거가 있으면 추정이라고 밝히고 방법과 한계를 적는다.
-""".strip()
-
-IMAGE_RULES = """
-[이미지 — 스팀 공식만 반복 금지]
-- 본문 이미지는 아래 제공된 이미지 후보 목록에 있는 URL만 쓴다. 후보 밖 URL을 만들거나 기억으로 적지 않는다. 이 실행 환경에는 웹 검색 도구가 없으므로, 후보가 부족하면 억지로 채우지 말고 [이미지 필요: 어떤 장면이 필요한지]로 표시한다. 그 기사는 발행이 차단되고, 운영자가 개발사·퍼블리셔 공식 사이트·프레스킷, 대회 공식 채널, 공식 SNS 순으로 이미지를 보강한 뒤 다시 쓴다.
-- 한 출처(호스트)가 본문 이미지의 75%를 넘으면 안 된다. 스팀 스크린샷만으로 채우지 말고 개발사·퍼블리셔·대회·공식 SNS 등 다른 공식 출처 이미지를 섞는다.
-- 같은 이미지와 같은 장면의 크기·자르기 변형, 대표 이미지(커버)와 같은 이미지는 중복으로 금지한다.
-- 이미지는 첨부된 실제 이미지를 직접 보고 캡션을 쓴다. 파일명·문맥으로 추측하지 않는다. 형식은 이미지 줄 바로 다음 줄에 '*캡션 문장. 이미지 출처: 출처명*'으로 통일한다. alt에도 실제로 보이는 장면을 쓴다.
-- 이미지는 앞뒤 문단이 설명하는 상황과 맞는 위치에 둔다. 글 끝에 몰아 넣지 않는다.
-""".strip()
-
-
-ARTICLE_TYPE_DOCS = {
-    "게임 소식": "prompts/writing/BREAKING_NEWS.md",
-    "게임 리뷰": "prompts/writing/REVIEW_BUYING_GUIDE.md",
-    "트렌드": "prompts/writing/INDUSTRY_ANALYSIS.md",
-    "유출 검증": "prompts/writing/RUMOR_VERIFICATION.md",
-}
-
-
-def article_type_rules(category: str) -> str:
-    """카테고리에 맞는 기사 유형별 작성 모듈을 실제로 프롬프트에 넣는다.
-
-    데이터·기술·오피니언 유형은 관리자 파이프라인의 기획 단계가
-    article_type으로 정해 주입하고, 수집기는 카테고리 기본 모듈을 쓴다.
-    """
-    doc = ARTICLE_TYPE_DOCS.get(category, "prompts/writing/BREAKING_NEWS.md")
-    return f"===== docs/{doc} (기사 유형별 작성 모듈) =====\n" + load_editorial_doc(doc)
+SHORT_RULES = (
+    "재료에 있는 사실만 쓰고 없는 수치·날짜·인용·링크를 만들지 마라. "
+    "자연스러운 한국어로, 번역투와 상투구 없이 쓴다. "
+    "본문은 공백 포함 3,000~5,000자(목표 3,800자)로, 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. "
+    "반복·수식어로 분량을 채우지 말고, 재료가 부족하면 억지로 늘리지 마라. "
+    "이미지는 제공된 후보 중 본문과 직접 맞는 것만 쓰고 캡션과 출처를 표기하라. 맞는 이미지가 없으면 비워라. "
+    "그래프·표는 실제 비교 수치가 있을 때만 넣고, 플레이 메모가 없으면 1인칭 체험을 만들지 마라. "
+    "출처 링크는 허용 목록의 URL만 그대로 쓴다."
+)
 
 
 def common_rules(category: str = "게임 소식") -> str:
-    """편집 문서 원문을 우선순위와 함께 프롬프트에 넣는다.
+    """짧은 작성 지시만 반환한다. 문서 전문 주입은 제거했다(2026-12-25).
 
-    EDITING_PROMPT는 생성 단계가 아니라 교정 단계(edit_article)에서
-    따로 적용한다. 생성 프롬프트에 섞으면 출력 형식 지시가 충돌한다.
+    약 5만 자 규칙 전문이 글쓰기를 방해해, 기준(분량·사실·이미지)만
+    남기고 나머지는 모델이 재료로 판단하게 한다.
     """
-    return "\n\n".join(
-        [
-            "[문서 우선순위] 아래 MASTER_EDITORIAL_SEO_V3.md(Master Editorial "
-            "& SEO Writing System v3.0 전문)가 최상위 편집 기준이다. 그 아래 "
-            "EDITORIAL_GUIDELINES.md, WRITING_PROMPT.md 순이며, 사실 확인처럼 "
-            "더 엄격한 규칙은 엄격한 쪽을 따른다. RUMOR_PROMPT.md는 카테고리가 "
-            "'유출 검증'일 때만 적용한다. v3.0 15절 출력 형식 A~E와 구성 항목은 "
-            "이 프롬프트의 JSON 스키마 필드에 대응시켜 적용하고, A~E 제목이나 "
-            "자기평가를 기사 본문에 넣지 않는다. 모든 기사에 동일한 글 구조를 "
-            "강제하지 않으며, 본문은 공백 포함 3,000~5,000자를 목표로 하되 글자 수보다 정확성과 정보 밀도를 우선한다. 내부 링크는 "
-            "제공된 실제 URL만 쓰고 만들지 않는다.",
-            "===== docs/MASTER_EDITORIAL_SEO_V3.md (Master Editorial & SEO Writing System v3.0 전문) =====\n" + load_editorial_doc("MASTER_EDITORIAL_SEO_V3.md"),
-            "===== docs/ARTICLE_LENGTH_DENSITY.md (기사 분량 및 콘텐츠 밀도 규칙 전문) =====\n" + load_editorial_doc("ARTICLE_LENGTH_DENSITY.md"),
-            "===== docs/EDITORIAL_GUIDELINES.md =====\n" + load_editorial_doc("EDITORIAL_GUIDELINES.md"),
-            "===== docs/WRITING_PROMPT.md =====\n" + load_editorial_doc("WRITING_PROMPT.md"),
-            "===== docs/RUMOR_PROMPT.md =====\n" + load_editorial_doc("RUMOR_PROMPT.md"),
-            article_type_rules(category),
-            ANALYSIS_DESIGN,
-            IMAGE_RULES,
-            _common_rules(),
-        ]
+    leak = (
+        " 유출 검증이면 제목에 루머·유출·미확인 중 하나를 넣고, "
+        "전적이 없는 출처는 미검증으로 명시하라."
+        if category == LEAK_CATEGORY else ""
     )
-
-
-def _common_rules() -> str:
-    return """
-공통 규칙:
-- 모든 문장은 자연스러운 한국어로 쓴다.
-- 제공된 원자료에 없는 출시일, 가격, 수치, 인용을 지어내지 않는다.
-- 원자료가 부족한 항목은 단정하지 말고 확인할 수 없다고 밝힌다.
-- 리뷰는 확인된 데이터(긍정률·리뷰 수·가격·성능·사양) 위주로 구체적으로 쓴다. 본문 공백 포함 3,000~5,000자 목표, 구성 요소 개수 제한 없음.
-- 본문 공백 포함 3,000~5,000자를 목표로 한다(제목·태그·출처 목록·SEO 메타데이터 제외). 없는 구성 요소는 비운다. 구체성 원칙: 목표 분량 안에서도 요약으로 뭉개지 않는다. 재료에 있는 구체 사실(누가·언제·어디서·플랫폼·가격·수치·비교 대상·계산식·독자가 할 행동과 마감)은 빠짐없이 본문에 풀어 쓰고, 각 사실이 독자 판단에 무슨 의미인지 해석한다. 재료가 적으면 분량 목표보다 정확성을 우선해 짧게 두거나 보류하고, 있는 재료를 버리고 짧게 끝내는 것은 금지다. 분량은 반복·수식어로 채우지 않는다. '확인되지 않았다' 나열로 섹션을 채우지 말고 미확인 항목은 독자 판단에 꼭 필요할 때만 한 번 짧게 밝히며, 빈 독자 판단 섹션과 막연한 투표 질문을 만들지 않는다.
-- 이 자동 생성에는 에디터 플레이 메모가 없다. 1인칭 체험 표현("해 보니", "내 PC에서는", "직접 플레이했다")을 쓰지 않는다. 제공된 스팀 리뷰·영상·커뮤니티·공식 설명을 근거로 "플레이어는 ~한 상황을 겪는다", "유저들은 ~한 장면을 가장 자주 언급한다"는 시점으로 쓰고, 근거 출처를 본문에 밝힌다.
-- 플레이하지 않은 게임을 플레이한 것처럼 쓰지 않는다. 유저 리뷰 내용과 공식 설명이 어긋나면 어긋난 그대로 쓴다.
-- 확인되지 않은 미션·보스·무기 명칭, 조작 키, 프레임 수치, 버그를 창작하지 않는다. 장면 묘사는 상황-대응-체감 3단으로 쓴다.
-- 섹션 간 정보 중복 금지: 요약 카드·사양표의 원시 데이터(평가 개수, 가격, CPU/GPU 모델명)를 본문에서 그대로 나열하지 말고 맥락을 해석한다.
-- 백분율은 % 기호로 통일하고, 본문과 표의 사양 조건(SSD 등)을 일치시킨다. 같은 숫자를 3번 이상 반복하지 않는다.
-- 추천 플레이어와 종합 평가는 [구매 가이드 및 종합 평가] 섹션으로 통합한다. 따로 나누지 않는다.
-- 어미는 "~다"로 통일하고 존댓말·이모지·느낌표를 쓰지 않는다. 문장·문단 길이를 불규칙하게 섞는다.
-- 금지 표현: 결론적으로, 종합하면, 요약하자면, 한마디로, 마무리하며, 중요한 것은, 주목할 만한, 눈여겨볼, ~라고 할 수 있다, 게임 팬이라면, 압도적인, 혁신적인, 다채로운, 손쉽게, ~의 소식을 전합니다, ~에 대해 알아보겠습니다, 한눈에 살펴보겠습니다. 제목에 "~의 실체", "~보다 먼저 봐야 할", "총정리", "완벽 가이드", "메타 분석", "스펙 분석", "~에서 갈린다"를 쓰지 않는다.
-- 긍정률은 리뷰 수·확인 시점과 같이 쓰고, 자체 비교·계산을 최소 하나 넣는다. 마지막 문단은 조건부 판단 한 줄로 끝낸다.
-- 본문은 마크다운 제목(##)을 사용한다. 표·차트는 비교할 수치가 있을 때만 넣고, 연도·날짜 차트와 출처·기준 시점 열이 붙은 표는 만들지 않는다. 프론트매터는 본문에 넣지 않는다.
-- 출처 링크는 제공된 원자료 링크만 그대로 쓴다. 접속해 확인한 것처럼 쓰지 말고, 제공되지 않은 링크를 만들지 않는다.
-- 태그는 # 없이 3~6개만 제시한다.
-""".strip()
+    return SHORT_RULES + leak
 
 
 class GateBlocked(RuntimeError):
@@ -1308,17 +1227,14 @@ def edit_article(
     source_urls: set[str],
     cover_image: Optional[str] = None,
 ) -> Article:
-    """EDITING_PROMPT 교정 2단계. 숫자·링크·이미지를 바꾸면 원본을 유지한다."""
+    """짧은 교정 지시. 숫자·링크·이미지를 바꾸면 원본을 유지한다."""
     prompt = "\n\n".join(
         [
-            "===== docs/MASTER_EDITORIAL_SEO_V3.md (Master Editorial & SEO Writing System v3.0 전문) =====\n" + load_editorial_doc("MASTER_EDITORIAL_SEO_V3.md"),
-            "===== docs/ARTICLE_LENGTH_DENSITY.md (기사 분량 및 콘텐츠 밀도 규칙 전문) =====\n" + load_editorial_doc("ARTICLE_LENGTH_DENSITY.md"),
-            "===== docs/EDITORIAL_GUIDELINES.md =====\n" + load_editorial_doc("EDITORIAL_GUIDELINES.md"),
-            "===== docs/EDITING_PROMPT.md =====\n" + load_editorial_doc("EDITING_PROMPT.md"),
+            SHORT_RULES,
             f"[입력] 카테고리: {article.category} / 에디터 플레이 메모: 없음",
             "교정 결과를 같은 JSON 스키마로 반환하라. 숫자·날짜·고유명사·가격·사양, "
             "출처 링크 URL, 이미지 URL과 캡션 출처 표기는 한 글자도 바꾸지 마라. "
-            "표와 이미지 줄은 그대로 둔다.",
+            "표와 이미지 줄은 그대로 둔다. 본문을 3,000자 아래로 줄이지 마라.",
             "[초안 JSON]\n" + article.model_dump_json(),
         ]
     )
@@ -1411,7 +1327,7 @@ def create_news_articles(
 아래 뉴스 원자료(출처: {source_name})를 바탕으로 한국어 게이머용 분석 기사를 작성하라.
 외신 원문을 직역하거나 문장 순서대로 옮기지 말고, 분석 설계 순서대로 새로 작성하라.
 
-category는 "{category}"로 지정하라.{" 유출 검증 필드(evidence_level, verification_status, credibility_score, leaker_name, claim_summary)를 RUMOR_PROMPT 기준으로 채우고, 제목에 루머·유출·미확인 중 하나를 넣어라. 전적이 없는 출처는 미검증으로 명시하라." if category == LEAK_CATEGORY else ""}
+category는 "{category}"로 지정하라.{" 유출 검증 필드(evidence_level, verification_status, credibility_score, leaker_name, claim_summary)를 채우고, 제목에 루머·유출·미확인 중 하나를 넣어라. 전적이 없는 출처는 미검증으로 명시하라." if category == LEAK_CATEGORY else ""}
 spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, 없으면 null로 둬라.
 game_title_en은 "{probe.game_title_en}"으로 지정하라.
 - slug_en에는 기사 내용을 설명하는 영단어를 하이픈으로 이은 URL 슬러그를 쓴다. 숫자만으로 된 슬러그, 해시 슬러그, 앱 ID 슬러그는 금지한다.
@@ -1587,7 +1503,7 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
 본문에는 '## 한국 스토어 가격 및 공식 PC 시스템 요구 사양' 섹션을 직접 쓰지 마라.
 해당 표는 시스템이 [구매 가이드 및 종합 평가] 직전에 자동으로 삽입한다.
 
-본문 구성은 WRITING_PROMPT 리뷰 구성을 그대로 따른다.
+
 1. 도입: 긍정률, 리뷰 수, 확인 날짜, 가격·할인율을 먼저 쓰고, 플레이타임 근거가 원자료에 있을 때만 시간당 비용을 식과 함께 계산한다. 근거가 없으면 시간당 비용을 지어내지 않는다. 한 줄 판단을 붙인다.
 2. 시스템·플레이 장면: 유저 리뷰와 공식 설명 근거로 상황-대응-체감 순서로 쓴다.
 3. 긍정 문단: 반복 빈도가 높은 것부터 3~4개, 구체적 상황과 함께 쓴다.

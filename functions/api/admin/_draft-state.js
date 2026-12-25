@@ -13,7 +13,6 @@ export const DRAFT_STALE_MS = 150000;
    예산을 기획·작성·편집으로 옮겼다. 합계는 단계 마감(90초) 안이다. */
 export const AGENT_TIME_BUDGETS = {
   research: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
-  planning: { initialMs: 50000, rewriteMs: 0, maxOutputTokens: 1536 },
   writing: { initialMs: 60000, rewriteMs: 20000, maxOutputTokens: 6144 },
   fact_check: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
   editing: { initialMs: 60000, rewriteMs: 20000, maxOutputTokens: 6144 },
@@ -31,8 +30,7 @@ export function modelAttemptMs(remainingMs, isFirstModel, agentName) {
     return remaining > 35000 ? remaining - 12000 : remaining;
   }
   const reserve = Math.min(25000, Math.max(12000, Math.floor(remaining * 0.35)));
-  const cap = agentName === "writing" || agentName === "editing" ? 45000
-    : agentName === "planning" ? 35000 : 25000;
+  const cap = agentName === "writing" || agentName === "editing" ? 45000 : 25000;
   return Math.min(cap, Math.max(12000, remaining - reserve));
 }
 export const DRAFT_STAGE_LABELS = {
@@ -41,7 +39,8 @@ export const DRAFT_STAGE_LABELS = {
   planning: "기획",
   writing: "작성",
   fact_check: "사실 검증",
-  editing: "편집과 품질 게이트",
+  editing: "품질 게이트",
+  gate: "품질 게이트",
   expand: "분량 보강",
   reresearch: "재서치",
   done: "완료",

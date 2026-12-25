@@ -32,10 +32,9 @@ assert.ok(runner.includes("modelIndex === 0"), "첫 모델 대기 상한");
 /* 2026-12-25 기획·작성 시간 초과 회귀 방지.
    예산을 모델 5개에 쪼개면 어느 모델도 끝낼 시간을 받지 못한다. */
 import { modelAttemptMs } from "../functions/api/admin/_draft-state.js";
-assert.ok(modelAttemptMs(50000, true, "planning") >= 32000, "기획 첫 모델은 32초 이상");
 assert.ok(modelAttemptMs(60000, true, "writing") >= 39000, "작성 첫 모델은 39초 이상");
-assert.equal(modelAttemptMs(17500, false, "planning"), 17500, "폴백은 남은 시간 전부");
-assert.ok(AGENT_TIME_BUDGETS.planning.initialMs >= 50000, "기획 예산 50초 이상");
+assert.equal(modelAttemptMs(17500, false, "writing"), 17500, "폴백은 남은 시간 전부");
+assert.ok(!AGENT_TIME_BUDGETS.planning, "기획 단계 예산 제거");
 assert.ok(AGENT_TIME_BUDGETS.writing.initialMs >= 60000, "작성 예산 60초 이상");
 const definitions = readFileSync(new URL("../functions/api/admin/agents/_definitions.ts", import.meta.url), "utf8");
 assert.ok(definitions.includes("const CORE"), "프롬프트는 최소 공통 규칙만");

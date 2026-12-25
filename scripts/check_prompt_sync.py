@@ -13,15 +13,14 @@ import json as _json
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 # (문서 파일, 코드 파일들, 양쪽에 있어야 하는 핵심 문구)
+# 2026-12-25: 문서 전문 주입을 제거했다. 수집기·관리자 프롬프트는
+# 짧은 기준 지시만 쓰므로, 문서와 코드의 문구 동기화는 검사하지 않는다.
+# 아래는 게이트·계약 상수처럼 코드끼리 맞아야 하는 것만 남긴다.
 CHECKS = [
-    ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "분석 설계"),
-    ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "교차 출처"),
     ("docs/RUMOR_PROMPT.md", ["scripts/post_rules.py", "functions/api/admin/_post-rules.ts"], "credibility_score"),
     ("docs/WRITING_PROMPT.md", ["scripts/post_rules.py", "functions/api/admin/_post-rules.ts"], "결론적으로"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/agents/_editorial-contract.js"], "breaking_news"),
     ("docs/EDITING_PROMPT.md", ["functions/api/admin/quality-gate/_gate.ts"], "overall_score"),
-    ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "BREAKING_NEWS.md"),
-    ("docs/WRITING_PROMPT.md", ["scripts/fetch_and_parse.py"], "REVIEW_BUYING_GUIDE.md"),
     ("docs/WRITING_PROMPT.md", ["functions/api/admin/_article-contract.js"], "article-contract-v1"),
     ("docs/EDITING_PROMPT.md", ["functions/api/admin/_article-contract.js"], "article-contract-v1"),
 ]
@@ -46,6 +45,16 @@ import re as _re
 for _f in (ROOT / "functions").rglob("*"):
     if _f.suffix in (".js", ".ts") and _re.search(r'import\s+[^;]*\bwith\s*\{', _f.read_text(encoding="utf-8")):
         failed.append(f"{_f.relative_to(ROOT)}에 JSON import 속성 구문이 있습니다. Pages 번들러가 파싱하지 못합니다.")
+
+_fetch = (ROOT / "scripts/fetch_and_parse.py").read_text(encoding="utf-8")
+if "load_editorial_doc" in _fetch:
+    failed.append("수집기가 문서 전문을 다시 주입하고 있습니다. 짧은 지시만 쓰세요.")
+if '"gemini-helium"' not in _fetch.split("GEMINI_MODELS")[1].split(")")[0].split(",")[0]:
+    failed.append("수집기 1순위 모델이 gemini-helium이 아닙니다.")
+_draft = (ROOT / "functions/api/admin/_draft-system.ts").read_text(encoding="utf-8")
+for _bad in ('runAgent(env, "planning"', 'runAgent(env, "editing"', 'state.stage = "planning"', 'state.stage = "editing"'):
+    if _bad in _draft:
+        failed.append(f"관리자 파이프라인에 제거된 단계가 남아 있습니다: {_bad}")
 
 if failed:
     print("\n".join(failed))

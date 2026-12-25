@@ -251,9 +251,9 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
       effects.articleCreated = inserted.meta?.last_row_id || (await db.prepare("SELECT id FROM articles WHERE candidate_id = ? ORDER BY id DESC LIMIT 1").bind(opts.candidateId || null).first().catch(() => null))?.id;
       await saveOutputDataFeatures(db, effects.articleCreated, output, effects, input);
       /* 작성만 끝난 상태는 완료가 아니다. 후보를 drafted로 바꾸면
-         사실 검증·편집 전에 끊겨도 복구 경로가 완성으로 오인해
+         사실 검증·게이트 전에 끊겨도 복구 경로가 완성으로 오인해
          짧은 본문·빈 주장 목록인 채로 끝난다. drafted 전환은
-         편집과 품질 게이트를 마친 draft-system만 한다. */
+         품질 게이트를 마친 draft-system만 한다. */
     }
   }
   if (agent === "fact_check" && opts.articleId) {
@@ -280,11 +280,6 @@ async function applySideEffects(db: any, agent: AgentName, output: any, opts: an
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = COALESCE(?, category), tags_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN (\"draft\", \"in_review\", \"rejected\")").bind(output.title, output.subtitle || null, output.summary || null, output.body_markdown || "", output.category || null, JSON.stringify(output.tags || output.seo?.tags || []), opts.articleId).run();
     effects.articleUpdated = opts.articleId;
     await saveOutputDataFeatures(db, opts.articleId, output, effects, input);
-  }
-  if (agent === "planning" && opts.articleId) {
-    await ensureEditorialColumns(db);
-    await db.prepare("UPDATE articles SET category = COALESCE(?, category), tags_json = ?, article_type = ?, editorial_state = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(cleanString(output.category, 100) || null, JSON.stringify(output.tags || []), output.article_type || inferArticleType({ plan: output }), output.hold_recommendation ? "EDITORIAL_REVIEW" : "WRITING", opts.articleId).run();
-    effects.articleUpdated = opts.articleId;
   }
   return effects;
 }

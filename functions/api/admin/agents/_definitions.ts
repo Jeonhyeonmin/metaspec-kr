@@ -4,7 +4,7 @@
    시스템 프롬프트에 주입한다. 문서 원본은 docs/prompts/writing/*.md다. */
 import { ARTICLE_TYPES } from "./_editorial-contract.js";
 import { SECTION_SCHEMA, SOURCE_SCHEMA } from "../_article-contract.js";
-export type AgentName = "research" | "planning" | "writing" | "fact_check" | "editing";
+export type AgentName = "research" | "writing" | "fact_check" | "editing";
 export interface AgentDefinition {
   name: AgentName; label: string; description: string; promptVersion: string; schemaVersion: string;
   systemPrompt: string; inputSchema: any; outputSchema: any; mockOutput: any;
@@ -61,19 +61,8 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     }, ["summary", "key_facts", "sources", "unknowns", "angles", "source_registry", "event_timeline", "unverified_claims", "verified_facts", "direct_quotes", "statistics", "contextual_information", "contradictions", "community_reactions"]),
     mockOutput: { summary: "모의 조사 결과입니다.", key_facts: ["확인된 사실 예시"], sources: [{ title: "예시 출처", url: "https://example.com", publisher: "Example", reliability: 0.8 }], unknowns: ["미확인 사항 예시"], angles: ["독자 관점의 각도 예시"], source_registry: [{ url: "https://example.com", publisher: "Example", source_kind: "specialist_media", published_at: "2026-12-17", is_original: true }], event_timeline: [{ date: "2026-12-17", event: "예시 사건", kind: "announced" }], unverified_claims: ["미확인 주장 예시"], verified_facts: [{ fact: "확인된 사실 예시", source_url: "https://example.com" }], direct_quotes: [], statistics: [], contextual_information: ["배경 예시"], contradictions: [], community_reactions: ["커뮤니티 반응 예시"] },
   },
-  planning: {
-    name: "planning", label: "Planning", description: "조사 결과를 기사 기획·구성안으로 바꾼다.", promptVersion: "minimal-v1", schemaVersion: "planning-schema-v2",
-    systemPrompt: CORE + " 제목 후보와 목차만 간단히 정하라.",
-    inputSchema: obj({ research: { type: "object" }, candidate: { type: "object" }, topic: str }, []),
-    outputSchema: obj({
-      title_candidates: strArr, angle: str, category: str, tags: strArr, target_reader: str, risks: strArr,
-      article_type: { type: "string", enum: Object.keys(ARTICLE_TYPES) }, core_question: str, thesis: str, analysis_plan: strArr, reader_value: str, editorial_value_score: { type: "number" }, hold_recommendation: { type: "boolean" },
-      outline: { type: "array", items: obj({ heading: str, points: strArr }, ["heading", "points"]) },
-    }, ["title_candidates", "angle", "outline", "category", "tags", "target_reader", "risks", "article_type", "reader_value", "editorial_value_score", "hold_recommendation"]),
-    mockOutput: { title_candidates: ["예시 제목"], core_question: "이 발표가 독자 판단을 어떻게 바꾸는가?", thesis: "일정과 플랫폼이 확정돼 구매 판단이 가능해졌다", analysis_plan: ["공식 발표와 과거 사례 비교", "가격 대비 가치 계산"], angle: "독자에게 미치는 영향 중심", outline: [{ heading: "핵심 사실", points: ["핵심 사실"] }], category: "게임 소식", tags: ["게임", "신작", "출시"], target_reader: "게임 독자", risks: ["미확인 정보 주의"], article_type: "breaking_news", reader_value: "출시 일정과 플랫폼을 한 번에 확인한다", editorial_value_score: 70, hold_recommendation: false },
-  },
   writing: {
-    name: "writing", label: "Writing", description: "기획과 조사를 바탕으로 기사 초안을 쓴다.", promptVersion: "minimal-v1", schemaVersion: "writing-schema-v3",
+    name: "writing", label: "Writing", description: "조사 재료를 바탕으로 기사 초안을 쓴다.", promptVersion: "minimal-v1", schemaVersion: "writing-schema-v3",
     systemPrompt: CORE + " 재료로 기사를 써라. 본문 산문은 공백 포함 3,000~5,000자, 목표 3,800자다. 재료의 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. 이미지는 image_candidates 중 본문과 직접 맞는 것을 적극적으로 골라 최대 6장까지 넣어라. 맞는 후보가 여럿인데 대표 썸네일 한 장으로 끝내지 마라. 플레이 메모가 없으면 1인칭 체험을 쓰지 마라. steam_data가 있으면 appId·steamPositiveRate·priceKrw를 data_features에 그대로 넣어라.",
     inputSchema: obj({ research: { type: "object" }, plan: { type: "object" }, candidate: { type: "object" }, play_memo: str, image_candidates: { type: "array", items: { type: "object" } }, source_urls: strArr }, []),
     outputSchema: obj({ title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str, sources: SOURCE_SCHEMA, article_type: { type: "string", enum: Object.keys(ARTICLE_TYPES) }, category: { type: "string", enum: ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"] }, tags: strArr, slug_en: str, evidence_level: str, verification_status: str, credibility_score: { type: "number" }, leaker_name: str, claim_summary: str, data_features: DATA_FEATURES_SCHEMA }, ["title", "subtitle", "summary", "sections", "reader_question", "sources", "article_type", "category", "tags", "slug_en", "data_features"]),
@@ -111,7 +100,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
 };
 
-export const AGENT_ORDER: AgentName[] = ["research", "planning", "writing", "fact_check", "editing"];
+export const AGENT_ORDER: AgentName[] = ["research", "writing", "fact_check"];
 export function isAgentName(value: string): value is AgentName { return value in AGENTS; }
 
 export function validateAgainstSchema(value: any, schema: any, path = "$"): string[] {
