@@ -1,0 +1,74 @@
+name: Generate X motion video
+
+# 기사 발행(게시물 파일 추가) 시 X 게시용 모션 영상을 만들어
+# public/sns-video/<slug>.mp4 로 커밋한다. 커밋이 배포되면
+# X 게시 큐가 영상을 올려 게시한다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/posts/*.md'
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: '영상을 만들 기사 슬러그'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-video
+  cancel-in-progress: false
+
+jobs:
+  x-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          python3 -m pip install --upgrade edge-tts
+          ffmpeg -version | head -1
+
+      - name: Generate videos for published articles
+        env:
+          INPUT_SLUG: ${{ inputs.slug }}
+        run: |
+          if [ -n "$INPUT_SLUG" ]; then
+            slugs="$INPUT_SLUG"
+          else
+            slugs=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'src/content/posts/*.md' \
+              | sed 's#src/content/posts/##; s#\.md$##')
+          fi
+          echo "slugs: $slugs"
+          for slug in $slugs; do
+            if [ -f "public/sns-video/$slug.mp4" ]; then
+              echo "skip existing $slug"
+              continue
+            fi
+            node scripts/generate_x_video.mjs "$slug"
+          done
+
+      - name: Commit generated videos
+        run: |
+          if [ -z "$(git status --porcelain -- public/sns-video/)" ]; then
+            echo "No new videos."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/sns-video/
+          git commit -m "feat: X 모션 영상 생성"
+          git push origin HEAD:main
