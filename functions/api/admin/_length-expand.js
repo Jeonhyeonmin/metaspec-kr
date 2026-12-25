@@ -114,6 +114,42 @@ export function acceptEditedProse(before, after, min = 3000) {
   return after >= before;
 }
 
+/* 본문 분량이 모자라면 같은 재료로 보강만 반복하지 말고 인터넷
+   검색 취합을 다시 돌려 새 재료를 붙인다(2026-12-25 지시).
+   무한 재시도는 막고 최대 2회까지만 재서치한다. */
+export const MAX_RERESEARCH_ROUNDS = 2;
+export function shouldReresearch(prose, rounds = 0, min = 3000) {
+  return prose < min && Number(rounds || 0) < MAX_RERESEARCH_ROUNDS;
+}
+
+/* 재서치로 모은 재료를 기존 재료에 합친다. 같은 URL은 더 긴
+   발췌를 남기고, 출처·이미지·검색 수치는 누적한다. */
+export function mergeMaterial(existing, fresh) {
+  const byUrl = new Map();
+  for (const m of [...(existing?.materials || []), ...(fresh?.materials || [])]) {
+    if (!m?.url) continue;
+    const prev = byUrl.get(m.url);
+    if (!prev || String(m.excerpt || "").length > String(prev.excerpt || "").length) byUrl.set(m.url, m);
+  }
+  const materials = [...byUrl.values()];
+  const imageByUrl = new Map();
+  for (const img of [...(existing?.imageCandidates || []), ...(fresh?.imageCandidates || [])]) {
+    if (img?.url && !imageByUrl.has(img.url)) imageByUrl.set(img.url, img);
+  }
+  return {
+    ...(existing || {}),
+    cross: fresh?.cross?.length ? fresh.cross : (existing?.cross || []),
+    materials,
+    sourceUrls: [...new Set([...(existing?.sourceUrls || []), ...(fresh?.sourceUrls || []), ...materials.map((m) => m.url)])],
+    searchedCount: Number(existing?.searchedCount || 0) + Number(fresh?.searchedCount || 0),
+    searchDiagnostics: fresh?.searchDiagnostics || existing?.searchDiagnostics || [],
+    materialChars: materials.reduce((sum, m) => sum + String(m.excerpt || "").length, 0),
+    imageCandidates: [...imageByUrl.values()].slice(0, 6),
+    metrics: fresh?.metrics?.length ? fresh.metrics : (existing?.metrics || []),
+    steamData: { ...(existing?.steamData || {}), ...(fresh?.steamData || {}) },
+  };
+}
+
 /* 보강 지시: 현재 분량과 필요한 추가 분량을 숫자로 주고, 미사용
    사실이 있으면 보류 권고로 빠져나가지 못하게 한다. */
 export function expandInstruction({ prose, unusedCount = 0, target = 3400 }) {

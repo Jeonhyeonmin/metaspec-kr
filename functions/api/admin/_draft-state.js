@@ -43,6 +43,7 @@ export const DRAFT_STAGE_LABELS = {
   fact_check: "사실 검증",
   editing: "편집과 품질 게이트",
   expand: "분량 보강",
+  reresearch: "재서치",
   done: "완료",
 };
 export function parseDbTime(value) {

@@ -73,7 +73,7 @@ function topicLabel(c) {
   const keyword = proper.map((s) => s.trim()).filter((s) => !/^(The|A|An|New|This|That|How|Why|What|When|After|Before)$/i.test(s)).sort((a, b) => b.length - a.length)[0];
   return keyword ? "키워드 " + keyword : "";
 }
-const STAGE_LABELS = { material: "출처 재료 수집", research: "조사", planning: "기획", writing: "작성", fact_check: "사실 검증", editing: "편집과 품질 게이트", expand: "분량 보강", done: "완료" };
+const STAGE_LABELS = { material: "출처 재료 수집", research: "조사", planning: "기획", writing: "작성", fact_check: "사실 검증", editing: "편집과 품질 게이트", expand: "분량 보강", reresearch: "재서치", done: "완료" };
 /* 서버와 같은 기준: heartbeat가 150초 이상 멈춘 generating은 죽은 작업이다.
    화면이 시작 시각만 보고 영원히 "생성 중"으로 표시하지 않게 한다. */
 function draftState(c) {
