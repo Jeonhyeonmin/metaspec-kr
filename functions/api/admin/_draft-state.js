@@ -11,11 +11,17 @@ export const DRAFT_STALE_MS = 150000;
    프롬프트(v3.0 전문+분량 규칙+편집 규칙)와 3,000자 이상(상한 없음) JSON
    출력을 끝내지 못했다. 조사·사실 검증은 프롬프트를 줄인 만큼
    예산을 기획·작성·편집으로 옮겼다. 합계는 단계 마감(90초) 안이다. */
+/* 작성·편집은 예산을 초기/재작성으로 쪼개지 않는다. 45초를 헬륨
+   29초+폴백 16초로 나눠 둘 다 시간 초과하던 것이 2026-12-25
+   작성 단계가 10분을 넘긴 직접 원인이다. 한 단계 80초를 한 풀로
+   두고 첫 모델(헬륨)이 전부 쓴다. 할당량처럼 빨리 실패하면 남은
+   시간을 폴백이 그대로 이어받는다. 게이트 재작성은 첫 호출이
+   일찍 끝났을 때만 남은 풀 안에서 돈다. */
 export const AGENT_TIME_BUDGETS = {
   research: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
-  writing: { initialMs: 45000, rewriteMs: 40000, maxOutputTokens: 16384 },
-  fact_check: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
-  editing: { initialMs: 45000, rewriteMs: 40000, maxOutputTokens: 16384 },
+  writing: { initialMs: 80000, rewriteMs: 0, maxOutputTokens: 16384 },
+  fact_check: { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 2048 },
+  editing: { initialMs: 80000, rewriteMs: 0, maxOutputTokens: 16384 },
 };
 /* 한 번의 AI 호출에 줄 시간. 폴백 모델 전부에 몫을 예약하면
    어느 모델도 끝낼 시간을 받지 못한다. 첫 모델에 예산의 약 65%를
@@ -26,12 +32,15 @@ export function modelAttemptMs(remainingMs, isFirstModel, agentName) {
   const remaining = Math.floor(Number(remainingMs) || 0);
   if (remaining <= 0) return 0;
   if (!isFirstModel) {
+    if (agentName === "writing" || agentName === "editing") return remaining;
     /* 빨리 실패한 경우에만 세 번째 모델 몫 12초를 남긴다. */
     return remaining > 35000 ? remaining - 12000 : remaining;
   }
+  /* 작성·편집 첫 모델은 남은 예산 전부를 받는다. 폴백 몫을 떼어
+     두면 헬륨도 폴백도 3,000자 JSON을 끝낼 시간을 못 받는다. */
+  if (agentName === "writing" || agentName === "editing") return remaining;
   const reserve = Math.min(25000, Math.max(12000, Math.floor(remaining * 0.35)));
-  const cap = agentName === "writing" || agentName === "editing" ? 45000 : 25000;
-  return Math.min(cap, Math.max(12000, remaining - reserve));
+  return Math.min(25000, Math.max(12000, remaining - reserve));
 }
 export const DRAFT_STAGE_LABELS = {
   material: "출처 재료 수집",
@@ -151,6 +160,10 @@ export function isAutoRecoverableDraft(row, state, now = Date.now()) {
      되살리면 같은 단계에서 다시 맴돌아 상한이 무의미해진다.
      사람이 다시 누를 때만 그 단계부터 재개된다. */
   if (state?.stageTimedOut) return false;
+  /* AI 시간 초과는 자동 복구로 되살리지 않는다. 같은 호출을 다시
+     돌리면 같은 시간 초과만 반복돼 화면에는 이유 없이 오래 걸리는
+     것처럼 보인다. 사람이 다시 누를 때만 재개한다. */
+  if (/timeout|timed out|aborted|시간 초과/i.test(String(row.draft_error))) return false;
   if (Number(state?.autoRecoveries || 0) >= DRAFT_AUTO_RECOVERY_MAX) return false;
   if (!isRetryableDraftError(new Error(String(row.draft_error)))) return false;
   const failedAt = parseDbTime(row.updated_at);

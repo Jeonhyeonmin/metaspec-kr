@@ -35,6 +35,25 @@ export function koreanDraftError(error: any): string {
   return "초안 생성 중 오류가 발생했습니다. 후보 화면에서 '기사 초안 만들기'를 다시 눌러주세요. 원인: " + (raw.slice(0, 260) || "알 수 없음");
 }
 
+/* 화면 진행 표시용 요약. draft_state_json 전체(재료 포함)를 목록에
+   실어 보내지 않고 단계·경과·재시도·마지막 사유만 추린다. 이게
+   없어서 화면은 "생성 중 (작성)"만 보여줬고, AI 응답 대기인지
+   확정 차단인지 구분할 수 없었다. */
+export function draftProgress(candidate: any, state: any, now = Date.now()) {
+  const stage = candidate?.draft_stage || state?.stage || "material";
+  const stageStartedAt = Number(state?.stageStartedAt || 0) || null;
+  return {
+    stage,
+    stageLabel: DRAFT_STAGE_LABELS[stage] || stage,
+    stageStartedAt,
+    stageElapsedMs: stageStartedAt ? Math.max(0, now - stageStartedAt) : null,
+    retryCount: state?.retryStage === stage ? Number(state?.retryCount || 0) : 0,
+    maxRetries: DRAFT_STAGE_MAX_RETRIES,
+    lastRetryError: state?.lastRetryError || null,
+    heartbeatAt: candidate?.draft_heartbeat_at || null,
+  };
+}
+
 const STALE_ERROR = "초안 생성이 시간 초과로 중단됐습니다. '기사 초안 다시 만들기'를 누르면 마지막 완료 단계부터 이어서 생성합니다.";
 
 function parseDraftState(candidate: any) {
@@ -175,6 +194,7 @@ export async function onRequestGet(context: any) {
     const pool = poolRows.results || [];
     for (const c of candidates) {
       await normalizeCandidateCategory(db, c);
+      c.draft_progress = draftProgress(c, parseDraftState(c));
       delete c.draft_state_json;
       c.cross_sources = isOwnDataCandidate(c) ? [] : mergedCrossSources(c, pool);
       c.cross_source_count = 1 + c.cross_sources.length;
@@ -314,7 +334,7 @@ export async function onRequestPost(context: any) {
       const claim = await db.prepare("UPDATE article_candidates SET draft_attempt_id = ?, draft_heartbeat_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'generating' AND (draft_attempt_id IS NULL OR draft_heartbeat_at IS NULL OR draft_heartbeat_at < datetime('now', '-150 seconds'))")
         .bind(attemptId, candidateId).run();
       if (!claim.meta?.changes) {
-        return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
+        return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, progress: draftProgress(candidate, state), message: "다른 화면에서 초안을 생성 중입니다." }, 202);
       }
       /* heartbeat를 주기적으로 갱신하지 않는다. 예전에는 단계가 죽어도
          interval이 살아 있어 stale 판정이 영원히 안 됐다. 단계 실행은
@@ -342,7 +362,7 @@ export async function onRequestPost(context: any) {
           .bind(done ? "done" : "generating", next.stage, done ? 1 : 0, JSON.stringify(next), candidateId, attemptId).run();
         if (!saved.meta?.changes && !done) return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
         if (done) return json({ ok: true, articleId: next.articleId, stage: "done", gate: next.gate?.outcome || null });
-        return json({ ok: true, creating: true, candidateId, stage: next.stage, stageLabel: DRAFT_STAGE_LABELS[next.stage] || next.stage, message: "초안 생성 중: " + (DRAFT_STAGE_LABELS[next.stage] || next.stage) }, 202);
+        return json({ ok: true, creating: true, candidateId, stage: next.stage, stageLabel: DRAFT_STAGE_LABELS[next.stage] || next.stage, progress: draftProgress({ draft_stage: next.stage, draft_heartbeat_at: candidate.draft_heartbeat_at }, next), message: "초안 생성 중: " + (DRAFT_STAGE_LABELS[next.stage] || next.stage) }, 202);
       } catch (error: any) {
         /* 저장 뒤 예외·응답 유실이면 완성된 초안을 실패로 덮지 않는다. */
         const freshCandidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(candidateId).first().catch(() => null);
@@ -366,7 +386,11 @@ export async function onRequestPost(context: any) {
             .bind(state.stage, ageMessage, JSON.stringify(state), candidateId).run().catch(() => null);
           return fail(502, "draft_stage_timeout", ageMessage);
         }
-        if (isRetryableDraftError(error) && retriesUsed < DRAFT_STAGE_MAX_RETRIES) {
+        /* AI 시간 초과는 한 번만 재시도한다. 80초를 다 쓰고 죽은
+           호출을 3회 더 돌리면 확정까지 5분 넘게 걸리고 화면에는
+           이유가 안 보인다. */
+        const retryCap = /timeout|timed out|aborted|시간 초과/i.test(message) ? 1 : DRAFT_STAGE_MAX_RETRIES;
+        if (isRetryableDraftError(error) && retriesUsed < retryCap) {
           state.retryStage = state.stage;
           state.retryCount = retriesUsed + 1;
           state.lastRetryError = message;
@@ -376,7 +400,8 @@ export async function onRequestPost(context: any) {
           return json({
             ok: true, creating: true, retrying: true, candidateId,
             stage: state.stage, stageLabel,
-            attempt: state.retryCount, maxRetries: DRAFT_STAGE_MAX_RETRIES,
+            attempt: state.retryCount, maxRetries: retryCap,
+            progress: draftProgress(candidate, state), lastRetryError: message,
             retryAfterMs: draftRetryDelayMs(error, state.retryCount),
             message: stageLabel + " 단계 일시 오류로 자동 재시도합니다 (" + state.retryCount + "/" + DRAFT_STAGE_MAX_RETRIES + ")",
           }, 202);

@@ -42,10 +42,11 @@ export function draftModels(env: any): string[] {
      받으므로, 재시도마다 시작 모델을 바꿔 각 모델이 큰 몫을 한 번씩
      받게 한다. GEMINI_DRAFT_SKIP_FIRST는 옛 호출 호환용으로 회전
      1회와 같게 취급한다. */
-  const retryAttempt = Number(env.GEMINI_DRAFT_RETRY_ATTEMPT || (env.GEMINI_DRAFT_SKIP_FIRST === "1" ? 1 : 0));
-  if (!Number.isFinite(retryAttempt) || retryAttempt <= 0 || models.length < 2) return models;
-  const rotate = ((Math.trunc(retryAttempt) % models.length) + models.length) % models.length;
-  return [...models.slice(rotate), ...models.slice(0, rotate)];
+  /* 재시도에서도 헬륨이 항상 첫 모델이다. 순서를 돌리면 시간 초과
+     뒤 재시도가 3.8부터 시작해 "왜 헬륨 안 쓰냐"는 화면이 된다.
+     폴백은 헬륨이 할당량·과부하로 빨리 실패할 때만 같은 호출
+     안에서 일어난다. */
+  return models;
 }
 /* Helium·Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후
    오류로 바뀐다. 대신 thinkingLevel로 추론 깊이를 정한다.
