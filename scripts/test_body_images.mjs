@@ -1,7 +1,7 @@
 /* 본문 이미지 검색·삽입 회귀 테스트.
-   - Bing 이미지 결과 파싱과 주제 관련성 필터
-   - 분량 기준 장수(3~6장)만큼 본문 산문 사이에 캡션·출처와 함께 삽입
-   - 이미 있는 이미지·같은 캡션은 다시 넣지 않음 */
+   - Bing 이미지 결과 파싱과 주제 전체 구 관련성 필터
+   - 장수 채우기 없음: 본문 내용과 직접 맞는 이미지만 삽입
+   - 맞는 이미지가 없으면 넣지 않음 */
 import assert from "node:assert";
 import { parseBingImageResults, relevantImageResults, searchBodyImages, altFromPageUrl } from "../functions/api/admin/_body-images.js";
 import { repairDraftBasics, targetBodyImageCount } from "../functions/api/admin/_draft-repair.js";
@@ -15,9 +15,8 @@ const relevant = relevantImageResults(parsed, ["final", "fantasy", "resonance"])
 assert.equal(relevant.length, 1, "주제 토큰이 출처 페이지에 없는 결과는 걸러진다");
 assert.match(altFromPageUrl("https://gamerant.com/final-fantasy-resonance-update/", "Final Fantasy Resonance"), /Final Fantasy Resonance/);
 
-assert.equal(targetBodyImageCount(1000), 3);
-assert.equal(targetBodyImageCount(3600), 4);
-assert.equal(targetBodyImageCount(9000), 6);
+assert.equal(targetBodyImageCount(1000), 4, "목표 장수가 아니라 상한이다");
+assert.equal(targetBodyImageCount(9000), 4);
 
 /* 네트워크 없이 검색 경로 검증: 따옴표 쿼리와 관련성 필터 */
 let seenUrl = "";
@@ -27,28 +26,30 @@ assert.match(decodeURIComponent(seenUrl), /"Final Fantasy Resonance"/);
 assert.equal(found.length, 1);
 assert.ok(found[0].source, "출처명이 있다");
 
-/* 본문 삽입: 3,600자 산문에 이미지 4장이 캡션·출처와 함께 들어간다 */
-const para = "이 문단은 본문 산문으로 이미지 배치 위치를 확인하기 위한 충분히 긴 문장이다. ".repeat(4);
+/* 본문 삽입: 장수를 채우지 않는다. alt 내용 단어가 본문 문단에
+   실제로 있는 후보만 그 문단 뒤에 들어간다. */
+const para = "Final Fantasy Resonance의 턴제 전투와 프로듀서 인터뷰를 다룬 충분히 긴 본문 문장이다. ".repeat(3);
 const body = Array.from({ length: 12 }, (_, i) => para + i).join("\n\n");
-const candidates = Array.from({ length: 8 }, (_, i) => ({
-  url: `https://cdn${i}.example.com/game-shot-${i}.jpg`,
-  alt: `Final Fantasy Resonance 장면 설명 ${i}`,
-  source: `매체${i}`,
-}));
+const candidates = [
+  { url: "https://cdn0.example.com/ffr-battle.jpg", alt: "Final Fantasy Resonance 턴제 전투 화면", source: "매체0", page_url: "https://example.com/final-fantasy-resonance-battle/" },
+  { url: "https://cdn1.example.com/ffr.jpg", alt: "Final Fantasy Resonance 장면 설명", source: "매체1", page_url: "https://example.com/final-fantasy-resonance/" },
+  { url: "https://cdn2.example.com/shock.jpg", alt: "Resonance 쇼크업소버 제품 사진", source: "매체2", page_url: "https://example.com/resonance-shock/" },
+];
 const out = repairDraftBasics(
   { title: "Final Fantasy Resonance 프로듀서 인터뷰", summary: "요약 문장이다. ".repeat(5), body_markdown: body, category: "트렌드", tags: [] },
   { imageCandidates: candidates, sourceUrls: [], sourceNames: {}, metrics: [] },
 );
 const inserted = [...out.body_markdown.matchAll(/!\[[^\]]*\]\(https?:\/\/[^)]+\)/g)];
-assert.ok(inserted.length >= 3 && inserted.length <= 6, `이미지 ${inserted.length}장`);
+assert.equal(inserted.length, 1, `본문과 직접 맞는 1장만 들어간다: ${inserted.length}장`);
+assert.ok(out.body_markdown.includes("ffr-battle.jpg"));
+assert.ok(!out.body_markdown.includes("shock.jpg"), "토큰만 겹치는 이미지는 넣지 않는다");
 assert.equal([...out.body_markdown.matchAll(/이미지 출처:/g)].length, inserted.length, "이미지마다 출처 표기");
-assert.ok(!/(!\[[^\]]*\]\([^)]+\)\n\*[^*]*\*\n\n){3}/.test(out.body_markdown), "이미지가 몰리지 않는다");
 
-/* 이미 기준 장수가 있으면 더 넣지 않는다 */
-const again = repairDraftBasics(
-  { title: "Final Fantasy Resonance 프로듀서 인터뷰", summary: "요약 문장이다. ".repeat(5), body_markdown: out.body_markdown, category: "트렌드", tags: [] },
-  { imageCandidates: candidates, sourceUrls: [], sourceNames: {}, metrics: [] },
+/* 맞는 후보가 없으면 비워 둔다 */
+const none = repairDraftBasics(
+  { title: "Final Fantasy Resonance 프로듀서 인터뷰", summary: "요약 문장이다. ".repeat(5), body_markdown: body, category: "트렌드", tags: [] },
+  { imageCandidates: [candidates[2]], sourceUrls: [], sourceNames: {}, metrics: [] },
 );
-assert.equal([...again.body_markdown.matchAll(/!\[[^\]]*\]\(https?:\/\/[^)]+\)/g)].length, inserted.length);
+assert.equal([...none.body_markdown.matchAll(/!\[[^\]]*\]\(https?:\/\/[^)]+\)/g)].length, 0);
 
 console.log("test_body_images ok");

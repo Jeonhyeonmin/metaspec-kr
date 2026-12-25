@@ -342,8 +342,8 @@ def validate_article(
     # --- 이미지 ---
     images = extract_images(body)
     result.stats["images"] = len(images)
-    if len(images) < MIN_IMAGES[category]:
-        v.append(Violation("image_count", "본문에 대표 이미지가 없습니다. 주제와 맞는 이미지 1장을 넣으세요. 장수를 채우려고 무관한 이미지를 넣지 않습니다."))
+    # 이미지 없음은 차단하지 않는다. 맞는 이미지가 없으면 그래프만
+    # 넣거나 비운다(2026-12-25 지시, _post-rules.ts와 동일).
     lines = body.splitlines()
     seen: dict[str, str] = {}
     hosts: dict[str, int] = {}

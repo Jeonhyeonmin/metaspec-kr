@@ -56,6 +56,21 @@ function renderMarkdown(md) {
   flushPara(); flushList(); flushTable();
   return out.join("\n") || "<p class=\"empty\">(본문 없음)</p>";
 }
+/* 본문 산문 글자수. 게이트(_post-rules proseChars)와 같은 규칙으로
+   제목·소제목·표·캡션·출처 목록을 빼고 센다. */
+function proseChars(md) {
+  const lines = []; let inSources = false;
+  for (const raw of String(md || "").replace(/```[\s\S]*?```/g, "").split("\n")) {
+    const line = raw.trim(); if (!line) continue;
+    if (line.startsWith("#")) { inSources = /^(출처|원본 출처|참고 자료)$/.test(line.replace(/^#+\s*/, "").trim()); continue; }
+    if (inSources || line.startsWith("|")) continue;
+    if (/!\[[^\]]*\]\(https?:\/\/[^)\s]+\)/.test(line)) continue;
+    if (line.includes("이미지 출처") || line.startsWith("출처:") || line.startsWith("*출처")) continue;
+    if (line.startsWith("현재 한국 스토어 가격:") || line.startsWith(">") || line.startsWith("---")) continue;
+    lines.push(line.replace(/(?<!!)\[([^\]]*)\]\(https?:\/\/[^)\s]+\)/g, "$1").replace(/https?:\/\/[^\s)"'<>]+/g, "").replace(/[*_`]/g, ""));
+  }
+  return lines.join("\n").length;
+}
 async function load() {
   const el = document.getElementById("review");
   if (!id) {
@@ -86,6 +101,7 @@ async function load() {
       "<div class=\"grid two\" style=\"align-items:start\"><section class=\"card\"><h2>" + A.esc(a.title) + "</h2>" +
       (a.subtitle ? "<p class=\"meta\">" + A.esc(a.subtitle) + "</p>" : "") +
       (a.summary ? "<p>" + A.esc(a.summary) + "</p>" : "") +
+      "<p class=\"meta\">본문 산문 " + proseChars(a.body_markdown).toLocaleString("ko-KR") + "자 (목표 3,000~5,000자)</p>" +
       "<div class=\"prose\">" + renderMarkdown(a.body_markdown) + "</div>" +
       "<h2 style=\"margin-top:20px\">출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><a href=\"" + A.esc(s.source_url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + A.esc(s.citation_title || s.source_url) + "</a><div class=\"meta\">신뢰도 " + A.esc(s.reliability_score ?? "-") + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div>" +
       "<h2 style=\"margin-top:20px\">검증 주장</h2><div class=\"list\">" + (d.claims.map((c) => "<div class=\"list-item\">" + A.esc(c.claim_text) + " " + A.badge(c.verification_status) + "</div>").join("") || "<p class=\"empty\">주장이 없습니다.</p>") + "</div></section>" +

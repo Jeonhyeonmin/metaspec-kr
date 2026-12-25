@@ -14,10 +14,10 @@ assert.equal(a.needsAction, true);
 assert.ok(a.unfit[0].reasons.includes("off_topic"));
 assert.ok(!stripUnfitImages("앞\n\n![쇼크업소버 제품 사진](https://cdn.example.com/resonance-shock-absorber.jpg)\n*제품 사진. 이미지 출처: Example*\n\n뒤", a).includes("shock-absorber"));
 
-/* 캡션·출처 없음 = 부적절, 이미지 없음 = 조치 필요 */
+/* 캡션·출처 없음 = 부적절, 이미지 없음은 결함이 아니다 */
 a = assessImageFitness({ title, body: "![Final Fantasy Resonance 화면](https://cdn.example.com/ff-resonance.jpg)\n" });
 assert.ok(a.unfit[0].reasons.includes("caption_source_missing"));
-assert.equal(assessImageFitness({ title, body: "글만 있는 본문" }).needsAction, true);
+assert.equal(assessImageFitness({ title, body: "글만 있는 본문" }).needsAction, false, "맞는 이미지 없으면 비워도 된다");
 
 /* 공식 스팀 스크린샷은 주소에 게임명이 없어도 적합 */
 a = assessImageFitness({ title, body: "![게임 플레이 화면 스크린샷](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/123/ss_abc.jpg)\n*플레이 장면. 이미지 출처: Steam*\n" });

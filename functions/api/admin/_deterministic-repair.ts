@@ -4,7 +4,7 @@
    승인된 초안(id=22)이 지표 차단으로 발행에서 처음 막혔다.
    승인 상태도 결정적 기본기 수리는 허용한다. 발행·예약·보관된
    기사는 건드리지 않는다. 없는 사실·수치는 만들지 않는다. */
-import { normalizeSourceUrl, repairDraftBasics, targetBodyImageCount } from "./_draft-repair.js";
+import { normalizeSourceUrl, repairDraftBasics } from "./_draft-repair.js";
 import { searchBodyImages } from "./_body-images.js";
 import { assessImageFitness, chartImageBlockFromBody, stripUnfitImages } from "./_image-fitness.js";
 import { storedCrossSources } from "./_candidate-i18n";
@@ -114,9 +114,9 @@ export async function deterministicRepair(db: any, articleId: number) {
      후보에 저장된 대표 이미지를 쓰거나 주제와 연결된 이미지를
      결정적으로 확보해 수리 후보로 넘긴다. 이 경로가 없으면
      수정 요청을 반복해도 같은 차단이 그대로 남는다. */
-  /* 본문 이미지가 분량 기준(3~6장)에 못 미치면 인터넷 이미지
-     검색으로 후보를 채운다. 게이트 재실행·발행 시점에도 같은
-     수리가 돌아, 이제부터 발행되는 모든 글에 적용된다. */
+  /* 본문 이미지는 장수를 채우지 않는다. 부적절한 이미지를 걷어낸
+     뒤 본문과 직접 맞는 후보만 찾고, 없으면 그래프만 넣거나
+     비운다(2026-12-25 지시). */
   /* 이미지 적절성 판정: 본문 주제와 어긋나거나 캡션·출처가 없는
      이미지는 걷어내고, 인터넷 검색 이미지 삽입이나 실제 수치
      그래프 이미지 제작 중 하나를 반드시 한다(2026-12-25 지시). */
@@ -128,8 +128,7 @@ export async function deterministicRepair(db: any, articleId: number) {
     ctx.imageCandidates = ctx.imageCandidates.filter((c: any) => !unfitUrls.has(c.url));
   }
   {
-    const proseChars = String(article.body_markdown || "").length;
-    if (fitness.needsAction || ctx.imageCandidates.length < targetBodyImageCount(proseChars)) {
+    if (fitness.needsAction || fitness.images.length === 0) {
       const input = { title: candidate?.title || article.title, title_ko: candidate?.title_ko || article.title, summary: article.summary, summary_ko: candidate?.summary_ko, topic: candidate?.topic };
       const [searchedImages, hero] = await Promise.all([
         searchBodyImages(input).catch(() => []),
@@ -146,13 +145,13 @@ export async function deterministicRepair(db: any, articleId: number) {
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
     body_markdown: fitnessBody, category: resolvedCategory, tags: ctx.tags,
-  }, { title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
+  }, { title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, topic: candidate?.topic || "", sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
   repaired.category = resolvedCategory;
-  /* 검색 이미지를 못 구했는데 실제 수치 재료가 있으면 그래프
-     이미지를 만들어 넣는다. 둘 중 하나는 반드시 한다. */
+  /* 맞는 이미지가 하나도 없고 실제 수치 재료가 있으면 그래프
+     이미지를 만들어 넣는다. 수치도 없으면 비워 둔다. */
   {
     const after = assessImageFitness({ title: article.title, topic: candidate?.topic, body: repaired.body_markdown });
-    if (after.needsAction && !after.hasChartImage) {
+    if (after.images.length === 0 && !after.hasChartImage) {
       const block = chartImageBlockFromBody(repaired.body_markdown, article.title);
       if (block) repaired.body_markdown = String(repaired.body_markdown).trimEnd() + "\n\n" + block + "\n";
     }

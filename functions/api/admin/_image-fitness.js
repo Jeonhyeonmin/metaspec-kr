@@ -92,8 +92,11 @@ export function assessImageFitness({ title = "", topic = "", body = "" } = {}) {
   return {
     topicName: name, tokens, numeric, images, unfit,
     hasChartImage: images.some((i) => i.isChart) || numeric.chartBlock,
-    /* 이미지가 없거나 부적절한 이미지가 있으면 조치가 필요하다. */
-    needsAction: images.length === 0 || unfit.length > 0,
+    /* 이미지가 없는 것 자체는 결함이 아니다. 맞는 이미지가 없으면
+       그래프만 넣거나 비우는 게 의미 없는 이미지보다 낫다
+       (2026-12-25 지시: 장수 채우기 금지). 부적절한 이미지가
+       있을 때만 조치가 필요하다. */
+    needsAction: unfit.length > 0,
   };
 }
 
@@ -123,4 +126,44 @@ export function chartImageBlockFromBody(body, title = "") {
   };
   const url = chartImageUrl(chart);
   return `![${chart.title} 그래프](${url})\n*${chart.title}. 이미지 출처: 메타스펙 데이터*`;
+}
+
+/* 이미지 후보가 본문 내용과 직접 맞는가.
+   주제 토큰이 주소에 겹치는 것만으로는 의미가 없다. alt가 실제
+   장면을 설명하고, 주제 전체가 확인되며, alt의 내용 단어가 본문
+   문단에도 실제로 등장해야 넣는다. 공식 스토어 스크린샷은 실제
+   게임 화면이라 alt에 게임명이 있으면 본문 단어 대조를 면제한다. */
+const GENERIC_ALT_RE = /(관련 보도 사진|관련 이미지|자료 사진|이미지|사진|image|photo|picture)$/i;
+export function isMeaningfulImageCandidate(cand, { title = "", topic = "", body = "" } = {}) {
+  const alt = String(cand?.alt || "").trim();
+  const url = String(cand?.url || "");
+  if (!url || alt.length < 12 || GENERIC_ALT_RE.test(alt)) return false;
+  if (alt === String(title || "").trim()) return false;
+  const { name, tokens } = topicTokensFromTitle(title, topic);
+  const hay = `${alt} ${cand?.page_url || ""} ${url}`.toLowerCase();
+  const official = OFFICIAL_IMAGE_HOST_RE.test(url);
+  if (cand?.hero) {
+    const titleLower = String(title || "").toLowerCase();
+    const altWords = alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/).filter((w) => w.length >= 2);
+    return altWords.some((w) => titleLower.includes(w) || String(body || "").toLowerCase().includes(w));
+  }
+  if (tokens.length >= 2) {
+    const hits = tokens.filter((t) => hay.includes(t)).length;
+    /* 토큰 일부만 겹치면 동음이의·옆 주제 사진이다. 전부 겹쳐야 한다. */
+    if (hits < tokens.length && !official) return false;
+  } else if (tokens.length === 1 && !hay.includes(tokens[0]) && !official) return false;
+  if (official && name && alt.toLowerCase().includes(name.toLowerCase())) return true;
+  /* 주제와 직접 연결해 확보한 대표 이미지(본사·커버 아트)는
+     alt가 제목·본문 주제를 말하면 의미 있는 이미지다. */
+  if (cand?.hero) {
+    const titleLower = String(title || "").toLowerCase();
+    const altWords = alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/).filter((w) => w.length >= 2);
+    if (altWords.some((w) => titleLower.includes(w) || String(body || "").toLowerCase().includes(w))) return true;
+  }
+  /* alt 내용 단어(주제 토큰 제외)가 본문에 실제로 있어야
+     그 문단을 설명하는 이미지다. */
+  const bodyLower = String(body || "").toLowerCase();
+  const words = [...new Set(alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/)
+    .filter((w) => (w.length >= 3 || /[가-힣]{2}/.test(w)) && !tokens.includes(w) && !/^(공식|스크린샷|대표|화면|장면|설명|사진|이미지)$/.test(w)))];
+  return words.some((w) => bodyLower.includes(w));
 }

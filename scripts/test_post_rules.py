@@ -106,7 +106,7 @@ class PostRulesTest(unittest.TestCase):
         codes = {v.code for v in result.violations}
         self.assertNotIn("data_table", codes)  # 표는 강제하지 않는다
         self.assertNotIn("source_link", codes)  # 출처 링크 개수 강제 없음
-        self.assertIn("image_count", codes)
+        self.assertNotIn("image_count", codes)  # 맞는 이미지 없으면 비워도 된다
 
     def test_rumor_fields_and_score_band(self):
         body, urls = news_body()

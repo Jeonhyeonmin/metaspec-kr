@@ -60,14 +60,17 @@ export function sourceNameFromPageUrl(pageUrl) {
   } catch { return ""; }
 }
 
-/* 주제 토큰이 출처 페이지·이미지 주소에 실제로 들어 있는 결과만
-   남긴다. 검색 엔진이 엉뚱한 동음이의 사진을 섞어도 걸러진다. */
+/* 주제 토큰이 겹치는 것만으로는 의미가 없다. 출처 페이지 주소에
+   주제 전체가 이어진 구(예: final-fantasy-resonance)로 들어 있는
+   결과만 남긴다. 토큰 일부만 겹치는 동음이의·옆 주제 사진은
+   넣지 않는다(2026-12-25 지시). */
 export function relevantImageResults(results, tokens) {
-  if (!tokens.length) return results;
-  const need = Math.min(tokens.length, 2);
+  if (!tokens.length) return [];
+  const phrase = tokens.join("-");
+  const spaced = tokens.join(" ");
   return results.filter((r) => {
-    const hay = `${r.pageUrl} ${r.url}`.toLowerCase();
-    return tokens.filter((t) => hay.includes(t)).length >= need;
+    const hay = `${r.pageUrl} ${r.url}`.toLowerCase().replace(/_/g, "-");
+    return hay.includes(phrase) || hay.includes(spaced);
   });
 }
 

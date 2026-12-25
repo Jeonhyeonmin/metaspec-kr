@@ -9,8 +9,9 @@ import { BODY_CHARS, BROKEN_QUESTION_RE, CATEGORIES, FILLER_CAPTION_RE, GENERIC_
 import { assessImageFitness } from "./_image-fitness.js";
 export { BODY_CHARS, CATEGORIES };
 export const GATE_VERSION = "post-rules-v2";
-/* 이미지 장수는 강제하지 않는다. 장수 채우기가 무관한 이미지를 넣었다.
-   대표 이미지 1장만 요구한다(post_rules.py와 동일). */
+/* 이미지 장수는 강제하지 않는다. 장수 채우기가 의미 없는 이미지를
+   넣었다. 맞는 이미지가 없으면 그래프만 넣거나 비운다
+   (2026-12-25 지시, post_rules.py와 동일). */
 const MAX_SINGLE_HOST_SHARE = 0.75;
 const AVATAR_IMAGE_RE = /(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|기자\s*(사진|프로필)|작성자\s*(사진|프로필))/i;
 
@@ -247,9 +248,8 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   }
 
   const images = [...body.matchAll(IMAGE_RE)].map((m) => ({ alt: m[1], url: m[2] }));
-  if (!images.length) {
-    violations.push({ code: "image_count", severity: "revise", message: "본문에 대표 이미지가 없습니다. 주제와 맞는 이미지 1장을 넣으세요. 장수를 채우려고 무관한 이미지를 넣지 않습니다." });
-  }
+  /* 이미지 없음은 차단하지 않는다. 맞는 이미지가 없을 때 의미
+     없는 이미지를 넣는 것보다 그래프만 있거나 비어 있는 게 낫다. */
   const bodyLines = body.split("\n");
   const seen = new Set<string>();
   const hosts: Record<string, number> = {};

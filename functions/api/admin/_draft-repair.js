@@ -6,12 +6,12 @@
    출처 링크는 제공된 source_urls로만 채운다. */
 import { localizeForeignCurrency } from "./_localize.js";
 import { BROKEN_QUESTION_RE, GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
+import { isMeaningfulImageCandidate } from "./_image-fitness.js";
 
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
-/* 이미지 장수: 분량에 맞는 3~6장을 본문에 섞는다(2026-12-25
-   지시로 2026-12-19의 대표 1장 보장 규칙을 대체). 후보는 주제
-   토큰이 출처 페이지에 있는 검색 이미지와 공식 스크린샷만이라
-   추천 기사 썸네일·메뉴 아이콘은 후보 단계에서 걸러진다. */
+/* 이미지 장수는 강제하지 않는다. 3~6장 채우기가 의미 없는
+   이미지를 넣었다(2026-12-25 지시). 본문 내용과 직접 맞는
+   이미지만 최대 4장까지, 맞는 게 없으면 그래프만 넣거나 비운다. */
 const MIN_HEADINGS = { "게임 리뷰": 5, "게임 소식": 2, "트렌드": 3, "유출 검증": 2 };
 const DEFAULT_HEADINGS = ["핵심 사실", "왜 이슈인가", "데이터로 본 차이", "독자 판단", "남은 확인 사항"];
 
@@ -134,11 +134,11 @@ export function selectImages(candidates, needed) {
   return picked;
 }
 
-/* 본문 분량에 맞는 이미지 장수. 3,000자 기사에 3장, 5,000자에
-   6장까지 섹션 산문 사이에 나눠 넣는다. */
-export function targetBodyImageCount(proseChars) {
-  const n = Number(proseChars) || 0;
-  return Math.max(3, Math.min(6, Math.round(n / 900)));
+/* 본문 이미지 상한. 목표 장수가 아니다. 맞는 이미지가 이보다
+   적으면 적은 대로 둔다. */
+export const MAX_BODY_IMAGES = 4;
+export function targetBodyImageCount() {
+  return MAX_BODY_IMAGES;
 }
 
 function imageBlock(img, title) {
@@ -1148,20 +1148,17 @@ export function repairDraftBasics(output, ctx = {}) {
       seenImg.add(key); return m;
     }).replace(/\n{3,}/g, "\n\n");
   }
-  /* 이미지 기본기: 본문이 글만으로 이어지지 않게 분량에 맞는
-     장수(3~6장)를 섹션 산문 사이에 나눠 넣는다(2026-12-25 지시:
-     인터넷 검색 이미지를 본문과 적절하게 섞어라). 후보에 없는
-     이미지는 만들지 않고, 이미 본문에 있는 이미지·같은 캡션은
-     다시 넣지 않는다. 캡션과 출처는 imageBlock이 표기한다. */
+  /* 이미지 삽입: 장수를 채우지 않는다. 본문 내용과 직접 맞는
+     후보만, 그 내용을 말하는 문단 바로 뒤에 넣는다. 맞는 후보가
+     없으면 넣지 않는다(그래프만 있거나 비어 있어도 된다). */
   {
     const existing = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g)];
-    const proseChars = body.replace(/!\[[^\]]*\]\([^)]+\)/g, "").replace(/^\*[^\n]*이미지 출처[^\n]*\*$/gm, "").length;
-    const target = targetBodyImageCount(proseChars);
-    if (existing.length < target) {
+    if (existing.length < MAX_BODY_IMAGES) {
       const usedKeys = new Set(existing.map((m) => normalizedImageKey(m[2])));
       const usedAlts = new Set(existing.map((m) => m[1].trim()));
       const fresh = selectImages(ctx.imageCandidates || [], 12)
-        .filter((c) => !usedKeys.has(normalizedImageKey(c.url)));
+        .filter((c) => !usedKeys.has(normalizedImageKey(c.url)))
+        .filter((c) => isMeaningfulImageCandidate(c, { title, topic: ctx.topic || "", body }));
       const blocks = body.split(/\n\s*\n/);
       const proseIdx = blocks.map((b, i) => ({ b, i })).filter(({ b }) => {
         const t = b.trim();
@@ -1169,14 +1166,23 @@ export function repairDraftBasics(output, ctx = {}) {
       }).map(({ i }) => i);
       let inserted = 0;
       for (const cand of fresh) {
-        if (existing.length + inserted >= target || !proseIdx.length) break;
+        if (existing.length + inserted >= MAX_BODY_IMAGES || !proseIdx.length) break;
         const block = imageBlock(cand, title);
         const alt = (block.match(/^!\[([^\]]*)\]/) || [])[1] || "";
         if (!alt || usedAlts.has(alt.trim())) continue;
-        /* 남은 장수를 산문 전체에 고르게 나눠 배치한다. */
-        const slot = Math.min(proseIdx.length - 1,
-          Math.floor(((existing.length + inserted + 1) * proseIdx.length) / (target + 1)));
-        blocks.splice(proseIdx[slot] + 1 + inserted, 0, block);
+        /* alt 내용 단어가 가장 많이 겹치는 문단 뒤에 둔다.
+           겹치는 문단이 없으면 그 이미지는 본문과 무관하다. */
+        const words = [...new Set(alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/).filter((w) => w.length >= 3 || /[가-힣]{2}/.test(w)))];
+        let best = -1, bestHits = 0;
+        for (const idx of proseIdx) {
+          const lower = blocks[idx].toLowerCase();
+          const hits = words.filter((w) => lower.includes(w)).length;
+          if (hits > bestHits) { bestHits = hits; best = idx; }
+        }
+        const officialShot = /(steamstatic\.com|playstation\.com|xbox\.com|nintendo\.com)/i.test(cand.url);
+        if (best < 0 || (bestHits === 0 && !officialShot)) continue;
+        const at = bestHits > 0 ? best : proseIdx[0];
+        blocks.splice(at + 1 + inserted, 0, block);
         usedAlts.add(alt.trim());
         inserted++;
       }

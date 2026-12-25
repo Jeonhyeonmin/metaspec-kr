@@ -25,11 +25,10 @@ for (let n = 0; n < 30; n++) {
   assert.equal(out.category, "게임 소식");
   assert.ok(out.tags.length >= 3 && out.tags.length <= 6, "tags");
   assert.ok((out.body_markdown.match(/^## /gm) || []).length >= 2, "headings");
-  assert.ok((out.body_markdown.match(/!\[/g) || []).length >= 1 && (out.body_markdown.match(/!\[/g) || []).length <= 6, "body images mixed in by length");
+  assert.ok((out.body_markdown.match(/!\[/g) || []).length <= 4, "장수를 채우지 않는다");
   assert.ok(!out.body_markdown.includes("기사에서 다룬 발표와 함께 공개된 자료다"), "no caption filler");
   assert.ok(out.body_markdown.includes("| 용량 | 250GB |"), "table");
   assert.ok(out.body_markdown.includes("https://example.com/a"), "source link");
-  assert.ok(out.body_markdown.includes("이미지 출처"), "caption");
   assert.ok(!out.body_markdown.includes("편집 브리프"), "no brief");
 }
 const cleaned = repairDraftBasics({ title: "제목", category: "게임 소식", tags: ["a","b","c"], body_markdown: "## 핵심 사실\n\n" + "확인된 사실을 문장으로 설명한다. ".repeat(10) + "\n\n## 독자 판단\n\n![Dom Peppiatt avatar](https://cdn.example.com/portrait.jpg)\n*Dom Peppiatt avatar. 이미지 출처: Eurogamer*" }, { imageCandidates: images, sourceUrls: ["https://example.com/a"] });

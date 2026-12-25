@@ -39,7 +39,7 @@ export function steamHeaderImage(appId, alt) {
   return {
     url: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + id + "/header.jpg",
     alt: String(alt || "스팀 공식 키 아트"),
-    source: "Steam 공식 스토어",
+    source: "Steam 공식 스토어", hero: true,
   };
 }
 
@@ -59,7 +59,7 @@ export async function fetchWikipediaHero(wikiTitle, label, fetchFn = fetch) {
     let url = String(data?.thumbnail?.source || data?.originalimage?.source || "");
     if (!/^https?:\/\//.test(url) || /\.svg(\?|$)/i.test(url)) return null;
     url = url.split("?")[0].replace(/\/\d+px-/, "/960px-");
-    return { url, alt: String(label || data?.title || wikiTitle), source: "Wikipedia" };
+    return { url, alt: String(label || data?.title || wikiTitle), source: "Wikipedia", hero: true };
   } catch { return null; }
 }
 
@@ -112,7 +112,7 @@ export async function fetchWikipediaSearchHero(title, fetchFn = fetch) {
       const url = String(page?.thumbnail?.source || "").split("?")[0];
       if (!/^https?:\/\//.test(url) || /\.svg(\?|$)/i.test(url)) continue;
       if (!nameMatches(query, page?.title || "")) continue;
-      return { url, alt: page.title, source: "Wikipedia" };
+      return { url, alt: page.title, source: "Wikipedia", hero: true };
     }
     return null;
   } catch { return null; }
