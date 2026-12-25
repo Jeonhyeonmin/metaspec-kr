@@ -25,7 +25,7 @@ export function buildCardNews({ title, summary, pubDate, imageUrl, source }) {
   }, ''));
   // 우측 상단 날짜: 로고 대신 작고 흐리게
   children.push(div({
-    position: 'absolute', top: '44px', left: '0px', width: '1024px',
+    position: 'absolute', top: '44px', left: '0px', width: '1000px',
     justifyContent: 'flex-end', paddingRight: '56px', fontSize: '30px',
     color: 'rgba(255,255,255,0.55)', letterSpacing: '1px',
   }, cardDate(pubDate)));
@@ -45,7 +45,7 @@ export function buildCardNews({ title, summary, pubDate, imageUrl, source }) {
     div({
       fontSize: '36px', lineHeight: 1.45, letterSpacing: '-0.5px',
       color: 'rgba(255,255,255,0.88)', marginBottom: '44px',
-    }, String(summary || '').slice(0, 110)),
+    }, String(summary || '').slice(0, 110).replace(/[^.。]*$/, '').trim() || String(summary || '').slice(0, 60)),
     div({ height: '1px', backgroundColor: 'rgba(255,255,255,0.35)', marginBottom: '30px' }, ''),
     div({ justifyContent: 'space-between', alignItems: 'center' }, [
       div({ alignItems: 'center', gap: '14px' }, [
