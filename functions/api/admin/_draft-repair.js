@@ -136,7 +136,7 @@ export function selectImages(candidates, needed) {
 
 /* 본문 이미지 상한. 목표 장수가 아니다. 맞는 이미지가 이보다
    적으면 적은 대로 둔다. */
-export const MAX_BODY_IMAGES = 4;
+export const MAX_BODY_IMAGES = 6;
 export function targetBodyImageCount() {
   return MAX_BODY_IMAGES;
 }
@@ -1180,8 +1180,12 @@ export function repairDraftBasics(output, ctx = {}) {
           if (hits > bestHits) { bestHits = hits; best = idx; }
         }
         const officialShot = /(steamstatic\.com|playstation\.com|xbox\.com|nintendo\.com)/i.test(cand.url);
-        if (best < 0 || (bestHits === 0 && !officialShot)) continue;
-        const at = bestHits > 0 ? best : proseIdx[0];
+        if (best < 0) continue;
+        /* 단어 대조가 안 되는 공식 스크린샷·검색 장면 이미지는
+           첫 문단 뒤에 몰지 않고 본문 곳곳에 고르게 나눈다.
+           의미 판정을 통과한 후보만 여기까지 온다. */
+        const spread = proseIdx[Math.min(proseIdx.length - 1, Math.floor((inserted + 1) * proseIdx.length / (MAX_BODY_IMAGES + 1)))];
+        const at = bestHits > 0 ? best : spread;
         blocks.splice(at + 1 + inserted, 0, block);
         usedAlts.add(alt.trim());
         inserted++;

@@ -15,8 +15,8 @@ const relevant = relevantImageResults(parsed, ["final", "fantasy", "resonance"])
 assert.equal(relevant.length, 1, "주제 토큰이 출처 페이지에 없는 결과는 걸러진다");
 assert.match(altFromPageUrl("https://gamerant.com/final-fantasy-resonance-update/", "Final Fantasy Resonance"), /Final Fantasy Resonance/);
 
-assert.equal(targetBodyImageCount(1000), 4, "목표 장수가 아니라 상한이다");
-assert.equal(targetBodyImageCount(9000), 4);
+assert.equal(targetBodyImageCount(1000), 6, "목표 장수가 아니라 상한이다");
+assert.equal(targetBodyImageCount(9000), 6);
 
 /* 네트워크 없이 검색 경로 검증: 따옴표 쿼리와 관련성 필터 */
 let seenUrl = "";

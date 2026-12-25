@@ -128,7 +128,7 @@ export async function deterministicRepair(db: any, articleId: number) {
     ctx.imageCandidates = ctx.imageCandidates.filter((c: any) => !unfitUrls.has(c.url));
   }
   {
-    if (fitness.needsAction || fitness.images.length === 0) {
+    if (fitness.needsAction || fitness.images.length < 3) {
       const input = { title: candidate?.title || article.title, title_ko: candidate?.title_ko || article.title, summary: article.summary, summary_ko: candidate?.summary_ko, topic: candidate?.topic };
       const [searchedImages, hero] = await Promise.all([
         searchBodyImages(input).catch(() => []),

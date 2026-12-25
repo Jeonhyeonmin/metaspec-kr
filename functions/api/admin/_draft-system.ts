@@ -142,7 +142,9 @@ export async function gatherMaterial(db: any, candidate: any) {
   }
   /* 스팀 공식 스크린샷도 본문 이미지 후보로 섞는다. 예전에는
      이미지가 0장일 때만 대표 1장을 써서 본문이 글만 이어졌다. */
-  images.push(...steam.images.slice(0, 5));
+  /* 공식 스크린샷과 검색 장면 이미지를 후보 앞쪽에 둔다. 뒤에
+     두면 후보 상한에서 잘려 대표 썸네일 한 장만 남는다. */
+  images = [...steam.images.slice(0, 6), ...searchedImages, ...images];
   if (images.length < 3) {
     const hero = await findHeroImage(candidate).catch(() => null);
     if (hero) images.push(hero);
@@ -160,7 +162,7 @@ export async function gatherMaterial(db: any, candidate: any) {
     const filled = await fetchSteamDataByAppId(steamAppId).catch(() => null);
     if (filled?.data) steamData = { ...(steamData || {}), ...filled.data };
   }
-  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, searchDiagnostics: searched.diagnostics || [], materialChars: materials.reduce((sum: number, m: any) => sum + String(m.excerpt || "").length, 0), imageCandidates: selectImages(images, 10), metrics, steamData };
+  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, searchDiagnostics: searched.diagnostics || [], materialChars: materials.reduce((sum: number, m: any) => sum + String(m.excerpt || "").length, 0), imageCandidates: selectImages(images, 16), metrics, steamData };
 }
 
 
@@ -343,10 +345,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
       throw Object.assign(new Error("자료 부족으로 기사 작성 보류: " + reasons + materialNote), { status: 422, code: "research_insufficient" });
     }
-    /* 최소 파이프라인(2026-12-25): 기획 단계를 없애고 조사에서
-       바로 작성으로 간다. 카테고리·유형만 결정적으로 정한다. */
-    state.planning = { category: candidate.category, tags: [], article_type: candidate.category === "게임 리뷰" ? "review_buying_guide" : candidate.category === "트렌드" ? "data_analysis" : candidate.category === "유출 검증" ? "rumor_verification" : "breaking_news" };
-    state.stage = "writing";
+    state.stage = "planning";
     return state;
   }
   if (stage === "planning") {
@@ -482,7 +481,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        분량을 무너뜨리면 그 편집본을 받지 않고, 하한 미만이면
        검수 대기로 넘기지 않고 이 단계 안에서 자동으로 보강을
        반복한다. 사람이 AI 수정 버튼을 누르게 하지 않는다. */
-    for (let attempt = 0; attempt < (stage === "editing" && !shortNow ? 0 : 3); attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       const beforeProse = proseChars(state.draft?.body_markdown || "");
       const attemptUnused = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
       const attemptShort = beforeProse < proseMin;
@@ -512,8 +511,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        바꾼 문장이 검증 없이 게이트로 간다. 에이전트 실패 시에는
        결정적 보충으로 대체하고 오류를 상태에 남긴다. */
     const editedFactContext = { ...input, draft: state.draft, research: slimResearch(state.research) };
-    if (stage === "editing" && !shortNow) { /* 편집을 건너뛰면 재검증도 건너뛴다 */ }
-    else try {
+    try {
       const rerun = await runAgent(env, "fact_check", { candidateId: candidate.id, articleId: state.articleId, input: editedFactContext, actor });
       state.factCheck = { ...state.factCheck, ...(rerun.effects as any), rerunAfterEditing: true, claimsTotal: await countFactCheckClaims(db, state.articleId) };
     } catch (error: any) {

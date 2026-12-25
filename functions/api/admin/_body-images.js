@@ -74,11 +74,22 @@ export function relevantImageResults(results, tokens) {
   });
 }
 
-export async function searchBodyImages(input, fetchFn = fetch, limit = 8) {
+export async function searchBodyImages(input, fetchFn = fetch, limit = 12) {
   const topic = deriveSearchTopic(input);
   if (!topic || topic.length < 3) return [];
   const tokens = topicTokensOf(input);
-  const queries = [`"${topic}"`, `"${topic}" screenshot gameplay`];
+  /* 한 쿼리만 던지면 대표 썸네일 한 장으로 끝난다. 장면 종류별로
+     나눠 던져 공식 스크린샷·전투·키아트·트레일러 장면을 골고루
+     취합한다. 전부 따옴표 검색이라 동음이의 사진은 섞이지 않는다. */
+  /* 따옴표+장면 단어는 빈 결과 페이지가 돌아온다(2026-12-25 실측).
+     따옴표 없이 던지고, 주제 전체 구가 출처 주소에 있는 결과만
+     relevantImageResults가 남기므로 동음이의는 걸러진다. */
+  const queries = [
+    `${topic} screenshot`,
+    `${topic} gameplay`,
+    `${topic} key art`,
+    `${topic} trailer`,
+  ];
   const pages = await Promise.all(queries.map(async (q) => {
     try {
       const res = await fetchFn("https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&count=24", {
@@ -101,6 +112,7 @@ export async function searchBodyImages(input, fetchFn = fetch, limit = 8) {
       alt: altFromPageUrl(r.pageUrl, topic),
       source: sourceNameFromPageUrl(r.pageUrl),
       page_url: r.pageUrl,
+      kind: "search",
     });
     if (out.length >= limit) break;
   }

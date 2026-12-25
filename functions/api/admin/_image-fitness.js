@@ -160,6 +160,21 @@ export function isMeaningfulImageCandidate(cand, { title = "", topic = "", body 
     const altWords = alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/).filter((w) => w.length >= 2);
     if (altWords.some((w) => titleLower.includes(w) || String(body || "").toLowerCase().includes(w))) return true;
   }
+  /* 장면 증거: 출처 주소·alt에 주제 전체 구와 장면 단어
+     (screenshot·gameplay·전투 등)가 함께 있으면, 영어 alt가
+     한국어 본문 단어와 안 겹쳐도 본문 주제의 실제 장면이다.
+     이 대조가 없어 검색 이미지가 전부 탈락하고 썸네일 한 장만
+     남았다. 주제 구 없이 장면 단어만으로는 통과하지 않는다. */
+  const phrase = tokens.join("-");
+  const hayNorm = hay.replace(/_/g, "-");
+  const SCENE_RE = /(screenshot|gameplay|key-?art|trailer|combat|battle|character|world|boss|dungeon|전투|스크린샷|키아트|트레일러|캐릭터|보스|던전)/i;
+  if (tokens.length >= 2 && hayNorm.includes(phrase) && SCENE_RE.test(hayNorm)) return true;
+  /* alt가 주제 밖 내용 단어를 셋 이상 말하고 주제 토큰이 전부
+     확인되면, 그 기사를 설명하는 장면 이미지다(영어 alt와
+     한국어 본문은 단어가 겹치지 않는 게 정상이다). */
+  const altContent = [...new Set(alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/)
+    .filter((w) => w.length >= 3 && !tokens.includes(w)))];
+  if (tokens.length >= 2 && altContent.length >= 3) return true;
   /* alt 내용 단어(주제 토큰 제외)가 본문에 실제로 있어야
      그 문단을 설명하는 이미지다. */
   const bodyLower = String(body || "").toLowerCase();
