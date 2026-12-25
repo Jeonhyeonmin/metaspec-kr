@@ -451,3 +451,17 @@ console.log("draft repair sale screenshot regression passed");
   assert.equal(normalizeImageMetadata(fixed, { title: "아크 레이더스, 1,700만 장 판매 후 스팀 동접 13% 수준 하락… 업데이트 반등" }), fixed, "idempotent");
   console.log("duplicate source-only caption regression passed");
 }
+
+/* id=48 회귀: 48자 상한이 제목을 "…이유를"에서 끊었다.
+   완결된 제목은 자르지 않고, 끊긴 제목은 후보 원제목으로 복원한다. */
+{
+  const full = "Final Fantasy Resonance 프로듀서, 3D 액션 트렌드를 피한 이유를 설명하다";
+  const kept = repairDraftBasics({ title: full, body_markdown: "본문이다. ".repeat(30), category: "게임 소식", tags: [] }, {});
+  assert.equal(kept.title, full, "complete title not truncated");
+  const restored = repairDraftBasics(
+    { title: "Final Fantasy Resonance 프로듀서, 3D 액션 트렌드를 피한 이유를", body_markdown: "본문이다. ".repeat(30), category: "게임 소식", tags: [] },
+    { candidateTitle: full },
+  );
+  assert.equal(restored.title, full, "truncated title restored from candidate");
+  console.log("title truncation regression passed");
+}

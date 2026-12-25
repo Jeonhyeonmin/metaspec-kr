@@ -339,6 +339,9 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   }
 
   /* ---- 내용 검사: 형식만 맞는 AI 글을 막는다 ---- */
+  if (/(을|를|에|에서|으로|와|과|의|위해|통해|대해|관해|인해|따라|하며|하고|이며|이고|지만|는데|면서|거나|든지|놓고|두고)$/.test(title.trim().replace(/[,·\s]+$/, ""))) {
+    violations.push({ code: "title_incomplete", severity: "revise", message: "제목이 조사·연결어미에서 끊긴 형태입니다. 완결된 문장으로 제목을 다시 쓰세요." });
+  }
   if (TITLE_FILLER_RE.test(title.trim())) {
     violations.push({ code: "title_filler", severity: "revise", message: "제목이 '핵심 발표와 데이터 비교' 같은 상투 꼬리로 끝나 글자수를 채운 형태입니다. 수치·규모 또는 대비·인용구 훅으로 제목을 다시 쓰세요." });
   }

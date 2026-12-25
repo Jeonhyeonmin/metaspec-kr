@@ -121,7 +121,7 @@ export async function deterministicRepair(db: any, articleId: number) {
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
     body_markdown: article.body_markdown, category: resolvedCategory, tags: ctx.tags,
-  }, { title: article.title, summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
+  }, { title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
   repaired.category = resolvedCategory;
   const changed = repaired.category !== article.category || repaired.title !== article.title || repaired.summary !== article.summary
     || repaired.body_markdown !== String(article.body_markdown || "").trimEnd() + "\n"

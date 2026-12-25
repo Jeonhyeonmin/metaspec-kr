@@ -166,13 +166,26 @@ function cleanForbidden(text) {
     .replace(/플레이해\s*봤다/g, "플레이 기준으로 확인된다").replace(/해\s*보니/g, "기준으로 보면")
     .replace(/해\s*봤다/g, "확인됐다").replace(/  +/g, " ");
 }
+export const TITLE_INCOMPLETE_RE = /(을|를|에|에서|으로|와|과|의|위해|통해|대해|관해|인해|따라|하며|하고|이며|이고|지만|는데|면서|거나|든지|놓고|두고)$/;
+export function isIncompleteTitle(title) {
+  return TITLE_INCOMPLETE_RE.test(String(title || "").trim().replace(/[,·\s]+$/, ""));
+}
 function fitTitle(title, ctx) {
   /* 해외 통화 문턱(10파운드 이하 등)은 한국 독자 기준 원화로 바꾼다. */
   let t = localizeForeignCurrency(cleanForbidden(title)).trim().replace(/\s+/g, " ");
-  if (t.length > 48) {
-    const cut = t.slice(0, 48);
+  /* 이미 끊긴 제목은 후보 원제목이 그 제목으로 시작하면 원제목으로
+     복원한다(id=48: 48자 절단으로 "…이유를"에서 끊겼다). */
+  const candidateTitle = localizeForeignCurrency(cleanForbidden(ctx?.candidateTitle || "")).trim().replace(/\s+/g, " ");
+  if (isIncompleteTitle(t) && candidateTitle.startsWith(t) && !isIncompleteTitle(candidateTitle)) t = candidateTitle;
+  /* 제목을 문장 중간에서 자르지 않는다. 예전 48자 상한이
+     "…피한 이유를 설명하다"(52자)를 "…이유를"로 끊었다.
+     게이트 허용 범위(80자) 안에서는 완결된 제목을 그대로 두고,
+     넘을 때만 완결된 경계에서 자른다. */
+  if (t.length > 80) {
+    const cut = t.slice(0, 80);
     const boundary = Math.max(cut.lastIndexOf(" "), cut.lastIndexOf(","));
-    t = (boundary >= 35 ? cut.slice(0, boundary) : cut).trim().replace(/[,·\s]+$/, "");
+    const shortened = (boundary >= 35 ? cut.slice(0, boundary) : cut).trim().replace(/[,·\s]+$/, "");
+    if (!isIncompleteTitle(shortened)) t = shortened;
   }
   /* 글자수를 상투 꼬리로 채우지 않는다. 짧으면 게이트 title_length가
      막고 작성·편집 AI가 수치·대비·인용구 훅으로 다시 쓴다.
