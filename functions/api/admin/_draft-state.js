@@ -4,7 +4,7 @@
    한 단계가 최대 270초까지 늘어났고, 화면 180초·stale 180초를
    넘겨 시간 초과로 굳었다. 이제 초기 호출과 재작성이 같은 단계
    예산을 나눠 쓴다. */
-export const DRAFT_STAGE_DEADLINE_MS = 90000;
+export const DRAFT_STAGE_DEADLINE_MS = 100000;
 export const DRAFT_STALE_MS = 150000;
 /* 2026-12-25 시간 초과 기록: 기획 35초·작성 50초를 모델 5개에
    쪼개 나눠 주면 첫 모델 17~30초, 폴백 12초만 받아 긴 시스템
@@ -13,15 +13,15 @@ export const DRAFT_STALE_MS = 150000;
    예산을 기획·작성·편집으로 옮겼다. 합계는 단계 마감(90초) 안이다. */
 /* 작성·편집은 예산을 초기/재작성으로 쪼개지 않는다. 45초를 헬륨
    29초+폴백 16초로 나눠 둘 다 시간 초과하던 것이 2026-12-25
-   작성 단계가 10분을 넘긴 직접 원인이다. 한 단계 80초를 한 풀로
+   작성 단계가 10분을 넘긴 직접 원인이다. 한 단계 92초를 한 풀로
    두고 첫 모델(헬륨)이 전부 쓴다. 할당량처럼 빨리 실패하면 남은
    시간을 폴백이 그대로 이어받는다. 게이트 재작성은 첫 호출이
    일찍 끝났을 때만 남은 풀 안에서 돈다. */
 export const AGENT_TIME_BUDGETS = {
   research: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
-  writing: { initialMs: 80000, rewriteMs: 0, maxOutputTokens: 8192 },
+  writing: { initialMs: 92000, rewriteMs: 0, maxOutputTokens: 8192 },
   fact_check: { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 2048 },
-  editing: { initialMs: 80000, rewriteMs: 0, maxOutputTokens: 8192 },
+  editing: { initialMs: 92000, rewriteMs: 0, maxOutputTokens: 8192 },
 };
 /* 한 번의 AI 호출에 줄 시간. 폴백 모델 전부에 몫을 예약하면
    어느 모델도 끝낼 시간을 받지 못한다. 첫 모델에 예산의 약 65%를

@@ -11,8 +11,8 @@ assert.ok(defs.includes("3,000자 이상(상한 없음)으로 처음부터 길�
 assert.ok(defs.includes("의견·해석을 담아"), "우리 의견 지시");
 assert.ok(defs.includes("완결 문장 2개"), "summary 완결 문장 지시");
 assert.ok(AGENT_TIME_BUDGETS.writing.maxOutputTokens === 8192, "3,000자 글 출력 상한 8192");
-assert.ok(AGENT_TIME_BUDGETS.writing.initialMs >= 80000, "작성 한 풀 80초 확보");
-assert.ok(STAGE_MATERIAL_CAPS.writing.totalCap === 9000, "작성 재료 폭 9,000");
+assert.ok(AGENT_TIME_BUDGETS.writing.initialMs >= 92000, "작성 한 풀 92초 확보");
+assert.ok(STAGE_MATERIAL_CAPS.writing.totalCap === 7000, "작성 재료 폭 7,000");
 const runner = readFileSync(new URL("../functions/api/admin/agents/_runner.ts", import.meta.url), "utf8");
 assert.ok(runner.includes("8192"), "Helium 작성 출력 상한 8192");
 assert.ok(!runner.includes("Math.min(900"), "분량 부족분 벌점 상한 제거 (긴 쪽 선택)");

@@ -50,15 +50,16 @@ export function draftModels(env: any): string[] {
 }
 /* Helium·Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후
    오류로 바뀐다. 대신 thinkingLevel로 추론 깊이를 정한다.
-   3,000자 글에 사고 높음(HIGH)은 과해 시간 초과를 반복했다
-   (2026-12-25). 글쓰기·편집은 중간(MEDIUM), 나머지는 낮게 둔다.
-   폴백 모델의 작성은 낮게 유지해 Helium이 막혔을 때 빨리 회복한다. */
+   글쓰기·편집은 헬륨에서 사고 높음(HIGH)으로 둔다(2026-12-25
+   사용자 지시). 시간 초과는 재료 축소와 예산 확대로 막고,
+   폴백 모델은 낮게 유지해 Helium이 막혔을 때 빨리 회복한다. */
 export function generationConfigFor(model: string, def: any, maxOutputTokens: number) {
   const base: any = { responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens };
   if (/^gemini-(helium|4|3\.[6-9])/.test(model)) {
     const deep = def.name === "editing";
     const writing = def.name === "writing" && model === "gemini-helium";
-    base.thinkingConfig = { thinkingLevel: def._thinkingLevel || (writing || deep ? "MEDIUM" : "LOW"), includeThoughts: false };
+    const deepHigh = deep && model === "gemini-helium";
+    base.thinkingConfig = { thinkingLevel: def._thinkingLevel || (writing || deepHigh ? "HIGH" : "LOW"), includeThoughts: false };
     if (model === "gemini-helium" || model.startsWith("gemini-4")) base.maxOutputTokens = Math.min(Math.max(maxOutputTokens, 4096), 8192);
     return base;
   }

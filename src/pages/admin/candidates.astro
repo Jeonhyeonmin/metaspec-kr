@@ -108,7 +108,7 @@ async function recoverCompletedDraft(candidateId) {
    사람이 다시 누르거나 초기화해야 하는 경우는 재시도를 소진한
    최종 실패뿐이다. 한 번에 1건만 진행한다. */
 const drivingDrafts = new Set();
-/* 드라이버 전체 시간 상한. 단계 요청(최대 105초)과 대기가 번갈아
+/* 드라이버 전체 시간 상한. 단계 요청(최대 110초)과 대기가 번갈아
    이어지면 80회 루프가 1시간 넘게 돌 수 있었다. 상한을 넘기면
    화면 드라이버는 멈추고 저장 상태를 다시 보여준다. 서버의 단계
    나이 상한(10분)이 멈춘 단계를 실패로 확정하므로, 여기서 더
@@ -172,7 +172,7 @@ async function driveDraft(candidateId, start) {
       }
       let d;
       try {
-        d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "advance_draft", candidateId }, timeoutMs: 105000 });
+        d = await A.api("/api/admin/candidates", { method: "POST", body: { action: "advance_draft", candidateId }, timeoutMs: 110000 });
       } catch (err) {
         if (err.status && err.status < 500 && err.status !== 409 && err.status !== 429) { A.toast(err.message); load(); return; }
         /* 5xx·네트워크·시간 초과는 응답만 끊긴 것일 수 있다. 저장

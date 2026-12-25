@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AGENT_TIME_BUDGETS, modelAttemptMs, isAutoRecoverableDraft } from "../functions/api/admin/_draft-state.js";
 
-assert.equal(AGENT_TIME_BUDGETS.writing.initialMs, 80000);
-assert.equal(modelAttemptMs(80000, true, "writing"), 80000, "헬륨이 전부");
+assert.equal(AGENT_TIME_BUDGETS.writing.initialMs, 92000);
+assert.equal(modelAttemptMs(92000, true, "writing"), 92000, "헬륨이 전부");
 assert.equal(modelAttemptMs(70000, false, "writing"), 70000, "빨리 실패하면 폴백이 남은 전부");
 // 시간 초과 실패는 자동 복구로 되살아나지 않는다
 assert.equal(isAutoRecoverableDraft(

@@ -29,7 +29,7 @@ for (const stage of ["research", "writing", "expand", "editing"]) {
 }
 const expand = buildSourceMaterial(materials, "expand");
 const expandTotal = expand.reduce((s, m) => s + m.excerpt.length, 0);
-assert.ok(expandTotal >= 6000 && expandTotal <= 9000, `보강 재료 상한 9,000자 위반 ${expandTotal}`);
+assert.ok(expandTotal >= 5000 && expandTotal <= 7000, `보강 재료 상한 7,000자 위반 ${expandTotal}`);
 
 // 상점 내비게이션 앞부분은 본문 표지부터 쓴다
 assert.equal(cleanMaterialExcerpt("Sign in Store Home Wishlist " + "x".repeat(200) + "About This Game 실제 게임 설명이다."), "실제 게임 설명이다.");

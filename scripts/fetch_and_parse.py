@@ -680,7 +680,7 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
                     response_schema=Article,
                     max_output_tokens=8192,
                     thinking_config=types.ThinkingConfig(
-                        thinking_level="MEDIUM" if model == "gemini-helium" else "LOW"
+                        thinking_level="HIGH" if model == "gemini-helium" else "LOW"
                     ),
                 ),
             )
@@ -1308,7 +1308,7 @@ spec_metrics는 null로 둬라.
 설명: {item['description']}
 
 [원문 본문 — 추출 재료. 이 범위 밖 사실을 만들지 마라]
-{article_text[:8000]}
+{article_text[:7000]}
 """.strip()
 
             def prepare(article: Article) -> Article:

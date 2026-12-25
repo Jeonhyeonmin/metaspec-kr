@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { STAGE_MATERIAL_CAPS, buildSourceMaterial } from "../functions/api/admin/_length-expand.js";
 
-assert.deepEqual(STAGE_MATERIAL_CAPS.writing, { excerptLimit: 1500, totalCap: 9000 });
-assert.deepEqual(STAGE_MATERIAL_CAPS.expand, { excerptLimit: 1500, totalCap: 9000 });
+assert.deepEqual(STAGE_MATERIAL_CAPS.writing, { excerptLimit: 1500, totalCap: 7000 });
+assert.deepEqual(STAGE_MATERIAL_CAPS.expand, { excerptLimit: 1500, totalCap: 7000 });
 assert.deepEqual(STAGE_MATERIAL_CAPS.research, { excerptLimit: 2200, totalCap: 12000 });
 assert.deepEqual(STAGE_MATERIAL_CAPS.fact_check, { excerptLimit: 1200, totalCap: 6000 });
 
@@ -39,6 +39,6 @@ const collector = readFileSync("scripts/fetch_and_parse.py", "utf8");
 assert.ok(collector.includes("article_text[:8000]"), "수집기 원문 재료 상한 8,000자");
 assert.ok(collector.includes('review_data["reviews"][:10]'), "수집기 리뷰 재료 축소");
 assert.ok(collector.includes('"gemini-helium"'), "헬륨 유지");
-assert.ok(collector.includes('thinking_level="MEDIUM"'), "사고 중간 유지");
+assert.ok(collector.includes('thinking_level="HIGH"'), "사고 높음 유지");
 
 console.log("test_slim_material_schema ok");

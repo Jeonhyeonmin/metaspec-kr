@@ -168,9 +168,7 @@ async function reviseArticle(context: any, db: any, articleId: number, actor: st
           _draft_context: { title: snapshot.title, summary: snapshot.summary || "", category: snapshot.category, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [] },
         },
         actor,
-        budgetOverride: { initialMs: 50000, rewriteMs: 20000, maxOutputTokens: 8192 },
-        thinkingLevel: "LOW",
-        firstModelMs: 32000,
+        budgetOverride: { initialMs: 72000, rewriteMs: 20000, maxOutputTokens: 8192 },
       });
       await deterministicRepair(db, articleId);
       const after = await evaluateNow(db, articleId);
