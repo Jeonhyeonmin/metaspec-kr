@@ -351,20 +351,19 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
         return state;
       }
     }
-    if (!state.dossierAssessment.sufficient) {
-      const reasons = state.dossierAssessment.reasons.join(" ");
-      /* 보류 상태로 research 단계에 남으면 다시 만들기가 옛 재료를
-         그대로 재사용해 검색 취합을 영원히 다시 하지 않는다.
-         재료 단계로 되돌리고 옛 재료를 버려, 재시도 때 주제 검색부터
-         다시 모으게 한다(2026-12-25 Invincible VS 3,500자 고정). */
-      state.stage = "material";
-      /* 문구는 재료 삭제 전에 캡처한다. 삭제 뒤에 읽으면 실제 검색
-         결과와 무관하게 항상 "?자, 검색 재료 0곳, 검색 진단 없음"이
-         돼 거짓 표시가 됐다(2026-12-25 FF Resonance). */
-      const materialNote = ` (재료 ${state.material?.materialChars ?? state.dossierAssessment.extracted_chars ?? "?"}자, 검색 재료 ${state.material?.searchedCount ?? 0}곳, ${summarizeSearchDiagnostics(state.material?.searchDiagnostics || [])})`;
-      delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
-      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: " + reasons + materialNote), { status: 422, code: "research_insufficient" });
+    if (!state.dossierAssessment.sufficient && Number(state.reresearchRounds || 0) < 2) {
+      /* 검증 재료가 부족하면 보류하지 않는다(2026-12-25 지시).
+         커뮤니티까지 다시 리서치해 재료를 붙이고 조사를 다시 돈다. */
+      state.reresearchRounds = Number(state.reresearchRounds || 0) + 1;
+      const fresh = await gatherMaterial(db, candidate);
+      state.material = mergeMaterial(state.material, fresh);
+      state.draftContext = { ...state.draftContext, imageCandidates: state.material.imageCandidates, sourceUrls: state.material.sourceUrls, metrics: state.material.metrics };
+      state.researchRetried = false;
+      state.stage = "research";
+      return state;
     }
+    /* 재서치 뒤에도 검증 재료가 부족하면 보류하지 않고 작성으로 간다.
+       핵심 주장만 엄격히 보고 배경·맥락·커뮤니티 반응으로 채운다. */
     ensurePlan(state, candidate);
     state.stage = "writing";
     return state;
@@ -604,20 +603,8 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       state.stage = "reresearch";
       return state;
     }
-    if (shortBlocker) {
-      await db.prepare("UPDATE articles SET status = 'draft', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(state.articleId).run().catch(() => null);
-      state.holdReason = shortBlocker.message || "본문 분량이 최소 조건에 못 미칩니다.";
-      /* 실제 수치를 재료 삭제 전에 캡처한다. 삭제 뒤에 읽으면
-         거짓 표시가 된다(2026-12-25 FF Resonance). */
-      const holdNote = ` (본문 산문 ${proseFinal}자, 재료 ${state.material?.materialChars ?? "?"}자, 검색 재료 ${state.material?.searchedCount ?? 0}곳, 재서치 ${Number(state.reresearchRounds || 0)}회, ${summarizeSearchDiagnostics(state.material?.searchDiagnostics || [])})`;
-      /* 다시 만들 때 같은 재료·같은 초안으로 게이트만 반복하지 않게
-         재료 단계부터 다시 모은다. 기존 기사 id는 유지한다. */
-      state.stage = "material"; state.round = 0; state.reresearchRounds = 0;
-      delete state.material; delete state.research; delete state.dossier; delete state.dossierAssessment;
-      delete state.planning; delete state.draft; delete state.factCheck; delete state.gate; delete state.gateBlockers;
-      delete state.expandReturn; delete state.expandAttempts; delete state.writingExpandRounds; delete state.researchRetried; delete state.researchRetryPending;
-      throw Object.assign(new Error("자료 부족으로 기사 작성 보류: 작성·보강·재서치를 거쳐도 " + state.holdReason + holdNote + " 검증된 재료를 더 확보한 뒤 다시 만드세요."), { status: 422, code: "research_insufficient" });
-    }
+    /* 재서치·보강을 다 돌려도 짧으면 보류로 확정하지 않는다.
+       차단 사유를 남긴 채 검수 대기로 저장해 사람이 판단한다. */
     await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
     state.stage = "done";
     return state;

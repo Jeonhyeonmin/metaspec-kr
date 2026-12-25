@@ -26,7 +26,7 @@ const def = readFileSync("functions/api/admin/agents/_definitions.ts", "utf8");
 for (const gone of ["patchHistory", "steamReviewRadar", "pcPortScorecard", "score_breakdown",
   "publication_recommendation", "source_registry", "event_timeline", "registry_status"])
   assert.ok(!def.includes(gone), `스키마에 남은 중복 필드: ${gone}`);
-assert.ok(def.includes("3,000~5,000자"), "분량 기준 유지");
+assert.ok(def.includes("3,000자 이상"), "분량 기준 유지");
 assert.ok(def.includes("핵심 주장"), "핵심 주장 검증 유지");
 
 const draft = readFileSync("functions/api/admin/_draft-system.ts", "utf8");

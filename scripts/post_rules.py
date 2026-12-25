@@ -32,7 +32,7 @@ except Exception:
     EDITORIAL_POLICY = {}
 _POLICY_BODY = EDITORIAL_POLICY.get("body_chars") or {}
 BODY_MIN = int(_POLICY_BODY.get("min") or 3000)
-BODY_MAX = int(_POLICY_BODY.get("max") or 5000)
+BODY_MAX = _POLICY_BODY.get("max")  # None이면 상한 없음 (2026-12-25 지시)
 
 CATEGORIES = ("게임 소식", "게임 리뷰", "트렌드", "유출 검증")
 
@@ -298,9 +298,7 @@ def validate_article(
     result.stats["prose_chars"] = chars
     low, high = BODY_CHARS[category]
     if chars < low:
-        v.append(Violation("body_too_short", f"본문 산문이 {chars}자로 목표 {low:,}~{high:,}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 검증된 배경·공식 발언·실제 시스템·사례 비교 중 재료에 있는 것만 추가하세요. 추가할 검증된 재료가 없으면 분량을 억지로 늘리지 말고 보류하세요."))
-    if high is not None and chars > high:
-        v.append(Violation("body_too_long", f"본문 산문이 {chars}자로 목표 {low:,}~{high:,}자를 넘습니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 핵심 정보를 유지한 채 같은 주장의 반복과 불필요한 수식을 줄이세요."))
+        v.append(Violation("body_too_short", f"본문 산문이 {chars}자로 최소 {low:,}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 배경·공식 발언·실제 시스템·사례 비교·커뮤니티 반응(반응으로 구분)으로 채우세요. 검증 재료가 부족하면 보류하지 말고 리서치해서 커뮤니티 재료로라도 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."))
 
     # --- 구조 ---
     headings = HEADING_RE.findall(body)

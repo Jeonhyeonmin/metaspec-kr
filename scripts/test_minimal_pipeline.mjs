@@ -5,7 +5,7 @@ const def = read("functions/api/admin/agents/_definitions.ts");
 assert.ok(!def.includes("MASTER_EDITORIAL_SEO_V3"), "master 주입 제거");
 assert.ok(!def.includes("planning:"), "기획 에이전트 제거");
 assert.ok(def.includes('AGENT_ORDER: AgentName[] = ["research", "writing", "fact_check"]'), "파이프라인 3단계");
-assert.ok(def.includes("3,000~5,000자"));
+assert.ok(def.includes("3,000자 이상"));
 const draft = read("functions/api/admin/_draft-system.ts");
 for (const bad of ['runAgent(env, "planning"', 'runAgent(env, "editing"', 'state.stage = "planning"', 'state.stage = "editing"', "rerunAfterEditing"])
   assert.ok(!draft.includes(bad), "제거된 단계 잔존: " + bad);

@@ -1281,7 +1281,7 @@ export function repairDraftBasics(output, ctx = {}) {
   body = relocateDataBlocks(body);
   body = redistributeClusteredImages(body);
   body = dedupeRepeatedDates(body);
-  body = trimBodyToMax(body, out.category);
+  /* 본문 상한 없음(2026-12-25 지시): 길다고 자르지 않는다. */
   /* 독자 판단 질문은 마지막에 확정한다. 표·이미지 재배치나 분량
      절단이 질문 뒤에 산문을 붙이면 reader_question이 다시 남는다.
      본문·투표에 이미 있는 질문만 옮기고, 없으면 지어내지 않는다. */

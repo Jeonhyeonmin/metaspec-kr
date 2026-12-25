@@ -198,11 +198,9 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   }
 
   const chars = proseChars(body);
-  const [bodyLow, bodyHigh] = BODY_CHARS[category] || [3000, 5000];
+  const [bodyLow] = BODY_CHARS[category] || [3000, null];
   if (chars < bodyLow) {
-    violations.push({ code: "body_too_short", severity: "revise", message: `본문 산문이 ${chars}자로 목표 ${bodyLow.toLocaleString()}~${bodyHigh.toLocaleString()}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 검증된 배경·공식 발언·실제 시스템·사례 비교 중 재료에 있는 것만 추가하세요. 추가할 검증된 재료가 없으면 분량을 억지로 늘리지 말고 보류하세요.` });
-  } else if (bodyHigh !== null && chars > bodyHigh) {
-    violations.push({ code: "body_too_long", severity: "revise", message: `본문 산문이 ${chars}자로 목표 ${bodyLow.toLocaleString()}~${bodyHigh.toLocaleString()}자를 넘습니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 핵심 정보를 유지한 채 같은 주장의 반복과 불필요한 수식을 줄이세요.` });
+    violations.push({ code: "body_too_short", severity: "revise", message: `본문 산문이 ${chars}자로 최소 ${bodyLow.toLocaleString()}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 배경·공식 발언·실제 시스템·사례 비교·커뮤니티 반응(반응으로 구분)으로 채우세요. 검증 재료가 부족하면 보류하지 말고 리서치해서 커뮤니티 재료로라도 채우세요. 핵심 주장만 출처 있는 것만 쓰세요.` });
   }
 
   const headings = body.match(/^#{1,6}\s+.*$/gm) || [];

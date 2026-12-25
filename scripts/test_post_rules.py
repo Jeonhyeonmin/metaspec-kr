@@ -52,8 +52,8 @@ class PostRulesTest(unittest.TestCase):
         codes = {v.code for v in result.violations}
         self.assertIn("body_too_short", codes)
         message = next(v.message for v in result.violations if v.code == "body_too_short")
-        self.assertIn("3,000~5,000자", message)
-        self.assertIn("억지로 늘리지 말고 보류", message)
+        self.assertIn("최소 3,000자", message)
+        self.assertIn("보류하지 말고 리서치해서 커뮤니티 재료로라도 채우세요", message)
         self.assertNotIn("image_count", codes)
         self.assertNotIn("review_section", codes)
         self.assertNotIn("title_length", codes)

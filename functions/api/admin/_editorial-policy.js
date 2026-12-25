@@ -18,9 +18,9 @@ const EDITORIAL_POLICY = {
       "트렌드",
       "유출 검증"
     ],
-    "max": 5000,
+    "max": null,
     "min": 3000,
-    "target_max": 4500,
+    "target_max": null,
     "target_min": 3500
   },
   "quality": {

@@ -112,7 +112,6 @@ export function unusedMaterialFacts(research, draftBody, limit = 12) {
    그 편집본을 받지 않고 편집 전 본문을 유지한다. 5,000자 초과
    정리는 허용한다. */
 export function acceptEditedProse(before, after, min = 3000) {
-  if (before > 5000) return after >= min;
   if (before >= min) return after >= min;
   return after >= before;
 }
@@ -120,7 +119,7 @@ export function acceptEditedProse(before, after, min = 3000) {
 /* 본문 분량이 모자라면 같은 재료로 보강만 반복하지 말고 인터넷
    검색 취합을 다시 돌려 새 재료를 붙인다(2026-12-25 지시).
    무한 재시도는 막고 최대 2회까지만 재서치한다. */
-export const MAX_RERESEARCH_ROUNDS = 2;
+export const MAX_RERESEARCH_ROUNDS = 4;
 export function shouldReresearch(prose, rounds = 0, min = 3000) {
   return prose < min && Number(rounds || 0) < MAX_RERESEARCH_ROUNDS;
 }
@@ -157,9 +156,9 @@ export function mergeMaterial(existing, fresh) {
    사실이 있으면 보류 권고로 빠져나가지 못하게 한다. */
 export function expandInstruction({ prose, unusedCount = 0, target = 3400 }) {
   const need = Math.max(0, target - prose);
-  const base = `본문 산문이 ${prose}자로 최소 조건 3,000자에 못 미친다. 이번 반환에서 산문을 최소 ${need}자 이상 새로 추가해 ${target}자 안팎(3,000~5,000자 안)으로 만들어 전체를 반환하라. 기존 문장을 다듬기만 하고 길이가 그대로면 실패다. 반복·수식어·없는 사실로 채우지 말고, source_material과 _unused_material_facts에 있는 검증된 배경·공식 발언·실제 시스템·사례 비교·커뮤니티 반응(반응은 반응으로 구분)만으로 채워라.`;
+  const base = `본문 산문이 ${prose}자로 최소 조건 3,000자에 못 미친다. 이번 반환에서 산문을 최소 ${need}자 이상 새로 추가해 ${target}자 안팎(3,000자 이상(상한 없음) 안)으로 만들어 전체를 반환하라. 기존 문장을 다듬기만 하고 길이가 그대로면 실패다. 반복·수식어·없는 사실로 채우지 말고, source_material과 _unused_material_facts에 있는 검증된 배경·공식 발언·실제 시스템·사례 비교·커뮤니티 반응(반응은 반응으로 구분)만으로 채워라.`;
   if (unusedCount > 0) {
     return base + ` _unused_material_facts에 본문에 아직 안 들어간 사실이 ${unusedCount}건 있다. 그중 최소 ${Math.min(5, unusedCount)}건을 본문 문단으로 실제로 녹여라. 재료가 부족하다는 이유로 보류를 권고하거나 짧게 반환하지 마라.`;
   }
-  return base + " 추가할 검증된 재료가 정말 없으면 억지로 늘리지 말고 그 사유를 required_changes에 적어라.";
+  return base + " 검증된 재료가 부족하면 보류하지 말고 source_material의 커뮤니티 반응·배경·맥락으로 문단을 채워라. 커뮤니티 내용은 반응으로 구분하고, 핵심 주장만 출처 있는 것만 써라.";
 }

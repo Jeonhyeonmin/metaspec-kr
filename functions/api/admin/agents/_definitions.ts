@@ -17,7 +17,7 @@ const DATA_FEATURES_SCHEMA = obj({
   metrics: { type: "array", items: obj({ label: str, value: str }, ["label", "value"]) },
   poll: obj({ question: str, options: strArr }, []),
 }, []);
-/* 최소 프롬프트(2026-12-25 사용자 지시): 기준은 본문 3,000~5,000자,
+/* 최소 프롬프트(2026-12-25 사용자 지시): 기준은 본문 3,000자 이상(상한 없음),
    핵심 주장만 검증, 본문과 맞는 이미지, 그래프는 실제 수치만이다. */
 const CORE = "너는 메타스펙 게임 웹진 기자다. 입력 재료에 있는 사실만 쓰고 없는 수치·날짜·인용·링크를 만들지 마라. 자연스러운 한국어로 쓰고 번역투와 상투구를 피하라. 출력은 지정된 JSON 스키마만 반환하라.";
 export const AGENTS: Record<AgentName, AgentDefinition> = {
@@ -38,7 +38,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   writing: {
     name: "writing", label: "Writing", description: "조사 재료를 바탕으로 기사 초안을 쓴다.", promptVersion: "minimal-v3", schemaVersion: "writing-schema-v4",
-    systemPrompt: CORE + " 재료로 기사를 써라. 본문 산문은 공백 포함 3,000~5,000자, 목표 3,800자다. 처음부터 분량을 채워라: 소제목 섹션 5개를 만들고 섹션마다 문단 2개 이상, 섹션당 산문 650~800자를 써라. 반환 전에 paragraphs 글자수를 합산해 3,400자 미만이면 재료의 사실로 문단을 더 써서 채운 뒤 반환하라. 1,000자 안팎 요약본은 실패다. 재료의 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. summary는 술어로 끝나는 완결 문장 2개, 110~130자로 써라." + " 이미지는 image_candidates 중 본문과 직접 맞는 것을 적극적으로 골라 최대 6장까지 넣어라. 맞는 후보가 여럿인데 대표 썸네일 한 장으로 끝내지 마라. 플레이 메모가 없으면 1인칭 체험을 쓰지 마라. steam_data 수치는 본문에 쓰고 data_features에는 판단 지표만 넣어라.",
+    systemPrompt: CORE + " 재료로 기사를 써라. 본문 산문은 공백 포함 3,000자 이상(상한 없음), 목표 3,800자다. 처음부터 분량을 채워라: 소제목 섹션 5개를 만들고 섹션마다 문단 2개 이상, 섹션당 산문 650~800자를 써라. 반환 전에 paragraphs 글자수를 합산해 3,400자 미만이면 재료의 사실로 문단을 더 써서 채운 뒤 반환하라. 1,000자 안팎 요약본은 실패다. 재료의 구체 사실을 빠짐없이 풀어 쓰고 요약으로 뭉개지 마라. 검증된 재료가 부족하면 보류하지 말고 커뮤니티 반응·배경·맥락 재료로 본문을 채워라. 커뮤니티 내용은 반응으로 구분해 쓰고, 핵심 주장(수치·날짜·가격·인용·공식 발표)만 출처 있는 것만 써라. summary는 술어로 끝나는 완결 문장 2개, 110~130자로 써라." + " 이미지는 image_candidates 중 본문과 직접 맞는 것을 적극적으로 골라 최대 6장까지 넣어라. 맞는 후보가 여럿인데 대표 썸네일 한 장으로 끝내지 마라. 플레이 메모가 없으면 1인칭 체험을 쓰지 마라. steam_data 수치는 본문에 쓰고 data_features에는 판단 지표만 넣어라.",
     inputSchema: obj({ candidate: { type: "object" }, research: { type: "object" }, source_material: { type: "array", items: { type: "object" } }, image_candidates: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str,
@@ -49,7 +49,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   fact_check: {
     name: "fact_check", label: "Fact-check", description: "기사 핵심 주장을 근거와 대조한다.", promptVersion: "minimal-v2", schemaVersion: "fact-check-schema-v3",
-    systemPrompt: CORE + " 핵심 주장(수치·날짜·가격·인용·공식 발표·고유명사)만 검증하라. 배경·맥락·해석은 검증 대상이 아니며 지우라고 요구하지 마라. 치명적 오류와 출처 없는 핵심 주장만 issues에 적어라.",
+    systemPrompt: CORE + " 검증은 핵심 주장만 엄격히 본다. 핵심 주장은 수치·날짜·가격·인용·공식 발표·고유명사뿐이다. 배경·맥락·해석·전망·커뮤니티 반응은 검증 대상이 아니며, 근거가 약하다는 이유로 지우거나 줄이라고 요구하지 마라. 커뮤니티 반응은 반응으로 구분해 쓰면 그 자체로 문제 삼지 마라. issues에는 치명적 사실 오류와 출처 없는 핵심 주장만 적어라. claims도 핵심 주장만 뽑아라. 본문 분량을 줄이는 방향의 지적은 하지 마라.",
     inputSchema: obj({ draft: { type: "object" }, source_material: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       verdict: { type: "string", enum: ["pass", "needs_revision", "hold"] }, issues: strArr,
