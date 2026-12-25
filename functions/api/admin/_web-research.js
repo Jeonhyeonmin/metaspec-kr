@@ -70,8 +70,35 @@ export function isRelevantResult(result, topicTokens) {
   return hits >= Math.min(topicTokens.length, 2) || (topicTokens.length === 1 && hits === 1);
 }
 
+/* 검색 기준 이름. 수집 후보는 topic이 비어 있는 경우가 많고, 그때
+   제목 문장 전체("Invincible VS developer isn't worried about...")
+   를 검색어로 던지면 결과가 0건이 돼 재료가 후보 기사 1건(3,500자)
+   에서 멈췄다(2026-12-25 라이브). topic이 없으면 제목 앞머리의
+   고유명사 구간(대문자·숫자로 시작하는 라틴 토큰 연속)만 뽑는다. */
+export function deriveSearchTopic(candidate) {
+  const topic = String(candidate?.topic || "").trim();
+  if (topic && topic.length <= 60) return topic;
+  for (const raw of [candidate?.title, candidate?.title_ko]) {
+    const title = String(raw || "").trim();
+    if (!title) continue;
+    const head = title.split(/[-:|·…]/)[0].trim();
+    const words = head.split(/\s+/).filter(Boolean);
+    const proper = [];
+    for (const word of words) {
+      const clean = word.replace(/[^A-Za-z0-9&'.-]/g, "");
+      if (/^[A-Z0-9]/.test(clean) && /[A-Za-z0-9]/.test(clean)) { proper.push(clean); if (proper.length >= 4) break; }
+      else break;
+    }
+    if (proper.length) return proper.join(" ");
+    /* 한국어 제목이면 앞 두 어절까지만 검색 이름으로 쓴다. */
+    const ko = words.filter((w) => /[가-힣]/.test(w)).slice(0, 2);
+    if (ko.length) return ko.join(" ");
+  }
+  return topic;
+}
+
 export function topicTokensOf(candidate) {
-  const raw = `${candidate?.topic || ""} ${candidate?.title || ""}`;
+  const raw = deriveSearchTopic(candidate);
   const tokens = raw.toLowerCase().replace(/[^a-z0-9가-힣 ]+/g, " ").split(/\s+/)
     .filter((t) => t.length >= 2 && !["the", "and", "for", "with", "game", "games"].includes(t));
   return [...new Set(tokens)].slice(0, 4);
@@ -79,10 +106,9 @@ export function topicTokensOf(candidate) {
 
 /* 검색 쿼리 묶음: 일반·공식·커뮤니티·한국어·백과를 나눠 던진다. */
 export function buildSearchQueries(candidate) {
-  const topic = String(candidate?.topic || "").trim();
   const title = String(candidate?.title || "").trim();
   const titleKo = String(candidate?.title_ko || "").trim();
-  const base = topic || title.split(/[-:|]/)[0].trim();
+  const base = deriveSearchTopic(candidate);
   const queries = [
     `${base} game`,
     `${base} official announcement developer`,
@@ -91,8 +117,10 @@ export function buildSearchQueries(candidate) {
     `${base} 커뮤니티 반응`,
     `site:en.wikipedia.org ${base}`,
   ];
-  if (titleKo && titleKo !== base) queries.push(titleKo.split(/[-:|]/)[0].trim());
-  if (title && title !== base) queries.push(title.slice(0, 80));
+  /* 제목 문장 전체를 쿼리로 던지면 결과가 0건이 된다. 한국어
+     제목은 앞 어절만, 원제목은 검색 이름에 인터뷰·발표 맥락만 붙인다. */
+  if (titleKo && /[가-힣]/.test(titleKo)) queries.push(`${base} ${titleKo.split(/\s+/).filter((w) => /[가-힣]/.test(w)).slice(0, 2).join(" ")}`.trim());
+  if (title && title !== base) queries.push(`${base} interview announcement`);
   return [...new Set(queries.filter((q) => q && q.length > 3))].slice(0, 7);
 }
 
@@ -122,7 +150,7 @@ export async function gatherWebMaterial(candidate, { fetchImpl = fetch, excludeU
     const cleanUrl = result.url.split("#")[0];
     if (seen.has(cleanUrl) || excluded.has(cleanUrl)) continue;
     if (!isRelevantResult(result, tokens)) continue;
-    const kind = classifySourceKind(cleanUrl, candidate?.topic || "");
+    const kind = classifySourceKind(cleanUrl, deriveSearchTopic(candidate));
     if (!byKind[kind] || byKind[kind].length >= KIND_CAPS[kind]) continue;
     if (officialOnly && kind !== "official" && kind !== "reference") continue;
     seen.add(cleanUrl);

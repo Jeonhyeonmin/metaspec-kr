@@ -1,7 +1,7 @@
 /* 조사 단계 웹 검색 취합 회귀 테스트.
    후보 기사 하나만 읽어 본문이 1,495자에서 멈추던 구조를 막는다. */
 import assert from "node:assert/strict";
-import { buildSearchQueries, classifySourceKind, gatherWebMaterial, isRelevantResult, parseSearchRss, topicTokensOf } from "../functions/api/admin/_web-research.js";
+import { buildSearchQueries, classifySourceKind, deriveSearchTopic, gatherWebMaterial, isRelevantResult, parseSearchRss, topicTokensOf } from "../functions/api/admin/_web-research.js";
 import { assessResearchDossier, buildResearchDossier } from "../functions/api/admin/agents/_editorial-contract.js";
 
 const candidate = { title: "Invincible VS developer isn't worried about tag fighters", title_ko: "Invincible VS 개발진 인터뷰", topic: "Invincible VS" };
@@ -71,3 +71,20 @@ assert.equal(assessment.extracted_chars, 3000);
 assert.equal(assessment.sufficient, false);
 
 console.log("test_web_research: ok");
+
+// 회귀: topic 없는 수집 후보는 제목 문장 전체가 검색어가 돼 0건이었다
+const noTopic = { title: "Invincible VS developer isn't worried about all the great tag fighters coming out", title_ko: "Invincible VS 개발진은 치열한 태그팀 격투게임 경쟁 속에서도 여유를 보이고 있다", topic: null };
+assert.equal(deriveSearchTopic(noTopic), "Invincible VS");
+assert.deepEqual(topicTokensOf(noTopic), ["invincible", "vs"]);
+assert.ok(buildSearchQueries(noTopic).every((q) => q.length < 60), "긴 제목 쿼리가 남음");
+const noTopicMats = await gatherWebMaterial(noTopic, { fetchImpl, excludeUrls: [] });
+assert.ok(noTopicMats.length >= 2, "topic 없는 후보 검색 재료 없음");
+
+// 회귀: source_url 표기가 달라도 사실이 연결된다
+const dossier2 = buildResearchDossier({
+  candidate,
+  material: { materials: [{ url: "https://www.gamesradar.com/invincible-vs/", host: "gamesradar.com", kind: "news", excerpt: "x".repeat(7000) }] },
+  research: { verified_facts: [{ fact: "사실", source_url: "http://gamesradar.com/invincible-vs?utm=1" }] },
+});
+assert.equal(dossier2.verified_facts[0].source_id, "src-1");
+console.log("test_web_research regression: ok");

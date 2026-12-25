@@ -311,7 +311,10 @@ export function buildResearchDossier({ candidate = {}, material = {}, research =
       extracted_chars: String(m.excerpt || "").length,
     };
   });
-  const byUrl = new Map(sources.map((s) => [s.source_url, s.source_id]));
+  /* AI가 source_url 끝 슬래시·www·쿼리를 바꿔 적으면 연결이 끊겨
+     확인 사실이 1건으로 떨어졌다. 정규화한 주소로도 찾는다. */
+  const normUrl = (u) => String(u || "").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").split(/[?#]/)[0].replace(/\/$/, "");
+  const byUrl = new Map(sources.flatMap((s) => [[s.source_url, s.source_id], [normUrl(s.source_url), s.source_id]]));
   // 재료에 없는 출처는 편입하지 않는다. AI가 지어낸 출처가
   // 레지스트리에 들어가 근거처럼 보이는 것을 막는다.
   const rawFacts = Array.isArray(research.verified_facts) && research.verified_facts.length
@@ -321,7 +324,7 @@ export function buildResearchDossier({ candidate = {}, material = {}, research =
     if (typeof f === "string") return { fact: f, source_id: null }; // 문자열 사실은 자동 연결하지 않는다
     const source_id = f.source_id && sources.some((s) => s.source_id === f.source_id)
       ? f.source_id
-      : (f.source_url ? byUrl.get(f.source_url) || null : null);
+      : (f.source_url ? byUrl.get(f.source_url) || byUrl.get(normUrl(f.source_url)) || null : null);
     return { fact: String(f.fact || f.text || ""), source_id };
   }).filter((f) => f.fact);
   /* 커뮤니티 출처에 연결된 주장은 사실이 아니라 반응·여론이다.

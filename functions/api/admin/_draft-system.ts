@@ -19,7 +19,7 @@ import { deterministicRepair } from "./_deterministic-repair";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
 import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
-import { classifySourceKind, gatherWebMaterial } from "./_web-research.js";
+import { classifySourceKind, deriveSearchTopic, gatherWebMaterial } from "./_web-research.js";
 
 async function fetchPage(url: string) {
   try {
@@ -116,7 +116,7 @@ export async function gatherMaterial(db: any, candidate: any) {
   for (const { url, page } of pages) {
     if (!page) continue;
     const host = (() => { try { return new URL(url).host; } catch { return url; } })();
-    materials.push({ url, host, kind: classifySourceKind(url, candidate.topic || ""), excerpt: page.text.slice(0, 3500) });
+    materials.push({ url, host, kind: classifySourceKind(url, deriveSearchTopic(candidate)), excerpt: page.text.slice(0, 3500) });
     images.push(...extractImages(page.html, url, host, `${candidate.title || ""} ${candidate.topic || ""}`));
   }
   materials.push(...searched);
@@ -308,6 +308,17 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        재료가 부족하면 RSS 설명만으로 장문을 쓰지 않고 보류한다. */
     state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
     state.dossierAssessment = assessResearchDossier(state.dossier);
+    /* 재료는 충분한데 확인 사실 연결만 모자라면 보류로 확정하지
+       않고 조사만 한 번 다시 돌린다. 재료 부족과 사실 추출 부족을
+       같은 보류로 처리하면 사람이 같은 실패를 반복해서 본다. */
+    if (!state.dossierAssessment.sufficient && state.dossierAssessment.extracted_chars >= 6000 && state.dossierAssessment.linked_fact_count < 8) {
+      const retry = await runAgent(env, "research", { candidateId: candidate.id, actor, input: { ...input, _research_retry_instruction: `이전 조사에서 source_id 연결 확인 사실이 ${state.dossierAssessment.linked_fact_count}건뿐이라 보류됐다. source_material 전체를 다시 읽고 verified_facts를 최소 10건 반환하라. 각 사실의 source_url은 source_material의 url을 글자 그대로 복사하고, official·news·reference 출처에서 골고루 뽑아라. community 내용은 community_reactions에만 넣어라.` } }).catch(() => null);
+      if (retry?.output) {
+        state.research = retry.output;
+        state.dossier = buildResearchDossier({ candidate, material: state.material, research: state.research });
+        state.dossierAssessment = assessResearchDossier(state.dossier);
+      }
+    }
     if (!state.dossierAssessment.sufficient) {
       throw Object.assign(new Error("자료 부족으로 기사 작성 보류: " + state.dossierAssessment.reasons.join(" ")), { status: 422, code: "research_insufficient" });
     }
