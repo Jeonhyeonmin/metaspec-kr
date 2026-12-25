@@ -48,8 +48,6 @@
   Cache-Control: public, max-age=0, must-revalidate
   X-Robots-Tag: noindex
 
-/og/*
-  X-Robots-Tag: noindex
 
 /sns/*
   X-Robots-Tag: noindex
