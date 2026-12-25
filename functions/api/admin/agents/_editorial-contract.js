@@ -7,7 +7,7 @@
    - Critical Editor 결정적 검사 (AI 검수와 별개로 기계가 잡는 패턴)
    - 100점 품질 평가 (35점 게이트와 병행, 발행 차단은 기존 게이트가 담당) */
 
-import EDITORIAL_POLICY from "../../../../src/data/editorial-policy.json" with { type: "json" };
+import EDITORIAL_POLICY from "../_editorial-policy.js"; /* 원본: src/data/editorial-policy.json (생성 모듈, check_prompt_sync 검사) */
 export { EDITORIAL_POLICY };
 export const ARTICLE_TYPES = {
   breaking_news: {
