@@ -7,8 +7,7 @@ const claimCount = collectClaimAudits(publishedPosts).length;
 const correctionCount = collectCorrections(publishedPosts).length;
 ---
 <AdminLayout title="대시보드" active="dashboard">
-<div class="admin-head"><div><h1>대시보드</h1><p>후보 수집부터 검수·발행까지 편집 파이프라인 현황</p></div><div class="row"><a class="btn" href="/admin/candidates/">후보 보기</a><a class="btn" href="/admin/control/">전체 제어</a><a class="btn primary" href="/admin/articles/">기사 관리</a></div></div>
-<div class="grid stats" style="margin-bottom:14px"><div class="card"><div class="stat-num">{claimCount}</div><div class="stat-label">공식 발표 검증 건수</div></div><div class="card"><div class="stat-num">{correctionCount}</div><div class="stat-label">공개 수정 건수 (<a href="/corrections/">수정 기록</a>)</div></div></div>
+<div class="admin-head"><div><h1>대시보드</h1><p>후보 수집부터 검수·발행까지 편집 파이프라인 현황</p></div><div class="row"><a class="btn" href="/admin/candidates/">후보 보기</a><a class="btn primary" href="/admin/articles/">기사 관리</a></div></div>
 <div id="dash"><p class="empty">불러오는 중…</p></div>
 <script is:inline>
 const A = window.MSAdmin;
@@ -31,14 +30,10 @@ A.ready.then(async () => {
       stat(d.articleCounts.in_review || 0, "검수 대기") +
       stat(d.articleCounts.approved || 0, "승인됨") +
       stat(d.articleCounts.published || 0, "발행됨") +
-      stat(d.totals?.active_sources || 0, "활성 출처") +
-      stat(d.totals?.claims || 0, "검증 주장") +
       "</div>" +
       "<div class=\"grid two\">" +
       "<section class=\"card\"><h2>최근 후보 (전체 " + sum(d.candidateCounts) + ")</h2><div class=\"list\">" + (d.recentCandidates.map(candidateItem).join("") || "<p class=\"empty\">후보가 없습니다.</p>") + "</div></section>" +
       "<section class=\"card\"><h2>검수 대기열</h2><div class=\"list\">" + (d.reviewQueue.map(articleItem).join("") || "<p class=\"empty\">검수 대기 기사가 없습니다.</p>") + "</div></section>" +
-      "<section class=\"card\"><h2>최근 기사 (전체 " + sum(d.articleCounts) + ")</h2><div class=\"list\">" + (d.recentArticles.map(articleItem).join("") || "<p class=\"empty\">기사가 없습니다.</p>") + "</div></section>" +
-      "<section class=\"card\"><h2>최근 에이전트 실행</h2><div class=\"list\">" + (d.recentRuns.map(runItem).join("") || "<p class=\"empty\">실행 기록이 없습니다.</p>") + "</div></section>" +
       "</div>";
   } catch (err) { el.innerHTML = A.setupNotice(err); }
 }).catch(() => {});

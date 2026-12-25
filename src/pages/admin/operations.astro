@@ -2,7 +2,7 @@
 import AdminLayout from "../../layouts/AdminLayout.astro";
 ---
 <AdminLayout title="운영" active="operations">
-<div class="admin-head"><div><h1>자동화 운영</h1><p>정기 수집·중복 감지·재시도·비용·운영 지표. 최종 발행 권한은 운영자에게만 있습니다.</p></div><div class="row"><button class="btn primary" id="collect-btn" type="button">지금 수집</button><button class="btn" id="dedupe-btn" type="button">중복 스캔</button></div></div>
+<div class="admin-head"><div><h1>수집</h1><p>후보를 수집하고 최근 실행 결과를 확인합니다.</p></div><div class="row"><button class="btn primary" id="collect-btn" type="button">지금 수집</button><button class="btn" id="dedupe-btn" type="button">중복 스캔</button></div></div>
 <div id="ops"><p class="empty">불러오는 중…</p></div>
 <script is:inline>
 const A = window.MSAdmin;
@@ -47,9 +47,6 @@ async function load() {
       (lastResult ? "<div class=\"notice\" id=\"ops-result\" style=\"margin-bottom:14px\">" + A.esc(lastResult) + "</div>" : "") +
       "<div class=\"grid stats\" style=\"margin-bottom:14px\">" +
       stat(num(d.totals?.discovered), "신규 후보") + stat(num(d.totals?.candidates), "전체 후보") + stat(num(d.totals?.in_review), "검수 대기") + stat(num(d.totals?.published), "발행 기사") +
-      stat(num(d.totals?.active_feeds), "활성 RSS 출처") + stat(d.agentSuccessRate === null || d.agentSuccessRate === undefined ? "-" : Number(d.agentSuccessRate).toFixed(1) + "%", "에이전트 성공률") +
-      stat(num(d.ops?.collected), "누적 수집") + stat(num(d.ops?.duplicates), "중복 차단") + stat(num(d.ops?.failures), "수집 실패") +
-      stat(num(d.costs?.total_tokens), "AI 토큰") + stat(costText(d.costs?.total_tokens, d.costs?.estimated_cost_usd), "AI 추정 비용") +
       "</div><div class=\"grid two\" style=\"align-items:start\">" +
       "<section class=\"card\"><h2>RSS 출처 추가</h2><form id=\"source-form\"><div class=\"field\"><label>출처 이름</label><input name=\"name\" required /></div><div class=\"field\"><label>피드 URL</label><input name=\"feedUrl\" type=\"url\" required placeholder=\"https://example.com/feed\" /></div><div class=\"field\"><label>신뢰도 (0-1)</label><input name=\"reliability\" type=\"number\" step=\"0.01\" min=\"0\" max=\"1\" value=\"0.70\" /></div><button class=\"btn primary\" type=\"submit\">출처 추가</button></form>" +
       "<h2 style=\"margin-top:20px\">등록 출처</h2><div class=\"list\">" + (d.sources.map((s) => "<div class=\"list-item\"><strong>" + A.esc(s.name) + "</strong> " + A.badge(s.is_active ? "active" : "inactive") + "<div class=\"meta\">" + A.esc(s.feed_url || "피드 없음") + " · 신뢰도 " + (s.reliability_score === null || s.reliability_score === undefined ? "-" : Number(s.reliability_score).toFixed(2)) + "</div></div>").join("") || "<p class=\"empty\">출처가 없습니다.</p>") + "</div></section>" +
@@ -59,7 +56,6 @@ async function load() {
         // 성공·실행 중 기록에 지난 오류가 붙어 보이지 않게 실패한 실행에만 오류를 보여준다.
         (r.status === "failed" && r.error_message ? "<div class=\"meta\" style=\"color:#f87171;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">오류: " + A.esc(errorSummary(r.error_message)) + "</div>" + errorDetail(r.error_message) : "") +
         "</div>").join("") || "<p class=\"empty\">운영 실행 기록이 없습니다.</p>") + "</div></section>" +
-      "<section class=\"card\"><h2>에이전트별 비용</h2><div class=\"list\">" + (d.costByAgent.map((c) => "<div class=\"list-item\"><strong>" + A.esc(A.label(c.agent_name)) + "</strong><div class=\"meta\">" + num(c.runs) + "회 · " + num(c.total_tokens) + " 토큰 · " + costText(c.total_tokens, c.estimated_cost_usd) + "</div></div>").join("") || "<p class=\"empty\">비용 기록이 없습니다. 실제 AI 실행 시 토큰이 기록됩니다.</p>") + "</div></section>" +
       "<section class=\"card\"><h2>최근 에이전트 실패 (재시도 가능)</h2><div class=\"list\">" + (d.recentFailures.map((r) => "<div class=\"list-item\"><strong>" + A.esc(A.label(r.agent_name)) + "</strong> " + A.badge(r.status) + " <button class=\"btn small\" data-retry=\"" + r.id + "\" type=\"button\">재시도</button><div class=\"meta\" style=\"white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">" + A.esc(errorSummary(r.error_message) || "실패") + " · " + A.fmtDate(r.started_at) + "</div>" + errorDetail(r.error_message) + "</div>").join("") || "<p class=\"empty\">실패 기록이 없습니다.</p>") + "</div></section></div></div>";
     document.getElementById("source-form").addEventListener("submit", addSource);
   } catch (err) { el.innerHTML = A.setupNotice(err); }

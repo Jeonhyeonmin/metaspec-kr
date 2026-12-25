@@ -3,18 +3,16 @@ import "../styles/tokens.css";
 import "../styles/admin.css";
 import BrandLogo from "../components/BrandLogo.astro";
 const { title = "편집 관리자", active = "" } = Astro.props;
+/* 매일 쓰는 흐름만 메뉴에 둔다. SNS·에이전트·전체 제어는 직접 주소로만 연다. */
 const nav = [
   { key: "dashboard", href: "/admin/", label: "대시보드" },
   { key: "candidates", href: "/admin/candidates/", label: "기사 후보" },
-  { key: "articles", href: "/admin/articles/", label: "기사" },
   { key: "review", href: "/admin/review/", label: "검수 대기열" },
-  { key: "sns", href: "/admin/sns/", label: "SNS" },
-  { key: "operations", href: "/admin/operations/", label: "운영" },
-  { key: "agents", href: "/admin/agents/", label: "에이전트" },
-  { key: "events", href: "/admin/events/", label: "일정 관리" },
+  { key: "articles", href: "/admin/articles/", label: "기사" },
+  { key: "operations", href: "/admin/operations/", label: "수집" },
   { key: "community", href: "/admin/community/", label: "커뮤니티" },
-  { key: "games", href: "/admin/games/", label: "게임 관리" },
-  { key: "control", href: "/admin/control/", label: "전체 제어" },
+  { key: "games", href: "/admin/games/", label: "게임" },
+  { key: "events", href: "/admin/events/", label: "일정" },
 ];
 ---
 <!doctype html>
@@ -29,7 +27,7 @@ const nav = [
 <body data-pagefind-ignore>
 <div id="login-wrap" class="login-wrap hidden">
   <form id="login-form" class="login-card">
-    <div class="admin-logo"><BrandLogo size={24} variant="light" /></div>
+    <div class="admin-logo"><BrandLogo size={24} variant="dark" /></div>
     <p class="meta" style="margin:6px 0 20px">편집 관리자 로그인</p>
     <div class="field"><label for="login-email">이메일 (선택)</label><input id="login-email" type="email" autocomplete="username" placeholder="이메일을 입력하세요" /></div>
     <div class="field"><label for="login-password">관리자 비밀번호</label><input id="login-password" type="password" autocomplete="current-password" required /></div>
@@ -41,7 +39,7 @@ const nav = [
 </div>
 <div class="admin-shell">
   <aside class="admin-side">
-    <div><div class="admin-logo"><BrandLogo size={24} variant="light" /></div><div class="admin-sub">편집 관리자</div></div>
+    <div><div class="admin-logo"><BrandLogo size={24} variant="dark" /></div><div class="admin-sub">편집 관리자</div></div>
     <nav class="admin-nav">
       {nav.map((item) => <a href={item.href} class={active === item.key ? "active" : ""}>{item.label}</a>)}
     </nav>
