@@ -6,6 +6,7 @@
    기사는 건드리지 않는다. 없는 사실·수치는 만들지 않는다. */
 import { normalizeSourceUrl, repairDraftBasics, targetBodyImageCount } from "./_draft-repair.js";
 import { searchBodyImages } from "./_body-images.js";
+import { assessImageFitness, chartImageBlockFromBody, stripUnfitImages } from "./_image-fitness.js";
 import { storedCrossSources } from "./_candidate-i18n";
 import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
@@ -116,9 +117,19 @@ export async function deterministicRepair(db: any, articleId: number) {
   /* 본문 이미지가 분량 기준(3~6장)에 못 미치면 인터넷 이미지
      검색으로 후보를 채운다. 게이트 재실행·발행 시점에도 같은
      수리가 돌아, 이제부터 발행되는 모든 글에 적용된다. */
+  /* 이미지 적절성 판정: 본문 주제와 어긋나거나 캡션·출처가 없는
+     이미지는 걷어내고, 인터넷 검색 이미지 삽입이나 실제 수치
+     그래프 이미지 제작 중 하나를 반드시 한다(2026-12-25 지시). */
+  const fitness = assessImageFitness({ title: article.title, topic: candidate?.topic, body: article.body_markdown });
+  let fitnessBody = article.body_markdown;
+  if (fitness.unfit.length) {
+    fitnessBody = stripUnfitImages(fitnessBody, fitness);
+    const unfitUrls = new Set(fitness.unfit.map((i: any) => i.url));
+    ctx.imageCandidates = ctx.imageCandidates.filter((c: any) => !unfitUrls.has(c.url));
+  }
   {
     const proseChars = String(article.body_markdown || "").length;
-    if (ctx.imageCandidates.length < targetBodyImageCount(proseChars)) {
+    if (fitness.needsAction || ctx.imageCandidates.length < targetBodyImageCount(proseChars)) {
       const input = { title: candidate?.title || article.title, title_ko: candidate?.title_ko || article.title, summary: article.summary, summary_ko: candidate?.summary_ko, topic: candidate?.topic };
       const [searchedImages, hero] = await Promise.all([
         searchBodyImages(input).catch(() => []),
@@ -134,9 +145,18 @@ export async function deterministicRepair(db: any, articleId: number) {
   }
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
-    body_markdown: article.body_markdown, category: resolvedCategory, tags: ctx.tags,
+    body_markdown: fitnessBody, category: resolvedCategory, tags: ctx.tags,
   }, { title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
   repaired.category = resolvedCategory;
+  /* 검색 이미지를 못 구했는데 실제 수치 재료가 있으면 그래프
+     이미지를 만들어 넣는다. 둘 중 하나는 반드시 한다. */
+  {
+    const after = assessImageFitness({ title: article.title, topic: candidate?.topic, body: repaired.body_markdown });
+    if (after.needsAction && !after.hasChartImage) {
+      const block = chartImageBlockFromBody(repaired.body_markdown, article.title);
+      if (block) repaired.body_markdown = String(repaired.body_markdown).trimEnd() + "\n\n" + block + "\n";
+    }
+  }
   const changed = repaired.category !== article.category || repaired.title !== article.title || repaired.summary !== article.summary
     || repaired.body_markdown !== String(article.body_markdown || "").trimEnd() + "\n"
     || JSON.stringify(repaired.tags) !== JSON.stringify(ctx.tags);

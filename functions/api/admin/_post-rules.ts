@@ -6,6 +6,7 @@
 /* 규칙 상수는 _article-contract.js가 단일 원천이다. 게이트·수리·
    프롬프트가 각자 값을 들고 있으면 자기 모순이 반복된다. */
 import { BODY_CHARS, BROKEN_QUESTION_RE, CATEGORIES, FILLER_CAPTION_RE, GENERIC_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE, isFilenameAlt } from "./_article-contract.js";
+import { assessImageFitness } from "./_image-fitness.js";
 export { BODY_CHARS, CATEGORIES };
 export const GATE_VERSION = "post-rules-v2";
 /* 이미지 장수는 강제하지 않는다. 장수 채우기가 무관한 이미지를 넣었다.
@@ -271,6 +272,14 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     const following = idx >= 0 ? bodyLines.slice(idx + 1, idx + 3).join("\n") : "";
     if (!following.includes("출처")) {
       violations.push({ code: "image_caption_source", severity: "revise", message: `이미지 바로 아래 캡션·출처 표기가 없습니다: ${url}` });
+    }
+  }
+  /* 이미지 적절성: 본문 주제 토큰이 alt·캡션·주소에 전혀 없는
+     이미지는 주제와 어긋난 것으로 본다. 수리 단계가 검색 이미지
+     삽입이나 그래프 이미지 제작으로 교체한다. */
+  for (const img of assessImageFitness({ title, body }).unfit) {
+    if (img.reasons.includes("off_topic")) {
+      violations.push({ code: "image_off_topic", severity: "revise", message: `이미지가 본문 주제와 맞지 않습니다: ${img.alt || img.url}. 본문을 분석해 맞는 이미지를 검색해 넣거나 실제 수치 그래프 이미지를 만들어 넣으세요.` });
     }
   }
   if (images.length >= 4) {

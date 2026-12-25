@@ -1,0 +1,126 @@
+/* 기사 이미지 적절성 판정.
+   본문을 분석해 핵심 주제 토큰과 수치 지표를 뽑고, 각 이미지가
+   주제와 맞는지·캡션과 출처가 있는지를 판정한다. 부적절하면
+   수리 단계가 둘 중 하나를 반드시 한다: 인터넷 검색으로 본문에
+   맞는 이미지를 삽입하거나, 실제 수치로 메타스펙 로고가 들어간
+   그래프 이미지를 만들어 삽입한다(2026-12-25 사용자 지시).
+   가짜 수치는 만들지 않는다. */
+import { chartImageUrl } from "../_chart-svg.js";
+
+const ROLE_WORDS = /^(producer|director|developer|designer|writer|creator|studio|team|dev|ceo|president)$/i;
+const STOP = new Set(["the", "and", "for", "with", "game", "games"]);
+/* 공식 스토어·플랫폼 스크린샷은 주소에 게임명이 없어도 주제
+   이미지로 본다. 캡션·출처가 있을 때만이다. */
+const OFFICIAL_IMAGE_HOST_RE = /(steamstatic\.com|steampowered\.com|playstation\.com|xbox\.com|nintendo\.com|epicgames\.com)/i;
+
+/* 제목 앞머리 고유명사 구간에서 주제 토큰을 뽑는다.
+   _web-research deriveSearchTopic과 같은 규칙(역할 단어에서 중단). */
+export function topicTokensFromTitle(title, topic = "") {
+  const rawTopic = String(topic || "").trim();
+  let name = rawTopic && rawTopic.length <= 60 ? rawTopic : "";
+  if (!name) {
+    const head = String(title || "").split(/[-:|·…]/)[0].trim();
+    const proper = [];
+    for (const word of head.split(/\s+/).filter(Boolean)) {
+      const clean = word.replace(/[^A-Za-z0-9&'.-]/g, "");
+      if (ROLE_WORDS.test(clean)) break;
+      if (/^[A-Z0-9]/.test(clean) && /[A-Za-z0-9]/.test(clean)) { proper.push(clean); if (proper.length >= 4) break; }
+      else break;
+    }
+    name = proper.length ? proper.join(" ")
+      : head.split(/\s+/).filter((w) => /[가-힣]/.test(w)).slice(0, 2).join(" ");
+  }
+  const tokens = name.toLowerCase().replace(/[^a-z0-9가-힣 ]+/g, " ").split(/\s+/)
+    .filter((t) => t.length >= 2 && !STOP.has(t) && !ROLE_WORDS.test(t));
+  return { name, tokens: [...new Set(tokens)].slice(0, 4) };
+}
+
+export function parseBodyImages(body) {
+  const text = String(body || "");
+  const lines = text.split("\n");
+  const out = [];
+  for (const m of text.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+|\/api\/chart\?[^)\s]+)\)/g)) {
+    const idx = lines.findIndex((line) => line.includes(m[2]));
+    const following = idx >= 0 ? lines.slice(idx + 1, idx + 3).join("\n") : "";
+    const caption = (following.match(/\*([^*\n]*)\*/) || [])[1] || "";
+    out.push({ alt: m[1] || "", url: m[2], caption });
+  }
+  return out;
+}
+
+/* 본문 수치 지표: 차트 블록·수치 표가 있으면 그래프 이미지를
+   만들 실제 재료가 있는 것이다. */
+export function bodyNumericMaterial(body) {
+  const text = String(body || "");
+  const chartBlock = /```chart/.test(text);
+  const rows = [];
+  for (const line of text.split("\n")) {
+    const t = line.trim();
+    if (!t.startsWith("|") || /^[\s:|-]+$/.test(t.replace(/\|/g, ""))) continue;
+    const cells = t.split("|").map((c) => c.trim()).filter(Boolean);
+    if (cells.length < 2) continue;
+    const valueCell = cells.find((c) => /^-?[\d,]+(\.\d+)?\s*(%|원|달러|명|장|개|FPS|fps)?$/.test(c));
+    if (!valueCell || cells[0] === valueCell) continue;
+    const value = Number(valueCell.replace(/[^\d.]/g, ""));
+    if (Number.isFinite(value) && value > 0) {
+      rows.push({ label: cells[0].slice(0, 40), value, unit: (valueCell.match(/(%|원|달러|명|장|개|FPS|fps)$/) || [])[1] || "" });
+    }
+  }
+  const units = [...new Set(rows.map((r) => r.unit))];
+  return { chartBlock, rows, chartable: chartBlock || (rows.length >= 3 && units.length === 1) };
+}
+
+export function assessImageFitness({ title = "", topic = "", body = "" } = {}) {
+  const { name, tokens } = topicTokensFromTitle(title, topic);
+  const numeric = bodyNumericMaterial(body);
+  const images = parseBodyImages(body).map((img) => {
+    const reasons = [];
+    const isChart = img.url.startsWith("/api/chart");
+    if (!img.caption.includes("출처")) reasons.push("caption_source_missing");
+    if (img.alt.trim().length < 8) reasons.push("alt_missing");
+    if (!isChart && tokens.length >= 2 && !OFFICIAL_IMAGE_HOST_RE.test(img.url)) {
+      let hay = `${img.alt} ${img.caption} ${img.url}`.toLowerCase();
+      try { hay += " " + decodeURIComponent(img.url).toLowerCase(); } catch { /* 주소 디코딩 실패는 무시 */ }
+      const hits = tokens.filter((t) => hay.includes(t)).length;
+      /* 토큰 하나만 겹치는 동음이의 사진(Resonance 쇼크업소버)을
+         거르려면 두 개 이상 겹쳐야 한다. */
+      if (hits < Math.min(2, tokens.length)) reasons.push("off_topic");
+    }
+    return { ...img, isChart, fit: reasons.length === 0, reasons };
+  });
+  const unfit = images.filter((i) => !i.fit);
+  return {
+    topicName: name, tokens, numeric, images, unfit,
+    hasChartImage: images.some((i) => i.isChart) || numeric.chartBlock,
+    /* 이미지가 없거나 부적절한 이미지가 있으면 조치가 필요하다. */
+    needsAction: images.length === 0 || unfit.length > 0,
+  };
+}
+
+/* 부적절한 이미지와 그 캡션 줄을 본문에서 걷어낸다. */
+export function stripUnfitImages(body, assessment) {
+  let out = String(body || "");
+  for (const img of assessment?.unfit || []) {
+    const escaped = img.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`!\\[[^\\]]*\\]\\(${escaped}\\)(\\n\\*[^\\n]*\\*)?\\n?`, "g"), "");
+  }
+  return out.replace(/\n{3,}/g, "\n\n");
+}
+
+/* 실제 수치 표로 그래프 이미지 블록을 만든다. 수치가 모자라면
+   null을 돌려 가짜 그래프를 만들지 않는다. */
+export function chartImageBlockFromBody(body, title = "") {
+  const numeric = bodyNumericMaterial(body);
+  if (numeric.chartBlock || numeric.rows.length < 3) return null;
+  const units = [...new Set(numeric.rows.map((r) => r.unit))];
+  if (units.length !== 1) return null;
+  const chart = {
+    type: "bar",
+    title: String(title || "핵심 수치 비교").slice(0, 80),
+    ...(units[0] ? { unit: units[0] } : {}),
+    items: numeric.rows.slice(0, 8),
+    source: "본문 표 기준 · 메타스펙 데이터",
+  };
+  const url = chartImageUrl(chart);
+  return `![${chart.title} 그래프](${url})\n*${chart.title}. 이미지 출처: 메타스펙 데이터*`;
+}
