@@ -44,6 +44,14 @@ for (const file of postFiles) {
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function chartHtml(raw) {
   let d; try { d = JSON.parse(raw); } catch { return ''; }
+  /* 차트는 HTML 막대가 아니라 로고·축·범례·출처가 들어간 그래프
+     이미지로 보여준다. 수치는 /api/chart가 SVG로 실시간 생성한다. */
+  const chartItems = Array.isArray(d.items) ? d.items : (d.resolutions ? Object.values(d.resolutions)[0] : []);
+  if (Array.isArray(chartItems) && chartItems.length >= 2 && d.type !== 'milestone') {
+    const encoded = Buffer.from(JSON.stringify(d), 'utf8').toString('base64url');
+    const alt = esc(d.title || '데이터 비교 그래프');
+    return `<figure class="chart-card" style="margin:24px 0"><img src="/api/chart?d=${encoded}" alt="${alt}" width="1200" height="${264 + chartItems.length * 58}" loading="lazy" decoding="async" style="width:100%;height:auto;display:block;border:1px solid #E2E5EA;border-radius:4px" />${d.source ? `<figcaption style="font-size:12px;color:#6B7280;margin-top:8px">이미지 출처: 메타스펙 데이터 그래프 · ${esc(d.source)}</figcaption>` : ''}</figure>`;
+  }
   const items = Array.isArray(d.items) ? d.items : [];
   let body = '';
   if (d.type === 'fps-benchmark' && d.resolutions) {

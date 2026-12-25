@@ -1,0 +1,12 @@
+import assert from "node:assert";
+import { renderChartSvg, normalizeChart } from "../functions/api/_chart-svg.js";
+import { ensureChartBlock } from "../functions/api/admin/_draft-repair.js";
+const svg = renderChartSvg({title:"스팀 긍정률 비교",unit:"%",source:"Steam",items:[{label:"전체",value:97,highlight:true},{label:"최근 30일",value:75},{label:"지난달",value:88}]});
+assert.ok(svg.includes("METASPEC") && svg.includes("출처: Steam") && svg.includes("metaspecdaily.com"), "로고·출처");
+assert.ok(svg.includes("#FF5500") && svg.includes("#16191E"), "브랜드 색");
+assert.equal(renderChartSvg({items:[{label:"a",value:1}]}), null, "수치 부족이면 없음");
+const body = ensureChartBlock("본문입니다.\n\n## 출처\n\n- [Steam](https://store.steampowered.com)", {metrics:[{label:"전체 긍정률",value:"97%",note:"Steam"},{label:"최근 긍정률",value:"75%",note:"Steam"},{label:"지난달 긍정률",value:"88%",note:"Steam"}]});
+assert.ok(body.includes("```chart") && body.includes("97"), "지표로 차트 자동 삽입");
+const none = ensureChartBlock("본문만 있습니다.", {metrics:[{label:"가격",value:"10,000원"}]});
+assert.ok(!none.includes("```chart"), "데이터 없으면 차트 없음");
+console.log("test_chart_image ok");

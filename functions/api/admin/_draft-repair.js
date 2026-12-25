@@ -630,7 +630,7 @@ export function stripUselessCharts(body) {
     return isUselessChart(chart) ? "" : whole;
   }).replace(/\n{3,}/g, "\n\n");
 }
-export function ensureChartBlock(body) {
+export function ensureChartBlock(body, ctx = {}) {
   let out = stripUselessCharts(body);
   if (/```chart/.test(out)) {
     /* 기존 차트라도 표의 돌파·이상 한정어를 display에 붙여
@@ -663,7 +663,33 @@ export function ensureChartBlock(body) {
     return lines.join("\n");
   }
   const found = numericChartRows(out);
-  if (!found?.chartable) return out;
+  if (!found?.chartable) {
+    /* 표가 차트로 안 되면 재료 지표(metrics) 중 같은 단위 수치로
+       그래프를 만든다. 이제부터 발행되는 모든 글에 실제 데이터
+       그래프 이미지가 기본으로 들어가게 하기 위해서다. 수치가
+       모자라면 만들지 않는다(가짜 수치 금지). */
+    const parsed = (ctx.metrics || []).map((m) => {
+      const mm = String(m?.value || "").replace(/,/g, "").match(/(-?\d+(?:\.\d+)?)\s*(억\s*대|만\s*대|억\s*명|만\s*명|%|달러|원|fps|GB|TB|시간|개|건|명|대|위|점)?/i);
+      return mm && m?.label ? { label: String(m.label).slice(0, 40), value: Number(mm[1]), unit: (mm[2] || "").replace(/\s+/g, " ").trim(), note: String(m.note || "").slice(0, 60) } : null;
+    }).filter(Boolean);
+    const byUnit = new Map();
+    for (const r of parsed) { if (!byUnit.has(r.unit)) byUnit.set(r.unit, []); byUnit.get(r.unit).push(r); }
+    const group = [...byUnit.entries()].filter(([, rows]) => rows.length >= 3 && new Set(rows.map((r) => r.value)).size > 1)
+      .sort((a, b) => b[1].length - a[1].length)[0];
+    if (!group) return out;
+    const [unit, rows] = group;
+    const sorted = [...rows].sort((a, b) => b.value - a.value).slice(0, 8);
+    const chart = {
+      type: "bar", title: sorted.slice(0, 2).map((r) => r.label).join("와 ") + (unit ? ` (단위: ${unit})` : ""),
+      ...(unit ? { unit } : {}),
+      items: sorted.map((r, idx) => ({ label: r.label, value: r.value, ...(idx === 0 ? { highlight: true } : {}) })),
+      source: [...new Set(rows.map((r) => r.note).filter(Boolean))].join(", ") || "기사 지표 기준",
+    };
+    const lines = out.split("\n");
+    const srcIdx = lines.findIndex((l) => /^##\s*(출처|원본 출처|참고 자료)\s*$/.test(l.trim()));
+    lines.splice(srcIdx >= 0 ? srcIdx : lines.length, 0, "", "```chart", JSON.stringify(chart), "```", "");
+    return lines.join("\n");
+  }
   const sorted = [...found.rows].sort((a, b) => b.value - a.value);
   /* 제목은 비교 대상 라벨로, 출처는 표 비고의 조사 기관·기준으로
      만든다. "표 수치 비교" 같은 상투 문구를 붙이지 않는다. */
@@ -1151,7 +1177,7 @@ export function repairDraftBasics(output, ctx = {}) {
   }
   /* 표·이미지만 있는 섹션에 상투 산문을 채워 넣지 않는다.
      게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
-  body = ensureChartBlock(repairPriceTables(body));
+  body = ensureChartBlock(repairPriceTables(body), ctx);
   /* 캡션·출처 없는 기존 이미지 보정 */
   body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n(?:\s*\n)?\*[^*\n]*이미지 출처:)(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료"}*`);
   /* 이미 적힌 도메인 출처(eurogamer.net 등)는 매체명으로 바꾼다. */
