@@ -25,7 +25,8 @@ assert.ok(page.includes("timeoutMs: 105000"), "화면 타임아웃은 단계 마
 /* 속도 회귀 방지: 순차 단계 예산 합계(보강 1회 포함)가 5분을 넘지 않는다. */
 const sequentialMs = Object.values(AGENT_TIME_BUDGETS).reduce((sum, b) => sum + b.initialMs + b.rewriteMs, 0);
 assert.ok(sequentialMs <= 270000, "순차 단계 예산 합계 과다: " + sequentialMs);
-assert.ok(!runner.includes('"HIGH"'), "thinking HIGH 금지");
+assert.ok(runner.includes('writingHigh ? "HIGH"'), "글쓰기 Helium 사고 수준 높음");
+assert.ok(runner.includes('def.name === "writing" && model === "gemini-helium"'), "HIGH는 글쓰기 Helium에만");
 assert.ok(runner.includes("modelIndex === 0"), "첫 모델 대기 상한");
 
 /* 2026-12-25 기획·작성 시간 초과 회귀 방지.
@@ -37,8 +38,9 @@ assert.equal(modelAttemptMs(17500, false, "planning"), 17500, "폴백은 남은 
 assert.ok(AGENT_TIME_BUDGETS.planning.initialMs >= 50000, "기획 예산 50초 이상");
 assert.ok(AGENT_TIME_BUDGETS.writing.initialMs >= 60000, "작성 예산 60초 이상");
 const definitions = readFileSync(new URL("../functions/api/admin/agents/_definitions.ts", import.meta.url), "utf8");
-assert.ok(definitions.includes("COMMON_SLIM"), "조사·기획·사실 검증은 축소 프롬프트");
-assert.ok(definitions.includes('const deep = def.name === "editing"') || runner.includes('const deep = def.name === "editing"'), "작성은 thinking LOW");
+assert.ok(definitions.includes("const CORE"), "프롬프트는 최소 공통 규칙만");
+assert.ok(!definitions.includes("MASTER_EDITORIAL"), "규칙 전문 주입 제거");
+assert.ok(runner.includes('const deep = def.name === "editing"'), "편집은 thinking MEDIUM");
 assert.ok(runner.includes("aiVisibleInput"), "내부 수리 컨텍스트는 AI 입력에서 제외");
 assert.ok(system.includes("slimDossier(state.dossier)"), "Dossier 원문 중복 제거");
 assert.ok(system.includes("slimResearch(state.research)"), "조사 결과 중복 제거");

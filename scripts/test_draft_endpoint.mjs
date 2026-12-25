@@ -129,13 +129,15 @@ assert.match(candidatesApi, /MIN_FACT_CHECK_CLAIMS/, "completion requires claims
 const runner = readFileSync("functions/api/admin/agents/_runner.ts", "utf8");
 assert.doesNotMatch(runner, /UPDATE article_candidates SET status = "drafted"/, "writing alone does not mark candidate drafted");
 
-/* 모델 회귀: 초안은 무료 최상위 Hydrogen 먼저, 번역·SNS는 경량 유지. */
-assert.match(runner, /DRAFT_MODELS = \["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"\]/, "draft fallback chain matches docs and collector models");
+/* 모델 회귀: 초안은 무료 후속 Helium 먼저, 번역·SNS는 경량 유지. */
+assert.match(runner, /DRAFT_MODELS = \["gemini-helium", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"\]/, "draft fallback chain matches docs and collector models");
 assert.match(runner, /env\.GEMINI_DRAFT_MODEL/, "draft model is configurable separately");
-assert.match(runner, /thinkingLevel: def\._thinkingLevel \|\| \(deep \? "MEDIUM" : "LOW"\)/, "gemini 4 uses thinking level, revise can lower it");
+assert.match(runner, /writingHigh \? "HIGH" : deep \? "MEDIUM" : "LOW"/, "writing on Helium uses thinking HIGH, revise can lower it");
+assert.match(runner, /def\.name === "writing" && model === "gemini-helium"/, "thinking HIGH is scoped to writing on Helium");
+assert.match(runner, /gemini-\(helium\|4\|3\\.\[6-9\]\)/, "Helium receives thinkingConfig, not temperature");
 assert.doesNotMatch(runner, /generationConfig: \{ temperature/, "no temperature sent to gemini 4");
 const wrangler = readFileSync("wrangler.toml", "utf8");
-assert.match(wrangler, /GEMINI_DRAFT_MODEL = "gemini-4-hydrogen"/);
+assert.match(wrangler, /GEMINI_DRAFT_MODEL = "gemini-helium"/);
 assert.match(wrangler, /GEMINI_MODEL = "gemini-3.5-flash-lite"/, "light tasks keep lite model");
 console.log("draft model tests ok");
 

@@ -29,14 +29,13 @@ async function recordPromptVersion(db: any, def: any) {
   await db.prepare("INSERT OR IGNORE INTO agent_prompt_versions (agent_name, prompt_version, schema_version, prompt_hash, system_prompt, input_schema_json, output_schema_json) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(def.name, def.promptVersion, def.schemaVersion, await sha256Hex(def.systemPrompt), def.systemPrompt, JSON.stringify(def.inputSchema), JSON.stringify(def.outputSchema)).run();
 }
 
-/* 초안 생성 전용 모델. 무료 등급 최상위인 Gemini 4 Hydrogen을 먼저 쓰고,
-   하루 할당량(약 20회)을 넘기면 Flash 계열로 폴백한다. 후보 번역·SNS 같은
-   단순 작업은 GEMINI_MODEL(경량)에 남겨 Hydrogen 할당량을 초안에 아낀다.
-   하루 1~2건이면 조사·기획·작성·사실 검증·편집 호출로도 할당량 안에 든다. */
-export const DRAFT_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+/* 초안 생성 전용 모델. 무료 등급 후속인 Gemini Helium을 먼저 쓰고,
+   할당량·과부하에 걸리면 기존 무료 Flash 계열로 폴백한다. 후보 번역·SNS
+   같은 단순 작업은 GEMINI_MODEL(경량)에 남겨 Helium 할당량을 초안에 아낀다. */
+export const DRAFT_MODELS = ["gemini-helium", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 export function draftModels(env: any): string[] {
   const models = [...new Set([env.GEMINI_DRAFT_MODEL || DRAFT_MODELS[0], ...DRAFT_MODELS])];
-  /* 자동 재시도에서는 모델 순서를 돌린다. 예전에는 Hydrogen을 아예
+  /* 자동 재시도에서는 모델 순서를 돌린다. 예전에는 첫 모델을 아예
      건너뛰어, 앞 모델이 할당량·과부하로 죽고 Flash-Lite까지 503인
      상황에서는 정작 회복됐을 수 있는 모델을 빼고 같은 과부하
      모델들만 반복했다. 첫 모델이 단계 시간 예산의 가장 큰 몫을
@@ -48,17 +47,18 @@ export function draftModels(env: any): string[] {
   const rotate = ((Math.trunc(retryAttempt) % models.length) + models.length) % models.length;
   return [...models.slice(rotate), ...models.slice(0, rotate)];
 }
-/* Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후 오류로 바뀐다.
-   대신 thinkingLevel로 추론 깊이를 정한다. 기획서와 재료가 이미
-   주어지는 작성은 낮게, 검수 판단이 필요한 편집만 중간으로 둔다.
-   작성까지 MEDIUM이면 긴 본문 JSON 생성에 사고 시간이 겹쳐
-   시간 초과가 반복됐다. HIGH는 호출 자체를 수십 초로 늘렸다. */
+/* Helium·Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후
+   오류로 바뀐다. 대신 thinkingLevel로 추론 깊이를 정한다.
+   글쓰기(writing)는 Helium에서 사고 수준 높음(HIGH)으로 쓰고,
+   검수 판단이 필요한 편집은 중간, 나머지 단계는 낮게 둔다.
+   폴백 모델의 작성은 낮게 유지해 Helium이 막혔을 때 빨리 회복한다. */
 export function generationConfigFor(model: string, def: any, maxOutputTokens: number) {
   const base: any = { responseMimeType: "application/json", responseSchema: def.outputSchema, maxOutputTokens };
-  if (/^gemini-(4|3\.[6-9])/.test(model)) {
+  if (/^gemini-(helium|4|3\.[6-9])/.test(model)) {
     const deep = def.name === "editing";
-    base.thinkingConfig = { thinkingLevel: def._thinkingLevel || (deep ? "MEDIUM" : "LOW"), includeThoughts: false };
-    if (model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep ? 8192 : 4096);
+    const writingHigh = def.name === "writing" && model === "gemini-helium";
+    base.thinkingConfig = { thinkingLevel: def._thinkingLevel || (writingHigh ? "HIGH" : deep ? "MEDIUM" : "LOW"), includeThoughts: false };
+    if (model === "gemini-helium" || model.startsWith("gemini-4")) base.maxOutputTokens = Math.max(maxOutputTokens, deep || writingHigh ? 8192 : 4096);
     return base;
   }
   base.temperature = 0.4;
@@ -90,7 +90,7 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
      뭉뚱그린 문구만 남는다. */
   const failures: string[] = [];
   /* 단계 예산 안에서 모델 폴백이 실제로 일어나게 한다. 예전에는 첫
-     모델(Hydrogen HIGH)이 예산 전체를 먹으면 폴백 없이 끝나고,
+     모델이 예산 전체를 먹으면 폴백 없이 끝나고,
      상류 오류 원문도 버려져 화면에는 generic 오류만 남았다.
      모델마다 뒤 모델 몫 10초씩을 남기고, 400이면 스키마·temperature를
      뺀 단순 설정으로 같은 모델을 한 번 더 시도한다. */
