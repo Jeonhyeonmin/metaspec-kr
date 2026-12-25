@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { distinctImages, slideTexts, buildInstagramSlide } from '../src/lib/instagram-carousel.js';
-import { buildInstagramCaption, distinctImageCount, instagramSlideUrl } from '../functions/api/admin/publishing/_instagram-post.ts';
+import { buildInstagramCaption, distinctImageCount, instagramSlideUrl, instagramVideoUrl } from '../functions/api/admin/publishing/_instagram-post.ts';
 
 // 배경 중복 금지: 같은 이미지의 크기 파라미터 차이는 중복이다.
 const body = [
@@ -42,4 +42,9 @@ assert.ok(caption.includes('댓글') && caption.includes('저장') && caption.in
 assert.equal((caption.match(/#/g) || []).length, 5);
 assert.equal(instagramSlideUrl('arc-raiders', 1), 'https://metaspecdaily.com/sns/instagram/arc-raiders/1.png');
 
+assert.equal(instagramVideoUrl('arc-raiders'), 'https://metaspecdaily.com/sns-video/arc-raiders.mp4');
+import { readFile } from 'node:fs/promises';
+const src = await readFile('functions/api/admin/publishing/_instagram-post.ts', 'utf8');
+assert.ok(src.includes("media_type: 'VIDEO'") && src.includes('video_url: instagramVideoUrl(row.slug)'));
+assert.ok(src.indexOf('children.push(videoChild)') < src.indexOf("media_type: 'CAROUSEL'"), '영상은 캐러셀 마지막 장');
 console.log('instagram carousel tests passed');

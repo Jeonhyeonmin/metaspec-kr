@@ -1,4 +1,4 @@
-/* 기사 발행 시 인스타그램(@metaspec.daily) 캐러셀 자동 게시.
+/* 기사 발행 시 인스타그램(@metaspec.daily) 캐러셀 자동 게시. 이미지 카드 뒤 마지막 장에 모션 영상을 넣는다.
    X 자동 게시와 같은 구조: 발행과 함께 큐에 넣고, 카드 이미지가 배포 후
    /sns/instagram/<slug>/<n>.png 로 뜨는 대로 게시한다. 실패하면 큐에 남아
    크론·관리자 접속 때 재시도한다.
@@ -19,6 +19,9 @@ const DEFAULT_USER_ID = '47158280589';
 
 export function instagramSlideUrl(slug: string, index: number): string {
   return `https://metaspecdaily.com/sns/instagram/${encodeURIComponent(slug)}/${index}.png`;
+}
+export function instagramVideoUrl(slug: string): string {
+  return `https://metaspecdaily.com/sns-video/${encodeURIComponent(slug)}.mp4`;
 }
 
 /** 본문에서 서로 다른 배경 이미지 수 (src/lib/instagram-carousel.js와 같은 규칙). */
@@ -57,7 +60,7 @@ export function buildInstagramCaption(article: any, slug: string): string {
     for (const part of summary.split(/(?<=[.。!?])\s+/).filter(Boolean).slice(0, 3)) lines.push(part.trim());
     lines.push('');
   }
-  lines.push('옆으로 넘기면서 핵심만 확인하세요 👉', '');
+  lines.push('옆으로 넘기면서 핵심만 확인하세요. 마지막 장에 영상도 있습니다 👉', '');
   if (game) lines.push(`🎮 ${game}`);
   lines.push('📰 메타스펙', `🔗 metaspecdaily.com/posts/${slug}/`, '');
   lines.push('여러분은 어떻게 생각하세요? 댓글로 알려주세요.');
@@ -78,6 +81,10 @@ export async function ensureInstagramPostTable(db: any) {
     id INTEGER PRIMARY KEY CHECK (id = 1), access_token TEXT,
     expires_at INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
+  const { results } = await db.prepare('PRAGMA table_info(instagram_post_queue)').all();
+  if (!(results || []).some((r: any) => r.name === 'media_kind')) {
+    await db.prepare('ALTER TABLE instagram_post_queue ADD COLUMN media_kind TEXT').run();
+  }
 }
 
 export async function enqueueInstagramPost(db: any, article: any, slug: string) {
@@ -169,6 +176,12 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
     const head = await fetch(instagramSlideUrl(row.slug, i), { method: 'HEAD' }).catch(() => null);
     if (!head?.ok) throw Object.assign(new Error(`card_not_ready:${i}:${head?.status || 0}`), { code: 'card_not_ready' });
   }
+  const videoHead = await fetch(instagramVideoUrl(row.slug), { method: 'HEAD' }).catch(() => null);
+  const ageMs = Date.now() - new Date(`${String(row.created_at || '').replace(' ', 'T')}Z`).getTime();
+  const includeVideo = Boolean(videoHead?.ok);
+  if (!includeVideo && ageMs <= 72 * 3600 * 1000) {
+    throw Object.assign(new Error(`video_not_ready:${videoHead?.status || 0}`), { code: 'video_not_ready' });
+  }
   const token = await getInstagramToken(env, db);
   const userId = String(env.INSTAGRAM_USER_ID || DEFAULT_USER_ID);
   const children: string[] = [];
@@ -177,6 +190,16 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
       image_url: instagramSlideUrl(row.slug, i),
       is_carousel_item: 'true',
     }));
+  }
+  if (includeVideo) {
+    const videoChild = await graphPost(env, token, `${userId}/media`, {
+      media_type: 'VIDEO',
+      video_url: instagramVideoUrl(row.slug),
+      cover_url: instagramSlideUrl(row.slug, 1),
+      is_carousel_item: 'true',
+    });
+    await waitFinished(env, token, videoChild);
+    children.push(videoChild);
   }
   const containerId = await graphPost(env, token, `${userId}/media`, {
     media_type: 'CAROUSEL',
@@ -194,7 +217,7 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
     const j: any = await r.json().catch(() => ({}));
     if (j?.permalink) url = String(j.permalink);
   } catch { /* permalink 실패가 게시 실패는 아니다 */ }
-  return { id: mediaId, url };
+  return { id: mediaId, url, mediaKind: includeVideo ? 'carousel_video_last' : 'carousel_images' };
 }
 
 /** 대기 중인 인스타그램 게시를 전부 시도한다. */
@@ -209,11 +232,11 @@ export async function flushInstagramQueue(env: any, db: any) {
       const posted = await postOne(env, db, row);
       await db.prepare(`UPDATE instagram_post_queue
         SET status='posted', external_id=?, external_url=?, posted_at=CURRENT_TIMESTAMP,
-            last_error=NULL, like_status='unsupported_api'
-        WHERE article_id=?`).bind(posted.id, posted.url, row.article_id).run();
-      out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api' });
+            last_error=NULL, like_status='unsupported_api', media_kind=?
+        WHERE article_id=?`).bind(posted.id, posted.url, posted.mediaKind, row.article_id).run();
+      out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api', mediaKind: posted.mediaKind });
     } catch (e: any) {
-      const waiting = ['config_missing', 'card_not_ready', 'instagram_auth'].includes(e?.code);
+      const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'instagram_auth'].includes(e?.code);
       await db.prepare('UPDATE instagram_post_queue SET status=?, attempts=attempts+?, last_error=? WHERE article_id=?')
         .bind(waiting ? 'pending' : 'failed', waiting ? 0 : 1, String(e?.message || e).slice(0, 300), row.article_id).run();
       out.push({ slug: row.slug, status: waiting ? 'pending' : 'failed', error: String(e?.message || e) });
