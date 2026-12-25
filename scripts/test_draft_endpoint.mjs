@@ -129,7 +129,7 @@ assert.match(candidatesApi, /MIN_FACT_CHECK_CLAIMS/, "completion requires claims
 const runner = readFileSync("functions/api/admin/agents/_runner.ts", "utf8");
 assert.doesNotMatch(runner, /UPDATE article_candidates SET status = "drafted"/, "writing alone does not mark candidate drafted");
 
-/* 모델 회귀: 초안은 무료 후속 Helium 먼저, 번역·SNS는 경량 유지. */
+/* 모델 회귀: 초안은 무료 후속 Helium 먼저, 번역은 경량 유지. */
 assert.match(runner, /DRAFT_MODELS = \["gemini-helium", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"\]/, "draft fallback chain matches docs and collector models");
 assert.match(runner, /env\.GEMINI_DRAFT_MODEL/, "draft model is configurable separately");
 assert.match(runner, /writing \|\| deepHigh \? "HIGH" : "LOW"/, "writing and editing on Helium use thinking HIGH");

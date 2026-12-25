@@ -1,29 +1,47 @@
-// Phase 4: Instagram용 1080x1080 카드. 기존 OG(Satori/Resvg/폰트)를 재사용한다.
+// X 카드뉴스 1080x1350. 확정 템플릿(src/lib/cardnews.js)의 배경과
+// 텍스트만 기사마다 교체해 빌드 때 생성한다.
 import type { APIRoute } from 'astro';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { getPublishedPosts } from '../../utils/posts';
+import { getPublishedPosts, firstBodyImage } from '../../utils/posts';
+// @ts-ignore 순수 JS 템플릿
+import { buildCardNews, firstImageSource } from '../../lib/cardnews.js';
+
 let fontPromise: Promise<Buffer> | undefined;
 const loadFont = () => (fontPromise ??= readFile(path.join(process.cwd(), 'src/assets/fonts/Pretendard-Bold.otf')));
+
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
+
 export const GET: APIRoute = async ({ props }) => {
   const { post } = props as any;
   const fontData = await loadFont();
+  /* 배경 이미지는 직접 받아 data URI로 넘긴다. 원격 URL을 그대로 주면
+     satori의 SSRF 차단에 걸리는 호스트에서 빌드 전체가 실패한다.
+     실패하면 배경 없이 카드만 만든다. */
+  let imageUrl: string | null = firstBodyImage(post) || post.data.coverImage || null;
+  if (imageUrl) {
+    try {
+      const r = await fetch(imageUrl, { headers: { 'user-agent': 'Mozilla/5.0 MetaSpecCardNews' } });
+      const type = r.headers.get('content-type') || '';
+      const buf = Buffer.from(await r.arrayBuffer());
+      imageUrl = r.ok && type.startsWith('image/') && buf.length < 8_000_000
+        ? `data:${type.split(';')[0]};base64,${buf.toString('base64')}` : null;
+    } catch { imageUrl = null; }
+  }
   const svg = await satori(
-    { type: 'div', props: { style: { display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '100%', height: '100%', padding: '72px', backgroundColor: '#141413', color: '#FAF9F5', fontFamily: 'Pretendard' }, children: [
-      { type: 'div', props: { style: { display: 'flex', fontSize: '34px', color: '#D97757' }, children: `METASPEC · ${post.data.category}` } },
-      { type: 'div', props: { style: { display: 'flex', flexDirection: 'column', gap: '32px' }, children: [
-        { type: 'div', props: { style: { display: 'flex', fontSize: '72px', lineHeight: 1.18 }, children: post.data.title.slice(0, 90) } },
-        { type: 'div', props: { style: { display: 'flex', fontSize: '34px', lineHeight: 1.45, color: '#C9C5BC' }, children: post.data.description.slice(0, 160) } },
-      ] } },
-      { type: 'div', props: { style: { display: 'flex', fontSize: '30px', color: '#D97757' }, children: 'metaspecdaily.com' } },
-    ] } } as any,
-    { width: 1080, height: 1080, fonts: [{ name: 'Pretendard', data: fontData, weight: 700, style: 'normal' }] },
+    buildCardNews({
+      title: post.data.title,
+      summary: post.data.description,
+      pubDate: post.data.pubDate,
+      imageUrl,
+      source: firstImageSource(post.body ?? ''),
+    }) as any,
+    { width: 1080, height: 1350, fonts: [{ name: 'Pretendard', data: fontData, weight: 700, style: 'normal' }] },
   );
   const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1080 } }).render().asPng();
   return new Response(png as any, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' } });

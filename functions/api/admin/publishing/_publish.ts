@@ -3,6 +3,7 @@ import { slugify } from "../_lib";
 import { articleContentHash, assertPublishable, runQualityGate } from "../quality-gate/_gate";
 import { deterministicRepair } from "../_deterministic-repair";
 import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js";
+import { enqueueXPost, flushXQueue } from "./_x-post";
 
 export const PUBLISH_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 
@@ -94,7 +95,11 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
   const filePath = "src/content/posts/" + slug + ".md";
   const markdown = buildMarkdown({ ...article, slug }, contentHash);
   if (dryRun) return { dryRun: true, articleId, slug, filePath, contentHash, markdown, qualityGate: gate.latest };
-  if (existingRecord) return { alreadyPublished: true, articleId, slug, filePath, contentHash, record: existingRecord };
+  if (existingRecord) {
+    await enqueueXPost(db, articleId, slug, article.title).catch(() => null);
+    const xPost = await flushXQueue(env, db).catch(() => []);
+    return { alreadyPublished: true, articleId, slug, filePath, contentHash, record: existingRecord, xPost };
+  }
   if (!env.GITHUB_TOKEN) throw Object.assign(new Error("GITHUB_TOKEN 환경변수가 설정되지 않았습니다. contents 쓰기 권한이 있는 토큰을 Cloudflare Pages에 설정하세요."), { status: 503, code: "github_not_configured" });
   const repo = env.GITHUB_REPO || "Jeonhyeonmin/metaspec-kr";
   const branch = env.GITHUB_BRANCH || "main";
@@ -104,7 +109,9 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
     const data: any = await existingFile.json().catch(() => ({}));
     const decoded = data?.content ? atob(String(data.content).replace(/\n/g, "")) : "";
     if (decoded.includes("editorialArticleId: " + articleId) && decoded.includes(contentHash)) {
-      return { alreadyPublished: true, articleId, slug, filePath, contentHash };
+      await enqueueXPost(db, articleId, slug, article.title).catch(() => null);
+      const xPost = await flushXQueue(env, db).catch(() => []);
+      return { alreadyPublished: true, articleId, slug, filePath, contentHash, xPost };
     }
     throw Object.assign(new Error("GitHub에 같은 경로의 파일이 이미 있어 덮어쓰지 않습니다: " + filePath), { status: 409, code: "file_exists" });
   }
@@ -123,5 +130,9 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
   await db.prepare("INSERT OR IGNORE INTO publish_records (article_id, slug, file_path, content_hash, github_commit_sha, github_commit_url, status, published_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(articleId, slug, filePath, contentHash, commitSha, commitUrl, "published", actor).run();
   await db.prepare("UPDATE articles SET status = \"published\", published_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(articleId).run();
   if (article.candidate_id) await db.prepare("UPDATE article_candidates SET status = \"published\", updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(article.candidate_id).run();
-  return { published: true, articleId, slug, filePath, contentHash, githubCommitSha: commitSha, githubCommitUrl: commitUrl, deploy: "GitHub main 커밋으로 Cloudflare Pages 배포가 시작됩니다.", qualityGate: gate.latest };
+  /* 발행하면 무조건 X 카드뉴스 게시 큐에 넣는다. 카드 PNG는 배포 후
+     생성되므로 지금 게시가 안 되면 큐가 남아 크론·관리자 접속 때 자동 게시된다. */
+  await enqueueXPost(db, articleId, slug, article.title).catch(() => null);
+  const xPost = await flushXQueue(env, db).catch(() => []);
+  return { published: true, xPost, articleId, slug, filePath, contentHash, githubCommitSha: commitSha, githubCommitUrl: commitUrl, deploy: "GitHub main 커밋으로 Cloudflare Pages 배포가 시작됩니다.", qualityGate: gate.latest };
 }

@@ -3,7 +3,7 @@ import "../styles/tokens.css";
 import "../styles/admin.css";
 import BrandLogo from "../components/BrandLogo.astro";
 const { title = "편집 관리자", active = "" } = Astro.props;
-/* 매일 쓰는 흐름만 메뉴에 둔다. SNS·에이전트·전체 제어는 직접 주소로만 연다. */
+/* 매일 쓰는 흐름만 메뉴에 둔다. 에이전트·전체 제어는 직접 주소로만 연다. */
 const nav = [
   { key: "dashboard", href: "/admin/", label: "대시보드" },
   { key: "candidates", href: "/admin/candidates/", label: "기사 후보" },

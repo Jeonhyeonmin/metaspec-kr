@@ -5,6 +5,7 @@ import { runAgent } from "../agents/_runner";
 import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n";
 import { flushMailOutbox, mailConfigured } from "../../_mail";
 import { isOpsCronRequest } from "./_cron";
+import { flushXQueue } from "../publishing/_x-post";
 
 async function isCronRequest(context: any): Promise<boolean> {
   return isOpsCronRequest(context.env, context.request);
@@ -44,6 +45,9 @@ export async function onRequestGet(context: any) {
     const db = editorialDb(context.env);
     if (isResponse(db)) return db;
     await reapStaleCollectRuns(db);
+    /* 발행된 기사의 X 카드뉴스 게시가 대기 중이면 관리자 접속 때 자동 게시한다. */
+    const xFlush = flushXQueue(context.env, db).catch(() => []);
+    if (context.waitUntil) context.waitUntil(xFlush); else await xFlush;
     await ensureDefaultSources(db).catch(() => 0);
     const totals = await db.prepare("SELECT (SELECT COUNT(*) FROM article_candidates) AS candidates, (SELECT COUNT(*) FROM article_candidates WHERE status = \"discovered\") AS discovered, (SELECT COUNT(*) FROM articles) AS articles, (SELECT COUNT(*) FROM articles WHERE status = \"in_review\") AS in_review, (SELECT COUNT(*) FROM articles WHERE status = \"published\") AS published, (SELECT COUNT(*) FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL) AS active_feeds, (SELECT COUNT(*) FROM agent_runs WHERE status = \"succeeded\") AS agent_succeeded, (SELECT COUNT(*) FROM agent_runs WHERE status = \"failed\") AS agent_failed").first();
     const ops = await db.prepare("SELECT COUNT(*) AS runs, SUM(collected) AS collected, SUM(duplicates) AS duplicates, SUM(failures) AS failures, AVG(duration_ms) AS avg_duration_ms FROM ops_runs WHERE run_type = \"collect\"").first();
@@ -62,6 +66,12 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     const action = cleanString(body?.action, 50);
     let actor = "cron";
+    if (action === "x_flush") {
+      if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      return json({ ok: true, result: await flushXQueue(context.env, db) });
+    }
     if (action === "mail_flush") {
       // 메일 자동 발송은 크론 비밀값을 가진 호출만 한다. 관리자 수동
       // 발송은 /api/admin/portal의 mail_flush를 쓴다.
@@ -92,7 +102,7 @@ export async function onRequestPost(context: any) {
            번역과 메일 발송을 한다. 각 호출이 하위 요청 1건이다. */
         const origin = new URL(context.request.url).origin;
         const followUp = (async () => {
-          for (const followAction of ["translate_pending", "mail_flush"]) {
+          for (const followAction of ["translate_pending", "mail_flush", "x_flush"]) {
             await fetch(origin + "/api/admin/operations", {
               method: "POST",
               headers: { "content-type": "application/json", "x-ops-secret": String(context.env.OPS_CRON_SECRET || "") },

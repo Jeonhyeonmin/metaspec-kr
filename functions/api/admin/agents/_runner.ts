@@ -30,7 +30,7 @@ async function recordPromptVersion(db: any, def: any) {
 }
 
 /* 초안 생성 전용 모델. 무료 등급 후속인 Gemini Helium을 먼저 쓰고,
-   할당량·과부하에 걸리면 기존 무료 Flash 계열로 폴백한다. 후보 번역·SNS
+   할당량·과부하에 걸리면 기존 무료 Flash 계열로 폴백한다. 후보 번역
    같은 단순 작업은 GEMINI_MODEL(경량)에 남겨 Helium 할당량을 초안에 아낀다. */
 export const DRAFT_MODELS = ["gemini-helium", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 export function draftModels(env: any): string[] {
