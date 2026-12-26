@@ -17,7 +17,7 @@ import { deriveDataFeatures, mergeDataFeatures, saveReconciledArticleMetadata } 
 import { deterministicRepair } from "./_deterministic-repair";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
-import { searchBodyImages } from "./_body-images.js";
+import { searchBodyImagesWithDiagnostics } from "./_body-images.js";
 import { humanizeFilenameAlt } from "./_article-contract.js";
 import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
 import { classifySourceKind, deriveSearchTopic, gatherWebMaterial, summarizeSearchDiagnostics } from "./_web-research.js";
@@ -120,7 +120,7 @@ export async function gatherMaterial(db: any, candidate: any) {
      공식·백과 출처만 검색으로 보강한다. */
   const ownData = isOwnDataCandidate(candidate);
   const diagnostics: string[] = [];
-  const [pages, steam, searched, searchedImages] = await Promise.all([
+  const [pages, steam, searched, imageSearch] = await Promise.all([
     Promise.all(sourceUrls.slice(0, 4).map(async (url) => ({ url, page: await fetchPage(url) }))),
     steamLookup(String(candidate.title || ""), String(candidate.topic || ""), sourceUrls),
     gatherWebMaterial(candidate, { excludeUrls: sourceUrls, officialOnly: ownData }).catch(loggedCatch("웹 재료 검색", diagnostics, [])),
@@ -128,8 +128,10 @@ export async function gatherMaterial(db: any, candidate: any) {
        검색으로 직접 찾아 섞는다(검증되지 않은 출처도 캡션·출처
        표기와 함께 쓴다). 독자 데이터 후보는 다른 매체 이미지가
        인용처럼 보이지 않게 공식 이미지 경로만 쓴다. */
-    ownData ? Promise.resolve([]) : searchBodyImages(candidate).catch(loggedCatch("본문 이미지 검색", diagnostics, [])),
+    ownData ? Promise.resolve({ images: [], diagnostics: null }) : searchBodyImagesWithDiagnostics(candidate).catch(loggedCatch("본문 이미지 검색", diagnostics, { images: [], diagnostics: null })),
   ]);
+  const searchedImages = imageSearch.images || [];
+  if (!searchedImages.length && imageSearch.diagnostics?.reason) diagnostics.push(`본문 이미지 검색 0건: ${imageSearch.diagnostics.reason}`);
   const materials: any[] = [];
   let images: any[] = [];
   for (const { url, page } of pages) {

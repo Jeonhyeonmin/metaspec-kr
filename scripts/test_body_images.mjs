@@ -3,7 +3,8 @@
    - 장수 채우기 없음: 본문 내용과 직접 맞는 이미지만 삽입
    - 맞는 이미지가 없으면 넣지 않음 */
 import assert from "node:assert";
-import { parseBingImageResults, relevantImageResults, searchBodyImages, altFromPageUrl } from "../functions/api/admin/_body-images.js";
+import { parseBingImageResults, relevantImageResults, searchBodyImages, searchBodyImagesWithDiagnostics, altFromPageUrl } from "../functions/api/admin/_body-images.js";
+import { deriveSearchTopic } from "../functions/api/admin/_web-research.js";
 import { repairDraftBasics, targetBodyImageCount } from "../functions/api/admin/_draft-repair.js";
 
 const html = `<a class="iusc" m="{&quot;purl&quot;:&quot;https://gamerant.com/final-fantasy-resonance-update/&quot;,&quot;murl&quot;:&quot;https://static0.gamerantimages.com/ffr.jpg&quot;}"></a>
@@ -19,10 +20,15 @@ assert.equal(targetBodyImageCount(1000), 6, "목표 장수가 아니라 상한�
 assert.equal(targetBodyImageCount(9000), 6);
 
 /* 네트워크 없이 검색 경로 검증: 따옴표 쿼리와 관련성 필터 */
-let seenUrl = "";
-const fakeFetch = async (url) => { seenUrl = url; return { ok: true, text: async () => html }; };
+const seenUrls = [];
+const fakeFetch = async (url) => {
+  seenUrls.push(url);
+  if (String(url).includes("commons.wikimedia.org")) return { ok: true, json: async () => ({ query: { pages: {} } }) };
+  return { ok: true, text: async () => html };
+};
 const found = await searchBodyImages({ title: "Final Fantasy Resonance producer interview" }, fakeFetch);
-assert.match(decodeURIComponent(seenUrl), /Final Fantasy Resonance (screenshot|gameplay|key art|trailer)/);
+assert.ok(seenUrls.some((u) => /Final Fantasy Resonance (cast|official stills|screenshot|key art|trailer)/.test(decodeURIComponent(u))), "장면·출연진 쿼리를 던진다");
+assert.ok(seenUrls.some((u) => String(u).includes("commons.wikimedia.org")), "위키미디어 소스도 조회한다");
 assert.equal(found.length, 1);
 assert.ok(found[0].source, "출처명이 있다");
 
@@ -53,3 +59,32 @@ const none = repairDraftBasics(
 assert.equal([...none.body_markdown.matchAll(/!\[[^\]]*\]\(https?:\/\/[^)]+\)/g)].length, 0);
 
 console.log("test_body_images ok");
+
+/* id=55 회귀: 한국어 topic이어도 원제목 영어 고유명사로 검색하고,
+   토큰 넷 중 핵심 두 개만 겹치는 장면 결과도 관련 후보로 남는다.
+   전체 구 일치만 요구하면 후보 0건이 됐다. */
+assert.equal(
+  deriveSearchTopic({ title: "HBO Harry Potter series retells the story", title_ko: "HBO 해리 포터 시리즈 서사", topic: "해리 포터 HBO 시리즈" }),
+  "HBO Harry Potter",
+);
+const hpHtml = `<a m="{&quot;purl&quot;:&quot;https://collider.com/harry-potter-hbo-series-release/&quot;,&quot;murl&quot;:&quot;https://cdn.example.com/hp-cast.jpg&quot;,&quot;t&quot;:&quot;Harry Potter HBO Series Release Window&quot;}"></a>
+<a m="{&quot;purl&quot;:&quot;https://shocks.example.com/resonance-coilovers/&quot;,&quot;murl&quot;:&quot;https://shocks.example.com/shock.jpg&quot;,&quot;t&quot;:&quot;Resonance Coilovers&quot;}"></a>`;
+const hpFetch = async (url) => String(url).includes("commons.wikimedia.org")
+  ? { ok: true, json: async () => ({ query: { pages: { 1: { index: 1, title: "File:Harry Potter cast at premiere.jpg", imageinfo: [{ thumburl: "https://upload.wikimedia.org/hp-cast.jpg", width: 1280, descriptionurl: "https://commons.wikimedia.org/wiki/File:Harry_Potter_cast" }] } } } }) }
+  : { ok: true, text: async () => hpHtml };
+const hp = await searchBodyImagesWithDiagnostics(
+  { title: "HBO Harry Potter series retells the story", title_ko: "HBO 해리 포터 시리즈 서사", topic: "해리 포터 HBO 시리즈" },
+  hpFetch,
+);
+assert.equal(hp.diagnostics.topic, "HBO Harry Potter");
+assert.ok(hp.images.length >= 2, `장면 후보가 남는다: ${hp.images.length}건`);
+assert.ok(hp.images.some((i) => i.source === "Wikimedia Commons"), "위키미디어 장면 이미지 포함");
+assert.ok(!hp.images.some((i) => i.url.includes("shock")), "토큰 하나만 겹치는 결과 제외");
+
+/* 후보가 전부 탈락하면 사유가 진단에 남는다 */
+const noneFetch = async (url) => String(url).includes("commons.wikimedia.org")
+  ? { ok: true, json: async () => ({ query: { pages: {} } }) }
+  : { ok: true, text: async () => hpHtml };
+const noneDiag = await searchBodyImagesWithDiagnostics({ title: "Zebra Quantum Bakery opening" }, noneFetch);
+assert.equal(noneDiag.images.length, 0);
+assert.match(noneDiag.diagnostics.reason, /탈락|0건/, "탈락 사유가 진단에 남는다");

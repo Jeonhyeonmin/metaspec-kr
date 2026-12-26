@@ -5,13 +5,14 @@
    승인 상태도 결정적 기본기 수리는 허용한다. 발행·예약·보관된
    기사는 건드리지 않는다. 없는 사실·수치는 만들지 않는다. */
 import { normalizeSourceUrl, repairDraftBasics } from "./_draft-repair.js";
-import { searchBodyImages } from "./_body-images.js";
+import { searchBodyImagesWithDiagnostics } from "./_body-images.js";
 import { assessImageFitness, chartImageBlockFromBody, isNonSceneImage, stripUnfitImages } from "./_image-fitness.js";
 import { storedCrossSources } from "./_candidate-i18n";
 import { dataFeatureBlockers, deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
 import { humanizeFilenameAlt } from "./_article-contract.js";
+import { deriveSearchTopic } from "./_web-research.js";
 import { bodySourceLinks, fetchSteamDataByAppId, registerArticleSources, steamAppIdsFromUrls } from "./_article-sources.js";
 
 export const REPAIRABLE_STATUSES = ["draft", "in_review", "rejected", "approved"];
@@ -121,18 +122,24 @@ export async function deterministicRepair(db: any, articleId: number) {
   /* 이미지 적절성 판정: 본문 주제와 어긋나거나 캡션·출처가 없는
      이미지는 걷어내고, 인터넷 검색 이미지 삽입이나 실제 수치
      그래프 이미지 제작 중 하나를 반드시 한다(2026-12-25 지시). */
-  const fitness = assessImageFitness({ title: article.title, topic: candidate?.topic, body: article.body_markdown });
+  /* 한국어 topic만으로 의미 판정하면 영어 alt·주소가 전부 탈락한다
+     (id=55). 원제목 영어 고유명사를 검색 주제로 뽑아 판정·삽입·
+     검색이 같은 토큰을 쓰게 한다. */
+  const searchTopic = deriveSearchTopic({ title: candidate?.title || article.title, title_ko: candidate?.title_ko || article.title, summary: candidate?.summary || article.summary, topic: candidate?.topic });
+  const fitness = assessImageFitness({ title: article.title, topic: searchTopic, body: article.body_markdown });
   let fitnessBody = article.body_markdown;
   if (fitness.unfit.length) {
     fitnessBody = stripUnfitImages(fitnessBody, fitness);
     const unfitUrls = new Set(fitness.unfit.map((i: any) => i.url));
     ctx.imageCandidates = ctx.imageCandidates.filter((c: any) => !unfitUrls.has(c.url));
   }
+  let imageSearchDiagnostics: any = null;
   {
     if (fitness.needsAction || fitness.images.length < 3) {
       const input = { title: candidate?.title || article.title, title_ko: candidate?.title_ko || article.title, summary: article.summary, summary_ko: candidate?.summary_ko, topic: candidate?.topic };
-      const [searchedImages, hero] = await Promise.all([
-        searchBodyImages(input).catch((err: any) => { console.warn(`[image-repair] 이미지 검색 실패 article=${articleId}: ${String(err?.message || err).slice(0, 200)}`); return []; }),
+      const [searchResult, hero] = await Promise.all([
+        searchBodyImagesWithDiagnostics(input).catch((err: any) => { console.warn(`[image-repair] 이미지 검색 실패 article=${articleId}: ${String(err?.message || err).slice(0, 200)}`); return { images: [], diagnostics: { reason: `이미지 검색 오류: ${String(err?.message || err).slice(0, 160)}` } }; }),
+
         candidate?.image_url
           /* alt를 후보 제목으로 지어 채우면 주제와 무관한 이미지도
              의미 판정을 통과한다(id=55 로고). alt가 비면 파일명에서
@@ -141,6 +148,8 @@ export async function deterministicRepair(db: any, articleId: number) {
           ? Promise.resolve({ url: candidate.image_url, alt: candidate.image_alt || humanizeFilenameAlt("", candidate.image_url), source: candidate.image_source || "", hero: true })
           : findHeroImage(input).catch((err: any) => { console.warn(`[image-repair] 대표 이미지 확보 실패 article=${articleId}: ${String(err?.message || err).slice(0, 200)}`); return null; }),
       ]);
+      const searchedImages = searchResult.images || [];
+      imageSearchDiagnostics = searchResult.diagnostics || null;
       const seen = new Set(ctx.imageCandidates.map((c: any) => c.url));
       /* 걷어낸 부적절 이미지와 로고·아이콘은 후보로 다시 넣지 않는다.
          후보 대표 이미지가 본문에서 걷어낸 바로 그 로고인 경우(id=55)
@@ -154,12 +163,12 @@ export async function deterministicRepair(db: any, articleId: number) {
   const repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
     body_markdown: fitnessBody, category: resolvedCategory, tags: ctx.tags,
-  }, { title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, topic: candidate?.topic || "", sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
+  }, { title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, topic: searchTopic || "", sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
   repaired.category = resolvedCategory;
   /* 맞는 이미지가 하나도 없고 실제 수치 재료가 있으면 그래프
      이미지를 만들어 넣는다. 수치도 없으면 비워 둔다. */
   {
-    const after = assessImageFitness({ title: article.title, topic: candidate?.topic, body: repaired.body_markdown });
+    const after = assessImageFitness({ title: article.title, topic: searchTopic, body: repaired.body_markdown });
     if (after.images.length === 0 && !after.hasChartImage) {
       const block = chartImageBlockFromBody(repaired.body_markdown, article.title);
       if (block) repaired.body_markdown = String(repaired.body_markdown).trimEnd() + "\n\n" + block + "\n";
@@ -192,15 +201,16 @@ export async function deterministicRepair(db: any, articleId: number) {
   /* 이미지 0장이면 왜 못 채웠는지 사유를 남긴다(id=55). 후보가
      아예 없었는지, 후보는 있었지만 의미 판정에서 전부 탈락했는지
      구분돼야 다음 수리가 같은 검색을 반복하지 않는다. */
-  const finalFitness = assessImageFitness({ title: article.title, topic: candidate?.topic, body: repaired.body_markdown });
+  const finalFitness = assessImageFitness({ title: article.title, topic: searchTopic, body: repaired.body_markdown });
   const imageDiagnostics = {
     before: fitness.images.length,
     candidates: ctx.imageCandidates.length,
     after: finalFitness.images.length,
+    search: imageSearchDiagnostics,
     ...(finalFitness.images.length === 0
       ? { reason: ctx.imageCandidates.length === 0
-          ? "이미지 후보 0건: 후보 대표 이미지 없음, 이미지 검색·대표 이미지 확보 실패, 수치 그래프 재료 부족"
-          : `이미지 후보 ${ctx.imageCandidates.length}건이 전부 의미 판정에서 탈락(주제: ${candidate?.topic || "없음"})` }
+          ? `이미지 후보 0건: ${imageSearchDiagnostics?.reason || "후보 대표 이미지 없음, 이미지 검색·대표 이미지 확보 실패, 수치 그래프 재료 부족"}`
+          : `이미지 후보 ${ctx.imageCandidates.length}건이 전부 의미 판정에서 탈락(주제: ${imageSearchDiagnostics?.topic || candidate?.topic || "없음"}, 검색 유지 ${imageSearchDiagnostics?.kept ?? "?"}건)` }
       : {}),
   };
   if (imageDiagnostics.after === 0) console.warn(`[image-repair] article=${articleId} ${imageDiagnostics.reason}`);

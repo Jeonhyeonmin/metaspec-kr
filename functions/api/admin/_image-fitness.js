@@ -167,8 +167,11 @@ export function isMeaningfulImageCandidate(cand, { title = "", topic = "", body 
   const hay = evidenceHay;
   if (tokens.length >= 2) {
     const hits = tokens.filter((t) => hay.includes(t)).length;
-    /* 토큰 일부만 겹치면 동음이의·옆 주제 사진이다. 전부 겹쳐야 한다. */
-    if (hits < tokens.length && !official) return false;
+    /* 핵심 토큰 두 개 이상 겹쳐야 한다. 전부 요구하면 토큰 넷인
+       주제(Harry Potter HBO series)는 장면 사진도 탈락해 후보
+       0건이 됐다(id=55). 하나만 겹치는 동음이의는 여전히 탈락.
+       대표 이미지(hero)는 아래에서 전부 겹침을 유지한다. */
+    if (hits < Math.min(2, tokens.length) && !official) return false;
     if (cand?.hero && hits < tokens.length) return false;
   } else if (tokens.length === 1 && !hay.includes(tokens[0]) && !official) return false;
   else if (tokens.length === 1 && cand?.hero && !hay.includes(tokens[0])) return false;

@@ -75,8 +75,25 @@ export function isRelevantResult(result, topicTokens) {
    를 검색어로 던지면 결과가 0건이 돼 재료가 후보 기사 1건(3,500자)
    에서 멈췄다(2026-12-25 라이브). topic이 없으면 제목 앞머리의
    고유명사 구간(대문자·숫자로 시작하는 라틴 토큰 연속)만 뽑는다. */
+/* 제목·요약 어디에든 있는 영어 고유명사 연속 구간(Harry Potter,
+   Final Fantasy Resonance)을 찾는다. 한국어 topic만으로 검색하면
+   영어 출처 주소·alt와 토큰이 겹치지 않아 이미지 후보가 전부
+   탈락했다(id=55 HBO 해리 포터). 역할 단어에서 끊는다. */
+export function englishProperSequence(text) {
+  const segments = String(text || "").match(/[A-Z][A-Za-z0-9:'’-]*(?:\s+(?:[A-Z][A-Za-z0-9:'’-]*|VS|II|III|IV|VI|\d+))+/g) || [];
+  const cleaned = segments
+    .map((s) => s.split(/\s+/).filter((w) => !/^(Producer|Director|Developer|Designer|Writer|Creator|Studio|Team|Dev|CEO|President|Series|Season|Episode|Official|Trailer|Interview|Announcement|Update|Release)$/i.test(w)).join(" ").trim())
+    .filter((s) => s.split(/\s+/).length >= 2 && s.length >= 5);
+  return cleaned.sort((a, b) => b.length - a.length)[0] || "";
+}
+
 export function deriveSearchTopic(candidate) {
   const topic = String(candidate?.topic || "").trim();
+  if (topic && topic.length <= 60 && !/[가-힣]/.test(topic)) return topic;
+  /* 한국어 topic이어도 원제목·요약에 영어 고유명사가 있으면 그쪽이
+     검색·이미지 대조에 맞는다. 영어 구간이 없을 때만 한국어 topic. */
+  const english = englishProperSequence([candidate?.title, candidate?.summary, topic].filter(Boolean).join(" "));
+  if (english) return english;
   if (topic && topic.length <= 60) return topic;
   for (const raw of [candidate?.title, candidate?.title_ko]) {
     const title = String(raw || "").trim();
