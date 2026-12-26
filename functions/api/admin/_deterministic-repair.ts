@@ -6,7 +6,7 @@
    기사는 건드리지 않는다. 없는 사실·수치는 만들지 않는다. */
 import { normalizeSourceUrl, repairDraftBasics } from "./_draft-repair.js";
 import { searchBodyImagesWithDiagnostics } from "./_body-images.js";
-import { assessImageFitness, chartImageBlockFromBody, isNonSceneImage, stripUnfitImages } from "./_image-fitness.js";
+import { assessImageFitness, chartImageBlockFromBody, enforceImageFitness, isNonSceneImage, stripUnfitImages } from "./_image-fitness.js";
 import { storedCrossSources } from "./_candidate-i18n";
 import { dataFeatureBlockers, deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
@@ -183,6 +183,19 @@ export async function deterministicRepair(db: any, articleId: number) {
     }, { ...repairCtx, imageCandidates: remaining });
     repaired.category = resolvedCategory;
     ctx.imageCandidates = remaining;
+  }
+  /* 교체 후보가 없으면 부적절한 이미지를 제거하는 것이 최종
+     상태다. 루프 마지막 교체가 부적절한 이미지를 다시 넣었거나
+     후보가 전부 본문에 있어 교체할 수 없으면(id=55) 여기서
+     걷어내, 남은 이미지가 있으면 차단이 남지 않게 한다. */
+  {
+    const enforced = enforceImageFitness(repaired.body_markdown, { title: article.title, topic: searchTopic });
+    if (enforced.removed.length) {
+      console.warn(`[image-repair] article=${articleId} 교체 후보 없음, 부적절한 이미지 ${enforced.removed.length}장 제거, 남은 ${enforced.assessment.images.length}장`);
+      repaired.body_markdown = enforced.body;
+      const removedUrls = new Set(enforced.removed.map((i: any) => i.url));
+      ctx.imageCandidates = ctx.imageCandidates.filter((c: any) => !removedUrls.has(c.url));
+    }
   }
   /* 맞는 이미지가 하나도 없고 실제 수치 재료가 있으면 그래프
      이미지를 만들어 넣는다. 수치도 없으면 비워 둔다. */

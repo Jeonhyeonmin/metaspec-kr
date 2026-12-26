@@ -62,9 +62,21 @@ const KEYWORD_CAPTIONS = [
 
 /* 영어 alt/캡션을 한국어 캡션 한 줄로 바꾼다. 이미 한국어면 그대로 둔다.
    heading(섹션 소제목)이 있으면 맥락을 반영해 캡션 중복을 피한다. */
+/* 받침 유무로 조사를 고른다. "반응와" 같은 조사 오류 방지. */
+function hasBatchim(word) {
+  const ch = String(word || "").trim().slice(-1);
+  const code = ch.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return false;
+  return (code - 0xac00) % 28 !== 0;
+}
+export function fixKoreanParticles(text) {
+  return String(text || "").replace(/([가-힣]+)(와|과)(?=\s*(?:관련|함께|공개|이어))/g,
+    (m, word) => word + (hasBatchim(word) ? "과" : "와"));
+}
+
 export function koreanCaption(scene, { title = "", topic = "", heading = "" } = {}) {
   const text = String(scene || "").trim();
-  if (text && isKoreanText(text)) return text.replace(/[.。]\s*$/, "");
+  if (text && isKoreanText(text)) return fixKoreanParticles(text.replace(/[.。]\s*$/, ""));
   const subject = captionSubject(title, topic);
   const hay = `${text} ${heading}`;
   for (const [re, make] of KEYWORD_CAPTIONS) {
@@ -72,7 +84,7 @@ export function koreanCaption(scene, { title = "", topic = "", heading = "" } = 
   }
   const cleanHeading = koreanizeProperNouns(String(heading || "").trim());
   if (cleanHeading && isKoreanText(cleanHeading) && cleanHeading.length <= 40) {
-    return `${cleanHeading}와 관련해 공개된 자료 사진`;
+    return fixKoreanParticles(`${cleanHeading}${hasBatchim(cleanHeading) ? "과" : "와"} 관련해 공개된 자료 사진`);
   }
   return `${subject} 관련 자료 사진`;
 }

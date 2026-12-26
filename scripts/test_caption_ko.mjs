@@ -53,4 +53,12 @@ const out = repairDraftBasics(
 assert.match(out.body_markdown, /이미지 출처:/);
 assert.ok(!/\*Harry Potter cast/.test(out.body_markdown), out.body_markdown);
 
+/* 조사 오류: 받침 있는 말 뒤에는 "과", 없으면 "와" */
+assert.equal(
+  koreanCaption("세계관의 확장과 팬덤의 반응와 관련해 공개된 자료 사진", { title }),
+  "세계관의 확장과 팬덤의 반응과 관련해 공개된 자료 사진",
+);
+assert.match(koreanCaption("", { title, heading: "세계관의 확장과 팬덤의 반응" }), /반응과 관련해/);
+assert.match(koreanCaption("", { title, heading: "기존 영화와의 차이" }), /차이와 관련해/);
+
 console.log("test_caption_ko 통과");

@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { assessImageFitness, chartImageBlockFromBody, stripUnfitImages, topicTokensFromTitle } from "../functions/api/admin/_image-fitness.js";
+import { assessImageFitness, chartImageBlockFromBody, enforceImageFitness, stripUnfitImages, topicTokensFromTitle } from "../functions/api/admin/_image-fitness.js";
 
 const title = "Final Fantasy Resonance 프로듀서, 3D 액션 트렌드를 피한 이유를 설명하다";
 assert.deepEqual(topicTokensFromTitle(title).tokens, ["final", "fantasy", "resonance"]);
@@ -37,5 +37,29 @@ const koTitle = "해리 포터 HBO 시리즈, 기존 영화와 무엇이 달라�
 const koBody = "본문\n\n![Harry Potter Fans Wild Hbo](https://cdn.example.com/harry-potter-fans.jpg)\n*HBO 해리 포터 시리즈를 향한 팬들의 반응을 전한 보도 사진. 이미지 출처: Aol*\n";
 assert.equal(assessImageFitness({ title: koTitle, body: koBody }).needsAction, false, "게이트 판정(제목만)");
 assert.equal(assessImageFitness({ title: koTitle, topic: "HBO Harry Potter", body: koBody }).needsAction, false, "수리 판정(검색 주제)");
+
+/* 캡션 한국어화가 판정을 깨지 않는다: 한국어 alt(해리 포터)도
+   영어 검색 토큰(harry, potter)과 같은 규칙으로 대조된다. */
+const koAltBody = "본문\n\n![해리 포터를 향한 팬들의 반응을 전한 보도 사진](https://cdn.example.com/aol-photo.jpg)\n*해리 포터를 향한 팬들의 반응을 전한 보도 사진. 이미지 출처: Aol*\n";
+assert.equal(assessImageFitness({ title: koTitle, topic: "HBO Harry Potter", body: koAltBody }).needsAction, false, "한국어 alt 역방향 별칭");
+
+/* 반대로 캡션에 주제어를 넣어도 alt·주소가 무관하면 off_topic이다.
+   캡션은 판정 증거가 아니다. */
+const captionOnlyBody = "본문\n\n![Unrelated product photo shot](https://cdn.example.com/shock-absorber.jpg)\n*해리 포터 관련 자료 사진. 이미지 출처: Example*\n";
+a = assessImageFitness({ title: koTitle, body: captionOnlyBody });
+assert.ok(a.unfit[0].reasons.includes("off_topic"), "캡션만으로 통과 금지");
+
+/* 교체 후보가 없으면 부적절한 이미지를 제거하고, 남은 이미지가
+   있으면 차단이 남지 않는다(id=55 이미지 6장 중 1장 off_topic). */
+const sixBody = ["본문", "",
+  "![Unrelated product photo shot](https://cdn.example.com/shock-absorber.jpg)",
+  "*제품 사진. 이미지 출처: Example*", "",
+  ...Array.from({ length: 5 }, (_, i) => `![Harry Potter series scene ${i} still](https://cdn.example.com/harry-potter-${i}.jpg)\n*해리 포터 자료 사진. 이미지 출처: Example${i}*\n`),
+].join("\n");
+const enforced = enforceImageFitness(sixBody, { title: koTitle, topic: "HBO Harry Potter" });
+assert.equal(enforced.removed.length, 1);
+assert.equal(enforced.assessment.images.length, 5);
+assert.equal(enforced.assessment.needsAction, false, "남은 5장으로 차단 없음");
+assert.ok(!enforced.body.includes("shock-absorber"));
 
 console.log("test_image_fitness ok");

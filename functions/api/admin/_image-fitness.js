@@ -60,9 +60,17 @@ const TOKEN_ALIASES = {
   "호라이즌": ["horizon"], "스파이더맨": ["spider-man", "spiderman"],
   "울버린": ["wolverine"], "배트맨": ["batman"], "슈퍼맨": ["superman"],
 };
+const REVERSE_TOKEN_ALIASES = {};
+for (const [ko, aliases] of Object.entries(TOKEN_ALIASES)) {
+  for (const alias of aliases) (REVERSE_TOKEN_ALIASES[alias] ||= []).push(ko);
+}
 export function tokenHit(token, hay) {
   if (hay.includes(token)) return true;
-  return (TOKEN_ALIASES[token] || []).some((alias) => hay.includes(alias));
+  if ((TOKEN_ALIASES[token] || []).some((alias) => hay.includes(alias))) return true;
+  /* alt가 한국어 캡션으로 바뀐 기존 초안(id=55)은 영어 토큰
+     harry/potter가 alt에 없고 해리/포터만 있다. 역방향 별칭도
+     같은 규칙으로 대조해야 수리 판정에서만 탈락하지 않는다. */
+  return (REVERSE_TOKEN_ALIASES[token] || []).some((ko) => hay.includes(ko));
 }
 export function countTokenHits(tokens, hay) {
   return tokens.filter((t) => tokenHit(t, hay)).length;
@@ -133,7 +141,12 @@ export function assessImageFitness({ title = "", topic = "", body = "" } = {}) {
     if (img.alt.trim().length < 8) reasons.push("alt_missing");
     if (!isChart && isNonSceneImage(img)) reasons.push("non_scene_image");
     if (!isChart && tokens.length >= 2 && !OFFICIAL_IMAGE_HOST_RE.test(img.url)) {
-      let hay = `${img.alt} ${img.caption} ${img.url}`.toLowerCase();
+      /* 주제 판정 증거는 alt·주소·출처명뿐이다. 캡션은 한국어로
+         생성되는 설명문이라 판정에 넣으면 캡션 한국어화가 판정을
+         깨거나, 반대로 캡션에 주제어를 넣어 무관 이미지를 통과시킬
+         수 있다(id=55). 캡션에서는 출처명만 증거로 쓴다. */
+      const credit = (img.caption.match(/이미지 출처:\s*([^.*]+)/) || [])[1] || "";
+      let hay = `${img.alt} ${credit} ${img.url}`.toLowerCase();
       try { hay += " " + decodeURIComponent(img.url).toLowerCase(); } catch { /* 주소 디코딩 실패는 무시 */ }
       const hits = countTokenHits(tokens, hay);
       /* 토큰 하나만 겹치는 동음이의 사진(Resonance 쇼크업소버)을
@@ -161,6 +174,23 @@ export function stripUnfitImages(body, assessment) {
     out = out.replace(new RegExp(`!\\[[^\\]]*\\]\\(${escaped}\\)(\\n\\*[^\\n]*\\*)?\\n?`, "g"), "");
   }
   return out.replace(/\n{3,}/g, "\n\n");
+}
+
+/* 교체 후보가 없을 때의 최종 강제: 부적절한 이미지를 본문에서
+   제거한다. 남은 이미지가 1장 이상이면 off_topic 차단이 남지
+   않는다. 수리 루프 마지막 교체가 다시 부적절한 이미지를 넣어도
+   여기서 걷어낸다(id=55 후보 6건 전부 본문에 있어 교체 불가). */
+export function enforceImageFitness(body, { title = "", topic = "" } = {}) {
+  const gateView = assessImageFitness({ title, body });
+  const searchView = topic ? assessImageFitness({ title, topic, body }) : gateView;
+  const unfitByUrl = new Map([...gateView.unfit, ...searchView.unfit].map((i) => [i.url, i]));
+  if (!unfitByUrl.size) return { body: String(body || ""), removed: [], assessment: gateView };
+  const stripped = stripUnfitImages(body, { unfit: [...unfitByUrl.values()] });
+  return {
+    body: stripped,
+    removed: [...unfitByUrl.values()],
+    assessment: assessImageFitness({ title, body: stripped }),
+  };
 }
 
 /* 실제 수치 표로 그래프 이미지 블록을 만든다. 수치가 모자라면
