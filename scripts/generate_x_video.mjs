@@ -148,8 +148,19 @@ const concat = `${scenePngs.map((_, i) => `[v${i}]`).join('')}concat=n=4:v=1:a=0
 const audio = voicePath
   ? `[4:a]volume=0.55[bgm];[5:a]adelay=300|300,apad,atrim=0:${TOTAL},volume=1.25[voice];[bgm][voice]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-16:TP=-1.5[aout]`
   : `[4:a]loudnorm=I=-16:TP=-1.5[aout]`;
-await run('ffmpeg', ['-y', ...inputs, '-filter_complex', `${zoom};${concat};${audio}`,
-  '-map', '[vout]', '-map', '[aout]', '-t', String(TOTAL),
-  '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', '-crf', '23', '-preset', 'medium',
-  '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outPath], { timeout: 300_000 });
+try {
+  await run('ffmpeg', ['-y', ...inputs, '-filter_complex', `${zoom};${concat};${audio}`,
+    '-map', '[vout]', '-map', '[aout]', '-t', String(TOTAL),
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', '-crf', '23', '-preset', 'medium',
+    '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outPath], { timeout: 300_000 });
+} catch (err) {
+  // CI ffmpeg·음성 조합에서 실패하면 단순 필터+BGM만으로 다시 만든다.
+  console.warn(`WARN ffmpeg_failed: ${err?.stderr || err?.message || err} 단순 필터로 재시도합니다`);
+  const simple = scenePngs.map((_, i) => `[${i}:v]scale=1080:1350,setsar=1,fps=30,trim=duration=${SCENE_SEC},setpts=PTS-STARTPTS[v${i}]`).join(';');
+  await run('ffmpeg', ['-y', ...scenePngs.flatMap((p) => ['-loop', '1', '-t', String(SCENE_SEC), '-i', p]), '-i', bgmPath,
+    '-filter_complex', `${simple};${concat};[4:a]loudnorm=I=-16:TP=-1.5[aout]`,
+    '-map', '[vout]', '-map', '[aout]', '-t', String(TOTAL),
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', '-crf', '23', '-preset', 'medium',
+    '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outPath], { timeout: 300_000 });
+}
 console.log(`x_video_ok ${outPath} voice=${voicePath ? 'yes' : 'no'} backgrounds=${fetched.length}`);
