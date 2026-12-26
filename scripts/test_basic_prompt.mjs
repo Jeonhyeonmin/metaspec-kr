@@ -13,7 +13,7 @@ assert.ok(defs.includes("없는 수치·날짜·가격·인용"), "핵심 사실
 const draft = read("functions/api/admin/_draft-system.ts");
 assert.ok(!draft.includes('runAgent(env, "research"'), "조사 AI 없음");
 assert.ok(draft.includes('state.stage = "writing"'), "재료 뒤 바로 작성");
-assert.ok(draft.includes("const maxExpandRounds = 1"), "게이트 보강 1회");
+assert.ok(draft.includes("publishArticle(env, db, state.articleId, actor)"), "작성 후 바로 발행");
 const ops = read("functions/api/admin/operations/_ops.ts");
 assert.ok(ops.includes("보도 기반 의견"), "각도 의견");
 assert.ok(!ops.includes("보도 차이를 대조"), "보도 대조 없음");

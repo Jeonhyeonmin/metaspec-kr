@@ -361,7 +361,7 @@ export async function onRequestPost(context: any) {
         const saved = await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_started_at = CASE WHEN ? THEN NULL ELSE draft_started_at END, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
           .bind(done ? "done" : "generating", next.stage, done ? 1 : 0, JSON.stringify(next), candidateId, attemptId).run();
         if (!saved.meta?.changes && !done) return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, message: "다른 화면에서 초안을 생성 중입니다." }, 202);
-        if (done) return json({ ok: true, articleId: next.articleId, stage: "done", gate: next.gate?.outcome || null });
+        if (done) return json({ ok: true, articleId: next.articleId, stage: "done", published: Boolean(next.publish), slug: next.publish?.slug || null, publishError: next.publishError || null });
         return json({ ok: true, creating: true, candidateId, stage: next.stage, stageLabel: DRAFT_STAGE_LABELS[next.stage] || next.stage, progress: draftProgress({ draft_stage: next.stage, draft_heartbeat_at: candidate.draft_heartbeat_at }, next), message: "초안 생성 중: " + (DRAFT_STAGE_LABELS[next.stage] || next.stage) }, 202);
       } catch (error: any) {
         /* 저장 뒤 예외·응답 유실이면 완성된 초안을 실패로 덮지 않는다. */

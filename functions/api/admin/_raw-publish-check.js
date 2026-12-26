@@ -1,0 +1,74 @@
+/* 생 발행 조건 (2026-12-27 사용자 지시).
+   남긴 조건은 네 가지뿐이다: SEO 기본, 본문 3,000자 이상,
+   이미지 개수와 한국어 캡션·출처, 팩트체크 더블체크.
+   품질 점수·형식 검사·수리·사람 승인은 발행 경로에서 제거했다. */
+
+export function proseCharsRaw(body) {
+  let inSources = false;
+  const lines = [];
+  for (const raw of String(body || "").replace(/```[\s\S]*?```/g, "").split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith("#")) { inSources = /^(출처|원본 출처|참고 자료)$/.test(line.replace(/^#+\s*/, "").trim()); continue; }
+    if (inSources || line.startsWith("|") || line.startsWith(">") || line.startsWith("---")) continue;
+    if (/!\[[^\]]*\]\(https?:\/\/[^)\s]+\)/.test(line)) continue;
+    if (line.includes("이미지 출처") || line.startsWith("출처:") || line.startsWith("*출처")) continue;
+    lines.push(line.replace(/(?<!!)\[([^\]]*)\]\(https?:\/\/[^)\s]+\)/g, "$1").replace(/https?:\/\/[^\s)"'<>]+/g, "").replace(/[*_`]/g, ""));
+  }
+  return lines.join(" ").replace(/\s+/g, " ").trim().length;
+}
+
+export function bodyImages(body) {
+  const images = [];
+  const lines = String(body || "").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/);
+    if (!m) continue;
+    const next = (lines[i + 1] || "") + " " + (lines[i + 2] || "");
+    images.push({ alt: m[1], url: m[2], caption: next });
+  }
+  return images;
+}
+
+const STOP = new Set(["the", "and", "for", "with", "from", "this", "that", "news", "game", "games", "series", "official", "update", "release"]);
+export function slugTokens(value) {
+  return String(value || "").toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 2 && !STOP.has(t));
+}
+
+/* 슬러그가 주제와 하나도 겹치지 않으면 주제에서 다시 만든다.
+   id=55 해리 포터 기사에 javascript-replace-all-characters가
+   붙은 사고 재발 방지. */
+export function resolveSlug(slug, topic, title) {
+  const clean = String(slug || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+  const topicTokens = slugTokens(topic);
+  if (clean && (!topicTokens.length || slugTokens(clean).some((t) => topicTokens.includes(t)))) return clean;
+  if (topicTokens.length) return topicTokens.slice(0, 8).join("-");
+  return clean || slugTokens(title).slice(0, 8).join("-") || "metaspec-article";
+}
+
+export function checkRawPublish(article, claims = [], topic = "") {
+  const blockers = [];
+  const title = String(article?.title || "").trim();
+  const description = String(article?.summary || article?.subtitle || "").trim();
+  const body = String(article?.body_markdown || "");
+  const slug = resolveSlug(article?.slug, topic, title);
+  if (title.length < 10) blockers.push("SEO: 제목이 없거나 너무 짧습니다.");
+  if (description.length < 30) blockers.push("SEO: 설명(description)이 없거나 너무 짧습니다.");
+  if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(slug)) blockers.push("SEO: 슬러그 형식이 올바르지 않습니다: " + slug);
+  const prose = proseCharsRaw(body);
+  if (prose < 3000) blockers.push(`글자수: 본문 산문 ${prose}자로 3,000자에 못 미칩니다.`);
+  const images = bodyImages(body);
+  if (images.length < 1) blockers.push("이미지: 본문 이미지가 0장입니다.");
+  for (const img of images) {
+    if (!/[가-힣]/.test(img.caption) || !img.caption.includes("이미지 출처")) {
+      blockers.push("이미지: 한국어 캡션·출처 표기가 없는 이미지가 있습니다: " + img.url);
+      break;
+    }
+  }
+  if (!claims.length) blockers.push("팩트체크: 핵심 주장 검증 결과가 없습니다.");
+  const falseClaims = claims.filter((c) => c.verification_status === "false").length;
+  const disputed = claims.filter((c) => c.verification_status === "disputed").length;
+  if (falseClaims) blockers.push(`팩트체크: 거짓으로 판정된 핵심 주장이 ${falseClaims}건 있습니다.`);
+  if (disputed) blockers.push(`팩트체크: 논쟁 중인 핵심 주장이 ${disputed}건 있습니다.`);
+  return { ok: blockers.length === 0, blockers, slug, prose, imageCount: images.length };
+}

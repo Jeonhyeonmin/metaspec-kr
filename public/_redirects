@@ -83,3 +83,8 @@
 /posts/ /category/news/ 301
 /steam /games/ 301
 /steam/ /games/ 301
+
+# id=55 슬러그 교정 (주제 불일치 슬러그 -> 주제 슬러그)
+/posts/javascript-replace-all-characters /posts/hbo-harry-potter/ 301
+/posts/javascript-replace-all-characters/ /posts/hbo-harry-potter/ 301
+/news/* /posts/:splat 301

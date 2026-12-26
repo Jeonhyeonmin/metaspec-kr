@@ -1,7 +1,8 @@
-/* Approved Article Publishing Pipeline (stage 6). Only approved + quality-gate-passed articles. */
-import { slugify } from "../_lib";
-import { articleContentHash, assertPublishable, runQualityGate } from "../quality-gate/_gate";
-import { deterministicRepair } from "../_deterministic-repair";
+/* 생 발행 (2026-12-27): AI 한 개가 작성하고 조건만 맞으면 바로 발행.
+   남긴 조건은 SEO·글자수·이미지·팩트체크뿐이다(_raw-publish-check).
+   사람 승인·품질 점수·형식 게이트·수리 단계는 제거했다. */
+import { articleContentHash } from "../quality-gate/_gate";
+import { checkRawPublish } from "../_raw-publish-check.js";
 import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js";
 import { enqueueXPost, flushXQueue } from "./_x-post";
 import { enqueueInstagramPost, flushInstagramQueue } from "./_instagram-post";
@@ -47,17 +48,6 @@ export function buildMarkdown(article: any, contentHash: string, publishedAt = n
   return lines.join("\n");
 }
 
-export function verifyApproval(article: any, reviews: any[]): { ok: boolean; reason?: string } {
-  if (article?.status !== "approved") {
-    return { ok: false, reason: "승인됨 상태의 기사만 발행할 수 있습니다. 현재 관리자 상태: " + article?.status + ". 상태를 승인됨으로 되돌린 뒤 발행하세요." };
-  }
-  const human = reviews.filter((r) => r.reviewer_type === "human");
-  const latest = human[0];
-  if (!latest || latest.decision !== "approved") {
-    return { ok: false, reason: "최신 사람 검수 결정이 approved가 아닙니다." };
-  }
-  return { ok: true };
-}
 
 export async function ensurePublishTable(db: any) {
   await db.prepare("CREATE TABLE IF NOT EXISTS publish_records (id INTEGER PRIMARY KEY AUTOINCREMENT, article_id INTEGER NOT NULL, slug TEXT NOT NULL, file_path TEXT NOT NULL, content_hash TEXT NOT NULL, github_commit_sha TEXT, github_commit_url TEXT, status TEXT NOT NULL DEFAULT \"published\", published_by TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(article_id, content_hash))").run();
@@ -69,32 +59,36 @@ function githubHeaders(env: any) {
 }
 
 async function enqueueSocial(env: any, db: any, article: any, slug: string) {
-  await enqueueXPost(db, article.id, slug, article.title, article.summary || article.subtitle || "", (() => { try { return JSON.parse(article.tags_json || "[]"); } catch { return []; } })()).catch(() => null);
-  await enqueueInstagramPost(db, article, slug).catch(() => null);
-  const xPost = await flushXQueue(env, db).catch(() => []);
-  const instagramPost = await flushInstagramQueue(env, db).catch(() => []);
-  return { xPost, instagramPost };
+  const tags = (() => { try { return JSON.parse(article.tags_json || "[]"); } catch { return []; } })();
+  const social: any = {};
+  try { social.xQueued = await enqueueXPost(db, article.id, slug, article.title, article.summary || article.subtitle || "", tags); }
+  catch (err: any) { social.xError = String(err?.message || err); console.warn(`[publish-social] X 큐 등록 실패 article=${article.id} slug=${slug}: ${social.xError}`); }
+  try { social.instagramQueued = await enqueueInstagramPost(db, article, slug); }
+  catch (err: any) { social.instagramError = String(err?.message || err); console.warn(`[publish-social] 인스타그램 큐 등록 실패 article=${article.id} slug=${slug}: ${social.instagramError}`); }
+  social.xPost = await flushXQueue(env, db).catch((err: any) => { console.warn(`[publish-social] X 게시 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });
+  social.instagramPost = await flushInstagramQueue(env, db).catch((err: any) => { console.warn(`[publish-social] 인스타그램 게시 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });
+  console.log(`[publish-social] article=${article.id} slug=${slug} x=${social.xError ? "실패:" + social.xError : "큐 등록"} instagram=${social.instagramError ? "실패:" + social.instagramError : "큐 등록"}`);
+  return social;
 }
 
 export async function publishArticle(env: any, db: any, articleId: number, actor: string, dryRun = false) {
   await ensurePublishTable(db);
   let article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first();
   if (!article) throw Object.assign(new Error("기사를 찾을 수 없습니다."), { status: 404, code: "not_found" });
-  const reviewsRows = await db.prepare("SELECT * FROM editorial_reviews WHERE article_id = ? ORDER BY id DESC").bind(articleId).all();
-  const approval = verifyApproval(article, reviewsRows.results || []);
-  if (!approval.ok) throw Object.assign(new Error(approval.reason), { status: 409, code: "not_approved" });
-  /* 발행 시점에도 결정적 수리 후 게이트를 다시 평가한다.
-     승인 뒤 남은 기본기 차단(지표·출처·차트 등)은 수동 수정 없이
-     시스템이 풀고, 사실 판정처럼 못 푸는 사유만 발행 오류로 남긴다.
-     dryRun은 DB를 바꾸지 않는다. */
-  if (!dryRun) {
-    await deterministicRepair(db, articleId).catch(() => null);
-    await runQualityGate(db, articleId, actor).catch(() => null);
-    article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first() || article;
+  const claimsRows = await db.prepare("SELECT * FROM claims WHERE article_id = ?").bind(articleId).all().catch(() => ({ results: [] }));
+  const candidate = article.candidate_id ? await db.prepare("SELECT topic, title FROM article_candidates WHERE id = ?").bind(article.candidate_id).first().catch((err: any) => { console.warn(`[publish] 후보 조회 실패 article=${articleId}: ${String(err?.message || err)}`); return null; }) : null;
+  const check = checkRawPublish(article, claimsRows.results || [], candidate?.topic || "");
+  if (!check.ok) {
+    const reason = "발행 조건 미달: " + check.blockers.join(" ");
+    console.warn(`[publish] article=${articleId} ${reason}`);
+    throw Object.assign(new Error(reason), { status: 409, code: "raw_publish_blocked", blockers: check.blockers });
   }
-  const gate = await assertPublishable(db, article);
-  if (!gate.ok) throw Object.assign(new Error(gate.reason), { status: 409, code: "quality_gate_blocked" });
-  const slug = slugify(article.slug || article.title);
+  const slug = check.slug;
+  if (slug !== article.slug) {
+    console.warn(`[publish] article=${articleId} 슬러그 교정 ${article.slug} -> ${slug} (주제 불일치)`);
+    if (!dryRun) await db.prepare("UPDATE articles SET slug = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(slug, articleId).run();
+    article = { ...article, slug };
+  }
   const duplicateSlug = await db.prepare("SELECT id FROM articles WHERE slug = ? AND id != ? AND status IN (\"published\", \"scheduled\") LIMIT 1").bind(slug, articleId).first();
   if (duplicateSlug) throw Object.assign(new Error("같은 슬러그의 발행·예약 기사가 이미 있습니다: " + slug), { status: 409, code: "duplicate_slug" });
   const contentHash = await articleContentHash(article);
@@ -103,11 +97,7 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
   const existingRecord = await db.prepare("SELECT * FROM publish_records WHERE article_id = ? AND content_hash = ? LIMIT 1").bind(articleId, contentHash).first();
   const filePath = "src/content/posts/" + slug + ".md";
   const markdown = buildMarkdown({ ...article, slug }, contentHash);
-  if (dryRun) return { dryRun: true, articleId, slug, filePath, contentHash, markdown, qualityGate: gate.latest };
-  if (existingRecord) {
-    const social = await enqueueSocial(env, db, article, slug);
-    return { alreadyPublished: true, articleId, slug, filePath, contentHash, record: existingRecord, ...social };
-  }
+  if (dryRun) return { dryRun: true, articleId, slug, filePath, contentHash, markdown, rawCheck: check };
   if (!env.GITHUB_TOKEN) throw Object.assign(new Error("GITHUB_TOKEN 환경변수가 설정되지 않았습니다. contents 쓰기 권한이 있는 토큰을 Cloudflare Pages에 설정하세요."), { status: 503, code: "github_not_configured" });
   const repo = env.GITHUB_REPO || "Jeonhyeonmin/metaspec-kr";
   const branch = env.GITHUB_BRANCH || "main";
@@ -123,6 +113,7 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
     throw Object.assign(new Error("GitHub에 같은 경로의 파일이 이미 있어 덮어쓰지 않습니다: " + filePath), { status: 409, code: "file_exists" });
   }
   if (existingFile.status !== 404) throw new Error("GitHub 파일 확인 실패: " + existingFile.status);
+  if (existingRecord) console.warn(`[publish] article=${articleId} 발행 기록은 있으나 GitHub 파일이 없어 다시 만듭니다: ${filePath}`);
   const bytes = new TextEncoder().encode(markdown); let binary = ""; for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192)); const encoded = btoa(binary);
   const created = await fetch(apiBase, {
     method: "PUT",
@@ -140,5 +131,5 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
   /* 발행하면 무조건 X 모션 영상·인스타그램 게시 큐에 넣는다. 영상·카드는 배포 후
      생성되므로 지금 게시가 안 되면 큐가 남아 크론·관리자 접속 때 자동 게시된다. */
   const social = await enqueueSocial(env, db, article, slug);
-  return { published: true, ...social, articleId, slug, filePath, contentHash, githubCommitSha: commitSha, githubCommitUrl: commitUrl, deploy: "GitHub main 커밋으로 Cloudflare Pages 배포가 시작됩니다.", qualityGate: gate.latest };
+  return { published: true, ...social, articleId, slug, filePath, contentHash, githubCommitSha: commitSha, githubCommitUrl: commitUrl, deploy: "GitHub main 커밋으로 Cloudflare Pages 배포가 시작됩니다.", rawCheck: check };
 }

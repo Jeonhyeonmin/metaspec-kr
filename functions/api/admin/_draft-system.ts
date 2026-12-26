@@ -9,12 +9,11 @@ import { ensureCandidateColumns, mergedCrossSources, normalizeCandidateAnalysisA
 import { isOwnDataCandidate } from "./operations/_ops";
 import { extractImages, extractText, repairDraftBasics, selectImages } from "./_draft-repair.js";
 import { runAgent } from "./agents/_runner";
-import { runQualityGate } from "./quality-gate/_gate";
+import { publishArticle } from "./publishing/_publish";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
 import { slugify } from "./_lib";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { deriveDataFeatures, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
-import { deterministicRepair } from "./_deterministic-repair";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
 import { searchBodyImagesWithDiagnostics } from "./_body-images.js";
@@ -350,7 +349,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   /* 저장된 상태에 재료·초안이 없으면(중간 저장 유실 등) 죽지 않고
      해당 단계부터 다시 수집·작성한다. */
   if (!state.material) { state.stage = "material"; return state; }
-  if ((stage === "fact_check" || stage === "editing" || stage === "expand" || stage === "gate") && !state.draft) {
+  if ((stage === "fact_check" || stage === "editing" || stage === "expand" || stage === "gate" || stage === "publish") && !state.draft) {
     const existing = state.articleId ? await db.prepare("SELECT * FROM articles WHERE id = ?").bind(state.articleId).first().catch(() => null) : null;
     if (existing?.body_markdown) {
       state.draft = { title: existing.title, subtitle: existing.subtitle, summary: existing.summary, body_markdown: existing.body_markdown, category: candidate.category, tags: (() => { try { return JSON.parse(existing.tags_json || "[]"); } catch { return []; } })() };
@@ -432,17 +431,17 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     if (!state.factCheck?.claimsTotal) {
       throw Object.assign(new Error("사실 검증 주장을 저장하지 못해 초안을 검수 단계로 넘기지 않았습니다."), { status: 422, code: "fact_check_no_claims" });
     }
-    state.stage = "gate";
+    state.stage = "publish";
     return state;
   }
   if (stage === "reresearch") {
     /* 재서치 반복은 제거했다. 옛 상태는 게이트로 넘겨 검수 대기로 확정한다. */
-    state.stage = "gate";
+    state.stage = "publish";
     return state;
   }
   if (stage === "editing") {
     /* 옛 상태 호환: 편집 AI 단계는 제거했다. 바로 게이트로 넘긴다. */
-    state.stage = "gate";
+    state.stage = "publish";
     return state;
   }
   if (stage === "expand") {
@@ -454,7 +453,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        expandReturn이 fact_check면 작성 직후 분량 보강(최대 3회)
        이고, 아니면 게이트 차단 수정 뒤 게이트로 돌아간다. */
     const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
-    const returnStage = state.expandReturn === "fact_check" ? "fact_check" : "gate";
+    const returnStage = state.expandReturn === "fact_check" ? "fact_check" : "publish";
     const beforeProse = proseChars(state.draft?.body_markdown || "");
     const attemptUnused = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
     const attemptShort = beforeProse < proseMin;
@@ -508,69 +507,30 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       }
     }
     state.expandAttempts = 0;
-    state.stage = "gate";
+    state.stage = "publish";
     return state;
   }
-  if (stage === "gate") {
-    const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
+  if (stage === "publish" || stage === "gate") {
+    /* 생 발행: 작성과 팩트체크가 끝나면 사람 승인 없이 바로 발행한다.
+       조건(SEO·글자수·이미지·팩트체크) 미달이면 발행하지 않고
+       사유 한 줄을 상태와 로그에 남긴다. */
     if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();
-    /* 데이터 기능 저장: 재료 실측(스팀·원문 수치·투표)을 바닥으로
-       깔고 AI가 문맥에 맞게 고른 data_features를 얹는다. 발행 때
-       frontmatter로 그대로 나가 위젯이 뜬다. */
     state.dataFeatures = await saveReconciledArticleMetadata(db, state.articleId,
       mergeDataFeatures(deriveDataFeatures({ material: state.material, draft: state.draft }), state.draft.data_features),
       state.draft.body_markdown);
     await registerArticleSources(db, candidate, state.articleId, state.material.sourceUrls, state.material.cross);
-    let gate = await runQualityGate(db, state.articleId, actor);
-    /* 초안 완료 판정은 품질 게이트 통과와 같아야 한다. 결정적으로
-       풀 수 있는 차단(지표·출처·차트·기본기)은 AI 보강으로 토큰을
-       쓰기 전에 같은 수리 경로로 풀고 게이트를 다시 평가한다. */
-    const unfixableEarly = new Set(["false_claim", "disputed_claim", "no_sources", "unverified_majority"]);
-    if (gate?.outcome !== "publish_candidate" && !(gate?.blockers || []).some((b: any) => unfixableEarly.has(b.code))) {
-      const repair = await deterministicRepair(db, state.articleId).catch((err: any) => { console.warn(`[draft-gate] 결정적 수리 실패 article=${state.articleId}: ${String(err?.message || err).slice(0, 200)}`); return null; });
-      if (repair?.changed) {
-        const repairedArticle = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(state.articleId).first().catch(() => null);
-        if (repairedArticle?.body_markdown) {
-          state.draft = { ...state.draft, title: repairedArticle.title, subtitle: repairedArticle.subtitle, summary: repairedArticle.summary, body_markdown: repairedArticle.body_markdown, category: repairedArticle.category, tags: (() => { try { return JSON.parse(repairedArticle.tags_json || "[]"); } catch { return state.draft.tags; } })() };
-        }
-        gate = await runQualityGate(db, state.articleId, actor) || gate;
-      }
+    try {
+      state.publish = await publishArticle(env, db, state.articleId, actor);
+      state.publishError = null;
+      console.log(`[draft-publish] candidate=${candidate.id} article=${state.articleId} 발행 완료 slug=${state.publish.slug}`);
+    } catch (err) {
+      state.publish = null;
+      state.publishError = String(err?.message || err);
+      console.warn(`[draft-publish] candidate=${candidate.id} article=${state.articleId} 발행 안 함: ${state.publishError}`);
+      await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
     }
-    state.gate = gate;
-    /* 게이트 결과와 무관하게 초안은 완성된 것으로 저장한다. 예전에는
-       게이트 미통과 시 사실 검증과 편집을 한 번 더 돌려 할당량과
-       시간을 소모하고 그 과정에서 실패하면 초안이 사라졌다. 발행
-       차단은 품질 게이트와 사람 승인이 담당한다. */
-    state.gateBlockers = gate?.blockers;
-    /* 분량·빈 섹션·주장 누락은 여기서 끝내지 않는다. 보강을 별도
-       단계로 돌리면 advance 요청마다 90초 예산이 새로 주어져, 한
-       단계 안에서 재작성을 욱여넣다 시간 초과로 포기하던 문제가 없다.
-       최대 1회까지만 보강하고, 그래도 모자라면 차단 사유를 남긴 채
-       검수 대기로 저장한다(통과한 척하지 않는다). */
-    /* 차단 코드 목록에 없는 사유(제목 길이·이미지 수·금지 표현 등)나
-       차단 없이 점수만 30점 미만인 경우도 보강 단계를 타야 한다.
-       목록 방식으로 거르면 그 초안은 needs_revision으로 굳어 발행이
-       막힌다(id=22). 편집으로 못 고치는 사실 판정만 제외하고, 최대 1회로 제한한다. */
-    const unfixable = new Set(["false_claim", "disputed_claim", "no_sources", "unverified_majority"]);
-    const fixable = gate?.outcome !== "publish_candidate"
-      && !(gate?.blockers || []).some((b: any) => unfixable.has(b.code));
-    const maxExpandRounds = 1;
-    if (fixable && Number(state.round || 0) < maxExpandRounds) {
-      state.round = Number(state.round || 0) + 1;
-      state.expandReturn = "gate";
-      state.expandAttempts = 0;
-      state.stage = "expand";
-      return state;
-    }
-    /* 보강을 다 돌려도 분량 하한을 못 채우면 검수 대기에 차단
-       상태로 남기지 않는다. 재료 부족 보류로 확정해 사람이 수정
-       버튼을 반복하지 않게 하고, 기사는 검수 대기가 아닌 초안
-       상태로 되돌린다. 재료를 보강한 뒤 다시 만들면 재개된다. */
-    /* 보강 1회를 다 돌려도 짧으면 보류로 확정하지 않는다.
-       차단 사유를 남긴 채 검수 대기로 저장해 사람이 판단한다. */
-    await db.prepare("UPDATE article_candidates SET status = 'drafted', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(candidate.id).run();
     state.stage = "done";
     return state;
   }
@@ -584,5 +544,5 @@ export async function createDraftFromCandidate(env: any, db: any, candidate: any
   for (let i = 0; i < 16 && state.stage !== "done"; i++) {
     state = await advanceDraftStage(env, db, candidate, actor, state);
   }
-  return { articleId: state.articleId, gate: state.gate, factCheck: state.factCheck, imageCandidates: state.material?.imageCandidates?.length || 0, sourceUrls: state.material?.sourceUrls || [] };
+  return { articleId: state.articleId, publish: state.publish, publishError: state.publishError, factCheck: state.factCheck, imageCandidates: state.material?.imageCandidates?.length || 0, sourceUrls: state.material?.sourceUrls || [] };
 }
