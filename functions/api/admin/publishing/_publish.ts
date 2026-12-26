@@ -77,7 +77,8 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
   if (!article) throw Object.assign(new Error("기사를 찾을 수 없습니다."), { status: 404, code: "not_found" });
   const claimsRows = await db.prepare("SELECT * FROM claims WHERE article_id = ?").bind(articleId).all().catch(() => ({ results: [] }));
   const candidate = article.candidate_id ? await db.prepare("SELECT topic, title FROM article_candidates WHERE id = ?").bind(article.candidate_id).first().catch((err: any) => { console.warn(`[publish] 후보 조회 실패 article=${articleId}: ${String(err?.message || err)}`); return null; }) : null;
-  const check = checkRawPublish(article, claimsRows.results || [], candidate?.topic || "");
+  const metadataForSlug = parseArticleMetadata(article);
+  const check = checkRawPublish(article, claimsRows.results || [], candidate?.topic || candidate?.title || "", [metadataForSlug.game || "", article.tags_json || ""].join(" "));
   if (!check.ok) {
     const reason = "발행 조건 미달: " + check.blockers.join(" ");
     console.warn(`[publish] article=${articleId} ${reason}`);

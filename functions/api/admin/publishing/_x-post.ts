@@ -60,7 +60,7 @@ export async function ensureXPostTable(db: any) {
 export async function enqueueXPost(db: any, articleId: number, slug: string, title: string, summary = '', tags: string[] = []) {
   await ensureXPostTable(db);
   await db.prepare(`INSERT INTO x_post_queue(article_id, slug, title, summary, tags_json) VALUES(?,?,?,?,?)
-    ON CONFLICT(article_id) DO UPDATE SET summary = COALESCE(excluded.summary, x_post_queue.summary),
+    ON CONFLICT(article_id) DO UPDATE SET slug = excluded.slug, title = excluded.title, summary = COALESCE(excluded.summary, x_post_queue.summary),
       tags_json = COALESCE(excluded.tags_json, x_post_queue.tags_json)`)
     .bind(articleId, slug, title, summary || null, tags?.length ? JSON.stringify(tags) : null).run();
 }

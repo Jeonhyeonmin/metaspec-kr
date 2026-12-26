@@ -38,20 +38,30 @@ export function slugTokens(value) {
 /* 슬러그가 주제와 하나도 겹치지 않으면 주제에서 다시 만든다.
    id=55 해리 포터 기사에 javascript-replace-all-characters가
    붙은 사고 재발 방지. */
-export function resolveSlug(slug, topic, title) {
+const KO_ALIAS = [["해리 포터", "harry potter"], ["해리포터", "harry potter"], ["파이널 판타지", "final fantasy"], ["아크 레이더스", "arc raiders"], ["레고", "lego"]];
+export function contextTokens(value) {
+  let text = String(value || "");
+  for (const [ko, en] of KO_ALIAS) text = text.split(ko).join(" " + en + " ");
+  return [...new Set(slugTokens(text))];
+}
+export function resolveSlug(slug, topic, title, context = "") {
   const clean = String(slug || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
-  const topicTokens = slugTokens(topic);
-  if (clean && (!topicTokens.length || slugTokens(clean).some((t) => topicTokens.includes(t)))) return clean;
-  if (topicTokens.length) return topicTokens.slice(0, 8).join("-");
-  return clean || slugTokens(title).slice(0, 8).join("-") || "metaspec-article";
+  // 후보 주제가 비어 있어도 제목·요약·태그·게임명 맥락으로 교정한다.
+  // id=55는 주제 토큰이 비어 옛 슬러그 파일이 그대로 복원됐다.
+  const topicTokens = contextTokens(topic);
+  const allTokens = [...new Set([...topicTokens, ...contextTokens(title), ...contextTokens(context)])];
+  if (clean && slugTokens(clean).some((t) => allTokens.includes(t))) return clean;
+  const basis = topicTokens.length ? topicTokens : allTokens;
+  if (basis.length) return basis.slice(0, 8).join("-");
+  return clean || "metaspec-article";
 }
 
-export function checkRawPublish(article, claims = [], topic = "") {
+export function checkRawPublish(article, claims = [], topic = "", context = "") {
   const blockers = [];
   const title = String(article?.title || "").trim();
   const description = String(article?.summary || article?.subtitle || "").trim();
   const body = String(article?.body_markdown || "");
-  const slug = resolveSlug(article?.slug, topic, title);
+  const slug = resolveSlug(article?.slug, topic, title, [description, context, article?.tags_json || ""].join(" "));
   if (title.length < 10) blockers.push("SEO: 제목이 없거나 너무 짧습니다.");
   if (description.length < 30) blockers.push("SEO: 설명(description)이 없거나 너무 짧습니다.");
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(slug)) blockers.push("SEO: 슬러그 형식이 올바르지 않습니다: " + slug);

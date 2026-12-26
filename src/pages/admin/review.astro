@@ -146,6 +146,13 @@ function showPublishOutcome(html) {
   const el = document.getElementById("publish-card-result") || document.getElementById("publish-result");
   if (el) el.innerHTML = html;
 }
+function snsResultHtml(result) {
+  if (!result || dryRunFlag(result)) return "";
+  const x = result.xError ? "X 큐 등록 실패: " + result.xError : "X 큐 등록됨";
+  const ig = result.instagramError ? "인스타그램 큐 등록 실패: " + result.instagramError : "인스타그램 큐 등록됨";
+  return "<p class=\"meta\">SNS 큐: " + A.esc(x) + " · " + A.esc(ig) + "</p>";
+}
+function dryRunFlag(result) { return result && result.dryRun; }
 function publishResultHtml(result, dryRun) {
   const slug = (result && result.slug) || (currentArticle && currentArticle.slug) || "";
   if (dryRun) return "<p class=\"meta\">발행 미리보기 완료: " + A.esc(result.filePath || "") + " 로 올라갑니다. 아직 실제 반영은 안 했습니다.</p>";
@@ -153,7 +160,7 @@ function publishResultHtml(result, dryRun) {
   return "<p class=\"meta\">" + head +
     (slug ? " <a href=\"/posts/" + A.esc(slug) + "/\" target=\"_blank\" rel=\"noopener\">기사 보기</a>" : "") +
     (result && result.githubCommitUrl ? " · <a href=\"" + A.esc(result.githubCommitUrl) + "\" target=\"_blank\" rel=\"noopener\">GitHub 커밋</a>" : "") +
-    "</p>";
+    "</p>" + snsResultHtml(result);
 }
 async function publishNow(dryRun, btn) {
   if (!dryRun && btn && btn.dataset.armed !== "1") {

@@ -95,7 +95,7 @@ export async function enqueueInstagramPost(db: any, article: any, slug: string) 
   // 스팀 앱 ID가 있으면 빌드 때 공식 스크린샷으로 배경 5장을 채운다.
   const slideCount = Math.min(5, Math.max(bodyImages, metadata.appId || metadata.steamAppId ? 5 : 0));
   await db.prepare(
-    'INSERT OR IGNORE INTO instagram_post_queue(article_id, slug, title, caption, slide_count) VALUES(?,?,?,?,?)',
+    'INSERT INTO instagram_post_queue(article_id, slug, title, caption, slide_count) VALUES(?,?,?,?,?) ON CONFLICT(article_id) DO UPDATE SET slug=excluded.slug, title=excluded.title, caption=excluded.caption, slide_count=excluded.slide_count',
   ).bind(article.id, slug, article.title, buildInstagramCaption(article, slug), slideCount).run();
 }
 

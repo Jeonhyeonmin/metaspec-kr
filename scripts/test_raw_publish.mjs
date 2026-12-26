@@ -32,4 +32,10 @@ assert.ok(!publish.includes("deterministicRepair"), "수리 단계가 발행 경
 assert.ok(!publish.includes(".catch(() => null)"), "조용한 실패가 남아 있습니다");
 const draft = readFileSync(new URL("../functions/api/admin/_draft-system.ts", import.meta.url), "utf8");
 assert.ok(draft.includes("publishArticle(env, db, state.articleId, actor)"), "작성 후 바로 발행 경로가 없습니다");
+// 주제가 비어도 제목·태그 맥락으로 교정 (id=55 파일 복원 사고)
+const noTopic = checkRawPublish(
+  { title: "마법 세계의 새 기준: HBO 해리 포터 시리즈 분석", summary: "HBO 해리 포터 시리즈의 서사 전개를 기존 영화 시리즈와 비교해 정리한 기사입니다.", body_markdown: body, slug: "javascript-replace-all-characters", tags_json: JSON.stringify(["해리포터","HBO"]) },
+  [{ verification_status: "supported" }], "",
+);
+assert.equal(noTopic.slug, "hbo-harry-potter", noTopic.slug);
 console.log("test_raw_publish 통과");

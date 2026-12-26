@@ -62,6 +62,13 @@ function parseFrontmatter(md) {
   }
   return { meta, body: m[2] };
 }
+function snsResultHtml(result) {
+  if (!result || dryRunFlag(result)) return "";
+  const x = result.xError ? "X 큐 등록 실패: " + result.xError : "X 큐 등록됨";
+  const ig = result.instagramError ? "인스타그램 큐 등록 실패: " + result.instagramError : "인스타그램 큐 등록됨";
+  return "<p class=\"meta\">SNS 큐: " + A.esc(x) + " · " + A.esc(ig) + "</p>";
+}
+function dryRunFlag(result) { return result && result.dryRun; }
 function renderPublishResult(result, dryRun) {
   const el = document.getElementById("publish-result");
   if (!result) { el.innerHTML = ""; return; }
@@ -73,6 +80,7 @@ function renderPublishResult(result, dryRun) {
   const summary = meta.description || (article && article.summary) || "";
   const category = meta.category || (article && article.category) || "";
   const slug = result.slug || (article && article.slug) || "";
+  const snsHtml = dryRun ? "" : snsResultHtml(result);
   const head = dryRun
     ? "<p class=\"meta\">발행하면 아래 모습으로 사이트에 올라갑니다. 아직 실제 반영은 안 했습니다.</p>"
     : "<p class=\"meta\">발행 반영 완료, 배포가 시작됐습니다." + (slug ? " <a href=\"/posts/" + A.esc(slug) + "/\" target=\"_blank\" rel=\"noopener\">기사 보기</a>" : "") + "</p>";
@@ -93,7 +101,7 @@ function renderPublishResult(result, dryRun) {
     (result.contentHash ? "<div>내용 해시: " + A.esc(result.contentHash) + "</div>" : "") +
     (result.articleId ? "<div>기사 ID: " + A.esc(result.articleId) + "</div>" : "") +
     "</div><pre style=\"font-size:11px;overflow:auto;white-space:pre-wrap\">" + A.esc(JSON.stringify(result, null, 2)) + "</pre></details>";
-  el.innerHTML = head + articleHtml + tech;
+  el.innerHTML = head + snsHtml + articleHtml + tech;
 }
 async function load() {
   const el = document.getElementById("detail");

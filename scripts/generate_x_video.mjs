@@ -41,10 +41,13 @@ function parsePost(md) {
 async function fetchImage(url) {
   try {
     const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 MetaSpecXVideo' } });
-    const type = r.headers.get('content-type') || '';
     const buf = Buffer.from(await r.arrayBuffer());
-    return r.ok && type.startsWith('image/') && buf.length < 8_000_000
-      ? `data:${type.split(';')[0]};base64,${buf.toString('base64')}` : null;
+    // CDN이 환경마다 webp/avif를 줄 수 있는데 satori는 png/jpeg만 안정적으로 읽는다.
+    // 매직 바이트로 판정해 그 외 형식은 건너뛴다(CI 영상 생성 실패 방지).
+    const isPng = buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50;
+    const isJpeg = buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8;
+    if (!r.ok || buf.length >= 8_000_000 || (!isPng && !isJpeg)) return null;
+    return `data:image/${isPng ? 'png' : 'jpeg'};base64,${buf.toString('base64')}`;
   } catch { return null; }
 }
 
@@ -115,9 +118,17 @@ const scenePngs = [];
 for (let i = 0; i < scenes.length; i++) {
   // 배경은 장마다 다른 이미지를 우선하고, 모자라면 순환하되 크롭 위치를 바꾼다
   const imageUrl = fetched.length ? fetched[i % fetched.length] : null;
-  const svg = await satori(buildScene({
-    scene: scenes[i], imageUrl, source: firstImageSource(body), index: i, total: scenes.length,
-  }), { width: 1080, height: 1350, fonts: [{ name: 'Pretendard', data: font, weight: 700, style: 'normal' }] });
+  let svg;
+  try {
+    svg = await satori(buildScene({
+      scene: scenes[i], imageUrl, source: firstImageSource(body), index: i, total: scenes.length,
+    }), { width: 1080, height: 1350, fonts: [{ name: 'Pretendard', data: font, weight: 700, style: 'normal' }] });
+  } catch (err) {
+    console.warn(`WARN scene_${i}_image_failed: ${err?.message || err} 배경 없이 만듭니다`);
+    svg = await satori(buildScene({
+      scene: scenes[i], imageUrl: null, source: firstImageSource(body), index: i, total: scenes.length,
+    }), { width: 1080, height: 1350, fonts: [{ name: 'Pretendard', data: font, weight: 700, style: 'normal' }] });
+  }
   const png = path.join(dir, `scene-${i}.png`);
   await writeFile(png, new Resvg(svg, { fitTo: { mode: 'width', value: 1080 } }).render().asPng());
   scenePngs.push(png);
