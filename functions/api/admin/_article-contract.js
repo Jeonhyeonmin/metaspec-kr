@@ -11,7 +11,7 @@
    값을 미러링하고 test_article_contract가 대조한다. */
 
 import EDITORIAL_POLICY from "./_editorial-policy.js"; /* 원본: src/data/editorial-policy.json (생성 모듈, check_prompt_sync 검사) */
-import { koreanCaption } from "./_caption-ko.js";
+import { isKoreanText, koreanCaption } from "./_caption-ko.js";
 export { EDITORIAL_POLICY };
 export const CONTRACT_VERSION = "article-contract-v1";
 export const CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
@@ -186,9 +186,9 @@ export function parseMarkdownSections(body) {
       continue;
     }
     if (!current) { current = { heading: "핵심 사실", paragraphs: [] }; sections.push(current); }
-    const img = t.match(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/);
+    const img = t.match(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)/);
     if (img && !current.image) {
-      current.image = { url: img[2], alt: img[1], caption: "", source: "" };
+      current.image = { url: img[2], alt: img[1], evidence: img[3] || "", caption: "", source: "" };
       const rest = t.replace(/!\[[^\]]*\]\([^)]*\)/, "").replace(/^\*.*\*$/m, "").trim();
       if (rest) current.paragraphs.push(rest);
       continue;
@@ -254,9 +254,12 @@ export function normalizeArticleOutput(output, ctx = {}) {
           alt = (caption && !isFilenameAlt(caption, img.url) ? caption : humanizeFilenameAlt(alt, img.url)) || alt;
           if (GENERIC_CAPTION_RE.test(alt)) alt = str(out.title, 200) || alt;
         }
+        const evidence = img.evidence || cand.alt || (!isKoreanText(alt) ? alt : "");
+        if (!isKoreanText(alt)) alt = caption || koreanCaption(alt, { title: out.title, heading });
         section.image = {
           url: img.url,
           alt,
+          evidence,
           caption,
           source: creditNameFor(img.source || cand.source, img.url, ctx.fallbackCredit || ""),
         };
@@ -295,7 +298,8 @@ export function normalizeArticleOutput(output, ctx = {}) {
     }
     if (section.chart) parts.push("```chart\n" + JSON.stringify(section.chart) + "\n```");
     if (section.image) {
-      parts.push(`![${section.image.alt}](${section.image.url})`);
+      const ev = String(section.image.evidence || "").replace(/["\[\]]/g, "").trim().slice(0, 160);
+      parts.push(`![${section.image.alt}](${section.image.url}${ev && !/[가-힣]/.test(ev) && !GENERIC_CAPTION_RE.test(ev) ? ` "${ev}"` : ""})`);
       const cap = [section.image.caption, section.image.source ? `이미지 출처: ${section.image.source}` : ""].filter(Boolean).join(". ");
       if (cap) parts.push(`*${cap}*`);
     }

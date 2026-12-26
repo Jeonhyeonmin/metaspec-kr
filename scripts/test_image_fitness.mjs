@@ -62,4 +62,18 @@ assert.equal(enforced.assessment.images.length, 5);
 assert.equal(enforced.assessment.needsAction, false, "남은 5장으로 차단 없음");
 assert.ok(!enforced.body.includes("shock-absorber"));
 
+/* alt 한국어 + 원본 제목 증거(title 속성): 적합 이미지 6장 유지,
+   off_topic 1장만 제거된다(id=55 6장→2장 과잉 제거 방지) */
+const evidenceBody = ["본문", "",
+  ...Array.from({ length: 6 }, (_, i) => `![해리 포터 관련 자료 사진 ${i}](https://cdn.example.com/photo-${i}.jpg "Harry Potter series scene ${i}")\n*해리 포터 관련 자료 사진. 이미지 출처: Example${i}*\n`),
+].join("\n");
+a = assessImageFitness({ title: koTitle, topic: "HBO Harry Potter", body: evidenceBody });
+assert.equal(a.images.length, 6);
+assert.equal(a.needsAction, false, JSON.stringify(a.unfit));
+assert.equal(enforceImageFitness(evidenceBody, { title: koTitle, topic: "HBO Harry Potter" }).removed.length, 0);
+const mixedBody = evidenceBody + "\n![제품 사진 설명 문장](https://cdn.example.com/shock.jpg \"Unrelated product photo\")\n*제품 사진. 이미지 출처: Example*\n";
+const mixed = enforceImageFitness(mixedBody, { title: koTitle, topic: "HBO Harry Potter" });
+assert.equal(mixed.removed.length, 1, "off_topic만 제거");
+assert.equal(mixed.assessment.images.length, 6);
+
 console.log("test_image_fitness ok");

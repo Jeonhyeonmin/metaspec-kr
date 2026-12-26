@@ -122,7 +122,7 @@ export interface PostGateInput {
   rumor?: Record<string, unknown> | null;
 }
 
-const IMAGE_RE = /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g;
+const IMAGE_RE = /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)/g;
 const LINK_RE = /(?<!!)\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g;
 
 export function proseChars(body: string): number {
@@ -262,7 +262,7 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     violations.push({ code: "opinion_markers", severity: "revise", message: `에디터 의견 표지가 ${opinionCount}회로 상한 3회를 넘습니다.` });
   }
 
-  const images = [...body.matchAll(IMAGE_RE)].map((m) => ({ alt: m[1], url: m[2] }));
+  const images = [...body.matchAll(IMAGE_RE)].map((m) => ({ alt: m[1], url: m[2], evidence: m[3] || "" }));
   /* 이미지 0장은 결함이다(id=55: 0장인 채 검수 대기에 올라가
      운영자가 이유를 알 수 없었다). 의미 없는 이미지를 채우라는
      뜻이 아니라, 맞는 이미지·그래프를 찾거나 못 찾은 사유가

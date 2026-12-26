@@ -7,7 +7,12 @@
 import { localizeForeignCurrency } from "./_localize.js";
 import { BROKEN_QUESTION_RE, GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
 import { isMeaningfulImageCandidate, isNonSceneImage } from "./_image-fitness.js";
-import { koreanCaption } from "./_caption-ko.js";
+import { isKoreanText, koreanCaption } from "./_caption-ko.js";
+/* alt는 한국어, 원본 영어 제목은 마크다운 title 속성에 증거로 보존한다. */
+const evidenceTitle = (evidence) => {
+  const clean = String(evidence || "").replace(/["\[\]]/g, "").trim().slice(0, 160);
+  return clean && !/[가-힣]/.test(clean) && !GENERIC_CAPTION_RE.test(clean) ? ` "${clean}"` : "";
+};
 
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 /* 이미지 장수는 강제하지 않는다. 3~6장 채우기가 의미 없는
@@ -147,14 +152,15 @@ function imageBlock(img, title) {
      두고 캡션은 게이트(caption_generic·caption_duplicate)가 막아
      작성·편집 AI가 실제 장면 캡션을 쓰게 한다. */
   const rawAlt = img.alt && img.alt.length >= 8 && !isFilenameAlt(img.alt, img.url) ? img.alt : (humanizeFilenameAlt(img.alt, img.url) || title);
-  const alt = rawAlt.slice(0, 120);
   /* 캡션에 없는 맥락을 지어내지 않는다. 예전에는 alt와 다르게
      만들려고 "기사에서 다룬 발표와 함께 공개된 자료다"를 붙였고
      그 상투 문구가 발행 기사까지 나갔다. alt 장면 설명과 출처만 둔다. */
   const credit = creditName(img.source, img.url);
   /* 캡션은 영어 alt를 그대로 쓰지 않고 한국어 한 줄로 만든다(id=55). */
-  const caption = koreanCaption(img.caption || alt, { title });
-  return `![${alt}](${img.url})${credit ? `\n*${caption}. 이미지 출처: ${credit}*` : ""}`;
+  const caption = koreanCaption(img.caption || rawAlt, { title });
+  const seq = String(rawAlt).match(/(\d+)\s*$/);
+  const alt = ((isKoreanText(rawAlt) ? rawAlt : caption) + (seq && !caption.endsWith(seq[1]) ? ` ${seq[1]}` : "")).slice(0, 120);
+  return `![${alt}](${img.url}${evidenceTitle(rawAlt)})${credit ? `\n*${caption}. 이미지 출처: ${credit}*` : ""}`;
 }
 
 const FORBIDDEN_REPLACEMENTS = [
@@ -381,7 +387,7 @@ export function normalizeImageMetadata(body, ctx = {}) {
   for (let i = 0; i < lines.length; i++) {
     const headingMatch = lines[i].match(/^#{1,6}\s+(.*)$/);
     if (headingMatch) currentHeading = headingMatch[1].trim();
-    const m = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*$/);
+    const m = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)\s*$/);
     if (!m) {
       /* 이미지 없이 홀로 남은 캡션 줄(고아 캡션)은 지운다. 중복 이미지
          제거에서 이미지만 지워지고 캡션이 남아 발행된 사례(밸브 기사)가
@@ -399,7 +405,7 @@ export function normalizeImageMetadata(body, ctx = {}) {
       }
       out.push(line); continue;
     }
-    const [, rawAlt, url] = m;
+    const [, rawAlt, url, rawEvidence] = m;
     /* 이미지 바로 아래(빈 줄 허용) 캡션 줄들을 전부 모은다. */
     const captions = [];
     let j = i + 1;
@@ -445,7 +451,10 @@ export function normalizeImageMetadata(body, ctx = {}) {
     if (isFilenameAlt(alt, url) || alt.length < 8 || unrelatedAlt) {
       alt = scene || humanizeFilenameAlt(alt, url) || String(ctx.title || "").trim() || alt;
     }
-    if (!scene && normCaptionKey(alt) !== titleKey) scene = alt;
+    /* 캡션 줄이 있었는데 장면이 버려진 경우(제목 복사 등)는 alt로
+       장면을 되살리지 않는다. 되살리면 재수리마다 캡션이 달라져
+       멱등성이 깨진다. 캡션이 아예 없을 때만 alt를 장면으로 쓴다. */
+    if (!scene && !captions.length && normCaptionKey(alt) !== titleKey) scene = alt;
     /* 영어 캡션은 한국어로 바꾼다. 기존 초안(id=55)도 게이트
        재실행 수리에서 한국어 캡션이 된다. 같은 캡션이 반복되면
        섹션 맥락을 붙여 구분한다. */
@@ -457,7 +466,12 @@ export function normalizeImageMetadata(body, ctx = {}) {
       }
       usedCaptions.add(scene);
     }
-    out.push(`![${alt}](${url})`);
+    /* alt도 한국어로 바꾼다. 원본 영어 제목은 title 속성에
+       증거로 남겨 주제 판정이 alt 한국어화 때문에 적합한
+       이미지를 탈락시키지 않게 한다(id=55 과잉 제거). */
+    const evidence = rawEvidence || (!isKoreanText(alt) ? alt : "") || candidateByUrl.get(url)?.alt || "";
+    if (!isKoreanText(alt)) alt = scene || koreanCaption(alt, { title: ctx.title, topic: ctx.topic, heading: currentHeading });
+    out.push(`![${alt}](${url}${evidenceTitle(evidence)})`);
     if (scene || credit) out.push(`*${[scene, credit ? `이미지 출처: ${credit}` : ""].filter(Boolean).join(". ")}*`);
     i = j - 1;
   }
@@ -809,7 +823,7 @@ export function stripGenericCaptions(body, ctx = {}) {
   const title = String(ctx.title || "").trim();
   const lines = String(body || "").split("\n");
   for (let i = 0; i < lines.length; i++) {
-    const img = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*$/);
+    const img = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)\s*$/);
     if (!img) continue;
     let alt = img[1].trim();
     let captionIdx = -1;
@@ -824,7 +838,7 @@ export function stripGenericCaptions(body, ctx = {}) {
     const captionGeneric = Boolean(captionText) && GENERIC_CAPTION_RE.test(captionText);
     if (!altGeneric && !captionGeneric) continue;
     if (altGeneric) alt = captionGeneric || !captionText ? (title || alt) : captionText;
-    lines[i] = `![${alt}](${img[2]})`;
+    lines[i] = `![${isKoreanText(alt) ? alt : koreanCaption(alt, { title })}](${img[2]}${evidenceTitle(img[3] || alt)})`;
     if (captionIdx >= 0 && captionGeneric) {
       lines[captionIdx] = credit ? `*이미지 출처: ${credit}*` : "";
     }
@@ -1158,11 +1172,11 @@ export function repairDraftBasics(output, ctx = {}) {
   /* 지표만으로 표를 자동 생성하지 않는다. 비교 대상·단위가 실제로
      맞는 표는 작성 단계가 본문 문맥 안에 직접 넣을 때만 남긴다. */
   /* 기자 아바타 등 프로필 사진은 본문 이미지가 아니다. */
-  body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, alt, url) => isAvatarImage({ alt, url }) || isNonSceneImage({ alt, url }) || !isUsableImageUrl(url) ? "" : m).replace(/\n{3,}/g, "\n\n");
+  body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)(\n\*[^\n]*\*)?/g, (m, alt, url, evidence) => isAvatarImage({ alt: `${alt} ${evidence || ""}`, url }) || isNonSceneImage({ alt, url }) || !isUsableImageUrl(url) ? "" : m).replace(/\n{3,}/g, "\n\n");
   /* 같은 이미지 중복 제거: 첫 등장만 남기고 뒤 중복과 그 캡션 줄 제거 */
   {
     const seenImg = new Set();
-    body = body.replace(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, url) => {
+    body = body.replace(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)(\n\*[^\n]*\*)?/g, (m, url) => {
       const key = normalizedImageKey(url);
       if (seenImg.has(key)) return "";
       seenImg.add(key); return m;
@@ -1172,10 +1186,10 @@ export function repairDraftBasics(output, ctx = {}) {
      후보만, 그 내용을 말하는 문단 바로 뒤에 넣는다. 맞는 후보가
      없으면 넣지 않는다(그래프만 있거나 비어 있어도 된다). */
   {
-    const existing = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g)];
+    const existing = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)/g)];
     if (existing.length < MAX_BODY_IMAGES) {
       const usedKeys = new Set(existing.map((m) => normalizedImageKey(m[2])));
-      const usedAlts = new Set(existing.map((m) => m[1].trim()));
+      const usedAlts = new Set(existing.map((m) => (m[3] || m[1]).trim()));
       const fresh = selectImages(ctx.imageCandidates || [], 12)
         .filter((c) => !usedKeys.has(normalizedImageKey(c.url)))
         .filter((c) => isMeaningfulImageCandidate(c, { title, topic: ctx.topic || "", body }));
@@ -1189,7 +1203,8 @@ export function repairDraftBasics(output, ctx = {}) {
         if (existing.length + inserted >= MAX_BODY_IMAGES || !proseIdx.length) break;
         const block = imageBlock(cand, title);
         const alt = (block.match(/^!\[([^\]]*)\]/) || [])[1] || "";
-        if (!alt || usedAlts.has(alt.trim())) continue;
+        const altKey = String(cand.alt || alt).trim();
+        if (!alt || usedAlts.has(altKey)) continue;
         /* alt 내용 단어가 가장 많이 겹치는 문단 뒤에 둔다.
            겹치는 문단이 없으면 그 이미지는 본문과 무관하다. */
         const words = [...new Set(alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/).filter((w) => w.length >= 3 || /[가-힣]{2}/.test(w)))];
@@ -1210,7 +1225,7 @@ export function repairDraftBasics(output, ctx = {}) {
         const spread = proseIdx[Math.min(proseIdx.length - 1, Math.floor((inserted + 1) * proseIdx.length / (MAX_BODY_IMAGES + 1)))];
         const at = bestHits > 0 ? best : spread;
         blocks.splice(at + 1 + inserted, 0, block);
-        usedAlts.add(alt.trim());
+        usedAlts.add(altKey);
         inserted++;
       }
       if (inserted) body = blocks.join("\n\n");
@@ -1221,7 +1236,7 @@ export function repairDraftBasics(output, ctx = {}) {
      상한을 넘으면 뒤쪽 surplus 이미지를 걷어낸다. */
   {
     for (let guard = 0; guard < 8; guard++) {
-      const imgs = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g)];
+      const imgs = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)(\n\*[^\n]*\*)?/g)];
       if (imgs.length < 4) break;
       const counts = {};
       for (const m of imgs) counts[hostOf(m[2])] = (counts[hostOf(m[2])] || 0) + 1;
@@ -1236,7 +1251,7 @@ export function repairDraftBasics(output, ctx = {}) {
      게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
   body = ensureChartBlock(repairPriceTables(body), ctx);
   /* 캡션·출처 없는 기존 이미지 보정 */
-  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n(?:\s*\n)?\*[^*\n]*이미지 출처:)(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${koreanCaption(alt && alt.length >= 8 ? alt : "", { title, topic: ctx.topic })}. 이미지 출처: ${creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료"}*`);
+  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\))(?!\n(?:\s*\n)?\*[^\*\n]*이미지 출처:)(?!\n\*)/g, (m, _full, alt, url, evidence) => `${m}\n*${koreanCaption(evidence || (alt && alt.length >= 8 ? alt : ""), { title, topic: ctx.topic })}. 이미지 출처: ${creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료"}*`);
   /* 이미 적힌 도메인 출처(eurogamer.net 등)는 매체명으로 바꾼다. */
   body = body.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
     const name = creditName(domain, "", Object.values(ctx.sourceNames || {}).find((v) => v) || "");

@@ -82,7 +82,7 @@ const readingMinutes = Math.max(1, Math.ceil(proseOnly.length / 550));
 
 const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
 const heroImage = postThumbnail(post);
-const firstImageMatch = (post.body ?? '').match(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*\n\*([^*]+)\*/);
+const firstImageMatch = (post.body ?? '').match(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)\s*\n\*([^*]+)\*/);
 const heroAlt = firstImageMatch?.[1]?.trim() || post.data.title;
 const heroCaption = firstImageMatch?.[3]?.trim() || post.data.imageCredit;
 const heroFallback = appId

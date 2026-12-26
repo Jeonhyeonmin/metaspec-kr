@@ -58,7 +58,36 @@ assert.equal(
   koreanCaption("세계관의 확장과 팬덤의 반응와 관련해 공개된 자료 사진", { title }),
   "세계관의 확장과 팬덤의 반응과 관련해 공개된 자료 사진",
 );
-assert.match(koreanCaption("", { title, heading: "세계관의 확장과 팬덤의 반응" }), /반응과 관련해/);
-assert.match(koreanCaption("", { title, heading: "기존 영화와의 차이" }), /차이와 관련해/);
+/* 섹션 맥락 캡션에도 주어(작품명)가 들어가 주제 판정에서
+   탈락하지 않는다. 조사 오류(반응와)도 없어야 한다. */
+const headingCap = koreanCaption("", { title, heading: "세계관의 확장과 팬덤의 반응" });
+assert.match(headingCap, /해리 포터/);
+assert.ok(!/반응와/.test(headingCap), headingCap);
+assert.match(koreanCaption("", { title, heading: "기존 영화와의 차이" }), /해리 포터/);
+
+/* 조사: 받침 있는 주어 뒤 목적격은 "을" (id=55 기준를 오류) */
+assert.equal(
+  koreanCaption("Hbo Harry Potter Series Draws Early Criticism", { title: "마법 세계의 새 기준, HBO 해리 포터 시리즈" }),
+  "마법 세계의 새 기준을 둘러싼 우려와 반응을 다룬 보도 사진",
+);
+assert.equal(
+  koreanCaption("마법 세계의 새 기준를 둘러싼 우려와 반응을 다룬 보도 사진", { title }),
+  "마법 세계의 새 기준을 둘러싼 우려와 반응을 다룬 보도 사진",
+);
+
+/* alt 한국어화 + 원본 제목 증거 보존, 적합 이미지 과잉 제거 방지 */
+const six = ["## 마법 세계의 새 기준", "", "본문 문단이다. ".repeat(10), "",
+  ...cases.map((c, i) => `![${c}](https://cdn.example.com/photo-${i}.jpg)\n*${c}. 이미지 출처: Example${i}*\n`),
+].join("\n");
+const sixFixed = normalizeImageMetadata(six, { title, topic: "HBO Harry Potter" });
+const altLines = [...sixFixed.matchAll(/^!\[([^\]]*)\]\(([^)]+)\)$/gm)];
+assert.equal(altLines.length, 6, sixFixed);
+for (const [, alt, dest] of altLines) {
+  assert.ok(isKoreanText(alt), `alt가 한국어가 아님: ${alt}`);
+  assert.match(dest, /"[^"]*Harry Potter[^"]*"/, `원본 제목 증거 없음: ${dest}`);
+}
+assert.ok(!/기준를/.test(sixFixed), sixFixed);
+/* 멱등: 다시 수리해도 alt·증거가 그대로다 */
+assert.equal(normalizeImageMetadata(sixFixed, { title, topic: "HBO Harry Potter" }), sixFixed);
 
 console.log("test_caption_ko 통과");

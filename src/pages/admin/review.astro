@@ -22,7 +22,7 @@ const CHECKS = [
 function renderMarkdown(md) {
   const seenImg = new Set();
   const inline = (t) => A.esc(t)
-    .replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, (m, alt, url) => {
+    .replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g, (m, alt, url) => {
       const key = url.split("?")[0].toLowerCase();
       if (seenImg.has(key)) return "";
       seenImg.add(key);

@@ -37,7 +37,7 @@ const out = repairDraftBasics(
   { title, category: "게임 소식", body_markdown: body, summary: "요약 문장이다. ".repeat(6) },
   { title, category: "게임 소식", imageCandidates: candidates, sourceUrls: [], metrics: [] },
 );
-const imgs = [...out.body_markdown.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
+const imgs = [...out.body_markdown.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g)].map((m) => m[1]);
 assert.ok(imgs.length >= 3, `의미 있는 이미지가 여러 장 들어가야 한다 (실제 ${imgs.length}장)`);
 assert.ok(!imgs.some((u) => u.includes("example.com")), "의미 없는 이미지가 들어갔다");
 const positions = imgs.map((u) => out.body_markdown.indexOf(u));

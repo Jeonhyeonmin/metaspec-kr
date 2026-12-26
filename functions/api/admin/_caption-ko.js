@@ -47,9 +47,9 @@ export function captionSubject(title, topic) {
 }
 
 const KEYWORD_CAPTIONS = [
-  [/\bfans?\b.*\b(wild|react|reaction|excited|response)\b|\bfan reaction/i, (s) => `${s}를 향한 팬들의 반응을 전한 보도 사진`],
+  [/\bfans?\b.*\b(wild|react|reaction|excited|response)\b|\bfan reaction/i, (s) => `${s}${objectParticle(s)} 향한 팬들의 반응을 전한 보도 사진`],
   [/\b(first reactions?|reviews?|critics?|excellent|praise|magic is back)\b/i, (s) => `${s} 초기 반응을 다룬 보도 사진`],
-  [/\b(criticism|controversy|backlash|concerns?)\b/i, (s) => `${s}를 둘러싼 우려와 반응을 다룬 보도 사진`],
+  [/\b(criticism|controversy|backlash|concerns?)\b/i, (s) => `${s}${objectParticle(s)} 둘러싼 우려와 반응을 다룬 보도 사진`],
   [/\b(differences?|tracker|compared?|comparison|vs\.?)\b/i, (s) => `${s}의 차이점을 비교한 자료 사진`],
   [/\b(cast|actors?|characters?)\b/i, (s) => `${s} 출연진과 등장인물을 보여주는 사진`],
   [/\b(official stills?|stills?|screenshots?|gameplay)\b/i, (s) => `${s} 장면을 담은 공식 자료 사진`],
@@ -69,9 +69,18 @@ function hasBatchim(word) {
   if (code < 0xac00 || code > 0xd7a3) return false;
   return (code - 0xac00) % 28 !== 0;
 }
+export function objectParticle(word) {
+  return hasBatchim(word) ? "을" : "를";
+}
 export function fixKoreanParticles(text) {
-  return String(text || "").replace(/([가-힣]+)(와|과)(?=\s*(?:관련|함께|공개|이어))/g,
-    (m, word) => word + (hasBatchim(word) ? "과" : "와"));
+  return String(text || "")
+    .replace(/([가-힣]+)(와|과)(?=\s*(?:관련|함께|공개|이어))/g,
+      (m, word) => word + (hasBatchim(word) ? "과" : "와"))
+    /* "마법 세계의 새 기준를 둘러싼"처럼 캡션 템플릿이 만든
+       목적격 조사 오류를 받침 기준으로 고친다(id=55). 일반 명사
+       끝 글자(마을 등)를 조사로 오인하지 않도록 캡션 구문 뒤에서만. */
+    .replace(/([가-힣]+)(을|를)(?=\s+(?:향한|둘러싼|다룬|비교한|보여주는))/g,
+      (m, word) => word + objectParticle(word));
 }
 
 export function koreanCaption(scene, { title = "", topic = "", heading = "" } = {}) {
@@ -80,10 +89,16 @@ export function koreanCaption(scene, { title = "", topic = "", heading = "" } = 
   const subject = captionSubject(title, topic);
   const hay = `${text} ${heading}`;
   for (const [re, make] of KEYWORD_CAPTIONS) {
-    if (re.test(hay)) return make(subject);
+    if (re.test(hay)) return fixKoreanParticles(make(subject));
   }
   const cleanHeading = koreanizeProperNouns(String(heading || "").trim());
   if (cleanHeading && isKoreanText(cleanHeading) && cleanHeading.length <= 40) {
+    /* 섹션 제목만으로 캡션을 만들면 주제어(해리 포터)가 사라져
+       alt로 쓰일 때 주제 판정에서 탈락하고 적합한 이미지가
+       과잉 제거된다(id=55 6장→2장). 주어(작품·주제)를 항상 넣는다. */
+    if (subject && !cleanHeading.includes(subject)) {
+      return fixKoreanParticles(`${subject} 관련, ${cleanHeading} 맥락의 자료 사진`);
+    }
     return fixKoreanParticles(`${cleanHeading}${hasBatchim(cleanHeading) ? "과" : "와"} 관련해 공개된 자료 사진`);
   }
   return `${subject} 관련 자료 사진`;

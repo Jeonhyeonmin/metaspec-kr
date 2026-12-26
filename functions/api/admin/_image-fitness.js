@@ -100,11 +100,14 @@ export function parseBodyImages(body) {
   const text = String(body || "");
   const lines = text.split("\n");
   const out = [];
-  for (const m of text.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+|\/api\/chart\?[^)\s]+)\)/g)) {
+  for (const m of text.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+|\/api\/chart\?[^)\s]+)(?:\s+"([^"]*)")?\)/g)) {
     const idx = lines.findIndex((line) => line.includes(m[2]));
     const following = idx >= 0 ? lines.slice(idx + 1, idx + 3).join("\n") : "";
     const caption = (following.match(/\*([^*\n]*)\*/) || [])[1] || "";
-    out.push({ alt: m[1] || "", url: m[2], caption });
+    /* alt는 한국어 설명, 마크다운 title 속성은 원본 영어 제목이다.
+       주제 판정 증거는 원본 제목으로 보존해 alt 한국어화가
+       적합한 이미지를 탈락시키지 않게 한다(id=55). */
+    out.push({ alt: m[1] || "", url: m[2], caption, evidence: m[3] || "" });
   }
   return out;
 }
@@ -139,14 +142,14 @@ export function assessImageFitness({ title = "", topic = "", body = "" } = {}) {
     const isChart = img.url.startsWith("/api/chart");
     if (!img.caption.includes("출처")) reasons.push("caption_source_missing");
     if (img.alt.trim().length < 8) reasons.push("alt_missing");
-    if (!isChart && isNonSceneImage(img)) reasons.push("non_scene_image");
+    if (!isChart && isNonSceneImage({ ...img, alt: `${img.alt} ${img.evidence || ""}` })) reasons.push("non_scene_image");
     if (!isChart && tokens.length >= 2 && !OFFICIAL_IMAGE_HOST_RE.test(img.url)) {
       /* 주제 판정 증거는 alt·주소·출처명뿐이다. 캡션은 한국어로
          생성되는 설명문이라 판정에 넣으면 캡션 한국어화가 판정을
          깨거나, 반대로 캡션에 주제어를 넣어 무관 이미지를 통과시킬
          수 있다(id=55). 캡션에서는 출처명만 증거로 쓴다. */
       const credit = (img.caption.match(/이미지 출처:\s*([^.*]+)/) || [])[1] || "";
-      let hay = `${img.alt} ${credit} ${img.url}`.toLowerCase();
+      let hay = `${img.alt} ${img.evidence || ""} ${credit} ${img.url}`.toLowerCase();
       try { hay += " " + decodeURIComponent(img.url).toLowerCase(); } catch { /* 주소 디코딩 실패는 무시 */ }
       const hits = countTokenHits(tokens, hay);
       /* 토큰 하나만 겹치는 동음이의 사진(Resonance 쇼크업소버)을
@@ -171,7 +174,7 @@ export function stripUnfitImages(body, assessment) {
   let out = String(body || "");
   for (const img of assessment?.unfit || []) {
     const escaped = img.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    out = out.replace(new RegExp(`!\\[[^\\]]*\\]\\(${escaped}\\)(\\n\\*[^\\n]*\\*)?\\n?`, "g"), "");
+    out = out.replace(new RegExp(`!\\[[^\\]]*\\]\\(${escaped}(?:\\s+"[^"]*")?\\)(\\n\\*[^\\n]*\\*)?\\n?`, "g"), "");
   }
   return out.replace(/\n{3,}/g, "\n\n");
 }

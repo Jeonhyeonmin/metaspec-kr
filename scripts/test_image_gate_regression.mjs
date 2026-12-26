@@ -19,7 +19,7 @@ const baseBody = [
 ].join("\n");
 const draft = { title, summary: "동접 하락 분석", category: "게임 소식", tags: ["Arc Raiders"], body_markdown: baseBody };
 const ctx = { title, topic, category: "게임 소식", tags: ["Arc Raiders"], sourceUrls: ["https://steamdb.info/app/1808500/"], sourceNames: { "https://steamdb.info/app/1808500/": "SteamDB" }, metrics: [] };
-const imgCount = (body) => [...body.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+|\/api\/chart\?[^)\s]+)\)/g)].length;
+const imgCount = (body) => [...body.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+|\/api\/chart\?[^)\s]+)(?:\s+"[^"]*")?\)/g)].length;
 
 /* 1. 이미지 0장은 조치 대상이고, 맞는 후보가 있으면 수리가 넣는다. */
 assert.equal(assessImageFitness({ title, topic, body: baseBody }).needsAction, true, "0장은 조치 대상");
