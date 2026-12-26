@@ -7,6 +7,7 @@
 import { localizeForeignCurrency } from "./_localize.js";
 import { BROKEN_QUESTION_RE, GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
 import { isMeaningfulImageCandidate, isNonSceneImage } from "./_image-fitness.js";
+import { koreanCaption } from "./_caption-ko.js";
 
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 /* 이미지 장수는 강제하지 않는다. 3~6장 채우기가 의미 없는
@@ -151,7 +152,9 @@ function imageBlock(img, title) {
      만들려고 "기사에서 다룬 발표와 함께 공개된 자료다"를 붙였고
      그 상투 문구가 발행 기사까지 나갔다. alt 장면 설명과 출처만 둔다. */
   const credit = creditName(img.source, img.url);
-  return `![${alt}](${img.url})${credit ? `\n*${alt}. 이미지 출처: ${credit}*` : ""}`;
+  /* 캡션은 영어 alt를 그대로 쓰지 않고 한국어 한 줄로 만든다(id=55). */
+  const caption = koreanCaption(img.caption || alt, { title });
+  return `![${alt}](${img.url})${credit ? `\n*${caption}. 이미지 출처: ${credit}*` : ""}`;
 }
 
 const FORBIDDEN_REPLACEMENTS = [
@@ -373,7 +376,11 @@ export function normalizeImageMetadata(body, ctx = {}) {
     || "";
   const lines = text.split("\n");
   const out = [];
+  let currentHeading = "";
+  const usedCaptions = new Set();
   for (let i = 0; i < lines.length; i++) {
+    const headingMatch = lines[i].match(/^#{1,6}\s+(.*)$/);
+    if (headingMatch) currentHeading = headingMatch[1].trim();
     const m = lines[i].match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*$/);
     if (!m) {
       /* 이미지 없이 홀로 남은 캡션 줄(고아 캡션)은 지운다. 중복 이미지
@@ -439,6 +446,17 @@ export function normalizeImageMetadata(body, ctx = {}) {
       alt = scene || humanizeFilenameAlt(alt, url) || String(ctx.title || "").trim() || alt;
     }
     if (!scene && normCaptionKey(alt) !== titleKey) scene = alt;
+    /* 영어 캡션은 한국어로 바꾼다. 기존 초안(id=55)도 게이트
+       재실행 수리에서 한국어 캡션이 된다. 같은 캡션이 반복되면
+       섹션 맥락을 붙여 구분한다. */
+    if (scene) {
+      scene = koreanCaption(scene, { title: ctx.title, topic: ctx.topic, heading: currentHeading });
+      if (usedCaptions.has(scene) && currentHeading) {
+        const withHeading = koreanCaption("", { title: ctx.title, topic: ctx.topic, heading: currentHeading });
+        if (withHeading !== scene) scene = withHeading;
+      }
+      usedCaptions.add(scene);
+    }
     out.push(`![${alt}](${url})`);
     if (scene || credit) out.push(`*${[scene, credit ? `이미지 출처: ${credit}` : ""].filter(Boolean).join(". ")}*`);
     i = j - 1;
@@ -1218,7 +1236,7 @@ export function repairDraftBasics(output, ctx = {}) {
      게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
   body = ensureChartBlock(repairPriceTables(body), ctx);
   /* 캡션·출처 없는 기존 이미지 보정 */
-  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n(?:\s*\n)?\*[^*\n]*이미지 출처:)(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${alt && alt.length >= 8 ? alt : title}. 이미지 출처: ${creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료"}*`);
+  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\))(?!\n(?:\s*\n)?\*[^*\n]*이미지 출처:)(?!\n\*)/g, (m, _full, alt, url) => `${m}\n*${koreanCaption(alt && alt.length >= 8 ? alt : "", { title, topic: ctx.topic })}. 이미지 출처: ${creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료"}*`);
   /* 이미 적힌 도메인 출처(eurogamer.net 등)는 매체명으로 바꾼다. */
   body = body.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
     const name = creditName(domain, "", Object.values(ctx.sourceNames || {}).find((v) => v) || "");

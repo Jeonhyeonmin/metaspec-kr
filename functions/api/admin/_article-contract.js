@@ -11,6 +11,7 @@
    값을 미러링하고 test_article_contract가 대조한다. */
 
 import EDITORIAL_POLICY from "./_editorial-policy.js"; /* 원본: src/data/editorial-policy.json (생성 모듈, check_prompt_sync 검사) */
+import { koreanCaption } from "./_caption-ko.js";
 export { EDITORIAL_POLICY };
 export const CONTRACT_VERSION = "article-contract-v1";
 export const CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
@@ -109,7 +110,7 @@ export function humanizeFilenameAlt(alt, url = "") {
 export const CONTRACT_PROMPT = [
   "출력 계약(article-contract-v1): 본문을 자유 마크다운으로 쓰지 말고 sections 배열로 반환하라. 각 섹션은 heading, paragraphs(산문 문단 배열), 선택 항목 image{url,alt,caption,source}, table{headers,rows}, chart{title,unit,items[{label,value,display}]}로 구성한다. 독자 질문은 reader_question 한 줄로, 출처는 sources[{name,url}]로 따로 반환하라. body_markdown 필드는 쓰지 마라. 마크다운 조립은 시스템이 한다.",
   "섹션 산문에는 내부 표기(핵심 지표·차단 사유·data_features 등 검수 용어)와 None·null 같은 빈 값 문자열을 절대 넣지 마라. 그런 문장은 시스템이 버린다.",
-  "이미지는 image_candidates에 있는 URL만 쓰고, 주제와 직접 맞는 것만 섹션에 붙여라. 맞는 이미지가 없는 섹션은 image를 비워라. 캡션은 실제 장면만 쓰고 기사 제목을 복사하거나 채우기 문구와 도메인 출처를 쓰지 마라. 장면을 모르면 caption을 비워 출처만 남겨라.",
+  "이미지는 image_candidates에 있는 URL만 쓰고, 주제와 직접 맞는 것만 섹션에 붙여라. 맞는 이미지가 없는 섹션은 image를 비워라. 캡션은 반드시 자연스러운 한국어 한 줄로 실제 장면만 쓰고, 영어 alt·제목을 그대로 옮기지 마라. 고유명사는 한국어 표기 관례를 따르고, 기사 제목을 복사하거나 채우기 문구와 도메인 출처를 쓰지 마라. 장면을 모르면 caption을 비워 출처만 남겨라.",
   "표는 비교할 수치가 있을 때만, 핵심 열만 남겨 넣고, 차트는 같은 단위 수치가 3개 이상 비교될 때만 넣어라. 연도·날짜 차트와 미확인 값으로 찬 표는 시스템이 버린다.",
   "데이터 기능은 판단 가치가 있을 때만 채운다. poll·reactions도 필수가 아니며, 독자 질문이 자연스러울 때만 넣는다. 개수를 채우려고 지표·표·차트·투표를 만들지 마라.",
 ].join("\n");
@@ -128,7 +129,7 @@ function cleanParagraph(text) {
   const sentences = raw.split(/(?<=[.!?。])\s+/).map(cleanSentence).filter(Boolean);
   return sentences.join(" ").trim();
 }
-function cleanCaption(caption, alt, title = "") {
+function cleanCaption(caption, alt, title = "", heading = "") {
   let c = str(caption || alt, 300);
   c = c.replace(FILLER_CAPTION_RE, "").replace(/이미지 출처\s*:\s*[^.]*\.?/g, "").trim();
   /* 상투 캡션("대표 이미지")은 조립 단계에서 버린다. 남기면 게이트가
@@ -138,7 +139,8 @@ function cleanCaption(caption, alt, title = "") {
   const key = (v) => String(v || "").toLowerCase().replace(/[^0-9a-z가-힣]+/g, "");
   if (title && key(c) === key(title)) return "";
   if (DOMAIN_SOURCE_RE.test(c)) c = c.replace(DOMAIN_SOURCE_RE, "").replace(/\s{2,}/g, " ").trim();
-  return c.replace(/[.\s]+$/, "");
+  /* 영어 캡션은 한국어로 바꾼다(id=55). */
+  return koreanCaption(c.replace(/[.\s]+$/, ""), { title, heading });
 }
 function usableTable(table) {
   const headers = (Array.isArray(table?.headers) ? table.headers : []).map((h) => str(h, 80)).filter(Boolean);
@@ -245,7 +247,7 @@ export function normalizeArticleOutput(output, ctx = {}) {
         seenImages.add(img.url);
         const cand = candidateByUrl.get(img.url) || {};
         let alt = str(img.alt || cand.alt, 200);
-        const caption = cleanCaption(img.caption, alt, out.title);
+        const caption = cleanCaption(img.caption, alt, out.title, heading);
         /* 파일명 alt는 캡션 장면으로, 캡션도 없으면 파일명을 풀어 쓴다.
            그대로 두면 게이트가 막고 수정 요청으로도 안 풀린다. */
         if (isFilenameAlt(alt, img.url) || alt.length < 8 || GENERIC_CAPTION_RE.test(alt)) {
