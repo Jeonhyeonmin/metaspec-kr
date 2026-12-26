@@ -104,6 +104,7 @@ async function makeVoice(text, dir) {
   return null;
 }
 
+process.on('unhandledRejection', (e)=>{ console.error('::error::x_video_failed ' + String(e?.stack||e).slice(0,900)); process.exit(1); });
 const md = await readFile(path.join('src/content/posts', `${slug}.md`), 'utf8');
 const { fm, body, images } = parsePost(md);
 const scenes = buildScenes({
