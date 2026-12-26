@@ -92,11 +92,10 @@ export function assessImageFitness({ title = "", topic = "", body = "" } = {}) {
   return {
     topicName: name, tokens, numeric, images, unfit,
     hasChartImage: images.some((i) => i.isChart) || numeric.chartBlock,
-    /* 이미지가 없는 것 자체는 결함이 아니다. 맞는 이미지가 없으면
-       그래프만 넣거나 비우는 게 의미 없는 이미지보다 낫다
-       (2026-12-25 지시: 장수 채우기 금지). 부적절한 이미지가
-       있을 때만 조치가 필요하다. */
-    needsAction: unfit.length > 0,
+    /* 이미지 0장도 조치 대상이다(id=55). 장수 채우기는 여전히
+       금지지만, 0장이면 검색·대표 이미지·그래프 중 하나로 채우거나
+       못 채운 사유를 남겨야 한다. */
+    needsAction: unfit.length > 0 || images.length === 0,
   };
 }
 

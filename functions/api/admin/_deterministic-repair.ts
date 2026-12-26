@@ -133,7 +133,9 @@ export async function deterministicRepair(db: any, articleId: number) {
       const [searchedImages, hero] = await Promise.all([
         searchBodyImages(input).catch(() => []),
         candidate?.image_url
-          ? Promise.resolve({ url: candidate.image_url, alt: candidate.image_alt || "", source: candidate.image_source || "" })
+          /* alt가 비면 의미 판정(alt 12자 미만)에서 대표 이미지가
+             탈락해 0장이 된다. 후보 제목으로 alt를 채우고 hero로 표시한다. */
+          ? Promise.resolve({ url: candidate.image_url, alt: candidate.image_alt || `${candidate.title_ko || candidate.title || article.title} 대표 이미지`, source: candidate.image_source || "", hero: true })
           : findHeroImage(input).catch(() => null),
       ]);
       const seen = new Set(ctx.imageCandidates.map((c: any) => c.url));
@@ -180,6 +182,21 @@ export async function deterministicRepair(db: any, articleId: number) {
      사유만 남아 이유를 알 수 없다. 실패는 그대로 드러낸다. */
   const savedMeta = await saveReconciledArticleMetadata(db, articleId, derived, repaired.body_markdown);
   const dataChanged = Boolean(savedMeta) && JSON.stringify(savedMeta) !== JSON.stringify(beforeMeta);
-  return { changed: changed || dataChanged || sourcesRegistered > 0 || evidencePruned > 0 || evidenceCanonicalized > 0, sourcesRegistered, evidencePruned, evidenceCanonicalized, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
+  /* 이미지 0장이면 왜 못 채웠는지 사유를 남긴다(id=55). 후보가
+     아예 없었는지, 후보는 있었지만 의미 판정에서 전부 탈락했는지
+     구분돼야 다음 수리가 같은 검색을 반복하지 않는다. */
+  const finalFitness = assessImageFitness({ title: article.title, topic: candidate?.topic, body: repaired.body_markdown });
+  const imageDiagnostics = {
+    before: fitness.images.length,
+    candidates: ctx.imageCandidates.length,
+    after: finalFitness.images.length,
+    ...(finalFitness.images.length === 0
+      ? { reason: ctx.imageCandidates.length === 0
+          ? "이미지 후보 0건: 후보 대표 이미지 없음, 이미지 검색·대표 이미지 확보 실패, 수치 그래프 재료 부족"
+          : `이미지 후보 ${ctx.imageCandidates.length}건이 전부 의미 판정에서 탈락(주제: ${candidate?.topic || "없음"})` }
+      : {}),
+  };
+  if (imageDiagnostics.after === 0) console.warn(`[image-repair] article=${articleId} ${imageDiagnostics.reason}`);
+  return { changed: changed || dataChanged || sourcesRegistered > 0 || evidencePruned > 0 || evidenceCanonicalized > 0, sourcesRegistered, evidencePruned, evidenceCanonicalized, imageDiagnostics, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
 }
 

@@ -295,6 +295,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        영원히 초안이 생기지 않는다. */
     state.material = material;
     state.draftContext = {
+      /* topic이 빠지면 이미지 의미 판정이 한국어 제목 토큰으로
+         영어 alt·주소를 대조해 후보가 전부 탈락하고 0장이 된다. */
+      topic: deriveSearchTopic(candidate),
       title: candidate.title_ko || candidate.title,
       summary: candidate.summary_ko || candidate.summary || "",
       category: candidate.category || "게임 소식",

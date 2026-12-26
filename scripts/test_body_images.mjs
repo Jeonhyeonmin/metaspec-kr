@@ -22,7 +22,7 @@ assert.equal(targetBodyImageCount(9000), 6);
 let seenUrl = "";
 const fakeFetch = async (url) => { seenUrl = url; return { ok: true, text: async () => html }; };
 const found = await searchBodyImages({ title: "Final Fantasy Resonance producer interview" }, fakeFetch);
-assert.match(decodeURIComponent(seenUrl), /"Final Fantasy Resonance"/);
+assert.match(decodeURIComponent(seenUrl), /Final Fantasy Resonance (screenshot|gameplay|key art|trailer)/);
 assert.equal(found.length, 1);
 assert.ok(found[0].source, "출처명이 있다");
 

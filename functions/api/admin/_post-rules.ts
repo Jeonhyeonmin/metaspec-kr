@@ -246,8 +246,13 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   }
 
   const images = [...body.matchAll(IMAGE_RE)].map((m) => ({ alt: m[1], url: m[2] }));
-  /* 이미지 없음은 차단하지 않는다. 맞는 이미지가 없을 때 의미
-     없는 이미지를 넣는 것보다 그래프만 있거나 비어 있는 게 낫다. */
+  /* 이미지 0장은 결함이다(id=55: 0장인 채 검수 대기에 올라가
+     운영자가 이유를 알 수 없었다). 의미 없는 이미지를 채우라는
+     뜻이 아니라, 맞는 이미지·그래프를 찾거나 못 찾은 사유가
+     게이트에 남아야 한다는 뜻이다. 차트 이미지는 이미지로 센다. */
+  if (!images.length && !body.includes("/api/chart?")) {
+    violations.push({ code: "image_count", severity: "revise", message: "본문 이미지가 0장입니다. 본문과 직접 맞는 이미지나 실제 수치 그래프 이미지를 넣으세요. 맞는 이미지를 찾지 못했다면 그 사유가 수리 로그에 남아야 합니다." });
+  }
   const bodyLines = body.split("\n");
   const seen = new Set<string>();
   const hosts: Record<string, number> = {};
