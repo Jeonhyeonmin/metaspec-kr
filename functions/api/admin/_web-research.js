@@ -79,12 +79,36 @@ export function isRelevantResult(result, topicTokens) {
    Final Fantasy Resonance)을 찾는다. 한국어 topic만으로 검색하면
    영어 출처 주소·alt와 토큰이 겹치지 않아 이미지 후보가 전부
    탈락했다(id=55 HBO 해리 포터). 역할 단어에서 끊는다. */
+/* 구간을 끊는 단어: 역할·일반 명사(부제)와 헤드라인 동사·전치사.
+   예전에는 이 단어만 빼고 구간을 이어 붙인 뒤 가장 긴 구간을 골라,
+   요약의 부제 구간("Philosopher's Stone Episodes")이 제목의 작품명
+   ("HBO Harry Potter")을 이겨 핵심 토큰이 philosopher/stone/episodes가
+   됐고 이미지 후보 112건이 전부 탈락했다(id=55). 작품명·브랜드가
+   핵심이고 부제·일반 명사는 보조이므로, 구간은 이 단어에서 끊고
+   길이가 아니라 등장 위치와 약어(HBO 같은 브랜드)를 우선한다. */
+const SEQUENCE_BREAK = /^(Producer|Director|Developer|Designer|Writer|Creator|Studio|Team|Dev|CEO|President|Series|Seasons?|Episodes?|Chapters?|Parts?|Books?|Films?|Movies?|Official|Trailer|Interview|Announcement|Update|Release|Cast|Story|Will|Would|Can|Could|Has|Have|Had|Is|Are|Was|Were|Reveals?|Announces?|Confirms?|Explains?|Says|Said|Gets|Returns?|Launches|Drops|Shows|Brings|Takes|Makes|Goes|Comes|Adds|Sets|Aims|Plans|Wants|Needs|Talks|Discusses|Shares|Teases|Unveils|Introduces|Features|Includes|Offers|Avoids|Retells|Adapts|Across|With|From|Into|Over|After|Before|About|Against|Between|Through|During|Without|Within|Why|How|What|When|Where|Who|And|The|For|Eight|Seven|Six|Five|Four|Three|Two|One)$/i;
 export function englishProperSequence(text) {
-  const segments = String(text || "").match(/[A-Z][A-Za-z0-9:'’-]*(?:\s+(?:[A-Z][A-Za-z0-9:'’-]*|VS|II|III|IV|VI|\d+))+/g) || [];
-  const cleaned = segments
-    .map((s) => s.split(/\s+/).filter((w) => !/^(Producer|Director|Developer|Designer|Writer|Creator|Studio|Team|Dev|CEO|President|Series|Season|Episode|Official|Trailer|Interview|Announcement|Update|Release)$/i.test(w)).join(" ").trim())
-    .filter((s) => s.split(/\s+/).length >= 2 && s.length >= 5);
-  return cleaned.sort((a, b) => b.length - a.length)[0] || "";
+  const source = String(text || "");
+  const segments = [...source.matchAll(/[A-Z][A-Za-z0-9:'’-]*(?:\s+(?:[A-Z][A-Za-z0-9:'’-]*|VS|II|III|IV|VI|\d+))+/g)];
+  const candidates = [];
+  for (const match of segments) {
+    const words = [];
+    for (const word of match[0].split(/\s+/)) {
+      if (SEQUENCE_BREAK.test(word)) break;
+      words.push(word);
+      if (words.length >= 5) break;
+    }
+    if (words.length < 2) continue;
+    const name = words.join(" ");
+    if (name.length < 5) continue;
+    /* 앞쪽 구간(제목 앞머리의 작품명)과 브랜드 약어를 우선하고,
+       길이는 약하게만 반영한다. */
+    const acronym = words.some((w) => /^[A-Z]{2,}$/.test(w)) ? 15 : 0;
+    const score = 100 - match.index / 10 + acronym + Math.min(words.length, 4) * 5;
+    candidates.push({ name, score, index: match.index });
+  }
+  candidates.sort((a, b) => b.score - a.score || a.index - b.index);
+  return candidates[0]?.name || "";
 }
 
 export function deriveSearchTopic(candidate) {
@@ -92,8 +116,12 @@ export function deriveSearchTopic(candidate) {
   if (topic && topic.length <= 60 && !/[가-힣]/.test(topic)) return topic;
   /* 한국어 topic이어도 원제목·요약에 영어 고유명사가 있으면 그쪽이
      검색·이미지 대조에 맞는다. 영어 구간이 없을 때만 한국어 topic. */
-  const english = englishProperSequence([candidate?.title, candidate?.summary, topic].filter(Boolean).join(" "));
-  if (english) return english;
+  /* 제목의 작품명을 요약의 부제 구간보다 먼저 본다. 한 덩어리로
+     합치면 요약 속 긴 부제가 제목 작품명을 밀어낸다(id=55). */
+  for (const field of [candidate?.title, candidate?.summary, topic]) {
+    const english = englishProperSequence(field);
+    if (english) return english;
+  }
   if (topic && topic.length <= 60) return topic;
   for (const raw of [candidate?.title, candidate?.title_ko]) {
     const title = String(raw || "").trim();
@@ -122,7 +150,7 @@ export function deriveSearchTopic(candidate) {
 export function topicTokensOf(candidate) {
   const raw = deriveSearchTopic(candidate);
   const tokens = raw.toLowerCase().replace(/[^a-z0-9가-힣 ]+/g, " ").split(/\s+/)
-    .filter((t) => t.length >= 2 && !["the", "and", "for", "with", "game", "games", "producer", "director", "developer", "designer", "writer", "creator", "studio", "team"].includes(t));
+    .filter((t) => t.length >= 2 && !["the", "and", "for", "with", "game", "games", "producer", "director", "developer", "designer", "writer", "creator", "studio", "team", "series", "season", "seasons", "episode", "episodes", "will", "would", "across"].includes(t));
   return [...new Set(tokens)].slice(0, 4);
 }
 

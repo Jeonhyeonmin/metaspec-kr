@@ -88,3 +88,19 @@ const noneFetch = async (url) => String(url).includes("commons.wikimedia.org")
 const noneDiag = await searchBodyImagesWithDiagnostics({ title: "Zebra Quantum Bakery opening" }, noneFetch);
 assert.equal(noneDiag.images.length, 0);
 assert.match(noneDiag.diagnostics.reason, /탈락|0건/, "탈락 사유가 진단에 남는다");
+
+/* id=55 재발: 요약의 부제 구간(Philosopher's Stone Episodes)이
+   제목 작품명(HBO Harry Potter)을 밀어내 핵심 토큰이
+   philosopher/stone/episodes가 되면 후보가 전부 탈락한다.
+   작품명·브랜드가 핵심 토큰이어야 한다. */
+import { topicTokensOf } from "../functions/api/admin/_web-research.js";
+const hpSubtitle = {
+  title: "HBO Harry Potter series retells the story",
+  summary: "The first season adapts Harry Potter and the Philosopher's Stone across Eight Episodes with a new cast.",
+  topic: "해리 포터 HBO 시리즈",
+};
+assert.equal(deriveSearchTopic(hpSubtitle), "HBO Harry Potter");
+assert.deepEqual(topicTokensOf(hpSubtitle), ["hbo", "harry", "potter"]);
+const hpHeadline = { title: "Harry Potter HBO Series Will Adapt Philosopher's Stone Across Eight Episodes", topic: "해리 포터 HBO 시리즈" };
+assert.deepEqual(topicTokensOf(hpHeadline), ["harry", "potter", "hbo"]);
+console.log("test_body_images token regression ok");
