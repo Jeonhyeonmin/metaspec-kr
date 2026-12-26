@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-26T05:52:06+00:00",
+ "updatedAt": "2026-12-26T21:54:15+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -19961,7 +19961,7 @@
    "releaseDate": "2009-03-04",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10500/header.jpg?t=1797001757",
    "description": "유럽, 아메리카, 인도 전역에서 역사상 가장 위대한 제국 중 하나가 되어 영토, 무역, 그리고 세계 패권을 놓고 벌이는 거대한 캠페인에 뛰어들어 보세요. Road to Independence 캠페인을 통해 미국의 건국 과정을 다시 체험하거나, Warpath 캠페인에서 다섯 개의 아메리카 원주민 부족 중 하나를 지휘해 보세요. 단기 또는 장기 캠페인 목표 중 하나를 선택하고, 군사, 해군, 경제, 기술적 우위를 차지하여 명예 승리를 달성하거나, 세계 정복을 목표로 삼아 고전적인 영토 확장 전쟁을 통해 나만의 역사를 써 내려가세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "total-war-empire-definitive-edition",
    "name": "Total War: EMPIRE – Definitive Edition",
    "steamAppId": 10500,
@@ -19969,8 +19969,8 @@
    "publisher": "SEGA, Feral Interactive (Mac), Feral Interactive (Linux)",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 89,
-   "reviewCount": 21633,
-   "ccu": 3328,
+   "reviewCount": 21650,
+   "ccu": 2908,
    "source": "SteamSpy·Steam",
    "aliases": [
     "토탈 워 엠파이어 디피니티브 에디션"
@@ -19980,7 +19980,7 @@
    "koreanSupport": false,
    "metacriticScore": 90,
    "metacriticSlug": "pc",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -19992,7 +19992,7 @@
    "releaseDate": "2013-05-22",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204450/header.jpg?t=1794323968",
    "description": "금광에서 술집에 이르기까지, Call of Juarez® Gunslinger는 미국 서부극에 대한 진정한 오마주입니다. 서부에서 가장 악명 높은 무법자들의 흔적을 쫓는 무자비한 현상금 사냥꾼의 장대하고 폭력적인 여정을 경험해 보세요. 인간과 신화의 경계를 모호하게 만드는 이 모험은 기억에 남을 만한 만남을 통해 서부 시대의 가장 위대한 전설 뒤에 숨겨진 진실을 밝혀냅니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "call-of-juarez-gunslinger",
    "name": "Call of Juarez: Gunslinger",
    "steamAppId": 204450,
@@ -20000,8 +20000,8 @@
    "publisher": "Techland Publishing",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 95,
-   "reviewCount": 21324,
-   "ccu": 1639,
+   "reviewCount": 21345,
+   "ccu": 1076,
    "source": "SteamSpy·Steam",
    "aliases": [
     "콜 오브 후아레즈 건슬링어"
@@ -20010,7 +20010,7 @@
    "koreanSupport": false,
    "metacriticScore": 76,
    "metacriticSlug": "call-of-juarez-gunslinger",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20027,7 +20027,7 @@
    ],
    "releaseDate": "2023-02-15",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/736590/f97103050391e071a864ddd748e3c3f32b6ebe7d/header.jpg?t=1779659854",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "operation-harsh-doorstop",
    "name": "Operation: Harsh Doorstop",
    "steamAppId": 736590,
@@ -20035,8 +20035,8 @@
    "publisher": "",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 78,
-   "reviewCount": 21142,
-   "ccu": 71,
+   "reviewCount": 21156,
+   "ccu": 50,
    "source": "SteamSpy·Steam",
    "aliases": [
     "오퍼레이션 하쉬 도어스톱"
@@ -20045,7 +20045,7 @@
    "priceKrw": 0,
    "koreanSupport": false,
    "description": "Operation: Harsh Doorstop is the ultimate, free to play, tactical shooter sandbox. Play singleplayer, multiplayer, or co-op modes and explore thousands of community-created maps, weapons, and vehicles via the Steam Workshop. Created by developers of the cancelled Project Reality 2 project.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20060,7 +20060,7 @@
    "releaseDate": "2022-10-11",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1549250/e11d9acd35ad263506649d9c537a5c62a5b7fa61/header_alt_assets_8.jpg?t=1794385124",
    "description": "- 길드: 최대 50명이 가입할 수 있는 시스템으로 가입 시 버프와 같은 전용 혜택이 제공됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "nameKo": "언디셈버",
    "slug": "undecember-the-farside",
    "name": "UNDECEMBER: The Farside",
@@ -20078,7 +20078,7 @@
    ],
    "priceKrw": 0,
    "koreanSupport": true,
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20093,7 +20093,7 @@
    ],
    "releaseDate": "2010-09-08",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/57300/header.jpg?t=1751032707",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "amnesia-the-dark-descent",
    "name": "Amnesia: The Dark Descent",
    "steamAppId": 57300,
@@ -20101,8 +20101,8 @@
    "publisher": "Frictional Games",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 95,
-   "reviewCount": 20713,
-   "ccu": 120,
+   "reviewCount": 20735,
+   "ccu": 93,
    "source": "SteamSpy·Steam",
    "aliases": [
     "앰네시아 다크 디센트"
@@ -20115,7 +20115,7 @@
    "metacriticSlug": "amnesia-the-dark-descent",
    "epicNamespace": "917551a8060244469eb4e6ab8a99cf24",
    "epicSlug": "amnesia-the-dark-descent",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20128,7 +20128,7 @@
    ],
    "releaseDate": "2016-03-28",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/372000/header.jpg?t=1797407995",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "nameKo": "트리오브세이비어",
    "slug": "tree-of-savior-english-ver",
    "name": "Tree of Savior (English Ver.)",
@@ -20137,8 +20137,8 @@
    "publisher": "IMCGAMES Co.,Ltd.",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 64,
-   "reviewCount": 20505,
-   "ccu": 109,
+   "reviewCount": 20504,
+   "ccu": 99,
    "source": "SteamSpy·Steam",
    "aliases": [
     "트리오브세이비어",
@@ -20148,7 +20148,7 @@
    "priceKrw": 0,
    "koreanSupport": false,
    "description": "Tree of Savior(abbreviated as TOS thereafter) is an MMORPG in which you embark on a journey to search for the goddesses in the world of chaos. Fairy-tale like colors accompanied with beautiful graphics in TOS will have you reminiscing about precious moments all throughout the game.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "borderlands-game-of-the-year",
@@ -20158,8 +20158,8 @@
    "publisher": "2K",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 90,
-   "reviewCount": 20269,
-   "ccu": 157,
+   "reviewCount": 20281,
+   "ccu": 116,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8980/header.jpg?t=1692308968",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -20175,13 +20175,13 @@
    ],
    "releaseDate": "2023-08-31",
    "priceKrw": 3170,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "Get ready for the mind blowing insanity! Play as one of four trigger-happy mercenaries and take out everything that stands in your way! With its addictive action, frantic first-person shooter combat, massive arsenal of weaponry, RPG elements and four-player co-op, Borderlands is a breakthrough exper",
    "koreanSupport": false,
    "description": "Get ready for the mind blowing insanity! Play as one of four trigger-happy mercenaries and take out everything that stands in your way! With its addictive action, frantic first-person shooter combat, massive arsenal of weaponry, RPG elements and four-player co-op, Borderlands is a breakthrough experience that challenges all the...",
    "metacriticScore": 81,
    "metacriticSlug": "pc",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "tropico-6",
@@ -20191,8 +20191,8 @@
    "publisher": "Kalypso Media",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 88,
-   "reviewCount": 20122,
-   "ccu": 828,
+   "reviewCount": 20147,
+   "ccu": 875,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/492720/header.jpg?t=1755702256",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -20211,7 +20211,7 @@
    "releaseDate": "2019-03-29",
    "description": "정치적 혼란과 사회적 불안의 시기에 사람들은 확실한 비전을 가지고 선견과 실력으로 나라의 운명을 바꿀 리더를 원하고 있습니다. 섬나라 트로피코에서 사람들을 두려움에 떨게하는 독재자나 평화를 사랑하는 정치인으로서 다시 한번 스스로를 증명하고 4가지 특징적인 역사적 시대를 지나며 나만의 바나나 공화국을 만드세요. 시민들의 필요를 항상 생각하며 세계 무대에서 다양한 도전과 맞서세요.",
    "priceKrw": 11800,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "metacriticScore": 78,
    "metacriticSlug": "tropico-6",
@@ -20219,7 +20219,7 @@
    "opencriticReviewCount": 85,
    "opencriticId": 7015,
    "opencriticSlug": "tropico-6",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20234,7 +20234,7 @@
    "releaseDate": "2020-07-14",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/788100/7105869c3cf24c4fe65284ba978e23d2f691c372/header.jpg?t=1791432125",
    "description": "격렬한 런 앤 건 액션과 깊이 있는 로그라이크 시스템을 갖춘 Neon Abyss에서 하데스가 어비스의 새로운 신들을 물리치기 위해 직접 만든 작전 팀인 '그림 스쿼드'가 되어보세요. 죽으면 더욱 강하게 태어나는 한, 죽음은 끝이 아닙니다. 게임을 할 때마다 새로운 방, 아이템, 보스, 특별 규칙, 그리고 새로운 엔딩이 등장합니다! 이것은 각 던전이 여러분의 플레이 스타일에 맞춰 개성을 갖고 확장해나갈 수 있다는 의미입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "neon-abyss",
    "name": "Neon Abyss",
    "steamAppId": 788100,
@@ -20243,7 +20243,7 @@
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 86,
    "reviewCount": 19751,
-   "ccu": 70,
+   "ccu": 130,
    "source": "SteamSpy·Steam",
    "aliases": [
     "네온 어비스"
@@ -20258,7 +20258,7 @@
    "opencriticSlug": "neon-abyss",
    "metacriticScore": 74,
    "metacriticSlug": "neon-abyss",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20277,7 +20277,7 @@
    "releaseDate": "2022-09-27",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637320/18f076c2012fa48a61f84d96acdeb6f6439daa4d/header_koreana.jpg?t=1793963388",
    "description": "이 독특한 로그라이크 액션 채광 게임에서 외계 괴물들의 공세를 막아내세요. 적의 공격이 잠시 멈춘 동안에는 지표면 아래로 파고들어 값진 자원과 유물을 찾아내고, 그걸 돔으로 가져와서 강력한 업그레이드와 유용한 새 장치를 잠금 해제하세요. 하지만 지칠 줄 모르는 괴물들은 머지않아 돌아올 겁니다. 위험을 감수하고 광산 안으로 더 깊이 들어가 볼까요? 아니면 기지로 돌아가 임박한 공격에 대비해야 할까요? 선택은 여러분 몫이지만, 뭐가 됐든 빨리 결정해야 합니다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "dome-keeper",
    "name": "Dome Keeper",
    "steamAppId": 1637320,
@@ -20296,8 +20296,8 @@
    "nameKo": "Dome Keeper 돔 키퍼",
    "appStoreId": 6755046527,
    "bundleId": "com.rawfury.dkeeper",
-   "googlePlayRating": 4.33,
-   "googlePlayRatingCount": 164,
+   "googlePlayRating": 4.29,
+   "googlePlayRatingCount": 170,
    "googlePlayPackageId": "com.bippinbits.domekeeper",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 20,
@@ -20305,7 +20305,9 @@
    "opencriticSlug": "dome-keeper",
    "metacriticScore": 76,
    "metacriticSlug": "dome-keeper",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26",
+   "appStoreRating": 4.4,
+   "appStoreRatingCount": 20
   },
   {
    "genres": [
@@ -20318,7 +20320,7 @@
    "releaseDate": "2011-01-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42910/header.jpg?t=1726497076",
    "description": "4개 묶음을 구매할 수 있습니다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "magicka",
    "name": "Magicka",
    "steamAppId": 42910,
@@ -20326,8 +20328,8 @@
    "publisher": "Paradox Interactive",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 85,
-   "reviewCount": 19237,
-   "ccu": 15,
+   "reviewCount": 19240,
+   "ccu": 30,
    "source": "SteamSpy·Steam",
    "aliases": [
     "매지카"
@@ -20336,7 +20338,7 @@
    "koreanSupport": false,
    "metacriticScore": 74,
    "metacriticSlug": "magicka",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20347,7 +20349,7 @@
    ],
    "releaseDate": "2011-09-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/55150/header.jpg?t=1773791506",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "warhammer-40-000-space-marine-anniversary-edition",
    "name": "Warhammer 40,000: Space Marine - Anniversary Edition",
    "steamAppId": 55150,
@@ -20355,8 +20357,8 @@
    "publisher": "Relic Entertainment",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 92,
-   "reviewCount": 18821,
-   "ccu": 200,
+   "reviewCount": 18838,
+   "ccu": 94,
    "source": "SteamSpy·Steam",
    "aliases": [
     "워해머 40 000 스페이스 마린 애니버서리 에디션"
@@ -20368,7 +20370,7 @@
    "description": "In Warhammer 40,000 Space Marine you are Captain Titus, a Space Marine of the Ultramarines chapter and a seasoned veteran of countless battles.",
    "metacriticScore": 74,
    "metacriticSlug": "pc",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20387,7 +20389,7 @@
    "releaseDate": "2019-09-03",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/330020/header.jpg?t=1796732790",
    "description": "칠드런 오브 모르타는 캐릭터 육성에 로그라이트 방식을 접목한 액션 RPG로, 한 명의 캐릭터가 아니라 특별한 영웅 가문 전체를 플레이하는 게임입니다. 게임 진행에 따라 생성되는 던전, 동굴, 땅에 도사리는 수많은 적을 핵 앤 슬래시 방식으로 물리치면서, 결점과 미덕을 모두 갖춘 베르그송 가문의 영웅들을 이끌어 다가오는 타락에 맞서 싸우세요.특징",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "children-of-morta",
    "name": "Children of Morta",
    "steamAppId": 330020,
@@ -20395,8 +20397,8 @@
    "publisher": "11 bit studios",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 89,
-   "reviewCount": 18693,
-   "ccu": 93,
+   "reviewCount": 18703,
+   "ccu": 104,
    "source": "SteamSpy·Steam",
    "aliases": [
     "칠드런 오브 모르타"
@@ -20410,13 +20412,13 @@
    "appStoreRating": 4.47,
    "appStoreRatingCount": 129,
    "googlePlayRating": 4.71,
-   "googlePlayRatingCount": 6780,
+   "googlePlayRatingCount": 6802,
    "googlePlayPackageId": "com.playdigious.childrenofmorta",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 107,
    "opencriticId": 8217,
    "opencriticSlug": "children-of-morta",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20431,7 +20433,7 @@
    ],
    "releaseDate": "2016-08-31",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434650/header.jpg?t=1759298493",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "nameKo": "로스트 캐슬",
    "slug": "lost-castle",
    "name": "Lost Castle / 失落城堡",
@@ -20440,8 +20442,8 @@
    "publisher": "Neon Doctrine",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 87,
-   "reviewCount": 18494,
-   "ccu": 551,
+   "reviewCount": 18495,
+   "ccu": 277,
    "source": "SteamSpy·Steam",
    "aliases": [
     "로스트 캐슬"
@@ -20450,7 +20452,7 @@
    "priceKrw": 2620,
    "koreanSupport": false,
    "description": "Lost Castle is an action RPG beat'em up with roguelike elements and randomized dungeons for up to four players online and local!",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20465,7 +20467,7 @@
    ],
    "releaseDate": "2014-08-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/312990/header.jpg?t=1728689916",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "the-expendabros",
    "name": "The Expendabros",
    "steamAppId": 312990,
@@ -20473,8 +20475,8 @@
    "publisher": "Devolver Digital",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 97,
-   "reviewCount": 18257,
-   "ccu": 16,
+   "reviewCount": 18260,
+   "ccu": 9,
    "source": "SteamSpy·Steam",
    "aliases": [
     "익스펜더브로스"
@@ -20483,7 +20485,7 @@
    "priceKrw": 0,
    "koreanSupport": false,
    "description": "The Expendabros have assembled and set their sights on the forces of ruthless arms dealer Conrad Stonebanks in the forests of Eastern Europe.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "kingdom-rush-tower-defense",
@@ -20493,8 +20495,8 @@
    "publisher": "Ironhide Game Studio",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 97,
-   "reviewCount": 17726,
-   "ccu": 304,
+   "reviewCount": 17762,
+   "ccu": 517,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/246420/header.jpg?t=1797540075",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -20512,9 +20514,9 @@
    "releaseDate": "2014-01-06",
    "description": "15년이 지난 지금도 플레이어들은 Kingdom Rush를 역대 최고의 타워 디펜스로 꼽아요. 오크, 트롤, 온갖 흉악한 괴물 무리가 Linirea로 진군하고 있어요. 방어 계획을 세우고, 전선을 사수하고, 어둠의 마법사 Vez'nan의 군대가 왕국을 집어삼키기 전에 막아내세요! 궁수, 마법사, 포병, 병영 타워를 짓고 개성 넘치는 전문화 타워로 업그레이드하세요. 원하는 영웅을 이끌고 전장에 나서 ‘불의 비’와 ‘지원군’ 같은 강력한 주문을 펼치세요. 숲과 설산, 황무지를 오가며 전략을 계속 바꿔 보세요.",
    "priceKrw": 6820,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "thief",
@@ -20524,8 +20526,8 @@
    "publisher": "Eidos Interactive Corp., Feral Interactive (Mac)",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 75,
-   "reviewCount": 17516,
-   "ccu": 65,
+   "reviewCount": 17521,
+   "ccu": 125,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/239160/header.jpg?t=1780670514",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -20542,7 +20544,7 @@
    ],
    "releaseDate": "2014-02-27",
    "priceKrw": 3300,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "Garrett, the Master Thief, steps out of the shadows into the City. In this treacherous place, where the Baron’s Watch spreads a rising tide of fear and oppression, his skills are the only things he can trust. Even the most cautious citizens and their best-guarded possessions are not safe from his re",
    "koreanSupport": false,
    "description": "Garrett, the Master Thief, steps out of the shadows into the City. In this treacherous place, where the Baron’s Watch spreads a rising tide of fear and oppression, his skills are the only things he can trust. Even the most cautious citizens and their best-guarded possessions are not safe from his reach.",
@@ -20552,7 +20554,7 @@
    "opencriticReviewCount": 76,
    "opencriticId": 285,
    "opencriticSlug": "thief",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "moonlighter",
@@ -20561,9 +20563,9 @@
    "developer": "Digital Sun",
    "publisher": "11 bit studios",
    "owners": "2,000,000 .. 5,000,000",
-   "positiveRate": 82,
-   "reviewCount": 17472,
-   "ccu": 246,
+   "positiveRate": 83,
+   "reviewCount": 17483,
+   "ccu": 294,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/606150/b6b0789b397ed98c8c5871dd2f99945a8fea0332/header.jpg?t=1796732654",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -20588,7 +20590,7 @@
    "releaseDate": "2018-05-29",
    "description": "Moonlighter는 출시 이후 편의성 개선부터 밸런스 조정, 대규모 로드맵 업데이트에 이르기까지 쉴 새 없이 달려왔습니다. 현재 버전은 새로운 미니 보스와 장비, 100개 이상의 신규 방 레이아웃은 물론, 든든한 동료들과 깊이 있는 세계관, 그리고 도전 욕구를 자극하는 뉴 게임 플러스 모드까지 더해져 원작을 뛰어넘는 풍성한 재미를 선사합니다.",
    "priceKrw": 2050,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "metacriticScore": 81,
    "metacriticSlug": "moonlighter",
@@ -20596,7 +20598,7 @@
    "opencriticReviewCount": 111,
    "opencriticId": 6087,
    "opencriticSlug": "moonlighter",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20609,7 +20611,7 @@
    "releaseDate": "2022-12-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/368260/d196b7c7f06339695d602b59f654893bddb11085/header.jpg?t=1797544383",
    "description": "마블 미드나잇 선즈는 RPG의 깊이 있는 이야기, 캐릭터 관계 설정 및 성장을 혁명적인 카드 기반 전술 게임의 전략 전술 매커니즘과 결합한 궁극의 크로스오버 이벤트입니다. 플레이어는 마블 유니버스의 어두운 뒤편에서 세계 평화를 위협하는 강력한 적, 릴리스의 악마 군단과 옛 신 크톤에 맞서 싸우며 전설의 마블 슈퍼히어로 및 초능력 전사들과 끈끈한 유대관계를 형성합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "marvel-s-midnight-suns",
    "name": "Marvel's Midnight Suns",
    "steamAppId": 368260,
@@ -20617,8 +20619,8 @@
    "publisher": "2K",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 82,
-   "reviewCount": 17423,
-   "ccu": 1018,
+   "reviewCount": 17476,
+   "ccu": 993,
    "source": "SteamSpy·Steam",
    "aliases": [
     "마블 스 미드나잇 선즈"
@@ -20628,7 +20630,7 @@
    "nameKo": "마블 미드나잇 선즈",
    "metacriticScore": 83,
    "metacriticSlug": "marvels-midnight-suns",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "wizard-of-legend",
@@ -20639,7 +20641,7 @@
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 91,
    "reviewCount": 17380,
-   "ccu": 40,
+   "ccu": 47,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/445980/header.jpg?t=1788993018",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -20661,20 +20663,22 @@
    "releaseDate": "2018-05-15",
    "description": "Wizard of Legend는 화려한 마법 전투가 박진감 넘치게 펼쳐지는 던전 크롤러 게임입니다. 빠르게 움직이면서 재빨리 여러 주문을 절묘하게 조합해 막강한 마법으로 적을 해치워야 합니다! 100개가 넘는 주문들을 익히고 강력한 조합을 만들어 보세요! 정말 다양한 원소 주문들이 등장해 플레이 스타일에 맞는 나만의 조합을 완성할 수 있습니다. 과감하게 앞장서 돌진하거나 한발 물러서서 부하들을 전투에 투입하세요. 선택은 자유입니다!",
    "priceKrw": 4950,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "metacriticScore": 76,
    "metacriticSlug": "wizard-of-legend",
    "appStoreId": 6463645361,
    "bundleId": "com.humblebundle.wizardoflegend",
    "googlePlayRating": 3.9,
-   "googlePlayRatingCount": 489,
+   "googlePlayRatingCount": 490,
    "googlePlayPackageId": "com.humblebundle.wizardoflegend",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 39,
    "opencriticId": 5988,
    "opencriticSlug": "wizard-of-legend",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26",
+   "appStoreRating": 2.11,
+   "appStoreRatingCount": 36
   },
   {
    "genres": [
@@ -20689,7 +20693,7 @@
    "releaseDate": "2015-08-12",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/365450/1e29fd71c7868652cee45ba70c1575087c5dbe55/header.jpg?t=1758156718",
    "description": "Hacknet은 터미널 기반의 몰입형 해킹 시뮬레이터입니다. 최근에 사망한, 그러나 언론 보도와는 달리 사고로 사망하지 않은 해커의 지시에 따라 진실을 추척하십시오.주요 특징들 Hacknet은 실제 UNIX 명령어에 기반하여, 헐리우드 스타일의 해킹이 아닌, 실제 해킹에 초점을 맞춥니다. Hacknet은 실감나는 경험을 선사하며, 실제로 방화벽 무력화를 시도하는 기분을 느끼게 해 줍니다.Bit의 미스터리를 풀어라",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "hacknet",
    "name": "Hacknet",
    "steamAppId": 365450,
@@ -20697,8 +20701,8 @@
    "publisher": "Fellow Traveller",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 94,
-   "reviewCount": 17029,
-   "ccu": 31,
+   "reviewCount": 17036,
+   "ccu": 39,
    "source": "SteamSpy·Steam",
    "aliases": [
     "핵넷"
@@ -20707,7 +20711,7 @@
    "koreanSupport": true,
    "metacriticScore": 82,
    "metacriticSlug": "hacknet",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20719,7 +20723,7 @@
    "releaseDate": "2015-11-01",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/38400/header.jpg?t=1572025441",
    "description": "당신은 방금 컴퓨터 롤 플레잉 게임이라는 장르 전체를 부활시켰던 포스트 아포칼립스 배경의 클래식 롤 플레잉 게임을 발굴해냈습니다. Fallout®의 SPECIAL 시스템은, 개성 있는 캐릭터를 만들고 의미 있는 선택을 통해 성장시킬 수 있는 완전한 제어권을 당신에게 쥐여줍니다. 황금시대를 구가했던 문명의 황폐해진 폐허를 탐험하십시오. 대화나 잠입, 또는 무력을 동원해서 돌연변이, 깡패, 적 로봇을 돌파하십시오. 잘못된 선택을 한다면, 당신 역시 황무지에서 스러져간 다른 영웅들과 같은 최후를 맞게 될 것입니다...",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "fallout-a-post-nuclear-role-playing-game",
    "name": "Fallout: A Post Nuclear Role Playing Game",
    "steamAppId": 38400,
@@ -20727,8 +20731,8 @@
    "publisher": "Bethesda Softworks",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 95,
-   "reviewCount": 17003,
-   "ccu": 160,
+   "reviewCount": 17016,
+   "ccu": 129,
    "source": "SteamSpy·Steam",
    "aliases": [
     "폴아웃 포스트 뉴클리어 롤 플레잉 게임"
@@ -20738,7 +20742,7 @@
    "koreanSupport": false,
    "metacriticScore": 89,
    "metacriticSlug": "pc",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20755,7 +20759,7 @@
    ],
    "releaseDate": "2014-05-16",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/248570/header.jpg?t=1727332328",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "toribash",
    "name": "Toribash",
    "steamAppId": 248570,
@@ -20763,8 +20767,8 @@
    "publisher": "Nicalis, Inc.",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 88,
-   "reviewCount": 16880,
-   "ccu": 77,
+   "reviewCount": 16878,
+   "ccu": 43,
    "source": "SteamSpy·Steam",
    "aliases": [
     "토리배시"
@@ -20777,7 +20781,9 @@
    "bundleId": "com.nabistudios.toribash",
    "metacriticScore": 53,
    "metacriticSlug": "toribash",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26",
+   "appStoreRating": 3.0,
+   "appStoreRatingCount": 2
   },
   {
    "genres": [
@@ -20790,7 +20796,7 @@
    ],
    "releaseDate": "2015-11-05",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/388410/header.jpg?t=1754079066",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "darksiders-ii-deathinitive-edition",
    "name": "Darksiders II Deathinitive Edition",
    "steamAppId": 388410,
@@ -20798,8 +20804,8 @@
    "publisher": "THQ Nordic",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 79,
-   "reviewCount": 16648,
-   "ccu": 196,
+   "reviewCount": 16666,
+   "ccu": 154,
    "source": "SteamSpy·Steam",
    "aliases": [
     "다크사이더스 이이 데피니티브 에디션",
@@ -20815,7 +20821,7 @@
    "opencriticSlug": "darksiders-ii-deathinitive-edition",
    "metacriticScore": 72,
    "metacriticSlug": "darksiders-ii-deathinitive-edition",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20828,7 +20834,7 @@
    ],
    "releaseDate": "2017-10-31",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/355180/header.jpg?t=1771185738",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "codename-cure",
    "name": "Codename CURE",
    "steamAppId": 355180,
@@ -20836,8 +20842,8 @@
    "publisher": "Raptor Byte",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 85,
-   "reviewCount": 16537,
-   "ccu": 5,
+   "reviewCount": 16541,
+   "ccu": 4,
    "source": "SteamSpy·Steam",
    "aliases": [
     "코드네임 큐어"
@@ -20846,7 +20852,7 @@
    "priceKrw": 0,
    "koreanSupport": true,
    "description": "Codename CURE is a first person, co-operative zombie game with support for up to five players, providing dynamic, fast-paced zombie fragging with both objective, and survival-based missions.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20858,7 +20864,7 @@
    ],
    "releaseDate": "2019-09-13",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391460/header.jpg?t=1640447341",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "warmode",
    "name": "WARMODE",
    "steamAppId": 391460,
@@ -20866,7 +20872,7 @@
    "publisher": "Novalink",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 62,
-   "reviewCount": 16270,
+   "reviewCount": 16265,
    "ccu": 0,
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -20876,7 +20882,7 @@
    "priceKrw": 0,
    "koreanSupport": false,
    "description": "Free to play shooter about the confrontation of two irreconcilable sides, represented by the government military housings and the armed hirelings. Try your hand at virtual battles with off-scale dynamics and hurricane gameplay in the spirit of the classical shooters.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20890,7 +20896,7 @@
    ],
    "releaseDate": "2013-09-26",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233130/header.jpg?t=1710246206",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "shadow-warrior",
    "name": "Shadow Warrior",
    "steamAppId": 233130,
@@ -20898,8 +20904,8 @@
    "publisher": "Devolver Digital",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 92,
-   "reviewCount": 16040,
-   "ccu": 32,
+   "reviewCount": 16046,
+   "ccu": 19,
    "source": "SteamSpy·Steam",
    "aliases": [
     "섀도우 워리어"
@@ -20914,7 +20920,7 @@
    "opencriticReviewCount": 25,
    "opencriticId": 181,
    "opencriticSlug": "shadow-warrior",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "call-of-duty-modern-warfare-3-2011",
@@ -20924,8 +20930,8 @@
    "publisher": "Activision",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 90,
-   "reviewCount": 15843,
-   "ccu": 376,
+   "reviewCount": 15858,
+   "ccu": 232,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42680/header.jpg?t=1788479870",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -20941,9 +20947,9 @@
    "releaseDate": "2011-11-07",
    "description": "“올해의 게임” 상을 다수 수상한 사상 최고의 베스트 셀러인 1인칭 액션 시리즈의 대서사시, Call of Duty®: Modern Warfare® 2가 후속작으로 돌아왔습니다. 가장 어두운 시기의 세계속에서, 당신은 필요한 일을 기꺼이 해내시겠습니까? Call of Duty만이 선사할 극적인 스릴의 연속에 대비하십시오. 최고의 멀티플레이어 경험은 그 어느 때보다 거대해지고 발전함과 동시에 특색 넘치는 새로운 맵과 모드로 돌아왔습니다.",
    "priceKrw": 27950,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": false,
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -20960,7 +20966,7 @@
    "releaseDate": "2013-02-27",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/212070/00ee576ee18e18da1626d1c3dc55970941898276/header.jpg?t=1793944185",
    "description": "『Star Conflict』는 전투 우주선을 조종하며 은하계 저 멀리에서 벌어지는 대규모 전투에 참여할 수 있는 스릴 넘치는 우주 액션 게임입니다. 『Star Conflict』 공식 서버가 중단된 이후, 커뮤니티의 수많은 요청에 부응하여 게임을 보존하고 독립형 버전으로 제공하기로 결정했습니다. 이제 게임과 함께 클라이언트 및 서버 구성 요소를 모두 받으실 수 있습니다. 컴퓨터에 『Star Conflict』를 설치하고, 로컬 서버를 실행한 뒤 친구들을 초대해 함께 플레이하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "star-conflict",
    "name": "Star Conflict",
    "steamAppId": 212070,
@@ -20969,7 +20975,7 @@
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 73,
    "reviewCount": 15332,
-   "ccu": 35,
+   "ccu": 19,
    "source": "SteamSpy·Steam",
    "aliases": [
     "스타 컨플릭트"
@@ -20978,7 +20984,7 @@
    "koreanSupport": false,
    "metacriticScore": 75,
    "metacriticSlug": "star-conflict",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "trine-2-complete-story",
@@ -20988,8 +20994,8 @@
    "publisher": "Frozenbyte",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 95,
-   "reviewCount": 15316,
-   "ccu": 81,
+   "reviewCount": 15319,
+   "ccu": 35,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/35720/header.jpg?t=1793622626",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21010,7 +21016,7 @@
    ],
    "releaseDate": "2013-06-06",
    "priceKrw": 2100,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "Three Heroes make their way through a fairytale world of forgotten ruins, scheming goblins and incredible contraptions, featuring physics-based puzzles, beautiful sights and online and local co-op.",
    "koreanSupport": true,
    "description": "Three Heroes make their way through a fairytale world of forgotten ruins, scheming goblins and incredible contraptions, featuring physics-based puzzles, beautiful sights and online and local co-op.",
@@ -21020,7 +21026,7 @@
    "opencriticReviewCount": 12,
    "opencriticId": 315,
    "opencriticSlug": "trine-2-complete-story",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -21032,7 +21038,7 @@
    ],
    "releaseDate": "2018-06-25",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/845070/header.jpg?t=1728485234",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "the-awesome-adventures-of-captain-spirit",
    "name": "The Awesome Adventures of Captain Spirit",
    "steamAppId": 845070,
@@ -21040,8 +21046,8 @@
    "publisher": "Square Enix",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 93,
-   "reviewCount": 15272,
-   "ccu": 22,
+   "reviewCount": 15282,
+   "ccu": 23,
    "source": "SteamSpy·Steam",
    "aliases": [
     "어썸 어드벤처 오브 캡틴 스피릿"
@@ -21056,7 +21062,7 @@
    "opencriticReviewCount": 76,
    "opencriticId": 6232,
    "opencriticSlug": "the-awesome-adventures-of-captain-spirit",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "brain-out",
@@ -21066,8 +21072,8 @@
    "publisher": "Desertkun",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 82,
-   "reviewCount": 15204,
-   "ccu": 3,
+   "reviewCount": 15200,
+   "ccu": 8,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/578310/header.jpg?t=1604127364",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21086,12 +21092,12 @@
     "Linux"
    ],
    "releaseDate": "2017-02-24",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "Brain / Out is a multiplayer shooter with a nostalgic post-Soviet feel. Experience dynamic battles and exterminate your enemies with a large arsenal of modern weaponry. Lock'n'load!",
    "priceKrw": 0,
    "koreanSupport": true,
    "description": "Brain / Out is a multiplayer shooter with a nostalgic post-Soviet feel. Experience dynamic battles and exterminate your enemies with a large arsenal of modern weaponry. Lock'n'load!",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "endless-legend",
@@ -21101,8 +21107,8 @@
    "publisher": "AMPLITUDE Studios",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 84,
-   "reviewCount": 14449,
-   "ccu": 150,
+   "reviewCount": 14450,
+   "ccu": 69,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/289130/header.jpg?t=1789465099",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21119,7 +21125,7 @@
    ],
    "releaseDate": "2014-09-18",
    "priceKrw": 8070,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "ENDLESS Legend™ is a 4X turn-based fantasy strategy game by the creators of ENDLESS Space™ and Dungeon of the ENDLESS™. Control every aspect of your civilization as you struggle to save your homeworld Auriga. Create your own Legend!",
    "koreanSupport": false,
    "description": "ENDLESS Legend™ is a 4X turn-based fantasy strategy game by the creators of ENDLESS Space™ and Dungeon of the ENDLESS™. Control every aspect of your civilization as you struggle to save your homeworld Auriga. Create your own Legend!",
@@ -21129,7 +21135,7 @@
    "opencriticReviewCount": 31,
    "opencriticId": 1277,
    "opencriticSlug": "endless-legend",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "barony",
@@ -21139,8 +21145,8 @@
    "publisher": "Turning Wheel LLC",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 91,
-   "reviewCount": 13368,
-   "ccu": 809,
+   "reviewCount": 13395,
+   "ccu": 269,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/371970/0f8975e4b2af32eb0d68c309f1eff56d470e73dc/header.jpg?t=1785259607",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21160,13 +21166,13 @@
    ],
    "releaseDate": "2015-06-23",
    "priceKrw": 10750,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "Barony is the premier first-person roguelike with cooperative play! Adventure alone, or gather a party with iconic and unusual RPG classes to face off against the brutal dungeons. Test your resourcefulness, wits, and friendships, on your quest to lift the evil lich's curse!",
    "koreanSupport": false,
    "description": "Barony is the premier first-person roguelike with cooperative play! Adventure alone, or gather a party with iconic and unusual RPG classes to face off against the brutal dungeons. Test your resourcefulness, wits, and friendships, on your quest to lift the evil lich's curse!",
    "epicNamespace": "b79cdb6e07ea4ce9a82c00a0fb079ca5",
    "epicSlug": "barony",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -21181,16 +21187,16 @@
    "releaseDate": "2016-02-15",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391720/3897528239ffea908b58ba1e6cf704dfac661a30/header.jpg?t=1771008004",
    "description": "모든 것의 시작이 된 전설적인 게임입니다. 화려한 수상 경력에 빛나는 시리즈의 장대한 시작을 알리는 Layers of Fear는 어떤 대가를 치르더라도 자신의 걸작을 완성하려는 화가가 되어 광기와 예술적 강박이 소용돌이치는 이야기 속으로 당신을 몰아넣습니다. 부패해가는 화가의 저택을 배회하는 동안, 세계는 그의 무너져가는 정신을 반영하듯 뒤틀리기 시작합니다. 기억은 불길한 환영으로 흐려지고, 방들은 악몽으로 변하며, 새로운 사실을 발견할 때마다 당신은 걸작 뒤에 숨겨진 진실과 그를 파괴한 집착에 한 발짝 더 가까워집니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "layers-of-fear-2016",
    "name": "Layers of Fear (2016)",
    "steamAppId": 391720,
    "developer": "Bloober Team SA",
    "publisher": "Bloober Team SA",
    "owners": "2,000,000 .. 5,000,000",
-   "positiveRate": 90,
-   "reviewCount": 13364,
-   "ccu": 24,
+   "positiveRate": 89,
+   "reviewCount": 13380,
+   "ccu": 79,
    "source": "SteamSpy·Steam",
    "aliases": [
     "레이어즈 오브 피어 2016"
@@ -21199,7 +21205,7 @@
    "koreanSupport": true,
    "metacriticScore": 73,
    "metacriticSlug": "pc",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -21214,7 +21220,7 @@
    ],
    "releaseDate": "2012-07-30",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/201790/header.jpg?t=1725042613",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "orcs-must-die-2",
    "name": "Orcs Must Die! 2",
    "steamAppId": 201790,
@@ -21222,8 +21228,8 @@
    "publisher": "Robot Entertainment",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 92,
-   "reviewCount": 12959,
-   "ccu": 64,
+   "reviewCount": 12960,
+   "ccu": 15,
    "source": "SteamSpy·Steam",
    "aliases": [
     "오크 머스트 다이 2"
@@ -21234,7 +21240,7 @@
    "description": "You’ve tossed, burned and sliced them by the thousands – now orcs must die more than ever before! Grab a friend and slay orcs in untold numbers in this sequel to the 2011 AIAS Strategy Game of the Year from Robot Entertainment.",
    "metacriticScore": 83,
    "metacriticSlug": "orcs-must-die-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -21249,7 +21255,7 @@
    ],
    "releaseDate": "2015-12-10",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/342200/header.jpg?t=1796147642",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "mechwarrior-online-solaris-7",
    "name": "MechWarrior Online Solaris 7",
    "steamAppId": 342200,
@@ -21257,8 +21263,8 @@
    "publisher": "Piranha Games Inc.",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 80,
-   "reviewCount": 12946,
-   "ccu": 507,
+   "reviewCount": 12950,
+   "ccu": 218,
    "source": "SteamSpy·Steam",
    "aliases": [
     "멕흐 워리어 온라인 솔라리스 7"
@@ -21267,7 +21273,7 @@
    "priceKrw": 0,
    "koreanSupport": false,
    "description": "MechWarrior Online™ Legends is a tactical, 'Mech-based online shooter set in the vast BattleTech Universe. Assume the role of an elite MechWarrior, piloting powerful BattleMechs, fighting for supremacy over the Inner Sphere.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "psychonauts",
@@ -21277,8 +21283,8 @@
    "publisher": "Double Fine Productions",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 96,
-   "reviewCount": 12528,
-   "ccu": 79,
+   "reviewCount": 12533,
+   "ccu": 74,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3830/header.jpg?t=1793063134",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21295,7 +21301,7 @@
    ],
    "releaseDate": "2006-10-11",
    "priceKrw": 2620,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "A Psychic Odyssey Through the Minds of Misfits, Monsters, and Madmen. This classic action/adventure platformer from acclaimed developers Double Fine Productions follows the story of a young psychic named Razputin.",
    "koreanSupport": false,
    "description": "A Psychic Odyssey Through the Minds of Misfits, Monsters, and Madmen. This classic action/adventure platformer from acclaimed developers Double Fine Productions follows the story of a young psychic named Razputin.",
@@ -21305,7 +21311,7 @@
    "opencriticReviewCount": 8,
    "opencriticId": 11382,
    "opencriticSlug": "psychonauts",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "awesomenauts",
@@ -21316,7 +21322,7 @@
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 85,
    "reviewCount": 11822,
-   "ccu": 69,
+   "ccu": 19,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/204300/f9e4fd882426cc2942ace7560492ad1d0e842ac6/header.jpg?t=1763057499",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21333,13 +21339,13 @@
    ],
    "releaseDate": "2012-08-01",
    "priceKrw": 6450,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "Use your power, show your might! Play this Multiplayer Online Battle Arena (MOBA) game! AWESOMENAUTS combines 2D platforming with team-based strategy and hero based action. Whether you are a new recruit or an intergalactic legend, play AWESOMENAUTS!",
    "koreanSupport": false,
    "description": "Use your power, show your might! Play this Multiplayer Online Battle Arena (MOBA) game! AWESOMENAUTS combines 2D platforming with team-based strategy and hero based action. Whether you are a new recruit or an intergalactic legend, play AWESOMENAUTS!",
    "metacriticScore": 77,
    "metacriticSlug": "awesomenauts",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "genres": [
@@ -21350,7 +21356,7 @@
    ],
    "releaseDate": "2010-02-09",
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/8850/header.jpg?t=1796926904",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "slug": "bioshock-2",
    "name": "BioShock 2",
    "steamAppId": 8850,
@@ -21358,8 +21364,8 @@
    "publisher": "2K",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 88,
-   "reviewCount": 11602,
-   "ccu": 120,
+   "reviewCount": 11625,
+   "ccu": 61,
    "source": "SteamSpy·Steam",
    "aliases": [
     "비오 스혹 2"
@@ -21371,7 +21377,7 @@
    "description": "Set approximately 10 years after the events of the original BioShock, the halls of Rapture once again echo with sins of the past. Along the Atlantic coastline, a monster has been snatching little girls and bringing them back to the undersea city of Rapture.",
    "metacriticScore": 88,
    "metacriticSlug": "bioshock-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "double-action-boogaloo",
@@ -21381,7 +21387,7 @@
    "publisher": "Double Action Factory",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 93,
-   "reviewCount": 11417,
+   "reviewCount": 11413,
    "ccu": 2,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/header.jpg?t=1797036914",
    "source": "SteamSpy·Steam",
@@ -21398,12 +21404,12 @@
     "Windows"
    ],
    "releaseDate": "2014-10-23",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "Double Action is a free stylish multiplayer game about diving, flipping, and sliding your way into action movie mayhem.",
    "priceKrw": 0,
    "koreanSupport": true,
    "description": "Double Action is a free stylish multiplayer game about diving, flipping, and sliding your way into action movie mayhem.",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "star-wars-jedi-survivor",
@@ -21432,7 +21438,7 @@
    "releaseDate": "2023-04-27",
    "description": "스타워즈 제다이: 서바이버™에서 칼 케스티스의 이야기가 계속 이어집니다. Respawn Entertainment와 Lucasfilm Games가 공동으로 개발한 3인칭 액션 어드벤처 게임에서 은하계를 누벼 보세요. 스토리 기반의 싱글 플레이어 게임은 스타워즈 제다이: 오더의 몰락™의 5년 후 이야기를 다루며, 은하계가 더욱 깊은 어둠 속으로 떨어지는 것을 막기 위해 점차 필사적으로 싸우게 되는 칼의 여정을 따라갑니다. 제국에 의해 은하계의 가장자리로 밀려나게 된 칼은 새롭고도 익숙한 적들을 마주하게 됩니다.",
    "priceKrw": 11550,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "opencriticScore": 84.0,
    "opencriticReviewCount": 187,
@@ -21440,7 +21446,7 @@
    "opencriticSlug": "star-wars-jedi-survivor",
    "metacriticScore": 85,
    "metacriticSlug": "star-wars-jedi-survivor",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "omori",
@@ -21450,8 +21456,8 @@
    "publisher": "OMOCAT, LLC",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 97,
-   "reviewCount": 80919,
-   "ccu": 662,
+   "reviewCount": 81030,
+   "ccu": 792,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1150690/header.jpg?t=1671584768",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21470,7 +21476,7 @@
    "releaseDate": "2020-12-25",
    "description": "다채로운 친구와 적으로 가득한 이상한 세계를 탐험하세요. 잊힌 과거를 밝히기 위해 활기차면서 일상적인 장소를 탐색하세요. 때가 되면 당신이 선택한 길이 당신의 운명과… 어쩌면 다른 사람들의 운명까지 결정할 것입니다. 이 게임에는 우울증, 불안, 자산에 대한 묘사가 포함되어 있으며, 일부 사용자에게 적합하지 않을 수도 있습니다. 또한 광과민성 간질이 있는 사람들에게 불편함 및 발작을 일으킬 수 있는 밝게 반짝이는 이미지가 포함되어 있습니다. 플레이어가 적절한 판단을 해주시기 바랍니다.",
    "priceKrw": 14350,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "metacriticScore": 88,
    "metacriticSlug": "omori",
@@ -21478,7 +21484,7 @@
    "opencriticReviewCount": 11,
    "opencriticId": 10743,
    "opencriticSlug": "omori",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "persona-4-golden",
@@ -21488,8 +21494,8 @@
    "publisher": "SEGA",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 97,
-   "reviewCount": 72305,
-   "ccu": 1184,
+   "reviewCount": 72352,
+   "ccu": 1154,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1113000/header.jpg?t=1763530422",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21506,7 +21512,7 @@
    "releaseDate": "2020-06-13",
    "description": "일본 시골의 조용한 마을 이나바에서 Persona 4 The Golden의 싹트는 청춘기가 펼쳐집니다. 주인공과 그의 친구들이 연쇄 살인 사건으로 시작되는 모험을 통해 성장하는 이야기 속에서 관심사가 같은 친구를 만나고, 소속감을 느끼며 내면의 어두운 면과 갈등하는 경험을 즐겨보세요. 다양한 수상 경력은 물론 Metacritic 스코어 93점을 자랑하는 Persona 4 Golden은 많은 팬의 마음을 사로잡는 스토리와 전형적인 Persona 게임플레이로 최고의 RPG 게임 중 하나로 평가받고 있습니다.",
    "priceKrw": 9900,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "metacriticScore": 93,
    "metacriticSlug": "persona-4-golden",
@@ -21514,7 +21520,7 @@
    "opencriticReviewCount": 90,
    "opencriticId": 9636,
    "opencriticSlug": "persona-4-golden",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "the-planet-crafter",
@@ -21524,8 +21530,8 @@
    "publisher": "Miju Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 71318,
-   "ccu": 9827,
+   "reviewCount": 71493,
+   "ccu": 7723,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284190/f94d86cc218efa69aa41c8bc5c9cfdcc36b8863f/header_alt_assets_14_koreana.jpg?t=1796740334",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21541,7 +21547,7 @@
    "releaseDate": "2024-04-10",
    "description": "혼자 또는 온라인 협동 모드로 최대 10명 이상의 친구와 함께 멋진 모험을 시작하세요. 당신의 임무는 척박한 행성에서 살아남아 황무지를 초목이 무성한 낙원으로 바꿔 놓는 것입니다. 유일한 방법은 테라포밍입니다! 당신은 척박한 행성을 인간이 거주 가능한 곳으로 만들라는 단 하나의 임무를 수행하기 위해 낯선 행성에 파견됩니다. 살아남아 자원을 모으고, 나만의 기지를 건설하고, 행성의 온도를 높일 기계를 제작하고, 산소가 풍부한 대기를 조성하고, 행성 전체를 지구와 같은 곳으로 만드세요!",
    "priceKrw": 13450,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "opencriticScore": 78.0,
    "opencriticReviewCount": 20,
@@ -21549,7 +21555,7 @@
    "opencriticSlug": "the-planet-crafter",
    "metacriticScore": 81,
    "metacriticSlug": "the-planet-crafter",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "microsoft-flight-simulator-2020-40th-anniversary-edition",
@@ -21559,8 +21565,8 @@
    "publisher": "Xbox Game Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 79,
-   "reviewCount": 70866,
-   "ccu": 3725,
+   "reviewCount": 70931,
+   "ccu": 3744,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250410/header.jpg?t=1795547411",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21575,13 +21581,13 @@
    ],
    "releaseDate": "2026-08-25",
    "priceKrw": 20960,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "descriptionEn": "From gliders and helicopters to wide-body jets, fly highly detailed and accurate aircraft in the Microsoft Flight Simulator 40th Anniversary Edition. The world is at your fingertips.",
    "koreanSupport": false,
    "description": "From gliders and helicopters to wide-body jets, fly highly detailed and accurate aircraft in the Microsoft Flight Simulator 40th Anniversary Edition. The world is at your fingertips.",
    "metacriticScore": 91,
    "metacriticSlug": "pc",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "battlefield-4",
@@ -21591,8 +21597,8 @@
    "publisher": "Electronic Arts",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 85,
-   "reviewCount": 70676,
-   "ccu": 1660,
+   "reviewCount": 70789,
+   "ccu": 1614,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1238860/header.jpg?t=1777391884",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21608,7 +21614,7 @@
    "releaseDate": "2020-06-11",
    "description": "Battlefield 4™ 프리미엄 에디션은 하나의 패키지로 신규 전장, 모드 등을 제공합니다. 어려운 과제를 완료하고 신규 무기를 해제하세요. 인터렉티브 환경에서 전술 보상이 가득한 전면전의 화려한 혼돈을 경험하세요. 적을 가리는 건물을 파괴하고 포함 뒤에서 습격을 이끌고, 작은 C4를 잘 이용하세요. 대규모의 64인 플레이어 전투에서, 모든 자원을 사용해 세력을 강화하고 승리로 향하는 길을 개척하세요.",
    "priceKrw": 2200,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "opencriticScore": 79.0,
    "opencriticReviewCount": 47,
@@ -21616,7 +21622,7 @@
    "opencriticSlug": "battlefield-4",
    "metacriticScore": 81,
    "metacriticSlug": "battlefield-4",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "the-last-of-us-part-i",
@@ -21644,7 +21650,7 @@
    "releaseDate": "2023-03-28",
    "description": "200개 이상의 GOTY 수상 이력을 자랑하는 The Last of Us™에서 감성을 자극하는 스토리텔링과 인상적인 캐릭터를 만나세요. 감염으로 잔혹해진 생존자로 가득 찬 황폐한 문명에서, 삶에 지친 주인공 조엘은 군사 격리 구역에서 14살 소녀 엘리를 몰래 빼내기 위해 고용됩니다. 그러나 사소한 일로 시작된 여정은 곧 국경을 넘나드는 잔인한 여정으로 변합니다.",
    "priceKrw": 31400,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "opencriticScore": 82.0,
    "opencriticReviewCount": 185,
@@ -21652,7 +21658,7 @@
    "opencriticSlug": "the-last-of-us-part-i",
    "metacriticScore": 89,
    "metacriticSlug": "the-last-of-us-part-i",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "pizza-tower",
@@ -21662,8 +21668,8 @@
    "publisher": "Tour De Pizza",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 98,
-   "reviewCount": 67210,
-   "ccu": 523,
+   "reviewCount": 67266,
+   "ccu": 638,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2231450/header.jpg?t=1732516978",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21680,7 +21686,7 @@
    "releaseDate": "2023-01-26",
    "description": "피자 타워 박살 작전은 동작과 탐색, 공격 점수에 중점을 두고 빠르게 전개되는 2D 플랫포머 게임입니다. 픽셀 아트는 90년대 만화에서 영감을 받아 개성적인 스타일을 갖췄으며 사운드 트랙에서 다이나믹한 에너지가 넘치는 점이 특징입니다. 이탈리아에서 온 놀랍도록 날쌔고 힘센, 뚱뚱보 대머리 아저씨, 페피노 스파게티 씨가 폭망 직전인 자기 레스토랑을 살리기 위해 피자 타워를 박살 내는 임무를 수행 중입니다.",
    "priceKrw": 10500,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "opencriticScore": 91.0,
    "opencriticReviewCount": 10,
@@ -21688,7 +21694,7 @@
    "opencriticSlug": "pizza-tower",
    "metacriticScore": 89,
    "metacriticSlug": "pizza-tower",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "five-nights-at-freddy-s-security-breach",
@@ -21698,8 +21704,8 @@
    "publisher": "ScottGames",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 87,
-   "reviewCount": 66121,
-   "ccu": 624,
+   "reviewCount": 66232,
+   "ccu": 710,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/747660/header.jpg?t=1686587905",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -21717,11 +21723,11 @@
    "releaseDate": "2021-12-16",
    "description": "프레디의 피자가게: 보안위반(Five Nights at Freddy’s: Security Breach)은 전 세계 수백만 플레이어의 사랑을 받는 가족 호러 게임 시리즈의 최신 타이틀입니다. 이번 작품에서 여러분은 프레디 파즈베어의 메가 피자플렉스에 밤새 갇힌 꼬마 소년, 그레고리로 플레이하게 됩니다. 그레고리는 프레디의 도움과 함께, 피자플렉스의 비밀을 파헤치는 역할을 맡았습니다. 어떻게든 진실을 알아내며 아침까지 생존해야 합니다.",
    "priceKrw": 20500,
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-26",
    "koreanSupport": true,
    "metacriticScore": 64,
    "metacriticSlug": "five-nights-at-freddys-security-breach",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-26"
   },
   {
    "slug": "dead-space",
