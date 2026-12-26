@@ -32,7 +32,7 @@ import feedparser
 from bs4 import BeautifulSoup
 from google import genai
 from google.genai import types
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from article_routing import LEAK_CATEGORY, decide_publication, has_leak_signal, target_dir
 from post_rules import EDITORIAL_POLICY, GATE_VERSION, MIN_IMAGES, validate_article
 
@@ -262,6 +262,18 @@ def save_processed(processed: dict) -> None:
 
 class QuotaExhausted(RuntimeError):
     """모든 대체 모델에서 할당량(429)에 걸렸다. 후보를 바꿔도 소용없다."""
+
+
+class ArticleFormatError(RuntimeError):
+    """AI 응답이 기사 양식 검증을 재시도 후에도 통과하지 못했다.
+
+    게이트 탈락과 마찬가지로 해당 후보만 건너뛰고 다음 후보를 시도한다.
+    품질 기준을 낮춰 통과시키는 대신 후보를 버리는 쪽이다.
+    """
+
+    def __init__(self, message: str, app_id: Optional[int] = None):
+        super().__init__(message)
+        self.app_id = app_id
 
 
 # 초안 PR이 머지되기 전에는 processed.json이 main에 반영되지 않아
@@ -666,12 +678,14 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
     )
     last_error: Optional[Exception] = None
     quota_errors = 0
+    format_errors = 0
+    current_prompt = prompt
     for attempt, (model, delay) in enumerate(attempts, start=1):
-        if delay:
+        if delay and not format_errors:
             log(f"Gemini 일시 오류로 {delay}초 후 재시도합니다 ({attempt}/{len(attempts)}).")
             time.sleep(delay)
         try:
-            contents = [prompt, *(image_parts or [])] if image_parts else prompt
+            contents = [current_prompt, *(image_parts or [])] if image_parts else current_prompt
             response = client.models.generate_content(
                 model=model,
                 contents=contents,
@@ -684,7 +698,29 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
                     ),
                 ),
             )
-            break
+            # 양식 검증도 재시도 루프 안에서 한다. 예전에는 루프 밖에서
+            # 파싱해 응답 1건이 어긋나면 재시도 없이 실행 전체가 죽었다.
+            parsed = getattr(response, "parsed", None)
+            if isinstance(parsed, Article):
+                return parsed
+            if parsed is not None:
+                return Article.model_validate(parsed)
+            return Article.model_validate_json(response.text)
+        except ValidationError as exc:
+            last_error = exc
+            format_errors += 1
+            log(
+                f"Gemini {model} 응답이 기사 양식 검증에서 탈락 "
+                f"({attempt}/{len(attempts)}), 교정 지시를 붙여 재시도합니다: {exc}"
+            )
+            current_prompt = (
+                prompt
+                + "\n\n[양식 교정 지시] 직전 응답이 기사 양식 검증에서 "
+                "탈락했다. 아래 오류를 고쳐 스키마에 맞는 JSON으로 전체를 "
+                "다시 반환하라. 필수 필드를 빠뜨리거나 타입을 바꾸지 마라.\n"
+                + str(exc)
+            )
+            continue
         except Exception as exc:
             last_error = exc
             message = str(exc)
@@ -694,20 +730,15 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
             if not any(marker in message for marker in _TRANSIENT_MARKERS) and "404" not in message:
                 raise
             log(f"Gemini {model} 호출 실패, 다음 모델로 시도합니다: {exc}")
-    else:
-        if quota_errors and quota_errors >= len(attempts) - 1:
-            raise QuotaExhausted(
-                f"모든 Gemini 모델에서 할당량에 걸렸습니다: {last_error}"
-            )
-        raise RuntimeError(f"Gemini 호출이 반복 실패했습니다: {last_error}")
-
-    parsed = getattr(response, "parsed", None)
-    if isinstance(parsed, Article):
-        return parsed
-    if parsed is not None:
-        return Article.model_validate(parsed)
-    return Article.model_validate_json(response.text)
-
+    if format_errors and format_errors >= len(attempts) - quota_errors:
+        raise ArticleFormatError(
+            f"AI 응답이 기사 양식 검증을 {format_errors}회 연속 통과하지 못했습니다: {last_error}"
+        )
+    if quota_errors and quota_errors >= len(attempts) - 1:
+        raise QuotaExhausted(
+            f"모든 Gemini 모델에서 할당량에 걸렸습니다: {last_error}"
+        )
+    raise RuntimeError(f"Gemini 호출이 반복 실패했습니다: {last_error}")
 
 def yaml_string(value: str) -> str:
     # JSON 문자열은 YAML의 큰따옴표 문자열로도 유효하다.
@@ -1329,9 +1360,9 @@ spec_metrics는 null로 둬라.
         except QuotaExhausted:
             # 할당량이 찬 상태에서는 다음 후보를 시도해도 전부 실패한다.
             raise
-        except GateBlocked as exc:
+        except (GateBlocked, ArticleFormatError) as exc:
             editorial_failures += 1
-            log(f"작업 A: 게이트 차단, 다음 후보로 진행: {exc}")
+            log(f"작업 A: 후보 탈락, 다음 후보로 진행: {exc}")
             continue
         except Exception as exc:
             # 한 건이 실패해도 이미 만든 기사와 다음 작업은 살린다.
@@ -1526,7 +1557,7 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
             client, prompt, candidates=image_candidates,
             source_urls=source_urls, cover_image=cover_image, prepare=prepare,
         )
-    except GateBlocked as exc:
+    except (GateBlocked, ArticleFormatError) as exc:
         exc.app_id = app_id
         raise
     article = edit_article(
@@ -1671,12 +1702,12 @@ def main() -> int:
                     made = create_review_articles(
                         get_client(), processed, game_candidates
                     )
-                except GateBlocked as exc:
+                except (GateBlocked, ArticleFormatError) as exc:
                     # 막힌 게임만 제외하고 다음 후보로 넘어간다. 예전에는
                     # 첫 후보가 막히면 실행 전체가 중단됐다.
                     if exc.app_id is not None:
                         tried_app_ids.add(exc.app_id)
-                    log(f"작업 B 게이트 차단, 다음 후보로 진행: {exc}")
+                    log(f"작업 B 후보 탈락, 다음 후보로 진행: {exc}")
                     if exc.app_id is None:
                         break
                     continue
@@ -1688,7 +1719,7 @@ def main() -> int:
             if reviews_created == 0 and tried_app_ids:
                 warnings.append(
                     f"작업 B 편집 탈락: 후보 {len(tried_app_ids)}건이 "
-                    "게이트·이미지 기준을 통과하지 못했습니다."
+                    "게이트·이미지·양식 기준을 통과하지 못했습니다."
                 )
         except QuotaExhausted as exc:
             errors.append(f"작업 B 할당량 소진: {exc}")

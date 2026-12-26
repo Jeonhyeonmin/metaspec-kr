@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import sys
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -31,6 +32,15 @@ def make_article(**overrides) -> f.Article:
     data.update(overrides)
     return f.Article(**data)
 
+
+
+def fake_calendar_modules():
+    """main()의 캘린더·스코어 수집(네트워크)을 테스트에서 끈다."""
+    crawl = types.ModuleType("crawl_calendar")
+    crawl.light_calendar_check = lambda: None
+    scores = types.ModuleType("collect_metaspec_scores")
+    scores.main = lambda *a, **k: None
+    return {"crawl_calendar": crawl, "collect_metaspec_scores": scores}
 
 class RepairArticleTest(unittest.TestCase):
     def test_repairs_format_violations_without_inventing_facts(self):
@@ -168,6 +178,7 @@ class MainExitCodeTest(unittest.TestCase):
             mock.patch.object(f, "fetch_featured_games", return_value=[]),
             mock.patch.object(f, "make_client", return_value=object()),
             mock.patch.object(f, "update_last_checked_if_needed"),
+            mock.patch.dict(sys.modules, fake_calendar_modules()),
         ):
             return f.main()
 
@@ -198,10 +209,67 @@ class MainExitCodeTest(unittest.TestCase):
             mock.patch.object(f, "create_review_articles", side_effect=fake_review),
             mock.patch.object(f, "make_client", return_value=object()),
             mock.patch.object(f, "update_last_checked_if_needed"),
+            mock.patch.dict(sys.modules, fake_calendar_modules()),
         ):
             self.assertEqual(f.main(), 0)
         self.assertEqual(seen[0], [1, 2])
         self.assertEqual(seen[1], [2])
+
+
+class ArticleFormatRetryTest(unittest.TestCase):
+    def _client(self, texts):
+        calls = {"n": 0, "prompts": []}
+
+        class Models:
+            def generate_content(self, model, contents, config):
+                calls["prompts"].append(contents)
+                text = texts[min(calls["n"], len(texts) - 1)]
+                calls["n"] += 1
+                return type("R", (), {"parsed": None, "text": text})()
+
+        return type("C", (), {"models": Models()})(), calls
+
+    def test_invalid_response_retries_with_correction(self):
+        valid = make_article().model_dump_json()
+        client, calls = self._client(['{"title": 1}', valid])
+        with mock.patch.object(f.time, "sleep"):
+            article = f.generate_article(client, "프롬프트")
+        self.assertEqual(article.title, make_article().title)
+        self.assertEqual(calls["n"], 2)
+        self.assertIn("양식 교정 지시", calls["prompts"][1])
+
+    def test_all_invalid_responses_raise_format_error(self):
+        client, calls = self._client(['{"title": 1}'])
+        with mock.patch.object(f.time, "sleep"):
+            with self.assertRaises(f.ArticleFormatError):
+                f.generate_article(client, "프롬프트")
+        self.assertGreater(calls["n"], 1)
+
+    def test_review_format_error_moves_to_next_candidate(self):
+        processed = {"news_ids": [], "reviewed_app_ids": [], "last_checked": "2026-12-17"}
+        games = [{"appid": 1, "name": "A"}, {"appid": 2, "name": "B"}]
+        seen = []
+
+        def fake_review(client, processed_arg, candidates):
+            seen.append([g["appid"] for g in candidates])
+            if candidates[0]["appid"] == 1:
+                raise f.ArticleFormatError("양식 탈락", app_id=1)
+            processed_arg["reviewed_app_ids"].append(2)
+            return 1
+
+        with (
+            mock.patch.object(f, "load_processed", return_value=processed),
+            mock.patch.object(f, "merge_open_draft_processed", return_value=0),
+            mock.patch.object(f, "fetch_steam_news", return_value=[]),
+            mock.patch.object(f, "fetch_external_news", return_value=[]),
+            mock.patch.object(f, "fetch_featured_games", return_value=games),
+            mock.patch.object(f, "create_review_articles", side_effect=fake_review),
+            mock.patch.object(f, "make_client", return_value=object()),
+            mock.patch.object(f, "update_last_checked_if_needed"),
+            mock.patch.dict(sys.modules, fake_calendar_modules()),
+        ):
+            self.assertEqual(f.main(), 0)
+        self.assertEqual(seen, [[1, 2], [2]])
 
 
 class DraftProcessedMergeTest(unittest.TestCase):
