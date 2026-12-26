@@ -93,7 +93,22 @@ const PLACEHOLDERS = [
   "[내용 입력]", "TODO", "TBD", "작성 중", "lorem ipsum",
 ];
 
-export interface PostViolation { code: string; message: string; severity: "revise" | "block"; }
+export interface PostViolation { code: string; message: string; severity: "revise" | "block" | "warn"; }
+/* 단순화(2026-12-26 사용자 지시): 발행을 막는 규칙은 필수만 남긴다.
+   본문 3,000자, 주제 맞는 이미지 1장 이상·캡션·출처, 지어낸
+   링크·체험·표기 차단, 유출 검증 필드. 그 외 형식·문체 검사는
+   경고(warn)로만 남기고 재작성·발행 차단 사유가 되지 않는다.
+   규칙을 필수로 올리려면 docs/SIMPLE_EDITORIAL_SYSTEM.md에
+   필수 사유를 먼저 남긴다. */
+export const ESSENTIAL_GATE_CODES = new Set([
+  "body_too_short", "image_count", "image_off_topic", "image_non_scene",
+  "image_caption_source", "image_alt", "image_invalid_url", "image_avatar",
+  "image_banner", "image_duplicate", "image_cover_duplicate",
+  "image_not_in_candidates", "source_not_in_candidates", "placeholder",
+  "nullish_in_body", "first_person", "exclusive_claim_mismatch",
+  "description_missing", "internal_label_in_body",
+  "rumor_field", "rumor_title",
+]);
 export interface PostGateInput {
   category?: string | null;
   title?: string | null;
@@ -680,5 +695,6 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     }
   }
 
-  return { ok: violations.length === 0, violations, stats: { proseChars: chars, headings: headings.length, images: images.length, sourceLinks: links.length } };
+  for (const v of violations) if (!ESSENTIAL_GATE_CODES.has(v.code)) v.severity = "warn";
+  return { ok: !violations.some((v) => v.severity !== "warn"), violations, stats: { proseChars: chars, headings: headings.length, images: images.length, sourceLinks: links.length } };
 }

@@ -19,7 +19,10 @@ const DATA_FEATURES_SCHEMA = obj({
 }, []);
 /* 최소 프롬프트(2026-12-25 사용자 지시): 기준은 본문 3,000자 이상(상한 없음),
    핵심 주장만 검증, 본문과 맞는 이미지, 그래프는 실제 수치만이다. */
-const CORE = "너는 메타스펙 게임 웹진 기자다. 입력 재료에 있는 사실만 쓰고 없는 수치·날짜·인용·링크를 만들지 마라. 자연스러운 한국어로 쓰고 번역투와 상투구를 피하라. 출력은 지정된 JSON 스키마만 반환하라.";
+/* 단순 프롬프트 고정(2026-12-26, docs/SIMPLE_EDITORIAL_SYSTEM.md).
+   규칙을 여기에 다시 쌓지 않는다. 필수 규칙은 코드가 강제하고,
+   프롬프트는 역할·분량·이미지·사실 네 가지만 말한다. */
+const CORE = "너는 유명한 게임 웹진 기자다. 자연스러운 한국어로 쓰고 번역투와 상투구를 피하라. 입력 재료에 있는 사실만 쓰고 없는 수치·날짜·가격·인용·공식 발표·링크를 만들지 마라. 출력은 지정된 JSON 스키마만 반환하라.";
 export const AGENTS: Record<AgentName, AgentDefinition> = {
   research: {
     name: "research", label: "Research", description: "후보 주제의 사실·출처·미확인 사항을 조사한다.", promptVersion: "minimal-v2", schemaVersion: "research-schema-v5",
@@ -38,13 +41,13 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   writing: {
     name: "writing", label: "Writing", description: "보도를 재료로 우리 의견·해석을 담아 기사 초안을 쓴다.", promptVersion: "basic-v1", schemaVersion: "writing-schema-v4",
-    systemPrompt: CORE + " 보도를 재료로 읽고 메타스펙의 의견·해석을 담아 웹진 기사처럼 써라. 보도 차이를 대조하는 글이 아니다. 본문 산문은 공백 포함 3,000자 이상(상한 없음)으로 처음부터 길게 써라. 이미지·캡션·출처 표기·질문 형식 같은 기계적 규칙은 시스템이 작성 후 맞추므로 신경 쓰지 마라. 없는 핵심 사실(수치·날짜·가격·인용·공식 발표)은 만들지 마라. 단독·독자 기사라고 쓰지 말고 인용 매체를 밝혀라. summary는 완결 문장 2개로 써라.",
+    systemPrompt: CORE + " 주어진 주제와 재료를 한 번에 읽고 메타스펙의 의견·해석을 담아 웹진 기사를 써라. 본문은 공백 포함 3,000자 이상으로 처음부터 길게 써라. 이미지는 image_candidates 중에서 각 섹션 맥락에 맞는 것만 골라 sections[].image에 넣어라. 맥락과 상관없는 이미지는 넣지 마라. 인용 매체를 밝히고 단독·독자 기사라고 쓰지 마라.",
     inputSchema: obj({ candidate: { type: "object" }, research: { type: "object" }, source_material: { type: "array", items: { type: "object" } }, image_candidates: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str,
       sources: SOURCE_SCHEMA, tags: strArr, slug_en: str, data_features: DATA_FEATURES_SCHEMA,
       evidence_level: str, verification_status: str, credibility_score: num, leaker_name: str, claim_summary: str,
-    }, ["title", "subtitle", "summary", "sections", "reader_question", "sources", "tags", "slug_en", "data_features"]),
+    }, ["title", "subtitle", "summary", "sections", "sources", "tags", "slug_en"]),
     mockOutput: { title: "예시 기사 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", sections: [{ heading: "핵심 사실", paragraphs: ["예시 본문이다."] }], reader_question: "출시일에 바로 구매하겠는가?", sources: [{ name: "예시 출처", url: "https://example.com/source" }], tags: ["게임", "신작", "출시"], slug_en: "example-game-news", data_features: { metrics: [{ label: "판매량", value: "500만 장 이상" }], poll: { question: "출시일에 바로 구매하겠는가?", options: ["그렇다", "아니다"] } } },
   },
   fact_check: {
@@ -53,7 +56,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
     inputSchema: obj({ draft: { type: "object" }, source_material: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       verdict: { type: "string", enum: ["pass", "needs_revision", "hold"] }, issues: strArr,
-      claims: { type: "array", minItems: 3, items: obj({
+      claims: { type: "array", minItems: 1, items: obj({
         claim_text: str,
         verification_status: { type: "string", enum: ["supported", "partially_true", "disputed", "false", "unverified"] },
         evidence: { type: "array", minItems: 1, items: obj({ url: str }, ["url"]) },
@@ -63,12 +66,12 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   editing: {
     name: "editing", label: "Critical Editor", description: "지시된 것만 고쳐 기사 전체를 반환한다.", promptVersion: "minimal-v2", schemaVersion: "editing-schema-v5",
-    systemPrompt: CORE + " 지시된 것만 고쳐라. 본문을 3,000자 아래로 줄이지 마라. 짧으면 재료의 사실로 새 문단을 써서 3,500자 안팎으로 채워라. 배경·맥락 문장은 지우지 마라. summary는 술어로 끝나는 완결 문장 2개, 110~130자로 써라.",
+    systemPrompt: CORE + " 지시된 것만 고쳐라. 본문을 3,000자 아래로 줄이지 마라. 짧으면 재료의 사실로 새 문단을 써서 채워라.",
     inputSchema: obj({ draft: { type: "object" }, required_changes: strArr, source_material: { type: "array", items: { type: "object" } }, image_candidates: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str,
       sources: SOURCE_SCHEMA, tags: strArr, slug_en: str, changes: strArr, data_features: DATA_FEATURES_SCHEMA,
-    }, ["title", "subtitle", "summary", "sections", "reader_question", "sources", "tags", "slug_en", "changes", "data_features"]),
+    }, ["title", "subtitle", "summary", "sections", "sources", "tags", "slug_en", "changes"]),
     mockOutput: { title: "다듬은 예시 제목", subtitle: "예시 부제", summary: "예시 요약입니다.", sections: [{ heading: "핵심 사실", paragraphs: ["다듬은 예시 본문이다."] }], reader_question: "출시일에 바로 구매하겠는가?", sources: [{ name: "예시 출처", url: "https://example.com/source" }], tags: ["게임", "신작", "출시"], slug_en: "example-article", changes: ["제목 정리"], data_features: { metrics: [{ label: "판매량", value: "500만 장 이상" }], poll: { question: "출시일에 바로 구매하겠는가?", options: ["그렇다", "아니다"] } } },
   },
 };

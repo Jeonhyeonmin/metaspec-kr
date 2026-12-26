@@ -153,6 +153,19 @@ class Violation:
     severity: str = "revise"  # revise(재작성) | block(발행 중단)
 
 
+# 단순화(2026-12-26): 발행을 막는 규칙은 필수만. 나머지는 경고.
+# _post-rules.ts ESSENTIAL_GATE_CODES와 같은 목록을 유지한다.
+ESSENTIAL_GATE_CODES = {
+    "body_too_short", "image_count", "image_off_topic", "image_non_scene",
+    "image_caption_source", "image_alt", "image_invalid_url", "image_avatar",
+    "image_banner", "image_duplicate", "image_cover_duplicate",
+    "image_not_in_candidates", "source_not_in_candidates", "placeholder",
+    "nullish_in_body", "first_person", "exclusive_claim_mismatch",
+    "description_missing", "internal_label_in_body",
+    "rumor_field", "rumor_title",
+}
+
+
 @dataclass
 class GateResult:
     violations: list[Violation] = field(default_factory=list)
@@ -616,4 +629,8 @@ def validate_article(
             if level != expected:
                 v.append(Violation("rumor_score_band", f"credibility_score {score}는 {expected} 밴드인데 evidence_level이 {level}입니다."))
 
+    # 필수 규칙만 위반으로 남기고 나머지는 경고로 내린다.
+    essential = [x for x in result.violations if x.code in ESSENTIAL_GATE_CODES]
+    result.warnings.extend(f"[{x.code}] {x.message}" for x in result.violations if x.code not in ESSENTIAL_GATE_CODES)
+    result.violations = essential
     return result

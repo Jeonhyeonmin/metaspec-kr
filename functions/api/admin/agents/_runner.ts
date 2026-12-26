@@ -407,6 +407,8 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
     // 최대 3회까지 재작성시키고, 끝까지 통과하지 못하면 저장하지 않는다.
     // mock은 스키마·기록 경로 테스트용이라 게이트를 적용하지 않는다.
     let gate = opts.mock ? null : gateForOutput(agent, output, input);
+    /* 경고(warn)는 재작성 사유가 아니다. 필수 위반만 남긴다. */
+    if (gate) gate = { ...gate, violations: gate.violations.filter((v: any) => v.severity !== "warn") };
     if (gate && contractErrors.length) {
       gate = { ...gate, ok: false, violations: [...contractErrors, ...gate.violations] };
     }
@@ -431,7 +433,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
         _gate_violations: gate.violations,
         _gate_stats: gate.stats,
         _previous_output: { title: output.title, summary: output.summary, sections: output.sections, reader_question: output.reader_question, sources: output.sources, tags: output.tags, slug_en: output.slug_en },
-        _rewrite_instruction: "이전 출력은 기계 검증 게이트를 통과하지 못했다. 현재 본문 산문은 " + Number(gate.stats?.proseChars || 0) + "자다. _gate_violations를 전부 고쳐 전체를 다시 써라. 본문이 짧으면 기존 문장을 다듬지 말고 source_material과 research에 있는 사실로 섹션 5개·섹션당 650~800자 구조로 새로 써서 본문 산문 3,400자 이상(3,000자 이상(상한 없음) 안, 표·캡션·소제목·출처 목록 제외)으로 맞춰라. 반환 전에 paragraphs 글자수를 합산해 확인하라. 재료가 부족하면 반복으로 채우지 마라. 표만 있는 섹션에는 표 내용을 해석하는 산문 문단을 표 앞에 반드시 넣어라. 분량을 채우려고 없는 사실·수치·이미지·링크를 만들지 마라.",
+        _rewrite_instruction: "이전 출력은 필수 규칙을 통과하지 못했다. 현재 본문 산문은 " + Number(gate.stats?.proseChars || 0) + "자다. _gate_violations에 적힌 필수 항목만 고쳐 전체를 다시 써라. 본문 3,000자 이상, 주제 맞는 이미지 1장 이상. 없는 사실·수치·이미지·링크를 만들지 마라.",
       };
       let retry;
       try { retry = await callGemini(env, def, retryInput, stageDeadline, budget.maxOutputTokens); }
@@ -442,6 +444,7 @@ export async function runAgent(env: any, agent: AgentName, opts: RunOptions) {
       const retryErrors = validateAgainstSchema(retryOutput, def.outputSchema);
       if (retryErrors.length) break;
       let retryGate = gateForOutput(agent, retryOutput, input);
+      if (retryGate) retryGate = { ...retryGate, violations: retryGate.violations.filter((v: any) => v.severity !== "warn") };
       if (retryGate && retryNormalized.contractErrors.length) {
         retryGate = { ...retryGate, ok: false, violations: [...retryNormalized.contractErrors, ...retryGate.violations] };
       }

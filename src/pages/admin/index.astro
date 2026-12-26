@@ -31,6 +31,13 @@ A.ready.then(async () => {
       stat(d.articleCounts.approved || 0, "승인됨") +
       stat(d.articleCounts.published || 0, "발행됨") +
       "</div>" +
+      (d.draftPipeline ? "<div class=\"grid stats\" style=\"margin-bottom:14px\">" +
+        stat(d.draftPipeline.attempts || 0, "초안 생성 시도") +
+        stat(d.draftPipeline.reached_review || 0, "검수 대기 도달") +
+        stat((d.draftPipeline.pass_rate ?? "-") + "%", "통과율") +
+        stat(d.draftPipeline.draft_failed || 0, "생성 실패") +
+        stat(d.draftPipeline.manual_edits || 0, "수정 개입") +
+        "</div>" : "") +
       "<div class=\"grid two\">" +
       "<section class=\"card\"><h2>최근 후보 (전체 " + sum(d.candidateCounts) + ")</h2><div class=\"list\">" + (d.recentCandidates.map(candidateItem).join("") || "<p class=\"empty\">후보가 없습니다.</p>") + "</div></section>" +
       "<section class=\"card\"><h2>검수 대기열</h2><div class=\"list\">" + (d.reviewQueue.map(articleItem).join("") || "<p class=\"empty\">검수 대기 기사가 없습니다.</p>") + "</div></section>" +

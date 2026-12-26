@@ -36,6 +36,9 @@ export async function onRequestGet(context: any) {
     const reviewQueue = await db.prepare("SELECT id, title, category, status, updated_at FROM articles WHERE status = ? ORDER BY updated_at ASC LIMIT 8").bind("in_review").all();
     const recentArticles = await db.prepare("SELECT id, title, category, status, updated_at FROM articles ORDER BY updated_at DESC LIMIT 8").all();
     const recentRuns = await db.prepare("SELECT id, agent_name, run_type, status, model, prompt_version, started_at, finished_at, error_message FROM agent_runs ORDER BY id DESC LIMIT 8").all();
+    /* 초안 통과율: 시도(작성 실행) 대비 검수 대기 도달, 수정 개입 횟수 */
+    const pipeline = await db.prepare("SELECT (SELECT COUNT(*) FROM agent_runs WHERE agent_name = 'writing') AS attempts, (SELECT COUNT(*) FROM agent_runs WHERE agent_name = 'editing') AS manual_edits, (SELECT COUNT(*) FROM articles WHERE candidate_id IS NOT NULL AND status IN ('in_review','approved','published')) AS reached_review, (SELECT COUNT(*) FROM article_candidates WHERE draft_status = 'failed') AS draft_failed, (SELECT COUNT(*) FROM article_candidates WHERE draft_status = 'done') AS draft_done").first().catch(() => null);
+    const draftPipeline = pipeline ? { ...pipeline, pass_rate: pipeline.attempts ? Math.round((pipeline.reached_review / pipeline.attempts) * 1000) / 10 : null } : null;
     const totals = await db.prepare("SELECT (SELECT COUNT(*) FROM sources WHERE is_active = 1) AS active_sources, (SELECT COUNT(*) FROM claims) AS claims, (SELECT COUNT(*) FROM editorial_reviews) AS reviews").first();
     return json({
       ok: true,
@@ -46,6 +49,7 @@ export async function onRequestGet(context: any) {
       recentCandidates: recentCandidates.results || [],
       reviewQueue: reviewQueue.results || [],
       recentArticles: recentArticles.results || [],
+      draftPipeline,
       recentRuns: (recentRuns.results || []).map((run: any) => {
         const { error_message, ...rest } = run;
         return { ...rest, error_reason: runErrorReason(run.status, error_message) };

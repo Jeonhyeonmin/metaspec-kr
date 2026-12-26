@@ -3,8 +3,8 @@
    25~29 보완 후 재평가, 24 이하 재작성. 여기에 post-rules-v2 기계 검증
    (분량·이미지·금지 표현·1인칭·표·출처 링크 등) 위반을 차단 사유로 더한다. */
 import { normalizeSourceUrl, proseChars, validatePost } from "../_post-rules";
-import { criticalReviewChecks, qualityScore100 } from "../agents/_editorial-contract.js";
-import { dataFeatureBlockers, parseArticleMetadata } from "../_data-features.js";
+import { qualityScore100 } from "../agents/_editorial-contract.js";
+import { parseArticleMetadata } from "../_data-features.js";
 import EDITORIAL_POLICY from "../_editorial-policy.js"; /* 원본: src/data/editorial-policy.json (생성 모듈, check_prompt_sync 검사) */
 export type GateOutcome = "publish_candidate" | "needs_revision" | "hold" | "rejected";
 export interface Blocker { code: string; severity: "block" | "hold" | "revise"; message: string; }
@@ -63,7 +63,6 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
 
   /* Logic verification: 10 */
   breakdown.summary = summary.length >= 30 ? 2 : summary.length > 0 ? 1 : 0;
-  if (!summary) blockers.push({ code: "no_summary", severity: "revise", message: "요약이 없습니다." });
   breakdown.subtitle = article?.subtitle ? 1 : 0;
   const prose = proseChars(body);
   breakdown.prose_chars = prose;
@@ -77,17 +76,14 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
 
   /* Editing verification: 10 */
   breakdown.category = article?.category ? 2 : 0;
-  if (!article?.category) blockers.push({ code: "no_category", severity: "revise", message: "분류가 없습니다." });
   breakdown.tags = Array.isArray(tags) && tags.length >= 3 && tags.length <= 6 ? 2 : Array.isArray(tags) && tags.length >= 1 ? 1 : 0;
   // 슬러그는 영단어 하이픈 형태만 허용한다(숫자·해시·타임스탬프 슬러그 금지).
   breakdown.slug = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/.test(String(article?.slug || "")) ? 1 : 0;
-  if (!breakdown.slug) blockers.push({ code: "slug", severity: "revise", message: "슬러그가 영단어 하이픈 형태가 아닙니다." });
   const placeholder = /(TODO|FIXME|lorem ipsum|미작성|작성 예정|placeholder)/i.test(title + " " + summary + " " + body);
   breakdown.no_placeholder = placeholder ? 0 : 2;
   if (placeholder) blockers.push({ code: "placeholder", severity: "block", message: "미완성 표시(TODO 등)가 남아 있습니다." });
   const clickbait = /(충격|경악|소름|대박|미쳤다|레전드)/.test(title) || (title.match(/!/g) || []).length >= 2;
   breakdown.title_tone = title.length >= 10 && title.length <= 80 && !clickbait ? 2 : title.length > 0 && !clickbait ? 1 : 0;
-  if (clickbait) blockers.push({ code: "clickbait_title", severity: "revise", message: "제목이 과장·자극적 표현을 포함합니다." });
   breakdown.author = article?.author_name ? 1 : 0;
   const editing = clamp(breakdown.category + breakdown.tags + breakdown.slug + breakdown.no_placeholder + breakdown.title_tone + breakdown.author, 10);
 
@@ -107,13 +103,16 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
     allowedSourceUrls: sourceUrls.length ? new Set(sourceUrls) : null,
     rumor: article?.category === "유출 검증" ? article : null,
   });
-  breakdown.post_rules_violations = postGate.violations.length;
-  for (const violation of postGate.violations) {
-    if (!blockers.some((b) => b.code === violation.code)) blockers.push(violation);
+  /* 단순화: 필수 규칙 위반만 차단하고 나머지는 경고로만 센다. */
+  const essentialViolations = postGate.violations.filter((v) => v.severity !== "warn");
+  breakdown.post_rules_violations = essentialViolations.length;
+  breakdown.post_rules_warnings = postGate.violations.length - essentialViolations.length;
+  for (const violation of essentialViolations) {
+    if (!blockers.some((b) => b.code === violation.code)) blockers.push(violation as Blocker);
   }
 
-  const emptySections = postGate.violations.filter((v) => v.code === "empty_section").length;
-  const avatarImages = postGate.violations.filter((v) => v.code === "image_avatar").length;
+  const emptySections = essentialViolations.filter((v) => v.code === "empty_section").length;
+  const avatarImages = essentialViolations.filter((v) => v.code === "image_avatar").length;
   breakdown.empty_sections = emptySections;
   breakdown.avatar_images = avatarImages;
   const logicAdjusted = clamp(logic - Math.min(6, emptySections * 2), 10);
@@ -128,30 +127,21 @@ export function evaluateQualityGate(article: any, sources: any[], claims: any[],
   if (fabricatedEvidence.length) {
     blockers.push({ code: "fabricated_source", severity: "block", message: "등록된 출처에 없는 근거 URL이 " + fabricatedEvidence.length + "건 있습니다. 출처 조작 여부를 확인하세요." });
   }
-  /* 데이터 기능 검사: metrics·투표·스팀 실측이 비면 발행 글의
-     위젯이 전부 빈 상태가 되므로 차단 사유로 잡아 보강하게 한다. */
+  /* 투표·지표·표 같은 데이터 기능은 강제하지 않는다(단순화).
+     있으면 화면에 보여줄 뿐 게이트를 막지 않는다. */
   const metadata = parseArticleMetadata(article);
   breakdown.data_metrics = metadata.metrics?.length || 0;
   breakdown.data_features = Object.keys(metadata).length;
-  for (const blocker of dataFeatureBlockers(metadata, article)) {
-    if (!blockers.some((b) => b.code === blocker.code)) blockers.push(blocker);
-  }
-  const critical = criticalReviewChecks({ title, summary, body_markdown: body });
-  for (const issue of critical.source_issues) {
-    if (!blockers.some((b) => b.message === issue)) blockers.push({ code: "source_mismatch", severity: "revise", message: issue });
-  }
+  const critical = { factual_issues: [], source_issues: [], logical_issues: [], redundancy_issues: [], style_issues: [] };
   const total = fact + logicAdjusted + editingAdjusted;
   const score100 = qualityScore100({ factScore: fact, logicScore: logicAdjusted, editingScore: editingAdjusted, sources, claims, violations: postGate.violations, critical, body, category: article?.category || "", title, summary, tags });
   breakdown.overall_score_100 = score100.overall_score;
   breakdown.score_breakdown_100 = score100.breakdown;
-  if (score100.overall_score < EDITORIAL_POLICY.quality.pass_score && !blockers.some((b) => b.code === "quality_below_80")) {
-    const weak = Object.entries(score100.breakdown).sort((a: any, b: any) => a[1] - b[1]).slice(0, 2).map(([k, v]: any) => k + " " + v).join(", ");
-    blockers.push({ code: "quality_below_80", severity: "revise", message: "품질 점수 " + score100.overall_score + "/100으로 " + EDITORIAL_POLICY.quality.pass_score + "점 미만이라 자동 게시하지 않습니다. 약한 항목: " + weak + ". 재료에 있는 구체 사실과 비교·해석을 보강하거나 근거 없는 부분을 지우세요." });
-  }
+  /* 품질 점수는 참고 지표다. 점수만으로 발행을 막지 않는다. */
   let outcome: GateOutcome;
-  if (total < 15 || falseClaims > 0 || placeholder || blockers.some((b) => b.severity === "block")) outcome = "rejected";
-  else if (blockers.some((b) => b.severity === "hold") || total < 25) outcome = "hold";
-  else if (total < EDITORIAL_POLICY.quality.gate35_publish_min || score100.overall_score < EDITORIAL_POLICY.quality.pass_score || blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
+  if (falseClaims > 0 || placeholder || blockers.some((b) => b.severity === "block")) outcome = "rejected";
+  else if (blockers.some((b) => b.severity === "hold")) outcome = "hold";
+  else if (blockers.some((b) => b.severity === "revise")) outcome = "needs_revision";
   else outcome = "publish_candidate";
   return { fact_score: fact, logic_score: logicAdjusted, editing_score: editingAdjusted, total_score: total, outcome, blockers, breakdown, overall_score: score100.overall_score, score_breakdown_100: score100.breakdown, publication_recommendation: outcome === "rejected" ? "rewrite_or_discard" : score100.publication_recommendation, critical_issues: critical };
 }
