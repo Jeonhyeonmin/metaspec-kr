@@ -160,11 +160,30 @@ export async function deterministicRepair(db: any, articleId: number) {
       }
     }
   }
-  const repaired = repairDraftBasics({
+  const repairCtx = { title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, topic: searchTopic || "", sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" };
+  let repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
     body_markdown: fitnessBody, category: resolvedCategory, tags: ctx.tags,
-  }, { title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, topic: searchTopic || "", sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" });
+  }, repairCtx);
   repaired.category = resolvedCategory;
+  /* 수리가 넣은 이미지가 게이트 판정에서 탈락하면 그대로 두지
+     않는다. 게이트와 같은 입력(제목만)과 검색 주제로 함께 판정해
+     탈락 이미지를 빼고 남은 후보로 교체한다(id=55 첫 이미지). */
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const gateView = assessImageFitness({ title: article.title, body: repaired.body_markdown });
+    const searchView = assessImageFitness({ title: article.title, topic: searchTopic, body: repaired.body_markdown });
+    const unfitByUrl = new Map([...gateView.unfit, ...searchView.unfit].map((i: any) => [i.url, i]));
+    if (!unfitByUrl.size) break;
+    const stripped = stripUnfitImages(repaired.body_markdown, { unfit: [...unfitByUrl.values()] });
+    const remaining = ctx.imageCandidates.filter((c: any) => !unfitByUrl.has(c.url));
+    console.warn(`[image-repair] article=${articleId} 게이트 탈락 이미지 ${unfitByUrl.size}장 제거 후 후보 ${remaining.length}건으로 교체 시도`);
+    repaired = repairDraftBasics({
+      title: repaired.title, subtitle: repaired.subtitle, summary: repaired.summary,
+      body_markdown: stripped, category: resolvedCategory, tags: ctx.tags,
+    }, { ...repairCtx, imageCandidates: remaining });
+    repaired.category = resolvedCategory;
+    ctx.imageCandidates = remaining;
+  }
   /* 맞는 이미지가 하나도 없고 실제 수치 재료가 있으면 그래프
      이미지를 만들어 넣는다. 수치도 없으면 비워 둔다. */
   {
@@ -201,7 +220,7 @@ export async function deterministicRepair(db: any, articleId: number) {
   /* 이미지 0장이면 왜 못 채웠는지 사유를 남긴다(id=55). 후보가
      아예 없었는지, 후보는 있었지만 의미 판정에서 전부 탈락했는지
      구분돼야 다음 수리가 같은 검색을 반복하지 않는다. */
-  const finalFitness = assessImageFitness({ title: article.title, topic: searchTopic, body: repaired.body_markdown });
+  const finalFitness = assessImageFitness({ title: article.title, body: repaired.body_markdown });
   const imageDiagnostics = {
     before: fitness.images.length,
     candidates: ctx.imageCandidates.length,

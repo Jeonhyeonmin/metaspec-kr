@@ -31,4 +31,11 @@ const block = chartImageBlockFromBody(sameUnit, title);
 assert.ok(block.includes("/api/chart?d=") && block.includes("이미지 출처: 메타스펙 데이터"));
 assert.equal(chartImageBlockFromBody("수치 없는 본문", title), null);
 
+/* id=55: 한국어 제목 토큰(해리, 포터)과 영어 alt가 같은 규칙으로
+   대조돼야 한다. 수리는 넣고 게이트는 차단하면 안 된다. */
+const koTitle = "해리 포터 HBO 시리즈, 기존 영화와 무엇이 달라지나";
+const koBody = "본문\n\n![Harry Potter Fans Wild Hbo](https://cdn.example.com/harry-potter-fans.jpg)\n*HBO 해리 포터 시리즈를 향한 팬들의 반응을 전한 보도 사진. 이미지 출처: Aol*\n";
+assert.equal(assessImageFitness({ title: koTitle, body: koBody }).needsAction, false, "게이트 판정(제목만)");
+assert.equal(assessImageFitness({ title: koTitle, topic: "HBO Harry Potter", body: koBody }).needsAction, false, "수리 판정(검색 주제)");
+
 console.log("test_image_fitness ok");

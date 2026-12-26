@@ -27,6 +27,47 @@ export function isNonSceneImage(cand) {
 
 /* 제목 앞머리 고유명사 구간에서 주제 토큰을 뽑는다.
    _web-research deriveSearchTopic과 같은 규칙(역할 단어에서 중단). */
+/* 한국어 제목 토큰과 영어 alt·주소를 같은 규칙으로 대조한다.
+   수리는 영어 검색 주제(hbo, harry, potter)로 판정해 이미지를
+   넣었는데 게이트는 한국어 제목 토큰(해리, 포터)으로 판정해
+   같은 이미지를 off_topic으로 차단했다(id=55). 토큰 별칭을
+   판정 모듈 하나에서 공유해 수리와 게이트가 어긋나지 않게 한다. */
+const TOKEN_ALIASES = {
+  "해리": ["harry"], "포터": ["potter"], "호그와트": ["hogwarts"],
+  "시리즈": ["series"], "파이널": ["final"], "판타지": ["fantasy"],
+  "아크": ["arc"], "레이더스": ["raiders"], "스팀": ["steam"],
+  "닌텐도": ["nintendo"], "플레이스테이션": ["playstation"],
+  "엑스박스": ["xbox"], "건담": ["gundam"], "젤다": ["zelda"],
+  "마리오": ["mario"], "포켓몬": ["pokemon"], "디아블로": ["diablo"],
+  "엘든": ["elden"], "사이버펑크": ["cyberpunk"], "위쳐": ["witcher"],
+  "레지던트": ["resident"], "이블": ["evil"], "콜": ["call"],
+  "듀티": ["duty"], "배틀필드": ["battlefield"], "오버워치": ["overwatch"],
+  "발로란트": ["valorant"], "리그": ["league"], "레전드": ["legends"],
+  "원신": ["genshin"], "명조": ["wuthering"], "쿠키런": ["cookierun"],
+  "킹덤": ["kingdom"], "트릭컬": ["trickcal"], "로블록스": ["roblox"],
+  "마인크래프트": ["minecraft"], "포트나이트": ["fortnite"],
+  "에이펙스": ["apex"], "데스티니": ["destiny"], "헤일로": ["halo"],
+  "기어스": ["gears"], "포za": ["forza"], "포르자": ["forza"],
+  "그란": ["gran"], "투리스모": ["turismo"], "철권": ["tekken"],
+  "스트리트": ["street"], "파이터": ["fighter"], "소닉": ["sonic"],
+  "커비": ["kirby"], "동물의": ["animal"], "메트로이드": ["metroid"],
+  "파이어": ["fire"], "엠블렘": ["emblem"], "페르소나": ["persona"],
+  "드래곤": ["dragon"], "퀘스트": ["quest"], "몬스터": ["monster"],
+  "헌터": ["hunter"], "다크": ["dark"], "소울": ["souls"],
+  "블러드본": ["bloodborne"], "세키로": ["sekiro"], "니어": ["nier"],
+  "오토마타": ["automata"], "데스": ["death"], "스트랜딩": ["stranding"],
+  "라스트": ["last"], "어스": ["us"], "갓": ["god"], "워": ["war"],
+  "호라이즌": ["horizon"], "스파이더맨": ["spider-man", "spiderman"],
+  "울버린": ["wolverine"], "배트맨": ["batman"], "슈퍼맨": ["superman"],
+};
+export function tokenHit(token, hay) {
+  if (hay.includes(token)) return true;
+  return (TOKEN_ALIASES[token] || []).some((alias) => hay.includes(alias));
+}
+export function countTokenHits(tokens, hay) {
+  return tokens.filter((t) => tokenHit(t, hay)).length;
+}
+
 export function topicTokensFromTitle(title, topic = "") {
   const rawTopic = String(topic || "").trim();
   let name = rawTopic && rawTopic.length <= 60 ? rawTopic : "";
@@ -94,7 +135,7 @@ export function assessImageFitness({ title = "", topic = "", body = "" } = {}) {
     if (!isChart && tokens.length >= 2 && !OFFICIAL_IMAGE_HOST_RE.test(img.url)) {
       let hay = `${img.alt} ${img.caption} ${img.url}`.toLowerCase();
       try { hay += " " + decodeURIComponent(img.url).toLowerCase(); } catch { /* 주소 디코딩 실패는 무시 */ }
-      const hits = tokens.filter((t) => hay.includes(t)).length;
+      const hits = countTokenHits(tokens, hay);
       /* 토큰 하나만 겹치는 동음이의 사진(Resonance 쇼크업소버)을
          거르려면 두 개 이상 겹쳐야 한다. */
       if (hits < Math.min(2, tokens.length)) reasons.push("off_topic");
@@ -166,15 +207,15 @@ export function isMeaningfulImageCandidate(cand, { title = "", topic = "", body 
     : `${alt} ${cand?.page_url || ""} ${url}`.toLowerCase();
   const hay = evidenceHay;
   if (tokens.length >= 2) {
-    const hits = tokens.filter((t) => hay.includes(t)).length;
+    const hits = countTokenHits(tokens, hay);
     /* 핵심 토큰 두 개 이상 겹쳐야 한다. 전부 요구하면 토큰 넷인
        주제(Harry Potter HBO series)는 장면 사진도 탈락해 후보
        0건이 됐다(id=55). 하나만 겹치는 동음이의는 여전히 탈락.
        대표 이미지(hero)는 아래에서 전부 겹침을 유지한다. */
     if (hits < Math.min(2, tokens.length) && !official) return false;
     if (cand?.hero && hits < tokens.length) return false;
-  } else if (tokens.length === 1 && !hay.includes(tokens[0]) && !official) return false;
-  else if (tokens.length === 1 && cand?.hero && !hay.includes(tokens[0])) return false;
+  } else if (tokens.length === 1 && !tokenHit(tokens[0], hay) && !official) return false;
+  else if (tokens.length === 1 && cand?.hero && !tokenHit(tokens[0], hay)) return false;
   if (official && name && alt.toLowerCase().includes(name.toLowerCase()) && !cand?.hero) return true;
   if (cand?.hero) return tokens.length > 0;
   /* 장면 증거: 출처 주소·alt에 주제 전체 구와 장면 단어
