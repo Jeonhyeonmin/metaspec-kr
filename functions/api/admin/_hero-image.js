@@ -10,6 +10,8 @@
      위키피디아 검색으로 주제 문서 대표 이미지를 찾는다.
    찾지 못하면 null을 돌려주고, 없는 이미지를 지어내지 않는다. */
 
+import { isNonSceneImage } from "./_image-fitness.js";
+
 const UA = { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspecdaily.com; contact@metaspecdaily.com)" };
 
 /* 순서가 중요하다: 구체적인 주제(GTA 6, 스위치 2)를 회사·플랫폼
@@ -36,10 +38,11 @@ export function heroEntityFor(text) {
 export function steamHeaderImage(appId, alt) {
   const id = Number(appId);
   if (!Number.isInteger(id) || id <= 0) return null;
+  if (isNonSceneImage({ alt })) return null;
   return {
     url: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/" + id + "/header.jpg",
     alt: String(alt || "스팀 공식 키 아트"),
-    source: "Steam 공식 스토어", hero: true,
+    source: "Steam 공식 스토어", hero: true, topicVerified: true,
   };
 }
 
@@ -59,7 +62,8 @@ export async function fetchWikipediaHero(wikiTitle, label, fetchFn = fetch) {
     let url = String(data?.thumbnail?.source || data?.originalimage?.source || "");
     if (!/^https?:\/\//.test(url) || /\.svg(\?|$)/i.test(url)) return null;
     url = url.split("?")[0].replace(/\/\d+px-/, "/960px-");
-    return { url, alt: String(label || data?.title || wikiTitle), source: "Wikipedia", hero: true };
+    const hero = { url, alt: String(label || data?.title || wikiTitle), source: "Wikipedia", hero: true, topicVerified: true };
+    return isNonSceneImage(hero) ? null : hero;
   } catch { return null; }
 }
 
@@ -112,7 +116,9 @@ export async function fetchWikipediaSearchHero(title, fetchFn = fetch) {
       const url = String(page?.thumbnail?.source || "").split("?")[0];
       if (!/^https?:\/\//.test(url) || /\.svg(\?|$)/i.test(url)) continue;
       if (!nameMatches(query, page?.title || "")) continue;
-      return { url, alt: page.title, source: "Wikipedia", hero: true };
+      const hero = { url, alt: page.title, source: "Wikipedia", hero: true, topicVerified: true };
+      if (isNonSceneImage(hero)) continue;
+      return hero;
     }
     return null;
   } catch { return null; }

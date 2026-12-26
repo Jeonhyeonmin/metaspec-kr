@@ -18,6 +18,7 @@ import { deterministicRepair } from "./_deterministic-repair";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
 import { searchBodyImages } from "./_body-images.js";
+import { humanizeFilenameAlt } from "./_article-contract.js";
 import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
 import { classifySourceKind, deriveSearchTopic, gatherWebMaterial, summarizeSearchDiagnostics } from "./_web-research.js";
 import { acceptEditedProse, buildSourceMaterial, expandInstruction, mergeMaterial, STAGE_MATERIAL_CAPS, unusedMaterialFacts } from "./_length-expand.js";
@@ -93,6 +94,17 @@ async function steamLookup(title: string, topic = "", sourceUrls: string[] = [])
   return results.find((r) => r.data) || results.find((r) => r.images.length) || { images: [], data: null };
 }
 
+/* 조용한 실패 금지: 재료·이미지 확보 실패는 사유를 로그와 진단에
+   남긴다. 빈 배열로 삼키면 운영자가 이유를 알 수 없다. */
+function loggedCatch(label: string, diagnostics: string[], fallback: any) {
+  return (err: any) => {
+    const reason = `${label} 실패: ${String(err?.message || err || "알 수 없는 오류").slice(0, 200)}`;
+    console.warn(`[draft-material] ${reason}`);
+    diagnostics.push(reason);
+    return fallback;
+  };
+}
+
 export async function gatherMaterial(db: any, candidate: any) {
   await ensureCandidateColumns(db);
   const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
@@ -107,15 +119,16 @@ export async function gatherMaterial(db: any, candidate: any) {
      취합한다. 독자 데이터 후보는 다른 매체 인용이 되면 안 되므로
      공식·백과 출처만 검색으로 보강한다. */
   const ownData = isOwnDataCandidate(candidate);
+  const diagnostics: string[] = [];
   const [pages, steam, searched, searchedImages] = await Promise.all([
     Promise.all(sourceUrls.slice(0, 4).map(async (url) => ({ url, page: await fetchPage(url) }))),
     steamLookup(String(candidate.title || ""), String(candidate.topic || ""), sourceUrls),
-    gatherWebMaterial(candidate, { excludeUrls: sourceUrls, officialOnly: ownData }).catch(() => []),
+    gatherWebMaterial(candidate, { excludeUrls: sourceUrls, officialOnly: ownData }).catch(loggedCatch("웹 재료 검색", diagnostics, [])),
     /* 본문 이미지는 후보 기사에만 기대지 않고 주제를 이미지
        검색으로 직접 찾아 섞는다(검증되지 않은 출처도 캡션·출처
        표기와 함께 쓴다). 독자 데이터 후보는 다른 매체 이미지가
        인용처럼 보이지 않게 공식 이미지 경로만 쓴다. */
-    ownData ? Promise.resolve([]) : searchBodyImages(candidate).catch(() => []),
+    ownData ? Promise.resolve([]) : searchBodyImages(candidate).catch(loggedCatch("본문 이미지 검색", diagnostics, [])),
   ]);
   const materials: any[] = [];
   let images: any[] = [];
@@ -128,7 +141,22 @@ export async function gatherMaterial(db: any, candidate: any) {
   materials.push(...searched);
   for (const m of searched) images.push(...(m.images || []));
   images.push(...searchedImages);
-  const allSourceUrls = [...new Set([...sourceUrls, ...searched.map((m: any) => m.url)])];
+  /* 분량은 작성 전 재료량으로 보장한다. 재료가 얇으면 작성 후
+     보강 재호출에 기대지 말고 여기서 한 번 더 모은다. */
+  const materialCharsOf = () => materials.reduce((sum: number, m: any) => sum + String(m.excerpt || "").length, 0);
+  if (materialCharsOf() < 6000) {
+    const known = new Set(materials.map((m: any) => m.url));
+    const more = await gatherWebMaterial(candidate, { excludeUrls: [...sourceUrls, ...known], officialOnly: ownData })
+      .catch(loggedCatch("웹 재료 추가 검색", diagnostics, []));
+    for (const m of more || []) {
+      if (m?.url && !known.has(m.url)) { materials.push(m); known.add(m.url); images.push(...(m.images || [])); }
+    }
+    if (materialCharsOf() < 3500) {
+      diagnostics.push(`재료 부족: 확보 재료 ${materialCharsOf()}자로 작성 기준 3,500자에 못 미침(추가 검색 후에도 부족)`);
+      console.warn(`[draft-material] ${diagnostics[diagnostics.length - 1]}`);
+    }
+  }
+  const allSourceUrls = [...new Set([...sourceUrls, ...materials.map((m: any) => m.url).filter(Boolean)])];
   /* 이미지 장수·출처 다양성을 채우려고 스팀 이미지를 섞지 않는다.
      그 보강이 무관한 게임 사진을 후보에 넣었다. 출처 페이지에서
      주제와 맞는 이미지가 하나도 없을 때만 대표 이미지 1장을 쓴다.
@@ -137,7 +165,10 @@ export async function gatherMaterial(db: any, candidate: any) {
      확보한다. 이 보장이 없으면 재무 공시처럼 이미지 없는 후보는
      대표 이미지 차단에 걸려 수정 요청으로도 풀리지 않는다. */
   if (candidate.image_url) {
-    images.unshift({ url: candidate.image_url, alt: candidate.image_alt || "", source: candidate.image_source || "" });
+    /* 후보 대표 이미지는 주제 검증이 안 된 hero다. alt를 제목으로
+       지어 채우지 않고 파일명 설명만 쓰며, 삽입 판정은 주소·출처의
+       주제 토큰으로 한다(id=55 로고 재발 방지). */
+    images.unshift({ url: candidate.image_url, alt: candidate.image_alt || humanizeFilenameAlt("", candidate.image_url), source: candidate.image_source || "", hero: true });
   }
   /* 스팀 공식 스크린샷도 본문 이미지 후보로 섞는다. 예전에는
      이미지가 0장일 때만 대표 1장을 써서 본문이 글만 이어졌다. */
@@ -145,7 +176,7 @@ export async function gatherMaterial(db: any, candidate: any) {
      두면 후보 상한에서 잘려 대표 썸네일 한 장만 남는다. */
   images = [...steam.images.slice(0, 6), ...searchedImages, ...images];
   if (images.length < 3) {
-    const hero = await findHeroImage(candidate).catch(() => null);
+    const hero = await findHeroImage(candidate).catch(loggedCatch("대표 이미지 확보", diagnostics, null));
     if (hero) images.push(hero);
   }
   /* 재료 전체에서 수치를 긁어 지표로 만들지 않는다. 배경 재료의
@@ -158,10 +189,14 @@ export async function gatherMaterial(db: any, candidate: any) {
   let steamData = steam.data;
   const steamAppId = Number(steamData?.appId || steamData?.steamAppId || steamAppIdsFromUrls(sourceUrls)[0] || 0);
   if (steamAppId && (!steamData || steamData.steamPositiveRate === undefined || steamData.priceKrw === undefined)) {
-    const filled = await fetchSteamDataByAppId(steamAppId).catch(() => null);
+    const filled = await fetchSteamDataByAppId(steamAppId).catch(loggedCatch("스팀 실측", diagnostics, null));
     if (filled?.data) steamData = { ...(steamData || {}), ...filled.data };
   }
-  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, searchDiagnostics: searched.diagnostics || [], materialChars: materials.reduce((sum: number, m: any) => sum + String(m.excerpt || "").length, 0), imageCandidates: selectImages(images, 16), metrics, steamData };
+  const imageCandidates = selectImages(images, 16);
+  if (!materials.length) diagnostics.push("재료 0건: 출처 페이지와 웹 검색 모두에서 재료를 확보하지 못함");
+  if (!imageCandidates.length) diagnostics.push("이미지 후보 0건: 검색·대표 이미지·스팀·후보 이미지 모두 없음");
+  if (diagnostics.length) console.warn(`[draft-material] candidate=${candidate.id || "?"} ${diagnostics.join(" | ")}`);
+  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, searchDiagnostics: [...(searched.diagnostics || []), ...diagnostics], diagnostics, materialChars: materialCharsOf(), imageCandidates, metrics, steamData };
 }
 
 
@@ -492,7 +527,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        쓰기 전에 같은 수리 경로로 풀고 게이트를 다시 평가한다. */
     const unfixableEarly = new Set(["false_claim", "disputed_claim", "no_sources", "unverified_majority"]);
     if (gate?.outcome !== "publish_candidate" && !(gate?.blockers || []).some((b: any) => unfixableEarly.has(b.code))) {
-      const repair = await deterministicRepair(db, state.articleId).catch(() => null);
+      const repair = await deterministicRepair(db, state.articleId).catch((err: any) => { console.warn(`[draft-gate] 결정적 수리 실패 article=${state.articleId}: ${String(err?.message || err).slice(0, 200)}`); return null; });
       if (repair?.changed) {
         const repairedArticle = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(state.articleId).first().catch(() => null);
         if (repairedArticle?.body_markdown) {

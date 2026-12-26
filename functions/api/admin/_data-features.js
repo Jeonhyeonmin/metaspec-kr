@@ -638,6 +638,14 @@ export function reconcileDataFeatures(metadata, body) {
     && (merged.poll.options || []).every((o) => /^(그렇다|아니다|예|아니오|맞다)$/.test(String(o).trim()))) {
     merged.poll = { ...merged.poll, question: toYesNoQuestion(merged.poll.question) };
   }
+  /* 투표 질문은 본문 독자 판단 마지막 질문과 같은 문장이어야 한다.
+     본문 질문과 투표 질문을 따로 변환하면 원래 다른 두 질문이
+     어긋난 채 남아 poll_question_mismatch가 수리로도 안 풀렸다.
+     수리 저장 경로에서 본문 질문으로 동기화한다. */
+  if (merged.poll?.question) {
+    const readerQuestion = readerQuestionOf(body);
+    if (readerQuestion) merged.poll = { ...merged.poll, question: readerQuestion };
+  }
   return sanitizeDataFeatures(merged);
 }
 

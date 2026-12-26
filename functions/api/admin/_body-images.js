@@ -9,6 +9,7 @@
 import { isUsableImageUrl, normalizedImageKey } from "./_draft-repair.js";
 import { deriveSearchTopic, topicTokensOf } from "./_web-research.js";
 import { creditNameFor } from "./_article-contract.js";
+import { isNonSceneImage } from "./_image-fitness.js";
 
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
@@ -103,7 +104,7 @@ export async function searchBodyImages(input, fetchFn = fetch, limit = 12) {
   const out = [];
   for (const r of relevantImageResults(pages.flat(), tokens)) {
     if (!isUsableImageUrl(r.url)) continue;
-    if (/(logo|icon|avatar|sprite|badge|banner)/i.test(r.url)) continue;
+    if (isNonSceneImage({ url: r.url, page_url: r.pageUrl }) || /banner/i.test(r.url)) continue;
     const key = normalizedImageKey(r.url);
     if (seen.has(key)) continue;
     seen.add(key);

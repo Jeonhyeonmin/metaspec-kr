@@ -12,6 +12,18 @@ const STOP = new Set(["the", "and", "for", "with", "game", "games"]);
 /* 공식 스토어·플랫폼 스크린샷은 주소에 게임명이 없어도 주제
    이미지로 본다. 캡션·출처가 있을 때만이다. */
 const OFFICIAL_IMAGE_HOST_RE = /(steamstatic\.com|steampowered\.com|playstation\.com|xbox\.com|nintendo\.com|epicgames\.com)/i;
+/* 로고·아이콘·아바타·스프라이트·배지·배너는 본문 장면 이미지가
+   아니다. 검색·대표·후보·스팀·수집기 등 모든 삽입 경로와 게이트가
+   이 규칙 하나를 공유한다. 경로마다 따로 검사하면 대표 이미지
+   경로처럼 검사가 빠진 곳으로 로고가 들어간다(id=55). */
+export const NON_SCENE_IMAGE_RE = /(logo|icon|avatar|sprite|badge)/i;
+/* alt는 "엑스박스 로고"처럼 로고 자체를 말할 때만 비장면이다.
+   "로고가 찍힌 PS5 패널 사진"은 실제 장면 사진이라 막으면 안 된다. */
+const NON_SCENE_ALT_RE = /(로고|아이콘|아바타)\s*$|\b(logo|icon|avatar)\s*$/i;
+export function isNonSceneImage(cand) {
+  return NON_SCENE_IMAGE_RE.test(`${cand?.url || ""} ${cand?.page_url || ""}`)
+    || NON_SCENE_ALT_RE.test(String(cand?.alt || "").trim());
+}
 
 /* 제목 앞머리 고유명사 구간에서 주제 토큰을 뽑는다.
    _web-research deriveSearchTopic과 같은 규칙(역할 단어에서 중단). */
@@ -78,6 +90,7 @@ export function assessImageFitness({ title = "", topic = "", body = "" } = {}) {
     const isChart = img.url.startsWith("/api/chart");
     if (!img.caption.includes("출처")) reasons.push("caption_source_missing");
     if (img.alt.trim().length < 8) reasons.push("alt_missing");
+    if (!isChart && isNonSceneImage(img)) reasons.push("non_scene_image");
     if (!isChart && tokens.length >= 2 && !OFFICIAL_IMAGE_HOST_RE.test(img.url)) {
       let hay = `${img.alt} ${img.caption} ${img.url}`.toLowerCase();
       try { hay += " " + decodeURIComponent(img.url).toLowerCase(); } catch { /* 주소 디코딩 실패는 무시 */ }
@@ -138,27 +151,29 @@ export function isMeaningfulImageCandidate(cand, { title = "", topic = "", body 
   const url = String(cand?.url || "");
   if (!url || alt.length < 12 || GENERIC_ALT_RE.test(alt)) return false;
   if (alt === String(title || "").trim()) return false;
+  /* 대표 이미지도 로고·아이콘·아바타는 안 된다. 경로 예외 없음. */
+  if (isNonSceneImage(cand)) return false;
   const { name, tokens } = topicTokensFromTitle(title, topic);
-  const hay = `${alt} ${cand?.page_url || ""} ${url}`.toLowerCase();
   const official = OFFICIAL_IMAGE_HOST_RE.test(url);
-  if (cand?.hero) {
-    const titleLower = String(title || "").toLowerCase();
-    const altWords = alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/).filter((w) => w.length >= 2);
-    return altWords.some((w) => titleLower.includes(w) || String(body || "").toLowerCase().includes(w));
-  }
+  /* 주제 연결이 확보 단계에서 검증된 대표 이미지(엔티티 매핑·
+     이름 대조를 통과한 스팀/위키 검색)만 alt로 통과한다.
+     후보에 붙어 있던 대표 이미지는 alt를 제목으로 지어 채우면
+     무엇이든 통과하므로, 주소·출처 페이지에서 주제 토큰이
+     확인될 때만 넣는다(id=55 Harry Potter 로고). */
+  if (cand?.hero && cand?.topicVerified) return true;
+  const evidenceHay = cand?.hero
+    ? `${cand?.page_url || ""} ${url} ${cand?.source || ""}`.toLowerCase()
+    : `${alt} ${cand?.page_url || ""} ${url}`.toLowerCase();
+  const hay = evidenceHay;
   if (tokens.length >= 2) {
     const hits = tokens.filter((t) => hay.includes(t)).length;
     /* 토큰 일부만 겹치면 동음이의·옆 주제 사진이다. 전부 겹쳐야 한다. */
     if (hits < tokens.length && !official) return false;
+    if (cand?.hero && hits < tokens.length) return false;
   } else if (tokens.length === 1 && !hay.includes(tokens[0]) && !official) return false;
-  if (official && name && alt.toLowerCase().includes(name.toLowerCase())) return true;
-  /* 주제와 직접 연결해 확보한 대표 이미지(본사·커버 아트)는
-     alt가 제목·본문 주제를 말하면 의미 있는 이미지다. */
-  if (cand?.hero) {
-    const titleLower = String(title || "").toLowerCase();
-    const altWords = alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/).filter((w) => w.length >= 2);
-    if (altWords.some((w) => titleLower.includes(w) || String(body || "").toLowerCase().includes(w))) return true;
-  }
+  else if (tokens.length === 1 && cand?.hero && !hay.includes(tokens[0])) return false;
+  if (official && name && alt.toLowerCase().includes(name.toLowerCase()) && !cand?.hero) return true;
+  if (cand?.hero) return tokens.length > 0;
   /* 장면 증거: 출처 주소·alt에 주제 전체 구와 장면 단어
      (screenshot·gameplay·전투 등)가 함께 있으면, 영어 alt가
      한국어 본문 단어와 안 겹쳐도 본문 주제의 실제 장면이다.

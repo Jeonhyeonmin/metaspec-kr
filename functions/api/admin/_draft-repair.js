@@ -6,7 +6,7 @@
    출처 링크는 제공된 source_urls로만 채운다. */
 import { localizeForeignCurrency } from "./_localize.js";
 import { BROKEN_QUESTION_RE, GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
-import { isMeaningfulImageCandidate } from "./_image-fitness.js";
+import { isMeaningfulImageCandidate, isNonSceneImage } from "./_image-fitness.js";
 
 export const DRAFT_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 /* 이미지 장수는 강제하지 않는다. 3~6장 채우기가 의미 없는
@@ -71,7 +71,7 @@ export function extractImages(html, baseUrl, sourceName, topicText = "") {
     if (!raw) return;
     let url; try { url = new URL(String(raw).replace(/&amp;/g, "&"), baseUrl).toString(); } catch { return; }
     if (!isUsableImageUrl(url)) return;
-    if (/(logo|icon|avatar|sprite|badge)/i.test(url)) return;
+    if (isNonSceneImage({ url, alt })) return;
     if (AVATAR_RE.test(String(alt || ""))) return;
     if (!isOg && tokens.length >= 2) {
       const hay = `${alt || ""} ${url}`.toLowerCase();
@@ -118,7 +118,7 @@ export function extractText(html, limit = 6000) {
 export function selectImages(candidates, needed) {
   const uniq = []; const seen = new Set();
   for (const c of candidates || []) {
-    if (!c?.url || !isUsableImageUrl(c.url) || isAvatarImage(c)) continue;
+    if (!c?.url || !isUsableImageUrl(c.url) || isAvatarImage(c) || isNonSceneImage(c)) continue;
     const key = normalizedImageKey(c.url);
     if (seen.has(key)) continue; seen.add(key); uniq.push(c);
   }
@@ -1140,7 +1140,7 @@ export function repairDraftBasics(output, ctx = {}) {
   /* 지표만으로 표를 자동 생성하지 않는다. 비교 대상·단위가 실제로
      맞는 표는 작성 단계가 본문 문맥 안에 직접 넣을 때만 남긴다. */
   /* 기자 아바타 등 프로필 사진은 본문 이미지가 아니다. */
-  body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, alt, url) => isAvatarImage({ alt, url }) || !isUsableImageUrl(url) ? "" : m).replace(/\n{3,}/g, "\n\n");
+  body = body.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)(\n\*[^\n]*\*)?/g, (m, alt, url) => isAvatarImage({ alt, url }) || isNonSceneImage({ alt, url }) || !isUsableImageUrl(url) ? "" : m).replace(/\n{3,}/g, "\n\n");
   /* 같은 이미지 중복 제거: 첫 등장만 남기고 뒤 중복과 그 캡션 줄 제거 */
   {
     const seenImg = new Set();
@@ -1182,7 +1182,10 @@ export function repairDraftBasics(output, ctx = {}) {
           if (hits > bestHits) { bestHits = hits; best = idx; }
         }
         const officialShot = /(steamstatic\.com|playstation\.com|xbox\.com|nintendo\.com)/i.test(cand.url);
-        if (best < 0) continue;
+        /* 영어 alt 단어가 한국어 본문과 하나도 안 겹치면 best가 -1로
+           남아 의미 판정을 통과한 후보까지 삽입을 건너뛰었다.
+           겹치는 문단이 없을 때의 분산 배치가 원래 의도다. */
+        void officialShot;
         /* 단어 대조가 안 되는 공식 스크린샷·검색 장면 이미지는
            첫 문단 뒤에 몰지 않고 본문 곳곳에 고르게 나눈다.
            의미 판정을 통과한 후보만 여기까지 온다. */

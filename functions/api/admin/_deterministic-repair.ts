@@ -8,9 +8,10 @@ import { normalizeSourceUrl, repairDraftBasics } from "./_draft-repair.js";
 import { searchBodyImages } from "./_body-images.js";
 import { assessImageFitness, chartImageBlockFromBody, stripUnfitImages } from "./_image-fitness.js";
 import { storedCrossSources } from "./_candidate-i18n";
-import { deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
+import { dataFeatureBlockers, deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
 import { findHeroImage } from "./_hero-image.js";
+import { humanizeFilenameAlt } from "./_article-contract.js";
 import { bodySourceLinks, fetchSteamDataByAppId, registerArticleSources, steamAppIdsFromUrls } from "./_article-sources.js";
 
 export const REPAIRABLE_STATUSES = ["draft", "in_review", "rejected", "approved"];
@@ -131,12 +132,14 @@ export async function deterministicRepair(db: any, articleId: number) {
     if (fitness.needsAction || fitness.images.length < 3) {
       const input = { title: candidate?.title || article.title, title_ko: candidate?.title_ko || article.title, summary: article.summary, summary_ko: candidate?.summary_ko, topic: candidate?.topic };
       const [searchedImages, hero] = await Promise.all([
-        searchBodyImages(input).catch(() => []),
+        searchBodyImages(input).catch((err: any) => { console.warn(`[image-repair] 이미지 검색 실패 article=${articleId}: ${String(err?.message || err).slice(0, 200)}`); return []; }),
         candidate?.image_url
-          /* alt가 비면 의미 판정(alt 12자 미만)에서 대표 이미지가
-             탈락해 0장이 된다. 후보 제목으로 alt를 채우고 hero로 표시한다. */
-          ? Promise.resolve({ url: candidate.image_url, alt: candidate.image_alt || `${candidate.title_ko || candidate.title || article.title} 대표 이미지`, source: candidate.image_source || "", hero: true })
-          : findHeroImage(input).catch(() => null),
+          /* alt를 후보 제목으로 지어 채우면 주제와 무관한 이미지도
+             의미 판정을 통과한다(id=55 로고). alt가 비면 파일명에서
+             유도한 설명만 쓰고, 주소·출처의 주제 토큰으로 검증한다.
+             topicVerified를 붙이지 않는 것이 핵심이다. */
+          ? Promise.resolve({ url: candidate.image_url, alt: candidate.image_alt || humanizeFilenameAlt("", candidate.image_url), source: candidate.image_source || "", hero: true })
+          : findHeroImage(input).catch((err: any) => { console.warn(`[image-repair] 대표 이미지 확보 실패 article=${articleId}: ${String(err?.message || err).slice(0, 200)}`); return null; }),
       ]);
       const seen = new Set(ctx.imageCandidates.map((c: any) => c.url));
       for (const img of [hero, ...searchedImages]) {
@@ -175,7 +178,7 @@ export async function deterministicRepair(db: any, articleId: number) {
   const steamAppId = Number(beforeMeta.appId || beforeMeta.steamAppId || derived.appId || derived.steamAppId
     || steamAppIdsFromUrls([candidate?.url, ...storedCrossSources(candidate || {}).map((c: any) => c.url), ...ctx.sourceUrls, ...bodySourceLinks(article.body_markdown).map((c: any) => c.url)])[0] || 0);
   if (steamAppId && (beforeMeta.steamPositiveRate === undefined || beforeMeta.priceKrw === undefined)) {
-    const steam = await fetchSteamDataByAppId(steamAppId).catch(() => null);
+    const steam = await fetchSteamDataByAppId(steamAppId).catch((err: any) => { console.warn(`[data-repair] 스팀 실측 실패 article=${articleId}: ${String(err?.message || err).slice(0, 200)}`); return null; });
     if (steam?.data) Object.assign(derived, steam.data);
   }
   /* 저장 실패를 조용히 삼키면 투표·반응이 안 채워진 채 차단
@@ -197,6 +200,15 @@ export async function deterministicRepair(db: any, articleId: number) {
       : {}),
   };
   if (imageDiagnostics.after === 0) console.warn(`[image-repair] article=${articleId} ${imageDiagnostics.reason}`);
-  return { changed: changed || dataChanged || sourcesRegistered > 0 || evidencePruned > 0 || evidenceCanonicalized > 0, sourcesRegistered, evidencePruned, evidenceCanonicalized, imageDiagnostics, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
+  /* 수리 결과는 게이트와 같은 규칙으로 재검사한다. 수리가 만든
+     결과가 게이트에서 다시 막히는 자기 모순을 여기서 드러낸다. */
+  const gateRecheck = {
+    imageUnfit: finalFitness.unfit.map((i: any) => ({ url: i.url, reasons: i.reasons })),
+    dataBlockers: savedMeta ? dataFeatureBlockers(savedMeta, { body_markdown: repaired.body_markdown }).map((b: any) => b.code) : [],
+  };
+  if (gateRecheck.imageUnfit.length || gateRecheck.dataBlockers.length) {
+    console.warn(`[repair-recheck] article=${articleId} imageUnfit=${JSON.stringify(gateRecheck.imageUnfit)} dataBlockers=${gateRecheck.dataBlockers.join(",")}`);
+  }
+  return { gateRecheck, changed: changed || dataChanged || sourcesRegistered > 0 || evidencePruned > 0 || evidenceCanonicalized > 0, sourcesRegistered, evidencePruned, evidenceCanonicalized, imageDiagnostics, dataFeatures: savedMeta ? Object.keys(savedMeta) : [] };
 }
 

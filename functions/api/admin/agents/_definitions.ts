@@ -38,7 +38,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   writing: {
     name: "writing", label: "Writing", description: "보도를 재료로 우리 의견·해석을 담아 기사 초안을 쓴다.", promptVersion: "basic-v1", schemaVersion: "writing-schema-v4",
-    systemPrompt: CORE + " 보도를 재료로 읽고 메타스펙의 의견·해석을 담아 웹진 기사처럼 써라. 보도 차이를 대조하는 글이 아니다. 본문 산문은 공백 포함 3,000자 이상(상한 없음)으로 처음부터 길게 써라. 이미지는 image_candidates 중 본문과 직접 맞는 것만 최대 6장까지 넣어라. 없는 핵심 사실(수치·날짜·가격·인용·공식 발표)은 만들지 마라. 단독·독자 기사라고 쓰지 말고 인용 매체를 밝혀라. summary는 완결 문장 2개로 써라.",
+    systemPrompt: CORE + " 보도를 재료로 읽고 메타스펙의 의견·해석을 담아 웹진 기사처럼 써라. 보도 차이를 대조하는 글이 아니다. 본문 산문은 공백 포함 3,000자 이상(상한 없음)으로 처음부터 길게 써라. 이미지·캡션·출처 표기·질문 형식 같은 기계적 규칙은 시스템이 작성 후 맞추므로 신경 쓰지 마라. 없는 핵심 사실(수치·날짜·가격·인용·공식 발표)은 만들지 마라. 단독·독자 기사라고 쓰지 말고 인용 매체를 밝혀라. summary는 완결 문장 2개로 써라.",
     inputSchema: obj({ candidate: { type: "object" }, research: { type: "object" }, source_material: { type: "array", items: { type: "object" } }, image_candidates: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str,

@@ -7,6 +7,8 @@
    프롬프트가 각자 값을 들고 있으면 자기 모순이 반복된다. */
 import { BODY_CHARS, BROKEN_QUESTION_RE, CATEGORIES, FILLER_CAPTION_RE, GENERIC_CAPTION_RE, INTERNAL_LABEL_RE, MIN_HEADINGS, MIN_SECTION_PROSE, NULLISH_TEXT_RE, isFilenameAlt } from "./_article-contract.js";
 import { assessImageFitness } from "./_image-fitness.js";
+/* 이미지 규칙 단일 원천: 게이트와 수리가 같은 판정을 공유한다. */
+export { assessImageFitness, isMeaningfulImageCandidate, isNonSceneImage, NON_SCENE_IMAGE_RE } from "./_image-fitness.js";
 export { BODY_CHARS, CATEGORIES };
 export const GATE_VERSION = "post-rules-v2";
 /* 이미지 장수는 강제하지 않는다. 장수 채우기가 의미 없는 이미지를
@@ -280,7 +282,13 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   /* 이미지 적절성: 본문 주제 토큰이 alt·캡션·주소에 전혀 없는
      이미지는 주제와 어긋난 것으로 본다. 수리 단계가 검색 이미지
      삽입이나 그래프 이미지 제작으로 교체한다. */
+  if (images.length > 6) {
+    violations.push({ code: "image_count_max", severity: "revise", message: `본문 이미지가 ${images.length}장으로 상한 6장을 넘습니다. 주제와 가장 맞는 6장만 남기세요.` });
+  }
   for (const img of assessImageFitness({ title, body }).unfit) {
+    if (img.reasons.includes("non_scene_image")) {
+      violations.push({ code: "image_non_scene", severity: "revise", message: `로고·아이콘·아바타는 본문 장면 이미지가 아닙니다: ${img.alt || img.url}. 실제 장면 이미지나 그래프로 교체하세요.` });
+    }
     if (img.reasons.includes("off_topic")) {
       violations.push({ code: "image_off_topic", severity: "revise", message: `이미지가 본문 주제와 맞지 않습니다: ${img.alt || img.url}. 본문을 분석해 맞는 이미지를 검색해 넣거나 실제 수치 그래프 이미지를 만들어 넣으세요.` });
     }

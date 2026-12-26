@@ -943,6 +943,10 @@ def collect_image_candidates(
     def add(url: Optional[str], source_name: str) -> None:
         if not url or not url.startswith("http"):
             return
+        # 로고·아이콘·아바타 등 비장면 이미지는 모든 경로에서 제외한다
+        # (functions/api/admin/_image-fitness.js NON_SCENE_IMAGE_RE와 동일 규칙).
+        if re.search(r"(logo|icon|avatar|sprite|badge)", url, re.I):
+            return
         url = url.split("?")[0]
         if url in seen or (cover_image and url == cover_image.split("?")[0]):
             return
