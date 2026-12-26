@@ -76,4 +76,14 @@ assert.equal(reconciled.poll.question, "다음 업데이트로 이용자를 붙�
 const blockers = dataFeatureBlockers(reconciled, { body_markdown: baseBody });
 assert.ok(!blockers.some((b) => b.code === "poll_question_mismatch"), "동기화 후 차단 없음: " + JSON.stringify(blockers));
 
+/* 5. 게이트 재실행 화면은 수리 후 본문을 다시 불러오고 진단을 보여준다.
+   수리만 하고 화면이 옛 본문을 보여주면 로고가 그대로인 것처럼 보인다(id=55). */
+import { readFileSync } from "node:fs";
+const reviewSrc = readFileSync(new URL("../src/pages/admin/review.astro", import.meta.url), "utf8");
+const runQualitySrc = reviewSrc.slice(reviewSrc.indexOf("async function runQuality"), reviewSrc.indexOf("async function runRevise"));
+assert.ok(runQualitySrc.includes("await load()"), "게이트 실행 후 본문 재로딩");
+assert.ok(runQualitySrc.includes("imageDiagnostics"), "수리 진단 표시");
+const repairSrc = readFileSync(new URL("../functions/api/admin/_deterministic-repair.ts", import.meta.url), "utf8");
+assert.ok(repairSrc.includes("!unfitUrls.has(img.url) && !isNonSceneImage(img)"), "걷어낸 로고 후보 재유입 차단");
+
 console.log("test_image_gate_regression ok");

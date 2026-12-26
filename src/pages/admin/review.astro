@@ -213,7 +213,27 @@ async function loadQuality() {
   catch (e) { renderQuality(null); }
 }
 async function runQuality() {
-  try { const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id } }); renderQuality(d.result); A.toast(d.repairError ? "수리 실패: " + d.repairError : "품질 게이트 결과: " + A.label(d.result.outcome) + " (" + d.result.total_score + "/35)"); }
+  try {
+    const d = await A.api("/api/admin/quality-gate", { method: "POST", body: { articleId: id } });
+    /* 게이트 실행은 결정적 수리(로고 제거·질문 동기화·이미지 채우기)를
+       먼저 돌리고 본문을 고친다. 화면을 다시 불러오지 않으면 수리 전
+       본문·이미지가 그대로 보여 "다시 눌러도 같다"가 된다(id=55). */
+    await load();
+    renderQuality(d.result);
+    const repair = d.deterministicRepair || {};
+    const diag = repair.imageDiagnostics || {};
+    const parts = [];
+    if (diag.before !== undefined) parts.push("이미지 " + diag.before + "장 → " + diag.after + "장 (후보 " + diag.candidates + "건)");
+    if (diag.reason) parts.push(diag.reason);
+    const unfit = (repair.gateRecheck && repair.gateRecheck.imageUnfit) || [];
+    if (unfit.length) parts.push("수리 후에도 부적절한 이미지 " + unfit.length + "장: " + unfit.map((i) => (i.reasons || []).join(",")).join(" / "));
+    const dataBlockers = (repair.gateRecheck && repair.gateRecheck.dataBlockers) || [];
+    if (dataBlockers.length) parts.push("데이터 차단 잔존: " + dataBlockers.join(", "));
+    if (d.repairError) parts.push("수리 실패: " + d.repairError);
+    const note = document.getElementById("quality-note");
+    if (note && parts.length) note.textContent = "수리 진단: " + parts.join(" · ");
+    A.toast(d.repairError ? "수리 실패: " + d.repairError : "품질 게이트 결과: " + A.label(d.result.outcome) + " (" + d.result.total_score + "/35)");
+  }
   catch (err) { A.toast(err.message); }
 }
 async function runRevise(comment) {

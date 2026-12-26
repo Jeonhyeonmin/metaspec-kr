@@ -6,7 +6,7 @@
    기사는 건드리지 않는다. 없는 사실·수치는 만들지 않는다. */
 import { normalizeSourceUrl, repairDraftBasics } from "./_draft-repair.js";
 import { searchBodyImages } from "./_body-images.js";
-import { assessImageFitness, chartImageBlockFromBody, stripUnfitImages } from "./_image-fitness.js";
+import { assessImageFitness, chartImageBlockFromBody, isNonSceneImage, stripUnfitImages } from "./_image-fitness.js";
 import { storedCrossSources } from "./_candidate-i18n";
 import { dataFeatureBlockers, deriveDataFeatures, parseArticleMetadata, saveReconciledArticleMetadata } from "./_data-features.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
@@ -142,8 +142,12 @@ export async function deterministicRepair(db: any, articleId: number) {
           : findHeroImage(input).catch((err: any) => { console.warn(`[image-repair] 대표 이미지 확보 실패 article=${articleId}: ${String(err?.message || err).slice(0, 200)}`); return null; }),
       ]);
       const seen = new Set(ctx.imageCandidates.map((c: any) => c.url));
+      /* 걷어낸 부적절 이미지와 로고·아이콘은 후보로 다시 넣지 않는다.
+         후보 대표 이미지가 본문에서 걷어낸 바로 그 로고인 경우(id=55)
+         후보 목록에 다시 들어가 진단 후보 수만 부풀렸다. */
+      const unfitUrls = new Set(fitness.unfit.map((i: any) => i.url));
       for (const img of [hero, ...searchedImages]) {
-        if (img?.url && !seen.has(img.url)) { ctx.imageCandidates.push(img); seen.add(img.url); }
+        if (img?.url && !seen.has(img.url) && !unfitUrls.has(img.url) && !isNonSceneImage(img)) { ctx.imageCandidates.push(img); seen.add(img.url); }
       }
     }
   }
