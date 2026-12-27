@@ -1,1 +1,0 @@
-uncaught: Error: spawn ffmpeg ENOENT at ChildProcess._handle.onexit (node:internal/child_process:285:19) at onErrorNT (node:internal/child_process:483:16) at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
