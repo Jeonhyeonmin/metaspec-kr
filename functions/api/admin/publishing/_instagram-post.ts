@@ -113,7 +113,8 @@ function graphBase(env: any): string {
 export async function getInstagramToken(env: any, db: any): Promise<string> {
   await ensureInstagramPostTable(db);
   const row = await db.prepare('SELECT access_token, expires_at FROM instagram_oauth_token WHERE id = 1').first();
-  const token = row?.access_token || env.INSTAGRAM_ACCESS_TOKEN;
+  const clean = (v:any)=>String(v||'').trim().replace(/^["']|["']$/g,'').replace(/\s+/g,'');
+  let token = clean(row?.access_token) || clean(env.INSTAGRAM_ACCESS_TOKEN);
   if (!token) {
     throw Object.assign(new Error('config_missing:INSTAGRAM_ACCESS_TOKEN'), { code: 'config_missing' });
   }
@@ -134,6 +135,9 @@ export async function getInstagramToken(env: any, db: any): Promise<string> {
           .bind(j.access_token, nextExpiry).run();
         return j.access_token;
       }
+      else if (row?.access_token && clean(env.INSTAGRAM_ACCESS_TOKEN) && clean(env.INSTAGRAM_ACCESS_TOKEN) !== token) {
+        token = clean(env.INSTAGRAM_ACCESS_TOKEN);
+      }
     } catch { /* 갱신 실패 시 기존 토큰으로 게시를 시도한다 */ }
   }
   return token;
@@ -143,7 +147,7 @@ async function graphPost(env: any, token: string, path: string, params: Record<s
   const r = await fetch(`${graphBase(env)}/${path}`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams(params),
+    body: new URLSearchParams({ ...params, access_token: token }),
   });
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok || !j?.id) {
@@ -177,10 +181,12 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
   }
   // 배포가 끝나 슬라이드 이미지가 실제로 뜨는지 먼저 확인한다.
   for (let i = 1; i <= slideCount; i++) {
-    const head = await fetch(instagramSlideUrl(row.slug, i), { method: 'HEAD' }).catch(() => null);
+    let head = await fetch(instagramSlideUrl(row.slug, i), { method: 'HEAD' }).catch(() => null);
+    if (!head?.ok) head = await fetch(instagramSlideUrl(row.slug, i)).catch(() => head);
     if (!head?.ok) throw Object.assign(new Error(`card_not_ready:${i}:${head?.status || 0}`), { code: 'card_not_ready' });
   }
-  const videoHead = await fetch(instagramVideoUrl(row.slug), { method: 'HEAD' }).catch(() => null);
+  let videoHead = await fetch(instagramVideoUrl(row.slug), { method: 'HEAD' }).catch(() => null);
+  if (!videoHead?.ok) videoHead = await fetch(instagramVideoUrl(row.slug), { headers: { range: 'bytes=0-0' } }).catch(() => videoHead);
   const ageMs = Date.now() - new Date(`${String(row.created_at || '').replace(' ', 'T')}Z`).getTime();
   const includeVideo = Boolean(videoHead?.ok);
   if (!includeVideo && ageMs <= 3 * 3600 * 1000) { // 영상 생성이 막혀도 3시간 뒤엔 캐러셀로 게시한다

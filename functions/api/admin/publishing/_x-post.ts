@@ -76,9 +76,10 @@ export async function getXAccessToken(env: any, db: any, force = false): Promise
   const now = Date.now();
   if (!force && row?.access_token && Number(row.expires_at || 0) > now + 60_000) return row.access_token;
 
-  const refreshToken = row?.refresh_token || env.X_REFRESH_TOKEN;
-  const clientId = env.X_CLIENT_ID;
-  const clientSecret = env.X_CLIENT_SECRET;
+  const clean = (v:any)=>String(v||'').trim().replace(/^["']|["']$/g,'');
+  const refreshToken = clean(row?.refresh_token) || clean(env.X_REFRESH_TOKEN);
+  const clientId = clean(env.X_CLIENT_ID);
+  const clientSecret = clean(env.X_CLIENT_SECRET);
   if (refreshToken && clientId) {
     const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken });
     const headers: Record<string, string> = { 'content-type': 'application/x-www-form-urlencoded' };
@@ -87,10 +88,25 @@ export async function getXAccessToken(env: any, db: any, force = false): Promise
     } else {
       body.set('client_id', clientId);
     }
-    const r = await fetch('https://api.x.com/2/oauth2/token', { method: 'POST', headers, body });
-    const j: any = await r.json().catch(() => ({}));
+    let r = await fetch('https://api.x.com/2/oauth2/token', { method: 'POST', headers, body });
+    let j: any = await r.json().catch(() => ({}));
+    // D1 회전 토큰이 이미 소진됐거나 환경변수를 재발급한 경우 씨앗값으로 한 번 더 시도한다.
+    const seed = clean(env.X_REFRESH_TOKEN);
+    if ((!r.ok || !j?.access_token) && seed && seed !== refreshToken) {
+      const b2 = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: seed });
+      const h2: Record<string,string> = { 'content-type': 'application/x-www-form-urlencoded' };
+      if (clientSecret) h2.authorization = `Basic ${btoa(`${clientId}:${clientSecret}`)}`; else b2.set('client_id', clientId);
+      r = await fetch('https://api.x.com/2/oauth2/token', { method: 'POST', headers: h2, body: b2 });
+      j = await r.json().catch(() => ({}));
+    }
+    // 앱이 공개 클라이언트면 Basic 인증을 거부하므로 client_id 본문 방식으로 재시도한다.
+    if ((!r.ok || !j?.access_token) && clientSecret) {
+      const b3 = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: seed || refreshToken, client_id: clientId });
+      r = await fetch('https://api.x.com/2/oauth2/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: b3 });
+      j = await r.json().catch(() => ({}));
+    }
     if (!r.ok || !j?.access_token) {
-      throw authError(`x_token_refresh_failed:${r.status}:${JSON.stringify(j).slice(0, 200)}`);
+      throw authError(`x_token_refresh_failed:${r.status}:${JSON.stringify(j).slice(0, 200)}:reauth_required`);
     }
     const expiresAt = now + Math.max(60, Number(j.expires_in || 7200)) * 1000;
     await db.prepare(`INSERT INTO x_oauth_token(id, access_token, refresh_token, expires_at, updated_at)
