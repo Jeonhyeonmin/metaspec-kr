@@ -104,7 +104,16 @@ async function makeVoice(text, dir) {
   return null;
 }
 
-process.on('unhandledRejection', (e)=>{ console.error('::error::x_video_failed ' + String(e?.stack||e).slice(0,900)); process.exit(1); });
+process.on('unhandledRejection', async (e)=>{
+  const msg = String(e?.stack||e).replace(/\s+/g,' ').slice(0,900);
+  console.error('::error title=x_video_failed::' + msg);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const { appendFile } = await import('node:fs/promises');
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, 'x_video_failed: ' + msg + '\n').catch(()=>{});
+  }
+  process.exit(1);
+});
+console.log('x_video_start slug=' + slug);
 const md = await readFile(path.join('src/content/posts', `${slug}.md`), 'utf8');
 const { fm, body, images } = parsePost(md);
 const scenes = buildScenes({
@@ -113,6 +122,7 @@ const scenes = buildScenes({
 });
 const font = await readFile('src/assets/fonts/Pretendard-Bold.otf');
 const dir = await mkdtemp(path.join(tmpdir(), 'x-video-'));
+console.log('x_video_images ' + images.length);
 const fetched = [];
 for (const url of images.slice(0, 8)) { const d = await fetchImage(url); if (d) fetched.push(d); }
 const scenePngs = [];
@@ -134,8 +144,10 @@ for (let i = 0; i < scenes.length; i++) {
   await writeFile(png, new Resvg(svg, { fitTo: { mode: 'width', value: 1080 } }).render().asPng());
   scenePngs.push(png);
 }
+console.log('x_video_scenes_ok backgrounds=' + fetched.length);
 const bgmPath = path.join(dir, 'bgm.wav');
 await writeFile(bgmPath, synthBgmWav(TOTAL));
+console.log('x_video_bgm_ok');
 const voicePath = await makeVoice(narrationText({ title: fm.title, summary: fm.description }), dir);
 
 await mkdir(path.dirname(outPath), { recursive: true });
@@ -172,5 +184,5 @@ try {
   await generateReelsVideo(slug);
 } catch (err) {
   console.error('::error::reels_video_failed ' + String(err?.stack || err).slice(0, 900));
-  process.exitCode = 1;
+  console.error('reels will retry on next publish');
 }
