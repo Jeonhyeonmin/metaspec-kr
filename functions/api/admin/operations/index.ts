@@ -5,8 +5,8 @@ import { runAgent } from "../agents/_runner";
 import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n";
 import { flushMailOutbox, mailConfigured } from "../../_mail";
 import { isOpsCronRequest } from "./_cron";
-import { flushXQueue } from "../publishing/_x-post";
-import { flushInstagramQueue } from "../publishing/_instagram-post";
+import { enqueueXPost, flushXQueue } from "../publishing/_x-post";
+import { enqueueInstagramPost, flushInstagramQueue } from "../publishing/_instagram-post";
 
 async function isCronRequest(context: any): Promise<boolean> {
   return isOpsCronRequest(context.env, context.request);
@@ -61,7 +61,7 @@ export async function onRequestGet(context: any) {
     const recentFailures = await db.prepare("SELECT id, agent_name, status, error_message, started_at FROM agent_runs WHERE status = \"failed\" ORDER BY id DESC LIMIT 10").all();
     const sources = await db.prepare("SELECT id, name, feed_url, reliability_score, is_active FROM sources ORDER BY id").all();
     const agentTotal = (totals?.agent_succeeded || 0) + (totals?.agent_failed || 0);
-    return json({ ok: true, totals, ops, costs, costByAgent: costByAgent.results || [], agentSuccessRate: agentTotal ? Math.round(((totals.agent_succeeded || 0) / agentTotal) * 1000) / 10 : null, recentOps: recentOps.results || [], recentFailures: recentFailures.results || [], sources: sources.results || [], cronConfigured: Boolean(context.env.OPS_CRON_SECRET), publishAuthority: "operator-only" });
+    return json({ ok: true, totals, ops, costs, costByAgent: costByAgent.results || [], agentSuccessRate: agentTotal ? Math.round(((totals.agent_succeeded || 0) / agentTotal) * 1000) / 10 : null, recentOps: recentOps.results || [], recentFailures: recentFailures.results || [], sources: sources.results || [], cronConfigured: Boolean(context.env.OPS_CRON_SECRET), publishAuthority: "auto-6h" });
   } catch (error) { return serverError(error); }
 }
 
@@ -82,6 +82,39 @@ export async function onRequestPost(context: any) {
       if (isResponse(db)) return db;
       return json({ ok: true, result: await flushXQueue(context.env, db) });
     }
+    if (action === "social_enqueue") {
+      // 6시간 자동 발행 워크플로가 발행 직후 호출한다. 큐 등록 결과와
+      // 실패 사유를 응답과 로그에 한 줄로 남긴다.
+      if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      const slug = cleanString(body?.slug, 200);
+      const title = cleanString(body?.title, 300);
+      if (!slug || !title) return fail(400, "invalid_article", "slug와 title이 필요합니다.");
+      // 파일 기사에는 DB id가 없어 슬러그 해시로 안정적인 큐 id를 만든다.
+      let hash = 0;
+      for (const ch of slug) hash = ((hash * 31) + ch.charCodeAt(0)) >>> 0;
+      const articleId = 2000000000 + (hash % 1000000000);
+      const tags = Array.isArray(body?.tags) ? body.tags.map((t: any) => String(t)).slice(0, 10) : [];
+      const result: any = { slug, articleId };
+      try { await enqueueXPost(db, articleId, slug, title, cleanString(body?.summary, 500), tags); result.xQueued = true; }
+      catch (err: any) { result.xError = String(err?.message || err); }
+      try {
+        await enqueueInstagramPost(db, {
+          id: articleId, title, summary: cleanString(body?.summary, 500),
+          game_title: cleanString(body?.gameTitle, 200),
+          tags_json: JSON.stringify(tags),
+          body_markdown: String(body?.body || "").slice(0, 30000),
+          cover_image: cleanString(body?.coverImage, 2000) || null,
+          metadata_json: "{}",
+        }, slug);
+        result.instagramQueued = true;
+      } catch (err: any) { result.instagramError = String(err?.message || err); }
+      console.log(`[auto-publish-social] slug=${slug} x=${result.xError ? "실패:" + result.xError : "큐 등록"} instagram=${result.instagramError ? "실패:" + result.instagramError : "큐 등록"}`);
+      result.xPost = await flushXQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
+      result.instagramPost = await flushInstagramQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
+      return json({ ok: !result.xError && !result.instagramError, result });
+    }
     if (action === "mail_flush") {
       // 메일 자동 발송은 크론 비밀값을 가진 호출만 한다. 관리자 수동
       // 발송은 /api/admin/portal의 mail_flush를 쓴다.
@@ -89,7 +122,7 @@ export async function onRequestPost(context: any) {
       return json({ ok: true, result: await flushMailForCron(context.env) });
     }
     if ((action === "collect" || action === "translate_pending") && (await isCronRequest(context))) {
-      /* Scheduled collection/translation only. Cron can never publish. */
+      /* Scheduled collection/translation. Auto publish runs in update-content workflow. */
     } else {
       const session = await authorize(context, { minRole: "editor" });
       if (isResponse(session)) return session;

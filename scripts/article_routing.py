@@ -1,8 +1,8 @@
-"""AI 기사 생성과 발행을 분리하는 라우팅 규칙.
+"""AI 기사 자동 발행 라우팅 규칙.
 
-공통 정책(src/data/editorial-policy.json)이 자동 발행을 금지하므로
-유출 검증을 포함해 모든 AI 생성 기사는 운영자 검토 대기
-(pending_review)로만 저장한다. 발행은 사람 승인을 거친다.
+2026-12-27 사용자 지시: 사람 승인 없이 바로 발행한다. 남긴 조건은
+SEO 기본, 본문 3,000자 이상, 이미지 1장 이상 한국어 캡션·출처,
+팩트체크 더블체크뿐이며 그 검사는 생성 경로에서 한다.
 """
 
 from __future__ import annotations
@@ -34,12 +34,8 @@ def has_leak_signal(*source_texts: str) -> bool:
 
 
 def decide_publication(category: str, *source_texts: str) -> str:
-    """기사 상태를 결정한다.
-
-    공통 정책 approval.auto_publish=false, leak_auto_publish=false라
-    카테고리·유출 신호와 무관하게 항상 운영자 검토 대기다.
-    """
-    return PENDING_REVIEW
+    """조건을 통과한 기사는 카테고리와 무관하게 바로 발행한다."""
+    return PUBLISHED
 
 
 def target_dir(status: str, posts_dir: Path, drafts_dir: Path) -> Path:

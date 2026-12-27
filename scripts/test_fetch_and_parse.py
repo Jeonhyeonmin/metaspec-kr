@@ -124,6 +124,8 @@ class NewsFallbackTest(unittest.TestCase):
             ),
             mock.patch.object(f, "generate_with_gate", side_effect=fake_gate),
             mock.patch.object(f, "edit_article", side_effect=lambda client, article, **kw: article),
+            mock.patch.object(f, "fact_check_article", side_effect=lambda client, article, material, **kw: article),
+            mock.patch.object(f, "is_duplicate_topic", return_value=False),
             mock.patch.object(f, "write_article", return_value=f.ROOT / "content/drafts/pending-review/x.md"),
             mock.patch.object(f, "save_processed"),
             mock.patch.object(f.time, "sleep"),

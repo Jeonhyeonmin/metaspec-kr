@@ -80,8 +80,9 @@ EXTERNAL_RSS_FEEDS = (
     ("인벤", "https://webzine.inven.co.kr/news/rss.php"),
     ("디스이즈게임", "https://www.thisisgame.com/main/RSS.php"),
 )
-MAX_NEWS_PER_RUN = 3
-MAX_REVIEWS_PER_RUN = 2
+# 6시간마다 후보 1건만 발행한다(2026-12-27 지시). 뉴스가 되면 리뷰는 건너뛴다.
+MAX_NEWS_PER_RUN = 1
+MAX_REVIEWS_PER_RUN = 1
 # 앞 후보가 이미지 부족·게이트 차단으로 탈락하면 다음 후보로 넘어간다.
 # 예전에는 앞 3건만 시도해 그 3건이 막히면 후보가 수십 건 있어도
 # 실행 전체가 실패했고, 같은 후보를 다음 실행에서 또 시도했다.
@@ -825,6 +826,16 @@ def write_article(
     lines.extend(["---", "", body, ""])
 
     path = destination / filename
+    if status == "published":
+        manifest = ROOT / "src" / "data" / "last-auto-publish.json"
+        manifest.write_text(json.dumps({
+            "slug": filename[:-3], "title": article.title.strip(),
+            "summary": article.description.strip(), "tags": tags,
+            "gameTitle": article.game_title.strip(),
+            "coverImage": cover_image or "",
+            "body": body,
+        }, ensure_ascii=False), encoding="utf-8")
+        log(f"자동 발행: {filename[:-3]}")
     print(f"[{status}] {path}")
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
@@ -1246,6 +1257,50 @@ def edit_article(
     return article
 
 
+def _topic_tokens(text: str) -> set[str]:
+    stop = {"the","a","an","and","for","with","new","update","game","games","steam","official","announces","announced","reveals","revealed","launches","release","released","trailer","update"}
+    return {t for t in re.findall(r"[a-z0-9]{3,}", (text or "").lower()) if t not in stop}
+
+
+def is_duplicate_topic(title: str, game_title_en: str = "") -> bool:
+    """최근 발행 기사와 같은 주제면 True. 연속 중복 발행을 막는다."""
+    candidate = _topic_tokens(f"{title} {game_title_en}")
+    if len(candidate) < 2:
+        return False
+    posts = sorted(POSTS_DIR.glob("*.md"), key=lambda x: x.stat().st_mtime, reverse=True)[:30]
+    for post in posts:
+        try:
+            head = post.read_text(encoding="utf-8")[:2000]
+        except OSError:
+            continue
+        existing = _topic_tokens(post.stem.replace("-", " ") + " " + head)
+        # 게임명 토큰 2개 이상 겹치고 후보 핵심 토큰의 절반 이상이면 같은 주제
+        if len(candidate & existing) >= 2 and len(candidate & existing) / len(candidate) >= 0.5:
+            return True
+    return False
+
+
+def fact_check_article(client, article, material: str, *, candidates, source_urls, cover_image=None, prepare=None):
+    """팩트체크 더블체크: 같은 모델이 재료와 대조해 틀린 핵심 주장을 제거·수정한다."""
+    prompt = (
+        "아래 기사 초안의 핵심 주장(수치·날짜·가격·인용·공식 발표)을 재료와 대조해 팩트체크하라. "
+        "재료에 없거나 틀린 주장은 제거하거나 재료대로 고치고, 나머지는 그대로 유지하라. "
+        "본문 3,000자 이상과 이미지·캡션·출처는 유지하라. 기사 전체를 같은 양식으로 반환하라.\n\n"
+        f"[재료]\n{material[:9000]}\n\n[초안 JSON]\n"
+        + article.model_dump_json(exclude_none=True)
+    )
+    checked = generate_article(client, prompt)
+    if prepare is not None:
+        checked = prepare(checked)
+    checked = repair_article(checked, candidates, source_urls)
+    result = validate_article(**_gate_kwargs(checked, candidates, source_urls, cover_image))
+    if not result.ok:
+        raise GateBlocked("팩트체크 후 조건 미달로 발행하지 않습니다: " + result.describe().replace("\n", " "))
+    log("팩트체크 더블체크 통과")
+    return checked
+
+
+
 def create_news_articles(
     client: genai.Client, processed: dict, candidates: list[dict]
 ) -> int:
@@ -1261,6 +1316,11 @@ def create_news_articles(
         if created >= MAX_NEWS_PER_RUN:
             break
         source_name = item.get("source", "Steam 공식 뉴스")
+        if is_duplicate_topic(item.get("title", "")):
+            log(f"자동 발행: 최근 기사와 같은 주제라 건너뜀: {item['title']}")
+            processed["news_ids"].append(item["id"])
+            save_processed(processed)
+            continue
         try:
             if created:
                 time.sleep(2)  # Gemini 무료 티어 RPM 보호
@@ -1361,6 +1421,16 @@ spec_metrics는 null로 둬라.
                 source_urls=source_urls, cover_image=cover_image,
             )
             article = prepare(article)
+            if is_duplicate_topic(item.get("title", ""), article.game_title_en):
+                log(f"자동 발행: 같은 주제 기사 존재로 발행하지 않음: {article.title}")
+                processed["news_ids"].append(item["id"])
+                save_processed(processed)
+                continue
+            article = fact_check_article(
+                client, article, f"제목: {item['title']}\n설명: {item['description']}\n{article_text}",
+                candidates=image_candidates, source_urls=source_urls,
+                cover_image=cover_image, prepare=prepare,
+            )
         except QuotaExhausted:
             # 할당량이 찬 상태에서는 다음 후보를 시도해도 전부 실패한다.
             raise
@@ -1569,6 +1639,11 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
         source_urls=source_urls, cover_image=cover_image,
     )
     article = prepare(article)
+    article = fact_check_article(
+        client, article, json.dumps(source, ensure_ascii=False),
+        candidates=image_candidates, source_urls=source_urls,
+        cover_image=cover_image, prepare=prepare,
+    )
     path = write_article(
         article, unique_english_slug(article.slug_en, article.game_title_en + " review") + ".md",
         app_id=app_id, cover_image=cover_image,
@@ -1682,7 +1757,9 @@ def main() -> int:
         errors.append(f"작업 A 실패: {exc}")
         log(errors[-1])
 
-    if not quota_dead:
+    if created:
+        log("자동 발행: 이번 실행 1건 발행 완료, 리뷰는 건너뜀")
+    if not quota_dead and not created:
         try:
             reviewed = set(processed["reviewed_app_ids"])
             tried_app_ids: set[int] = set()
