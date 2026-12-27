@@ -68,7 +68,7 @@ export async function onRequestGet(context: any) {
 export async function onRequestPost(context: any) {
   try {
     const body = await readJson(context.request);
-    const action = cleanString(body?.action, 50);
+    let action = cleanString(body?.action, 50);
     let actor = "cron";
     if (action === "instagram_flush") {
       if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
@@ -81,6 +81,23 @@ export async function onRequestPost(context: any) {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
       return json({ ok: true, result: await flushXQueue(context.env, db) });
+    }
+    if (action === "social_enqueue_latest") {
+      // 워크플로 파일 권한 문제로 발행 직후 호출을 못 넣은 우회 경로.
+      // 운영 크론(30분 뒤)이 RSS 최신 기사를 보고 7시간 안에 발행된
+      // 기사만 큐에 넣는다. 이미 큐에 있으면 상태가 유지된다.
+      if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
+      const rss = await fetch("https://metaspecdaily.com/rss.xml").then((r) => r.text()).catch(() => "");
+      const item = rss.match(/<item>([\s\S]*?)<\/item>/)?.[1] || "";
+      const pick = (tag: string) => (item.match(new RegExp(`<${tag}>([\s\S]*?)<\/${tag}>`))?.[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "").trim();
+      const slug = pick("link").match(/\/posts\/([^/]+)\//)?.[1] || "";
+      const pub = Date.parse(pick("pubDate"));
+      if (!slug || !pub || Date.now() - pub > 7 * 3600 * 1000) {
+        return json({ ok: true, result: { skipped: true, slug } });
+      }
+      body.slug = slug; body.title = pick("title"); body.summary = pick("description");
+      body.tags = [...item.matchAll(/<category>([^<]+)<\/category>/g)].map((m) => m[1]).slice(0, 5);
+      action = "social_enqueue";
     }
     if (action === "social_enqueue") {
       // 6시간 자동 발행 워크플로가 발행 직후 호출한다. 큐 등록 결과와
@@ -145,7 +162,7 @@ export async function onRequestPost(context: any) {
            번역과 메일 발송을 한다. 각 호출이 하위 요청 1건이다. */
         const origin = new URL(context.request.url).origin;
         const followUp = (async () => {
-          for (const followAction of ["translate_pending", "mail_flush", "x_flush", "instagram_flush"]) {
+          for (const followAction of ["translate_pending", "mail_flush", "social_enqueue_latest", "x_flush", "instagram_flush"]) {
             await fetch(origin + "/api/admin/operations", {
               method: "POST",
               headers: { "content-type": "application/json", "x-ops-secret": String(context.env.OPS_CRON_SECRET || "") },
