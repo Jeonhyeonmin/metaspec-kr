@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-27T13:24:43+00:00",
+ "updatedAt": "2026-12-27T22:14:35+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -25465,8 +25465,8 @@
    "publisher": "Aether Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 33610,
-   "ccu": 450,
+   "reviewCount": 33642,
+   "ccu": 478,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383980/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25482,8 +25482,8 @@
    ],
    "releaseDate": "2017-03-28",
    "description": "RIVALS OF AETHER is an indie fighting game where warring civilizations summon the power of Fire, Water, Air, and Earth. Play with up to four players either locally or online.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "return-of-the-obra-dinn",
@@ -25493,8 +25493,8 @@
    "publisher": "3909",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 97,
-   "reviewCount": 33235,
-   "ccu": 335,
+   "reviewCount": 33345,
+   "ccu": 414,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/653530/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25514,12 +25514,12 @@
    "description": "항해 중 행방불명, 1803 ~ 상선 오브라 딘 호",
    "metacriticScore": 89,
    "metacriticSlug": "return-of-the-obra-dinn",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 56,
    "opencriticId": 1726,
    "opencriticSlug": "return-of-the-obra-dinn",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "wartales",
@@ -25529,8 +25529,8 @@
    "publisher": "Shiro Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 85,
-   "reviewCount": 32986,
-   "ccu": 4236,
+   "reviewCount": 33052,
+   "ccu": 3770,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1527950/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25549,14 +25549,14 @@
    ],
    "releaseDate": "2023-04-12",
    "description": "Wartales is an open world RPG in which you lead a group of mercenaries in their search for wealth across a massive medieval universe. Explore the world, recruit companions, collect bounties and unravel the secrets of the tombs of the ancients!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 19,
    "opencriticId": 12419,
    "opencriticSlug": "wartales",
    "metacriticScore": 79,
    "metacriticSlug": "wartales",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "the-wolf-among-us",
@@ -25566,8 +25566,8 @@
    "publisher": "Telltale",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 98,
-   "reviewCount": 32725,
-   "ccu": 69,
+   "reviewCount": 32734,
+   "ccu": 86,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/250320/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25587,10 +25587,10 @@
    "description": "From the makers of the 2012 Game of the Year: The Walking Dead, comes a thriller based on the award-winning Fables comic books. As Bigby Wolf you will discover that a brutal, bloody murder is just a taste of things to come in a game series where your every decision can have enormous consequences.",
    "metacriticScore": 80,
    "metacriticSlug": "the-wolf-among-us",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "epicNamespace": "a8f9fb4a881e47b489715f18f7d08e2f",
    "epicSlug": "the-wolf-among-us",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "steep",
@@ -25600,8 +25600,8 @@
    "publisher": "Ubisoft",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 83,
-   "reviewCount": 32398,
-   "ccu": 342,
+   "reviewCount": 32480,
+   "ccu": 362,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/460920/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25620,14 +25620,14 @@
    "description": "언제나 깨끗한 눈으로 가득한 알프스의 거대한 설원을 질주하세요. 홀로 또는 친구와 함께 스키, 윙수트, 스노우보드, 패러글라이더로 산을 정복하세요. 최고의 묘기를 선보이고 공유하세요.",
    "metacriticScore": 71,
    "metacriticSlug": "steep",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "epicNamespace": "a646020cb93b4ea995cda70647bbe001",
    "epicSlug": "steep",
    "opencriticScore": 71.0,
    "opencriticReviewCount": 84,
    "opencriticId": 3215,
    "opencriticSlug": "steep",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "emily-is-away",
@@ -25637,8 +25637,8 @@
    "publisher": "Kyle Seeley",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 89,
-   "reviewCount": 32381,
-   "ccu": 12,
+   "reviewCount": 32384,
+   "ccu": 20,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/417860/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25660,8 +25660,8 @@
    ],
    "releaseDate": "2015-11-20",
    "description": "Emily is Away is an interactive story. Create a screenname and choose your path through the branching narrative.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "wreckfest",
@@ -25671,8 +25671,8 @@
    "publisher": "THQ Nordic",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 87,
-   "reviewCount": 31724,
-   "ccu": 700,
+   "reviewCount": 31748,
+   "ccu": 646,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/228380/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25695,7 +25695,7 @@
    "description": "히어로 영화를 방불케하는 파괴적인 액션, 우승을 놓고 벌어지는 치열한 접전, 기상천외한 충돌 등 오직 Wreckfest에서만 볼 수 있는 최고의 순간들을 만나보세요. FlatOut 1편과 2편을 제작한 유명 개발사 Bugbear가 빚어낸 사실적인 물리 시뮬레이션이 리얼한 쾌감을 안겨드립니다!",
    "metacriticScore": 81,
    "metacriticSlug": "wreckfest",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "appStoreId": 1592505377,
    "bundleId": "com.hg.wreckfest",
    "epicNamespace": "8a574ca3cbfc46c69ea8d3491932e973",
@@ -25704,7 +25704,9 @@
    "opencriticReviewCount": 83,
    "opencriticId": 6229,
    "opencriticSlug": "wreckfest",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27",
+   "appStoreRating": 4.18,
+   "appStoreRatingCount": 17
   },
   {
    "slug": "doki-doki-literature-club-plus",
@@ -25714,8 +25716,8 @@
    "publisher": "Serenity Forge",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 97,
-   "reviewCount": 31635,
-   "ccu": 399,
+   "reviewCount": 31836,
+   "ccu": 461,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1388880/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25735,10 +25737,10 @@
    "description": "문예부에 오신 걸 환영합니다! 짝사랑 상대를 향한 시를 쓰고, 교내 로맨스의 끔찍한 공포를 경험해 보세요. 평단의 극찬을 받은 심리 호러 스토리가 기다립니다.",
    "metacriticScore": 85,
    "metacriticSlug": "doki-doki-literature-club-plus",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "epicNamespace": "1311a5735ed844c0b3c47027cab321f0",
    "epicSlug": "doki-doki-literature-club-plus",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "inzoi",
@@ -25748,8 +25750,8 @@
    "publisher": "KRAFTON, Inc.",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 78,
-   "reviewCount": 31312,
-   "ccu": 4416,
+   "reviewCount": 31402,
+   "ccu": 4513,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2456740/89acee5c3d965af802002617d6c130e5e03bd240/header.jpg?t=1796200258",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25770,12 +25772,12 @@
    "releaseDate": "2025-03-27",
    "description": "\"Every life becomes a story\" 원하는 대로 '조이'들의 삶을 조작하고 지켜보며 자신만의 이야기를 만들어보세요. 자유롭고 손쉬운 커스터마이징으로 캐릭터와 건축 등 꿈꾸던 삶의 모습을 창조하고, 디테일한 시뮬레이션 속에서 발생하는 다양한 사건을 마주하며 삶의 희로애락을 경험할 수 있습니다.",
    "nameKo": "inZOI (인조이)",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 15,
    "opencriticId": 17684,
    "opencriticSlug": "inzoi",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "shadow-tactics-blades-of-the-shogun",
@@ -25785,8 +25787,8 @@
    "publisher": "Daedalic Entertainment",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 31024,
-   "ccu": 184,
+   "reviewCount": 31035,
+   "ccu": 218,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/418240/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25807,12 +25809,12 @@
    "description": "1615년 일본. 새로운 쇼군이 일본을 장악하고 전국에 평화를 가져오려 합니다. 반란과 음모에 맞선 싸움에서 그는 뛰어난 암살, 파괴, 첩보 능력을 가진 다섯 명의 전문가를 고용했습니다. 하지만 그들은 평화라는 이름 아래 얼마나 헌신할 수 있을까요?",
    "metacriticScore": 85,
    "metacriticSlug": "shadow-tactics-blades-of-the-shogun",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 78,
    "opencriticId": 3310,
    "opencriticSlug": "shadow-tactics-blades-of-the-shogun",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "astlibra-revision",
@@ -25822,8 +25824,8 @@
    "publisher": "WhisperGames",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 95,
-   "reviewCount": 30984,
-   "ccu": 854,
+   "reviewCount": 31009,
+   "ccu": 927,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1718570/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25842,14 +25844,14 @@
    "releaseDate": "2022-10-13",
    "description": "2D 액션 RPG 아스트리브라: 리비전에서 시간과 운명을 맞닥뜨리세요. 꼼꼼하게 짜여진 세계를 탐험하면서, 보스와 치열하게 싸우고 기술을 업그레이드하여 사방에 숨은 적들을 쓰러뜨리세요.",
    "nameKo": "아스트리브라: 리비전",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 22,
    "opencriticId": 13865,
    "opencriticSlug": "astlibra-revision",
    "metacriticScore": 79,
    "metacriticSlug": "astlibra-revision",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "uncharted-legacy-of-thieves-collection",
@@ -25859,8 +25861,8 @@
    "publisher": "PlayStation Publishing LLC",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 91,
-   "reviewCount": 30995,
-   "ccu": 1923,
+   "reviewCount": 31132,
+   "ccu": 2147,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1659420/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25877,14 +25879,14 @@
    "releaseDate": "2022-10-19",
    "description": "UNCHARTED: 레거시 오브 시브즈 컬렉션은 PC 중심으로 기능을 향상한 리마스터 버전으로, 수상 경력에 빛나는 개발사 Naughty Dog의 가장 스릴 넘치는 어드벤처 게임 두 가지를 플레이할 수 있는 최고의 방법입니다.",
    "nameKo": "UNCHARTED™: 레거시 오브 시브즈 컬렉션",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 87.0,
    "opencriticReviewCount": 152,
    "opencriticId": 12559,
    "opencriticSlug": "uncharted-legacy-of-thieves-collection",
    "metacriticScore": 87,
    "metacriticSlug": "uncharted-legacy-of-thieves-collection",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "town-of-salem",
@@ -25894,8 +25896,8 @@
    "publisher": "Digital Bandidos",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 88,
-   "reviewCount": 30869,
-   "ccu": 135,
+   "reviewCount": 30866,
+   "ccu": 124,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/334230/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25915,8 +25917,8 @@
    ],
    "releaseDate": "2014-12-15",
    "description": "Inspired by the party games Werewolf and Mafia, Town of Salem is a game of murder, mystery and deception.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "kingdoms-and-castles",
@@ -25926,8 +25928,8 @@
    "publisher": "Lion Shield, LLC",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 94,
-   "reviewCount": 30625,
-   "ccu": 347,
+   "reviewCount": 30665,
+   "ccu": 423,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/569480/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -25947,10 +25949,10 @@
    "releaseDate": "2017-07-20",
    "description": "Kingdoms and Castles는 작은 마을에서 무질서에 펼쳐진 도시, 인상적인 성으로 성장시키는 게임입니다.",
    "nameKo": "Kingdoms and Castles 킹덤 앤 캐슬",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "metacriticScore": 71,
    "metacriticSlug": "kingdoms-and-castles",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "starship-troopers-extermination",
@@ -25978,14 +25980,14 @@
    ],
    "releaseDate": "2024-10-10",
    "description": "Starship Troopers: Extermination is an up to 16-player co-op FPS that puts you on the far-off frontlines of an all-out battle against the Bugs! Squad up, grab your rifle, and do your part as an elite Deep Space Vanguard Trooper to take back planets from the Arachnid threat!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 63.0,
    "opencriticReviewCount": 40,
    "opencriticId": 15034,
    "opencriticSlug": "starship-troopers-extermination",
    "metacriticScore": 61,
    "metacriticSlug": "starship-troopers-extermination",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "bloodstained-ritual-of-the-night",
@@ -25995,8 +25997,8 @@
    "publisher": "505 Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 93,
-   "reviewCount": 29919,
-   "ccu": 233,
+   "reviewCount": 29940,
+   "ccu": 264,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/692850/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26014,14 +26016,14 @@
    ],
    "releaseDate": "2019-06-18",
    "description": "\"Bloodstained : Ritual of the Night\"는 유명 프로듀서 이가라시 코지(五十嵐孝司)씨가 제작한 새로운 스타일의 횡스크롤 액션 RPG. 연금술사의 비술을 어려서부터 계속 걸리게된 고아인 주인공 미리암은 신체가 결정화가 진행됨에 따라 천천히 몸이 결정체화 되어갑니다. 소환된 악마들이 만연한 성을 무대로 전투를 벌여, 미리암 자기자신과 온인류를 구원으로 이끌어 주세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 136,
    "opencriticId": 7710,
    "opencriticSlug": "bloodstained-ritual-of-the-night",
    "metacriticScore": 83,
    "metacriticSlug": "bloodstained-ritual-of-the-night",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "gothic-1-remake",
@@ -26049,14 +26051,14 @@
    ],
    "releaseDate": "2026-06-05",
    "description": "전설의 귀환! 광산의 협곡이 여러분의 귀환을 기다리고 있습니다! 오픈 월드 RPG 장르 자체를 정의한 명작이 충실한 리메이크작으로 돌아왔습니다. 제작진이 정성스럽게 만든 유기적 오픈 월드를 탐험하세요. 거칠지만 제약 없는 환경 속에서 어떤 행동을 하든 역동적인 반응이 펼쳐집니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 91,
    "opencriticId": 20135,
    "opencriticSlug": "gothic-1-remake",
    "metacriticScore": 74,
    "metacriticSlug": "gothic-1-remake",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "robocop-rogue-city",
@@ -26066,8 +26068,8 @@
    "publisher": "Nacon",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 86,
-   "reviewCount": 29543,
-   "ccu": 471,
+   "reviewCount": 29630,
+   "ccu": 418,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1681430/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26087,14 +26089,14 @@
    "description": "전설적인 50% 인간, 50% 기계, 100% 경찰 영웅이 되어 디트로이트 구시가지의 정의를 수호하세요.",
    "metacriticScore": 72,
    "metacriticSlug": "robocop-rogue-city",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "epicNamespace": "3a5c77a536854024add2714cbd0fa865",
    "epicSlug": "robocop-rogue-city",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 116,
    "opencriticId": 15763,
    "opencriticSlug": "robocop-rogue-city",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "paint-the-town-red",
@@ -26104,8 +26106,8 @@
    "publisher": "South East Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 29524,
-   "ccu": 476,
+   "reviewCount": 29560,
+   "ccu": 511,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/337320/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26124,14 +26126,14 @@
    ],
    "releaseDate": "2021-07-29",
    "description": "Paint the Town Red is a chaotic first person melee combat game set in different locations and time periods. The voxel-based enemies can be punched, bashed, kicked, stabbed and sliced completely dynamically using almost anything that isn't nailed down.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 67.0,
    "opencriticReviewCount": 13,
    "opencriticId": 11742,
    "opencriticSlug": "paint-the-town-red",
    "metacriticScore": 77,
    "metacriticSlug": "paint-the-town-red",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "the-talos-principle",
@@ -26141,7 +26143,7 @@
    "publisher": "Devolver Digital, Croteam",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 95,
-   "reviewCount": 29477,
+   "reviewCount": 29498,
    "ccu": 189,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257510/header.jpg",
    "source": "SteamSpy·Steam",
@@ -26165,7 +26167,7 @@
    "description": "탈로스 법칙은 철학적 SF 소설의 전통을 따른 1인칭 퍼즐 게임입니다. 시리어스 샘을 개발한 크로팀에서 만들었으며, 톰 주버트(FTL, 더 스와퍼)와 조나스 카이라츠(바다는 모든 것을 요구한다.)가 스토리를 작성했습니다.",
    "metacriticScore": 85,
    "metacriticSlug": "the-talos-principle",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "appStoreId": 1250484428,
    "bundleId": "com.devolver.talos",
    "epicNamespace": "400cc6605aee41de88f976b587a48aa0",
@@ -26174,7 +26176,9 @@
    "opencriticReviewCount": 59,
    "opencriticId": 613,
    "opencriticSlug": "the-talos-principle",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27",
+   "appStoreRating": 4.49,
+   "appStoreRatingCount": 37
   },
   {
    "slug": "shellshock-live",
@@ -26184,8 +26188,8 @@
    "publisher": "kChamp Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 93,
-   "reviewCount": 29362,
-   "ccu": 378,
+   "reviewCount": 29364,
+   "ccu": 396,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/326460/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26208,10 +26212,12 @@
    ],
    "releaseDate": "2020-05-22",
    "description": "Demolish your friends with hundreds of upgradable weapons shot from your customizable tank in this action-packed online multiplayer tanks game. Earn XP to level up and unlock new tanks, weapons, and gear. Fight against or alongside your friends for strategic team or free-for-all matches.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "appStoreId": 1613075986,
    "bundleId": "com.KChampGames.ShellShockLive",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 3
   },
   {
    "slug": "generation-zero",
@@ -26221,8 +26227,8 @@
    "publisher": "Avalanche Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 76,
-   "reviewCount": 29357,
-   "ccu": 542,
+   "reviewCount": 29376,
+   "ccu": 548,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/704270/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26239,14 +26245,14 @@
    ],
    "releaseDate": "2019-03-26",
    "description": "Generation Zero는 파괴적인 기계 적들과 게릴라전을 벌이는 잠입 액션 슈터입니다. 스웨덴 냉전 시대에서 영감을 받은 광활한 오픈 월드 지도를 탐험하고, 혼자 또는 최대 3명의 친구와 함께 원활한 협동 플레이를 통해 저항군에 합류해 보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 49.0,
    "opencriticReviewCount": 65,
    "opencriticId": 7431,
    "opencriticSlug": "generation-zero",
    "metacriticScore": 51,
    "metacriticSlug": "generation-zero",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "bloons-td-battles",
@@ -26256,8 +26262,8 @@
    "publisher": "Ninja Kiwi",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 91,
-   "reviewCount": 29324,
-   "ccu": 226,
+   "reviewCount": 29331,
+   "ccu": 217,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/444640/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26278,17 +26284,17 @@
    ],
    "releaseDate": "2016-04-20",
    "description": "Go head to head with other players in a Bloon-popping battle for victory. From the creators of best-selling Bloons TD 6, this all new Battles game is specially designed for multiplayer combat, featuring the ability to control bloons directly and send them charging past your opponent's defenses.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "appStoreId": 624533261,
    "bundleId": "com.ninjakiwi.bloonstdbattles",
    "appStoreRating": 4.59,
    "appStoreRatingCount": 958,
    "googlePlayRating": 3.51,
-   "googlePlayRatingCount": 909284,
+   "googlePlayRatingCount": 909095,
    "googlePlayPackageId": "com.ninjakiwi.bloonstdbattles",
    "metacriticScore": 78,
    "metacriticSlug": "bloons-td-battles",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "empyrion-galactic-survival",
@@ -26298,8 +26304,8 @@
    "publisher": "Eleon Game Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 79,
-   "reviewCount": 29311,
-   "ccu": 934,
+   "reviewCount": 29315,
+   "ccu": 987,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/383120/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26318,8 +26324,8 @@
    ],
    "releaseDate": "2020-08-05",
    "description": "Build and explore in a true space sandbox survival adventure. Construct mighty capital vessels, sprawling planetary settlements, and vast space stations in your galactic journey to discover the mysteries of Empyrion!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "dragon-age-origins-ultimate-edition",
@@ -26329,8 +26335,8 @@
    "publisher": "Electronic Arts",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 85,
-   "reviewCount": 29235,
-   "ccu": 679,
+   "reviewCount": 29258,
+   "ccu": 716,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/47810/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26348,8 +26354,8 @@
    "description": "Explore a stunning world, make complex moral choices, and engage in bone-crushing combat against massive and terrifying creatures. The Ultimate Edition includes Dragon Age: Origins, Dragon Age: Origins - Awakening and all nine content packs.",
    "metacriticScore": 91,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "star-wars-knights-of-the-old-republic",
@@ -26359,8 +26365,8 @@
    "publisher": "LucasArts, Aspyr (Mac), Disney, Lucasfilm",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 91,
-   "reviewCount": 28864,
-   "ccu": 1102,
+   "reviewCount": 28905,
+   "ccu": 1008,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/32370/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26378,14 +26384,14 @@
    ],
    "releaseDate": "2009-09-05",
    "description": "It is four thousand years before the Galactic Empire and hundreds of Jedi Knights have fallen in battle against the ruthless Sith. You are the last hope of the Jedi Order. Can you master the awesome power of the Force on your quest to save the Republic? Or will you fall to the lure of the dark side?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 35,
    "opencriticId": 12313,
    "opencriticSlug": "star-wars-knights-of-the-old-republic",
    "metacriticScore": 94,
    "metacriticSlug": "star-wars-knights-of-the-old-republic",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "sally-face-episode-one",
@@ -26395,8 +26401,8 @@
    "publisher": "Portable Moose",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 97,
-   "reviewCount": 28790,
-   "ccu": 222,
+   "reviewCount": 28847,
+   "ccu": 330,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/541570/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26415,8 +26421,8 @@
    ],
    "releaseDate": "2016-12-14",
    "description": "인공 얼굴을 착용한 소년을 따라가는 불안한 모험. 수수께끼의 살인 사건이 연달아 일어난 후, 샐과 세 명의 친구들은 그들이 사는 작은 마을에 정말로 불길한 무언가가 그림자를 드리우고 있음을 알게 됩니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "crush-crush",
@@ -26426,8 +26432,8 @@
    "publisher": "Sad Panda Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 89,
-   "reviewCount": 28776,
-   "ccu": 944,
+   "reviewCount": 28794,
+   "ccu": 861,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/459820/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26447,8 +26453,8 @@
    ],
    "releaseDate": "2016-10-18",
    "description": "Welcome to Crush Crush - the Idle Dating Sim! Meet, flirt, and fall in love with a motley cast of girls in this heartfelt and hilarious game.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "zero-hour",
@@ -26477,8 +26483,8 @@
    ],
    "releaseDate": "2024-09-09",
    "description": "Zero Hour is a tactical FPS with online team-based game play that takes place in a variety of fictional locations interpreted in Bangladesh with Real-life scale & resource management. It brings a grounded, close quarter combat experience to the game.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "blood-and-bacon",
@@ -26488,8 +26494,8 @@
    "publisher": "Grunge Games LTD",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 28593,
-   "ccu": 55,
+   "reviewCount": 28627,
+   "ccu": 82,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26507,8 +26513,8 @@
    ],
    "releaseDate": "2016-02-01",
    "description": "This Co-op Shooter , has Day and Night levels, multiple maps, players will take on 25 enemy types and numerous bosses, like Gargantuan Monsters and Minibosses every 10 days as you explore, shoot and run for your life against the onslaught of porcine monstrosities.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "universe-sandbox",
@@ -26518,8 +26524,8 @@
    "publisher": "Giant Army",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 28553,
-   "ccu": 464,
+   "reviewCount": 28599,
+   "ccu": 505,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230290/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26539,12 +26545,12 @@
    ],
    "releaseDate": "2015-08-24",
    "description": "Create & destroy on an unimaginable scale with a realistic physics-based space simulator. Explore the beauty of our universe and the fragility of our planet. Use science to bend the laws of gravity, collide planets, boil away oceans, fire epic space lasers, and customize your universe.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "epicNamespace": "b42434df8847448c93022ce9c46feec1",
    "epicSlug": "universe-sandbox",
    "metacriticScore": 83,
    "metacriticSlug": "universe-sandbox",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "hand-simulator",
@@ -26554,8 +26560,8 @@
    "publisher": "HFM Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 84,
-   "reviewCount": 28344,
-   "ccu": 31,
+   "reviewCount": 28339,
+   "ccu": 32,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/657200/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26571,8 +26577,8 @@
    ],
    "releaseDate": "2017-07-18",
    "description": "There are many different levels where you can play with spinners, plunge into the subtleties of handling weapons, milk a cow, take part in a Mexican duel with your friends, have a good time fishing, play chess or simply chat in an anonymous club.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "divinity-original-sin-enhanced-edition",
@@ -26582,8 +26588,8 @@
    "publisher": "Larian Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 89,
-   "reviewCount": 28172,
-   "ccu": 1552,
+   "reviewCount": 28218,
+   "ccu": 1720,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/373420/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26607,12 +26613,12 @@
    "description": "Gather your party and get ready for the kick-ass new version of GameSpot's PC Game of the Year 2014. With hours of new content, new game modes, full voiceovers, split-screen multiplayer, and thousands of improvements, there's never been a better time to explore the epic world of Rivellon!",
    "metacriticScore": 88,
    "metacriticSlug": "divinity-original-sin-enhanced-edition",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 88.0,
    "opencriticReviewCount": 40,
    "opencriticId": 1534,
    "opencriticSlug": "divinity-original-sin-enhanced-edition",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "transistor",
@@ -26622,8 +26628,8 @@
    "publisher": "Supergiant Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 94,
-   "reviewCount": 28082,
-   "ccu": 33,
+   "reviewCount": 28091,
+   "ccu": 22,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/237930/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26646,7 +26652,7 @@
    "description": "Bastion 제작진이 새로 선보이는 SF 액션 RPG, Transistor의 세계로 모험을 떠나세요.",
    "metacriticScore": 83,
    "metacriticSlug": "transistor",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "appStoreId": 948857526,
    "bundleId": "com.supergiantgames.ios.transistor",
    "epicNamespace": "bc81d1e7d1794d3a94e4dbf26e92166d",
@@ -26655,7 +26661,9 @@
    "opencriticReviewCount": 90,
    "opencriticId": 256,
    "opencriticSlug": "transistor",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27",
+   "appStoreRating": 3.82,
+   "appStoreRatingCount": 39
   },
   {
    "slug": "hello-neighbor",
@@ -26665,8 +26673,8 @@
    "publisher": "tinyBuild",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 88,
-   "reviewCount": 28031,
-   "ccu": 771,
+   "reviewCount": 28369,
+   "ccu": 946,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/521890/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26686,13 +26694,13 @@
    ],
    "releaseDate": "2017-12-08",
    "description": "Hello Neighbor는 이웃집에 몰래 들어가서 이웃이 지하실에 숨기고 있는 비밀을 알아내는 스텔스 호러 게임입니다. 플레이어의 모든 움직임으로부터 배우는 뛰어난 인공지능을 상대해야 합니다. 창문을 넘나드는 걸 좋아하세요? 곰 덫을 조심하세요. 탈출을 시도하고 있어요? 그가 지름길을 먼저 찾을 거예요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "appStoreId": 1386358600,
    "bundleId": "com.tinybuildgames.helloneighbor",
    "appStoreRating": 3.49,
    "appStoreRatingCount": 632,
-   "googlePlayRating": 3.82,
-   "googlePlayRatingCount": 551750,
+   "googlePlayRating": 3.86,
+   "googlePlayRatingCount": 551960,
    "googlePlayPackageId": "com.tinybuildgames.helloneighbor",
    "epicNamespace": "helloneighbor",
    "epicSlug": "hello-neighbor",
@@ -26702,7 +26710,7 @@
    "opencriticSlug": "hello-neighbor",
    "metacriticScore": 38,
    "metacriticSlug": "hello-neighbor",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "20-minutes-till-dawn",
@@ -26712,8 +26720,8 @@
    "publisher": "flanne",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 90,
-   "reviewCount": 28032,
-   "ccu": 91,
+   "reviewCount": 28038,
+   "ccu": 95,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966900/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26736,19 +26744,19 @@
    ],
    "releaseDate": "2023-06-08",
    "description": "20 Minutes Till Dawn is a survival roguelite where endless hordes of creatures lurk from the dark. Craft an array of overpowering builds and eradicate waves of Lovecraftian nightmares. Will you be able to survive the night?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "appStoreId": 1635123906,
    "bundleId": "com.flanne.erabit.20minutes.tilldawn.shooting.roguelike.iap.ios",
    "appStoreRating": 4.8,
    "appStoreRatingCount": 840,
    "googlePlayRating": 4.9,
-   "googlePlayRatingCount": 24333,
+   "googlePlayRatingCount": 24432,
    "googlePlayPackageId": "com.Flanne.MinutesTillDawn.roguelike.shooting.gp",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 6,
    "opencriticId": 13483,
    "opencriticSlug": "20-minutes-till-dawn",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "need-for-speed-payback",
@@ -26781,12 +26789,12 @@
    "description": "Need for Speed™ Payback - Deluxe Edition을 구입하여 경쟁에서 유리한 고지를 선점하세요. 독점 커스터마이즈 아이템으로 돋보이는 비주얼을 자랑하세요. 인게임 할인 혜택, 명성 보너스, 배송물 5개를 받아 유리한 조건에서 모험을 시작할 수 있습니다.",
    "metacriticScore": 61,
    "metacriticSlug": "need-for-speed-payback",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 60.0,
    "opencriticReviewCount": 110,
    "opencriticId": 4506,
    "opencriticSlug": "need-for-speed-payback",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "gwent-the-witcher-card-game",
@@ -26817,8 +26825,8 @@
    "description": "장엄한 온라인 PvP 카드 배틀에서 위쳐 세계의 강력한 영웅들을 지휘해 보세요!",
    "metacriticScore": 80,
    "metacriticSlug": "gwent-the-witcher-card-game",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "superhot",
@@ -26828,8 +26836,8 @@
    "publisher": "SUPERHOT Team",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 92,
-   "reviewCount": 27988,
-   "ccu": 107,
+   "reviewCount": 28018,
+   "ccu": 109,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322500/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26850,14 +26858,14 @@
    "description": "SUPERHOT은 당신이 움직일 때만 시간이 흐르는 컨셉의 일인칭 슈팅 게임입니다. 자동으로 회복되는 체력 게이지 따윈 없습니다. 집기 편리하게 놓인 탄약도 없습니다. 무장한 적들에게 둘러싸인 채 오로지 혼자 힘으로 적들에게서 무기를 빼앗아 쏘고, 베며, 느리게 날아오는 총탄을 헤치며 나아가야 합니다.",
    "metacriticScore": 82,
    "metacriticSlug": "superhot",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "epicNamespace": "908bed122ba84c4a908ee1e14da401c3",
    "epicSlug": "superhot",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 121,
    "opencriticId": 2248,
    "opencriticSlug": "superhot",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "bayonetta",
@@ -26867,8 +26875,8 @@
    "publisher": "SEGA",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 93,
-   "reviewCount": 27961,
-   "ccu": 226,
+   "reviewCount": 28024,
+   "ccu": 342,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/460790/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26887,12 +26895,12 @@
    "description": "찬사를 받은 플래티넘게임즈의 액션 명작이 마침내 PC버전으로 이식되었습니다. 최고 수준의 스타일리쉬 액션을 60fps와 HD해상도에서 경험하십시오.",
    "metacriticScore": 90,
    "metacriticSlug": "bayonetta",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 51,
    "opencriticId": 731,
    "opencriticSlug": "bayonetta",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "dorfromantik",
@@ -26902,8 +26910,8 @@
    "publisher": "Toukana Interactive",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 97,
-   "reviewCount": 27638,
-   "ccu": 555,
+   "reviewCount": 27653,
+   "ccu": 540,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26923,14 +26931,14 @@
    ],
    "releaseDate": "2022-04-28",
    "description": "Dorfromantik은 타일을 배치하여 아름답고 계속 성장하는 마을 풍경을 만들어 나가는 평화로운 건설 전략 및 퍼즐 게임입니다. 다양하고 다채로운 생물군계들을 탐험하고, 새로운 타일을 발견 및 잠금 해제하고, 퀘스트를 완료하여 여러분의 세계에 생명을 불어넣으세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 31,
    "opencriticId": 11335,
    "opencriticSlug": "dorfromantik",
    "metacriticScore": 84,
    "metacriticSlug": "dorfromantik",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "hydroneer",
@@ -26961,8 +26969,8 @@
    ],
    "releaseDate": "2020-05-08",
    "description": "하이드로니어는 채굴과 기지 건설 기반의 샌드박스류 게임입니다, 금과 다른 자원들을 채굴하여 돈을 벌고, 벌은 돈으로 당신의 채굴 능력을 더욱 향상시킬수 있습니다. 운영 기반의 기지를 건설하고, 무기를 제련하고, 낚시도 하며, 더욱 더 깊이 파고 들어가세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "bendy-and-the-ink-machine",
@@ -26972,8 +26980,8 @@
    "publisher": "Joey Drew Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 90,
-   "reviewCount": 27024,
-   "ccu": 193,
+   "reviewCount": 27123,
+   "ccu": 251,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/622650/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -26994,11 +27002,11 @@
    ],
    "releaseDate": "2017-04-27",
    "description": "Bendy and the Ink Machine® is the first person puzzle action horror game that will forever ruin your childhood love of cartoons.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "appStoreId": 1437669537,
    "bundleId": "com.jds.batim",
-   "googlePlayRating": 4.39,
-   "googlePlayRatingCount": 18285,
+   "googlePlayRating": 4.38,
+   "googlePlayRatingCount": 18315,
    "googlePlayPackageId": "com.jds.batim",
    "opencriticScore": 69.0,
    "opencriticReviewCount": 25,
@@ -27006,7 +27014,9 @@
    "opencriticSlug": "bendy-and-the-ink-machine",
    "metacriticScore": 71,
    "metacriticSlug": "bendy-and-the-ink-machine",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27",
+   "appStoreRating": 4.42,
+   "appStoreRatingCount": 31
   },
   {
    "slug": "the-walking-dead-season-two",
@@ -27016,8 +27026,8 @@
    "publisher": "Skybound Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 97,
-   "reviewCount": 27007,
-   "ccu": 95,
+   "reviewCount": 27016,
+   "ccu": 103,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261030/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27036,8 +27046,8 @@
    "description": "The Walking Dead: Season Two continues the story of Clementine, a young girl orphaned by the undead apocalypse. Left to fend for herself, she has been forced to learn how to survive in a world gone mad.",
    "metacriticScore": 80,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "holdfast-nations-at-war",
@@ -27047,8 +27057,8 @@
    "publisher": "Anvil Game Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 90,
-   "reviewCount": 26949,
-   "ccu": 756,
+   "reviewCount": 26973,
+   "ccu": 739,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/589290/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27069,8 +27079,8 @@
    ],
    "releaseDate": "2020-03-05",
    "description": "나폴레옹 시대와 제1차 세계대전 시대를 배경으로 하는 멀티플레이어 1인칭/3인칭 슈팅 게임인 Holdfast: Nations At War에서 여러 전선에서 싸우세요. 서버당 150명이 넘는 플레이어와 함께 전장으로 뛰어드세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "two-point-hospital",
@@ -27080,8 +27090,8 @@
    "publisher": "SEGA",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 93,
-   "reviewCount": 26834,
-   "ccu": 2348,
+   "reviewCount": 26948,
+   "ccu": 5057,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/535930/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27102,14 +27112,14 @@
    "description": "Design stunning hospitals, cure peculiar illnesses and manage troublesome staff as you spread your budding healthcare organisation across Two Point County.",
    "metacriticScore": 83,
    "metacriticSlug": "two-point-hospital",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "epicNamespace": "0f4a572a3c1541319db70c3737d3a123",
    "epicSlug": "two-point-hospital",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 131,
    "opencriticId": 6530,
    "opencriticSlug": "two-point-hospital",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "battle-brothers",
@@ -27119,8 +27129,8 @@
    "publisher": "Hooded Horse, Overhype Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 88,
-   "reviewCount": 26761,
-   "ccu": 2155,
+   "reviewCount": 26798,
+   "ccu": 2332,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/365360/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27140,12 +27150,12 @@
    "description": "중세 판타지 세계를 배경으로 펼쳐지는 이 전술 RPG에서 용병단을 이끌어 보세요. 절차적으로 생성된 오픈 월드 캠페인 속에서 어디로 갈지, 어떤 전사를 영입할지, 어떤 계약을 추구할지, 그리고 부하들을 어떤 방식으로 훈련시키고 어떤 장비를 갖추어야 할지 선택하며 명예와 부를 쟁취하세요.",
    "metacriticScore": 80,
    "metacriticSlug": "battle-brothers",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 76.0,
    "opencriticReviewCount": 23,
    "opencriticId": 4157,
    "opencriticSlug": "battle-brothers",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "leaf-blower-revolution-idle-game",
@@ -27155,8 +27165,8 @@
    "publisher": "Humble North",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 94,
-   "reviewCount": 26624,
-   "ccu": 730,
+   "reviewCount": 26623,
+   "ccu": 700,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1468260/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27174,8 +27184,8 @@
    ],
    "releaseDate": "2020-12-04",
    "description": "Blow leaves, upgrade your gear, and automate your progress as you explore the Leaf Universe. A satisfying incremental idle game where every leaf blown brings you closer to the next big upgrade. Simple, relaxing, and endlessly rewarding. Let the leaves fall, and your progress rise!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-27",
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "hatred",
@@ -27185,8 +27195,8 @@
    "publisher": "Destructive Creations",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 85,
-   "reviewCount": 26655,
-   "ccu": 205,
+   "reviewCount": 26720,
+   "ccu": 195,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341940/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27204,14 +27214,14 @@
    ],
    "releaseDate": "2015-06-01",
    "description": "Hatred is a violent twin-stick shooter, in which you take the role of The Antagonist fighting against all of humanity.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "opencriticScore": 40.0,
    "opencriticReviewCount": 30,
    "opencriticId": 886,
    "opencriticSlug": "hatred",
    "metacriticScore": 43,
    "metacriticSlug": "hatred",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27"
   },
   {
    "slug": "icey",
@@ -27221,8 +27231,8 @@
    "publisher": "XD",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 90,
-   "reviewCount": 26441,
-   "ccu": 88,
+   "reviewCount": 26473,
+   "ccu": 105,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553640/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27245,17 +27255,19 @@
    "description": "ICEY is a 2D side-scrolling action game and a META game in disguise. As you follow the narrator's omnipresent voice, you will see through ICEY's eyes and learn the truth about her world. The narrator will constantly urge you in one direction, but you must ask, \"Why? Why am I following his directions?“ Obey? Rebel?",
    "metacriticScore": 74,
    "metacriticSlug": "icey",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-27",
    "appStoreId": 1271620263,
    "bundleId": "com.fantablade.icey",
    "googlePlayRating": 4.33,
-   "googlePlayRatingCount": 9323,
+   "googlePlayRatingCount": 9326,
    "googlePlayPackageId": "com.fantablade.icey",
    "opencriticScore": 76.0,
    "opencriticReviewCount": 26,
    "opencriticId": 3687,
    "opencriticSlug": "icey",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-27",
+   "appStoreRating": 4.72,
+   "appStoreRatingCount": 18
   },
   {
    "slug": "need-for-speed",
