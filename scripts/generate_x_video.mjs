@@ -14,7 +14,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { buildScene, buildScenes, narrationText } from '../src/lib/x-video.js';
 import { firstImageSource } from '../src/lib/cardnews.js';
 
-const run = promisify(execFile);
+const run = (cmd, args, opts = {}) => promisify(execFile)(cmd, args, { maxBuffer: 64 * 1024 * 1024, ...opts });
 const slug = process.argv[2];
 if (!slug) { console.error('usage: generate_x_video.mjs <slug> [--out path]'); process.exit(2); }
 const outArg = process.argv.indexOf('--out');
@@ -150,7 +150,7 @@ const audio = voicePath
   ? `[4:a]volume=0.55[bgm];[5:a]adelay=300|300,apad,atrim=0:${TOTAL},volume=1.25[voice];[bgm][voice]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-16:TP=-1.5[aout]`
   : `[4:a]loudnorm=I=-16:TP=-1.5[aout]`;
 try {
-  await run('ffmpeg', ['-y', ...inputs, '-filter_complex', `${zoom};${concat};${audio}`,
+  await run('ffmpeg', ['-nostats', '-loglevel', 'error', '-y', ...inputs, '-filter_complex', `${zoom};${concat};${audio}`,
     '-map', '[vout]', '-map', '[aout]', '-t', String(TOTAL),
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', '-crf', '23', '-preset', 'medium',
     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outPath], { timeout: 300_000 });
@@ -158,10 +158,19 @@ try {
   // CI ffmpeg·음성 조합에서 실패하면 단순 필터+BGM만으로 다시 만든다.
   console.warn(`WARN ffmpeg_failed: ${err?.stderr || err?.message || err} 단순 필터로 재시도합니다`);
   const simple = scenePngs.map((_, i) => `[${i}:v]scale=1080:1350,setsar=1,fps=30,trim=duration=${SCENE_SEC},setpts=PTS-STARTPTS[v${i}]`).join(';');
-  await run('ffmpeg', ['-y', ...scenePngs.flatMap((p) => ['-loop', '1', '-t', String(SCENE_SEC), '-i', p]), '-i', bgmPath,
+  await run('ffmpeg', ['-nostats', '-loglevel', 'error', '-y', ...scenePngs.flatMap((p) => ['-loop', '1', '-t', String(SCENE_SEC), '-i', p]), '-i', bgmPath,
     '-filter_complex', `${simple};${concat};[4:a]loudnorm=I=-16:TP=-1.5[aout]`,
     '-map', '[vout]', '-map', '[aout]', '-t', String(TOTAL),
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', '-crf', '23', '-preset', 'medium',
     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outPath], { timeout: 300_000 });
 }
 console.log(`x_video_ok ${outPath} voice=${voicePath ? 'yes' : 'no'} backgrounds=${fetched.length}`);
+// 릴스 전용 영상도 같은 실행에서 만든다. 워크플로가 public/sns-video/를
+// 커밋하므로 별도 워크플로 수정 없이 함께 배포된다. 실패해도 X 영상은 남긴다.
+try {
+  const { generateReelsVideo } = await import('./generate_reels_video.mjs');
+  await generateReelsVideo(slug);
+} catch (err) {
+  console.error('::error::reels_video_failed ' + String(err?.stack || err).slice(0, 900));
+  process.exitCode = 1;
+}

@@ -1,6 +1,6 @@
 /* 기사 발행 시 X 자동 게시. 승인·초안 단계 없이 발행과 함께 큐에 넣고,
    GitHub Actions가 만든 모션 영상(/sns-video/<slug>.mp4, BGM·효과음·음성)이
-   배포되는 대로 게시한다. 영상이 72시간 넘게 안 나오면 카드뉴스 이미지로
+   배포되는 대로 게시한다. 영상이 3시간 넘게 안 나오면 카드뉴스 이미지로
    폴백해 큐가 영원히 막히지 않게 한다.
    문안은 알고리즘 방식: 첫 줄 숫자·문제 후킹, 선택지 CTA, 저장 이유,
    해시태그 1~2개. 기사 링크는 본문이 아닌 셀프 댓글에 넣고, 게시물과
@@ -196,7 +196,7 @@ async function postWithToken(token: string, row: any) {
   let bytes: ArrayBuffer;
   if (video.ok) {
     bytes = await video.arrayBuffer();
-  } else if (ageMs > 72 * 3600 * 1000) {
+  } else if (ageMs > 3 * 3600 * 1000) { // 영상 생성이 막혀도 3시간 뒤엔 카드뉴스로 게시한다
     const card = await fetch(cardNewsUrl(row.slug));
     if (!card.ok) throw Object.assign(new Error(`card_not_ready:${card.status}`), { code: 'card_not_ready' });
     kind = 'image'; bytes = await card.arrayBuffer();

@@ -1,0 +1,31 @@
+import assert from 'node:assert';
+import { readFile } from 'node:fs/promises';
+import { reelsSentences } from './generate_reels_video.mjs';
+
+const ig = await readFile('functions/api/admin/publishing/_instagram-post.ts', 'utf8');
+assert.ok(ig.includes("const DEFAULT_USER_ID = '17841447057684785'"), '인스타그램 기본 ID는 공식 계정 내부 ID여야 한다');
+assert.ok(!ig.includes('47158280589'), '옛 잘못된 ID가 남아 있으면 안 된다');
+assert.ok(ig.includes("media_type: 'REELS'") && ig.includes("share_to_feed: 'false'"), '릴스는 REELS로 게시하고 메인 그리드에서 빼야 한다');
+assert.ok(ig.includes('reels_status') && ig.includes('flushReels'), '릴스 게시 상태가 큐에 남아야 한다');
+assert.ok(ig.includes("like_status='unsupported_api'"), '하트 API 불가 로그가 남아야 한다');
+assert.ok(!ig.includes('72 * 3600'), '영상 대기로 72시간 막으면 안 된다');
+
+const x = await readFile('functions/api/admin/publishing/_x-post.ts', 'utf8');
+assert.ok(!x.includes('72 * 3600'), 'X도 영상 대기로 72시간 막으면 안 된다');
+
+const gen = await readFile('scripts/generate_x_video.mjs', 'utf8');
+assert.ok(gen.includes('maxBuffer: 64 * 1024 * 1024'), 'ffmpeg 출력 버퍼 초과로 죽으면 안 된다');
+assert.ok(gen.includes('generateReelsVideo'), 'X 영상 실행에서 릴스 영상도 만들어야 한다');
+
+const ops = await readFile('functions/api/admin/operations/index.ts', 'utf8');
+assert.ok(ops.includes('social_enqueue_latest') && ops.includes('body.body'), '운영 크론 큐 등록에 본문 이미지가 들어가야 한다');
+
+const sentences = reelsSentences({
+  title: '테스트 기사 제목입니다',
+  description: '첫 번째 설명 문장입니다. 두 번째 설명 문장입니다.',
+  body: '본문 첫 문단 문장입니다. 본문 두 번째 문장입니다.\n\n다음 문단 문장입니다.',
+});
+assert.ok(sentences.length >= 5 && sentences.length <= 9, '릴스 장면은 문장 단위여야 한다');
+assert.ok(sentences[sentences.length - 1].includes('댓글'), '마지막 장면은 댓글 유도여야 한다');
+
+console.log('test_social_automation ok');

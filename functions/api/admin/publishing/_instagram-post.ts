@@ -15,13 +15,16 @@
    없다. 게시 후 like_status='unsupported_api'로 남겨 수동 확인 대상으로 표시한다. */
 
 export const INSTAGRAM_USERNAME = 'metaspec.daily';
-const DEFAULT_USER_ID = '47158280589';
+const DEFAULT_USER_ID = '17841447057684785'; // metaspec.daily 공식 계정 내부 ID
 
 export function instagramSlideUrl(slug: string, index: number): string {
   return `https://metaspecdaily.com/sns/instagram/${encodeURIComponent(slug)}/${index}.png`;
 }
 export function instagramVideoUrl(slug: string): string {
   return `https://metaspecdaily.com/sns-video/${encodeURIComponent(slug)}.mp4`;
+}
+export function instagramReelsUrl(slug: string): string {
+  return `https://metaspecdaily.com/sns-video/${encodeURIComponent(slug)}-reels.mp4`;
 }
 
 /** 본문에서 서로 다른 배경 이미지 수 (src/lib/instagram-carousel.js와 같은 규칙). */
@@ -82,8 +85,9 @@ export async function ensureInstagramPostTable(db: any) {
     expires_at INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
   const { results } = await db.prepare('PRAGMA table_info(instagram_post_queue)').all();
-  if (!(results || []).some((r: any) => r.name === 'media_kind')) {
-    await db.prepare('ALTER TABLE instagram_post_queue ADD COLUMN media_kind TEXT').run();
+  const cols = new Set((results || []).map((r: any) => r.name));
+  for (const [name, type] of [['media_kind', 'TEXT'], ['reels_status', "TEXT NOT NULL DEFAULT 'pending'"], ['reels_id', 'TEXT'], ['reels_url', 'TEXT'], ['reels_error', 'TEXT']]) {
+    if (!cols.has(name)) await db.prepare(`ALTER TABLE instagram_post_queue ADD COLUMN ${name} ${type}`).run();
   }
 }
 
@@ -179,7 +183,7 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
   const videoHead = await fetch(instagramVideoUrl(row.slug), { method: 'HEAD' }).catch(() => null);
   const ageMs = Date.now() - new Date(`${String(row.created_at || '').replace(' ', 'T')}Z`).getTime();
   const includeVideo = Boolean(videoHead?.ok);
-  if (!includeVideo && ageMs <= 72 * 3600 * 1000) {
+  if (!includeVideo && ageMs <= 3 * 3600 * 1000) { // 영상 생성이 막혀도 3시간 뒤엔 캐러셀로 게시한다
     throw Object.assign(new Error(`video_not_ready:${videoHead?.status || 0}`), { code: 'video_not_ready' });
   }
   const token = await getInstagramToken(env, db);
@@ -220,21 +224,65 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
   return { id: mediaId, url, mediaKind: includeVideo ? 'carousel_video_last' : 'carousel_images' };
 }
 
+/** 릴스 전용 영상(약 50초 9:16)을 REELS로 게시하고 메인 그리드에서는 뺀다. */
+async function postReels(env: any, db: any, row: any): Promise<{ id: string; url: string }> {
+  const head = await fetch(instagramReelsUrl(row.slug), { method: 'HEAD' }).catch(() => null);
+  if (!head?.ok) throw Object.assign(new Error(`reels_not_ready:${head?.status || 0}`), { code: 'reels_not_ready' });
+  const token = await getInstagramToken(env, db);
+  const userId = String(env.INSTAGRAM_USER_ID || DEFAULT_USER_ID);
+  const containerId = await graphPost(env, token, `${userId}/media`, {
+    media_type: 'REELS',
+    video_url: instagramReelsUrl(row.slug),
+    cover_url: instagramSlideUrl(row.slug, 1),
+    caption: row.caption,
+    share_to_feed: 'false',
+  });
+  await waitFinished(env, token, containerId);
+  const mediaId = await graphPost(env, token, `${userId}/media_publish`, { creation_id: containerId });
+  let url = `https://www.instagram.com/${INSTAGRAM_USERNAME}/reels/`;
+  try {
+    const r = await fetch(`${graphBase(env)}/${mediaId}?fields=permalink`, { headers: { authorization: `Bearer ${token}` } });
+    const j: any = await r.json().catch(() => ({}));
+    if (j?.permalink) url = String(j.permalink);
+  } catch { /* permalink 실패가 게시 실패는 아니다 */ }
+  return { id: mediaId, url };
+}
+
+async function flushReels(env: any, db: any, row: any) {
+  try {
+    const posted = await postReels(env, db, row);
+    await db.prepare("UPDATE instagram_post_queue SET reels_status='posted', reels_id=?, reels_url=?, reels_error=NULL WHERE article_id=?")
+      .bind(posted.id, posted.url, row.article_id).run();
+    return { status: 'posted', url: posted.url };
+  } catch (e: any) {
+    const waiting = ['reels_not_ready', 'config_missing', 'instagram_auth'].includes(e?.code);
+    await db.prepare('UPDATE instagram_post_queue SET reels_status=?, reels_error=? WHERE article_id=?')
+      .bind(waiting ? 'pending' : 'failed', String(e?.message || e).slice(0, 300), row.article_id).run();
+    return { status: waiting ? 'pending' : 'failed', error: String(e?.message || e) };
+  }
+}
+
 /** 대기 중인 인스타그램 게시를 전부 시도한다. */
 export async function flushInstagramQueue(env: any, db: any) {
   await ensureInstagramPostTable(db);
   const { results } = await db.prepare(
-    "SELECT * FROM instagram_post_queue WHERE status IN ('pending','failed') AND attempts < 20 ORDER BY created_at LIMIT 5",
+    "SELECT * FROM instagram_post_queue WHERE (status IN ('pending','failed') AND attempts < 20) OR (status = 'posted' AND reels_status IN ('pending','failed')) ORDER BY created_at LIMIT 5",
   ).all();
   const out: any[] = [];
   for (const row of results || []) {
+    if (row.status === 'posted') {
+      const reels = await flushReels(env, db, row);
+      out.push({ slug: row.slug, status: 'posted', reels });
+      continue;
+    }
     try {
       const posted = await postOne(env, db, row);
       await db.prepare(`UPDATE instagram_post_queue
         SET status='posted', external_id=?, external_url=?, posted_at=CURRENT_TIMESTAMP,
             last_error=NULL, like_status='unsupported_api', media_kind=?
         WHERE article_id=?`).bind(posted.id, posted.url, posted.mediaKind, row.article_id).run();
-      out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api', mediaKind: posted.mediaKind });
+      const reels = await flushReels(env, db, row);
+      out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api', mediaKind: posted.mediaKind, reels });
     } catch (e: any) {
       const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'instagram_auth'].includes(e?.code);
       await db.prepare('UPDATE instagram_post_queue SET status=?, attempts=attempts+?, last_error=? WHERE article_id=?')

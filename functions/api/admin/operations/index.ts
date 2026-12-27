@@ -96,6 +96,15 @@ export async function onRequestPost(context: any) {
         return json({ ok: true, result: { skipped: true, slug } });
       }
       body.slug = slug; body.title = pick("title"); body.summary = pick("description");
+      // 캐러셀 슬라이드 수를 정하려면 본문 이미지가 필요하다. RSS에는
+      // 없어 기사 페이지에서 이미지 주소를 모아 본문처럼 넘긴다.
+      try {
+        const html = await fetch(`https://metaspecdaily.com/posts/${slug}/`).then((r) => r.text());
+        const imgs = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1])
+          .filter((u) => /^https?:\/\//.test(u) && !/favicon|logo|avatar/i.test(u));
+        body.body = [...new Set(imgs)].slice(0, 8).map((u) => `![](${u})`).join("\n");
+        body.coverImage = imgs[0] || "";
+      } catch { /* 이미지를 못 모아도 큐 등록은 시도하고 사유를 남긴다 */ }
       body.tags = [...item.matchAll(/<category>([^<]+)<\/category>/g)].map((m) => m[1]).slice(0, 5);
       action = "social_enqueue";
     }

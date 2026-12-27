@@ -88,3 +88,5 @@ HBO의 새로운 해리 포터 시리즈와 기존 영화 시리즈 중 방식�
 - [en.wikipedia.org](https://en.wikipedia.org/wiki/Harry_Potter)
 - Wikipedia: Harry Potter (film series))
 <!-- x-video-retry-2 -->
+
+<!-- sns-video-regenerate -->
