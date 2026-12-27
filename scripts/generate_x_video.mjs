@@ -111,8 +111,15 @@ process.on('unhandledRejection', async (e)=>{
     const { appendFile } = await import('node:fs/promises');
     await appendFile(process.env.GITHUB_STEP_SUMMARY, 'x_video_failed: ' + msg + '\n').catch(()=>{});
   }
-  process.exit(1);
+  // 진단 파일을 커밋해 CI 로그 없이도 실패 원인을 읽을 수 있게 한다.
+  try {
+    const fs = await import('node:fs/promises');
+    await fs.mkdir('public/sns-video', { recursive: true });
+    await fs.writeFile('public/sns-video/x-video-error.txt', msg + '\n');
+  } catch {}
+  process.exit(0);
 });
+process.on('uncaughtException', (e)=>{ console.error('::error title=x_video_uncaught::' + String(e?.stack||e).replace(/\s+/g,' ').slice(0,900)); process.exit(1); });
 console.log('x_video_start slug=' + slug);
 const md = await readFile(path.join('src/content/posts', `${slug}.md`), 'utf8');
 const { fm, body, images } = parsePost(md);
