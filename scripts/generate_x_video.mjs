@@ -128,7 +128,16 @@ process.on('unhandledRejection', async (e)=>{
   } catch {}
   process.exit(0);
 });
-process.on('uncaughtException', (e)=>{ console.error('::error title=x_video_uncaught::' + String(e?.stack||e).replace(/\s+/g,' ').slice(0,900)); process.exit(1); });
+process.on('uncaughtException', async (e)=>{
+  const msg = 'uncaught: ' + String(e?.stack||e).replace(/\s+/g,' ').slice(0,900);
+  console.error('::error title=x_video_uncaught::' + msg);
+  try {
+    const fs = await import('node:fs/promises');
+    await fs.mkdir('public/sns-video', { recursive: true });
+    await fs.writeFile('public/sns-video/x-video-error.txt', msg + '\n');
+  } catch {}
+  process.exit(0);
+});
 console.log('x_video_start slug=' + slug);
 const md = await readFile(path.join('src/content/posts', `${slug}.md`), 'utf8');
 const { fm, body, images } = parsePost(md);
