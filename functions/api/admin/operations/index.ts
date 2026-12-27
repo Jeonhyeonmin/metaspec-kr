@@ -5,8 +5,8 @@ import { runAgent } from "../agents/_runner";
 import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n";
 import { flushMailOutbox, mailConfigured } from "../../_mail";
 import { isOpsCronRequest } from "./_cron";
-import { enqueueXPost, flushXQueue } from "../publishing/_x-post";
-import { enqueueInstagramPost, flushInstagramQueue } from "../publishing/_instagram-post";
+import { enqueueXPost, ensureXPostTable, flushXQueue } from "../publishing/_x-post";
+import { enqueueInstagramPost, ensureInstagramPostTable, flushInstagramQueue } from "../publishing/_instagram-post";
 
 async function isCronRequest(context: any): Promise<boolean> {
   return isOpsCronRequest(context.env, context.request);
@@ -39,6 +39,91 @@ async function flushMailForCron(env: any) {
   return result;
 }
 
+function slugArticleId(slug: string): number {
+  let hash = 0;
+  for (const ch of slug) hash = ((hash * 31) + ch.charCodeAt(0)) >>> 0;
+  return 2000000000 + (hash % 1000000000);
+}
+
+function decodeXml(text: string): string {
+  return String(text || "")
+    .replace(/<!\[CDATA\[|\]\]>/g, "")
+    .replace(/&apos;/g, "'").replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+    .trim();
+}
+
+/** SNS 큐에 없는 최근 발행 기사를 나이와 무관하게 찾아 큐에 넣는다.
+ *  발행 직후 큐 등록이 실패했거나 운영 크론의 7시간 창을 놓친 기사도
+ *  다음 관리자 접속·크론에서 복구된다. 이미 큐에 있는 슬러그는
+ *  네트워크별로 건너뛰어 중복 등록·재게시를 막는다. */
+export async function backfillSocialQueue(env: any, db: any, limit = 5) {
+  await ensureXPostTable(db);
+  await ensureInstagramPostTable(db);
+  const rss = await fetch("https://metaspecdaily.com/rss.xml").then((r) => r.text()).catch(() => "");
+  const items = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, limit);
+  const results: any[] = [];
+  for (const match of items) {
+    const item = match[1];
+    const pick = (tag: string) => decodeXml(item.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`))?.[1] || "");
+    const slug = pick("link").match(/\/posts\/([^/]+)\//)?.[1] || "";
+    const title = pick("title");
+    if (!slug || !title) continue;
+    // 슬러그가 교정된 기사는 옛 슬러그 큐 행이 제목으로 잡힌다.
+    // 새 행을 만들지 않고 그 행의 슬러그를 고쳐 중복 게시를 막는다.
+    const xRow = await db.prepare("SELECT article_id, slug, status, external_url, last_error FROM x_post_queue WHERE slug = ? OR title = ?").bind(slug, title).first();
+    const igRow = await db.prepare("SELECT article_id, slug, status, external_url, last_error, reels_status, reels_url, reels_error FROM instagram_post_queue WHERE slug = ? OR title = ?").bind(slug, title).first();
+    if (xRow && xRow.slug !== slug) await db.prepare("UPDATE x_post_queue SET slug = ? WHERE article_id = ?").bind(slug, xRow.article_id).run().catch(() => null);
+    if (igRow && igRow.slug !== slug) await db.prepare("UPDATE instagram_post_queue SET slug = ? WHERE article_id = ?").bind(slug, igRow.article_id).run().catch(() => null);
+    const entry: any = {
+      slug,
+      x: xRow ? { queued: true, status: xRow.status, url: xRow.external_url || null, error: xRow.last_error || null } : { queued: false },
+      instagram: igRow ? { queued: true, status: igRow.status, url: igRow.external_url || null, error: igRow.last_error || null, reelsStatus: igRow.reels_status, reelsUrl: igRow.reels_url || null, reelsError: igRow.reels_error || null } : { queued: false },
+    };
+    if (xRow && igRow) { results.push(entry); continue; }
+    const articleId = Number(xRow?.article_id || igRow?.article_id || slugArticleId(slug));
+    const summary = pick("description");
+    const tags = [...item.matchAll(/<category>([^<]+)<\/category>/g)].map((m) => decodeXml(m[1])).slice(0, 5);
+    let body = ""; let coverImage = "";
+    try {
+      const html = await fetch(`https://metaspecdaily.com/posts/${slug}/`).then((r) => r.text());
+      const imgs = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1])
+        .filter((u) => /^https?:\/\//.test(u) && !/favicon|logo|avatar/i.test(u));
+      body = [...new Set(imgs)].slice(0, 8).map((u) => `![](${u})`).join("\n");
+      coverImage = imgs[0] || "";
+    } catch (err: any) {
+      entry.imageError = String(err?.message || err);
+    }
+    if (!xRow) {
+      try { await enqueueXPost(db, articleId, slug, title, summary, tags); entry.x = { queued: true, status: "pending", backfilled: true }; }
+      catch (err: any) { entry.x = { queued: false, error: String(err?.message || err) }; }
+    }
+    if (!igRow) {
+      try {
+        await enqueueInstagramPost(db, {
+          id: articleId, title, summary, game_title: "",
+          tags_json: JSON.stringify(tags), body_markdown: body,
+          cover_image: coverImage || null, metadata_json: "{}",
+        }, slug);
+        entry.instagram = { queued: true, status: "pending", backfilled: true };
+      } catch (err: any) { entry.instagram = { queued: false, error: String(err?.message || err) }; }
+    }
+    console.log(`[social-backfill] slug=${slug} x=${entry.x.error ? "실패:" + entry.x.error : entry.x.backfilled ? "백필 등록" : entry.x.status} instagram=${entry.instagram.error ? "실패:" + entry.instagram.error : entry.instagram.backfilled ? "백필 등록" : entry.instagram.status}`);
+    results.push(entry);
+  }
+  return results;
+}
+
+async function backfillAndFlushSocial(env: any, db: any) {
+  const backfill = await backfillSocialQueue(env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
+  const [xPost, instagramPost] = await Promise.all([
+    flushXQueue(env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
+    flushInstagramQueue(env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
+  ]);
+  console.log(`[social-backfill-flush] backfill=${JSON.stringify(backfill).slice(0, 500)} x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
+  return { backfill, xPost, instagramPost };
+}
+
 export async function onRequestGet(context: any) {
   try {
     const session = await authorize(context);
@@ -46,12 +131,19 @@ export async function onRequestGet(context: any) {
     const db = editorialDb(context.env);
     if (isResponse(db)) return db;
     await reapStaleCollectRuns(db);
-    /* 발행된 기사의 X 카드뉴스 게시가 대기 중이면 관리자 접속 때 자동 게시한다. */
+    /* 관리자 접속 때 큐에 없는 최근 발행 기사를 나이와 무관하게 백필하고
+       대기 중인 X·인스타그램·릴스 게시를 시도한다. 결과는 응답에 남긴다. */
+    const socialBackfill = await backfillSocialQueue(context.env, db)
+      .catch((err: any) => [{ error: String(err?.message || err) }]);
     const socialFlush = Promise.all([
-      flushXQueue(context.env, db).catch(() => []),
-      flushInstagramQueue(context.env, db).catch(() => []),
-    ]);
+      flushXQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
+      flushInstagramQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
+    ]).then(([xPost, instagramPost]) => {
+      console.log(`[social-backfill-flush] x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
+      return { xPost, instagramPost };
+    });
     if (context.waitUntil) context.waitUntil(socialFlush); else await socialFlush;
+    const social = { backfill: socialBackfill };
     await ensureDefaultSources(db).catch(() => 0);
     const totals = await db.prepare("SELECT (SELECT COUNT(*) FROM article_candidates) AS candidates, (SELECT COUNT(*) FROM article_candidates WHERE status = \"discovered\") AS discovered, (SELECT COUNT(*) FROM articles) AS articles, (SELECT COUNT(*) FROM articles WHERE status = \"in_review\") AS in_review, (SELECT COUNT(*) FROM articles WHERE status = \"published\") AS published, (SELECT COUNT(*) FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL) AS active_feeds, (SELECT COUNT(*) FROM agent_runs WHERE status = \"succeeded\") AS agent_succeeded, (SELECT COUNT(*) FROM agent_runs WHERE status = \"failed\") AS agent_failed").first();
     const ops = await db.prepare("SELECT COUNT(*) AS runs, SUM(collected) AS collected, SUM(duplicates) AS duplicates, SUM(failures) AS failures, AVG(duration_ms) AS avg_duration_ms FROM ops_runs WHERE run_type = \"collect\"").first();
@@ -61,7 +153,7 @@ export async function onRequestGet(context: any) {
     const recentFailures = await db.prepare("SELECT id, agent_name, status, error_message, started_at FROM agent_runs WHERE status = \"failed\" ORDER BY id DESC LIMIT 10").all();
     const sources = await db.prepare("SELECT id, name, feed_url, reliability_score, is_active FROM sources ORDER BY id").all();
     const agentTotal = (totals?.agent_succeeded || 0) + (totals?.agent_failed || 0);
-    return json({ ok: true, totals, ops, costs, costByAgent: costByAgent.results || [], agentSuccessRate: agentTotal ? Math.round(((totals.agent_succeeded || 0) / agentTotal) * 1000) / 10 : null, recentOps: recentOps.results || [], recentFailures: recentFailures.results || [], sources: sources.results || [], cronConfigured: Boolean(context.env.OPS_CRON_SECRET), publishAuthority: "auto-6h" });
+    return json({ ok: true, totals, ops, costs, costByAgent: costByAgent.results || [], agentSuccessRate: agentTotal ? Math.round(((totals.agent_succeeded || 0) / agentTotal) * 1000) / 10 : null, recentOps: recentOps.results || [], recentFailures: recentFailures.results || [], sources: sources.results || [], cronConfigured: Boolean(context.env.OPS_CRON_SECRET), publishAuthority: "auto-6h", social });
   } catch (error) { return serverError(error); }
 }
 
@@ -82,31 +174,14 @@ export async function onRequestPost(context: any) {
       if (isResponse(db)) return db;
       return json({ ok: true, result: await flushXQueue(context.env, db) });
     }
-    if (action === "social_enqueue_latest") {
-      // 워크플로 파일 권한 문제로 발행 직후 호출을 못 넣은 우회 경로.
-      // 운영 크론(30분 뒤)이 RSS 최신 기사를 보고 7시간 안에 발행된
-      // 기사만 큐에 넣는다. 이미 큐에 있으면 상태가 유지된다.
+    if (action === "social_enqueue_latest" || action === "social_backfill") {
+      // 운영 크론·관리자 접속 백필. 나이 제한 없이 최근 발행 기사 중
+      // SNS 큐에 없는 건을 찾아 등록하고 바로 게시를 시도한다.
       if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
-      const rss = await fetch("https://metaspecdaily.com/rss.xml").then((r) => r.text()).catch(() => "");
-      const item = rss.match(/<item>([\s\S]*?)<\/item>/)?.[1] || "";
-      const pick = (tag: string) => (item.match(new RegExp(`<${tag}>([\s\S]*?)<\/${tag}>`))?.[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "").trim();
-      const slug = pick("link").match(/\/posts\/([^/]+)\//)?.[1] || "";
-      const pub = Date.parse(pick("pubDate"));
-      if (!slug || !pub || Date.now() - pub > 7 * 3600 * 1000) {
-        return json({ ok: true, result: { skipped: true, slug } });
-      }
-      body.slug = slug; body.title = pick("title"); body.summary = pick("description");
-      // 캐러셀 슬라이드 수를 정하려면 본문 이미지가 필요하다. RSS에는
-      // 없어 기사 페이지에서 이미지 주소를 모아 본문처럼 넘긴다.
-      try {
-        const html = await fetch(`https://metaspecdaily.com/posts/${slug}/`).then((r) => r.text());
-        const imgs = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1])
-          .filter((u) => /^https?:\/\//.test(u) && !/favicon|logo|avatar/i.test(u));
-        body.body = [...new Set(imgs)].slice(0, 8).map((u) => `![](${u})`).join("\n");
-        body.coverImage = imgs[0] || "";
-      } catch { /* 이미지를 못 모아도 큐 등록은 시도하고 사유를 남긴다 */ }
-      body.tags = [...item.matchAll(/<category>([^<]+)<\/category>/g)].map((m) => m[1]).slice(0, 5);
-      action = "social_enqueue";
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      const result = await backfillAndFlushSocial(context.env, db);
+      return json({ ok: true, result });
     }
     if (action === "social_enqueue") {
       // 6시간 자동 발행 워크플로가 발행 직후 호출한다. 큐 등록 결과와
@@ -118,9 +193,7 @@ export async function onRequestPost(context: any) {
       const title = cleanString(body?.title, 300);
       if (!slug || !title) return fail(400, "invalid_article", "slug와 title이 필요합니다.");
       // 파일 기사에는 DB id가 없어 슬러그 해시로 안정적인 큐 id를 만든다.
-      let hash = 0;
-      for (const ch of slug) hash = ((hash * 31) + ch.charCodeAt(0)) >>> 0;
-      const articleId = 2000000000 + (hash % 1000000000);
+      const articleId = slugArticleId(slug);
       const tags = Array.isArray(body?.tags) ? body.tags.map((t: any) => String(t)).slice(0, 10) : [];
       const result: any = { slug, articleId };
       try { await enqueueXPost(db, articleId, slug, title, cleanString(body?.summary, 500), tags); result.xQueued = true; }

@@ -18,7 +18,10 @@ assert.ok(gen.includes('maxBuffer: 64 * 1024 * 1024'), 'ffmpeg 출력 버퍼 초
 assert.ok(gen.includes('generateReelsVideo'), 'X 영상 실행에서 릴스 영상도 만들어야 한다');
 
 const ops = await readFile('functions/api/admin/operations/index.ts', 'utf8');
-assert.ok(ops.includes('social_enqueue_latest') && ops.includes('body.body'), '운영 크론 큐 등록에 본문 이미지가 들어가야 한다');
+assert.ok(ops.includes('social_enqueue_latest') && ops.includes('backfillSocialQueue'), '운영 크론은 SNS 큐 백필을 해야 한다');
+assert.ok(!ops.includes('7 * 3600'), '백필에 나이 제한이 있으면 안 된다');
+assert.ok(ops.includes('WHERE slug = ? OR title = ?'), '백필은 슬러그·제목으로 중복 등록을 막아야 한다');
+assert.ok(ops.includes('socialBackfill') && ops.includes('[social-backfill]'), '백필 결과가 관리자 응답과 로그에 남아야 한다');
 
 const sentences = reelsSentences({
   title: '테스트 기사 제목입니다',
