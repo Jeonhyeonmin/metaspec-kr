@@ -113,6 +113,15 @@ async function makeVoice(text, dir) {
   return null;
 }
 
+
+/* CI 러너 이미지에 ffmpeg가 없을 수 있다. 없으면 apt로 설치한다. */
+async function ensureFfmpeg() {
+  try { await run('ffmpeg', ['-version']); return; } catch {}
+  console.warn('WARN ffmpeg_missing: apt로 설치합니다');
+  await run('sudo', ['apt-get', 'update', '-qq'], { timeout: 300_000 });
+  await run('sudo', ['apt-get', 'install', '-y', '-qq', 'ffmpeg'], { timeout: 600_000 });
+}
+
 process.on('unhandledRejection', async (e)=>{
   const msg = String(e?.stack||e).replace(/\s+/g,' ').slice(0,900);
   console.error('::error title=x_video_failed::' + msg);
@@ -186,6 +195,7 @@ const concat = `${scenePngs.map((_, i) => `[v${i}]`).join('')}concat=n=4:v=1:a=0
 const audio = voicePath
   ? `[4:a]volume=0.55[bgm];[5:a]adelay=300|300,apad,atrim=0:${TOTAL},volume=1.25[voice];[bgm][voice]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-16:TP=-1.5[aout]`
   : `[4:a]loudnorm=I=-16:TP=-1.5[aout]`;
+await ensureFfmpeg();
 try {
   await run('ffmpeg', ['-nostats', '-loglevel', 'error', '-y', ...inputs, '-filter_complex', `${zoom};${concat};${audio}`,
     '-map', '[vout]', '-map', '[aout]', '-t', String(TOTAL),

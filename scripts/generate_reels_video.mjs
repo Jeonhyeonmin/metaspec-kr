@@ -123,6 +123,15 @@ async function probeDuration(file) {
   } catch { return null; }
 }
 
+
+/* CI 러너 이미지에 ffmpeg가 없을 수 있다. 없으면 apt로 설치한다. */
+async function ensureFfmpeg() {
+  try { await run('ffmpeg', ['-version']); return; } catch {}
+  console.warn('WARN ffmpeg_missing: apt로 설치합니다');
+  await run('sudo', ['apt-get', 'update', '-qq'], { timeout: 300_000 });
+  await run('sudo', ['apt-get', 'install', '-y', '-qq', 'ffmpeg'], { timeout: 600_000 });
+}
+
 export async function generateReelsVideo(slug, outPath = path.join('public/sns-video', `${slug}-reels.mp4`)) {
   const md = await readFile(path.join('src/content/posts', `${slug}.md`), 'utf8');
   const { fm, body, images } = parsePost(md);
@@ -183,6 +192,7 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
     audio = `[${bgmIndex}:a]loudnorm=I=-16:TP=-1.5[aout]`;
   }
   await mkdir(path.dirname(outPath), { recursive: true });
+  await ensureFfmpeg();
   await run('ffmpeg', ['-nostats', '-loglevel', 'error', '-y', ...inputs,
     '-filter_complex', `${zoom};${concat};${audio}`,
     '-map', '[vout]', '-map', '[aout]', '-t', total.toFixed(2),
