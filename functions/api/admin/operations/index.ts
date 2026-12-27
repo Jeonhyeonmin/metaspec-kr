@@ -135,15 +135,14 @@ export async function onRequestGet(context: any) {
        대기 중인 X·인스타그램·릴스 게시를 시도한다. 결과는 응답에 남긴다. */
     const socialBackfill = await backfillSocialQueue(context.env, db)
       .catch((err: any) => [{ error: String(err?.message || err) }]);
-    const socialFlush = Promise.all([
+    /* 게시 시도를 응답 뒤로 미루면 실행이 끊겨도 화면에 흔적이 남지
+       않는다. 끝까지 기다리고 결과를 응답에 실어 화면에 보여준다. */
+    const [xPost, instagramPost] = await Promise.all([
       flushXQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
       flushInstagramQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
-    ]).then(([xPost, instagramPost]) => {
-      console.log(`[social-backfill-flush] x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
-      return { xPost, instagramPost };
-    });
-    if (context.waitUntil) context.waitUntil(socialFlush); else await socialFlush;
-    const social = { backfill: socialBackfill };
+    ]);
+    console.log(`[social-backfill-flush] x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
+    const social = { backfill: socialBackfill, xPost, instagramPost };
     await ensureDefaultSources(db).catch(() => 0);
     const totals = await db.prepare("SELECT (SELECT COUNT(*) FROM article_candidates) AS candidates, (SELECT COUNT(*) FROM article_candidates WHERE status = \"discovered\") AS discovered, (SELECT COUNT(*) FROM articles) AS articles, (SELECT COUNT(*) FROM articles WHERE status = \"in_review\") AS in_review, (SELECT COUNT(*) FROM articles WHERE status = \"published\") AS published, (SELECT COUNT(*) FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL) AS active_feeds, (SELECT COUNT(*) FROM agent_runs WHERE status = \"succeeded\") AS agent_succeeded, (SELECT COUNT(*) FROM agent_runs WHERE status = \"failed\") AS agent_failed").first();
     const ops = await db.prepare("SELECT COUNT(*) AS runs, SUM(collected) AS collected, SUM(duplicates) AS duplicates, SUM(failures) AS failures, AVG(duration_ms) AS avg_duration_ms FROM ops_runs WHERE run_type = \"collect\"").first();
@@ -177,7 +176,12 @@ export async function onRequestPost(context: any) {
     if (action === "social_enqueue_latest" || action === "social_backfill") {
       // 운영 크론·관리자 접속 백필. 나이 제한 없이 최근 발행 기사 중
       // SNS 큐에 없는 건을 찾아 등록하고 바로 게시를 시도한다.
-      if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
+      /* 크론뿐 아니라 관리자 화면 접속에서도 실행한다. 백필이 수집
+         화면에서만 돌아 다른 관리자 화면 접속으로는 복구가 안 됐다. */
+      if (!(await isCronRequest(context))) {
+        const session = await authorize(context);
+        if (isResponse(session)) return session;
+      }
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
       const result = await backfillAndFlushSocial(context.env, db);

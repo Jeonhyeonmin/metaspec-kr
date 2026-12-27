@@ -44,7 +44,7 @@ const nav = [
       {nav.map((item) => <a href={item.href} class={active === item.key ? "active" : ""}>{item.label}</a>)}
     </nav>
     <div class="admin-side-foot">
-      <div id="admin-user">확인 중…</div>
+      <div id="admin-user">확인 중…</div><div id="social-backfill-status" class="meta" style="margin-top:6px"></div>
       <div class="row" style="margin-top:10px"><a class="btn small" href="/">독자 사이트</a><button id="logout-btn" class="btn small" type="button">로그아웃</button></div>
     </div>
   </aside>
@@ -120,6 +120,7 @@ window.MSAdmin = (() => {
       const data = await api("/api/admin/session");
       csrfToken = data.csrfToken; user = data.user;
       document.getElementById("admin-user").textContent = user.email + " · " + label(user.role);
+      runSocialBackfill();
       return data;
     } catch (err) {
       document.getElementById("login-wrap").classList.remove("hidden");
@@ -131,6 +132,29 @@ window.MSAdmin = (() => {
       throw err;
     }
   })();
+  /* 관리자 어느 화면에 들어와도 SNS 큐 백필과 게시 시도를 한 번 돌린다.
+     결과와 실패 사유를 사이드바에 남겨 조용히 실패하지 않게 한다. */
+  async function runSocialBackfill() {
+    const el = document.getElementById("social-backfill-status");
+    try {
+      if (sessionStorage.getItem("ms_social_backfill") === "done") return;
+      sessionStorage.setItem("ms_social_backfill", "done");
+    } catch (e) {}
+    if (el) el.textContent = "SNS 백필 확인 중…";
+    try {
+      const d = await api("/api/admin/operations", { method: "POST", body: { action: "social_backfill" } });
+      const r = d.result || {};
+      const parts = [];
+      for (const b of r.backfill || []) {
+        if (b.error) parts.push("백필 실패: " + b.error);
+        else if (b.slug) parts.push(b.slug + " X:" + (b.x?.error || b.x?.status || (b.x?.backfilled ? "등록" : "-")) + " 인스타:" + (b.instagram?.error || b.instagram?.status || (b.instagram?.backfilled ? "등록" : "-")) + " 릴스:" + (b.instagram?.reelsError || b.instagram?.reelsStatus || "-"));
+      }
+      for (const f of [...(r.xPost || []), ...(r.instagramPost || [])]) if (f.error) parts.push("게시 실패: " + f.error);
+      if (el) el.textContent = "SNS 백필: " + (parts.join(" / ") || "대상 없음");
+    } catch (err) {
+      if (el) el.textContent = "SNS 백필 실패: " + (err.message || err);
+    }
+  }
   ready.catch(() => {});
   /* 열어 둔 화면도 만료되지 않게 주기적으로 세션을 연장한다.
      서버가 슬라이딩 갱신으로 만료를 다시 8시간 뒤로 민다. */

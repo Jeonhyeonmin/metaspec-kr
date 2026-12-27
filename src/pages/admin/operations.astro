@@ -37,6 +37,14 @@ function errorSummary(raw) {
 }
 const errorDetail = (raw) => raw ? "<details><summary class=\"meta\" style=\"cursor:pointer\">오류 원문 보기</summary><div class=\"meta\" style=\"white-space:pre-wrap;word-break:break-all;margin-top:4px\">" + A.esc(raw) + "</div></details>" : "";
 // 실행 결과는 목록을 다시 불러와도 사라지지 않게 보관해 load()가 함께 그린다.
+function socialHtml(social) {
+  if (!social) return "<div class=\"notice\">SNS 백필 결과가 없습니다.</div>";
+  const rows = (social.backfill || []).map((b) => b.error
+    ? "<div class=\"list-item\">백필 실패<div class=\"meta\">" + A.esc(b.error) + "</div></div>"
+    : "<div class=\"list-item\"><strong>" + A.esc(b.slug) + "</strong><div class=\"meta\">X " + A.esc(b.x?.error || b.x?.status || "-") + " · 인스타그램 " + A.esc(b.instagram?.error || b.instagram?.status || "-") + " · 릴스 " + A.esc(b.instagram?.reelsError || b.instagram?.reelsStatus || "-") + "</div></div>").join("");
+  const flush = [...(social.xPost || []), ...(social.instagramPost || [])].map((f) => "<div class=\"list-item\">" + A.esc(f.slug || "") + " " + A.esc(f.error || f.status || "") + "</div>").join("");
+  return "<section class=\"card\" style=\"margin-bottom:14px\"><h2>SNS 백필·게시</h2><div class=\"list\">" + (rows || "<p class=\"empty\">백필 대상이 없습니다.</p>") + flush + "</div></section>";
+}
 let lastResult = "";
 async function load() {
   const el = document.getElementById("ops");
@@ -45,6 +53,7 @@ async function load() {
     el.innerHTML =
       (d.cronConfigured ? "" : "<div class=\"notice\">정기 수집이 아직 설정되지 않았습니다. 수집 비밀키(OPS_CRON_SECRET)를 설정하면 6시간마다 자동 수집됩니다.</div>") +
       (lastResult ? "<div class=\"notice\" id=\"ops-result\" style=\"margin-bottom:14px\">" + A.esc(lastResult) + "</div>" : "") +
+      socialHtml(d.social) +
       "<div class=\"grid stats\" style=\"margin-bottom:14px\">" +
       stat(num(d.totals?.discovered), "신규 후보") + stat(num(d.totals?.candidates), "전체 후보") + stat(num(d.totals?.in_review), "검수 대기") + stat(num(d.totals?.published), "발행 기사") +
       "</div><div class=\"grid two\" style=\"align-items:start\">" +
