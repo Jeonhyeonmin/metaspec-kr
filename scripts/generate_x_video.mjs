@@ -9,8 +9,17 @@ import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import satori from 'satori';
-import { Resvg } from '@resvg/resvg-js';
+let satori; let Resvg;
+try {
+  satori = (await import('satori')).default;
+  Resvg = (await import('@resvg/resvg-js')).Resvg;
+} catch (e) {
+  const fs = await import('node:fs/promises');
+  await fs.mkdir('public/sns-video', { recursive: true }).catch(() => {});
+  await fs.writeFile('public/sns-video/x-video-error.txt', 'import_failed: ' + String(e?.stack || e).replace(/\s+/g, ' ').slice(0, 900) + '\n').catch(() => {});
+  console.error('::error title=x_video_import_failed::' + String(e?.message || e));
+  process.exit(0);
+}
 import { buildScene, buildScenes, narrationText } from '../src/lib/x-video.js';
 import { firstImageSource } from '../src/lib/cardnews.js';
 
