@@ -15,10 +15,10 @@ coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/
 imageCredit: "출처: Steam 공식 스토어"
 editorialGate: "post-rules-v2"
 tags: ["스팀", "무료게임", "코지게임", "라이프시뮬레이션", "해리포터", "스타듀밸리"]
+---
+
 ![콜드런 카오스에서 나무 마녀 인형들이 가마솥 앞에 모인 장면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4221270/be9f21f237fa7fc3f02b5941ad4e59730b0055ad/ss_be9f21f237fa7fc3f02b5941ad4e59730b0055ad.1920x1080.jpg)
 *콜드런 카오스의 마법 물약 상점. 출처: Steam 공식 스토어*
-
----
 
 ### 대형 미디어 IP의 재점화와 인디·무료 게임 시장의 공명
 
