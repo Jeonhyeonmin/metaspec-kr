@@ -11,8 +11,13 @@ metrics:
     value: "Steam"
   - label: "가격 모델"
     value: "무료 (Free)"
+coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4221270/cc9176c87b7a91de371e512dad370fb8100aa9e0/header.jpg"
+imageCredit: "출처: Steam 공식 스토어"
 editorialGate: "post-rules-v2"
 tags: ["스팀", "무료게임", "코지게임", "라이프시뮬레이션", "해리포터", "스타듀밸리"]
+![콜드런 카오스에서 나무 마녀 인형들이 가마솥 앞에 모인 장면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4221270/be9f21f237fa7fc3f02b5941ad4e59730b0055ad/ss_be9f21f237fa7fc3f02b5941ad4e59730b0055ad.1920x1080.jpg)
+*콜드런 카오스의 마법 물약 상점. 출처: Steam 공식 스토어*
+
 ---
 
 ### 대형 미디어 IP의 재점화와 인디·무료 게임 시장의 공명
@@ -72,6 +77,9 @@ tags: ["스팀", "무료게임", "코지게임", "라이프시뮬레이션", "�
 무료 마법 라이프 시뮬레이션 게임들의 부상은 단순히 한두 편의 인디 타이틀이 깜짝 인기를 얻은 사건을 넘어섭니다. 이는 대형 미디어 IP의 확산, 지친 게이머들의 힐링 콘텐츠 수요, 그리고 플랫폼이 제공하는 무료 접근성이 맞물려 빚어낸 현대 게임 시장의 뚜렷한 단면입니다.
 
 마법 세계관 속에서 모험과 위기 대신 아늑한 일상을 만끽하고 싶은 유저라면, 스팀에 마련된 여러 무료 마법 코지 라이프 심 타이틀을 탐색해 보는 것이 훌륭한 출발점이 될 것입니다.
+
+![콜드런 카오스에서 친구들과 함께 물약을 만드는 협동 플레이 장면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4221270/822b79b63f10cc6910c9abdf95e6b3fabfcf86ef/ss_822b79b63f10cc6910c9abdf95e6b3fabfcf86ef.1920x1080.jpg)
+*최대 4명이 함께 운영하는 물약 상점. 출처: Steam 공식 스토어*
 
 ## 출처
 

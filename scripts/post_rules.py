@@ -353,8 +353,10 @@ def validate_article(
     # --- 이미지 ---
     images = extract_images(body)
     result.stats["images"] = len(images)
-    # 이미지 없음은 차단하지 않는다. 맞는 이미지가 없으면 그래프만
-    # 넣거나 비운다(2026-12-25 지시, _post-rules.ts와 동일).
+    # 이미지 1장 이상 필수(2026-12-27 생 발행 조건). 본문 이미지도
+    # 대표 이미지도 없으면 발행하지 않는다.
+    if not images and not cover_image:
+        v.append(Violation("image_count", "본문 이미지와 대표 이미지가 모두 없습니다. 문맥에 맞는 이미지를 1장 이상 넣으세요.", "block"))
     lines = body.splitlines()
     seen: dict[str, str] = {}
     hosts: dict[str, int] = {}
