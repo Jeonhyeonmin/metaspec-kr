@@ -134,7 +134,16 @@ async function xFetch(token: string, url: string, init: any = {}) {
   return { r, j };
 }
 function xError(step: string, status: number, j: any) {
-  return Object.assign(new Error(`${step}:${status}:${JSON.stringify(j).slice(0, 300)}`), { status });
+  const detail = JSON.stringify(j).slice(0, 160);
+  /* 미디어 업로드 403은 토큰에 media.write 스코프가 없을 때 나는 대표
+     오류다. 스코프는 발급 시점에 고정돼 앱 설정만 바꿔서는 기존 토큰에
+     붙지 않으므로, media.write·like.write를 포함해 재인증해야 한다.
+     원본 응답을 그대로 앞에 두고 원인·조치를 뒤에 붙여 관리자 화면에서
+     바로 읽히게 한다. */
+  const hint = status === 403 && step.startsWith('x_media')
+    ? ':media.write 스코프 없음으로 보임. X 앱 권한에 media.write와 like.write를 포함해 토큰 재발급 필요:reauth_required'
+    : '';
+  return Object.assign(new Error(`${step}:${status}:${detail}${hint}`), { status });
 }
 
 /** 영상은 청크 업로드(initialize→append→finalize→STATUS), 이미지는 단발 업로드. */
@@ -256,11 +265,13 @@ async function postOne(env: any, db: any, row: any) {
 }
 
 /** 대기 중인 X 게시를 전부 시도한다. 실패는 큐에 남고 다음 호출(발행·크론·관리자 접속)에서 재시도한다. */
-export async function flushXQueue(env: any, db: any) {
+export async function flushXQueue(env: any, db: any, limit = 1) {
   await ensureXPostTable(db);
+  /* Worker 서브리퀘스트 한도 때문에 한 실행에 기사 1건만 처리한다.
+     나머지는 큐에 남아 다음 관리자 접속·크론 실행에서 이어진다. */
   const { results } = await db.prepare(
-    "SELECT * FROM x_post_queue WHERE status IN ('pending','failed') AND attempts < 20 ORDER BY created_at LIMIT 10",
-  ).all();
+    "SELECT * FROM x_post_queue WHERE status IN ('pending','failed') AND attempts < 20 ORDER BY created_at LIMIT ?",
+  ).bind(Math.max(1, Math.min(10, limit))).all();
   const out: any[] = [];
   for (const row of results || []) {
     try {

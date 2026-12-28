@@ -145,10 +145,12 @@ async function ensureArticleVideo(env: any, slug: string): Promise<string> {
 
 async function backfillAndFlushSocial(env: any, db: any) {
   const backfill = await backfillSocialQueue(env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
-  const [xPost, instagramPost] = await Promise.all([
-    flushXQueue(env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
-    flushInstagramQueue(env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
-  ]);
+  /* 한 실행에 기사 1건만 게시 시도한다. 여러 건을 병렬로 돌리면
+     Worker 서브리퀘스트 한도를 넘겨 전부 실패한다. 나머지는 다음
+     관리자 접속·크론 실행에서 이어진다. */
+  const xPost = await flushXQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
+  const slug = (xPost as any[]).find((r: any) => r?.slug)?.slug || '';
+  const instagramPost = await flushInstagramQueue(env, db, 1, slug).catch((err: any) => [{ error: String(err?.message || err) }]);
   console.log(`[social-backfill-flush] backfill=${JSON.stringify(backfill).slice(0, 500)} x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
   return { backfill, xPost, instagramPost };
 }
@@ -166,10 +168,9 @@ export async function onRequestGet(context: any) {
       .catch((err: any) => [{ error: String(err?.message || err) }]);
     /* 게시 시도를 응답 뒤로 미루면 실행이 끊겨도 화면에 흔적이 남지
        않는다. 끝까지 기다리고 결과를 응답에 실어 화면에 보여준다. */
-    const [xPost, instagramPost] = await Promise.all([
-      flushXQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
-      flushInstagramQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]),
-    ]);
+    const xPost = await flushXQueue(context.env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
+    const flushSlug = (xPost as any[]).find((r: any) => r?.slug)?.slug || '';
+    const instagramPost = await flushInstagramQueue(context.env, db, 1, flushSlug).catch((err: any) => [{ error: String(err?.message || err) }]);
     console.log(`[social-backfill-flush] x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
     const social = { backfill: socialBackfill, xPost, instagramPost };
     await ensureDefaultSources(db).catch(() => 0);

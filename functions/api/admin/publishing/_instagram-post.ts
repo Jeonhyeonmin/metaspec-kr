@@ -269,11 +269,13 @@ async function flushReels(env: any, db: any, row: any) {
 }
 
 /** 대기 중인 인스타그램 게시를 전부 시도한다. */
-export async function flushInstagramQueue(env: any, db: any) {
+export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '') {
   await ensureInstagramPostTable(db);
+  /* Worker 서브리퀘스트 한도 때문에 한 실행에 기사 1건만 처리한다.
+     slug가 주어지면 X와 같은 기사만 처리해 한 실행이 기사 1건으로 묶인다. */
   const { results } = await db.prepare(
-    "SELECT * FROM instagram_post_queue WHERE (status IN ('pending','failed') AND attempts < 20) OR (status = 'posted' AND reels_status IN ('pending','failed')) ORDER BY created_at LIMIT 5",
-  ).all();
+    "SELECT * FROM instagram_post_queue WHERE ((status IN ('pending','failed') AND attempts < 20) OR (status = 'posted' AND reels_status IN ('pending','failed'))) AND (? = '' OR slug = ?) ORDER BY created_at LIMIT ?",
+  ).bind(slug, slug, Math.max(1, Math.min(10, limit))).all();
   const out: any[] = [];
   for (const row of results || []) {
     if (row.status === 'posted') {
