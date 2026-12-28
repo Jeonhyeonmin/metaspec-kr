@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T10:00:01+00:00",
+ "updatedAt": "2026-12-28T13:53:57+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -30860,8 +30860,8 @@
    "publisher": "Ghostpie Studio, Gamera Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 89,
-   "reviewCount": 19075,
-   "ccu": 23,
+   "reviewCount": 19099,
+   "ccu": 166,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1178490/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30878,8 +30878,8 @@
    ],
    "releaseDate": "2020-01-06",
    "description": "\"港詭實錄(홍콩실록) Paranormal HK는 중국 홍콩의 도시 전설에 관한 1인칭 공포 게임입니다. 이 이야기는 온라인 초자연적 미스터리 채널 \"암흑의 저편\" 제작진의 짧은 비디오를 촬영하기위해 구룡 성벽도시로 떠난 그들의 최후의 에피소드와 예상을 뛰어넘는 존재와의 조우에 관한 것입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "minecraft-dungeons",
@@ -30889,8 +30889,8 @@
    "publisher": "Xbox Game Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 90,
-   "reviewCount": 19066,
-   "ccu": 281,
+   "reviewCount": 19152,
+   "ccu": 1063,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1672970/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30909,7 +30909,7 @@
    ],
    "releaseDate": "2021-09-22",
    "description": "Minecraft 세계관에 고전 던전 크롤러 스타일로 구현한 흥미진진한 액션 어드벤처를 즐겨보세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 6841177668,
    "bundleId": "com.mojang.minecraft-dungeons.live",
    "opencriticScore": 74.0,
@@ -30918,7 +30918,9 @@
    "opencriticSlug": "minecraft-dungeons",
    "metacriticScore": 70,
    "metacriticSlug": "minecraft-dungeons",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.75,
+   "appStoreRatingCount": 8
   },
   {
    "slug": "squad-44",
@@ -30949,8 +30951,8 @@
    ],
    "releaseDate": "2018-08-09",
    "description": "Team up and join the frontline in Squad 44, the most authentic tactical WW2 shooter. Experience ruthless realism with an immense arsenal of faithfully recreated weapons and vehicles across massive WW2 battlefields.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "half-life-blue-shift",
@@ -30960,8 +30962,8 @@
    "publisher": "Valve",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 93,
-   "reviewCount": 19028,
-   "ccu": 85,
+   "reviewCount": 19077,
+   "ccu": 56,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/130/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30982,8 +30984,8 @@
    "description": "Gearbox Software에서 제작하였으며 2001년 Half-Life 확장판으로 출시된 Blue Shift는 골치 아픈 상황에 처한 고든을 수도 없이 도와준 고든의 경비원 친구 바니 칼훈으로 블랙 메사에 돌아가 활약하는 게임입니다.",
    "metacriticScore": 71,
    "metacriticSlug": "half-life-blue-shift",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "machinarium",
@@ -31017,13 +31019,15 @@
    "nameKo": "Machinarium (머시나리움)",
    "metacriticScore": 85,
    "metacriticSlug": "machinarium",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 459189186,
    "bundleId": "net.machinarium.Machinarium",
    "googlePlayRating": 4.4,
-   "googlePlayRatingCount": 68903,
+   "googlePlayRatingCount": 68919,
    "googlePlayPackageId": "air.net.machinarium.Machinarium.GP",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.13,
+   "appStoreRatingCount": 89
   },
   {
    "slug": "far-cry-3-blood-dragon",
@@ -31054,10 +31058,10 @@
    "description": "Far Cry® 3: Blood Dragon is THE Kick-Ass Cyber Shooter.Welcome to an 80’s vision of the future. The year is 2007 and you are Sargent Rex Colt, a Mark IV Cyber Commando. Your mission: get the girl, kill the baddies, and save the world.",
    "metacriticScore": 80,
    "metacriticSlug": "far-cry-3-blood-dragon",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "8b9fc0e3ee7d478abc047d1a3596c568",
    "epicSlug": "far-cry-3-blood-dragon",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "mechabellum",
@@ -31086,8 +31090,8 @@
    ],
    "releaseDate": "2024-09-26",
    "description": "전술 메카 오토배틀러에서 거대한 군대를 지휘하세요. 유닛을 편성하고 기술을 강화해 웅장한 3D 전투에서 적을 섬멸하세요. 손 속도나 피지컬이 아닌 순수 전략 승부입니다. PvP에서 지략으로 라이벌을 압도하거나, 자신만의 페이스로 로그라이트 원정을 이끄세요. 전장은 직접 선택하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "borderlands-game-of-the-year-enhanced",
@@ -31116,8 +31120,8 @@
    ],
    "releaseDate": "2023-08-31",
    "description": "강화된 콘텐츠로 가득한 클래식 협동 파밍 슈팅 게임을 만날 시간입니다! 특별한 RPG 성장을 자랑하는 4명의 미치광이 용병 중 하나가 되어 무진장 많은 총기로 황폐한 Pandora 행성을 장악하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "greedfall",
@@ -31146,12 +31150,12 @@
    "description": "Engage in a core roleplaying experience, and forge the destiny of a new world seeping with magic, and filled with riches, lost secrets, and fantastic creatures. With diplomacy, deception and force, become part of a living, evolving world - influence its course and shape your story.",
    "metacriticScore": 72,
    "metacriticSlug": "greedfall",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 74.0,
    "opencriticReviewCount": 125,
    "opencriticId": 8085,
    "opencriticSlug": "greedfall",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "will-to-live-online",
@@ -31182,8 +31186,8 @@
    ],
    "releaseDate": "2018-04-05",
    "description": "Will To Live is a MMORPG-shooter whose action takes place in a severe post-apocalyptic world. Explore the world, engage in fights with mutants and other survivors, join the clans in the struggle for existence and prove your right to Live.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "bigfoot",
@@ -31213,8 +31217,8 @@
    ],
    "releaseDate": "2017-01-31",
    "description": "You are a Bigfoot hunter with an important mission: to put an end to rumours once and for all and prove to yourself that Bigfoot is not just a myth or an invention of the mind...",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "darwin-project",
@@ -31245,12 +31249,12 @@
    "description": "In Darwin Project, ten inmates must survive the elements, track each other, fight, craft tools, and use their social skills to be the last one standing. It's a unique take on battle royale with a Show Director to influence the match and Spectator Interactions to create a one-of-a-kind game show.",
    "metacriticScore": 74,
    "metacriticSlug": "darwin-project",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 10,
    "opencriticId": 8834,
    "opencriticSlug": "darwin-project",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "total-war-napoleon-definitive-edition",
@@ -31281,8 +31285,8 @@
    "description": "여러분의 적은 많지만, 대등한 자는 아무도 없습니다. 나폴레옹, 혹은 그에게 맞섰던 영국과 프로이센을 직접 이끌어 보세요. 유럽과 이집트, 그리고 바다를 무대로 펼쳐지는 웅장한 턴제 대전략 캠페인과 박진감 넘치는 실시간 전투에 참전하세요.",
    "metacriticScore": 81,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "drug-dealer-simulator",
@@ -31314,12 +31318,12 @@
    "description": "법적, 도덕적 처벌을 받지 않고 자신만의 범죄 제국을 만들어 보신 적이 있나요? [이 오리지널 마약 거래 게임에서 어두운 골목길로 기어 들어가 돈을 벌어보세요! 협동 플레이 속편인 DDS2가 지금 출시되었습니다.",
    "metacriticScore": 59,
    "metacriticSlug": "drug-dealer-simulator",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 64.0,
    "opencriticReviewCount": 14,
    "opencriticId": 9391,
    "opencriticSlug": "drug-dealer-simulator",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "finding-paradise",
@@ -31354,7 +31358,7 @@
    "description": "Two doctors traverse backwards through a dying man's memories to fulfill his last wish. This is To the Moon's standalone sequel, but can also be played first.",
    "metacriticScore": 81,
    "metacriticSlug": "finding-paradise",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1619867109,
    "bundleId": "com.xd.FindingParadise.global",
    "googlePlayRating": 4.71,
@@ -31364,7 +31368,9 @@
    "opencriticReviewCount": 16,
    "opencriticId": 5293,
    "opencriticSlug": "finding-paradise",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.88,
+   "appStoreRatingCount": 8
   },
   {
    "slug": "shop-titans",
@@ -31374,8 +31380,8 @@
    "publisher": "Kabam Games, Inc.",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 78,
-   "reviewCount": 18159,
-   "ccu": 2876,
+   "reviewCount": 18161,
+   "ccu": 3456,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1258080/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -31396,10 +31402,10 @@
    "releaseDate": "2020-05-05",
    "description": "당신은 이 마을의 새로운 숙련된 장인입니다. 마을의 히어로들을 도와 지하 던전에 숨어있는 무시무시한 몬스터들을 상대해 보세요. 마을을 지키는 히어로들의 멋진 갑옷, 검, 무기들을 만들어서 상점을 개성 있게 꾸며 보세요. 다른 상점에 가장 높은 가격으로 물건을 거래, 판매 및 경매를 해보세요. 또한, 전사들에게 더 비싼 가격으로 물건을 팔아 보세요.",
    "nameKo": "샵 타이탄",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 42,
    "metacriticSlug": "shop-titans",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "viscera-cleanup-detail",
@@ -31428,8 +31434,8 @@
    ],
    "releaseDate": "2015-10-23",
    "description": "In Viscera Cleanup Detail, you step into the boots of a space-station janitor tasked with cleaning up after various horrific sci-fi horror events. Instead of machineguns and plasma-rifles, your tools are a mop and bucket. That hero left a mess, and it's up to you to deal with the aftermath.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "fallout-3",
@@ -31459,8 +31465,8 @@
    "description": "Vault-Tec engineers have worked around the clock on an interactive reproduction of Wasteland life for you to enjoy from the comfort of your own vault. Included is an expansive world, unique combat, shockingly realistic visuals, tons of player choice, and an incredible cast of dynamic characters.",
    "metacriticScore": 93,
    "metacriticSlug": "fallout-3",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "night-in-the-woods",
@@ -31492,7 +31498,7 @@
    "description": "NIGHT IN THE WOODS is an adventure game focused on exploration, story, and character, featuring dozens of characters to meet and lots to do across a lush, vibrant world.",
    "metacriticScore": 88,
    "metacriticSlug": "night-in-the-woods",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1251742577,
    "bundleId": "com.infinitefall.nightinthewoods",
    "epicNamespace": "abd29ccc8c2a4a40a31f27de63cb0603",
@@ -31501,7 +31507,9 @@
    "opencriticReviewCount": 76,
    "opencriticId": 1685,
    "opencriticSlug": "night-in-the-woods",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 7
   },
   {
    "slug": "tiny-tina-s-wonderlands",
@@ -31511,8 +31519,8 @@
    "publisher": "2K",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 71,
-   "reviewCount": 17970,
-   "ccu": 332,
+   "reviewCount": 17980,
+   "ccu": 299,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1286680/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -31531,10 +31539,10 @@
    "releaseDate": "2022-06-23",
    "description": "기발하고도, 놀라우며, 초강력 무기로 가득한 전설적인 모험을 떠나세요! 여러분만의 멀티클래스 영웅을 만들어, 쏘고, 베고, 줍고 발사하며 포악한 용의 군주를 막는 퀘스트를 진행하세요.",
    "nameKo": "타이니 티나의 원더랜드",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 78,
    "metacriticSlug": "tiny-tinas-wonderlands",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "call-of-duty-infinite-warfare",
@@ -31565,12 +31573,12 @@
    "description": "Infinite Warfare delivers three unique game modes: Campaign, Multiplayer, and Zombies.",
    "metacriticScore": 77,
    "metacriticSlug": "call-of-duty-infinite-warfare",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 111,
    "opencriticId": 2850,
    "opencriticSlug": "call-of-duty-infinite-warfare",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "craftopia",
@@ -31580,8 +31588,8 @@
    "publisher": "Pocketpair",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 76,
-   "reviewCount": 17759,
-   "ccu": 76,
+   "reviewCount": 17764,
+   "ccu": 67,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1307550/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -31601,8 +31609,8 @@
    ],
    "releaseDate": "2020-09-04",
    "description": "Craftopia is the brand new multiplayer survival action game made in Japan. We combined many features we find enjoyable, such as hunting, farming, hack-and-slash, building, automation to develop this game.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "s-t-a-l-k-e-r-clear-sky",
@@ -31632,8 +31640,8 @@
    "description": "S.T.A.L.K.E.R.: 클리어 스카이는 호평을 받은 S.T.A.L.K.E.R.: 초르노빌의 그림자의 스탠드얼론 프리퀄 게임입니다. S.T.A.L.K.E.R.: 클리어 스카이에서는 존을 더욱 깊이 연구하고 이해하려는 집단 '클리어 스카이'를 둘러싼 이야기가 펼쳐집니다.",
    "metacriticScore": 75,
    "metacriticSlug": "s-t-a-l-k-e-r-clear-sky",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "dragon-ball-xenoverse",
@@ -31660,14 +31668,14 @@
    ],
    "releaseDate": "2015-02-26",
    "description": "DRAGON BALL XENOVERSE revisits famous battles from the series through your custom Avatar and other classic characters. New features include the mysterious Toki Toki City, new gameplay mechanics, new animations and many other amazing features!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 71.0,
    "opencriticReviewCount": 46,
    "opencriticId": 102,
    "opencriticSlug": "dragon-ball-xenoverse",
    "metacriticScore": 69,
    "metacriticSlug": "dragon-ball-xenoverse",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "far-cry-2",
@@ -31697,8 +31705,8 @@
    "description": "You are a gun for hire, trapped in a war-torn African state, stricken with malaria and forced to make deals with corrupt warlords on both sides of the conflict in order to make this country your home. You must identify and exploit your enemies' weaknesses, neutralizing their superior numbers and firepower with surprise, subversion,...",
    "metacriticScore": 85,
    "metacriticSlug": "far-cry-2",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "stronghold-crusader-hd-2012",
@@ -31728,8 +31736,8 @@
    "description": "The highly anticipated sequel to the best-selling Stronghold, Stronghold Crusader HD throws you into historic battles and castle sieges from the Crusades with fiendish AI opponents, new units, 4 historical campaigns and over 100 unique skirmish missions.",
    "metacriticScore": 78,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "injustice-2",
@@ -31758,12 +31766,12 @@
    "description": "INJUSTICE 2에서 좋아하는 전설적인 DC 영웅들을 궁극의 버전으로 만들고 강화해보세요. 이것이 당신의 전설이자, 여정이자, 인저스티스입니다.",
    "metacriticScore": 87,
    "metacriticSlug": "injustice-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 87.0,
    "opencriticReviewCount": 158,
    "opencriticId": 3716,
    "opencriticSlug": "injustice-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "farm-together",
@@ -31794,10 +31802,10 @@
    ],
    "releaseDate": "2018-10-11",
    "description": "나만의 농장을 만드세요! 혼자 하기 힘들면 친구들과 협력해 보세요. 친구가 없다고요? 걱정 마세요! 전 세계에 여러분과 농경 생활을 함께할 친구들이 기다리고 있답니다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 77,
    "metacriticSlug": "farm-together",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "the-witness",
@@ -31829,7 +31837,7 @@
    "description": "당신은 크나큰 도전과 놀라움의 퍼즐로 가득 찬 낯선 섬에서 외로이 깨어납니다.",
    "metacriticScore": 87,
    "metacriticSlug": "the-witness",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1230231705,
    "bundleId": "dngl.The-Witness-iOS",
    "epicNamespace": "magnolia",
@@ -31838,7 +31846,9 @@
    "opencriticReviewCount": 99,
    "opencriticId": 1557,
    "opencriticSlug": "the-witness",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.0,
+   "appStoreRatingCount": 9
   },
   {
    "slug": "call-to-arms",
@@ -31868,8 +31878,8 @@
    ],
    "releaseDate": "2018-04-27",
    "description": "Call to Arms offers an innovative mix of real-time strategy and 3rd, as well as 1st person controls. Set in the time of modern warfare, the game offers realistically modeled vehicles and heavy weaponry. Command your troops to victory or fight by yourself in the 3rd or 1st person action mode.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "grand-theft-auto-san-andreas-the-definitive-edition",
@@ -31879,8 +31889,8 @@
    "publisher": "Rockstar Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 81,
-   "reviewCount": 17607,
-   "ccu": 483,
+   "reviewCount": 17768,
+   "ccu": 1216,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1547000/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -31897,10 +31907,10 @@
    ],
    "releaseDate": "2023-01-19",
    "description": "Grand Theft Auto: San Andreas: 이제 시대는 90년대 초, 칼이 도시로 돌아오자마자 두 명의 부패한 경찰들이 그에게 살인 누명을 씌웁니다. 칼 존슨(일명 'CJ')은 가족을 구하고 거리를 장악하기 위해 산 안드레아스 주 전체를 누비는 여행을 떠날 수밖에 없게 되었습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "3262906d93334603b399e106492b1217",
    "epicSlug": "grand-theft-auto-san-andreas-the-definitive-edition",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "day-of-infamy",
@@ -31933,12 +31943,12 @@
    "description": "플레이어 대 플레이어와 협력 게임 모드에서 모두 하드코어 2차 세계대전 최초 인간 사수 전투를 경험해 보세요. 화력 지원을 요청하고, 목표물을 확보하며, 역사적인 미 육군, 영연방 및 독일 국방군으로서 진격해 나가세요.",
    "metacriticScore": 77,
    "metacriticSlug": "day-of-infamy",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 74.0,
    "opencriticReviewCount": 13,
    "opencriticId": 4118,
    "opencriticSlug": "day-of-infamy",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "iron-snout",
@@ -31969,8 +31979,8 @@
    ],
    "releaseDate": "2016-01-27",
    "description": "Iron Snout is a fast, colorful and brutal fighting game in which you will be helping a piglet fight for its life against hordes of wolves.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "wasteland-3",
@@ -32002,12 +32012,12 @@
    "description": "Following the critically acclaimed 2014 Game of the Year winner Wasteland 2, the RPG series that pioneered the post-apocalyptic genre in video games returns with Wasteland 3.",
    "metacriticScore": 85,
    "metacriticSlug": "wasteland-3",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 114,
    "opencriticId": 9140,
    "opencriticSlug": "wasteland-3",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "endless-space-2",
@@ -32037,12 +32047,12 @@
    "description": "Endless Space 2는 SF 턴제 전략 장르 게임으로, 당신은 한 행성의 문명을 이끄는 위대한 지도자의 역할을 맡아 냉혹한 우주로 나아가는 첫 진출을 이끌게 됩니다. 당신의 비전이 우주의 미래를 결정합니다.",
    "metacriticScore": 80,
    "metacriticSlug": "endless-space-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 46,
    "opencriticId": 4204,
    "opencriticSlug": "endless-space-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "devil-may-cry-4-special-edition",
@@ -32070,14 +32080,14 @@
    ],
    "releaseDate": "2015-06-23",
    "description": "대성공을 거둔 스타일리시한 DMC4가 새로운 플레이 가능 캐릭터와 게임 모드를 자랑하며 전보다 개선된 상태로 돌아왔습니다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 76.0,
    "opencriticReviewCount": 42,
    "opencriticId": 1384,
    "opencriticSlug": "devil-may-cry-4-special-edition",
    "metacriticScore": 76,
    "metacriticSlug": "devil-may-cry-4-special-edition",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "streets-of-rogue",
@@ -32109,14 +32119,14 @@
    ],
    "releaseDate": "2019-07-12",
    "description": "싸워서 몰래 들어가 임의 생성된 도시를 공격하세요. Nuclear Throne은 무법천지 GTA와 Deus Ex가 혼합된 형태입니다. Rogue-lite가 몰입도 높은 캐릭터를 만나 너무 재미있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 24,
    "opencriticId": 7969,
    "opencriticSlug": "streets-of-rogue",
    "metacriticScore": 82,
    "metacriticSlug": "streets-of-rogue",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "poly-bridge",
@@ -32149,16 +32159,16 @@
    "description": "풍부한 콘텐츠의 신선한 다리 건설 시뮬레이션 게임에서 당신의 창의력을 발휘해 보세요. 물리 효과를 기반으로 한 퍼즐 스타일의 캠페인과, 나만의 다리 및 퍼즐을 설계할 수 있는 샌드박스 모드가 준비되어 있습니다!",
    "metacriticScore": 73,
    "metacriticSlug": "poly-bridge",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1197552569,
    "bundleId": "com.drycactus.polybridge",
    "appStoreRating": 4.89,
-   "appStoreRatingCount": 7582,
+   "appStoreRatingCount": 7583,
    "opencriticScore": 66.0,
    "opencriticReviewCount": 12,
    "opencriticId": 1778,
    "opencriticSlug": "poly-bridge",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "tunic",
@@ -32190,12 +32200,12 @@
    "description": "위대한 모험을 떠나는 작은 여우에 대한 쿼터뷰 액션 게임 TUNIC에서 잊힌 전설, 고대의 힘, 사나운 괴물로 가득한 세상을 탐험하세요.",
    "metacriticScore": 85,
    "metacriticSlug": "tunic",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 120,
    "opencriticId": 12888,
    "opencriticSlug": "tunic",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "pillars-of-eternity",
@@ -32226,12 +32236,12 @@
    "description": "Prepare to be enchanted by a world where the choices you make and the paths you choose shape your destiny. Obsidian Entertainment, the developer of Fallout: New Vegas™ and South Park: The Stick of Truth™, together with Paradox Interactive is proud to present Pillars of Eternity.",
    "metacriticScore": 89,
    "metacriticSlug": "pillars-of-eternity",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 71,
    "opencriticId": 496,
    "opencriticSlug": "pillars-of-eternity",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "mass-effect-andromeda-deluxe-edition",
@@ -32241,8 +32251,8 @@
    "publisher": "Electronic Arts",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 74,
-   "reviewCount": 17137,
-   "ccu": 249,
+   "reviewCount": 17158,
+   "ccu": 429,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1238000/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -32262,8 +32272,8 @@
    "nameKo": "Mass Effect™: Andromeda 디럭스 에디션",
    "metacriticScore": 72,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "battlefield-3",
@@ -32273,8 +32283,8 @@
    "publisher": "Electronic Arts",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 72,
-   "reviewCount": 17102,
-   "ccu": 141,
+   "reviewCount": 17190,
+   "ccu": 135,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1238820/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -32293,8 +32303,8 @@
    "description": "원하는 대로 싸우는 완전한 자유를 즐기세요. 29가지 거대한 멀티플레이어 전장을 탐험하고, 다양한 탑승장비, 무기 및 보조장비를 사용해 기세를 강화하세요. 전투의 매 순간마다 대량의 추가 콘텐츠가 해제되고 계급이 올라갑니다. 지금 바로 시작하세요.",
    "metacriticScore": 89,
    "metacriticSlug": "battlefield-3",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "travellers-rest",
@@ -32304,8 +32314,8 @@
    "publisher": "Isolated Games, IndieArk",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 88,
-   "reviewCount": 17068,
-   "ccu": 2016,
+   "reviewCount": 17122,
+   "ccu": 1895,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1139980/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -32326,8 +32336,8 @@
    ],
    "releaseDate": "2020-07-28",
    "description": "만들고, 경작하고, 짓고 요리하세요! Travellers Rest 에서 여러분은 왕국내 최고의 선술집 주인이 되기 위해 이용 가능한 모든 도구를 사용해야 할 것입니다. 세상과 다채로운 인물들을 발견해 특별한 요리와 음료들로 손님들을 대접해 기쁘게하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "crash-bandicoot-n-sane-trilogy",
@@ -32354,14 +32364,14 @@
    ],
    "releaseDate": "2018-06-29",
    "description": "여러분의 스타 날쌘돌이 Crash Bandicoot™이 돌아왔습니다! 회오리 춤 실력은 물론, 흥도 몇 배나 강력해진 Crash Bandicoot™이 N. Sane Trilogy로 다시 찾아옵니다. 완전히 리마스터된 Crash Bandicoot™, Crash Bandicoot™ 2: Cortex Strikes Back 그리고 Crash Bandicoot™ 3: Warped에서 과거의 재미 그 이상을 느껴보세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 150,
    "opencriticId": 4131,
    "opencriticSlug": "crash-bandicoot-n-sane-trilogy",
    "metacriticScore": 80,
    "metacriticSlug": "crash-bandicoot-n-sane-trilogy",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "portal-knights",
@@ -32392,12 +32402,12 @@
    "description": "안락한 세상을 뒤로 하고 Portal Knights와 함께 환상적인 미지의 세계로 들어서세요! 고대 포털로 연결된 다양한 샌드박스 섬에서 친구들과 함께 액션 가득한 모험을 즐겨 보세요. '균열'로 인해서 평화롭던 세상이 갈라지고 어둠의 나락 속으로 떨어진 뒤 수많은 세월이 흘렀습니다. 산산조각난 이 세상을 하나로 다시 합쳐줄 용감한 이는 누구일까요?자신만의 모험을 만들어 가세요. 영웅을 키우세요. 그리고 궁국의 포털 나이트가 되어 보세요!",
    "metacriticScore": 71,
    "metacriticSlug": "portal-knights",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 72.0,
    "opencriticReviewCount": 61,
    "opencriticId": 3868,
    "opencriticSlug": "portal-knights",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "kena-bridge-of-spirits",
@@ -32428,14 +32438,14 @@
    "description": "탐험과 빠른 속도의 전투를 결합한 이야기 중심의 액션 어드벤처입니다. 신성한 산 사당을 찾아다니는 젊은 정령 안내원 케나 역할을 맡아 과거를 풀어보십시오. 케나의 사랑스러운(하지만 강력한) 영혼 동반자인 로트의 도움으로 잊혀진 마을에 갇힌 영혼들을 풀어주어야 합니다.",
    "metacriticScore": 81,
    "metacriticSlug": "kena-bridge-of-spirits",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "7c53d7dc86494d5abcdc974b0ef0a843",
    "epicSlug": "kena-bridge-of-spirits",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 169,
    "opencriticId": 11516,
    "opencriticSlug": "kena-bridge-of-spirits",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "escape-simulator",
@@ -32445,8 +32455,8 @@
    "publisher": "Pine Studio",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 94,
-   "reviewCount": 16733,
-   "ccu": 399,
+   "reviewCount": 16750,
+   "ccu": 501,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1435790/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -32470,8 +32480,8 @@
    "description": "Escape Simulator는 단독 또는 온라인 협동 플레이가 가능한 1인칭 퍼즐 게임입니다. 점점 더 많아지는, 고도의 상호 작용이 가능한 방탈출 세트를 탐험하세요. 가구를 옮기고, 모든 것을 집어 들고 검사하고, 냄비를 부수고 자물쇠를 부수세요! 레벨 편집기를 통해 커뮤니티가 만든 방을 지원합니다.",
    "metacriticScore": 82,
    "metacriticSlug": "escape-simulator",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "victoria-ii",
@@ -32501,8 +32511,8 @@
    "description": "Carefully guide your nation from the era of absolute monarchies in the early 19th century, through expansion and colonization, to finally become a truly great power by the dawn of the 20th century. Victoria II is a grand strategy game played during the colonial era of the 19th century, where the player takes control of a country, guiding...",
    "metacriticScore": 75,
    "metacriticSlug": "victoria-ii",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "we-were-here-forever",
@@ -32512,8 +32522,8 @@
    "publisher": "Total Mayhem Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 90,
-   "reviewCount": 16574,
-   "ccu": 287,
+   "reviewCount": 16591,
+   "ccu": 174,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1341290/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -32533,14 +32543,14 @@
    "description": "당신들은 둘 다 모두 Castle Rock에 갇힌 채 깨어납니다. 배신당한 걸까요? 아니면 현명하지 못했던 걸까요? 최신 협력 퍼즐 어드벤처인 We Were Here Series에서 이유를 확인해보세요! 당신과 당신의 파트너는 이 곳에 있는 어둠의 세력에 맞서는 데 필요한 능력을 갖추고 있나요? 아니면 영원히 갇히게... 될까요?",
    "metacriticScore": 76,
    "metacriticSlug": "we-were-here-forever",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "db16361187bb41c4b96ff020c34bdd0c",
    "epicSlug": "we-were-here-forever",
    "opencriticScore": 74.0,
    "opencriticReviewCount": 27,
    "opencriticId": 12980,
    "opencriticSlug": "we-were-here-forever",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "final-fantasy-xiii",
@@ -32567,10 +32577,10 @@
    ],
    "releaseDate": "2014-10-09",
    "description": "FINAL FANTASY XIII은 하늘의 이상향 코쿤과 미지의 땅 펄스, 두 세계를 무대로 운명에 맞서는 인간의 이야기를 그린 RPG입니다. 주인공 라이트닝이 펼치는 스피드감 넘치는 배틀과 장대한 미지의 세계를 모험하십시오.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 83,
    "metacriticSlug": "final-fantasy-xiii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "aliens-vs-predator",
