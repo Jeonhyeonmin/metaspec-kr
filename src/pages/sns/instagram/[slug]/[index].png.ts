@@ -56,9 +56,9 @@ async function slidesFor(post: any) {
 }
 
 export async function getStaticPaths() {
-  // 자동 게시는 새 기사만 대상이라 최신 3건만 생성한다.
+  // 백필은 최근 5건 대상이라 슬라이드도 넉넉히 만든다. 최신 3건만 만들면 백필 대상 카드가 404가 된다.
   // 전체 기사를 만들면 빌드 때 이미지 수백 장을 받아 배포가 늦어진다.
-  const posts = (await getPublishedPosts()).slice(0, 3);
+  const posts = (await getPublishedPosts()).slice(0, 10);
   const paths = [];
   for (const post of posts) {
     const { total } = await slidesFor(post);

@@ -137,9 +137,9 @@ async function dispatchVideoWorkflow(env: any, slug: string): Promise<string> {
   }
 }
 
-async function ensureArticleVideo(env: any, slug: string): Promise<string | null> {
+async function ensureArticleVideo(env: any, slug: string): Promise<string> {
   const head = await fetch(`https://metaspecdaily.com/sns-video/${encodeURIComponent(slug)}.mp4`, { method: "HEAD" }).catch(() => null);
-  if (head?.ok) return null;
+  if (head?.ok) return "video_dispatch:already_ready";
   return dispatchVideoWorkflow(env, slug);
 }
 

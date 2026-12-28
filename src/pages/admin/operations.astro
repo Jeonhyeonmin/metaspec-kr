@@ -41,7 +41,7 @@ function socialHtml(social) {
   if (!social) return "<div class=\"notice\">SNS 백필 결과가 없습니다.</div>";
   const rows = (social.backfill || []).map((b) => b.error
     ? "<div class=\"list-item\">백필 실패<div class=\"meta\">" + A.esc(b.error) + "</div></div>"
-    : "<div class=\"list-item\"><strong>" + A.esc(b.slug) + "</strong><div class=\"meta\">X " + A.esc(b.x?.error || b.x?.status || "-") + " · 인스타그램 " + A.esc(b.instagram?.error || b.instagram?.status || "-") + " · 릴스 " + A.esc(b.instagram?.reelsError || b.instagram?.reelsStatus || "-") + "</div></div>").join("");
+    : "<div class=\"list-item\"><strong>" + A.esc(b.slug) + "</strong><div class=\"meta\">X " + A.esc(b.x?.error || b.x?.status || "-") + " · 인스타그램 " + A.esc(b.instagram?.error || b.instagram?.status || "-") + " · 릴스 " + A.esc(b.instagram?.reelsError || b.instagram?.reelsStatus || "-") + " · 영상 " + A.esc(b.videoDispatch || "-") + "</div></div>").join("");
   const flush = [...(social.xPost || []), ...(social.instagramPost || [])].map((f) => "<div class=\"list-item\">" + A.esc(f.slug || "") + " " + A.esc(f.error || f.status || "") + "</div>").join("");
   return "<section class=\"card\" style=\"margin-bottom:14px\"><h2>SNS 백필·게시</h2><div class=\"list\">" + (rows || "<p class=\"empty\">백필 대상이 없습니다.</p>") + flush + "</div></section>";
 }

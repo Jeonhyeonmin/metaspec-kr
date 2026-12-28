@@ -77,33 +77,35 @@ export async function getXAccessToken(env: any, db: any, force = false): Promise
   if (!force && row?.access_token && Number(row.expires_at || 0) > now + 60_000) return row.access_token;
 
   const clean = (v:any)=>String(v||'').trim().replace(/^["']|["']$/g,'');
-  const refreshToken = clean(row?.refresh_token) || clean(env.X_REFRESH_TOKEN);
-  const clientId = clean(env.X_CLIENT_ID);
-  const clientSecret = clean(env.X_CLIENT_SECRET);
+  const seed = clean(env.X_REFRESH_TOKEN);
+  const refreshToken = clean(row?.refresh_token) || seed;
+  const clientId = clean(env.X_CLIENT_ID || env.X_OAUTH_CLIENT_ID);
+  const clientSecret = clean(env.X_CLIENT_SECRET || env.X_OAUTH_CLIENT_SECRET);
   if (refreshToken && clientId) {
-    const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken });
-    const headers: Record<string, string> = { 'content-type': 'application/x-www-form-urlencoded' };
-    if (clientSecret) {
-      headers.authorization = `Basic ${btoa(`${clientId}:${clientSecret}`)}`;
-    } else {
-      body.set('client_id', clientId);
+    // 앱이 기밀 클라이언트(웹 앱)라 갱신 요청에 Basic 클라이언트 인증이
+    // 필수다. 시크릿이 없으면 공개 클라이언트 방식으로는 unauthorized_client
+    // "Missing valid authorization header"만 돌아오므로, 시도하지 말고
+    // 어떤 환경변수가 비었는지 그대로 드러낸다.
+    if (!clientSecret) {
+      if (!force && clean(env.X_USER_ACCESS_TOKEN)) return clean(env.X_USER_ACCESS_TOKEN);
+      throw Object.assign(new Error('config_missing:X_CLIENT_SECRET'), { code: 'config_missing' });
     }
-    let r = await fetch('https://api.x.com/2/oauth2/token', { method: 'POST', headers, body });
-    let j: any = await r.json().catch(() => ({}));
-    // D1 회전 토큰이 이미 소진됐거나 환경변수를 재발급한 경우 씨앗값으로 한 번 더 시도한다.
-    const seed = clean(env.X_REFRESH_TOKEN);
-    if ((!r.ok || !j?.access_token) && seed && seed !== refreshToken) {
-      const b2 = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: seed });
-      const h2: Record<string,string> = { 'content-type': 'application/x-www-form-urlencoded' };
-      if (clientSecret) h2.authorization = `Basic ${btoa(`${clientId}:${clientSecret}`)}`; else b2.set('client_id', clientId);
-      r = await fetch('https://api.x.com/2/oauth2/token', { method: 'POST', headers: h2, body: b2 });
-      j = await r.json().catch(() => ({}));
-    }
-    // 앱이 공개 클라이언트면 Basic 인증을 거부하므로 client_id 본문 방식으로 재시도한다.
-    if ((!r.ok || !j?.access_token) && clientSecret) {
-      const b3 = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: seed || refreshToken, client_id: clientId });
-      r = await fetch('https://api.x.com/2/oauth2/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: b3 });
-      j = await r.json().catch(() => ({}));
+    // RFC 6749: Basic 인증 값은 id·secret을 각각 form-urlencode한 뒤 잇는다.
+    const basic = `Basic ${btoa(`${encodeURIComponent(clientId)}:${encodeURIComponent(clientSecret)}`)}`;
+    const attempt = async (token: string) => {
+      const r = await fetch('https://api.x.com/2/oauth2/token', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: basic },
+        body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: token }),
+      });
+      return { r, j: await r.json().catch(() => ({})) as any };
+    };
+    // 환경변수 씨앗값이 D1 회전 토큰과 다르면 재발급된 값이므로 먼저 쓴다.
+    const order = seed && seed !== refreshToken ? [seed, refreshToken] : [refreshToken];
+    let r: any; let j: any;
+    for (const token of order) {
+      ({ r, j } = await attempt(token));
+      if (r.ok && j?.access_token) break;
     }
     if (!r.ok || !j?.access_token) {
       throw authError(`x_token_refresh_failed:${r.status}:${JSON.stringify(j).slice(0, 200)}:reauth_required`);
