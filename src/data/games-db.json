@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T13:53:57+00:00",
+ "updatedAt": "2026-12-28T17:08:05+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -32590,8 +32590,8 @@
    "publisher": "SEGA",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 91,
-   "reviewCount": 16535,
-   "ccu": 111,
+   "reviewCount": 16557,
+   "ccu": 80,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10680/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -32609,8 +32609,8 @@
    "description": "Survive, hunt and prey in the deadly jungles and swamps in distinctly new and thrilling first person gameplay.",
    "metacriticScore": 64,
    "metacriticSlug": "aliens-vs-predator",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "demon-slayer-kimetsu-no-yaiba-the-hinokami-chronicles",
@@ -32620,8 +32620,8 @@
    "publisher": "SEGA",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 87,
-   "reviewCount": 16511,
-   "ccu": 24,
+   "reviewCount": 16518,
+   "ccu": 38,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1490890/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -32639,12 +32639,12 @@
    ],
    "releaseDate": "2021-10-15",
    "description": "혈귀를 멸하는 칼이 되어라!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 70.0,
    "opencriticReviewCount": 92,
    "opencriticId": 12136,
    "opencriticSlug": "demon-slayer-kimetsu-no-yaiba-the-hinokami-chronicles",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "move-or-die",
@@ -32675,8 +32675,8 @@
    "description": "Move or Die는 터무니없을 정도로 빠른 속도로 진행되는 4인 로컬/온라인 파티 게임입니다. 메커니즘은 20초마다 바뀌며, 완벽한 우정 파괴 게임의 전형입니다.",
    "metacriticScore": 80,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "wildermyth",
@@ -32709,12 +32709,12 @@
    "description": "Wildermyth follows heroes over their whole careers, from their pitchfork days to their powerful primes, and on into old age and memory. It’s a party-based procedural storytelling RPG where tactical combat and story decisions will alter your world and reshape your cast of characters.",
    "metacriticScore": 86,
    "metacriticSlug": "wildermyth",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 31,
    "opencriticId": 11539,
    "opencriticSlug": "wildermyth",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "blockpost-legacy",
@@ -32743,8 +32743,8 @@
    ],
    "releaseDate": "2019-04-25",
    "description": "Procedural cubic 3D-shooter in the best traditions of the genre. The game is a rich cocktail consisting of the most popular and functional gaming solutions. Customization of characters, opening cases and improving the existing arsenal — all this is available in the game now!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "arma-2-operation-arrowhead",
@@ -32776,8 +32776,8 @@
    "description": "Three years after the conflict in Chernarus, portrayed in the original Arma 2, a new flashpoint explodes in the Green Sea Region. Coalition forces led by the US Army are deployed to Takistan to quickly restore peace and prevent further civilian casualties.",
    "metacriticScore": 73,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "madness-project-nexus",
@@ -32805,8 +32805,8 @@
    ],
    "releaseDate": "2021-09-29",
    "description": "MADNESS: Project Nexus is a third-person Run n' Gun / Beat'Em Up filled with arcade-style action and button-mashing brutality. Gun your way through droves of bad guys in the Story Campaign, or build your perfect killing machine in the neverending onslaught of Arena Mode.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "rogue-legacy",
@@ -32841,7 +32841,7 @@
    "description": "Rogue Legacy is a genealogical rogue-\"LITE\" where anyone can be a hero. Each time you die, your child will succeed you. Every child is unique. One child might be colorblind, another might be a dwarf with vertigo. But that's OK, because no one is perfect, and you don't have to be to succeed.",
    "metacriticScore": 85,
    "metacriticSlug": "rogue-legacy",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1453189467,
    "bundleId": "com.cellardoorgames.rogue-legacy",
    "epicNamespace": "66ce501aea0a424cb80cfe5f31f80f03",
@@ -32850,7 +32850,9 @@
    "opencriticReviewCount": 43,
    "opencriticId": 233,
    "opencriticSlug": "rogue-legacy",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 2
   },
   {
    "slug": "gotham-knights",
@@ -32860,8 +32862,8 @@
    "publisher": "Warner Bros. Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 69,
-   "reviewCount": 15910,
-   "ccu": 166,
+   "reviewCount": 15925,
+   "ccu": 218,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1496790/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -32879,14 +32881,14 @@
    ],
    "releaseDate": "2022-10-21",
    "description": "배트맨은 죽었고, 이제 고담시를 지키는 일은 배트 패밀리인 배트걸, 나이트윙, 레드 후드, 그리고 로빈의 손에 달려 있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 68.0,
    "opencriticReviewCount": 169,
    "opencriticId": 13348,
    "opencriticSlug": "gotham-knights",
    "metacriticScore": 67,
    "metacriticSlug": "gotham-knights",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "serious-sam-4",
@@ -32917,12 +32919,12 @@
    "description": "Serious Sam 4 reignites the classic FPS series in a high-powered prequel loaded with an explosive arsenal, intergalactic carnage, and perfectly timed one-liners.",
    "metacriticScore": 68,
    "metacriticSlug": "serious-sam-4",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 68.0,
    "opencriticReviewCount": 105,
    "opencriticId": 10226,
    "opencriticSlug": "serious-sam-4",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "wargame-red-dragon",
@@ -32955,8 +32957,8 @@
    "description": "The new reference in RTS at its best! The Wargame series returns to duty, larger, richer and more spectacular than ever before. In Wargame Red Dragon, you are engaged in a large-scale conflict where Western forces clash against the Communist bloc.",
    "metacriticScore": 78,
    "metacriticSlug": "wargame-red-dragon",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "hyper-light-drifter",
@@ -32991,7 +32993,7 @@
    "description": "Explore a beautiful, vast and ruined world riddled with dangers and lost technologies.",
    "metacriticScore": 84,
    "metacriticSlug": "hyper-light-drifter",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1453875289,
    "bundleId": "com.abylight.hyperlightdrifter",
    "appStoreRating": 4.8,
@@ -33002,7 +33004,7 @@
    "opencriticReviewCount": 59,
    "opencriticId": 1558,
    "opencriticSlug": "hyper-light-drifter",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "five-nights-at-freddy-s-4",
@@ -33035,10 +33037,12 @@
    "description": "In this last chapter of the Five Nights at Freddy's original story, you must once again defend yourself against Freddy Fazbear, Chica, Bonnie, Foxy, and even worse things that lurk in the shadows.",
    "metacriticScore": 51,
    "metacriticSlug": "five-nights-at-freddys-4-the-final-chapter",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1023146677,
    "bundleId": "com.scottgames.fnaf4",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.09,
+   "appStoreRatingCount": 32
   },
   {
    "slug": "spooky-s-jump-scare-mansion",
@@ -33068,8 +33072,8 @@
    ],
    "releaseDate": "2015-07-28",
    "description": "Can you survive 1000 rooms of cute terror? Or will you break once the cuteness starts to fade off and you're running for your life from the unspeakable hideous beings that shake and writhe in bowels of this house? They wait for you, they wait and hunger for meeting you.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "ixion",
@@ -33079,8 +33083,8 @@
    "publisher": "Kasedo Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 78,
-   "reviewCount": 15636,
-   "ccu": 283,
+   "reviewCount": 15681,
+   "ccu": 259,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1113120/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -33098,14 +33102,14 @@
    ],
    "releaseDate": "2022-12-07",
    "description": "IXION은 은하계에서 펼쳐지는 무자비한 도시 건설 오디세이입니다. 여러분은 DOLOS의 프로토타입 우주정거장인 Tiqqun의 관리자가 되어 인프라와 자원, 크루를 관리하면서 보존과 탐사의 균형을 맞추는 임무를 맡았습니다. 차디찬 어둠 속에서 인류의 불꽃을 계속 타오르게 할 수 있습니까?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 23,
    "opencriticId": 14096,
    "opencriticSlug": "ixion",
    "metacriticScore": 72,
    "metacriticSlug": "ixion",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "the-walking-dead-a-new-frontier",
@@ -33134,8 +33138,8 @@
    "description": "After society was ripped apart by undead hands, pockets of civilization emerge from the chaos. But at what cost? Can the living be trusted on this new frontier?",
    "metacriticScore": 81,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "aliens-dark-descent",
@@ -33145,8 +33149,8 @@
    "publisher": "Focus Entertainment",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 88,
-   "reviewCount": 15629,
-   "ccu": 121,
+   "reviewCount": 15661,
+   "ccu": 140,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1150440/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -33165,14 +33169,14 @@
    "description": "유명 에일리언 프랜차이즈의 분대 기반 싱글 플레이 액션 게임인 Aliens: Dark Descent의 흥미진진한 여정에 빠져보세요. 실시간으로 병사들을 이끌고 레테 위성에서 새롭고 끔찍한 제노모프 발생을 막으세요.",
    "metacriticScore": 75,
    "metacriticSlug": "aliens-dark-descent",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "87b7ded137594cbbbe7b772826ec3289",
    "epicSlug": "aliens-dark-descent",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 100,
    "opencriticId": 15096,
    "opencriticSlug": "aliens-dark-descent",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "baldur-s-gate-enhanced-edition",
@@ -33204,8 +33208,8 @@
    "description": "클래식의 귀환입니다! 발더스 게이트: 강화판은 오리지널 어드벤처는 물론 Tales of the Sword Coast까지 복원하고, 시대를 초월한 Dungeons & Dragons 여정을 위해 편의성도 업그레이드했습니다.",
    "metacriticScore": 78,
    "metacriticSlug": "baldurs-gate-enhanced-edition",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "sword-art-online-fatal-bullet",
@@ -33235,12 +33239,12 @@
    "description": "건 게일 온라인의 세계에서 당신이 주인공이 되어 오리지널 스토리를 체험해보세요. 당신만의 아바타를 만들고 액션 RPG와 3인칭 슈팅 장르의 융합을 경험하며 이 황폐한 땅을 모험해보세요.",
    "metacriticScore": 64,
    "metacriticSlug": "sword-art-online-fatal-bullet",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 67.0,
    "opencriticReviewCount": 62,
    "opencriticId": 5574,
    "opencriticSlug": "sword-art-online-fatal-bullet",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "plants-vs-zombies-battle-for-neighborville",
@@ -33250,8 +33254,8 @@
    "publisher": "Electronic Arts",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 71,
-   "reviewCount": 15485,
-   "ccu": 40,
+   "reviewCount": 15494,
+   "ccu": 173,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1262240/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -33272,12 +33276,12 @@
    "description": "세상에서 가장 기묘한 슈팅 게임, 식물 vs. 좀비: 네이버빌의 대난투에서 벌어지는 치열한 전투에 대비하세요!",
    "metacriticScore": 77,
    "metacriticSlug": "plants-vs-zombies-battle-for-neighborville",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 62,
    "opencriticId": 8301,
    "opencriticSlug": "plants-vs-zombies-battle-for-neighborville",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "magicraft",
@@ -33308,8 +33312,8 @@
    "releaseDate": "2024-11-01",
    "description": "\"Magicraft\" is a Roguelike game that uses a variety of spells to match unimaginable spell effects, and the construction of ultra-high degrees of freedom cannot even be exhausted by developers.",
    "nameKo": "마법공예 Magicraft",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "scorn",
@@ -33338,14 +33342,14 @@
    ],
    "releaseDate": "2022-10-14",
    "description": "Scorn은 괴이한 형태와 침울한 태피스트리의 악몽 같은 우주를 배경으로 하는 분위기성 1인칭 호러 어드벤처 게임입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 68.0,
    "opencriticReviewCount": 97,
    "opencriticId": 13773,
    "opencriticSlug": "scorn",
    "metacriticScore": 70,
    "metacriticSlug": "scorn",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "sniper-ghost-warrior-3",
@@ -33372,14 +33376,14 @@
    ],
    "releaseDate": "2017-04-24",
    "description": "현대전을 배경으로 하는 최고의 밀리터리 FPS 게임과 함께 적진 깊숙이 침투하십시오. 여러분은 러시아 국경 근처의 조지아에 투입된 미군 스나이퍼의 역할을 수행해야 합니다. 오픈 월드 내에서 여러분은 임무를 완수하기 위해 여러분만의 경로를 선택해야 합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 53.0,
    "opencriticReviewCount": 98,
    "opencriticId": 1704,
    "opencriticSlug": "sniper-ghost-warrior-3",
    "metacriticScore": 55,
    "metacriticSlug": "sniper-ghost-warrior-3",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "nuclear-throne",
@@ -33412,12 +33416,14 @@
    "description": "Nuclear Throne은 포스트 아포칼립스 세계관의 로그라이크 스타일 탑다운 슈터입니다. 여기서 말하는 포스트 아포칼립스는 '인류의 마지막 희망'이 남아 있는 세계가 아니라, '인류는 멸종했고 이제 돌연변이와 괴물들이 세상을 돌아다니는' 그런 세계입니다. 과연 당신은 뉴클리어 쓰론에 도달할 수 있을까요?",
    "metacriticScore": 89,
    "metacriticSlug": "nuclear-throne",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 24,
    "opencriticId": 2060,
    "opencriticSlug": "nuclear-throne",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "epicNamespace": "742f165671424189aecdfdadf5ea9755",
+   "epicSlug": "nuclear-throne"
   },
   {
    "slug": "tales-from-the-borderlands",
@@ -33444,8 +33450,10 @@
    ],
    "releaseDate": "2021-02-16",
    "description": "테일즈 프롬 더 보더랜드는 보더랜드 2와 3 사이를 배경으로 하며, 무자비한 판도라에서 벌어진 이벤트를 다루는 다섯 개 에피소드로 구성된 게임입니다. 위대한 여정을 떠나는 두 명의 탐험가를 다루는 이 이야기에는 보더랜드 특유의 유머가 가득합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28",
+   "epicNamespace": "da0fa474b1c04bfe8ee6c1f980285214",
+   "epicSlug": "tales-from-the-borderlands"
   },
   {
    "slug": "idle-champions-of-the-forgotten-realms",
@@ -33477,10 +33485,10 @@
    ],
    "releaseDate": "2020-03-25",
    "description": "Idle Champions of the Forgotten Realms is a Dungeons & Dragons strategy management game uniting Champions from throughout the D&D multiverse into a grand adventure.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "7e508f543b05465abe3a935960eb70ac",
    "epicSlug": "idle-champions-of-the-forgotten-realms",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "resident-evil-0",
@@ -33509,10 +33517,10 @@
    ],
    "releaseDate": "2016-01-19",
    "description": "시리즈 누계 판매개수 6,500만개를 넘은 『바이오하자드』시리즈. 그 출발점인 「양옥사건」의 시작이 그려진 작품인 「biohazard 0」를 HD리마스터화. 감춰진 공포와 수수께끼를, 당신 자신이 체험할 수 있기를…",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 83,
    "metacriticSlug": "resident-evil-0",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "fable-anniversary",
@@ -33539,10 +33547,10 @@
    ],
    "releaseDate": "2014-09-12",
    "description": "FOR EVERY CHOICE, A CONSEQUENCE.Fully re-mastered with HD visuals and audio, Fable Anniversary is a stunning rendition of the original game that will delight faithful fans and new players alike! The all new Heroic difficulty setting will test the mettle of even the most hardcore Fable fan.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 68,
    "metacriticSlug": "fable-anniversary",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "warno",
@@ -33552,8 +33560,8 @@
    "publisher": "Eugen Systems",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 80,
-   "reviewCount": 15005,
-   "ccu": 635,
+   "reviewCount": 15047,
+   "ccu": 1356,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1611600/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -33572,8 +33580,8 @@
    ],
    "releaseDate": "2024-05-23",
    "description": "Realistic, immersive, breathtaking. WARNO is the ultimate World War III battle simulator from the masters of strategy, Eugen Systems. A Cold War turns decisively hot as you command hundreds of units on a beautiful and brutal battlefield. Outsmart, outfight, and lead your forces to total victory.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "mass-effect-2007",
@@ -33583,8 +33591,8 @@
    "publisher": "Electronic Arts",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 94,
-   "reviewCount": 14924,
-   "ccu": 30,
+   "reviewCount": 14929,
+   "ccu": 23,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/17460/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -33603,8 +33611,8 @@
    "description": "As Commander Shepard, you lead an elite squad on a heroic, action-packed adventure throughout the galaxy.",
    "metacriticScore": 89,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "zero-sievert",
@@ -33614,7 +33622,7 @@
    "publisher": "Modern Wolf",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 85,
-   "reviewCount": 14966,
+   "reviewCount": 15100,
    "ccu": 1164,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1782120/header.jpg",
    "source": "SteamSpy·Steam",
@@ -33635,8 +33643,8 @@
    "description": "이제 4인 온라인 협동 지원! 60만 장 이상 판매된 ZERO Sievert는 탑다운 픽셀 아트 PvE 익스트랙션 슈터입니다. 알고리즘에 따라 생성된 황무지를 혼자 또는 친구와 함께 습격하세요. 들어가기는 쉽지만, 나오는 건 전혀 다른 이야기입니다.",
    "metacriticScore": 81,
    "metacriticSlug": "zero-sievert",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "clustertruck",
@@ -33668,12 +33676,12 @@
    "description": "Clustertruck is a chaotic physics based truckformer. Jump your way through insane levels in a game of \"the floor is lava\" on top of speeding trucks driven by terrible drivers.",
    "metacriticScore": 76,
    "metacriticSlug": "clustertruck",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 46,
    "opencriticId": 3258,
    "opencriticSlug": "clustertruck",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "100-orange-juice",
@@ -33704,8 +33712,8 @@
    "releaseDate": "2014-05-16",
    "description": "100% 오렌지 주스는 개발사 귤즙의 올스타 디지털 멀티플레이어 보드 게임입니다. 여기서 하늘을 나는 붉은 와인통, QP 슈팅, 스구리, 소라의 캐릭터들과 완전 새로운 캐릭터들이... 주사위로 겨룹니다.",
    "nameKo": "100% 오렌지 주스",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "the-past-within",
@@ -33715,7 +33723,7 @@
    "publisher": "Rusty Lake",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 95,
-   "reviewCount": 14873,
+   "reviewCount": 14898,
    "ccu": 88,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1515210/header.jpg",
    "source": "SteamSpy·Steam",
@@ -33736,13 +33744,13 @@
    ],
    "releaseDate": "2022-11-02",
    "description": "The Past Within은 Rusty Lake의 새로운 2인 팀플레이 게임입니다! 신뢰가 가는 상대방과 함께 플레이해보세요: 한명은 과거에서, 한명은 미래에 있습니다. 주변에 보이는 것들을 관찰하고 상대방과 소통해보세요. 퍼즐을 풀고 Albert Vanderboom의 계획을 밝혀내세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1642601792,
    "bundleId": "com.RustyLake.ThePastWithin",
    "appStoreRating": 4.91,
-   "appStoreRatingCount": 2635,
+   "appStoreRatingCount": 2638,
    "googlePlayRating": 4.78,
-   "googlePlayRatingCount": 49849,
+   "googlePlayRatingCount": 49918,
    "googlePlayPackageId": "com.RustyLake.ThePastWithin",
    "opencriticScore": 69.0,
    "opencriticReviewCount": 9,
@@ -33750,7 +33758,7 @@
    "opencriticSlug": "the-past-within",
    "metacriticScore": 68,
    "metacriticSlug": "the-past-within",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "pillars-of-eternity-ii-deadfire",
@@ -33782,12 +33790,12 @@
    "description": "Patch 5.0 - Turn-based mode and The Ultimate challenge out now! Pursue a rogue god over land and sea in the sequel to the multi-award-winning RPG Pillars of Eternity. Captain your ship on a dangerous voyage of discovery across the vast unexplored archipelago region of the Deadfire.",
    "metacriticScore": 88,
    "metacriticSlug": "pillars-of-eternity-ii-deadfire",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 88,
    "opencriticId": 5765,
    "opencriticSlug": "pillars-of-eternity-ii-deadfire",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "star-wars-republic-commando",
@@ -33816,12 +33824,12 @@
    "description": "You are the leader of an elite squad of Republic Commandos, your mission is to infiltrate, dominate, and ultimately, annihilate the enemy. Your squad will follow your orders and your lead, working together as a team - instinctively, intelligently, instantly. You are their leader. They are your weapon.",
    "metacriticScore": 78,
    "metacriticSlug": "star-wars-republic-commando",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 70.0,
    "opencriticReviewCount": 23,
    "opencriticId": 11179,
    "opencriticSlug": "star-wars-republic-commando",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "running-with-rifles",
@@ -33853,8 +33861,8 @@
    "description": "RUNNING WITH RIFLES 은 탑뷰 형식의 전술 슈팅 오픈월드 RPG 게임입니다. RWR에서 당신은, 당신의 주위에 있는 수많은 사람들과 같이, 평범한 군인으로서 군에 합류하게 됩니다.",
    "metacriticScore": 78,
    "metacriticSlug": "running-with-rifles",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "spelunky",
@@ -33883,12 +33891,12 @@
    "description": "Spelunky is a unique platformer with randomized levels that offer a challenging new experience each time you play. Journey deep underground and explore fantastic places filled with all manner of monsters, traps, and treasure.",
    "metacriticScore": 87,
    "metacriticSlug": "spelunky",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 87.0,
    "opencriticReviewCount": 25,
    "opencriticId": 11875,
    "opencriticSlug": "spelunky",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "just-cause-2-multiplayer-mod",
@@ -33916,8 +33924,8 @@
    ],
    "releaseDate": "2013-12-16",
    "description": "JC2-MP is a project to bring multiplayer to Just Cause 2 in all of its magnificent glory. Imagine the chaos of normal Just Cause 2, then extending it out to dozens, hundreds, and even thousands of players.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "keep-talking-and-nobody-explodes",
@@ -33948,12 +33956,12 @@
    "description": "당신은 시한폭탄과 함께 혼자 방에 갇혀 있습니다. 당신의 친구들이 폭탄을 해체할 매뉴얼을 가지고 있으나, 그들은 폭탄을 볼 수 없지요. 그러니 여러분은 오직 대화로 이 상황을 풀어 가야 합니다 - 빠르게요! 이 로컬 협동 게임은 최소한 두 명, 또는 그 이상의 플레이어가 있어야 합니다.",
    "metacriticScore": 84,
    "metacriticSlug": "keep-talking-and-nobody-explodes",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 23,
    "opencriticId": 2519,
    "opencriticSlug": "keep-talking-and-nobody-explodes",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "911-operator",
@@ -33988,17 +33996,19 @@
    "description": "게임 간단 설명 이 게임은 긴급전화와 긴급 서비스를 관리하는 사람들의 어려움에 관한 게임입니다. 당신의 임무는 신고전화에 응답하고 알맞게 대처하는 것 입니다. - 응급처치를 알려주고, 조언하고, 알맞은 수의 소방관 / 경찰관 / 구급대원을 출동시키거나, 가끔은 - 그냥 전화를 무시할 수 있습니다. 전세계 아무 도시나 플레이 해보세요!",
    "metacriticScore": 68,
    "metacriticSlug": "911-operator",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1199822686,
    "bundleId": "com.jutsugames.operator",
    "googlePlayRating": 3.93,
-   "googlePlayRatingCount": 12343,
+   "googlePlayRatingCount": 12348,
    "googlePlayPackageId": "com.jutsugames.operator911",
    "opencriticScore": 57.0,
    "opencriticReviewCount": 14,
    "opencriticId": 4010,
    "opencriticSlug": "911-operator",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 3.9,
+   "appStoreRatingCount": 69
   },
   {
    "slug": "tales-of-berseria",
@@ -34029,12 +34039,12 @@
    "description": "Players embark on a journey of self-discovery as they assume the role of Velvet, a young woman whose once kind demeanor has been replaced and overcome with a festering anger and hatred after a traumatic experience three years prior to the events within Tales of Berseria.",
    "metacriticScore": 79,
    "metacriticSlug": "tales-of-berseria",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 83,
    "opencriticId": 3598,
    "opencriticSlug": "tales-of-berseria",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "zombie-army-trilogy",
@@ -34063,12 +34073,12 @@
    "description": "The cult horror shooter series comes to an apocalyptic conclusion with an epic new third chapter, a heart-pumping new horde mode, and remastered editions of the best-selling Nazi Zombie Army 1 & 2.",
    "metacriticScore": 62,
    "metacriticSlug": "zombie-army-trilogy",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 66.0,
    "opencriticReviewCount": 42,
    "opencriticId": 97,
    "opencriticSlug": "zombie-army-trilogy",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "f-e-a-r",
@@ -34097,8 +34107,8 @@
    "description": "Experience the original F.E.A.R. along with F.E.A.R. Extraction Point and F.E.A.R. Perseus Mandate.",
    "metacriticScore": 88,
    "metacriticSlug": "f-e-a-r",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "the-escapists",
@@ -34133,14 +34143,14 @@
    "description": "The Escapists provides players the opportunity of experiencing a light-hearted insight into everyday prison life with the main objective being that of escaping!",
    "metacriticScore": 74,
    "metacriticSlug": "the-escapists",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "61bc780f42f84fe29e6dfee957ab82de",
    "epicSlug": "the-escapists",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 58,
    "opencriticId": 72,
    "opencriticSlug": "the-escapists",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "rogue-legacy-2",
@@ -34150,8 +34160,8 @@
    "publisher": "Cellar Door Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 91,
-   "reviewCount": 14324,
-   "ccu": 148,
+   "reviewCount": 14329,
+   "ccu": 219,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1253920/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -34174,14 +34184,14 @@
    "description": "로그 레거시 2는 로그 레거시에 후속편을 끼얹은 작품입니다. 당신이 죽을 때마다 자식이 가업을 이어받습니다. 딸은 색맹 궁수이고 아들은 평화주의자 요리사일 수도 있죠. 어쨌거나 둘 중 한 명은 전장으로 나가야 합니다.",
    "metacriticScore": 88,
    "metacriticSlug": "rogue-legacy-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "4966d5da285c4f2c876937844b0e23ee",
    "epicSlug": "rogue-legacy-2",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 71,
    "opencriticId": 13069,
    "opencriticSlug": "rogue-legacy-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "dust-an-elysian-tail",
@@ -34214,12 +34224,14 @@
    ],
    "releaseDate": "2013-05-24",
    "description": "Immerse yourself in a gorgeous hand-painted world on a search for your true identity. As the mysterious warrior, Dust, your action-packed journey will take you from peaceful glades to snowy mountaintops and beyond.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1020962158,
    "bundleId": "com.humblehearts.dustanelysiantail",
    "metacriticScore": 83,
    "metacriticSlug": "dust-an-elysian-tail",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 3.75,
+   "appStoreRatingCount": 4
   },
   {
    "slug": "darksiders-warmastered-edition",
@@ -34248,14 +34260,14 @@
    ],
    "releaseDate": "2016-11-29",
    "description": "Deceived by the forces of evil into prematurely bringing about the end of the world, War – the first Horseman of the Apocalypse – stands accused of breaking the sacred law by inciting a war between Heaven and Hell.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 72,
    "opencriticId": 3460,
    "opencriticSlug": "darksiders-warmastered-edition",
    "metacriticScore": 77,
    "metacriticSlug": "darksiders-warmastered-edition",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "sakura-clicker",
@@ -34284,8 +34296,8 @@
    ],
    "releaseDate": "2015-07-29",
    "description": "The latest entry in the Sakura series is more action-packed than ever before! Sakura Clickers is a fast-paced, exciting adventure, full of content, in which you defeat your foes with the power of your mouse!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "quake",
@@ -34314,14 +34326,14 @@
    "description": "수상 경력을 가진 id Software의 Quake®는 오늘날 레트로 스타일의 1인칭 FPS 게임의 원형이 되는 혁신적인 다크 판타지 1인칭 슈팅 게임입니다. 이제 Quake (Enhanced)로 최신 그래픽으로 제작된 오리지널 게임으로 진정한 원형을 느껴보세요.",
    "metacriticScore": 94,
    "metacriticSlug": "quake",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "f57987ad149c43b3a7a66a7f10828f92",
    "epicSlug": "quake",
    "opencriticScore": 87.0,
    "opencriticReviewCount": 37,
    "opencriticId": 11847,
    "opencriticSlug": "quake",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "need-for-speed-hot-pursuit-remastered",
