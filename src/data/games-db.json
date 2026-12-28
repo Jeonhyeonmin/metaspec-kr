@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-27T22:14:35+00:00",
+ "updatedAt": "2026-12-28T05:36:21+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -27277,8 +27277,8 @@
    "publisher": "Electronic Arts",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 69,
-   "reviewCount": 26260,
-   "ccu": 243,
+   "reviewCount": 26333,
+   "ccu": 232,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1262540/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27297,14 +27297,14 @@
    ],
    "releaseDate": "2020-06-04",
    "description": "앞으로 나아가십시오",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 65.0,
    "opencriticReviewCount": 78,
    "opencriticId": 1533,
    "opencriticSlug": "need-for-speed",
    "metacriticScore": 66,
    "metacriticSlug": "need-for-speed",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "tricolour-lovestory",
@@ -27333,8 +27333,8 @@
    ],
    "releaseDate": "2017-09-20",
    "description": "Time flies and never comes back. But with an incredible 1-million-word script and 100+ original CGs, this game will take you back to when you were young, simple and pure. Go and get the love of your life back, start something new, or end everything in flame, that's for you to decide!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "metaphor-refantazio",
@@ -27366,12 +27366,12 @@
    "nameKo": "메타포: 리판타지오",
    "metacriticScore": 94,
    "metacriticSlug": "metaphor-refantazio",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 92.0,
    "opencriticReviewCount": 195,
    "opencriticId": 17289,
    "opencriticSlug": "metaphor-refantazio",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "blackwake",
@@ -27403,8 +27403,8 @@
    ],
    "releaseDate": "2020-02-19",
    "description": "Blackwake is a multiplayer naval FPS focused on teamwork and cooperation. Fire the cannons, sink enemy ships or board them with firearms and steel.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "x4-foundations",
@@ -27434,10 +27434,10 @@
    ],
    "releaseDate": "2018-11-30",
    "description": "거대한 우주 제국을 건설하는 여정은 단 한 척의 함선을 조종하는 것에서 시작됩니다. 당신의 결정에 따라 변화하는 살아있는 우주 내에서 항성을 탐험하고, 상품을 거래하며, 치열한 전투에 뛰어들고, 스테이션을 건설하고, 함선을 구매 및 장비하며, 함대를 지휘합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 59,
    "metacriticSlug": "x4-foundations",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "world-war-z",
@@ -27464,7 +27464,7 @@
    ],
    "releaseDate": "2021-09-21",
    "description": "World War Z is a heart-pounding co-op shooter for up to 4 players featuring massive swarms of hundreds of zombies, focused on fast-paced, gruesomely spectacular action and a new first-person mode.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "wombat",
    "epicSlug": "world-war-z",
    "opencriticScore": 71.0,
@@ -27473,7 +27473,7 @@
    "opencriticSlug": "world-war-z",
    "metacriticScore": 67,
    "metacriticSlug": "world-war-z",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "doom-doom-ii",
@@ -27501,8 +27501,8 @@
    ],
    "releaseDate": "2007-08-03",
    "description": "id Software가 1993년과 1994년에 처음 선보인 DOOM + DOOM 2의 새롭게 업그레이드된 최종 버전으로 두 게임을 한꺼번에 즐겨 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "need-for-speed-most-wanted",
@@ -27512,8 +27512,8 @@
    "publisher": "Electronic Arts",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 78,
-   "reviewCount": 25988,
-   "ccu": 495,
+   "reviewCount": 26064,
+   "ccu": 547,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1262560/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27533,8 +27533,8 @@
    "description": "벨트를 매고, 액셀을 밟고, 마음껏 질주하세요",
    "metacriticScore": 84,
    "metacriticSlug": "need-for-speed-most-wanted",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "resident-evil-revelations-2",
@@ -27562,14 +27562,14 @@
    ],
    "releaseDate": "2015-02-24",
    "description": "Biohazard Revelations 2가 깜짝 놀랄 만한 진실을 파헤치며 찬사를 받은 서바이벌 호러 시리즈를 이어갑니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 74.0,
    "opencriticReviewCount": 54,
    "opencriticId": 83,
    "opencriticSlug": "resident-evil-revelations-2",
    "metacriticScore": 75,
    "metacriticSlug": "resident-evil-revelations-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "company-of-heroes-3",
@@ -27579,8 +27579,8 @@
    "publisher": "Relic Entertainment",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 60,
-   "reviewCount": 25827,
-   "ccu": 5408,
+   "reviewCount": 25907,
+   "ccu": 4883,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677280/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27599,12 +27599,12 @@
    "description": "사상 최대의 야심작으로 돌아온 Company of Heroes 3에서는 눈부신 지중해 전구를 배경으로 한 가슴 뛰는 전투와 심도 있는 전략적 선택이 갖춰져 있습니다. Company of Heroes 3의 전투에는 모두 이야기가 깃들어 있습니다... 여러분의 이야기는 무엇입니까?\"",
    "metacriticScore": 81,
    "metacriticSlug": "company-of-heroes-3",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 77,
    "opencriticId": 14319,
    "opencriticSlug": "company-of-heroes-3",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "mindustry",
@@ -27614,8 +27614,8 @@
    "publisher": "AnukenDev",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 25642,
-   "ccu": 981,
+   "reviewCount": 25695,
+   "ccu": 1345,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1127400/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27635,13 +27635,15 @@
    ],
    "releaseDate": "2019-09-26",
    "description": "RTS와 타워 디펜스 요소를 갖춘 개방형 공장 관리 게임입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1385258906,
    "bundleId": "io.anuke.mindustry",
    "googlePlayRating": 4.49,
-   "googlePlayRatingCount": 139944,
+   "googlePlayRatingCount": 140019,
    "googlePlayPackageId": "io.anuke.mindustry",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.12,
+   "appStoreRatingCount": 84
   },
   {
    "slug": "sultan-s-game",
@@ -27676,8 +27678,8 @@
    "description": "Survive a mad Sultan's reign in this brutal resource management RPG. Draw a card every seven days and complete its challenge. Make dreadful choices to stay alive: will you die a loyal servant, become a kingslayer, or call down the gods' judgement?",
    "metacriticScore": 83,
    "metacriticSlug": "sultans-game",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "assassin-s-creed-brotherhood",
@@ -27707,8 +27709,8 @@
    "description": "It’s time to join the Brotherhood.",
    "metacriticScore": 89,
    "metacriticSlug": "assassins-creed-brotherhood",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "gorebox",
@@ -27738,8 +27740,8 @@
    ],
    "releaseDate": "2023-07-21",
    "description": "A physics sandbox where everything breaks, you included. Spawn, build and wreck with the Reality Crusher. Includes GoreBox Animosity and early access to GoreBox 27, the new version with online multiplayer.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "infestation-survivor-stories-2020",
@@ -27800,12 +27802,12 @@
    "description": "Enter the futuristic year of 1984, an age where ducks run wild in a frantic battle for glory. Blast your friends with Shotguns, Net Guns, Mind Control Rays, Saxophones, Magnet Guns, and much, much more. This is DUCK GAME. Don't blink.",
    "metacriticScore": 83,
    "metacriticSlug": "duck-game",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 14,
    "opencriticId": 7666,
    "opencriticSlug": "duck-game",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "star-wars-squadrons",
@@ -27814,9 +27816,9 @@
    "developer": "MOTIVE",
    "publisher": "Electronic Arts",
    "owners": "1,000,000 .. 2,000,000",
-   "positiveRate": 67,
-   "reviewCount": 25257,
-   "ccu": 37,
+   "positiveRate": 66,
+   "reviewCount": 25278,
+   "ccu": 80,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1222730/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27836,12 +27838,12 @@
    "description": "스타워즈: 스쿼드론을 예약 구매 하시고 신 공화국 신병과 제국 에이스 장식 아이템을 받으세요! 당신의 편대원들과 아드레날린 넘치는 1인칭 멀티 플레이어 우주전을 느껴 보세요. 스릴 넘치는 스타워즈 캠페인이 시작됩니다.",
    "metacriticScore": 79,
    "metacriticSlug": "star-wars-squadrons",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 79.0,
    "opencriticReviewCount": 122,
    "opencriticId": 9642,
    "opencriticSlug": "star-wars-squadrons",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "wayfinder",
@@ -27851,8 +27853,8 @@
    "publisher": "Airship Syndicate",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 60,
-   "reviewCount": 25198,
-   "ccu": 49,
+   "reviewCount": 25210,
+   "ccu": 68,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1171690/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27871,14 +27873,14 @@
    ],
    "releaseDate": "2024-10-21",
    "description": "구도자가 되어 능력을 해제하고 나만의 길과 플레이 스타일을 찾아가며 세계를 점령한 적의 세력을 몰아내세요. 이 협동 ARPG에서 친구들과 함께 떠나는 끝없는 모험을 직접 조정하고 빚어가세요. 구도자는 힘을 합치면 더욱 강해집니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1563794200,
    "bundleId": "ca.nfb.wayfinder",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 9,
    "opencriticId": 15616,
    "opencriticSlug": "wayfinder",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "necesse",
@@ -27888,8 +27890,8 @@
    "publisher": "Fireshine Games, Fair Games ApS",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 93,
-   "reviewCount": 25133,
-   "ccu": 1123,
+   "reviewCount": 25172,
+   "ccu": 1176,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1169040/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27911,8 +27913,8 @@
    "releaseDate": "2025-10-16",
    "description": "건설하고, 퀘스트를 진행하고, 무한히 단계적으로 생성되는 세상을 누비며 정복에 나서 보세요. 혼자든 친구와 함께든, 정착지를 건설하고, 던전 깊숙한 곳까지 탐험하며, 괴물이나 우두머리와 싸우고, 희귀 광석을 캐며, 마법 장비를 만들고, 식민지에서 일할 전문가를 고용하는 등 다양한 활동을 할 수 있습니다!",
    "nameKo": "Necesse: 네세스",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "outward-definitive-edition",
@@ -27939,14 +27941,14 @@
    ],
    "releaseDate": "2022-05-17",
    "description": "끊임없는 노력 없이 눈에 띄는 여정을 이룩하는 것은 불가능합니다. Outward 세계에서는 밤의 추위나 감염된 상처가 어둠 속에 숨어있는 포식자만큼 위험합니다. 혼자서 또는 협동 플레이로 아우라이의 광활한 세계를 탐험하세요. Definitive Edition에서는 이제까지 출시한 2종의 DLC와 게선점이 모두 포함되어 있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 68.0,
    "opencriticReviewCount": 12,
    "opencriticId": 13173,
    "opencriticSlug": "outward-definitive-edition",
    "metacriticScore": 69,
    "metacriticSlug": "outward-definitive-edition",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "risk-of-rain-returns",
@@ -27956,8 +27958,8 @@
    "publisher": "Gearbox Publishing, 2K",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 90,
-   "reviewCount": 24904,
-   "ccu": 173,
+   "reviewCount": 24903,
+   "ccu": 167,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1337520/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -27973,14 +27975,14 @@
    ],
    "releaseDate": "2023-11-08",
    "description": "섬세한 디자인과 눈이 즐거운 리마스터링, 각종 새로운 플레이 방식으로 무장한 사상 최고의 Risk of Rain이 돌아왔습니다. 개성 넘치는 전리품 조합, 새로운 생존자로 보강된 게임성, 완전히 개편된 멀티플레이어, Risk of Rain 2에서 사랑받았던 콘텐츠 등 상징적인 로그라이크의 세계로 뛰어드세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 21,
    "opencriticId": 15817,
    "opencriticSlug": "risk-of-rain-returns",
    "metacriticScore": 84,
    "metacriticSlug": "risk-of-rain-returns",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "golf-it",
@@ -28011,8 +28013,8 @@
    ],
    "releaseDate": "2023-08-18",
    "description": "Golf It!(골프 잇!)은 역동적이고 재미있으면서 창의적인 멀티플레이 경험에 중점을 둔 멀티플레이 미니 골프 게임입니다. 가장 흥미로운 특징 중 하나인 멀티플레이 에디터로 커스템 맵을 만들어 친구와 함께 즐겨보세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "valiant-hearts-the-great-war-soldats-inconnus-m-moires-de-la-grande-guerre",
@@ -28039,8 +28041,8 @@
    ],
    "releaseDate": "2014-06-25",
    "description": "Valiant Hearts : The Great war는 전쟁으로 신음하는 세상에서 4명의 교차하는 운명과 깨진 사랑에 대한 이야기입니다. 탐험, 액션, 퍼즐이 혼합된 2D 애니메이션 만화의 세계로 빠져보세요. 전쟁의 참화 속에서 서로 모르지만 교차하는 운명의 4인이 되어 플레이해 전쟁을 체험하고 젊은 독일군 병사가 사랑을 찾을 수 있도록 도와주세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "far-lone-sails",
@@ -28074,11 +28076,11 @@
    "description": "쓰러져 가는 문명의 잔해로 가득한 메마른 해저를 달리세요. 독특한 차량을 조종하고, 다양한 장애물을 넘어서고, 위험천만한 기후를 이겨내세요. 얼마나 멀리 갈 수 있을까요? 이 여정을 통해 무엇을 찾게 될까요?",
    "metacriticScore": 80,
    "metacriticSlug": "far-lone-sails",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1525515023,
    "bundleId": "de.mixtvision.farlonesails2020",
    "googlePlayRating": 4.36,
-   "googlePlayRatingCount": 5942,
+   "googlePlayRatingCount": 5963,
    "googlePlayPackageId": "ch.misterwhale.far",
    "epicNamespace": "64f6e25cee7441e9967524a50b08dddd",
    "epicSlug": "far-lone-sails",
@@ -28086,7 +28088,9 @@
    "opencriticReviewCount": 41,
    "opencriticId": 6058,
    "opencriticSlug": "far-lone-sails",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.74,
+   "appStoreRatingCount": 31
   },
   {
    "slug": "sonic-mania",
@@ -28118,14 +28122,14 @@
    "nameKo": "소닉 매니아",
    "metacriticScore": 86,
    "metacriticSlug": "sonic-mania",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "45e7cf3c49054f2fb20b673d9b0ae69e",
    "epicSlug": "sonic-mania",
    "opencriticScore": 87.0,
    "opencriticReviewCount": 127,
    "opencriticId": 4493,
    "opencriticSlug": "sonic-mania",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "my-friend-pedro",
@@ -28156,14 +28160,16 @@
    "description": "『My Friend Pedro』는 한 남성이 말하는 바나나 「페드로」에게 도움을 받으면서 총을 쏴대는 건액션 게임입니다.",
    "metacriticScore": 78,
    "metacriticSlug": "my-friend-pedro",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1549573204,
    "bundleId": "com.devolverdigital.myfriendpedro",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 111,
    "opencriticId": 7903,
    "opencriticSlug": "my-friend-pedro",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.2,
+   "appStoreRatingCount": 46
   },
   {
    "slug": "summer-memories",
@@ -28173,8 +28179,8 @@
    "publisher": "Kagura Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 93,
-   "reviewCount": 24537,
-   "ccu": 659,
+   "reviewCount": 24572,
+   "ccu": 586,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1227890/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -28191,8 +28197,8 @@
    ],
    "releaseDate": "2020-06-14",
    "description": "It's summer break, and it's been years since you've last seen your aunt and cousins in the countryside! You don't know what to expect, but what could go wrong? Find out in Summer Memories!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "just-shapes-beats",
@@ -28222,10 +28228,10 @@
    ],
    "releaseDate": "2018-05-31",
    "description": "Just Shapes & Beats는 카오스한 협력 음악 게임입니다. 플레이어는 기본적인 세 가지, Shapes를 피하고, 끝내주는 Beats로 돌격하고, 쓰러지는 것을 반복하게 됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 83,
    "metacriticSlug": "just-shapes-and-beats",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "dead-island-definitive-edition",
@@ -28253,8 +28259,8 @@
    ],
    "releaseDate": "2016-05-31",
    "description": "Welcome to the zombie apocalypse experience of a lifetime – and now more beautiful than ever. Caught in the midst of an epic zombie outbreak on the tropical island of Banoi, your only thought is: Survive!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "assassin-s-creed-director-s-cut-edition",
@@ -28264,8 +28270,8 @@
    "publisher": "Ubisoft",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 80,
-   "reviewCount": 24307,
-   "ccu": 146,
+   "reviewCount": 24352,
+   "ccu": 148,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/15100/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -28284,8 +28290,8 @@
    "description": "Assassin's Creed™ is the next-gen game developed by Ubisoft Montreal that redefines the action genre. While other games claim to be next-gen with impressive graphics and physics, Assassin's Creed merges technology, game design, theme and emotions into a world where you instigate chaos and become a vulnerable, yet powerful, agent of...",
    "metacriticScore": 79,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "five-nights-at-freddy-s-2",
@@ -28316,10 +28322,12 @@
    "description": "Welcome back to the new and improved Freddy Fazbear's Pizza! As always, Fazbear Entertainment is not responsible for death or dismemberment.",
    "metacriticScore": 62,
    "metacriticSlug": "five-nights-at-freddys-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 941143328,
    "bundleId": "com.scottgames.fnaf2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.49,
+   "appStoreRatingCount": 94
   },
   {
    "slug": "gas-station-simulator",
@@ -28329,8 +28337,8 @@
    "publisher": "DRAGO entertainment, Shochiku",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 88,
-   "reviewCount": 24199,
-   "ccu": 285,
+   "reviewCount": 24210,
+   "ccu": 308,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1149620/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -28351,12 +28359,12 @@
    "description": "Buy an abandoned gas station and restore it to its full glory. Renovate, upgrade and expand upon the offered services to keep up with your clients demands.",
    "metacriticScore": 72,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 11,
    "opencriticId": 12003,
    "opencriticSlug": "gas-station-simulator",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "sonic-adventure-2",
@@ -28383,10 +28391,10 @@
    ],
    "releaseDate": "2012-11-19",
    "description": "Experience two unique adventures featuring both long-time heroes and new and returning villains as they battle for the fate of the world!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 73,
    "metacriticSlug": "sonic-adventure-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "cruelty-squad",
@@ -28396,8 +28404,8 @@
    "publisher": "Consumer Softproducts",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 23882,
-   "ccu": 199,
+   "reviewCount": 23946,
+   "ccu": 188,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1388770/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -28415,10 +28423,10 @@
    ],
    "releaseDate": "2021-06-15",
    "description": "An immersive power fantasy simulator with tactical stealth elements set in a sewage infused garbage world",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 89,
    "metacriticSlug": "cruelty-squad",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "foundation",
@@ -28449,8 +28457,8 @@
    "description": "Foundation is a grid-less, laidback medieval city-building game with a focus on organic development, monument construction and resource management.",
    "metacriticScore": 84,
    "metacriticSlug": "foundation",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "crypt-of-the-necrodancer",
@@ -28483,12 +28491,12 @@
    "description": "Crypt of the NecroDancer는 수상 경력을 보유한, 하드코어 리듬 기반 던전 크롤링 게임입니다. 플레이어는 박자에 따라 움직이면서 랜덤으로 생성되는 던전에서 길을 찾아가며, 스켈레톤, 좀비, 드래곤, 기타 다양한 몬스터와 싸우며, 게임의 수상을 이끈 Danny Baranowsky 사운드트랙에 맞춰 그루브를 즐기실 수 있어요! 친구와 팀을 구성해서 로컬 협력 모드로 플레이도 가능합니다!",
    "metacriticScore": 87,
    "metacriticSlug": "crypt-of-the-necrodancer",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 87.0,
    "opencriticReviewCount": 47,
    "opencriticId": 897,
    "opencriticSlug": "crypt-of-the-necrodancer",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "depth",
@@ -28519,8 +28527,8 @@
    "nameKo": "뎁스 (Depth)",
    "metacriticScore": 65,
    "metacriticSlug": "depth",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "thronefall",
@@ -28550,14 +28558,14 @@
    ],
    "releaseDate": "2024-10-11",
    "description": "작은 왕국을 건설하고 방어하는 미니멀리스트 게임입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 17,
    "opencriticId": 15319,
    "opencriticSlug": "thronefall",
    "metacriticScore": 89,
    "metacriticSlug": "thronefall",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "nekopara-vol-1",
@@ -28585,8 +28593,8 @@
    ],
    "releaseDate": "2014-12-29",
    "description": "What's NEKOPARA? Why, it's a cat paradise! Kashou Minaduki, the son of a long line of Japanese confection makers moved out to open his own shop \"La Soleil\" as a patisserie.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "quantum-break",
@@ -28615,12 +28623,12 @@
    "description": "시네마틱 액션 게임으로 명성 높은 Remedy Entertainment가 시간 증폭 서스펜스 블록버스터 게임인 Quantum Break를 선보입니다. Quantum Break는 게임과 라이브 액션 쇼 프로로 이루어져 있으며 플레이어의 선택이 각 부분에 큰 영향을 미칩니다.",
    "metacriticScore": 77,
    "metacriticSlug": "quantum-break",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 135,
    "opencriticId": 1519,
    "opencriticSlug": "quantum-break",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "beholder",
@@ -28654,7 +28662,7 @@
    "description": "You’re a state-installed landlord in a totalitarian country. Place listening devices, steal and sneak into your tenants’ apartments. Use what you uncovered to report anyone capable of plotting against the state. You MUST! But WILL you?",
    "metacriticScore": 75,
    "metacriticSlug": "beholder",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1205486761,
    "bundleId": "com.creativemobile.beholder",
    "appStoreRating": 4.87,
@@ -28663,7 +28671,7 @@
    "opencriticReviewCount": 27,
    "opencriticId": 3564,
    "opencriticSlug": "beholder",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "lego-marvel-super-heroes",
@@ -28695,19 +28703,19 @@
    "description": "LEGO® Marvel™ Super Heroes는 마블 유니버스 전체를 배경으로 한 독창적인 이야기를 담고 있습니다. 플레이어는 아이언맨, 스파이더맨, 헐크, 캡틴 아메리카, 울버린, 그리고 다른 많은 마블 캐릭터들을 조종해서, 세상을 파괴할 수 있는 강력한 무기를 만드려는 로키와 다른 마블 빌런들을 막아야 합니다. 플레이어는 LEGO 맨하탄을 가로질러, 스타크 타워, 아스테로이드 M, 하이드라 기지, 그리고 X-맨션 같은 마블 유니버스의 주요 장소들을 방문하며, 코스믹 브릭을 추적하게 됩니다.",
    "metacriticScore": 80,
    "metacriticSlug": "lego-marvel-super-heroes",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 737006024,
    "bundleId": "com.wb.LEGOMarvel",
    "appStoreRating": 2.91,
    "appStoreRatingCount": 118,
    "googlePlayRating": 3.07,
-   "googlePlayRatingCount": 22274,
+   "googlePlayRatingCount": 22278,
    "googlePlayPackageId": "com.wb.lego.marvel",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 44,
    "opencriticId": 307,
    "opencriticSlug": "lego-marvel-super-heroes",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "chinese-parents",
@@ -28739,10 +28747,12 @@
    ],
    "releaseDate": "2018-09-28",
    "description": "In this casual sim set in China, you step into the shoes of an average kid from birth towards the end of your high school. Study hard, have fun, make friends and face your ultimate challenge, the “Gaokao”. What will your life be after that? And when you have a child, will you be a Tiger Parent?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1471107490,
    "bundleId": "com.cig.testparents",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.9,
+   "appStoreRatingCount": 29
   },
   {
    "slug": "redmatch-2",
@@ -28752,8 +28762,8 @@
    "publisher": "Rugbug Redfern",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 93,
-   "reviewCount": 23231,
-   "ccu": 169,
+   "reviewCount": 23249,
+   "ccu": 149,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1280770/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -28771,8 +28781,8 @@
    ],
    "releaseDate": "2021-06-24",
    "description": "A free fast-paced online multiplayer FPS with grapple hooks where you upgrade your stats with kills!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "battletech",
@@ -28805,12 +28815,12 @@
    "description": "자신만의 용병 Mech 부대를 구축하고 Mech를 조종하는 MechWarrior들을 지휘해서 잔혹한 항성 간 전쟁 속으로 뛰어드세요.",
    "metacriticScore": 78,
    "metacriticSlug": "battletech",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 63,
    "opencriticId": 5947,
    "opencriticSlug": "battletech",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "farming-simulator-17",
@@ -28840,12 +28850,12 @@
    "description": "Giants Software에서 개발한 Farming Simulator 17은 여러분을 현대 농부의 흥미진진한 삶으로 초대합니다. 축산, 농작물 재배, 판매, 벌목 등 온갖 농장 일에 도전해 보세요. 방대하고 자유로운 세계에서 농장을 어떻게 관리하고 성장시킬지 직접 결정하세요!",
    "metacriticScore": 69,
    "metacriticSlug": "farming-simulator-17",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 63.0,
    "opencriticReviewCount": 33,
    "opencriticId": 3008,
    "opencriticSlug": "farming-simulator-17",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "sifu",
@@ -28877,11 +28887,11 @@
    "description": "Sifu는 쿵푸 전투 메커니즘과 시네마틱 무술 액션을 갖춘 현실감 넘치는 3인칭 난투극으로, 플레이어들은 복수의 길을 걷게 됩니다.",
    "metacriticScore": 81,
    "metacriticSlug": "sifu",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 6762813110,
    "bundleId": "com.keplerinteractive.sifu",
    "googlePlayRating": 3.75,
-   "googlePlayRatingCount": 1389,
+   "googlePlayRatingCount": 1402,
    "googlePlayPackageId": "com.keplerinteractive.sifuthegame",
    "epicNamespace": "b7b42e2078524ab386a8b2a9856ef557",
    "epicSlug": "sifu",
@@ -28889,7 +28899,9 @@
    "opencriticReviewCount": 175,
    "opencriticId": 12705,
    "opencriticSlug": "sifu",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 3.27,
+   "appStoreRatingCount": 11
   },
   {
    "slug": "darkwood",
@@ -28924,12 +28936,12 @@
    "nameKo": "Darkwood 다크우드",
    "metacriticScore": 80,
    "metacriticSlug": "darkwood",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 44,
    "opencriticId": 4738,
    "opencriticSlug": "darkwood",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "maneater",
@@ -28961,14 +28973,14 @@
    "description": "바다의 최상위 포식자인 거대 상어가 되어 강력한 힘을 느껴보세요! 해변을 공포로 몰아넣으세요. 수영을 즐기는 사람들과 다이버들을 갈갈이 찢어버리고 인간들에게 공포를 심어주세요!",
    "metacriticScore": 70,
    "metacriticSlug": "maneater",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "turtle",
    "epicSlug": "maneater",
    "opencriticScore": 71.0,
    "opencriticReviewCount": 168,
    "opencriticId": 9503,
    "opencriticSlug": "maneater",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "call-of-duty-black-ops-cold-war",
@@ -28996,14 +29008,14 @@
    ],
    "releaseDate": "2023-03-08",
    "description": "콜 오브 듀티®: 블랙 옵스의 정식 후속작인 블랙 옵스 콜드 워는 1980년대 초 냉전 시절, 한 치 앞도 내다볼 수 없던 지정학적 전투의 어둠 속으로 여러분을 안내할 것입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 163,
    "opencriticId": 10119,
    "opencriticSlug": "call-of-duty-black-ops-cold-war",
    "metacriticScore": 76,
    "metacriticSlug": "call-of-duty-black-ops-cold-war",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "danganronpa-v3-killing-harmony",
@@ -29067,8 +29079,8 @@
    "description": "The Elder Scrolls III: Morrowind® Game of the Year Edition includes Morrowind plus all of the content from the Bloodmoon and Tribunal expansions. The original Mod Construction Set is not included in this package. An epic, open-ended single-player RPG, Morrowind allows you to create and play any kind of character imaginable.",
    "metacriticScore": 88,
    "metacriticSlug": "the-elder-scrolls-iii-morrowind-game-of-the-yea",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
