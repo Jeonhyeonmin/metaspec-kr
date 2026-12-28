@@ -45,6 +45,7 @@ const nav = [
     </nav>
     <div class="admin-side-foot">
       <div id="admin-user">확인 중…</div><div id="social-backfill-status" class="meta" style="margin-top:6px"></div>
+      <div class="meta" style="margin-top:6px"><a href="/api/admin/x-oauth/start" style="text-decoration:underline">X 재승인 (영상·하트 권한)</a><span id="x-oauth-result"></span></div>
       <div class="row" style="margin-top:10px"><a class="btn small" href="/">독자 사이트</a><button id="logout-btn" class="btn small" type="button">로그아웃</button></div>
     </div>
   </aside>
@@ -153,6 +154,11 @@ window.MSAdmin = (() => {
     } catch (err) {
       if (el) el.textContent = "SNS 백필 실패: " + (err.message || err);
     }
+  }
+  const xOauthResult = new URLSearchParams(location.search).get("x_oauth");
+  if (xOauthResult) {
+    const el = document.getElementById("x-oauth-result");
+    if (el) el.textContent = xOauthResult === "ok" ? " 완료" : " 실패: " + xOauthResult;
   }
   ready.catch(() => {});
   /* 열어 둔 화면도 만료되지 않게 주기적으로 세션을 연장한다.
