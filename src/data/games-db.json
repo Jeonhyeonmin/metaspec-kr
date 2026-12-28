@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T05:36:21+00:00",
+ "updatedAt": "2026-12-28T10:00:01+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -29110,14 +29110,14 @@
    ],
    "releaseDate": "2012-08-23",
    "description": "5 years after the events of the award winning original, the Sith are on the verge of crushing the Old Republic. As a lone Jedi, will you follow the light side or succumb to the dark?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 22,
    "opencriticId": 13228,
    "opencriticSlug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
    "metacriticScore": 86,
    "metacriticSlug": "star-wars-knights-of-the-old-republic-ii-the-sit",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "the-riftbreaker",
@@ -29151,14 +29151,14 @@
    "description": "리프트브레이커는 솔로 및 최대 4인까지 즐길 수 있는 협동 게임으로 기지 건설, 생존, 액션 RPG 요소가 결합되어 있습니다. 핵 앤 슬래시로 끝도 없이 밀려오는 적들을 처리하세요. 생존을 위해 기지를 건설하고, 강력한 무기를 제작하고, 새로운 발명품을 연구하세요.",
    "metacriticScore": 83,
    "metacriticSlug": "the-riftbreaker",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "f774d8b9a9324124892868e7b5c71169",
    "epicSlug": "the-riftbreaker",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 23,
    "opencriticId": 12147,
    "opencriticSlug": "the-riftbreaker",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "sun-haven",
@@ -29168,8 +29168,8 @@
    "publisher": "Pixel Sprout Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 80,
-   "reviewCount": 22446,
-   "ccu": 783,
+   "reviewCount": 22476,
+   "ccu": 1040,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1432860/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -29190,8 +29190,8 @@
    ],
    "releaseDate": "2023-03-10",
    "description": "농장을 건설하고 마을 사람들과의 관계를 쌓거나 마법, 괴물, 드래곤의 모험을 계속하세요. 8인 멀티플레이어에서 스킬 트리를 통해 레벨 업하거나 혼자서 모험하세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "humankind",
@@ -29201,8 +29201,8 @@
    "publisher": "AMPLITUDE Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 68,
-   "reviewCount": 22311,
-   "ccu": 389,
+   "reviewCount": 22318,
+   "ccu": 339,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1124300/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -29220,7 +29220,7 @@
    "releaseDate": "2021-08-17",
    "description": "HUMANKIND™는 Amplitude Studios의 야심작인 역사 기반 전략 게임으로, 여러분은 직접 인류의 역사 전체를 다시 써내려가면서 각종 문화, 역사, 그리고 가치를 융합하여 독특한 문명을 만들게 됩니다. 인류를 얼마나 멀리까지 이끄시겠습니까?",
    "nameKo": "휴먼카인드",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "02c14a01b7044db98de3f3a10813a42e",
    "epicSlug": "humankind",
    "opencriticScore": 79.0,
@@ -29229,7 +29229,7 @@
    "opencriticSlug": "humankind",
    "metacriticScore": 77,
    "metacriticSlug": "humankind",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "dusk",
@@ -29261,12 +29261,12 @@
    "description": "Battle through an onslaught of mystical backwater cultists, possessed militants & even darker forces as you attempt to discover just what lurks beneath the Earth in this retro FPS inspired by the '90s legends.",
    "metacriticScore": 88,
    "metacriticSlug": "dusk",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 44,
    "opencriticId": 4927,
    "opencriticSlug": "dusk",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "paralives",
@@ -29276,8 +29276,8 @@
    "publisher": "Paralives Studio",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 90,
-   "reviewCount": 22130,
-   "ccu": 1299,
+   "reviewCount": 22188,
+   "ccu": 1553,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1118520/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -29295,8 +29295,8 @@
    ],
    "releaseDate": "2026-05-25",
    "description": "Paralives is a life simulation game about building homes, lives and bonds. Through both hardship and success, where will your story take you?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "bopl-battle",
@@ -29306,8 +29306,8 @@
    "publisher": "Zapray Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 97,
-   "reviewCount": 22132,
-   "ccu": 585,
+   "reviewCount": 22193,
+   "ccu": 588,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1686940/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -29323,8 +29323,8 @@
    ],
    "releaseDate": "2023-11-16",
    "description": "독특하고 대범한 능력을 이용해 친구들과 대결하는 로컬/온라인 게임입니다. 수축 광선, 블랙홀 생성, 시간 정지등을 선택하거나 지형물에 로켓 엔진을 장착해 날려 보낼 수도 있습니다. 시너지가 좋은 조합을 선택해 라운드에서 승리하세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "a-plague-tale-requiem",
@@ -29334,8 +29334,8 @@
    "publisher": "Focus Entertainment",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 91,
-   "reviewCount": 22012,
-   "ccu": 380,
+   "reviewCount": 22077,
+   "ccu": 414,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1182900/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -29354,14 +29354,14 @@
    "description": "Embark on a heartrending journey into a brutal, breathtaking world, and discover the cost of saving those you love in a desperate struggle for survival. Strike from the shadows or unleash hell with a variety of weapons, tools and unearthly powers.",
    "metacriticScore": 82,
    "metacriticSlug": "a-plague-tale-requiem",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "64ae027afbd145d9b6e62bd96967fe66",
    "epicSlug": "a-plague-tale-requiem",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 163,
    "opencriticId": 13346,
    "opencriticSlug": "a-plague-tale-requiem",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "the-evil-within",
@@ -29390,12 +29390,12 @@
    "description": "Developed by Shinji Mikami -- creator of the seminal Resident Evil series -- and the talented team at Tango Gameworks, The Evil Within embodies the meaning of pure survival horror. Highly-crafted environments, horrifying anxiety, and an intricate story are combined to create an immersive world that will bring you to the height of tension.",
    "metacriticScore": 75,
    "metacriticSlug": "the-evil-within",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 96,
    "opencriticId": 188,
    "opencriticSlug": "the-evil-within",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "aseprite",
@@ -29426,8 +29426,8 @@
    ],
    "releaseDate": "2016-02-22",
    "description": "Aseprite is a pixel-art tool to create 2D animations, sprites, and any kind of graphics for games.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "aliens-fireteam-elite",
@@ -29437,8 +29437,8 @@
    "publisher": "Cold Iron Studios, Focus Entertainment",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 81,
-   "reviewCount": 21837,
-   "ccu": 103,
+   "reviewCount": 21844,
+   "ccu": 72,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1549970/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -29455,14 +29455,14 @@
    ],
    "releaseDate": "2021-08-23",
    "description": "Aliens: Fireteam Elite는 유명한 Alien 유니버스를 배경으로 한 협동 3인칭 생존 게임입니다. 다양한 유형의 제노모프와 싸우고, 계속되는 위협에 맞서 캐릭터와 장비를 커스터마이즈하고, 레벨을 높이세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 68.0,
    "opencriticReviewCount": 112,
    "opencriticId": 11864,
    "opencriticSlug": "aliens-fireteam-elite",
    "metacriticScore": 69,
    "metacriticSlug": "aliens-fireteam-elite",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "age-of-mythology-retold",
@@ -29491,12 +29491,12 @@
    "description": "수상 경력에 빛나는 Age of Empires 프랜차이즈의 제작진이 선보이는 Age of Mythology: Retold는 역사를 넘어 신, 괴물, 인간이 충돌하는 신화 시대로 이어집니다.",
    "metacriticScore": 83,
    "metacriticSlug": "age-of-mythology-retold",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 78,
    "opencriticId": 17117,
    "opencriticSlug": "age-of-mythology-retold",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "gears-5",
@@ -29506,8 +29506,8 @@
    "publisher": "Xbox Game Studios",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 72,
-   "reviewCount": 21579,
-   "ccu": 265,
+   "reviewCount": 21599,
+   "ccu": 319,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1097840/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -29526,12 +29526,12 @@
    "description": "게이밍 역사에 한 획을 그은 Gears가 그 어느 때보다 커진 타이틀로 돌아옵니다. 총력전을 퍼부으며 케이트 디아즈는 적과의 관계를 알아내기 위해 빠져나가 세라에게 닥친 진짜 위험을 발견합니다.",
    "metacriticScore": 84,
    "metacriticSlug": "gears-5",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 152,
    "opencriticId": 7402,
    "opencriticSlug": "gears-5",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "old-school-runescape",
@@ -29541,8 +29541,8 @@
    "publisher": "Jagex Ltd",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 83,
-   "reviewCount": 21308,
-   "ccu": 973,
+   "reviewCount": 21330,
+   "ccu": 825,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1343370/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -29564,15 +29564,17 @@
    ],
    "releaseDate": "2021-02-24",
    "description": "The best retro fantasy MMORPG on the planet. Old School is RuneScape but… older! This is the open world you know and love, but as it was in 2007. Saying that, it’s even better than that – Old School is shaped by you, its players, with regular new content, fixes and expansions voted for by the fans!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1269648762,
    "bundleId": "com.jagex.oldschool",
-   "googlePlayRating": 3.75,
-   "googlePlayRatingCount": 138462,
+   "googlePlayRating": 3.77,
+   "googlePlayRatingCount": 138524,
    "googlePlayPackageId": "com.jagex.oldscape.android",
    "metacriticScore": 87,
    "metacriticSlug": "old-school-runescape",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.67,
+   "appStoreRatingCount": 27
   },
   {
    "slug": "baba-is-you",
@@ -29605,17 +29607,19 @@
    "description": "Baba Is You는 상호작용 가능한 블럭의 형태로 제시되는 게임의 규칙을 바꿔가며 풀어 나가는 퍼즐 게임입니다. 규칙을 바꿈으로써 당신은 게임의 작동 방법을 바꾸고 때로는 예상치 못한 신기한 모습으로 변화시킬 수 있습니다!",
    "metacriticScore": 84,
    "metacriticSlug": "baba-is-you",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1517281887,
    "bundleId": "com.hempuli.baba",
    "googlePlayRating": 4.7,
-   "googlePlayRatingCount": 1988,
+   "googlePlayRatingCount": 1999,
    "googlePlayPackageId": "org.hempuli.baba",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 30,
    "opencriticId": 7457,
    "opencriticSlug": "baba-is-you",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.65,
+   "appStoreRatingCount": 63
   },
   {
    "slug": "dmc-devil-may-cry",
@@ -29645,8 +29649,8 @@
    "description": "단테의 기원을 재해석한 이야기를 다루는 DmC Devil May Cry™는 스타일리시한 액션을 유지합니다.",
    "metacriticScore": 86,
    "metacriticSlug": "dmc-devil-may-cry",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "fran-bow",
@@ -29678,8 +29682,8 @@
    "description": "Fran Bow is a creepy adventure game that tells the story of Fran, a young girl struggling with a mental disorder and an unfair destiny.",
    "metacriticScore": 70,
    "metacriticSlug": "fran-bow",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "horizon-forbidden-west-complete-edition",
@@ -29708,14 +29712,14 @@
    "releaseDate": "2024-03-21",
    "description": "보너스 콘텐츠 및 버닝 쇼어스 확장팩을 포함하여, 장대한 호라이즌 포비든 웨스트를 하나도 빠짐없이 경험하세요. 버닝 쇼어스에서는 아름답지만 위험한 신규 지역에서 여러 가지 추가 콘텐츠, 새로운 스토리와 캐릭터를 만나보실 수 있습니다.",
    "nameKo": "호라이즌 포비든 웨스트 컴플리트 에디션",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 32,
    "opencriticId": 16493,
    "opencriticSlug": "horizon-forbidden-west-complete-edition",
    "metacriticScore": 89,
    "metacriticSlug": "horizon-forbidden-west-complete-edition",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "wo-long-fallen-dynasty",
@@ -29725,8 +29729,8 @@
    "publisher": "KOEI TECMO GAMES CO., LTD., CE-Asia(Asia)",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 50,
-   "reviewCount": 21078,
-   "ccu": 336,
+   "reviewCount": 21098,
+   "ccu": 136,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1448440/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -29746,12 +29750,12 @@
    "description": "「인왕」을 제작한 Team NINJA가 제공하는 다크 심국지 소울라이크 게임",
    "metacriticScore": 80,
    "metacriticSlug": "wo-long-fallen-dynasty",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 158,
    "opencriticId": 14367,
    "opencriticSlug": "wo-long-fallen-dynasty",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "lego-star-wars-the-complete-saga",
@@ -29781,8 +29785,8 @@
    "description": "Kick Some Brick in I through VI! Play through all six Star Wars movies in one videogame! Adding new characters, new levels, new features and for the first time ever, the chance to build and battle your way through a fun Star Wars galaxy on your PC!",
    "metacriticScore": 80,
    "metacriticSlug": "lego-star-wars-the-complete-saga",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "risk-of-rain-2013",
@@ -29815,8 +29819,8 @@
    "description": "Risk of Rain is an action platformer with roguelike elements. With permanent death as a primary feature, players will have to play their best to get as far as possible. Fight on a mysterious planet with randomly spawning enemies and bosses, either alone or with 3 friends in online co-op.",
    "metacriticScore": 77,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "terratech",
@@ -29846,14 +29850,14 @@
    ],
    "releaseDate": "2018-08-10",
    "description": "TerraTech는 샌드박스식 오픈 월드 어드벤처 게임으로 제작과 전투, 탐험을 통해 나만의 창작품을 디자인하고 완성할 수 있습니다. 각양각색의 블록을 사용해 여러분의 탈것을 설계해 보세요. 이곳저곳을 뒤지며 부품을 제작하거나 새 부품을 구입해서 생존하면서 행성 최고의 탐사자가 되어보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 63.0,
    "opencriticReviewCount": 11,
    "opencriticId": 6595,
    "opencriticSlug": "terratech",
    "metacriticScore": 60,
    "metacriticSlug": "terratech",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "vampyr",
@@ -29883,14 +29887,14 @@
    "description": "London, 1918. You are newly-turned Vampyr Dr. Jonathan Reid. As a doctor, you must find a cure to save the city’s flu-ravaged citizens. As a Vampyr, you are cursed to feed on those you vowed to heal.",
    "metacriticScore": 70,
    "metacriticSlug": "vampyr",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "nautilus",
    "epicSlug": "vampyr",
    "opencriticScore": 72.0,
    "opencriticReviewCount": 173,
    "opencriticId": 6160,
    "opencriticSlug": "vampyr",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "heroes-of-might-magic-iii-hd-edition",
@@ -29921,8 +29925,8 @@
    "description": "The most popular Heroes® title of all time is back in HD! Fifteen years later, rediscover the epic tale of Queen Catherine Ironfist, as she re-embarks on her critically acclaimed quest to unite her ravaged homeland and re-conquer the kingdom of Erathia.",
    "metacriticScore": 65,
    "metacriticSlug": "heroes-of-might-and-magic-iii-hd-edition",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "real-pool-3d-poolians",
@@ -29957,8 +29961,8 @@
    "releaseDate": "2018-01-04",
    "description": "Real Pool 3D (Poolians)는 최고의 온라인 당구 게임 중 하나입니다. 전 세계의 컴퓨터 또는 실제 플레이어와 대결하십시오! 8 가지 유형의 풀 게임과 팀 플레이 모드를 지원합니다.",
    "nameKo": "당구 3D - Pool",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "devil-may-cry-hd-collection",
@@ -29985,14 +29989,14 @@
    ],
    "releaseDate": "2018-03-13",
    "description": "『데빌메이크라이』, 『데빌메이크라이 2』, 『데빌메이크라이 3 스페셜에디션』이 1개의 패키지로 재 등장! 최강의 데빌헌터인 단테와 트리쉬, 레이디, 루시아 등 매력적인 캐릭터와 함께 스타일리쉬액션을 HD화질로 마음껏 즐겨라.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 65.0,
    "opencriticReviewCount": 45,
    "opencriticId": 5564,
    "opencriticSlug": "devil-may-cry-hd-collection",
    "metacriticScore": 77,
    "metacriticSlug": "devil-may-cry-hd-collection",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "final-fantasy-x-x-2-hd-remaster",
@@ -30020,14 +30024,14 @@
    ],
    "releaseDate": "2016-05-12",
    "description": "FINAL FANTASY X/X-2 HD Remaster celebrates two of the most cherished and beloved entries to the world-renowned franchise, completely remastered in gorgeous High Definition & now available on PC / Windows!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 92,
    "opencriticId": 21,
    "opencriticSlug": "final-fantasy-x-x-2-hd-remaster",
    "metacriticScore": 85,
    "metacriticSlug": "final-fantasy-x-x-2-hd-remaster",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "townscaper",
@@ -30037,8 +30041,8 @@
    "publisher": "Raw Fury",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 20157,
-   "ccu": 67,
+   "reviewCount": 20167,
+   "ccu": 62,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1291340/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30059,11 +30063,11 @@
    ],
    "releaseDate": "2021-08-26",
    "description": "즉석 마을 건설 장난감. 주택 블록을 내려놓으며 블록들이 한 조각 한 조각 평온한 해변 마을과 목가적인 정원, 바다 위 외딴 도시로 변해가는 모습을 지켜보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1549531491,
    "bundleId": "com.rawfury.townscaper",
    "googlePlayRating": 4.58,
-   "googlePlayRatingCount": 3742,
+   "googlePlayRatingCount": 3748,
    "googlePlayPackageId": "com.OskarStalberg.Townscaper",
    "epicNamespace": "fabd66e7d1764eec954cc99172bd13d8",
    "epicSlug": "townscaper",
@@ -30073,7 +30077,9 @@
    "opencriticSlug": "townscaper",
    "metacriticScore": 63,
    "metacriticSlug": "townscaper",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.31,
+   "appStoreRatingCount": 13
   },
   {
    "slug": "the-evil-within-2",
@@ -30103,12 +30109,12 @@
    "description": "세바스찬 카스텔라노스 형사는 그의 딸 릴리를 포함해 모든 것을 잃었습니다. 그는 딸을 구하기 위해 악몽 같은 STEM으로 들어가야 합니다. 사방에 끔찍한 위험이 도사리고 있는 이곳에서 그는 생존을 위해 그의 기지에 의존해야 합니다. 과거를 만회하기 위한 유일한 길은 이 안에 있습니다.",
    "metacriticScore": 76,
    "metacriticSlug": "the-evil-within-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 159,
    "opencriticId": 4502,
    "opencriticSlug": "the-evil-within-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "deathloop",
@@ -30118,8 +30124,8 @@
    "publisher": "Bethesda Softworks",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 77,
-   "reviewCount": 20029,
-   "ccu": 134,
+   "reviewCount": 20040,
+   "ccu": 167,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1252330/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30137,14 +30143,14 @@
    "description": "DEATHLOOP는 수상에 빛나는 Dishonored 시리즈를 제작한 Arkane Lyon의 차세대 FPS 게임입니다. DEATHLOOP에서 두 암살자는 블랙리프라는 섬에서 의문의 타임루프에 갇혀 영원히 같은 하루를 반복합니다.",
    "metacriticScore": 88,
    "metacriticSlug": "deathloop",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "7dee3ddeac7d427eb35def472be64d9c",
    "epicSlug": "deathloop",
    "opencriticScore": 88.0,
    "opencriticReviewCount": 216,
    "opencriticId": 10993,
    "opencriticSlug": "deathloop",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "dynasty-warriors-origins",
@@ -30176,12 +30182,12 @@
    "nameKo": "진・삼국무쌍: ORIGINS",
    "metacriticScore": 79,
    "metacriticSlug": "dynasty-warriors-origins",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 177,
    "opencriticId": 17485,
    "opencriticSlug": "dynasty-warriors-origins",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "world-of-guns-gun-disassembly",
@@ -30215,13 +30221,15 @@
    ],
    "releaseDate": "2014-05-21",
    "description": "World of Guns: Gun Disassembly lets you delve into the inner workings of guns from the largest gears to the smallest screws",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1033160159,
    "bundleId": "com.noble-empire.wog",
    "googlePlayRating": 4.54,
-   "googlePlayRatingCount": 73534,
+   "googlePlayRatingCount": 73544,
    "googlePlayPackageId": "com.nobleempire.wog",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 4.86,
+   "appStoreRatingCount": 14
   },
   {
    "slug": "flatout-2",
@@ -30250,8 +30258,8 @@
    "description": "Experience the drive of your life as you throw yourself around on and off the track causing fences to shatter, tyre walls explode, water tanks and barrels fly across the track into other cars.",
    "metacriticScore": 73,
    "metacriticSlug": "flatout-2",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "spelunky-2",
@@ -30281,12 +30289,12 @@
    "description": "Spelunky 2 builds upon the unique, randomized challenges that made the original a roguelike classic, offering a huge adventure designed to satisfy players old and new. Meet the next generation of explorers as they find themselves on the Moon, searching for treasure and missing family.",
    "metacriticScore": 87,
    "metacriticSlug": "spelunky-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 88.0,
    "opencriticReviewCount": 69,
    "opencriticId": 10111,
    "opencriticSlug": "spelunky-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "bro-falls",
@@ -30296,8 +30304,8 @@
    "publisher": "Boros Bros",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 78,
-   "reviewCount": 19814,
-   "ccu": 27,
+   "reviewCount": 19810,
+   "ccu": 30,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1590320/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30318,8 +30326,8 @@
    ],
    "releaseDate": "2021-12-30",
    "description": "Bro Falls is an asymmetric massively multiplayer party game with chaotic elements, trap activations and big Falls. Up-to 60 online players in a showdown party and only one who can get the victory. Play as Brokkoli to activate the traps or avoid them as a juicy food and win the rounds.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "warhammer-40-000-inquisitor-martyr",
@@ -30352,12 +30360,12 @@
    "description": "칼리가리 섹터가 카오스로 물들어가고 있습니다. 제국에서 가장 강력한 요원이 되셔서 섹터를 오염시키는 추악한 것들을 정화하세요. 워해머 40,000: 인퀴지터 - 마터는 음울한 배경의 액션-RPG 게임입니다. 다양한 클래스의 이단심문관이 되셔서 황제의 의지를 실현하세요.",
    "metacriticScore": 67,
    "metacriticSlug": "warhammer-40000-inquisitor-martyr",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 66.0,
    "opencriticReviewCount": 44,
    "opencriticId": 6230,
    "opencriticSlug": "warhammer-40-000-inquisitor-martyr",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "assassin-s-creed-revelations",
@@ -30387,8 +30395,8 @@
    "description": "Ezio Auditore walks in the footsteps of the legendary mentor Altair, on a dangerous journey of discovery and revelation.",
    "metacriticScore": 80,
    "metacriticSlug": "assassins-creed-revelations",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "hardspace-shipbreaker",
@@ -30398,8 +30406,8 @@
    "publisher": "Blackbird Interactive",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 89,
-   "reviewCount": 19647,
-   "ccu": 203,
+   "reviewCount": 19666,
+   "ccu": 173,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1161580/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30417,14 +30425,14 @@
    "description": "Equipped with cutting-edge salvaging tech, carve & slice spaceships to recover valuable materials. Upgrade your gear to take on more lucrative contracts and pay your billion credits debt to LYNX Corp!",
    "metacriticScore": 83,
    "metacriticSlug": "hardspace-shipbreaker",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "0208da63c74542c99e8a0837e4e688c3",
    "epicSlug": "hardspace-shipbreaker",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 40,
    "opencriticId": 9668,
    "opencriticSlug": "hardspace-shipbreaker",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "tom-clancy-s-splinter-cell-blacklist",
@@ -30453,10 +30461,10 @@
    "releaseDate": "2013-09-04",
    "description": "테러리스트인 엔지니어가 블랙리스트 작전을 실행했고, 미국은 여러 차례의 공격을 받는 위기에 처했습니다. 이들을 막을 수 있는 사람은 전설적인 비밀 요원 샘 피셔뿐입니다.",
    "nameKo": "톰 클랜시의 스플린터 셀: 블랙리스트",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 82,
    "metacriticSlug": "tom-clancys-splinter-cell-blacklist",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "plateup",
@@ -30466,8 +30474,8 @@
    "publisher": "Yogscast Games, Gamersky Games",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 94,
-   "reviewCount": 19604,
-   "ccu": 2688,
+   "reviewCount": 19642,
+   "ccu": 1614,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30487,8 +30495,8 @@
    "releaseDate": "2022-08-04",
    "description": "음식을 조리해서 내놓고, 레스토랑을 디자인하고 장식하며, 이 알고리즘 기반 생성 장소에서 새로운 잠금 해제 아이템, 능력, 요리로 음식 왕국을 넓혀가세요. 영구적인 로그라이트 진행의 클래식 쿠킹 액션. 친구를 고용하거나 모두 직접 하세요!",
    "nameKo": "플레이트업!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "action-taimanin",
@@ -30498,8 +30506,8 @@
    "publisher": "Infini-Brain inc.",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 83,
-   "reviewCount": 19546,
-   "ccu": 725,
+   "reviewCount": 19549,
+   "ccu": 792,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1335200/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30521,15 +30529,15 @@
    "releaseDate": "2020-10-05",
    "description": "초인 닌자 특무중대를 통솔하여, 악의 세력에 맞서 싸워라! 대마인 시리즈의 매력적인 캐릭터들이 선보이는 근미래 닌자 액션 RPG!",
    "nameKo": "액션 대마인",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 1527533676,
    "bundleId": "com.GREMORYGames.ActionTaimanin",
    "appStoreRating": 4.67,
    "appStoreRatingCount": 476,
    "googlePlayRating": 4.41,
-   "googlePlayRatingCount": 55083,
+   "googlePlayRatingCount": 55084,
    "googlePlayPackageId": "com.GREMORYGames.ActionTaimanin",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "dragon-age-inquisition",
@@ -30539,8 +30547,8 @@
    "publisher": "Electronic Arts",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 76,
-   "reviewCount": 19492,
-   "ccu": 508,
+   "reviewCount": 19515,
+   "ccu": 433,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1222690/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30562,12 +30570,12 @@
    "nameKo": "드래곤 에이지™ 인퀴지션 ",
    "metacriticScore": 85,
    "metacriticSlug": "dragon-age-inquisition",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 88.0,
    "opencriticReviewCount": 106,
    "opencriticId": 156,
    "opencriticSlug": "dragon-age-inquisition",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "undisputed",
@@ -30577,8 +30585,8 @@
    "publisher": "Deep Silver",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 60,
-   "reviewCount": 19462,
-   "ccu": 471,
+   "reviewCount": 19494,
+   "ccu": 564,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1451190/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30596,14 +30604,14 @@
    ],
    "releaseDate": "2024-10-08",
    "description": "Become Undisputed in the most authentic boxing game to date! Featuring true to life visuals, bone-jarring action, and more licensed boxers than ever before, Undisputed gives you unprecedented control to master every inch of the ring.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 47,
    "opencriticId": 17418,
    "opencriticSlug": "undisputed",
    "metacriticScore": 70,
    "metacriticSlug": "undisputed",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "x-plane-11",
@@ -30633,8 +30641,8 @@
    ],
    "releaseDate": "2017-03-30",
    "description": "The future of flight simulation is now! X-Plane 11 is the detailed, realistic, and modern simulator you’ve been waiting for. Intuitive user interface, 3-D cockpits, new effects, 3-D sound, living airports and world-wide scenery.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "age-of-history-3",
@@ -30665,13 +30673,15 @@
    ],
    "releaseDate": "2024-10-23",
    "description": "문명의 운명이 당신의 손에 달려있는 대전략 전쟁 게임 - 그들은 당신의 리더십 아래에서 하나로 뭉칠 것인가, 아니면 갈등으로 분열될 것인가? 인류 문명의 초기부터 미래 시대까지, 인류 문명의 전체 이야기를 여행하면서 시대별로 당신의 유산을 만들어 보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "appStoreId": 6686394372,
    "bundleId": "aoc.kingdoms.lukasz.jakowski",
    "googlePlayRating": 3.09,
-   "googlePlayRatingCount": 4486,
+   "googlePlayRatingCount": 4493,
    "googlePlayPackageId": "age.of.history3.lukasz.jakowski",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28",
+   "appStoreRating": 3.04,
+   "appStoreRatingCount": 84
   },
   {
    "slug": "demonologist",
@@ -30700,8 +30710,8 @@
    ],
    "releaseDate": "2023-09-25",
    "description": "더 쉬버스는 최대 4인, 최소 1인과 함께 플레이할 수 있는 협동 공포 게임입니다. 목표는 팀과 함께 또는 혼자서 장비를 사용하여 저주받은 장소에서 악령의 종류를 탐지하는 것입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "into-the-breach",
@@ -30735,14 +30745,14 @@
    "description": "미래의 강력한 메크를 조종하여 외계 세력을 물리치세요. 이 턴제 전략 게임에서는 세계를 구하려 시도할 때마다 무작위로 새롭게 생성되는 도전이 여러분 앞에 나타납니다.",
    "metacriticScore": 90,
    "metacriticSlug": "into-the-breach",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "epicNamespace": "5c0d568c71174cff8026db2606771d96",
    "epicSlug": "into-the-breach",
    "opencriticScore": 88.0,
    "opencriticReviewCount": 74,
    "opencriticId": 5606,
    "opencriticSlug": "into-the-breach",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "bonelab",
@@ -30752,8 +30762,8 @@
    "publisher": "Stress Level Zero",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 83,
-   "reviewCount": 19275,
-   "ccu": 125,
+   "reviewCount": 19344,
+   "ccu": 265,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1592190/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30771,10 +30781,10 @@
    ],
    "releaseDate": "2022-09-29",
    "description": "BONELAB is an experimental physics action game. Explore a mysterious lab filled with weapons, enemies, challenges and secrets. Escape your reality, or wreak havoc. No wrong answers.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "metacriticScore": 65,
    "metacriticSlug": "bonelab",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "a-game-about-digging-a-hole",
@@ -30802,14 +30812,14 @@
    ],
    "releaseDate": "2025-02-07",
    "description": "새로 구입한 집의 정원에서 구덩이를 파는 미니멀리즘 게임입니다. 자원을 모아 판매하고, 장비를 업그레이드하며 신비한 비밀을 발견하세요. 커피 한 잔 값으로 즐길 수 있습니다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-28",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 23,
    "opencriticId": 18097,
    "opencriticSlug": "a-game-about-digging-a-hole",
    "metacriticScore": 75,
    "metacriticSlug": "a-game-about-digging-a-hole",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "orion-prelude",
@@ -30819,8 +30829,8 @@
    "publisher": "DANKIE",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 78,
-   "reviewCount": 19081,
-   "ccu": 1,
+   "reviewCount": 19079,
+   "ccu": 4,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/104900/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -30839,8 +30849,8 @@
    ],
    "releaseDate": "2013-04-16",
    "description": "Work together to survive the devastating Dinosaur horde in huge, endless environments.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-28",
+   "metascoreCollectedAt": "2026-12-28"
   },
   {
    "slug": "paranormalhk",

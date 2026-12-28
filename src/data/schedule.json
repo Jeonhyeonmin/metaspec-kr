@@ -1,98 +1,17 @@
 [
   {
-    "date": "2026-11-09",
-    "title": "Hozy",
+    "date": "2026-11-18",
+    "title": "KORRIDOR",
     "type": "출시",
-    "detail": "tinyBuild · 이식",
-    "source": "Wikipedia 출시 목록",
-    "gameSlug": "hozy",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3326230/abe77fa1d9d2452e2b59d785fd6058e8b33868db/header.jpg?t=1796986895",
-    "official": "https://store.steampowered.com/app/3326230/",
+    "detail": "Windows",
+    "source": "Steam",
+    "gameSlug": "korridor",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3739580/6d6fea5275ce8f5455c72b50aa44581147329ec5/header.jpg?t=1795444427",
+    "official": "https://store.steampowered.com/app/3739580/",
     "platforms": [
-      "PS",
-      "Xbox"
+      "PC"
     ],
-    "priority": 71
-  },
-  {
-    "date": "2026-11-10",
-    "title": "Football Manager 27",
-    "type": "출시",
-    "detail": "Sega, Netflix (mobile) · 신작",
-    "source": "Wikipedia 출시 목록",
-    "gameSlug": "football-manager-27",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4530370/32b41d18ffaac3d2e1dc1a9c3915538db0ba3fca/header.jpg?t=1796173149",
-    "official": "https://store.steampowered.com/app/4530370/",
-    "platforms": [
-      "PC",
-      "PS",
-      "Xbox",
-      "Mobile"
-    ],
-    "priority": 99
-  },
-  {
-    "date": "2026-11-10",
-    "title": "Warhammer Survivors",
-    "type": "출시",
-    "detail": "Auroch Digital · 신작",
-    "source": "Wikipedia 출시 목록",
-    "gameSlug": "warhammer-survivors",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3669620/d5e2542e0c642edff3dfad5cef6fe5ef3833c564/header_alt_assets_1_koreana.jpg?t=1796813248",
-    "official": "https://store.steampowered.com/app/3669620/",
-    "platforms": [
-      "PC",
-      "PS",
-      "Xbox",
-      "Nintendo"
-    ],
-    "priority": 54
-  },
-  {
-    "date": "2026-11-12",
-    "title": "Barbie Rewind",
-    "type": "출시",
-    "detail": "Atari",
-    "source": "Wikipedia 출시 목록",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4082030/58beeb27ced499b9010c24cbc8c6ee0c24e67cad/header.jpg?t=1794516600",
-    "platforms": [
-      "PC",
-      "PS",
-      "Xbox",
-      "Nintendo"
-    ],
-    "priority": 77
-  },
-  {
-    "date": "2026-11-12",
-    "title": "Metaphor: ReFantazio",
-    "type": "출시",
-    "detail": "{{vgrelease|JP|Atlus|WW|Sega}} · 이식",
-    "source": "Wikipedia 출시 목록",
-    "gameSlug": "metaphor-refantazio",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2679460/header.jpg?t=1764776325",
-    "official": "https://store.steampowered.com/app/2679460/",
-    "platforms": [
-      "Nintendo"
-    ],
-    "priority": 63
-  },
-  {
-    "date": "2026-11-12",
-    "title": "Sonic Pico Park",
-    "type": "출시",
-    "detail": "TECOPARK · 신작",
-    "source": "Wikipedia 출시 목록",
-    "gameSlug": "sonic-pico-park",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4304060/193353d185ee1af3d51068346d9d1a32e81e8ec5/header.jpg?t=1794470411",
-    "official": "https://store.steampowered.com/app/4304060/",
-    "platforms": [
-      "PC",
-      "PS",
-      "Xbox",
-      "Nintendo"
-    ],
-    "priority": 54
+    "priority": 55
   },
   {
     "date": "2026-11-19",
@@ -107,6 +26,20 @@
       "Xbox"
     ],
     "priority": 73
+  },
+  {
+    "date": "2026-11-19",
+    "title": "Blacksmith Master 블랙스미스 마스터",
+    "type": "출시",
+    "detail": "Windows · macOS · Linux",
+    "source": "Steam",
+    "gameSlug": "blacksmith-master",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2292800/1f67cb1ef678345a1a6acf3391f1617062ef4a13/header_koreana.jpg?t=1797516247",
+    "official": "https://store.steampowered.com/app/2292800/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 55
   },
   {
     "date": "2026-11-20",
@@ -178,18 +111,46 @@
     "priority": 50
   },
   {
-    "date": "2026-11-28",
-    "title": "팬텀 블레이드 제로 업데이트",
-    "type": "업데이트",
-    "detail": "Phantom Blade Zero — Patch Notes (Version 1.0304629)",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "phantom-blade-zero",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4115450/7f882f889630270d3d3fb93825ac6f55b55e7a6c/header.jpg?t=1793261976",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852992316",
+    "date": "2026-11-27",
+    "title": "Our Life: Now & Forever",
+    "type": "출시",
+    "detail": "Windows · Linux",
+    "source": "Steam",
+    "gameSlug": "our-life-now-forever",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1622130/e2a2321a5224638c1e385c04d37847054d432865/header.jpg?t=1796410876",
+    "official": "https://store.steampowered.com/app/1622130/",
     "platforms": [
       "PC"
     ],
-    "priority": 60
+    "priority": 55
+  },
+  {
+    "date": "2026-11-30",
+    "title": "XSOverlay - VR 데스크탑 오버레이",
+    "type": "출시",
+    "detail": "Windows",
+    "source": "Steam",
+    "gameSlug": "xsoverlay",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1173510/ff9d03828cc5fe363d73fba6f2135f8b3dd0d491/header.jpg?t=1797886297",
+    "official": "https://store.steampowered.com/app/1173510/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 55
+  },
+  {
+    "date": "2026-12-01",
+    "title": "Once,in Times of Chaos",
+    "type": "출시",
+    "detail": "Windows · macOS",
+    "source": "Steam",
+    "gameSlug": "once-in-times-of-chaos",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1647220/924e72565c1a6d2fa0317f75c26c305f9dce6c01/header.jpg?t=1796268485",
+    "official": "https://store.steampowered.com/app/1647220/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 55
   },
   {
     "date": "2026-12-03",
@@ -320,20 +281,6 @@
   },
   {
     "date": "2026-12-03",
-    "title": "레인보우 식스 시즈 업데이트",
-    "type": "업데이트",
-    "detail": "[REPLAY] Check out Doc's new Healing Gadget in Operation Vital Signal",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "tom-clancy-s-rainbow-six-siege",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/f9fa77ab29e5e5b1f034ef5ab74858cdfba05e00/header_alt_assets_30.jpg?t=1797341176",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567572088",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 60
-  },
-  {
-    "date": "2026-12-03",
     "title": "Zero Hour",
     "type": "출시",
     "detail": "AttritoM7 Productions · 이식",
@@ -368,7 +315,7 @@
     "detail": "Deep Silver · 신작",
     "source": "Wikipedia 출시 목록",
     "gameSlug": "warhammer-40-000-dawn-of-war-iv",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2272360/f50a309da98ef75cbdae400a7d492e36314ce415/header.jpg?t=1797861289",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2272360/f50a309da98ef75cbdae400a7d492e36314ce415/header.jpg?t=1796889810",
     "official": "https://store.steampowered.com/app/2272360/",
     "platforms": [
       "PC"
@@ -403,6 +350,20 @@
     "priority": 63
   },
   {
+    "date": "2026-12-05",
+    "title": "Sailwind",
+    "type": "출시",
+    "detail": "Windows",
+    "source": "Steam",
+    "gameSlug": "sailwind",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1764530/header.jpg?t=1796537004",
+    "official": "https://store.steampowered.com/app/1764530/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 55
+  },
+  {
     "date": "2026-12-08",
     "title": "Elements Destiny",
     "type": "출시",
@@ -415,6 +376,34 @@
       "Xbox"
     ],
     "priority": 81
+  },
+  {
+    "date": "2026-12-08",
+    "title": "Replaced",
+    "type": "출시",
+    "detail": "Atari · 이식",
+    "source": "Wikipedia 출시 목록",
+    "gameSlug": "replaced",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1663850/9079d7a26c8720ed0616f1bd7f912ccc22a535d4/header.jpg?t=1797592512",
+    "official": "https://store.steampowered.com/app/1663850/",
+    "platforms": [
+      "Mobile"
+    ],
+    "priority": 63
+  },
+  {
+    "date": "2026-12-08",
+    "title": "Cyberpunk 2077 업데이트",
+    "type": "업데이트",
+    "detail": "Patch 2.51 hits Cyberpunk 2077!",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "cyberpunk-2077",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/26b96fa9c8af43189cbecbbc329ade29d9c9cf3e/header_koreana.jpg?t=1794474878",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567590846",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
   },
   {
     "date": "2026-12-08",
@@ -454,7 +443,7 @@
     "detail": "Ubisoft · 이식",
     "source": "Wikipedia 출시 목록",
     "gameSlug": "riders-republic",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2290180/5427bea5b9a92b69a446b70af45e52a0f6919826/header_alt_assets_6.jpg?t=1796892686",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2290180/5427bea5b9a92b69a446b70af45e52a0f6919826/header_alt_assets_7.jpg?t=1796892686",
     "official": "https://store.steampowered.com/app/2290180/",
     "platforms": [
       "Nintendo"
@@ -463,17 +452,17 @@
   },
   {
     "date": "2026-12-09",
-    "title": "브롤할라 이벤트",
-    "type": "이벤트",
-    "detail": "Brawlhalla x My Hero Academia Crossover Event – Patch 11.02",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "brawlhalla",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/7245c29fd18d60653b045b58de68aa8c4e097b1c/header_alt_assets_14.jpg?t=1796849878",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567592610",
+    "title": "Put Out The Sun",
+    "type": "출시",
+    "detail": "Windows",
+    "source": "Steam",
+    "gameSlug": "put-out-the-sun",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5575420/c7fae8e337b94a6baa5660b5c56bcd7fa675ecc6/header.jpg?t=1796827157",
+    "official": "https://store.steampowered.com/app/5575420/",
     "platforms": [
       "PC"
     ],
-    "priority": 60
+    "priority": 55
   },
   {
     "date": "2026-12-10",
@@ -548,6 +537,20 @@
   },
   {
     "date": "2026-12-10",
+    "title": "Quickdrive",
+    "type": "출시",
+    "detail": "Windows",
+    "source": "Steam",
+    "gameSlug": "quickdrive",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5643690/5bbbe149bb63c04856098605ed7116a8041a0301/header_koreana.jpg?t=1797758160",
+    "official": "https://store.steampowered.com/app/5643690/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 55
+  },
+  {
+    "date": "2026-12-10",
     "title": "Stage Tour",
     "type": "출시",
     "detail": "RedOctane Games · 신작",
@@ -570,7 +573,7 @@
     "detail": "Grinding Gear Games · 정식 출시",
     "source": "Wikipedia 출시 목록",
     "gameSlug": "path-of-exile-2",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header.jpg?t=1797031047",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header.jpg?t=1797984923",
     "official": "https://store.steampowered.com/app/2694490/",
     "platforms": [
       "PC",
@@ -596,21 +599,21 @@
   },
   {
     "date": "2026-12-11",
-    "title": "몬스터 헌터 와일즈 테스트",
-    "type": "테스트",
-    "detail": "Monster Hunter Wilds: Ascendance Beta Test",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "monster-hunter-wilds",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2246340/header.jpg?t=1797310963",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137118523",
+    "title": "패스 오브 엑자일 2",
+    "type": "출시",
+    "detail": "Windows · macOS",
+    "source": "Steam",
+    "gameSlug": "path-of-exile-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header.jpg?t=1797984923",
+    "official": "https://store.steampowered.com/app/2694490/",
     "platforms": [
       "PC"
     ],
-    "priority": 60
+    "priority": 55
   },
   {
     "date": "2026-12-14",
-    "title": "Dome Keeper",
+    "title": "Dome Keeper 돔 키퍼",
     "type": "출시",
     "detail": "Raw Fury · 이식",
     "source": "Wikipedia 출시 목록",
@@ -653,20 +656,6 @@
   },
   {
     "date": "2026-12-16",
-    "title": "아크 서바이벌 이볼브드 테스트",
-    "type": "테스트",
-    "detail": "ARK: The Survival of the Fittest Playtest Begins on December 17",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "ark-survival-evolved",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/346110/header.jpg?t=1793226330",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463722476",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 60
-  },
-  {
-    "date": "2026-12-16",
     "title": "에이펙스 레전드 업데이트",
     "type": "업데이트",
     "detail": "Apex Legends: Latest Update 12/15/2026",
@@ -695,20 +684,6 @@
   },
   {
     "date": "2026-12-16",
-    "title": "팀 포트리스 2 업데이트",
-    "type": "업데이트",
-    "detail": "Team Fortress 2 Update Released",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "team-fortress-2",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/header.jpg?t=1757348372",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463722683",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 60
-  },
-  {
-    "date": "2026-12-16",
     "title": "하츠 오브 아이언 4 업데이트",
     "type": "업데이트",
     "detail": "HOI IV Patch 1.20.2.1",
@@ -716,20 +691,6 @@
     "gameSlug": "hearts-of-iron-iv",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394360/67bbd0057627fc2244793bcdd09260c2539499cf/header.jpg?t=1797594898",
     "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463724764",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 60
-  },
-  {
-    "date": "2026-12-17",
-    "title": "마블 라이벌즈 업데이트",
-    "type": "업데이트",
-    "detail": "Marvel Rivals Version 20261217 Patch Notes",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "marvel-rivals",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/f106388f368f46b5c6d70831968a5d7e79665efb/header_alt_assets_11.jpg?t=1796983207",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463728175",
     "platforms": [
       "PC"
     ],
@@ -750,22 +711,119 @@
     "priority": 60
   },
   {
-    "date": "2026-12-19",
-    "title": "페이데이 2 업데이트",
-    "type": "업데이트",
-    "detail": "PAYDAY 2: Update 250.1 Changelog",
+    "date": "2026-12-23",
+    "title": "워프레임 이벤트",
+    "type": "이벤트",
+    "detail": "Prime Resurgence New Year’s Event 2027",
     "source": "Steam 공식 뉴스",
-    "gameSlug": "payday-2",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/218620/687224c82461927fd7acd91c4c3f9e9b515bd4f5/header_alt_assets_2.jpg?t=1797602975",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463741486",
+    "gameSlug": "warframe",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/230410/5d14c0d5b8f09af3b7ee5f84aea51c1e0a357076/header.jpg?t=1796961151",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463752582",
     "platforms": [
       "PC"
     ],
     "priority": 60
   },
   {
-    "date": "2026-12-22",
-    "title": "Mystery Game 7 - Holiday Sale 2026 에픽 무료 배포 시작",
+    "date": "2026-12-23",
+    "title": "할로우 나이트 Silksong 업데이트",
+    "type": "업데이트",
+    "detail": "Patch Version 1.1.33502 Now Live",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "hollow-knight-silksong",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/825cc71ed73a41c2c172be2ed8c4d970838a4720/header.jpg?t=1797001238",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463753796",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-23",
+    "title": "헬다이버즈 2 업데이트",
+    "type": "업데이트",
+    "detail": "Season’s Greetings for 2026 and Beyond!",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "helldivers-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/06c61657489da53924a64d0722afe6c7746b27b6/header_koreana.jpg?t=1796723888",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463752360",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-24",
+    "title": "마블 라이벌즈 업데이트",
+    "type": "업데이트",
+    "detail": "Marvel Rivals Version 20261224 Patch Notes",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "marvel-rivals",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/f106388f368f46b5c6d70831968a5d7e79665efb/header_alt_assets_11.jpg?t=1796983207",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463758542",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-24",
+    "title": "팀 포트리스 2 업데이트",
+    "type": "업데이트",
+    "detail": "Team Fortress 2 Update Released",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "team-fortress-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/header.jpg?t=1757348372",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463756878",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-24",
+    "title": "패스 오브 엑자일 2 업데이트",
+    "type": "업데이트",
+    "detail": "Seasonal Winter Microtransactions 2026",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "path-of-exile-2",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header.jpg?t=1797984923",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463757614",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-25",
+    "title": "워 썬더 업데이트",
+    "type": "업데이트",
+    "detail": "Update 2.63.0.47",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "war-thunder",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/92ca5ee1aeb1752e3efbf0e88db6c4c6aa02bcae/header.jpg?t=1797412150",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463762609",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-27",
+    "title": "Monument Valley 3 에픽 무료 배포 시작",
+    "type": "이벤트",
+    "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
+    "source": "Epic Games",
+    "image": "https://cdn1.epicgames.com/spt-assets/4b555b48044646f78cb7a98425cc083e/monument-valley-3-128ta.png",
+    "official": "https://store.epicgames.com/ko/free-games",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 50
+  },
+  {
+    "date": "2026-12-28",
+    "title": "Mystery Game 13 - Holiday Sale 2026 에픽 무료 배포 시작",
     "type": "이벤트",
     "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
     "source": "Epic Games",
@@ -777,8 +835,21 @@
     "priority": 50
   },
   {
-    "date": "2026-12-23",
-    "title": "Mystery Game 7 - Holiday Sale 2026 에픽 무료 배포 종료",
+    "date": "2026-12-28",
+    "title": "Monument Valley 3 에픽 무료 배포 종료",
+    "type": "이벤트",
+    "detail": "에픽게임즈 스토어 무료 배포 마감",
+    "source": "Epic Games",
+    "image": "https://cdn1.epicgames.com/spt-assets/4b555b48044646f78cb7a98425cc083e/monument-valley-3-128ta.png",
+    "official": "https://store.epicgames.com/ko/free-games",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 45
+  },
+  {
+    "date": "2026-12-29",
+    "title": "Mystery Game 13 - Holiday Sale 2026 에픽 무료 배포 종료",
     "type": "이벤트",
     "detail": "에픽게임즈 스토어 무료 배포 마감",
     "source": "Epic Games",
@@ -790,23 +861,10 @@
     "priority": 45
   },
   {
-    "date": "2026-12-24",
-    "title": "스팀 주요 할인 종료",
-    "type": "할인",
-    "detail": "DJMAX RESPECT V - V STAGE PACK 등 1개 게임 할인 종료",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5684650/c286be49747004cb4f12cc3f6f3befff53bcf945/header.jpg?t=1797834122",
-    "official": "https://store.steampowered.com/specials",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 40
-  },
-  {
     "date": "2027-01-05",
     "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "ELDEN RING, Baldur's Gate 3, Football Manager 27, Red Dead Redemption 2 등 12개 게임 할인 종료",
+    "detail": "ELDEN RING, Cyberpunk 2077, Football Manager 27, Baldur's Gate 3 등 13개 게임 할인 종료",
     "source": "Steam",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
     "official": "https://store.steampowered.com/specials",
@@ -814,6 +872,19 @@
       "PC"
     ],
     "priority": 40
+  },
+  {
+    "date": "2027-01-13",
+    "title": "Guild Wars Afterlife",
+    "type": "업데이트",
+    "detail": "NCSoft · 확장팩",
+    "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5149500/ea29d1d69b4404b5704dd27ca07806d9d3c15887/header.jpg?t=1793736152",
+    "platforms": [
+      "PC",
+      "Mobile"
+    ],
+    "priority": 73
   },
   {
     "date": "2027-01-14",
@@ -916,7 +987,7 @@
     "detail": "THQ Nordic · 정식 출시",
     "source": "Wikipedia 출시 목록",
     "gameSlug": "titan-quest-ii",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1154030/header.jpg?t=1797254770",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1154030/69b13a9febee8c648340391d11e61ccea65c4628/header.jpg?t=1798034373",
     "official": "https://store.steampowered.com/app/1154030/",
     "platforms": [
       "PC",
@@ -955,6 +1026,19 @@
   },
   {
     "date": "2027-01-21",
+    "title": "Arizona Sunshine®",
+    "type": "출시",
+    "detail": "스팀 예약 20,000원",
+    "source": "Steam",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4308420/efdd952517dca2bbe84428c381d023ce71cc3c1d/header.jpg?t=1796834782",
+    "official": "https://store.steampowered.com/app/4308420/",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 90
+  },
+  {
+    "date": "2027-01-21",
     "title": "Crystals of Irm",
     "type": "출시",
     "detail": "Deck13 Spotlight · 신작",
@@ -975,7 +1059,7 @@
     "detail": "Playism · 이식",
     "source": "Wikipedia 출시 목록",
     "gameSlug": "devilconnection",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3054820/3b45741626fe8f309364959f7a070f898034db93/header.jpg?t=1797300120",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3054820/3b45741626fe8f309364959f7a070f898034db93/header.jpg?t=1798073708",
     "official": "https://store.steampowered.com/app/3054820/",
     "platforms": [
       "Nintendo",
@@ -1292,6 +1376,7 @@
     "detail": "Xbox Game Studios · 신작",
     "source": "Wikipedia 출시 목록",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2769570/d2ffd7e15a91f3e5485601d3d876988ba3a859d7/header.jpg?t=1796847027",
+    "link": "/posts/fable-playground-games-design-philosophy/",
     "platforms": [
       "PC",
       "PS",
@@ -1374,16 +1459,17 @@
   },
   {
     "date": "2027-03-08",
-    "title": "CLUTCH",
+    "title": "Clutch",
     "type": "출시",
-    "detail": "스팀 예약 69,800원",
-    "source": "Steam",
+    "detail": "Focus Entertainment · 신작",
+    "source": "Wikipedia 출시 목록",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3061930/c1d668f5c568850683c01d5e5a7a19d0e1d8bbbb/header.jpg?t=1797430063",
-    "official": "https://store.steampowered.com/app/3061930/",
     "platforms": [
-      "PC"
+      "PC",
+      "PS",
+      "Xbox"
     ],
-    "priority": 90
+    "priority": 81
   },
   {
     "date": "2027-03-10",
@@ -1520,20 +1606,6 @@
   },
   {
     "date": "2027-04-08",
-    "title": "FINAL FANTASY VII REVELATION",
-    "type": "출시",
-    "detail": "스팀 예약 79,800원",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4354570/e1750093047ef96e99879977810c9b4c774bab68/header.jpg?t=1797216353",
-    "link": "/posts/final-fantasy-7-revelation-pc-storage-250gb/",
-    "official": "https://store.steampowered.com/app/4354570/",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 90
-  },
-  {
-    "date": "2027-04-08",
     "title": "파이널 판타지 VII 리벨레이션",
     "type": "출시",
     "detail": "Square Enix · 리메이크",
@@ -1580,20 +1652,6 @@
   },
   {
     "date": "2027-04-27",
-    "title": "Injustice™ 3",
-    "type": "출시",
-    "detail": "스팀 예약 89,800원",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4266320/27ed8ef8e5dd1aca73fd737a9f7f3a73d7d6b5b1/header.jpg?t=1797015369",
-    "link": "/posts/injustice-3-official-reveal-trailer/",
-    "official": "https://store.steampowered.com/app/4266320/",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 90
-  },
-  {
-    "date": "2027-04-27",
     "title": "인저스티스 3",
     "type": "출시",
     "detail": "Warner Bros. Games · 신작",
@@ -1607,19 +1665,6 @@
       "Nintendo"
     ],
     "priority": 89
-  },
-  {
-    "date": "2027-04-29",
-    "title": "Lords of the Fallen II",
-    "type": "출시",
-    "detail": "스팀 예약 64,800원",
-    "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4767480/a34e3c4d4088e71c7d2cdc5445dc950abd2521db/header.jpg?t=1797619666",
-    "official": "https://store.steampowered.com/app/4767480/",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 90
   },
   {
     "date": "2027-04-30",
