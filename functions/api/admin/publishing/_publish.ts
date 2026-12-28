@@ -5,6 +5,7 @@ import { articleContentHash } from "../quality-gate/_gate";
 import { checkRawPublish } from "../_raw-publish-check.js";
 import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js";
 import { enqueueInstagramPost, flushInstagramQueue } from "./_instagram-post";
+import { enqueueBufferPost, flushBufferQueue } from "./_buffer-post";
 
 export const PUBLISH_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 
@@ -60,7 +61,10 @@ function githubHeaders(env: any) {
 async function enqueueSocial(env: any, db: any, article: any, slug: string) {
   const tags = (() => { try { return JSON.parse(article.tags_json || "[]"); } catch { return []; } })();
   const social: any = {};
-  social.xQueued = false; social.xStatus = "disabled";
+  /* X는 API 직접 게시를 끈 채 Buffer 예약으로만 넣는다. */
+  try { await enqueueBufferPost(db, article.id, slug, article.title, article.summary || article.subtitle || "", tags); social.xQueued = true; social.xStatus = "buffer_pending"; }
+  catch (err: any) { social.xQueued = false; social.xError = String(err?.message || err); console.warn(`[publish-social] Buffer 큐 등록 실패 article=${article.id} slug=${slug}: ${social.xError}`); }
+  social.xPost = await flushBufferQueue(env, db).catch((err: any) => { console.warn(`[publish-social] Buffer 예약 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });
   try { social.instagramQueued = await enqueueInstagramPost(db, article, slug); }
   catch (err: any) { social.instagramError = String(err?.message || err); console.warn(`[publish-social] 인스타그램 큐 등록 실패 article=${article.id} slug=${slug}: ${social.instagramError}`); }
   social.instagramPost = await flushInstagramQueue(env, db).catch((err: any) => { console.warn(`[publish-social] 인스타그램 게시 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });
