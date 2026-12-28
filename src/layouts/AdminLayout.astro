@@ -45,7 +45,6 @@ const nav = [
     </nav>
     <div class="admin-side-foot">
       <div id="admin-user">확인 중…</div><div id="social-backfill-status" class="meta" style="margin-top:6px"></div>
-      <div class="meta" style="margin-top:6px"><a href="/api/admin/x-oauth/start" style="text-decoration:underline">X 재승인 (영상·하트 권한)</a><span id="x-oauth-result"></span></div>
       <div class="row" style="margin-top:10px"><a class="btn small" href="/">독자 사이트</a><button id="logout-btn" class="btn small" type="button">로그아웃</button></div>
     </div>
   </aside>
@@ -147,18 +146,13 @@ window.MSAdmin = (() => {
       const parts = [];
       for (const b of r.backfill || []) {
         if (b.error) parts.push("백필 실패: " + b.error);
-        else if (b.slug) parts.push(b.slug + " X:" + (b.x?.error || b.x?.status || (b.x?.backfilled ? "등록" : "-")) + " 인스타:" + (b.instagram?.error || b.instagram?.status || (b.instagram?.backfilled ? "등록" : "-")) + " 릴스:" + (b.instagram?.reelsError || b.instagram?.reelsStatus || "-") + " 영상:" + (b.videoDispatch || "-"));
+        else if (b.slug) parts.push(b.slug + " 인스타:" + (b.instagram?.error || b.instagram?.status || (b.instagram?.backfilled ? "등록" : "-")) + " 릴스:" + (b.instagram?.reelsError || b.instagram?.reelsStatus || "-") + " 영상:" + (b.videoDispatch || "-"));
       }
-      for (const f of [...(r.xPost || []), ...(r.instagramPost || [])]) if (f.error) parts.push("게시 실패: " + f.error);
+      for (const f of [...(r.instagramPost || [])]) if (f.error) parts.push("게시 실패: " + f.error);
       if (el) el.textContent = "SNS 백필: " + (parts.join(" / ") || "대상 없음");
     } catch (err) {
       if (el) el.textContent = "SNS 백필 실패: " + (err.message || err);
     }
-  }
-  const xOauthResult = new URLSearchParams(location.search).get("x_oauth");
-  if (xOauthResult) {
-    const el = document.getElementById("x-oauth-result");
-    if (el) el.textContent = xOauthResult === "ok" ? " 완료" : " 실패: " + xOauthResult;
   }
   ready.catch(() => {});
   /* 열어 둔 화면도 만료되지 않게 주기적으로 세션을 연장한다.

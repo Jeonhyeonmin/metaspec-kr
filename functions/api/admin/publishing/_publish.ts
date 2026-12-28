@@ -4,7 +4,6 @@
 import { articleContentHash } from "../quality-gate/_gate";
 import { checkRawPublish } from "../_raw-publish-check.js";
 import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js";
-import { enqueueXPost, flushXQueue } from "./_x-post";
 import { enqueueInstagramPost, flushInstagramQueue } from "./_instagram-post";
 
 export const PUBLISH_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
@@ -61,13 +60,11 @@ function githubHeaders(env: any) {
 async function enqueueSocial(env: any, db: any, article: any, slug: string) {
   const tags = (() => { try { return JSON.parse(article.tags_json || "[]"); } catch { return []; } })();
   const social: any = {};
-  try { social.xQueued = await enqueueXPost(db, article.id, slug, article.title, article.summary || article.subtitle || "", tags); }
-  catch (err: any) { social.xError = String(err?.message || err); console.warn(`[publish-social] X 큐 등록 실패 article=${article.id} slug=${slug}: ${social.xError}`); }
+  social.xQueued = false; social.xStatus = "disabled";
   try { social.instagramQueued = await enqueueInstagramPost(db, article, slug); }
   catch (err: any) { social.instagramError = String(err?.message || err); console.warn(`[publish-social] 인스타그램 큐 등록 실패 article=${article.id} slug=${slug}: ${social.instagramError}`); }
-  social.xPost = await flushXQueue(env, db).catch((err: any) => { console.warn(`[publish-social] X 게시 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });
   social.instagramPost = await flushInstagramQueue(env, db).catch((err: any) => { console.warn(`[publish-social] 인스타그램 게시 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });
-  console.log(`[publish-social] article=${article.id} slug=${slug} x=${social.xError ? "실패:" + social.xError : "큐 등록"} instagram=${social.instagramError ? "실패:" + social.instagramError : "큐 등록"}`);
+  console.log(`[publish-social] article=${article.id} slug=${slug} instagram=${social.instagramError ? "실패:" + social.instagramError : "큐 등록"}`);
   return social;
 }
 

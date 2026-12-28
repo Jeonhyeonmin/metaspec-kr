@@ -5,7 +5,6 @@ import { runAgent } from "../agents/_runner";
 import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n";
 import { flushMailOutbox, mailConfigured } from "../../_mail";
 import { isOpsCronRequest } from "./_cron";
-import { enqueueXPost, ensureXPostTable, flushXQueue } from "../publishing/_x-post";
 import { enqueueInstagramPost, ensureInstagramPostTable, flushInstagramQueue } from "../publishing/_instagram-post";
 
 async function isCronRequest(context: any): Promise<boolean> {
@@ -58,7 +57,8 @@ function decodeXml(text: string): string {
  *  다음 관리자 접속·크론에서 복구된다. 이미 큐에 있는 슬러그는
  *  네트워크별로 건너뛰어 중복 등록·재게시를 막는다. */
 export async function backfillSocialQueue(env: any, db: any, limit = 5) {
-  await ensureXPostTable(db);
+  /* X 자동 게시 중단(2026-12-28): 기존 x_post_queue 데이터는 보존하고
+     새 등록·게시 시도만 하지 않는다. 인스타그램만 운영한다. */
   await ensureInstagramPostTable(db);
   const rss = await fetch("https://metaspecdaily.com/rss.xml").then((r) => r.text()).catch(() => "");
   const items = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, limit);
@@ -71,19 +71,17 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
     if (!slug || !title) continue;
     // 슬러그가 교정된 기사는 옛 슬러그 큐 행이 제목으로 잡힌다.
     // 새 행을 만들지 않고 그 행의 슬러그를 고쳐 중복 게시를 막는다.
-    const xRow = await db.prepare("SELECT article_id, slug, status, external_url, last_error FROM x_post_queue WHERE slug = ? OR title = ?").bind(slug, title).first();
     const igRow = await db.prepare("SELECT article_id, slug, status, external_url, last_error, reels_status, reels_url, reels_error FROM instagram_post_queue WHERE slug = ? OR title = ?").bind(slug, title).first();
-    if (xRow && xRow.slug !== slug) await db.prepare("UPDATE x_post_queue SET slug = ? WHERE article_id = ?").bind(slug, xRow.article_id).run().catch(() => null);
     if (igRow && igRow.slug !== slug) await db.prepare("UPDATE instagram_post_queue SET slug = ? WHERE article_id = ?").bind(slug, igRow.article_id).run().catch(() => null);
     const entry: any = {
       slug,
-      x: xRow ? { queued: true, status: xRow.status, url: xRow.external_url || null, error: xRow.last_error || null } : { queued: false },
+      x: { queued: false, status: "disabled" },
       instagram: igRow ? { queued: true, status: igRow.status, url: igRow.external_url || null, error: igRow.last_error || null, reelsStatus: igRow.reels_status, reelsUrl: igRow.reels_url || null, reelsError: igRow.reels_error || null } : { queued: false },
     };
     const videoDispatch = await ensureArticleVideo(env, slug);
     if (videoDispatch) entry.videoDispatch = videoDispatch;
-    if (xRow && igRow) { results.push(entry); continue; }
-    const articleId = Number(xRow?.article_id || igRow?.article_id || slugArticleId(slug));
+    if (igRow) { results.push(entry); continue; }
+    const articleId = Number(igRow?.article_id || slugArticleId(slug));
     const summary = pick("description");
     const tags = [...item.matchAll(/<category>([^<]+)<\/category>/g)].map((m) => decodeXml(m[1])).slice(0, 5);
     let body = ""; let coverImage = "";
@@ -96,10 +94,6 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
     } catch (err: any) {
       entry.imageError = String(err?.message || err);
     }
-    if (!xRow) {
-      try { await enqueueXPost(db, articleId, slug, title, summary, tags); entry.x = { queued: true, status: "pending", backfilled: true }; }
-      catch (err: any) { entry.x = { queued: false, error: String(err?.message || err) }; }
-    }
     if (!igRow) {
       try {
         await enqueueInstagramPost(db, {
@@ -110,7 +104,7 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
         entry.instagram = { queued: true, status: "pending", backfilled: true };
       } catch (err: any) { entry.instagram = { queued: false, error: String(err?.message || err) }; }
     }
-    console.log(`[social-backfill] slug=${slug} x=${entry.x.error ? "실패:" + entry.x.error : entry.x.backfilled ? "백필 등록" : entry.x.status} instagram=${entry.instagram.error ? "실패:" + entry.instagram.error : entry.instagram.backfilled ? "백필 등록" : entry.instagram.status}`);
+    console.log(`[social-backfill] slug=${slug} instagram=${entry.instagram.error ? "실패:" + entry.instagram.error : entry.instagram.backfilled ? "백필 등록" : entry.instagram.status}`);
     results.push(entry);
   }
   return results;
@@ -148,15 +142,9 @@ async function backfillAndFlushSocial(env: any, db: any) {
   /* 한 실행에 기사 1건만 게시 시도한다. 여러 건을 병렬로 돌리면
      Worker 서브리퀘스트 한도를 넘겨 전부 실패한다. 나머지는 다음
      관리자 접속·크론 실행에서 이어진다. */
-  const xPost = await flushXQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
-  const slug = (xPost as any[]).find((r: any) => r?.slug)?.slug || '';
-  /* X와 인스타그램을 같은 실행에서 처리하면 서브리퀘스트 한도를 넘긴다.
-     X를 시도한 실행에서는 인스타그램을 다음 실행으로 미룬다. */
-  const instagramPost = slug
-    ? [{ slug, status: 'pending', error: 'deferred_next_run:서브리퀘스트 한도 때문에 다음 실행에서 인스타그램 게시' }]
-    : await flushInstagramQueue(env, db, 1, slug).catch((err: any) => [{ error: String(err?.message || err) }]);
-  console.log(`[social-backfill-flush] backfill=${JSON.stringify(backfill).slice(0, 500)} x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
-  return { backfill, xPost, instagramPost };
+  const instagramPost = await flushInstagramQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
+  console.log(`[social-backfill-flush] backfill=${JSON.stringify(backfill).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
+  return { backfill, instagramPost };
 }
 
 export async function onRequestGet(context: any) {
@@ -172,13 +160,9 @@ export async function onRequestGet(context: any) {
       .catch((err: any) => [{ error: String(err?.message || err) }]);
     /* 게시 시도를 응답 뒤로 미루면 실행이 끊겨도 화면에 흔적이 남지
        않는다. 끝까지 기다리고 결과를 응답에 실어 화면에 보여준다. */
-    const xPost = await flushXQueue(context.env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
-    const flushSlug = (xPost as any[]).find((r: any) => r?.slug)?.slug || '';
-    const instagramPost = flushSlug
-      ? [{ slug: flushSlug, status: 'pending', error: 'deferred_next_run:서브리퀘스트 한도 때문에 다음 실행에서 인스타그램 게시' }]
-      : await flushInstagramQueue(context.env, db, 1, flushSlug).catch((err: any) => [{ error: String(err?.message || err) }]);
-    console.log(`[social-backfill-flush] x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
-    const social = { backfill: socialBackfill, xPost, instagramPost };
+    const instagramPost = await flushInstagramQueue(context.env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
+    console.log(`[social-backfill-flush] instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
+    const social = { backfill: socialBackfill, instagramPost };
     await ensureDefaultSources(db).catch(() => 0);
     const totals = await db.prepare("SELECT (SELECT COUNT(*) FROM article_candidates) AS candidates, (SELECT COUNT(*) FROM article_candidates WHERE status = \"discovered\") AS discovered, (SELECT COUNT(*) FROM articles) AS articles, (SELECT COUNT(*) FROM articles WHERE status = \"in_review\") AS in_review, (SELECT COUNT(*) FROM articles WHERE status = \"published\") AS published, (SELECT COUNT(*) FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL) AS active_feeds, (SELECT COUNT(*) FROM agent_runs WHERE status = \"succeeded\") AS agent_succeeded, (SELECT COUNT(*) FROM agent_runs WHERE status = \"failed\") AS agent_failed").first();
     const ops = await db.prepare("SELECT COUNT(*) AS runs, SUM(collected) AS collected, SUM(duplicates) AS duplicates, SUM(failures) AS failures, AVG(duration_ms) AS avg_duration_ms FROM ops_runs WHERE run_type = \"collect\"").first();
@@ -207,7 +191,7 @@ export async function onRequestPost(context: any) {
       if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
-      return json({ ok: true, result: await flushXQueue(context.env, db) });
+      return json({ ok: true, result: [{ status: "disabled" }] });
     }
     if (action === "social_enqueue_latest" || action === "social_backfill") {
       // 운영 크론·관리자 접속 백필. 나이 제한 없이 최근 발행 기사 중
@@ -236,8 +220,7 @@ export async function onRequestPost(context: any) {
       const articleId = slugArticleId(slug);
       const tags = Array.isArray(body?.tags) ? body.tags.map((t: any) => String(t)).slice(0, 10) : [];
       const result: any = { slug, articleId };
-      try { await enqueueXPost(db, articleId, slug, title, cleanString(body?.summary, 500), tags); result.xQueued = true; }
-      catch (err: any) { result.xError = String(err?.message || err); }
+      result.xQueued = false; result.xStatus = "disabled";
       try {
         await enqueueInstagramPost(db, {
           id: articleId, title, summary: cleanString(body?.summary, 500),
@@ -249,10 +232,9 @@ export async function onRequestPost(context: any) {
         }, slug);
         result.instagramQueued = true;
       } catch (err: any) { result.instagramError = String(err?.message || err); }
-      console.log(`[auto-publish-social] slug=${slug} x=${result.xError ? "실패:" + result.xError : "큐 등록"} instagram=${result.instagramError ? "실패:" + result.instagramError : "큐 등록"}`);
-      result.xPost = await flushXQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
+      console.log(`[auto-publish-social] slug=${slug} instagram=${result.instagramError ? "실패:" + result.instagramError : "큐 등록"}`);
       result.instagramPost = await flushInstagramQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
-      return json({ ok: !result.xError && !result.instagramError, result });
+      return json({ ok: !result.instagramError, result });
     }
     if (action === "mail_flush") {
       // 메일 자동 발송은 크론 비밀값을 가진 호출만 한다. 관리자 수동
@@ -284,7 +266,7 @@ export async function onRequestPost(context: any) {
            번역과 메일 발송을 한다. 각 호출이 하위 요청 1건이다. */
         const origin = new URL(context.request.url).origin;
         const followUp = (async () => {
-          for (const followAction of ["translate_pending", "mail_flush", "social_enqueue_latest", "x_flush", "instagram_flush"]) {
+          for (const followAction of ["translate_pending", "mail_flush", "social_enqueue_latest", "instagram_flush"]) {
             await fetch(origin + "/api/admin/operations", {
               method: "POST",
               headers: { "content-type": "application/json", "x-ops-secret": String(context.env.OPS_CRON_SECRET || "") },
