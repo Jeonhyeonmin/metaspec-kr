@@ -136,10 +136,9 @@ window.MSAdmin = (() => {
      결과와 실패 사유를 사이드바에 남겨 조용히 실패하지 않게 한다. */
   async function runSocialBackfill() {
     const el = document.getElementById("social-backfill-status");
-    try {
-      if (sessionStorage.getItem("ms_social_backfill") === "done") return;
-      sessionStorage.setItem("ms_social_backfill", "done");
-    } catch (e) {}
+    // 세션 가드를 두면 토큰 교체·재배포 뒤에도 같은 탭에서 백필이
+    // 다시 돌지 않아 게시가 영영 밀린다. 접속할 때마다 실행한다.
+    // 중복 등록·재게시는 서버 큐 상태가 막는다.
     if (el) el.textContent = "SNS 백필 확인 중…";
     try {
       const d = await api("/api/admin/operations", { method: "POST", body: { action: "social_backfill" } });

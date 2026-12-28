@@ -80,6 +80,8 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
       x: xRow ? { queued: true, status: xRow.status, url: xRow.external_url || null, error: xRow.last_error || null } : { queued: false },
       instagram: igRow ? { queued: true, status: igRow.status, url: igRow.external_url || null, error: igRow.last_error || null, reelsStatus: igRow.reels_status, reelsUrl: igRow.reels_url || null, reelsError: igRow.reels_error || null } : { queued: false },
     };
+    const videoDispatch = await ensureArticleVideo(env, slug);
+    if (videoDispatch) entry.videoDispatch = videoDispatch;
     if (xRow && igRow) { results.push(entry); continue; }
     const articleId = Number(xRow?.article_id || igRow?.article_id || slugArticleId(slug));
     const summary = pick("description");
@@ -112,6 +114,33 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
     results.push(entry);
   }
   return results;
+}
+
+
+/** 영상이 없는 기사의 X·릴스 영상 생성을 GitHub Actions에 요청한다.
+ *  자동 발행 커밋은 GITHUB_TOKEN 푸시라 push 트리거 워크플로가
+ *  실행되지 않는다. 그래서 백필·크론이 workflow_dispatch로 깨운다.
+ *  토큰이 없거나 권한이 없으면 사유를 남기고 게시 대기로 둔다. */
+async function dispatchVideoWorkflow(env: any, slug: string): Promise<string> {
+  const token = String(env.GITHUB_TOKEN || env.GH_TOKEN || "").trim();
+  if (!token) return "video_dispatch:config_missing:GITHUB_TOKEN";
+  try {
+    const r = await fetch("https://api.github.com/repos/Jeonhyeonmin/metaspec-kr/actions/workflows/x-video.yml/dispatches", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "metaspec-sns-backfill" },
+      body: JSON.stringify({ ref: "main", inputs: { slug } }),
+    });
+    if (r.status === 204) return "video_dispatch:ok";
+    return `video_dispatch:failed:${r.status}:${(await r.text()).slice(0, 160)}`;
+  } catch (err: any) {
+    return `video_dispatch:error:${String(err?.message || err).slice(0, 160)}`;
+  }
+}
+
+async function ensureArticleVideo(env: any, slug: string): Promise<string | null> {
+  const head = await fetch(`https://metaspecdaily.com/sns-video/${encodeURIComponent(slug)}.mp4`, { method: "HEAD" }).catch(() => null);
+  if (head?.ok) return null;
+  return dispatchVideoWorkflow(env, slug);
 }
 
 async function backfillAndFlushSocial(env: any, db: any) {
