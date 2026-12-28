@@ -150,7 +150,11 @@ async function backfillAndFlushSocial(env: any, db: any) {
      관리자 접속·크론 실행에서 이어진다. */
   const xPost = await flushXQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
   const slug = (xPost as any[]).find((r: any) => r?.slug)?.slug || '';
-  const instagramPost = await flushInstagramQueue(env, db, 1, slug).catch((err: any) => [{ error: String(err?.message || err) }]);
+  /* X와 인스타그램을 같은 실행에서 처리하면 서브리퀘스트 한도를 넘긴다.
+     X를 시도한 실행에서는 인스타그램을 다음 실행으로 미룬다. */
+  const instagramPost = slug
+    ? [{ slug, status: 'pending', error: 'deferred_next_run:서브리퀘스트 한도 때문에 다음 실행에서 인스타그램 게시' }]
+    : await flushInstagramQueue(env, db, 1, slug).catch((err: any) => [{ error: String(err?.message || err) }]);
   console.log(`[social-backfill-flush] backfill=${JSON.stringify(backfill).slice(0, 500)} x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
   return { backfill, xPost, instagramPost };
 }
@@ -170,7 +174,9 @@ export async function onRequestGet(context: any) {
        않는다. 끝까지 기다리고 결과를 응답에 실어 화면에 보여준다. */
     const xPost = await flushXQueue(context.env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
     const flushSlug = (xPost as any[]).find((r: any) => r?.slug)?.slug || '';
-    const instagramPost = await flushInstagramQueue(context.env, db, 1, flushSlug).catch((err: any) => [{ error: String(err?.message || err) }]);
+    const instagramPost = flushSlug
+      ? [{ slug: flushSlug, status: 'pending', error: 'deferred_next_run:서브리퀘스트 한도 때문에 다음 실행에서 인스타그램 게시' }]
+      : await flushInstagramQueue(context.env, db, 1, flushSlug).catch((err: any) => [{ error: String(err?.message || err) }]);
     console.log(`[social-backfill-flush] x=${JSON.stringify(xPost).slice(0, 500)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
     const social = { backfill: socialBackfill, xPost, instagramPost };
     await ensureDefaultSources(db).catch(() => 0);

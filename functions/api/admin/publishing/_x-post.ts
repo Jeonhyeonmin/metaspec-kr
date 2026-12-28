@@ -52,7 +52,7 @@ export async function ensureXPostTable(db: any) {
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
   const { results } = await db.prepare('PRAGMA table_info(x_post_queue)').all();
   const cols = new Set((results || []).map((r: any) => r.name));
-  for (const [name, type] of [['summary', 'TEXT'], ['tags_json', 'TEXT'], ['reply_id', 'TEXT'], ['liked', 'INTEGER NOT NULL DEFAULT 0'], ['media_kind', 'TEXT']]) {
+  for (const [name, type] of [['summary', 'TEXT'], ['tags_json', 'TEXT'], ['reply_id', 'TEXT'], ['liked', 'INTEGER NOT NULL DEFAULT 0'], ['media_kind', 'TEXT'], ['media_id', 'TEXT']]) {
     if (!cols.has(name)) await db.prepare(`ALTER TABLE x_post_queue ADD COLUMN ${name} ${type}`).run();
   }
 }
@@ -147,7 +147,7 @@ function xError(step: string, status: number, j: any) {
 }
 
 /** 영상은 청크 업로드(initialize→append→finalize→STATUS), 이미지는 단발 업로드. */
-async function uploadMedia(token: string, bytes: ArrayBuffer, kind: 'video' | 'image', slug: string): Promise<string> {
+async function uploadMedia(token: string, bytes: ArrayBuffer, kind: 'video' | 'image', slug: string, saveMediaId?: (id: string) => Promise<void>): Promise<string> {
   if (kind === 'image') {
     const form = new FormData();
     form.append('media', new Blob([bytes], { type: 'image/png' }), `${slug}.png`);
@@ -173,13 +173,16 @@ async function uploadMedia(token: string, bytes: ArrayBuffer, kind: 'video' | 'i
   }
   const fin = await xFetch(token, `https://api.x.com/2/media/upload/${mediaId}/finalize`, { method: 'POST' });
   if (!fin.r.ok) throw xError('x_media_finalize_failed', fin.r.status, fin.j);
-  let info = fin.j?.data?.processing_info || fin.j?.processing_info;
-  for (let tries = 0; info && info.state !== 'succeeded' && tries < 30; tries++) {
-    if (info.state === 'failed') throw xError('x_media_processing_failed', 422, fin.j);
-    await new Promise((res) => setTimeout(res, Math.min(10, Math.max(1, info.check_after_secs || 2)) * 1000));
-    const st = await xFetch(token, `https://api.x.com/2/media/upload?command=STATUS&media_id=${mediaId}`);
-    info = st.j?.data?.processing_info || st.j?.processing_info;
-    if (!st.r.ok) throw xError('x_media_status_failed', st.r.status, st.j);
+  const info = fin.j?.data?.processing_info || fin.j?.processing_info;
+  if (info?.state === 'failed') throw xError('x_media_processing_failed', 422, fin.j);
+  /* 영상 처리는 수십 초 걸릴 수 있다. STATUS를 한 실행에서 최대 30번
+     폴링하면 백필·인스타그램 호출과 합쳐 Worker 서브리퀘스트 한도(무료
+     50회)를 넘긴다. media_id를 큐에 저장하고 다음 실행에서 상태 1회
+     확인 후 게시를 이어간다. 청크는 4MB라 현재 영상(약 3MB)은 append
+     1회다. 단계별 호출: 영상받기1+init1+append1+finalize1=4회. */
+  if (info && info.state !== 'succeeded') {
+    if (saveMediaId) await saveMediaId(String(mediaId));
+    throw Object.assign(new Error(`x_media_processing:${info.state}:다음 실행에서 이어서 게시`), { code: 'media_processing' });
   }
   return String(mediaId);
 }
@@ -214,7 +217,7 @@ async function likeTweet(token: string, tweetId: string): Promise<boolean> {
   } catch { return false; }
 }
 
-async function postWithToken(token: string, row: any) {
+async function postWithToken(token: string, row: any, db?: any) {
   let tags: string[] = [];
   try { tags = JSON.parse(row.tags_json || '[]'); } catch { tags = []; }
   const ageMs = Date.now() - new Date(`${String(row.created_at || '').replace(' ', 'T')}Z`).getTime();
@@ -230,7 +233,21 @@ async function postWithToken(token: string, row: any) {
   } else {
     throw Object.assign(new Error(`video_not_ready:${video.status}`), { code: 'video_not_ready' });
   }
-  const mediaId = await uploadMedia(token, bytes, kind, row.slug);
+  let mediaId = row.media_id ? String(row.media_id) : '';
+  if (mediaId) {
+    // 지난 실행에서 업로드까지 끝난 영상. 상태 1회만 확인한다.
+    const st = await xFetch(token, `https://api.x.com/2/media/upload?command=STATUS&media_id=${mediaId}`);
+    const info = st.j?.data?.processing_info || st.j?.processing_info;
+    if (st.r.ok && info && info.state !== 'succeeded' && info.state !== 'failed') {
+      throw Object.assign(new Error(`x_media_processing:${info.state}:다음 실행에서 이어서 게시`), { code: 'media_processing' });
+    }
+    if (!st.r.ok || info?.state === 'failed') mediaId = ''; // 만료·실패면 다시 업로드
+  }
+  if (!mediaId) {
+    mediaId = await uploadMedia(token, bytes, kind, row.slug, db ? async (id: string) => {
+      await db.prepare('UPDATE x_post_queue SET media_id=? WHERE article_id=?').bind(id, row.article_id).run();
+    } : undefined);
+  }
   await setAltText(token, mediaId, buildAltText(row.title, row.summary || '')).catch((e) => {
     if (e?.status === 401) throw e; // Alt 실패만으로 게시를 막지 않는다
   });
@@ -256,11 +273,11 @@ async function postWithToken(token: string, row: any) {
 async function postOne(env: any, db: any, row: any) {
   const token = await getXAccessToken(env, db);
   try {
-    return await postWithToken(token, row);
+    return await postWithToken(token, row, db);
   } catch (e: any) {
     if (e?.status !== 401) throw e;
     const fresh = await getXAccessToken(env, db, true);
-    return postWithToken(fresh, row);
+    return postWithToken(fresh, row, db);
   }
 }
 
@@ -281,7 +298,7 @@ export async function flushXQueue(env: any, db: any, limit = 1) {
         .bind(posted.id, posted.url, posted.replyId, posted.liked ? 1 : 0, posted.mediaKind, row.article_id).run();
       out.push({ slug: row.slug, status: 'posted', url: posted.url, mediaKind: posted.mediaKind, liked: posted.liked });
     } catch (e: any) {
-      const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'x_auth'].includes(e?.code);
+      const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'x_auth', 'media_processing'].includes(e?.code);
       await db.prepare("UPDATE x_post_queue SET status=?, attempts=attempts+?, last_error=? WHERE article_id=?")
         .bind(waiting ? 'pending' : 'failed', waiting ? 0 : 1, String(e?.message || e).slice(0, 300), row.article_id).run();
       out.push({ slug: row.slug, status: waiting ? 'pending' : 'failed', error: String(e?.message || e) });

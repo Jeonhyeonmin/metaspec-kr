@@ -151,8 +151,16 @@ async function graphPost(env: any, token: string, path: string, params: Record<s
   });
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok || !j?.id) {
+    const raw = JSON.stringify(j);
+    /* code 190 'Cannot parse access token'은 만료가 아니라 토큰 형식
+       자체를 인스타그램이 못 읽는 경우다. 다른 앱 종류(Facebook 로그인용)
+       토큰이거나 잘린 값·따옴표 포함 값일 때 난다. 값은 노출하지 않고
+       원인과 조치만 붙인다. */
+    const hint = /cannot parse access token/i.test(raw)
+      ? ':토큰 형식 오류(code 190). 만료가 아니라 Instagram 로그인용 장기 토큰이 아니거나 잘린 값임. Meta 개발자 콘솔에서 metaspec.daily용 장기 토큰을 재발급해 Cloudflare Production INSTAGRAM_ACCESS_TOKEN 교체 후 재배포 필요:reauth_required'
+      : (r.status === 401 ? ':토큰 만료·무효 가능. 장기 토큰 재발급해 INSTAGRAM_ACCESS_TOKEN 교체 후 재배포 필요:reauth_required' : '');
     throw Object.assign(
-      new Error(`instagram_api_failed:${r.status}:${JSON.stringify(j).slice(0, 300)}`),
+      new Error(`instagram_api_failed:${r.status}:${raw.slice(0, 180)}${hint}`),
       { status: r.status, code: r.status === 401 || r.status === 403 ? 'instagram_auth' : 'instagram_api' },
     );
   }
