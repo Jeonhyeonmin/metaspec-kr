@@ -35,3 +35,4 @@ npm run build
 ## 배포
 
 공식 도메인은 https://metaspecdaily.com 입니다. Cloudflare Pages 프로젝트 `metaspec-kr`가 이 저장소의 `main` 브랜치를 빌드해 배포합니다.
+<!-- redeploy: SNS token refresh 2026-12-28 -->
