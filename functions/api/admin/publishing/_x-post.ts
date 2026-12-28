@@ -14,18 +14,38 @@
    이후에는 D1에 저장된 회전 토큰이 우선한다. X_USER_ACCESS_TOKEN 은
    갱신 설정이 없을 때만 쓰는 구 방식 폴백이다.
    미디어 업로드·Alt에는 media.write, 하트에는 like.write 스코프가 필요하다. */
+/* X 가중 길이: 한글·CJK·이모지는 2, URL은 23으로 센다. 단순 글자수로
+   자르면 한글 문안이 280을 훌쩍 넘어 Buffer·X가 거절한다. */
+export function xWeightedLength(text: string): number {
+  let n = 0;
+  for (const ch of String(text || '').replace(/https?:\/\/\S+/g, 'x'.repeat(23))) {
+    const cp = ch.codePointAt(0) || 0;
+    n += (cp >= 0x1100 && (cp <= 0x11ff || cp >= 0x2e80)) ? 2 : 1;
+  }
+  return n;
+}
+export function truncateXText(text: string, limit = 280): string {
+  const s = String(text || '');
+  if (xWeightedLength(s) <= limit) return s;
+  let out = '';
+  for (const ch of s) {
+    if (xWeightedLength(out + ch) > limit - 1) break;
+    out += ch;
+  }
+  return out.trimEnd() + '…';
+}
 export function buildXText(title: string, summary = '', tags: string[] = []): string {
   const hook = String(title || '').trim();
-  const line = String(summary || '').split(/(?<=[.。])\s/)[0]?.trim().slice(0, 120) || '';
+  const line = String(summary || '').split(/(?<=[.。])\s/)[0]?.trim() || '';
   const hashtags = (Array.isArray(tags) ? tags : []).slice(0, 2)
     .map((t) => `#${String(t).replace(/[\s#]/g, '')}`).filter((t) => t.length > 1).join(' ');
-  return [
-    hook,
-    line && line !== hook ? line : '',
+  const tail = [
     '여러분은 어떻게 보세요? A. 진짜 변화다 / B. 일시적인 흐름이다, 이유와 함께 답글로 남겨 주세요.',
-    '이 수치, 나중에 다시 보고 싶을 때 북마크해 두세요. 함께 얘기할 친구에게 공유도 부탁드립니다.',
     hashtags,
-  ].filter(Boolean).join('\n\n').slice(0, 275);
+  ].filter(Boolean).join('\n\n');
+  const budget = 280 - xWeightedLength(hook) - xWeightedLength(tail) - 4;
+  const summaryLine = line && line !== hook && budget > 10 ? truncateXText(line, budget) : '';
+  return truncateXText([hook, summaryLine, tail].filter(Boolean).join('\n\n'), 280);
 }
 export function buildAltText(title: string, summary = ''): string {
   return `메타스펙 모션 영상. ${String(title || '').trim()} ${String(summary || '').trim()}`.trim().slice(0, 1000);

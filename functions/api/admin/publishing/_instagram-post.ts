@@ -84,6 +84,8 @@ export async function ensureInstagramPostTable(db: any) {
     id INTEGER PRIMARY KEY CHECK (id = 1), access_token TEXT,
     expires_at INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
+  const tokCols = new Set(((await db.prepare('PRAGMA table_info(instagram_oauth_token)').all()).results || []).map((r: any) => r.name));
+  if (!tokCols.has('seed_hash')) await db.prepare('ALTER TABLE instagram_oauth_token ADD COLUMN seed_hash TEXT').run();
   const { results } = await db.prepare('PRAGMA table_info(instagram_post_queue)').all();
   const cols = new Set((results || []).map((r: any) => r.name));
   for (const [name, type] of [['media_kind', 'TEXT'], ['reels_status', "TEXT NOT NULL DEFAULT 'pending'"], ['reels_id', 'TEXT'], ['reels_url', 'TEXT'], ['reels_error', 'TEXT']]) {
@@ -112,9 +114,15 @@ function graphBase(env: any): string {
 /** 장기 토큰 갱신. 실패하면 기존 토큰을 그대로 쓴다. */
 export async function getInstagramToken(env: any, db: any): Promise<string> {
   await ensureInstagramPostTable(db);
-  const row = await db.prepare('SELECT access_token, expires_at FROM instagram_oauth_token WHERE id = 1').first();
+  const row = await db.prepare('SELECT access_token, expires_at, seed_hash FROM instagram_oauth_token WHERE id = 1').first();
   const clean = (v:any)=>String(v||'').trim().replace(/^["']|["']$/g,'').replace(/\s+/g,'');
-  let token = clean(row?.access_token) || clean(env.INSTAGRAM_ACCESS_TOKEN);
+  const seed = clean(env.INSTAGRAM_ACCESS_TOKEN);
+  /* 환경변수 씨앗이 바뀌면(토큰 재발급·교체) D1에 남은 옛 토큰이 새 값을
+     가리지 않게 씨앗을 우선한다. 씨앗 해시로 교체 여부를 판정하며
+     해시는 토큰 값 자체가 아니다. */
+  const seedHash = seed ? await sha256Hex(seed) : '';
+  const seedChanged = !!seed && seedHash !== String(row?.seed_hash || '');
+  let token = seedChanged ? seed : (clean(row?.access_token) || seed);
   if (!token) {
     throw Object.assign(new Error('config_missing:INSTAGRAM_ACCESS_TOKEN'), { code: 'config_missing' });
   }
@@ -133,6 +141,7 @@ export async function getInstagramToken(env: any, db: any): Promise<string> {
           ON CONFLICT(id) DO UPDATE SET access_token = excluded.access_token,
             expires_at = excluded.expires_at, updated_at = CURRENT_TIMESTAMP`)
           .bind(j.access_token, nextExpiry).run();
+        if (seedHash) await db.prepare('UPDATE instagram_oauth_token SET seed_hash=? WHERE id=1').bind(seedHash).run();
         return j.access_token;
       }
       else if (row?.access_token && clean(env.INSTAGRAM_ACCESS_TOKEN) && clean(env.INSTAGRAM_ACCESS_TOKEN) !== token) {
@@ -140,7 +149,18 @@ export async function getInstagramToken(env: any, db: any): Promise<string> {
       }
     } catch { /* 갱신 실패 시 기존 토큰으로 게시를 시도한다 */ }
   }
+  if (seedChanged && token === seed) {
+    await db.prepare(`INSERT INTO instagram_oauth_token(id, access_token, expires_at, seed_hash, updated_at)
+      VALUES(1, ?, 0, ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(id) DO UPDATE SET access_token=excluded.access_token, expires_at=0,
+        seed_hash=excluded.seed_hash, updated_at=CURRENT_TIMESTAMP`).bind(seed, seedHash).run();
+  }
   return token;
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function graphPost(env: any, token: string, path: string, params: Record<string, string>) {
