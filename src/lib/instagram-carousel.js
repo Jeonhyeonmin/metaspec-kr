@@ -1,8 +1,24 @@
-// 인스타그램 캐러셀 확정 템플릿 (2026-12-26)
-// 1080x1350, 왼쪽 정렬, 오렌지 바, 작은 부제(42px), 큰 제목(108px 고정),
-// 핵심 수치 오렌지, 옅은 하단 그라데이션, 텍스트 그림자 없음.
-// 하단 중앙 METASPEC은 첫 장에만. 배경 이미지는 장마다 달라야 하며
-// 중복·좌우 반전 금지 — distinctImages가 URL 기준으로 중복을 제거한다.
+// 인스타그램 캐러셀 확정 템플릿 v3 (2026-12-29 사용자 승인, 기준: 아크 레이더스/파이널 판타지 레저넌스 첫 게시물)
+// 전체 규격은 docs/INSTAGRAM_CAROUSEL_TEMPLATE.md. 임의 변경 금지 — 바꾸려면 시안을 먼저 보고받는다.
+// 1080x1350, 표지 1장+본문 3장+결론 1장=5장 고정, 마지막에 영상. 왼쪽 64px 정렬.
+// 폰트 Pretendard: 표지 제목 SemiBold 108px 자간 -3px 줄 피치 131px, 본문 제목 SemiBold 72px 자간 -2px 피치 96px,
+// 부제 Medium 42px 자간 -0.5px, 본문 Regular 40px 자간 -0.5px 피치 56px. Bold(700) 사용 금지.
+// 오렌지 바 48x7 #FF5500, 핵심 수치만 오렌지, 하단 그라데이션 780px(0 -> 0.32@42% -> 0.82), 텍스트 그림자 없음.
+// 하단 중앙 METASPEC(SemiBold 30px)은 표지에만. 페이지 번호 Regular 28px 우상단, 출처 Regular 24px.
+// 배경: 장마다 다른 이미지, 중복·좌우 반전·팬 크롭 재사용 금지. 게임 UI 글자·카드·버튼이
+// 하단 텍스트 영역과 겹치는 배경은 쓰지 않는다 — 글자 없는 구역으로 크롭하고, 없으면 다른 배경을 고른다.
+// 지표 행은 본문 장 안에만 넣고 배경 글자 위에 얹지 않는다. 제목은 부제 맥락 한 줄+2줄 짧은 후킹,
+// 기사 전체 제목을 그대로 넣지 않는다. 본문 2~3줄, 결론 장에 선택지 질문(오렌지 강조)+프로필 링크 안내.
+export const INSTAGRAM_TEMPLATE_V3 = Object.freeze({
+  width: 1080, height: 1350, slideCount: 5, lastSlideVideo: true,
+  marginX: 64, orange: '#FF5500', bar: { width: 48, height: 7 },
+  coverTitle: { font: 'Pretendard SemiBold', size: 108, letterSpacing: -3, linePitch: 131 },
+  bodyTitle: { font: 'Pretendard SemiBold', size: 72, letterSpacing: -2, linePitch: 96 },
+  subtitle: { font: 'Pretendard Medium', size: 42, letterSpacing: -0.5 },
+  body: { font: 'Pretendard Regular', size: 40, letterSpacing: -0.5, linePitch: 56 },
+  gradient: { height: 780, stops: [[0, 0], [0.42, 0.32], [1, 0.82]] },
+  background: { distinctPerSlide: true, noFlip: true, noTextOverlap: true },
+});
 const div = (style, children) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
 export const INSTAGRAM_SLIDE_COUNT = 5;
@@ -118,8 +134,9 @@ function shortBody(text, max = 84) {
 
 /** 숫자 토큰만 오렌지로 칠한 제목 노드. */
 function titleNode(title, size = 108) {
+  const cover = size >= 108;
   const words = String(title || '').split(/\s+/).filter(Boolean);
-  return div({ flexWrap: 'wrap', fontSize: `${size}px`, lineHeight: 1.12, letterSpacing: '-2px', color: '#FFFFFF' },
+  return div({ flexWrap: 'wrap', fontSize: `${size}px`, fontWeight: 600, lineHeight: cover ? 131 / 108 : 96 / 72, letterSpacing: cover ? '-3px' : '-2px', color: '#FFFFFF' },
     words.map((w) => div({
       marginRight: `${Math.round(size * 0.2)}px`,
       color: /\d/.test(w) ? '#FF5500' : '#FFFFFF',
@@ -130,7 +147,7 @@ export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, to
   const first = index === 0;
   const children = [];
   if (imageUrl) {
-    children.push({ type: 'img', props: { src: imageUrl, width: 1080, height: 1350, style: { position: 'absolute', top: 0, left: 0, width: '1080px', height: '1350px', objectFit: 'cover' } } });
+    children.push({ type: 'img', props: { src: imageUrl, width: 1080, height: 1350, style: { position: 'absolute', top: 0, left: 0, width: '1080px', height: '1350px', objectFit: 'cover', objectPosition: '50% 0%' } } });
   }
   children.push(div({
     position: 'absolute', left: 0, right: 0, bottom: 0, height: '780px',
@@ -138,18 +155,18 @@ export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, to
   }, ''));
   if (!first) {
     children.push(div({
-      position: 'absolute', top: '48px', left: '0px', width: '1016px',
-      justifyContent: 'flex-end', fontSize: '36px', color: 'rgba(255,255,255,0.85)',
+      position: 'absolute', top: '52px', left: '0px', width: '1016px',
+      justifyContent: 'flex-end', fontSize: '28px', fontWeight: 400, color: 'rgba(255,255,255,0.85)',
     }, `${index + 1} / ${total}`));
   }
   const block = [
-    div({ width: '48px', height: '8px', backgroundColor: '#FF5500', marginBottom: '30px' }, ''),
-    div({ fontSize: '42px', lineHeight: 1.3, color: 'rgba(255,255,255,0.92)', marginBottom: '22px' }, subtitle || ''),
-    titleNode(title, first ? 108 : 64),
+    div({ width: '48px', height: '7px', backgroundColor: '#FF5500', marginBottom: '30px' }, ''),
+    div({ fontSize: '42px', fontWeight: 500, letterSpacing: '-0.5px', lineHeight: 1.3, color: 'rgba(255,255,255,0.92)', marginBottom: '22px' }, subtitle || ''),
+    titleNode(title, first ? 108 : 72),
   ];
   if (!first && body) {
     block.push(div({
-      fontSize: '40px', lineHeight: 1.45, color: 'rgba(255,255,255,0.9)', marginTop: '36px',
+      fontSize: '40px', fontWeight: 400, letterSpacing: '-0.5px', lineHeight: 56 / 40, color: 'rgba(255,255,255,0.9)', marginTop: '36px',
     }, body));
   }
   if (!first && metrics.length) {
@@ -158,13 +175,13 @@ export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, to
         alignItems: 'baseline', paddingTop: '14px', paddingBottom: '14px',
         borderTop: '1px solid rgba(255,255,255,0.35)',
       }, [
-        div({ width: '240px', fontSize: '44px', color: '#FF5500' }, m.value),
-        div({ fontSize: '36px', color: 'rgba(255,255,255,0.92)' }, m.label),
+        div({ width: '320px', fontSize: '42px', fontWeight: 600, color: '#FF5500' }, m.value),
+        div({ fontSize: '34px', fontWeight: 400, color: 'rgba(255,255,255,0.92)' }, m.label),
       ]))));
   }
   if (!first && question) {
     const qWords = question.split(/\s+/);
-    block.push(div({ flexWrap: 'wrap', fontSize: '44px', marginTop: '40px', color: '#FFFFFF' },
+    block.push(div({ flexWrap: 'wrap', fontSize: '40px', fontWeight: 600, letterSpacing: '-1px', marginTop: '40px', color: '#FFFFFF' },
       qWords.map((w, i) => div({
         marginRight: '12px',
         color: i === 0 ? '#FFFFFF' : '#FF5500',
@@ -172,12 +189,12 @@ export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, to
   }
   if (!first && profileLink) {
     block.push(div({
-      fontSize: '34px', color: 'rgba(255,255,255,0.85)', marginTop: '22px',
+      fontSize: '30px', fontWeight: 400, color: 'rgba(255,255,255,0.85)', marginTop: '22px',
     }, '자세한 분석은 프로필 링크에서 확인하세요.'));
   }
   if (!first && source) {
     block.push(div({
-      fontSize: '30px', color: 'rgba(255,255,255,0.65)', marginTop: '40px',
+      fontSize: '24px', fontWeight: 400, color: 'rgba(255,255,255,0.85)', marginTop: '28px',
     }, `이미지 출처: ${source}`));
   }
   children.push(div({
@@ -187,7 +204,7 @@ export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, to
   if (first) {
     children.push(div({
       position: 'absolute', left: '0px', width: '1080px', bottom: '52px',
-      justifyContent: 'center', fontSize: '38px', letterSpacing: '6px', color: '#FFFFFF',
+      justifyContent: 'center', fontSize: '30px', fontWeight: 600, letterSpacing: '10px', color: '#FFFFFF',
     }, 'METASPEC'));
   }
   return div({

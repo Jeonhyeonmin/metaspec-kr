@@ -11,8 +11,22 @@ import { buildInstagramSlide, distinctImages, slideTexts } from '../../../../lib
 // @ts-ignore 순수 JS 템플릿
 import { firstImageSource } from '../../../../lib/cardnews.js';
 
-let fontPromise: Promise<Buffer> | undefined;
-const loadFont = () => (fontPromise ??= readFile(path.join(process.cwd(), 'src/assets/fonts/Pretendard-Bold.otf')));
+// v3 템플릿 폰트: SemiBold(600) 제목, Medium(500) 부제, Regular(400) 본문. Bold 단독 사용 금지.
+// 저장소에는 Bold만 있어 나머지 굵기는 Pretendard 공식 CDN에서 받아 캐시하고, 실패하면 Bold로 폴백한다.
+const FONT_CDN = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static';
+let fontsPromise: Promise<any[]> | undefined;
+const loadFonts = () => (fontsPromise ??= (async () => {
+  const bold = await readFile(path.join(process.cwd(), 'src/assets/fonts/Pretendard-Bold.otf'));
+  const load = async (name: string, weight: number) => {
+    try {
+      const r = await fetch(`${FONT_CDN}/Pretendard-${name}.otf`, { signal: AbortSignal.timeout(15000) });
+      if (r.ok) return { name: 'Pretendard', data: Buffer.from(await r.arrayBuffer()), weight, style: 'normal' };
+    } catch { /* 폴백 */ }
+    return { name: 'Pretendard', data: bold, weight, style: 'normal' };
+  };
+  return Promise.all([load('Regular', 400), load('Medium', 500), load('SemiBold', 600),
+    { name: 'Pretendard', data: bold, weight: 700, style: 'normal' }]);
+})());
 
 const screenshotCache = new Map<number, Promise<string[]>>();
 function steamScreenshots(appId: number): Promise<string[]> {
@@ -76,7 +90,7 @@ export async function getStaticPaths() {
 export const GET: APIRoute = async ({ props }) => {
   const { post, index, total } = props as any;
   const { images, texts } = await slidesFor(post);
-  const fontData = await loadFont();
+  const fonts = await loadFonts();
   let imageUrl: string | null = images[index] || null;
   if (imageUrl) {
     try {
@@ -98,7 +112,7 @@ export const GET: APIRoute = async ({ props }) => {
       total,
       source: (images[index] || '').includes('steamstatic.com') ? 'Steam 공식 스크린샷' : firstImageSource(post.body ?? ''),
     }) as any,
-    { width: 1080, height: 1350, fonts: [{ name: 'Pretendard', data: fontData, weight: 700, style: 'normal' }] },
+    { width: 1080, height: 1350, fonts },
   );
   const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1080 } }).render().asPng();
   return new Response(png as any, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' } });
