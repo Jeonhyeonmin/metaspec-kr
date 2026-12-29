@@ -1,9 +1,15 @@
 #!/usr/bin/env node
-/* 기사마다 약 50초 9:16 릴스 전용 영상을 따로 만든다.
-   캐러셀 마지막 영상 재탕이 아니라, 본문 문장을 장면으로 나눠
-   음성 문장 시작에 장면 전환·자막을 맞추고 배경 줌 애니메이션과
-   BGM·효과음을 넣는다. 출력: public/sns-video/<slug>-reels.mp4
-   (x-video 워크플로가 public/sns-video/를 커밋하므로 같은 폴더를 쓴다) */
+/* 릴스 영상 확정 템플릿 v3 (2026-12-29, 기준: 아크 레이더스 릴스 v3)
+   1080x1920, 장면 9개, 약 50초. 장면마다 다른 배경(중복·좌우 반전 금지)과 줌인.
+   상단 왼쪽 오렌지 METASPEC NEWS 배지, 상단 오른쪽 장면 번호 n/9.
+   하단 왼쪽 정렬: 오렌지 바 48x7, 작은 부제(Medium 34), 2줄 큰 제목(SemiBold 76),
+   큰 오렌지 핵심 수치(SemiBold 110, #FF5500), 한 줄 설명(Regular 36), 자료 출처.
+   데이터 장면(3·6번)은 상단 차트 카드(막대·수치·핵심 행 오렌지),
+   칩 장면(7번)은 오렌지 칩 3개, 마지막 장면은 선택지 질문과 오렌지 CTA 버튼.
+   핵심 수치만 오렌지, 텍스트 그림자 없음, 하단 그라데이션과 왼쪽 페이드로 가독성 확보.
+   한국어 음성 edge-tts ko-KR-InJoonNeural +8% 문장 싱크, BGM 직접 합성, loudnorm -16 LUFS.
+   캐러셀 마지막 영상 재탕 금지, 게시물마다 따로 제작. 규격 전문: docs/REELS_VIDEO_TEMPLATE.md
+   출력: public/sns-video/<slug>-reels.mp4 */
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -45,8 +51,12 @@ function parsePost(md) {
     fm[kv[1]] = v;
   }
   const images = [...new Set([...body.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?/g)].map((x) => x[1]))];
-  if (fm.coverImage) images.unshift(fm.coverImage);
-  return { fm, body, images: [...new Set(images)] };
+  if (fm.coverImage && !images.includes(fm.coverImage)) images.push(fm.coverImage);
+  const head = m ? m[1] : '';
+  const metrics = [...head.matchAll(/-\s*label:\s*"?([^"\n]+)"?\s*\n\s*value:\s*"?([^"\n]+)"?/g)]
+    .map((x) => ({ label: x[1].trim(), value: x[2].trim() }));
+  const tags = Array.isArray(fm.tags) ? fm.tags.filter((t) => t && t !== '메타스펙') : [];
+  return { fm, body, images: [...new Set(images)], metrics, tags };
 }
 
 async function fetchImage(url) {
@@ -61,20 +71,89 @@ async function fetchImage(url) {
 }
 
 const div = (style, children) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
-function buildReelsScene({ text, imageUrl, source, index, total, hook }) {
+const ORANGE = '#FF5500';
+const numOf = (v) => { const n = parseFloat(String(v).replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
+const clip = (t, n) => { const v = String(t || '').trim(); return v.length > n ? v.slice(0, n).trim() : v; };
+const METRIC_RE = /([₩$]?\s?[\d,]+(?:\.\d+)?\s?(?:%|명|장|건|원|배|개|위|시간|만|억))/;
+
+/* 문장 8개 + 마무리 질문을 v3 장면 구조(부제·제목·큰 수치·한 줄 설명)로 바꾼다.
+   수치는 frontmatter metrics를 우선 쓰고, 없으면 문장에서 뽑는다. 지어내지 않는다. */
+export function reelsScenes({ fm, body, metrics = [], tags = [] }) {
+  const sentences = reelsSentences({ title: fm.title, description: fm.description, body });
+  const chart = metrics.filter((x) => numOf(x.value) > 0).slice(0, 4)
+    .map((x, i) => ({ ...x, ratio: 0, highlight: i === 0 }));
+  const units = new Set(chart.map((x) => String(x.value).replace(/[0-9,.\s₩$]/g, '')));
+  if (chart.length && units.size === 1) { const max = Math.max(...chart.map((x) => numOf(x.value))); chart.forEach((x) => { x.ratio = Math.max(0.04, numOf(x.value) / max); }); }
+  else chart.forEach((x) => { x.ratio = null; });
+  const chips = (tags.length ? tags : metrics.map((x) => x.label)).slice(0, 3);
+  return sentences.map((text, i) => {
+    const last = i === sentences.length - 1;
+    const metric = metrics.length ? metrics[i % metrics.length] : null;
+    const found = text.match(METRIC_RE);
+    const big = last ? '' : (metric ? metric.value : (found ? found[1].trim() : ''));
+    const clause = text.split(/[,，:：]/)[0];
+    return {
+      text, last,
+      subtitle: last ? '그래서 묻습니다' : clip([fm.gameTitle || fm.game || fm.category, metric?.label].filter(Boolean).join(' · '), 30),
+      title: last ? '여러분은 어떻게 보세요?' : clip((clause.length >= 8 ? clause : text).replace(/\([^)]*\)/g, ''), 19),
+      big,
+      desc: last ? '나중에 다시 보려면 저장해 두세요' : clip((text.replace(clause, '').replace(/^[,，:：\s]+/, '') || fm.description || '').replace(/\([^)]*\)/g, ''), 38),
+      chart: (i === 2 || i === 5) && chart.length >= 2 ? chart : null,
+      chips: i === 6 && chips.length ? chips : null,
+    };
+  });
+}
+
+function chartCard(chart, title) {
+  return div({ position: 'absolute', top: '150px', left: '88px', right: '88px', flexDirection: 'column',
+    backgroundColor: 'rgba(10,12,16,0.88)', border: '1px solid rgba(255,255,255,0.16)', borderRadius: '18px', padding: '36px 40px' }, [
+    div({ fontSize: '32px', fontWeight: 500, color: 'rgba(255,255,255,0.85)', marginBottom: '28px' }, title || '핵심 지표'),
+    ...chart.map((row) => div({ flexDirection: 'column', marginBottom: '22px' }, [
+      div({ fontSize: '28px', fontWeight: 400, color: 'rgba(255,255,255,0.75)', marginBottom: '10px' }, row.label),
+      div({ alignItems: 'center' }, [
+        ...(row.ratio == null ? [] : [div({ width: '540px', height: '16px', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: '8px' }, [
+          div({ width: `${Math.round(540 * row.ratio)}px`, height: '16px', borderRadius: '8px', backgroundColor: row.highlight ? ORANGE : 'rgba(255,255,255,0.75)' }, ''),
+        ])]),
+        div({ fontSize: '40px', fontWeight: 600, marginLeft: row.ratio == null ? '0px' : '24px', color: row.highlight ? ORANGE : '#FFFFFF' }, row.value),
+      ]),
+    ])),
+  ]);
+}
+
+function buildReelsScene({ scene, imageUrl, source, index, total }) {
   const children = [];
-  if (imageUrl) children.push({ type: 'img', props: { src: imageUrl, width: W, height: H, style: { position: 'absolute', top: 0, left: 0, width: `${W}px`, height: `${H}px`, objectFit: 'cover' } } });
-  children.push(div({ position: 'absolute', left: 0, right: 0, bottom: 0, height: '1150px', backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.92))' }, ''));
-  children.push(div({ position: 'absolute', top: '64px', left: '64px', fontSize: '34px', letterSpacing: '2px', color: '#FFFFFF', backgroundColor: '#FF5500', padding: '12px 26px', borderRadius: '10px' }, hook ? 'METASPEC NEWS' : `핵심 ${index}/${total - 1}`));
-  children.push(div({ position: 'absolute', left: '64px', right: '64px', bottom: '120px', flexDirection: 'column' }, [
-    div({ fontSize: hook ? '88px' : '72px', lineHeight: 1.22, letterSpacing: '-1.5px', color: '#FFFFFF', marginBottom: '48px' }, text),
-    div({ height: '1px', backgroundColor: 'rgba(255,255,255,0.35)', marginBottom: '30px' }, ''),
-    div({ justifyContent: 'space-between', alignItems: 'center' }, [
-      div({ fontSize: '36px', letterSpacing: '1px', color: '#FFFFFF' }, 'METASPEC'),
-      div({ fontSize: '30px', color: 'rgba(255,255,255,0.75)' }, source ? `이미지 출처: ${source}` : ''),
-    ]),
-  ]));
+  if (imageUrl) children.push({ type: 'img', props: { src: imageUrl, width: W, height: H, style: { position: 'absolute', top: 0, left: 0, width: `${W}px`, height: `${H}px`, objectFit: 'cover', objectPosition: '50% 0%' } } });
+  children.push(div({ position: 'absolute', left: 0, right: 0, bottom: 0, height: '1250px', backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.55) 38%, rgba(0,0,0,0.94))' }, ''));
+  children.push(div({ position: 'absolute', left: 0, top: 0, bottom: 0, width: '780px', backgroundImage: 'linear-gradient(to right, rgba(4,5,8,0.34), rgba(4,5,8,0) 72%)' }, ''));
+  children.push(div({ position: 'absolute', top: '64px', left: '64px', fontSize: '32px', fontWeight: 600, letterSpacing: '2px', color: '#FFFFFF', backgroundColor: ORANGE, padding: '12px 26px', borderRadius: '8px' }, 'METASPEC NEWS'));
+  children.push(div({ position: 'absolute', top: '76px', right: '64px', fontSize: '32px', fontWeight: 400, color: 'rgba(255,255,255,0.9)' }, `${index + 1} / ${total}`));
+  if (scene.chart) children.push(chartCard(scene.chart, scene.subtitle));
+  const block = [];
+  if (scene.chips) block.push(div({ marginBottom: '36px' }, scene.chips.map((c) =>
+    div({ fontSize: '32px', fontWeight: 600, color: '#FFFFFF', backgroundColor: ORANGE, padding: '12px 24px', borderRadius: '10px', marginRight: '16px' }, clip(c, 14)))));
+  block.push(div({ width: '48px', height: '7px', backgroundColor: ORANGE, marginBottom: '28px' }, ''));
+  block.push(div({ fontSize: '34px', fontWeight: 500, letterSpacing: '-0.5px', color: 'rgba(255,255,255,0.92)', marginBottom: '20px' }, scene.subtitle));
+  block.push(div({ fontSize: '76px', fontWeight: 600, lineHeight: 1.24, letterSpacing: '-2px', color: '#FFFFFF', marginBottom: '24px' }, scene.title));
+  if (scene.big) block.push(div({ fontSize: scene.big.length > 9 ? '82px' : '110px', fontWeight: 600, lineHeight: 1.1, letterSpacing: '-2px', color: ORANGE, marginBottom: '24px' }, scene.big));
+  if (scene.desc) block.push(div({ fontSize: '36px', fontWeight: 400, lineHeight: 1.45, letterSpacing: '-0.5px', color: 'rgba(255,255,255,0.92)', marginBottom: '28px' }, scene.desc));
+  if (scene.last) block.push(div({ alignSelf: 'flex-start', fontSize: '38px', fontWeight: 600, color: '#FFFFFF', backgroundColor: ORANGE, padding: '20px 44px', borderRadius: '999px', marginBottom: '36px' }, '댓글로 알려주세요'));
+  block.push(div({ fontSize: '26px', fontWeight: 400, color: 'rgba(255,255,255,0.65)' }, source ? `자료: ${source}` : 'METASPEC'));
+  children.push(div({ position: 'absolute', left: '88px', right: '88px', bottom: '110px', flexDirection: 'column' }, block));
   return div({ position: 'relative', width: `${W}px`, height: `${H}px`, backgroundColor: '#16191E', fontFamily: 'Pretendard', overflow: 'hidden' }, children);
+}
+
+/* Pretendard 굵기별 로딩. 저장소에는 Bold만 있어 SemiBold·Medium·Regular는
+   공식 CDN에서 받아 쓰고, 실패하면 Bold로 폴백한다 (캐러셀 v4와 같은 방식). */
+async function loadFonts() {
+  const bold = await readFile('src/assets/fonts/Pretendard-Bold.otf');
+  const fonts = [{ name: 'Pretendard', data: bold, weight: 700, style: 'normal' }];
+  for (const [name, weight] of [['SemiBold', 600], ['Medium', 500], ['Regular', 400]]) {
+    try {
+      const r = await fetch(`https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-${name}.otf`);
+      if (r.ok) fonts.push({ name: 'Pretendard', data: Buffer.from(await r.arrayBuffer()), weight, style: 'normal' });
+    } catch { /* Bold 폴백 */ }
+  }
+  return fonts;
 }
 
 function synthBgmWav(seconds) {
@@ -134,12 +213,26 @@ async function ensureFfmpeg() {
 
 export async function generateReelsVideo(slug, outPath = path.join('public/sns-video', `${slug}-reels.mp4`)) {
   const md = await readFile(path.join('src/content/posts', `${slug}.md`), 'utf8');
-  const { fm, body, images } = parsePost(md);
-  const sentences = reelsSentences({ title: fm.title, description: fm.description, body });
-  const font = await readFile('src/assets/fonts/Pretendard-Bold.otf');
+  const { fm, body, images, metrics, tags } = parsePost(md);
+  const scenes = reelsScenes({ fm, body, metrics, tags });
+  const sentences = scenes.map((x) => x.text);
+  const fonts = await loadFonts();
   const dir = await mkdtemp(path.join(tmpdir(), 'reels-video-'));
   const fetched = [];
   for (const url of images.slice(0, 10)) { const d = await fetchImage(url); if (d) fetched.push(d); }
+  // 장면 9개에 서로 다른 배경이 필요하면 스팀 공식 스크린샷으로 채운다 (중복 금지).
+  const appId = Number(fm.appId || fm.steamAppId || 0);
+  if (fetched.length < scenes.length && appId) {
+    try {
+      const r = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&filters=screenshots`);
+      const shots = (await r.json())?.[appId]?.data?.screenshots || [];
+      for (const shot of shots) {
+        if (fetched.length >= scenes.length) break;
+        const d = await fetchImage(shot.path_full);
+        if (d && !fetched.includes(d)) fetched.push(d);
+      }
+    } catch { /* 배경 부족 시 기존 배경 재사용 */ }
+  }
 
   // 장면마다 다른 배경, 음성 문장 길이가 장면 길이를 정한다(싱크).
   const scenePngs = []; const voices = []; const durations = [];
@@ -147,11 +240,11 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
     const imageUrl = fetched.length ? fetched[i % fetched.length] : null;
     let svg;
     try {
-      svg = await satori(buildReelsScene({ text: sentences[i], imageUrl, source: firstImageSource(body), index: i, total: sentences.length, hook: i === 0 }),
-        { width: W, height: H, fonts: [{ name: 'Pretendard', data: font, weight: 700, style: 'normal' }] });
+      svg = await satori(buildReelsScene({ scene: scenes[i], imageUrl, source: firstImageSource(body), index: i, total: scenes.length }),
+        { width: W, height: H, fonts });
     } catch {
-      svg = await satori(buildReelsScene({ text: sentences[i], imageUrl: null, source: firstImageSource(body), index: i, total: sentences.length, hook: i === 0 }),
-        { width: W, height: H, fonts: [{ name: 'Pretendard', data: font, weight: 700, style: 'normal' }] });
+      svg = await satori(buildReelsScene({ scene: scenes[i], imageUrl: null, source: firstImageSource(body), index: i, total: scenes.length }),
+        { width: W, height: H, fonts });
     }
     const png = path.join(dir, `scene-${i}.png`);
     await writeFile(png, new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng());
@@ -162,7 +255,7 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
     durations.push(ok ? (await probeDuration(voice)) || 5 : 5);
   }
   // 전체 약 50초로 맞춘다. 음성이 짧으면 장면을 늘리고, 길면 그대로 둔다(최대 58초).
-  let total = durations.reduce((a, b) => a + b, 0) + 0.4 * sentences.length;
+  let total = durations.reduce((a, b) => a + b, 0);
   if (total < TARGET) {
     const extra = (TARGET - total) / sentences.length;
     for (let i = 0; i < durations.length; i++) durations[i] += extra;
@@ -178,7 +271,7 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
   voiceInputs.forEach(({ v }) => inputs.push('-i', v));
   const bgmIndex = scenePngs.length;
   const zoom = scenePngs.map((_, i) =>
-    `[${i}:v]scale=1188:2112,zoompan=z='min(1+0.0011*on,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${Math.round(durations[i] * 30)}:s=${W}x${H}:fps=30,setsar=1[v${i}]`).join(';');
+    `[${i}:v]scale=1188:2112,zoompan=z='min(1+0.0006*on,1.07)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${Math.round(durations[i] * 30)}:s=${W}x${H}:fps=30,setsar=1[v${i}]`).join(';');
   const concat = `${scenePngs.map((_, i) => `[v${i}]`).join('')}concat=n=${scenePngs.length}:v=1:a=0[vout]`;
   let starts = []; let acc = 0;
   for (const d of durations) { starts.push(acc); acc += d; }
