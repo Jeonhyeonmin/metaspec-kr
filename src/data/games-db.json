@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-29T15:08:55+00:00",
+ "updatedAt": "2026-12-29T21:38:44+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -37949,8 +37949,8 @@
    "publisher": "PLANET JEM",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 95,
-   "reviewCount": 23005,
-   "ccu": 76,
+   "reviewCount": 23018,
+   "ccu": 77,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2707900/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -37967,8 +37967,8 @@
    ],
    "releaseDate": "2024-02-23",
    "description": "Descend into the underworld of Japanese street racing. Set between 1990-2009, join the local street racing crews in their battle for territory control. Explore the real location open world(s), compete in wager races, battle other crews and upgrade your vehicles with detailed car customization.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "hero-s-adventure-road-to-passion",
@@ -37977,9 +37977,9 @@
    "developer": "半瓶醋工作室（Half Amateur Studio）",
    "publisher": "XD",
    "owners": "500,000 .. 1,000,000",
-   "positiveRate": 83,
-   "reviewCount": 22990,
-   "ccu": 672,
+   "positiveRate": 82,
+   "reviewCount": 23043,
+   "ccu": 635,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1948980/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -37998,8 +37998,8 @@
    ],
    "releaseDate": "2023-11-15",
    "description": "Hero's Adventure:Road to Passion is a wuxia open-world RPG. You will commence your journey as an underdog in the tumultuous Martial World and will be met with a wide array of choices as you navigate your own heroic saga.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "disney-dreamlight-valley",
@@ -38009,8 +38009,8 @@
    "publisher": "Gameloft",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 92,
-   "reviewCount": 22899,
-   "ccu": 7381,
+   "reviewCount": 22942,
+   "ccu": 6888,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1401590/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38031,7 +38031,7 @@
    ],
    "releaseDate": "2023-12-05",
    "description": "Relax in a cozy world filled with the magic of Disney and Pixar! Discover rich stories and build the perfect Valley alongside more than 50 heroes and villains in this life-sim adventure game.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "appStoreId": 6456945575,
    "bundleId": "com.gameloft.DisneyDreamlightValley.arcade",
    "appStoreRating": 4.36,
@@ -38042,7 +38042,7 @@
    "opencriticSlug": "disney-dreamlight-valley",
    "metacriticScore": 70,
    "metacriticSlug": "disney-dreamlight-valley",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "ground-branch",
@@ -38052,8 +38052,8 @@
    "publisher": "MicroProse Software",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 84,
-   "reviewCount": 22908,
-   "ccu": 288,
+   "reviewCount": 22919,
+   "ccu": 275,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/16900/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38071,8 +38071,8 @@
    ],
    "releaseDate": "2026-07-16",
    "description": "Rainbow Six® 및 Ghost Recon® 게임의 개발자 중 한 명이 심도 있는 캐릭터와 무기 커스터마이제이션을 구현하는 생각하는 1인칭 슈팅 게임을 소개합니다. 시간을 가지고, 미리 생각하고, 일을 완수하십시오.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "coral-island",
@@ -38082,8 +38082,8 @@
    "publisher": "Balor Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 89,
-   "reviewCount": 22553,
-   "ccu": 4590,
+   "reviewCount": 22620,
+   "ccu": 4588,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1158160/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38104,14 +38104,14 @@
    ],
    "releaseDate": "2023-11-14",
    "description": "코랄 아일랜드는 활기차고 여유로운 농장 시뮬레이션을 멀티플레이어로 재해석한 게임입니다! 친구들과 함께 농사를 짓고, 동물을 키우고, 관계를 형성하고, 다양한 캐릭터와 어울리고, 마법 같은 머포크 왕국에 뛰어드는 등 자신만의 속도로 매혹적인 섬 생활을 경험해 보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 15,
    "opencriticId": 13813,
    "opencriticSlug": "coral-island",
    "metacriticScore": 82,
    "metacriticSlug": "coral-island",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "cairn",
@@ -38121,8 +38121,8 @@
    "publisher": "The Game Bakers",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 95,
-   "reviewCount": 22387,
-   "ccu": 1175,
+   "reviewCount": 22660,
+   "ccu": 1149,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1588550/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38142,14 +38142,14 @@
    ],
    "releaseDate": "2026-01-29",
    "description": "\"Furi\", \"Haven\" 제작팀의 새로운 생존 등반 게임에서 지금껏 누구도 오르지 못한 정상에 오르세요. 산의 모든 곳을 등반하며 주의 깊게 루트를 개척하고, 피톤과 물자를 활용해 무자비한 카미산에서 살아남아야 합니다. 일생일대의 등정을 위해 모든 것을 희생하는 아바를 만나보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 108,
    "opencriticId": 19998,
    "opencriticSlug": "cairn",
    "metacriticScore": 86,
    "metacriticSlug": "cairn",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "abzu",
@@ -38159,8 +38159,8 @@
    "publisher": "505 Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 93,
-   "reviewCount": 22144,
-   "ccu": 28,
+   "reviewCount": 22168,
+   "ccu": 25,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/384190/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38181,12 +38181,12 @@
    "description": "From the art director of Journey®, ABZÛ is a beautiful underwater adventure that evokes the dream of diving. Immerse yourself in a vibrant hidden world bursting with color and life as you descend into the heart of the ocean. But beware as you swim deeper as dangers lurk in the depths.",
    "metacriticScore": 78,
    "metacriticSlug": "abzu",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 79.0,
    "opencriticReviewCount": 123,
    "opencriticId": 1607,
    "opencriticSlug": "abzu",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "pacific-drive",
@@ -38196,8 +38196,8 @@
    "publisher": "Kepler Interactive",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 83,
-   "reviewCount": 22136,
-   "ccu": 502,
+   "reviewCount": 22185,
+   "ccu": 473,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1458140/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38217,14 +38217,14 @@
    ],
    "releaseDate": "2024-02-21",
    "description": "질주 기반의 운전 생존 어드벤처에서 유일한 생존 수단인 자동차를 가지고 올림픽 통제 구역의 초자연적인 위험에 맞서세요! 자원을 모으고, 믿음직한 스테이션 웨건을 가득 채우고, 살아남기 위해 열심히 운전하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 79,
    "opencriticId": 16317,
    "opencriticSlug": "pacific-drive",
    "metacriticScore": 79,
    "metacriticSlug": "pacific-drive",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "nier-replicant-ver-1-22474487139",
@@ -38234,8 +38234,8 @@
    "publisher": "Square Enix",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 88,
-   "reviewCount": 21910,
-   "ccu": 350,
+   "reviewCount": 21943,
+   "ccu": 374,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1113560/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38253,14 +38253,14 @@
    ],
    "releaseDate": "2021-04-23",
    "description": "『NieR Replicant ver.1.22474487139...』는 2010년 4월에 발매된 'NieR Replicant'를 기본으로 하여 버전업한 작품이며, 2017년 2월 발매된 'NieR:Automata'의 세계가 만들어지게 된 계기가 되는 이야기입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 136,
    "opencriticId": 11154,
    "opencriticSlug": "nier-replicant-ver-1-22474487139",
    "metacriticScore": 83,
    "metacriticSlug": "nier-replicant-ver122474487139",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "the-forever-winter",
@@ -38269,9 +38269,9 @@
    "developer": "Fun Dog Studios",
    "publisher": "Fun Dog Studios",
    "owners": "500,000 .. 1,000,000",
-   "positiveRate": 69,
-   "reviewCount": 21862,
-   "ccu": 328,
+   "positiveRate": 68,
+   "reviewCount": 21905,
+   "ccu": 231,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2828860/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38288,8 +38288,8 @@
    ],
    "releaseDate": "2024-09-24",
    "description": "The Forever Winter is a tactical shooter where you and your squad must loot the dead to survive beneath gargantuan war machines in a dystopian future of AI automata, cybernetically enhanced soldiers, and endless conflict. Millions of deaths later, the war continues with our latest update!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "frostpunk-2",
@@ -38299,8 +38299,8 @@
    "publisher": "11 bit studios",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 74,
-   "reviewCount": 21571,
-   "ccu": 2754,
+   "reviewCount": 21673,
+   "ccu": 1839,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1601580/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38321,14 +38321,14 @@
    "description": "눈보라의 재앙이 지구를 덮친 후 30년 뒤를 배경으로 하는 사회 생존 게임에서 도시를 개발하고, 확장하고, 발전시키세요. 프로스트펑크2에서는 끝나지 않는 혹독한 겨울을 견디는 동시에 모든 결정을 주시하는 위원회 파벌들과 조화를 이루어야 합니다.",
    "metacriticScore": 85,
    "metacriticSlug": "frostpunk-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "epicNamespace": "32bc7c6aaecd40eeb5f58bb83dba1c05",
    "epicSlug": "frostpunk-2",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 121,
    "opencriticId": 11840,
    "opencriticSlug": "frostpunk-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "forts",
@@ -38338,8 +38338,8 @@
    "publisher": "EarthWork Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 93,
-   "reviewCount": 21525,
-   "ccu": 636,
+   "reviewCount": 21545,
+   "ccu": 583,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/410900/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38359,8 +38359,8 @@
    "description": "짜릿한 물리학 기반 실시간 전략 게임인 Forts에서 창의력과 전략적 기량을 마음껏 발휘하세요! 우뚝 솟은 파괴적인 화력의 요새를 설계하고 건설하며 원하는 대로 커스터마이징하세요. 적진의 건물을 폭파하여 산산조각 내버리세요!",
    "metacriticScore": 74,
    "metacriticSlug": "forts",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "the-room-two",
@@ -38370,8 +38370,8 @@
    "publisher": "Fireproof Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 98,
-   "reviewCount": 21224,
-   "ccu": 45,
+   "reviewCount": 21249,
+   "ccu": 78,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/425580/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38388,10 +38388,10 @@
    ],
    "releaseDate": "2016-07-05",
    "description": "Unique events transport you to the halls of a long-forgotten crypt. The only means of escape lies locked within a stone pedestal, along with a note from your mysterious ally. His words promise assistance, but only serve to entice you into a compelling world of mystery and exploration.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "metacriticScore": 88,
    "metacriticSlug": "the-room-two",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "milk-outside-a-bag-of-milk-outside-a-bag-of-milk",
@@ -38401,8 +38401,8 @@
    "publisher": "Nikita Kryukov",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 97,
-   "reviewCount": 21126,
-   "ccu": 56,
+   "reviewCount": 21185,
+   "ccu": 41,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1604000/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38421,8 +38421,8 @@
    ],
    "releaseDate": "2021-12-16",
    "description": "Milk inside a bag of milk inside a bag of milk의 차기작. 절망적이고 혼란스러운 세계로 뛰어들어 소녀가 조금 더 행복해질 수 있도록 도와주세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "feed-and-grow-fish",
@@ -38432,8 +38432,8 @@
    "publisher": "Greens s.r.o.",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 79,
-   "reviewCount": 21091,
-   "ccu": 147,
+   "reviewCount": 21155,
+   "ccu": 157,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/429050/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38452,8 +38452,8 @@
    ],
    "releaseDate": "2016-01-08",
    "description": "Hunt and eat other fish - simply, grow into larger beasts!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "death-must-die",
@@ -38463,8 +38463,8 @@
    "publisher": "Realm Archive",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 90,
-   "reviewCount": 21076,
-   "ccu": 162,
+   "reviewCount": 21085,
+   "ccu": 140,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2334730/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38485,8 +38485,8 @@
    ],
    "releaseDate": "2023-11-14",
    "description": "Descend the nether in search of Death himself! Choose from God-given powers to slay his hordes of minions. Unlock new heroes, collect powerful items and create game-breaking synergies in this roguelite hack and slash survivors game.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "high-on-life",
@@ -38496,8 +38496,8 @@
    "publisher": "Squanch Games, Inc.",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 90,
-   "reviewCount": 20933,
-   "ccu": 292,
+   "reviewCount": 20976,
+   "ccu": 310,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1583230/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38514,14 +38514,14 @@
    ],
    "releaseDate": "2022-12-13",
    "description": "인류를 마약으로 사용하려는 외계 조직이 인류의 미래를 위협하고 있습니다. 카리스마 넘치는 말하는 총들을 구출해서 파트너가 되어, Garmantuous와 그의 조직을 쓰러뜨리고 세계를 구하세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 69.0,
    "opencriticReviewCount": 94,
    "opencriticId": 13964,
    "opencriticSlug": "high-on-life",
    "metacriticScore": 67,
    "metacriticSlug": "high-on-life",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "sunkenland",
@@ -38531,8 +38531,8 @@
    "publisher": "Vector3 Studio",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 80,
-   "reviewCount": 20848,
-   "ccu": 1030,
+   "reviewCount": 20878,
+   "ccu": 1100,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2080690/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38550,8 +38550,8 @@
    ],
    "releaseDate": "2023-08-25",
    "description": "모듈식 기지 건설, 가라앉은 도시 탐색, 제작, 기지 방어 및 자원 및 영토를 위한 NPC 클랜의 침공이 포함된 워터월드 테마의 서바이벌 게임에 준비하세요. 물의 대재앙에 대비하시겠습니까?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "car-for-sale-simulator",
@@ -38561,7 +38561,7 @@
    "publisher": "Red Axe Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 79,
-   "reviewCount": 20627,
+   "reviewCount": 20644,
    "ccu": 35,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2248760/header.jpg",
    "source": "SteamSpy·Steam",
@@ -38581,10 +38581,12 @@
    "releaseDate": "2024-11-01",
    "description": "Buy used cars and motorcycles, negotiate with sellers, and discover each vehicle’s true value. Drive, repair, repaint, and customize your vehicles before selling them for a profit. Start with a small office, grow your dealership, and become the city’s most successful vehicle dealer!",
    "nameKo": "자동차 판매 시뮬레이터",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "appStoreId": 6478659676,
    "bundleId": "com.redaxegames.carforsale2023",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29",
+   "appStoreRating": 4.78,
+   "appStoreRatingCount": 9
   },
   {
    "slug": "descenders",
@@ -38619,17 +38621,19 @@
    "description": "Descenders is extreme downhill freeriding for the modern era, with procedurally generated worlds, and where mistakes have real consequences. Will you lead your team to glory and become the next legendary Descender?",
    "metacriticScore": 75,
    "metacriticSlug": "descenders",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "appStoreId": 1604675493,
    "bundleId": "com.noodlecake.descenders",
    "googlePlayRating": 2.89,
-   "googlePlayRatingCount": 1510,
+   "googlePlayRatingCount": 1521,
    "googlePlayPackageId": "com.noodlecake.descenders",
    "opencriticScore": 74.0,
    "opencriticReviewCount": 23,
    "opencriticId": 7743,
    "opencriticSlug": "descenders",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29",
+   "appStoreRating": 4.0,
+   "appStoreRatingCount": 4
   },
   {
    "slug": "salt-and-sanctuary",
@@ -38639,8 +38643,8 @@
    "publisher": "Ska Studios",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 89,
-   "reviewCount": 20247,
-   "ccu": 83,
+   "reviewCount": 20275,
+   "ccu": 127,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/283640/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38662,14 +38666,14 @@
    "description": "두렵고도 잔혹한 섬의 탐험을 시작합니다… Salt and Sanctuary는 신속하고, 잔인하며, 복잡한 전투 시스템을 지닌 2D RPG입니다. 저주받은 도시의 잊힌 영역이나, 피에 물든 던전이나, 오염된 기념비와 같은 장소를 돌아다니며, 한때 축복을 받았지만 지금은 타락하고 만 영주들을 조우하세요.",
    "metacriticScore": 84,
    "metacriticSlug": "salt-and-sanctuary",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "epicNamespace": "79d9bff700bb46a790b21e8c73b34899",
    "epicSlug": "salt-and-sanctuary",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 72,
    "opencriticId": 1609,
    "opencriticSlug": "salt-and-sanctuary",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "vtol-vr",
@@ -38698,8 +38702,8 @@
    ],
    "releaseDate": "2017-08-03",
    "description": "VTOL VR is a near-futuristic combat flight game built for Virtual Reality. Pilot advanced multi-role jets, using your hands to flip switches, press buttons, and manipulate the virtual flight controls.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "the-beginner-s-guide",
@@ -38709,8 +38713,8 @@
    "publisher": "Everything Unlimited Ltd., Klei Publishing",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 89,
-   "reviewCount": 20091,
-   "ccu": 12,
+   "reviewCount": 20135,
+   "ccu": 16,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/303210/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38729,10 +38733,10 @@
    ],
    "releaseDate": "2015-10-01",
    "description": "The Beginner's Guide is a narrative video game from Davey Wreden, the creator of The Stanley Parable. It lasts about an hour and a half and has no traditional mechanics, no goals or objectives. Instead, it tells the story of a person struggling to deal with something they do not understand.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "metacriticScore": 76,
    "metacriticSlug": "the-beginners-guide",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "hatsune-miku-project-diva-mega-mix",
@@ -38742,8 +38746,8 @@
    "publisher": "SEGA",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 95,
-   "reviewCount": 20073,
-   "ccu": 458,
+   "reviewCount": 20161,
+   "ccu": 511,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1761390/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38760,14 +38764,14 @@
    "releaseDate": "2022-05-26",
    "description": "'하츠네 미쿠' 주연의 리듬 게임 최신작 『하츠네 미쿠 Project DIVA MEGA39's+』가 Steam에 등장! 'Project DIVA' 시리즈의 집대성이 파워 업하여 돌아왔습니다. 하츠네 미쿠의 역사를 장식한 총 170곡 이상의 리듬 게임을 플레이하실 수 있습니다! 모듈(코스튬)은 400벌 이상 수록. 본 타이틀에서는 3D MV 그래픽을 리얼한 'Future Tone'과 애니메이션 터치의 'MEGA39's'로 전환하여 플레이할 수 있습니다♪",
    "nameKo": "하츠네 미쿠 Project DIVA MEGA39’s+",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 48,
    "opencriticId": 9087,
    "opencriticSlug": "hatsune-miku-project-diva-mega-mix",
    "metacriticScore": 82,
    "metacriticSlug": "hatsune-miku-project-diva-megamix-plus",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "monster-train",
@@ -38777,8 +38781,8 @@
    "publisher": "Good Shepherd Entertainment",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 96,
-   "reviewCount": 20014,
-   "ccu": 184,
+   "reviewCount": 20020,
+   "ccu": 198,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1102190/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38798,17 +38802,19 @@
    "description": "Monster Train is a strategic roguelike deck building game with a twist. Set on a train to hell, you’ll use tactical decision making to defend multiple vertical battlegrounds. With real time competitive multiplayer and endless replayability, Monster Train is always on time.",
    "metacriticScore": 86,
    "metacriticSlug": "monster-train",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "appStoreId": 6464487701,
    "bundleId": "com.goodshepherdentertainment.monstertrainplus",
-   "googlePlayRating": 4.72,
-   "googlePlayRatingCount": 5700,
+   "googlePlayRating": 4.65,
+   "googlePlayRatingCount": 5725,
    "googlePlayPackageId": "com.ShinyShoe.MonsterTrain",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 36,
    "opencriticId": 9508,
    "opencriticSlug": "monster-train",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29",
+   "appStoreRating": 3.56,
+   "appStoreRatingCount": 9
   },
   {
    "slug": "the-texas-chain-saw-massacre",
@@ -38818,8 +38824,8 @@
    "publisher": "Gun Interactive",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 68,
-   "reviewCount": 20016,
-   "ccu": 208,
+   "reviewCount": 20045,
+   "ccu": 222,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1433140/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38836,14 +38842,14 @@
    ],
    "releaseDate": "2023-08-18",
    "description": "Take on the role of one of the notorious Slaughter family, or their victims, in The Texas Chain Saw Massacre, a third-person asymmetrical horror experience based on the groundbreaking and iconic 1974 horror film. Experience the mad and macabre for yourself in The Texas Chain Saw Massacre.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 74,
    "opencriticId": 15357,
    "opencriticSlug": "the-texas-chain-saw-massacre",
    "metacriticScore": 72,
    "metacriticSlug": "the-texas-chain-saw-massacre",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "train-simulator-classic",
@@ -38853,8 +38859,8 @@
    "publisher": "Dovetail Games - Trains, Dovetail Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 73,
-   "reviewCount": 19678,
-   "ccu": 1110,
+   "reviewCount": 19696,
+   "ccu": 1197,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/24010/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38870,8 +38876,8 @@
    ],
    "releaseDate": "2015-09-17",
    "description": "The ultimate railway hobby for more than 15 years! From historic steam locomotives to modern high-speed and heavy freight trains, and routes around the world, Train Simulator Classic is the simulation made by railfans for railfans.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "the-test",
@@ -38881,8 +38887,8 @@
    "publisher": "Randumb Studios",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 97,
-   "reviewCount": 19602,
-   "ccu": 2,
+   "reviewCount": 19605,
+   "ccu": 1,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1241510/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38902,8 +38908,8 @@
    ],
    "releaseDate": "2020-02-24",
    "description": "You will answer a series of questions that will reveal truths from deep within. These questions may make you uncomfortable, but with great knowledge comes great sacrifice. Can you make it all the way through The Test, and if you do, are you sure you want the answers you seek?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "atlyss",
@@ -38913,8 +38919,8 @@
    "publisher": "KisSoft",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 97,
-   "reviewCount": 19530,
-   "ccu": 392,
+   "reviewCount": 19558,
+   "ccu": 494,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2768430/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -38935,8 +38941,8 @@
    ],
    "releaseDate": "2024-11-22",
    "description": "Enter the world of ATLYSS, a Singleplayer/Online RPG where you can fight with or against friends in a surreal world filled with creatures beyond comprehension. Customize and progress your character(s), complete quests, and discover strange locations.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "roboquest",
@@ -38966,12 +38972,12 @@
    "description": "로보퀘스트는 멸망한 미래 세계의 빠른 FPS 로그라이트입니다. 당신은 재부팅된 수호자로, 강철 궁둥짝을 걷어 찰 준비를 하세요! 혼자서 혹은 친구와 함께 맞서거나 끊임없이 변화하는 환경에서 치명적인 로봇 군단을 섬멸하세요.",
    "metacriticScore": 85,
    "metacriticSlug": "roboquest",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 12,
    "opencriticId": 15801,
    "opencriticSlug": "roboquest",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "backpack-battles",
@@ -38981,8 +38987,8 @@
    "publisher": "IndieArk, Shochiku (Japan)",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 91,
-   "reviewCount": 19333,
-   "ccu": 1574,
+   "reviewCount": 19350,
+   "ccu": 1289,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2427700/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39002,13 +39008,15 @@
    "releaseDate": "2025-06-13",
    "description": "PvP 인벤토리 관리 오토배틀러! 강력한 아이템을 구매 및 제작하고, 배낭에서 신중하게 배치하세요.",
    "nameKo": "백팩 배틀즈",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "appStoreId": 6572290447,
    "bundleId": "com.playwithfurcifer.bpb.ios",
    "googlePlayRating": 4.51,
-   "googlePlayRatingCount": 4219,
+   "googlePlayRatingCount": 4307,
    "googlePlayPackageId": "com.playwithfurcifer.bpb.android",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29",
+   "appStoreRating": 4.61,
+   "appStoreRatingCount": 41
   },
   {
    "slug": "soulmask",
@@ -39018,7 +39026,7 @@
    "publisher": "Qooland Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 77,
-   "reviewCount": 18959,
+   "reviewCount": 18994,
    "ccu": 1065,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2646460/header.jpg",
    "source": "SteamSpy·Steam",
@@ -39038,8 +39046,8 @@
    ],
    "releaseDate": "2026-04-09",
    "description": "당신은 위험천만한 원시 제사 의식에서 가까스로 탈출한 후, 도망 중에 우연히 신비한 마스크를 얻게 되는데… 이 마스크는 상상도 못 할 정도의 지식과 힘으로 당신의 기존 신념을 뒤흔들어 놓지만, 생존과 투쟁에 대한 새로운 희망도 불어넣어 줍니다. 가혹한 자연에서 살아남고, 당신을 추종하는 사람들을 모아 부족을 이루어, 이 세계의 문명과 신비한 마스크 뒤에 숨겨진 진실을 찾아내세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "mr-mine",
@@ -39049,8 +39057,8 @@
    "publisher": "Playsaurus",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 92,
-   "reviewCount": 18812,
-   "ccu": 499,
+   "reviewCount": 18824,
+   "ccu": 484,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1397920/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39073,8 +39081,8 @@
    ],
    "releaseDate": "2020-09-30",
    "description": "부자가 되던지 땅파다 죽으세요! 광산을 헤쳐나가며 보물을 발굴하고 지하 깊은 곳에 어떤 위대한 신비가 있는지 발견하세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "outcore-desktop-adventure",
@@ -39084,8 +39092,8 @@
    "publisher": "Doctor Shinobi",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 97,
-   "reviewCount": 18681,
-   "ccu": 28,
+   "reviewCount": 18711,
+   "ccu": 16,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1275670/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39106,8 +39114,8 @@
    ],
    "releaseDate": "2022-09-26",
    "description": "좋은 게임을 하고 싶으셨겠지만. 이제 당신은 그림판과 메모장 같은 윈도우 프로그램들을 이용해 퍼즐을 풀고, 당신의 컴퓨터에서 놓은 적 없는 파일들을 찾는 자기 자신을 발견할 것입니다... 그녀는 누굴까요? 왜 여러분의 컴퓨터에 나타난 걸까요? 기억 속으로 파고 들어가 찾아봅시다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "wolfenstein-the-old-blood",
@@ -39117,7 +39125,7 @@
    "publisher": "Bethesda Softworks",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 90,
-   "reviewCount": 18535,
+   "reviewCount": 18590,
    "ccu": 119,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/350080/header.jpg",
    "source": "SteamSpy·Steam",
@@ -39136,14 +39144,14 @@
    "description": "Wolfenstein®: The Old Blood™ is a standalone prequel to the critically acclaimed first-person action-adventure shooter, Wolfenstein®: The New Order. This adventure spans eight chapters and features the hallmarks of MachineGames – thrilling action, immersive story, and intense FPS combat.",
    "metacriticScore": 76,
    "metacriticSlug": "wolfenstein-the-old-blood",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "epicNamespace": "511ba0dc05dd4a3caa39708bcc806cb8",
    "epicSlug": "wolfenstein-the-old-blood",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 84,
    "opencriticId": 26,
    "opencriticSlug": "wolfenstein-the-old-blood",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "super-hexagon",
@@ -39153,8 +39161,8 @@
    "publisher": "Terry Cavanagh",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 97,
-   "reviewCount": 18477,
-   "ccu": 10,
+   "reviewCount": 18484,
+   "ccu": 14,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/221640/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39176,12 +39184,12 @@
    "description": "Super Hexagon is a minimal action game by Terry Cavanagh, with music by Chipzel.",
    "metacriticScore": 86,
    "metacriticSlug": "super-hexagon",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "appStoreId": 549027629,
    "bundleId": "com.distractionware.superhexagon",
    "appStoreRating": 4.49,
    "appStoreRatingCount": 514,
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "queen-s-domain",
@@ -39191,8 +39199,8 @@
    "publisher": "Future Friends Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 96,
-   "reviewCount": 18995,
-   "ccu": 10516,
+   "reviewCount": 20957,
+   "ccu": 11679,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1799840/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39213,8 +39221,8 @@
    "description": "A retro-fantasy action RPG with brutal combat and traversal-focused exploration. Embark on a quest to find your father who disappeared on the mysterious Isle of Neasied, where sinister forces gather, secrets hide everywhere, and the sleeping Queen has begun to stir…",
    "metacriticScore": 90,
    "metacriticSlug": "queens-domain",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "blue-prince",
@@ -39224,8 +39232,8 @@
    "publisher": "Raw Fury",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 86,
-   "reviewCount": 18462,
-   "ccu": 1110,
+   "reviewCount": 18576,
+   "ccu": 1214,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1569580/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39246,12 +39254,12 @@
    "description": "여명이 밝아올 때마다 새로운 수수께끼가 드러나는 홀리 산에 잘 오셨습니다. 장르를 넘나드는 전략 퍼즐 어드벤처 게임에서 움직이는 복도와 끊임없이 변화하는 방들을 통과해 보세요. 예측할 수 없는 길이 과연 소문으로만 존재하는 46번 방으로 이끌어 줄까요?",
    "metacriticScore": 92,
    "metacriticSlug": "blue-prince",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 124,
    "opencriticId": 18352,
    "opencriticSlug": "blue-prince",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "empires-of-the-undergrowth",
@@ -39261,8 +39269,8 @@
    "publisher": "Hooded Horse, Slug Disco",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 94,
-   "reviewCount": 18339,
-   "ccu": 599,
+   "reviewCount": 18400,
+   "ccu": 696,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/463530/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39281,10 +39289,10 @@
    "releaseDate": "2024-06-07",
    "description": "실시간 전략시뮬레이션과 기지 건설이 공존하는 이 전례 없는 규모의 전쟁에서 전사의 무리들을 지휘하세요. 개미 군집을 이끌어 무시무시한 곤충 세계의 위협들에 맞서고, 정교한 보금자리를 건설하며, 페로몬을 바탕으로 한 전략을 개발하고, 더 큰 위험에 대응할 수 있도록 진화하세요.",
    "nameKo": "Empires of the Undergrowth 엠파이어 오브 더 언더그로스",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "epicNamespace": "4c436646d6f0400da483546a70e3a6e0",
    "epicSlug": "empires-of-the-undergrowth",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "carx-street",
@@ -39294,8 +39302,8 @@
    "publisher": "CarX Technologies, LLC",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 72,
-   "reviewCount": 18232,
-   "ccu": 316,
+   "reviewCount": 18285,
+   "ccu": 481,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1114150/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39318,15 +39326,15 @@
    ],
    "releaseDate": "2024-08-29",
    "description": "Conquer mountain roads, highways, and city streets. Build your dream car with detailed tuning that unleashes the potential of “CarX Technology”© physics. Take part in thrilling races, enjoying realistic gameplay and dynamic driving.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "appStoreId": 1458863319,
    "bundleId": "com.carxtech.sr",
-   "appStoreRating": 4.46,
-   "appStoreRatingCount": 2591,
-   "googlePlayRating": 4.5,
-   "googlePlayRatingCount": 709614,
+   "appStoreRating": 4.45,
+   "appStoreRatingCount": 2596,
+   "googlePlayRating": 4.51,
+   "googlePlayRatingCount": 712473,
    "googlePlayPackageId": "com.carxtech.sr",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "titan-quest-ii",
@@ -39336,8 +39344,8 @@
    "publisher": "THQ Nordic",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 81,
-   "reviewCount": 18103,
-   "ccu": 508,
+   "reviewCount": 18177,
+   "ccu": 443,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1154030/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39356,8 +39364,8 @@
    ],
    "releaseDate": "2025-08-01",
    "description": "복수의 여신 네메시스가 폭주하여 운명의 실을 망치고 자신에게 반대하는 모든 세력에게 영원한 징벌을 내리고 있습니다. 그리스 신화 기반 액션 RPG, Titan Quest II에서 무기를 들고 신들과 함께 맞서 싸우십시오. 운명을 바꿀 때가 왔습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "cooking-simulator",
@@ -39387,12 +39395,12 @@
    "description": "모든 식재료가 실제 물리 법칙에 따라 반응하는 초현실적 요리 시뮬레이션입니다. 커리어 모드에서 80가지 이상의 요리를 마스터하거나, 모든 것이 상호작용하는 셰프의 놀이터인 샌드박스 모드에서 요리하고 실험하며 주방을 아수라장으로 만들어 보세요.",
    "metacriticScore": 64,
    "metacriticSlug": "cooking-simulator",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 70.0,
    "opencriticReviewCount": 7,
    "opencriticId": 7916,
    "opencriticSlug": "cooking-simulator",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "blasphemous-2",
@@ -39402,8 +39410,8 @@
    "publisher": "Team17",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 91,
-   "reviewCount": 17963,
-   "ccu": 527,
+   "reviewCount": 18040,
+   "ccu": 665,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2114740/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39423,14 +39431,14 @@
    "description": "Blasphemous 2에서 Penitent One이 깊은 잠에서 깨어나게 되고, 다시 한번 기적에 맞서 끝나지 않는 투쟁을 시작합니다. 새롭고 아주 위험한 세계로 뛰어들어, 세계에 가득한 미스터리와 비밀을 파헤치고, 여러분의 앞길을 막는 괴물 같은 적들을 처치하며 전진하세요. 모든 악순환을 끝내기 위한 여정을 계속 이어가세요.",
    "metacriticScore": 84,
    "metacriticSlug": "blasphemous-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "epicNamespace": "c2890856ddb844f1a7d552fc929838a7",
    "epicSlug": "blasphemous-2",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 118,
    "opencriticId": 15371,
    "opencriticSlug": "blasphemous-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "age-of-wonders-4",
@@ -39440,8 +39448,8 @@
    "publisher": "Paradox Interactive",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 81,
-   "reviewCount": 17749,
-   "ccu": 1468,
+   "reviewCount": 17841,
+   "ccu": 2566,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1669000/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39458,14 +39466,16 @@
    ],
    "releaseDate": "2023-05-02",
    "description": "나만의 판타지 세계를 지배하라! 4X 전략과 턴제 전술 전투를 합친 Age of Wonders의 시스템과 함께 새 마법 세계를 탐험하세요. 턴을 진행하는 동안 제국을 확장하며 자신의 세력을 양성하고 변모시켜야 합니다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 34,
    "opencriticId": 14350,
    "opencriticSlug": "age-of-wonders-4",
    "metacriticScore": 83,
    "metacriticSlug": "age-of-wonders-4",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29",
+   "epicNamespace": "61375e6a52534a1aa2d8ba6d46f9ee64",
+   "epicSlug": "age-of-wonders-4"
   },
   {
    "slug": "neon-white",
@@ -39475,8 +39485,8 @@
    "publisher": "Annapurna Interactive",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 98,
-   "reviewCount": 17562,
-   "ccu": 99,
+   "reviewCount": 17590,
+   "ccu": 201,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1533420/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39496,12 +39506,12 @@
    "description": "Neon White 는 진주 같은 천국의 문 저편에서 번개처럼 빠르게 진행되는 1인칭 액션 플랫포머입니다.",
    "metacriticScore": 89,
    "metacriticSlug": "neon-white",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 81,
    "opencriticId": 13251,
    "opencriticSlug": "neon-white",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "ravenswatch",
@@ -39511,8 +39521,8 @@
    "publisher": "Nacon",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 80,
-   "reviewCount": 17564,
-   "ccu": 888,
+   "reviewCount": 17601,
+   "ccu": 1160,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2071280/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39531,12 +39541,12 @@
    "description": "옛날이야기와 전설 속의 몰락한 영웅인 여러분은 세계를 타락시키려고 침범한 나이트매어와 맞서 중대한 전투를 치러야 합니다. Curse of the Dead Gods© 제작진이 선보이는 로그라이크 액션 게임을 1인 또는 온라인 협동 모드로 플레이하세요.",
    "metacriticScore": 84,
    "metacriticSlug": "ravenswatch",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 79.0,
    "opencriticReviewCount": 30,
    "opencriticId": 17371,
    "opencriticSlug": "ravenswatch",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "pseudoregalia",
@@ -39546,8 +39556,8 @@
    "publisher": "rittzler",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 97,
-   "reviewCount": 17431,
-   "ccu": 37,
+   "reviewCount": 17483,
+   "ccu": 28,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2365810/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39565,8 +39575,8 @@
    ],
    "releaseDate": "2023-07-28",
    "description": "Deep within the realm of sleep, Sybil finds herself pulled to a distorted castle. Grow strong, and unlock new abilities to build up a deep movement system, fight enemies, find secrets, and free the weary soul of Castle Sansa, in this retro-inspired 3D Platformer Metroidvania.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "house-flipper-2",
@@ -39576,8 +39586,8 @@
    "publisher": "Frozen District",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 88,
-   "reviewCount": 17456,
-   "ccu": 2564,
+   "reviewCount": 17549,
+   "ccu": 2795,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1190970/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39598,12 +39608,12 @@
    "nameKo": "하우스 플리퍼 2",
    "metacriticScore": 79,
    "metacriticSlug": "house-flipper-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-29",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 60,
    "opencriticId": 15968,
    "opencriticSlug": "house-flipper-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "sanfu",
@@ -39613,8 +39623,8 @@
    "publisher": "Gamirror Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 83,
-   "reviewCount": 17386,
-   "ccu": 32,
+   "reviewCount": 17399,
+   "ccu": 19,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1880330/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39632,8 +39642,8 @@
    ],
    "releaseDate": "2023-07-27",
    "description": "2000年，山城市新闻频道的电视画面莫名跳出一则旧广告，而广告的代言人是已经去世的特异功能少年——三眼神童。有传闻三眼神童的亡魂劫持了电视信号。 调查局受命展开调查。随着调查的深入，一个藏在黑暗处的犯罪团伙逐渐浮出水面。",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "automation-the-car-company-tycoon-game",
@@ -39643,8 +39653,8 @@
    "publisher": "Camshaft Software Ltd",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 94,
-   "reviewCount": 17290,
-   "ccu": 950,
+   "reviewCount": 17381,
+   "ccu": 722,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/293760/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -39664,8 +39674,8 @@
    ],
    "releaseDate": "2015-03-12",
    "description": "Make your dream cars a reality with Automation’s unparalleled car and engine design tools. Gain a competitive edge through smart engineering and business decisions to help you build an automotive empire. Will you become an industry leader, or just a footnote in automotive history?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-29",
+   "metascoreCollectedAt": "2026-12-29"
   },
   {
    "slug": "infection-free-zone",
