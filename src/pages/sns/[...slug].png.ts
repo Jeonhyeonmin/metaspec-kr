@@ -22,16 +22,27 @@ export const GET: APIRoute = async ({ props }) => {
   const fontData = await loadFont();
   /* 배경 이미지는 직접 받아 data URI로 넘긴다. 원격 URL을 그대로 주면
      satori의 SSRF 차단에 걸리는 호스트에서 빌드 전체가 실패한다.
-     실패하면 배경 없이 카드만 만든다. */
-  let imageUrl: string | null = firstBodyImage(post) || post.data.coverImage || null;
-  if (imageUrl) {
+     satori/resvg는 PNG·JPEG·GIF만 디코딩한다. AVIF·WebP를 넘기면
+     Unsupported image type로 빌드 전체가 실패하므로 후보에서 제외하고
+     스팀 헤더 JPG로 폴백한다. 실패하면 배경 없이 카드만 만든다. */
+  const appId = Number(post.data.appId || post.data.steamAppId || 0);
+  const candidates = [
+    firstBodyImage(post),
+    post.data.coverImage || null,
+    appId ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg` : null,
+  ].filter(Boolean) as string[];
+  let imageUrl: string | null = null;
+  for (const candidate of candidates) {
+    if (/\.(avif|webp)(\?|$)/i.test(candidate)) continue;
     try {
-      const r = await fetch(imageUrl, { headers: { 'user-agent': 'Mozilla/5.0 MetaSpecCardNews' } });
-      const type = r.headers.get('content-type') || '';
+      const r = await fetch(candidate, { headers: { 'user-agent': 'Mozilla/5.0 MetaSpecCardNews' } });
+      const type = (r.headers.get('content-type') || '').split(';')[0].trim();
       const buf = Buffer.from(await r.arrayBuffer());
-      imageUrl = r.ok && type.startsWith('image/') && buf.length < 8_000_000
-        ? `data:${type.split(';')[0]};base64,${buf.toString('base64')}` : null;
-    } catch { imageUrl = null; }
+      if (r.ok && ['image/png', 'image/jpeg', 'image/gif'].includes(type) && buf.length < 8_000_000) {
+        imageUrl = `data:${type};base64,${buf.toString('base64')}`;
+        break;
+      }
+    } catch { /* 다음 후보 */ }
   }
   const svg = await satori(
     buildCardNews({

@@ -59,6 +59,10 @@ async function slidesFor(post: any) {
       12,
     );
   }
+  // satori/resvg는 PNG·JPEG·GIF만 디코딩한다. AVIF·WebP 배경은
+  // Unsupported image type로 빌드 전체를 실패시키므로 후보에서 빼고
+  // 스팀 스크린샷 JPG로 채운다.
+  images = images.filter((url: string) => !/\.(avif|webp)(\?|$)/i.test(url));
   images = images.slice(0, 5);
   const texts = slideTexts({
     title: post.data.title,
@@ -101,10 +105,10 @@ export const GET: APIRoute = async ({ props }) => {
         headers: { 'user-agent': 'Mozilla/5.0 MetaSpecInstagram' },
         signal: AbortSignal.timeout(15000),
       });
-      const type = r.headers.get('content-type') || '';
+      const type = (r.headers.get('content-type') || '').split(';')[0].trim();
       const buf = Buffer.from(await r.arrayBuffer());
-      imageUrl = r.ok && type.startsWith('image/') && buf.length < 8_000_000
-        ? `data:${type.split(';')[0]};base64,${buf.toString('base64')}` : null;
+      imageUrl = r.ok && ['image/png', 'image/jpeg', 'image/gif'].includes(type) && buf.length < 8_000_000
+        ? `data:${type};base64,${buf.toString('base64')}` : null;
     } catch { imageUrl = null; }
   }
   const svg = await satori(
