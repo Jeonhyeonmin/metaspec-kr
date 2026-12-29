@@ -1,9 +1,12 @@
 /* 기사 발행 시 Buffer로 X(@metaspecdaily) 예약 게시 (2026-12-28).
    X API 직접 게시는 크레딧·스코프 문제로 중단한 상태를 유지하고,
    Buffer GraphQL API(https://api.buffer.com)에 예약만 넣는다.
-   카드뉴스 이미지만 Buffer 업로드 서비스에 URL로 가져가게 해 자산 id를 받고,
-   스레드 첫 글에 카드뉴스 포스팅, 둘째 글(셀프 답글)에 기사 링크를 넣는다.
-   영상은 X에 넣지 않는다. 영상은 인스타그램 캐러셀·릴스 전용이다.
+   카드뉴스 썸네일 이미지와 모션 영상을 둘 다 Buffer 업로드 서비스에
+   URL로 가져가게 해 자산 id를 받고, 스레드 첫 글에 영상+썸네일을
+   같이 첨부한다 (처음 올린 아크 레이더스 게시물 형식).
+   둘째 글(셀프 답글)에 기사 링크를 넣는다.
+   Buffer/X가 영상+이미지 동시 첨부를 거절하면 영상만으로 재시도한다.
+   영상 첫 프레임이 카드뉴스 썸네일이라 영상만으로도 썸네일이 보인다.
    Buffer가 X 스레드를 지원하므로 링크 셀프답글이 그대로 된다.
    하트는 Buffer로 누를 수 없어 게시 뒤 따로 눌러야 한다.
 
@@ -12,7 +15,7 @@
    키가 없으면 config_missing으로 대기만 하고 예약한 것처럼 처리하지 않는다.
    중복 방지는 buffer_x_queue 상태로 한다. 예약이 들어가면
    status='scheduled'와 Buffer 게시물 id·dueAt을 남기고 다시 넣지 않는다. */
-import { articleUrl, buildXText, cardNewsUrl } from "./_x-post";
+import { articleUrl, buildXText, cardNewsUrl, xVideoUrl } from "./_x-post";
 
 export const BUFFER_X_USERNAME = "metaspecdaily";
 
@@ -25,6 +28,8 @@ export async function ensureBufferPostTable(db: any) {
     buffer_asset_id TEXT, media_kind TEXT, due_at TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, scheduled_at TEXT)`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_buffer_x_queue_slug ON buffer_x_queue(slug)").run();
+  // 영상+썸네일 동시 첨부용 두 번째 자산 id
+  try { await db.prepare("ALTER TABLE buffer_x_queue ADD COLUMN buffer_thumb_asset_id TEXT").run(); } catch {}
 }
 
 export async function enqueueBufferPost(db: any, articleId: number, slug: string, title: string, summary = "", tags: string[] = []) {
@@ -104,66 +109,66 @@ async function assetStatus(env: any, organizationId: string, assetId: string): P
 async function scheduleOne(env: any, db: any, row: any) {
   let tags: string[] = [];
   try { tags = JSON.parse(row.tags_json || "[]"); } catch { tags = []; }
-  const kind: "image" = "image"; // X는 카드뉴스 이미지 포스팅만, 영상은 인스타그램 전용
-  if (row.media_kind === "video") row.buffer_asset_id = null; // 옛 영상 자산 재사용 금지
-  if (!row.buffer_asset_id) {
-    const card = await fetch(cardNewsUrl(row.slug), { method: "HEAD" }).catch(() => null);
-    if (!card?.ok) throw Object.assign(new Error(`card_not_ready:${card?.status || 0}`), { code: "card_not_ready" });
-  }
+  const kind = "video+image";
+  // 썸네일 카드와 영상이 둘 다 준비돼야 예약한다. 없으면 대기.
+  const [card, video] = await Promise.all([
+    fetch(cardNewsUrl(row.slug), { method: "HEAD" }).catch(() => null),
+    fetch(xVideoUrl(row.slug), { method: "HEAD" }).catch(() => null),
+  ]);
+  if (!card?.ok) throw Object.assign(new Error(`card_not_ready:${card?.status || 0}`), { code: "card_not_ready" });
+  if (!video?.ok) throw Object.assign(new Error(`video_not_ready:${video?.status || 0}`), { code: "video_not_ready" });
   const { organizationId, channelId } = await findBufferXChannel(env);
-  let assetId = row.buffer_asset_id ? String(row.buffer_asset_id) : "";
-  if (assetId) {
-    const status = await assetStatus(env, organizationId, assetId);
-    if (status === "processing") {
-      throw Object.assign(new Error("buffer_asset_processing:다음 실행에서 이어서 예약"), { code: "buffer_asset_processing" });
+  async function ensureAsset(existing: any, url: string, filename: string, column: string) {
+    let assetId = existing ? String(existing) : "";
+    if (assetId) {
+      const status = await assetStatus(env, organizationId, assetId);
+      if (status === "processing") throw Object.assign(new Error("buffer_asset_processing:다음 실행에서 이어서 예약"), { code: "buffer_asset_processing" });
+      if (status !== "ready") assetId = "";
     }
-    if (status !== "ready") assetId = ""; // 실패·만료면 다시 가져온다
-  }
-  if (!assetId) {
-    const url = cardNewsUrl(row.slug);
-    const filename = `${row.slug}.png`;
-    const asset = await uploadAssetFromUrl(env, organizationId, url, filename);
-    assetId = asset.id;
-    await db.prepare("UPDATE buffer_x_queue SET buffer_asset_id=?, media_kind=?, buffer_channel_id=? WHERE article_id=?")
-      .bind(assetId, kind, channelId, row.article_id).run();
-    if (asset.status === "processing") {
-      throw Object.assign(new Error("buffer_asset_processing:다음 실행에서 이어서 예약"), { code: "buffer_asset_processing" });
+    if (!assetId) {
+      const asset = await uploadAssetFromUrl(env, organizationId, url, filename);
+      assetId = asset.id;
+      await db.prepare(`UPDATE buffer_x_queue SET ${column}=?, media_kind=?, buffer_channel_id=? WHERE article_id=?`)
+        .bind(assetId, kind, channelId, row.article_id).run();
+      if (asset.status === "processing") throw Object.assign(new Error("buffer_asset_processing:다음 실행에서 이어서 예약"), { code: "buffer_asset_processing" });
     }
+    return assetId;
   }
+  // 옛 이미지 전용 자산은 썸네일로 재사용, 영상 자산은 새로 가져온다
+  const thumbAssetId = await ensureAsset(row.media_kind === "image" ? row.buffer_asset_id : row.buffer_thumb_asset_id,
+    cardNewsUrl(row.slug), `${row.slug}.png`, "buffer_thumb_asset_id");
+  const videoAssetId = await ensureAsset(row.media_kind === "video" || row.media_kind === "video+image" ? row.buffer_asset_id : null,
+    xVideoUrl(row.slug), `${row.slug}.mp4`, "buffer_asset_id");
   const text = buildXText(row.title, row.summary || "", tags);
-  const assetInput = { image: { id: assetId } };
-  const data = await bufferGraphql(env,
-    `mutation CreatePost($input: CreatePostInput!) {
-      createPost(input: $input) {
-        ... on PostActionSuccess { post { id status dueAt } }
-        ... on MutationError { message }
-      }
-    }`,
-    {
-      input: {
-        text,
-        channelId,
-        schedulingType: "automatic",
-        mode: "addToQueue",
-        assets: [assetInput],
-        metadata: {
-          twitter: {
-            thread: [
-              { text, assets: [assetInput] },
-              { text: `전체 분석은 여기서 확인하세요 👇\n${articleUrl(row.slug)}` },
-            ],
-          },
-        },
-      },
-    });
-  const result = data?.createPost;
+  async function create(assets: any[]) {
+    const data = await bufferGraphql(env,
+      `mutation CreatePost($input: CreatePostInput!) {
+        createPost(input: $input) {
+          ... on PostActionSuccess { post { id status dueAt } }
+          ... on MutationError { message }
+        }
+      }`,
+      { input: { text, channelId, schedulingType: "automatic", mode: "addToQueue", assets,
+        metadata: { twitter: { thread: [
+          { text, assets },
+          { text: `전체 분석은 여기서 확인하세요 👇\n${articleUrl(row.slug)}` },
+        ] } } } });
+    return data?.createPost;
+  }
+  let result = await create([{ video: { id: videoAssetId } }, { image: { id: thumbAssetId } }]);
+  let mediaKind = kind;
+  if (!result?.post?.id) {
+    // 영상+이미지 동시 첨부 거절 시 영상만 (첫 프레임이 썸네일)
+    result = await create([{ video: { id: videoAssetId } }]);
+    mediaKind = "video";
+  }
   if (!result?.post?.id) {
     throw Object.assign(new Error(`buffer_create_failed:${String(result?.message || JSON.stringify(result)).slice(0, 240)}`),
       { code: "buffer_api" });
   }
   return {
     id: String(result.post.id), status: String(result.post.status || "scheduled"),
-    dueAt: result.post.dueAt || null, channelId, mediaKind: kind,
+    dueAt: result.post.dueAt || null, channelId, mediaKind,
   };
 }
 
@@ -171,15 +176,13 @@ async function scheduleOne(env: any, db: any, row: any) {
  *  Worker 서브리퀘스트 한도를 넘기지 않는다. */
 export async function flushBufferQueue(env: any, db: any, limit = 1) {
   await ensureBufferPostTable(db);
-  // Buffer에서 삭제한 영상 예약(미래 due_at, 이미지 아님)은 큐 상태를 초기화해
-  // 카드뉴스 이미지 포스팅으로 다시 예약한다. 이미 게시 시각이 지난 건은
-  // 중복 게시를 막기 위해 건드리지 않는다. 재예약되면 media_kind='image'가 돼
-  // 이 초기화가 다시 돌지 않는다.
+  // 이미지 전용으로 예약된 미래 건은 영상+썸네일로 다시 예약한다.
+  // 단 Buffer 큐에 남은 옛 예약은 사람이 지워야 중복이 없다. 게시 시각이
+  // 지난 건은 중복 게시를 막기 위해 건드리지 않는다.
   await db.prepare(`UPDATE buffer_x_queue SET status='pending', attempts=0,
-      buffer_post_id=NULL, buffer_asset_id=NULL, media_kind=NULL,
-      due_at=NULL, scheduled_at=NULL,
-      last_error='buffer_video_reservation_deleted:이미지 포스팅으로 재예약'
-    WHERE status='scheduled' AND COALESCE(media_kind, '') != 'image'
+      buffer_post_id=NULL, due_at=NULL, scheduled_at=NULL,
+      last_error='x_video_thumb_restored:영상+썸네일로 재예약'
+    WHERE status='scheduled' AND COALESCE(media_kind, '') = 'image'
       AND due_at IS NOT NULL
       AND due_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`).run();
   const { results } = await db.prepare(
@@ -195,7 +198,7 @@ export async function flushBufferQueue(env: any, db: any, limit = 1) {
         .bind(scheduled.id, scheduled.channelId, scheduled.mediaKind, scheduled.dueAt, row.article_id).run();
       out.push({ slug: row.slug, status: "scheduled", bufferPostId: scheduled.id, dueAt: scheduled.dueAt, mediaKind: scheduled.mediaKind });
     } catch (e: any) {
-      const waiting = ["config_missing", "card_not_ready", "buffer_auth", "buffer_asset_processing", "buffer_channel_not_found"].includes(e?.code);
+      const waiting = ["config_missing", "card_not_ready", "buffer_auth", "buffer_asset_processing", "buffer_channel_not_found", "video_not_ready"].includes(e?.code);
       await db.prepare("UPDATE buffer_x_queue SET status=?, attempts=attempts+?, last_error=? WHERE article_id=?")
         .bind(waiting ? "pending" : "failed", waiting ? 0 : 1, String(e?.message || e).slice(0, 300), row.article_id).run();
       out.push({ slug: row.slug, status: waiting ? "pending" : "failed", error: String(e?.message || e) });
