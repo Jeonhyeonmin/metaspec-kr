@@ -4,12 +4,16 @@
    크론·관리자 접속 때 재시도한다.
 
    필요한 Cloudflare Pages 환경변수:
-   - INSTAGRAM_ACCESS_TOKEN: Instagram Login 장기 액세스 토큰
+   - INSTAGRAM_ACCESS_TOKEN: Unified login(Business Integration System User) 토큰
      (instagram_business_basic, instagram_business_content_publish 권한)
+     이 토큰은 graph.facebook.com으로 호출해야 한다. graph.instagram.com으로
+     보내면 code 190 'Cannot parse access token'이 난다.
    - INSTAGRAM_USER_ID: 인스타그램 사용자 ID (없으면 metaspec.daily 기본값)
    - INSTAGRAM_GRAPH_HOST / INSTAGRAM_GRAPH_VERSION: 선택
    토큰이 없으면 config_missing으로 대기만 하고 게시한 것처럼 처리하지 않는다.
-   장기 토큰은 60일 만료라 게시 전에 갱신을 시도하고 회전 토큰을 D1에 저장한다.
+   Instagram Login 장기 토큰(INSTAGRAM_GRAPH_HOST=graph.instagram.com)일 때만
+   60일 만료 갱신을 시도하고 회전 토큰을 D1에 저장한다. Unified login 토큰은
+   그 갱신 엔드포인트를 쓰지 않는다.
 
    하트(좋아요)는 Instagram Graph API에 엔드포인트가 없어 서버에서 누를 수
    없다. 게시 후 like_status='unsupported_api'로 남겨 수동 확인 대상으로 표시한다. */
@@ -105,8 +109,11 @@ export async function enqueueInstagramPost(db: any, article: any, slug: string) 
   ).bind(article.id, slug, article.title, buildInstagramCaption(article, slug), slideCount).run();
 }
 
+function graphHost(env: any): string {
+  return String(env.INSTAGRAM_GRAPH_HOST || 'graph.facebook.com').trim();
+}
 function graphBase(env: any): string {
-  const host = env.INSTAGRAM_GRAPH_HOST || 'graph.instagram.com';
+  const host = graphHost(env);
   const version = env.INSTAGRAM_GRAPH_VERSION || 'v24.0';
   return `https://${host}/${version}`;
 }
@@ -127,8 +134,9 @@ export async function getInstagramToken(env: any, db: any): Promise<string> {
     throw Object.assign(new Error('config_missing:INSTAGRAM_ACCESS_TOKEN'), { code: 'config_missing' });
   }
   const expiresAt = Number(row?.expires_at || 0);
-  // 만료가 7일 안으로 다가왔거나 만료 시각을 모르는 씨앗 토큰이면 갱신을 시도한다.
-  if (!expiresAt || expiresAt < Date.now() + 7 * 24 * 3600 * 1000) {
+  // Instagram Login 장기 토큰일 때만 갱신한다. Unified login 토큰은 대상이 아니다.
+  const canRefresh = graphHost(env) === 'graph.instagram.com';
+  if (canRefresh && (!expiresAt || expiresAt < Date.now() + 7 * 24 * 3600 * 1000)) {
     try {
       const r = await fetch(
         `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`,
@@ -172,13 +180,13 @@ async function graphPost(env: any, token: string, path: string, params: Record<s
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok || !j?.id) {
     const raw = JSON.stringify(j);
-    /* code 190 'Cannot parse access token'은 만료가 아니라 토큰 형식
-       자체를 인스타그램이 못 읽는 경우다. 다른 앱 종류(Facebook 로그인용)
-       토큰이거나 잘린 값·따옴표 포함 값일 때 난다. 값은 노출하지 않고
-       원인과 조치만 붙인다. */
+    /* code 190 'Cannot parse access token'은 토큰 종류와 호출 호스트가
+       안 맞을 때 난다. Unified login 토큰은 graph.facebook.com,
+       Instagram Login 토큰은 graph.instagram.com으로 보내야 한다.
+       값은 노출하지 않고 원인과 조치만 붙인다. */
     const hint = /cannot parse access token/i.test(raw)
-      ? ':토큰 형식 오류(code 190). 만료가 아니라 Instagram 로그인용 장기 토큰이 아니거나 잘린 값임. Meta 개발자 콘솔에서 metaspec.daily용 장기 토큰을 재발급해 Cloudflare Production INSTAGRAM_ACCESS_TOKEN 교체 후 재배포 필요:reauth_required'
-      : (r.status === 401 ? ':토큰 만료·무효 가능. 장기 토큰 재발급해 INSTAGRAM_ACCESS_TOKEN 교체 후 재배포 필요:reauth_required' : '');
+      ? ':토큰 종류와 호출 호스트 불일치(code 190). Unified login 토큰이면 graph.facebook.com, Instagram Login 토큰이면 INSTAGRAM_GRAPH_HOST=graph.instagram.com 확인. 그래도 같으면 Meta 개발자 콘솔에서 metaspec.daily용 토큰 재발급해 Cloudflare Production INSTAGRAM_ACCESS_TOKEN 교체 후 재배포 필요:reauth_required'
+      : (r.status === 401 ? ':토큰 만료·무효 가능. Meta 개발자 콘솔에서 metaspec.daily용 토큰 재발급해 INSTAGRAM_ACCESS_TOKEN 교체 후 재배포 필요:reauth_required' : '');
     throw Object.assign(
       new Error(`instagram_api_failed:${r.status}:${raw.slice(0, 180)}${hint}`),
       { status: r.status, code: r.status === 401 || r.status === 403 ? 'instagram_auth' : 'instagram_api' },
