@@ -80,6 +80,7 @@ export function instagramWaitReason(error: any): string {
   const e = String(error || '');
   if (!e) return '';
   if (e.startsWith('config_missing')) return '토큰 없음(INSTAGRAM_ACCESS_TOKEN 미설정)';
+  if (e.includes('2207051') || e.includes('Application request limit')) return '인스타그램 스팸 의심·요청 한도 차단(쿨다운 뒤 자동 재시도)';
   if (e.includes('reauth_required') || e.includes('instagram_api_failed:401') || e.includes('Cannot parse')) return '토큰 거부(재발급·교체 필요)';
   if (e.startsWith('card_not_ready')) return '슬라이드 5장 대기(' + e + ')';
   if (e.startsWith('video_not_ready')) return '마지막 영상 대기(' + e + ')';
@@ -105,7 +106,7 @@ export async function ensureInstagramPostTable(db: any) {
   if (!tokCols.has('seed_hash')) await db.prepare('ALTER TABLE instagram_oauth_token ADD COLUMN seed_hash TEXT').run();
   const { results } = await db.prepare('PRAGMA table_info(instagram_post_queue)').all();
   const cols = new Set((results || []).map((r: any) => r.name));
-  for (const [name, type] of [['media_kind', 'TEXT'], ['reels_status', "TEXT NOT NULL DEFAULT 'pending'"], ['reels_id', 'TEXT'], ['reels_url', 'TEXT'], ['reels_error', 'TEXT'], ['ig_children', 'TEXT'], ['ig_container_id', 'TEXT'], ['reels_container_id', 'TEXT']]) {
+  for (const [name, type] of [['media_kind', 'TEXT'], ['reels_status', "TEXT NOT NULL DEFAULT 'pending'"], ['reels_id', 'TEXT'], ['reels_url', 'TEXT'], ['reels_error', 'TEXT'], ['ig_children', 'TEXT'], ['ig_container_id', 'TEXT'], ['reels_container_id', 'TEXT'], ['next_attempt_at', 'TEXT'], ['reels_next_attempt_at', 'TEXT']]) {
     if (!cols.has(name)) await db.prepare(`ALTER TABLE instagram_post_queue ADD COLUMN ${name} ${type}`).run();
   }
 }
@@ -202,7 +203,7 @@ async function graphPost(env: any, token: string, path: string, params: Record<s
       : (r.status === 401 ? ':토큰 만료·무효 가능. Meta 개발자 콘솔에서 metaspec.daily용 토큰 재발급해 INSTAGRAM_ACCESS_TOKEN 교체 후 재배포 필요:reauth_required' : '');
     throw Object.assign(
       new Error(`instagram_api_failed:${r.status}:${raw.slice(0, 180)}${hint}`),
-      { status: r.status, code: r.status === 401 || r.status === 403 ? 'instagram_auth' : 'instagram_api' },
+      { status: r.status, code: /2207051|Application request limit|"code"\s*:\s*4\b/.test(raw) ? 'instagram_rate_limit' : (r.status === 401 || r.status === 403 ? 'instagram_auth' : 'instagram_api') },
     );
   }
   return String(j.id);
@@ -354,6 +355,11 @@ async function postReels(env: any, db: any, row: any): Promise<{ id: string; url
   return { id: mediaId, url };
 }
 
+function cooldownUntil(code: string): string | null {
+  const hours = code === 'instagram_rate_limit' ? 6 : code === 'instagram_auth' ? 1 : 0;
+  return hours ? new Date(Date.now() + hours * 3600_000).toISOString() : null;
+}
+
 async function flushReels(env: any, db: any, row: any) {
   try {
     const posted = await postReels(env, db, row);
@@ -361,9 +367,9 @@ async function flushReels(env: any, db: any, row: any) {
       .bind(posted.id, posted.url, row.article_id).run();
     return { status: 'posted', url: posted.url };
   } catch (e: any) {
-    const waiting = ['reels_not_ready', 'config_missing', 'instagram_auth', 'container_processing'].includes(e?.code);
-    await db.prepare('UPDATE instagram_post_queue SET reels_status=?, reels_error=? WHERE article_id=?')
-      .bind(waiting ? 'pending' : 'failed', String(e?.message || e).slice(0, 300), row.article_id).run();
+    const waiting = ['reels_not_ready', 'config_missing', 'instagram_auth', 'instagram_rate_limit', 'container_processing'].includes(e?.code);
+    await db.prepare('UPDATE instagram_post_queue SET reels_status=?, reels_error=?, reels_next_attempt_at=? WHERE article_id=?')
+      .bind(waiting ? 'pending' : 'failed', String(e?.message || e).slice(0, 300), cooldownUntil(e?.code), row.article_id).run();
     return { status: waiting ? 'pending' : 'failed', error: String(e?.message || e) };
   }
 }
@@ -374,8 +380,8 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
   /* Worker 서브리퀘스트 한도 때문에 한 실행에 기사 1건만 처리한다.
      slug가 주어지면 X와 같은 기사만 처리해 한 실행이 기사 1건으로 묶인다. */
   const { results } = await db.prepare(
-    "SELECT * FROM instagram_post_queue WHERE ((status IN ('pending','failed') AND attempts < 200) OR (status = 'posted' AND reels_status IN ('pending','failed'))) AND (? = '' OR slug = ?) ORDER BY (status = 'posted') ASC, attempts, created_at LIMIT ?",
-  ).bind(slug, slug, Math.max(1, Math.min(10, limit))).all();
+    "SELECT * FROM instagram_post_queue WHERE (((status IN ('pending','failed') AND attempts < 200) AND (next_attempt_at IS NULL OR next_attempt_at <= ?)) OR (status = 'posted' AND reels_status IN ('pending','failed') AND (reels_next_attempt_at IS NULL OR reels_next_attempt_at <= ?))) AND (? = '' OR slug = ?) ORDER BY (status = 'posted') ASC, attempts, created_at LIMIT ?",
+  ).bind(new Date().toISOString(), new Date().toISOString(), slug, slug, Math.max(1, Math.min(10, limit))).all();
   const out: any[] = [];
   for (const row of results || []) {
     if (row.status === 'posted') {
@@ -398,9 +404,9 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
       // 다음 실행(status='posted' 행)에서 이어서 게시한다.
       out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api', mediaKind: posted.mediaKind, reels: { status: 'pending', error: 'reels_next_run' } });
     } catch (e: any) {
-      const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'instagram_auth', 'container_processing'].includes(e?.code);
-      await db.prepare('UPDATE instagram_post_queue SET status=?, attempts=attempts+?, last_error=? WHERE article_id=?')
-        .bind(waiting ? 'pending' : 'failed', 0, String(e?.message || e).slice(0, 300), row.article_id).run();
+      const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'instagram_auth', 'instagram_rate_limit', 'container_processing'].includes(e?.code);
+      await db.prepare('UPDATE instagram_post_queue SET status=?, attempts=attempts+?, last_error=?, next_attempt_at=? WHERE article_id=?')
+        .bind(waiting ? 'pending' : 'failed', 0, String(e?.message || e).slice(0, 300), cooldownUntil(e?.code), row.article_id).run();
       out.push({ slug: row.slug, status: waiting ? 'pending' : 'failed', error: String(e?.message || e), waitReason: instagramWaitReason(e?.message || e) });
     }
   }

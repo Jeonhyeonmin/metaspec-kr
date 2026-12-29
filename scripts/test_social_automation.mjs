@@ -21,14 +21,25 @@ const ops = await readFile('functions/api/admin/operations/index.ts', 'utf8');
 assert.ok(ops.includes('social_enqueue_latest') && ops.includes('backfillSocialQueue'), '운영 크론은 SNS 큐 백필을 해야 한다');
 assert.ok(!ops.includes('7 * 3600'), '백필에 나이 제한이 있으면 안 된다');
 assert.ok(ops.includes('WHERE slug = ? OR title = ?'), '백필은 슬러그·제목으로 중복 등록을 막아야 한다');
-assert.ok(ops.includes('socialBackfill') && ops.includes('[social-backfill]'), '백필 결과가 관리자 응답과 로그에 남아야 한다');
+assert.ok(ops.includes('backfillAndFlushSocial') && ops.includes('[social-backfill]'), '백필 결과가 관리자 응답과 로그에 남아야 한다');
 
 const sentences = reelsSentences({
   title: '테스트 기사 제목입니다',
   description: '첫 번째 설명 문장입니다. 두 번째 설명 문장입니다.',
   body: '본문 첫 문단 문장입니다. 본문 두 번째 문장입니다.\n\n다음 문단 문장입니다.',
 });
-assert.ok(sentences.length >= 5 && sentences.length <= 9, '릴스 장면은 문장 단위여야 한다');
+assert.equal(sentences.length, 7, '릴스 v7은 7장면이어야 한다');
 assert.ok(sentences[sentences.length - 1].includes('댓글'), '마지막 장면은 댓글 유도여야 한다');
+
+
+const reels = await readFile('scripts/generate_reels_video.mjs', 'utf8');
+assert.ok(reels.includes('REELS_TEMPLATE_V7') && reels.includes("rate=-5%") && reels.includes('sidechaincompress'), '릴스 v7 음성·BGM 덕킹이 코드에 있어야 한다');
+assert.ok(reels.includes('진행 바') && !reels.includes('${index + 1} / ${total}'), '릴스 v7은 페이지 번호 대신 진행 바를 써야 한다');
+assert.ok(ops.includes('ensureArticleVideo(context.env, slug)'), '발행 직후 영상 제작을 깨워야 한다');
+const publish = await readFile('functions/api/admin/publishing/_publish.ts', 'utf8');
+assert.ok(publish.includes('ensureArticleVideo(env, slug)'), '관리자 발행도 영상 제작을 깨워야 한다');
+const dispatch = await readFile('functions/api/admin/publishing/_video-dispatch.ts', 'utf8');
+assert.ok(dispatch.includes('-reels.mp4') && dispatch.includes('carousel?.ok && reels?.ok'), '캐러셀·릴스 영상이 모두 있을 때만 준비 완료여야 한다');
+assert.ok(ig.includes('instagram_rate_limit') && ig.includes('next_attempt_at'), '스팸·한도 차단 시 쿨다운 뒤 재시도해야 한다');
 
 console.log('test_social_automation ok');

@@ -7,6 +7,7 @@ import { flushMailOutbox, mailConfigured } from "../../_mail";
 import { isOpsCronRequest } from "./_cron";
 import { enqueueInstagramPost, ensureInstagramPostTable, flushInstagramQueue, instagramWaitReason } from "../publishing/_instagram-post";
 import { enqueueBufferPost, ensureBufferPostTable, flushBufferQueue } from "../publishing/_buffer-post";
+import { ensureArticleVideo } from "../publishing/_video-dispatch";
 
 async function isCronRequest(context: any): Promise<boolean> {
   return isOpsCronRequest(context.env, context.request);
@@ -121,26 +122,6 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
 }
 
 
-/** 영상이 없는 기사의 X·릴스 영상 생성을 GitHub Actions에 요청한다.
- *  자동 발행 커밋은 GITHUB_TOKEN 푸시라 push 트리거 워크플로가
- *  실행되지 않는다. 그래서 백필·크론이 workflow_dispatch로 깨운다.
- *  토큰이 없거나 권한이 없으면 사유를 남기고 게시 대기로 둔다. */
-async function dispatchVideoWorkflow(env: any, slug: string): Promise<string> {
-  const token = String(env.GITHUB_TOKEN || env.GH_TOKEN || "").trim();
-  if (!token) return "video_dispatch:config_missing:GITHUB_TOKEN";
-  try {
-    const r = await fetch("https://api.github.com/repos/Jeonhyeonmin/metaspec-kr/actions/workflows/x-video.yml/dispatches", {
-      method: "POST",
-      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "metaspec-sns-backfill" },
-      body: JSON.stringify({ ref: "main", inputs: { slug } }),
-    });
-    if (r.status === 204) return "video_dispatch:ok";
-    return `video_dispatch:failed:${r.status}:${(await r.text()).slice(0, 160)}`;
-  } catch (err: any) {
-    return `video_dispatch:error:${String(err?.message || err).slice(0, 160)}`;
-  }
-}
-
 /** 기사 자동 발행 주기: 기존 워크플로 cron(한국시간 03·09·15·21시)에
  *  중간 시각(00·06·12·18시) 실행을 더해 3시간 간격으로 발행한다.
  *  워크플로 파일은 GitHub 앱 권한(workflows) 부재로 직접 수정할 수 없어,
@@ -175,12 +156,6 @@ async function dispatchUpdateContent(env: any, db: any): Promise<any> {
     await db.prepare("DELETE FROM update_content_dispatch WHERE slot = ?").bind(slot).run().catch(() => null);
     return { dispatched: false, reason: "dispatch_error", detail: String(err?.message || err).slice(0, 160), slot };
   }
-}
-
-async function ensureArticleVideo(env: any, slug: string): Promise<string> {
-  const head = await fetch(`https://metaspecdaily.com/sns-video/${encodeURIComponent(slug)}.mp4`, { method: "HEAD" }).catch(() => null);
-  if (head?.ok) return "video_dispatch:already_ready";
-  return dispatchVideoWorkflow(env, slug);
 }
 
 async function backfillAndFlushSocial(env: any, db: any) {
@@ -292,9 +267,14 @@ export async function onRequestPost(context: any) {
         }, slug);
         result.instagramQueued = true;
       } catch (err: any) { result.instagramError = String(err?.message || err); }
-      console.log(`[auto-publish-social] slug=${slug} buffer=${result.xError ? "실패:" + result.xError : "큐 등록"} instagram=${result.instagramError ? "실패:" + result.instagramError : "큐 등록"}`);
+      /* 발행 직후 캐러셀 마지막 영상과 릴스 v7 제작을 바로 깨운다.
+         슬라이드·영상 배포 전이면 큐에 남아 크론·관리자 접속 백필이
+         같은 슬러그로 이어서 게시한다. 인스타그램을 Buffer보다 먼저
+         시도해 요청 시간 제한에 밀리지 않게 한다. */
+      result.videoDispatch = await ensureArticleVideo(context.env, slug);
+      console.log(`[auto-publish-social] slug=${slug} buffer=${result.xError ? "실패:" + result.xError : "큐 등록"} instagram=${result.instagramError ? "실패:" + result.instagramError : "큐 등록"} video=${result.videoDispatch}`);
+      result.instagramPost = await flushInstagramQueue(context.env, db, 1, slug).catch((err: any) => [{ error: String(err?.message || err) }]);
       result.xPost = await flushBufferQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
-      result.instagramPost = await flushInstagramQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
       return json({ ok: !result.instagramError && !result.xError, result });
     }
     if (action === "mail_flush") {

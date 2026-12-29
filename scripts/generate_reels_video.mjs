@@ -10,7 +10,7 @@
    마지막 질문 장면 3초 이상 유지와 CTA 버튼. 규격 전문: docs/REELS_VIDEO_TEMPLATE.md
    출력: public/sns-video/<slug>-reels.mp4 */
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -35,7 +35,7 @@ export function reelsSentences({ title, description, body }) {
     for (const s of clean(para).split(/(?<=[.。!?])\s+/)) push(s);
     if (pool.length >= 14) break;
   }
-  const scenes = pool.slice(0, 8);
+  const scenes = pool.slice(0, 6).map((x) => x.slice(0, 72));
   scenes.push('여러분은 어떻게 보세요? 댓글로 알려 주세요. 나중에 다시 보려면 저장해 두세요.');
   return scenes;
 }
@@ -76,7 +76,7 @@ const numOf = (v) => { const n = parseFloat(String(v).replace(/[^0-9.]/g, '')); 
 const clip = (t, n) => { const v = String(t || '').trim(); return v.length > n ? v.slice(0, n).trim() : v; };
 const METRIC_RE = /([₩$]?\s?[\d,]+(?:\.\d+)?\s?(?:%|명|장|건|원|배|개|위|시간|만|억))/;
 
-/* 문장 8개 + 마무리 질문을 v3 장면 구조(부제·제목·큰 수치·한 줄 설명)로 바꾼다.
+/* 문장 6개 + 마무리 질문 = v7 7장면(훅 수치·차트·호평·불만·가격·요약·질문).
    수치는 frontmatter metrics를 우선 쓰고, 없으면 문장에서 뽑는다. 지어내지 않는다. */
 export function reelsScenes({ fm, body, metrics = [], tags = [] }) {
   const sentences = reelsSentences({ title: fm.title, description: fm.description, body });
@@ -98,14 +98,14 @@ export function reelsScenes({ fm, body, metrics = [], tags = [] }) {
       title: last ? '여러분은 어떻게 보세요?' : clip((clause.length >= 8 ? clause : text).replace(/\([^)]*\)/g, ''), 19),
       big,
       desc: last ? '나중에 다시 보려면 저장해 두세요' : clip((text.replace(clause, '').replace(/^[,，:：\s]+/, '') || fm.description || '').replace(/\([^)]*\)/g, ''), 38),
-      chart: (i === 2 || i === 5) && chart.length >= 2 ? chart : null,
-      chips: i === 6 && chips.length ? chips : null,
+      chart: i === 1 && chart.length >= 2 ? chart : null,
+      chips: i === 4 && chips.length ? chips : null,
     };
   });
 }
 
 function chartCard(chart, title) {
-  return div({ position: 'absolute', top: '150px', left: '88px', right: '88px', flexDirection: 'column',
+  return div({ position: 'absolute', top: '176px', left: '88px', right: '88px', flexDirection: 'column',
     backgroundColor: 'rgba(10,12,16,0.88)', border: '1px solid rgba(255,255,255,0.16)', borderRadius: '18px', padding: '36px 40px' }, [
     div({ fontSize: '32px', fontWeight: 500, color: 'rgba(255,255,255,0.85)', marginBottom: '28px' }, title || '핵심 지표'),
     ...chart.map((row) => div({ flexDirection: 'column', marginBottom: '22px' }, [
@@ -120,13 +120,16 @@ function chartCard(chart, title) {
   ]);
 }
 
-function buildReelsScene({ scene, imageUrl, source, index, total }) {
+function buildReelsScene({ scene, imageUrl, source, index, total, bigOverride = null }) {
   const children = [];
   if (imageUrl) children.push({ type: 'img', props: { src: imageUrl, width: W, height: H, style: { position: 'absolute', top: 0, left: 0, width: `${W}px`, height: `${H}px`, objectFit: 'cover', objectPosition: '50% 0%' } } });
   children.push(div({ position: 'absolute', left: 0, right: 0, bottom: 0, height: '1250px', backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.55) 38%, rgba(0,0,0,0.94))' }, ''));
   children.push(div({ position: 'absolute', left: 0, top: 0, bottom: 0, width: '780px', backgroundImage: 'linear-gradient(to right, rgba(4,5,8,0.34), rgba(4,5,8,0) 72%)' }, ''));
   children.push(div({ position: 'absolute', top: '64px', left: '64px', fontSize: '32px', fontWeight: 600, letterSpacing: '2px', color: '#FFFFFF', backgroundColor: ORANGE, padding: '12px 26px', borderRadius: '8px' }, 'METASPEC NEWS'));
-  children.push(div({ position: 'absolute', top: '76px', right: '64px', fontSize: '32px', fontWeight: 400, color: 'rgba(255,255,255,0.9)' }, `${index + 1} / ${total}`));
+  // v7: 페이지 번호 대신 상단 진행 바.
+  children.push(div({ position: 'absolute', top: '140px', left: '64px', width: '952px', height: '8px', borderRadius: '4px', backgroundColor: 'rgba(255,255,255,0.28)' }, [
+    div({ width: `${Math.max(24, Math.round(952 * (index + 1) / total))}px`, height: '8px', borderRadius: '4px', backgroundColor: ORANGE }, ''),
+  ]));
   if (scene.chart) children.push(chartCard(scene.chart, scene.subtitle));
   const block = [];
   if (scene.chips) block.push(div({ marginBottom: '36px' }, scene.chips.map((c) =>
@@ -134,7 +137,8 @@ function buildReelsScene({ scene, imageUrl, source, index, total }) {
   block.push(div({ width: '48px', height: '7px', backgroundColor: ORANGE, marginBottom: '28px' }, ''));
   block.push(div({ fontSize: '34px', fontWeight: 500, letterSpacing: '-0.5px', color: 'rgba(255,255,255,0.92)', marginBottom: '20px' }, scene.subtitle));
   block.push(div({ fontSize: '76px', fontWeight: 600, lineHeight: 1.24, letterSpacing: '-2px', color: '#FFFFFF', marginBottom: '24px' }, scene.title));
-  if (scene.big) block.push(div({ fontSize: scene.big.length > 9 ? '82px' : '110px', fontWeight: 600, lineHeight: 1.1, letterSpacing: '-2px', color: ORANGE, marginBottom: '24px' }, scene.big));
+  const bigText = bigOverride ?? scene.big;
+  if (bigText) block.push(div({ fontSize: bigText.length > 9 ? '82px' : '110px', fontWeight: 600, lineHeight: 1.1, letterSpacing: '-2px', color: ORANGE, marginBottom: '24px' }, bigText));
   if (scene.desc) block.push(div({ fontSize: '36px', fontWeight: 400, lineHeight: 1.45, letterSpacing: '-0.5px', color: 'rgba(255,255,255,0.92)', marginBottom: '28px' }, scene.desc));
   if (scene.last) block.push(div({ alignSelf: 'flex-start', fontSize: '38px', fontWeight: 600, color: '#FFFFFF', backgroundColor: ORANGE, padding: '20px 44px', borderRadius: '999px', marginBottom: '36px' }, '댓글로 알려주세요'));
   block.push(div({ fontSize: '26px', fontWeight: 400, color: 'rgba(255,255,255,0.65)' }, source ? `자료: ${source}` : 'METASPEC'));
@@ -181,14 +185,23 @@ function synthBgmWav(seconds) {
 }
 
 async function makeVoice(text, out) {
+  const proxy = process.env.https_proxy || process.env.HTTPS_PROXY || '';
+  const proxyArgs = proxy ? ['--proxy', proxy] : [];
   for (const [cmd, args] of [
-    ['edge-tts', ['--voice', 'ko-KR-InJoonNeural', '--rate=+8%', '--text', text, '--write-media', out]],
-    ['python3', ['-m', 'edge_tts', '--voice', 'ko-KR-InJoonNeural', '--rate=+8%', '--text', text, '--write-media', out]],
+    ['edge-tts', ['--voice', 'ko-KR-InJoonNeural', '--rate=-5%', ...proxyArgs, '--text', text, '--write-media', out]],
+    ['python3', ['-m', 'edge_tts', '--voice', 'ko-KR-InJoonNeural', '--rate=-5%', ...proxyArgs, '--text', text, '--write-media', out]],
   ]) {
     try {
       await run(cmd, args, { timeout: 60_000 });
       const buf = await readFile(out).catch(() => null);
-      if (buf && buf.length > 1500) return true;
+      if (buf && buf.length > 1500) {
+        // v7: 앞뒤 침묵 제거 후 자연 속도 그대로 믹스한다.
+        const trimmed = out.replace(/\.mp3$/, '-trim.mp3');
+        await run('ffmpeg', ['-y', '-v', 'error', '-i', out, '-af',
+          'silenceremove=start_periods=1:start_threshold=-40dB,areverse,silenceremove=start_periods=1:start_threshold=-40dB,areverse',
+          trimmed], { timeout: 60_000 }).then(() => rename(trimmed, out)).catch(() => null);
+        return true;
+      }
     } catch { /* 다음 방법 */ }
   }
   return false;
@@ -211,6 +224,35 @@ async function ensureFfmpeg() {
   await run('sudo', ['apt-get', 'install', '-y', '-qq', 'ffmpeg'], { timeout: 600_000 });
 }
 
+function synthTickWav(seconds, starts) {
+  const sr = 44100; const n = Math.floor(sr * seconds); const pcm = new Int16Array(n * 2);
+  for (const startSec of starts) {
+    for (let k = 0; k < 8; k++) {
+      const start = Math.floor((startSec + k * 0.4 / 8) * sr);
+      for (let i = 0; i < Math.floor(0.03 * sr) && start + i < n; i++) {
+        const v = 0.07 * (1 - i / (0.03 * sr)) * Math.sin(2 * Math.PI * 1800 * i / sr);
+        pcm[(start + i) * 2] += v * 32767; pcm[(start + i) * 2 + 1] += v * 32767;
+      }
+    }
+  }
+  const buf = Buffer.alloc(44 + pcm.length * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + pcm.length * 2, 4); buf.write('WAVEfmt ', 8);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22);
+  buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34);
+  buf.write('data', 36); buf.writeUInt32LE(pcm.length * 2, 40);
+  pcm.forEach((v, i) => buf.writeInt16LE(Math.max(-32767, Math.min(32767, v)), 44 + i * 2));
+  return buf;
+}
+
+function countUpText(big, ratio) {
+  const m = String(big).match(/^([^0-9]*)([\d,]+(?:\.\d+)?)(.*)$/);
+  if (!m) return big;
+  const raw = m[2].replace(/,/g, ''); const value = parseFloat(raw) * ratio;
+  const decimals = raw.includes('.') ? raw.split('.')[1].length : 0;
+  const shown = decimals ? value.toFixed(decimals) : Math.round(value).toLocaleString('en-US');
+  return `${m[1]}${shown}${m[3]}`;
+}
+
 export async function generateReelsVideo(slug, outPath = path.join('public/sns-video', `${slug}-reels.mp4`)) {
   const md = await readFile(path.join('src/content/posts', `${slug}.md`), 'utf8');
   const { fm, body, images, metrics, tags } = parsePost(md);
@@ -220,7 +262,7 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
   const dir = await mkdtemp(path.join(tmpdir(), 'reels-video-'));
   const fetched = [];
   for (const url of images.slice(0, 10)) { const d = await fetchImage(url); if (d) fetched.push(d); }
-  // 장면 9개에 서로 다른 배경이 필요하면 스팀 공식 스크린샷으로 채운다 (중복 금지).
+  // 장면 7개에 서로 다른 배경이 필요하면 스팀 공식 스크린샷으로 채운다 (중복 금지).
   const appId = Number(fm.appId || fm.steamAppId || 0);
   if (fetched.length < scenes.length && appId) {
     try {
@@ -235,63 +277,103 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
   }
 
   // 장면마다 다른 배경, 음성 문장 길이가 장면 길이를 정한다(싱크).
-  const scenePngs = []; const voices = []; const durations = [];
+  // 수치 장면은 0.4초 카운트업 구간을 3프레임으로 나눠 렌더링한다.
+  const scenePngs = []; const segmentDurations = []; const segmentScene = [];
+  const voices = []; const durations = [];
   for (let i = 0; i < sentences.length; i++) {
     const imageUrl = fetched.length ? fetched[i % fetched.length] : null;
-    let svg;
-    try {
-      svg = await satori(buildReelsScene({ scene: scenes[i], imageUrl, source: firstImageSource(body), index: i, total: scenes.length }),
-        { width: W, height: H, fonts });
-    } catch {
-      svg = await satori(buildReelsScene({ scene: scenes[i], imageUrl: null, source: firstImageSource(body), index: i, total: scenes.length }),
-        { width: W, height: H, fonts });
-    }
-    const png = path.join(dir, `scene-${i}.png`);
-    await writeFile(png, new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng());
-    scenePngs.push(png);
+    const render = async (bigOverride, suffix) => {
+      let svg;
+      try {
+        svg = await satori(buildReelsScene({ scene: scenes[i], imageUrl, source: firstImageSource(body), index: i, total: scenes.length, bigOverride }),
+          { width: W, height: H, fonts });
+      } catch {
+        svg = await satori(buildReelsScene({ scene: scenes[i], imageUrl: null, source: firstImageSource(body), index: i, total: scenes.length, bigOverride }),
+          { width: W, height: H, fonts });
+      }
+      const png = path.join(dir, `scene-${i}${suffix}.png`);
+      await writeFile(png, new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng());
+      return png;
+    };
     const voice = path.join(dir, `voice-${i}.mp3`);
-    const ok = await makeVoice(sentences[i], voice);
+    const voiceText = scenes[i].last
+      ? '여러분은 어떻게 보세요? 댓글로 알려 주세요.'
+      : (scenes[i].big ? `${scenes[i].subtitle.split('·').pop().trim().slice(0, 14)} ${scenes[i].big}입니다.` : scenes[i].title.slice(0, 16)).slice(0, 28);
+    const ok = await makeVoice(voiceText, voice);
     voices.push(ok ? voice : null);
-    durations.push(ok ? (await probeDuration(voice)) || 5 : 5);
+    const voiceDur = ok ? (await probeDuration(voice)) || 4 : 4;
+    const isLast = i === sentences.length - 1;
+    durations.push(Math.max(voiceDur + 0.35, isLast ? 4.8 : 3.6));
+    if (scenes[i].big) {
+      for (const [ratio, dur] of [[0, 0.13], [0.55, 0.13], [1, 0.14]]) {
+        scenePngs.push(await render(countUpText(scenes[i].big, ratio), `-count-${ratio}`));
+        segmentDurations.push(dur); segmentScene.push(i);
+      }
+      scenePngs.push(await render(null, ''));
+      segmentDurations.push(Math.max(0.5, durations[i] - 0.4)); segmentScene.push(i);
+    } else {
+      scenePngs.push(await render(null, ''));
+      segmentDurations.push(durations[i]); segmentScene.push(i);
+    }
   }
-  // 전체 약 50초로 맞춘다. 음성이 짧으면 장면을 늘리고, 길면 그대로 둔다(최대 58초).
+  // 전체 약 30초. 음성이 짧으면 장면을 늘리고, 마지막 질문은 3초 이상 유지한다.
   let total = durations.reduce((a, b) => a + b, 0);
   if (total < TARGET) {
     const extra = (TARGET - total) / sentences.length;
-    for (let i = 0; i < durations.length; i++) durations[i] += extra;
+    for (let i = 0; i < durations.length; i++) {
+      durations[i] += extra;
+      const lastSeg = segmentScene.lastIndexOf(i);
+      segmentDurations[lastSeg] += extra;
+    }
     total = TARGET;
   }
   const bgmPath = path.join(dir, 'bgm.wav');
   await writeFile(bgmPath, synthBgmWav(total));
+  let starts = []; let acc = 0;
+  for (const d of durations) { starts.push(acc); acc += d; }
+  const tickPath = path.join(dir, 'ticks.wav');
+  await writeFile(tickPath, synthTickWav(total, starts.filter((_, i) => scenes[i].big)));
 
   const inputs = [];
   scenePngs.forEach((p) => inputs.push('-i', p));
-  inputs.push('-i', bgmPath);
+  inputs.push('-i', bgmPath); inputs.push('-i', tickPath);
   const voiceInputs = voices.map((v, i) => ({ v, i })).filter((x) => x.v);
   voiceInputs.forEach(({ v }) => inputs.push('-i', v));
-  const bgmIndex = scenePngs.length;
-  const zoom = scenePngs.map((_, i) =>
-    `[${i}:v]scale=1188:2112,zoompan=z='min(1+0.0006*on,1.07)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${Math.round(durations[i] * 30)}:s=${W}x${H}:fps=30,setsar=1[v${i}]`).join(';');
-  const concat = `${scenePngs.map((_, i) => `[v${i}]`).join('')}concat=n=${scenePngs.length}:v=1:a=0[vout]`;
-  let starts = []; let acc = 0;
-  for (const d of durations) { starts.push(acc); acc += d; }
+  const bgmIndex = scenePngs.length; const tickIndex = bgmIndex + 1;
+  // v7: 24fps, 줌인 100%에서 104%, 장면 전환 크로스페이드 0.25초.
+  const zoom = scenePngs.map((_, i) => {
+    const frames = Math.max(2, Math.round(segmentDurations[i] * 24));
+    return `[${i}:v]scale=1123:1997,zoompan=z='min(1+0.04*on/${frames},1.04)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=24,setsar=1[v${i}]`;
+  }).join(';');
+  let videoChain = zoom; let current = 'v0'; let elapsed = segmentDurations[0];
+  for (let i = 1; i < scenePngs.length; i++) {
+    const sameScene = segmentScene[i] === segmentScene[i - 1];
+    const fade = sameScene ? 0.01 : 0.25;
+    const offset = Math.max(0, elapsed - fade);
+    const outLabel = i === scenePngs.length - 1 ? 'vout' : `vx${i}`;
+    videoChain += `;[${current}][v${i}]xfade=transition=fade:duration=${fade}:offset=${offset.toFixed(3)}[${outLabel}]`;
+    elapsed += segmentDurations[i] - fade;
+    current = outLabel;
+  }
+  const outTotal = Math.min(total, elapsed + 0.3);
   let audio;
   if (voiceInputs.length) {
     const parts = voiceInputs.map(({ i }, k) =>
-      `[${bgmIndex + 1 + k}:a]adelay=${Math.round(starts[i] * 1000)}|${Math.round(starts[i] * 1000)},volume=1.25[vc${k}]`);
-    audio = `[${bgmIndex}:a]volume=0.4[bgm];${parts.join(';')};[bgm]${voiceInputs.map((_, k) => `[vc${k}]`).join('')}amix=inputs=${voiceInputs.length + 1}:duration=first:dropout_transition=0,loudnorm=I=-16:TP=-1.5[aout]`;
+      `[${tickIndex + 1 + k}:a]adelay=${Math.round((starts[i] + 0.2) * 1000)}|${Math.round((starts[i] + 0.2) * 1000)},volume=1.15[vc${k}]`);
+    // BGM은 낮게 깔고 음성 구간에서 사이드체인으로 더 눌러 덕킹한다.
+    audio = `${parts.join(';')};${voiceInputs.map((_, k) => `[vc${k}]`).join('')}amix=inputs=${voiceInputs.length}:duration=longest:dropout_transition=0,asplit=2[voice][voicekey];[${bgmIndex}:a]volume=0.22[bgmraw];[bgmraw][voicekey]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=300[bgm];[bgm][voice][${tickIndex}:a]amix=inputs=3:duration=first:dropout_transition=0,loudnorm=I=-20:TP=-2[aout]`;
   } else {
     console.warn('WARN reels_voice_failed: 음성 없이 BGM만으로 만듭니다');
-    audio = `[${bgmIndex}:a]loudnorm=I=-16:TP=-1.5[aout]`;
+    audio = `[${bgmIndex}:a]volume=0.5[bgm];[bgm][${tickIndex}:a]amix=inputs=2:duration=first:dropout_transition=0,loudnorm=I=-20:TP=-2[aout]`;
   }
   await mkdir(path.dirname(outPath), { recursive: true });
   await ensureFfmpeg();
   await run('ffmpeg', ['-nostats', '-loglevel', 'error', '-y', ...inputs,
-    '-filter_complex', `${zoom};${concat};${audio}`,
-    '-map', '[vout]', '-map', '[aout]', '-t', total.toFixed(2),
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', '-crf', '23', '-preset', 'medium',
+    '-filter_complex', `${videoChain};${audio}`,
+    '-map', '[vout]', '-map', '[aout]', '-t', outTotal.toFixed(2),
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '24', '-crf', '23', '-preset', 'medium',
     '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', outPath], { timeout: 600_000 });
-  console.log(`reels_video_ok ${outPath} duration=${total.toFixed(1)} scenes=${sentences.length} voices=${voiceInputs.length} backgrounds=${fetched.length}`);
+  console.log(`reels_video_ok ${outPath} duration=${outTotal.toFixed(1)} scenes=${sentences.length} voices=${voiceInputs.length} backgrounds=${fetched.length}`);
   return outPath;
 }
 
