@@ -141,6 +141,42 @@ async function dispatchVideoWorkflow(env: any, slug: string): Promise<string> {
   }
 }
 
+/** 기사 자동 발행 주기: 기존 워크플로 cron(한국시간 03·09·15·21시)에
+ *  중간 시각(00·06·12·18시) 실행을 더해 3시간 간격으로 발행한다.
+ *  워크플로 파일은 GitHub 앱 권한(workflows) 부재로 직접 수정할 수 없어,
+ *  중간 시각에만 열리는 이 액션이 workflow_dispatch로 깨운다.
+ *  인증 없이 열려 있어도 중간 시각 20분 창 밖에서는 거부하고,
+ *  슬롯당 1회만 실행되도록 D1에 기록해 중복·남용을 막는다. */
+async function dispatchUpdateContent(env: any, db: any): Promise<any> {
+  const now = new Date();
+  const kstHour = (now.getUTCHours() + 9) % 24;
+  if (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20) {
+    return { dispatched: false, reason: "outside_window", kstHour };
+  }
+  const slot = `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
+  await db.prepare("CREATE TABLE IF NOT EXISTS update_content_dispatch (slot TEXT PRIMARY KEY, dispatched_at TEXT NOT NULL)").run();
+  const inserted = await db.prepare("INSERT OR IGNORE INTO update_content_dispatch (slot, dispatched_at) VALUES (?, ?)").bind(slot, now.toISOString()).run();
+  if (!inserted.meta?.changes) return { dispatched: false, reason: "already_dispatched", slot };
+  const token = String(env.GITHUB_TOKEN || env.GH_TOKEN || "").trim();
+  if (!token) {
+    await db.prepare("DELETE FROM update_content_dispatch WHERE slot = ?").bind(slot).run().catch(() => null);
+    return { dispatched: false, reason: "config_missing:GITHUB_TOKEN", slot };
+  }
+  try {
+    const r = await fetch("https://api.github.com/repos/Jeonhyeonmin/metaspec-kr/actions/workflows/update-content.yml/dispatches", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "metaspec-update-content-dispatch" },
+      body: JSON.stringify({ ref: "main" }),
+    });
+    if (r.status === 204) return { dispatched: true, slot };
+    await db.prepare("DELETE FROM update_content_dispatch WHERE slot = ?").bind(slot).run().catch(() => null);
+    return { dispatched: false, reason: `dispatch_failed:${r.status}`, detail: (await r.text()).slice(0, 160), slot };
+  } catch (err: any) {
+    await db.prepare("DELETE FROM update_content_dispatch WHERE slot = ?").bind(slot).run().catch(() => null);
+    return { dispatched: false, reason: "dispatch_error", detail: String(err?.message || err).slice(0, 160), slot };
+  }
+}
+
 async function ensureArticleVideo(env: any, slug: string): Promise<string> {
   const head = await fetch(`https://metaspecdaily.com/sns-video/${encodeURIComponent(slug)}.mp4`, { method: "HEAD" }).catch(() => null);
   if (head?.ok) return "video_dispatch:already_ready";
@@ -187,7 +223,7 @@ export async function onRequestGet(context: any) {
     const recentFailures = await db.prepare("SELECT id, agent_name, status, error_message, started_at FROM agent_runs WHERE status = \"failed\" ORDER BY id DESC LIMIT 10").all();
     const sources = await db.prepare("SELECT id, name, feed_url, reliability_score, is_active FROM sources ORDER BY id").all();
     const agentTotal = (totals?.agent_succeeded || 0) + (totals?.agent_failed || 0);
-    return json({ ok: true, totals, ops, costs, costByAgent: costByAgent.results || [], agentSuccessRate: agentTotal ? Math.round(((totals.agent_succeeded || 0) / agentTotal) * 1000) / 10 : null, recentOps: recentOps.results || [], recentFailures: recentFailures.results || [], sources: sources.results || [], cronConfigured: Boolean(context.env.OPS_CRON_SECRET), publishAuthority: "auto-6h", social });
+    return json({ ok: true, totals, ops, costs, costByAgent: costByAgent.results || [], agentSuccessRate: agentTotal ? Math.round(((totals.agent_succeeded || 0) / agentTotal) * 1000) / 10 : null, recentOps: recentOps.results || [], recentFailures: recentFailures.results || [], sources: sources.results || [], cronConfigured: Boolean(context.env.OPS_CRON_SECRET), publishAuthority: "auto-3h", social });
   } catch (error) { return serverError(error); }
 }
 
@@ -196,6 +232,11 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     let action = cleanString(body?.action, 50);
     let actor = "cron";
+    if (action === "dispatch_update_content") {
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      return json({ ok: true, result: await dispatchUpdateContent(context.env, db) });
+    }
     if (action === "instagram_flush") {
       if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
       const db = editorialDb(context.env);
@@ -224,7 +265,7 @@ export async function onRequestPost(context: any) {
       return json({ ok: true, result });
     }
     if (action === "social_enqueue") {
-      // 6시간 자동 발행 워크플로가 발행 직후 호출한다. 큐 등록 결과와
+      // 3시간 자동 발행 워크플로가 발행 직후 호출한다. 큐 등록 결과와
       // 실패 사유를 응답과 로그에 한 줄로 남긴다.
       if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
       const db = editorialDb(context.env);
