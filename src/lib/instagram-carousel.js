@@ -48,47 +48,72 @@ function shortPhrase(text, max) {
   return out || cleanText(text).slice(0, max);
 }
 export function slideTexts({ title, description, gameTitle, category, body = '', metrics = [] }, count = INSTAGRAM_SLIDE_COUNT) {
-  // 기준 게시물(아크 레이더스/FFR): 부제=맥락 한 줄, 제목=2줄 짧은 후킹.
-  // 기사 전체 제목을 108px로 넣으면 5줄이 되어 템플릿이 무너진다.
+  // 기준 게시물(아크 레이더스/FFR) 형식 그대로: 표지 1장 + 본문 3장 + 결론 1장 = 5장.
+  // 부제=맥락 한 줄, 제목=2줄 짧은 후킹, 본문=2~3줄, 마지막 장=결론+질문+프로필 링크.
   const full = cleanText(title);
   const colon = full.split(/[:：]/);
   const coverSubtitle = colon.length > 1 ? shortPhrase(colon[0], 26) : shortPhrase(gameTitle || category || '게임 소식', 26);
   const coverTitle = shortPhrase(colon.length > 1 ? colon.slice(1).join(' ') : full, 19);
   const slides = [{ subtitle: coverSubtitle, title: coverTitle, body: '' }];
+  const bodySlots = Math.max(0, count - 2);
   const sections = String(body || '').split(/\n(?=#{2,3}\s)/);
+  const sectionSlides = [];
   for (const section of sections) {
-    if (slides.length >= count) break;
     const head = section.match(/^#{2,3}\s+(.+)$/m);
     const withoutHead = head ? section.replace(head[0], '') : section;
     const paragraphs = withoutHead.split(/\n\s*\n/).map(cleanText).filter((p) =>
       p.length >= 30 && !/이미지 출처|출처:/.test(p) && !/^https?:/.test(p));
     if (!paragraphs.length) continue;
     const first = paragraphs[0];
-    const sentence = (first.match(/^[^.。!?]+[.。!?]/) || [first.slice(0, 60)])[0].trim();
-    slides.push({
+    const sentence = (first.match(/^.*?(?:(?<!\d)[.。!?](?!\d)|$)/) || [first.slice(0, 60)])[0].trim();
+    sectionSlides.push({
       subtitle: cleanText(head?.[1] || category || '게임 소식').slice(0, 28),
       title: shortPhrase(sentence.replace(/[.。]$/, ''), 26),
-      body: first.slice(0, 120),
+      body: shortBody(first),
     });
   }
-  for (const metric of Array.isArray(metrics) ? metrics : []) {
-    if (slides.length >= count) break;
-    if (!metric?.label || !metric?.value) continue;
-    slides.push({
-      subtitle: cleanText(metric.label).slice(0, 28),
-      title: shortPhrase(metric.value, 26),
-      body: cleanText(description).slice(0, 120),
-    });
+  slides.push(...sectionSlides.slice(0, bodySlots));
+  const cleanMetrics = (Array.isArray(metrics) ? metrics : [])
+    .filter((m) => m?.label && m?.value)
+    .slice(0, 3)
+    .map((m) => ({ label: cleanText(m.label).slice(0, 28), value: cleanText(m.value).slice(0, 20) }));
+  if (cleanMetrics.length && slides.length > 1) {
+    // 기준 게시물처럼 수치는 본문 장 안에 데이터 행으로 넣는다. 별도 장으로 빼지 않는다.
+    slides[1] = { ...slides[1], metrics: cleanMetrics, body: shortBody(slides[1].body, 56) };
   }
-  const closings = [
-    { subtitle: '메타스펙 정리', title: '핵심은 숫자로 확인하세요', body: cleanText(description).slice(0, 120) },
-    { subtitle: '여러분의 생각은', title: '댓글로 알려주세요', body: '저장해 두고 나중에 다시 확인하세요.' },
-  ];
-  for (const closing of closings) {
-    if (slides.length >= count) break;
-    if (!slides.some((slide) => slide.title === closing.title)) slides.push(closing);
+  const descSentences = cleanText(description).split(/(?<=[.。!?])\s+/).filter((p) => p.length >= 20);
+  let fill = 0;
+  while (slides.length < count - 1) {
+    const extra = sectionSlides[bodySlots + fill] || (descSentences[fill] ? {
+      subtitle: cleanText(category || '게임 소식').slice(0, 28),
+      title: shortPhrase(descSentences[fill].replace(/[.。]$/, ''), 26),
+      body: shortBody(descSentences[fill]),
+    } : null);
+    if (!extra || slides.some((slide) => slide.title === extra.title)) break;
+    slides.push(extra); fill += 1;
   }
+  const fillers = ['핵심만 다시 보면', '숫자로 보면 이렇다', '놓치면 안 되는 부분'];
+  while (slides.length < count - 1) {
+    slides.push({ subtitle: '메타스펙 정리', title: fillers[slides.length % fillers.length], body: shortBody(description) });
+  }
+  const lastSection = sectionSlides[sectionSlides.length - 1];
+  slides.push({
+    subtitle: '그래서',
+    title: lastSection && !slides.some((slide) => slide.title === lastSection.title)
+      ? lastSection.title : '결론은 이렇다',
+    body: shortBody(description || lastSection?.body || ''),
+    question: '여러분은 어떻게 보세요?',
+    profileLink: true,
+  });
   return slides.slice(0, count);
+}
+
+function shortBody(text, max = 84) {
+  const clean = cleanText(text);
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('다. '), cut.lastIndexOf(' '));
+  return (end > 30 ? cut.slice(0, end + 1) : cut).trim();
 }
 
 /** 숫자 토큰만 오렌지로 칠한 제목 노드. */
@@ -101,15 +126,15 @@ function titleNode(title, size = 108) {
     }, w)));
 }
 
-export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, total, source }) {
+export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, total, source, metrics = [], question = '', profileLink = false }) {
   const first = index === 0;
   const children = [];
   if (imageUrl) {
     children.push({ type: 'img', props: { src: imageUrl, width: 1080, height: 1350, style: { position: 'absolute', top: 0, left: 0, width: '1080px', height: '1350px', objectFit: 'cover' } } });
   }
   children.push(div({
-    position: 'absolute', left: 0, right: 0, bottom: 0, height: '920px',
-    backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.45) 45%, rgba(0,0,0,0.88))',
+    position: 'absolute', left: 0, right: 0, bottom: 0, height: '780px',
+    backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.32) 42%, rgba(0,0,0,0.82))',
   }, ''));
   if (!first) {
     children.push(div({
@@ -118,14 +143,37 @@ export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, to
     }, `${index + 1} / ${total}`));
   }
   const block = [
-    div({ width: '64px', height: '10px', backgroundColor: '#FF5500', marginBottom: '34px' }, ''),
+    div({ width: '48px', height: '8px', backgroundColor: '#FF5500', marginBottom: '30px' }, ''),
     div({ fontSize: '42px', lineHeight: 1.3, color: 'rgba(255,255,255,0.92)', marginBottom: '22px' }, subtitle || ''),
-    titleNode(title, first ? 108 : 72),
+    titleNode(title, first ? 108 : 64),
   ];
   if (!first && body) {
     block.push(div({
       fontSize: '40px', lineHeight: 1.45, color: 'rgba(255,255,255,0.9)', marginTop: '36px',
     }, body));
+  }
+  if (!first && metrics.length) {
+    block.push(div({ flexDirection: 'column', marginTop: '36px' },
+      metrics.map((m) => div({
+        alignItems: 'baseline', paddingTop: '14px', paddingBottom: '14px',
+        borderTop: '1px solid rgba(255,255,255,0.35)',
+      }, [
+        div({ width: '240px', fontSize: '44px', color: '#FF5500' }, m.value),
+        div({ fontSize: '36px', color: 'rgba(255,255,255,0.92)' }, m.label),
+      ]))));
+  }
+  if (!first && question) {
+    const qWords = question.split(/\s+/);
+    block.push(div({ flexWrap: 'wrap', fontSize: '44px', marginTop: '40px', color: '#FFFFFF' },
+      qWords.map((w, i) => div({
+        marginRight: '12px',
+        color: i === 0 ? '#FFFFFF' : '#FF5500',
+      }, w))));
+  }
+  if (!first && profileLink) {
+    block.push(div({
+      fontSize: '34px', color: 'rgba(255,255,255,0.85)', marginTop: '22px',
+    }, '자세한 분석은 프로필 링크에서 확인하세요.'));
   }
   if (!first && source) {
     block.push(div({

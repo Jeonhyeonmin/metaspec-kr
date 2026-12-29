@@ -51,7 +51,8 @@ async function slidesFor(post: any) {
     body: post.body ?? '',
     metrics: post.data.metrics || [],
   });
-  const total = Math.min(images.length, texts.length);
+  // 기준 형식은 표지+본문 3장+결론 = 5장 고정. 배경이 부족해도 장수를 줄이지 않는다.
+  const total = texts.length;
   return { images, texts, total };
 }
 
@@ -95,7 +96,7 @@ export const GET: APIRoute = async ({ props }) => {
       imageUrl,
       index,
       total,
-      source: (images[index] || '').includes('steamstatic.com') ? 'Steam' : firstImageSource(post.body ?? ''),
+      source: (images[index] || '').includes('steamstatic.com') ? 'Steam 공식 스크린샷' : firstImageSource(post.body ?? ''),
     }) as any,
     { width: 1080, height: 1350, fonts: [{ name: 'Pretendard', data: fontData, weight: 700, style: 'normal' }] },
   );

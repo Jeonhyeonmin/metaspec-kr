@@ -227,10 +227,8 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
     if (!head?.ok) { firstMissingStatus = head?.status || 0; break; }
     slideCount = i;
   }
-  if (slideCount === 0) {
-    throw Object.assign(new Error(`card_not_ready:1:${firstMissingStatus}`), { code: 'card_not_ready' });
-  }
-  if (slideCount < expectedSlides && ageMs <= 20 * 60 * 1000) {
+  // 기준 형식은 5장 고정이다. 장수가 모자란 캐러셀은 게시하지 않고 기다린다.
+  if (slideCount < 5) {
     throw Object.assign(new Error(`card_not_ready:${slideCount + 1}:${firstMissingStatus}`), { code: 'card_not_ready' });
   }
   if (slideCount !== expectedSlides) {
@@ -240,7 +238,8 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
   let videoHead = await fetch(instagramVideoUrl(row.slug), { method: 'HEAD' }).catch(() => null);
   if (!videoHead?.ok) videoHead = await fetch(instagramVideoUrl(row.slug), { headers: { range: 'bytes=0-0' } }).catch(() => videoHead);
   const includeVideo = Boolean(videoHead?.ok);
-  if (!includeVideo && ageMs <= 3 * 3600 * 1000) { // 영상 생성이 막혀도 3시간 뒤엔 캐러셀로 게시한다
+  // 마지막 장 영상까지가 기준 형식이다. 영상이 없으면 게시하지 않고 기다린다.
+  if (!includeVideo) {
     throw Object.assign(new Error(`video_not_ready:${videoHead?.status || 0}`), { code: 'video_not_ready' });
   }
   const token = await getInstagramToken(env, db);
