@@ -1,14 +1,13 @@
 #!/usr/bin/env node
-/* 릴스 영상 확정 템플릿 v3 (2026-12-29, 기준: 아크 레이더스 릴스 v3)
-   1080x1920, 장면 9개, 약 50초. 장면마다 다른 배경(중복·좌우 반전 금지)과 줌인.
-   상단 왼쪽 오렌지 METASPEC NEWS 배지, 상단 오른쪽 장면 번호 n/9.
-   하단 왼쪽 정렬: 오렌지 바 48x7, 작은 부제(Medium 34), 2줄 큰 제목(SemiBold 76),
-   큰 오렌지 핵심 수치(SemiBold 110, #FF5500), 한 줄 설명(Regular 36), 자료 출처.
-   데이터 장면(3·6번)은 상단 차트 카드(막대·수치·핵심 행 오렌지),
-   칩 장면(7번)은 오렌지 칩 3개, 마지막 장면은 선택지 질문과 오렌지 CTA 버튼.
-   핵심 수치만 오렌지, 텍스트 그림자 없음, 하단 그라데이션과 왼쪽 페이드로 가독성 확보.
-   한국어 음성 edge-tts ko-KR-InJoonNeural +8% 문장 싱크, BGM 직접 합성, loudnorm -16 LUFS.
-   캐러셀 마지막 영상 재탕 금지, 게시물마다 따로 제작. 규격 전문: docs/REELS_VIDEO_TEMPLATE.md
+/* 릴스 영상 확정 템플릿 v7 (2026-12-29 사용자 승인, 기준: 슬레이 더 스파이어 2 릴스 v7)
+   1080x1920, 24fps, 장면 7개, 약 30초. 구성: 훅 수치, 부정 비중 차트, 호평, 불만 건수, 가격, 요약, 댓글 질문.
+   첫 장면 첫 3초 안에 핵심 수치, 카운트업 0.4초 이내와 틱 효과음 싱크.
+   상단 왼쪽 오렌지 METASPEC NEWS 배지, 상단 진행 바 (페이지 번호 n/9 금지).
+   하단 왼쪽 정렬: 오렌지 바 48x7, 부제 Medium 34, 2줄 제목 SemiBold 76 자간 -2,
+   큰 오렌지 핵심 수치 SemiBold 110, 한 줄 설명 Regular 36, 출처와 기준 시점.
+   반투명 검정 박스 금지, 하단 그라데이션과 왼쪽 페이드만 사용. 배경 중복과 좌우 반전 금지.
+   한국어 음성 필수: 짧은 문장, 속도 -5%, 침묵 제거 후 자연 속도 믹스. BGM은 음성보다 낮게 덕킹.
+   마지막 질문 장면 3초 이상 유지와 CTA 버튼. 규격 전문: docs/REELS_VIDEO_TEMPLATE.md
    출력: public/sns-video/<slug>-reels.mp4 */
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -20,7 +19,8 @@ import { Resvg } from '@resvg/resvg-js';
 import { firstImageSource } from '../src/lib/cardnews.js';
 
 const run = (cmd, args, opts = {}) => promisify(execFile)(cmd, args, { maxBuffer: 64 * 1024 * 1024, ...opts });
-const W = 1080; const H = 1920; const TARGET = 50;
+const W = 1080; const H = 1920; const TARGET = 30; // v7: 7장면 약 30초
+export const REELS_TEMPLATE_V7 = { width: 1080, height: 1920, fps: 24, scenes: 7, targetSeconds: 30, firstMetricWithinSeconds: 3, countUpSeconds: 0.4, transitionSeconds: 0.25, zoomFrom: 1.0, zoomTo: 1.04, progressBar: true, pageNumber: false, voiceRate: '-5%', bgmDucking: true, lastSceneMinSeconds: 3, blackBox: false };
 
 export function reelsSentences({ title, description, body }) {
   const clean = (s) => String(s || '')
