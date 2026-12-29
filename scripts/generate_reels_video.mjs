@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-/* 릴스 영상 확정 템플릿 v7 (2026-12-29 사용자 승인, 기준: 슬레이 더 스파이어 2 릴스 v7)
+/* 릴스 영상 확정 템플릿 v9 (2026-12-29 사용자 승인, 기준: 슬레이 더 스파이어 2 릴스 v9, 구성은 v7 유지하고 음성 속도만 조정)
    1080x1920, 24fps, 장면 7개, 약 30초. 구성: 훅 수치, 부정 비중 차트, 호평, 불만 건수, 가격, 요약, 댓글 질문.
    첫 장면 첫 3초 안에 핵심 수치, 카운트업 0.4초 이내와 틱 효과음 싱크.
    상단 왼쪽 오렌지 METASPEC NEWS 배지, 상단 진행 바 (페이지 번호 n/9 금지).
    하단 왼쪽 정렬: 오렌지 바 48x7, 부제 Medium 34, 2줄 제목 SemiBold 76 자간 -2,
    큰 오렌지 핵심 수치 SemiBold 110, 한 줄 설명 Regular 36, 출처와 기준 시점.
    반투명 검정 박스 금지, 하단 그라데이션과 왼쪽 페이드만 사용. 배경 중복과 좌우 반전 금지.
-   한국어 음성 필수: Hyunsu 대화체 목소리(실패 시 InJoon), 속도 -8% 피치 -2Hz, 숫자는 읽는 말로 바꾸고 쉼표 호흡, 침묵 제거 후 믹스. BGM은 음성보다 낮게 덕킹.
+   한국어 음성 필수: ko-KR-HyunsuMultilingualNeural 대화체 목소리(실패 시 ko-KR-InJoonNeural), 합성 속도 -8% 피치 -2Hz 뒤 atempo=1.12로 피치 유지한 채 약 12% 빠르게 해 체감 속도 약 +3%, 하이패스와 컴프레서, 숫자는 읽는 말로 바꾸고 쉼표 호흡, 침묵 제거 후 믹스. BGM은 음성보다 낮게 덕킹.
    배경 검수: 하단 텍스트 영역 엣지 밀도가 낮은 배경을 앞으로 고른다(UI 글자 겹침 방지).
    마지막 질문 장면 3초 이상 유지와 CTA 버튼. 규격 전문: docs/REELS_VIDEO_TEMPLATE.md
    출력: public/sns-video/<slug>-reels.mp4 */
@@ -21,7 +21,8 @@ import { firstImageSource } from '../src/lib/cardnews.js';
 
 const run = (cmd, args, opts = {}) => promisify(execFile)(cmd, args, { maxBuffer: 64 * 1024 * 1024, ...opts });
 const W = 1080; const H = 1920; const TARGET = 30; // v7: 7장면 약 30초
-export const REELS_TEMPLATE_V7 = { width: 1080, height: 1920, fps: 24, scenes: 7, targetSeconds: 30, firstMetricWithinSeconds: 3, countUpSeconds: 0.4, transitionSeconds: 0.25, zoomFrom: 1.0, zoomTo: 1.04, progressBar: true, pageNumber: false, voiceRate: '-8%', voice: 'ko-KR-HyunsuNeural', voiceFallback: 'ko-KR-InJoonNeural', bgmDucking: true, lastSceneMinSeconds: 3, blackBox: false };
+export const REELS_TEMPLATE_V9 = { width: 1080, height: 1920, fps: 24, scenes: 7, targetSeconds: 30, firstMetricWithinSeconds: 3, countUpSeconds: 0.4, transitionSeconds: 0.25, zoomFrom: 1.0, zoomTo: 1.04, progressBar: true, pageNumber: false, voiceRate: '-8%', voiceAtempo: 1.12, voiceEffectiveRate: '+3%', voicePitch: '-2Hz', voice: 'ko-KR-HyunsuMultilingualNeural', voiceFallback: 'ko-KR-InJoonNeural', bgmDucking: true, lastSceneMinSeconds: 3, blackBox: false };
+export const REELS_TEMPLATE_V7 = REELS_TEMPLATE_V9; // 하위 호환 별칭
 
 export function reelsSentences({ title, description, body }) {
   const clean = (s) => String(s || '')
@@ -200,9 +201,9 @@ async function makeVoice(rawText, out) {
   const text = normalizeVoiceText(rawText);
   const proxy = process.env.https_proxy || process.env.HTTPS_PROXY || '';
   const proxyArgs = proxy ? ['--proxy', proxy] : [];
-  // Hyunsu는 대화체에 가까운 목소리, 실패하면 InJoon으로 폴백한다.
-  // 속도 -8%와 피치 -2Hz로 뉴스 낭독 같은 기계음을 줄인다.
-  for (const voice of ['ko-KR-HyunsuNeural', 'ko-KR-InJoonNeural']) {
+  // HyunsuMultilingual은 대화체에 가까운 목소리, 실패하면 InJoon으로 폴백한다. (Multilingual 없는 이름은 존재하지 않는다)
+  // 합성 속도 -8%와 피치 -2Hz로 기계음을 줄인 뒤, 아래 후처리에서 atempo=1.12로 체감 속도를 약 +3%로 올린다(v9).
+  for (const voice of ['ko-KR-HyunsuMultilingualNeural', 'ko-KR-InJoonNeural']) {
    for (const [cmd, args] of [
     ['edge-tts', ['--voice', voice, '--rate=-8%', '--pitch=-2Hz', ...proxyArgs, '--text', text, '--write-media', out]],
     ['python3', ['-m', 'edge_tts', '--voice', voice, '--rate=-8%', '--pitch=-2Hz', ...proxyArgs, '--text', text, '--write-media', out]],
@@ -211,10 +212,10 @@ async function makeVoice(rawText, out) {
       await run(cmd, args, { timeout: 60_000 });
       const buf = await readFile(out).catch(() => null);
       if (buf && buf.length > 1500) {
-        // v7: 앞뒤 침묵 제거 후 자연 속도 그대로 믹스한다.
+        // v9: atempo=1.12로 피치 유지한 채 약 12% 빠르게(체감 약 +3%), 하이패스와 컴프레서, 앞뒤 침묵 제거 후 믹스한다.
         const trimmed = out.replace(/\.mp3$/, '-trim.mp3');
         await run('ffmpeg', ['-y', '-v', 'error', '-i', out, '-af',
-          'silenceremove=start_periods=1:start_threshold=-40dB,areverse,silenceremove=start_periods=1:start_threshold=-40dB,areverse',
+          'atempo=1.12,highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=120,silenceremove=start_periods=1:start_threshold=-40dB,areverse,silenceremove=start_periods=1:start_threshold=-40dB,areverse',
           trimmed], { timeout: 60_000 }).then(() => rename(trimmed, out)).catch(() => null);
         return true;
       }

@@ -34,7 +34,7 @@ assert.ok(sentences[sentences.length - 1].includes('댓글'), '마지막 장면�
 
 
 const reels = await readFile('scripts/generate_reels_video.mjs', 'utf8');
-assert.ok(reels.includes('REELS_TEMPLATE_V7') && reels.includes("rate=-8%") && reels.includes('ko-KR-HyunsuNeural') && reels.includes('sidechaincompress'), '릴스 v7 음성·BGM 덕킹이 코드에 있어야 한다');
+assert.ok(reels.includes('REELS_TEMPLATE_V9') && reels.includes("rate=-8%") && reels.includes('atempo=1.12') && reels.includes('ko-KR-HyunsuMultilingualNeural') && reels.includes('sidechaincompress'), '릴스 v9 음성 속도·이름·BGM 덕킹이 코드에 있어야 한다');
 assert.equal(normalizeVoiceText('긍정률 66%입니다.'), '긍정률 66퍼센트입니다.');
 assert.ok(reels.includes('rankBackgroundsByTextZone') && reels.includes('edgedetect'), '릴스 배경 검수 자동화가 있어야 한다');
 assert.ok(backgroundRiskScore('https://x/hud-menu.png') > backgroundRiskScore('https://x/keyart.png'), 'UI 배경은 키아트보다 위험도가 높아야 한다');
