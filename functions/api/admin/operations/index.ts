@@ -152,8 +152,11 @@ async function backfillAndFlushSocial(env: any, db: any) {
   /* 한 실행에 기사 1건만 게시 시도한다. 여러 건을 병렬로 돌리면
      Worker 서브리퀘스트 한도를 넘겨 전부 실패한다. 나머지는 다음
      관리자 접속·크론 실행에서 이어진다. */
-  const xPost = await flushBufferQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
+  /* 인스타그램을 먼저 처리한다. Buffer 영상 업로드가 앞을 차지하면
+     관리자 요청 시간 제한에 걸려 인스타그램 시도가 시작도 못 하고
+     사유 없이 pending으로 남았다. */
   const instagramPost = await flushInstagramQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
+  const xPost = await flushBufferQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
   // 백필 항목은 게시 시도 전에 만든 값이라 대기 사유가 한 실행 늦게 보인다.
   // 시도 뒤 큐를 다시 읽어 관리자에 현재 사유(토큰/슬라이드/영상)를 바로 보여준다.
   for (const entry of backfill as any[]) {
@@ -174,14 +177,7 @@ export async function onRequestGet(context: any) {
     await reapStaleCollectRuns(db);
     /* 관리자 접속 때 큐에 없는 최근 발행 기사를 나이와 무관하게 백필하고
        대기 중인 X·인스타그램·릴스 게시를 시도한다. 결과는 응답에 남긴다. */
-    const socialBackfill = await backfillSocialQueue(context.env, db)
-      .catch((err: any) => [{ error: String(err?.message || err) }]);
-    /* 게시 시도를 응답 뒤로 미루면 실행이 끊겨도 화면에 흔적이 남지
-       않는다. 끝까지 기다리고 결과를 응답에 실어 화면에 보여준다. */
-    const xPost = await flushBufferQueue(context.env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
-    const instagramPost = await flushInstagramQueue(context.env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
-    console.log(`[social-backfill-flush] buffer=${JSON.stringify(xPost).slice(0, 300)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
-    const social = { backfill: socialBackfill, xPost, instagramPost };
+    const social = await backfillAndFlushSocial(context.env, db);
     await ensureDefaultSources(db).catch(() => 0);
     const totals = await db.prepare("SELECT (SELECT COUNT(*) FROM article_candidates) AS candidates, (SELECT COUNT(*) FROM article_candidates WHERE status = \"discovered\") AS discovered, (SELECT COUNT(*) FROM articles) AS articles, (SELECT COUNT(*) FROM articles WHERE status = \"in_review\") AS in_review, (SELECT COUNT(*) FROM articles WHERE status = \"published\") AS published, (SELECT COUNT(*) FROM sources WHERE is_active = 1 AND feed_url IS NOT NULL) AS active_feeds, (SELECT COUNT(*) FROM agent_runs WHERE status = \"succeeded\") AS agent_succeeded, (SELECT COUNT(*) FROM agent_runs WHERE status = \"failed\") AS agent_failed").first();
     const ops = await db.prepare("SELECT COUNT(*) AS runs, SUM(collected) AS collected, SUM(duplicates) AS duplicates, SUM(failures) AS failures, AVG(duration_ms) AS avg_duration_ms FROM ops_runs WHERE run_type = \"collect\"").first();

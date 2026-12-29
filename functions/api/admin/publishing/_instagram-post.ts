@@ -84,7 +84,8 @@ export function instagramWaitReason(error: any): string {
   if (e.startsWith('card_not_ready')) return '슬라이드 5장 대기(' + e + ')';
   if (e.startsWith('video_not_ready')) return '마지막 영상 대기(' + e + ')';
   if (e.startsWith('reels_not_ready')) return '릴스 영상 대기(' + e + ')';
-  if (e.includes('container_timeout')) return '인스타그램 미디어 처리 대기';
+  if (e.includes('container_timeout') || e.startsWith('container_processing')) return '인스타그램 미디어 처리 대기(다음 실행에서 이어서 게시)';
+  if (e.startsWith('posting_in_progress')) return '게시 시도 중(중단되면 다음 실행에서 재시도)';
   return e.slice(0, 160);
 }
 
@@ -104,7 +105,7 @@ export async function ensureInstagramPostTable(db: any) {
   if (!tokCols.has('seed_hash')) await db.prepare('ALTER TABLE instagram_oauth_token ADD COLUMN seed_hash TEXT').run();
   const { results } = await db.prepare('PRAGMA table_info(instagram_post_queue)').all();
   const cols = new Set((results || []).map((r: any) => r.name));
-  for (const [name, type] of [['media_kind', 'TEXT'], ['reels_status', "TEXT NOT NULL DEFAULT 'pending'"], ['reels_id', 'TEXT'], ['reels_url', 'TEXT'], ['reels_error', 'TEXT']]) {
+  for (const [name, type] of [['media_kind', 'TEXT'], ['reels_status', "TEXT NOT NULL DEFAULT 'pending'"], ['reels_id', 'TEXT'], ['reels_url', 'TEXT'], ['reels_error', 'TEXT'], ['ig_children', 'TEXT'], ['ig_container_id', 'TEXT'], ['reels_container_id', 'TEXT']]) {
     if (!cols.has(name)) await db.prepare(`ALTER TABLE instagram_post_queue ADD COLUMN ${name} ${type}`).run();
   }
 }
@@ -207,19 +208,25 @@ async function graphPost(env: any, token: string, path: string, params: Record<s
   return String(j.id);
 }
 
+async function containerStatus(env: any, token: string, containerId: string): Promise<string> {
+  const r = await fetch(`${graphBase(env)}/${containerId}?fields=status_code`, { headers: { authorization: `Bearer ${token}` } });
+  const j: any = await r.json().catch(() => ({}));
+  return String(j?.status_code || '');
+}
+
+/* 컨테이너 처리를 한 실행에서 오래 기다리면 관리자 요청 90초 제한에 걸려
+   실행이 끊기고 last_error조차 안 남아 pending으로 고착된다. 짧게만 확인하고
+   안 끝났으면 컨테이너 id를 큐에 남긴 채 다음 실행에서 이어간다. */
 async function waitFinished(env: any, token: string, containerId: string) {
-  for (let i = 0; i < 12; i++) {
-    const r = await fetch(`${graphBase(env)}/${containerId}?fields=status_code`, {
-      headers: { authorization: `Bearer ${token}` },
-    });
-    const j: any = await r.json().catch(() => ({}));
-    if (j?.status_code === 'FINISHED') return;
-    if (j?.status_code === 'ERROR' || j?.status_code === 'EXPIRED') {
-      throw Object.assign(new Error(`instagram_container_${String(j.status_code).toLowerCase()}`), { code: 'instagram_api' });
+  for (let i = 0; i < 4; i++) {
+    const status = await containerStatus(env, token, containerId);
+    if (status === 'FINISHED') return;
+    if (status === 'ERROR' || status === 'EXPIRED') {
+      throw Object.assign(new Error(`instagram_container_${status.toLowerCase()}`), { code: 'instagram_api' });
     }
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+    if (i < 3) await new Promise((resolve) => setTimeout(resolve, 3000));
   }
-  throw Object.assign(new Error('instagram_container_timeout'), { code: 'card_not_ready' });
+  throw Object.assign(new Error('container_processing'), { code: 'container_processing' });
 }
 
 async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: string }> {
@@ -254,38 +261,55 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
     throw Object.assign(new Error(`video_not_ready:${videoHead?.status || 0}`), { code: 'video_not_ready' });
   }
   const userId = String(env.INSTAGRAM_USER_ID || DEFAULT_USER_ID);
-  const children: string[] = [];
-  const useCarousel = slideCount >= 2 || includeVideo;
-  for (let i = 1; useCarousel && i <= slideCount; i++) {
-    children.push(await graphPost(env, token, `${userId}/media`, {
-      image_url: instagramSlideUrl(row.slug, i),
-      is_carousel_item: 'true',
-    }));
-  }
-  if (includeVideo) {
-    const videoChild = await graphPost(env, token, `${userId}/media`, {
-      media_type: 'VIDEO',
-      video_url: instagramVideoUrl(row.slug),
-      cover_url: instagramSlideUrl(row.slug, 1),
-      is_carousel_item: 'true',
+  /* 단계별로 컨테이너 id를 큐에 남긴다. 한 실행에서 끝까지 기다리면
+     관리자 요청 시간 제한에 걸려 흔적 없이 끊기고 pending으로 고착된다.
+     다음 실행은 저장된 단계부터 이어간다. */
+  let containerId = String(row.ig_container_id || '');
+  if (!containerId) {
+    let children: string[] = [];
+    try { children = JSON.parse(row.ig_children || '[]'); } catch { children = []; }
+    if (!Array.isArray(children) || children.length < 6) {
+      children = [];
+      for (let i = 1; i <= slideCount; i++) {
+        children.push(await graphPost(env, token, `${userId}/media`, {
+          image_url: instagramSlideUrl(row.slug, i),
+          is_carousel_item: 'true',
+        }));
+      }
+      children.push(await graphPost(env, token, `${userId}/media`, {
+        media_type: 'VIDEO',
+        video_url: instagramVideoUrl(row.slug),
+        cover_url: instagramSlideUrl(row.slug, 1),
+        is_carousel_item: 'true',
+      }));
+      await db.prepare("UPDATE instagram_post_queue SET ig_children=?, last_error='container_processing:video_child' WHERE article_id=?")
+        .bind(JSON.stringify(children), row.article_id).run();
+    }
+    try {
+      await waitFinished(env, token, children[children.length - 1]);
+    } catch (e: any) {
+      if (e?.code === 'instagram_api') {
+        await db.prepare('UPDATE instagram_post_queue SET ig_children=NULL WHERE article_id=?').bind(row.article_id).run().catch(() => null);
+      }
+      throw e;
+    }
+    containerId = await graphPost(env, token, `${userId}/media`, {
+      media_type: 'CAROUSEL',
+      children: children.join(','),
+      caption: row.caption,
     });
-    await waitFinished(env, token, videoChild);
-    children.push(videoChild);
+    await db.prepare("UPDATE instagram_post_queue SET ig_container_id=?, last_error='container_processing:carousel' WHERE article_id=?")
+      .bind(containerId, row.article_id).run();
   }
-  // 슬라이드 1장이고 영상도 없으면 캐러셀이 성립하지 않아 단일 이미지로 게시한다.
-  const containerId = children.length >= 2
-    ? await graphPost(env, token, `${userId}/media`, {
-        media_type: 'CAROUSEL',
-        children: children.join(','),
-        caption: row.caption,
-      })
-    : await graphPost(env, token, `${userId}/media`, {
-        image_url: instagramSlideUrl(row.slug, 1),
-        caption: row.caption,
-      });
-  await waitFinished(env, token, containerId);
+  try {
+    await waitFinished(env, token, containerId);
+  } catch (e: any) {
+    if (e?.code === 'instagram_api') {
+      await db.prepare('UPDATE instagram_post_queue SET ig_children=NULL, ig_container_id=NULL WHERE article_id=?').bind(row.article_id).run().catch(() => null);
+    }
+    throw e;
+  }
   const mediaId = await graphPost(env, token, `${userId}/media_publish`, { creation_id: containerId });
-  // 게시물 주소는 permalink 조회로 확정한다. 실패하면 프로필 주소로 남긴다.
   let url = `https://www.instagram.com/${INSTAGRAM_USERNAME}/`;
   try {
     const r = await fetch(`${graphBase(env)}/${mediaId}?fields=permalink`, {
@@ -294,23 +318,32 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
     const j: any = await r.json().catch(() => ({}));
     if (j?.permalink) url = String(j.permalink);
   } catch { /* permalink 실패가 게시 실패는 아니다 */ }
-  return { id: mediaId, url, mediaKind: children.length < 2 ? 'single_image' : includeVideo ? 'carousel_video_last' : 'carousel_images' };
+  return { id: mediaId, url, mediaKind: 'carousel_video_last' };
 }
-
 /** 릴스 전용 영상(약 50초 9:16)을 REELS로 게시하고 메인 그리드에서는 뺀다. */
 async function postReels(env: any, db: any, row: any): Promise<{ id: string; url: string }> {
   const head = await fetch(instagramReelsUrl(row.slug), { method: 'HEAD' }).catch(() => null);
   if (!head?.ok) throw Object.assign(new Error(`reels_not_ready:${head?.status || 0}`), { code: 'reels_not_ready' });
   const token = await getInstagramToken(env, db);
   const userId = String(env.INSTAGRAM_USER_ID || DEFAULT_USER_ID);
-  const containerId = await graphPost(env, token, `${userId}/media`, {
+  let containerId = String(row.reels_container_id || '');
+  if (!containerId) containerId = await graphPost(env, token, `${userId}/media`, {
     media_type: 'REELS',
     video_url: instagramReelsUrl(row.slug),
     cover_url: instagramSlideUrl(row.slug, 1),
     caption: row.caption,
     share_to_feed: 'false',
   });
-  await waitFinished(env, token, containerId);
+  await db.prepare("UPDATE instagram_post_queue SET reels_container_id=?, reels_error='container_processing:reels' WHERE article_id=?")
+    .bind(containerId, row.article_id).run();
+  try {
+    await waitFinished(env, token, containerId);
+  } catch (e: any) {
+    if (e?.code === 'instagram_api') {
+      await db.prepare('UPDATE instagram_post_queue SET reels_container_id=NULL WHERE article_id=?').bind(row.article_id).run().catch(() => null);
+    }
+    throw e;
+  }
   const mediaId = await graphPost(env, token, `${userId}/media_publish`, { creation_id: containerId });
   let url = `https://www.instagram.com/${INSTAGRAM_USERNAME}/reels/`;
   try {
@@ -324,11 +357,11 @@ async function postReels(env: any, db: any, row: any): Promise<{ id: string; url
 async function flushReels(env: any, db: any, row: any) {
   try {
     const posted = await postReels(env, db, row);
-    await db.prepare("UPDATE instagram_post_queue SET reels_status='posted', reels_id=?, reels_url=?, reels_error=NULL WHERE article_id=?")
+    await db.prepare("UPDATE instagram_post_queue SET reels_status='posted', reels_id=?, reels_url=?, reels_error=NULL, reels_container_id=NULL WHERE article_id=?")
       .bind(posted.id, posted.url, row.article_id).run();
     return { status: 'posted', url: posted.url };
   } catch (e: any) {
-    const waiting = ['reels_not_ready', 'config_missing', 'instagram_auth'].includes(e?.code);
+    const waiting = ['reels_not_ready', 'config_missing', 'instagram_auth', 'container_processing'].includes(e?.code);
     await db.prepare('UPDATE instagram_post_queue SET reels_status=?, reels_error=? WHERE article_id=?')
       .bind(waiting ? 'pending' : 'failed', String(e?.message || e).slice(0, 300), row.article_id).run();
     return { status: waiting ? 'pending' : 'failed', error: String(e?.message || e) };
@@ -341,7 +374,7 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
   /* Worker 서브리퀘스트 한도 때문에 한 실행에 기사 1건만 처리한다.
      slug가 주어지면 X와 같은 기사만 처리해 한 실행이 기사 1건으로 묶인다. */
   const { results } = await db.prepare(
-    "SELECT * FROM instagram_post_queue WHERE ((status IN ('pending','failed') AND attempts < 200) OR (status = 'posted' AND reels_status IN ('pending','failed'))) AND (? = '' OR slug = ?) ORDER BY attempts, created_at LIMIT ?",
+    "SELECT * FROM instagram_post_queue WHERE ((status IN ('pending','failed') AND attempts < 200) OR (status = 'posted' AND reels_status IN ('pending','failed'))) AND (? = '' OR slug = ?) ORDER BY (status = 'posted') ASC, attempts, created_at LIMIT ?",
   ).bind(slug, slug, Math.max(1, Math.min(10, limit))).all();
   const out: any[] = [];
   for (const row of results || []) {
@@ -350,20 +383,24 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
       out.push({ slug: row.slug, status: 'posted', reels });
       continue;
     }
+    /* 시도 전에 흔적을 남긴다. 실행이 시간 초과로 끊겨도 사유가 보이고
+       attempts가 올라 다음 건이 막히지 않는다. */
+    await db.prepare("UPDATE instagram_post_queue SET attempts=attempts+1, last_error='posting_in_progress' WHERE article_id=?")
+      .bind(row.article_id).run().catch(() => null);
     try {
       const posted = await postOne(env, db, row);
       await db.prepare(`UPDATE instagram_post_queue
         SET status='posted', external_id=?, external_url=?, posted_at=CURRENT_TIMESTAMP,
-            last_error=NULL, like_status='unsupported_api', media_kind=?
+            last_error=NULL, like_status='unsupported_api', media_kind=?, ig_children=NULL, ig_container_id=NULL
         WHERE article_id=?`).bind(posted.id, posted.url, posted.mediaKind, row.article_id).run();
       // 릴스까지 같은 실행에서 처리하면 컨테이너 대기 폴링이 겹쳐
       // 관리자 요청이 시간 초과하고 게시 결과가 안 보인다. 릴스는
       // 다음 실행(status='posted' 행)에서 이어서 게시한다.
       out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api', mediaKind: posted.mediaKind, reels: { status: 'pending', error: 'reels_next_run' } });
     } catch (e: any) {
-      const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'instagram_auth'].includes(e?.code);
+      const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'instagram_auth', 'container_processing'].includes(e?.code);
       await db.prepare('UPDATE instagram_post_queue SET status=?, attempts=attempts+?, last_error=? WHERE article_id=?')
-        .bind(waiting ? 'pending' : 'failed', 1, String(e?.message || e).slice(0, 300), row.article_id).run();
+        .bind(waiting ? 'pending' : 'failed', 0, String(e?.message || e).slice(0, 300), row.article_id).run();
       out.push({ slug: row.slug, status: waiting ? 'pending' : 'failed', error: String(e?.message || e), waitReason: instagramWaitReason(e?.message || e) });
     }
   }
