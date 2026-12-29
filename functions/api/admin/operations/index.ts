@@ -5,7 +5,7 @@ import { runAgent } from "../agents/_runner";
 import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n";
 import { flushMailOutbox, mailConfigured } from "../../_mail";
 import { isOpsCronRequest } from "./_cron";
-import { enqueueInstagramPost, ensureInstagramPostTable, flushInstagramQueue } from "../publishing/_instagram-post";
+import { enqueueInstagramPost, ensureInstagramPostTable, flushInstagramQueue, instagramWaitReason } from "../publishing/_instagram-post";
 import { enqueueBufferPost, ensureBufferPostTable, flushBufferQueue } from "../publishing/_buffer-post";
 
 async function isCronRequest(context: any): Promise<boolean> {
@@ -80,7 +80,7 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
     const entry: any = {
       slug,
       x: bufferRow ? { queued: true, status: bufferRow.status, bufferPostId: bufferRow.buffer_post_id || null, dueAt: bufferRow.due_at || null, error: bufferRow.last_error || null } : { queued: false },
-      instagram: igRow ? { queued: true, status: igRow.status, url: igRow.external_url || null, error: igRow.last_error || null, reelsStatus: igRow.reels_status, reelsUrl: igRow.reels_url || null, reelsError: igRow.reels_error || null } : { queued: false },
+      instagram: igRow ? { queued: true, status: igRow.status, url: igRow.external_url || null, error: igRow.last_error || null, reelsStatus: igRow.reels_status, reelsUrl: igRow.reels_url || null, reelsError: igRow.reels_error || null, waitReason: instagramWaitReason(igRow.last_error) } : { queued: false },
     };
     const videoDispatch = await ensureArticleVideo(env, slug);
     if (videoDispatch) entry.videoDispatch = videoDispatch;
@@ -154,6 +154,13 @@ async function backfillAndFlushSocial(env: any, db: any) {
      관리자 접속·크론 실행에서 이어진다. */
   const xPost = await flushBufferQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
   const instagramPost = await flushInstagramQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
+  // 백필 항목은 게시 시도 전에 만든 값이라 대기 사유가 한 실행 늦게 보인다.
+  // 시도 뒤 큐를 다시 읽어 관리자에 현재 사유(토큰/슬라이드/영상)를 바로 보여준다.
+  for (const entry of backfill as any[]) {
+    if (!entry?.slug) continue;
+    const row = await db.prepare("SELECT status, external_url, last_error, reels_status, reels_url, reels_error FROM instagram_post_queue WHERE slug = ?").bind(entry.slug).first().catch(() => null);
+    if (row) entry.instagram = { queued: true, status: row.status, url: row.external_url || null, error: row.last_error || null, waitReason: instagramWaitReason(row.last_error), reelsStatus: row.reels_status, reelsUrl: row.reels_url || null, reelsError: row.reels_error || null };
+  }
   console.log(`[social-backfill-flush] backfill=${JSON.stringify(backfill).slice(0, 500)} buffer=${JSON.stringify(xPost).slice(0, 300)} instagram=${JSON.stringify(instagramPost).slice(0, 500)}`);
   return { backfill, xPost, instagramPost };
 }

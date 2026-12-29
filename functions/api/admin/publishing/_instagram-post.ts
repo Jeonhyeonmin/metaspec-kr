@@ -76,6 +76,18 @@ export function buildInstagramCaption(article: any, slug: string): string {
   return lines.join('\n').slice(0, 2200);
 }
 
+export function instagramWaitReason(error: any): string {
+  const e = String(error || '');
+  if (!e) return '';
+  if (e.startsWith('config_missing')) return '토큰 없음(INSTAGRAM_ACCESS_TOKEN 미설정)';
+  if (e.includes('reauth_required') || e.includes('instagram_api_failed:401') || e.includes('Cannot parse')) return '토큰 거부(재발급·교체 필요)';
+  if (e.startsWith('card_not_ready')) return '슬라이드 5장 대기(' + e + ')';
+  if (e.startsWith('video_not_ready')) return '마지막 영상 대기(' + e + ')';
+  if (e.startsWith('reels_not_ready')) return '릴스 영상 대기(' + e + ')';
+  if (e.includes('container_timeout')) return '인스타그램 미디어 처리 대기';
+  return e.slice(0, 160);
+}
+
 export async function ensureInstagramPostTable(db: any) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS instagram_post_queue (
     article_id INTEGER PRIMARY KEY, slug TEXT NOT NULL, title TEXT NOT NULL,
@@ -211,6 +223,7 @@ async function waitFinished(env: any, token: string, containerId: string) {
 }
 
 async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: string }> {
+  const token = await getInstagramToken(env, db);
   const expectedSlides = Math.min(5, Math.max(0, Number(row.slide_count || 0)));
   const ageMs = Date.now() - new Date(`${String(row.created_at || '').replace(' ', 'T')}Z`).getTime();
   /* 큐의 slide_count는 등록 시점 추정치라 실제 생성 장수와 어긋날 수 있다.
@@ -219,17 +232,15 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
      기사는 1장만 생성돼 2번이 404). 그래서 실제 슬라이드 URL을 순서대로
      확인해 존재하는 장수만큼만 게시한다. 배포 직후라 아직 안 뜬 경우와
      구분하기 위해, 기대 장수에 못 미치면 등록 후 20분까지는 기다린다. */
-  let slideCount = 0;
-  let firstMissingStatus = 0;
-  for (let i = 1; i <= 5; i++) {
-    let head = await fetch(instagramSlideUrl(row.slug, i), { method: 'HEAD' }).catch(() => null);
-    if (!head?.ok) head = await fetch(instagramSlideUrl(row.slug, i)).catch(() => head);
-    if (!head?.ok) { firstMissingStatus = head?.status || 0; break; }
-    slideCount = i;
-  }
+  // 슬라이드는 빌드 때 5장이 함께 생성되므로 5번만 확인하면 충분하다.
+  // 장마다 HEAD를 돌리면 서브리퀘스트를 낭비해 게시 단계에서 한도에 걸린다.
+  let slideHead = await fetch(instagramSlideUrl(row.slug, 5), { method: 'HEAD' }).catch(() => null);
+  if (!slideHead?.ok) slideHead = await fetch(instagramSlideUrl(row.slug, 5)).catch(() => slideHead);
+  const slideCount = slideHead?.ok ? 5 : 0;
+  const firstMissingStatus = slideHead?.status || 0;
   // 기준 형식은 5장 고정이다. 장수가 모자란 캐러셀은 게시하지 않고 기다린다.
   if (slideCount < 5) {
-    throw Object.assign(new Error(`card_not_ready:${slideCount + 1}:${firstMissingStatus}`), { code: 'card_not_ready' });
+    throw Object.assign(new Error(`card_not_ready:5:${firstMissingStatus}`), { code: 'card_not_ready' });
   }
   if (slideCount !== expectedSlides) {
     await db.prepare('UPDATE instagram_post_queue SET slide_count = ? WHERE article_id = ?')
@@ -242,7 +253,6 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
   if (!includeVideo) {
     throw Object.assign(new Error(`video_not_ready:${videoHead?.status || 0}`), { code: 'video_not_ready' });
   }
-  const token = await getInstagramToken(env, db);
   const userId = String(env.INSTAGRAM_USER_ID || DEFAULT_USER_ID);
   const children: string[] = [];
   const useCarousel = slideCount >= 2 || includeVideo;
@@ -331,7 +341,7 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
   /* Worker 서브리퀘스트 한도 때문에 한 실행에 기사 1건만 처리한다.
      slug가 주어지면 X와 같은 기사만 처리해 한 실행이 기사 1건으로 묶인다. */
   const { results } = await db.prepare(
-    "SELECT * FROM instagram_post_queue WHERE ((status IN ('pending','failed') AND attempts < 20) OR (status = 'posted' AND reels_status IN ('pending','failed'))) AND (? = '' OR slug = ?) ORDER BY created_at LIMIT ?",
+    "SELECT * FROM instagram_post_queue WHERE ((status IN ('pending','failed') AND attempts < 200) OR (status = 'posted' AND reels_status IN ('pending','failed'))) AND (? = '' OR slug = ?) ORDER BY attempts, created_at LIMIT ?",
   ).bind(slug, slug, Math.max(1, Math.min(10, limit))).all();
   const out: any[] = [];
   for (const row of results || []) {
@@ -346,13 +356,15 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
         SET status='posted', external_id=?, external_url=?, posted_at=CURRENT_TIMESTAMP,
             last_error=NULL, like_status='unsupported_api', media_kind=?
         WHERE article_id=?`).bind(posted.id, posted.url, posted.mediaKind, row.article_id).run();
-      const reels = await flushReels(env, db, row);
-      out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api', mediaKind: posted.mediaKind, reels });
+      // 릴스까지 같은 실행에서 처리하면 컨테이너 대기 폴링이 겹쳐
+      // 관리자 요청이 시간 초과하고 게시 결과가 안 보인다. 릴스는
+      // 다음 실행(status='posted' 행)에서 이어서 게시한다.
+      out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api', mediaKind: posted.mediaKind, reels: { status: 'pending', error: 'reels_next_run' } });
     } catch (e: any) {
       const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'instagram_auth'].includes(e?.code);
       await db.prepare('UPDATE instagram_post_queue SET status=?, attempts=attempts+?, last_error=? WHERE article_id=?')
-        .bind(waiting ? 'pending' : 'failed', waiting ? 0 : 1, String(e?.message || e).slice(0, 300), row.article_id).run();
-      out.push({ slug: row.slug, status: waiting ? 'pending' : 'failed', error: String(e?.message || e) });
+        .bind(waiting ? 'pending' : 'failed', 1, String(e?.message || e).slice(0, 300), row.article_id).run();
+      out.push({ slug: row.slug, status: waiting ? 'pending' : 'failed', error: String(e?.message || e), waitReason: instagramWaitReason(e?.message || e) });
     }
   }
   return out;
