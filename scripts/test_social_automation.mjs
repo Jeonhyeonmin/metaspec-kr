@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 import { readFile } from 'node:fs/promises';
-import { reelsSentences } from './generate_reels_video.mjs';
+import { reelsSentences, normalizeVoiceText } from './generate_reels_video.mjs';
+import { backgroundRiskScore, distinctImages } from '../src/lib/instagram-carousel.js';
 
 const ig = await readFile('functions/api/admin/publishing/_instagram-post.ts', 'utf8');
 assert.ok(ig.includes("const DEFAULT_USER_ID = '17841447057684785'"), '인스타그램 기본 ID는 공식 계정 내부 ID여야 한다');
@@ -33,7 +34,11 @@ assert.ok(sentences[sentences.length - 1].includes('댓글'), '마지막 장면�
 
 
 const reels = await readFile('scripts/generate_reels_video.mjs', 'utf8');
-assert.ok(reels.includes('REELS_TEMPLATE_V7') && reels.includes("rate=-5%") && reels.includes('sidechaincompress'), '릴스 v7 음성·BGM 덕킹이 코드에 있어야 한다');
+assert.ok(reels.includes('REELS_TEMPLATE_V7') && reels.includes("rate=-8%") && reels.includes('ko-KR-HyunsuNeural') && reels.includes('sidechaincompress'), '릴스 v7 음성·BGM 덕킹이 코드에 있어야 한다');
+assert.equal(normalizeVoiceText('긍정률 66%입니다.'), '긍정률 66퍼센트입니다.');
+assert.ok(reels.includes('rankBackgroundsByTextZone') && reels.includes('edgedetect'), '릴스 배경 검수 자동화가 있어야 한다');
+assert.ok(backgroundRiskScore('https://x/hud-menu.png') > backgroundRiskScore('https://x/keyart.png'), 'UI 배경은 키아트보다 위험도가 높아야 한다');
+assert.equal(distinctImages('![카드 선택 화면](https://x/card.png)\n![풍경](https://x/scene.png)', 'https://x/cover.png')[1], 'https://x/scene.png');
 assert.ok(reels.includes('진행 바') && !reels.includes('${index + 1} / ${total}'), '릴스 v7은 페이지 번호 대신 진행 바를 써야 한다');
 assert.ok(ops.includes('ensureArticleVideo(context.env, slug)'), '발행 직후 영상 제작을 깨워야 한다');
 const publish = await readFile('functions/api/admin/publishing/_publish.ts', 'utf8');
@@ -41,5 +46,6 @@ assert.ok(publish.includes('ensureArticleVideo(env, slug)'), '관리자 발행�
 const dispatch = await readFile('functions/api/admin/publishing/_video-dispatch.ts', 'utf8');
 assert.ok(dispatch.includes('-reels.mp4') && dispatch.includes('carousel?.ok && reels?.ok'), '캐러셀·릴스 영상이 모두 있을 때만 준비 완료여야 한다');
 assert.ok(ig.includes('instagram_rate_limit') && ig.includes('next_attempt_at'), '스팸·한도 차단 시 쿨다운 뒤 재시도해야 한다');
+assert.ok(ig.includes('globalCooldownUntil') && ig.includes('instagram_global_cooldown'), '차단 중에는 계정 전체 쿨다운으로 API 호출을 멈춰야 한다');
 
 console.log('test_social_automation ok');

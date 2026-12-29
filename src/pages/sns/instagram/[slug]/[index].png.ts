@@ -47,16 +47,19 @@ function steamScreenshots(appId: number): Promise<string[]> {
 }
 
 async function slidesFor(post: any) {
-  let images = distinctImages(post.body ?? '', post.data.coverImage || null);
+  // 배경 검수: 후보를 넉넉히 모아 UI 글자 겹침 위험이 낮은 순으로 5장을 고른다.
+  let images = distinctImages(post.body ?? '', post.data.coverImage || null, 12);
   const appId = Number(post.data.appId || post.data.steamAppId || 0);
-  if (images.length < 5 && appId) {
-    // 본문 이미지가 부족하면 스팀 공식 스크린샷으로 서로 다른 배경을 채운다.
+  if (appId) {
+    // 스팀 공식 스크린샷까지 후보에 넣어 검수 순위를 매긴 뒤 5장만 쓴다.
     const shots = await steamScreenshots(appId);
     images = distinctImages(
       [...images, ...shots].map((url) => `![](${url})`).join('\n'),
       null,
+      12,
     );
   }
+  images = images.slice(0, 5);
   const texts = slideTexts({
     title: post.data.title,
     description: post.data.description,

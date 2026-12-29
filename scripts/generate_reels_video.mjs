@@ -6,7 +6,8 @@
    하단 왼쪽 정렬: 오렌지 바 48x7, 부제 Medium 34, 2줄 제목 SemiBold 76 자간 -2,
    큰 오렌지 핵심 수치 SemiBold 110, 한 줄 설명 Regular 36, 출처와 기준 시점.
    반투명 검정 박스 금지, 하단 그라데이션과 왼쪽 페이드만 사용. 배경 중복과 좌우 반전 금지.
-   한국어 음성 필수: 짧은 문장, 속도 -5%, 침묵 제거 후 자연 속도 믹스. BGM은 음성보다 낮게 덕킹.
+   한국어 음성 필수: Hyunsu 대화체 목소리(실패 시 InJoon), 속도 -8% 피치 -2Hz, 숫자는 읽는 말로 바꾸고 쉼표 호흡, 침묵 제거 후 믹스. BGM은 음성보다 낮게 덕킹.
+   배경 검수: 하단 텍스트 영역 엣지 밀도가 낮은 배경을 앞으로 고른다(UI 글자 겹침 방지).
    마지막 질문 장면 3초 이상 유지와 CTA 버튼. 규격 전문: docs/REELS_VIDEO_TEMPLATE.md
    출력: public/sns-video/<slug>-reels.mp4 */
 import { execFile } from 'node:child_process';
@@ -20,7 +21,7 @@ import { firstImageSource } from '../src/lib/cardnews.js';
 
 const run = (cmd, args, opts = {}) => promisify(execFile)(cmd, args, { maxBuffer: 64 * 1024 * 1024, ...opts });
 const W = 1080; const H = 1920; const TARGET = 30; // v7: 7장면 약 30초
-export const REELS_TEMPLATE_V7 = { width: 1080, height: 1920, fps: 24, scenes: 7, targetSeconds: 30, firstMetricWithinSeconds: 3, countUpSeconds: 0.4, transitionSeconds: 0.25, zoomFrom: 1.0, zoomTo: 1.04, progressBar: true, pageNumber: false, voiceRate: '-5%', bgmDucking: true, lastSceneMinSeconds: 3, blackBox: false };
+export const REELS_TEMPLATE_V7 = { width: 1080, height: 1920, fps: 24, scenes: 7, targetSeconds: 30, firstMetricWithinSeconds: 3, countUpSeconds: 0.4, transitionSeconds: 0.25, zoomFrom: 1.0, zoomTo: 1.04, progressBar: true, pageNumber: false, voiceRate: '-8%', voice: 'ko-KR-HyunsuNeural', voiceFallback: 'ko-KR-InJoonNeural', bgmDucking: true, lastSceneMinSeconds: 3, blackBox: false };
 
 export function reelsSentences({ title, description, body }) {
   const clean = (s) => String(s || '')
@@ -184,13 +185,28 @@ function synthBgmWav(seconds) {
   return buf;
 }
 
-async function makeVoice(text, out) {
+/* 음성 문장 다듬기: 숫자와 단위를 읽는 말로 바꾸고 쉼표를 넣어 호흡을 만든다.
+   66% 같은 표기를 그대로 읽으면 기계음이 강해진다. */
+export function normalizeVoiceText(text) {
+  return String(text || '')
+    .replace(/([\d,]+(?:\.\d+)?)\s*%/g, '$1퍼센트')
+    .replace(/(\d),(\d)/g, '$1$2')
+    .replace(/\s*·\s*/g, ', ')
+    .replace(/([가-힣])\s+(입니다|이에요|예요)\./g, '$1, $2.')
+    .replace(/\s+/g, ' ').trim();
+}
+
+async function makeVoice(rawText, out) {
+  const text = normalizeVoiceText(rawText);
   const proxy = process.env.https_proxy || process.env.HTTPS_PROXY || '';
   const proxyArgs = proxy ? ['--proxy', proxy] : [];
-  for (const [cmd, args] of [
-    ['edge-tts', ['--voice', 'ko-KR-InJoonNeural', '--rate=-5%', ...proxyArgs, '--text', text, '--write-media', out]],
-    ['python3', ['-m', 'edge_tts', '--voice', 'ko-KR-InJoonNeural', '--rate=-5%', ...proxyArgs, '--text', text, '--write-media', out]],
-  ]) {
+  // Hyunsu는 대화체에 가까운 목소리, 실패하면 InJoon으로 폴백한다.
+  // 속도 -8%와 피치 -2Hz로 뉴스 낭독 같은 기계음을 줄인다.
+  for (const voice of ['ko-KR-HyunsuNeural', 'ko-KR-InJoonNeural']) {
+   for (const [cmd, args] of [
+    ['edge-tts', ['--voice', voice, '--rate=-8%', '--pitch=-2Hz', ...proxyArgs, '--text', text, '--write-media', out]],
+    ['python3', ['-m', 'edge_tts', '--voice', voice, '--rate=-8%', '--pitch=-2Hz', ...proxyArgs, '--text', text, '--write-media', out]],
+   ]) {
     try {
       await run(cmd, args, { timeout: 60_000 });
       const buf = await readFile(out).catch(() => null);
@@ -203,8 +219,34 @@ async function makeVoice(text, out) {
         return true;
       }
     } catch { /* 다음 방법 */ }
+   }
   }
   return false;
+}
+
+/* 배경 검수 자동화(픽셀): 하단 왼쪽 텍스트 영역의 엣지 밀도를 재서
+   게임 UI 글자가 많은 배경을 뒤로 미룬다. ffmpeg가 없거나 분석이
+   실패하면 원래 순서를 유지한다. */
+export async function rankBackgroundsByTextZone(dataUris, dir) {
+  if (dataUris.length < 2) return dataUris;
+  const scored = [];
+  for (let i = 0; i < dataUris.length; i++) {
+    let score = i; // 분석 실패 시 원래 순서 유지
+    try {
+      const buf = Buffer.from(String(dataUris[i]).split(',')[1] || '', 'base64');
+      const file = path.join(dir, `bg-check-${i}.img`);
+      await writeFile(file, buf);
+      const { stderr } = await run('ffmpeg', ['-v', 'info', '-i', file,
+        '-vf', 'crop=iw*0.78:ih*0.42:0:ih*0.58,scale=192:-1,edgedetect=low=0.08:high=0.35,format=gray,signalstats,metadata=print:key=lavfi.signalstats.YAVG',
+        '-frames:v', '1', '-f', 'null', '-'], { timeout: 30_000 });
+      const m = String(stderr).match(/YAVG=([\d.]+)/);
+      if (m) score = parseFloat(m[1]);
+    } catch { /* 원래 순서 */ }
+    scored.push({ uri: dataUris[i], score, order: i });
+  }
+  scored.sort((a, b) => a.score - b.score || a.order - b.order);
+  console.log(`reels_background_rank scores=${scored.map((x) => x.score.toFixed(1)).join(',')}`);
+  return scored.map((x) => x.uri);
 }
 
 async function probeDuration(file) {
@@ -261,20 +303,25 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
   const fonts = await loadFonts();
   const dir = await mkdtemp(path.join(tmpdir(), 'reels-video-'));
   const fetched = [];
-  for (const url of images.slice(0, 10)) { const d = await fetchImage(url); if (d) fetched.push(d); }
+  for (const url of images.slice(0, 12)) { const d = await fetchImage(url); if (d) fetched.push(d); }
   // 장면 7개에 서로 다른 배경이 필요하면 스팀 공식 스크린샷으로 채운다 (중복 금지).
   const appId = Number(fm.appId || fm.steamAppId || 0);
-  if (fetched.length < scenes.length && appId) {
+  if (appId) {
     try {
       const r = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&filters=screenshots`);
       const shots = (await r.json())?.[appId]?.data?.screenshots || [];
       for (const shot of shots) {
-        if (fetched.length >= scenes.length) break;
+        if (fetched.length >= scenes.length + 5) break;
         const d = await fetchImage(shot.path_full);
         if (d && !fetched.includes(d)) fetched.push(d);
       }
     } catch { /* 배경 부족 시 기존 배경 재사용 */ }
   }
+
+  // 배경 검수: 하단 텍스트 영역이 복잡한 배경을 뒤로 미루고 장면 수만큼 고른다.
+  const hasFfmpeg = await run('ffmpeg', ['-version']).then(() => true).catch(() => false);
+  const ranked = hasFfmpeg ? await rankBackgroundsByTextZone(fetched, dir).catch(() => fetched) : fetched;
+  fetched.length = 0; fetched.push(...ranked.slice(0, Math.max(scenes.length, 1)));
 
   // 장면마다 다른 배경, 음성 문장 길이가 장면 길이를 정한다(싱크).
   // 수치 장면은 0.4초 카운트업 구간을 3프레임으로 나눠 렌더링한다.
@@ -359,7 +406,7 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
   let audio;
   if (voiceInputs.length) {
     const parts = voiceInputs.map(({ i }, k) =>
-      `[${tickIndex + 1 + k}:a]adelay=${Math.round((starts[i] + 0.2) * 1000)}|${Math.round((starts[i] + 0.2) * 1000)},volume=1.15[vc${k}]`);
+      `[${tickIndex + 1 + k}:a]adelay=${Math.round((starts[i] + 0.2) * 1000)}|${Math.round((starts[i] + 0.2) * 1000)},highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=120,volume=1.25[vc${k}]`);
     // BGM은 낮게 깔고 음성 구간에서 사이드체인으로 더 눌러 덕킹한다.
     audio = `${parts.join(';')};${voiceInputs.map((_, k) => `[vc${k}]`).join('')}amix=inputs=${voiceInputs.length}:duration=longest:dropout_transition=0,asplit=2[voice][voicekey];[${bgmIndex}:a]volume=0.22[bgmraw];[bgmraw][voicekey]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=300[bgm];[bgm][voice][${tickIndex}:a]amix=inputs=3:duration=first:dropout_transition=0,loudnorm=I=-20:TP=-2[aout]`;
   } else {

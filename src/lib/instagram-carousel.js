@@ -30,27 +30,42 @@ const div = (style, children) => ({ type: 'div', props: { style: { display: 'fle
 
 export const INSTAGRAM_SLIDE_COUNT = 5;
 
-/** 본문 이미지 + 표지에서 서로 다른 배경만 순서대로 뽑는다. */
+/* 배경 검수 자동화: 게임 UI 글자·카드·메뉴가 하단 텍스트와 겹칠 가능성이
+   높은 이미지를 뒤로 미룬다. URL과 대체 텍스트의 신호로 점수를 매기며,
+   키아트·아트워크는 앞으로, HUD·메뉴·인벤토리·카드 선택 화면은 뒤로 보낸다.
+   후보가 부족하면 버리지 않고 순서만 바꾼다(장수 5장 고정 유지). */
+export function backgroundRiskScore(url = '', alt = '') {
+  const s = `${url} ${alt}`.toLowerCase();
+  let score = 0;
+  if (/(keyart|key-art|artwork|capsule|header|cover|poster|wallpaper|키아트|아트워크|포스터)/.test(s)) score -= 3;
+  if (/(hud|\bui\b|menu|inventory|character[-_ ]?select|deck|card|map|minimap|quest|dialog|메뉴|인벤토리|카드|덱|캐릭터 선택|지도|퀘스트|대화창|상점|설정 화면)/.test(s)) score += 4;
+  if (/(screenshot|스크린샷|인게임|게임 화면|플레이 화면)/.test(s)) score += 1;
+  return score;
+}
+
+/** 본문 이미지 + 표지에서 서로 다른 배경만 검수 점수 순으로 뽑는다. */
 export function distinctImages(body = '', coverImage = null, limit = INSTAGRAM_SLIDE_COUNT) {
-  const urls = [];
+  const candidates = [];
   const text = String(body || '');
-  const re = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+["'][^"']*["'])?\s*\)|<img[^>]+src=["']([^"']+)["']/gi;
+  const re = /!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+["'][^"']*["'])?\s*\)|<img[^>]+src=["']([^"']+)["'][^>]*>/gi;
   let m;
-  while ((m = re.exec(text))) urls.push(m[1] || m[2]);
-  if (coverImage) urls.unshift(coverImage);
+  while ((m = re.exec(text))) candidates.push({ url: m[2] || m[3], alt: m[1] || '' });
+  if (coverImage) candidates.unshift({ url: coverImage, alt: 'cover' });
   const seen = new Set();
-  const out = [];
-  for (const raw of urls) {
+  const unique = [];
+  candidates.forEach(({ url: raw, alt }, order) => {
     const url = String(raw || '').trim();
-    if (!/^https?:\/\//.test(url)) continue;
+    if (!/^https?:\/\//.test(url)) return;
     // 같은 이미지의 크기 파라미터 차이도 중복으로 본다.
     const key = url.split('?')[0].replace(/\.\d+x\d+\./, '.');
-    if (seen.has(key)) continue;
+    if (seen.has(key)) return;
     seen.add(key);
-    out.push(url);
-    if (out.length >= limit) break;
-  }
-  return out;
+    unique.push({ url, order, risk: backgroundRiskScore(url, alt) });
+  });
+  // 표지(첫 후보)는 표지 장 배경으로 고정하고, 나머지는 위험도 낮은 순.
+  const [first, ...rest] = unique;
+  rest.sort((a, b) => a.risk - b.risk || a.order - b.order);
+  return [first, ...rest].filter(Boolean).slice(0, limit).map((x) => x.url);
 }
 
 function cleanText(s) {

@@ -355,9 +355,30 @@ async function postReels(env: any, db: any, row: any): Promise<{ id: string; url
   return { id: mediaId, url };
 }
 
+/* 차단 중 반복 호출은 차단을 연장한다. 스팸·한도 차단은 12시간,
+   토큰 거부는 2시간, 일반 API 실패는 30분, 컨테이너 처리는 3분 쉰다. */
 function cooldownUntil(code: string): string | null {
-  const hours = code === 'instagram_rate_limit' ? 6 : code === 'instagram_auth' ? 1 : 0;
-  return hours ? new Date(Date.now() + hours * 3600_000).toISOString() : null;
+  const minutes = code === 'instagram_rate_limit' ? 12 * 60
+    : code === 'instagram_auth' ? 2 * 60
+    : code === 'instagram_api' ? 30
+    : code === 'container_processing' ? 3 : 0;
+  return minutes ? new Date(Date.now() + minutes * 60_000).toISOString() : null;
+}
+
+/* 쿨다운은 기사별이 아니라 계정 전체다. 한 건이 스팸·한도 차단에 걸리면
+   다른 대기 건을 시도해도 같은 차단만 반복 호출하므로, 쿨다운이 끝날 때까지
+   인스타그램 API를 아예 호출하지 않는다. */
+async function globalCooldownUntil(db: any): Promise<string | null> {
+  const now = new Date().toISOString();
+  const row = await db.prepare(
+    `SELECT MAX(next_attempt_at) AS until FROM instagram_post_queue
+     WHERE next_attempt_at > ? AND (last_error LIKE '%2207051%' OR last_error LIKE '%Application request limit%')
+     UNION ALL
+     SELECT MAX(reels_next_attempt_at) AS until FROM instagram_post_queue
+     WHERE reels_next_attempt_at > ? AND (reels_error LIKE '%2207051%' OR reels_error LIKE '%Application request limit%')`,
+  ).bind(now, now).all().catch(() => null);
+  const until = (row?.results || []).map((r: any) => r.until).filter(Boolean).sort().pop();
+  return until || null;
 }
 
 async function flushReels(env: any, db: any, row: any) {
@@ -377,6 +398,11 @@ async function flushReels(env: any, db: any, row: any) {
 /** 대기 중인 인스타그램 게시를 전부 시도한다. */
 export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '') {
   await ensureInstagramPostTable(db);
+  const cooling = await globalCooldownUntil(db);
+  if (cooling) {
+    return [{ slug: slug || 'all', status: 'pending', error: `instagram_global_cooldown:${cooling}`,
+      waitReason: `인스타그램 스팸 의심·요청 한도 차단 쿨다운 중(${cooling} 이후 자동 재시도, 그전까지 API 호출 없음)` }];
+  }
   /* Worker 서브리퀘스트 한도 때문에 한 실행에 기사 1건만 처리한다.
      slug가 주어지면 X와 같은 기사만 처리해 한 실행이 기사 1건으로 묶인다. */
   const { results } = await db.prepare(
