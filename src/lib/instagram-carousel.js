@@ -41,8 +41,20 @@ function cleanText(s) {
 }
 
 /** 기사에서 슬라이드 문구를 뽑는다. 1장=제목, 이후=소제목+첫 문장. */
+function shortPhrase(text, max) {
+  const words = cleanText(text).split(' ').filter(Boolean);
+  let out = '';
+  for (const w of words) { if ((out + ' ' + w).trim().length > max) break; out = (out + ' ' + w).trim(); }
+  return out || cleanText(text).slice(0, max);
+}
 export function slideTexts({ title, description, gameTitle, category, body = '', metrics = [] }, count = INSTAGRAM_SLIDE_COUNT) {
-  const slides = [{ subtitle: cleanText(gameTitle || category || '게임 소식'), title: cleanText(title), body: '' }];
+  // 기준 게시물(아크 레이더스/FFR): 부제=맥락 한 줄, 제목=2줄 짧은 후킹.
+  // 기사 전체 제목을 108px로 넣으면 5줄이 되어 템플릿이 무너진다.
+  const full = cleanText(title);
+  const colon = full.split(/[:：]/);
+  const coverSubtitle = colon.length > 1 ? shortPhrase(colon[0], 26) : shortPhrase(gameTitle || category || '게임 소식', 26);
+  const coverTitle = shortPhrase(colon.length > 1 ? colon.slice(1).join(' ') : full, 19);
+  const slides = [{ subtitle: coverSubtitle, title: coverTitle, body: '' }];
   const sections = String(body || '').split(/\n(?=#{2,3}\s)/);
   for (const section of sections) {
     if (slides.length >= count) break;
@@ -55,7 +67,7 @@ export function slideTexts({ title, description, gameTitle, category, body = '',
     const sentence = (first.match(/^[^.。!?]+[.。!?]/) || [first.slice(0, 60)])[0].trim();
     slides.push({
       subtitle: cleanText(head?.[1] || category || '게임 소식').slice(0, 28),
-      title: sentence.replace(/[.。]$/, '').slice(0, 42),
+      title: shortPhrase(sentence.replace(/[.。]$/, ''), 26),
       body: first.slice(0, 120),
     });
   }
@@ -64,7 +76,7 @@ export function slideTexts({ title, description, gameTitle, category, body = '',
     if (!metric?.label || !metric?.value) continue;
     slides.push({
       subtitle: cleanText(metric.label).slice(0, 28),
-      title: cleanText(metric.value).slice(0, 42),
+      title: shortPhrase(metric.value, 26),
       body: cleanText(description).slice(0, 120),
     });
   }
@@ -80,11 +92,11 @@ export function slideTexts({ title, description, gameTitle, category, body = '',
 }
 
 /** 숫자 토큰만 오렌지로 칠한 제목 노드. */
-function titleNode(title) {
+function titleNode(title, size = 108) {
   const words = String(title || '').split(/\s+/).filter(Boolean);
-  return div({ flexWrap: 'wrap', fontSize: '108px', lineHeight: 1.12, letterSpacing: '-2px', color: '#FFFFFF' },
+  return div({ flexWrap: 'wrap', fontSize: `${size}px`, lineHeight: 1.12, letterSpacing: '-2px', color: '#FFFFFF' },
     words.map((w) => div({
-      marginRight: '22px',
+      marginRight: `${Math.round(size * 0.2)}px`,
       color: /\d/.test(w) ? '#FF5500' : '#FFFFFF',
     }, w)));
 }
@@ -96,8 +108,8 @@ export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, to
     children.push({ type: 'img', props: { src: imageUrl, width: 1080, height: 1350, style: { position: 'absolute', top: 0, left: 0, width: '1080px', height: '1350px', objectFit: 'cover' } } });
   }
   children.push(div({
-    position: 'absolute', left: 0, right: 0, bottom: 0, height: '760px',
-    backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.38) 55%, rgba(0,0,0,0.72))',
+    position: 'absolute', left: 0, right: 0, bottom: 0, height: '920px',
+    backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.45) 45%, rgba(0,0,0,0.88))',
   }, ''));
   if (!first) {
     children.push(div({
@@ -108,7 +120,7 @@ export function buildInstagramSlide({ subtitle, title, body, imageUrl, index, to
   const block = [
     div({ width: '64px', height: '10px', backgroundColor: '#FF5500', marginBottom: '34px' }, ''),
     div({ fontSize: '42px', lineHeight: 1.3, color: 'rgba(255,255,255,0.92)', marginBottom: '22px' }, subtitle || ''),
-    titleNode(title),
+    titleNode(title, first ? 108 : 72),
   ];
   if (!first && body) {
     block.push(div({
