@@ -171,6 +171,17 @@ async function scheduleOne(env: any, db: any, row: any) {
  *  Worker 서브리퀘스트 한도를 넘기지 않는다. */
 export async function flushBufferQueue(env: any, db: any, limit = 1) {
   await ensureBufferPostTable(db);
+  // Buffer에서 삭제한 영상 예약(미래 due_at, 이미지 아님)은 큐 상태를 초기화해
+  // 카드뉴스 이미지 포스팅으로 다시 예약한다. 이미 게시 시각이 지난 건은
+  // 중복 게시를 막기 위해 건드리지 않는다. 재예약되면 media_kind='image'가 돼
+  // 이 초기화가 다시 돌지 않는다.
+  await db.prepare(`UPDATE buffer_x_queue SET status='pending', attempts=0,
+      buffer_post_id=NULL, buffer_asset_id=NULL, media_kind=NULL,
+      due_at=NULL, scheduled_at=NULL,
+      last_error='buffer_video_reservation_deleted:이미지 포스팅으로 재예약'
+    WHERE status='scheduled' AND COALESCE(media_kind, '') != 'image'
+      AND due_at IS NOT NULL
+      AND due_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`).run();
   const { results } = await db.prepare(
     "SELECT * FROM buffer_x_queue WHERE status IN ('pending','failed') AND attempts < 20 ORDER BY created_at LIMIT ?",
   ).bind(Math.max(1, Math.min(10, limit))).all();
