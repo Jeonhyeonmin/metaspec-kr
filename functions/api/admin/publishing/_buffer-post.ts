@@ -19,6 +19,11 @@ import { articleUrl, buildXText, cardNewsUrl, xVideoUrl } from "./_x-post";
 
 export const BUFFER_X_USERNAME = "metaspecdaily";
 
+/* X 자동 게시 중지 (2026-12-29 사용자 지시).
+   인스타그램 자동화만 유지한다. 기존 Buffer 코드와 buffer_x_queue 데이터는
+   보존하되 새 큐 등록과 예약 실행은 모두 막는다. 재개할 때만 true로 바꾼다. */
+export const BUFFER_X_AUTOMATION_ENABLED = false;
+
 export async function ensureBufferPostTable(db: any) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS buffer_x_queue (
     article_id INTEGER PRIMARY KEY, slug TEXT NOT NULL, title TEXT NOT NULL,
@@ -33,6 +38,7 @@ export async function ensureBufferPostTable(db: any) {
 }
 
 export async function enqueueBufferPost(db: any, articleId: number, slug: string, title: string, summary = "", tags: string[] = []) {
+  if (!BUFFER_X_AUTOMATION_ENABLED) return { disabled: true, status: "x_automation_disabled" };
   await ensureBufferPostTable(db);
   await db.prepare(`INSERT INTO buffer_x_queue(article_id, slug, title, summary, tags_json) VALUES(?,?,?,?,?)
     ON CONFLICT(article_id) DO UPDATE SET slug = excluded.slug, title = excluded.title,
@@ -175,6 +181,7 @@ async function scheduleOne(env: any, db: any, row: any) {
 /** 대기 중인 Buffer 예약을 시도한다. 한 실행에 기사 1건만 처리해
  *  Worker 서브리퀘스트 한도를 넘기지 않는다. */
 export async function flushBufferQueue(env: any, db: any, limit = 1) {
+  if (!BUFFER_X_AUTOMATION_ENABLED) return [{ status: "disabled", error: "x_automation_disabled:X 자동 게시 중지" }];
   await ensureBufferPostTable(db);
   // 이미지 전용으로 예약된 미래 건은 영상+썸네일로 다시 예약한다.
   // 단 Buffer 큐에 남은 옛 예약은 사람이 지워야 중복이 없다. 게시 시각이
