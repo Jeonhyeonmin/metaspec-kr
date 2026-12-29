@@ -211,19 +211,34 @@ async function waitFinished(env: any, token: string, containerId: string) {
 }
 
 async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: string }> {
-  const slideCount = Number(row.slide_count || 0);
-  if (slideCount < 2) {
-    throw Object.assign(new Error(`not_enough_distinct_images:${slideCount}`), { code: 'not_enough_images' });
-  }
-  // 배포가 끝나 슬라이드 이미지가 실제로 뜨는지 먼저 확인한다.
-  for (let i = 1; i <= slideCount; i++) {
+  const expectedSlides = Math.min(5, Math.max(0, Number(row.slide_count || 0)));
+  const ageMs = Date.now() - new Date(`${String(row.created_at || '').replace(' ', 'T')}Z`).getTime();
+  /* 큐의 slide_count는 등록 시점 추정치라 실제 생성 장수와 어긋날 수 있다.
+     백필은 기사 페이지의 모든 이미지를 세어 과대평가하고, 빌드는 본문의
+     서로 다른 이미지 수만큼만 슬라이드를 만든다(예: 본문 이미지 1장인
+     기사는 1장만 생성돼 2번이 404). 그래서 실제 슬라이드 URL을 순서대로
+     확인해 존재하는 장수만큼만 게시한다. 배포 직후라 아직 안 뜬 경우와
+     구분하기 위해, 기대 장수에 못 미치면 등록 후 20분까지는 기다린다. */
+  let slideCount = 0;
+  let firstMissingStatus = 0;
+  for (let i = 1; i <= 5; i++) {
     let head = await fetch(instagramSlideUrl(row.slug, i), { method: 'HEAD' }).catch(() => null);
     if (!head?.ok) head = await fetch(instagramSlideUrl(row.slug, i)).catch(() => head);
-    if (!head?.ok) throw Object.assign(new Error(`card_not_ready:${i}:${head?.status || 0}`), { code: 'card_not_ready' });
+    if (!head?.ok) { firstMissingStatus = head?.status || 0; break; }
+    slideCount = i;
+  }
+  if (slideCount === 0) {
+    throw Object.assign(new Error(`card_not_ready:1:${firstMissingStatus}`), { code: 'card_not_ready' });
+  }
+  if (slideCount < expectedSlides && ageMs <= 20 * 60 * 1000) {
+    throw Object.assign(new Error(`card_not_ready:${slideCount + 1}:${firstMissingStatus}`), { code: 'card_not_ready' });
+  }
+  if (slideCount !== expectedSlides) {
+    await db.prepare('UPDATE instagram_post_queue SET slide_count = ? WHERE article_id = ?')
+      .bind(slideCount, row.article_id).run().catch(() => null);
   }
   let videoHead = await fetch(instagramVideoUrl(row.slug), { method: 'HEAD' }).catch(() => null);
   if (!videoHead?.ok) videoHead = await fetch(instagramVideoUrl(row.slug), { headers: { range: 'bytes=0-0' } }).catch(() => videoHead);
-  const ageMs = Date.now() - new Date(`${String(row.created_at || '').replace(' ', 'T')}Z`).getTime();
   const includeVideo = Boolean(videoHead?.ok);
   if (!includeVideo && ageMs <= 3 * 3600 * 1000) { // 영상 생성이 막혀도 3시간 뒤엔 캐러셀로 게시한다
     throw Object.assign(new Error(`video_not_ready:${videoHead?.status || 0}`), { code: 'video_not_ready' });
@@ -231,7 +246,8 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
   const token = await getInstagramToken(env, db);
   const userId = String(env.INSTAGRAM_USER_ID || DEFAULT_USER_ID);
   const children: string[] = [];
-  for (let i = 1; i <= slideCount; i++) {
+  const useCarousel = slideCount >= 2 || includeVideo;
+  for (let i = 1; useCarousel && i <= slideCount; i++) {
     children.push(await graphPost(env, token, `${userId}/media`, {
       image_url: instagramSlideUrl(row.slug, i),
       is_carousel_item: 'true',
@@ -247,11 +263,17 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
     await waitFinished(env, token, videoChild);
     children.push(videoChild);
   }
-  const containerId = await graphPost(env, token, `${userId}/media`, {
-    media_type: 'CAROUSEL',
-    children: children.join(','),
-    caption: row.caption,
-  });
+  // 슬라이드 1장이고 영상도 없으면 캐러셀이 성립하지 않아 단일 이미지로 게시한다.
+  const containerId = children.length >= 2
+    ? await graphPost(env, token, `${userId}/media`, {
+        media_type: 'CAROUSEL',
+        children: children.join(','),
+        caption: row.caption,
+      })
+    : await graphPost(env, token, `${userId}/media`, {
+        image_url: instagramSlideUrl(row.slug, 1),
+        caption: row.caption,
+      });
   await waitFinished(env, token, containerId);
   const mediaId = await graphPost(env, token, `${userId}/media_publish`, { creation_id: containerId });
   // 게시물 주소는 permalink 조회로 확정한다. 실패하면 프로필 주소로 남긴다.
@@ -263,7 +285,7 @@ async function postOne(env: any, db: any, row: any): Promise<{ id: string; url: 
     const j: any = await r.json().catch(() => ({}));
     if (j?.permalink) url = String(j.permalink);
   } catch { /* permalink 실패가 게시 실패는 아니다 */ }
-  return { id: mediaId, url, mediaKind: includeVideo ? 'carousel_video_last' : 'carousel_images' };
+  return { id: mediaId, url, mediaKind: children.length < 2 ? 'single_image' : includeVideo ? 'carousel_video_last' : 'carousel_images' };
 }
 
 /** 릴스 전용 영상(약 50초 9:16)을 REELS로 게시하고 메인 그리드에서는 뺀다. */
