@@ -1,8 +1,9 @@
 /* 기사 발행 시 Buffer로 X(@metaspecdaily) 예약 게시 (2026-12-28).
    X API 직접 게시는 크레딧·스코프 문제로 중단한 상태를 유지하고,
    Buffer GraphQL API(https://api.buffer.com)에 예약만 넣는다.
-   영상은 Buffer 업로드 서비스에 URL로 가져가게 해 자산 id를 받고,
-   스레드 첫 글에 영상, 둘째 글(셀프 답글)에 기사 링크를 넣는다.
+   카드뉴스 이미지만 Buffer 업로드 서비스에 URL로 가져가게 해 자산 id를 받고,
+   스레드 첫 글에 카드뉴스 포스팅, 둘째 글(셀프 답글)에 기사 링크를 넣는다.
+   영상은 X에 넣지 않는다. 영상은 인스타그램 캐러셀·릴스 전용이다.
    Buffer가 X 스레드를 지원하므로 링크 셀프답글이 그대로 된다.
    하트는 Buffer로 누를 수 없어 게시 뒤 따로 눌러야 한다.
 
@@ -11,7 +12,7 @@
    키가 없으면 config_missing으로 대기만 하고 예약한 것처럼 처리하지 않는다.
    중복 방지는 buffer_x_queue 상태로 한다. 예약이 들어가면
    status='scheduled'와 Buffer 게시물 id·dueAt을 남기고 다시 넣지 않는다. */
-import { articleUrl, buildXText, cardNewsUrl, xVideoUrl } from "./_x-post";
+import { articleUrl, buildXText, cardNewsUrl } from "./_x-post";
 
 export const BUFFER_X_USERNAME = "metaspecdaily";
 
@@ -103,18 +104,11 @@ async function assetStatus(env: any, organizationId: string, assetId: string): P
 async function scheduleOne(env: any, db: any, row: any) {
   let tags: string[] = [];
   try { tags = JSON.parse(row.tags_json || "[]"); } catch { tags = []; }
-  const ageMs = Date.now() - new Date(`${String(row.created_at || "").replace(" ", "T")}Z`).getTime();
-  let kind: "video" | "image" = row.media_kind === "image" ? "image" : "video";
+  const kind: "image" = "image"; // X는 카드뉴스 이미지 포스팅만, 영상은 인스타그램 전용
+  if (row.media_kind === "video") row.buffer_asset_id = null; // 옛 영상 자산 재사용 금지
   if (!row.buffer_asset_id) {
-    const video = await fetch(xVideoUrl(row.slug), { method: "HEAD" }).catch(() => null);
-    if (!video?.ok) {
-      if (ageMs <= 3 * 3600 * 1000) { // 영상 생성이 막혀도 3시간 뒤엔 카드뉴스로 예약한다
-        throw Object.assign(new Error(`video_not_ready:${video?.status || 0}`), { code: "video_not_ready" });
-      }
-      const card = await fetch(cardNewsUrl(row.slug), { method: "HEAD" }).catch(() => null);
-      if (!card?.ok) throw Object.assign(new Error(`card_not_ready:${card?.status || 0}`), { code: "card_not_ready" });
-      kind = "image";
-    }
+    const card = await fetch(cardNewsUrl(row.slug), { method: "HEAD" }).catch(() => null);
+    if (!card?.ok) throw Object.assign(new Error(`card_not_ready:${card?.status || 0}`), { code: "card_not_ready" });
   }
   const { organizationId, channelId } = await findBufferXChannel(env);
   let assetId = row.buffer_asset_id ? String(row.buffer_asset_id) : "";
@@ -126,8 +120,8 @@ async function scheduleOne(env: any, db: any, row: any) {
     if (status !== "ready") assetId = ""; // 실패·만료면 다시 가져온다
   }
   if (!assetId) {
-    const url = kind === "video" ? xVideoUrl(row.slug) : cardNewsUrl(row.slug);
-    const filename = kind === "video" ? `${row.slug}.mp4` : `${row.slug}.png`;
+    const url = cardNewsUrl(row.slug);
+    const filename = `${row.slug}.png`;
     const asset = await uploadAssetFromUrl(env, organizationId, url, filename);
     assetId = asset.id;
     await db.prepare("UPDATE buffer_x_queue SET buffer_asset_id=?, media_kind=?, buffer_channel_id=? WHERE article_id=?")
@@ -137,7 +131,7 @@ async function scheduleOne(env: any, db: any, row: any) {
     }
   }
   const text = buildXText(row.title, row.summary || "", tags);
-  const assetInput = kind === "video" ? { video: { id: assetId } } : { image: { id: assetId } };
+  const assetInput = { image: { id: assetId } };
   const data = await bufferGraphql(env,
     `mutation CreatePost($input: CreatePostInput!) {
       createPost(input: $input) {
@@ -190,7 +184,7 @@ export async function flushBufferQueue(env: any, db: any, limit = 1) {
         .bind(scheduled.id, scheduled.channelId, scheduled.mediaKind, scheduled.dueAt, row.article_id).run();
       out.push({ slug: row.slug, status: "scheduled", bufferPostId: scheduled.id, dueAt: scheduled.dueAt, mediaKind: scheduled.mediaKind });
     } catch (e: any) {
-      const waiting = ["config_missing", "card_not_ready", "video_not_ready", "buffer_auth", "buffer_asset_processing", "buffer_channel_not_found"].includes(e?.code);
+      const waiting = ["config_missing", "card_not_ready", "buffer_auth", "buffer_asset_processing", "buffer_channel_not_found"].includes(e?.code);
       await db.prepare("UPDATE buffer_x_queue SET status=?, attempts=attempts+?, last_error=? WHERE article_id=?")
         .bind(waiting ? "pending" : "failed", waiting ? 0 : 1, String(e?.message || e).slice(0, 300), row.article_id).run();
       out.push({ slug: row.slug, status: waiting ? "pending" : "failed", error: String(e?.message || e) });
