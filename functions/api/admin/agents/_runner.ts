@@ -6,7 +6,7 @@ import { repairDraftBasics } from "../_draft-repair.js";
 import { extractFactCheckClaims, MIN_FACT_CHECK_CLAIMS, persistFactCheckClaims } from "../_fact-check-repair.js";
 import type { AgentName } from "./_definitions";
 import { ARTICLE_TYPES, criticalReviewChecks, ensureEditorialColumns, inferArticleType, normalizeClaimRegistry, pipelineDepthFor } from "./_editorial-contract.js";
-import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS, HEDGE_DELAY_MS } from "../_draft-state.js";
+import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS } from "../_draft-state.js";
 import { saveReconciledArticleMetadata } from "../_data-features.js";
 import { normalizeArticleOutput } from "../_article-contract.js";
 
@@ -47,8 +47,8 @@ export function draftModels(env: any): string[] {
      폴백은 헬륨이 할당량·과부하로 빨리 실패할 때만 같은 호출
      안에서 일어난다. */
   /* 자동 재시도에서는 헬륨을 건너뛰고 폴백부터 시작한다. 첫 시도에서
-     헬륨과 폴백 경주가 둘 다 마감까지 갔다면 같은 순서 반복은 같은
-     시간 초과만 재현된다. 재시도는 빠른 모델로 회복하는 경로다. */
+     헬륨이 마감까지 갔다면 같은 순서 반복은 같은 시간 초과만
+     재현된다. 재시도는 빠른 모델로 회복하는 경로다. */
   if (Number(env.GEMINI_DRAFT_RETRY_ATTEMPT || 0) > 0 && models.length > 1) return models.slice(1);
   return models;
 }
@@ -191,39 +191,11 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
     throw lastError || Object.assign(new Error("AI 응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요."), { status: 502, code: "ai_unavailable" });
   }
 
-  const writingLike = def.name === "writing" || def.name === "editing";
-  let sequentialFrom = 0;
-  if (writingLike && models.length > 1 && deadline - Date.now() > 60000) {
-    /* 헤지 경주: 헬륨을 중간에 끊지 않는다. 헬륨은 단계 마감까지
-       계속 돌고, 40초 안에 끝나지 않으면 폴백을 옆에서 같이
-       시작해 먼저 끝난 결과를 쓴다. 진 쪽만 그때 정리한다.
-       헬륨이 빨리 실패하면 폴백을 즉시 시작한다. 비용은 헬륨이
-       40초를 넘길 때만 호출이 한 번 더 나간다. */
-    const controllers = [new AbortController(), new AbortController()];
-    let firstSucceeded = false;
-    const first = attemptModel(models[0], controllers[0].signal).then(
-      (result) => { firstSucceeded = true; return result; },
-      (error) => { lastError = error; throw error; },
-    );
-    const second = (async () => {
-      await Promise.race([
-        new Promise((resolve) => setTimeout(resolve, HEDGE_DELAY_MS)),
-        first.catch(() => null),
-      ]);
-      if (firstSucceeded) throw Object.assign(new Error("hedge not needed"), { code: "hedge_skip" });
-      return attemptModel(models[1], controllers[1].signal);
-    })();
-    try {
-      const winner = await Promise.any([first, second]);
-      controllers.forEach((controller) => controller.abort());
-      return winner;
-    } catch (error: any) {
-      const errors = Array.isArray(error?.errors) ? error.errors.filter((e: any) => e?.code !== "hedge_skip") : [error];
-      if (errors.length) lastError = errors[errors.length - 1];
-      sequentialFrom = 2;
-    }
-  }
-  for (let modelIndex = sequentialFrom; modelIndex < models.length; modelIndex++) {
+  /* 백그라운드 실행이라 모델을 순서대로 시도한다. 헬륨을 중간에
+     끊어 폴백과 경주시키지 않는다. 헬륨이 빨리 실패하면 남은
+     시간을 폴백이 이어받고, 마감까지 가면 단계 재시도가 폴백부터
+     시작한다. */
+  for (let modelIndex = 0; modelIndex < models.length; modelIndex++) {
     if (deadline - Date.now() < 8000) break;
     try {
       return await attemptModel(models[modelIndex]);

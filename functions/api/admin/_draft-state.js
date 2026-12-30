@@ -4,16 +4,11 @@
    한 단계가 최대 270초까지 늘어났고, 화면 180초·stale 180초를
    넘겨 시간 초과로 굳었다. 이제 초기 호출과 재작성이 같은 단계
    예산을 나눠 쓴다. */
-/* Cloudflare 동기 응답 제한(약 125초) 아래에서 한 advance 요청이
-   반드시 응답해야 한다. 작성 총예산 112초에 저장·수리 여유를 더해도
-   제한을 넘지 않게 단계 마감은 118초, stale 판정은 화면과 같은
-   150초로 둔다. 145초 예산은 폴백 몫은 지켰지만 응답 자체가
-   524로 끊겨 후보 상태가 바뀌지 않았다(후보 365 재검증). */
-export const DRAFT_STAGE_DEADLINE_MS = 118000;
-export const DRAFT_STALE_MS = 150000;
-/* 헤지 경주 시작 시점. 헬륨을 중간에 끊지 않고, 이 시간이 지나도
-   끝나지 않으면 폴백을 옆에서 같이 시작해 먼저 끝난 결과를 쓴다. */
-export const HEDGE_DELAY_MS = 40000;
+/* 초안 단계는 백그라운드 큐 작업에서 실행된다. 동기 응답 제한
+   (약 125초)에 맞추려고 헬륨을 중간에 끊지 않는다. 작성 예산은
+   240초, 단계 마감 250초, stale 판정은 화면과 같은 360초로 둔다. */
+export const DRAFT_STAGE_DEADLINE_MS = 250000;
+export const DRAFT_STALE_MS = 360000;
 /* 2026-12-25 시간 초과 기록: 기획 35초·작성 50초를 모델 5개에
    쪼개 나눠 주면 첫 모델 17~30초, 폴백 12초만 받아 긴 시스템
    프롬프트(v3.0 전문+분량 규칙+편집 규칙)와 3,000자 이상(상한 없음) JSON
@@ -27,9 +22,9 @@ export const HEDGE_DELAY_MS = 40000;
    일찍 끝났을 때만 남은 풀 안에서 돈다. */
 export const AGENT_TIME_BUDGETS = {
   research: { initialMs: 30000, rewriteMs: 0, maxOutputTokens: 2048 },
-  writing: { initialMs: 112000, rewriteMs: 0, maxOutputTokens: 6144 },
+  writing: { initialMs: 240000, rewriteMs: 0, maxOutputTokens: 6144 },
   fact_check: { initialMs: 45000, rewriteMs: 0, maxOutputTokens: 2048 },
-  editing: { initialMs: 112000, rewriteMs: 0, maxOutputTokens: 6144 },
+  editing: { initialMs: 240000, rewriteMs: 0, maxOutputTokens: 6144 },
 };
 /* 한 번의 AI 호출에 줄 시간. 폴백 모델 전부에 몫을 예약하면
    어느 모델도 끝낼 시간을 받지 못한다. 첫 모델에 예산의 약 65%를
@@ -44,10 +39,9 @@ export function modelAttemptMs(remainingMs, isFirstModel, agentName) {
     /* 빨리 실패한 경우에만 세 번째 모델 몫 12초를 남긴다. */
     return remaining > 35000 ? remaining - 12000 : remaining;
   }
-  /* 작성·편집은 헬륨을 중간에 끊지 않는다. 68초 하드 컷은 그때까지
-     한 추론을 버리고 폴백이 처음부터 다시 시작하게 만든다. 헬륨은
-     남은 시간 전부를 쓰고, 40초를 넘기면 폴백이 옆에서 경주한다
-     (_runner.ts 헤지 경주). 사고 수준 HIGH는 그대로 둔다. */
+  /* 작성·편집은 헬륨을 중간에 끊지 않는다. 하드 컷은 그때까지 한
+     추론을 버리고 폴백이 처음부터 다시 시작하게 만든다. 백그라운드
+     실행에서는 헬륨이 남은 시간 전부를 쓴다. 사고 수준 HIGH 유지. */
   if (agentName === "writing" || agentName === "editing") {
     return remaining;
   }

@@ -21,10 +21,10 @@ assert.ok(system.includes("slimCandidate(candidate)"), "후보 원본 행 재귀
 assert.ok(system.includes("Promise.all(sourceUrls"), "출처 수집 병렬화");
 
 const page = readFileSync(new URL("../src/pages/admin/candidates.astro", import.meta.url), "utf8");
-assert.ok(page.includes("timeoutMs: 130000"), "화면 타임아웃은 단계 마감보다 조금 길게");
+assert.ok(page.includes("백그라운드 작업 등록 후에는 상태만 조회"), "화면은 등록 후 상태 조회");
 /* 속도 회귀 방지: 순차 단계 예산 합계(보강 1회 포함)가 5분을 넘지 않는다. */
 const sequentialMs = Object.values(AGENT_TIME_BUDGETS).reduce((sum, b) => sum + b.initialMs + b.rewriteMs, 0);
-assert.ok(sequentialMs <= 370000, "순차 단계 예산 합계 과다: " + sequentialMs);
+assert.ok(sequentialMs <= 600000, "순차 단계 예산 합계 과다: " + sequentialMs);
 assert.ok(runner.includes('writing || deepHigh ? "HIGH"'), "글쓰기·편집 Helium 사고 수준 높음");
 assert.ok(runner.includes('def.name === "writing" && model === "gemini-helium"'), "HIGH는 글쓰기 Helium에만");
 assert.ok(runner.includes('const deepHigh = deep && model === "gemini-helium"'), "편집 HIGH도 Helium에만");
@@ -36,16 +36,17 @@ import { modelAttemptMs } from "../functions/api/admin/_draft-state.js";
 assert.ok(modelAttemptMs(60000, true, "writing") >= 39000, "작성 첫 모델은 39초 이상");
 assert.equal(modelAttemptMs(17500, false, "writing"), 17500, "폴백은 남은 시간 전부");
 assert.ok(!AGENT_TIME_BUDGETS.planning, "기획 단계 예산 제거");
-/* Cloudflare 동기 응답 제한(약 125초) 아래여야 한다. 145초 예산은
-   524로 끊겨 후보 상태가 바뀌지 않았다(후보 365). */
-assert.equal(AGENT_TIME_BUDGETS.writing.initialMs, 112000, "작성 예산 112초");
-assert.equal(AGENT_TIME_BUDGETS.editing.initialMs, 112000, "편집 예산 112초");
-assert.ok(DRAFT_STAGE_DEADLINE_MS <= 118000, "단계 마감은 응답 제한 아래");
-/* 헬륨 하드 컷 금지: 중간에 끊으면 추론이 버려진다. 헬륨은 남은
-   시간 전부를 쓰고, 40초를 넘기면 폴백이 옆에서 경주한다. */
-assert.equal(modelAttemptMs(112000, true, "writing"), 112000, "헬륨은 남은 시간 전부 사용");
-assert.ok(runner.includes("Promise.any([first, second])"), "헬륨과 폴백 헤지 경주");
-assert.ok(runner.includes("HEDGE_DELAY_MS"), "헤지 시작 시점 사용");
+/* 백그라운드 실행: 동기 응답 제한에 맞추려고 헬륨을 끊지 않는다. */
+assert.equal(AGENT_TIME_BUDGETS.writing.initialMs, 240000, "작성 예산 240초");
+assert.equal(AGENT_TIME_BUDGETS.editing.initialMs, 240000, "편집 예산 240초");
+assert.equal(modelAttemptMs(240000, true, "writing"), 240000, "헬륨은 남은 시간 전부 사용");
+assert.ok(!runner.includes("Promise.any"), "헤지 경주 제거");
+const candidatesApi = readFileSync(new URL("../functions/api/admin/candidates.ts", import.meta.url), "utf8");
+assert.ok(candidatesApi.includes("/enqueue"), "관리자 요청은 백그라운드 작업 등록만");
+assert.ok(!candidatesApi.includes("await advanceDraftStage(stageEnv"), "관리자 요청에서 단계 직접 실행 금지");
+const operations = readFileSync(new URL("../functions/api/admin/operations/index.ts", import.meta.url), "utf8");
+assert.ok(operations.includes("advance_draft_background"), "백그라운드 실행 본체");
+assert.ok(operations.includes("application/x-ndjson"), "스트리밍 heartbeat 응답");
 const definitions = readFileSync(new URL("../functions/api/admin/agents/_definitions.ts", import.meta.url), "utf8");
 assert.ok(definitions.includes("const CORE"), "프롬프트는 최소 공통 규칙만");
 assert.ok(!definitions.includes("MASTER_EDITORIAL"), "규칙 전문 주입 제거");

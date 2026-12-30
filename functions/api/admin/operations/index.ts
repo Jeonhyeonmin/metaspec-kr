@@ -10,6 +10,7 @@ import { cancelScheduledBufferPosts, enqueueBufferPost, ensureBufferPostTable, f
 import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "../publishing/_social-stop.js";
 import { ensureArticleVideo } from "../publishing/_video-dispatch";
 import { advanceDraftStage } from "../_draft-system";
+import { DRAFT_STAGE_MAX_RETRIES, draftRetryDelayMs, isRetryableDraftError, stageAgeExceeded, stampStageStart } from "../_draft-state.js";
 
 async function isCronRequest(context: any): Promise<boolean> {
   return isOpsCronRequest(context.env, context.request);
@@ -260,6 +261,93 @@ export async function onRequestGet(context: any) {
   } catch (error) { return serverError(error); }
 }
 
+/* 백그라운드 초안 실행 본체. 큐 소비자가 이 응답 스트림을 끝까지
+   읽는 동안 단계가 이어진다. heartbeat 줄을 주기적으로 보내 동기
+   응답 제한에 걸리지 않고, 단계마다 후보 상태와 heartbeat를
+   저장해 새로고침해도 진행과 실패 사유가 보인다. */
+async function runDraftBackground(context: any, body: any) {
+  const db = editorialDb(context.env);
+  if (isResponse(db)) return db;
+  const candidateId = Number(body?.candidateId);
+  const attemptId = String(body?.attemptId || "");
+  if (!Number.isInteger(candidateId) || candidateId <= 0 || !attemptId) return fail(400, "invalid_job", "작업 정보가 올바르지 않습니다.");
+  const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = ?").bind(candidateId).first();
+  if (!candidate) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
+  let state: any = null;
+  try { state = JSON.parse(candidate.draft_state_json || "null"); } catch {}
+  if (!state || state.backgroundAttemptId !== attemptId || candidate.draft_attempt_id !== attemptId) {
+    return fail(409, "attempt_mismatch", "이미 다른 작업이 진행 중이거나 만료된 작업입니다.");
+  }
+  const stopBeforePublish = Boolean(body?.stopBeforePublish);
+  const actor = cleanString(body?.actor, 80) || "background";
+  const encoder = new TextEncoder();
+  const stream = new TransformStream();
+  const writer = stream.writable.getWriter();
+  const send = async (payload: any) => { try { await writer.write(encoder.encode(JSON.stringify(payload) + "\n")); } catch {} };
+  const heartbeat = setInterval(() => { void send({ type: "heartbeat", stage: state?.stage || null, at: Date.now() }); }, 10000);
+  const saveState = async (status: string, error: string | null = null) => {
+    await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = ?, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = ?, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_attempt_id = ?")
+      .bind(status, state.stage, error, status === "generating" ? attemptId : null, JSON.stringify(state), candidateId, attemptId).run().catch(() => null);
+  };
+  const run = (async () => {
+    try {
+      await send({ type: "started", candidateId, stage: state.stage });
+      while (true) {
+        if (stopBeforePublish && ["publish", "gate"].includes(state.stage)) {
+          await saveState("done");
+          await send({ type: "done", stage: state.stage, articleId: state.articleId || null, stoppedBeforePublish: true });
+          return;
+        }
+        if (state.stage === "done") {
+          await saveState("done");
+          await send({ type: "done", stage: "done", articleId: state.articleId || null, published: Boolean(state.publish), slug: state.publish?.slug || null });
+          return;
+        }
+        const stageBefore = state.stage;
+        const retryAttempt = state.retryStage === state.stage ? Number(state.retryCount || 0) : 0;
+        const stageEnv = retryAttempt > 0 ? { ...context.env, GEMINI_DRAFT_RETRY_ATTEMPT: String(retryAttempt) } : context.env;
+        try {
+          const next = await advanceDraftStage(stageEnv, db, candidate, actor, state);
+          state = next;
+          if (state.stage !== stageBefore) {
+            state.retryStage = null; state.retryCount = 0; state.staleRecoveries = 0; state.autoRecoveries = 0; state.lastRetryError = null;
+            stampStageStart(state);
+          }
+          await saveState(state.stage === "done" ? "done" : "generating");
+          await send({ type: "stage", stageBefore, stage: state.stage, articleId: state.articleId || null });
+        } catch (error: any) {
+          const message = String(error?.message || error || "초안 생성에 실패했습니다.").slice(0, 600);
+          const retriesUsed = state.retryStage === stageBefore ? Number(state.retryCount || 0) : 0;
+          const retryCap = /timeout|timed out|aborted|시간 초과/i.test(message) ? 1 : DRAFT_STAGE_MAX_RETRIES;
+          if (isRetryableDraftError(error) && retriesUsed < retryCap && !stageAgeExceeded(state)) {
+            state.retryStage = stageBefore;
+            state.retryCount = retriesUsed + 1;
+            state.lastRetryError = message;
+            await saveState("generating");
+            await send({ type: "retry", stage: stageBefore, attempt: state.retryCount, maxRetries: retryCap, error: message });
+            await new Promise((resolve) => setTimeout(resolve, Math.min(draftRetryDelayMs(error, state.retryCount), 15000)));
+            continue;
+          }
+          const finalMessage = retriesUsed > 0 ? message + " (자동 재시도 " + retriesUsed + "회 후에도 실패했습니다.)" : message;
+          state.lastRetryError = finalMessage;
+          await saveState("failed", finalMessage);
+          await send({ type: "failed", stage: stageBefore, error: finalMessage });
+          return;
+        }
+      }
+    } catch (error: any) {
+      const message = String(error?.message || error || "초안 생성에 실패했습니다.").slice(0, 600);
+      await saveState("failed", message).catch(() => null);
+      await send({ type: "failed", stage: state?.stage || null, error: message });
+    } finally {
+      clearInterval(heartbeat);
+      try { await writer.close(); } catch {}
+    }
+  })();
+  if (context.waitUntil) context.waitUntil(run);
+  return new Response(stream.readable, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" } });
+}
+
 export async function onRequestPost(context: any) {
   try {
     const body = await readJson(context.request);
@@ -269,6 +357,9 @@ export async function onRequestPost(context: any) {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
       return json({ ok: true, result: await dispatchUpdateContent(context.env, db) });
+    }
+    if (action === "advance_draft_background") {
+      return runDraftBackground(context, body);
     }
     if (action === "draft_retest_365") {
       /* 1회 검증 창: 후보 365 초안만 발행 단계 전까지 진행한다. 만료 뒤 제거한다. */
@@ -288,19 +379,20 @@ export async function onRequestPost(context: any) {
         return json({ ok: true, result: { stage: state.stage, articleId: state.articleId || null, stoppedBeforePublish: true } });
       }
       state.retryStage = null; state.retryCount = 0; state.lastRetryError = null;
-      const stageBefore = state.stage;
-      const advanceStartedAt = Date.now();
-      try {
-        const next = await advanceDraftStage(context.env, db, candidate, "draft-retest", state);
-        await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 365")
-          .bind(next.stage === "done" ? "done" : "generating", next.stage, JSON.stringify(next)).run();
-        const article = next.articleId ? await db.prepare("SELECT id, title, status, length(body_markdown) AS body_len FROM articles WHERE id = ?").bind(next.articleId).first().catch(() => null) : null;
-        return json({ ok: true, result: { stageBefore, stage: next.stage, articleId: next.articleId || null, article, imageCandidates: next.material?.imageCandidates?.length || 0, factCheck: next.factCheck || null, elapsedMs: Date.now() - advanceStartedAt } });
-      } catch (error: any) {
-        await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_stage = ?, draft_error = ?, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 365")
-          .bind(stageBefore, String(error?.message || error).slice(0, 500), JSON.stringify(state)).run().catch(() => null);
-        return fail(502, error?.code || "draft_failed", String(error?.message || error));
-      }
+      const attemptId = crypto.randomUUID();
+      state.backgroundAttemptId = attemptId;
+      stampStageStart(state);
+      await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = ?, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 365")
+        .bind(state.stage, attemptId, JSON.stringify(state)).run();
+      const workerUrl = String(context.env.DRAFT_WORKER_URL || "https://metaspec-draft-worker.fudrim06.workers.dev").replace(/\/$/, "");
+      const queued = await fetch(workerUrl + "/enqueue", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({ candidateId: 365, attemptId, stopBeforePublish: true, actor: "draft-retest" }),
+      });
+      if (!queued.ok) return fail(502, "draft_enqueue_failed", "백그라운드 작업 등록에 실패했습니다. HTTP " + queued.status);
+      return json({ ok: true, result: { queued: true, stage: state.stage, stoppedBeforePublish: true } }, 202);
     }
     if (action === "social_status") {
       if (!(await hasOpsAccess(context))) return fail(401, "unauthorized", "관리자 또는 운영 크론 인증이 필요합니다.");

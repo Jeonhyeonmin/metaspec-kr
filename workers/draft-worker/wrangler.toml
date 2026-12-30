@@ -1,0 +1,15 @@
+name = "metaspec-draft-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+workers_dev = true
+
+[[queues.producers]]
+binding = "DRAFT_QUEUE"
+queue = "metaspec-draft-jobs"
+
+[[queues.consumers]]
+queue = "metaspec-draft-jobs"
+max_batch_size = 1
+max_batch_timeout = 5
+max_retries = 2
+dead_letter_queue = "metaspec-draft-jobs-dlq"
