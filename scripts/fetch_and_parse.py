@@ -35,6 +35,14 @@ from google.genai import types
 from pydantic import BaseModel, Field, ValidationError
 from article_routing import LEAK_CATEGORY, decide_publication, has_leak_signal, target_dir
 from post_rules import EDITORIAL_POLICY, GATE_VERSION, MIN_IMAGES, validate_article
+from image_pipeline import (
+    apply_quality_gate,
+    assign_images,
+    filter_candidates,
+    is_official_image_host,
+    pick_hero,
+    select_vlm_candidates,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 POSTS_DIR = ROOT / "src" / "content" / "posts"
@@ -53,7 +61,7 @@ STEAM_REVIEWS_API = (
 )
 STEAM_DETAILS_API = (
     "https://store.steampowered.com/api/appdetails"
-    "?appids={appid}&cc=kr&l=korean"
+    "?appids={appid}&cc=KR&l=koreana"
 )
 # 후보 수집 출처는 한 매체에 기대지 않는다. 해외 웹진·공식 블로그·
 # 국내 매체를 함께 모아 교차 확인 재료를 만든다. 인용 기반 기사는 독자 기사가 아니다.
@@ -167,6 +175,36 @@ class Article(BaseModel):
     leaker_name: Optional[str] = Field(default=None)
     claim_summary: Optional[str] = None
     body_markdown: str
+
+
+class ImageSuitability(BaseModel):
+    article: int = 5
+    hero: int = 5
+    carousel: int = 5
+    reels: int = 5
+
+
+class ImageTag(BaseModel):
+    index: int
+    scene_type: Literal[
+        "key_art", "combat", "ui_system", "cutscene",
+        "environment", "character", "irrelevant",
+    ]
+    caption_ko: str
+    alt_ko: str
+    quality_score: int
+    text_overlay: Literal["none", "low", "high"] = "none"
+    watermark: bool = False
+    suitability: ImageSuitability = Field(default_factory=ImageSuitability)
+
+
+class ImageTags(BaseModel):
+    tags: list[ImageTag]
+
+
+# 마지막 기사 생성의 이미지 진단. 발행 시 JSON으로 남겨 수집, 필터,
+# VLM 태그, 섹션 배정을 로그 밖에서도 대조할 수 있게 한다.
+LAST_IMAGE_DIAGNOSTICS: dict = {}
 
 
 def log(message: str) -> None:
@@ -475,6 +513,16 @@ def fetch_game_details(app_id: int) -> dict:
                 for shot in data.get("screenshots") or []
                 if shot.get("path_full")
             ],
+            "supported_languages": strip_html(data.get("supported_languages", "")),
+            "movies": [
+                {
+                    "name": movie.get("name"),
+                    "thumbnail": movie.get("thumbnail"),
+                    "hls": (movie.get("hls_h264") or movie.get("dash_h264") or ""),
+                    "mp4": ((movie.get("mp4") or {}).get("max") or ""),
+                }
+                for movie in data.get("movies") or []
+            ],
             "required_age": data.get("required_age"),
             "content_descriptors": (data.get("content_descriptors") or {}).get("ids", []),
         }
@@ -508,7 +556,7 @@ def fetch_steam_app_details(appid: int) -> dict:
     time.sleep(1.2)  # API 레이트 리밋 방지
     url = (
         "https://store.steampowered.com/api/appdetails"
-        f"?appids={appid}&cc=kr&l=korean"
+        f"?appids={appid}&cc=KR&l=koreana"
     )
     try:
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -827,6 +875,19 @@ def write_article(
 
     path = destination / filename
     if status == "published":
+        diagnostics = {
+            **LAST_IMAGE_DIAGNOSTICS,
+            "slug": filename[:-3],
+            "title": article.title.strip(),
+            "category": article.category,
+            "appId": app_id,
+            "coverImage": cover_image or "",
+            "publishedAtKst": today,
+        }
+        (ROOT / "src" / "data" / "last-pipeline-diagnostics.json").write_text(
+            json.dumps(diagnostics, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        log("이미지 진단 기록: " + json.dumps(diagnostics, ensure_ascii=False)[:3000])
         manifest = ROOT / "src" / "data" / "last-auto-publish.json"
         manifest.write_text(json.dumps({
             "slug": filename[:-3], "title": article.title.strip(),
@@ -942,50 +1003,200 @@ def collect_image_candidates(
     cover_image: Optional[str] = None,
     extra: Optional[list[dict]] = None,
 ) -> list[dict]:
-    """공식 출처 이미지 후보를 모은다. 각 후보는 url·source_name을 가진다.
+    """공식 출처 이미지 후보만 모으고 1차 필터를 적용한다.
 
-    스팀 스크린샷만으로는 한 출처 비율 게이트를 통과할 수 없으므로
-    개발사·퍼블리셔 공식 사이트(website/support_url)의 og:image와
-    호출자가 넘긴 후보(RSS·원본 기사 이미지)를 함께 모은다.
+    RSS 설명 HTML의 img와 비공식 og:image는 쓰지 않는다. Steam
+    스크린샷과 공식 허용 목록 호스트만 후보가 된다.
     """
-    candidates: list[dict] = []
-    seen: set[str] = set()
-
-    def add(url: Optional[str], source_name: str) -> None:
-        if not url or not url.startswith("http"):
-            return
-        # 로고·아이콘·아바타 등 비장면 이미지는 모든 경로에서 제외한다
-        # (functions/api/admin/_image-fitness.js NON_SCENE_IMAGE_RE와 동일 규칙).
-        if re.search(r"(logo|icon|avatar|sprite|badge)", url, re.I):
-            return
-        url = url.split("?")[0]
-        if url in seen or (cover_image and url == cover_image.split("?")[0]):
-            return
-        seen.add(url)
-        candidates.append({"url": url, "source_name": source_name})
-
+    raw: list[dict] = []
     for item in extra or []:
-        add(item.get("url"), item.get("source_name") or "공식 발표")
+        url = item.get("url") or ""
+        raw.append({
+            "url": url,
+            "source_name": item.get("source_name") or "공식 발표",
+            "kind": "official" if is_official_image_host(url) else "rss",
+        })
     details = steam_details or {}
     for shot in details.get("screenshots") or []:
-        add(shot, "Steam 공식 스토어")
-    add(details.get("capsule_image"), "Steam 공식 스토어")
+        raw.append({"url": shot, "source_name": "Steam 공식 스토어", "kind": "steam_screenshot"})
+    if details.get("capsule_image"):
+        raw.append({
+            "url": details["capsule_image"],
+            "source_name": "Steam 공식 스토어",
+            "kind": "steam_capsule",
+        })
     official_name = "개발사·퍼블리셔 공식 사이트"
     publishers = details.get("publishers") or details.get("developers") or []
     if publishers:
         official_name = f"{publishers[0]} 공식 사이트"
     for page_url in (details.get("website"), details.get("support_url")):
         if page_url:
-            add(fetch_og_image(page_url), official_name)
-    return candidates[:12]
+            og = fetch_og_image(page_url)
+            if og:
+                raw.append({
+                    "url": og,
+                    "source_name": official_name,
+                    "kind": "official" if is_official_image_host(og) else "official_site",
+                })
+    if cover_image:
+        raw = [c for c in raw if c["url"].split("?")[0] != cover_image.split("?")[0]]
+    kept, rejected = filter_candidates(raw)
+    LAST_IMAGE_DIAGNOSTICS.clear()
+    LAST_IMAGE_DIAGNOSTICS.update({
+        "candidateCount": len(raw),
+        "keptCount": len(kept),
+        "rejected": rejected,
+        "steamScreenshots": len(details.get("screenshots") or []),
+        "steamMovies": len(details.get("movies") or []),
+        "trailer": (details.get("movies") or [{}])[0] if details.get("movies") else None,
+    })
+    if rejected:
+        reasons = sorted({r["reason"] for r in rejected})
+        log(f"이미지 1차 필터: 후보 {len(raw)}장 중 {len(kept)}장 유지, 탈락 {len(rejected)}건 ({', '.join(reasons)})")
+    else:
+        log(f"이미지 1차 필터: 후보 {len(raw)}장 전부 유지")
+    return kept[:12]
+
+
+def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: str = "") -> list[dict]:
+    """최대 8장을 비전 모델로 태깅하고 품질 게이트를 적용한다.
+
+    태깅 실패 시 후보를 그대로 반환하지 않는다. 장면을 확인하지 못한
+    이미지를 본문에 넣으면 캡션이 추측이 되므로 빈 목록으로 막는다.
+    """
+    selected = select_vlm_candidates(candidates, 8)
+    if not selected:
+        LAST_IMAGE_DIAGNOSTICS["vlm"] = {"selected": 0, "tags": [], "error": "후보 없음"}
+        return []
+    parts = []
+    downloadable = []
+    mime_by_ext = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif"}
+    for cand in selected:
+        url = cand["url"]
+        ext = "." + url.rsplit(".", 1)[-1].lower() if "." in url.rsplit("/", 1)[-1] else ""
+        if ext not in mime_by_ext:
+            continue
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=20) as response:
+                data = response.read(4_000_001)
+        except Exception as exc:
+            log(f"VLM 이미지 내려받기 실패({url}): {exc}")
+            continue
+        if len(data) > 4_000_000:
+            continue
+        downloadable.append(cand)
+        parts.append(types.Part.from_bytes(data=data, mime_type=mime_by_ext[ext]))
+    if not downloadable:
+        LAST_IMAGE_DIAGNOSTICS["vlm"] = {"selected": len(selected), "tags": [], "error": "이미지를 내려받지 못함"}
+        return []
+    listing = "\n".join(
+        f"{i}. {cand['url']} (출처: {cand.get('source_name')})"
+        for i, cand in enumerate(downloadable)
+    )
+    prompt = f"""첨부 이미지를 순서대로 보고 각 이미지를 태깅하라. 주제: {topic}
+이미지 목록:
+{listing}
+규칙:
+- caption_ko와 alt_ko는 화면에 실제로 보이는 것만 한국어로 쓴다. 고유명사와 시스템명을 추측하지 않는다.
+- 주제와 무관하거나 로고, 배너, 텍스트 위주면 scene_type을 irrelevant로 둔다.
+- quality_score와 suitability는 1부터 10까지 정수다. UI 글자가 많은 이미지는 carousel과 reels 적합도를 낮게 준다.
+- watermark가 보이면 true로 둔다."""
+    last_error = None
+    for model in GEMINI_MODELS:
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=[prompt, *parts],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=ImageTags,
+                    max_output_tokens=4096,
+                    thinking_config=types.ThinkingConfig(
+                        thinking_level="HIGH" if model == "gemini-helium" else "LOW"
+                    ),
+                ),
+            )
+            parsed = getattr(response, "parsed", None)
+            tags = parsed if isinstance(parsed, ImageTags) else ImageTags.model_validate_json(response.text)
+            by_index = {tag.index: tag for tag in tags.tags}
+            tagged = []
+            for i, cand in enumerate(downloadable):
+                tag = by_index.get(i)
+                if not tag:
+                    continue
+                tagged.append({
+                    **cand,
+                    "scene_type": tag.scene_type,
+                    "caption_ko": tag.caption_ko.strip(),
+                    "alt_ko": tag.alt_ko.strip(),
+                    "quality_score": max(1, min(10, tag.quality_score)),
+                    "text_overlay": tag.text_overlay,
+                    "watermark": tag.watermark,
+                    "suitability": tag.suitability.model_dump(),
+                })
+            passed, dropped = apply_quality_gate(tagged)
+            LAST_IMAGE_DIAGNOSTICS["vlm"] = {
+                "model": model,
+                "selected": len(selected),
+                "downloaded": len(downloadable),
+                "tags": [
+                    {k: c.get(k) for k in ("url", "scene_type", "caption_ko", "alt_ko", "quality_score", "text_overlay", "watermark", "suitability")}
+                    for c in tagged
+                ],
+                "passed": [c["url"] for c in passed],
+                "dropped": [
+                    {"url": c["url"], "scene_type": c.get("scene_type"), "quality_score": c.get("quality_score")}
+                    for c in dropped
+                ],
+            }
+            log(
+                "VLM 태깅 완료: "
+                + json.dumps(LAST_IMAGE_DIAGNOSTICS["vlm"], ensure_ascii=False)[:3000]
+            )
+            return passed
+        except Exception as exc:
+            last_error = exc
+            log(f"VLM 태깅 실패({model}), 다음 모델로 시도: {exc}")
+            continue
+    LAST_IMAGE_DIAGNOSTICS["vlm"] = {
+        "selected": len(selected), "downloaded": len(downloadable),
+        "tags": [], "error": str(last_error),
+    }
+    return []
+
+
+def prepare_image_candidates(
+    client: genai.Client,
+    candidates: list[dict],
+    cover_image: Optional[str],
+    topic: str = "",
+) -> tuple[list[dict], Optional[str]]:
+    """VLM 태깅 후 대표 이미지를 정하고 본문 후보에서 대표를 제외한다."""
+    tagged = tag_image_candidates(client, candidates, topic)
+    hero = pick_hero(tagged) if len(tagged) >= 2 else None
+    if hero:
+        cover_image = hero["url"]
+        tagged = [c for c in tagged if c["url"] != hero["url"]]
+        LAST_IMAGE_DIAGNOSTICS["hero"] = {
+            "url": hero["url"], "scene_type": hero.get("scene_type"),
+            "caption_ko": hero.get("caption_ko"), "promoted": True,
+        }
+        log(f"대표 이미지 승격: {hero['url']} ({hero.get('scene_type')})")
+    else:
+        LAST_IMAGE_DIAGNOSTICS["hero"] = {"url": cover_image or "", "promoted": False}
+    return tagged, cover_image
 
 
 def image_candidate_block(candidates: list[dict]) -> str:
     if not candidates:
         return "[이미지 후보] 없음. 이미지를 지어내지 말고 [이미지 필요: 장면]으로 표시하라."
-    lines = ["[이미지 후보 — 이 URL만 사용, 첨부 이미지는 이 순서와 같다]"]
+    lines = ["[이미지 후보 — VLM 태깅 완료. 시스템이 섹션에 자동 배정하므로 본문에 직접 넣지 마라]"]
     for i, cand in enumerate(candidates, start=1):
-        lines.append(f"{i}. {cand['url']} (출처: {cand['source_name']})")
+        lines.append(
+            f"{i}. {cand['url']} (출처: {cand['source_name']}, 장면: {cand.get('scene_type')}, "
+            f"품질: {cand.get('quality_score')}, 캡션: {cand.get('caption_ko')})"
+        )
     return "\n".join(lines)
 
 
@@ -1117,6 +1328,17 @@ def repair_article(
         if "출처" not in following:
             repaired.append(f"*이미지 출처: {allowed_images[image.group(1)]}*")
     body = "\n".join(repaired)
+
+    # VLM 태깅된 후보는 모델 배치 대신 결정적 전역 배정으로 넣는다.
+    # 섹션마다 최대 1장, 장면 종류 연속 중복 감점, 대표 이미지 제외.
+    if any(c.get("scene_type") for c in candidates):
+        body, picks = assign_images(body, candidates)
+        LAST_IMAGE_DIAGNOSTICS["sectionPicks"] = picks
+        if picks:
+            log(
+                "섹션 이미지 배정: "
+                + json.dumps(picks, ensure_ascii=False)[:2000]
+            )
 
     # 출처 링크가 없거나 한 곳만 인용했으면 허용 출처를 출처 섹션에 붙인다.
     cited = {
@@ -1360,6 +1582,11 @@ def create_news_articles(
             image_candidates = collect_image_candidates(
                 steam_details=steam_details, cover_image=cover_image, extra=extra
             )
+            LAST_IMAGE_DIAGNOSTICS["candidateTopic"] = item["title"]
+            LAST_IMAGE_DIAGNOSTICS["appId"] = app_id
+            image_candidates, cover_image = prepare_image_candidates(
+                client, image_candidates, cover_image, item["title"]
+            )
             hosts = {urllib.parse.urlparse(c["url"]).netloc for c in image_candidates}
             if len(image_candidates) < MIN_IMAGES[category]:
                 # 이미지 장수·출처 다양성을 채울 공식 후보가 없으면 지어내지
@@ -1548,6 +1775,11 @@ def create_review_articles(
     merged_details = {**details, **{k: v for k, v in kr_details.items() if v}}
     image_candidates = collect_image_candidates(
         steam_details=merged_details, cover_image=cover_image
+    )
+    LAST_IMAGE_DIAGNOSTICS["candidateTopic"] = game["name"]
+    LAST_IMAGE_DIAGNOSTICS["appId"] = app_id
+    image_candidates, cover_image = prepare_image_candidates(
+        client, image_candidates, cover_image, game["name"]
     )
     hosts = {urllib.parse.urlparse(c["url"]).netloc for c in image_candidates}
     if len(image_candidates) < MIN_IMAGES["게임 리뷰"]:
