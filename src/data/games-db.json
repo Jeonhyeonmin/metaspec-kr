@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30T05:39:01+00:00",
+ "updatedAt": "2026-12-30T22:18:48+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -41453,8 +41453,8 @@
    ],
    "releaseDate": "2018-12-03",
    "description": "War of Rights is a first person multiplayer game featuring massive 400 player battles with a focus on historical authenticity, teamplay and immersion. It is set during the perilous days of the American Civil War, in the Maryland Campaign of September, 1862.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "the-werecleaner",
@@ -41464,8 +41464,8 @@
    "publisher": "USC Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 99,
-   "reviewCount": 13586,
-   "ccu": 15,
+   "reviewCount": 13628,
+   "ccu": 16,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2795000/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41486,10 +41486,12 @@
    ],
    "releaseDate": "2024-05-07",
    "description": "Kyle is a Janitor. He's also a Werewolf. And now he's got the night shift. Try not to kill anyone while working to get your paycheck - in a stealth-comedy game with surprises around every corner.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "appStoreId": 6478448519,
    "bundleId": "com.USCGames.TheWereCleaner",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30",
+   "appStoreRating": 4.9,
+   "appStoreRatingCount": 41
   },
   {
    "slug": "tails-of-iron",
@@ -41498,9 +41500,9 @@
    "developer": "Odd Bug Studio",
    "publisher": "United Label",
    "owners": "500,000 .. 1,000,000",
-   "positiveRate": 88,
-   "reviewCount": 13557,
-   "ccu": 74,
+   "positiveRate": 87,
+   "reviewCount": 13610,
+   "ccu": 77,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1283410/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41522,12 +41524,12 @@
    "description": "Tails of Iron은 잔혹한 전쟁이 펼쳐지는 에픽 RPG 어드벤처입니다. 왕위 계승자 레지가 되어, 왕국을 되찾기 위해 아주 위험한 퀘스트를 시작하세요. 믿을 수 없을 정도로 매력적인 세계로의 탐험을 시작하세요. 용감한 동료들을 모으고 무자비한 개구리 부족을 단 번에 몰아내세요!",
    "metacriticScore": 81,
    "metacriticSlug": "tails-of-iron",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 59,
    "opencriticId": 11963,
    "opencriticSlug": "tails-of-iron",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "griftlands",
@@ -41537,8 +41539,8 @@
    "publisher": "Klei Entertainment",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 94,
-   "reviewCount": 13505,
-   "ccu": 43,
+   "reviewCount": 13507,
+   "ccu": 42,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601840/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41558,14 +41560,14 @@
    "description": "Griftlands는 협상하거나 싸우거나 훔치거나 설득하며 나아가는 덱 빌딩 로그라이트 게임입니다. 맡는 일, 사귀는 친구, 수집하는 카드 등 결정 하나하나가 중요합니다.",
    "metacriticScore": 84,
    "metacriticSlug": "griftlands",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "epicNamespace": "phlox",
    "epicSlug": "griftlands",
    "opencriticScore": 87.0,
    "opencriticReviewCount": 12,
    "opencriticId": 9678,
    "opencriticSlug": "griftlands",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "farming-simulator-15",
@@ -41595,12 +41597,12 @@
    "description": "Welcome to the new generation of Farming Simulator!With a brand new graphics and physics engine, Farming Simulator 15 offers an immense open world, filled with details and visual effects transporting the Farming Simulator franchise to a new era.",
    "metacriticScore": 54,
    "metacriticSlug": "farming-simulator-15",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 57.0,
    "opencriticReviewCount": 30,
    "opencriticId": 15,
    "opencriticSlug": "farming-simulator-15",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "ghostwire-tokyo",
@@ -41610,8 +41612,8 @@
    "publisher": "Bethesda Softworks",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 84,
-   "reviewCount": 13291,
-   "ccu": 188,
+   "reviewCount": 13316,
+   "ccu": 177,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1475810/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41629,14 +41631,14 @@
    "description": "도쿄의 시민들이 사라지고, 가공할 초자연적 힘이 거리를 장악합니다. 다양한 원소 능력을 무기로 사용해 실종의 비밀을 밝히고 도쿄를 구해주세요.",
    "metacriticScore": 75,
    "metacriticSlug": "ghostwire-tokyo",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "epicNamespace": "a93cd6111251461c953776a0c4ea4d80",
    "epicSlug": "ghostwire-tokyo",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 212,
    "opencriticId": 12720,
    "opencriticSlug": "ghostwire-tokyo",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "lisa-the-painful",
@@ -41669,8 +41671,8 @@
    "description": "The miserable journey of a broken man...",
    "metacriticScore": 77,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "avorion",
@@ -41701,8 +41703,8 @@
    ],
    "releaseDate": "2020-03-09",
    "description": "A procedural co-op space sandbox where players can build their own space ships out of dynamically scalable blocks. Fight epic space battles, explore, mine, trade, wage wars and build your own empire to save your galaxy from being torn apart by an unknown enemy.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "symphony-of-war-the-nephilim-saga",
@@ -41712,8 +41714,8 @@
    "publisher": "Dancing Dragon Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 95,
-   "reviewCount": 13148,
-   "ccu": 559,
+   "reviewCount": 13184,
+   "ccu": 521,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1488200/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41734,12 +41736,12 @@
    "nameKo": "Symphony of War: The Nephilim Saga 심포니 오브 워: 더 네피림 사가",
    "metacriticScore": 81,
    "metacriticSlug": "symphony-of-war-the-nephilim-saga",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 12,
    "opencriticId": 13243,
    "opencriticSlug": "symphony-of-war-the-nephilim-saga",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "ngu-idle",
@@ -41749,8 +41751,8 @@
    "publisher": "4G",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 96,
-   "reviewCount": 13133,
-   "ccu": 2667,
+   "reviewCount": 13143,
+   "ccu": 2527,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1147690/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41769,8 +41771,8 @@
    ],
    "releaseDate": "2019-10-01",
    "description": "NGU Idle is a Free To Play Idle game that's full of weird humor, tons of upgrades and hundreds of hours of content! Try out NGU Idle today and experience the joy of Numbers Going Up!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "tavern-master",
@@ -41780,8 +41782,8 @@
    "publisher": "Untitled Studio",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 92,
-   "reviewCount": 13136,
-   "ccu": 259,
+   "reviewCount": 13174,
+   "ccu": 189,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1525700/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41800,8 +41802,8 @@
    ],
    "releaseDate": "2021-11-16",
    "description": "Tavern Master는 플레이어가 직접 자신만의 아늑한 선술집을 건설하고 유지하는 경영 시뮬레이터 게임입니다!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "peggle-deluxe",
@@ -41811,8 +41813,8 @@
    "publisher": "PopCap Games, Inc., Electronic Arts",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 98,
-   "reviewCount": 13136,
-   "ccu": 129,
+   "reviewCount": 13204,
+   "ccu": 314,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3480/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41829,8 +41831,8 @@
    ],
    "releaseDate": "2007-03-06",
    "description": "Take your best shot with energizing arcade fun! Aim, shoot, clear the orange pegs, then sit back and cheer as 10 whimsical teachers guide you to Peggle greatness.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "teenage-mutant-ninja-turtles-shredder-s-revenge",
@@ -41840,8 +41842,8 @@
    "publisher": "Dotemu",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 94,
-   "reviewCount": 13116,
-   "ccu": 45,
+   "reviewCount": 13131,
+   "ccu": 141,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1361510/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41863,8 +41865,8 @@
    "description": "닌자 거북이: 슈레더의 복수는 닌자 거북이 게임을 새롭고 또 아름답게 빚어낸 벨트스크롤 장르 게임입니다. 레오나르도, 미켈란젤로, 도나텔로, 라파엘이 등을 맞대며 다시 뭉쳤습니다! 아울러, 지금은 전설이 된 1987년의 바로 그 디자인을 차용하여 Turtles In Time과 같은 고전 TMNT 게임에 경의를 표했습니다.",
    "metacriticScore": 85,
    "metacriticSlug": "teenage-mutant-ninja-turtles-shredders-revenge",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "the-talos-principle-2",
@@ -41874,8 +41876,8 @@
    "publisher": "Devolver Digital",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 94,
-   "reviewCount": 13033,
-   "ccu": 240,
+   "reviewCount": 13061,
+   "ccu": 138,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/835960/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41894,12 +41896,12 @@
    "description": "The Talos Principle 2는 두뇌를 자극하는 1인칭 퍼즐 게임으로, 전작의 철학적 주제와 멋진 세계를 크게 확장하여 더욱 많은 도전을 제공합니다.",
    "metacriticScore": 88,
    "metacriticSlug": "the-talos-principle-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 71,
    "opencriticId": 15695,
    "opencriticSlug": "the-talos-principle-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "mini-metro",
@@ -41909,8 +41911,8 @@
    "publisher": "Dinosaur Polo Club",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 96,
-   "reviewCount": 12940,
-   "ccu": 95,
+   "reviewCount": 12949,
+   "ccu": 130,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/287980/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41934,19 +41936,19 @@
    "description": "미니 메트로는 성장하는 도시를 위해 지하철 노선을 설계하는 게임입니다. 역과 역 사이에 노선을 그려서 열차 운행을 시작하세요. 새로운 역이 열리면 노선을 수정해서 노선도를 효율적으로 유지하세요. 한정된 자원을 어느 곳에 사용할 것인지 결정하세요. 도시를 얼마나 오래 유지할 수 있을까요?",
    "metacriticScore": 86,
    "metacriticSlug": "mini-metro",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "appStoreId": 837860959,
    "bundleId": "nz.co.codepoint.minimetro",
    "appStoreRating": 4.88,
-   "appStoreRatingCount": 15325,
+   "appStoreRatingCount": 15331,
    "googlePlayRating": 4.7,
-   "googlePlayRatingCount": 74907,
+   "googlePlayRatingCount": 74938,
    "googlePlayPackageId": "nz.co.codepoint.minimetro",
    "opencriticScore": 79.0,
    "opencriticReviewCount": 14,
    "opencriticId": 2032,
    "opencriticSlug": "mini-metro",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "the-red-strings-club",
@@ -41956,8 +41958,8 @@
    "publisher": "Devolver Digital",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 93,
-   "reviewCount": 12918,
-   "ccu": 14,
+   "reviewCount": 12932,
+   "ccu": 16,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/589780/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -41978,12 +41980,12 @@
    "description": "The Red Strings Club is a cyberpunk narrative experience about fate and happiness featuring the extensive use of pottery, bartending and impersonating people on the phone to take down a corporate conspiracy.",
    "metacriticScore": 80,
    "metacriticSlug": "the-red-strings-club",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 53,
    "opencriticId": 5426,
    "opencriticSlug": "the-red-strings-club",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "exanima",
@@ -42015,8 +42017,8 @@
    ],
    "releaseDate": "2015-04-29",
    "description": "Explore, fight, survive and unravel mysteries in this unique and unforgiving 3D isometric RPG set in an original dark, low fantasy world. Exanima's exceptional attention to detail and realistic simulation of all things aim to provide a deeply immersive and dynamic gameplay experience.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "wrc-7-fia-world-rally-championship",
@@ -42024,10 +42026,10 @@
    "steamAppId": 621830,
    "developer": "KT Racing",
    "publisher": "Nacon",
-   "owners": "500,000 .. 1,000,000",
+   "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 82,
-   "reviewCount": 12860,
-   "ccu": 208,
+   "reviewCount": 13024,
+   "ccu": 1339,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/621830/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42043,12 +42045,12 @@
    ],
    "releaseDate": "2017-09-15",
    "description": "WRC의 13개 랠리와 충실하게 재현한 경기장을 직접 달려 보세요. 챔피언십에 참가한 최고의 드라이버가 되어 신형 자동차의 운전석에 앉아 보세요. 혼자서나 온라인으로나 Epic Stages에 도전하고, 주간 도전에 참여하고, 프로 레이서처럼 WRC를 경험하세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 70.0,
    "opencriticReviewCount": 33,
    "opencriticId": 4856,
    "opencriticSlug": "wrc-7-fia-world-rally-championship",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "yes-your-grace",
@@ -42058,8 +42060,8 @@
    "publisher": "No More Robots",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 87,
-   "reviewCount": 12821,
-   "ccu": 24,
+   "reviewCount": 12847,
+   "ccu": 36,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1115690/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42083,11 +42085,11 @@
    ],
    "releaseDate": "2020-03-06",
    "description": "지금 힘든 시기입니다 폐하. 사람들이 가지고 있는 문제는 우리의 해결능력을 넘어서고 있고 전쟁이 일어날 수도 있습니다. 신중한 결정이 필요합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "appStoreId": 6468678719,
    "bundleId": "com.noodlecake.yesyourgrace",
    "googlePlayRating": 4.1,
-   "googlePlayRatingCount": 20372,
+   "googlePlayRatingCount": 20419,
    "googlePlayPackageId": "com.noodlecake.yesyourgrace",
    "opencriticScore": 74.0,
    "opencriticReviewCount": 22,
@@ -42095,7 +42097,11 @@
    "opencriticSlug": "yes-your-grace",
    "metacriticScore": 75,
    "metacriticSlug": "yes-your-grace",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30",
+   "appStoreRating": 4.82,
+   "appStoreRatingCount": 45,
+   "epicNamespace": "41cd36dc3662428193f02f0f947bbe5e",
+   "epicSlug": "yes-your-grace"
   },
   {
    "slug": "ghost-watchers",
@@ -42105,8 +42111,8 @@
    "publisher": "Renderise",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 87,
-   "reviewCount": 12808,
-   "ccu": 25,
+   "reviewCount": 12807,
+   "ccu": 46,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850740/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42122,8 +42128,8 @@
    ],
    "releaseDate": "2025-07-24",
    "description": "Ghost Watchers는 협동 온라인 공포 게임입니다. 버려진 집에서 유령들을 찾아서 잡아야 합니다",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "i-love-you-colonel-sanders-a-finger-lickin-good-dating-simulator",
@@ -42133,8 +42139,8 @@
    "publisher": "KFC",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 92,
-   "reviewCount": 12701,
-   "ccu": 3,
+   "reviewCount": 12704,
+   "ccu": 6,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1121910/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42153,14 +42159,14 @@
    ],
    "releaseDate": "2019-09-24",
    "description": "Welcome to the most delicious dating simulator ever created. Do you have what it takes to be the business partner of and win the heart of the most famous chicken salesman of all time? Play to find out! Go ahead, Colonel Sanders is waiting.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 50.0,
    "opencriticReviewCount": 7,
    "opencriticId": 8327,
    "opencriticSlug": "i-love-you-colonel-sanders-a-finger-lickin-good-dating-simulator",
    "metacriticScore": 50,
    "metacriticSlug": "i-love-you-colonel-sanders-a-finger-lickin-good",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "bad-north-jotunn-edition",
@@ -42170,8 +42176,8 @@
    "publisher": "Raw Fury",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 94,
-   "reviewCount": 12672,
-   "ccu": 71,
+   "reviewCount": 12691,
+   "ccu": 67,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/688420/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42190,10 +42196,10 @@
    ],
    "releaseDate": "2018-11-16",
    "description": "Bad North는 매력적이면서 잔인한 실시간 전술 로그라이트 게임입니다. 아름다운 섬 왕국을 바이킹 침략자들로부터 지켜내고 절망에 빠진 백성들이 탈출할 수 있도록 이끄십시오. 충성스러운 부하들을 지휘하여 각 섬의 독특한 모양을 전술적으로 최대한 활용하십시오. 모든 것이 걸려있습니다. 실패하면 살해된 부하들의 피가 땅을 붉게 물들이는 것을 지켜봐야 합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "metacriticScore": 84,
    "metacriticSlug": "bad-north-jotunn-edition",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "door-kickers-2-task-force-north",
@@ -42203,8 +42209,8 @@
    "publisher": "KillHouse Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 96,
-   "reviewCount": 12666,
-   "ccu": 706,
+   "reviewCount": 12741,
+   "ccu": 703,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1239080/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42226,8 +42232,8 @@
    "description": "중동 기반 테러 조직과의 치열한 전투에서 특수작전부대를 지휘하십시오. RockPaperShotgun에서 \"2014년 최고의 전술 게임\"으로 선정된 작품의 후속작입니다.",
    "metacriticScore": 84,
    "metacriticSlug": "door-kickers-2-task-force-north",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "max-payne-2-the-fall-of-max-payne",
@@ -42235,10 +42241,10 @@
    "steamAppId": 12150,
    "developer": "Remedy Entertainment",
    "publisher": "Rockstar Games",
-   "owners": "500,000 .. 1,000,000",
+   "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 94,
-   "reviewCount": 12587,
-   "ccu": 68,
+   "reviewCount": 12644,
+   "ccu": 112,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/12150/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42256,8 +42262,8 @@
    "description": "Max Payne 2: The Fall of Max Payne은 폭력적인 필름 누아르 러브 스토리입니다. 이 어둡고 비극적이면서 강렬한 심도 있는 이야기를 통해 충격적인 반전과 폭로로 스릴을 만끽해 보세요. 사랑은 아픈 법입니다.",
    "metacriticScore": 86,
    "metacriticSlug": "max-payne-2-the-fall-of-max-payne",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "one-finger-death-punch",
@@ -42267,8 +42273,8 @@
    "publisher": "Silver Dollar Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 98,
-   "reviewCount": 12553,
-   "ccu": 9,
+   "reviewCount": 12555,
+   "ccu": 10,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/264200/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42286,8 +42292,8 @@
    ],
    "releaseDate": "2014-03-03",
    "description": "Experience cinematic kung-fu battles in the fastest, most intense brawler the indie world has ever seen! With the unique 1:1 response system of One Finger Death Punch, players will feel the immediate feedback of every bone-crunching hit. Pay tribute to the masters using five classic kung-fu styles mixed with additional weapons.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "dr-livesey-rom-and-death-edition",
@@ -42297,8 +42303,8 @@
    "publisher": "Agafonoff",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 94,
-   "reviewCount": 12552,
-   "ccu": 17,
+   "reviewCount": 12566,
+   "ccu": 5,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2181930/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42318,8 +42324,8 @@
    ],
    "releaseDate": "2023-02-13",
    "description": "리브시 박사: 아하하하하하하하, 신사 여러분, 이제 여러분에게 럼주와 죽음은 같은 말입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "psychonauts-2",
@@ -42329,8 +42335,8 @@
    "publisher": "Double Fine Productions",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 95,
-   "reviewCount": 12513,
-   "ccu": 88,
+   "reviewCount": 12544,
+   "ccu": 142,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/607080/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42351,12 +42357,12 @@
    "description": "기발한 임무와 미스테리한 신비한 음모가 가득한 Psychonauts 2는 영화같으면서 다양한 심령술이 조합가능한 플랫폼 기반 어드벤처 게임입니다.",
    "metacriticScore": 87,
    "metacriticSlug": "psychonauts-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 169,
    "opencriticId": 7404,
    "opencriticSlug": "psychonauts-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "chrono-trigger",
@@ -42366,8 +42372,8 @@
    "publisher": "Square Enix",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 88,
-   "reviewCount": 12480,
-   "ccu": 121,
+   "reviewCount": 12501,
+   "ccu": 210,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/613830/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42383,10 +42389,10 @@
    ],
    "releaseDate": "2018-02-27",
    "description": "세월이 흘러도 변하지 않는 RPG 명작이 업그레이드되어 돌아왔습니다! 잊혀진 과거, 먼 미래, 이 세상의 종말로 여행을 떠나보세요. 위험에 빠진 세계를 구해야 하는 엄청난 모험이 지금 시작됩니다…",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "metacriticScore": 92,
    "metacriticSlug": "chrono-trigger",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "sea-of-stars-sunset-edition",
@@ -42396,8 +42402,8 @@
    "publisher": "Sabotage Studio",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 88,
-   "reviewCount": 12426,
-   "ccu": 144,
+   "reviewCount": 12463,
+   "ccu": 195,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1244090/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42417,8 +42423,8 @@
    "description": "Sea of Stars is a turn-based RPG inspired by the classics. It tells the story of two Children of the Solstice who will combine the powers of the sun and moon to perform Eclipse Magic, the only force capable of fending off the monstrous creations of the evil alchemist known as The Fleshmancer.",
    "metacriticScore": 87,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "five-nights-at-freddy-s-help-wanted",
@@ -42428,8 +42434,8 @@
    "publisher": "ScottGames",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 96,
-   "reviewCount": 12361,
-   "ccu": 25,
+   "reviewCount": 12379,
+   "ccu": 97,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/732690/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42447,10 +42453,10 @@
    ],
    "releaseDate": "2019-05-28",
    "description": "Five Nights at Freddy’s: Help Wanted is a collection of classic and original mini-games set in the Five Nights universe. Experience the horror in flat (non-VR) mode or VR. Oculus Rift and HTC Vive are supported. A VR Headset is NOT required to play.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "metacriticScore": 80,
    "metacriticSlug": "five-nights-at-freddys-help-wanted",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "monster-prom",
@@ -42460,8 +42466,8 @@
    "publisher": "Xelu, Those Awesome Guys",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 93,
-   "reviewCount": 12308,
-   "ccu": 44,
+   "reviewCount": 12314,
+   "ccu": 74,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42482,12 +42488,12 @@
    "description": "You have 3 weeks to get a date for Monster Prom! Go through absurd and funny situations, raise your stats and seduce one of your classmates. Beautiful art, bold, unapologetic dialogue and hard choices make up this Multiplayer (1-4 players) Dating Sim. Be your worst self.",
    "metacriticScore": 73,
    "metacriticSlug": "monster-prom",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 74.0,
    "opencriticReviewCount": 16,
    "opencriticId": 5979,
    "opencriticSlug": "monster-prom",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "caves-of-qud",
@@ -42521,12 +42527,12 @@
    "description": "Inhabit a deeply-simulated science fantasy world and chisel through layers of thousand-year-old civilizations. Build a character from over a hundred mutations and cybernetics. The award-winning sandbox roguelike & RPG full of robots, deep lore, and sentient plants.",
    "metacriticScore": 91,
    "metacriticSlug": "caves-of-qud",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 90.0,
    "opencriticReviewCount": 11,
    "opencriticId": 17907,
    "opencriticSlug": "caves-of-qud",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "cosmoteer-starship-architect-commander",
@@ -42536,8 +42542,8 @@
    "publisher": "Walternate Realities",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 94,
-   "reviewCount": 12260,
-   "ccu": 376,
+   "reviewCount": 12277,
+   "ccu": 291,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/799600/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42555,8 +42561,8 @@
    ],
    "releaseDate": "2022-10-24",
    "description": "Design and simulate the starships of your dreams! Command your ship or fleet in epic battles and manage your crew while exploring a dangerous galaxy. Play alone or with friends, test your ships in online PvP, and let your imagination reach for the stars!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "murdered-soul-suspect",
@@ -42566,8 +42572,8 @@
    "publisher": "Square Enix",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 87,
-   "reviewCount": 12159,
-   "ccu": 37,
+   "reviewCount": 12175,
+   "ccu": 28,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/233290/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42587,12 +42593,12 @@
    "description": "MURDERED: SOUL SUSPECT™ takes players into a whole new realm of mystery where the case is personal and the clues just out of reach, challenging gamers to solve the hardest case of all… their own murder.",
    "metacriticScore": 59,
    "metacriticSlug": "murdered-soul-suspect",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 60.0,
    "opencriticReviewCount": 76,
    "opencriticId": 251,
    "opencriticSlug": "murdered-soul-suspect",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "child-of-light",
@@ -42602,7 +42608,7 @@
    "publisher": "Ubisoft",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 91,
-   "reviewCount": 12162,
+   "reviewCount": 12167,
    "ccu": 15,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256290/header.jpg",
    "source": "SteamSpy·Steam",
@@ -42621,14 +42627,14 @@
    "description": "Aurora, a young girl from 1895 Austria, awakens on the lost fairytale continent of Lemuria. To return home she must fight against the dark creatures of the Queen of the Night, who have stolen the sun, the moon and the stars. At stake is not only Lemuria, but Aurora’s true destiny.",
    "metacriticScore": 82,
    "metacriticSlug": "child-of-light",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "epicNamespace": "72688fa8862442c8867c8b22bd8957b6",
    "epicSlug": "child-of-light",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 88,
    "opencriticId": 264,
    "opencriticSlug": "child-of-light",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "impostor-factory",
@@ -42638,8 +42644,8 @@
    "publisher": "Freebird Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 96,
-   "reviewCount": 12163,
-   "ccu": 24,
+   "reviewCount": 12205,
+   "ccu": 17,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1182620/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42662,12 +42668,12 @@
    "description": "To the Moon의 제작진이 선사하는, 다수의 사상자와 수상한 고양이가 출몰하는 저세상 타임루프 비희극 살인 미스터리 스릴러",
    "metacriticScore": 80,
    "metacriticSlug": "impostor-factory",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 14,
    "opencriticId": 12074,
    "opencriticSlug": "impostor-factory",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "little-misfortune",
@@ -42677,8 +42683,8 @@
    "publisher": "Killmonday Games AB",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 92,
-   "reviewCount": 12086,
-   "ccu": 21,
+   "reviewCount": 12124,
+   "ccu": 38,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/714120/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42700,8 +42706,8 @@
    "description": "Led by her new friend, Mr. Voice, Misfortune ventures into the woods, where mysteries are unraveled and a little bad luck unfolds.",
    "metacriticScore": 57,
    "metacriticSlug": "little-misfortune",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "car-mechanic-simulator-2015",
@@ -42732,8 +42738,8 @@
    "description": "New cars, new tools, new options, more parts and much more fun in the next version of Car Mechanic Simulator! Take your wrench! Create and expand your auto repairs service empire. Car Mechanic Simulator 2015 will take you behind the scenes of daily routine in car workshop.",
    "metacriticScore": 68,
    "metacriticSlug": "car-mechanic-simulator-2015",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "eternal-senia",
@@ -42763,8 +42769,8 @@
    ],
    "releaseDate": "2015-06-18",
    "description": "Thoughts and expectations ARPG",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "homeworld-remastered-collection",
@@ -42774,8 +42780,8 @@
    "publisher": "Gearbox Publishing, Aspyr (Mac), 2K",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 88,
-   "reviewCount": 12043,
-   "ccu": 123,
+   "reviewCount": 12050,
+   "ccu": 114,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/244160/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42795,12 +42801,12 @@
    "description": "Experience the epic space strategy games that redefined the RTS genre. Control your fleet and build an armada across more than 30 single-player missions. Choose unit types, fleet formations and flight tactics for each strategic situation.",
    "metacriticScore": 86,
    "metacriticSlug": "homeworld-remastered-collection",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 87.0,
    "opencriticReviewCount": 40,
    "opencriticId": 1398,
    "opencriticSlug": "homeworld-remastered-collection",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "desperados-iii",
@@ -42810,8 +42816,8 @@
    "publisher": "THQ Nordic",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 97,
-   "reviewCount": 12025,
-   "ccu": 127,
+   "reviewCount": 12046,
+   "ccu": 97,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/610370/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42832,12 +42838,12 @@
    "description": "Desperados III는 스토리 중심의 하드코어 전략 잠입 게임으로 무자비한 서부 시대를 배경으로 펼쳐집니다. 살아남을지 권총에 의해 사라질지 이 두 가지 결론은 어떤 계획을 세웠느냐의 차이니 현명하게 플레이하세요.",
    "metacriticScore": 86,
    "metacriticSlug": "desperados-iii",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 118,
    "opencriticId": 9421,
    "opencriticSlug": "desperados-iii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "ratchet-clank-rift-apart",
@@ -42847,8 +42853,8 @@
    "publisher": "PlayStation Publishing LLC",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 90,
-   "reviewCount": 11925,
-   "ccu": 452,
+   "reviewCount": 12027,
+   "ccu": 570,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1895880/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42865,10 +42871,12 @@
    ],
    "releaseDate": "2023-07-26",
    "description": "라쳇, 클랭크와 함께 여러 차원을 넘나들면서 박진감 넘치는 모험을 즐겨보세요. PC로 출시되었습니다! 하이퍼 스피드의 액션이 난무하는 갖가지 세상 너머로 뛰어들어 다른 현실에서 온 사악한 황제를 상대하세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "metacriticScore": 88,
    "metacriticSlug": "ratchet-and-clank-rift-apart",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30",
+   "epicNamespace": "046aeb7098b94ac3961dad6c5dbe68c0",
+   "epicSlug": "ratchet-clank-rift-apart"
   },
   {
    "slug": "warhammer-40-000-mechanicus",
@@ -42878,8 +42886,8 @@
    "publisher": "Kasedo Games",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 91,
-   "reviewCount": 11640,
-   "ccu": 99,
+   "reviewCount": 11649,
+   "ccu": 80,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/673880/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42900,12 +42908,12 @@
    "description": "제국에서 가장 기술적으로 진보된 군대인 어뎁투스 메카니쿠스를 장악하세요. 이 턴 기반 전술 게임에서 여러분이 내린 모든 결정은 미션 결과에 크게 영향을 미칠 것입니다. 옴니시아의 축복을 받으시겠어요?",
    "metacriticScore": 78,
    "metacriticSlug": "warhammer-40000-mechanicus",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 44,
    "opencriticId": 6901,
    "opencriticSlug": "warhammer-40-000-mechanicus",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "rayman-legends",
@@ -42915,8 +42923,8 @@
    "publisher": "Ubisoft",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 90,
-   "reviewCount": 11650,
-   "ccu": 269,
+   "reviewCount": 11682,
+   "ccu": 169,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/242550/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42935,14 +42943,14 @@
    "description": "수상 경력에 빛나는 이 플랫포밍 어드벤처에서 달리고, 점프하고, 때리며 화려한 꿈의 글레이드를 누비세요. 강력한 보스들과 맞서고, 최대 4인 로컬 협동 플레이를 즐겨보세요.",
    "metacriticScore": 92,
    "metacriticSlug": "rayman-legends",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "epicNamespace": "fc8d1547232045f6a23257cfd04ef3e8",
    "epicSlug": "rayman-legends",
    "opencriticScore": 90.0,
    "opencriticReviewCount": 76,
    "opencriticId": 288,
    "opencriticSlug": "rayman-legends",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "five-nights-at-freddy-s-sister-location",
@@ -42952,8 +42960,8 @@
    "publisher": "Scott Cawthon",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 91,
-   "reviewCount": 11591,
-   "ccu": 13,
+   "reviewCount": 11605,
+   "ccu": 15,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/506610/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -42974,8 +42982,8 @@
    "description": "Welcome to Circus Baby's Pizza World, where family fun and interactivity go beyond anything you've seen at those *other* pizza places! Now hiring: Late night technician. Must enjoy cramped spaces and be comfortable around active machinery. Not responsible for death or dismemberment.",
    "metacriticScore": 62,
    "metacriticSlug": "five-nights-at-freddys-sister-location",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "motorsport-manager",
@@ -43009,12 +43017,12 @@
    "description": "Have you got what it takes to become the manager of a high-performance motorsport team? Motorsport Manager is a highly detailed, best-in-class management game for fans of motorsport. You’ll hire the drivers, build the cars and embed yourself in the dynamic world of racing.",
    "metacriticScore": 81,
    "metacriticSlug": "motorsport-manager",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 16,
    "opencriticId": 3566,
    "opencriticSlug": "motorsport-manager",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "baldi-s-basics-plus",
@@ -43024,8 +43032,8 @@
    "publisher": "Basically Games, LLC",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 98,
-   "reviewCount": 11489,
-   "ccu": 88,
+   "reviewCount": 11546,
+   "ccu": 126,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1275890/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -43046,8 +43054,8 @@
    ],
    "releaseDate": "2020-06-11",
    "description": "Baldi's Basics® Plus is an active stealth roguelike that parodies cheap '90s edutainment with a subtle horror twist! Play Hide & Seek with Baldi as he chases you through procedurally generated levels while using your surroundings, items, and game knowledge to shift chaos in your favor.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "fate-seeker-ii",
@@ -43057,8 +43065,8 @@
    "publisher": "JSL Entertainment, Phoenix Game",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 89,
-   "reviewCount": 11390,
-   "ccu": 38,
+   "reviewCount": 11392,
+   "ccu": 43,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1559390/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -43075,10 +43083,10 @@
    ],
    "releaseDate": "2021-11-22",
    "description": "Following the previous one, “Fate Seeker II” character development, thinking and exploration and other elements. You can experience real-time combat without switching scenes, and feel the delightful martial arts anytime.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-30",
    "metacriticScore": 61,
    "metacriticSlug": "fate-seeker-ii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "amazing-frog",
@@ -43110,8 +43118,8 @@
    ],
    "releaseDate": "2014-11-21",
    "description": "Amazing Frog? is an openworld, sandbox, physics game. Grand Frog Auto in Swindon, with farting ragdoll frogs.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "paunch",
@@ -43121,8 +43129,8 @@
    "publisher": "Kozhakov",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 89,
-   "reviewCount": 11299,
-   "ccu": 3,
+   "reviewCount": 11295,
+   "ccu": 2,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/792220/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -43143,8 +43151,8 @@
    ],
    "releaseDate": "2019-12-04",
    "description": "1대1 온라인 싸움",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-30",
+   "metascoreCollectedAt": "2026-12-30"
   },
   {
    "slug": "ultra-street-fighter-iv",

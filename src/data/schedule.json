@@ -670,20 +670,6 @@
   },
   {
     "date": "2026-12-16",
-    "title": "유로 트럭 시뮬레이터 2 업데이트",
-    "type": "업데이트",
-    "detail": "Legacy Paint Jobs Pack DLC Release",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "euro-truck-simulator-2",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/227300/9a81dc3126c56637297b654f9dcac057cfd79b77/header.jpg?t=1797325380",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137134699",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 60
-  },
-  {
-    "date": "2026-12-16",
     "title": "하츠 오브 아이언 4 업데이트",
     "type": "업데이트",
     "detail": "HOI IV Patch 1.20.2.1",
@@ -809,19 +795,6 @@
     "priority": 60
   },
   {
-    "date": "2026-12-29",
-    "title": "The Survivalists 에픽 무료 배포 시작",
-    "type": "이벤트",
-    "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
-    "source": "Epic Games",
-    "image": "https://cdn1.epicgames.com/spt-assets/461d258b51204df48ff688cd5a1dcf76/the-survivalists-fldzj.png",
-    "official": "https://store.epicgames.com/ko/free-games",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 50
-  },
-  {
     "date": "2026-12-30",
     "title": "나라카 블레이드포인트 업데이트",
     "type": "업데이트",
@@ -843,6 +816,7 @@
     "source": "Steam 공식 뉴스",
     "gameSlug": "war-thunder",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/92ca5ee1aeb1752e3efbf0e88db6c4c6aa02bcae/header.jpg?t=1797412150",
+    "link": "/posts/festive-loading-screen-event-analysis/",
     "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463775142",
     "platforms": [
       "PC"
@@ -851,7 +825,21 @@
   },
   {
     "date": "2026-12-30",
-    "title": "Mystery Game 15 - Holiday Sale 2026 에픽 무료 배포 시작",
+    "title": "Another Crab's Treasure 에픽 무료 배포 시작",
+    "type": "이벤트",
+    "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
+    "source": "Epic Games",
+    "gameSlug": "another-crab-s-treasure",
+    "image": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-18jae.jpg",
+    "official": "https://store.epicgames.com/ko/free-games",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 50
+  },
+  {
+    "date": "2026-12-31",
+    "title": "Mystery Game 16 - Holiday Sale 2026 에픽 무료 배포 시작",
     "type": "이벤트",
     "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
     "source": "Epic Games",
@@ -863,25 +851,13 @@
     "priority": 50
   },
   {
-    "date": "2026-12-30",
-    "title": "The Survivalists 에픽 무료 배포 종료",
-    "type": "이벤트",
-    "detail": "에픽게임즈 스토어 무료 배포 마감",
-    "source": "Epic Games",
-    "image": "https://cdn1.epicgames.com/spt-assets/461d258b51204df48ff688cd5a1dcf76/the-survivalists-fldzj.png",
-    "official": "https://store.epicgames.com/ko/free-games",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 45
-  },
-  {
     "date": "2026-12-31",
-    "title": "Mystery Game 15 - Holiday Sale 2026 에픽 무료 배포 종료",
+    "title": "Another Crab's Treasure 에픽 무료 배포 종료",
     "type": "이벤트",
     "detail": "에픽게임즈 스토어 무료 배포 마감",
     "source": "Epic Games",
-    "image": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-22f2e717cf57489bb6d4ec544532dcf5",
+    "gameSlug": "another-crab-s-treasure",
+    "image": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-18jae.jpg",
     "official": "https://store.epicgames.com/ko/free-games",
     "platforms": [
       "PC"
@@ -892,14 +868,27 @@
     "date": "2027-01-05",
     "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "Baldur's Gate 3, ELDEN RING, Cyberpunk 2077, Dub Night Live 등 12개 게임 할인 종료",
+    "detail": "ELDEN RING, Red Dead Redemption 2, Cyberpunk 2077, Baldur's Gate 3 등 12개 게임 할인 종료",
     "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1797422384",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
     "official": "https://store.steampowered.com/specials",
     "platforms": [
       "PC"
     ],
     "priority": 40
+  },
+  {
+    "date": "2027-01-07",
+    "title": "Mystery Game 16 - Holiday Sale 2026 에픽 무료 배포 종료",
+    "type": "이벤트",
+    "detail": "에픽게임즈 스토어 무료 배포 마감",
+    "source": "Epic Games",
+    "image": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-22f2e717cf57489bb6d4ec544532dcf5",
+    "official": "https://store.epicgames.com/ko/free-games",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 45
   },
   {
     "date": "2027-01-13",
@@ -1426,6 +1415,20 @@
       "Nintendo"
     ],
     "priority": 89
+  },
+  {
+    "date": "2027-02-25",
+    "title": "Warhammer 40,000: Dark Heresy",
+    "type": "출시",
+    "detail": "Owlcat Games · 신작",
+    "source": "Wikipedia 출시 목록",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710600/c9cff4a2e091c0590909762a6d4296eeee5859a1/header.jpg?t=1797430511",
+    "platforms": [
+      "PC",
+      "PS",
+      "Xbox"
+    ],
+    "priority": 81
   },
   {
     "date": "2027-03-04",
