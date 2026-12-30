@@ -256,5 +256,22 @@ export async function cancelScheduledBufferPosts(env: any, db: any) {
       failed.push({ id: post.id, title, dueAt: post.dueAt || null, error: String(err?.message || err).slice(0, 240) });
     }
   }
-  return { channelId, listed: posts.length, cancelled, failed, hasNextPage: Boolean(listed?.posts?.pageInfo?.hasNextPage) };
+  // 로컬 큐에 scheduled로 남은 과거 예약은 Buffer 실제 상태와 대조한다.
+  // 이미 발송된 건은 sent로, Buffer에서 찾을 수 없는 과거 건은 expired로 남긴다.
+  const sentListed = await bufferGraphql(env,
+    `query GetSentPosts($organizationId: OrganizationId!, $channelId: ChannelId!) {
+      posts(first: 50, input: { organizationId: $organizationId, filter: { status: [sent], channelIds: [$channelId] } }) {
+        edges { node { id text status dueAt channelId } }
+      }
+    }`, { organizationId, channelId }).catch(() => null);
+  const sentIds = new Set((sentListed?.posts?.edges || []).map((e: any) => e?.node?.id).filter(Boolean));
+  const local = await db.prepare("SELECT slug, title, buffer_post_id, due_at FROM buffer_x_queue WHERE status = 'scheduled'").all().catch(() => ({ results: [] }));
+  const reconciled: any[] = [];
+  for (const row of local.results || []) {
+    const status = sentIds.has(row.buffer_post_id) ? "sent" : "expired";
+    await db.prepare("UPDATE buffer_x_queue SET status=?, last_error=? WHERE buffer_post_id=?")
+      .bind(status, status === "sent" ? "buffer_sent:예약 시각에 발송됨" : "buffer_not_scheduled:Buffer 예약 목록에 없음", row.buffer_post_id).run().catch(() => null);
+    reconciled.push({ slug: row.slug, title: row.title, dueAt: row.due_at, status });
+  }
+  return { channelId, listed: posts.length, cancelled, failed, reconciled, hasNextPage: Boolean(listed?.posts?.pageInfo?.hasNextPage) };
 }

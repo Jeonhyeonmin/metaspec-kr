@@ -85,7 +85,7 @@ async function cancelBufferOnce(env: any, db: any, force = false) {
   if (state?.value && !force) {
     try {
       const prev = JSON.parse(state.value);
-      if (!prev.failed?.length && !prev.error) return { ...prev, alreadyDone: true, at: state.updated_at };
+      if (!prev.failed?.length && !prev.error && prev.reconciled) return { ...prev, alreadyDone: true, at: state.updated_at };
     } catch {}
   }
   let result: any;
