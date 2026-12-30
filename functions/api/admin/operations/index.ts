@@ -361,39 +361,6 @@ export async function onRequestPost(context: any) {
     if (action === "advance_draft_background") {
       return runDraftBackground(context, body);
     }
-    if (action === "draft_retest_365") {
-      /* 1회 검증 창: 후보 365 초안만 발행 단계 전까지 진행한다. 만료 뒤 제거한다. */
-      if (Date.now() > 1798645041000) return fail(410, "expired", "검증 창이 만료됐습니다.");
-      const db = editorialDb(context.env);
-      if (isResponse(db)) return db;
-      const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = 365").first();
-      if (!candidate) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
-      let state: any = null;
-      try { state = JSON.parse(candidate.draft_state_json || "null"); } catch {}
-      if (!state) return fail(409, "no_state", "초안 상태가 없습니다.");
-      if (body?.mode === "status") {
-        const article = state.articleId ? await db.prepare("SELECT id, title, status, length(body_markdown) AS body_len FROM articles WHERE id = ?").bind(state.articleId).first().catch(() => null) : null;
-        return json({ ok: true, result: { stage: state.stage, articleId: state.articleId || null, article, imageCandidates: state.material?.imageCandidates?.length || 0, draftStatus: candidate.draft_status || null, draftError: candidate.draft_error || null, heartbeatAt: candidate.draft_heartbeat_at || null } });
-      }
-      if (["publish", "gate", "done"].includes(state.stage)) {
-        return json({ ok: true, result: { stage: state.stage, articleId: state.articleId || null, stoppedBeforePublish: true } });
-      }
-      state.retryStage = null; state.retryCount = 0; state.lastRetryError = null;
-      const attemptId = crypto.randomUUID();
-      state.backgroundAttemptId = attemptId;
-      stampStageStart(state);
-      await db.prepare("UPDATE article_candidates SET draft_status = 'generating', draft_stage = ?, draft_error = NULL, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = ?, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 365")
-        .bind(state.stage, attemptId, JSON.stringify(state)).run();
-      const workerUrl = String(context.env.DRAFT_WORKER_URL || "https://metaspec-draft-worker.fudrim06.workers.dev").replace(/\/$/, "");
-      const queued = await fetch(workerUrl + "/enqueue", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        signal: AbortSignal.timeout(10000),
-        body: JSON.stringify({ candidateId: 365, attemptId, stopBeforePublish: true, actor: "draft-retest" }),
-      });
-      if (!queued.ok) return fail(502, "draft_enqueue_failed", "백그라운드 작업 등록에 실패했습니다. HTTP " + queued.status);
-      return json({ ok: true, result: { queued: true, stage: state.stage, stoppedBeforePublish: true } }, 202);
-    }
     if (action === "social_status") {
       if (!(await hasOpsAccess(context))) return fail(401, "unauthorized", "관리자 또는 운영 크론 인증이 필요합니다.");
       const db = editorialDb(context.env);
