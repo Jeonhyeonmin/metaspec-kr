@@ -11,6 +11,9 @@
    524로 끊겨 후보 상태가 바뀌지 않았다(후보 365 재검증). */
 export const DRAFT_STAGE_DEADLINE_MS = 118000;
 export const DRAFT_STALE_MS = 150000;
+/* 헤지 경주 시작 시점. 헬륨을 중간에 끊지 않고, 이 시간이 지나도
+   끝나지 않으면 폴백을 옆에서 같이 시작해 먼저 끝난 결과를 쓴다. */
+export const HEDGE_DELAY_MS = 40000;
 /* 2026-12-25 시간 초과 기록: 기획 35초·작성 50초를 모델 5개에
    쪼개 나눠 주면 첫 모델 17~30초, 폴백 12초만 받아 긴 시스템
    프롬프트(v3.0 전문+분량 규칙+편집 규칙)와 3,000자 이상(상한 없음) JSON
@@ -41,12 +44,12 @@ export function modelAttemptMs(remainingMs, isFirstModel, agentName) {
     /* 빨리 실패한 경우에만 세 번째 모델 몫 12초를 남긴다. */
     return remaining > 35000 ? remaining - 12000 : remaining;
   }
-  /* 작성·편집 첫 모델(헬륨 HIGH)은 최대 68초까지만 쓴다. 예전에는
-     92초 전부를 헬륨이 먹어 폴백 몫이 0초였고(후보 365), 145초로
-     늘리면 Cloudflare 524로 응답이 끊겼다. 총 112초 안에서 헬륨
-     68초, 폴백 44초를 보장한다. 사고 수준 HIGH는 그대로 둔다. */
+  /* 작성·편집은 헬륨을 중간에 끊지 않는다. 68초 하드 컷은 그때까지
+     한 추론을 버리고 폴백이 처음부터 다시 시작하게 만든다. 헬륨은
+     남은 시간 전부를 쓰고, 40초를 넘기면 폴백이 옆에서 경주한다
+     (_runner.ts 헤지 경주). 사고 수준 HIGH는 그대로 둔다. */
   if (agentName === "writing" || agentName === "editing") {
-    return Math.min(68000, Math.max(45000, remaining - 44000));
+    return remaining;
   }
   const reserve = Math.min(25000, Math.max(12000, Math.floor(remaining * 0.35)));
   return Math.min(25000, Math.max(12000, remaining - reserve));

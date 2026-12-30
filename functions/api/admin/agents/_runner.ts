@@ -6,7 +6,7 @@ import { repairDraftBasics } from "../_draft-repair.js";
 import { extractFactCheckClaims, MIN_FACT_CHECK_CLAIMS, persistFactCheckClaims } from "../_fact-check-repair.js";
 import type { AgentName } from "./_definitions";
 import { ARTICLE_TYPES, criticalReviewChecks, ensureEditorialColumns, inferArticleType, normalizeClaimRegistry, pipelineDepthFor } from "./_editorial-contract.js";
-import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS, modelAttemptMs } from "../_draft-state.js";
+import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS, HEDGE_DELAY_MS } from "../_draft-state.js";
 import { saveReconciledArticleMetadata } from "../_data-features.js";
 import { normalizeArticleOutput } from "../_article-contract.js";
 
@@ -47,7 +47,7 @@ export function draftModels(env: any): string[] {
      폴백은 헬륨이 할당량·과부하로 빨리 실패할 때만 같은 호출
      안에서 일어난다. */
   /* 자동 재시도에서는 헬륨을 건너뛰고 폴백부터 시작한다. 첫 시도에서
-     이미 헬륨 HIGH를 68초까지 썼는데 같은 순서로 반복하면 같은
+     헬륨과 폴백 경주가 둘 다 마감까지 갔다면 같은 순서 반복은 같은
      시간 초과만 재현된다. 재시도는 빠른 모델로 회복하는 경로다. */
   if (Number(env.GEMINI_DRAFT_RETRY_ATTEMPT || 0) > 0 && models.length > 1) return models.slice(1);
   return models;
@@ -95,24 +95,15 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
      할당량으로 죽었는지 연결이 끊겼는지 알 수 없어 관리자 화면에
      뭉뚱그린 문구만 남는다. */
   const failures: string[] = [];
-  /* 단계 예산 안에서 모델 폴백이 실제로 일어나게 한다. 예전에는 첫
-     모델이 예산 전체를 먹으면 폴백 없이 끝나고,
-     상류 오류 원문도 버려져 화면에는 generic 오류만 남았다.
-     모델마다 뒤 모델 몫 10초씩을 남기고, 400이면 스키마·temperature를
-     뺀 단순 설정으로 같은 모델을 한 번 더 시도한다. */
   const deadline = deadlineEpoch || Date.now() + 60000;
-  for (let modelIndex = 0; modelIndex < models.length; modelIndex++) {
-    const model = models[modelIndex];
+
+  /* 모델 한 개 시도. 성공하면 결과를, 실패하면 오류를 던진다.
+     externalSignal은 경주에서 진 쪽을 정리할 때만 쓴다. 이긴 쪽이
+     정해지기 전에는 어느 모델도 중간에 끊지 않는다. */
+  async function attemptModel(model: string, externalSignal?: AbortSignal) {
     for (let variant = 0; variant < 2; variant++) {
       const remaining = deadline - Date.now();
       if (remaining < 8000) break;
-      /* 폴백 전부에 몫을 예약하면 어느 모델도 끝낼 시간을 받지
-         못한다(기획 35초에서 첫 모델 17초·폴백 12초). 첫 모델에
-         예산의 약 65%를 주고, 시간 초과하면 남은 전부를 다음
-         모델에 준다. 빨리 실패하면 남은 시간이 커서 다음 모델도
-         시도된다. AbortSignal.timeout은 정수만 받는다. */
-      let attemptMs = modelAttemptMs(remaining, modelIndex === 0, def.name);
-      if (modelIndex === 0 && def._firstModelMs) attemptMs = Math.min(attemptMs, def._firstModelMs);
       const fullConfig = generationConfigFor(model, def, maxOutputTokens);
       const config = variant === 0 ? fullConfig : {
         responseMimeType: "application/json",
@@ -121,10 +112,14 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
       };
       let response: Response;
       try {
+        const timeoutSignal = AbortSignal.timeout(Math.floor(remaining));
+        const signal = externalSignal && typeof (AbortSignal as any).any === "function"
+          ? (AbortSignal as any).any([externalSignal, timeoutSignal])
+          : timeoutSignal;
         response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-          signal: AbortSignal.timeout(Math.floor(Math.min(attemptMs, remaining))),
+          signal,
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: def.systemPrompt + (variant ? "\n반드시 JSON 객체 하나만 반환하라." : "") }] },
             contents: [{ role: "user", parts: [{ text: JSON.stringify(aiVisibleInput(input)) }] }],
@@ -132,8 +127,8 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
           }),
         });
       } catch (error: any) {
-        /* fetch failed의 진짜 이유는 cause 체인에 있다(연결 리셋·DNS·
-           하위 요청 한도 등). cause를 버리면 원인 없는 문구만 남는다. */
+        /* 경주에서 진 쪽을 정리한 중단이면 실패로 기록하지 않는다. */
+        if (externalSignal?.aborted) throw error;
         const causeChain: string[] = [];
         let cause: any = error;
         for (let depth = 0; cause && depth < 4; depth++) {
@@ -142,21 +137,16 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
         }
         const raw = causeChain.join(" ← ");
         failures.push(`${model}: ${raw.slice(0, 220)}`);
-        lastError = Object.assign(new Error((/timeout|timed out|aborted/i.test(raw)
+        throw Object.assign(new Error((/timeout|timed out|aborted/i.test(raw)
           ? "AI 응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요."
           : "AI 서비스 연결에 실패했습니다. 잠시 후 다시 시도하세요.") + ` [${model}: ${raw.slice(0, 220)}]`), { status: 502, code: "ai_unavailable" });
-        break;
       }
       const data: any = await response.json().catch(() => ({}));
       if (response.ok) {
-        /* 사고 요약 파트(thought:true)가 섞이면 JSON 파싱이 깨진다. */
         const text = data?.candidates?.[0]?.content?.parts?.filter((part: any) => !part.thought).map((part: any) => part.text || "").join("") || "";
         const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "";
         try {
           const output = parseAiJson(text);
-          /* 선택 필드 타입 오류 하나로 완성된 본문 전체를 버리지 않는다.
-             reader_question이 객체로 오는 식의 사소한 스키마 어긋남은
-             해당 필드만 지우고 결정적 수리가 채우게 한다. */
           if (output && typeof output === "object") {
             const required = new Set(def.outputSchema?.required || []);
             for (const [key, prop] of Object.entries<any>(def.outputSchema?.properties || {})) {
@@ -170,30 +160,22 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
               if (!ok) delete output[key];
             }
           }
-          /* 작성·편집도 예외 없이 스키마를 검증한다. 예전에는 이 둘만
-             면제해 자유 마크다운이 그대로 저장 경로로 흘렀다. 스키마를
-             어긴 출력은 전체 실패가 아니라 다음 모델로 폴백한다. */
           const schemaErrors = validateAgainstSchema(output, def.outputSchema);
           if (schemaErrors.length) {
             failures.push(`${model}: 출력 스키마 검증 실패 ${schemaErrors.join("; ").slice(0, 160)}`);
-            lastError = Object.assign(new Error(`AI 출력 스키마 검증 실패: ${schemaErrors.join("; ")} [${model}]`), { status: 502, code: "ai_bad_output" });
-            break;
+            throw Object.assign(new Error(`AI 출력 스키마 검증 실패: ${schemaErrors.join("; ")} [${model}]`), { status: 502, code: "ai_bad_output" });
           }
           return { output, model, usage: data?.usageMetadata || null };
-        } catch {
+        } catch (error: any) {
+          if (error?.code === "ai_bad_output") throw error;
           failures.push(`${model}: 출력 JSON 파싱 실패 finishReason=${finishReason || "unknown"} textLength=${text.length}`);
-          lastError = Object.assign(new Error(`AI 출력 형식이 올바르지 않습니다. 다시 시도하세요. [${model} finishReason=${finishReason || "unknown"} textLength=${text.length}]`), { status: 502, code: "ai_bad_output" });
-          break;
+          throw Object.assign(new Error(`AI 출력 형식이 올바르지 않습니다. 다시 시도하세요. [${model} finishReason=${finishReason || "unknown"} textLength=${text.length}]`), { status: 502, code: "ai_bad_output" });
         }
       }
       const raw = String(data?.error?.message || data?.error?.status || "");
-      /* 503 과부하는 한도 초과와 같은 일시 장애다. generic 오류로
-         뭉개면 재시도 대기가 짧아 과부하가 풀리기 전에 재시도
-         횟수를 다 써버린다. 코드와 문구를 따로 남겨 긴 대기와
-         모델 회전이 걸리게 한다. */
       const quota = response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw);
       const overloaded = response.status === 503 || /high demand|overloaded|temporarily unavailable/i.test(raw);
-      lastError = Object.assign(new Error(
+      const httpError = Object.assign(new Error(
         (quota
           ? "AI 사용량 한도를 초과했습니다. 잠시 후 다시 시도하세요."
           : overloaded
@@ -204,13 +186,52 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
         { status: quota ? 429 : overloaded ? 503 : 502, code: quota ? "ai_quota" : overloaded ? "ai_overloaded" : "ai_unavailable" });
       failures.push(`${model}: HTTP ${response.status} ${raw.slice(0, 180)}`);
       /* 400은 스키마·설정 비호환일 수 있어 단순 설정으로 한 번 더. */
-      if (!(response.status === 400 && variant === 0 && deadline - Date.now() > 12000)) break;
+      if (!(response.status === 400 && variant === 0 && deadline - Date.now() > 12000)) throw httpError;
     }
+    throw lastError || Object.assign(new Error("AI 응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요."), { status: 502, code: "ai_unavailable" });
+  }
+
+  const writingLike = def.name === "writing" || def.name === "editing";
+  let sequentialFrom = 0;
+  if (writingLike && models.length > 1 && deadline - Date.now() > 60000) {
+    /* 헤지 경주: 헬륨을 중간에 끊지 않는다. 헬륨은 단계 마감까지
+       계속 돌고, 40초 안에 끝나지 않으면 폴백을 옆에서 같이
+       시작해 먼저 끝난 결과를 쓴다. 진 쪽만 그때 정리한다.
+       헬륨이 빨리 실패하면 폴백을 즉시 시작한다. 비용은 헬륨이
+       40초를 넘길 때만 호출이 한 번 더 나간다. */
+    const controllers = [new AbortController(), new AbortController()];
+    let firstSucceeded = false;
+    const first = attemptModel(models[0], controllers[0].signal).then(
+      (result) => { firstSucceeded = true; return result; },
+      (error) => { lastError = error; throw error; },
+    );
+    const second = (async () => {
+      await Promise.race([
+        new Promise((resolve) => setTimeout(resolve, HEDGE_DELAY_MS)),
+        first.catch(() => null),
+      ]);
+      if (firstSucceeded) throw Object.assign(new Error("hedge not needed"), { code: "hedge_skip" });
+      return attemptModel(models[1], controllers[1].signal);
+    })();
+    try {
+      const winner = await Promise.any([first, second]);
+      controllers.forEach((controller) => controller.abort());
+      return winner;
+    } catch (error: any) {
+      const errors = Array.isArray(error?.errors) ? error.errors.filter((e: any) => e?.code !== "hedge_skip") : [error];
+      if (errors.length) lastError = errors[errors.length - 1];
+      sequentialFrom = 2;
+    }
+  }
+  for (let modelIndex = sequentialFrom; modelIndex < models.length; modelIndex++) {
     if (deadline - Date.now() < 8000) break;
+    try {
+      return await attemptModel(models[modelIndex]);
+    } catch (error: any) {
+      lastError = error;
+    }
   }
   if (lastError && failures.length > 1) {
-    /* 폴백 전체가 죽었으면 모델별 원인을 한 줄로 합쳐 던진다.
-       관리자 화면과 agent_runs 로그에 이 문장이 그대로 남는다. */
     lastError = Object.assign(new Error(lastError.message + " (모델별 실패: " + failures.join(" / ").slice(0, 700) + ")"), { status: lastError.status, code: lastError.code });
   }
   throw lastError || new Error("AI 호출에 실패했습니다. 잠시 후 다시 시도하세요.");

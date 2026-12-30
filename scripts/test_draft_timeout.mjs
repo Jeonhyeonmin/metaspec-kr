@@ -28,7 +28,7 @@ assert.ok(sequentialMs <= 370000, "순차 단계 예산 합계 과다: " + seque
 assert.ok(runner.includes('writing || deepHigh ? "HIGH"'), "글쓰기·편집 Helium 사고 수준 높음");
 assert.ok(runner.includes('def.name === "writing" && model === "gemini-helium"'), "HIGH는 글쓰기 Helium에만");
 assert.ok(runner.includes('const deepHigh = deep && model === "gemini-helium"'), "편집 HIGH도 Helium에만");
-assert.ok(runner.includes("modelIndex === 0"), "첫 모델 대기 상한");
+assert.ok(runner.includes("attemptModel"), "모델 시도 함수 분리");
 
 /* 2026-12-25 기획·작성 시간 초과 회귀 방지.
    예산을 모델 5개에 쪼개면 어느 모델도 끝낼 시간을 받지 못한다. */
@@ -41,8 +41,11 @@ assert.ok(!AGENT_TIME_BUDGETS.planning, "기획 단계 예산 제거");
 assert.equal(AGENT_TIME_BUDGETS.writing.initialMs, 112000, "작성 예산 112초");
 assert.equal(AGENT_TIME_BUDGETS.editing.initialMs, 112000, "편집 예산 112초");
 assert.ok(DRAFT_STAGE_DEADLINE_MS <= 118000, "단계 마감은 응답 제한 아래");
-assert.equal(modelAttemptMs(112000, true, "writing"), 68000, "헬륨 상한 68초, 폴백 44초 보장");
-assert.ok(112000 - modelAttemptMs(112000, true, "writing") >= 44000, "시간 초과해도 폴백 몫이 남음");
+/* 헬륨 하드 컷 금지: 중간에 끊으면 추론이 버려진다. 헬륨은 남은
+   시간 전부를 쓰고, 40초를 넘기면 폴백이 옆에서 경주한다. */
+assert.equal(modelAttemptMs(112000, true, "writing"), 112000, "헬륨은 남은 시간 전부 사용");
+assert.ok(runner.includes("Promise.any([first, second])"), "헬륨과 폴백 헤지 경주");
+assert.ok(runner.includes("HEDGE_DELAY_MS"), "헤지 시작 시점 사용");
 const definitions = readFileSync(new URL("../functions/api/admin/agents/_definitions.ts", import.meta.url), "utf8");
 assert.ok(definitions.includes("const CORE"), "프롬프트는 최소 공통 규칙만");
 assert.ok(!definitions.includes("MASTER_EDITORIAL"), "규칙 전문 주입 제거");
