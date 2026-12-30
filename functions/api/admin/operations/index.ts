@@ -176,13 +176,17 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
  *  중간 시각에만 열리는 이 액션이 workflow_dispatch로 깨운다.
  *  인증 없이 열려 있어도 중간 시각 20분 창 밖에서는 거부하고,
  *  슬롯당 1회만 실행되도록 D1에 기록해 중복·남용을 막는다. */
-async function dispatchUpdateContent(env: any, db: any): Promise<any> {
+async function dispatchUpdateContent(env: any, db: any, testOnce = false): Promise<any> {
   const now = new Date();
   const kstHour = (now.getUTCHours() + 9) % 24;
-  if (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20) {
+  /* 사용자 지시 끝단 테스트용 1회 실행. 만료 시각이 지나면 자동으로 닫힌다. */
+  const testWindowOpen = testOnce && now.getTime() < Date.parse("2026-12-30T11:30:00Z");
+  if (!testWindowOpen && (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20)) {
     return { dispatched: false, reason: "outside_window", kstHour };
   }
-  const slot = `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
+  const slot = testWindowOpen
+    ? "test-2026-12-30-sns-stop"
+    : `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
   await db.prepare("CREATE TABLE IF NOT EXISTS update_content_dispatch (slot TEXT PRIMARY KEY, dispatched_at TEXT NOT NULL)").run();
   const inserted = await db.prepare("INSERT OR IGNORE INTO update_content_dispatch (slot, dispatched_at) VALUES (?, ?)").bind(slot, now.toISOString()).run();
   if (!inserted.meta?.changes) return { dispatched: false, reason: "already_dispatched", slot };
@@ -256,10 +260,10 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     let action = cleanString(body?.action, 50);
     let actor = "cron";
-    if (action === "dispatch_update_content") {
+    if (action === "dispatch_update_content" || action === "dispatch_update_content_test") {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
-      return json({ ok: true, result: await dispatchUpdateContent(context.env, db) });
+      return json({ ok: true, result: await dispatchUpdateContent(context.env, db, action === "dispatch_update_content_test") });
     }
     if (action === "social_status") {
       const db = editorialDb(context.env);
