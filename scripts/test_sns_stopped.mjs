@@ -13,6 +13,9 @@ const ops = await read('functions/api/admin/operations/index.ts');
 assert.ok(ops.includes('"social_status"') && ops.includes('stoppedSocialResult'), '관리자 상태와 중단 응답이 있어야 한다');
 assert.ok(!ops.includes('"social_enqueue_latest", "x_flush", "instagram_flush"'), '수집 크론 후속 실행에 SNS가 남아 있으면 안 된다');
 assert.ok(ops.includes('cancelBufferOnce') && ops.includes('social_stop_state'), 'Buffer 예약 취소가 1회 기록돼야 한다');
+assert.ok(!ops.includes('dispatch_update_content_test') && !ops.includes('test-2026-12-30-sns-stop'), '1회 테스트 실행 창이 남아 있으면 안 된다');
+assert.ok(ops.includes('hasOpsAccess(context)') && ops.includes('관리자 또는 운영 크론 인증이 필요합니다'), 'social_status는 인증을 요구해야 한다');
+assert.ok(ops.includes('if (!detail) return base'), '인증 없는 중단 응답은 큐 상세를 숨겨야 한다');
 
 const ig = await read('functions/api/admin/publishing/_instagram-post.ts');
 assert.ok(ig.includes("if (!SNS_PUBLISHING_ENABLED) return false"), '인스타그램 큐 등록이 막혀야 한다');

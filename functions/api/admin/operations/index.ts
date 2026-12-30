@@ -97,10 +97,18 @@ async function cancelBufferOnce(env: any, db: any, force = false) {
   return result;
 }
 
-async function stoppedSocialResult(env: any, db: any) {
+async function stoppedSocialResult(env: any, db: any, detail = false) {
+  const base = { stopped: true, status: "sns_publishing_stopped", reason: SNS_STOPPED_REASON, backfill: [], xPost: [], instagramPost: [] };
+  if (!detail) return base;
   const bufferCancel = await cancelBufferOnce(env, db);
   const status = await socialQueueStatus(db);
-  return { stopped: true, status: "sns_publishing_stopped", reason: SNS_STOPPED_REASON, backfill: [], xPost: [], instagramPost: [], bufferCancel, queues: status };
+  return { ...base, bufferCancel, queues: status };
+}
+
+async function hasOpsAccess(context: any): Promise<boolean> {
+  if (await isCronRequest(context)) return true;
+  const session = await authorize(context);
+  return !isResponse(session);
 }
 
 /** SNS 큐에 없는 최근 발행 기사를 나이와 무관하게 찾아 큐에 넣는다.
@@ -176,17 +184,13 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
  *  중간 시각에만 열리는 이 액션이 workflow_dispatch로 깨운다.
  *  인증 없이 열려 있어도 중간 시각 20분 창 밖에서는 거부하고,
  *  슬롯당 1회만 실행되도록 D1에 기록해 중복·남용을 막는다. */
-async function dispatchUpdateContent(env: any, db: any, testOnce = false): Promise<any> {
+async function dispatchUpdateContent(env: any, db: any): Promise<any> {
   const now = new Date();
   const kstHour = (now.getUTCHours() + 9) % 24;
-  /* 사용자 지시 끝단 테스트용 1회 실행. 만료 시각이 지나면 자동으로 닫힌다. */
-  const testWindowOpen = testOnce && now.getTime() < Date.parse("2026-12-30T11:30:00Z");
-  if (!testWindowOpen && (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20)) {
+  if (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20) {
     return { dispatched: false, reason: "outside_window", kstHour };
   }
-  const slot = testWindowOpen
-    ? "test-2026-12-30-sns-stop"
-    : `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
+  const slot = `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
   await db.prepare("CREATE TABLE IF NOT EXISTS update_content_dispatch (slot TEXT PRIMARY KEY, dispatched_at TEXT NOT NULL)").run();
   const inserted = await db.prepare("INSERT OR IGNORE INTO update_content_dispatch (slot, dispatched_at) VALUES (?, ?)").bind(slot, now.toISOString()).run();
   if (!inserted.meta?.changes) return { dispatched: false, reason: "already_dispatched", slot };
@@ -211,7 +215,7 @@ async function dispatchUpdateContent(env: any, db: any, testOnce = false): Promi
 }
 
 async function backfillAndFlushSocial(env: any, db: any) {
-  if (!SNS_PUBLISHING_ENABLED) return stoppedSocialResult(env, db);
+  if (!SNS_PUBLISHING_ENABLED) return stoppedSocialResult(env, db, true);
   const backfill = await backfillSocialQueue(env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
   /* 한 실행에 기사 1건만 게시 시도한다. 여러 건을 병렬로 돌리면
      Worker 서브리퀘스트 한도를 넘겨 전부 실패한다. 나머지는 다음
@@ -260,12 +264,13 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     let action = cleanString(body?.action, 50);
     let actor = "cron";
-    if (action === "dispatch_update_content" || action === "dispatch_update_content_test") {
+    if (action === "dispatch_update_content") {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
-      return json({ ok: true, result: await dispatchUpdateContent(context.env, db, action === "dispatch_update_content_test") });
+      return json({ ok: true, result: await dispatchUpdateContent(context.env, db) });
     }
     if (action === "social_status") {
+      if (!(await hasOpsAccess(context))) return fail(401, "unauthorized", "관리자 또는 운영 크론 인증이 필요합니다.");
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
       return json({ ok: true, result: await socialQueueStatus(db) });
@@ -274,8 +279,9 @@ export async function onRequestPost(context: any) {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
       /* 중단 상태에서는 인증 여부와 무관하게 게시를 시도하지 않는다.
-         Buffer 기존 예약 취소만 상태 기록으로 1회 실행하고 큐 상태를 돌려준다. */
-      return json({ ok: true, result: await stoppedSocialResult(context.env, db) });
+         큐 상세와 Buffer 예약 취소는 관리자 또는 운영 크론에게만 연다. */
+      const detail = await hasOpsAccess(context);
+      return json({ ok: true, result: await stoppedSocialResult(context.env, db, detail) });
     }
     if (action === "instagram_flush") {
       if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
