@@ -8,7 +8,8 @@ export interface DiscoveryItem { post: Post; reason: string; metric: string | nu
 const norm = (s: string) => cleanGameName(s).toLocaleLowerCase('ko-KR').replace(/[^a-z0-9가-힣]/g, '');
 const gameKey = (p: Post) => { const name = gameNameOf(p); return name ? gameIdentityKey(name) : ''; };
 const isSpec = (p: Post) => /사양|최적화|벤치마크|프레임|PC이식/.test(`${p.data.title} ${p.data.tags.join(' ')}`);
-const sharedTags = (a: Post, b: Post) => b.data.tags.filter((t) => a.data.tags.includes(t));
+const GENERIC_TAG = /^(메타스펙|게임소식|게임리뷰|스팀게임리뷰|트렌드|유출검증|게임|스팀|steam|뉴스|업데이트|이벤트|공지|출시|할인|세일|리뷰|분석|데이터|pc|콘솔|모바일|rpg|액션|인디|멀티플레이|협동|fps)$/i;
+const sharedTags = (a: Post, b: Post) => b.data.tags.filter((t) => a.data.tags.includes(t) && !GENERIC_TAG.test(t.replace(/\s/g, '')));
 
 export function keyMetric(p: Post): string | null {
   const rate = positiveRateOf(p.data);
@@ -32,20 +33,23 @@ export function nextReads(current: Post, all: Post[], limit = 3): DiscoveryItem[
   const desired = flow[current.data.category] ?? [];
   const scored = all.filter((p) => p.id !== current.id).map((p) => {
     const sameGame = gameKey(p) !== '' && gameKey(p) === gameKey(current);
+    const sameDeveloper = Boolean(current.data.developer && p.data.developer && norm(current.data.developer) === norm(p.data.developer));
+    const samePublisher = Boolean(current.data.publisher && p.data.publisher && norm(current.data.publisher) === norm(p.data.publisher));
     const tags = sharedTags(current, p);
     const flowRank = desired.indexOf(p.data.category);
-    let score = (sameGame ? 100 : 0) + tags.length * 14;
-    if (flowRank >= 0) score += 42 - flowRank * 10;
-    if (p.data.category === current.data.category) score += 8;
+    let score = (sameGame ? 100 : 0) + (sameDeveloper ? 45 : 0) + (samePublisher ? 30 : 0) + tags.length * 14;
+    if (flowRank >= 0 && (sameGame || sameDeveloper || samePublisher || tags.length >= 2)) score += 42 - flowRank * 10;
     if ((current.data.category === '유출 검증' || current.data.category === '게임 소식') && isSpec(p)) score += 18;
     if (current.data.category === '게임 리뷰' && isSpec(p)) score += 18;
     const reason = sameGame
       ? `같은 타이틀의 ${isSpec(p) ? '사양 분석' : categoryDisplayName(p.data.category)}`
-      : flowRank === 0 ? `다음 단계인 ${categoryDisplayName(p.data.category)}`
-      : tags.length ? `공통 주제 ${tags.slice(0, 2).join(', ')}`
-      : p.data.category === current.data.category ? `같은 ${categoryDisplayName(p.data.category)} 최신 기사` : categoryDisplayName(p.data.category);
+      : sameDeveloper ? `${current.data.developer} 관련 기사`
+      : samePublisher ? `${current.data.publisher} 관련 기사`
+      : tags.length >= 2 ? `공통 주제 ${tags.slice(0, 2).join(', ')}`
+      : '';
     return { post: p, reason, metric: keyMetric(p), score };
-  }).sort((a, b) => b.score - a.score || b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf());
+  }).filter((x) => x.reason)
+    .sort((a, b) => b.score - a.score || b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf());
 
   const picked: typeof scored = [];
   for (const item of scored) {
@@ -94,7 +98,7 @@ export function clusterReads(current: Post, all: Post[], excludeIds: Set<string>
       const engine = enginesOf(p).find((e) => curEngines.includes(e));
       const sameDev = Boolean(current.data.developer && p.data.developer && norm(current.data.developer) === norm(p.data.developer));
       const genres = genresOf(p).filter((g) => curGenres.includes(g));
-      const tags = sharedTags(current, p).filter((t) => !/메타스펙|스팀게임리뷰|게임소식|게임리뷰/.test(t));
+      const tags = sharedTags(current, p);
       const score = (engine ? 60 : 0) + (sameDev ? 55 : 0) + genres.length * 16 + tags.length * 8;
       const reason = engine ?? (sameDev ? `${current.data.developer} 개발` : genres.length ? `${genres.slice(0, 2).join('/')} 계열` : tags.length ? `공통 주제 ${tags[0]}` : '');
       return { post: p, reason, metric: keyMetric(p), score };

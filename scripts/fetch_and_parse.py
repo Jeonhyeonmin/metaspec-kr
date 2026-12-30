@@ -40,6 +40,7 @@ from image_pipeline import (
     assign_images,
     filter_candidates,
     is_official_image_host,
+    parse_steam_news_images,
     pick_hero,
     select_vlm_candidates,
 )
@@ -166,6 +167,11 @@ class Article(BaseModel):
     spec_score: Optional[str] = None
     slug_en: str = ""
     game_title_en: str = ""
+    format: Literal["brief", "longform"] = "longform"
+    game_ko: str = ""
+    developer: str = ""
+    event_name: str = ""
+    period_kst: str = ""
     spec_metrics: Optional[SpecMetrics] = None
     tags: list[str]
     # 유출 검증 전용 (docs/RUMOR_PROMPT.md). 그 외 카테고리는 null.
@@ -380,13 +386,13 @@ def news_id_for(item: dict) -> str:
 
 
 def extract_image_urls(html_text: str) -> list[str]:
-    """RSS 설명 HTML에 든 이미지 URL을 순서대로 뽑는다(공식 뉴스 이미지 후보)."""
-    urls = []
-    for url in re.findall(r'<img[^>]+src=["\'](https?://[^"\']+)', html_text or ""):
-        url = html.unescape(url).split("?")[0]
-        if url not in urls:
-            urls.append(url)
-    return urls[:8]
+    """Steam 뉴스 공식 이미지 경로만 뽑는다.
+
+    임의 HTML img 크롤링은 하지 않는다. RSS 설명에 든 이미지 중
+    Steam CDN 공지 이미지만 후보가 되고, 외부 매체 RSS 이미지는
+    여기서 버려진다.
+    """
+    return [c["url"] for c in parse_steam_news_images(html_text or "")][:8]
 
 
 def fetch_steam_news() -> list[dict]:
@@ -834,6 +840,7 @@ def write_article(
         f"category: {yaml_string(article.category)}",
         f"status: {yaml_string(status)}",
         f"gameTitle: {yaml_string(article.game_title.strip())}",
+        f"format: {yaml_string(article.format)}",
     ]
     if article.game.strip():
         lines.append(f"game: {yaml_string(article.game.strip())}")
@@ -902,16 +909,36 @@ def write_article(
     return path
 
 
+CHECKLIST_RULES = (
+    "체크리스트: 제목과 첫 문단에 게임명 한글·영문, 개발사, 이벤트명을 넣고 기간은 연도를 포함한 KST로 밝혀라. "
+    "태그에도 게임명 한글·영문, 개발사, 이벤트명을 넣고 slug_en에는 게임 영문명과 이벤트 핵심 단어, 연도를 넣어라. "
+    "원문에 없는 보상·지급·획득 가능성, 메커니즘 해석, 커뮤니티 반응, 감상문을 쓰지 마라. "
+    "GMT·UTC 시각은 KST와 연도로 변환하라. 독자 질문은 찬반·의견형만 쓰고 사실 확인 질문은 쓰지 마라. "
+    "이미지 캡션은 실제 장면만 쓰고 '관련 자료 사진' 같은 템플릿 문구를 만들지 마라. "
+)
 SHORT_RULES = (
-    "보도를 재료로 읽고 메타스펙의 의견·해석을 담아 웹진 기사처럼 써라. "
-    "본문은 공백 포함 3,000자 이상(상한 없음)으로 처음부터 길게 써라. "
+    "보도를 재료로 읽고 웹진 기사처럼 써라. "
     "이미지는 제공된 후보 중 본문과 직접 맞는 것만 쓰고 캡션과 출처를 표기하라. "
     "없는 핵심 사실(수치·날짜·가격·인용·공식 발표)과 링크를 만들지 마라. "
-    "단독·독자 기사라고 쓰지 말고 인용 매체를 밝혀라."
+    "단독·독자 기사라고 쓰지 말고 인용 매체를 밝혀라. " + CHECKLIST_RULES
 )
 
 
-def common_rules(category: str = "게임 소식") -> str:
+def source_word_count(text: str) -> int:
+    clean = re.sub(r"https?://\S+", " ", text or "")
+    tokens = [t for t in clean.split() if re.search(r"[0-9A-Za-z가-힣]", t)]
+    hangul = len(re.findall(r"[가-힣]", clean))
+    return max(len(tokens), -(-hangul // 3))
+
+
+def decide_article_format(source_text: str, category: str = "게임 소식") -> str:
+    if category in ("게임 리뷰", "트렌드"):
+        return "longform"
+    words = source_word_count(source_text)
+    return "brief" if 0 < words < 150 else "longform"
+
+
+def common_rules(category: str = "게임 소식", article_format: str = "longform") -> str:
     """짧은 작성 지시만 반환한다. 문서 전문 주입은 제거했다(2026-12-25).
 
     약 5만 자 규칙 전문이 글쓰기를 방해해, 기준(분량·사실·이미지)만
@@ -922,7 +949,12 @@ def common_rules(category: str = "게임 소식") -> str:
         "전적이 없는 출처는 미검증으로 명시하라."
         if category == LEAK_CATEGORY else ""
     )
-    return SHORT_RULES + leak
+    length = (
+        "원문이 짧은 공지다. 단신으로 본문 산문 400~700자만 써라. 분량을 채우려고 배경·감상·동어반복을 붙이지 마라. "
+        if article_format == "brief"
+        else "본문은 공백 포함 3,000자 이상(상한 없음)으로 처음부터 길게 써라. "
+    )
+    return length + SHORT_RULES + leak
 
 
 class GateBlocked(RuntimeError):
@@ -1419,6 +1451,7 @@ def _gate_kwargs(article: Article, candidates: list[dict], source_urls: set[str]
         "allowed_image_urls": {c["url"] for c in candidates},
         "allowed_source_urls": set(source_urls),
         "rumor": rumor,
+        "article_format": article.format,
     }
 
 
@@ -1507,7 +1540,7 @@ def fact_check_article(client, article, material: str, *, candidates, source_url
     prompt = (
         "아래 기사 초안의 핵심 주장(수치·날짜·가격·인용·공식 발표)을 재료와 대조해 팩트체크하라. "
         "재료에 없거나 틀린 주장은 제거하거나 재료대로 고치고, 나머지는 그대로 유지하라. "
-        "본문 3,000자 이상과 이미지·캡션·출처는 유지하라. 기사 전체를 같은 양식으로 반환하라.\n\n"
+        "단신(brief)은 400~700자, 장문(longform)은 3,000자 이상과 이미지·캡션·출처를 유지하라. 원문에 없는 보상·메커니즘·커뮤니티 반응·감상, GMT/UTC 미변환, 필수 엔티티 누락을 지적해 고쳐라. 기사 전체를 같은 양식으로 반환하라.\n\n"
         f"[재료]\n{material[:9000]}\n\n[초안 JSON]\n"
         + article.model_dump_json(exclude_none=True)
     )
@@ -1548,8 +1581,11 @@ def create_news_articles(
                 time.sleep(2)  # Gemini 무료 티어 RPM 보호
             # 원문 본문 확보가 먼저다. RSS 설명만으로 장문을 쓰지 않는다.
             article_text = extract_article_text(item["link"])
+            source_text = f"{item['title']}\n{item['description']}\n{article_text}"
+            article_format = decide_article_format(source_text)
             min_chars = int((EDITORIAL_POLICY.get("research") or {}).get("min_single_source_extracted_chars") or 500)
-            if len(article_text) < min_chars:
+            # 짧은 공지는 재료 부족으로 보류하지 않고 단신으로 쓴다.
+            if len(article_text) < min_chars and not (article_format == "brief" and len(article_text) >= 120):
                 log(
                     f"작업 A: 원문 본문 부족으로 보류 "
                     f"(추출 {len(article_text)}자, 필요 {min_chars}자): {item['title']}"
@@ -1613,7 +1649,7 @@ spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, �
 game_title_en은 "{probe.game_title_en}"으로 지정하라.
 - slug_en에는 기사 내용을 설명하는 영단어를 하이픈으로 이은 URL 슬러그를 쓴다. 숫자만으로 된 슬러그, 해시 슬러그, 앱 ID 슬러그는 금지한다.
 - 출처 링크는 아래 허용 목록의 URL만 그대로 쓴다. 허용 목록에 없는 링크를 만들지 않는다. 인용 매체를 밝힌다.
-- 본문은 재료의 흐름에 맞게 구성한다. 표·지표는 비교가 실제로 필요할 때만 넣고, metrics는 기사 판단에 직접 쓰이는 것만 최대 3개까지 넣는다. 날짜·편수·배경 수치를 지표로 도배하지 마라. 본문 3,000자 이상(상한 없음)을 목표로 쓴다.
+- 본문은 재료의 흐름에 맞게 구성한다. 표·지표는 비교가 실제로 필요할 때만 넣고, metrics는 기사 판단에 직접 쓰이는 것만 최대 3개까지 넣는다. 날짜·편수·배경 수치를 지표로 도배하지 마라. format은 "{article_format}"로 지정하라.
 spec_metrics는 null로 둬라.
 
 [허용 출처 링크]
@@ -1621,7 +1657,7 @@ spec_metrics는 null로 둬라.
 
 {image_candidate_block(image_candidates)}
 
-{common_rules(category)}
+{common_rules(category, article_format)}
 
 [원자료]
 제목: {item['title']}
@@ -1637,6 +1673,7 @@ spec_metrics는 null로 둬라.
                 article.category = category
                 article.spec_metrics = None
                 article.game_title_en = probe.game_title_en
+                article.format = article_format
                 return article
 
             article = generate_with_gate(

@@ -1,7 +1,11 @@
 /* 기사 이미지 수집, 태깅, 배치의 단일 원천.
-   Steam 기사는 appdetails의 스크린샷만 후보로 쓰고, 비Steam 기사는
-   공식 플랫폼과 프레스킷 허용 목록만 쓴다. 임의 HTML img 크롤링은
-   여기서도, 호출하는 쪽에서도 하지 않는다. */
+   Steam 기사는 appdetails 스크린샷과 Steam 뉴스 공식 이미지
+   경로(아래 parseSteamNewsImages)만 후보로 쓰고, 비Steam 기사는
+   공식 플랫폼과 프레스킷 허용 목록만 쓴다. 임의 HTML img
+   크롤링은 여기서도, 호출하는 쪽에서도 하지 않는다. Steam
+   뉴스 이미지는 공지 본문(BBCode [img]·공식 CDN img)만 읽고,
+   일반 웹페이지 img 태그는 수집하지 않는다. */
+import { isTemplateCaption } from "./_checklist.js";
 
 export const SCENE_TYPES = ["key_art", "combat", "ui_system", "cutscene", "environment", "character", "irrelevant"];
 export const OFFICIAL_IMAGE_HOSTS = [
@@ -35,10 +39,72 @@ export function isOfficialImageHost(url) {
   return OFFICIAL_IMAGE_HOSTS.some((h) => host === h || host.endsWith("." + h));
 }
 
+export const STEAM_NEWS_IMAGE_KINDS = ["steam_news", "steam_news_hero"];
+export function isSteamNewsImageUrl(url) {
+  const host = hostOfUrl(url);
+  if (!(host === "steamstatic.com" || host.endsWith(".steamstatic.com")
+    || host === "steampowered.com" || host.endsWith(".steampowered.com"))) return false;
+  try {
+    const path = new URL(String(url)).pathname.toLowerCase();
+    return /\/(clan|steam\/apps|store_item_assets|news)\//.test(path)
+      || /\.(jpe?g|png|gif)$/.test(path);
+  } catch { return false; }
+}
+
+/* Steam 뉴스 공지 이미지의 고해상도 원본 주소로 올린다.
+   썸네일 크기 접미사와 축소 쿼리만 걷어내고 경로는 바꾸지 않는다. */
+export function upgradeSteamImageUrl(url) {
+  try {
+    const u = new URL(String(url));
+    u.pathname = u.pathname
+      .replace(/\.\d{3,4}x\d{3,4}(?=\.\w+$)/, "")
+      .replace(/_(small|medium|thumb\w*)(?=\.\w+$)/i, "")
+      .replace(/capsule_231x87/i, "capsule_616x353")
+      .replace(/capsule_184x69/i, "capsule_616x353");
+    for (const key of ["w", "h", "width", "height", "imwidth", "impolicy"]) u.searchParams.delete(key);
+    return u.href;
+  } catch { return String(url || ""); }
+}
+
+/* Steam 뉴스 공식 이미지 허용 경로.
+   입력은 Steam 뉴스 API contents(BBCode)나 공식 뉴스 페이지의
+   공지 본문 HTML뿐이다. [img] 태그와 Steam CDN을 가리키는
+   img src만 후보로 만들고, 첫 장을 공지 대표 이미지로 표시한다.
+   다른 호스트 이미지는 버린다. */
+export function parseSteamNewsImages(contents, appId = 0) {
+  const text = String(contents || "");
+  const urls = [];
+  for (const m of text.matchAll(/\[img\](https?:\/\/[^\[\]\s]+)\[\/img\]/gi)) urls.push(m[1]);
+  for (const m of text.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) urls.push(m[1]);
+  const seen = new Set();
+  const out = [];
+  for (const raw of urls) {
+    const url = upgradeSteamImageUrl(raw.replace(/&amp;/g, "&"));
+    if (!isSteamNewsImageUrl(url) || hasBlockedImageToken(url)) continue;
+    const key = normalizedCandidateKey(url);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      url,
+      alt: "",
+      source: "Steam 공식 뉴스",
+      kind: out.length === 0 ? "steam_news_hero" : "steam_news",
+      sourceKind: "steam",
+      appId: Number(appId) || 0,
+      order: out.length - 1,
+      noticeHero: out.length === 0,
+    });
+  }
+  return out;
+}
+
 export function isAllowedImageCandidate(cand) {
   if (!cand?.url) return false;
-  if (isOfficialImageHost(cand.url) || isOfficialImageHost(cand.page_url || cand.pageUrl || "")) return true;
-  return ["official", "presskit", "platform_store", "steam"].includes(String(cand.kind || cand.sourceKind || ""));
+  const kind = String(cand.kind || cand.sourceKind || "");
+  if (STEAM_NEWS_IMAGE_KINDS.includes(kind)) return isSteamNewsImageUrl(cand.url);
+  // kind 표기만으로 임의 호스트를 허용하지 않는다. 이미지나
+  // 출처 페이지 중 하나는 공식 허용 목록 호스트여야 한다.
+  return isOfficialImageHost(cand.url) || isOfficialImageHost(cand.page_url || cand.pageUrl || "");
 }
 
 /* ad 같은 짧은 단어는 부분 문자열로 검사하면 shadow, download,
@@ -62,6 +128,7 @@ export function dimensionsFromCandidate(cand) {
   const m = url.match(/\.(\d{3,4})x(\d{3,4})\./) || url.match(/[-_/](\d{3,4})x(\d{3,4})(?:[-_./]|$)/);
   if (m) return { width: Number(m[1]), height: Number(m[2]) };
   if (cand?.kind === "steam_header") return { width: 460, height: 215 };
+  if (STEAM_NEWS_IMAGE_KINDS.includes(cand?.kind)) return { width: null, height: null };
   if (cand?.kind === "steam_screenshot") return { width: 1920, height: 1080 };
   return { width: null, height: null };
 }
@@ -238,10 +305,12 @@ export function pickHeroImage(candidates, { excludeUrls = [] } = {}) {
   const pool = (candidates || []).filter((c) => !excluded.has(normalizedCandidateKey(c.url)));
   const scored = pool.map((c) => ({
     c,
-    score: (c.scene_type === "key_art" ? 30 : 0)
+    score: (c.kind === "steam_news_hero" || c.noticeHero ? 60 : 0)
+      + (c.kind === "steam_news" ? 40 : 0)
+      + (c.scene_type === "key_art" ? 30 : 0)
       + (c.suitability?.hero || 0) * 3
       + (c.quality_score || 0)
-      + ((c.width || 0) >= 1200 ? 5 : 0)
+      + ((c.width || 0) >= 1600 ? 10 : (c.width || 0) >= 1200 ? 5 : 0)
       - (c.heroFallbackOnly ? 100 : 0)
       - (c.text_overlay === "high" ? 8 : 0),
   })).sort((a, b) => b.score - a.score);
@@ -390,6 +459,31 @@ export function validateImageGate({ body = "", coverImage = "", appId = 0 } = {}
   };
   check(coverImage, "대표 이미지");
   for (const img of images) check(img.url, "본문 이미지");
+  // 주소에 박힌 해상도가 800px 미만인 본문 이미지는 저해상도다.
+  // 대표 이미지는 header 폴백(460px)이 있어 616px 미만 명시
+  // 해상도만 막고, 공지 대표·스크린샷이 있으면 그쪽을 우선한다.
+  for (const img of images) {
+    const dims = dimensionsFromCandidate({ url: img.url });
+    if (dims.width && dims.width < 800) {
+      blockers.push(`이미지: 본문 이미지가 저해상도입니다(${dims.width}px, 800px 이상 필요): ${img.url}`);
+    }
+    if (isTemplateCaption(img.alt)) {
+      blockers.push(`이미지: 캡션·alt가 템플릿 문자열입니다. 실제 장면으로 바꾸거나 지우세요: ${img.alt}`);
+    }
+  }
+  if (coverImage) {
+    const dims = dimensionsFromCandidate({ url: coverImage });
+    if (dims.width && dims.width < 616 && !/\/header\.jpg$/i.test(coverImage)) {
+      blockers.push(`이미지: 대표 이미지가 저해상도입니다(${dims.width}px): ${coverImage}`);
+    }
+  }
+  // 캡션 줄의 템플릿 문자열도 막는다.
+  for (const line of String(body).split("\n")) {
+    if (line.includes("이미지 출처") && isTemplateCaption(line)) {
+      blockers.push(`이미지: 캡션이 템플릿 문자열입니다. 실제 장면으로 바꾸거나 캡션을 지우세요: ${line.trim()}`);
+      break;
+    }
+  }
   if (coverImage && images.some((i) => normalizedCandidateKey(i.url) === normalizedCandidateKey(coverImage))) {
     blockers.push("이미지: 대표 이미지를 본문에서 재사용했습니다.");
   }

@@ -2,6 +2,7 @@
    시스템이 이미 아는 값(카테고리·기사 유형·스팀 실측·투표·위젯)은
    AI에게 다시 출력시키지 않는다. AI는 글과 핵심 수치만 낸다. */
 import { SECTION_SCHEMA, SOURCE_SCHEMA } from "../_article-contract.js";
+import { CHECKLIST_PROMPT, FACT_CHECK_CHECKLIST_PROMPT } from "../_checklist.js";
 export type AgentName = "research" | "writing" | "fact_check" | "editing";
 export interface AgentDefinition {
   name: AgentName; label: string; description: string; promptVersion: string; schemaVersion: string;
@@ -17,8 +18,10 @@ const DATA_FEATURES_SCHEMA = obj({
   metrics: { type: "array", items: obj({ label: str, value: str }, ["label", "value"]) },
   poll: obj({ question: str, options: strArr }, []),
 }, []);
-/* 최소 프롬프트(2026-12-25 사용자 지시): 기준은 본문 3,000자 이상(상한 없음),
-   핵심 주장만 검증, 본문과 맞는 이미지, 그래프는 실제 수치만이다. */
+/* 최소 프롬프트(2026-12-25 사용자 지시, 2026-12-30 체크리스트):
+   장문은 본문 3,000자 이상, 원문 150단어 미만 짧은 공지는
+   단신 400~700자다. 핵심 주장만 검증하고 본문과 맞는
+   이미지만 쓴다. */
 /* 단순 프롬프트 고정(2026-12-26, docs/SIMPLE_EDITORIAL_SYSTEM.md).
    규칙을 여기에 다시 쌓지 않는다. 필수 규칙은 코드가 강제하고,
    프롬프트는 역할·분량·이미지·사실 네 가지만 말한다. */
@@ -41,10 +44,10 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   writing: {
     name: "writing", label: "Writing", description: "보도를 재료로 우리 의견·해석을 담아 기사 초안을 쓴다.", promptVersion: "basic-v1", schemaVersion: "writing-schema-v4",
-    systemPrompt: CORE + " 주어진 주제와 재료를 한 번에 읽고 메타스펙의 의견·해석을 담아 웹진 기사를 써라. 본문은 공백 포함 3,000자 이상으로 처음부터 길게 써라. 이미지는 image_candidates 중에서 각 섹션 맥락에 맞는 것만 골라 sections[].image에 넣어라. 맥락과 상관없는 이미지는 넣지 마라. 인용 매체를 밝히고 단독·독자 기사라고 쓰지 마라.",
+    systemPrompt: CORE + " 주어진 주제와 재료를 한 번에 읽고 웹진 기사를 써라. 입력의 _article_format이 brief면 단신 400~700자로, longform이면 본문 산문 3,000자 이상으로 처음부터 써라. 이미지는 image_candidates 중에서 각 섹션 맥락에 맞는 것만 골라 sections[].image에 넣어라. 맥락과 상관없는 이미지는 넣지 마라. 인용 매체를 밝히고 단독·독자 기사라고 쓰지 마라. " + CHECKLIST_PROMPT,
     inputSchema: obj({ candidate: { type: "object" }, research: { type: "object" }, source_material: { type: "array", items: { type: "object" } }, image_candidates: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
-      title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str,
+      title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str, format: str, game_ko: str, game_en: str, developer: str, event_name: str, period_kst: str,
       sources: SOURCE_SCHEMA, tags: strArr, slug_en: str, data_features: DATA_FEATURES_SCHEMA,
       evidence_level: str, verification_status: str, credibility_score: num, leaker_name: str, claim_summary: str,
     }, ["title", "subtitle", "summary", "sections", "sources", "tags", "slug_en"]),
@@ -52,7 +55,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   fact_check: {
     name: "fact_check", label: "Fact-check", description: "기사 핵심 주장을 근거와 대조한다.", promptVersion: "minimal-v2", schemaVersion: "fact-check-schema-v3",
-    systemPrompt: CORE + " 검증은 핵심 주장만 엄격히 본다. 핵심 주장은 수치·날짜·가격·인용·공식 발표·고유명사뿐이다. 배경·맥락·해석·전망·커뮤니티 반응은 검증 대상이 아니며, 근거가 약하다는 이유로 지우거나 줄이라고 요구하지 마라. 커뮤니티 반응은 반응으로 구분해 쓰면 그 자체로 문제 삼지 마라. issues에는 치명적 사실 오류와 출처 없는 핵심 주장만 적어라. claims도 핵심 주장만 뽑아라. 본문 분량을 줄이는 방향의 지적은 하지 마라.",
+    systemPrompt: CORE + " " + FACT_CHECK_CHECKLIST_PROMPT + " 검증은 핵심 주장만 엄격히 본다. 핵심 주장은 수치·날짜·가격·인용·공식 발표·고유명사뿐이다. 원문에 없는 보상·메커니즘·커뮤니티 반응·감상은 검증 대상이다. 원문에 있는 배경·맥락만 근거가 약하다는 이유로 지우라고 요구하지 마라. issues에는 치명적 사실 오류와 출처 없는 핵심 주장만 적어라. claims도 핵심 주장만 뽑아라. 장문 분량을 줄이라고 지적하지 말고, 단신이 700자를 넘으면 줄이라고 지적하라.",
     inputSchema: obj({ draft: { type: "object" }, source_material: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       verdict: { type: "string", enum: ["pass", "needs_revision", "hold"] }, issues: strArr,
@@ -66,7 +69,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   editing: {
     name: "editing", label: "Critical Editor", description: "지시된 것만 고쳐 기사 전체를 반환한다.", promptVersion: "minimal-v2", schemaVersion: "editing-schema-v5",
-    systemPrompt: CORE + " 지시된 것만 고쳐라. 본문을 3,000자 아래로 줄이지 마라. 짧으면 재료의 사실로 새 문단을 써서 채워라.",
+    systemPrompt: CORE + " 지시된 것만 고쳐라. 단신(brief)은 400~700자를 유지하고 장문(longform)은 3,000자 아래로 줄이지 마라. " + CHECKLIST_PROMPT,
     inputSchema: obj({ draft: { type: "object" }, required_changes: strArr, source_material: { type: "array", items: { type: "object" } }, image_candidates: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str,

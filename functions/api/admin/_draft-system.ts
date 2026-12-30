@@ -8,7 +8,8 @@
 import { ensureCandidateColumns, mergedCrossSources, normalizeCandidateAnalysisAngle } from "./_candidate-i18n";
 import { isOwnDataCandidate } from "./operations/_ops";
 import { extractText, repairDraftBasics, selectImages } from "./_draft-repair.js";
-import { applyQualityGate, filterImageCandidates, isAllowedImageCandidate, pickHeroImage, tagImagesWithGemini } from "./_image-pipeline.js";
+import { applyQualityGate, filterImageCandidates, isAllowedImageCandidate, normalizedCandidateKey, parseSteamNewsImages, pickHeroImage, tagImagesWithGemini } from "./_image-pipeline.js";
+import { bodyCharRange, decideArticleFormat, normalizeEntities, repairRequiredEntities, sourceWordCount } from "./_checklist.js";
 import { runAgent } from "./agents/_runner";
 import { publishArticle } from "./publishing/_publish";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
@@ -112,11 +113,26 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
   if (!searchedImages.length && imageSearch.diagnostics?.reason) diagnostics.push(`본문 이미지 검색 0건: ${imageSearch.diagnostics.reason}`);
   const materials: any[] = [];
   let images: any[] = [];
+  const steamNewsImages: any[] = [];
   for (const { url, page } of pages) {
     if (!page) continue;
     const host = (() => { try { return new URL(url).host; } catch { return url; } })();
     materials.push({ url, host, kind: classifySourceKind(url, deriveSearchTopic(candidate)), excerpt: page.text.slice(0, 3500) });
-    /* HTML img 크롤링 제거. 이미지 후보는 아래 공식 경로에서만 만든다. */
+    /* HTML img 크롤링 제거. 예외는 Steam 뉴스 공식 경로뿐이다.
+       공지 본문의 Steam CDN 이미지만 대표·본문 후보로 읽는다. */
+    if (/steampowered\.com\/(news\/app|app\/\d+\/news)|steamcommunity\.com\/(app|news\/app)\//.test(url)) {
+      steamNewsImages.push(...parseSteamNewsImages(page.html, steamAppIdsFromUrls([url])[0] || 0));
+    }
+  }
+  /* 포맷은 원문(후보 공지) 분량으로 정한다. 검색 재료까지 합치면
+     짧은 공지도 장문 재료가 돼 3,000자로 부풀려진다. */
+  const primaryMaterial = materials.find((m: any) => m.url === candidate.url) || materials[0];
+  const sourceText = [candidate.title, candidate.summary, primaryMaterial?.excerpt || ""]
+    .filter(Boolean).join("\n").slice(0, 6000);
+  const sourceWords = sourceWordCount(sourceText);
+  const format = decideArticleFormat({ sourceWords, category: candidate.category || "" });
+  if (format === "brief") {
+    diagnostics.push(`단신 포맷: 원문 ${sourceWords}단어로 150단어 미만, 본문 400~700자`);
   }
   materials.push(...searched);
   for (const m of searched) images.push(...(m.images || []).filter(isAllowedImageCandidate));
@@ -125,7 +141,7 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
   /* 분량은 작성 전 재료량으로 보장한다. 재료가 얇으면 작성 후
      보강 재호출에 기대지 말고 여기서 한 번 더 모은다. */
   const materialCharsOf = () => materials.reduce((sum: number, m: any) => sum + String(m.excerpt || "").length, 0);
-  if (materialCharsOf() < 6000) {
+  if (format !== "brief" && materialCharsOf() < 6000) {
     const known = new Set(materials.map((m: any) => m.url));
     const more = await gatherWebMaterial(candidate, { excludeUrls: [...sourceUrls, ...known], officialOnly: ownData })
       .catch(loggedCatch("웹 재료 추가 검색", diagnostics, []));
@@ -138,6 +154,8 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
     }
   }
   const allSourceUrls = [...new Set([...sourceUrls, ...materials.map((m: any) => m.url).filter(Boolean)])];
+  // 단신은 원문 재료만 작성 입력에 넣는다. 검색 배경이 본문을 부풀리는 통로를 막는다.
+  const writingMaterials = format === "brief" && primaryMaterial ? [primaryMaterial] : materials;
   /* 이미지 장수·출처 다양성을 채우려고 스팀 이미지를 섞지 않는다.
      그 보강이 무관한 게임 사진을 후보에 넣었다. 출처 페이지에서
      주제와 맞는 이미지가 하나도 없을 때만 대표 이미지 1장을 쓴다.
@@ -155,7 +173,7 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
      이미지가 0장일 때만 대표 1장을 써서 본문이 글만 이어졌다. */
   /* 공식 스크린샷과 검색 장면 이미지를 후보 앞쪽에 둔다. 뒤에
      두면 후보 상한에서 잘려 대표 썸네일 한 장만 남는다. */
-  images = [...(steam.images || []), ...(steam.images?.length ? [] : searchedImages), ...images];
+  images = [...steamNewsImages, ...(steam.images || []), ...(steam.images?.length || steamNewsImages.length ? [] : searchedImages), ...images];
   if (images.length < 3) {
     const hero = await findHeroImage(candidate).catch(loggedCatch("대표 이미지 확보", diagnostics, null));
     if (hero) images.push(hero);
@@ -186,8 +204,13 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
   const youtubeTrailerUrl = steam.youtubeTrailerUrl || steamData?.youtubeTrailerUrl || "";
   if (!materials.length) diagnostics.push("재료 0건: 출처 페이지와 웹 검색 모두에서 재료를 확보하지 못함");
   if (!imageCandidates.length) diagnostics.push("이미지 후보 0건: 검색·대표 이미지·스팀·후보 이미지 모두 없음");
+  const entities = normalizeEntities({
+    gameEn: steamData?.game || candidate.topic || "",
+    developer: steamData?.developer || "",
+    eventName: candidate.event_name || "",
+  });
   if (diagnostics.length) console.warn(`[draft-material] candidate=${candidate.id || "?"} ${diagnostics.join(" | ")}`);
-  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, searchDiagnostics: [...(searched.diagnostics || []), ...diagnostics], diagnostics, materialChars: materialCharsOf(), imageCandidates, heroImage, trailer, youtubeTrailerUrl, metrics, steamData };
+  return { cross, sourceUrls: allSourceUrls, materials: writingMaterials, format, sourceWordCount: sourceWords, sourceText, entities, searchedCount: searched.length, searchDiagnostics: [...(searched.diagnostics || []), ...diagnostics], diagnostics, materialChars: materialCharsOf(), imageCandidates, heroImage, trailer, youtubeTrailerUrl, metrics, steamData };
 }
 
 
@@ -266,6 +289,12 @@ function draftInput(candidate: any, state: any, stage = "research") {
   const sourceMaterial = buildSourceMaterial(material.materials || [], stage);
   return {
     candidate: slimCandidate(candidate),
+    _article_format: material.format || "longform",
+    _source_word_count: material.sourceWordCount ?? null,
+    _required_entities: material.entities || {},
+    _checklist_instruction: material.format === "brief"
+      ? "단신이다. 본문 산문 400~700자로 원문 사실만 전하라. 배경·감상·동어반복으로 늘리지 마라."
+      : "장문이다. 본문 산문 3,000자 이상으로 쓰되 원문에 없는 보상·반응·감상을 만들지 마라.",
     ...(excerptLimit ? { source_material: sourceMaterial } : {}),
     ...(["writing", "expand", "gate"].includes(stage) ? { image_candidates: (material.imageCandidates || []).slice(0, 8).map((c: any) => ({ url: c.url, alt: c.alt_ko || c.alt, caption_ko: c.caption_ko, scene_type: c.scene_type, quality_score: c.quality_score, text_overlay: c.text_overlay, suitability: c.suitability, source: c.source })), _draft_context: state.draftContext } : {}),
     source_urls: [...new Set([candidate.url, ...sourceMaterial.map((m: any) => m.url)].filter(Boolean))],
@@ -334,7 +363,14 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       youtubeTrailerUrl: material.youtubeTrailerUrl,
       sourceUrls: material.sourceUrls,
       metrics: material.metrics,
+      format: material.format,
+      sourceWordCount: material.sourceWordCount,
+      entities: material.entities,
     };
+    state.format = material.format;
+    state.sourceWordCount = material.sourceWordCount;
+    state.sourceText = material.sourceText;
+    state.entities = material.entities;
     ensurePlan(state, candidate);
     state.stage = "writing";
     return state;
@@ -394,7 +430,20 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        등록해 네 번째 교차 출처 링크가 항상 차단됐다. */
     await registerArticleSources(db, candidate, articleId, state.material.sourceUrls, state.material.cross);
     state.draft = repairDraftBasics({ ...writing.output, category: state.planning.category }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
+    const outputEntities = normalizeEntities({
+      ...(state.entities || {}),
+      gameKo: writing.output?.game_ko || writing.output?.gameKo || state.entities?.gameKo,
+      gameEn: writing.output?.game_en || writing.output?.gameEn || state.entities?.gameEn,
+      developer: writing.output?.developer || state.entities?.developer,
+      eventName: writing.output?.event_name || writing.output?.eventName || state.entities?.eventName,
+      periodKst: writing.output?.period_kst || writing.output?.periodKst || state.entities?.periodKst,
+    });
+    state.entities = outputEntities;
+    const repairedEntities = repairRequiredEntities(state.draft, outputEntities);
+    state.draft = repairedEntities.article;
+    if (repairedEntities.repairs.length) console.warn(`[draft-checklist] candidate=${candidate.id} ${repairedEntities.repairs.join(" | ")}`);
     if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
+    state.draft.data_features = { ...(state.draft.data_features || {}), format: state.format || "longform", sourceWordCount: state.sourceWordCount, gameKo: outputEntities.gameKo || undefined, gameEn: outputEntities.gameEn || undefined, developer: outputEntities.developer || undefined, eventName: outputEntities.eventName || undefined, eventPeriodKst: outputEntities.periodKst || undefined };
     /* 최소 조건은 생성 단계에서 지킨다. 작성 결과가 3,000자
        미만이면 검수로 넘기지 않고 보강 단계로 넘긴다. 예전에는
        이 요청 안에서 보강을 최대 3회 이어 불러 한 advance가
@@ -402,7 +451,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        만료(150초)를 넘겨 저장되지 못한 작성이 처음부터 반복됐다
        (2026-12-25 10분 멈춤). 보강은 별도 단계에서 한 번씩만
        실행하고 단계마다 상태를 저장한다. */
-    if (proseChars(state.draft.body_markdown || "") < 3000) {
+    const [draftMin, draftMax] = bodyCharRange(state.format || "longform");
+    const draftProse = proseChars(state.draft.body_markdown || "");
+    if (draftProse < draftMin || (draftMax !== null && draftProse > draftMax)) {
       state.writingExpandRounds = 0;
       state.expandReturn = "fact_check";
       state.stage = "expand";
@@ -445,12 +496,15 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        모자라면 다음 advance에서 다시 한 번만 보강한다.
        expandReturn이 fact_check면 작성 직후 분량 보강(최대 3회)
        이고, 아니면 게이트 차단 수정 뒤 게이트로 돌아간다. */
-    const proseMin = (BODY_CHARS[state.draft?.category] || BODY_CHARS["게임 소식"])[0];
+    const [proseMin, proseMax] = bodyCharRange(state.format || state.material?.format || "longform");
     const returnStage = state.expandReturn === "fact_check" ? "fact_check" : "publish";
     const beforeProse = proseChars(state.draft?.body_markdown || "");
     const attemptUnused = unusedMaterialFacts(state.research, state.draft?.body_markdown || "");
     const attemptShort = beforeProse < proseMin;
-    const instruction = returnStage === "fact_check"
+    const attemptLong = proseMax !== null && beforeProse > proseMax;
+    const instruction = attemptLong
+      ? `단신 본문이 ${beforeProse}자로 700자를 넘었다. 원문 사실만 남기고 400~700자로 줄여라. 필수 엔티티(게임명 한글·영문, 개발사, 이벤트명, KST 기간)는 첫 문단에 유지하고, 배경·감상·동어반복·원문에 없는 보상을 지워라.`
+      : returnStage === "fact_check"
       ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length })
       : `품질 게이트 차단 사유를 고쳐라. ${attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}`;
     const expand = await runAgent(env, "writing", {
@@ -468,9 +522,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       const expandedDraft = repairDraftBasics({ ...state.draft, ...expand.output, category: state.draft.category }, { ...state.draftContext, category: state.draft.category, tags: state.draft.tags });
       const afterProse = proseChars(expandedDraft.body_markdown || "");
       if (returnStage === "fact_check") {
-        /* 한 번 안 늘었다고 포기하면 2,469자에서 멈춘다. 남은
-           라운드에서 미사용 사실을 다시 지목해 한 번 더 보강한다. */
-        if (afterProse > beforeProse) state.draft = expandedDraft;
+        if (attemptLong ? afterProse < beforeProse : afterProse > beforeProse) state.draft = expandedDraft;
       } else if (acceptEditedProse(beforeProse, afterProse, proseMin)) {
         state.draft = expandedDraft;
       } else if (!attemptShort) {
@@ -482,7 +534,8 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     }
     if (returnStage === "fact_check") {
       state.writingExpandRounds = Number(state.writingExpandRounds || 0) + 1;
-      if (expand?.output && proseChars(state.draft?.body_markdown || "") < proseMin && state.writingExpandRounds < 1) {
+      const nowProse = proseChars(state.draft?.body_markdown || "");
+      if (expand?.output && (nowProse < proseMin || (proseMax !== null && nowProse > proseMax)) && state.writingExpandRounds < 1) {
         state.stage = "expand";
         return state;
       }
@@ -508,9 +561,21 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        조건(SEO·글자수·이미지·팩트체크) 미달이면 발행하지 않고
        사유 한 줄을 상태와 로그에 남긴다. */
     if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
+    const publishRepair = repairRequiredEntities(state.draft, state.entities || state.material.entities || {});
+    state.draft = publishRepair.article;
+    if (publishRepair.repairs.length) console.warn(`[draft-checklist] candidate=${candidate.id} publish ${publishRepair.repairs.join(" | ")}`);
+    const bodyImageKeys = new Set([...String(state.draft.body_markdown || "").matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)/g)].map((m) => normalizedCandidateKey(m[1])));
+    const coverImage = [state.material.heroImage, ...(state.material.imageCandidates || []).map((c: any) => c.url)]
+      .find((url: string) => url && !bodyImageKeys.has(normalizedCandidateKey(url))) || "";
     state.draft.data_features = {
       ...(state.draft.data_features || {}),
-      ...(state.material.heroImage ? { coverImage: state.material.heroImage } : {}),
+      format: state.format || state.material.format || "longform",
+      sourceWordCount: state.sourceWordCount ?? state.material.sourceWordCount,
+      gameKo: state.entities?.gameKo || undefined,
+      gameEn: state.entities?.gameEn || undefined,
+      eventName: state.entities?.eventName || undefined,
+      eventPeriodKst: state.entities?.periodKst || undefined,
+      ...(coverImage ? { coverImage } : {}),
       ...(state.material.trailer ? { trailer: state.material.trailer } : {}),
       ...(state.material.youtubeTrailerUrl ? { youtubeTrailerUrl: state.material.youtubeTrailerUrl } : {}),
     };

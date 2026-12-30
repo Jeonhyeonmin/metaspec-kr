@@ -8,8 +8,9 @@
    frontmatter로 내보낸다. 확인되지 않은 값은 만들지 않는다. */
 import { cleanReaderQuestion, numericChartRows, OPEN_QUESTION_RE, priceTableRows, readerQuestionOf, toYesNoQuestion } from "./_draft-repair.js";
 import { BROKEN_QUESTION_RE } from "./_article-contract.js";
+import { isOpinionQuestion } from "./_checklist.js";
 
-const STR_FIELDS = ["game", "engine", "developer", "publisher", "koreanSupport", "drm", "steamDeck", "gamepad", "releaseDate", "specScore", "steamDeckStatus", "steamDeckNote", "refundWindowStatus", "maintenanceEnd", "leaker_name", "rumorSource", "claim_summary"];
+const STR_FIELDS = ["game", "gameKo", "gameEn", "eventName", "eventPeriodKst", "engine", "developer", "publisher", "koreanSupport", "drm", "steamDeck", "gamepad", "releaseDate", "specScore", "steamDeckStatus", "steamDeckNote", "refundWindowStatus", "maintenanceEnd", "leaker_name", "rumorSource", "claim_summary"];
 const NUM_FIELDS = { appId: [1, 1e9], steamAppId: [1, 1e9], priceKrw: [0, 1e8], avgPlaytimeHours: [0, 1e5], criticScore: [0, 100], steamPositiveRate: [0, 100], credibility_score: [0, 100], rumor_score: [0, 100] };
 const ENUM_FIELDS = {
   evidence_level: ["evidence", "reviewing", "low"],
@@ -186,6 +187,9 @@ export function sanitizeDataFeatures(raw) {
   }
   for (const [key, range] of Object.entries(NUM_FIELDS)) { const n = cleanNum(src[key], range); if (n !== null) out[key] = key.includes("ppId") ? Math.round(n) : n; }
   for (const [key, allowed] of Object.entries(ENUM_FIELDS)) { if (allowed.includes(src[key])) out[key] = src[key]; }
+  if (["brief", "longform"].includes(src.format)) out.format = src.format;
+  const sourceWordCount = cleanNum(src.sourceWordCount, [0, 100000]);
+  if (sourceWordCount !== null) out.sourceWordCount = Math.round(sourceWordCount);
   const coverImage = cleanStr(src.coverImage || src.cover_image, 2000);
   if (coverImage && /^https?:\/\//.test(coverImage)) out.coverImage = coverImage;
   const youtubeTrailerUrl = cleanStr(src.youtubeTrailerUrl, 2000);
@@ -255,7 +259,7 @@ export function sanitizeDataFeatures(raw) {
       && options.every((o) => /^(그렇다|아니다|예|아니오|맞다)$/.test(o.trim()))
       ? (toYesNoQuestion(rawQuestion) || rawQuestion)
       : rawQuestion;
-    if (question && options.length === 2) out.poll = { question, options };
+    if (question && options.length === 2 && isOpinionQuestion(question)) out.poll = { question, options };
   }
   /* 구독 서비스명만 있는 값은 가격 정보가 아니다. subscription
      필드는 저장하지 않고, subscriptionInfo도 월 구독료와 구매가,
@@ -269,7 +273,7 @@ export function sanitizeDataFeatures(raw) {
   /* 리뷰 0건 레이더와 근거 없는 긍정률 0%는 실측이 아니라 AI가
      채운 빈 값이다. 그대로 두면 0% 위젯이 데이터처럼 렌더링된다.
      스팀 앱이 확인되지 않은 글(GTA 6 등 콘솔 전용)에서는 버린다. */
-  if (out.steamReviewRadar && !(out.steamReviewRadar.totalReviews > 0)) delete out.steamReviewRadar;
+  if (out.steamReviewRadar && !(out.steamReviewRadar.totalReviews > 0 && out.steamReviewRadar.overallPositive != null)) delete out.steamReviewRadar;
   /* 긍정률 0%는 리뷰 표본이 확인될 때만 실측이다. 미출시작처럼
      리뷰가 없는 게임의 0%는 빈 값이므로 appId가 있어도 버린다
      (STRANGER THAN HEAVEN 지표 바에 "스팀 긍정률 0%" 노출). */

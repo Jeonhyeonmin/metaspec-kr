@@ -9,7 +9,8 @@ assert.ok(def.includes("3,000자 이상"));
 const draft = read("functions/api/admin/_draft-system.ts");
 for (const bad of ['runAgent(env, "planning"', 'runAgent(env, "editing"', 'state.stage = "planning"', 'state.stage = "editing"', "rerunAfterEditing"])
   assert.ok(!draft.includes(bad), "제거된 단계 잔존: " + bad);
-assert.ok(draft.includes('state.stage = "gate"'), "검증 뒤 바로 게이트");
+assert.ok(draft.includes('state.stage = "publish"'), "검증 뒤 바로 발행");
+assert.ok(draft.includes("decideArticleFormat"), "원문 분량 포맷 분기");
 assert.ok(draft.includes('stage === "expand"'), "보강은 작성 단계 안");
 const fetch = read("scripts/fetch_and_parse.py");
 assert.ok(!fetch.includes("load_editorial_doc"), "수집기 문서 전문 주입 제거");

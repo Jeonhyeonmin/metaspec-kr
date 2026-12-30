@@ -2,7 +2,7 @@ import assert from "node:assert";
 import { checkRawPublish, resolveSlug } from "../functions/api/admin/_raw-publish-check.js";
 import { readFileSync } from "node:fs";
 
-const body = "가".repeat(3100) + "\n\n![해리 포터 장면](https://example.com/a.jpg)\n해리 포터 관련 자료 사진. 이미지 출처: Example\n";
+const body = "가".repeat(3100) + "\n\n![해리 포터 마법 학교 전경 장면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1/ss_a.1920x1080.jpg)\n*해리 포터 마법 학교 전경 장면. 이미지 출처: Steam 공식 스토어*\n";
 const ok = checkRawPublish(
   { title: "HBO 해리 포터 시리즈가 영화와 달라지는 지점", summary: "HBO 해리 포터 시리즈의 서사 전개를 기존 영화 시리즈와 비교해 정리한 기사입니다.", body_markdown: body, slug: "javascript-replace-all-characters" },
   [{ verification_status: "supported" }],

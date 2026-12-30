@@ -42,7 +42,8 @@ export function altFromPageUrl(pageUrl, topic) {
     .slice(0, 10);
   const human = words.map((w) => (/^[a-z]+$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
   if (human.length >= 12) return human.slice(0, 110);
-  return `${topic} 관련 보도 사진`.slice(0, 110);
+  // 장면을 모르면 템플릿 alt를 만들지 않는다.
+  return "";
 }
 
 /* 캡션 출처명. 알려진 매체는 계약 모듈 매핑이 바꾸고, 모르는

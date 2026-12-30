@@ -65,9 +65,33 @@ export function extractArticleSources(body = '', limit = 8) {
   return sources;
 }
 
+/* 읽는 시간: 산문만 센다. 링크 URL·이미지·캡션·출처 목록·표·
+   소제목·차트 JSON을 세면 짧은 단신도 몇 분으로 부풀려진다.
+   한국어 웹 기사 기준 분당 약 800자로 계산한다. */
+export function readingMinutes(body = '') {
+  let inSources = false;
+  const lines = [];
+  for (const raw of String(body).replace(/```[\s\S]*?```/g, '').split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('#')) {
+      inSources = /^(출처|원본 출처|참고 자료|독자 판단)$/.test(line.replace(/^#+\s*/, '').trim());
+      continue;
+    }
+    if (inSources || line.startsWith('|') || line.startsWith('![') || line.startsWith('>')) continue;
+    if (line.includes('이미지 출처') || /^\*[^*]+\*$/.test(line)) continue;
+    lines.push(line.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/[*_`]/g, ''));
+  }
+  const chars = lines.join(' ').replace(/\s+/g, ' ').trim().length;
+  return Math.max(1, Math.ceil(chars / 800));
+}
+
+const GENERIC_TAGS = /^(메타스펙|게임소식|게임리뷰|스팀게임리뷰|트렌드|유출검증|게임|스팀|steam|뉴스|업데이트|이벤트|공지|출시|할인|세일|리뷰|분석|데이터|pc|콘솔|모바일|rpg|액션|인디|멀티플레이|협동|fps)$/i;
+export function isGenericTag(tag) {
+  return GENERIC_TAGS.test(String(tag || '').replace(/\s/g, ''));
+}
 function sharedTags(a, b) {
-  const generic = /^(메타스펙|게임소식|게임리뷰|스팀게임리뷰|트렌드|유출검증)$/;
-  return (b.data.tags ?? []).filter((tag) => (a.data.tags ?? []).includes(tag) && !generic.test(tag.replace(/\s/g, '')));
+  return (b.data.tags ?? []).filter((tag) => (a.data.tags ?? []).includes(tag) && !isGenericTag(tag));
 }
 
 /**
@@ -89,18 +113,18 @@ export function relatedArticles(current, all, { excludeIds = new Set(), limit = 
       const sameCategory = post.data.category === current.data.category;
       const ageDays = Math.max(0, (Date.now() - post.data.pubDate.valueOf()) / 86400000);
       const score = (sameGame ? 120 : 0) + (sameDeveloper ? 45 : 0) + (samePublisher ? 30 : 0)
-        + (sameEngine ? 25 : 0) + Math.min(tags.length, 4) * 14 + (sameType ? 18 : 0)
-        + (sameCategory ? 8 : 0) + Math.max(0, 10 - ageDays / 30);
+        + (sameEngine ? 10 : 0) + Math.min(tags.length, 4) * 14
+        + Math.max(0, 10 - ageDays / 30);
+      // 같은 카테고리·유형·엔진만으로는 연관 기사로 올리지 않는다.
+      // 같은 게임, 개발사, 퍼블리셔, 또는 구체 태그 2개 이상만 근거다.
       const reason = sameGame ? '같은 게임 기사'
         : sameDeveloper ? `${current.data.developer} 관련 기사`
         : samePublisher ? `${current.data.publisher} 관련 기사`
-        : tags.length ? `공통 주제 ${tags.slice(0, 2).join(', ')}`
-        : sameEngine ? `같은 엔진 ${current.data.engine}`
-        : sameType ? `같은 ${ARTICLE_TYPE_META[currentType].label} 기사`
-        : sameCategory ? `같은 ${current.data.category} 기사` : '';
-      return { post, reason, score };
+        : tags.length >= 2 ? `공통 주제 ${tags.slice(0, 2).join(', ')}`
+        : '';
+      return { post, reason, score, sameGame, tags };
     })
-    .filter((item) => item.reason && item.score >= 18)
+    .filter((item) => item.reason && item.score >= 28)
     .sort((a, b) => b.score - a.score || b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf())
     .slice(0, limit);
 }

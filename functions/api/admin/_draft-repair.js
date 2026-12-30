@@ -8,6 +8,7 @@ import { localizeForeignCurrency } from "./_localize.js";
 import { BROKEN_QUESTION_RE, GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
 import { isMeaningfulImageCandidate, isNonSceneImage } from "./_image-fitness.js";
 import { isKoreanText, koreanCaption } from "./_caption-ko.js";
+import { isOpinionQuestion } from "./_checklist.js";
 import { applyQualityGate, assignImagesToSections, filterImageCandidates, insertTrailerEmbed, normalizeArticleStructure, normalizedCandidateKey, pickHeroImage } from "./_image-pipeline.js";
 /* alt는 한국어, 원본 영어 제목은 마크다운 title 속성에 증거로 보존한다. */
 const evidenceTitle = (evidence) => {
@@ -135,7 +136,7 @@ function imageBlock(img, title) {
   const caption = img.caption_ko || koreanCaption(img.caption || rawAlt, { title });
   const seq = String(rawAlt).match(/(\d+)\s*$/);
   const alt = (img.alt_ko || ((isKoreanText(rawAlt) ? rawAlt : caption) + (seq && !caption.endsWith(seq[1]) ? ` ${seq[1]}` : ""))).slice(0, 120);
-  return `![${alt}](${img.url}${evidenceTitle(rawAlt)})${credit ? `\n*${caption}. 이미지 출처: ${credit}*` : ""}`;
+  return `![${alt}](${img.url}${evidenceTitle(rawAlt)})${credit ? `\n*${[caption, `이미지 출처: ${credit}`].filter(Boolean).join(". ")}*` : ""}`;
 }
 
 const FORBIDDEN_REPLACEMENTS = [
@@ -1079,12 +1080,19 @@ export function normalizeReaderQuestion(body, ctx = {}) {
     const question = cleanReaderQuestion(t);
     if (question) candidates.push({ index, question, inReader: heading === "독자 판단" });
   });
-  const readerCandidates = candidates.filter((c) => c.inReader);
+  const readerCandidates = candidates.filter((c) => c.inReader && isOpinionQuestion(toYesNoQuestion(c.question)));
+  const opinionCandidates = candidates.filter((c) => isOpinionQuestion(toYesNoQuestion(c.question)));
   /* 개방형 질문은 그렇다/아니다 투표와 맞게 바꿔서 남긴다.
      본문 질문과 투표 질문이 같은 변환을 거치므로 서로 어긋나지 않는다. */
-  const keep = toYesNoQuestion((readerCandidates[readerCandidates.length - 1] || candidates[candidates.length - 1])?.question
-    || cleanReaderQuestion(ctx.readerQuestion || ctx.pollQuestion || ""));
-  if (!keep) return lines.join("\n");
+  const ctxQuestion = cleanReaderQuestion(ctx.readerQuestion || ctx.pollQuestion || "");
+  const keepRaw = (readerCandidates[readerCandidates.length - 1] || opinionCandidates[opinionCandidates.length - 1])?.question
+    || (ctxQuestion && isOpinionQuestion(toYesNoQuestion(ctxQuestion)) ? ctxQuestion : "");
+  const keep = keepRaw ? toYesNoQuestion(keepRaw) : "";
+  if (!keep) {
+    // 사실 확인형 질문만 있으면 독자 판단 질문으로 남기지 않는다.
+    const factIndexes = new Set(candidates.filter((c) => c.inReader).map((c) => c.index));
+    return lines.filter((_, index) => !factIndexes.has(index)).join("\n").replace(/\n{3,}/g, "\n\n");
+  }
   /* 모든 질문 문장을 걷어낸 뒤 keep 하나만 독자 판단 끝에 둔다.
      문단 중간 질문은 그 문장만 지우고 앞 문장은 남긴다. */
   const candidateIndexes = new Set(candidates.map((c) => c.index));
@@ -1220,7 +1228,11 @@ export function repairDraftBasics(output, ctx = {}) {
      게이트 empty_section이 막고 작성·편집 AI가 실제 해석 문장을 쓴다. */
   body = ensureChartBlock(repairPriceTables(body), ctx);
   /* 캡션·출처 없는 기존 이미지 보정 */
-  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\))(?!\n(?:\s*\n)?\*[^\*\n]*이미지 출처:)(?!\n\*)/g, (m, _full, alt, url, evidence) => `${m}\n*${koreanCaption(evidence || (alt && alt.length >= 8 ? alt : ""), { title, topic: ctx.topic })}. 이미지 출처: ${creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료"}*`);
+  body = body.replace(/(!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\))(?!\n(?:\s*\n)?\*[^\*\n]*이미지 출처:)(?!\n\*)/g, (m, _full, alt, url, evidence) => {
+    const caption = koreanCaption(evidence || (alt && alt.length >= 8 ? alt : ""), { title, topic: ctx.topic });
+    const credit = creditName("", url, Object.values(ctx.sourceNames || {}).find((v) => v) || "") || "공식 자료";
+    return `${m}\n*${[caption, `이미지 출처: ${credit}`].filter(Boolean).join(". ")}*`;
+  });
   /* 이미 적힌 도메인 출처(eurogamer.net 등)는 매체명으로 바꾼다. */
   body = body.replace(/이미지 출처:\s*([A-Za-z0-9.-]+\.(?:com|net|org|co\.kr|io))/g, (m, domain) => {
     const name = creditName(domain, "", Object.values(ctx.sourceNames || {}).find((v) => v) || "");

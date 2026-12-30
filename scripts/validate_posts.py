@@ -73,6 +73,7 @@ for posts, expected_status in groups:
             # 생성 단계 게이트가 담당하고, 여기서는 적용하지 않는다.
             play_memo=True,
             rumor=rumor,
+            article_format=frontmatter_value(text, "format") or None,
         )
         strict = (
             expected_status == "pending_review"

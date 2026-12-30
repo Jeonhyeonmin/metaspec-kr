@@ -39,6 +39,12 @@ CATEGORIES = ("게임 소식", "게임 리뷰", "트렌드", "유출 검증")
 # 본문(산문) 글자수 목표. docs/ARTICLE_LENGTH_DENSITY.md 기준.
 # 제목·태그·출처 목록·SEO 메타데이터는 제외한다.
 BODY_CHARS = {name: (BODY_MIN, BODY_MAX) for name in ("게임 리뷰", "게임 소식", "트렌드", "유출 검증")}
+# 단신: 원문 150단어 미만 짧은 공지는 400~700자 (2026-12-30 체크리스트)
+_BRIEF = (_POLICY_BODY.get("brief") or {})
+BRIEF_BODY_CHARS = (int(_BRIEF.get("min") or 400), int(_BRIEF.get("max") or 700))
+BRIEF_SOURCE_WORD_LIMIT = int(_BRIEF.get("source_word_limit") or 150)
+TEMPLATE_CAPTION_RE = re.compile(r"(관련\s*(자료|보도)\s*사진|자료 사진|보도 사진|함께 공개된 자료|관련해 공개된 자료|맥락의 자료|공식 자료 사진)")
+OPINION_QUESTION_RE = re.compile(r"(보는가|생각|판단|기대|참여하겠|참여할|구매하겠|구매할|살 만|가치가 있|도움이 되|긍정적|찬성|반대|선호|선택하겠|바꿀 수 있을까|바꿀 것으로|영향을 미칠 것으로|성공할 것으로|돌아올 것으로|필요하다고|적절하다고|만족)")
 
 # 이미지 장수는 강제하지 않는다(2026-12-19). 장수 채우기가 추천
 # 썸네일·메뉴 아이콘·무관한 게임 사진을 본문에 넣었다. 대표 1장만 요구.
@@ -156,7 +162,7 @@ class Violation:
 # 단순화(2026-12-26): 발행을 막는 규칙은 필수만. 나머지는 경고.
 # _post-rules.ts ESSENTIAL_GATE_CODES와 같은 목록을 유지한다.
 ESSENTIAL_GATE_CODES = {
-    "body_too_short", "image_count", "image_off_topic", "image_non_scene",
+    "body_too_short", "body_too_long_brief", "unsupported_reward", "time_not_kst", "reader_question_fact", "caption_filler", "image_count", "image_off_topic", "image_non_scene",
     "image_caption_source", "image_alt", "image_invalid_url", "image_avatar",
     "image_banner", "image_duplicate", "image_cover_duplicate",
     "image_not_in_candidates", "source_not_in_candidates", "placeholder",
@@ -289,6 +295,8 @@ def validate_article(
     allowed_image_urls: set[str] | None = None,
     allowed_source_urls: set[str] | None = None,
     rumor: dict | None = None,
+    article_format: str | None = None,
+    source_text: str = "",
 ) -> GateResult:
     """기사 한 편을 검사한다.
 
@@ -309,9 +317,22 @@ def validate_article(
     # --- 분량 ---
     chars = prose_chars(body)
     result.stats["prose_chars"] = chars
-    low, high = BODY_CHARS[category]
-    if chars < low:
-        v.append(Violation("body_too_short", f"본문 산문이 {chars}자로 최소 {low:,}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 배경·공식 발언·실제 시스템·사례 비교·커뮤니티 반응(반응으로 구분)으로 채우세요. 검증 재료가 부족하면 보류하지 말고 리서치해서 커뮤니티 재료로라도 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."))
+    result.stats["format"] = article_format or "longform"
+    if article_format == "brief":
+        low, high = BRIEF_BODY_CHARS
+        if chars < low:
+            v.append(Violation("body_too_short", f"단신 본문 산문이 {chars}자로 최소 {low}자에 못 미칩니다. 원문 사실(게임명·개발사·이벤트명·KST 기간·참여 방법)로 채우세요."))
+        if high is not None and chars > high:
+            v.append(Violation("body_too_long_brief", f"단신 본문 산문이 {chars}자로 {high}자를 넘습니다. 짧은 공지를 장문으로 부풀리지 말고 배경·감상·동어반복을 지우세요."))
+    else:
+        low, high = BODY_CHARS[category]
+        if chars < low:
+            v.append(Violation("body_too_short", f"본문 산문이 {chars}자로 최소 {low:,}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 확인된 사실로 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."))
+    # GMT/UTC 미변환과 원문에 없는 보상 암시
+    if re.search(r"\b(GMT|UTC)\b", body) and not re.search(r"(KST|한국\s*시간)", body):
+        v.append(Violation("time_not_kst", "GMT/UTC 시각이 KST(한국 시간)와 연도로 변환되지 않았습니다."))
+    if source_text and re.search(r"(보상|지급|획득할 수|받을 수 있|얻을 수 있)", body) and not re.search(r"(reward|receive|claim|earn|obtain|보상|지급|획득|받을 수|얻을 수)", source_text, re.I):
+        v.append(Violation("unsupported_reward", "원문에 없는 보상·지급·획득 표현이 본문에 있습니다. 원문 범위만 전하세요.", "block"))
 
     # --- 구조 ---
     headings = HEADING_RE.findall(body)
@@ -469,6 +490,10 @@ def validate_article(
         v.append(Violation("duplicate_question", f"독자 질문이 {len(question_lines)}개입니다. 독자 판단 마지막 줄 질문 하나만 남기세요."))
     # 주어·보어가 빠진 질문 차단 (TS 게이트 question_incomplete와 동일, id=43)
     for q in question_lines:
+        if not OPINION_QUESTION_RE.search(q):
+            v.append(Violation("reader_question_fact", f"독자 질문이 사실 확인형입니다. 찬반·의견형으로 바꾸거나 지우세요: {q}"))
+            break
+    for q in question_lines:
         if re.search(r"(가|이|은|는|을|를)\s+(라고|이라고)\s*(생각|보)|\s(가|이|은|는|을|를|에|의)\s*\?$", q):
             v.append(Violation("question_incomplete", f"독자 질문 문장이 완성되지 않았습니다: {q}. 주어와 보어를 채워 예/아니오로 답할 수 있는 질문으로 다시 쓰세요."))
             break
@@ -511,7 +536,7 @@ def validate_article(
         if caption and re.search(r"(핵심 아트워크|인게임 장면|인터뷰 장면|게임 로고|공식 아트워크)\s*\.?$", caption):
             v.append(Violation("caption_generic", f"이미지 캡션이 장면을 말하지 않는 상투 문구입니다: {caption}. 실제 장면으로 다시 쓰세요."))
         caption_line = body_lines[idx+1] if 0 <= idx < len(body_lines)-1 else ""
-        if caption and re.search(r"(기사에서 다룬 발표와 함께 공개된 자료|함께 공개된 자료다|보도와 연계된 미디어 자료|관련된 초기 시각 자료|메인 메뉴 탐색 화면|가이드라인 안내 화면|토론 플랫폼 인터페이스 화면|미디어 기사 아카이브 화면|정책 변경 소식 화면)", caption) or caption_line.count("이미지 출처") > 1:
+        if caption and (re.search(r"(기사에서 다룬 발표와 함께 공개된 자료|함께 공개된 자료다|보도와 연계된 미디어 자료|관련된 초기 시각 자료|메인 메뉴 탐색 화면|가이드라인 안내 화면|토론 플랫폼 인터페이스 화면|미디어 기사 아카이브 화면|정책 변경 소식 화면)", caption) or TEMPLATE_CAPTION_RE.search(caption) or TEMPLATE_CAPTION_RE.search(alt)) or caption_line.count("이미지 출처") > 1:
             v.append(Violation("caption_filler", f"캡션에 장면과 무관한 채우기 문구나 중복 출처가 있습니다: {caption_line.strip()}. 실제 장면 설명과 출처 한 번만 남기세요."))
         for part in ["아날로그 스틱","방향 패드","터치패드","트리거","범퍼","측면 패널","디스크 슬롯","로고","버튼","조명","화면","키보드","마우스","헤드셋","본체"]:
             if caption and part in caption.split(".")[0] and part not in alt:

@@ -101,7 +101,7 @@ export interface PostViolation { code: string; message: string; severity: "revis
    규칙을 필수로 올리려면 docs/SIMPLE_EDITORIAL_SYSTEM.md에
    필수 사유를 먼저 남긴다. */
 export const ESSENTIAL_GATE_CODES = new Set([
-  "body_too_short", "image_count", "image_off_topic", "image_non_scene",
+  "body_too_short", "body_too_long_brief", "unsupported_reward", "time_not_kst", "reader_question_fact", "caption_filler", "image_count", "image_off_topic", "image_non_scene",
   "image_caption_source", "image_alt", "image_invalid_url", "image_avatar",
   "image_banner", "image_duplicate", "image_cover_duplicate",
   "image_not_in_candidates", "source_not_in_candidates", "placeholder",
@@ -120,6 +120,8 @@ export interface PostGateInput {
   allowedImageUrls?: Set<string> | null;
   allowedSourceUrls?: Set<string> | null;
   rumor?: Record<string, unknown> | null;
+  format?: string | null;
+  sourceText?: string | null;
 }
 
 const IMAGE_RE = /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)/g;
@@ -215,9 +217,21 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
   }
 
   const chars = proseChars(body);
-  const [bodyLow] = BODY_CHARS[category] || [3000, null];
-  if (chars < bodyLow) {
-    violations.push({ code: "body_too_short", severity: "revise", message: `본문 산문이 ${chars}자로 최소 ${bodyLow.toLocaleString()}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 배경·공식 발언·실제 시스템·사례 비교·커뮤니티 반응(반응으로 구분)으로 채우세요. 검증 재료가 부족하면 보류하지 말고 리서치해서 커뮤니티 재료로라도 채우세요. 핵심 주장만 출처 있는 것만 쓰세요.` });
+  if (input.format === "brief") {
+    if (chars < 400) violations.push({ code: "body_too_short", severity: "revise", message: `단신 본문 산문이 ${chars}자로 최소 400자에 못 미칩니다. 원문 사실로 채우세요.` });
+    if (chars > 700) violations.push({ code: "body_too_long_brief", severity: "revise", message: `단신 본문 산문이 ${chars}자로 700자를 넘습니다. 짧은 공지를 장문으로 부풀리지 마세요.` });
+  } else {
+    const [bodyLow] = BODY_CHARS[category] || [3000, null];
+    if (chars < bodyLow) {
+      violations.push({ code: "body_too_short", severity: "revise", message: `본문 산문이 ${chars}자로 최소 ${bodyLow.toLocaleString()}자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 확인된 사실로 채우세요. 핵심 주장만 출처 있는 것만 쓰세요.` });
+    }
+  }
+  if (/\b(GMT|UTC)\b/.test(body) && !/(KST|한국\s*시간)/.test(body)) {
+    violations.push({ code: "time_not_kst", severity: "revise", message: "GMT/UTC 시각이 KST(한국 시간)와 연도로 변환되지 않았습니다." });
+  }
+  if (input.sourceText && /(보상|지급|획득할 수|받을 수 있|얻을 수 있)/.test(body)
+    && !/(reward|receive|claim|earn|obtain|보상|지급|획득|받을 수|얻을 수)/i.test(input.sourceText)) {
+    violations.push({ code: "unsupported_reward", severity: "block", message: "원문에 없는 보상·지급·획득 표현이 본문에 있습니다." });
   }
 
   const headings = body.match(/^#{1,6}\s+.*$/gm) || [];

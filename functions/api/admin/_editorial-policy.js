@@ -21,7 +21,12 @@ const EDITORIAL_POLICY = {
     "max": null,
     "min": 3000,
     "target_max": null,
-    "target_min": 3500
+    "target_min": 3500,
+    "brief": {
+      "min": 400,
+      "max": 700,
+      "source_word_limit": 150
+    }
   },
   "quality": {
     "gate35_publish_min": 30,
@@ -44,6 +49,6 @@ const EDITORIAL_POLICY = {
     "min_total_extracted_chars": 6000,
     "rss_summary_only_longform": false
   },
-  "version": "editorial-policy-v1"
+  "version": "editorial-policy-v2"
 };
 export default EDITORIAL_POLICY;

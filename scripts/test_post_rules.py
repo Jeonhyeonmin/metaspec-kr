@@ -53,11 +53,36 @@ class PostRulesTest(unittest.TestCase):
         self.assertIn("body_too_short", codes)
         message = next(v.message for v in result.violations if v.code == "body_too_short")
         self.assertIn("최소 3,000자", message)
-        self.assertIn("보류하지 말고 리서치해서 커뮤니티 재료로라도 채우세요", message)
+        self.assertIn("확인된 사실로 채우세요", message)
         self.assertNotIn("image_count", codes)
         self.assertNotIn("review_section", codes)
         self.assertNotIn("title_length", codes)
         self.assertNotIn("reader_question", codes)
+
+    def test_brief_format_range(self):
+        body = "워 썬더 이벤트 공지가 공개됐다. " * 30
+        result = validate_article(
+            category="게임 소식", title="워 썬더 이벤트 안내", body=body,
+            description="워 썬더 이벤트 기간과 접속 방법을 정리한 단신이다.",
+            tags=["워 썬더"], article_format="brief",
+            source_text="War Thunder event notice. Log in to see the loading screen.",
+        )
+        codes = {v.code for v in result.violations}
+        self.assertNotIn("body_too_short", codes)
+        self.assertNotIn("body_too_long_brief", codes)
+        padded = validate_article(
+            category="게임 소식", title="워 썬더 이벤트 안내", body="가" * 1200,
+            description="워 썬더 이벤트 기간과 접속 방법을 정리한 단신이다.",
+            tags=["워 썬더"], article_format="brief",
+        )
+        self.assertIn("body_too_long_brief", {v.code for v in padded.violations})
+        reward = validate_article(
+            category="게임 소식", title="워 썬더 이벤트 안내", body=body + "접속하면 보상을 받을 수 있다.",
+            description="워 썬더 이벤트 기간과 접속 방법을 정리한 단신이다.",
+            tags=["워 썬더"], article_format="brief",
+            source_text="War Thunder event notice. Log in to see the loading screen.",
+        )
+        self.assertIn("unsupported_reward", {v.code for v in reward.violations})
 
     def test_table_and_caption_do_not_count_as_prose(self):
         body, _ = news_body()

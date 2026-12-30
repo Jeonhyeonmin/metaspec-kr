@@ -48,6 +48,53 @@ def is_official_image_host(url: str) -> bool:
     return any(host == h or host.endswith("." + h) for h in OFFICIAL_IMAGE_HOSTS)
 
 
+STEAM_NEWS_IMAGE_KINDS = ("steam_news", "steam_news_hero")
+
+
+def is_steam_news_image_url(url: str) -> bool:
+    """Steam 뉴스 공식 이미지 경로만 허용한다. 임의 HTML img는 아니다."""
+    host = host_of(url)
+    if not (host == "steamstatic.com" or host.endswith(".steamstatic.com")
+            or host == "steampowered.com" or host.endswith(".steampowered.com")):
+        return False
+    path = urllib.parse.urlparse(url).path.lower()
+    return bool(re.search(r"/(clan|steam/apps|store_item_assets|news)/", path)
+                or re.search(r"\.(jpe?g|png|gif)$", path))
+
+
+def upgrade_steam_image_url(url: str) -> str:
+    parsed = urllib.parse.urlparse(url)
+    path = re.sub(r"\.\d{3,4}x\d{3,4}(?=\.\w+$)", "", parsed.path)
+    path = re.sub(r"_(small|medium|thumb\w*)(?=\.\w+$)", "", path, flags=re.I)
+    path = path.replace("capsule_231x87", "capsule_616x353").replace("capsule_184x69", "capsule_616x353")
+    return urllib.parse.urlunparse(parsed._replace(path=path, query=""))
+
+
+def parse_steam_news_images(contents: str, app_id: int = 0) -> list[dict]:
+    """Steam 뉴스 contents(BBCode·공식 본문 HTML)에서 공지 이미지만 뽑는다.
+
+    첫 장이 공지 대표 이미지다. 다른 호스트 이미지는 버린다.
+    """
+    urls = re.findall(r"\[img\](https?://[^\[\]\s]+)\[/img\]", contents or "", re.I)
+    urls += re.findall(r'<img\b[^>]*\bsrc=["\']([^"\']+)["\']', contents or "", re.I)
+    out: list[dict] = []
+    seen: set[str] = set()
+    for raw in urls:
+        url = upgrade_steam_image_url(raw.replace("&amp;", "&"))
+        if not is_steam_news_image_url(url) or BLOCKED_TOKENS & set(url_path_tokens(url)):
+            continue
+        key = re.sub(r"\.\d+x\d+(?=\.\w+$)", "", url.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({
+            "url": url, "source_name": "Steam 공식 뉴스",
+            "kind": "steam_news_hero" if not out else "steam_news",
+            "appId": app_id, "noticeHero": not out,
+        })
+    return out
+
+
 def image_format(url: str) -> str:
     match = re.search(r"\.([a-z0-9]+)$", urllib.parse.urlparse(url).path.lower())
     return match.group(1) if match else ""
@@ -91,9 +138,11 @@ def filter_candidates(candidates: list[dict], min_width: int = 800) -> tuple[lis
         if not url.startswith("http"):
             reject("invalid_url")
             continue
-        official = is_official_image_host(url) or item.get("kind") in (
-            "official", "presskit", "platform_store", "steam_screenshot",
-        )
+        if item.get("kind") in STEAM_NEWS_IMAGE_KINDS:
+            official = is_steam_news_image_url(url)
+        else:
+            # kind 표기만으로 임의 호스트를 허용하지 않는다.
+            official = is_official_image_host(url)
         if not official:
             reject("not_official_source")
             continue
@@ -162,6 +211,12 @@ def pick_hero(tagged: list[dict]) -> dict | None:
     for cand in tagged:
         suitability = cand.get("suitability") or {}
         score = int(suitability.get("hero") or 0) * 3 + int(cand.get("quality_score") or 0)
+        if cand.get("kind") == "steam_news_hero" or cand.get("noticeHero"):
+            score += 60
+        elif cand.get("kind") == "steam_news":
+            score += 40
+        if (cand.get("width") or 0) >= 1600:
+            score += 10
         if cand.get("scene_type") == "key_art":
             score += 30
         if cand.get("text_overlay") == "high":
@@ -170,6 +225,8 @@ def pick_hero(tagged: list[dict]) -> dict | None:
     if not ranked:
         return None
     score, best = max(ranked, key=lambda pair: pair[0])
+    if best.get("kind") in STEAM_NEWS_IMAGE_KINDS:
+        return best
     if best.get("scene_type") == "key_art" and int((best.get("suitability") or {}).get("hero") or 0) >= 7:
         return best
     return None

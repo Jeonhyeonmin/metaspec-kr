@@ -7,7 +7,7 @@ const { appId, fallback } = Astro.props;
    조회가 성공해 리뷰가 확인될 때까지 숨겨 두고, 실패하거나 리뷰가
    없으면 통째로 지운다. '조회 중'이 영원히 남는 화면은 만들지 않는다. */
 const hasFallback = (fallback?.totalReviews ?? 0) > 0 && fallback?.overallPositive != null;
-const show = Boolean(hasFallback || appId);
+const show = Boolean(hasFallback); // 지표가 비면 박스를 만들지 않는다. appId만으로 빈 카드를 띄우지 않는다.
 const hasRecent = fallback?.recentPositive != null;
 const hasDist = fallback?.negativeUnder2h != null || fallback?.negativeOver50h != null;
 /* 막대는 HTML이 아니라 메타스펙 로고·출처가 들어간 그래프 이미지로 그린다.
@@ -30,10 +30,12 @@ const fallbackChart = hasFallback && fallback ? chartUrl(fallback) : '';
   <section class="mt-4" aria-label="스팀 리뷰" data-steam-radar data-appid={appId ?? ''} data-fallback={JSON.stringify(fallback ?? {})} data-radar-pending={hasFallback ? undefined : ''} style={hasFallback ? undefined : 'display:none'}>
     <h2 class="text-base font-extrabold text-ink">스팀 리뷰</h2>
     <p class="mt-2 hidden border border-accent px-3 py-2 text-sm font-bold text-accent" data-radar-alert></p>
+    {fallbackChart && (
     <figure class="mt-3">
-      <img data-radar-chart src={fallbackChart || undefined} alt="스팀 리뷰 긍정률 그래프" loading="lazy" class="w-full border border-line" style={fallbackChart ? undefined : 'display:none'} />
+      <img data-radar-chart src={fallbackChart} alt="스팀 리뷰 긍정률 그래프" loading="lazy" class="w-full border border-line" />
       <figcaption class="mt-1 text-xs text-faint">이미지 출처: 메타스펙 데이터 그래프</figcaption>
     </figure>
+    )}
     <div class="mt-3 space-y-3 text-sm">
       <div>
         <p class="flex justify-between"><span class="font-bold text-body">전체 긍정률</span><strong class="tabular-nums text-ink" data-radar-overall>{fallback?.overallPositive != null ? `${fallback.overallPositive}%` : '-'}</strong></p>

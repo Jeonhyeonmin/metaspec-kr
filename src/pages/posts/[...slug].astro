@@ -35,7 +35,7 @@ import ClashResultBox from '../../components/ClashResultBox.astro';
 import DiscoveryBlocks from '../../components/DiscoveryBlocks.astro';
 import ArticleTypeGuide from '../../components/editorial/ArticleTypeGuide.astro';
 import ArticleSources from '../../components/editorial/ArticleSources.astro';
-import { extractArticleSources, relatedArticles, articleTypeOf, ARTICLE_TYPE_META } from '../../utils/articleExperience.mjs';
+import { extractArticleSources, relatedArticles, articleTypeOf, ARTICLE_TYPE_META, readingMinutes as calcReadingMinutes } from '../../utils/articleExperience.mjs';
 import ReadingHistory from '../../components/ReadingHistory.astro';
 import { nextReads, clusterReads } from '../../utils/recommendations';
 import CompletionDropoffCurve from '../../components/CompletionDropoffCurve.astro';
@@ -75,10 +75,10 @@ const formattedDate = new Intl.DateTimeFormat('ko-KR', {
  day: 'numeric',
  timeZone: 'Asia/Seoul',
 }).format(post.data.pubDate);
-/* 읽는 시간은 산문만 센다. 이미지 URL·표·chart JSON까지 세면
-   2,000자 기사가 6분으로 부풀려진다. */
-const proseOnly = (post.body ?? '').replace(/```[\s\S]*?```/g, '').split('\n').filter((l) => { const t = l.trim(); return t && !t.startsWith('#') && !t.startsWith('|') && !t.startsWith('![') && !t.includes('이미지 출처'); }).join(' ');
-const readingMinutes = Math.max(1, Math.ceil(proseOnly.length / 550));
+/* 읽는 시간은 산문만 센다(articleExperience.readingMinutes).
+   링크 URL·캡션·출처·독자 판단까지 세면 단신도 몇 분으로
+   부풀려진다. 분당 약 800자 기준이다. */
+const readingMinutes = calcReadingMinutes(post.body ?? '');
 
 const appId = post.data.appId ?? Number(post.id.match(/^review-(\d+)$/)?.[1]);
 const heroImage = postThumbnail(post);
@@ -193,7 +193,9 @@ const hubName = gameNameOf(post);
 const gameHub = hubName ? eligibleHubs(allPosts).find((h) => h.key === gameIdentityKey(hubName)) : undefined;
 // 투표는 기사에 실제로 설계된 질문이 있을 때만 띄운다. 카테고리 기본 질문을
 // 모든 기사에 붙이면 본문과 무관한 억지 투표가 된다.
-const poll = post.data.poll ?? null;
+const pollRaw = post.data.poll ?? null;
+// 사실 확인형 투표 질문은 렌더링하지 않는다. 찬반·의견형만 띄운다.
+const poll = pollRaw && /(보는가|생각|판단|기대|참여하겠|구매하겠|살 만|가치가 있|도움이 되|긍정적|찬성|반대|선호|선택하겠|바꿀 수 있을까|영향을 미칠 것으로|성공할 것으로|필요하다고|적절하다고|만족)/.test(pollRaw.question) ? pollRaw : null;
 // 지표는 기사 판단에 직접 쓰이는 것만 최대 3개까지 보여준다. 출시·개봉
 // 날짜, 비교 대상 수, 작품 편수처럼 본문 맥락을 반복하는 값은 지표가 아니다.
 const displayMetrics = (post.data.metrics ?? [])
@@ -321,7 +323,7 @@ const tableRows = dataTable ? dataTable.split('\n').filter(r => !/^[|\s:-]+$/.te
  </div>
 
  <DataAccordion title="평가" slotKind="intro">
-  {(post.data.steamAppId || post.data.appId || (post.data.steamReviewRadar?.totalReviews ?? 0) > 0) && <SteamReviewRadar appId={post.data.steamAppId ?? post.data.appId} fallback={post.data.steamReviewRadar} />}
+  {((post.data.steamReviewRadar?.totalReviews ?? 0) > 0 && post.data.steamReviewRadar?.overallPositive != null) && <SteamReviewRadar appId={post.data.steamAppId ?? post.data.appId} fallback={post.data.steamReviewRadar} />}
   <RegionalConsensusDrift appId={post.data.steamAppId ?? post.data.appId} reviewBombNote={post.data.reviewBombNote} />
   <CriticVsUserGap criticScore={post.data.criticScore} steamPositiveRate={post.data.steamPositiveRate ?? (approvalMatch ? Number.parseFloat(approvalMatch[1]) : undefined)} />
   <ReviewSentimentSplit data={post.data.sentimentSplit} />

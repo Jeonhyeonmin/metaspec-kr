@@ -12,6 +12,7 @@
 
 import EDITORIAL_POLICY from "./_editorial-policy.js"; /* 원본: src/data/editorial-policy.json (생성 모듈, check_prompt_sync 검사) */
 import { isKoreanText, koreanCaption } from "./_caption-ko.js";
+import { CHECKLIST_PROMPT, isOpinionQuestion, isTemplateCaption } from "./_checklist.js";
 export { EDITORIAL_POLICY };
 export const CONTRACT_VERSION = "article-contract-v1";
 export const CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
@@ -27,7 +28,7 @@ export const DESCRIPTION_CHARS = [0, null];
 export const INTERNAL_LABEL_RE = /(핵심 지표|data_features|metric_not_in_body|data_metrics|data_poll|품질 게이트|차단 사유|검수 지시)/;
 export const NULLISH_TEXT_RE = /\b(None|null|undefined|NaN)\b/;
 /* 장면을 확인하지 않고 붙이는 채우기 캡션. */
-export const FILLER_CAPTION_RE = /(기사에서 다룬 발표와 함께 공개된 자료|함께 공개된 자료다|보도와 연계된 미디어 자료|관련된 초기 시각 자료|메인 메뉴 탐색 화면|가이드라인 안내 화면|토론 플랫폼 인터페이스 화면|미디어 기사 아카이브 화면|정책 변경 소식 화면)/;
+export const FILLER_CAPTION_RE = /(기사에서 다룬 발표와 함께 공개된 자료|함께 공개된 자료다|보도와 연계된 미디어 자료|관련된 초기 시각 자료|메인 메뉴 탐색 화면|가이드라인 안내 화면|토론 플랫폼 인터페이스 화면|미디어 기사 아카이브 화면|정책 변경 소식 화면|관련\s*(자료|보도)\s*사진|자료 사진|보도 사진|함께 공개된 자료|관련해 공개된 자료|맥락의 자료|공식 자료 사진)/;
 /* 장면을 말하지 않는 상투 캡션. 게이트(caption_generic)와 수리가
    같은 정규식을 쓴다. 예전에는 게이트만 이 패턴을 알아서, 수정
    요청을 반복해도 "Layton Br 대표 이미지" 같은 캡션이 그대로
@@ -113,6 +114,7 @@ export const CONTRACT_PROMPT = [
   "이미지는 image_candidates에 있는 URL만 쓰고, 주제와 직접 맞는 것만 섹션에 붙여라. 맞는 이미지가 없는 섹션은 image를 비워라. 캡션은 반드시 자연스러운 한국어 한 줄로 실제 장면만 쓰고, 영어 alt·제목을 그대로 옮기지 마라. 고유명사는 한국어 표기 관례를 따르고, 기사 제목을 복사하거나 채우기 문구와 도메인 출처를 쓰지 마라. 장면을 모르면 caption을 비워 출처만 남겨라.",
   "표는 비교할 수치가 있을 때만, 핵심 열만 남겨 넣고, 차트는 같은 단위 수치가 3개 이상 비교될 때만 넣어라. 연도·날짜 차트와 미확인 값으로 찬 표는 시스템이 버린다.",
   "데이터 기능은 판단 가치가 있을 때만 채운다. poll·reactions도 필수가 아니며, 독자 질문이 자연스러울 때만 넣는다. 개수를 채우려고 지표·표·차트·투표를 만들지 마라.",
+  CHECKLIST_PROMPT,
 ].join("\n");
 
 const str = (v, max = 4000) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -134,7 +136,7 @@ function cleanCaption(caption, alt, title = "", heading = "") {
   c = c.replace(FILLER_CAPTION_RE, "").replace(/이미지 출처\s*:\s*[^.]*\.?/g, "").trim();
   /* 상투 캡션("대표 이미지")은 조립 단계에서 버린다. 남기면 게이트가
      막고 AI 수정으로도 같은 캡션이 돌아와 차단이 반복된다(id=33). */
-  if (GENERIC_CAPTION_RE.test(c)) return "";
+  if (GENERIC_CAPTION_RE.test(c) || isTemplateCaption(c)) return "";
   /* 기사 제목 복사 캡션은 장면 설명이 아니라 버린다(밸브 기사 사례). */
   const key = (v) => String(v || "").toLowerCase().replace(/[^0-9a-z가-힣]+/g, "");
   if (title && key(c) === key(title)) return "";
@@ -280,6 +282,11 @@ export function normalizeArticleOutput(output, ctx = {}) {
   /* 독자 질문: 마지막 섹션(독자 판단) 끝 한 줄로만 둔다. */
   let readerQuestion = str(out.reader_question, 160);
   if (readerQuestion && !readerQuestion.endsWith("?")) readerQuestion += "?";
+  // 사실 확인형 독자 질문은 버린다. 찬반·의견형만 남긴다.
+  if (readerQuestion && !isOpinionQuestion(readerQuestion)) {
+    dropped.push("사실 확인형 독자 질문");
+    readerQuestion = "";
+  }
   const sources = (Array.isArray(out.sources) ? out.sources : [])
     .map((s) => ({ name: str(s?.name, 80), url: str(s?.url, 500) }))
     .filter((s) => /^https?:\/\//.test(s.url) && (!ctx.allowedSourceUrls || ctx.allowedSourceUrls.has(s.url)));

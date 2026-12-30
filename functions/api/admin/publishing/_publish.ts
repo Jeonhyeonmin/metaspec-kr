@@ -3,6 +3,7 @@
    사람 승인·품질 점수·형식 게이트·수리 단계는 제거했다. */
 import { articleContentHash } from "../quality-gate/_gate";
 import { checkRawPublish } from "../_raw-publish-check.js";
+import { normalizeEntities, repairRequiredEntities } from "../_checklist.js";
 import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js";
 import { enqueueInstagramPost, flushInstagramQueue } from "./_instagram-post";
 import { enqueueBufferPost, flushBufferQueue } from "./_buffer-post";
@@ -83,9 +84,31 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
   let article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first();
   if (!article) throw Object.assign(new Error("기사를 찾을 수 없습니다."), { status: 404, code: "not_found" });
   const claimsRows = await db.prepare("SELECT * FROM claims WHERE article_id = ?").bind(articleId).all().catch(() => ({ results: [] }));
-  const candidate = article.candidate_id ? await db.prepare("SELECT topic, title FROM article_candidates WHERE id = ?").bind(article.candidate_id).first().catch((err: any) => { console.warn(`[publish] 후보 조회 실패 article=${articleId}: ${String(err?.message || err)}`); return null; }) : null;
+  const candidate = article.candidate_id ? await db.prepare("SELECT topic, title, summary, summary_ko FROM article_candidates WHERE id = ?").bind(article.candidate_id).first().catch((err: any) => { console.warn(`[publish] 후보 조회 실패 article=${articleId}: ${String(err?.message || err)}`); return null; }) : null;
   const metadataForSlug = parseArticleMetadata(article);
-  const check = checkRawPublish(article, claimsRows.results || [], candidate?.topic || candidate?.title || "", [metadataForSlug.game || "", article.tags_json || ""].join(" "));
+  const entities = normalizeEntities({
+    gameKo: metadataForSlug.gameKo,
+    gameEn: metadataForSlug.gameEn || metadataForSlug.game,
+    developer: metadataForSlug.developer,
+    eventName: metadataForSlug.eventName,
+    periodKst: metadataForSlug.eventPeriodKst,
+  });
+  const repaired = repairRequiredEntities(article, entities);
+  if (repaired.repairs.length) {
+    console.warn(`[publish-checklist] article=${articleId} ${repaired.repairs.join(" | ")}`);
+    article = { ...repaired.article, tags_json: JSON.stringify(repaired.article.tags || []) };
+    if (!dryRun) {
+      await db.prepare("UPDATE articles SET title = ?, body_markdown = ?, tags_json = ?, slug = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+        .bind(article.title, article.body_markdown, article.tags_json, article.slug || article.slug_en || null, articleId).run()
+        .catch((err: any) => console.warn(`[publish-checklist] article=${articleId} 수리 저장 실패: ${String(err?.message || err)}`));
+    }
+  }
+  const check = checkRawPublish(article, claimsRows.results || [], candidate?.topic || candidate?.title || "", [metadataForSlug.game || "", article.tags_json || ""].join(" "), {
+    format: metadataForSlug.format,
+    sourceWords: metadataForSlug.sourceWordCount,
+    sourceText: [candidate?.title, candidate?.summary, candidate?.summary_ko].filter(Boolean).join("\n"),
+    entities,
+  });
   if (!check.ok) {
     const reason = "발행 조건 미달: " + check.blockers.join(" ");
     console.warn(`[publish] article=${articleId} ${reason}`);

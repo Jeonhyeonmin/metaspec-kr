@@ -1,8 +1,13 @@
 import { validateImageGate } from "./_image-pipeline.js";
-/* 생 발행 조건 (2026-12-27 사용자 지시).
-   남긴 조건은 네 가지뿐이다: SEO 기본, 본문 3,000자 이상,
-   이미지 개수와 한국어 캡션·출처, 팩트체크 더블체크.
-   품질 점수·형식 검사·수리·사람 승인은 발행 경로에서 제거했다. */
+import {
+  bodyCharRange, decideArticleFormat, detectUnconvertedTime,
+  detectUnsupportedExpansion, readerQuestionBlockers, validateRequiredEntities,
+} from "./_checklist.js";
+/* 생 발행 조건 (2026-12-27 사용자 지시, 2026-12-30 체크리스트).
+   SEO 기본, 포맷별 본문 분량(단신 400~700자, 장문 3,000자 이상),
+   이미지와 캡션·출처, 팩트체크, 필수 엔티티, 근거 없는 확장
+   금지, KST 변환, 의견형 독자 질문을 본다. 품질 점수·사람
+   승인은 발행 경로에 없다. */
 
 export function proseCharsRaw(body) {
   let inSources = false;
@@ -57,7 +62,7 @@ export function resolveSlug(slug, topic, title, context = "") {
   return clean || "metaspec-article";
 }
 
-export function checkRawPublish(article, claims = [], topic = "", context = "") {
+export function checkRawPublish(article, claims = [], topic = "", context = "", checklist = {}) {
   const blockers = [];
   const title = String(article?.title || "").trim();
   const description = String(article?.summary || article?.subtitle || "").trim();
@@ -66,8 +71,24 @@ export function checkRawPublish(article, claims = [], topic = "", context = "") 
   if (title.length < 10) blockers.push("SEO: 제목이 없거나 너무 짧습니다.");
   if (description.length < 30) blockers.push("SEO: 설명(description)이 없거나 너무 짧습니다.");
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(slug)) blockers.push("SEO: 슬러그 형식이 올바르지 않습니다: " + slug);
+  let metadataEarly = {};
+  try { metadataEarly = JSON.parse(article?.metadata_json || "{}"); } catch { metadataEarly = {}; }
+  const format = decideArticleFormat({
+    format: checklist.format || article?.format || metadataEarly.format,
+    sourceText: checklist.sourceText || metadataEarly.sourceText || "",
+    sourceWords: checklist.sourceWords ?? metadataEarly.sourceWordCount,
+    category: article?.category || "",
+  });
+  const [bodyMin, bodyMax] = bodyCharRange(format);
   const prose = proseCharsRaw(body);
-  if (prose < 3000) blockers.push(`글자수: 본문 산문 ${prose}자로 3,000자에 못 미칩니다.`);
+  if (prose < bodyMin) {
+    blockers.push(format === "brief"
+      ? `글자수: 단신 본문 산문 ${prose}자로 400자에 못 미칩니다.`
+      : `글자수: 본문 산문 ${prose}자로 3,000자에 못 미칩니다.`);
+  }
+  if (bodyMax !== null && prose > bodyMax) {
+    blockers.push(`글자수: 단신 본문 산문 ${prose}자로 700자를 넘습니다. 짧은 공지를 장문으로 부풀리지 마세요.`);
+  }
   const images = bodyImages(body);
   if (images.length < 1) blockers.push("이미지: 본문 이미지가 0장입니다.");
   let metadata = {};
@@ -83,10 +104,25 @@ export function checkRawPublish(article, claims = [], topic = "", context = "") 
       break;
     }
   }
+  const entities = checklist.entities || metadata.entities || metadataEarly.entities || {
+    gameKo: metadata.gameKo || metadataEarly.gameKo,
+    gameEn: metadata.gameEn || metadata.game || metadataEarly.gameEn || metadataEarly.game,
+    developer: metadata.developer || metadataEarly.developer,
+    eventName: metadata.eventName || metadataEarly.eventName,
+    periodKst: metadata.eventPeriodKst || metadata.periodKst || metadataEarly.eventPeriodKst,
+    year: metadata.year || metadataEarly.year,
+  };
+  blockers.push(...validateRequiredEntities(
+    { ...article, slug, tags: (() => { try { return JSON.parse(article?.tags_json || "[]"); } catch { return article?.tags || []; } })() },
+    entities,
+  ));
+  blockers.push(...detectUnsupportedExpansion(body, checklist.sourceText || metadata.sourceText || metadataEarly.sourceText || ""));
+  blockers.push(...detectUnconvertedTime(body));
+  blockers.push(...readerQuestionBlockers(body));
   if (!claims.length) blockers.push("팩트체크: 핵심 주장 검증 결과가 없습니다.");
   const falseClaims = claims.filter((c) => c.verification_status === "false").length;
   const disputed = claims.filter((c) => c.verification_status === "disputed").length;
   if (falseClaims) blockers.push(`팩트체크: 거짓으로 판정된 핵심 주장이 ${falseClaims}건 있습니다.`);
   if (disputed) blockers.push(`팩트체크: 논쟁 중인 핵심 주장이 ${disputed}건 있습니다.`);
-  return { ok: blockers.length === 0, blockers, slug, prose, imageCount: images.length };
+  return { ok: blockers.length === 0, blockers, slug, prose, format, imageCount: images.length };
 }

@@ -17,6 +17,13 @@ const posts = defineCollection({
     // AI 초안은 pending_review로 저장되며 사이트에 노출되지 않는다.
     status: z.enum(['pending_review', 'published']).default('published'),
     gameTitle: z.string(),
+    // 단신(brief)은 원문 150단어 미만 공지, 장문(longform)은 기존 3,000자 기사다.
+    format: z.enum(['brief', 'longform']).optional(),
+    sourceWordCount: z.number().optional(),
+    gameKo: z.string().optional(),
+    gameEn: z.string().optional(),
+    eventName: z.string().optional(),
+    eventPeriodKst: z.string().optional(),
     game: z.string().optional(),
     engine: z.string().optional(),
     developer: z.string().optional(),
