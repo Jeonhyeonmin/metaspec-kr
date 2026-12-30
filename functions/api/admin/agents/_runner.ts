@@ -46,6 +46,10 @@ export function draftModels(env: any): string[] {
      뒤 재시도가 3.8부터 시작해 "왜 헬륨 안 쓰냐"는 화면이 된다.
      폴백은 헬륨이 할당량·과부하로 빨리 실패할 때만 같은 호출
      안에서 일어난다. */
+  /* 자동 재시도에서는 헬륨을 건너뛰고 폴백부터 시작한다. 첫 시도에서
+     이미 헬륨 HIGH를 95초까지 썼는데 같은 순서로 반복하면 같은
+     시간 초과만 재현된다. 재시도는 빠른 모델로 회복하는 경로다. */
+  if (Number(env.GEMINI_DRAFT_RETRY_ATTEMPT || 0) > 0 && models.length > 1) return models.slice(1);
   return models;
 }
 /* Helium·Gemini 4와 3.6+는 temperature/topP/topK를 무시하고 향후
@@ -150,6 +154,22 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
         const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "";
         try {
           const output = parseAiJson(text);
+          /* 선택 필드 타입 오류 하나로 완성된 본문 전체를 버리지 않는다.
+             reader_question이 객체로 오는 식의 사소한 스키마 어긋남은
+             해당 필드만 지우고 결정적 수리가 채우게 한다. */
+          if (output && typeof output === "object") {
+            const required = new Set(def.outputSchema?.required || []);
+            for (const [key, prop] of Object.entries<any>(def.outputSchema?.properties || {})) {
+              if (required.has(key) || !(key in output)) continue;
+              const v = output[key];
+              const ok = prop.type === "string" ? typeof v === "string"
+                : prop.type === "number" ? typeof v === "number"
+                : prop.type === "array" ? Array.isArray(v)
+                : prop.type === "object" ? Boolean(v) && typeof v === "object" && !Array.isArray(v)
+                : true;
+              if (!ok) delete output[key];
+            }
+          }
           /* 작성·편집도 예외 없이 스키마를 검증한다. 예전에는 이 둘만
              면제해 자유 마크다운이 그대로 저장 경로로 흘렀다. 스키마를
              어긴 출력은 전체 실패가 아니라 다음 모델로 폴백한다. */

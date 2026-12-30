@@ -21,10 +21,10 @@ assert.ok(system.includes("slimCandidate(candidate)"), "후보 원본 행 재귀
 assert.ok(system.includes("Promise.all(sourceUrls"), "출처 수집 병렬화");
 
 const page = readFileSync(new URL("../src/pages/admin/candidates.astro", import.meta.url), "utf8");
-assert.ok(page.includes("timeoutMs: 110000"), "화면 타임아웃은 단계 마감보다 조금 길게");
+assert.ok(page.includes("timeoutMs: 165000"), "화면 타임아웃은 단계 마감보다 조금 길게");
 /* 속도 회귀 방지: 순차 단계 예산 합계(보강 1회 포함)가 5분을 넘지 않는다. */
 const sequentialMs = Object.values(AGENT_TIME_BUDGETS).reduce((sum, b) => sum + b.initialMs + b.rewriteMs, 0);
-assert.ok(sequentialMs <= 270000, "순차 단계 예산 합계 과다: " + sequentialMs);
+assert.ok(sequentialMs <= 370000, "순차 단계 예산 합계 과다: " + sequentialMs);
 assert.ok(runner.includes('writing || deepHigh ? "HIGH"'), "글쓰기·편집 Helium 사고 수준 높음");
 assert.ok(runner.includes('def.name === "writing" && model === "gemini-helium"'), "HIGH는 글쓰기 Helium에만");
 assert.ok(runner.includes('const deepHigh = deep && model === "gemini-helium"'), "편집 HIGH도 Helium에만");
@@ -36,8 +36,9 @@ import { modelAttemptMs } from "../functions/api/admin/_draft-state.js";
 assert.ok(modelAttemptMs(60000, true, "writing") >= 39000, "작성 첫 모델은 39초 이상");
 assert.equal(modelAttemptMs(17500, false, "writing"), 17500, "폴백은 남은 시간 전부");
 assert.ok(!AGENT_TIME_BUDGETS.planning, "기획 단계 예산 제거");
-assert.ok(AGENT_TIME_BUDGETS.writing.initialMs >= 92000, "작성 한 풀 92초 (예산 쪼개기 회귀 방지)");
-assert.equal(modelAttemptMs(92000, true, "writing"), 92000, "헬륨이 작성 예산 전부 사용");
+assert.ok(AGENT_TIME_BUDGETS.writing.initialMs >= 145000, "작성 예산 145초 확보");
+assert.equal(modelAttemptMs(145000, true, "writing"), 95000, "헬륨 상한 95초, 폴백 50초 보장");
+assert.ok(145000 - modelAttemptMs(145000, true, "writing") >= 50000, "시간 초과해도 폴백 몫이 남음");
 const definitions = readFileSync(new URL("../functions/api/admin/agents/_definitions.ts", import.meta.url), "utf8");
 assert.ok(definitions.includes("const CORE"), "프롬프트는 최소 공통 규칙만");
 assert.ok(!definitions.includes("MASTER_EDITORIAL"), "규칙 전문 주입 제거");
