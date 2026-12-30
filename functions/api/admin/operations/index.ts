@@ -9,6 +9,7 @@ import { enqueueInstagramPost, ensureInstagramPostTable, flushInstagramQueue, in
 import { cancelScheduledBufferPosts, enqueueBufferPost, ensureBufferPostTable, flushBufferQueue } from "../publishing/_buffer-post";
 import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "../publishing/_social-stop.js";
 import { ensureArticleVideo } from "../publishing/_video-dispatch";
+import { advanceDraftStage } from "../_draft-system";
 
 async function isCronRequest(context: any): Promise<boolean> {
   return isOpsCronRequest(context.env, context.request);
@@ -268,6 +269,33 @@ export async function onRequestPost(context: any) {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
       return json({ ok: true, result: await dispatchUpdateContent(context.env, db) });
+    }
+    if (action === "draft_retest_365") {
+      /* 1회 검증 창: 후보 365 초안만 발행 단계 전까지 진행한다. 만료 뒤 제거한다. */
+      if (Date.now() > 1798640454000) return fail(410, "expired", "검증 창이 만료됐습니다.");
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      const candidate = await db.prepare("SELECT * FROM article_candidates WHERE id = 365").first();
+      if (!candidate) return fail(404, "not_found", "후보를 찾을 수 없습니다.");
+      let state: any = null;
+      try { state = JSON.parse(candidate.draft_state_json || "null"); } catch {}
+      if (!state) return fail(409, "no_state", "초안 상태가 없습니다.");
+      if (["publish", "gate", "done"].includes(state.stage)) {
+        return json({ ok: true, result: { stage: state.stage, articleId: state.articleId || null, stoppedBeforePublish: true } });
+      }
+      state.retryStage = null; state.retryCount = 0; state.lastRetryError = null;
+      const stageBefore = state.stage;
+      try {
+        const next = await advanceDraftStage(context.env, db, candidate, "draft-retest", state);
+        await db.prepare("UPDATE article_candidates SET draft_status = ?, draft_stage = ?, draft_error = NULL, draft_heartbeat_at = CURRENT_TIMESTAMP, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 365")
+          .bind(next.stage === "done" ? "done" : "generating", next.stage, JSON.stringify(next)).run();
+        const article = next.articleId ? await db.prepare("SELECT id, title, status, length(body_markdown) AS body_len FROM articles WHERE id = ?").bind(next.articleId).first().catch(() => null) : null;
+        return json({ ok: true, result: { stageBefore, stage: next.stage, articleId: next.articleId || null, article, imageCandidates: next.material?.imageCandidates?.length || 0, factCheck: next.factCheck || null } });
+      } catch (error: any) {
+        await db.prepare("UPDATE article_candidates SET draft_status = 'failed', draft_stage = ?, draft_error = ?, draft_attempt_id = NULL, draft_state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 365")
+          .bind(stageBefore, String(error?.message || error).slice(0, 500), JSON.stringify(state)).run().catch(() => null);
+        return fail(502, error?.code || "draft_failed", String(error?.message || error));
+      }
     }
     if (action === "social_status") {
       if (!(await hasOpsAccess(context))) return fail(401, "unauthorized", "관리자 또는 운영 크론 인증이 필요합니다.");
