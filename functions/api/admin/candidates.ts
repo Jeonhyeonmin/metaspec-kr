@@ -331,7 +331,7 @@ export async function onRequestPost(context: any) {
         return fail(409, "draft_not_running", candidate.draft_error || "진행 중인 초안 생성이 없습니다. '기사 초안 만들기'를 다시 눌러주세요.");
       }
       const attemptId = crypto.randomUUID();
-      const claim = await db.prepare("UPDATE article_candidates SET draft_attempt_id = ?, draft_heartbeat_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'generating' AND (draft_attempt_id IS NULL OR draft_heartbeat_at IS NULL OR draft_heartbeat_at < datetime('now', '-185 seconds'))")
+      const claim = await db.prepare("UPDATE article_candidates SET draft_attempt_id = ?, draft_heartbeat_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND draft_status = 'generating' AND (draft_attempt_id IS NULL OR draft_heartbeat_at IS NULL OR draft_heartbeat_at < datetime('now', '-150 seconds'))")
         .bind(attemptId, candidateId).run();
       if (!claim.meta?.changes) {
         return json({ ok: true, creating: true, candidateId, stage: candidate.draft_stage || state.stage, progress: draftProgress(candidate, state), message: "다른 화면에서 초안을 생성 중입니다." }, 202);

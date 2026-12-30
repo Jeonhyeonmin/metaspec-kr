@@ -47,7 +47,7 @@ export function draftModels(env: any): string[] {
      폴백은 헬륨이 할당량·과부하로 빨리 실패할 때만 같은 호출
      안에서 일어난다. */
   /* 자동 재시도에서는 헬륨을 건너뛰고 폴백부터 시작한다. 첫 시도에서
-     이미 헬륨 HIGH를 95초까지 썼는데 같은 순서로 반복하면 같은
+     이미 헬륨 HIGH를 68초까지 썼는데 같은 순서로 반복하면 같은
      시간 초과만 재현된다. 재시도는 빠른 모델로 회복하는 경로다. */
   if (Number(env.GEMINI_DRAFT_RETRY_ATTEMPT || 0) > 0 && models.length > 1) return models.slice(1);
   return models;
