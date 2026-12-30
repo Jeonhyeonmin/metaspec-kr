@@ -18,6 +18,7 @@
    하트(좋아요)는 Instagram Graph API에 엔드포인트가 없어 서버에서 누를 수
    없다. 게시 후 like_status='unsupported_api'로 남겨 수동 확인 대상으로 표시한다. */
 
+import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "./_social-stop.js";
 export const INSTAGRAM_USERNAME = 'metaspec.daily';
 const DEFAULT_USER_ID = '17841447057684785'; // metaspec.daily 공식 계정 내부 ID
 
@@ -112,6 +113,7 @@ export async function ensureInstagramPostTable(db: any) {
 }
 
 export async function enqueueInstagramPost(db: any, article: any, slug: string) {
+  if (!SNS_PUBLISHING_ENABLED) return false;
   await ensureInstagramPostTable(db);
   let metadata: any = {};
   try { metadata = JSON.parse(article?.metadata_json || '{}'); } catch { metadata = {}; }
@@ -397,6 +399,7 @@ async function flushReels(env: any, db: any, row: any) {
 
 /** 대기 중인 인스타그램 게시를 전부 시도한다. */
 export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '') {
+  if (!SNS_PUBLISHING_ENABLED) return [{ slug: slug || 'all', status: 'disabled', error: SNS_STOPPED_REASON, waitReason: 'SNS 발행 중단(사용자 지시)' }];
   await ensureInstagramPostTable(db);
   const cooling = await globalCooldownUntil(db);
   if (cooling) {

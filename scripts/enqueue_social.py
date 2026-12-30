@@ -3,6 +3,9 @@
 import json, os, sys, urllib.request
 from pathlib import Path
 
+if os.environ.get("SNS_PUBLISHING_ENABLED") != "true":
+    print("[auto-publish] sns_publishing_stopped: SNS 발행 중단, 큐 등록 안 함")
+    sys.exit(0)
 manifest = Path(__file__).resolve().parents[1] / "src" / "data" / "last-auto-publish.json"
 if not manifest.exists():
     print("[auto-publish] 발행 매니페스트 없음, SNS 큐 등록 건너뜀")

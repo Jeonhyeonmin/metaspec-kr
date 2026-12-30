@@ -16,6 +16,7 @@
    미디어 업로드·Alt에는 media.write, 하트에는 like.write 스코프가 필요하다. */
 /* X 가중 길이: 한글·CJK·이모지는 2, URL은 23으로 센다. 단순 글자수로
    자르면 한글 문안이 280을 훌쩍 넘어 Buffer·X가 거절한다. */
+import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "./_social-stop.js";
 export function xWeightedLength(text: string): number {
   let n = 0;
   for (const ch of String(text || '').replace(/https?:\/\/\S+/g, 'x'.repeat(23))) {
@@ -303,6 +304,7 @@ async function postOne(env: any, db: any, row: any) {
 
 /** 대기 중인 X 게시를 전부 시도한다. 실패는 큐에 남고 다음 호출(발행·크론·관리자 접속)에서 재시도한다. */
 export async function flushXQueue(env: any, db: any, limit = 1) {
+  if (!SNS_PUBLISHING_ENABLED) return [{ status: 'disabled', stopped: true, error: SNS_STOPPED_REASON }];
   await ensureXPostTable(db);
   /* Worker 서브리퀘스트 한도 때문에 한 실행에 기사 1건만 처리한다.
      나머지는 큐에 남아 다음 관리자 접속·크론 실행에서 이어진다. */

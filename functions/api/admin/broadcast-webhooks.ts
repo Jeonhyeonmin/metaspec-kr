@@ -3,6 +3,7 @@
 // 또는 관리자 세션+CSRF(관리자 화면 수동 테스트 발송).
 import { authorize, isResponse, json, fail, readJson, timingSafeEqual, type AdminEnv } from './_lib';
 import { ensureWebhooks } from '../webhooks';
+import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from './publishing/_social-stop.js';
 
 interface Env extends AdminEnv { DB: D1Database; BROADCAST_SECRET?: string }
 
@@ -15,6 +16,7 @@ async function authorized(context: any): Promise<boolean> {
 }
 
 export async function onRequestPost(context: any) {
+  if (!SNS_PUBLISHING_ENABLED) return json({ ok: true, stopped: true, status: 'sns_publishing_stopped', reason: SNS_STOPPED_REASON, sent: 0, failed: 0 });
   if (!(await authorized(context))) return fail(401, 'unauthorized', '발송 권한이 없습니다.');
   const env = context.env as Env;
   const body: any = await readJson(context.request);

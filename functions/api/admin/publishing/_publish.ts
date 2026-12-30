@@ -7,6 +7,7 @@ import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js
 import { enqueueInstagramPost, flushInstagramQueue } from "./_instagram-post";
 import { enqueueBufferPost, flushBufferQueue } from "./_buffer-post";
 import { ensureArticleVideo } from "./_video-dispatch";
+import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "./_social-stop.js";
 
 export const PUBLISH_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 
@@ -60,15 +61,16 @@ function githubHeaders(env: any) {
 }
 
 async function enqueueSocial(env: any, db: any, article: any, slug: string) {
+  if (!SNS_PUBLISHING_ENABLED) {
+    console.log(`[publish-social] article=${article.id} slug=${slug} ${SNS_STOPPED_REASON}`);
+    return { socialStopped: true, socialStatus: "sns_publishing_stopped", socialReason: SNS_STOPPED_REASON, xQueued: false, instagramQueued: false, videoDispatch: "video_dispatch:disabled:sns_publishing_stopped", instagramPost: [], xPost: [] };
+  }
   const tags = (() => { try { return JSON.parse(article.tags_json || "[]"); } catch { return []; } })();
   const social: any = {};
-  /* X는 API 직접 게시를 끈 채 Buffer 예약으로만 넣는다. */
   try { await enqueueBufferPost(db, article.id, slug, article.title, article.summary || article.subtitle || "", tags); social.xQueued = true; social.xStatus = "buffer_pending"; }
   catch (err: any) { social.xQueued = false; social.xError = String(err?.message || err); console.warn(`[publish-social] Buffer 큐 등록 실패 article=${article.id} slug=${slug}: ${social.xError}`); }
   try { social.instagramQueued = await enqueueInstagramPost(db, article, slug); }
   catch (err: any) { social.instagramError = String(err?.message || err); console.warn(`[publish-social] 인스타그램 큐 등록 실패 article=${article.id} slug=${slug}: ${social.instagramError}`); }
-  /* 발행마다 캐러셀 v4 마지막 영상과 릴스 v7 제작을 바로 깨운다.
-     배포 전이면 큐가 남아 크론·백필이 이어서 게시한다. */
   social.videoDispatch = await ensureArticleVideo(env, slug);
   social.instagramPost = await flushInstagramQueue(env, db, 1, slug).catch((err: any) => { console.warn(`[publish-social] 인스타그램 게시 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });
   social.xPost = await flushBufferQueue(env, db).catch((err: any) => { console.warn(`[publish-social] Buffer 예약 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });

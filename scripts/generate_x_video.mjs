@@ -4,6 +4,9 @@
    직접 합성한 BGM·숫자 틱 효과음 + 한국어 음성(edge-tts, 실패 시
    BGM·효과음만으로 진행하고 경고 로그를 남긴다).
    사용: node scripts/generate_x_video.mjs <slug> [--out <path>] */
+/* SNS 발행 중단 (2026-12-30 사용자 지시). 워크플로가 실행돼도 영상은 만들지 않는다. */
+if (process.env.SNS_PUBLISHING_ENABLED !== 'true') { console.log('sns_publishing_stopped: SNS 영상 제작 중단'); process.exit(0); }
+
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

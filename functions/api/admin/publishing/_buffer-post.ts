@@ -16,6 +16,7 @@
    중복 방지는 buffer_x_queue 상태로 한다. 예약이 들어가면
    status='scheduled'와 Buffer 게시물 id·dueAt을 남기고 다시 넣지 않는다. */
 import { articleUrl, buildXText, cardNewsUrl, xVideoUrl } from "./_x-post";
+import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "./_social-stop.js";
 
 export const BUFFER_X_USERNAME = "metaspecdaily";
 
@@ -23,6 +24,7 @@ export const BUFFER_X_USERNAME = "metaspecdaily";
    인스타그램 자동화만 유지한다. 기존 Buffer 코드와 buffer_x_queue 데이터는
    보존하되 새 큐 등록과 예약 실행은 모두 막는다. 재개할 때만 true로 바꾼다. */
 export const BUFFER_X_AUTOMATION_ENABLED = false;
+// SNS 전체 중단 플래그가 켜져 있어도 X 자동화는 별도 복원 지시 전에는 false를 유지한다.
 
 export async function ensureBufferPostTable(db: any) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS buffer_x_queue (
@@ -38,7 +40,7 @@ export async function ensureBufferPostTable(db: any) {
 }
 
 export async function enqueueBufferPost(db: any, articleId: number, slug: string, title: string, summary = "", tags: string[] = []) {
-  if (!BUFFER_X_AUTOMATION_ENABLED) return { disabled: true, status: "x_automation_disabled" };
+  if (!SNS_PUBLISHING_ENABLED || !BUFFER_X_AUTOMATION_ENABLED) return { disabled: true, stopped: true, status: "sns_publishing_stopped", reason: SNS_STOPPED_REASON };
   await ensureBufferPostTable(db);
   await db.prepare(`INSERT INTO buffer_x_queue(article_id, slug, title, summary, tags_json) VALUES(?,?,?,?,?)
     ON CONFLICT(article_id) DO UPDATE SET slug = excluded.slug, title = excluded.title,
@@ -181,7 +183,7 @@ async function scheduleOne(env: any, db: any, row: any) {
 /** 대기 중인 Buffer 예약을 시도한다. 한 실행에 기사 1건만 처리해
  *  Worker 서브리퀘스트 한도를 넘기지 않는다. */
 export async function flushBufferQueue(env: any, db: any, limit = 1) {
-  if (!BUFFER_X_AUTOMATION_ENABLED) return [{ status: "disabled", error: "x_automation_disabled:X 자동 게시 중지" }];
+  if (!SNS_PUBLISHING_ENABLED || !BUFFER_X_AUTOMATION_ENABLED) return [{ status: "disabled", stopped: true, error: SNS_STOPPED_REASON }];
   await ensureBufferPostTable(db);
   // 이미지 전용으로 예약된 미래 건은 영상+썸네일로 다시 예약한다.
   // 단 Buffer 큐에 남은 옛 예약은 사람이 지워야 중복이 없다. 게시 시각이
@@ -212,4 +214,47 @@ export async function flushBufferQueue(env: any, db: any, limit = 1) {
     }
   }
   return out;
+}
+
+
+/** SNS 중단 시 Buffer에 이미 들어간 미래 예약을 취소한다.
+ *  Buffer 큐를 직접 조회해 X 채널 scheduled 게시물을 삭제하고,
+ *  로컬 큐 행은 삭제하지 않고 cancelled 상태와 사유만 남긴다. */
+export async function cancelScheduledBufferPosts(env: any, db: any) {
+  await ensureBufferPostTable(db);
+  const { organizationId, channelId } = await findBufferXChannel(env);
+  const listed = await bufferGraphql(env,
+    `query GetScheduledPosts($organizationId: OrganizationId!, $channelId: ChannelId!) {
+      posts(first: 50, input: { organizationId: $organizationId, filter: { status: [scheduled], channelIds: [$channelId] } }) {
+        edges { node { id text status dueAt channelId } }
+        pageInfo { hasNextPage endCursor }
+      }
+    }`, { organizationId, channelId });
+  const posts = (listed?.posts?.edges || []).map((e: any) => e?.node).filter(Boolean);
+  const cancelled: any[] = [];
+  const failed: any[] = [];
+  for (const post of posts) {
+    const title = String(post.text || "").split("\n")[0].slice(0, 160);
+    try {
+      let data: any = null;
+      try {
+        data = await bufferGraphql(env,
+          `mutation DeletePost($input: DeletePostInput!) { deletePost(input: $input) { __typename } }`,
+          { input: { id: post.id } });
+      } catch (err: any) {
+        if (!/postId|unknown field|not defined|invalid/i.test(String(err?.message || err))) throw err;
+        data = await bufferGraphql(env,
+          `mutation DeletePost($input: DeletePostInput!) { deletePost(input: $input) { __typename } }`,
+          { input: { postId: post.id } });
+      }
+      const typename = String(data?.deletePost?.__typename || "");
+      if (/Error/i.test(typename)) throw new Error(`buffer_delete_failed:${typename}`);
+      await db.prepare("UPDATE buffer_x_queue SET status='cancelled', last_error=? WHERE buffer_post_id=?")
+        .bind("sns_publishing_stopped:Buffer 예약 취소", post.id).run().catch(() => null);
+      cancelled.push({ id: post.id, title, dueAt: post.dueAt || null });
+    } catch (err: any) {
+      failed.push({ id: post.id, title, dueAt: post.dueAt || null, error: String(err?.message || err).slice(0, 240) });
+    }
+  }
+  return { channelId, listed: posts.length, cancelled, failed, hasNextPage: Boolean(listed?.posts?.pageInfo?.hasNextPage) };
 }

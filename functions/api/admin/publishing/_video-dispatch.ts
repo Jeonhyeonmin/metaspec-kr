@@ -1,9 +1,11 @@
+import { SNS_PUBLISHING_ENABLED } from "./_social-stop.js";
 /* 기사 발행마다 캐러셀 마지막 영상과 릴스 v7 영상을 함께 만든다.
    자동 발행 커밋은 GITHUB_TOKEN 푸시라 push 트리거 워크플로가 실행되지
    않으므로 발행·백필·크론이 workflow_dispatch로 직접 깨운다.
    둘 중 하나라도 없으면 디스패치한다. 캐러셀 영상만 보고 준비 완료로
    처리하면 릴스가 영원히 안 만들어진다. */
 export async function dispatchVideoWorkflow(env: any, slug: string): Promise<string> {
+  if (!SNS_PUBLISHING_ENABLED) return "video_dispatch:disabled:sns_publishing_stopped";
   const token = String(env.GITHUB_TOKEN || env.GH_TOKEN || "").trim();
   if (!token) return "video_dispatch:config_missing:GITHUB_TOKEN";
   try {
@@ -20,6 +22,7 @@ export async function dispatchVideoWorkflow(env: any, slug: string): Promise<str
 }
 
 export async function ensureArticleVideo(env: any, slug: string): Promise<string> {
+  if (!SNS_PUBLISHING_ENABLED) return "video_dispatch:disabled:sns_publishing_stopped";
   const encoded = encodeURIComponent(slug);
   const [carousel, reels] = await Promise.all([
     fetch(`https://metaspecdaily.com/sns-video/${encoded}.mp4`, { method: "HEAD" }).catch(() => null),

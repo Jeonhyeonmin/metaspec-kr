@@ -6,7 +6,8 @@ import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n"
 import { flushMailOutbox, mailConfigured } from "../../_mail";
 import { isOpsCronRequest } from "./_cron";
 import { enqueueInstagramPost, ensureInstagramPostTable, flushInstagramQueue, instagramWaitReason } from "../publishing/_instagram-post";
-import { enqueueBufferPost, ensureBufferPostTable, flushBufferQueue } from "../publishing/_buffer-post";
+import { cancelScheduledBufferPosts, enqueueBufferPost, ensureBufferPostTable, flushBufferQueue } from "../publishing/_buffer-post";
+import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "../publishing/_social-stop.js";
 import { ensureArticleVideo } from "../publishing/_video-dispatch";
 
 async function isCronRequest(context: any): Promise<boolean> {
@@ -54,11 +55,60 @@ function decodeXml(text: string): string {
     .trim();
 }
 
+
+async function socialQueueStatus(db: any) {
+  await ensureInstagramPostTable(db).catch(() => null);
+  await ensureBufferPostTable(db).catch(() => null);
+  const counts = async (table: string) => {
+    const rows = await db.prepare(`SELECT status, COUNT(*) AS n FROM ${table} GROUP BY status`).all().catch(() => ({ results: [] }));
+    return Object.fromEntries((rows.results || []).map((r: any) => [r.status, r.n]));
+  };
+  const bufferScheduled = await db.prepare("SELECT slug, title, status, buffer_post_id, due_at, last_error FROM buffer_x_queue WHERE status = 'scheduled' ORDER BY due_at").all().catch(() => ({ results: [] }));
+  const state = await db.prepare("SELECT value, updated_at FROM social_stop_state WHERE key = 'buffer_cancel'").first().catch(() => null);
+  let bufferCancel: any = null;
+  try { bufferCancel = state?.value ? JSON.parse(state.value) : null; } catch { bufferCancel = null; }
+  return {
+    stopped: !SNS_PUBLISHING_ENABLED,
+    status: SNS_PUBLISHING_ENABLED ? "enabled" : "sns_publishing_stopped",
+    reason: SNS_PUBLISHING_ENABLED ? null : SNS_STOPPED_REASON,
+    instagram: await counts("instagram_post_queue"),
+    buffer: await counts("buffer_x_queue"),
+    bufferScheduled: bufferScheduled.results || [],
+    bufferCancel,
+    bufferCancelAt: state?.updated_at || null,
+  };
+}
+
+async function cancelBufferOnce(env: any, db: any, force = false) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS social_stop_state (key TEXT PRIMARY KEY, value TEXT, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+  const state = await db.prepare("SELECT value, updated_at FROM social_stop_state WHERE key = 'buffer_cancel'").first().catch(() => null);
+  if (state?.value && !force) {
+    try {
+      const prev = JSON.parse(state.value);
+      if (!prev.failed?.length && !prev.error) return { ...prev, alreadyDone: true, at: state.updated_at };
+    } catch {}
+  }
+  let result: any;
+  try { result = await cancelScheduledBufferPosts(env, db); }
+  catch (err: any) { result = { listed: null, cancelled: [], failed: [], error: String(err?.message || err).slice(0, 300) }; }
+  await db.prepare("INSERT INTO social_stop_state(key, value, updated_at) VALUES('buffer_cancel', ?, CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP")
+    .bind(JSON.stringify(result)).run().catch(() => null);
+  console.log(`[social-stop] Buffer 예약 취소 listed=${result.listed} cancelled=${result.cancelled?.length || 0} failed=${result.failed?.length || 0} error=${result.error || "-"}`);
+  return result;
+}
+
+async function stoppedSocialResult(env: any, db: any) {
+  const bufferCancel = await cancelBufferOnce(env, db);
+  const status = await socialQueueStatus(db);
+  return { stopped: true, status: "sns_publishing_stopped", reason: SNS_STOPPED_REASON, backfill: [], xPost: [], instagramPost: [], bufferCancel, queues: status };
+}
+
 /** SNS 큐에 없는 최근 발행 기사를 나이와 무관하게 찾아 큐에 넣는다.
  *  발행 직후 큐 등록이 실패했거나 운영 크론의 7시간 창을 놓친 기사도
  *  다음 관리자 접속·크론에서 복구된다. 이미 큐에 있는 슬러그는
  *  네트워크별로 건너뛰어 중복 등록·재게시를 막는다. */
 export async function backfillSocialQueue(env: any, db: any, limit = 5) {
+  if (!SNS_PUBLISHING_ENABLED) return [];
   /* X API 직접 게시는 중단 상태를 유지하고 Buffer 예약 큐로만 넣는다.
      기존 x_post_queue 데이터는 보존한다. */
   await ensureInstagramPostTable(db);
@@ -157,6 +207,7 @@ async function dispatchUpdateContent(env: any, db: any): Promise<any> {
 }
 
 async function backfillAndFlushSocial(env: any, db: any) {
+  if (!SNS_PUBLISHING_ENABLED) return stoppedSocialResult(env, db);
   const backfill = await backfillSocialQueue(env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
   /* 한 실행에 기사 1건만 게시 시도한다. 여러 건을 병렬로 돌리면
      Worker 서브리퀘스트 한도를 넘겨 전부 실패한다. 나머지는 다음
@@ -209,6 +260,18 @@ export async function onRequestPost(context: any) {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
       return json({ ok: true, result: await dispatchUpdateContent(context.env, db) });
+    }
+    if (action === "social_status") {
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      return json({ ok: true, result: await socialQueueStatus(db) });
+    }
+    if (!SNS_PUBLISHING_ENABLED && ["instagram_flush", "x_flush", "social_enqueue_latest", "social_backfill", "social_enqueue"].includes(action)) {
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      /* 중단 상태에서는 인증 여부와 무관하게 게시를 시도하지 않는다.
+         Buffer 기존 예약 취소만 상태 기록으로 1회 실행하고 큐 상태를 돌려준다. */
+      return json({ ok: true, result: await stoppedSocialResult(context.env, db) });
     }
     if (action === "instagram_flush") {
       if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
@@ -305,7 +368,7 @@ export async function onRequestPost(context: any) {
            번역과 메일 발송을 한다. 각 호출이 하위 요청 1건이다. */
         const origin = new URL(context.request.url).origin;
         const followUp = (async () => {
-          for (const followAction of ["translate_pending", "mail_flush", "social_enqueue_latest", "x_flush", "instagram_flush"]) {
+          for (const followAction of ["translate_pending", "mail_flush"]) {
             await fetch(origin + "/api/admin/operations", {
               method: "POST",
               headers: { "content-type": "application/json", "x-ops-secret": String(context.env.OPS_CRON_SECRET || "") },

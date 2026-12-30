@@ -297,6 +297,7 @@ function countUpText(big, ratio) {
 }
 
 export async function generateReelsVideo(slug, outPath = path.join('public/sns-video', `${slug}-reels.mp4`)) {
+  if (process.env.SNS_PUBLISHING_ENABLED !== 'true') { console.log('sns_publishing_stopped: SNS 릴스 제작 중단'); return null; }
   const md = await readFile(path.join('src/content/posts', `${slug}.md`), 'utf8');
   const { fm, body, images, metrics, tags } = parsePost(md);
   const scenes = reelsScenes({ fm, body, metrics, tags });

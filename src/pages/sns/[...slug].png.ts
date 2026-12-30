@@ -13,6 +13,9 @@ let fontPromise: Promise<Buffer> | undefined;
 const loadFont = () => (fontPromise ??= readFile(path.join(process.cwd(), 'src/assets/fonts/Pretendard-Bold.otf')));
 
 export async function getStaticPaths() {
+  // SNS 발행 중단 (2026-12-30 사용자 지시). 카드뉴스를 새로 만들지 않는다.
+  const SNS_PUBLISHING_ENABLED = false;
+  if (!SNS_PUBLISHING_ENABLED) return [];
   const posts = await getPublishedPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
