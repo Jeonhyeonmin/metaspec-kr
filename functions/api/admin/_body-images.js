@@ -1,15 +1,12 @@
-/* 본문 이미지 검색 취합.
-   예전에는 후보 기사 페이지에서 뽑은 이미지와 대표 이미지 1장만
-   보장해, 본문이 글만으로 이어지는 기사가 많았다. 이제 주제를
-   이미지 검색으로 직접 찾아 본문 곳곳에 섞는다. 검증되지 않은
-   출처도 쓰되(2026-12-25 사용자 지시) 캡션·출처는 반드시 표기하고,
-   주제 토큰이 출처 페이지 주소에 실제로 들어 있는 결과만 쓴다.
-   따옴표 검색이 핵심이다: 따옴표 없이 "Final Fantasy Resonance"를
-   던지면 Resonance 쇼크업소버 사진이 섞였다(2026-12-25 실측). */
+/* 비Steam 본문 이미지 폴백.
+   임의 HTML img 크롤링과 임의 매체 이미지 검색은 제거했다.
+   공식 플랫폼, 퍼블리셔, 프레스킷 허용 목록 도메인에서 찾은
+   이미지만 후보로 남긴다. */
 import { isUsableImageUrl, normalizedImageKey } from "./_draft-repair.js";
 import { deriveSearchTopic, topicTokensOf } from "./_web-research.js";
 import { creditNameFor } from "./_article-contract.js";
 import { isNonSceneImage } from "./_image-fitness.js";
+import { filterImageCandidates, isOfficialImageHost } from "./_image-pipeline.js";
 
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
@@ -78,108 +75,64 @@ export function relevantImageResults(results, tokens) {
   });
 }
 
-/* 위키미디어 공용 파일 검색. 뉴스·공식 이미지가 검색에서 안 잡히는
-   주제(드라마·영화)도 장면·촬영지·출연진 사진을 얻을 수 있다.
-   파일 제목에 핵심 토큰이 겹치고 로고·아이콘이 아닌 것만 쓴다. */
-export async function searchWikimediaImages(topic, tokens, fetchFn = fetch, limit = 6) {
-  if (!topic) return { images: [], raw: 0 };
-  const params = new URLSearchParams({
-    action: "query", format: "json", generator: "search",
-    gsrsearch: `${topic} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "20",
-    prop: "imageinfo", iiprop: "url|size", iiurlwidth: "1280",
-  });
-  try {
-    const res = await fetchFn("https://commons.wikimedia.org/w/api.php?" + params.toString(), {
-      headers: { "user-agent": "MetaSpecEditorialBot/1.0 (+https://metaspecdaily.com)" },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) return { images: [], raw: 0 };
-    const data = await res.json();
-    const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
-    const need = Math.min(2, tokens.length || 1);
-    const images = [];
-    for (const page of pages) {
-      const info = page?.imageinfo?.[0];
-      const url = String(info?.thumburl || info?.url || "").split("?")[0];
-      const fileTitle = String(page?.title || "").replace(/^File:/i, "").replace(/\.[a-z0-9]+$/i, "");
-      if (!/^https?:\/\//.test(url) || /\.svg$/i.test(url)) continue;
-      if ((info?.width || 0) < 600) continue;
-      const hay = `${fileTitle} ${url}`.toLowerCase();
-      if (tokens.length && tokens.filter((t) => hay.includes(t)).length < need) continue;
-      const alt = fileTitle.replace(/_/g, " ").trim();
-      if (alt.length < 12 || isNonSceneImage({ url, alt })) continue;
-      images.push({ url, alt: alt.slice(0, 110), source: "Wikimedia Commons", page_url: String(info?.descriptionurl || ""), kind: "wikimedia" });
-      if (images.length >= limit) break;
-    }
-    return { images, raw: pages.length };
-  } catch { return { images: [], raw: 0 }; }
-}
+const OFFICIAL_SEARCH_DOMAINS = [
+  "playstation.com", "xbox.com", "nintendo.com", "epicgames.com",
+  "ea.com", "ubisoft.com", "square-enix.com", "bandainamcoent.com",
+  "capcom.com", "sega.com", "krafton.com", "nexon.com", "netmarble.com",
+  "ncsoft.com", "smilegate.com", "pearlabyss.com",
+];
 
 export async function searchBodyImagesWithDiagnostics(input, fetchFn = fetch, limit = 12) {
   const topic = deriveSearchTopic(input);
   const tokens = topicTokensOf(input);
-  const diagnostics = { topic, tokens, queries: [], rawResults: 0, relevant: 0, wikimediaRaw: 0, rejected: { unusable: 0, nonScene: 0, duplicate: 0 }, kept: 0 };
+  const diagnostics = { topic, tokens, queries: [], rawResults: 0, relevant: 0, rejected: { unusable: 0, nonScene: 0, duplicate: 0, notOfficial: 0 }, kept: 0 };
   if (!topic || topic.length < 3) {
     diagnostics.reason = "검색 주제를 만들지 못함";
     return { images: [], diagnostics };
   }
-  /* 게임 전용 장면 단어(screenshot·gameplay)만 던지면 드라마·영화
-     주제는 결과가 거의 없었다(id=55: screenshot 쿼리 원본 2건).
-     주제 자체와 출연진·공식 스틸·장면 단어를 함께 던진다. */
-  const korean = /[가-힣]/.test(topic);
-  const queries = [...new Set((korean
-    ? [topic, `${topic} 스틸컷`, `${topic} 공식 사진`, `${topic} 출연진`]
-    : [topic, `${topic} cast`, `${topic} official stills`, `${topic} screenshot`, `${topic} key art`, `${topic} trailer`]
-  ).filter(Boolean))];
+  const queries = [0, 5, 10].map((start) => {
+    const sites = OFFICIAL_SEARCH_DOMAINS.slice(start, start + 5).map((d) => `site:${d}`).join(" OR ");
+    return `(${sites}) "${topic}" screenshot OR "key art"`;
+  });
   diagnostics.queries = queries;
-  const [pages, wikimedia] = await Promise.all([
-    Promise.all(queries.map(async (q) => {
-      try {
-        const res = await fetchFn("https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&count=24", {
-          headers: { "user-agent": BROWSER_UA, "accept-language": "en-US,en;q=0.9,ko;q=0.8" },
-          signal: AbortSignal.timeout(8000),
-        });
-        return res.ok ? parseBingImageResults(await res.text()) : [];
-      } catch { return []; }
-    })),
-    searchWikimediaImages(topic, tokens, fetchFn),
-  ]);
+  const pages = await Promise.all(queries.map(async (q) => {
+    try {
+      const res = await fetchFn("https://www.bing.com/images/search?q=" + encodeURIComponent(q) + "&count=12", {
+        headers: { "user-agent": BROWSER_UA, "accept-language": "en-US,en;q=0.9,ko;q=0.8" },
+        signal: AbortSignal.timeout(8000),
+      });
+      return res.ok ? parseBingImageResults(await res.text()) : [];
+    } catch { return []; }
+  }));
   const raw = pages.flat();
   diagnostics.rawResults = raw.length;
-  diagnostics.wikimediaRaw = wikimedia.raw;
   const relevant = relevantImageResults(raw, tokens);
   diagnostics.relevant = relevant.length;
-  const seen = new Set();
-  const out = [];
-  const push = (img) => {
-    if (!isUsableImageUrl(img.url)) { diagnostics.rejected.unusable++; return; }
-    if (isNonSceneImage(img) || /banner/i.test(img.url)) { diagnostics.rejected.nonScene++; return; }
-    const key = normalizedImageKey(img.url);
-    if (seen.has(key)) { diagnostics.rejected.duplicate++; return; }
-    seen.add(key);
-    out.push(img);
-  };
+  const candidates = [];
   for (const r of relevant) {
-    if (out.length >= limit) break;
-    push({
+    if (!isOfficialImageHost(r.pageUrl) && !isOfficialImageHost(r.url)) {
+      diagnostics.rejected.notOfficial++;
+      continue;
+    }
+    const img = {
       url: r.url,
       alt: altFromPageUrl(r.pageUrl, topic),
       source: sourceNameFromPageUrl(r.pageUrl),
       page_url: r.pageUrl,
-      kind: "search",
-    });
+      kind: "official",
+      sourceKind: "official",
+    };
+    if (!isUsableImageUrl(img.url)) { diagnostics.rejected.unusable++; continue; }
+    if (isNonSceneImage(img)) { diagnostics.rejected.nonScene++; continue; }
+    candidates.push(img);
   }
-  for (const img of wikimedia.images) {
-    if (out.length >= limit) break;
-    push(img);
-  }
+  const { kept, rejected } = filterImageCandidates(candidates);
+  diagnostics.rejected.duplicate = rejected.filter((r) => r.reason === "duplicate").length;
+  diagnostics.rejected.unusable += rejected.filter((r) => r.reason !== "duplicate").length;
+  const out = kept.slice(0, limit);
   diagnostics.kept = out.length;
   if (!out.length) {
-    diagnostics.reason = raw.length === 0 && wikimedia.raw === 0
-      ? `검색 원본 0건(주제: ${topic})`
-      : relevant.length === 0 && !wikimedia.images.length
-        ? `검색 원본 ${raw.length}건·위키미디어 ${wikimedia.raw}건이 전부 주제 토큰(${tokens.join(", ")}) 불일치로 탈락`
-        : `관련 후보 ${relevant.length + wikimedia.images.length}건이 전부 사용 불가 ${diagnostics.rejected.unusable}·비장면 ${diagnostics.rejected.nonScene}·중복 ${diagnostics.rejected.duplicate}으로 탈락`;
+    diagnostics.reason = `공식 허용 목록 이미지 0건(주제: ${topic}, 원본 ${raw.length}건, 비공식 탈락 ${diagnostics.rejected.notOfficial}건)`;
   }
   return { images: out, diagnostics };
 }

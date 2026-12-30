@@ -186,6 +186,18 @@ export function sanitizeDataFeatures(raw) {
   }
   for (const [key, range] of Object.entries(NUM_FIELDS)) { const n = cleanNum(src[key], range); if (n !== null) out[key] = key.includes("ppId") ? Math.round(n) : n; }
   for (const [key, allowed] of Object.entries(ENUM_FIELDS)) { if (allowed.includes(src[key])) out[key] = src[key]; }
+  const coverImage = cleanStr(src.coverImage || src.cover_image, 2000);
+  if (coverImage && /^https?:\/\//.test(coverImage)) out.coverImage = coverImage;
+  const youtubeTrailerUrl = cleanStr(src.youtubeTrailerUrl, 2000);
+  if (youtubeTrailerUrl && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(youtubeTrailerUrl)) out.youtubeTrailerUrl = youtubeTrailerUrl;
+  if (src.trailer && typeof src.trailer === "object") {
+    const trailer = {};
+    for (const key of ["name", "thumbnail", "mp4", "webm", "hls"]) {
+      const v = cleanStr(src.trailer[key], 2000);
+      if (v) trailer[key] = v;
+    }
+    if (trailer.mp4 || trailer.webm || trailer.hls) out.trailer = trailer;
+  }
   const metrics = cleanMetrics(src.metrics); if (metrics) out.metrics = metrics;
   const matchTags = Array.isArray(src.matchTags) ? src.matchTags.map((t) => cleanStr(t, 40)).filter(Boolean).slice(0, 8) : null;
   if (matchTags?.length) out.matchTags = matchTags;

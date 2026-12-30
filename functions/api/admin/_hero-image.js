@@ -135,11 +135,7 @@ export async function findHeroImage(input, fetchFn = fetch) {
     const steam = steamHeaderImage(entity.steamAppId, entity.steamAlt);
     if (steam) return steam;
   }
-  if (entity?.wiki) {
-    const wiki = await fetchWikipediaHero(entity.wiki, entity.label, fetchFn);
-    if (wiki) return wiki;
-  }
-  const steam = await fetchSteamHero(title, fetchFn);
-  if (steam) return steam;
-  return fetchWikipediaSearchHero(title, fetchFn);
+  // 위키피디아 이미지는 공식 출처가 아니므로 대표 이미지로 쓰지 않는다.
+  // 비Steam 주제는 공식 프레스킷·퍼블리셔 허용 목록 검색이 후보를 만든다.
+  return fetchSteamHero(title, fetchFn);
 }

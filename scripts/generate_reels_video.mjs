@@ -309,9 +309,10 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
   const appId = Number(fm.appId || fm.steamAppId || 0);
   if (appId) {
     try {
-      const r = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&filters=screenshots`);
+      const r = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&l=koreana&cc=KR&filters=screenshots`);
       const shots = (await r.json())?.[appId]?.data?.screenshots || [];
-      for (const shot of shots) {
+      const spreadShots = shots.filter((_, i) => i % Math.max(1, Math.floor(shots.length / (scenes.length + 5))) === 0);
+      for (const shot of [...spreadShots, ...shots]) {
         if (fetched.length >= scenes.length + 5) break;
         const d = await fetchImage(shot.path_full);
         if (d && !fetched.includes(d)) fetched.push(d);
@@ -329,7 +330,7 @@ export async function generateReelsVideo(slug, outPath = path.join('public/sns-v
   const scenePngs = []; const segmentDurations = []; const segmentScene = [];
   const voices = []; const durations = [];
   for (let i = 0; i < sentences.length; i++) {
-    const imageUrl = fetched.length ? fetched[i % fetched.length] : null;
+    const imageUrl = fetched[i] || null; // 배경이 부족하면 반복하지 않고 비운다
     const render = async (bigOverride, suffix) => {
       let svg;
       try {

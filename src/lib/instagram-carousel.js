@@ -56,16 +56,40 @@ export function distinctImages(body = '', coverImage = null, limit = INSTAGRAM_S
   candidates.forEach(({ url: raw, alt }, order) => {
     const url = String(raw || '').trim();
     if (!/^https?:\/\//.test(url)) return;
+    // satori와 resvg가 디코딩하지 못하는 형식은 후보 단계에서 제외한다.
+    if (/\.(avif|webp)(\?|$)/i.test(url)) return;
     // 같은 이미지의 크기 파라미터 차이도 중복으로 본다.
     const key = url.split('?')[0].replace(/\.\d+x\d+\./, '.');
     if (seen.has(key)) return;
     seen.add(key);
-    unique.push({ url, order, risk: backgroundRiskScore(url, alt) });
+    unique.push({ url, alt, order, risk: backgroundRiskScore(url, alt) });
   });
-  // 표지(첫 후보)는 표지 장 배경으로 고정하고, 나머지는 위험도 낮은 순.
+  // 표지(첫 후보)는 표지 장 배경으로 고정한다. 나머지는 위험도가
+  // 낮고 앞 장면과 종류가 겹치지 않는 순서로 골라 배경을 골고루 쓴다.
   const [first, ...rest] = unique;
-  rest.sort((a, b) => a.risk - b.risk || a.order - b.order);
-  return [first, ...rest].filter(Boolean).slice(0, limit).map((x) => x.url);
+  const sceneOf = (x) => {
+    const hay = `${x.url} ${x.alt || ''}`.toLowerCase();
+    if (/(hud|menu|inventory|deck|card|ui|메뉴|인벤토리|카드|덱)/.test(hay)) return 'ui';
+    if (/(combat|battle|boss|전투|보스|행군)/.test(hay)) return 'combat';
+    if (/(keyart|key-art|artwork|poster|키아트|아트워크)/.test(hay)) return 'key_art';
+    if (/(character|캐릭터|인물)/.test(hay)) return 'character';
+    return 'scene';
+  };
+  const picked = first ? [first] : [];
+  const sceneCounts = new Map();
+  const pool = [...rest];
+  while (picked.length < limit && pool.length) {
+    let bestIdx = 0;
+    let bestScore = Infinity;
+    pool.forEach((x, idx) => {
+      const score = x.risk * 10 + (sceneCounts.get(sceneOf(x)) || 0) * 6 + x.order * 0.01;
+      if (score < bestScore) { bestScore = score; bestIdx = idx; }
+    });
+    const [next] = pool.splice(bestIdx, 1);
+    picked.push(next);
+    sceneCounts.set(sceneOf(next), (sceneCounts.get(sceneOf(next)) || 0) + 1);
+  }
+  return picked.map((x) => x.url);
 }
 
 function cleanText(s) {

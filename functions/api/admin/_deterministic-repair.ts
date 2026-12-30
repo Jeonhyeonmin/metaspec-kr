@@ -14,6 +14,7 @@ import { findHeroImage } from "./_hero-image.js";
 import { humanizeFilenameAlt } from "./_article-contract.js";
 import { deriveSearchTopic } from "./_web-research.js";
 import { bodySourceLinks, fetchSteamDataByAppId, registerArticleSources, steamAppIdsFromUrls } from "./_article-sources.js";
+import { isAllowedImageCandidate } from "./_image-pipeline.js";
 
 export const REPAIRABLE_STATUSES = ["draft", "in_review", "rejected", "approved"];
 
@@ -137,16 +138,19 @@ export async function deterministicRepair(db: any, articleId: number) {
   {
     if (fitness.needsAction || fitness.images.length < 3) {
       const input = { title: candidate?.title || article.title, title_ko: candidate?.title_ko || article.title, summary: article.summary, summary_ko: candidate?.summary_ko, topic: candidate?.topic };
-      const [searchResult, hero] = await Promise.all([
+      const repairSteamAppId = Number(beforeMeta.appId || beforeMeta.steamAppId
+        || steamAppIdsFromUrls([candidate?.url, ...ctx.sourceUrls])[0] || 0);
+      const [searchResult, hero, steamMedia] = await Promise.all([
         searchBodyImagesWithDiagnostics(input).catch((err: any) => { console.warn(`[image-repair] 이미지 검색 실패 article=${articleId}: ${String(err?.message || err).slice(0, 200)}`); return { images: [], diagnostics: { reason: `이미지 검색 오류: ${String(err?.message || err).slice(0, 160)}` } }; }),
 
-        candidate?.image_url
+        candidate?.image_url && isAllowedImageCandidate({ url: candidate.image_url })
           /* alt를 후보 제목으로 지어 채우면 주제와 무관한 이미지도
              의미 판정을 통과한다(id=55 로고). alt가 비면 파일명에서
              유도한 설명만 쓰고, 주소·출처의 주제 토큰으로 검증한다.
              topicVerified를 붙이지 않는 것이 핵심이다. */
           ? Promise.resolve({ url: candidate.image_url, alt: candidate.image_alt || humanizeFilenameAlt("", candidate.image_url), source: candidate.image_source || "", hero: true })
           : findHeroImage(input).catch((err: any) => { console.warn(`[image-repair] 대표 이미지 확보 실패 article=${articleId}: ${String(err?.message || err).slice(0, 200)}`); return null; }),
+        repairSteamAppId ? fetchSteamDataByAppId(repairSteamAppId).catch(() => null) : Promise.resolve(null),
       ]);
       const searchedImages = searchResult.images || [];
       imageSearchDiagnostics = searchResult.diagnostics || null;
@@ -155,12 +159,12 @@ export async function deterministicRepair(db: any, articleId: number) {
          후보 대표 이미지가 본문에서 걷어낸 바로 그 로고인 경우(id=55)
          후보 목록에 다시 들어가 진단 후보 수만 부풀렸다. */
       const unfitUrls = new Set(fitness.unfit.map((i: any) => i.url));
-      for (const img of [hero, ...searchedImages]) {
+      for (const img of [...(steamMedia?.images || []), hero, ...(steamMedia?.images?.length ? [] : searchedImages)]) {
         if (img?.url && !seen.has(img.url) && !unfitUrls.has(img.url) && !isNonSceneImage(img)) { ctx.imageCandidates.push(img); seen.add(img.url); }
       }
     }
   }
-  const repairCtx = { title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, topic: searchTopic || "", sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" };
+  const repairCtx = { heroImage: beforeMeta.coverImage || "", trailer: beforeMeta.trailer || null, youtubeTrailerUrl: beforeMeta.youtubeTrailerUrl || "", title: article.title, candidateTitle: candidate?.title_ko || "", summary: article.summary || "", category: resolvedCategory, tags: ctx.tags, imageCandidates: ctx.imageCandidates, topic: searchTopic || "", sourceUrls: ctx.sourceUrls, sourceNames: ctx.sourceNames, metrics: [], pollQuestion: beforeMeta.poll?.question || "" };
   let repaired = repairDraftBasics({
     title: article.title, subtitle: article.subtitle, summary: article.summary,
     body_markdown: fitnessBody, category: resolvedCategory, tags: ctx.tags,

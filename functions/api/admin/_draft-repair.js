@@ -8,6 +8,7 @@ import { localizeForeignCurrency } from "./_localize.js";
 import { BROKEN_QUESTION_RE, GENERIC_CAPTION_RE, creditNameFor, humanizeFilenameAlt, isDomainCredit, isFilenameAlt } from "./_article-contract.js";
 import { isMeaningfulImageCandidate, isNonSceneImage } from "./_image-fitness.js";
 import { isKoreanText, koreanCaption } from "./_caption-ko.js";
+import { applyQualityGate, assignImagesToSections, filterImageCandidates, insertTrailerEmbed, normalizeArticleStructure, normalizedCandidateKey, pickHeroImage } from "./_image-pipeline.js";
 /* alt는 한국어, 원본 영어 제목은 마크다운 title 속성에 증거로 보존한다. */
 const evidenceTitle = (evidence) => {
   const clean = String(evidence || "").replace(/["\[\]]/g, "").trim().slice(0, 160);
@@ -43,8 +44,8 @@ export function isUsableImageUrl(url) {
   try {
     const parsed = new URL(u);
     if (/(^|\.)(scorecardresearch|doubleclick)\.com$/i.test(parsed.host)) return false;
-    return /\.(jpe?g|png|webp|avif)(\?|$)/i.test(parsed.pathname + parsed.search)
-      || /(steamstatic|futurecdn|gnwcdn|wp-content|gmedia|playstation|\/is\/image\/|images?\.|cdn\.)/i.test(parsed.host + parsed.pathname);
+    if (/\.(avif|webp)(\?|$)/i.test(parsed.pathname + parsed.search)) return false;
+    return /\.(jpe?g|png)(\?|$)/i.test(parsed.pathname + parsed.search);
   } catch { return false; }
 }
 /* 같은 장면의 크기 변형(-2560-80 / -1200-80, .1920x1080 등)을 하나로 본다. */
@@ -70,41 +71,11 @@ function topicTokens(text) {
   return [...new Set((String(text || "").toLowerCase().match(/[a-z][a-z0-9]{2,}/g) || [])
     .filter((t) => !TOPIC_STOPWORDS.has(t)))];
 }
-export function extractImages(html, baseUrl, sourceName, topicText = "") {
-  const out = []; const seen = new Set();
-  const tokens = topicTokens(topicText);
-  const push = (raw, alt, isOg = false) => {
-    if (!raw) return;
-    let url; try { url = new URL(String(raw).replace(/&amp;/g, "&"), baseUrl).toString(); } catch { return; }
-    if (!isUsableImageUrl(url)) return;
-    if (isNonSceneImage({ url, alt })) return;
-    if (AVATAR_RE.test(String(alt || ""))) return;
-    if (!isOg && tokens.length >= 2) {
-      const hay = `${alt || ""} ${url}`.toLowerCase();
-      if (!tokens.some((t) => hay.includes(t))) return;
-    }
-    const key = normalizedImageKey(url);
-    if (seen.has(key)) return; seen.add(key);
-    out.push({ url, alt: String(alt || "").trim(), source: creditName(sourceName, url) });
-  };
-  const text = String(html || "");
-  for (const m of text.matchAll(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/gi)) push(m[1], "", true);
-  for (const m of text.matchAll(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["']/gi)) push(m[1], "", true);
-  /* 헤더·내비·푸터·사이드바 안 이미지는 본문 장면이 아니다. */
-  const bodyHtml = text.replace(/<(header|nav|footer|aside)\b[\s\S]*?<\/\1>/gi, " ");
-  for (const m of bodyHtml.matchAll(/<img[^>]+>/gi)) {
-    const tag = m[0];
-    const src = (tag.match(/\bsrc=["']([^"']+)["']/i) || [])[1];
-    const srcset = (tag.match(/\bsrcset=["']([^"']+)["']/i) || [])[1];
-    const alt = (tag.match(/\balt=["']([^"']*)["']/i) || [])[1] || "";
-    if (/(avatar|author[-_ ]?(photo|image|portrait)|profile[-_ ]?(photo|image|picture)|related|recommend|sidebar|newsletter|signup|most[-_ ]?read|popular|trending|social|share|menu|hamburger)/i.test(tag)) continue;
-    const w = Number((tag.match(/\bwidth=["']?(\d+)/i) || [])[1] || 0);
-    const h = Number((tag.match(/\bheight=["']?(\d+)/i) || [])[1] || 0);
-    if ((w && w < 300) || (h && h < 200)) continue;
-    if (srcset) { const parts = srcset.split(",").map((s) => s.trim().split(/\s+/)[0]).filter(Boolean); push(parts[parts.length - 1], alt); }
-    push(src, alt);
-  }
-  return out;
+/* HTML img 크롤링은 제거했다. 이미지 후보는 Steam API와 공식
+   허용 목록 경로에서만 만든다. 옛 호출이 남아 있어도 후보를
+   만들지 않게 빈 배열을 돌려준다. */
+export function extractImages() {
+  return [];
 }
 
 export function extractText(html, limit = 6000) {
@@ -122,21 +93,25 @@ export function extractText(html, limit = 6000) {
 
 /* 한 출처 75% 상한을 지키며 필요한 장수만큼 고른다. */
 export function selectImages(candidates, needed) {
-  const uniq = []; const seen = new Set();
-  for (const c of candidates || []) {
-    if (!c?.url || !isUsableImageUrl(c.url) || isAvatarImage(c) || isNonSceneImage(c)) continue;
-    const key = normalizedImageKey(c.url);
-    if (seen.has(key)) continue; seen.add(key); uniq.push(c);
+  const { kept } = filterImageCandidates((candidates || []).filter((c) => c?.url && !isAvatarImage(c) && !isNonSceneImage(c)));
+  const pool = kept.filter((c) => !c.heroFallbackOnly);
+  const picked = [];
+  const usedScenes = new Map();
+  // 장면 종류를 round-robin으로 돌려 전투 화면만 몰리지 않게 한다.
+  const sorted = [...pool].sort((a, b) =>
+    ((b.suitability?.article || b.quality_score || 0) - (a.suitability?.article || a.quality_score || 0)));
+  while (picked.length < needed && sorted.length) {
+    let bestIdx = 0;
+    let bestScore = -Infinity;
+    sorted.forEach((cand, idx) => {
+      const sceneCount = usedScenes.get(cand.scene_type || "unknown") || 0;
+      const score = (cand.suitability?.article || cand.quality_score || 0) - sceneCount * 4 - idx * 0.01;
+      if (score > bestScore) { bestScore = score; bestIdx = idx; }
+    });
+    const [cand] = sorted.splice(bestIdx, 1);
+    picked.push(cand);
+    usedScenes.set(cand.scene_type || "unknown", (usedScenes.get(cand.scene_type || "unknown") || 0) + 1);
   }
-  const cap = Math.max(1, Math.floor(needed * 0.75));
-  const counts = {}; const picked = [];
-  for (const c of uniq) {
-    if (picked.length >= needed) break;
-    const host = hostOf(c.url);
-    if ((counts[host] || 0) >= cap && uniq.some((o) => hostOf(o.url) !== host && !picked.includes(o))) continue;
-    counts[host] = (counts[host] || 0) + 1; picked.push(c);
-  }
-  for (const c of uniq) { if (picked.length >= needed) break; if (!picked.includes(c)) picked.push(c); }
   return picked;
 }
 
@@ -157,9 +132,9 @@ function imageBlock(img, title) {
      그 상투 문구가 발행 기사까지 나갔다. alt 장면 설명과 출처만 둔다. */
   const credit = creditName(img.source, img.url);
   /* 캡션은 영어 alt를 그대로 쓰지 않고 한국어 한 줄로 만든다(id=55). */
-  const caption = koreanCaption(img.caption || rawAlt, { title });
+  const caption = img.caption_ko || koreanCaption(img.caption || rawAlt, { title });
   const seq = String(rawAlt).match(/(\d+)\s*$/);
-  const alt = ((isKoreanText(rawAlt) ? rawAlt : caption) + (seq && !caption.endsWith(seq[1]) ? ` ${seq[1]}` : "")).slice(0, 120);
+  const alt = (img.alt_ko || ((isKoreanText(rawAlt) ? rawAlt : caption) + (seq && !caption.endsWith(seq[1]) ? ` ${seq[1]}` : ""))).slice(0, 120);
   return `![${alt}](${img.url}${evidenceTitle(rawAlt)})${credit ? `\n*${caption}. 이미지 출처: ${credit}*` : ""}`;
 }
 
@@ -1151,8 +1126,8 @@ export function repairDraftBasics(output, ctx = {}) {
 
   /* 본문은 해외 통화 문턱 표현만 원화로 바꾸고, 표의 정확한 해외
      가격 수치는 데이터로 남긴다. */
-  let body = normalizeMajorHeadings(localizeForeignCurrency(cleanForbidden(String(out.body_markdown || "")
-    .replace(/<!--[\s\S]*?-->/g, "").trim()), { thresholdsOnly: true }));
+  let body = normalizeArticleStructure(normalizeMajorHeadings(localizeForeignCurrency(cleanForbidden(String(out.body_markdown || "")
+    .replace(/<!--[\s\S]*?-->/g, "").trim()), { thresholdsOnly: true })));
   out.summary = fitSummary(out.summary || ctx.summary || out.subtitle || title, body, title);
   /* 소제목 기본기 */
   let headings = body.match(/^#{1,6}\s+.*$/gm) || [];
@@ -1182,54 +1157,48 @@ export function repairDraftBasics(output, ctx = {}) {
       seenImg.add(key); return m;
     }).replace(/\n{3,}/g, "\n\n");
   }
-  /* 이미지 삽입: 장수를 채우지 않는다. 본문 내용과 직접 맞는
-     후보만, 그 내용을 말하는 문단 바로 뒤에 넣는다. 맞는 후보가
-     없으면 넣지 않는다(그래프만 있거나 비어 있어도 된다). */
+  /* 이미지 삽입: 장수를 채우지 않는다. 섹션마다 최대 1장,
+     전체 섹션과 이미지의 전역 최적 배정으로 넣고, 대표 이미지는
+     본문에서 재사용하지 않는다. 맞는 이미지가 없는 섹션은 비운다. */
   {
+    const heroPool = (ctx.imageCandidates || []).filter((c) => c.hero || c.scene_type === "key_art" || c.heroFallbackOnly);
+    const hero = heroPool.length ? pickHeroImage(heroPool, {}) : null;
+    const heroUrl = ctx.heroImage || ctx.coverImage || hero?.url || "";
+    if (heroUrl) {
+      body = body.replace(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)(\n\*[^\n]*\*)?/g,
+        (m, url) => normalizedCandidateKey(url) === normalizedCandidateKey(heroUrl) ? "" : m)
+        .replace(/\n{3,}/g, "\n\n");
+      if (!out.cover_image && !out.coverImage) out.cover_image = heroUrl;
+    }
     const existing = [...body.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)/g)];
     if (existing.length < MAX_BODY_IMAGES) {
-      const usedKeys = new Set(existing.map((m) => normalizedImageKey(m[2])));
-      const usedAlts = new Set(existing.map((m) => (m[3] || m[1]).trim()));
-      const fresh = selectImages(ctx.imageCandidates || [], 12)
-        .filter((c) => !usedKeys.has(normalizedImageKey(c.url)))
-        .filter((c) => isMeaningfulImageCandidate(c, { title, topic: ctx.topic || "", body }));
-      const blocks = body.split(/\n\s*\n/);
-      const proseIdx = blocks.map((b, i) => ({ b, i })).filter(({ b }) => {
-        const t = b.trim();
-        return t.length >= 40 && !t.startsWith("#") && !t.startsWith("|") && !t.startsWith("![") && !t.startsWith("*") && !t.startsWith("```");
-      }).map(({ i }) => i);
-      let inserted = 0;
-      for (const cand of fresh) {
-        if (existing.length + inserted >= MAX_BODY_IMAGES || !proseIdx.length) break;
-        const block = imageBlock(cand, title);
-        const alt = (block.match(/^!\[([^\]]*)\]/) || [])[1] || "";
-        const altKey = String(cand.alt || alt).trim();
-        if (!alt || usedAlts.has(altKey)) continue;
-        /* alt 내용 단어가 가장 많이 겹치는 문단 뒤에 둔다.
-           겹치는 문단이 없으면 그 이미지는 본문과 무관하다. */
-        const words = [...new Set(alt.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").split(/\s+/).filter((w) => w.length >= 3 || /[가-힣]{2}/.test(w)))];
-        let best = -1, bestHits = 0;
-        for (const idx of proseIdx) {
-          const lower = blocks[idx].toLowerCase();
-          const hits = words.filter((w) => lower.includes(w)).length;
-          if (hits > bestHits) { bestHits = hits; best = idx; }
-        }
-        const officialShot = /(steamstatic\.com|playstation\.com|xbox\.com|nintendo\.com)/i.test(cand.url);
-        /* 영어 alt 단어가 한국어 본문과 하나도 안 겹치면 best가 -1로
-           남아 의미 판정을 통과한 후보까지 삽입을 건너뛰었다.
-           겹치는 문단이 없을 때의 분산 배치가 원래 의도다. */
-        void officialShot;
-        /* 단어 대조가 안 되는 공식 스크린샷·검색 장면 이미지는
-           첫 문단 뒤에 몰지 않고 본문 곳곳에 고르게 나눈다.
-           의미 판정을 통과한 후보만 여기까지 온다. */
-        const spread = proseIdx[Math.min(proseIdx.length - 1, Math.floor((inserted + 1) * proseIdx.length / (MAX_BODY_IMAGES + 1)))];
-        const at = bestHits > 0 ? best : spread;
-        blocks.splice(at + 1 + inserted, 0, block);
-        usedAlts.add(altKey);
-        inserted++;
+      const usedKeys = new Set(existing.map((m) => normalizedCandidateKey(m[2])));
+      const tagged = (ctx.imageCandidates || []).filter((c) => c.scene_type);
+      const pool = tagged.length ? applyQualityGate(tagged) : selectImages(ctx.imageCandidates || [], 12);
+      const fresh = pool
+        .filter((c) => !usedKeys.has(normalizedCandidateKey(c.url)))
+        .filter((c) => c.scene_type || isMeaningfulImageCandidate(c, { title, topic: ctx.topic || "", body }));
+      const assignments = assignImagesToSections(body, fresh, { heroUrl, threshold: tagged.length ? 3 : 2 })
+        .slice(0, MAX_BODY_IMAGES - existing.length);
+      if (assignments.length) {
+        const blocks = body.split(/\n\s*\n/);
+        const headingIdx = [];
+        blocks.forEach((b, i) => { if (/^#{2,3}\s/.test(b.trim())) headingIdx.push(i); });
+        const inserts = assignments.map((a) => {
+          const startBlock = headingIdx[a.sectionIndex] ?? 0;
+          const endBlock = headingIdx[a.sectionIndex + 1] ?? blocks.length;
+          let at = startBlock;
+          for (let i = endBlock - 1; i > startBlock; i--) {
+            const t = blocks[i].trim();
+            if (t.length >= 40 && !t.startsWith("|") && !t.startsWith("![") && !t.startsWith("*") && !t.startsWith("```")) { at = i; break; }
+          }
+          return { at, block: imageBlock(a.image, title) };
+        }).sort((a, b) => b.at - a.at);
+        for (const ins of inserts) blocks.splice(ins.at + 1, 0, ins.block);
+        body = blocks.join("\n\n");
       }
-      if (inserted) body = blocks.join("\n\n");
     }
+    body = insertTrailerEmbed(body, ctx.trailer || null, ctx.youtubeTrailerUrl || "");
   }
   /* 한 출처 75% 초과 보정: 다른 출처 이미지로 바꿔 채우지 않는다.
      그 교체가 무관한 게임 사진을 본문에 넣었다. 같은 출처가
@@ -1327,6 +1296,6 @@ export function repairDraftBasics(output, ctx = {}) {
   /* 산문 없는 소제목과 상투 캡션은 채우지 않고 걷어낸다. 이 둘을
      AI 재작성에만 맡기면 수정 요청을 반복해도 차단이 남았다(id=33). */
   body = stripGenericCaptions(dropEmptySections(body), { ...ctx, title });
-  out.body_markdown = body.trim() + "\n";
+  out.body_markdown = normalizeArticleStructure(body);
   return out;
 }

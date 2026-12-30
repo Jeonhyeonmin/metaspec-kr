@@ -2,13 +2,12 @@ import assert from "node:assert";
 import { extractImages, repairDraftBasics, selectImages } from "../functions/api/admin/_draft-repair.js";
 
 const images = [
-  ...Array.from({ length: 6 }, (_, i) => ({ url: `https://cdn.example.com/a${i}.jpg`, alt: "공식 스크린샷 장면", source: "공식" })),
-  { url: "https://media.other.com/b.jpg", alt: "다른 출처 공식 이미지", source: "다른 출처" },
-  { url: "https://press.third.com/c.jpg", alt: "보도자료 공식 이미지", source: "보도자료" },
+  ...Array.from({ length: 6 }, (_, i) => ({ url: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1/ss_${i}.1920x1080.jpg`, alt: "공식 스크린샷 장면", source: "Steam 공식 스토어", kind: "steam_screenshot", sourceKind: "steam" })),
+  { url: "https://image.api.playstation.com/b.jpg", alt: "다른 출처 공식 이미지", source: "PlayStation 공식", kind: "official" },
+  { url: "https://www.xbox.com/c.jpg", alt: "보도자료 공식 이미지", source: "Xbox 공식", kind: "official" },
 ];
 assert.equal(selectImages(images, 4).length, 4);
-assert.ok(selectImages(images, 4).filter((i) => i.url.includes("example.com")).length <= 3);
-assert.equal(extractImages('<meta property="og:image" content="/x.jpg"><img src="https://a.com/y.jpg" alt="장면 설명">', "https://site.com/post", "site").length, 2);
+assert.equal(extractImages('<meta property="og:image" content="/x.jpg"><img src="https://a.com/y.jpg" alt="장면 설명">', "https://site.com/post", "site").length, 0, "HTML img 크롤링 제거");
 assert.equal(extractImages('<img src="https://a.com/p.jpg" alt="Dom Peppiatt avatar"><img class="author-avatar" src="https://a.com/q.jpg" alt="기자 사진">', "https://site.com/post", "site").length, 0, "avatar excluded");
 
 /* 빈 껍데기 초안(스크린샷의 16/35 케이스)을 반복 변형해 기본기가
@@ -31,7 +30,7 @@ for (let n = 0; n < 30; n++) {
   assert.ok(out.body_markdown.includes("https://example.com/a"), "source link");
   assert.ok(!out.body_markdown.includes("편집 브리프"), "no brief");
 }
-const cleaned = repairDraftBasics({ title: "제목", category: "게임 소식", tags: ["a","b","c"], body_markdown: "## 핵심 사실\n\n" + "확인된 사실을 문장으로 설명한다. ".repeat(10) + "\n\n## 독자 판단\n\n![Dom Peppiatt avatar](https://cdn.example.com/portrait.jpg)\n*Dom Peppiatt avatar. 이미지 출처: Eurogamer*" }, { imageCandidates: images, sourceUrls: ["https://example.com/a"] });
+const cleaned = repairDraftBasics({ title: "제목", category: "게임 소식", tags: ["a","b","c"], body_markdown: "## 핵심 사실\n\n" + "확인된 사실을 문장으로 설명한다. ".repeat(10) + "\n\n## 독자 판단\n\n![Dom Peppiatt avatar](https://shared.akamai.steamstatic.com/portrait.jpg)\n*Dom Peppiatt avatar. 이미지 출처: Eurogamer*" }, { imageCandidates: images, sourceUrls: ["https://example.com/a"] });
 assert.ok(!cleaned.body_markdown.includes("avatar"), "avatar removed from body");
 console.log("draft repair tests passed (30 variations)");
 
@@ -135,7 +134,7 @@ const saleBody = [
   "## 독자 판단", "", "구매 전에 확인할 기준이 있다. ".repeat(6), "",
   "## 출처", "", "- [GameSpot](https://www.gamespot.com/example)", "- Steam 공식 스토어", "- [Steam 공식 스토어](https://store.steampowered.com/news/example)",
 ].join("\n");
-assert.equal(extractImages('<img src="https://sb.scorecardresearch.com/p/?c1=2"><img src="https://a.com/SPONSORED_IMAGE_URL"><img src="https://a.com/real.jpg" alt="실제 장면 설명">', "https://site.com/post", "site").length, 1, "tracking/placeholder images excluded");
+assert.equal(extractImages('<img src="https://sb.scorecardresearch.com/p/?c1=2"><img src="https://a.com/SPONSORED_IMAGE_URL"><img src="https://a.com/real.jpg" alt="실제 장면 설명">', "https://site.com/post", "site").length, 0, "HTML img 크롤링 제거로 전부 제외");
 assert.equal(extractImages('<img src="https://images.purexbox.com/564ddf12420ad/1280x720.jpg" alt="캐릭터 일러스트 장면">', "https://site.com/post", "site").length, 0, "purexbox image host excluded (broken on reader devices)");
 const saleFixed = repairDraftBasics(
   { title: "2026 Steam 겨울 할인 개막 주요 게임 가격 비교와 핵심 내용", category: "게임 소식", tags: ["a", "b", "c"], summary: "요약 문장이다. ".repeat(12), body_markdown: saleBody },
@@ -347,10 +346,7 @@ console.log("draft repair sale screenshot regression passed");
     '<img class="related-thumb" src="https://cdn.example.com/zelda.jpg" alt="Zelda artwork">',
   ].join("");
   const picked = extractImages(html, "https://www.gamesradar.com/valve-steam-next-fest/", "gamesradar.com", "Valve cancels Steam Next Fest replacement event");
-  assert.deepEqual(picked.map((i) => i.url), [
-    "https://cdn.example.com/valve-next-fest.jpg",
-    "https://cdn.example.com/steam-next-fest-demo.jpg",
-  ], "only topic images extracted: " + JSON.stringify(picked));
+  assert.deepEqual(picked, [], "HTML img 크롤링 제거로 후보를 만들지 않는다");
   const dupCaption = repairCaptionAltSame("*스토어 정책 변경 소식 화면. 이미지 출처: GamesRadar+. 기사에서 다룬 발표와 함께 공개된 자료다. 이미지 출처: cdn.mos.cms.futurecdn.net*");
   assert.equal((dupCaption.match(/이미지 출처/g) || []).length, 0, "orphan caption dropped: " + dupCaption);
   assert.ok(!dupCaption.includes("futurecdn"), "domain credit removed: " + dupCaption);

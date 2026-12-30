@@ -6,6 +6,8 @@
    이제 출처 URL마다 sources 행을 먼저 확보하고, 등록 실패를
    삼키지 않는다. 없는 신뢰도 점수는 만들지 않는다(null 유지). */
 
+import { parseSteamMedia, steamAppDetailsUrl } from "./_image-pipeline.js";
+
 const KNOWN_SOURCE_NAMES = {
   "prod.chosunbiz.com": "조선비즈",
   "chosunbiz.com": "조선비즈",
@@ -117,7 +119,7 @@ export async function fetchSteamDataByAppId(appId, fetchFn = fetch) {
   const id = Number(appId);
   if (!Number.isInteger(id) || id <= 0) return null;
   try {
-    const detail = await fetchFn("https://store.steampowered.com/api/appdetails?appids=" + id + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
+    const detail = await fetchFn(steamAppDetailsUrl(id), { signal: AbortSignal.timeout(8000) });
     const detailData = await detail.json().catch(() => null);
     const info = detailData?.[id]?.data;
     if (!info) return null;
@@ -130,8 +132,10 @@ export async function fetchSteamDataByAppId(appId, fetchFn = fetch) {
     if (info.supported_languages) data.koreanSupport = /한국어/.test(info.supported_languages) ? "한국어 지원" : "한국어 미지원";
     if (info.controller_support) data.gamepad = info.controller_support === "full" ? "게임패드 완전 지원" : "게임패드 부분 지원";
     if (info.drm_notice) data.drm = String(info.drm_notice).replace(/<[^>]+>/g, "").slice(0, 80);
-    const images = (info.screenshots || []).map((s) => ({ url: s.path_full, alt: `${info.name} 공식 스크린샷`, source: "Steam 공식 스토어" }));
-    if (info.header_image) images.unshift({ url: info.header_image, alt: `${info.name} 공식 대표 이미지`, source: "Steam 공식 스토어" });
+    const media = parseSteamMedia(info, id);
+    const images = media.images;
+    if (media.trailer) data.trailer = media.trailer;
+    if (media.youtubeTrailerUrl) data.youtubeTrailerUrl = media.youtubeTrailerUrl;
     try {
       const reviews = await fetchFn("https://store.steampowered.com/appreviews/" + id + "?json=1&language=all&purchase_type=all&num_per_page=0", { signal: AbortSignal.timeout(8000) });
       const reviewData = await reviews.json().catch(() => null);
@@ -142,6 +146,6 @@ export async function fetchSteamDataByAppId(appId, fetchFn = fetch) {
         data.steamReviewRadar = { overallPositive: positive, totalReviews: summary.total_reviews };
       }
     } catch { /* 리뷰 조회 실패는 가격·기본 정보까지 버리지 않는다 */ }
-    return { data, images };
+    return { data, images, trailer: media.trailer, youtubeTrailerUrl: media.youtubeTrailerUrl };
   } catch { return null; }
 }

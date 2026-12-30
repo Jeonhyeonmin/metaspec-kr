@@ -1,3 +1,4 @@
+import { validateImageGate } from "./_image-pipeline.js";
 /* 생 발행 조건 (2026-12-27 사용자 지시).
    남긴 조건은 네 가지뿐이다: SEO 기본, 본문 3,000자 이상,
    이미지 개수와 한국어 캡션·출처, 팩트체크 더블체크.
@@ -69,6 +70,13 @@ export function checkRawPublish(article, claims = [], topic = "", context = "") 
   if (prose < 3000) blockers.push(`글자수: 본문 산문 ${prose}자로 3,000자에 못 미칩니다.`);
   const images = bodyImages(body);
   if (images.length < 1) blockers.push("이미지: 본문 이미지가 0장입니다.");
+  let metadata = {};
+  try { metadata = JSON.parse(article?.metadata_json || "{}"); } catch { metadata = {}; }
+  blockers.push(...validateImageGate({
+    body,
+    coverImage: article?.cover_image || article?.coverImage || metadata.coverImage || metadata.cover_image || "",
+    appId: metadata.appId || metadata.steamAppId || article?.appId || 0,
+  }));
   for (const img of images) {
     if (!/[가-힣]/.test(img.caption) || !img.caption.includes("이미지 출처")) {
       blockers.push("이미지: 한국어 캡션·출처 표기가 없는 이미지가 있습니다: " + img.url);

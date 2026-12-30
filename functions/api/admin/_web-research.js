@@ -5,7 +5,8 @@
    직접 검색해 공식 발표·개발사 자료·뉴스·인터넷 커뮤니티 글까지
    취합한다. 커뮤니티 글은 반응·여론 재료로 구분하고, 사실 주장은
    공식·교차 출처로 검증된 것만 쓴다(분류는 kind로 남긴다). */
-import { extractImages, extractText } from "./_draft-repair.js";
+import { extractText } from "./_draft-repair.js";
+import { steamAppDetailsUrl } from "./_image-pipeline.js";
 
 const COMMUNITY_HOSTS = [
   "reddit.com", "steamcommunity.com", "dcinside.com", "fmkorea.com",
@@ -258,7 +259,7 @@ async function steamOfficialMaterial(fetchImpl, candidate, diag) {
     diag.push({ engine: "steam-search", ok: search.ok, status: search.status, items: items.length });
     if (!app?.id) return null;
     const detail = await fetchText(fetchImpl,
-      `https://store.steampowered.com/api/appdetails?appids=${app.id}&l=koreana&cc=KR`, BOT_UA);
+      steamAppDetailsUrl(app.id), BOT_UA);
     const info = detail.ok ? JSON.parse(detail.text)?.[app.id]?.data : null;
     diag.push({ engine: "steam-detail", ok: detail.ok, status: detail.status, items: info ? 1 : 0 });
     if (!info) return null;
@@ -354,10 +355,9 @@ export async function gatherWebMaterial(candidate, { fetchImpl = fetch, excludeU
       const res = await fetchText(fetchImpl, result.url, BOT_UA);
       if (res.ok) {
         excerpt = extractText(res.text).slice(0, 3200);
-        /* 검색으로 찾은 페이지의 본문 이미지도 후보로 남긴다.
-           예전에는 HTML을 버려 이미지가 후보 기사에서만 왔다. */
-        images = extractImages(res.text, result.url, hostOf(result.url),
-          `${deriveSearchTopic(candidate)} ${result.title}`).slice(0, 4);
+        /* 이미지 후보는 HTML img 크롤링으로 만들지 않는다.
+           Steam API와 공식 허용 목록 경로만 쓴다. */
+        images = [];
         /* 리다이렉트 최종 주소를 출처로 남긴다. */
         if (/^https?:\/\//.test(res.finalUrl) && !/bing\.com|google\.com/.test(hostOf(res.finalUrl))) finalUrl = res.finalUrl.split("#")[0];
       }

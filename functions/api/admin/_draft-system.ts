@@ -7,7 +7,8 @@
    차단 사유를 그대로 돌려준다. */
 import { ensureCandidateColumns, mergedCrossSources, normalizeCandidateAnalysisAngle } from "./_candidate-i18n";
 import { isOwnDataCandidate } from "./operations/_ops";
-import { extractImages, extractText, repairDraftBasics, selectImages } from "./_draft-repair.js";
+import { extractText, repairDraftBasics, selectImages } from "./_draft-repair.js";
+import { applyQualityGate, filterImageCandidates, isAllowedImageCandidate, pickHeroImage, tagImagesWithGemini } from "./_image-pipeline.js";
 import { runAgent } from "./agents/_runner";
 import { publishArticle } from "./publishing/_publish";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
@@ -60,34 +61,12 @@ async function steamLookup(title: string, topic = "", sourceUrls: string[] = [])
       const data: any = await search.json().catch(() => null);
       const app = (data?.items || []).find((item: any) => steamNameMatches(title, item?.name || "") || steamNameMatches(topic, item?.name || ""));
       if (!app?.id) return { images: [], data: null };
-      const detail = await fetch("https://store.steampowered.com/api/appdetails?appids=" + app.id + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
-      const detailData: any = await detail.json().catch(() => null);
-      const info = detailData?.[app.id]?.data;
-      const shots = (info?.screenshots || []).map((s: any, i: number) => ({ url: s.path_full, alt: `${app.name} 공식 스크린샷 ${i + 1}`, source: "Steam 공식 스토어" }));
-      if (info?.header_image) shots.unshift({ url: info.header_image, alt: `${app.name} 공식 대표 이미지`, source: "Steam 공식 스토어" });
-      let steamData: any = null;
-      if (info && (steamNameMatches(title, info.name || app.name || "") || steamNameMatches(topic, info.name || app.name || ""))) {
-        steamData = { game: info.name, appId: Number(app.id), steamAppId: Number(app.id) };
-        if (info.developers?.[0]) steamData.developer = info.developers[0];
-        if (info.publishers?.[0]) steamData.publisher = info.publishers[0];
-        if (info.is_free) steamData.priceKrw = 0;
-        else if (info.price_overview?.final) steamData.priceKrw = Math.round(info.price_overview.final / 100);
-        if (info.release_date?.date) steamData.releaseDate = info.release_date.date;
-        if (info.supported_languages) steamData.koreanSupport = /한국어/.test(info.supported_languages) ? "한국어 지원" : "한국어 미지원";
-        if (info.controller_support) steamData.gamepad = info.controller_support === "full" ? "게임패드 완전 지원" : "게임패드 부분 지원";
-        if (info.drm_notice) steamData.drm = String(info.drm_notice).replace(/<[^>]+>/g, "").slice(0, 80);
-        try {
-          const reviews = await fetch("https://store.steampowered.com/appreviews/" + app.id + "?json=1&language=all&purchase_type=all&num_per_page=0", { signal: AbortSignal.timeout(8000) });
-          const reviewData: any = await reviews.json().catch(() => null);
-          const summary = reviewData?.query_summary;
-          if (summary?.total_reviews > 0) {
-            const positive = Math.round((summary.total_positive / summary.total_reviews) * 100);
-            steamData.steamPositiveRate = positive;
-            steamData.steamReviewRadar = { overallPositive: positive, totalReviews: summary.total_reviews };
-          }
-        } catch {}
+      const found = await fetchSteamDataByAppId(app.id);
+      if (!found?.data) return { images: [], data: null };
+      if (!steamNameMatches(title, found.data.game || app.name || "") && !steamNameMatches(topic, found.data.game || app.name || "")) {
+        return { images: [], data: null };
       }
-      return { images: shots, data: steamData };
+      return found;
     } catch { return { images: [], data: null }; }
   }));
   return results.find((r) => r.data) || results.find((r) => r.images.length) || { images: [], data: null };
@@ -104,7 +83,7 @@ function loggedCatch(label: string, diagnostics: string[], fallback: any) {
   };
 }
 
-export async function gatherMaterial(db: any, candidate: any) {
+export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
   await ensureCandidateColumns(db);
   const poolRows = await db.prepare("SELECT c.id, c.title, c.title_ko, c.url, c.source_id, s.name AS source_name FROM article_candidates c LEFT JOIN sources s ON s.id = c.source_id ORDER BY c.id DESC LIMIT 300").all();
   /* 독자 데이터 후보에 다른 매체 기사를 재료로 붙이면 인용 기반
@@ -137,11 +116,12 @@ export async function gatherMaterial(db: any, candidate: any) {
     if (!page) continue;
     const host = (() => { try { return new URL(url).host; } catch { return url; } })();
     materials.push({ url, host, kind: classifySourceKind(url, deriveSearchTopic(candidate)), excerpt: page.text.slice(0, 3500) });
-    images.push(...extractImages(page.html, url, host, `${candidate.title || ""} ${candidate.topic || ""}`));
+    /* HTML img 크롤링 제거. 이미지 후보는 아래 공식 경로에서만 만든다. */
   }
   materials.push(...searched);
-  for (const m of searched) images.push(...(m.images || []));
-  images.push(...searchedImages);
+  for (const m of searched) images.push(...(m.images || []).filter(isAllowedImageCandidate));
+  // Steam 공식 스크린샷이 있으면 임의 검색 이미지를 섞지 않는다.
+  if (!steam.images?.length) images.push(...searchedImages);
   /* 분량은 작성 전 재료량으로 보장한다. 재료가 얇으면 작성 후
      보강 재호출에 기대지 말고 여기서 한 번 더 모은다. */
   const materialCharsOf = () => materials.reduce((sum: number, m: any) => sum + String(m.excerpt || "").length, 0);
@@ -150,7 +130,7 @@ export async function gatherMaterial(db: any, candidate: any) {
     const more = await gatherWebMaterial(candidate, { excludeUrls: [...sourceUrls, ...known], officialOnly: ownData })
       .catch(loggedCatch("웹 재료 추가 검색", diagnostics, []));
     for (const m of more || []) {
-      if (m?.url && !known.has(m.url)) { materials.push(m); known.add(m.url); images.push(...(m.images || [])); }
+      if (m?.url && !known.has(m.url)) { materials.push(m); known.add(m.url); images.push(...(m.images || []).filter(isAllowedImageCandidate)); }
     }
     if (materialCharsOf() < 3500) {
       diagnostics.push(`재료 부족: 확보 재료 ${materialCharsOf()}자로 작성 기준 3,500자에 못 미침(추가 검색 후에도 부족)`);
@@ -165,7 +145,7 @@ export async function gatherMaterial(db: any, candidate: any) {
      먼저 쓰고, 그것도 없으면 주제와 연결된 이미지를 결정적으로
      확보한다. 이 보장이 없으면 재무 공시처럼 이미지 없는 후보는
      대표 이미지 차단에 걸려 수정 요청으로도 풀리지 않는다. */
-  if (candidate.image_url) {
+  if (candidate.image_url && isAllowedImageCandidate({ url: candidate.image_url, kind: candidate.image_kind })) {
     /* 후보 대표 이미지는 주제 검증이 안 된 hero다. alt를 제목으로
        지어 채우지 않고 파일명 설명만 쓰며, 삽입 판정은 주소·출처의
        주제 토큰으로 한다(id=55 로고 재발 방지). */
@@ -175,7 +155,7 @@ export async function gatherMaterial(db: any, candidate: any) {
      이미지가 0장일 때만 대표 1장을 써서 본문이 글만 이어졌다. */
   /* 공식 스크린샷과 검색 장면 이미지를 후보 앞쪽에 둔다. 뒤에
      두면 후보 상한에서 잘려 대표 썸네일 한 장만 남는다. */
-  images = [...steam.images.slice(0, 6), ...searchedImages, ...images];
+  images = [...(steam.images || []), ...(steam.images?.length ? [] : searchedImages), ...images];
   if (images.length < 3) {
     const hero = await findHeroImage(candidate).catch(loggedCatch("대표 이미지 확보", diagnostics, null));
     if (hero) images.push(hero);
@@ -193,11 +173,21 @@ export async function gatherMaterial(db: any, candidate: any) {
     const filled = await fetchSteamDataByAppId(steamAppId).catch(loggedCatch("스팀 실측", diagnostics, null));
     if (filled?.data) steamData = { ...(steamData || {}), ...filled.data };
   }
-  const imageCandidates = selectImages(images, 16);
+  const filtered = filterImageCandidates(images);
+  if (filtered.rejected.length) diagnostics.push(`이미지 1차 필터 탈락 ${filtered.rejected.length}건: ${[...new Set(filtered.rejected.map((r: any) => r.reason))].join(", ")}`);
+  const vlm = await tagImagesWithGemini(env, filtered.kept, { db }).catch(loggedCatch("VLM 이미지 태깅", diagnostics, { tagged: filtered.kept, diagnostics: [] }));
+  diagnostics.push(...(vlm.diagnostics || []));
+  const tagged = vlm.tagged || [];
+  const qualityPassed = tagged.some((c: any) => c.scene_type) ? applyQualityGate(tagged) : tagged;
+  const headerFallback = filtered.kept.filter((c: any) => c.heroFallbackOnly);
+  const imageCandidates = selectImages(qualityPassed, 12);
+  const heroImage = pickHeroImage([...qualityPassed, ...headerFallback], {})?.url || "";
+  const trailer = steam.trailer || steamData?.trailer || null;
+  const youtubeTrailerUrl = steam.youtubeTrailerUrl || steamData?.youtubeTrailerUrl || "";
   if (!materials.length) diagnostics.push("재료 0건: 출처 페이지와 웹 검색 모두에서 재료를 확보하지 못함");
   if (!imageCandidates.length) diagnostics.push("이미지 후보 0건: 검색·대표 이미지·스팀·후보 이미지 모두 없음");
   if (diagnostics.length) console.warn(`[draft-material] candidate=${candidate.id || "?"} ${diagnostics.join(" | ")}`);
-  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, searchDiagnostics: [...(searched.diagnostics || []), ...diagnostics], diagnostics, materialChars: materialCharsOf(), imageCandidates, metrics, steamData };
+  return { cross, sourceUrls: allSourceUrls, materials, searchedCount: searched.length, searchDiagnostics: [...(searched.diagnostics || []), ...diagnostics], diagnostics, materialChars: materialCharsOf(), imageCandidates, heroImage, trailer, youtubeTrailerUrl, metrics, steamData };
 }
 
 
@@ -277,7 +267,7 @@ function draftInput(candidate: any, state: any, stage = "research") {
   return {
     candidate: slimCandidate(candidate),
     ...(excerptLimit ? { source_material: sourceMaterial } : {}),
-    ...(["writing", "expand", "gate"].includes(stage) ? { image_candidates: (material.imageCandidates || []).slice(0, 10).map((c: any) => ({ url: c.url, alt: c.alt, source: c.source })), _draft_context: state.draftContext } : {}),
+    ...(["writing", "expand", "gate"].includes(stage) ? { image_candidates: (material.imageCandidates || []).slice(0, 8).map((c: any) => ({ url: c.url, alt: c.alt_ko || c.alt, caption_ko: c.caption_ko, scene_type: c.scene_type, quality_score: c.quality_score, text_overlay: c.text_overlay, suitability: c.suitability, source: c.source })), _draft_context: state.draftContext } : {}),
     source_urls: [...new Set([candidate.url, ...sourceMaterial.map((m: any) => m.url)].filter(Boolean))],
     ...(material.steamData ? { steam_data: material.steamData } : {}),
     _category_instruction: candidate?.category
@@ -325,7 +315,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   if (state.draftContext) state.draftContext.category = candidate.category;
   const stage = state.stage || "material";
   if (stage === "material") {
-    const material = await gatherMaterial(db, candidate);
+    const material = await gatherMaterial(db, candidate, env);
     /* 이미지 후보가 부족해도 초안 자체는 만든다. 부족분은 품질 게이트가
        표시하고 검수에서 채운다. 여기서 죽이면 단일 출처 후보는
        영원히 초안이 생기지 않는다. */
@@ -339,6 +329,9 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       category: candidate.category || "게임 소식",
       tags: [candidate.topic].filter(Boolean),
       imageCandidates: material.imageCandidates,
+      heroImage: material.heroImage,
+      trailer: material.trailer,
+      youtubeTrailerUrl: material.youtubeTrailerUrl,
       sourceUrls: material.sourceUrls,
       metrics: material.metrics,
     };
@@ -515,6 +508,12 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        조건(SEO·글자수·이미지·팩트체크) 미달이면 발행하지 않고
        사유 한 줄을 상태와 로그에 남긴다. */
     if (state.material.steamData) state.draft.data_features = { ...(state.draft.data_features || {}), ...state.material.steamData };
+    state.draft.data_features = {
+      ...(state.draft.data_features || {}),
+      ...(state.material.heroImage ? { coverImage: state.material.heroImage } : {}),
+      ...(state.material.trailer ? { trailer: state.material.trailer } : {}),
+      ...(state.material.youtubeTrailerUrl ? { youtubeTrailerUrl: state.material.youtubeTrailerUrl } : {}),
+    };
     await db.prepare("UPDATE articles SET title = ?, subtitle = ?, summary = ?, body_markdown = ?, category = ?, tags_json = ?, slug = CASE WHEN slug LIKE '%-' || ? THEN ? ELSE slug END, status = 'in_review', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .bind(state.draft.title, state.draft.subtitle || null, state.draft.summary || null, state.draft.body_markdown, state.draft.category, JSON.stringify(state.draft.tags || []), candidate.id, slugify(state.draft.slug_en || candidate.title), state.articleId).run();
     state.dataFeatures = await saveReconciledArticleMetadata(db, state.articleId,

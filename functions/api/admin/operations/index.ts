@@ -95,22 +95,20 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
         entry.x = { queued: true, status: "pending", backfilled: true };
       } catch (err: any) { entry.x = { queued: false, error: String(err?.message || err) }; }
     }
-    let body = ""; let coverImage = "";
-    try {
-      const html = await fetch(`https://metaspecdaily.com/posts/${slug}/`).then((r) => r.text());
-      const imgs = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1])
-        .filter((u) => /^https?:\/\//.test(u) && !/favicon|logo|avatar/i.test(u));
-      body = [...new Set(imgs)].slice(0, 8).map((u) => `![](${u})`).join("\n");
-      coverImage = imgs[0] || "";
-    } catch (err: any) {
-      entry.imageError = String(err?.message || err);
-    }
+    // HTML img 크롤링으로 본문을 복원하지 않는다. 저장된 기사 본문과
+    // 대표 이미지만 쓰고, 없으면 카드 생성 경로가 Steam 스크린샷으로 채운다.
+    const stored = await db.prepare("SELECT body_markdown, metadata_json FROM articles WHERE slug = ? OR id = ? ORDER BY id DESC LIMIT 1")
+      .bind(slug, articleId).first().catch(() => null);
+    let storedMeta: any = {};
+    try { storedMeta = JSON.parse(stored?.metadata_json || "{}"); } catch { storedMeta = {}; }
+    const body = stored?.body_markdown || "";
+    const coverImage = storedMeta.coverImage || storedMeta.cover_image || "";
     if (!igRow) {
       try {
         await enqueueInstagramPost(db, {
           id: articleId, title, summary, game_title: "",
           tags_json: JSON.stringify(tags), body_markdown: body,
-          cover_image: coverImage || null, metadata_json: "{}",
+          cover_image: coverImage || null, metadata_json: stored?.metadata_json || "{}",
         }, slug);
         entry.instagram = { queued: true, status: "pending", backfilled: true };
       } catch (err: any) { entry.instagram = { queued: false, error: String(err?.message || err) }; }

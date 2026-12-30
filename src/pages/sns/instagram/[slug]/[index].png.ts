@@ -34,7 +34,7 @@ function steamScreenshots(appId: number): Promise<string[]> {
     screenshotCache.set(appId, (async () => {
       try {
         const r = await fetch(
-          `https://store.steampowered.com/api/appdetails?appids=${appId}&filters=screenshots`,
+          `https://store.steampowered.com/api/appdetails?appids=${appId}&l=koreana&cc=KR&filters=screenshots`,
           { signal: AbortSignal.timeout(15000) },
         );
         const j: any = await r.json().catch(() => ({}));
