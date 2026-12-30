@@ -66,6 +66,13 @@ assert.deepEqual(
   steamAppIdsFromUrls(["https://steamcharts.com/app/1808500", "https://steamcharts.com/app/553850", "https://store.steampowered.com/app/1808500/ARC_Raiders/"]),
   [1808500, 553850],
 );
+/* 공식 뉴스 URL(/news/app/{id}/view/...)에서도 appId를 뽑는다.
+   후보 365 War Thunder 이벤트 뉴스는 제목이 게임명이 아니라
+   이름 검색이 실패했고, appId를 놓쳐 이미지 후보가 0장이었다. */
+assert.deepEqual(
+  steamAppIdsFromUrls(["https://store.steampowered.com/news/app/236390/view/767464395378789522"]),
+  [236390],
+);
 
 /* 앱 ID 실측: 가격·긍정률·리뷰 수가 함께 채워져야 data_steam이 풀린다. */
 const fetchMock = async (url) => ({

@@ -105,11 +105,14 @@ export function bodySourceLinks(body) {
    링크) 이름 검색 없이 그 앱의 실측을 가져온다. 한국어 제목
    "아크 레이더스"는 스팀 검색 결과명 "ARC Raiders"와 토큰이
    겹치지 않아 이름 대조에서 탈락했고, appId만 메타데이터에
-   남아 긍정률·가격이 빈 채로 차단됐다. */
+   남아 긍정률·가격이 빈 채로 차단됐다.
+   공식 뉴스 URL은 /news/app/{id}/view/... 형태라 /app/ 직행
+   패턴만으로는 appId를 놓쳤다(후보 365 War Thunder: 제목이
+   이벤트명이라 이름 검색도 실패해 이미지 후보 0장). */
 export function steamAppIdsFromUrls(urls) {
   const ids = [];
   for (const url of urls || []) {
-    const match = String(url || "").match(/(?:steamcharts\.com\/app|store\.steampowered\.com\/app|steamcommunity\.com\/app)\/(\d+)/);
+    const match = String(url || "").match(/(?:steamcharts\.com\/app|store\.steampowered\.com\/(?:app|news\/app)|steamcommunity\.com\/(?:app|news\/app))\/(\d+)/);
     if (match && !ids.includes(Number(match[1]))) ids.push(Number(match[1]));
   }
   return ids;

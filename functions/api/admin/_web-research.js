@@ -7,6 +7,7 @@
    공식·교차 출처로 검증된 것만 쓴다(분류는 kind로 남긴다). */
 import { extractText } from "./_draft-repair.js";
 import { steamAppDetailsUrl } from "./_image-pipeline.js";
+import { steamAppIdsFromUrls } from "./_article-sources.js";
 
 const COMMUNITY_HOSTS = [
   "reddit.com", "steamcommunity.com", "dcinside.com", "fmkorea.com",
@@ -246,17 +247,26 @@ async function wikipediaResults(fetchImpl, candidate, diag) {
    공식 출처 재료가 후보 기사 외에 최소 한 곳은 생긴다. */
 async function steamOfficialMaterial(fetchImpl, candidate, diag) {
   const topic = deriveSearchTopic(candidate);
-  if (!/[A-Za-z]/.test(topic)) return null;
+  /* 후보 URL에 appId가 있으면 이름 검색 없이 그 앱을 쓴다.
+     공식 뉴스 제목은 이벤트명이라 게임명 검색이 실패한다
+     (후보 365 War Thunder). */
+  const directAppId = steamAppIdsFromUrls([candidate?.url, candidate?.canonical_url])[0];
+  if (!directAppId && !/[A-Za-z]/.test(topic)) return null;
   try {
-    const search = await fetchText(fetchImpl,
-      "https://store.steampowered.com/api/storesearch/?term=" + encodeURIComponent(topic) + "&l=koreana&cc=KR", BOT_UA);
-    const items = search.ok ? (JSON.parse(search.text)?.items || []) : [];
-    const tokens = topicTokensOf(candidate);
-    const app = items.find((item) => {
-      const name = String(item?.name || "").toLowerCase();
-      return tokens.length && name.includes(tokens[0]) && tokens.filter((t) => name.includes(t)).length >= Math.min(tokens.length, 2);
-    });
-    diag.push({ engine: "steam-search", ok: search.ok, status: search.status, items: items.length });
+    let app = directAppId ? { id: directAppId } : null;
+    if (!app) {
+      const search = await fetchText(fetchImpl,
+        "https://store.steampowered.com/api/storesearch/?term=" + encodeURIComponent(topic) + "&l=koreana&cc=KR", BOT_UA);
+      const items = search.ok ? (JSON.parse(search.text)?.items || []) : [];
+      const tokens = topicTokensOf(candidate);
+      app = items.find((item) => {
+        const name = String(item?.name || "").toLowerCase();
+        return tokens.length && name.includes(tokens[0]) && tokens.filter((t) => name.includes(t)).length >= Math.min(tokens.length, 2);
+      });
+      diag.push({ engine: "steam-search", ok: search.ok, status: search.status, items: items.length });
+    } else {
+      diag.push({ engine: "steam-search", ok: true, status: 200, items: 1 });
+    }
     if (!app?.id) return null;
     const detail = await fetchText(fetchImpl,
       steamAppDetailsUrl(app.id), BOT_UA);
