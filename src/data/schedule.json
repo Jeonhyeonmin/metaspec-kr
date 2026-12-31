@@ -740,20 +740,6 @@
   },
   {
     "date": "2026-12-24",
-    "title": "마블 라이벌즈 업데이트",
-    "type": "업데이트",
-    "detail": "Marvel Rivals Version 20261224 Patch Notes",
-    "source": "Steam 공식 뉴스",
-    "gameSlug": "marvel-rivals",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/f106388f368f46b5c6d70831968a5d7e79665efb/header_alt_assets_11.jpg?t=1796983207",
-    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463758542",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 60
-  },
-  {
-    "date": "2026-12-24",
     "title": "팀 포트리스 2 업데이트",
     "type": "업데이트",
     "detail": "Team Fortress 2 Update Released",
@@ -839,6 +825,20 @@
   },
   {
     "date": "2026-12-31",
+    "title": "마블 라이벌즈 업데이트",
+    "type": "업데이트",
+    "detail": "Marvel Rivals Version 20261231 Patch Notes",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "marvel-rivals",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2767030/f106388f368f46b5c6d70831968a5d7e79665efb/header_alt_assets_11.jpg?t=1796983207",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463780838",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-31",
     "title": "Mystery Game 16 - Holiday Sale 2026 에픽 무료 배포 시작",
     "type": "이벤트",
     "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
@@ -868,7 +868,7 @@
     "date": "2027-01-05",
     "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "ELDEN RING, Baldur's Gate 3, Cyberpunk 2077, Dub Night Live 등 13개 게임 할인 종료",
+    "detail": "ELDEN RING, Baldur's Gate 3, Dub Night Live, Cyberpunk 2077 등 13개 게임 할인 종료",
     "source": "Steam",
     "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
     "official": "https://store.steampowered.com/specials",

@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31T05:57:06+00:00",
+ "updatedAt": "2026-12-31T07:33:18+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -46662,8 +46662,8 @@
    ],
    "releaseDate": "2022-02-07",
    "description": "Far Out: Flight School의 Spacline은 여러분이 발사 전에 여러분 자신의 Spacline을 운영하는 일을 할 준비를 하도록 하는 것입니다! 최대 3명의 다른 사람들과 함께 도전과 요구에 도전하고 사람들을 목적지까지 나릅니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "lacuna-prologue",
@@ -46692,8 +46692,8 @@
    ],
    "releaseDate": "2021-04-22",
    "description": "살인, 해킹, 폭격. 무슨 수를 쓰지 않으면 태양계는 전쟁에 돌입하고 맙니다. 아름다운 2D SF 누아르 세계를 배경으로 한 이 대화 중심의 모던 어드벤처 게임에서CDI 수사관 닐 콘래드가 되어 수많은 난제에 직면하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "sonic-x-shadow-generations",
@@ -46702,9 +46702,9 @@
    "developer": "Sonic Team",
    "publisher": "SEGA",
    "owners": "100,000 .. 200,000",
-   "positiveRate": 97,
-   "reviewCount": 12662,
-   "ccu": 322,
+   "positiveRate": 96,
+   "reviewCount": 12755,
+   "ccu": 387,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2513280/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -46722,7 +46722,7 @@
    "releaseDate": "2024-10-24",
    "description": "다크 히어로 '섀도우'가 종횡무진 질주하는 완전 신작 『섀도우 제너레이션즈』 신규 요소가 추가되어 다양한 스테이지의 스피드런을 즐길 수 있는 『소닉 제너레이션즈』 두 타이틀이 세트로 구성된 『소닉×섀도우 제너레이션즈』로 하이 스피드 액션 어드벤처를 마음껏 즐기자!",
    "nameKo": "소닉×섀도우 제너레이션즈",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "epicNamespace": "a195e51c853d46038d13c49b882a9215",
    "epicSlug": "sonic-x-shadow-generations",
    "opencriticScore": 80.0,
@@ -46731,7 +46731,7 @@
    "opencriticSlug": "sonic-x-shadow-generations",
    "metacriticScore": 80,
    "metacriticSlug": "sonic-x-shadow-generations",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "scarlet-hollow",
@@ -46766,8 +46766,8 @@
    "description": "Your aunt’s dead, your cousin hates you, and you’re stuck in the dead-end town of Scarlet Hollow. Choose your path through a branching narrative so dense that you'll see less than 1/5 of the game on a single playthrough. You won't be able to save everyone. Good luck, and welcome home.",
    "metacriticScore": 91,
    "metacriticSlug": "scarlet-hollow",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "my-garage",
@@ -46796,8 +46796,8 @@
    ],
    "releaseDate": "2026-06-02",
    "description": "MY GARAGE is a car simulation game with main focus being simulating real car repair, maintenance and physics.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "blacksmith-master",
@@ -46828,8 +46828,8 @@
    "releaseDate": "2026-11-19",
    "description": "Blacksmith Master에서 중세 대장간을 운영하며 광석과 보석을 채취하고, 제품을 설계하고, 완성품을 판매하기까지의 모든 과정을 관리하세요. 무기와 갑옷은 물론 도구와 식기까지 만들며 제작할 돈을 마련하고 최고의 대장장이가 되세요.",
    "nameKo": "Blacksmith Master 블랙스미스 마스터",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "mister-furry-hot-muscles",
@@ -46867,8 +46867,8 @@
    "releaseDate": "2024-05-31",
    "description": "근육질의 미스터 모피, 깊은 음모 및 모피 던전의 소름 끼치는 분위기를 가진 독특한 모피 공포.뜨거운 우유, 체육관, 게이 바 등!Mister Furry에서 처벌을 피할 수 있습니까?",
    "nameKo": "미스터 퍼리: 뜨거운 근육",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "sailwind",
@@ -46878,8 +46878,8 @@
    "publisher": "Raw Lion Workshop",
    "owners": "100,000 .. 200,000",
    "positiveRate": 88,
-   "reviewCount": 2489,
-   "ccu": 211,
+   "reviewCount": 2505,
+   "ccu": 148,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1764530/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -46898,8 +46898,8 @@
    ],
    "releaseDate": "2026-12-05",
    "description": "Sailing simulator featuring realistic sailing physics and a vast open world to explore. Embark on cargo delivery missions, customize your boat, try fishing and cooking. A relaxing day sail, or an epic ocean voyage? Your sailing adventure starts here!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "hotel-architect",
@@ -46929,8 +46929,8 @@
    ],
    "releaseDate": "2026-05-14",
    "description": "갖가지 다양한 호텔을 관리하고 전 세계의 온갖 고객에게 서비스를 제공합니다. 레이아웃을 구축 및 설계하고, 물류를 최적화하며, 원하는 대로 모양을 사용자 지정할 수 있습니다. 말도 안 되는 문제를 해결하고 투숙객의 괴팍한 요구도 받아주어 제 아무리 혹독한 비평가라도 감동시킵니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "killer-bean",
@@ -46960,8 +46960,8 @@
    ],
    "releaseDate": "2026-06-08",
    "description": "You are Killer Bean, a rogue assassin coffee bean, who takes out the trash in this world, one bullet at a time. This is a first person / third person action roguelike.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "spellforce-conquest-of-eo",
@@ -46991,14 +46991,14 @@
    "description": "끝없이 변화하는 턴제 전략 RPG 게임! 에오의 땅을 누비고 정복하며 위대한 마법의 힘을 찾아 떠날 시간입니다. 전술 전투에서 군대와 영웅을 지휘하며 수백 개에 이르는 임무를 완수하고 주문과 유물을 모아 역사상 가장 강력한 마법사로 거듭나세요.",
    "metacriticScore": 77,
    "metacriticSlug": "spellforce-conquest-of-eo",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "epicNamespace": "0acc28c619c44fbab3dd30c7f87e9679",
    "epicSlug": "spellforce-conquest-of-eo",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 18,
    "opencriticId": 14263,
    "opencriticSlug": "spellforce-conquest-of-eo",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "soulstice",
@@ -47026,7 +47026,7 @@
    ],
    "releaseDate": "2022-09-19",
    "description": "박진감 넘치는 액션과 사악한 적과 짜릿한 보스전이 있는 판타지 스토리에서 숨은 미스터리가 가득한 어둠의 세계를 탐험하면서 다양한 전투 시스템을 익히고 두 자매의 이중 능력을 활용하며 둘의 성장 과정을 지켜보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "epicNamespace": "cb8afc06acb14f6a8cf3ab01f4b361ce",
    "epicSlug": "soulstice",
    "opencriticScore": 71.0,
@@ -47035,7 +47035,7 @@
    "opencriticSlug": "soulstice",
    "metacriticScore": 68,
    "metacriticSlug": "soulstice",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "hmmsim-metro",
@@ -47064,8 +47064,8 @@
    ],
    "releaseDate": "2021-06-25",
    "description": "서울에서 가장 복잡한 지하철인 1호선이 여러분의 PC에 들어왔습니다. 실제 서울의 풍경을 그대로 재현한 그래픽과 열차의 주행음, 현실적인 열차 운전 시스템으로 높은 몰입감을 느낄 수 있습니다. 서울지하철 운행을 직접 체험해보세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "ninja-gaiden-2-ninja-gaiden-master-collection",
@@ -47093,8 +47093,8 @@
    ],
    "releaseDate": "2021-06-09",
    "description": "3 high speed ninja action titles are now available in one package!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "paranoia-place-escape-together",
@@ -47124,8 +47124,8 @@
    ],
    "releaseDate": "2025-04-09",
    "description": "(PARANOIA PLACE)는 1~4인 온라인 협동 생존 호러 게임입니다. 함께 또는 혼자 퍼즐을 풀고, 아이템을 찾고, 피에 굶주린 악마 살인마로부터 도망쳐야 합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "above-snakes",
@@ -47154,8 +47154,8 @@
    ],
    "releaseDate": "2023-05-25",
    "description": "서부 시대를 모티브로 제작된 편안한 분위기의 월드빌더 게임 속에서 차근차근 나만의 세계를 만들어 나가세요. 제작과 농사, 사냥과 기지 건설을 진행하고 탐험을 즐겨 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "he-needs-his-medicine",
@@ -47191,8 +47191,8 @@
    "releaseDate": "2021-04-14",
    "description": "You have been dispatched for a 911 call. From the moment you step inside the apartment, you realize something is really wrong with the place. You are gonna make Him the last dosage. He needs his medicine.",
    "nameKo": "그는 약이 필요해",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "anvil-saga",
@@ -47221,8 +47221,8 @@
    ],
    "releaseDate": "2023-11-16",
    "description": "《Anvil Saga》는 백년 전쟁 중간의 대장간을 운영하는 관리 시뮬레이션 게임으로, RPG 요소가 함께합니다. 여러분이 내리는 각각의 결정은 이야기와 게임플레이에 영향을 미칩니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "zerospace",
@@ -47255,8 +47255,8 @@
    ],
    "releaseDate": "2026-07-20",
    "description": "하드코어 차세대 대형 RTS 게임. 은하계에서 여러 성간 세력의 대립을 조율하며, 대규모 작전을 지휘하라. 서사적인 캠페인, 협동 PVE 임무, 그리고 전 서버 판도를 뒤흔드는 성단 전쟁에 참여하여, 이성적인 전술로 외계 곤충 종족, 인류 문명, 기계의 물결의 궁극 진화를 주도하라. 【한국어 버전 지속적으로 최적화 중】",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "lakeburg-legacies",
@@ -47285,12 +47285,12 @@
    ],
    "releaseDate": "2023-07-20",
    "description": "가장 중요한 자원이 사랑인 소셜 기반 마을 관리 시뮬레이션 게임 Lakeburg Legacies에서 운명을 자신의 손으로 직접 써 내려가세요. 사랑의 가교가 되어 가장 효과적이고, 가장 사랑이 넘치는 커플을 맺어 주며 왕국을 발전시키세요. 군주의 왕관을 머리에 쓸 때까지 시간이 얼마나 걸릴까요?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 62.0,
    "opencriticReviewCount": 10,
    "opencriticId": 15232,
    "opencriticSlug": "lakeburg-legacies",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "increlution",
@@ -47320,8 +47320,8 @@
    ],
    "releaseDate": "2021-10-13",
    "description": "Survive the ever increasing pressure of time for as long as you can! A minimalistic incremental game about time management that takes inspiration from roguelite games, with a focus on meta-progression. Every generation has a better chance at survival, because previous lives influence its instincts",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "korridor",
@@ -47349,8 +47349,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "이 무자비한 게이트 슈터에서 악마 무리에 맞서 싸우세요! 몬스터를 처치하고 업그레이드를 획득해 압도적인 빌드를 완성한 후 헤비메탈 사운드트랙을 들으며 보스들을 쓰러뜨리세요. 카타콤에서는 수많은 적과 비밀이 기다리고 있습니다...",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "cats-in-time",
@@ -47382,15 +47382,15 @@
    "releaseDate": "2021-08-26",
    "description": "시간 내에 잃어버린 고양이를 구하는 편안한 촉각 퍼즐 게임. 재미있겠죠?",
    "nameKo": "캣츠 인 타임 (Cats in Time)",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 1530210409,
    "bundleId": "com.pinestudio.buildings",
    "appStoreRating": 4.86,
    "appStoreRatingCount": 111,
    "googlePlayRating": 4.73,
-   "googlePlayRatingCount": 36889,
+   "googlePlayRatingCount": 36936,
    "googlePlayPackageId": "com.pinestudio.buildings",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "hellslave",
@@ -47420,8 +47420,8 @@
    ],
    "releaseDate": "2022-05-26",
    "description": "Hellslave is a dark fantasy dungeon crawler where you make a pact with the Devil to fight back a demon invasion. Customize your character with powerful demonic abilities, explore a cursed world, and battle nightmarish enemies to save humanity if you can resist the darkness.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "iblis",
@@ -47451,8 +47451,8 @@
    ],
    "releaseDate": "2021-04-16",
    "description": "Demon is a first-person psychological horror game. How much can a game affect your real life? Enjoy a realistic home environment and terrifying moments of being immersed in a real-life story.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "pixel-gun-2",
@@ -47484,13 +47484,15 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "파괴 가능한 아레나, 미친 빌드, 그리고 매번 다르게 흘러가는 매치가 특징인 초고속 멀티플레이 슈터. 맵을 부수고, 상황에 맞춰 즉시 대응하며, 짧고 혼돈스러운 PvP 전투에서 상대를 압도하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 6758299956,
    "bundleId": "com.pixelgun2",
    "googlePlayRating": 3.8,
-   "googlePlayRatingCount": 6541,
+   "googlePlayRatingCount": 6590,
    "googlePlayPackageId": "com.pixelgun2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 4.8,
+   "appStoreRatingCount": 10
   },
   {
    "slug": "mercenaries-blaze",
@@ -47507,7 +47509,7 @@
    "aliases": [
     "멜케나리엣 브랒"
    ],
-   "priceKrw": 20500,
+   "priceKrw": 8200,
    "koreanSupport": false,
    "platforms": [
     "Windows"
@@ -47518,8 +47520,8 @@
    ],
    "releaseDate": "2021-06-10",
    "description": "“Mercenaries Blaze”is the 5th fantasy tactical simulation RPG. Turn-based battles are carried out on an isometric map. Attack and defense results vary depending on the direction you face, distance and elevation, making gameplay challenging enough to satisfy the even pickiest strategy lovers.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "carnal",
@@ -47548,8 +47550,8 @@
    ],
    "releaseDate": "2021-04-09",
    "description": "CARNAL is a fast and challenging retro FPS straight from the mid '90s. The Sons of Anak are opening portals to extract Dark Matter from the \"other side\". Combat the possessed soldiers, the manifested demons helping them, and any inanimate objects standing in your way!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "ruka",
@@ -47579,8 +47581,8 @@
    ],
    "releaseDate": "2021-10-15",
    "description": "Ruka is a cartoon puzzle game where you play as a clumsy girl who is quite oblivious to the outside world. Maneuver through your Grandfather's manor and survive the mysteries there and find him. But be warned, not everything is as it seems!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "super-raft-boat-vr",
@@ -47609,8 +47611,8 @@
    ],
    "releaseDate": "2021-08-03",
    "description": "A VR rogue-lite shooter where you must survive waves of sea creatures while building your Super Raft Boat. Can you reach the Final Island?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "scorch",
@@ -47637,8 +47639,8 @@
    ],
    "releaseDate": "2021-05-15",
    "description": "SCORCH is a noir-inspired stealth, first-person shooter. Takedown thugs as you try to break away from your former life. Stalk the shadows, gather evidence, and get out of town. SCORCH is first and foremost a stealth game before it is a shooter.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "retro-machina-nucleonics",
@@ -47668,8 +47670,8 @@
    ],
    "releaseDate": "2021-04-14",
    "description": "레트로 마키나는 레트로 퓨처 스타일 유니버스에서 펼쳐지는 싱글 플레이어 액션 탐험 게임입니다. 작은 로봇 친구와 까다로운 퍼즐을 풀고 오래 전 잊혀진 세계의 수수께끼를 밝혀내는 여정을 시작해보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "i-see-red",
@@ -47698,8 +47700,8 @@
    "releaseDate": "2022-10-24",
    "description": "매튜 타우러스는 충격적인 사건으로 모든 것을 잃은 후 존경받는 경찰에서 복수심에 불타는 무법자로 변했습니다. 이 격렬한 트윈스틱 슈터 로그라이트에서 적을 찾아서 파괴해야 하는데, 위험한 우주선을 뒤지며 분노를 표출하세요.",
    "nameKo": "아이 씨 레드",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "astonia-resurgence",
@@ -47731,8 +47733,8 @@
    ],
    "releaseDate": "2021-05-24",
    "description": "Astonia Resurgence is an isometric 2.5D MMORPG set in a Medieval world with swords and magic. Be a Warrior, specializing in melee combat, or a Mage, specializing in casting spells. If you are able to beat the Gatekeeper himself, you may become a Seyan'Du, gaining all abilities of Warriors and Mages.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-mystery-of-caketropolis",
@@ -47761,8 +47763,8 @@
    ],
    "releaseDate": "2021-06-18",
    "description": "A bakery falls to arson and a city falls to chaos. With the harmony between human and dragon crumbling, can Rimentus solve the Mystery of Caketropolis before his kind face exile?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "destinies",
@@ -47794,13 +47796,13 @@
    ],
    "releaseDate": "2021-06-09",
    "description": "A companion app for the Destinies board game from Lucky Duck Games. Destinies is a competitive, story-driven, game of adventure and exploration, mixing an app and a board game.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 1563287592,
    "bundleId": "com.luckyduckgames.destinies",
    "googlePlayRating": 4.67,
    "googlePlayRatingCount": 707,
    "googlePlayPackageId": "com.luckyduckgames.destinies",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "fruits",
@@ -47830,8 +47832,8 @@
    ],
    "releaseDate": "2024-07-05",
    "description": "You get a fruit every fixed hours of game time, each fruit is different it ranges from rarity, fruit and a multiplier to your basket clicking. You can also chop any unwanted fruit into fruit bits and use those to craft another fruit Each fruits and bits can be traded and sold.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "burning-sword-death-sun",
@@ -47859,8 +47861,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "Burning Sword: Death Sun은 12세기 중국을 무대로 한 무협 액션 게임입니다. 북산장로에게 쓰러진 장일선이 되어 혈로를 뚫고 그에게 돌아가십시오. 하드코어 전투, 장대한 보스전, 깊이 있는 캐릭터 성장, 그리고 하이스코어를 위한 아레나.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "jay-s-walkin",
@@ -47889,8 +47891,8 @@
    ],
    "releaseDate": "2021-04-16",
    "description": "Jay's Walkin' is the quintessential jaywalking experience! Feel the extreme thrills of breaking the world's most sacred law as you swerve through traffic ridden streets and evade corrupt law-bringers.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "direct-shot",
@@ -47918,8 +47920,8 @@
    ],
    "releaseDate": "2021-06-02",
    "description": "DIRECT SHOT is a new free online shooter. Where every player can show himself and his abilities in session matches using a large selection of modern weapons, with regularly held tournaments from developers, in which absolutely everyone can participate",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-last-worker",
@@ -47950,14 +47952,14 @@
    ],
    "releaseDate": "2023-03-30",
    "description": "The Last Worker는 몰입감 높은 내러티브 어드벤처 게임으로, 거의 모든 부분이 자동화된 세상에서 홀로 남은 일꾼을 그리고 있습니다. Kurt는 세계에서 가장 큰 도매점에서 일하며 자본주의와 행동주의 사이에서 갈등하고 있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 67.0,
    "opencriticReviewCount": 30,
    "opencriticId": 14505,
    "opencriticSlug": "the-last-worker",
    "metacriticScore": 70,
    "metacriticSlug": "the-last-worker",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-old-circle-ecos-da-masmorra",
@@ -47989,8 +47991,8 @@
    "releaseDate": "2026-11-28",
    "description": "1~4인용 픽셀 아트 액션 RPG. 다섯 클래스 중 하나를 골라 실시간 전투를 익히고, 각인과 룬, 50가지 장비 세트로 빌드를 완성하세요. 저마다 치명적인 규칙을 가진 21개의 던전에 들어가 21명의 보스에 맞서세요. 혼자서도, 온라인 협동으로도 즐길 수 있습니다.",
    "nameKo": "The Old Circle: 던전의 메아리",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "ragnarok-chess",
@@ -48020,8 +48022,8 @@
    ],
    "releaseDate": "2021-05-04",
    "description": "The classical game of chess... now played in the beautiful Viking lands! Play chess against your friends or versus the computer, unlock new scenarios and chess pieces, and prove yourself to be the most fearless Viking alive!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "subluminal",
@@ -48051,8 +48053,8 @@
    ],
    "releaseDate": "2024-02-02",
    "description": "Subluminal is a racing platformer about gaining speed and going fast.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "hundreds-of-mysteries-wendy-s-home2",
@@ -48079,8 +48081,8 @@
    ],
    "releaseDate": "2022-02-01",
    "description": "Every case has a story behind it! You need to find and collect clues in the scene and reason at every level to find the truth. The clues can be associated or cross-layered.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "elijah-and-the-out-of-this-world-adventure",
@@ -48112,8 +48114,8 @@
    ],
    "releaseDate": "2021-09-24",
    "description": "A sci-fi action game that explores the great sites of Ohio!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "dash-dash-dead",
@@ -48142,8 +48144,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "Play as a death row inmate competing for freedom in a show designed to kill for entertainment. Hunt targets, build deadly item combinations, and survive long enough to matter in this turn-based dungeon crawler roguelite. The clock is ticking & the viewers want blood. Are you in?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "have-you-herd",
@@ -48175,8 +48177,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "Woolbeard let the critters loose, so round 'em up! Bark, howl and herd runaway critters into their pens. Dodge the grumpy bulls, stinky skunks, drooly llamas and sneaky traps, dress up your pups and play solo or with up to 3 friends in local co-op. Help Maloy earn everyone a much needed vacation!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "lil-gator-game",
@@ -48206,14 +48208,14 @@
    ],
    "releaseDate": "2022-12-14",
    "description": "Embark on an adorable adventure, discover new friends and uncover everything the island has to offer. Climb, Swim, Glide and slide your way into the hearts of the many different characters you meet on your travels!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 37,
    "opencriticId": 14120,
    "opencriticSlug": "lil-gator-game",
    "metacriticScore": 84,
    "metacriticSlug": "lil-gator-game",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "hamidashi-creative",
@@ -48242,8 +48244,8 @@
    ],
    "releaseDate": "2022-09-30",
    "description": "Tomohiro Izumi, recognized by himself and those around him as an introvert, is spending another quiet day in his little corner of his classroom… or so he thought.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "silly-polly-beast",
