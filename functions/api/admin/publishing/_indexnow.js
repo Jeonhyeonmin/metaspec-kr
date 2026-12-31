@@ -69,9 +69,18 @@ async function fetchSitemapPosts() {
 
 /* 아직 알리지 않은 최근 기사를 한 번에 알린다. 실패해도 예외를
    던지지 않아 발행과 dispatch를 막지 않는다. */
+const COOLDOWN_URL = "__indexnow_cooldown__";
+const COOLDOWN_MS = 6 * 60 * 60 * 1000;
+
 export async function sweepIndexNow(env, db) {
   try {
     await ensureIndexNowTable(db);
+    /* IndexNow가 429로 막으면 6시간 동안 다시 보내지 않는다.
+       dispatch가 자주 불려도 재시도 폭주가 되지 않게 한다. */
+    const cooldown = await db.prepare("SELECT pinged_at FROM indexnow_pings WHERE url = ?").bind(COOLDOWN_URL).first();
+    if (cooldown && Date.now() - Date.parse(cooldown.pinged_at) < COOLDOWN_MS) {
+      return { ok: false, checked: 0, pinged: 0, skipped: "cooldown" };
+    }
     const posts = await fetchSitemapPosts();
     if (!posts.length) return { ok: true, checked: 0, pinged: 0 };
     const rows = await db.prepare("SELECT url FROM indexnow_pings").all();
@@ -88,6 +97,11 @@ export async function sweepIndexNow(env, db) {
     const ok = res.ok || res.status === 202;
     console.log(`[indexnow-sweep] checked=${posts.length} pinged=${ok ? fresh.length : 0} status=${res.status}`);
     if (ok) await recordIndexNowPings(db, fresh.map((post) => post.url), res.status, "sweep");
+    if (res.status === 429) {
+      await db.prepare(
+        "INSERT INTO indexnow_pings (url, pinged_at, status, source) VALUES (?, ?, 429, 'cooldown') ON CONFLICT(url) DO UPDATE SET pinged_at = excluded.pinged_at",
+      ).bind(COOLDOWN_URL, new Date().toISOString()).run().catch(() => null);
+    }
     return { ok, status: res.status, checked: posts.length, pinged: ok ? fresh.length : 0, urls: fresh.map((post) => post.url) };
   } catch (err) {
     const error = String(err?.message || err).slice(0, 200);
