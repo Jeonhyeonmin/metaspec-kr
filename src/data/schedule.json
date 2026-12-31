@@ -364,21 +364,6 @@
     "priority": 60
   },
   {
-    "date": "2026-12-30",
-    "title": "Another Crab's Treasure 에픽 무료 배포 시작",
-    "type": "이벤트",
-    "detail": "에픽게임즈 스토어 기간 한정 무료 배포",
-    "source": "Epic Games",
-    "gameSlug": "another-crab-s-treasure",
-    "image": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-18jae.jpg",
-    "link": "/posts/another-crabs-treasure-epic-free-2025/",
-    "official": "https://store.epicgames.com/ko/free-games",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 50
-  },
-  {
     "date": "2026-12-31",
     "title": "마블 라이벌즈 업데이트",
     "type": "업데이트",
@@ -422,27 +407,12 @@
     "priority": 50
   },
   {
-    "date": "2026-12-31",
-    "title": "Another Crab's Treasure 에픽 무료 배포 종료",
-    "type": "이벤트",
-    "detail": "에픽게임즈 스토어 무료 배포 마감",
-    "source": "Epic Games",
-    "gameSlug": "another-crab-s-treasure",
-    "image": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-18jae.jpg",
-    "link": "/posts/another-crabs-treasure-epic-free-2025/",
-    "official": "https://store.epicgames.com/ko/free-games",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 45
-  },
-  {
     "date": "2027-01-05",
     "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "ELDEN RING, Baldur's Gate 3, Football Manager 27, Dub Night Live 등 14개 게임 할인 종료",
+    "detail": "Baldur's Gate 3, ELDEN RING, Dub Night Live, 붉은사막 Enhanced 등 10개 게임 할인 종료",
     "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1797422384",
     "official": "https://store.steampowered.com/specials",
     "platforms": [
       "PC"
