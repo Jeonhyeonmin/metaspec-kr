@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31T14:11:36+00:00",
+ "updatedAt": "2026-12-31T15:33:55+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -49880,8 +49880,8 @@
    ],
    "releaseDate": "2022-08-04",
    "description": "바나리스 택틱스(Vanaris Tactics)는 점령당한 모국으로부터 도망치는 난민들의 이야기를 다루는 단편 스토리 택티컬 RPG입니다. 바나리스의 외곽에서 자유를 찾아다니는 난민들을 따라가면서, 형제들을 규합하고 대담한 전술을 사용하여 압제자들로부터 도망치세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "tortuga-a-pirate-s-tale",
@@ -49909,8 +49909,8 @@
    ],
    "releaseDate": "2024-02-13",
    "description": "Tortuga - A Pirate’s Tale는 황금과 영광을 열망하는 해적 선장이 카리브해를 기습하는 해적선 함대를 지휘하게 되는 이야기입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "elif",
@@ -49939,8 +49939,8 @@
    ],
    "releaseDate": "2022-01-10",
    "description": "Meet Elif, a little girl full of life who needs to find a book for her friend. With the help of her friend Crocus, explore Elif's imagination and discover her world !",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "mauled",
@@ -49970,8 +49970,8 @@
    ],
    "releaseDate": "2022-04-29",
    "description": "Mauled is a Free-To-Play indie TPS by a solo developer. Fight relentless hordes alone or in online Co-op across varied maps. Collect tiered weapons, trigger tactical traps, and upgrade your character's stats as the difficulty rises round after round. Survival is your only goal.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "straya",
@@ -49999,8 +49999,8 @@
    ],
    "releaseDate": "2023-11-16",
    "description": "An action based shooter based in Australia where everything wants to kill you.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "meiqi-2022",
@@ -50028,8 +50028,8 @@
    ],
    "releaseDate": "2022-09-05",
    "description": "At the end of 1990, there was a murder in Changzhuang community. Both mother and son were killed. The case is full of doubts. According to the clues, you plan to visit the murder scene alone at night, search for evidence, obtain clues, and crack the truth.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "countryball-world-1930",
@@ -50060,13 +50060,15 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "제2차 세계대전에서 영감을 받은 턴제 대전략 게임에서 컨트리볼을 영광으로 이끄세요. 국가를 건설하고 자원을 관리하며 군대와 장군을 모집하고, 동맹을 맺어 여러 역사 캠페인의 영토를 정복하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 6741117409,
    "bundleId": "com.shngames.countryballworld1930",
-   "googlePlayRating": 3.96,
-   "googlePlayRatingCount": 4713,
+   "googlePlayRating": 4.0,
+   "googlePlayRatingCount": 4744,
    "googlePlayPackageId": "com.shngames.countryballworld1930",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 4.6,
+   "appStoreRatingCount": 5
   },
   {
    "slug": "little-traveler",
@@ -50095,8 +50097,8 @@
    ],
    "releaseDate": "2021-04-28",
    "description": "Little Traveler is a stealth platformer where you play as a 4 inch tall transient who must stay unseen as she tries to bring joy back to a lonely widow’s life.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "underland-the-climb",
@@ -50125,8 +50127,8 @@
    ],
    "releaseDate": "2021-04-23",
    "description": "Use the elements of the scenery, such as picks and many others to drill the soil to the indicated location. Destructive terrain, fluid mechanics and the laws of physics must be handled correctly to solve the puzzles. Escape the city of Underland!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "speedpunk",
@@ -50157,8 +50159,8 @@
    ],
    "releaseDate": "2021-08-02",
    "description": "Welcome to the future. In the world where cars are flying. Pickup helmet, fasten your seat belts and fly as fast as you can. Race on different planets. Earn as much stars as you can in each level. Beat other players and become most popular flying car driver. Take your car, it is free-to-play.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "into-the-evernight",
@@ -50188,8 +50190,8 @@
    ],
    "releaseDate": "2025-09-16",
    "description": "A retro-styled, tactical RPG with a heavy emphasis on player choice and branching story paths. Long ago, the sun went out and the world went dark. Now, the last remaining sources of light are starting to wane. How will you stop the spreading darkness? Or will you even be able to?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "special-force-legion-of-monsters",
@@ -50249,8 +50251,8 @@
    ],
    "releaseDate": "2021-10-04",
    "description": "Spaceship is a small-scale technical demo showcasing high-end rendering of the Unity Game Engine. It presents a 5 minute long sequence of narrative first-person game play, You can also download the open-source project and open it using Unity Editor to learn how it was made.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "depths-of-horror-mushroom-day",
@@ -50280,8 +50282,8 @@
    ],
    "releaseDate": "2021-06-16",
    "description": "This is a 3D first-person adventure and horror game that lets you plunge deep into your fears. A unique cave system, enemies and screamers. While picking mushrooms in a clearing, you stumble upon an abandoned hut. Exploring it, you find yourself in a cave full of unexpected inhabitants and surprises",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "enemy-engaged-2-desert-operations",
@@ -50309,8 +50311,8 @@
    ],
    "releaseDate": "2022-04-18",
    "description": "Climb aboard an American RAH-66 Comanche, or the Russian KA-52 Hokum B, and prepare to experience low-level helicopter combat like never before! Sharpen your \"line of sight\" tactics on over 30,000 kilometers of treacherous landscape!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-legend-of-celia",
@@ -50343,8 +50345,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "A fantasy real-time turn-based dungeon RPG. Play as the Arcane Knight, lead 5 heroes with front/back row tactics & magitech. Explore procedural dungeons, collect billions of gear & rune attributes, make choices at Obelisk Stones, rebuild a lost civilization. Native KB&M, remastered for PC.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "color-pixel-heroes",
@@ -50378,8 +50380,8 @@
    ],
    "releaseDate": "2021-04-08",
    "description": "Color Pixel Heroes is an addictive anti-stress pixel art game. Choose from a variety of fun pixel images and follow the numbers to bring them to life. Pixel Coloring has never been this easy!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "when-the-sun-dies",
@@ -50409,8 +50411,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "When the Sun Dies is an open-world survival crafting game. Explore a mysterious land, build your base, dig underground, craft weapons, and battle dangerous mutants. Survive deadly storms and uncover the secrets behind a world falling apart — alone or with friends.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "need-for-conquest",
@@ -50438,8 +50440,8 @@
    ],
    "releaseDate": "2021-06-06",
    "description": "Need for Conquest is a turn-based strategy game with a very simple objective - to capture all enemy territories on a map and achieve global domination. If you like RISK® style games but you want to enjoy the freedom of procedurally generated maps and level editor, this game is for you.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "dogs-organized-neatly",
@@ -50467,8 +50469,8 @@
    ],
    "releaseDate": "2021-11-01",
    "description": "이 2D 퍼즐 게임에서는 그리드에 맞는 방식으로 사랑스러운 멍멍이를 배열해야 합니다. Dogs Organized Neatly에는 80가지 다른 핸드크래프트 레벨과 다양한 모양과 크기의 멍멍이가 포함되어 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "trolley-problem-inc",
@@ -50499,8 +50501,8 @@
    "description": "트롤리 프러블럼 주식회사는 재기 넘치고, 까다로우며, 아픈 곳을 찌르면서도 유머 감각이 넘치는 게임으로 Gang Beasts의 담당 프로듀서인 Samuel Read-Graves가 제작했습니다.",
    "metacriticScore": 76,
    "metacriticSlug": "trolley-problem-inc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "corpse-keeper",
@@ -50531,8 +50533,8 @@
    ],
    "releaseDate": "2024-05-28",
    "description": "콥스 키퍼 는 도전적인 소울류 액션과 전략 요소가 결합된 로그라이크 ARPG입니다. 15일 내에 적의 뼈를 수집하여 강력한 언데드 팀을 구성하고, 교회 깊숙한 곳에 있는 악마를 처치해야 합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-many-pieces-of-mr-coo",
@@ -50561,14 +50563,14 @@
    ],
    "releaseDate": "2023-09-06",
    "description": "카툰과 크리에이티브의 완벽히 융합한는 모든 풀레이어들에게 기묘하고 독특한 모험을 준비하였다. 마우스 클릭만으로 예상치 못한 퍼즐을 풀어 누구나 핸드 페인팅 카툰 세계를 쉽게 여행할수 있다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 67.0,
    "opencriticReviewCount": 18,
    "opencriticId": 15480,
    "opencriticSlug": "the-many-pieces-of-mr-coo",
    "metacriticScore": 72,
    "metacriticSlug": "the-many-pieces-of-mr-coo",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "steam-1583570",
@@ -50598,8 +50600,8 @@
    ],
    "releaseDate": "2021-04-09",
    "description": "An old Russian hut, endless forests, and not a single person for hundreds of miles around.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "soundfall",
@@ -50627,14 +50629,14 @@
    ],
    "releaseDate": "2022-05-11",
    "description": "Soundfall은 루트 슈터 액션과 리듬 게임 같은 게임플레이를 결합한 던전 탐험 게임입니다. 혼자 또는 최대 3명의 온라인/오프라인 친구들과 4인 팀을 이뤄 모험을 떠나보세요. 사운드트랙 리듬에 가깝게 동작을 수행할수록 더욱 강력해집니다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 71.0,
    "opencriticReviewCount": 24,
    "opencriticId": 13143,
    "opencriticSlug": "soundfall",
    "metacriticScore": 67,
    "metacriticSlug": "soundfall",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-chant",
@@ -50662,14 +50664,14 @@
    ],
    "releaseDate": "2022-11-03",
    "description": "영적 기운이 흐르는 외딴 섬 속 수련원을 무대로 하는 싱글 플레이어용 3인칭 호러 액션 어드벤처 게임입니다. 당신은 생존을 위해 필요한 것을 만들고 싸워 나가면서, 어긋나 버린 영적 의식이 거대한 공포의 차원을 일깨웠을 때 풀려난 사이키델릭한 공포로부터 탈출해야 합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 70.0,
    "opencriticReviewCount": 67,
    "opencriticId": 13943,
    "opencriticSlug": "the-chant",
    "metacriticScore": 68,
    "metacriticSlug": "the-chant",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "they-always-run",
@@ -50699,8 +50701,8 @@
    "description": "Become Aiden, a three-armed mutant who hunts the most dangerous bounties in the galaxy. Catch, slice, dice and destroy enemies in this exciting 2D platformer with a space-western setting.",
    "metacriticScore": 73,
    "metacriticSlug": "they-always-run",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "moros-protocol",
@@ -50730,10 +50732,10 @@
    "releaseDate": "2025-09-18",
    "description": "총구를 괴물 목에 처넣어라!홀로 남겨진 우주선 안에 지옥같이 구원 없고 오직 총과 본능뿐.사방은 울부짖는 괴물, 진동하는 금속 복도.쏴라!부숴라!전진하라!진정한 사나이의 전장이다.DOOM 폭력미+로그라이트의 살벌함.매번 클리어는 너의 한계를 묻는다.어둠 속에서 총구불이 운명을 비춘다.",
    "nameKo": "파멸 협약",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "metacriticScore": 68,
    "metacriticSlug": "moros-protocol",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "slow-and-steady",
@@ -50761,8 +50763,8 @@
    ],
    "releaseDate": "2021-04-27",
    "description": "slow and steady는 매우 느린 거북이를 움직여 결승전에 도달하는 게임입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "cyanotype-daydream-the-girl-who-dreamed-the-world",
@@ -50790,8 +50792,8 @@
    ],
    "releaseDate": "2022-02-09",
    "description": "Kaito wakes to find himself in a strange room, with no memories, and a taciturn girl named Yonagi by his side. Upon learning of his role, he immerses himself into three wondrous dream worlds with her. When all three stories meet a bitter end, Kaito recovers his memories, and the true story unfolds.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "arkheron",
@@ -50821,8 +50823,8 @@
    "releaseDate": "2026-11-27",
    "description": "알케론은 아이템에 깃든 강력한 능력을 익혀 싸우는, 빠른 템포의 팀 기반 PvP 게임입니다. 능력을 조합해 실력과 창의력으로 라이벌 팀을 압도하며 탑을 오르세요. 런마다 달라지는 상황에 적응하면서, 새로운 조합을 익혀 끝까지 살아남아야 합니다.",
    "nameKo": "알케론 (Arkheron)",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "dunjungle",
@@ -50854,8 +50856,8 @@
    "description": "A 2d action-packed roguelite about a monkey hero protecting the jungle from the rise of a corruptive power. Explore ever-changing dungeons, fight weird enemies and gear up with lots of weapons and relics you can combine for a new experience every run. Explore, fight, die, and repeat!",
    "metacriticScore": 81,
    "metacriticSlug": "dunjungle",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "potato-flowers-in-full-bloom",
@@ -50883,8 +50885,8 @@
    ],
    "releaseDate": "2022-03-10",
    "description": "Explore an underground labyrinth in search of mythical seeds in this 3D dungeon crawler RPG! Leaving things to chance will prove fatal🌱Explore underground labyrinths, expanding your range of actions as you go🌿Light up the path, defeat those in front of you, grow stronger, and unravel the mysteries",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "mr-hopp-s-playhouse-2",
@@ -50913,10 +50915,12 @@
    ],
    "releaseDate": "2021-06-14",
    "description": "A young girl needs to find her friends, unravel a dark mystery and escape the clutches of her cursed toys.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 1568705611,
    "bundleId": "com.moonbit.mrhoppsplayhouse2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 5
   },
   {
    "slug": "vermillion-vr-painting",
@@ -50945,8 +50949,8 @@
    ],
    "releaseDate": "2021-07-26",
    "description": "It’s time to discover your inner artist! With Vermillion, you get a fully equipped oil painting studio in your home, without any of the mess. Ready for the unrivaled sense of accomplishment from creating your first painting?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "taisho-x-alice-epilogue",
@@ -50974,8 +50978,8 @@
    ],
    "releaseDate": "2021-06-24",
    "description": "This is the final installment of TAISHO x ALICE, a fairytale visual novel in which YOU must save your Prince Charming! Take on the role of the heroine in order to rehabilitate your chosen love interest and guide him to his \"happily ever after\" once and for all!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "aka",
@@ -51004,14 +51008,14 @@
    ],
    "releaseDate": "2022-12-14",
    "description": "작은 오픈 월드 세계에서 내면의 평화를 찾아보세요. 섬세하게 만들어진 섬에 도착해 큰 몬스터 위에서 낮잠을 자고, 아기 공룡들의 식사를 챙기고, 동식물을 보살피세요. 과거의 나쁜 기억이 잊고 싶은 사실을 상기시키 더라도..",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 65.0,
    "opencriticReviewCount": 18,
    "opencriticId": 14115,
    "opencriticSlug": "aka",
    "metacriticScore": 60,
    "metacriticSlug": "aka",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "somewhere-in-the-shadow",
@@ -51040,8 +51044,8 @@
    ],
    "releaseDate": "2021-08-23",
    "description": "Somewhere in the Shadow is a coop horror game for 1–4 players. Explore eerie locations, solve puzzles, and evade the threats lurking within as you search for a way out. Play alone or team up with friends in online coop.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-swordsmen-x-survival",
@@ -51072,8 +51076,8 @@
    ],
    "releaseDate": "2023-04-27",
    "description": "A martial art open world adventure game that combines survival and crafting. Developed with UE4, it creates a vivid world of 256 square kilometers. Cultivate yourself by collecting, crafting, exploring and other methods. Confront complex natural environment and challenges from other warriors.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "el-shaddai-ascension-of-the-metatron-hd-remaster",
@@ -51100,10 +51104,10 @@
    ],
    "releaseDate": "2021-09-01",
    "description": "El Shaddai는 2011년에 출시된 독특한 3인칭 액션 어드벤처로, 깊이 있는 예술적 세계관, 뛰어난 미학, 박진감 넘치는 전투로 가득합니다. 2D 플랫포머 액션과 화려한 3D 세계의 놀라운 조합을 경험하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "metacriticScore": 74,
    "metacriticSlug": "el-shaddai-ascension-of-the-metatron-hd-remaster",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "not-tonight-2",
@@ -51132,14 +51136,14 @@
    ],
    "releaseDate": "2022-02-11",
    "description": "Immigration Enforcement Case #112: You are under arrest. Unless your friends can cross a broken America, retrieve your identifying documents and stay out of trouble... this is the end of the American dream for you.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 72.0,
    "opencriticReviewCount": 11,
    "opencriticId": 12764,
    "opencriticSlug": "not-tonight-2",
    "metacriticScore": 65,
    "metacriticSlug": "not-tonight-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "dynopunk",
@@ -51168,8 +51172,8 @@
    ],
    "releaseDate": "2023-05-25",
    "description": "An ironic adventure with cyberpunk aesthetics set in a world where humans have been replaced by dinosaurs. Become a top-notch repair shop mechanic: fix gadgets, have heart-to-heart talks, and offer drinks to your customers — everything to fulfill your ultimate dream.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "anode-heart",
@@ -51199,8 +51203,8 @@
    ],
    "releaseDate": "2023-11-17",
    "description": "A semi-open world, monster tamer RPG, set in a digital, futuristic environment, with fast-paced combat, a card minigame and focus on exploration.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "purrfect-apawcalypse-patches-infurno",
@@ -51231,8 +51235,8 @@
    ],
    "releaseDate": "2021-05-13",
    "description": "Patches is dragged to school for the first ever cat-and-dog school day! All he needs to do is get this damn collar off and wreck some havoc! Will he prove cats and dogs can get along, or will he make this the Purrfect Apawcalypse?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "unusual-findings",
@@ -51262,14 +51266,14 @@
    ],
    "releaseDate": "2022-10-12",
    "description": "Three friends uncover mysteries in the 1980s. Follow their amazing adventures in a game where your decisions really matter. Be prepared to spin like a record on your incredible journey back to the era of synthesizers, VHS Rental stores, 8 bits games and evil alien conspiracies.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 70.0,
    "opencriticReviewCount": 20,
    "opencriticId": 13810,
    "opencriticSlug": "unusual-findings",
    "metacriticScore": 73,
    "metacriticSlug": "unusual-findings",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "feed-all-monsters",
@@ -51297,8 +51301,8 @@
    ],
    "releaseDate": "2023-06-22",
    "description": "몬스터 먹여살리기는 귀엽고 편하게 즐길 수 있는 라인 퍼즐 게임입니다. \"배달 직원 팀을 도와 작은 괴물들에게 맛있는 음식을 배달하는 모험에 떠나세요! 모든 괴물에게 도시락이 배달되도록 각 직원의 최적 경로를 찾아보세요.\"",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "roll",
@@ -51330,10 +51334,12 @@
    ],
    "releaseDate": "2021-05-13",
    "description": "Roll Dice. Get Dopamine. Roll is a highly replayable, deeply strategic, and ultra satisfying dicebuilding game!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 6452083813,
    "bundleId": "com.XraiStudios.Roll",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 5
   },
   {
    "slug": "house-builder-first-job",
@@ -51364,8 +51370,8 @@
    ],
    "releaseDate": "2021-07-15",
    "description": "Become a one-man construction crew! Travel around the world and through the ages to build iconic designs! Beware unpleasant temperatures and dangerous fauna!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "loretta",
@@ -51396,12 +51402,12 @@
    "description": "Loretta는 주인공이 저지른 범행의 방조자가 되어 그녀 스스로 만들어 낸 악몽을 빠져나갈 수 있게 안내해 주는 심리 스릴러 게임입니다. Loretta의 이야기는 배신, 남편의 불륜, 그리고 1940년대의 격동적인 사회 속에서 힘을 되찾으려는 한 여성을 중심으로 진행됩니다.",
    "metacriticScore": 75,
    "metacriticSlug": "loretta",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 17,
    "opencriticId": 14303,
    "opencriticSlug": "loretta",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "put-out-the-sun",
@@ -51428,8 +51434,8 @@
    ],
    "releaseDate": "2026-12-09",
    "description": "Put Out The Sun은 '별 끄기'라는 황당한 일을 다룬 협동 인크리멘털 게임이에요. 팔 네 개 달린 외계인 크루가 되어 태양에 내려앉고, 침을 뱉고 물을 뿌려 캄캄하게 꺼 나가세요. 얼음을 캐고, 컨베이어 벨트와 터렛을 짓고, 마지막 불꽃이 꺼질 때까지 모든 걸 자동화하세요. 1~6인 플레이.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "castle-morihisa",
@@ -51457,12 +51463,12 @@
    ],
    "releaseDate": "2022-02-10",
    "description": "는 가벼운 로그라이크 요소와 전략성을 요구하는 카드 덱 빌딩 게임입니다. 끊임없는 전투를 통해 자신의 덱을 최적화하고 재능 스킬을 연마하세요. 일본 전국 시대의 여러 장군의 능력을 빌려 모히리사 성에 숨겨진 역모의 진상을 밝혀야 합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 72.0,
    "opencriticReviewCount": 10,
    "opencriticId": 12748,
    "opencriticSlug": "castle-morihisa",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "sophia-the-traveler",
