@@ -186,16 +186,13 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
  *  중간 시각에만 열리는 이 액션이 workflow_dispatch로 깨운다.
  *  인증 없이 열려 있어도 중간 시각 20분 창 밖에서는 거부하고,
  *  슬롯당 1회만 실행되도록 D1에 기록해 중복·남용을 막는다. */
-async function dispatchUpdateContent(env: any, db: any, manual = false): Promise<any> {
+async function dispatchUpdateContent(env: any, db: any): Promise<any> {
   const now = new Date();
   const kstHour = (now.getUTCHours() + 9) % 24;
-  /* 2026-12-31 사용자 지시 1회 수동 실행 창. 18:00 KST에 만료되고
-     슬롯 기록으로 1회만 실행된다. 실행 뒤 이 분기는 제거한다. */
-  const manualWindow = manual && now.getTime() < Date.parse("2026-12-31T09:00:00Z");
-  if (!manualWindow && (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20)) {
+  if (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20) {
     return { dispatched: false, reason: "outside_window", kstHour };
   }
-  const slot = manualWindow ? "manual-20261231-1601" : `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
+  const slot = `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
   await db.prepare("CREATE TABLE IF NOT EXISTS update_content_dispatch (slot TEXT PRIMARY KEY, dispatched_at TEXT NOT NULL)").run();
   const inserted = await db.prepare("INSERT OR IGNORE INTO update_content_dispatch (slot, dispatched_at) VALUES (?, ?)").bind(slot, now.toISOString()).run();
   if (!inserted.meta?.changes) return { dispatched: false, reason: "already_dispatched", slot };
@@ -356,10 +353,10 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     let action = cleanString(body?.action, 50);
     let actor = "cron";
-    if (action === "dispatch_update_content" || action === "dispatch_update_content_manual") {
+    if (action === "dispatch_update_content") {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
-      return json({ ok: true, result: await dispatchUpdateContent(context.env, db, action === "dispatch_update_content_manual") });
+      return json({ ok: true, result: await dispatchUpdateContent(context.env, db) });
     }
     if (action === "advance_draft_background") {
       return runDraftBackground(context, body);
