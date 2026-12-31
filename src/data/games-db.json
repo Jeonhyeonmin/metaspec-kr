@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31T05:39:00+00:00",
+ "updatedAt": "2026-12-31T05:57:06+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -44913,8 +44913,8 @@
    "publisher": "Al Fine",
    "owners": "200,000 .. 500,000",
    "positiveRate": 91,
-   "reviewCount": 12756,
-   "ccu": 238,
+   "reviewCount": 12780,
+   "ccu": 391,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1188930/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -44934,8 +44934,8 @@
    "releaseDate": "2024-05-02",
    "description": "﻿크로노 아크는 파티 기반 RPG, 덱 빌딩, 로그라이크 요소를 혼합하여 만들어진 싱글 플레이 게임입니다.특색 있는 능력을 가진 동료를 영입하고 다양한 스킬을 배워 최고의 파티를 만들고 뒤틀린 세계를 구하세요!",
    "nameKo": "크로노 아크",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "viewfinder",
@@ -44945,8 +44945,8 @@
    "publisher": "Thunderful Publishing",
    "owners": "200,000 .. 500,000",
    "positiveRate": 95,
-   "reviewCount": 12615,
-   "ccu": 87,
+   "reviewCount": 12700,
+   "ccu": 83,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1382070/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -44965,12 +44965,12 @@
    "description": "자신의 통찰력을 총동원해 즉석카메라 하나로 현실을 재규정하고 주변의 세계를 새롭게 바꿔나가세요. 새로운 싱글 플레이어 게임 뷰파인더는 몇 시간에 걸친 플레이 타임 동안 여러분에게 세상에 남겨진 수수께끼를 밝혀나가는 짜릿한 재미를 선사합니다.",
    "metacriticScore": 84,
    "metacriticSlug": "viewfinder",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 95,
    "opencriticId": 15228,
    "opencriticSlug": "viewfinder",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "papa-s-freezeria-deluxe",
@@ -44980,8 +44980,8 @@
    "publisher": "Flipline Studios",
    "owners": "200,000 .. 500,000",
    "positiveRate": 99,
-   "reviewCount": 12523,
-   "ccu": 84,
+   "reviewCount": 12551,
+   "ccu": 123,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2291760/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45001,8 +45001,8 @@
    ],
    "releaseDate": "2023-03-31",
    "description": "Return to Calypso Island to serve seasonal sundae treats in Papa's Freezeria Deluxe! Craft sundaes in the Freezeria for all your quirky customers while earning tips, points and Special Recipes. Switch gears and take a trip in the Food Truck to concoct your own chilly creations and see who shows up!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "casualties-unknown",
@@ -45012,8 +45012,8 @@
    "publisher": "Oro Interactive",
    "owners": "200,000 .. 500,000",
    "positiveRate": 98,
-   "reviewCount": 12630,
-   "ccu": 2411,
+   "reviewCount": 13252,
+   "ccu": 2318,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4576490/907888dce73f50c48410b5ab92971a0d95776b29/header.jpg?t=1794232782",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45031,8 +45031,8 @@
    ],
    "releaseDate": "2026-11-09",
    "description": "Casualties: Unknown은 인정사정 봐주지 않는 동굴 탐험 생존 시뮬레이터입니다. 당신을 억류한 자들은 낯선 행성에 가서 11개의 층을 탐험하고, 젖 먹던 힘까지 다해 각양각색의 적대적인 환경에서 살아남아 잃어버린 화물을 회수해오라는 임무를 떠넘겼습니다. 당신은 마땅히 죽을 것을 예상하고 보내진 수천 명의 피실험체 중 하나일 뿐입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "little-witch-in-the-woods",
@@ -45042,8 +45042,8 @@
    "publisher": "SUNNY SIDE UP",
    "owners": "200,000 .. 500,000",
    "positiveRate": 89,
-   "reviewCount": 12132,
-   "ccu": 336,
+   "reviewCount": 12182,
+   "ccu": 413,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1594940/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45065,8 +45065,8 @@
    "releaseDate": "2025-09-14",
    "description": "숲속의 작은 마녀는, 귀여운 마녀 엘리의 견습 생활을 다룹니다. 신비로운 숲속을 탐험하고, 매력적인 주민들을 도우며 마녀의 일상을 체험해보세요.",
    "nameKo": "숲속의 작은 마녀",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "captain-of-industry",
@@ -45076,8 +45076,8 @@
    "publisher": "MaFi Games",
    "owners": "200,000 .. 500,000",
    "positiveRate": 90,
-   "reviewCount": 11504,
-   "ccu": 2825,
+   "reviewCount": 11544,
+   "ccu": 3076,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1594320/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45097,8 +45097,8 @@
    "releaseDate": "2022-05-31",
    "description": "외딴 섬에 산업 제국을 건설하세요. 자원을 채굴하고, 굴삭기로 지형을 변형하고, 식량을 재배하고, 공장을 건설하고, 철도를 부설하고, 외부 세계와 교역하세요. 100가지 이상의 기술을 연구하여 기본 금속 제련부터 원자력 발전과 우주 비행까지 발전시키세요.",
    "nameKo": "캡틴 산업 (Captain of Industry)",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "everhood",
@@ -45108,8 +45108,8 @@
    "publisher": "Foreign Gnomes, Surefire.Games",
    "owners": "200,000 .. 500,000",
    "positiveRate": 96,
-   "reviewCount": 11485,
-   "ccu": 17,
+   "reviewCount": 11498,
+   "ccu": 19,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1229380/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45130,14 +45130,14 @@
    "description": "An UNCONVENTIONAL ADVENTURE RPG that takes place in an inexpressible world filled with amusing musical battles and strange delightful encounters. To put it simply: You are in for a ride.🍄",
    "metacriticScore": 81,
    "metacriticSlug": "everhood",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "epicNamespace": "6babbefa10f24619ac71a995d46829bc",
    "epicSlug": "everhood",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 31,
    "opencriticId": 11018,
    "opencriticSlug": "everhood",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "living-with-sister-monochrome-fantasy",
@@ -45147,8 +45147,8 @@
    "publisher": "Kagura Games",
    "owners": "200,000 .. 500,000",
    "positiveRate": 91,
-   "reviewCount": 11389,
-   "ccu": 54,
+   "reviewCount": 11412,
+   "ccu": 75,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2429860/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45164,8 +45164,8 @@
    ],
    "releaseDate": "2024-03-22",
    "description": "When your father goes off on an adventure, it's up to you to keep the lights on and take care of your sister.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "donut-county",
@@ -45175,8 +45175,8 @@
    "publisher": "Annapurna Interactive",
    "owners": "200,000 .. 500,000",
    "positiveRate": 92,
-   "reviewCount": 11285,
-   "ccu": 17,
+   "reviewCount": 11312,
+   "ccu": 32,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/702670/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45199,7 +45199,7 @@
    "description": "Donut County는 땅에서 끊임없이 커지는 구멍으로 게임을 하는 스토리 기반의 물리 퍼즐 게임입니다. 귀여운 캐릭터를 만나고, 그들의 쓰레기를 훔쳐서 구멍에 던지세요.",
    "metacriticScore": 75,
    "metacriticSlug": "donut-county",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 1292099839,
    "bundleId": "com.annapurnainteractive.DonutCounty",
    "googlePlayRating": 4.4,
@@ -45211,7 +45211,9 @@
    "opencriticReviewCount": 64,
    "opencriticId": 1735,
    "opencriticSlug": "donut-county",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 3.9,
+   "appStoreRatingCount": 51
   },
   {
    "slug": "virtual-cottage",
@@ -45221,8 +45223,8 @@
    "publisher": "DU&I",
    "owners": "200,000 .. 500,000",
    "positiveRate": 98,
-   "reviewCount": 11153,
-   "ccu": 102,
+   "reviewCount": 11152,
+   "ccu": 115,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1369320/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45243,8 +45245,8 @@
    ],
    "releaseDate": "2020-10-07",
    "description": "Virtual Cottage gives you a comfy place to rest and be productive without any distractions. Open the game, set yourself a goal and enjoy the atmosphere.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "raging-loop",
@@ -45254,8 +45256,8 @@
    "publisher": "KEMCO",
    "owners": "200,000 .. 500,000",
    "positiveRate": 96,
-   "reviewCount": 11145,
-   "ccu": 96,
+   "reviewCount": 11232,
+   "ccu": 354,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/648100/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45272,14 +45274,14 @@
    ],
    "releaseDate": "2017-08-23",
    "description": "The feast has begun, can you escape the village alive?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 11,
    "opencriticId": 8434,
    "opencriticSlug": "raging-loop",
    "metacriticScore": 79,
    "metacriticSlug": "raging-loop",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "clive-barker-s-hellraiser-revival",
@@ -45289,8 +45291,8 @@
    "publisher": "Saber Interactive",
    "owners": "200,000 .. 500,000",
    "positiveRate": 93,
-   "reviewCount": 11103,
-   "ccu": 358,
+   "reviewCount": 11386,
+   "ccu": 428,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551980/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45306,10 +45308,10 @@
    ],
    "releaseDate": "2026-10-08",
    "description": "Experience a new chapter in the legendary horror series like never before. Clive Barker's Hellraiser: Revival takes first-person action horror survival to the next level. Wield the powers of the Genesis Configuration puzzle box to survive your bargain with the infamous Pinhead.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "metacriticScore": 69,
    "metacriticSlug": "clive-barkers-hellraiser-revival",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "little-kitty-big-city",
@@ -45319,8 +45321,8 @@
    "publisher": "Double Dagger Studio",
    "owners": "200,000 .. 500,000",
    "positiveRate": 97,
-   "reviewCount": 10772,
-   "ccu": 108,
+   "reviewCount": 10815,
+   "ccu": 143,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1177980/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45339,14 +45341,14 @@
    ],
    "releaseDate": "2024-05-09",
    "description": "몸은 작지만 개성은 넘치는 고양이인 당신은 호기심을 품은 채, 집으로 돌아가는 길을 찾아 모험을 떠납니다. 도시를 탐험하고, 떠돌이 동물들과 친구가 되고, 사랑스러운 모자를 쓰고, 가는 곳마다 말썽을 일으켜 보세요. 뭐니 뭐니 해도, 그런 건 고양이 전문 분야잖아요?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 76.0,
    "opencriticReviewCount": 56,
    "opencriticId": 16635,
    "opencriticSlug": "little-kitty-big-city",
    "metacriticScore": 79,
    "metacriticSlug": "little-kitty-big-city",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "toem-a-photo-adventure",
@@ -45356,8 +45358,8 @@
    "publisher": "Something We Made, popagenda",
    "owners": "200,000 .. 500,000",
    "positiveRate": 99,
-   "reviewCount": 10659,
-   "ccu": 37,
+   "reviewCount": 10771,
+   "ccu": 61,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1307580/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45381,15 +45383,15 @@
    "description": "손으로 그린 모험 게임에서 즐거운 모험을 떠나며 사진작가의 안목을 사용해 마법 같은 TOEM의 미스터리를 밝혀내세요. 괴짜 캐릭터들과 대화하고, 좋은 사진을 찍어 이들의 문제를 해결하고, 여유로운 풍경을 따라 여행을 떠나세요!",
    "metacriticScore": 79,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 6743934969,
    "bundleId": "com.snapbreak.toem",
    "appStoreRating": 4.95,
    "appStoreRatingCount": 409,
    "googlePlayRating": 4.89,
-   "googlePlayRatingCount": 8825,
+   "googlePlayRatingCount": 8880,
    "googlePlayPackageId": "com.snapbreak.toem",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "montaro",
@@ -45399,7 +45401,7 @@
    "publisher": "02GAMES",
    "owners": "200,000 .. 500,000",
    "positiveRate": 95,
-   "reviewCount": 10605,
+   "reviewCount": 10609,
    "ccu": 1,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/495890/header.jpg",
    "source": "SteamSpy·Steam",
@@ -45417,8 +45419,8 @@
    ],
    "releaseDate": "2016-07-25",
    "description": "Montaro is a DOGE.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "detention",
@@ -45428,8 +45430,8 @@
    "publisher": "RedCandleGames",
    "owners": "200,000 .. 500,000",
    "positiveRate": 96,
-   "reviewCount": 10497,
-   "ccu": 5,
+   "reviewCount": 10506,
+   "ccu": 8,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/555220/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -45450,8 +45452,8 @@
    "description": "1960년대의 대만을 원형으로 창조된 가상 드라마. 독특한 일러스트레이션 콜라주 스타일과 혼신의 오리지널 음악. 숨 막히는 긴장감 속에 하나씩 밝혀지는 비밀. 고독한 학생, 잔혹한 학교 그리고 진실에 도달한 이를 무력하게 만드는 진상.",
    "metacriticScore": 83,
    "metacriticSlug": "detention",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "drova-forsaken-kin",
@@ -45487,17 +45489,19 @@
    "description": "\"Drova - Forsaken Kin\"은 픽셀 아트로 표현된 액션 RPG로, 어두운 고전 명작들과 켈트 신화의 신비로운 매력에서 영감을 받았습니다.",
    "metacriticScore": 78,
    "metacriticSlug": "drova-forsaken-kin",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 6754686697,
    "bundleId": "com.Just2D.Drova.Mobile",
    "googlePlayRating": 3.45,
-   "googlePlayRatingCount": 638,
+   "googlePlayRatingCount": 656,
    "googlePlayPackageId": "com.Just2D.DrovaMobile",
    "opencriticScore": 68.0,
    "opencriticReviewCount": 21,
    "opencriticId": 17467,
    "opencriticSlug": "drova-forsaken-kin",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 4.31,
+   "appStoreRatingCount": 16
   },
   {
    "slug": "steam-1606180",
@@ -45526,8 +45530,8 @@
    ],
    "releaseDate": "2024-04-17",
    "description": "（“Steam成就”现已推出，当前已更新17个免费玩法资料片）《下一站江湖Ⅱ》是白玉京工作室研发的第二款3D单机武侠游戏，是一款包含了沙盒式的剧情主角养成、无缝大地图任意采集建造模拟经营、骑砍Like式门派霸图玩法的开放世界游戏，无内购、可离网游玩！",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "melatonin",
@@ -45556,14 +45560,14 @@
    ],
    "releaseDate": "2022-12-15",
    "description": "멜라토닌은 꿈과 현실이 하나가 되는 리듬 게임입니다. 부담스러운 오버레이나 인터페이스를 배제하고, 놀라운 도전과 손 그림, 생동감 넘치는 음악만이 어우러진 다양한 꿈의 세계를 여행해 보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 24,
    "opencriticId": 14112,
    "opencriticSlug": "melatonin",
    "metacriticScore": 77,
    "metacriticSlug": "melatonin",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "samorost-1",
@@ -45593,8 +45597,8 @@
    ],
    "releaseDate": "2021-05-20",
    "description": "2003년에 처음 출시된 우주 땅속 요정의 오리지널 초미니 어드벤처 속에서 Samorost (사모로스트) 시리즈의 시작을 경험하세요. 이제 리마스터링된 사운드, 향상된 그래픽, Floex의 새로운 음악과 함께 즐길 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "nekopara-catboys-paradise",
@@ -45624,10 +45628,12 @@
    ],
    "releaseDate": "2021-07-15",
    "description": "When your grandfather passes away and you inherit his café, it's a tall task for anyone. But with the help of 4 talented catboys, Cafe Kin'uan is ready for business in NEKOPARA - Catboys Paradise!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 1558399632,
    "bundleId": "com.amanitan.catboy",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 6
   },
   {
    "slug": "selaco",
@@ -45658,8 +45664,8 @@
    ],
    "releaseDate": "2024-05-31",
    "description": "Selaco is a brand new original shooter inspired by classics, featuring thrilling action set pieces, destructibility, smart enemies and a fleshed out story taking place within an immersive game world.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "gnosia",
@@ -45691,11 +45697,11 @@
    ],
    "releaseDate": "2022-01-23",
    "description": "The Gnosia lie. Pretending to be human, they’ll get in close, trick and deceive, and then eliminate one victim at a time...",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 6742085982,
    "bundleId": "com.PLAYISM.GNOSIA",
    "googlePlayRating": 3.89,
-   "googlePlayRatingCount": 141,
+   "googlePlayRatingCount": 147,
    "googlePlayPackageId": "com.PLAYISM.GNOSIA",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 37,
@@ -45703,7 +45709,9 @@
    "opencriticSlug": "gnosia",
    "metacriticScore": 82,
    "metacriticSlug": "gnosia",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 3.67,
+   "appStoreRatingCount": 3
   },
   {
    "slug": "summer-of-58",
@@ -45732,8 +45740,8 @@
    ],
    "releaseDate": "2021-07-21",
    "description": "In the summer of 2008. The main character, at the request of followers, goes to Russia to explore the abandoned camp \"Yunost\". Locals say that this place is inhabited by restless souls. This will need to be checked.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "bread-fred",
@@ -45764,10 +45772,10 @@
    ],
    "releaseDate": "2023-05-23",
    "description": "Grab your best bud for help in this new co-op challenge to help two adorable penguins, Bread and Fred, reach the top of the snowy summit. Time your jumps, cling to walls and swing across gaps to see how far you can make it before you tumble all the way back down the mountain.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "metacriticScore": 63,
    "metacriticSlug": "bread-and-fred",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "shadow-tactics-aiko-s-choice",
@@ -45798,8 +45806,8 @@
    "description": "Aiko's Choice는 인기 잠입 전술 게임 Shadow Tactics의 새로운 독립 확장 게임입니다. 에도 시대 일본을 배경으로 쿠노이치 아이코와 강력한 암살자 동료들을 조작해 과거의 유령을 사냥하세요.",
    "metacriticScore": 83,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "persona-4-arena-ultimax",
@@ -45829,12 +45837,12 @@
    "nameKo": "페르소나4 디 얼티맥스 울트라 수플렉스 홀드",
    "metacriticScore": 84,
    "metacriticSlug": "persona-4-arena-ultimax",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 79.0,
    "opencriticReviewCount": 49,
    "opencriticId": 12870,
    "opencriticSlug": "persona-4-arena-ultimax",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "forgive-me-father",
@@ -45864,12 +45872,12 @@
    "description": "Forgive Me Father is a dark retro horror FPS set in a comic book style world inspired by the novels of H.P. Lovecraft. As the only one left with full senses, you begin a journey in search of answers and relief. How long can you last?",
    "metacriticScore": 74,
    "metacriticSlug": "forgive-me-father",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 71.0,
    "opencriticReviewCount": 29,
    "opencriticId": 12988,
    "opencriticSlug": "forgive-me-father",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "billionaire-lovers",
@@ -45901,8 +45909,8 @@
    ],
    "releaseDate": "2021-07-02",
    "description": "You’re a broke college graduate. Your rich, distant uncle has just shown up and given you 100 million dollars! And right at this moment, four handsome men come into your life. Could this be… the romance you’ve been waiting for!? But wait, there’s something behind their smiles that says otherwise…",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "3d-aim-trainer",
@@ -45935,8 +45943,8 @@
    ],
    "releaseDate": "2021-07-07",
    "description": "The #1 free aim trainer - now on Steam and SteelSeries GG. Join 13+ millions of FPS/TPS players improving flicks, tracking & reaction speed with pro drills, analytics & leaderboards. Dominate in Valorant, CS2, Apex & more. Play free and start hitting every shot. #AimToConquer",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "otxo",
@@ -45966,12 +45974,12 @@
    "description": "정교하면서도 격렬한 건플레이와 시간이 왜곡되는 슬로모션이 함께하는 빠른 페이스의 잔혹하고 어두운 로그라이트 게임에서 설명하기 힘든 관념적인 저택으로 들어가서 사랑하는 이를 구하세요. 내 안의 악마와 직면하고 저택의 비밀을 밝혀내세요.",
    "metacriticScore": 81,
    "metacriticSlug": "otxo",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 30,
    "opencriticId": 14794,
    "opencriticSlug": "otxo",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "tinykin",
@@ -46000,14 +46008,14 @@
    ],
    "releaseDate": "2022-08-30",
    "description": "수백 명의 타이니킨을 모으고 그들의 고유한 힘을 사용해 마일로를 고향 행성으로 돌려보내세요. 원래 크기를 되찾는 것도 잊어서는 안 되겠죠!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 46,
    "opencriticId": 13576,
    "opencriticSlug": "tinykin",
    "metacriticScore": 77,
    "metacriticSlug": "tinykin",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "sackboy-a-big-adventure",
@@ -46034,14 +46042,14 @@
    ],
    "releaseDate": "2022-10-27",
    "description": "PC 버전으로 완벽하게 재창조 PlayStation®의 아이콘 리빅보이가 PC를 통해 거대한 3D 멀티플레이 플랫폼 어드벤처에 뛰어듭니다. 플랫폼 도전으로 가득 찬 장대한 모험. 몰입감 넘치는 조작. 협동, 혼돈, 그리고 재미있는 멀티플레이",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 131,
    "opencriticId": 10519,
    "opencriticSlug": "sackboy-a-big-adventure",
    "metacriticScore": 79,
    "metacriticSlug": "sackboy-a-big-adventure",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "soda-crisis",
@@ -46068,14 +46076,14 @@
    ],
    "releaseDate": "2022-05-23",
    "description": "Soda Crisis is a fast-paced side-scrolling shooter game. You play a mysterious character of unknown origin, equipped with advanced high-tech gears and fierce combating skills - definitely the chosen one for this rescue mission!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 79.0,
    "opencriticReviewCount": 14,
    "opencriticId": 13178,
    "opencriticSlug": "soda-crisis",
    "metacriticScore": 78,
    "metacriticSlug": "soda-crisis",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "caravan-sandwitch",
@@ -46148,8 +46156,8 @@
    ],
    "releaseDate": "2021-09-21",
    "description": "If On A Winter's Night, Four Travelers is a narrative-driven point-and-click adventure with horror elements that explores the stories of four characters in a masked ball taking place aboard a train in the late 1920s.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "dungeon-alchemist",
@@ -46179,8 +46187,8 @@
    ],
    "releaseDate": "2022-03-31",
    "description": "Dungeon Alchemist is mapmaking software for tabletop RPG's that enables you to make amazing, high-quality maps in seconds!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "mining-mechs",
@@ -46209,8 +46217,8 @@
    ],
    "releaseDate": "2023-10-27",
    "description": "고급 채굴용 메카를 조종하면 내부 광부를 끌어내세요! 지하를 탐험하면서 가치 있는 자원을 채굴하고 더 큰 수확을 위해 메카를 업그레이드하세요. 혼자 플레이하거나 최대 7명의 친구들과 온라인 협동 멀티플레이로 즐길 수 있습니다!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "ninja-gaiden-ninja-gaiden-master-collection",
@@ -46238,8 +46246,8 @@
    ],
    "releaseDate": "2021-06-09",
    "description": "3 high speed ninja action titles are now available in one package!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "100-hidden-cats",
@@ -46268,8 +46276,8 @@
    ],
    "releaseDate": "2021-04-15",
    "description": "100 hidden cats is a hidden object game in the city setting. Black and white hand-drawn graphics in a cartoon style. Ultra hard! Really very difficult!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "rune-factory-4-special",
@@ -46297,14 +46305,14 @@
    ],
    "releaseDate": "2021-12-07",
    "description": "몰입 요소 가득하고 가슴 따뜻해지는 RPG! 판타지 세계에서 모험과 생활, 모두 즐겨보자!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 59,
    "opencriticId": 9052,
    "opencriticSlug": "rune-factory-4-special",
    "metacriticScore": 81,
    "metacriticSlug": "rune-factory-4-special",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "conquest-of-elysium-5",
@@ -46334,8 +46342,8 @@
    ],
    "releaseDate": "2021-08-17",
    "description": "Conquest of Elysium 5 is a quick turn based fantasy strategy game with a touch of rogue-like. The game is full of depth, details and monsters. There are also a huge number of factions, each with its own unique gameplay and magic rituals.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "crypto-mining-simulator",
@@ -46365,8 +46373,8 @@
    ],
    "releaseDate": "2021-04-24",
    "description": "Realistic Mining simulator with custom builds mechanics! A lot of GPUs, CPUs, Motherboards, RAMs, SSDs, PSUs and more! Build your dream farm with 1000+ GPUs!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "bean",
@@ -46394,8 +46402,8 @@
    ],
    "releaseDate": "2021-04-25",
    "description": "Bean is a completely satire single player first person parkour game. To complete a level, collect the gold orb. Click to grapple on orange grapple blocks. Play or speed run a variety of levels.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "metal-slug-tactics",
@@ -46425,14 +46433,14 @@
    ],
    "releaseDate": "2024-11-05",
    "description": "메탈슬러그가 전에 없던 모습으로 귀환했습니다! 로그라이크 스타일로 돌아온 스릴 넘치는 역동적 전략 RPG! 오리지널 시리즈 특유의 런앤건 액션이 재해석된 짜릿한 재미를 경험해 보십시오. 무기를 선택해 분대를 소집하고 전장을 정복하여 악명 높은 모덴군을 격퇴하세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 76.0,
    "opencriticReviewCount": 89,
    "opencriticId": 17585,
    "opencriticSlug": "metal-slug-tactics",
    "metacriticScore": 78,
    "metacriticSlug": "metal-slug-tactics",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "buriedbornes2-dungeon-rpg",
@@ -46461,8 +46469,8 @@
    ],
    "releaseDate": "2024-01-09",
    "description": "\"가장 오래되고 가장 혐오스러운 예언이 현실이 되었습니다. 묻힌 자들의 끝없는 무자비한 전쟁, 군대는 영원히 부활할 수 있습니다.\" 플레이하기 쉬운 턴제 던전 RPG 시리즈의 대망의 속편이 드디어 출시되었습니다!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "engine-evolution-2021",
@@ -46496,8 +46504,8 @@
    ],
    "releaseDate": "2022-01-12",
    "description": "엔진 에볼루션은 월드 오브 탱크와 유사한 원리를 사용하는 멀티플레이어 레이싱 게임입니다. 11명의 다른 플레이어와 PvP를 벌일 때마다 경험치와 크레딧을 획득하여 다양한 업그레이드를 구매하거나 다음 전차를 잠금 해제하는 데 사용할 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "fantasia-sango-mysteria",
@@ -46526,8 +46534,8 @@
    "releaseDate": "2023-01-10",
    "description": "單機劇情RPG《幻想三國誌》全新篇章登場！ 在《幻想三國誌－天元異事錄》中再次體驗人神仙妖魔共存，虛實交織的世界。",
    "nameKo": "환상삼국지－천원이사록",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "anarchy-wolf-s-law-prologue",
@@ -46559,8 +46567,8 @@
    ],
    "releaseDate": "2021-08-26",
    "description": "Anarchy: Wolf's Law – Action, fun, and total control! Capture territories, grow your business, and spread chaos throughout the world of Anarchy. Strengthen your grip on the regions, develop and establish production, crushing all those who stand in your way. A dynamic shooter with elements of RPG, survival, and management.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "aliens-vs-ghosts",
@@ -46588,8 +46596,8 @@
    ],
    "releaseDate": "2022-07-06",
    "description": "Use Nukes, Electricity, Heat Rays and powerful Minions in this wave-based first person shooter providing endless hours of Ghost-slaying entertainment, solo or Co-Op. Only Ghosts stand in the way of your invasion of Earth.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-little-red-lie",
@@ -46618,8 +46626,8 @@
    ],
    "releaseDate": "2021-04-06",
    "description": "2D side scrolling, adventure, horror game where you avoid monsters and solve puzzles.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "spacelines-from-the-far-out-flight-school",
