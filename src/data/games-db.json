@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31T21:25:44+00:00",
+ "updatedAt": "2026-12-31T23:28:01+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -53038,8 +53038,8 @@
    ],
    "releaseDate": "2021-05-05",
    "description": "Shoot the chess pieces! The king is tired of being protected so now he is shooting the enemies down! King Bullseye is a shoot-the-target game in which the enemies are chess pieces on the board! Headshots eliminate faster and earn more points!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "athelan-battlegrounds",
@@ -53068,8 +53068,8 @@
    ],
    "releaseDate": "2026-11-25",
    "description": "Made by 2 people, Athelan Battlegrounds is an old school PvP turn-based tactics where player skill matters most. Build your team and engage in a meaningful battle of wits against other players in this \"Chess meets LoL\" indie game!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "grim-tales-trace-in-time-collector-s-edition",
@@ -53097,8 +53097,8 @@
    ],
    "releaseDate": "2021-04-02",
    "description": "Bad omens are on the horizon…",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "memento-infernum",
@@ -53127,8 +53127,8 @@
    ],
    "releaseDate": "2021-04-16",
    "description": "You are unpure, and you have to fulfill God's plan in Memento Infernum, tight top-down shooter where you have to face hordes of demons.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-night-of-fire-stealing-2-2",
@@ -53157,8 +53157,8 @@
    ],
    "releaseDate": "2021-05-24",
    "description": "It's a difficult retro RPG game. No maps, no directions. Explore the dungeons as a team of four, moving freely through the maze and deftly dealing with various enemies. Fight the old gods in the eastern Tiantang city .",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "zoelie-scad-games-studio",
@@ -53189,8 +53189,8 @@
    ],
    "releaseDate": "2021-08-02",
    "description": "Zoélie is an Action Puzzle Platformer that tells the story of a young girl exploring her town of La Colina alongside her imagination-powered quilt , Sueño.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "mystery-at-morgoth",
@@ -53220,8 +53220,8 @@
    ],
    "releaseDate": "2023-08-31",
    "description": "Who is behind the evil events that unfurled in The Curse of Feldar Vale? Journey to the land of Morgoth to halt the dark force that terrorizes the people and learn who is behind the mysterious Cabal. An adventure for 4-6 characters of Level 1-6, loosely based on D&D Open Game License (1e/2e).",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "slickpoo-the-clown",
@@ -53248,8 +53248,8 @@
    ],
    "releaseDate": "2021-05-28",
    "description": "Single player stealth game with a horror background story",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-far-kingdoms-hidden-magic",
@@ -53276,8 +53276,8 @@
    ],
    "releaseDate": "2021-04-21",
    "description": "A new hidden object adventure in the Far Kingdoms awaits you! Solve the puzzles and search for hidden clues to find who is responsible for King's untimely death.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "snoozin-santa-gift-heist",
@@ -53287,8 +53287,8 @@
    "publisher": "Kuso Game Studio",
    "owners": "20,000 .. 50,000",
    "positiveRate": null,
-   "reviewCount": 7,
-   "ccu": 1,
+   "reviewCount": 13,
+   "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5620620/d819a078067b78497aeb94f62120ed8fd34a2679/header_koreana.jpg?t=1796524134",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -53307,8 +53307,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "산타가 곤히 잠든 사이, 집 안은 선물로 가득합니다. 친구 최대 3명과 몰래 들어가 선물을 챙기고, 창밖으로 던지고, 산타의 목록을 채운 뒤 산타가 깨기 전에 썰매로 도망치세요. 포근한 크리스마스 협동 잠입 작전!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "beryl",
@@ -53338,8 +53338,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "Team up with up to three friends in a free-to-play action RPG. Build your hero from 720 skills, find rare gear, socket gems into your gear, and fight through 840 kinds of monsters and 14 colossal bosses on ever-harder world difficulties.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "kitsu-s-destiny",
@@ -53371,8 +53371,8 @@
    ],
    "releaseDate": "2022-11-10",
    "description": "Kitsu's Destiny is a roguelite incremental RPG made in RPG Maker. It has a dynasty mechanic, the more damage you deal, the more Gold and Experience your get try again. You have equipment and boosts to purchase, and you get more powerful insignias as you go on. It's like speedrunning grinding!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "gaslamp-cases-the-deadly-machine",
@@ -53401,8 +53401,8 @@
    ],
    "releaseDate": "2021-04-13",
    "description": "Morgan Johnson is one of Londons finest police detectives. Help him and his partner Jack in this brand new Match-3 game to solve a thrilling murder case. Loads of match-3 puzzles to test your skills await you!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "snowcraft-multiplayer",
@@ -53430,8 +53430,8 @@
    ],
    "releaseDate": "2026-12-05",
    "description": "The naughty elves' red team against Santa's blue team in a 20 v 20 online snowball battle! Wind up, throw, duck behind the snow walls and pack more snowballs. Play over Steam with friends from anywhere, or practise alone. Winter war has never been this fun!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "gbald",
@@ -53458,8 +53458,8 @@
    ],
    "releaseDate": "2026-11-25",
    "description": "하녀가 예약하셨냐고 묻습니다. 여긴 분명 당신 집인데요. 3인칭 아케이드 슈터 GBald에서 날아오는 냄비를 피하고, 화난 저택 직원과 수탉이 몰려오는 30개의 웨이브를 버티세요. 웨이브 사이엔 헬스장에서 몸을 단련할 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "spirit-of-the-island",
@@ -53493,15 +53493,17 @@
    ],
    "releaseDate": "2022-08-17",
    "description": "Spirit of the Island는 열대 군도를 배경으로 펼쳐지는 다채로운 협동 라이프 시뮬레이터 RPG 게임입니다. 농장을 건설해 작물과 가축을 기르고, 다양한 아이템을 만들고, 우아한 요리를 만들고, 자원을 모아 상점과 박물관을 지어 관광객들을 끌어모으고, 황폐한 섬을 활기찬 관광 명소로 탈바꿈시키세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 6449941289,
    "bundleId": "com.pid.soti",
    "googlePlayRating": 3.92,
-   "googlePlayRatingCount": 540,
+   "googlePlayRatingCount": 541,
    "googlePlayPackageId": "com.pid.spirit",
    "epicNamespace": "8043f063b6b34cbb94af0882052ebd80",
    "epicSlug": "spirit-of-the-island",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 1.0,
+   "appStoreRatingCount": 2
   },
   {
    "slug": "tree-simulator-2022",
@@ -53532,8 +53534,8 @@
    ],
    "releaseDate": "2021-04-16",
    "description": "It's exactly what it sounds like, but now with 100% more multiplayer. You are the tree and so is everyone else! You are equaled by no other, except maybe the forest... Relax and be the best tree you can be.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "my-little-pony-a-maretime-bay-adventure",
@@ -53561,8 +53563,8 @@
    "releaseDate": "2022-05-27",
    "description": "써니는 메어타임 베이 데이 축제의 마법을 이퀘스트리아로 다시 가져오고 싶어 하지만, 몇몇 포니들이 계획을 망치려 하고 있네요! 새로운 마이 리틀 포니 친구들의 도움의 발굽으로 패션쇼에 오르고, 귀여운 동물을 구조하고, 페가수스로 비행하는 등 축하 행사를 살려내보세요.",
    "nameKo": "마이 리틀 포니: 메어타임 베이 어드벤처",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "frog-fighters",
@@ -53593,8 +53595,8 @@
    ],
    "releaseDate": "2021-05-30",
    "description": "Frog Fighters is a light-hearted, fast-paced, third-person-shooter where you become a frog on a lily pad with an ability to shoot other flying frogs with different types of laser-leafs.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "marsupilami-hoobadventure",
@@ -53623,14 +53625,14 @@
    ],
    "releaseDate": "2021-11-16",
    "description": "새로운 모습으로 돌아온 마수필라미와 함께 놀라움으로 가득한 모험을 떠나보세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 74.0,
    "opencriticReviewCount": 15,
    "opencriticId": 12335,
    "opencriticSlug": "marsupilami-hoobadventure",
    "metacriticScore": 68,
    "metacriticSlug": "marsupilami-hoobadventure",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "kitten-burst",
@@ -53660,8 +53662,8 @@
    ],
    "releaseDate": "2024-01-20",
    "description": "Kitten Burst is an Adventure/Racing Game about a Flying Cat set in the year 200X. Explore Sites on the Web, Race through Circuits, & Battle Bullet Hell Bosses to Save Cyberspace.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "trust-your-gut",
@@ -53691,8 +53693,8 @@
    "releaseDate": "2026-11-18",
    "description": "멀티볼 룰렛 로그라이트. 여러 개의 공을 한꺼번에 굴리고, 100종 이상의 메멘토와 50종의 특수 공으로 휠 자체를 뜯어고치세요. 색을 더하고, 숫자를 바꾸고, 배당을 재조정하고, 배율을 겹겹이 쌓으세요. 당신은 뒤틀린 TV 쇼에 생방송으로 출연 중이고, 꼭두각시 진행자가 히죽거리고 있습니다. 그가 내건 목표를 달성하지 못하면, 쇼가 당신의 인생에 막을 내립니다.",
    "nameKo": "직감을 믿어라",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "wreckreation",
@@ -53720,14 +53722,14 @@
    ],
    "releaseDate": "2025-10-28",
    "description": "오픈 월드 드라이빙 게임 Wreckreation을 혼자서 또는 친구와 함께 즐기며 광대한 도로의 세계를 탐험하고 레이스와 챌린지를 만들어 공유하세요. 플레이어가 꾸며 나가는 빠른 업데이트로 진화하는 오픈 월드를 한껏 누려 보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 65.0,
    "opencriticReviewCount": 45,
    "opencriticId": 19549,
    "opencriticSlug": "wreckreation",
    "metacriticScore": 62,
    "metacriticSlug": "wreckreation",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "trap-genesis",
@@ -53756,8 +53758,8 @@
    ],
    "releaseDate": "2021-09-17",
    "description": "여장 남자들의 신세계가 찾아왔다! Trap 시리즈 10년 역사의 모든 것이 여기서 집대성. 사람과 신, 남자와 여장 남자, 그리고 전 인류를 축복하는 새로운 창세의 이야기가 지금 시작된다! 플레이하는 이의 정신을 드높은 경지로 이끄는, 신세계로 인도하는 성전, 마침내 강림.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "quickdrive",
@@ -53766,18 +53768,20 @@
    "developer": "Rischer Kriebl",
    "publisher": "Rischer Kriebl",
    "owners": "0 .. 20,000",
-   "positiveRate": 94,
-   "reviewCount": 342,
-   "ccu": 415,
+   "positiveRate": 95,
+   "reviewCount": 487,
+   "ccu": 41,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5643690/5bbbe149bb63c04856098605ed7116a8041a0301/header_koreana.jpg?t=1797758160",
    "source": "SteamSpy·Steam",
    "aliases": [
     "크위크드립"
    ],
-   "priceKrw": 7700,
+   "priceKrw": 11000,
    "koreanSupport": true,
    "platforms": [
-    "Windows"
+    "Windows",
+    "macOS",
+    "Linux"
    ],
    "genres": [
     "캐주얼",
@@ -53786,8 +53790,8 @@
    ],
    "releaseDate": "2026-12-10",
    "description": "차량 사이를 누비는 고속 레이싱. 타임 어택으로 달리거나 온라인에서 최대 12명과 함께 겨뤄 보세요. PC 한 대에서 최대 4명이 화면 분할로 달릴 수도 있습니다. 최적의 라인을 찾고, 주행을 끝내 버리는 충돌을 피하세요. 즉시 재시작하고 다시 달리세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "fossil-corner",
@@ -53817,8 +53821,8 @@
    ],
    "releaseDate": "2021-06-12",
    "description": "You're a retired paleontologist. Collect fossils and solve puzzles in the calm of your old garage!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "boris-russian-bear",
@@ -53850,8 +53854,8 @@
    ],
    "releaseDate": "2021-06-03",
    "description": "You play as a Russian soldier who is trying to defend the border of his homeland from foreign invaders.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "steam-1600500",
@@ -53881,8 +53885,8 @@
    ],
    "releaseDate": "2022-11-10",
    "description": "'Your Blight'는 흡혈귀가 출현으로 봉쇄된 도시에서 살아남는 턴제 기반의 다크판타지 RPG입니다. 상황은 절망적이지만 희소식 역시 들려옵니다. 조금만 더 버티면 왕국의 군대가 도시를 구해줄 것입니다. 당신의 목표는 군대가 사람들을 구해줄 때까지 버티거나, 도시 어딘가에 있을 탈출구를 찾는 것입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "gai-stops-auto-right-version-simulator",
@@ -53914,8 +53918,8 @@
    ],
    "releaseDate": "2021-06-04",
    "description": "Become the lord of this road! Put things in order in the traffic! Write out fines for violators and do not fall into the gachi trap...",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "beneath",
@@ -53943,8 +53947,8 @@
    ],
    "releaseDate": "2025-10-27",
    "description": "러브크래프트에게서 영감을 받아 제작한 서바이벌 FPS 게임 Beneath, 무자비한 적, 미지의 공포가 결합된 플레이타임 10시간 이상의 스토리 기반 싱글 플레이어 캠페인은 베테랑 게이머와 도전적인 고전 경험을 추구하는 게이머 모두를 위해 설계되었습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "golfie",
@@ -53974,8 +53978,8 @@
    ],
    "releaseDate": "2023-01-19",
    "description": "Golfie는 런제 로그라이크 미니 골프 덱 빌딩 게임입니다. 자동 생성 레벨을 플레이하고, 미친 능력의 카드 덱을 만들며, 18 홀을 모두 깨 보세요. 루트를 신중하게 고르세요. 같은 런(혹은 샷)은 없거든요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "dawn-apart",
@@ -54004,8 +54008,8 @@
    "releaseDate": "2026-11-18",
    "description": "던 어파트는 모든 지형지물을 부술 수 있는 우주 정착지 공장 시뮬레이션 게임입니다. 채광하고, 자동화하고, 정착민을 지키세요. 당신을 조종하는 회사에 맞서 반란을 이끌 수도 있습니다…",
    "nameKo": "던 어파트",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "lumbearjack",
@@ -54033,8 +54037,8 @@
    ],
    "releaseDate": "2022-06-11",
    "description": "도끼를 들고 인간이 만든 모든 것을 잘라 재활용하고, 매력적인 동물 친구들과 퍼즐을 풀어보세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "paint-the-town",
@@ -54066,10 +54070,10 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "어느 날 아침, 도시의 모든 색이 사라졌어요. 붓을 들고 색을 되찾아 주세요. 집과 자동차, 나무와 타워를 칠해 회색 도시를 다시 빛나게 만드는 거예요. 붓 한 자루에서 페인트 대포까지, 차분하고 손맛 좋은 1인칭 성장형 게임. 50만 제곱미터에 가까운 회색이 기다리고 있어요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 6755439242,
    "bundleId": "com.tsa.paintthetown",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "two-strikes",
@@ -54098,8 +54102,8 @@
    ],
    "releaseDate": "2025-05-23",
    "description": "전국시대 일본의 한가운데로 뛰어드세요. Two Strikes는 숨 막히는 손그림 애니메이션이 돋보이는 2D 대전 격투 게임입니다. 두려움 없는 사무라이, 승병, 대담한 무법자가 되어 일격에 생사가 갈리는 결투에 나서세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "excidio-the-kaiju-simulator",
@@ -54129,8 +54133,8 @@
    ],
    "releaseDate": "2026-02-21",
    "description": "괴수로써 세계의 도시들을 당신의 발 아래에 둘 시간입니다! 모든 맵이 파괴될 수 있는 이 샌드박스 시뮬레이션을 마음껏 즐기세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "nuclear-war-simulator",
@@ -54157,8 +54161,8 @@
    ],
    "releaseDate": "2023-02-02",
    "description": "Nuclear war simulator is a detailed realistic simulation and visualization of large-scale nuclear conflicts with a focus on humanitarian consequences. It lets you design conflict scenarios and estimate the consequences using a population density map and realistic weapons effects.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "life-on-a-pizza",
@@ -54194,8 +54198,8 @@
    "releaseDate": "2021-06-21",
    "description": "당신은 더 이상 먹는 사람이 아닙니다. 당신은 먹었습니다. 배고픈 괴물 턱이 당신과 당신을 맛있는 죽음으로 몰아가는 개미에게서 피자를 먹고 살아 남기 위해 토핑으로 플레이하세요. 피자의 색상과 모양을 맞춤 설정하고 게임 모드와 좋아하는 토핑을 선택한 다음이 히스테리 한 파티 또는 솔로 게임에 참여하세요.",
    "nameKo": "피자 위의 인생",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "drift-phonk-666",
@@ -54225,8 +54229,8 @@
    ],
    "releaseDate": "2021-04-16",
    "description": "You have to collect all the PHONK mixtapes straight from hell so people hear how good 𝖒𝖚𝖘𝖎𝖈 sounds.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "spirit-swap-lofi-beats-to-match-3-to",
@@ -54255,12 +54259,12 @@
    ],
    "releaseDate": "2025-02-03",
    "description": "Cast spells, be queer, and crash the biggest concert of the year! Spirit Swap is an action-puzzle meets narrative game set in a lush world of witchy demons.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 10,
    "opencriticId": 18071,
    "opencriticSlug": "spirit-swap-lofi-beats-to-match-3-to",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "vojo",
@@ -54289,8 +54293,8 @@
    ],
    "releaseDate": "2021-04-23",
    "description": "Vojo 는 터널을 통해 앞으로 나아가는 캐주얼 게임입니다. 경로에 나타나는 장애물을 피하고 포인트를 얻을 수있는 흰색 큐브를 수집해야합니다. 얼마나 많은 포인트를 모을 수 있습니까?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "tugboat-s-boneventure",
@@ -54299,9 +54303,9 @@
    "developer": "Albino Moose Games",
    "publisher": "Albino Moose Games, MeatCanyon",
    "owners": "20,000 .. 50,000",
-   "positiveRate": 95,
-   "reviewCount": 283,
-   "ccu": 184,
+   "positiveRate": 94,
+   "reviewCount": 440,
+   "ccu": 47,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1959420/d381173805c076acb232f22d6ceb62c678200e41/header.jpg?t=1797545268",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -54319,8 +54323,8 @@
    ],
    "releaseDate": "2026-12-11",
    "description": "Help Tugboat recover his beloved bone collection and find out who's taking them! Platform, fight, find all your bones scattered around a MeatCanyon world.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "lost-egg-2-be-together",
@@ -54350,8 +54354,8 @@
    ],
    "releaseDate": "2021-04-29",
    "description": "That fragile but brave egg has come back with new powers. A hard action adventure game about the fragility, bravery, and sometimes friendship of raw eggs. Aim for the frying pan at the end of rolling through various stages with sad and touching melody.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "organs-please",
@@ -54381,8 +54385,8 @@
    ],
    "releaseDate": "2023-04-05",
    "description": "A dark and satirical management sim, where you take control of a recycling factory with a twist: it recycles humans. Your job is to decide who gets to escape our dying planet in a cozy spaceship and who sacrifices their blood, sweat and tears for humanity. Literally.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "rally-mechanic-simulator",
@@ -54413,8 +54417,8 @@
    ],
    "releaseDate": "2025-01-22",
    "description": "Take your opportunity as a real Rally Mechanic. Overcome all the obstacles that the reckless racers throw at you - including unrepairable parts, time limitations and more. Take good care of your rally cars so that on the next special they will perform as good as if they came out of the factory.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "freeride",
@@ -54444,8 +54448,8 @@
    ],
    "releaseDate": "2025-05-01",
    "description": "Your Personality plays the game! Help strange spirits solve their Unfinished Business... or leave them to Despair. In this highly-branching narrative adventure you'll only see about 1/3 of the full story in each playthrough, but the end is whenever you want it to be.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "a-wasteland-full-of-cats",
@@ -54475,8 +54479,8 @@
    ],
    "releaseDate": "2026-12-09",
    "description": "아늑한 오픈월드 숨은그림찾기 모험으로 Fallout에서 영감을 받은 세계관을 탐험하세요. 볼트 문이 열리는 사고로 포피뇨의 친구들이 황무지 전역으로 흩어졌습니다. 사라진 친구들을 구출하고, 황무지의 상징적인 장소를 수색하고, 동료와 힘을 합치고, 핍키티로 수수께끼를 풀어 보세요. 한 번에 한 마리씩 말이죠.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "tres-bashers",
@@ -54505,8 +54509,8 @@
    ],
    "releaseDate": "2021-09-30",
    "description": "Tres-Bashers is a 2D monster-bashing adventure featuring a big interconnected map full of cryptids, secrets, and more! Find 40 different monster types and whack 'em with your baseball bat!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-retrospection-of-tomorrow",
@@ -54537,8 +54541,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "A time-travel romance visual novel where sweet dates quickly turn into a high-stakes mystery...as handsome boys around you start dying right before your eyes! Trapped between dreams and memories, fighting fate itself—can you find a way to save everyone? Dear time traveler, welcome home.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "secret-agent-hd",
@@ -54568,8 +54572,8 @@
    ],
    "releaseDate": "2021-06-30",
    "description": "Return to the remote island classic world of rewards and traps in the HD remake of Secret Agent! Guide 006 through puzzles & arcade challenges of your favorite missions, then uncover the whole new Episode loaded with all new puzzles, enemies, challenges, hazards & help 006 finally defeat DVS!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "doomsday-paradise",
