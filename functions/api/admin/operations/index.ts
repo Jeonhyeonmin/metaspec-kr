@@ -8,6 +8,7 @@ import { isOpsCronRequest } from "./_cron";
 import { enqueueInstagramPost, ensureInstagramPostTable, flushInstagramQueue, instagramWaitReason } from "../publishing/_instagram-post";
 import { cancelScheduledBufferPosts, enqueueBufferPost, ensureBufferPostTable, flushBufferQueue } from "../publishing/_buffer-post";
 import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "../publishing/_social-stop.js";
+import { sweepIndexNow } from "../publishing/_indexnow.js";
 import { ensureArticleVideo } from "../publishing/_video-dispatch";
 import { advanceDraftStage } from "../_draft-system";
 import { aiUsageSummary, recordAiUsage } from "../_ai-usage.js";
@@ -358,7 +359,19 @@ export async function onRequestPost(context: any) {
     if (action === "dispatch_update_content") {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
-      return json({ ok: true, result: await dispatchUpdateContent(context.env, db) });
+      /* 자동 수집 워크플로가 직접 커밋한 기사는 발행 함수를 거치지
+         않아 IndexNow 알림이 없었다. dispatch 때마다 사이트맵을 훑어
+         아직 알리지 않은 최근 기사만 알린다. 실패해도 dispatch는
+         그대로 진행한다. */
+      const indexNow = await sweepIndexNow(context.env, db).catch((err: any) => ({ ok: false, error: String(err?.message || err).slice(0, 200) }));
+      const result = await dispatchUpdateContent(context.env, db);
+      return json({ ok: true, result: { ...result, indexNow } });
+    }
+    if (action === "indexnow_sweep") {
+      if (!(await hasOpsAccess(context))) return fail(401, "unauthorized", "관리자 또는 운영 크론 인증이 필요합니다.");
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      return json({ ok: true, result: await sweepIndexNow(context.env, db) });
     }
     if (action === "advance_draft_background") {
       return runDraftBackground(context, body);

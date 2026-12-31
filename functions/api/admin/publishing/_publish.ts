@@ -9,6 +9,7 @@ import { enqueueInstagramPost, flushInstagramQueue } from "./_instagram-post";
 import { enqueueBufferPost, flushBufferQueue } from "./_buffer-post";
 import { ensureArticleVideo } from "./_video-dispatch";
 import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "./_social-stop.js";
+import { indexNowKey, recordIndexNowPings } from "./_indexnow.js";
 
 export const PUBLISH_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
 
@@ -83,12 +84,10 @@ async function enqueueSocial(env: any, db: any, article: any, slug: string) {
    알림 규격이라 새 기사 URL을 보내면 두 검색엔진 크롤러가
    사이트맵 재수집보다 먼저 찾아온다. 구글은 IndexNow를 쓰지
    않으므로 사이트맵과 내부 링크로 발견된다.
-   키는 사이트 루트의 공개 키 파일과 같은 값이며 비밀이 아니다.
-   INDEXNOW_KEY 환경변수가 있으면 그 값을 우선한다. */
-const INDEXNOW_PUBLIC_KEY = "915af56833b540cab273b81b6f5b89db";
-
-export async function pingIndexNow(env: any, slug: string, category: string | null | undefined) {
-  const key = String(env?.INDEXNOW_KEY || INDEXNOW_PUBLIC_KEY).trim();
+   키는 _indexnow.js 공용 모듈에서 가져온다. 알림에 성공하면
+   기록을 남겨 사이트맵 스윕이 같은 기사를 다시 알리지 않는다. */
+export async function pingIndexNow(env: any, slug: string, category: string | null | undefined, db?: any) {
+  const key = indexNowKey(env);
   const host = "metaspecdaily.com";
   const articleUrl = `https://${host}/posts/${slug}/`;
   /* 배포가 끝나기 전에 핑하면 크롤러가 404를 볼 수 있어
@@ -111,6 +110,7 @@ export async function pingIndexNow(env: any, slug: string, category: string | nu
       body: JSON.stringify({ host, key, keyLocation: `https://${host}/${key}.txt`, urlList }),
     });
     const ok = res.ok || res.status === 202;
+    if (ok) await recordIndexNowPings(db, [articleUrl], res.status, "publish");
     console.log(`[indexnow] slug=${slug} live=${live} status=${res.status} urls=${urlList.length}`);
     return { ok, status: res.status, live, urls: urlList };
   } catch (err: any) {
@@ -193,7 +193,7 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
     const decoded = data?.content ? atob(String(data.content).replace(/\n/g, "")) : "";
     if (decoded.includes("editorialArticleId: " + articleId) && decoded.includes(contentHash)) {
       const social = await enqueueSocial(env, db, article, slug);
-      const indexNow = await pingIndexNow(env, slug, article.category).catch((err: any) => ({ ok: false, error: String(err?.message || err) }));
+      const indexNow = await pingIndexNow(env, slug, article.category, db).catch((err: any) => ({ ok: false, error: String(err?.message || err) }));
       return { alreadyPublished: true, articleId, slug, filePath, contentHash, indexNow, ...social };
     }
     throw Object.assign(new Error("GitHub에 같은 경로의 파일이 이미 있어 덮어쓰지 않습니다: " + filePath), { status: 409, code: "file_exists" });
@@ -219,6 +219,6 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
   const social = await enqueueSocial(env, db, article, slug);
   /* 검색엔진 알림 실패가 발행을 되돌리지는 않는다. 결과는
      응답과 로그에 남겨 다음 발행에서 확인할 수 있게 한다. */
-  const indexNow = await pingIndexNow(env, slug, article.category).catch((err: any) => ({ ok: false, error: String(err?.message || err) }));
+  const indexNow = await pingIndexNow(env, slug, article.category, db).catch((err: any) => ({ ok: false, error: String(err?.message || err) }));
   return { published: true, ...social, indexNow, articleId, slug, filePath, contentHash, githubCommitSha: commitSha, githubCommitUrl: commitUrl, deploy: "GitHub main 커밋으로 Cloudflare Pages 배포가 시작됩니다.", rawCheck: check };
 }
