@@ -113,6 +113,42 @@ export function englishProperSequence(text) {
   return candidates[0]?.name || "";
 }
 
+/* 재료 본문에서 게임명 후보를 뽑는다. 제목에 게임명이 없는 낚시성
+   후보("Hit Xbox, Steam Game Officially Being Delisted")는 제목·요약
+   주제 추출이 엉뚱한 구간을 잡아 이미지 검색이 전부 0건이 됐고,
+   정작 본문 재료에는 "New World: Aeternum"이 있었다(후보 370).
+   이미지 0장일 때 이 후보들로 스팀을 다시 찾아 이미지를 확보한다. */
+const GENERIC_NAME_WORDS = new Set(["steam", "xbox", "playstation", "nintendo", "windows", "image", "release", "date", "platforms", "delisted", "officially", "being", "game", "games", "amazon", "studios", "entertainment", "interactive", "digital", "store", "news", "update", "season", "the", "and", "for", "with"]);
+export function extractGameNameCandidates(text, limit = 6) {
+  const source = String(text || "");
+  const counts = new Map();
+  const add = (name, bonus) => {
+    let clean = String(name || "").replace(/\s+/g, " ").trim();
+    /* "New World: Aeternum Image: Amazon..."처럼 뒤 라벨이 붙으면
+       라벨 단어를 떼고, "Delisted: Jan." 같은 날짜 라벨은 버린다. */
+    clean = clean.replace(/\s+(Image|Release|Platforms|Delisted|Source|Credit)$/i, "");
+    if (/^(Delisted|Release date|Platforms|Image|Source|Credit):/i.test(clean)) return;
+    if (/:\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?$/i.test(clean)) return;
+    if (clean.length < 5 || clean.length > 60) return;
+    const words = clean.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean);
+    if (!words.length || words.every((w) => GENERIC_NAME_WORDS.has(w))) return;
+    const cur = counts.get(clean) || { name: clean, score: 0 };
+    cur.score += 1 + bonus;
+    counts.set(clean, cur);
+  };
+  for (const m of source.matchAll(/[A-Z][A-Za-z0-9'&.-]*(?:\s+[A-Z][A-Za-z0-9'&.-]*){0,3}:\s+[A-Z][A-Za-z0-9'&.-]*(?:\s+[A-Z][A-Za-z0-9'&.-]*){0,2}/g)) add(m[0], 3);
+  for (const m of source.matchAll(/[A-Z][A-Za-z0-9'’-]*(?:\s+(?:[A-Z][A-Za-z0-9'’-]*|VS|II|III|IV|VI|\d+))+/g)) {
+    const words = [];
+    for (const word of m[0].split(/\s+/)) {
+      if (SEQUENCE_BREAK.test(word)) break;
+      words.push(word);
+      if (words.length >= 4) break;
+    }
+    if (words.length >= 2) add(words.join(" "), 0);
+  }
+  return [...counts.values()].sort((a, b) => b.score - a.score).slice(0, limit).map((c) => c.name);
+}
+
 export function deriveSearchTopic(candidate) {
   const topic = String(candidate?.topic || "").trim();
   if (topic && topic.length <= 60 && !/[가-힣]/.test(topic)) return topic;

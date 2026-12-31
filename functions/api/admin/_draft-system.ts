@@ -21,7 +21,7 @@ import { findHeroImage } from "./_hero-image.js";
 import { searchBodyImagesWithDiagnostics } from "./_body-images.js";
 import { humanizeFilenameAlt } from "./_article-contract.js";
 import { fetchSteamDataByAppId, registerArticleSources as registerSourcesShared, steamAppIdsFromUrls } from "./_article-sources.js";
-import { classifySourceKind, deriveSearchTopic, gatherWebMaterial, summarizeSearchDiagnostics } from "./_web-research.js";
+import { classifySourceKind, deriveSearchTopic, extractGameNameCandidates, gatherWebMaterial, summarizeSearchDiagnostics } from "./_web-research.js";
 import { acceptEditedProse, buildSourceMaterial, expandInstruction, mergeMaterial, STAGE_MATERIAL_CAPS, unusedMaterialFacts } from "./_length-expand.js";
 
 async function fetchPage(url: string) {
@@ -125,7 +125,7 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
     materials.push({ url, host, kind: classifySourceKind(url, deriveSearchTopic(candidate)), excerpt: page.text.slice(0, 3500) });
     /* HTML img 크롤링 제거. 예외는 Steam 뉴스 공식 경로뿐이다.
        공지 본문의 Steam CDN 이미지만 대표·본문 후보로 읽는다. */
-    if (/steampowered\.com\/(news\/app|app\/\d+\/news)|steamcommunity\.com\/(app|news\/app)\//.test(url)) {
+    if (/steampowered\.com\/(news\/(app|group)|app\/\d+\/news)|steamcommunity\.com\/(app|news\/app)\//.test(url)) {
       steamNewsImages.push(...parseSteamNewsImages(page.html, steamAppIdsFromUrls([url])[0] || 0));
     }
   }
@@ -195,6 +195,25 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
   if (steamAppId && (!steamData || steamData.steamPositiveRate === undefined || steamData.priceKrw === undefined)) {
     const filled = await fetchSteamDataByAppId(steamAppId).catch(loggedCatch("스팀 실측", diagnostics, null));
     if (filled?.data) steamData = { ...(steamData || {}), ...filled.data };
+  }
+  /* 이미지 0장 구조 차단의 앞단: 제목에 게임명이 없는 후보는 주제
+     추출이 틀어져 스팀·이미지 검색이 전부 0건이 된다(후보 370).
+     재료 본문에 적힌 게임명으로 스팀 공식 스크린샷을 다시 찾는다.
+     여기서도 못 찾으면 재료 단계에서 초안 생성을 멈춘다. */
+  if (!images.length) {
+    const nameCandidates = extractGameNameCandidates(materials.map((m: any) => m.excerpt || "").join("\n"));
+    for (const name of nameCandidates) {
+      const found = await steamLookup(name, name, []).catch(loggedCatch("본문 게임명 스팀 검색", diagnostics, null));
+      if (found?.images?.length) {
+        images.push(...found.images);
+        if (!steamData && found.data) steamData = found.data;
+        diagnostics.push(`이미지 구조 보강: 재료 본문 게임명 '${name}'으로 스팀 공식 스크린샷 ${found.images.length}장 확보`);
+        break;
+      }
+    }
+    if (!images.length && nameCandidates.length) {
+      diagnostics.push(`이미지 구조 보강 실패: 재료 본문 게임명 후보(${nameCandidates.join(", ")})로도 스팀 이미지를 찾지 못함`);
+    }
   }
   const filtered = filterImageCandidates(images);
   if (filtered.rejected.length) diagnostics.push(`이미지 1차 필터 탈락 ${filtered.rejected.length}건: ${[...new Set(filtered.rejected.map((r: any) => r.reason))].join(", ")}`);
@@ -350,9 +369,18 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
   const stage = state.stage || "material";
   if (stage === "material") {
     const material = await gatherMaterial(db, candidate, env);
-    /* 이미지 후보가 부족해도 초안 자체는 만든다. 부족분은 품질 게이트가
-       표시하고 검수에서 채운다. 여기서 죽이면 단일 출처 후보는
-       영원히 초안이 생기지 않는다. */
+    /* 이미지 0장 초안은 애초에 만들지 않는다. 예전에는 부족해도
+       초안을 만들고 품질 게이트가 표시하게 했는데, 그 결과 본문
+       이미지 0장 초안이 검수까지 올라와 사람이 막힌 화면을 봤다
+       (기사 62). 이미지 확보는 초안 생성 완료 조건이다. 못 구하면
+       기사 행을 만들지 않고 후보 단계에서 실제 사유와 함께 멈춘다.
+       image_candidates_short는 종료 코드라 자동 재시도로 반복되지
+       않는다. */
+    if (!material.imageCandidates?.length) {
+      const reason = (material.diagnostics || []).filter((d: string) => d.includes("이미지")).join(" | ")
+        || "이미지 후보 0건: 검색·대표 이미지·스팀·후보 이미지 모두 없음";
+      throw Object.assign(new Error(`이미지를 확보하지 못해 초안을 만들지 않았습니다. ${reason}`), { status: 422, code: "image_candidates_short" });
+    }
     state.material = material;
     state.draftContext = {
       /* topic이 빠지면 이미지 의미 판정이 한국어 제목 토큰으로
