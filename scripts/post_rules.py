@@ -485,7 +485,7 @@ def validate_article(
         if re.match(r"^(핵심 사실|왜 이슈인가|데이터로 본 차이|독자 판단|출처|남은 확인 사항)", hm.group(1).strip()):
             v.append(Violation("heading_level", f"주요 섹션 '{hm.group(1).strip()}'이 ###로 내려가 있습니다. 본문 섹션 소제목은 ##로 쓰세요."))
             break
-    question_lines=[q for q in (re.sub(r"(\*\*|__|\*|_|`|“|”|\"|')+$", "", l.strip().replace("？", "?")) for l in body.splitlines()) if q.endswith("?") and len(q)>=10 and not q.startswith(("|", "!["))]
+    question_lines=[q for q in (re.sub(r"(\*\*|__|\*|_|`|“|”|\"|')+$", "", l.strip().replace("？", "?")) for l in reader_lines) if q.endswith("?") and 10<=len(q)<=200 and not q.startswith(("|", "!["))]
     if len(question_lines)>1:
         v.append(Violation("duplicate_question", f"독자 질문이 {len(question_lines)}개입니다. 독자 판단 마지막 줄 질문 하나만 남기세요."))
     # 주어·보어가 빠진 질문 차단 (TS 게이트 question_incomplete와 동일, id=43)

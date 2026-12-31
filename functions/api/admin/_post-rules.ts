@@ -430,7 +430,7 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     }
     /* 독자 질문은 독자 판단 마지막 줄 하나만. 남은 확인 사항 등
        다른 섹션에 또 질문이 있으면 같은 쟁점을 두 번 묻는 글이다. */
-    const questionLines = body.split("\n").map((l) => l.trim().replace(/？/g, "?").replace(/(\*\*|__|\*|_|`|“|”|"|')+$/, "")).filter((l) => l.endsWith("?") && l.length >= 10 && !l.startsWith("|") && !l.startsWith("!["));
+    const questionLines = (readerSection?.text || "").split("\n").map((l) => l.trim().replace(/？/g, "?").replace(/(\*\*|__|\*|_|`|“|”|"|')+$/, "")).filter((l) => l.endsWith("?") && l.length >= 10 && !l.startsWith("|") && !l.startsWith("!["));
     if (questionLines.length > 1) {
       violations.push({ code: "duplicate_question", severity: "revise", message: `독자 질문이 ${questionLines.length}개입니다. 독자 판단 마지막 줄 질문 하나만 남기고 나머지는 판단 문장으로 바꾸세요.` });
     }
