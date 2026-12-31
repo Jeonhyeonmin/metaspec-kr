@@ -60,11 +60,16 @@ async function steamLookup(title: string, topic = "", sourceUrls: string[] = [])
     try {
       const search = await fetch("https://store.steampowered.com/api/storesearch/?term=" + encodeURIComponent(q) + "&l=koreana&cc=KR", { signal: AbortSignal.timeout(8000) });
       const data: any = await search.json().catch(() => null);
-      const app = (data?.items || []).find((item: any) => steamNameMatches(title, item?.name || "") || steamNameMatches(topic, item?.name || ""));
+      /* 한국어 스토어 앱 이름은 영어 주제와 토큰이 겹치지 않는다.
+         주제 추출 검색어(2단어 이상)로 찾은 첫 결과는 스토어 검색
+         관련도를 근거로 받아들이고, 긴 제목 검색어는 이름 대조를
+         그대로 요구해 다른 게임 데이터가 붙는 것을 막는다. */
+      const topicQuery = q === topic && topic.trim().split(/\s+/).filter(Boolean).length >= 2;
+      const app = (data?.items || []).find((item: any) => steamNameMatches(title, item?.name || "") || steamNameMatches(topic, item?.name || "")) || (topicQuery ? (data?.items || [])[0] : null);
       if (!app?.id) return { images: [], data: null };
       const found = await fetchSteamDataByAppId(app.id);
       if (!found?.data) return { images: [], data: null };
-      if (!steamNameMatches(title, found.data.game || app.name || "") && !steamNameMatches(topic, found.data.game || app.name || "")) {
+      if (!topicQuery && !steamNameMatches(title, found.data.game || app.name || "") && !steamNameMatches(topic, found.data.game || app.name || "")) {
         return { images: [], data: null };
       }
       return found;
