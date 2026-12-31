@@ -79,6 +79,47 @@ async function enqueueSocial(env: any, db: any, article: any, slug: string) {
   return social;
 }
 
+/* 발행 뒤 검색엔진 알림. IndexNow는 Bing과 네이버가 함께 쓰는
+   알림 규격이라 새 기사 URL을 보내면 두 검색엔진 크롤러가
+   사이트맵 재수집보다 먼저 찾아온다. 구글은 IndexNow를 쓰지
+   않으므로 사이트맵과 내부 링크로 발견된다.
+   키는 사이트 루트의 공개 키 파일과 같은 값이며 비밀이 아니다.
+   INDEXNOW_KEY 환경변수가 있으면 그 값을 우선한다. */
+const INDEXNOW_PUBLIC_KEY = "915af56833b540cab273b81b6f5b89db";
+
+export async function pingIndexNow(env: any, slug: string, category: string | null | undefined) {
+  const key = String(env?.INDEXNOW_KEY || INDEXNOW_PUBLIC_KEY).trim();
+  const host = "metaspecdaily.com";
+  const articleUrl = `https://${host}/posts/${slug}/`;
+  /* 배포가 끝나기 전에 핑하면 크롤러가 404를 볼 수 있어
+     라이브 응답을 짧게 기다린다. 기다려도 안 뜨면 그래도
+     핑을 보내고 결과에 live:false로 남긴다. */
+  let live = false;
+  for (let attempt = 0; attempt < 12 && !live; attempt++) {
+    try {
+      const res = await fetch(articleUrl, { method: "HEAD", headers: { "user-agent": "metaspec-indexnow-check" } });
+      live = res.ok;
+    } catch { live = false; }
+    if (!live && attempt < 11) await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+  const categoryPath = mapCategory(category) === "게임 리뷰" ? "/category/reviews/" : "/category/news/";
+  const urlList = [articleUrl, `https://${host}/`, `https://${host}${categoryPath}`];
+  try {
+    const res = await fetch("https://api.indexnow.org/indexnow", {
+      method: "POST",
+      headers: { "content-type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ host, key, keyLocation: `https://${host}/${key}.txt`, urlList }),
+    });
+    const ok = res.ok || res.status === 202;
+    console.log(`[indexnow] slug=${slug} live=${live} status=${res.status} urls=${urlList.length}`);
+    return { ok, status: res.status, live, urls: urlList };
+  } catch (err: any) {
+    const error = String(err?.message || err).slice(0, 200);
+    console.warn(`[indexnow] slug=${slug} live=${live} 실패: ${error}`);
+    return { ok: false, status: null, live, urls: urlList, error };
+  }
+}
+
 export async function publishArticle(env: any, db: any, articleId: number, actor: string, dryRun = false) {
   await ensurePublishTable(db);
   let article = await db.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first();
@@ -152,7 +193,8 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
     const decoded = data?.content ? atob(String(data.content).replace(/\n/g, "")) : "";
     if (decoded.includes("editorialArticleId: " + articleId) && decoded.includes(contentHash)) {
       const social = await enqueueSocial(env, db, article, slug);
-      return { alreadyPublished: true, articleId, slug, filePath, contentHash, ...social };
+      const indexNow = await pingIndexNow(env, slug, article.category).catch((err: any) => ({ ok: false, error: String(err?.message || err) }));
+      return { alreadyPublished: true, articleId, slug, filePath, contentHash, indexNow, ...social };
     }
     throw Object.assign(new Error("GitHub에 같은 경로의 파일이 이미 있어 덮어쓰지 않습니다: " + filePath), { status: 409, code: "file_exists" });
   }
@@ -175,5 +217,8 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
   /* 발행하면 무조건 X 모션 영상·인스타그램 게시 큐에 넣는다. 영상·카드는 배포 후
      생성되므로 지금 게시가 안 되면 큐가 남아 크론·관리자 접속 때 자동 게시된다. */
   const social = await enqueueSocial(env, db, article, slug);
-  return { published: true, ...social, articleId, slug, filePath, contentHash, githubCommitSha: commitSha, githubCommitUrl: commitUrl, deploy: "GitHub main 커밋으로 Cloudflare Pages 배포가 시작됩니다.", rawCheck: check };
+  /* 검색엔진 알림 실패가 발행을 되돌리지는 않는다. 결과는
+     응답과 로그에 남겨 다음 발행에서 확인할 수 있게 한다. */
+  const indexNow = await pingIndexNow(env, slug, article.category).catch((err: any) => ({ ok: false, error: String(err?.message || err) }));
+  return { published: true, ...social, indexNow, articleId, slug, filePath, contentHash, githubCommitSha: commitSha, githubCommitUrl: commitUrl, deploy: "GitHub main 커밋으로 Cloudflare Pages 배포가 시작됩니다.", rawCheck: check };
 }
