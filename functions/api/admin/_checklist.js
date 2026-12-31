@@ -157,7 +157,8 @@ export function repairRequiredEntities(article, entitiesRaw) {
       repairs.push(`태그 추가: ${value}`);
     }
   }
-  out.tags = [...new Set(tags.map((t) => String(t).trim()).filter(Boolean))].slice(0, 10);
+  const entityTags = [e.gameKo, e.gameEn, e.developer, e.eventName].filter(Boolean);
+  out.tags = [...new Set([...entityTags, ...tags].map((t) => String(t).trim()).filter(Boolean))].slice(0, 10);
   out.tags_json = JSON.stringify(out.tags);
 
   const slugBase = String(out.slug || out.slug_en || "").toLowerCase()
@@ -284,7 +285,7 @@ export function readerQuestionBlockers(body) {
   const blockers = [];
   const section = String(body || "").match(/^#{1,6}\s*독자\s*판단\s*$([\s\S]*?)(?=^#{1,6}\s|\s*$)/m)?.[1] || "";
   const lines = section.split("\n").map((l) => l.trim()).filter(Boolean);
-  const question = [...lines].reverse().find((l) => l.endsWith("?") || l.endsWith("？"));
+  const question = [...lines].reverse().find((l) => l.length <= 200 && (l.endsWith("?") || l.endsWith("？")));
   if (question && !isOpinionQuestion(question.replace(/？$/, "?"))) {
     blockers.push(`독자 질문: 사실 확인형 질문입니다. 찬반·의견형으로 바꾸거나 지우세요: ${question}`);
   }

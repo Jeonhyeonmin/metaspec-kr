@@ -101,7 +101,7 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
   const diagnostics: string[] = [];
   const [pages, steam, searched, imageSearch] = await Promise.all([
     Promise.all(sourceUrls.slice(0, 4).map(async (url) => ({ url, page: await fetchPage(url) }))),
-    steamLookup(String(candidate.title || ""), String(candidate.topic || ""), sourceUrls),
+    steamLookup(String(candidate.title || ""), String(candidate.topic || deriveSearchTopic(candidate) || ""), sourceUrls),
     gatherWebMaterial(candidate, { excludeUrls: sourceUrls, officialOnly: ownData }).catch(loggedCatch("웹 재료 검색", diagnostics, [])),
     /* 본문 이미지는 후보 기사에만 기대지 않고 주제를 이미지
        검색으로 직접 찾아 섞는다(검증되지 않은 출처도 캡션·출처
@@ -535,7 +535,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
     if (returnStage === "fact_check") {
       state.writingExpandRounds = Number(state.writingExpandRounds || 0) + 1;
       const nowProse = proseChars(state.draft?.body_markdown || "");
-      if (expand?.output && (nowProse < proseMin || (proseMax !== null && nowProse > proseMax)) && state.writingExpandRounds < 1) {
+      if (expand?.output && (nowProse < proseMin || (proseMax !== null && nowProse > proseMax)) && state.writingExpandRounds < 3) {
         state.stage = "expand";
         return state;
       }
@@ -547,7 +547,7 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        더 보강한다(라운드 상한은 게이트가 정한다). */
     if (attemptShort && proseChars(state.draft?.body_markdown || "") < proseMin) {
       state.expandAttempts = Number(state.expandAttempts || 0) + 1;
-      if (state.expandAttempts < 1) {
+      if (state.expandAttempts < 3) {
         state.stage = "expand";
         return state;
       }
