@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31T07:33:18+00:00",
+ "updatedAt": "2026-12-31T14:11:36+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -48274,14 +48274,14 @@
    ],
    "releaseDate": "2025-10-28",
    "description": "An otherworldly, story-driven shooter with aggressive gunfights and terrifying monsters awaits you. This is the story of a girl who, by the will of fate, faced the beast - and in order to become free, she was forced to study its nature. How far can you go in the fight for your freedom?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 69.0,
    "opencriticReviewCount": 16,
    "opencriticId": 19587,
    "opencriticSlug": "silly-polly-beast",
    "metacriticScore": 73,
    "metacriticSlug": "silly-polly-beast",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "once-in-times-of-chaos",
@@ -48291,8 +48291,8 @@
    "publisher": "凤麟工作室, 一相逢互动娱乐",
    "owners": "50,000 .. 100,000",
    "positiveRate": 92,
-   "reviewCount": 1912,
-   "ccu": 66,
+   "reviewCount": 1938,
+   "ccu": 18,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1647220/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -48311,8 +48311,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "Once, in Times of Chaos is a live-action FMV espionage game set in Republican-era China. You will take on the role of an operative codenamed “Oak” and live through an extraordinary tale of intrigue in 1920s China.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "wildmender",
@@ -48344,12 +48344,12 @@
    "description": "사막에서 정원을 가꾸는 서바이벌 게임. 조그만 샘에서 시작하여 만발한 정원을 일궈보세요. 모래로 에워싸인 드넓은 세상을 탐험하고 세상의 비밀을 파헤쳐 보세요. 가차 없는 자연의 위력과 정체를 알 수 없는 레이스 오염에 맞서 시들어 가는 세상에 생명을 되찾을 수 있을까요?",
    "metacriticScore": 78,
    "metacriticSlug": "wildmender",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 8,
    "opencriticId": 15572,
    "opencriticSlug": "wildmender",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "tyrion-cuthbert-attorney-of-the-arcane",
@@ -48378,8 +48378,8 @@
    ],
    "releaseDate": "2023-06-23",
    "description": "In Tyrion Cuthbert: Attorney of the Arcane, you play as a defense attorney who practices law in a world of fantasy and wizards. You must defend clients accused of various crimes committed using magic and use the rules of magic to prove them innocent.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "tunguska-the-visitation-final-cut",
@@ -48409,8 +48409,8 @@
    ],
    "releaseDate": "2021-06-04",
    "description": "Tunguska: The Visitation is a single player top-down shooter RPG. Seek fortune as a Ghoul Hunter in an abandoned Soviet Exclusion Zone. Use your grit and ingenuity to survive deadly radiation, mysterious anomalies, and poisonous mutants. Go in guns-blazing, or stay in the shadows - your choice.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "xsoverlay",
@@ -48420,8 +48420,8 @@
    "publisher": "Xiexe",
    "owners": "50,000 .. 100,000",
    "positiveRate": 85,
-   "reviewCount": 1467,
-   "ccu": 1747,
+   "reviewCount": 1485,
+   "ccu": 1712,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1173510/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -48438,8 +48438,8 @@
    "releaseDate": "2026-11-30",
    "description": "XSOverlay brings your desktop into SteamVR. Intuitive controls, clean interface, highly customizable. Browse the web, chat on Discord, read Twitch chat, send messages in VRChat, or even model in Blender.",
    "nameKo": "XSOverlay - VR 데스크탑 오버레이",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-house-of-da-vinci-3",
@@ -48470,15 +48470,15 @@
    ],
    "releaseDate": "2022-12-22",
    "description": "The grand finale to The House of Da Vinci trilogy is here! Solve numerous new puzzles and mind benders and explore new mystifying locations of ravishing beauty.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 1469235524,
    "bundleId": "com.bluebraingames.thehouseofdavinci3",
    "appStoreRating": 4.91,
    "appStoreRatingCount": 159,
    "googlePlayRating": 4.46,
-   "googlePlayRatingCount": 8716,
+   "googlePlayRatingCount": 8728,
    "googlePlayPackageId": "com.bluebraingames.thehouseofdavinci3",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "samurai-warriors-5",
@@ -48505,14 +48505,14 @@
    ],
    "releaseDate": "2021-07-26",
    "description": "A new SAMURAI WARRIORS begins. After a 7-year wait, a new instalment in the tactical action series \"SAMURAI WARRIORS\" is finally here!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 89,
    "opencriticId": 11536,
    "opencriticSlug": "samurai-warriors-5",
    "metacriticScore": 75,
    "metacriticSlug": "samurai-warriors-5",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "witchspring3-re-fine-the-story-of-eirudy",
@@ -48542,14 +48542,14 @@
    "releaseDate": "2021-11-01",
    "description": "결단에 이르는 단 하나의 만남과 이야기――",
    "nameKo": "마녀의샘3 Re:Fine　－인형 마녀 아이루디의 이야기－",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 57.0,
    "opencriticReviewCount": 17,
    "opencriticId": 11806,
    "opencriticSlug": "witchspring3-re-fine-the-story-of-eirudy",
    "metacriticScore": 58,
    "metacriticSlug": "witchspring3-refine-the-story-of-eirudy",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "bloodwash",
@@ -48576,8 +48576,8 @@
    ],
    "releaseDate": "2021-09-16",
    "description": "A serial killer is terrorizing the city, and Sara's deadbeat boyfriend hasn't done the laundry. Can Sara survive a late-night trip to the laundromat, or will the Womb Ripper perform an early delivery?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "our-life-now-forever",
@@ -48609,8 +48609,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "A paper airplane, two new neighbors, four autumns, and a one of a kind life. Create an experience that’s all your own in this near-fully customizable, choice-heavy story where you grow from childhood to adulthood.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-light-brigade-definitive-edition",
@@ -48639,8 +48639,8 @@
    ],
    "releaseDate": "2023-02-22",
    "description": "사실적인 총격전과 몰입감 넘치는 빛의 마법을 결합한 수상 경력의 VR 로그라이크 슈팅 게임입니다. The Light Brigade에서 계급을 올리고 새로운 무기, 업그레이드, 클래스, 능력을 잠금 해제하며 어둠에 빛을 되찾으세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "hog-hunter-2021",
@@ -48669,8 +48669,8 @@
    ],
    "releaseDate": "2021-05-07",
    "description": "Hog hunter is a short atmospheric game about catching hogs out in the wild, be careful though not everything in the woods is safe...",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "corsairs-legacy-pirate-action-rpg-sea-battles",
@@ -48701,8 +48701,8 @@
    ],
    "releaseDate": "2024-01-30",
    "description": "‘Corsairs Legacy’을 플레이할 준비하시길 바랍니다. 이는 캐리비안에서의 모험이고 역사적인 해적 라이프 시뮬레이터입니다. 바다를 항해하고, 적과 싸우고, 섬을 탐험하세요. 전설적인 해적으로 올라서실 것인가요, 아니면 적들의 손아귀에서 끝을 보실 것인가요? 이는 ‘Corsairs Legacy’에서 여러분의 선택에 달려있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "mail-time",
@@ -48731,14 +48731,14 @@
    ],
    "releaseDate": "2023-04-28",
    "description": "우편물을 전달하세요! 교육을 막 마친 새내기 우편 스카우트가 되어, 배낭을 메고, 편지를 챙겨 그럼블우드 그로브를 가로질러 배달하세요! 이 아늑한 전원생활 감성의 단순 플랫포머 게임에서 숲속의 동물들은 당신의 버섯 모자가 보이는 순간만을 간절히 기다리고 있어요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 71.0,
    "opencriticReviewCount": 20,
    "opencriticId": 14860,
    "opencriticSlug": "mail-time",
    "metacriticScore": 74,
    "metacriticSlug": "mail-time",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "gunbrella",
@@ -48768,12 +48768,12 @@
    "description": "거친 느와르 펑크 액션 어드벤처 게임. 건브렐라를 휘두르며 초자연적인 공포를 발견하고 미친 광신도들을 쓰러뜨리세요.",
    "metacriticScore": 81,
    "metacriticSlug": "gunbrella",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 67,
    "opencriticId": 15489,
    "opencriticSlug": "gunbrella",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "airship-kingdoms-adrift",
@@ -48804,8 +48804,8 @@
    ],
    "releaseDate": "2023-09-21",
    "description": "수트세그에 오신 것을 환영합니다! 새로 임명된 비행선 선장으로서 유럽의 열강이 손을 뻗기 전에 군도 전역에 걸쳐 무역 제국을 건설하세요. 함대를 편성하고, 무역로를 개척하고, 산업을 일구고, 비행선의 키를 잡고 새로운 영역을 탐험하세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "wanderer",
@@ -48835,8 +48835,8 @@
    "description": "가상현실 게임으로 완전히 새롭게 개발된 Wanderer는 방탈출 스타일 퍼즐에 조작하는 손맛이 뛰어난 촉각성 상호작용과 액션 아케이드 요소를 통해 궁극의 시간 여행 모험을 선사합니다. 과거의 선조들의 발자취를 따라 나아갈 준비가 되었나요?",
    "metacriticScore": 81,
    "metacriticSlug": "wanderer",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "caravanners",
@@ -48869,8 +48869,8 @@
    ],
    "releaseDate": "2025-10-31",
    "description": "당신이 꿈꾸는 카라반을 세밀하게 디자인하고, 이동하는 집으로 자유롭게 여행하며, 친구들과 함께 캠프를 꾸리고, 거대한 오픈 월드에서 모닥불을 둘러싸고 음악을 즐겨보세요! EARLY ACCESS - ALPHA",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "survival-machine",
@@ -48900,8 +48900,8 @@
    ],
    "releaseDate": "2026-06-12",
    "description": "이동하는 기계 위 당신의 거점을 만들고 각기 다른 자원을 지닌 생태계들을 헤치며, 밤이 되면 저편으로 사라진 해를 틈타 한층 더 격렬하게 닥쳐 올 좀비의 습격을 대비하세요. 솔로로 가거나 가장 친한 친구와 함께 이 새로운 세계를 탐험 하시겠습니까?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "killer-inn",
@@ -48931,8 +48931,8 @@
    ],
    "releaseDate": "2026-02-12",
    "description": "지루한 토론도 투표도 없다! KILLER INN은 살인마를 전투로 제압하는 빠른 호흡의 비대칭 PvP 슈팅 게임입니다. 상황에 맞는 무기와 능력, 빌드를 선택한 뒤 단서를 모아 늑대를 색출하고 힘으로 제압하세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-signal-state",
@@ -48960,8 +48960,8 @@
    ],
    "releaseDate": "2021-09-23",
    "description": "종말론 이후의 미래를 배경으로 하는 더 시그널 스테이트는 모듈식 합성기에서 영감을 받은 복잡한 퍼즐로 논리 능력을 테스트합니다. 기계를 수리하고 버려진 농장을 재건하고 농업의 운명을 완전히 변화하는 혁명에 참여하십시오.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "mondealy-day-one",
@@ -48992,8 +48992,8 @@
    ],
    "releaseDate": "2021-09-13",
    "description": "Mondealy: Day One 는 2D 어드벤처 게임인 Mondealy 의 서곡입니다. 마법의 왕국 Dargratt 에서 모험이 어떻게 시작되는지 볼 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "junkpunk",
@@ -49024,8 +49024,8 @@
    ],
    "releaseDate": "2021-11-12",
    "description": "JUNKPUNK is a factory management, base building, exploration game where a New World Robotics ship has crash landed. You and any survivors must restore this ruined planet and prepare it for habitable life. Craft, build, explore, discover, and grow to terraform the planet.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "victory-heat-rally",
@@ -49053,12 +49053,12 @@
    ],
    "releaseDate": "2024-10-03",
    "description": "Welcome to VHR! Unlock the secrets of speed in this turbocharged neo super scaler arcade racing experience. Dominate the track & drift your way to the finish line on the road to becoming the VHRC champion.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 11,
    "opencriticId": 17427,
    "opencriticSlug": "victory-heat-rally",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "survive-the-fall",
@@ -49089,10 +49089,10 @@
    ],
    "releaseDate": "2025-05-22",
    "description": "끔찍한 운석 충돌 후의 포스트아포칼립스 미래를 배경으로 한 오픈 월드 액션 게임에서 탐험하고, 전리품을 얻고, 전투를 펼치세요. 팀을 꾸려 적들에게 공격을 가하거나, 적의 눈에 띄지 않게 움직여 우위를 점하세요. 기지를 확장해 새로운 장비를 연구하고, 문명의 몰락으로부터 살아남을 준비를 하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "metacriticScore": 69,
    "metacriticSlug": "survive-the-fall",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "the-advisor-episode-1-royal-pain",
@@ -49121,8 +49121,8 @@
    ],
    "releaseDate": "2021-05-31",
    "description": "The Advisor Series is a player-driven narrative where your choices & decisions, both in the game, and out of the game, determine how future episodes unfold. Play the role of villain protagonist Magnus the Magician, as he wreaks havoc across the land, one well-placed fireball at a time!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "slow-living-with-princess",
@@ -49150,8 +49150,8 @@
    ],
    "releaseDate": "2023-10-15",
    "description": "Gideon Ragnason was banished from Ruti's party because he was \"not strong enough.\" Since then, he has retired from the front lines of battle and changed his name to Red. Now, he has opened an apothecary in the frontier land of Zoltan, and hopes to live a slow and happy life there!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "creatures-of-aether",
@@ -49182,10 +49182,12 @@
    ],
    "releaseDate": "2021-08-02",
    "description": "Creatures of Aether is a free-to-play card battler set in the Rivals of Aether universe. Play PvP ladder matches or PvE dungeons as you construct a deck with powerful elemental abilities.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 1525439109,
    "bundleId": "com.aetherstudios.creaturesofaether",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 4.89,
+   "appStoreRatingCount": 18
   },
   {
    "slug": "shanhe",
@@ -49214,8 +49216,8 @@
    ],
    "releaseDate": "2023-07-13",
    "description": "联机修仙，多人爬塔！《山河伏妖录》是一款重现上古神话的多人联机策略冒险游戏，你受命于乱世，修习奇门功法，斩尽魑魅魍魉，还天下以太平。",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "nekopara-sekai-connect",
@@ -49246,13 +49248,15 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "A heartwarming Neko comedy that connects these felines from all across the globe! With over 7 million copies sold worldwide, the latest entry in the popular adventure game series NEKOPARA is here!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "appStoreId": 6743923238,
    "bundleId": "jp.goodsmile.nekoconne",
    "googlePlayRating": 4.21,
-   "googlePlayRatingCount": 3827,
+   "googlePlayRatingCount": 3849,
    "googlePlayPackageId": "jp.goodsmile.nekoconne",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31",
+   "appStoreRating": 4.22,
+   "appStoreRatingCount": 9
   },
   {
    "slug": "humanity",
@@ -49283,12 +49287,12 @@
    "description": "A unique blend of puzzle-solving and action-platforming. Play a lone Shiba Inu charged with commanding massive, marching crowds to the goal in Story Mode, or create your own via the in-game Stage Creator!",
    "metacriticScore": 86,
    "metacriticSlug": "humanity",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 47,
    "opencriticId": 14927,
    "opencriticSlug": "humanity",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "under-the-island",
@@ -49318,14 +49322,14 @@
    ],
    "releaseDate": "2026-02-17",
    "description": "Embark on an epic adventure in Under the Island! A 2D action-adventure steeped in ‘90s charm, step into the shoes of Nia, and battle fierce monsters, solve clever puzzles, and explore a world alive with mystery as you race to save your new home before it’s too late.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2026-12-31",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 31,
    "opencriticId": 20086,
    "opencriticSlug": "under-the-island",
    "metacriticScore": 78,
    "metacriticSlug": "under-the-island",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "blaster-master-zero-3",
@@ -49354,8 +49358,10 @@
    ],
    "releaseDate": "2021-07-29",
    "description": "――표리전성, 인기압도. 사이드뷰+탑뷰 혼합 탐색 액션, 제3탄! 모든 것이 시작된 땅 「행성 소피아」를 무대로, 제이슨과 이브의 이야기가 드디어 클라이맥스를 맞이합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31",
+   "epicNamespace": "8b295f51366545f4b331ec581f4aa7d9",
+   "epicSlug": "blaster-master-zero-3"
   },
   {
    "slug": "blind-descent",
@@ -49364,9 +49370,9 @@
    "developer": "Pokuch",
    "publisher": "META Publishing",
    "owners": "50,000 .. 100,000",
-   "positiveRate": 73,
-   "reviewCount": 426,
-   "ccu": 191,
+   "positiveRate": 72,
+   "reviewCount": 484,
+   "ccu": 163,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1209970/header.jpg",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -49388,8 +49394,8 @@
    ],
    "releaseDate": "2026-12-02",
    "description": "오픈 월드 생존 게임 블라인드 디센트에서 화성 깊은 곳의 미스터리를 파헤쳐 보세요. 혼자 또는 친구들과 함께 4인 플레이로 사라진 개척단을 수색하세요. 맞춤형 도구 제작, 기지 업그레이드, 적응과 신체 변형 등을 이용해 기이한 외계 행성에서 생존하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "lord-of-undead",
@@ -49420,8 +49426,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "어둠의 군주가 되어 플레이하는 이 암울한 RPG에서 언덕 위의 성을 파괴하세요. 영혼을 수집하고, 언데드 군대를 소환하고, 기지를 건설하고 땅을 모독하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "erannorth-chronicles",
@@ -49451,8 +49457,8 @@
    ],
    "releaseDate": "2021-09-16",
    "description": "Erannorth Chronicles blends old-school card strategy with deep RPG progression in a vast sandbox world. With no fixed story, revel in unmatched freedom and limitless character customization.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "toy-tinker-simulator-beta",
@@ -49482,8 +49488,8 @@
    ],
    "releaseDate": "2021-05-21",
    "description": "장난감 수리공이 되고 싶었던 적이 있나요? 여기 그 꿈을 이룰 방법이 있습니다! 이 버전은 장난감 10개가 포함된 장난감 수리공 시뮬레이터의 프롤로그 버전입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "between-time-escape-room",
@@ -49512,8 +49518,8 @@
    ],
    "releaseDate": "2021-09-15",
    "description": "당신은 타임머신을 훔칠 것입니다.이 탈출의 방에서 시간여행을 하고, 알려지지 않은 보물들을 획득하기 위해 미스터리한 장소로 탐험하며 퍼즐들을 풀어내야 합니다. 당신은 살아 돌아올 수 있을까요?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "hellevator",
@@ -49542,8 +49548,8 @@
    ],
    "releaseDate": "2021-05-24",
    "description": "Hellevator is a 2D platformer in hell where the only way to escape is to die. Find creative ways to die in order to solve the puzzles and progress through this infernal hotel.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "asleep-act-1",
@@ -49575,8 +49581,8 @@
    ],
    "releaseDate": "2024-05-09",
    "description": "홀로, 혼란스럽고 혼돈에 빠져 자신의 악몽 속에 잠긴 혼돈한 현실에서. 유일한 안전한 장소는 그녀의 방이지만, 오래되지 않아... 무엇이 일어나고 있는지 발견하기 위해 어둠 속에 숨은 크리쳐를 피하면서 황량한 장소를 헤매고 있습니다. 당신은 Ana Lúcia의 피부에 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "eternal-dread-3",
@@ -49606,8 +49612,8 @@
    ],
    "releaseDate": "2023-03-10",
    "description": "Welcome to the world ruled over by the demons, where mankind edges on the brink of extinction. Men have paid the price in blood, leaving only the young and the elderly behind. It is up to the women to finally pick up their arms and fight for the sake of those who remains..!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "plan-a",
@@ -49637,8 +49643,8 @@
    ],
    "releaseDate": "2021-04-23",
    "description": "근접 전투에서 팀의 전술을 신중하게 계획하세요. 타임라인을 사용하여 각 문 파손, 수류탄 투척 및 방 입장을 정밀하게 동기화하세요. 서사적인 영화 리플레이를 통해 팀이 자율적으로 계획을 실행하는 모습을 지켜보세요. 도전적인 로그라이크 캠페인이나 독립형 임무를 수행하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "steam-1590570",
@@ -49668,8 +49674,8 @@
    ],
    "releaseDate": "2021-07-28",
    "description": "以Furry为角色的传统日式RPG。 操作犬兽人“托姆”在剑与魔法与科技（？）的世界中体验邂逅同伴、冒险与奇遇的故事。",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "savior-of-the-abyss",
@@ -49696,8 +49702,8 @@
    ],
    "releaseDate": "2021-08-12",
    "description": "Savior of The Abyss는 RPG Maker 스타일의 호러 어드벤처 게임입니다. 갑작스러운 죽음을 맞이하지 않기 위해서 항상 주의를 기울이고 주변 사물들을 의심해보세요. 지상으로 나아가기 위해 다양한 도구들을 수집하고 이용하세요. 주인공이 무사히 목적을 달성하도록 안전하게 주인공을 이끌어주세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "tower-ball-incremental-tower-defense",
@@ -49726,8 +49732,8 @@
    ],
    "releaseDate": "2021-06-15",
    "description": "포탑을 건설해 공을 파괴하고, 돈을 벌고, 그 돈을 업그레이드에 사용해 더 강력해지세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "gravity-snake",
@@ -49755,8 +49761,8 @@
    ],
    "releaseDate": "2021-04-26",
    "description": "Gravity Snake is a 2D puzzle game that follows the adventures of a cute snake able to fold its body to squeeze through hard-to-reach areas. To complete a level, you need to collect all the apples scattered around it.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "undying-symphony",
@@ -49786,8 +49792,8 @@
    ],
    "releaseDate": "2024-07-25",
    "description": "«Undying Symphony» tells a story about challenges that Leningrad people faced during the Siege and shows us one of the most tragic episodes of Leningrad history",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "psycho-bathroom",
@@ -49816,8 +49822,8 @@
    ],
    "releaseDate": "2022-04-29",
    "description": "Psycho Bathroom is a boss rush game with a dark comedic storyline about outcasts, hopes and friendships. Your job as a toothbrush is to fight toilet plumes and protect your master. Along the way, you'll upgrade your gear, meet new buddies and learn the absurd world through your master's story.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "get-lost-in-nature-with-luke",
@@ -49844,8 +49850,8 @@
    ],
    "releaseDate": "2021-07-16",
    "description": "Come and join Luke, and get lost in beautiful scenic locations, including gorges, rivers, mountains, canyons, beaches, and waterfalls in the United States and around the world.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2026-12-31",
+   "metascoreCollectedAt": "2026-12-31"
   },
   {
    "slug": "vanaris-tactics",
