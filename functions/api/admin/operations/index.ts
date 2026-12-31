@@ -10,6 +10,7 @@ import { cancelScheduledBufferPosts, enqueueBufferPost, ensureBufferPostTable, f
 import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "../publishing/_social-stop.js";
 import { ensureArticleVideo } from "../publishing/_video-dispatch";
 import { advanceDraftStage } from "../_draft-system";
+import { aiUsageSummary, recordAiUsage } from "../_ai-usage.js";
 import { DRAFT_STAGE_MAX_RETRIES, draftRetryDelayMs, isRetryableDraftError, stageAgeExceeded, stampStageStart } from "../_draft-state.js";
 
 async function isCronRequest(context: any): Promise<boolean> {
@@ -257,7 +258,8 @@ export async function onRequestGet(context: any) {
     const recentFailures = await db.prepare("SELECT id, agent_name, status, error_message, started_at FROM agent_runs WHERE status = \"failed\" ORDER BY id DESC LIMIT 10").all();
     const sources = await db.prepare("SELECT id, name, feed_url, reliability_score, is_active FROM sources ORDER BY id").all();
     const agentTotal = (totals?.agent_succeeded || 0) + (totals?.agent_failed || 0);
-    return json({ ok: true, totals, ops, costs, costByAgent: costByAgent.results || [], agentSuccessRate: agentTotal ? Math.round(((totals.agent_succeeded || 0) / agentTotal) * 1000) / 10 : null, recentOps: recentOps.results || [], recentFailures: recentFailures.results || [], sources: sources.results || [], cronConfigured: Boolean(context.env.OPS_CRON_SECRET), publishAuthority: "auto-3h", social });
+    const aiUsage = await aiUsageSummary(db);
+    return json({ ok: true, totals, ops, costs, costByAgent: costByAgent.results || [], aiUsage, agentSuccessRate: agentTotal ? Math.round(((totals.agent_succeeded || 0) / agentTotal) * 1000) / 10 : null, recentOps: recentOps.results || [], recentFailures: recentFailures.results || [], sources: sources.results || [], cronConfigured: Boolean(context.env.OPS_CRON_SECRET), publishAuthority: "auto-3h", social });
   } catch (error) { return serverError(error); }
 }
 
@@ -439,6 +441,30 @@ export async function onRequestPost(context: any) {
       result.instagramPost = await flushInstagramQueue(context.env, db, 1, slug).catch((err: any) => [{ error: String(err?.message || err) }]);
       result.xPost = await flushBufferQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
       return json({ ok: !result.instagramError && !result.xError, result });
+    }
+    if (action === "record_ai_usage") {
+      /* 파이썬 자동 수집 워크플로가 Gemini 호출 1건을 기록하는 입구.
+         운영 크론 비밀값을 가진 호출만 받는다. 워크플로에
+         OPS_CRON_SECRET이 연결되기 전에는 기록이 쌓이지 않으며,
+         그 한계는 관리자 화면에 표시한다. */
+      if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      const stage = cleanString(body?.stage, 60);
+      if (!stage.startsWith("python_")) return fail(400, "invalid_stage", "stage는 python_으로 시작해야 합니다.");
+      await recordAiUsage(db, {
+        stage,
+        model: cleanString(body?.model, 80) || null,
+        ok: Boolean(body?.ok),
+        httpStatus: Number(body?.httpStatus || 0) || null,
+        usage: {
+          promptTokenCount: Number(body?.promptTokens || 0) || 0,
+          candidatesTokenCount: Number(body?.completionTokens || 0) || 0,
+          totalTokenCount: Number(body?.totalTokens || 0) || 0,
+        },
+        error: cleanString(body?.error, 500) || null,
+      });
+      return json({ ok: true, result: { recorded: true } });
     }
     if (action === "mail_flush") {
       // 메일 자동 발송은 크론 비밀값을 가진 호출만 한다. 관리자 수동

@@ -4,6 +4,7 @@
    article_candidates에 저장해 기존 후보도 한 번만 번역된다. */
 import { classifyCandidateOrigin, isOfficialSource, isOwnDataCandidate, titleSimilarity } from "./operations/_ops";
 import { hasForeignCurrency, localizeForeignCurrency } from "./_localize.js";
+import { recordAiUsage } from "./_ai-usage.js";
 
 const COLUMNS: Record<string, string> = {
   title_ko: "TEXT",
@@ -142,7 +143,7 @@ const TRANSLATION_SCHEMA = {
 
 /* 실패를 조용히 삼키지 않는다. 429/503은 재시도하고, 기본 모델이
    실패하면 대체 모델로 한 번 더 시도하며, 마지막 오류를 돌려준다. */
-async function geminiJson(env: any, prompt: string): Promise<{ value: any; error: string | null }> {
+async function geminiJson(env: any, prompt: string, db: any = null): Promise<{ value: any; error: string | null }> {
   if (!env?.GEMINI_API_KEY) return { value: null, error: "GEMINI_API_KEY 환경변수가 없습니다." };
   const models = [env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash"];
   let lastError = "Gemini 호출 실패";
@@ -161,6 +162,7 @@ async function geminiJson(env: any, prompt: string): Promise<{ value: any; error
         const data: any = await response.json().catch(() => null);
         if (!response.ok) {
           const raw = String(data?.error?.message || "");
+          await recordAiUsage(db, { stage: "candidate_translation", model, ok: false, httpStatus: response.status, usage: data?.usageMetadata, error: raw.slice(0, 300) || `HTTP ${response.status}` });
           lastError = response.status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(raw)
             ? "AI 사용량 한도를 초과해 한글 번역에 실패했습니다. 잠시 후 '한글 번역 다시 시도'를 눌러주세요."
             : response.status === 404
@@ -172,10 +174,12 @@ async function geminiJson(env: any, prompt: string): Promise<{ value: any; error
         const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
         try {
           const parsed = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+          await recordAiUsage(db, { stage: "candidate_translation", model, ok: true, httpStatus: response.status, usage: data?.usageMetadata });
           return { value: Array.isArray(parsed) ? parsed : parsed?.items || null, error: null };
-        } catch { lastError = "AI 번역 결과가 올바른 형식이 아니어서 저장하지 못했습니다. 다시 시도하면 자동으로 이어서 번역합니다."; break; }
+        } catch { await recordAiUsage(db, { stage: "candidate_translation", model, ok: false, httpStatus: response.status, usage: data?.usageMetadata, error: "번역 결과 JSON 파싱 실패" }); lastError = "AI 번역 결과가 올바른 형식이 아니어서 저장하지 못했습니다. 다시 시도하면 자동으로 이어서 번역합니다."; break; }
       } catch (e: any) {
         const raw = String(e?.message || e);
+        await recordAiUsage(db, { stage: "candidate_translation", model, ok: false, error: raw.slice(0, 300) });
         lastError = /too many subrequests/i.test(raw)
           ? "한 번의 실행에서 외부 요청 한도를 넘어 한글 번역을 마치지 못했습니다. 다시 시도하면 자동으로 이어서 번역합니다."
           : /timeout|aborted/i.test(raw)
@@ -243,7 +247,7 @@ async function translateBatch(db: any, env: any, targets: any[], strict = false)
     'JSON 배열만 출력하라: [{"id":숫자,"title_ko":"...","summary_ko":"...","analysis_angle":"..."}]',
     JSON.stringify(input),
   ].join("\n");
-  const { value: parsed, error } = await geminiJson(env, prompt);
+  const { value: parsed, error } = await geminiJson(env, prompt, db);
   if (!Array.isArray(parsed)) return { translated: 0, error };
   let translated = 0;
   for (const item of parsed) {

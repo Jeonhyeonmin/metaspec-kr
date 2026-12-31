@@ -7,6 +7,8 @@
    일반 웹페이지 img 태그는 수집하지 않는다. */
 import { isTemplateCaption } from "./_checklist.js";
 
+import { recordAiUsage } from "./_ai-usage.js";
+
 export const SCENE_TYPES = ["key_art", "combat", "ui_system", "cutscene", "environment", "character", "irrelevant"];
 export const OFFICIAL_IMAGE_HOSTS = [
   "steamstatic.com", "steampowered.com", "playstation.com", "xbox.com",
@@ -577,7 +579,10 @@ export async function tagImagesWithGemini(env, candidates, { db = null, fetchFn 
             },
           );
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) { lastError = `${model} HTTP ${res.status}`; continue; }
+          if (!res.ok) {
+            await recordAiUsage(db, { stage: "vlm_tagging", model, ok: false, httpStatus: res.status, usage: data?.usageMetadata, error: String(data?.error?.message || `HTTP ${res.status}`).slice(0, 300) });
+            lastError = `${model} HTTP ${res.status}`; continue;
+          }
           const text = data?.candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || "").join("") || "";
           const parsed = JSON.parse(text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
           for (const tag of parsed.tags || []) {
@@ -589,10 +594,12 @@ export async function tagImagesWithGemini(env, candidates, { db = null, fetchFn 
                 .bind(hashes[originalIndex], selected[originalIndex].url, JSON.stringify(tag), model).run().catch(() => null);
             }
           }
+          await recordAiUsage(db, { stage: "vlm_tagging", model, ok: true, httpStatus: res.status, usage: data?.usageMetadata });
           diagnostics.push(`VLM 태깅 ${fresh.size}건, 캐시 ${cached.size}건, 모델 ${model}`);
           lastError = "";
           break;
         } catch (err) {
+          await recordAiUsage(db, { stage: "vlm_tagging", model, ok: false, error: String(err?.message || err).slice(0, 300) });
           lastError = `${model}: ${String(err?.message || err).slice(0, 160)}`;
         }
       }

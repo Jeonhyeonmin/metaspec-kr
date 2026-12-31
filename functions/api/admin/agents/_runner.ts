@@ -9,6 +9,7 @@ import { ARTICLE_TYPES, criticalReviewChecks, ensureEditorialColumns, inferArtic
 import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS } from "../_draft-state.js";
 import { saveReconciledArticleMetadata } from "../_data-features.js";
 import { normalizeArticleOutput } from "../_article-contract.js";
+import { recordAiUsage } from "../_ai-usage.js";
 
 /* 기사 유형별 작성 모듈을 실제 호출 시스템 프롬프트에 주입한다.
    프롬프트 파일만 만들고 호출하지 않는 상태를 만들지 않기 위해서다.
@@ -136,6 +137,7 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
           cause = cause?.cause;
         }
         const raw = causeChain.join(" ← ");
+        await recordAiUsage(env.EDITORIAL_DB, { stage: def.name, model, ok: false, error: raw.slice(0, 300) });
         failures.push(`${model}: ${raw.slice(0, 220)}`);
         throw Object.assign(new Error((/timeout|timed out|aborted/i.test(raw)
           ? "AI 응답 시간이 초과됐습니다. 잠시 후 다시 시도하세요."
@@ -162,12 +164,15 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
           }
           const schemaErrors = validateAgainstSchema(output, def.outputSchema);
           if (schemaErrors.length) {
+            await recordAiUsage(env.EDITORIAL_DB, { stage: def.name, model, ok: false, httpStatus: response.status, usage: data?.usageMetadata, error: "출력 스키마 검증 실패 " + schemaErrors.join("; ").slice(0, 200) });
             failures.push(`${model}: 출력 스키마 검증 실패 ${schemaErrors.join("; ").slice(0, 160)}`);
             throw Object.assign(new Error(`AI 출력 스키마 검증 실패: ${schemaErrors.join("; ")} [${model}]`), { status: 502, code: "ai_bad_output" });
           }
+          await recordAiUsage(env.EDITORIAL_DB, { stage: def.name, model, ok: true, httpStatus: response.status, usage: data?.usageMetadata });
           return { output, model, usage: data?.usageMetadata || null };
         } catch (error: any) {
           if (error?.code === "ai_bad_output") throw error;
+          await recordAiUsage(env.EDITORIAL_DB, { stage: def.name, model, ok: false, httpStatus: response.status, usage: data?.usageMetadata, error: `출력 JSON 파싱 실패 finishReason=${finishReason || "unknown"}` });
           failures.push(`${model}: 출력 JSON 파싱 실패 finishReason=${finishReason || "unknown"} textLength=${text.length}`);
           throw Object.assign(new Error(`AI 출력 형식이 올바르지 않습니다. 다시 시도하세요. [${model} finishReason=${finishReason || "unknown"} textLength=${text.length}]`), { status: 502, code: "ai_bad_output" });
         }
@@ -184,6 +189,7 @@ async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number
               ? "AI 모델을 찾을 수 없습니다. 모델 설정을 확인하세요."
               : "AI 서비스 오류로 실패했습니다. 잠시 후 다시 시도하세요.") + ` [${model} HTTP ${response.status}: ${raw.slice(0, 240)}]`),
         { status: quota ? 429 : overloaded ? 503 : 502, code: quota ? "ai_quota" : overloaded ? "ai_overloaded" : "ai_unavailable" });
+      await recordAiUsage(env.EDITORIAL_DB, { stage: def.name, model, ok: false, httpStatus: response.status, usage: data?.usageMetadata, error: raw.slice(0, 300) || `HTTP ${response.status}` });
       failures.push(`${model}: HTTP ${response.status} ${raw.slice(0, 180)}`);
       /* 400은 스키마·설정 비호환일 수 있어 단순 설정으로 한 번 더. */
       if (!(response.status === 400 && variant === 0 && deadline - Date.now() > 12000)) throw httpError;

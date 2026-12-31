@@ -722,6 +722,42 @@ def _is_quota_error(exc: Exception) -> bool:
     return any(marker in message for marker in _QUOTA_MARKERS)
 
 
+def record_ai_usage(stage: str, model: str, ok: bool, response=None, error: str = "") -> None:
+    """Gemini 호출 1건을 관리자 AI 사용량에 기록한다.
+
+    운영 크론 비밀값(OPS_CRON_SECRET)이 워크플로에 연결된 경우에만
+    전송한다. 연결 전에는 기록이 쌓이지 않으며 그 한계는 관리자
+    화면에 표시된다. 기록 실패가 기사 생성을 막으면 안 된다.
+    """
+    secret = os.environ.get("OPS_CRON_SECRET", "").strip()
+    if not secret:
+        return
+    usage = getattr(response, "usage_metadata", None)
+    payload = {
+        "action": "record_ai_usage",
+        "stage": stage,
+        "model": model,
+        "ok": ok,
+        "promptTokens": int(getattr(usage, "prompt_token_count", 0) or 0),
+        "completionTokens": int(getattr(usage, "candidates_token_count", 0) or 0),
+        "totalTokens": int(getattr(usage, "total_token_count", 0) or 0),
+        "error": str(error)[:500],
+    }
+    if "429" in str(error) or "RESOURCE_EXHAUSTED" in str(error):
+        payload["httpStatus"] = 429
+    try:
+        request = urllib.request.Request(
+            "https://metaspecdaily.com/api/admin/operations",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"content-type": "application/json", "x-ops-secret": secret},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=5):
+            pass
+    except Exception:
+        pass
+
+
 def generate_article(client: genai.Client, prompt: str, image_parts: Optional[list] = None) -> Article:
     # 수요 급증(503)·할당량(429)은 같은 모델을 오래 붙잡지 않고
     # 대체 모델로 바로 넘어간다. 예전 방식(10초+30초 대기 후 대체 1회)은
@@ -757,11 +793,15 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
             # 파싱해 응답 1건이 어긋나면 재시도 없이 실행 전체가 죽었다.
             parsed = getattr(response, "parsed", None)
             if isinstance(parsed, Article):
-                return parsed
-            if parsed is not None:
-                return Article.model_validate(parsed)
-            return Article.model_validate_json(response.text)
+                article = parsed
+            elif parsed is not None:
+                article = Article.model_validate(parsed)
+            else:
+                article = Article.model_validate_json(response.text)
+            record_ai_usage("python_writing", model, True, response=response)
+            return article
         except ValidationError as exc:
+            record_ai_usage("python_writing", model, False, error=f"양식 검증 탈락: {exc}")
             last_error = exc
             format_errors += 1
             log(
@@ -777,6 +817,7 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
             )
             continue
         except Exception as exc:
+            record_ai_usage("python_writing", model, False, error=str(exc))
             last_error = exc
             message = str(exc)
             if _is_quota_error(exc):
@@ -1186,8 +1227,10 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
                 "VLM 태깅 완료: "
                 + json.dumps(LAST_IMAGE_DIAGNOSTICS["vlm"], ensure_ascii=False)[:3000]
             )
+            record_ai_usage("python_vlm_tagging", model, True, response=response)
             return passed
         except Exception as exc:
+            record_ai_usage("python_vlm_tagging", model, False, error=str(exc))
             last_error = exc
             log(f"VLM 태깅 실패({model}), 다음 모델로 시도: {exc}")
             continue
