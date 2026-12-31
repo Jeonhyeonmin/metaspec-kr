@@ -2,7 +2,7 @@ import assert from "node:assert";
 import { readFileSync } from "node:fs";
 import {
   convertUtcToKst, decideArticleFormat, detectUnsupportedExpansion,
-  isOpinionQuestion, repairRequiredEntities, sourceWordCount,
+  isOpinionQuestion, repairRequiredEntities, repairUnsupportedExpansion, sourceWordCount,
   validateRequiredEntities,
 } from "../functions/api/admin/_checklist.js";
 import { checkRawPublish } from "../functions/api/admin/_raw-publish-check.js";
@@ -72,6 +72,21 @@ assert.ok(repaired.repairs.length >= 3);
 /* 3. 근거 없는 확장, KST 변환 */
 assert.ok(detectUnsupportedExpansion("접속하면 보상을 받을 수 있다.", shortNotice).length === 1);
 assert.equal(detectUnsupportedExpansion("로딩 화면을 볼 수 있다.", shortNotice).length, 0);
+/* 일반 설명과 일반 언급은 오탐으로 막지 않는다 (기사 60번 사례). */
+const patchNotice = "Marvel Rivals patch drops on December 31. New bundles arrive in store. Fixes and optimizations for heroes.";
+assert.equal(detectUnsupportedExpansion("게임의 대표적인 메커니즘은 영웅 간의 상호작용을 살린 팀업 스킬이다.", patchNotice).length, 0);
+assert.equal(detectUnsupportedExpansion("유저들은 앞으로 여러 세계관 내 요소들을 직접 경험할 수 있을 전망이다.", patchNotice).length, 0);
+/* 실제 확장 주장은 잡고, 수리는 걸린 문장만 제거한다. */
+assert.ok(detectUnsupportedExpansion("이번 패치로 밸런스에 영향이 생긴다.", patchNotice).length === 1);
+assert.ok(detectUnsupportedExpansion("유저들은 이번 패치를 환영하는 반응을 보였다.", patchNotice).length === 1);
+const expansionFixed = repairUnsupportedExpansion(
+  "패치가 적용된다. 유저들은 이번 패치를 환영하는 반응을 보였다. 상점 번들이 추가된다.",
+  patchNotice,
+);
+assert.ok(!expansionFixed.body.includes("환영하는 반응"));
+assert.ok(expansionFixed.body.includes("패치가 적용된다"));
+assert.equal(expansionFixed.repairs.length, 1);
+assert.equal(detectUnsupportedExpansion(expansionFixed.body, patchNotice).length, 0);
 assert.equal(convertUtcToKst(2026, 12, 30, 14, 0), "2026년 12월 30일 오후 11시(KST)");
 const gmt = checkRawPublish(
   { title: "워 썬더 축제 로딩 화면 이벤트 안내입니다", summary: "설명".repeat(30), body_markdown: briefBody + "\n\n종료는 2027년 1월 5일 14:00 GMT다.", slug: "war-thunder-event-2026", metadata_json: JSON.stringify({ format: "longform" }) },

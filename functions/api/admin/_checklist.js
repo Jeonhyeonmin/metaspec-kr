@@ -210,23 +210,26 @@ export function repairRequiredEntities(article, entitiesRaw) {
   return { article: out, repairs };
 }
 
-/* 원문에 없는 확장 탐지. 보상·메커니즘·커뮤니티·감상은
-   원문에도 같은 계열 표현이 있을 때만 허용한다. */
+/* 원문에 없는 확장 탐지. 단어 하나가 아니라 실제 주장으로 본다.
+   "대표적인 메커니즘은 팀업 스킬이다" 같은 일반 설명이나
+   "유저들은 앞으로 경험할 수 있다" 같은 일반 언급은 반응·해석
+   주장이 아니므로 막지 않는다. 보상 지급, 시스템 변경, 반응
+   단정처럼 원문에 없는 사실을 새로 만드는 문장만 잡는다. */
 const EXPANSION_GROUPS = [
   {
     label: "보상",
-    body: /(보상|지급|획득할 수|받을 수 있|얻을 수 있|아이템을 받|스킨을 받|재화를 받)/,
-    source: /(reward|rewards|receive|claim|earn|obtain|get the|보상|지급|획득|받을 수|얻을 수)/i,
+    body: /((보상|칭호|아이템|스킨|재화|로딩 화면).{0,24}(지급|획득|받을 수|얻을 수|제공받|제공된다|주어진다)|지급된다|획득할 수 있다)/,
+    source: /(reward|rewards|receive|claim|earn|obtain|title reward|보상|지급|획득|받을 수|얻을 수)/i,
   },
   {
     label: "메커니즘 해석",
-    body: /(메커니즘|시스템이 바뀌|밸런스에 영향|플레이 방식이 달라|전략이 달라)/,
-    source: /(mechanic|system|balance|gameplay|메커니즘|시스템|밸런스|플레이 방식)/i,
+    body: /((메커니즘|시스템|밸런스|플레이 방식|전략).{0,28}(바뀌|변경|달라|영향을|개편|조정된다|새로 도입)|격납고.{0,16}(꾸미|커스터마이징|완성)|커스터마이징 요소)/,
+    source: /(mechanic|system|balance|gameplay|customi[sz]|메커니즘|시스템|밸런스|플레이 방식|커스터마이징)/i,
   },
   {
     label: "커뮤니티 반응",
-    body: /(커뮤니티는|유저들은|팬들은|반응이 뜨겁|호평이 이어|비판이 이어)/,
-    source: /(community|players|fans|reaction|커뮤니티|유저|팬|반응)/i,
+    body: /((커뮤니티|유저|팬|플레이어).{0,28}(반응|호평|비판|환영|불만|우려|기대감)|반응이 뜨겁|호평이 이어|비판이 이어|환영하는 분위기)/,
+    source: /(community|players|fans|reaction|커뮤니티|유저|팬|반응|호평|비판)/i,
   },
   {
     label: "감상문",
@@ -234,20 +237,48 @@ const EXPANSION_GROUPS = [
     source: /(기대감|설렘|감동|눈길|분위기)/,
   },
 ];
-export function detectUnsupportedExpansion(body, sourceText) {
+const NEGATIVE_SENTENCE_RE = /(밝히지 않았|언급하지 않았|없다|아니다|아니며|포함되지 않|적혀 있지 않)/;
+function bodySentences(body) {
+  return String(body || "").split(/(?<=[.!?。])\s+/).map((s) => s.trim()).filter(Boolean);
+}
+export function unsupportedExpansionFindings(body, sourceText) {
   const source = String(sourceText || "");
   if (!source.trim()) return [];
-  const blockers = [];
-  // "보상을 밝히지 않았다" 같은 부정 문장은 보상 암시가 아니다.
-  const affirmative = String(body || "").split(/(?<=[.!?。])\s+/)
-    .filter((sentence) => !/(밝히지 않았|언급하지 않았|없다|아니다|아니며|포함되지 않)/.test(sentence))
-    .join(" ");
-  for (const group of EXPANSION_GROUPS) {
-    if (group.body.test(affirmative) && !group.source.test(source)) {
-      blockers.push(`근거 없는 확장: 원문에 없는 ${group.label} 표현이 본문에 있습니다. 원문 범위만 전하세요.`);
+  const findings = [];
+  for (const sentence of bodySentences(body)) {
+    if (NEGATIVE_SENTENCE_RE.test(sentence)) continue;
+    if (sentence.startsWith("#") || sentence.startsWith("![") || sentence.startsWith("- [")) continue;
+    for (const group of EXPANSION_GROUPS) {
+      const match = sentence.match(group.body);
+      if (match && !group.source.test(source)) {
+        findings.push({ label: group.label, sentence, match: match[0] });
+        break;
+      }
     }
   }
-  return blockers;
+  return findings;
+}
+export function detectUnsupportedExpansion(body, sourceText) {
+  return unsupportedExpansionFindings(body, sourceText).map((f) =>
+    `근거 없는 확장: 원문에 없는 ${f.label} 주장입니다: "${f.sentence.slice(0, 120)}"`);
+}
+/* 결정적 수리: 걸린 문장만 제거한다. 사용자가 직접 고칠 필요가
+   없게 발행 경로가 수리 후 다시 검사한다. 최대 2회만 돈다. */
+export function repairUnsupportedExpansion(body, sourceText) {
+  let current = String(body || "");
+  const repairs = [];
+  for (let round = 0; round < 2; round += 1) {
+    const findings = unsupportedExpansionFindings(current, sourceText);
+    if (!findings.length) break;
+    for (const finding of findings) {
+      if (current.includes(finding.sentence)) {
+        current = current.replace(finding.sentence, "").replace(/[ \t]{2,}/g, " ");
+        repairs.push(`${finding.label} 문장 제거: ${finding.sentence.slice(0, 80)}`);
+      }
+    }
+    current = current.replace(/\n{3,}/g, "\n\n").trim();
+  }
+  return { body: current, repairs };
 }
 
 /* GMT/UTC 표기가 KST 변환 없이 남으면 차단한다. */

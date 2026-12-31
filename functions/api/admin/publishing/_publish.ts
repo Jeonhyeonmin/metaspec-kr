@@ -3,7 +3,7 @@
    사람 승인·품질 점수·형식 게이트·수리 단계는 제거했다. */
 import { articleContentHash } from "../quality-gate/_gate";
 import { checkRawPublish } from "../_raw-publish-check.js";
-import { normalizeEntities, repairRequiredEntities } from "../_checklist.js";
+import { normalizeEntities, repairRequiredEntities, repairUnsupportedExpansion } from "../_checklist.js";
 import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js";
 import { enqueueInstagramPost, flushInstagramQueue } from "./_instagram-post";
 import { enqueueBufferPost, flushBufferQueue } from "./_buffer-post";
@@ -103,10 +103,23 @@ export async function publishArticle(env: any, db: any, articleId: number, actor
         .catch((err: any) => console.warn(`[publish-checklist] article=${articleId} 수리 저장 실패: ${String(err?.message || err)}`));
     }
   }
+  const sourceText = [candidate?.title, candidate?.summary, candidate?.summary_ko].filter(Boolean).join("\n");
+  /* 근거 없는 확장으로 막히면 사용자가 직접 고치지 않게 걸린
+     문장만 결정적으로 제거하고 다시 검사한다. 최대 2회. */
+  const expansionRepair = repairUnsupportedExpansion(article.body_markdown || "", sourceText);
+  if (expansionRepair.repairs.length) {
+    console.warn(`[publish-checklist] article=${articleId} ${expansionRepair.repairs.join(" | ")}`);
+    article = { ...article, body_markdown: expansionRepair.body };
+    if (!dryRun) {
+      await db.prepare("UPDATE articles SET body_markdown = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+        .bind(article.body_markdown, articleId).run()
+        .catch((err: any) => console.warn(`[publish-checklist] article=${articleId} 확장 수리 저장 실패: ${String(err?.message || err)}`));
+    }
+  }
   const check = checkRawPublish(article, claimsRows.results || [], candidate?.topic || candidate?.title || "", [metadataForSlug.game || "", article.tags_json || ""].join(" "), {
     format: metadataForSlug.format,
     sourceWords: metadataForSlug.sourceWordCount,
-    sourceText: [candidate?.title, candidate?.summary, candidate?.summary_ko].filter(Boolean).join("\n"),
+    sourceText,
     entities,
   });
   if (!check.ok) {
