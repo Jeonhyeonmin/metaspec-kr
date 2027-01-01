@@ -95,8 +95,8 @@ MAX_REVIEWS_PER_RUN = 1
 # 앞 후보가 이미지 부족·게이트 차단으로 탈락하면 다음 후보로 넘어간다.
 # 예전에는 앞 3건만 시도해 그 3건이 막히면 후보가 수십 건 있어도
 # 실행 전체가 실패했고, 같은 후보를 다음 실행에서 또 시도했다.
-MAX_NEWS_CANDIDATES_PER_RUN = 12
-MAX_REVIEW_ATTEMPTS_PER_RUN = 6
+MAX_NEWS_CANDIDATES_PER_RUN = 6
+MAX_REVIEW_ATTEMPTS_PER_RUN = 2
 # gemini-2.5-flash는 신규 사용자에게 더 이상 제공되지 않아 후속 모델을 쓴다.
 # 기본 모델이 수요 급증(503)이나 할당량(429)에 걸리면 대체 모델로 넘어간다.
 # 모델별 할당량이 따로 잡히므로 대체 모델이 많을수록 한 모델의 한도가
@@ -217,13 +217,17 @@ VLM_LOG: list[dict] = []
 AI_USAGE_LOG: list[dict] = []
 # 후보별 탈락 사유. 실행 요약(annotation)에 남겨 로그 없이도 원인을 본다.
 CANDIDATE_FAILURES: list[str] = []
+_SAVED_FAILURE_COUNT = 0
 # 실행 전체 시간 상한. 후보 12건 순차 시도가 무한히 늘어져 다음
 # 슬롯까지 막는 것을 방지한다(2027-01-01 40분 이상 실행 확인).
 RUN_STARTED = time.monotonic()
-RUN_BUDGET_SECONDS = 25 * 60
+RUN_BUDGET_SECONDS = 20 * 60
 
 def run_budget_exceeded() -> bool:
     return time.monotonic() - RUN_STARTED > RUN_BUDGET_SECONDS
+
+def run_elapsed_seconds() -> float:
+    return time.monotonic() - RUN_STARTED
 
 def record_candidate_failure(title: str, reason: str) -> None:
     CANDIDATE_FAILURES.append(f"{str(title)[:60]} :: {str(reason)[:300]}")
@@ -311,6 +315,7 @@ def load_processed() -> dict:
         "reviewed_app_ids": [int(app_id) for app_id in data.get("reviewed_app_ids", [])],
         "last_checked": str(data.get("last_checked", "")),
         "vlm_log": list(data.get("vlm_log", []))[-50:],
+        "candidate_failures": list(data.get("candidate_failures", []))[-30:],
         "ai_usage_log": list(data.get("ai_usage_log", []))[-200:],
     }
 
@@ -318,6 +323,15 @@ def load_processed() -> dict:
 def save_processed(processed: dict) -> None:
     # 이번 실행의 VLM·AI 호출 기록을 기존 로그 뒤에 붙인다. 같은
     # 항목이 반복 저장되지 않게 실행 로그는 비우지 않고 id로 거른다.
+    global _SAVED_FAILURE_COUNT
+    new_failures = CANDIDATE_FAILURES[_SAVED_FAILURE_COUNT:]
+    if new_failures:
+        _SAVED_FAILURE_COUNT = len(CANDIDATE_FAILURES)
+        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        processed["candidate_failures"] = (
+            list(processed.get("candidate_failures", []))
+            + [{"at": stamp, "reason": r} for r in new_failures]
+        )[-30:]
     for key, entries, limit in (("vlm_log", VLM_LOG, 50), ("ai_usage_log", AI_USAGE_LOG, 200)):
         existing = list(processed.get(key, []))
         known = {e.get("id") for e in existing if isinstance(e, dict)}
@@ -327,6 +341,10 @@ def save_processed(processed: dict) -> None:
         json.dumps(processed, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+
+
+class _SkipCollection(Exception):
+    pass
 
 
 class QuotaExhausted(RuntimeError):
@@ -731,7 +749,7 @@ def make_client() -> genai.Client:
             "GEMINI_API_KEY 환경변수가 없습니다. "
             "GitHub 저장소 Secrets에 GEMINI_API_KEY를 등록해 주세요."
         )
-    return genai.Client(api_key=api_key)
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=240_000))
 
 
 _TRANSIENT_MARKERS = (
@@ -793,14 +811,17 @@ def record_ai_usage(stage: str, model: str, ok: bool, response=None, error: str 
         pass
 
 
-def generate_article(client: genai.Client, prompt: str, image_parts: Optional[list] = None) -> Article:
+def generate_article(client: genai.Client, prompt: str, image_parts: Optional[list] = None, fast: bool = False) -> Article:
     # 수요 급증(503)·할당량(429)은 같은 모델을 오래 붙잡지 않고
     # 대체 모델로 바로 넘어간다. 예전 방식(10초+30초 대기 후 대체 1회)은
     # 할당량이 찬 모델에서 시간만 쓰고 실행 전체를 실패로 만들었다.
+    # 같은 모델 재시도와 긴 대체 사슬은 탈락 후보마다 시간을 곱으로
+    # 늘렸다. 본문 작성은 헬륨 HIGH + 대체 2개, 식별 같은 가벼운
+    # 호출(fast)은 가벼운 모델 2개만 시도한다.
     attempts = (
-        (GEMINI_MODELS[0], 0),
-        (GEMINI_MODELS[0], 10),
-        *((model, 0) for model in GEMINI_MODELS[1:]),
+        ((GEMINI_MODELS[-1], 0), (GEMINI_MODELS[-2], 0))
+        if fast
+        else ((GEMINI_MODELS[0], 0), (GEMINI_MODELS[1], 0), (GEMINI_MODELS[2], 0))
     )
     last_error: Optional[Exception] = None
     quota_errors = 0
@@ -820,7 +841,7 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
                     response_schema=Article,
                     max_output_tokens=8192,
                     thinking_config=types.ThinkingConfig(
-                        thinking_level="HIGH" if model == "gemini-helium" else "LOW"
+                        thinking_level="HIGH" if model == "gemini-helium" and not fast else "LOW"
                     ),
                 ),
             )
@@ -1269,7 +1290,7 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
 - quality_score와 suitability는 1부터 10까지 정수다. UI 글자가 많은 이미지는 carousel과 reels 적합도를 낮게 준다.
 - watermark가 보이면 true로 둔다."""
     last_error = None
-    for model in GEMINI_MODELS:
+    for model in (GEMINI_MODELS[1], GEMINI_MODELS[2]):
         try:
             response = client.models.generate_content(
                 model=model,
@@ -1619,7 +1640,7 @@ def generate_with_gate(
     source_urls: set[str],
     cover_image: Optional[str] = None,
     prepare=None,
-    max_attempts: int = 3,
+    max_attempts: int = 2,
 ) -> Article:
     """생성 → 기계 검증 → 위반 목록을 주고 재작성. 최대 3회.
 
@@ -1631,6 +1652,8 @@ def generate_with_gate(
     current_prompt = prompt
     last_result = None
     for attempt in range(1, max_attempts + 1):
+        if attempt > 1 and run_budget_exceeded():
+            break
         article = generate_article(client, current_prompt, image_parts=image_parts)
         if prepare is not None:
             article = prepare(article)
@@ -1718,7 +1741,17 @@ def fact_check_article(client, article, material: str, *, candidates, source_url
 def create_news_articles(
     client: genai.Client, processed: dict, candidates: list[dict]
 ) -> int:
-    candidates = candidates[:MAX_NEWS_CANDIDATES_PER_RUN]
+    # 통과 가능성이 높은 후보부터 시도한다. 재료가 길고 공식 이미지가
+    # 붙은 후보가 게이트·이미지 기준을 통과할 확률이 높다.
+    candidates = sorted(
+        candidates,
+        key=lambda it: (
+            len(it.get("description") or "")
+            + 400 * len(it.get("image_urls") or [])
+            + (600 if "Steam" in str(it.get("source") or "") else 0)
+        ),
+        reverse=True,
+    )[:MAX_NEWS_CANDIDATES_PER_RUN]
     if not candidates:
         log("작업 A: 새 Steam 뉴스가 없습니다.")
         return 0
@@ -1730,7 +1763,7 @@ def create_news_articles(
         if created >= MAX_NEWS_PER_RUN:
             break
         if run_budget_exceeded():
-            record_candidate_failure(item["title"], "실행 시간 상한 25분 초과로 중단")
+            record_candidate_failure(item["title"], "실행 시간 상한 초과로 중단")
             break
         source_name = item.get("source", "Steam 공식 뉴스")
         if is_duplicate_topic(item.get("title", "")):
@@ -1764,6 +1797,7 @@ def create_news_articles(
                 "미공개 정보의 유출·루머를 명시적으로 다룰 때만 '유출 검증'이다. "
                 "title·description·body_markdown에는 식별 결과 한 문장만 넣어라.\n\n"
                 f"제목: {item['title']}\n설명: {item['description']}\n원문 본문:\n{article_text[:4000]}",
+                fast=True,
             )
             category = probe.category if probe.category == LEAK_CATEGORY else "게임 소식"
             if category == LEAK_CATEGORY and not has_leak_signal(item.get("title", ""), item.get("description", "")):
@@ -2195,7 +2229,7 @@ def main() -> int:
 
     if created:
         log("자동 발행: 이번 실행 1건 발행 완료, 리뷰는 건너뜀")
-    if not quota_dead and not created:
+    if not quota_dead and not created and not run_budget_exceeded():
         try:
             reviewed = set(processed["reviewed_app_ids"])
             tried_app_ids: set[int] = set()
@@ -2204,6 +2238,7 @@ def main() -> int:
             while (
                 reviews_created < MAX_REVIEWS_PER_RUN
                 and attempts < MAX_REVIEW_ATTEMPTS_PER_RUN
+                and not run_budget_exceeded()
             ):
                 game_candidates = [
                     game
@@ -2248,7 +2283,14 @@ def main() -> int:
     # 게임 캘린더 일정은 매일 가볍게만 확인한다(한국시간 오전 9시 실행).
     # 메타스펙 스코어 수집은 매 실행(6시간마다) 50개씩 회전해 주요 500개를
     # 이틀 반이면 한 바퀴 돈다. 결과는 main에 커밋한다.
+    # 기사 발행이 먼저다. 캘린더·스코어 수집이 기사 커밋을 늦추지
+    # 않게, 기사가 나왔거나 시간 상한을 넘긴 실행에서는 건너뛰고
+    # 다음 실행에서 수집한다.
+    if created or run_budget_exceeded():
+        log(f"캘린더·메타스코어 수집 건너뜀 (기사 {created}건, 경과 {int(run_elapsed_seconds())}초)")
     try:
+        if created or run_budget_exceeded():
+            raise _SkipCollection
         from datetime import datetime, timedelta, timezone
         kst_hour = datetime.now(timezone(timedelta(hours=9))).hour
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -2290,6 +2332,8 @@ def main() -> int:
                         break
                 if not pushed:
                     errors.append("메타스코어 수집 결과 푸시 실패")
+    except _SkipCollection:
+        pass
     except Exception as exc:  # 크롤링 실패가 기사 수집을 막지 않는다
         log(f"캘린더·메타스코어 수집 실패(기사 수집은 계속): {exc}")
         errors.append(f"캘린더·메타스코어 수집 실패: {exc}")

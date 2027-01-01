@@ -199,6 +199,26 @@ async function dispatchUpdateContent(env: any, db: any, force = false): Promise<
   const inserted = await db.prepare("INSERT OR IGNORE INTO update_content_dispatch (slot, dispatched_at) VALUES (?, ?)").bind(slot, now.toISOString()).run();
   if (!inserted.meta?.changes) return { dispatched: false, reason: "already_dispatched", slot };
   const token = String(env.GITHUB_TOKEN || env.GH_TOKEN || "").trim();
+  if (token) {
+    /* 오래된 실행이 동시 실행 방지 큐를 막으면 다음 슬롯이 전부
+       줄을 선다. 25분 넘게 도는 실행은 취소하고 새 실행을 보낸다. */
+    try {
+      const list = await fetch("https://api.github.com/repos/Jeonhyeonmin/metaspec-kr/actions/workflows/update-content.yml/runs?status=in_progress&per_page=5", {
+        headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "metaspec-update-content-dispatch" },
+      });
+      if (list.ok) {
+        const data: any = await list.json();
+        for (const run of data?.workflow_runs || []) {
+          if (Date.now() - Date.parse(run.created_at) > 25 * 60 * 1000) {
+            await fetch(`https://api.github.com/repos/Jeonhyeonmin/metaspec-kr/actions/runs/${run.id}/cancel`, {
+              method: "POST",
+              headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "metaspec-update-content-dispatch" },
+            }).catch(() => null);
+          }
+        }
+      }
+    } catch {}
+  }
   if (!token) {
     await db.prepare("DELETE FROM update_content_dispatch WHERE slot = ?").bind(slot).run().catch(() => null);
     return { dispatched: false, reason: "config_missing:GITHUB_TOKEN", slot };
