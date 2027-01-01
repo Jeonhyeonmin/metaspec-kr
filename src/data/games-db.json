@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T10:12:59+00:00",
+ "updatedAt": "2027-01-01T12:44:59+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -59282,8 +59282,8 @@
    ],
    "releaseDate": "2026-11-06",
    "description": "Action survival carpentry. Nail anything to anything: drag, nail and build with a physics based barricading system to hold off the horde. A combat focused zombie survival experience for 1-4 players in online co-op.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "rn-ga-idle-loot",
@@ -59311,8 +59311,8 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "Embark on a short magical adventure in Örnöga! Master powerful spells, collect epic loot, and hire mercenaries as you grow from a novice mage to an archwizard. Upgrade your abilities, automate your spellcasting, and watch your power grow... even while you're away.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "netherwake",
@@ -59341,8 +59341,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "Netherwake is a story-driven first-person psychological horror game. Explore a town consumed by unnatural fog and a facility beneath the mountain. Hide from deadly anomalies, solve environmental puzzles, and uncover what happened before they find you.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "arctic-grave",
@@ -59370,8 +59370,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "Uncover the mystery of an arctic cargo outpost's lost crew in this horror game. Take in the frozen sea and delve into the depths of the facility, finding items and uncovering new paths with each one to learn what really happened here. But be careful, because something else might be here with you.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "perfect-pancakes",
@@ -59401,8 +59401,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "An experimental VR cooking game with liquid and soft-body physics. VR Required.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "saurora",
@@ -59434,8 +59434,8 @@
    ],
    "releaseDate": "2026-11-28",
    "description": "Survive as a dinosaur on a 4 km island shared by up to 100 players. Start as a hatchling, find food and water, stay away from the wrong animals and grow up. Play alone in free roam, or join an online server with friends, strangers and things that want to eat you.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "i-shall-seek-immortality",
@@ -59465,8 +59465,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "An idle xianxia game for the corner of your desktop: eight origins, retro stick-figure battles and an open world of companions and sects, with a stealth mode and boss key for quiet cultivation at work. You can also duel fellow cultivators and take on world bosses together.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "dust-debt",
@@ -59496,10 +59496,10 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "DUST & DEBT는 쿼터뷰 루터 슈터 액션 RPG입니다. 주운 총을 써서 무장을 강화할지, 팔아 빚을 갚고 레벨을 올릴지 선택하세요. 가로세로 10km의 폐허에서 2,500종이 넘는 장비로 나만의 빌드를 만들고 10억의 빚을 갚으세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6823882669,
    "bundleId": "com.hiroki1989.ashfall",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "gently-packed",
@@ -59529,8 +59529,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "Step into the shoes of a cashier in Gently Packed, a relaxing store management game where you scan, pack, and serve customers with care. Upgrade your shop, run promotions, meet corporate goals, and pay off your franchise loan.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "ai-mogul",
@@ -59560,8 +59560,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "AI Mogul은 AI 회사를 경영하는 시뮬레이션 게임입니다. 작은 팀으로 시작해 모델을 훈련할 GPU와 전력을 마련하고, 완성한 모델을 팔아야 합니다. 같은 고객을 노리는 다른 AI 회사도 여럿 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "land-of-the-valiants",
@@ -59593,8 +59593,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "Land of the Valiant is a multiplayer medieval fantasy RPG with survival elements. Hunt creatures, craft your gear, conquer enemy strongholds with your guild, and survive in the persistent open world of Khalendor.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "monkey-vs-dino",
@@ -59627,8 +59627,8 @@
    ],
    "releaseDate": "2021-04-14",
    "description": "공룡과 원숭이와 싸울 상대를 선택하고 싸우십시오.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "keepsake-county",
@@ -59645,7 +59645,7 @@
    "aliases": [
     "킵삭 칸트으"
    ],
-   "priceKrw": 26500,
+   "priceKrw": 18550,
    "koreanSupport": false,
    "platforms": [
     "Windows",
@@ -59659,8 +59659,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "Burglarize hideous farmhouses in the middle of nowhere and get outta dodge. You have moments before the cops arrive to rob a procedurally-generated house that you've never seen before. If you're caught, residents will call the police even sooner... or take the law into their own hands.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "the-killer-of-dishonor",
@@ -59692,8 +59692,8 @@
    ],
    "releaseDate": "2021-05-07",
    "description": "The Killer of Dishonor - is a hardcore 2D platformer with surviving elements where you will have to fight to ancient evil playing as a hired killer.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "destroy-geometric-shapes",
@@ -59720,8 +59720,8 @@
    ],
    "releaseDate": "2021-04-01",
    "description": "Imagine yourself throwing balls to destroy geometric shapes like cubes, triangles, lozenges and hexagons. The big problem is, you need to find the perfect trajectory of the balls for them destroy everything at once. But you are persistent and this is your challenge from now on, can you do it?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "dead-night",
@@ -59752,8 +59752,8 @@
    ],
    "releaseDate": "2021-05-01",
    "description": "Dead Night - is a simple and incredibly hardcore 3D shooter where you have to fight to various monsters alone.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "undergod",
@@ -59781,8 +59781,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "Take over heaven in this airborne-combat roguelike where you fight hordes of angels while growing stronger every minute.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "wreckrun-racing",
@@ -59810,8 +59810,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "Free arcade racing with competitive AI, 14 race maps, a rally stage and a sandbox. Race five rivals, beat the clock and hold the perfect line. Keyboard, gamepad and steering wheel supported. A high school graduation project.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "danger-in-pompeii",
@@ -59841,10 +59841,12 @@
    ],
    "releaseDate": "2025-07-25",
    "description": "Danger in Pompeii is an adventure puzzle game where you relive the city’s final day. Explore its streets, help its people, and solve the mystery of Mercury. Can you escape the eruption of Mount Vesuvius and save your friends?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6736516809,
    "bundleId": "ch.rosey.pompei",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01",
+   "appStoreRating": 4.91,
+   "appStoreRatingCount": 11
   },
   {
    "slug": "cinemoji",
@@ -59873,10 +59875,10 @@
    ],
    "releaseDate": "2021-04-08",
    "description": "영화를 많이 보시나요? 이모티콘으로 표현된 영화 제목을 추측하여 추리력과 영화 지식을 테스트해 보세요. 도움을 요청하는 것이 부끄럽지 않아요. 아마도 모든 답을 스스로 발견하지 못할 것입니다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6670598872,
    "bundleId": "com.sucharuhasija.cinemoji",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "leap-of-legends",
@@ -59907,10 +59909,10 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "귀여운 동물들과 함께하는 무료 멀티플레이 플랫포머. 상대의 머리를 밟고, 1v1, 2v2, 3v3 랭크 경기에서 브론즈부터 레전드까지 올라가세요. PC, Mac, 모바일에서 친구와 크로스플레이. 온 가족이 안심하고 즐길 수 있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6761757484,
    "bundleId": "com.exceptionly.leapoflegends",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "comrade-secrets-escape",
@@ -59939,8 +59941,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "동지, 수천 마리의 생체 실험체가 탈출하고 있습니다. 탈출로에 포대를 배치하고, 몰려드는 무리를 폭파하고, 상상을 초월하는 소련제 무기를 해금하세요. 도전할수록 화력이 강해지는 성장형 타워 디펜스입니다. 과도한 무력 사용을 허가합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "blind-phobia",
@@ -59970,8 +59972,8 @@
    "releaseDate": "2026-11-19",
    "description": "당신은 시력을 잃은 채 끝없이 반복되는 병원 복도에 갇혀 있습니다. 지팡이와 다른 감각을 이용해 이상 현상을 감지하고, 환상을 의심하며 탈출구를 찾아야 합니다.",
    "nameKo": "실명 공포증",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "wild-wild-chess",
@@ -60001,8 +60003,8 @@
    ],
    "releaseDate": "2021-04-23",
    "description": "The classical game of chess... now played in the Wild West! Play chess against your friends or versus the computer, unlock new scenarios and chess pieces, and prove yourself to be the wildest gunslinger in the old west!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "escape-the-baby-alarm",
@@ -60034,10 +60036,10 @@
    "releaseDate": "2026-11-23",
    "description": "아늑하고 사이키델릭한 퍼즐 어드벤처로 그려낸 육아. 베이비 모니터 속에서 손으로 그린 방탈출 퍼즐을 풀어 보세요. 으깬 완두콩과 쪽쪽이, 잠 못 드는 밤을 헤치고 출구를 찾으세요. 웃기고 뭉클하고 그림도 아름다워요!",
    "nameKo": "베이비 모니터 대탈출",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6805971714,
    "bundleId": "com.yotsubainteractive.escapethebabyalarm",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "internet4",
@@ -60066,8 +60068,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "INTERNET4는 최대 8명이 하나의 브라우저를 동시에 조작하며 인터넷을 함께 즐길 수 있는 게임입니다. 영상이나 라이브 방송을 같이 보고, 브라우저 화면을 나눠 웹을 탐색하거나 그림을 그려 보세요. 위키백과를 활용한 미니게임과 느긋한 낚시도 즐길 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "dragonbound-wings-of-magic",
@@ -60096,8 +60098,8 @@
    ],
    "releaseDate": "2026-11-29",
    "description": "· A revolutionary dragon-riding magic adventure! · Log in to claim the exclusive SSR pet \"\"Dudu River Sprite\"\"! · Wonders below. Dragons above.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "flame-forest-flood",
@@ -60128,8 +60130,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "간단한 규칙과 깊이있는 3인 전략 대결 쉬운 규칙으로 끝없이 즐길 수 있으며, 누구나 쉽게 플레이하고 승리의 기회를 가져보세요",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "zombie-police-midsummer-unhappy-new-year",
@@ -60157,8 +60159,8 @@
    ],
    "releaseDate": "2026-11-21",
    "description": "A zombie girl and a cop-show nerd make a mismatched duo in a cult village frozen in midsummer. Unravel a tragedy caught on a VTuber's livestream with the Zombie Dive, which plunges you into witnesses' minds, and the Journal, which connects their testimony, in the latest comedy mystery!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "pick-all-the-cotton",
@@ -60168,8 +60170,8 @@
    "publisher": "QQPR Games",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 19,
-   "ccu": 16,
+   "reviewCount": 26,
+   "ccu": 4,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5582420/ad21b26518188d90a7cec08ba2be20bf26bb62f0/header.jpg?t=1796331836",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -60188,8 +60190,8 @@
    "releaseDate": "2026-12-03",
    "description": "목화를 따는 쾌감을 느낄 수 있는 힐링 게임. 맨손으로 시작해 도구를 계속 업그레이드하고, 100만 개의 목화를 모두 수확하세요!",
    "nameKo": "목화를 전부 수확하자!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "mini-madness",
@@ -60218,8 +60220,8 @@
    ],
    "releaseDate": "2021-07-30",
    "description": "Mini Madness is an arcade racing game inspired by such titles as Re-Volt or Micro Machines. Players are racing on crazy, expanded vertically tracks placed in a single-family house and in its large garden, by taking control over miniature remote cars.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "dummy-house",
@@ -60248,8 +60250,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "First-person psychological horror and survival. Use your camera and sound to identify and repel enemies that mimic humans in total darkness, uncover disturbing secrets, and face increasingly intense nights in an industrial complex with multiple endings and high replayability.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "eteeconnect",
@@ -60277,8 +60279,8 @@
    ],
    "releaseDate": "2022-02-01",
    "description": "eteeConnect is the accompanying software to your eteeControllers. Configure your eteeControllers to your preferences and keep them updated to the latest software and driver versions.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "super-fowlst-2",
@@ -60307,10 +60309,12 @@
    ],
    "releaseDate": "2021-05-02",
    "description": "The world has been overrun by demons and there’s only one chicken that can stop them. How? By smashing into them head-first. Why? I’m not sure.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 1509619377,
    "bundleId": "com.thomasyoung.superfowlsttwo",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01",
+   "appStoreRating": 4.25,
+   "appStoreRatingCount": 16
   },
   {
    "slug": "melody-of-seasons",
@@ -60340,8 +60344,8 @@
    ],
    "releaseDate": "2023-11-01",
    "description": "Farming RPG and Life Sim. Harvest crops, raise livestock, forage, fish, mine, craft, and cook. Get to know the locals. Collect items and uncover mysteries. Customize your appearance, upgrade your house and improve your farm. Get married. Have a kid. Make grandpa proud! Live the farmer life!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "fall-up",
@@ -60371,8 +60375,8 @@
    ],
    "releaseDate": "2026-12-02",
    "description": "Take a leap into a lost world of mechanical wonders and embark on a hopping adventure with our adorable Labi! You need to traverse this cartoonish world with a variety of jumps and moves, meet squishy creatures and clumsy robots and reveal the secrets of this world.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "tower-of-misfits",
@@ -60401,8 +60405,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "A first-person co-op roguelite from one to 6 players. Pick one of twelve misfits, each with a weapon and an ultimate of their own, and climb a tower that never ends: a new world on every floor, bosses, perks, curses, and friends to fight over the chest with.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "fruit-juice",
@@ -60431,8 +60435,8 @@
    ],
    "releaseDate": "2021-04-12",
    "description": "Fruit Juice - a game close to the genre 3 in a row, made in 2D hand-drawn graphics.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "jessie-boom-james-a-jigsaw-chess-tale",
@@ -60460,8 +60464,8 @@
    ],
    "releaseDate": "2021-06-04",
    "description": "An innovative jigsaw puzzle with chess-shaped pieces. Solve the puzzles to follow the story of Jesse \"Boom\" James, one of the wildest gunslingers from our Wild Wild Chess game.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "momokoo-merge",
@@ -60492,10 +60496,12 @@
    "releaseDate": "2026-12-01",
    "description": "음식을 떨어뜨려 모모쿠를 태어나게 하고, 같은 모모쿠를 합쳐 배출하는 장 속 퍼즐 게임. 여섯 모모쿠마다 배출 효과가 다르고, 다음 음식을 보고 어디에 놓을지 고르는 것이 전부입니다. 계정 없이 바로 시작하고, 모든 플레이어가 하나의 랭킹에서 겨룹니다.",
    "nameKo": "모모쿠 머지",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6806648966,
    "bundleId": "zone.nos.momokoomerge",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 5
   },
   {
    "slug": "meco-rocket-simulator",
@@ -60526,8 +60532,8 @@
    ],
    "releaseDate": "2025-07-14",
    "description": "A rocket engine design sim with real physics. Design, build and test engines hands-on: wire pumps, injectors and nozzles on a node graph. Live graphs and 3D hardware answer every change. Learn step-by-step in 14 guided missions, or take complete control in free build. Recreate the Merlin 1D.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "mystery-of-the-mysterious-futayuri-mystery-dungeon",
@@ -60555,8 +60561,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "Adventurers, let's get exploring! Plunge into the mysterious dungeon and discover all sorts of wild mysteries...",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "puzzledorf",
@@ -60586,8 +60592,8 @@
    ],
    "releaseDate": "2021-08-30",
    "description": "퍼즐 땅에서 탈출할 수 있을까요? 퍼즐 미로를 해결하여 길을 찾아보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "space-station-designer",
@@ -60616,8 +60622,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "Design, expand, and manage a network of space stations across Earth orbit and beyond. In Space Station Designer, you’ll take the lead of a private aerospace company, managing astronauts and logistics, unlocking advanced technologies, and shaping the future of humanity in space.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "the-haunted-house-dark-island",
@@ -60651,13 +60657,15 @@
    "releaseDate": "2026-11-02",
    "description": "어둠 속으로 사라진 친구들... 이제 희망은 단 한 사람! 고스트를 수집하고 성장시켜 강력한 적에 맞서세요.",
    "nameKo": "신비아파트 : 어둠의 섬",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6759809926,
    "bundleId": "com.davestudio.sinbi",
-   "googlePlayRating": 4.44,
-   "googlePlayRatingCount": 240,
+   "googlePlayRating": 4.45,
+   "googlePlayRatingCount": 251,
    "googlePlayPackageId": "com.davestudio.sinbi",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 4
   },
   {
    "slug": "the-red-bells-lament",
@@ -60684,8 +60692,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "One day, she receives a letter from an unknown sender. Upon her arrival to the mansion indicated inside, she finds vampire hunters and royal knights. They're to form a squad and invade Nyx, the world of vampires. However, this is but the beginning of a game wherein the fate of her world is at stake.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "player-s-eleven-football-manager",
@@ -60714,8 +60722,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "Player's Eleven - Football Manager is a football management game in which you take over clubs with very different identities – from world club to talent factory to traditional club. It's up to you to write the next chapter of their story.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "boxing-manager",
@@ -60746,10 +60754,12 @@
    ],
    "releaseDate": "2026-11-10",
    "description": "The definitive boxing management sim from the Boxing Manager series, rebuilt for Steam. The most-accurate boxing simulation ever from the team behind the critically-acclaimed sim. Watch any fight. Develop fighters with every save a unique, realistic, engrossing simulation of the sport and business.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 1482776854,
    "bundleId": "com.worldtitleboxingmanager.boxingmanager",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01",
+   "appStoreRating": 4.67,
+   "appStoreRatingCount": 15
   },
   {
    "slug": "spinful",
@@ -60779,8 +60789,8 @@
    "releaseDate": "2026-11-19",
    "description": "판타지 로그라이트 슬롯 빌더. 슬롯을 업그레이드하고 강화하여 자신만의 강력한 전투 머신으로 커스터마이징하세요!",
    "nameKo": "스핀풀",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "cozy-chess",
@@ -60811,8 +60821,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "고양이와 함께 모닥불 곁에서 보내는 아늑한 픽셀 아트 게임의 밤. 캠프 길에서 동물 친구들과 체스를 두고, 친구들과 캠프를 함께 쓰며 미니게임, 카드 게임, 전 세계에서 사랑받는 보드게임을 즐겨 보세요. 판과 판 사이엔 낚시, 텃밭 가꾸기, 요리, 합주까지!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "forklift-2024-the-simulation",
