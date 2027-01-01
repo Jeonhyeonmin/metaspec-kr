@@ -1883,6 +1883,9 @@ spec_metrics는 null로 둬라.
 발행 정보: {item['pub_date']}
 설명: {item['description']}
 
+[스팀 공식 정보 — 배경·맥락 재료]
+{json.dumps({k: steam_details.get(k) for k in ("name","short_description","genres","release_date","price_overview","developers","publishers") if steam_details.get(k)}, ensure_ascii=False)}
+
 [원문 본문 — 추출 재료. 이 범위 밖 사실을 만들지 마라]
 {article_text[:7000]}
 """.strip()
