@@ -95,8 +95,8 @@ MAX_REVIEWS_PER_RUN = 1
 # 앞 후보가 이미지 부족·게이트 차단으로 탈락하면 다음 후보로 넘어간다.
 # 예전에는 앞 3건만 시도해 그 3건이 막히면 후보가 수십 건 있어도
 # 실행 전체가 실패했고, 같은 후보를 다음 실행에서 또 시도했다.
-MAX_NEWS_CANDIDATES_PER_RUN = 6
-MAX_REVIEW_ATTEMPTS_PER_RUN = 2
+MAX_NEWS_CANDIDATES_PER_RUN = 10
+MAX_REVIEW_ATTEMPTS_PER_RUN = 3
 # gemini-2.5-flash는 신규 사용자에게 더 이상 제공되지 않아 후속 모델을 쓴다.
 # 기본 모델이 수요 급증(503)이나 할당량(429)에 걸리면 대체 모델로 넘어간다.
 # 모델별 할당량이 따로 잡히므로 대체 모델이 많을수록 한 모델의 한도가
@@ -1069,7 +1069,7 @@ def common_rules(category: str = "게임 소식", article_format: str = "longfor
     length = (
         "원문이 짧은 공지다. 단신으로 본문 산문 400~700자만 써라. 분량을 채우려고 배경·감상·동어반복을 붙이지 마라. "
         if article_format == "brief"
-        else "본문은 공백 포함 3,000자 이상(상한 없음)으로 처음부터 길게 써라. "
+        else "본문 산문은 공백 포함 3,500자 이상(상한 없음)으로 처음부터 길게 써라. 소제목 4~5개를 두고 각 소제목 아래 산문을 700자 이상씩 써라. 요약으로 끝내지 말고 재료의 배경·맥락·수치·비교·한국 독자 판단까지 풀어 써라. "
     )
     return length + SHORT_RULES + leak
 
