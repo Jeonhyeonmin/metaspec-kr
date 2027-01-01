@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T03:15:50+00:00",
+ "updatedAt": "2027-01-01T06:09:40+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -56154,10 +56154,10 @@
    ],
    "releaseDate": "2024-09-05",
    "description": "Demon's Mirror의 환상적이고도 악몽 같은 로그라이크 덱 빌더의 세계에 함께 하세요! 전략과 덱 빌딩, 3개 체인 매커니즘의 신비로운 융합. 과연 악마들을 마주하면서 아무 탈 없이 나올 수 있을까요?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "metacriticScore": 76,
    "metacriticSlug": "demons-mirror",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "railroad-ink-challenge",
@@ -56188,13 +56188,15 @@
    ],
    "releaseDate": "2021-06-17",
    "description": "The critically acclaimed roll and write game that is all about connections. Plan your routes, connect the exits around your board, expand your transportation system, and reach networking nirvana! Play solo to beat your own best scores, or challenge players from all over the world!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 1549914827,
    "bundleId": "com.horriblegames.railroadink",
    "googlePlayRating": 4.17,
-   "googlePlayRatingCount": 710,
+   "googlePlayRatingCount": 712,
    "googlePlayPackageId": "com.horriblegames.railroadink",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 5
   },
   {
    "slug": "football-story",
@@ -56228,8 +56230,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "Football Story는 성장과 우정, 그리고 하나의 꿈을 그리는 아늑한 길거리 축구 RPG 겸 인생 시뮬레이션이다. 실력을 키우고, Lumen Bay를 탐험하고, 주민들을 도와 나만의 길거리 팀을 꾸려보자. 동네 첫 경기부터 프로 선수들을 꺾는 승리까지!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "tamarak-trail",
@@ -56258,14 +56260,14 @@
    ],
    "releaseDate": "2024-02-29",
    "description": "무작위로 생성된, 전리품과 미스터리와 위험이 가득한 트레일 위를 나아가면서 커스터마이징 가능한 주사위 세트를 이용해 전투하고 트레일을 오염시킨 악으로부터 주민들을 보호하는 덱 빌딩 로그라이크 게임을 즐겨보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 11,
    "opencriticId": 16379,
    "opencriticSlug": "tamarak-trail",
    "metacriticScore": 76,
    "metacriticSlug": "tamarak-trail",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "don-memo",
@@ -56293,8 +56295,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "Don Memo is a brave bull who embarks on one final journey across Costa Rica to rescue his granddaughter and confront Pisuicas. Fight against legends and shadows of the past in this 2D pixel platformer, while carrying the legacy of a family destined to protect the world from evil.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "angry-squirrel",
@@ -56324,8 +56326,8 @@
    ],
    "releaseDate": "2021-04-24",
    "description": "Angry Squirrel - is the simplest platformer with surviving elements where you have to do the levels playing as a squirrel.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "defender-bros",
@@ -56354,8 +56356,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "낮 동안 방어를 준비하고 새벽까지 살아남으세요. Defender Bros는 기지를 방어하는 병사가 되어 플레이하는 탑뷰 타워 디펜스 로그라이크 게임입니다. 레벨을 올리면서 여러 능력 중에서 선택하여 힘을 키우고, 매 시작할 때마다 특전을 구매하여 더 강해지세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "steam-5652260",
@@ -56386,8 +56388,8 @@
    ],
    "releaseDate": "2026-12-14",
    "description": "This is a medieval strategy game. You will rule your land as a medieval lord, develop your territory, recruit knights, and protect the villagers, all of which are your responsibilities",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "overhaul",
@@ -56416,8 +56418,8 @@
    ],
    "releaseDate": "2022-10-14",
    "description": "Solve your way through this fast-paced rogue-lite puzzle game and outwit unforgiving creatures as you venture into the mysterious Power Plant!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "veil-of-dust-a-homesteading-game",
@@ -56448,8 +56450,8 @@
    ],
    "releaseDate": "2023-04-02",
    "description": "A story-driven Survival/ Farm RPG about learning to live after loss. Explore 7 emotional story arcs tackling love, grief, purpose & struggle of many kinds. Farm, Forage, Hunt and Craft to endure the deserts of 1860's Oregon (on casual/ challenge). Walk the path from mere survival to something more.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "touhou-sukusuku-racing",
@@ -56479,8 +56481,8 @@
    "releaseDate": "2026-11-25",
    "description": "스쿠스쿠, 출발! 환상향과 이세계를 무대로 한 코스를 달리며 스쿠스쿠 레이스의 챔피언에 도전하세요! 《동방 스쿠스쿠 레이싱 - Touhou Sukusuku Racing》은 귀엽고 가볍게 즐길 수 있으면서도 짜릿함이 가득한 레이싱 게임입니다. 동방 프로젝트의 개성이 담긴 코스를 질주하고, 다채로운 아이템을 활용해 상대를 방해해 보세요. 레이스를 마친 뒤에는 홈에서 스쿠스쿠 친구들과 함께 놀고 기념사진도 찍으며, 스쿠스쿠들의 환상향을 마음껏 즐겨 보세요!",
    "nameKo": "동방 스쿠스쿠 레이싱 - Touhou Sukusuku Racing",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "steam-1607310",
@@ -56508,8 +56510,8 @@
    ],
    "releaseDate": "2021-08-13",
    "description": "Remember those cars that throbbed you? Now you finally have the opportunity to build it yourself...Enter the world of \"Car Empire\", get venture capital, establish a company, become the CEO, build a superb car, and sweep the global market! A hero is needed here, will this person be you?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "lavender-s-the-one-stop-potion-shop",
@@ -56539,8 +56541,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "A small cutesy game where you provide magical potions to a variety of strange characters.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "lumanto",
@@ -56571,8 +56573,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "바탕화면 작업용 미니 모드(F10)와 최대 12시간 오프라인 사냥을 지원하는 무료 방치형 RPG! 7개 직업, 10단계 장비 핵앤슬래시 파밍, 350종 이상의 크리처 수집 및 진화, 오토배틀러와 뱀서라이크 생존 액션, 도전적인 탑과 던전, 솔로/협동/PvP 및 트위치 연동까지. 스팀 장터 거래 지원, 랜덤박스 없는 완전 무료 게임입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "storm-tale-2",
@@ -56603,8 +56605,8 @@
    ],
    "releaseDate": "2021-04-15",
    "description": "Join Griffri, the wizard, on a quest to not only rebuild his village, but to put an end to the treacherous reign of evil that threatens the realm.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "disc-golf-valley-vr",
@@ -56634,8 +56636,8 @@
    ],
    "releaseDate": "2021-05-19",
    "description": "Disc Golf Valley is home to some of the most beautiful and challenging disc golf courses in the world. Now you can experience them in spectacular VR! Fill up your disc bag, sign up for tournaments and challenge every course in the Valley.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "race-me-now",
@@ -56669,8 +56671,8 @@
    ],
    "releaseDate": "2022-08-26",
    "description": "Race fast, race to win, race to master, race me now!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "chigusa-s-diary",
@@ -56699,8 +56701,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "Chigusa was just an everyday schoolgirl, but once she began to notice the boys, her life gradually started to change in unexpected ways...",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "alterium-shift",
@@ -56731,8 +56733,8 @@
    ],
    "releaseDate": "2023-07-05",
    "description": "알테리아의 세계를 여행하며 다이나믹한 퀘스트, 독특한 턴제 전투, 선택에 따라 달라지는 스토리를 경험해보자. 3개의 분기 시나리오와 개성 넘치는 캐릭터가 등장하는 Alterium Shift 는 플레이할 때마다 새로운 모험을 즐길 수 있는 추억의 JRPG다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "way-back-witness",
@@ -56762,8 +56764,8 @@
    ],
    "releaseDate": "2021-05-29",
    "description": "《归路：见证 》是一款架空世界回合制RPG游戏。 玩家将在这本不属于自己的世界内，见证忒瑞阴德上的悲欢离合，是是非非。 在冒险和旅行中，踏上那条注定不平凡的归路。",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "cricket-captain-2021",
@@ -56792,8 +56794,8 @@
    ],
    "releaseDate": "2021-07-13",
    "description": "Cricket Captain 2021 takes to the field for a new season, with improved 20 over simulation, super overs, ODI world championship, international captaincy offers and fastest 50s/100s. Domestic systems, squads and kits have also been updated for the 2021 season.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "kriophobia",
@@ -56822,8 +56824,8 @@
    ],
    "releaseDate": "2025-11-20",
    "description": "얼어붙은 소련 벙커 깊숙한 곳에 갇힌 지구물리학자 안나는 지독한 추위와 끔찍한 괴물, 묻힌 과거의 트라우마 속에서 살아남아야 합니다. 심리적인 스토리텔링과 손으로 그린 ​​정적 카메라가 결합된 3인칭 생존 호러 게임입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "hello-puppets-midnight-show",
@@ -56851,8 +56853,8 @@
    ],
    "releaseDate": "2022-10-19",
    "description": "\"Hello Puppets: Midnight Show\"는 1980년대 아동용 TV 프로그램의 세트를 배경으로 하는 잠입 공포 어드벤처 게임입니다. 뛰어난 꼭두각시 제작자인 당신의 소중한 작품, 핸디맨들이 살아 움직이며 당신을 사냥합니다. 고도의 AI를 상대로 숨바꼭질에서 승리하려면 상황에 맞춰 적응하고 임기응변하여야 합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "heck-deck",
@@ -56883,13 +56885,15 @@
    ],
    "releaseDate": "2022-01-11",
    "description": "Heck Deck은 모든 총알이 카드이고 당신이 움직일 때만 시간이 흐르는 총알 지옥 카드 게임입니다. 고유한 적과 보스가 가득한 5개 스테이지를 탐험하고, 수십 종의 카드를 찾아내고, 상점을 방문하여 생명력으로 카드를 구매하고 판매하세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 1548260837,
    "bundleId": "com.pid.heckdeck",
    "googlePlayRating": 4.91,
    "googlePlayRatingCount": 616,
    "googlePlayPackageId": "com.pid.heckdeck",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 1
   },
   {
    "slug": "celestial-decks",
@@ -56918,8 +56922,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "Life is brief... But death? That's another story. Celestial is a competitive card game where experience is worth its weight in gold. Weave your tale with beautifully illustrated cards. Uncover powerful synergies to claim victory. Follow the paths of the Penumbra, or match wits against other players.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "completely-stretchy",
@@ -56951,8 +56955,8 @@
    "nameKo": "고무손",
    "metacriticScore": 72,
    "metacriticSlug": "completely-stretchy",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "self-delusion",
@@ -56981,8 +56985,8 @@
    ],
    "releaseDate": "2022-08-17",
    "description": "Self-Delusion is a first-person survival horror in the original setting of Slavic fairy tales. You will faces such unique monsters like: Kolobok, Leshy, Boggart, Lapot and other creepy creatures. Explore, hide or run. Just don't get devoured by them.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "a-new-leaf-memories",
@@ -57013,8 +57017,8 @@
    ],
    "releaseDate": "2024-04-16",
    "description": "You wake up on the beach of a foreign island, unable to recall anything. Alone and equipped with only basic farming tools provided by the town residents, you aim to recover your memories. Complete quests and explore Omoide Island to unfold your story.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "neogeo-pocket-color-selection-vol-1-steam-edition",
@@ -57031,7 +57035,7 @@
    "aliases": [
     "네오게오 포켓 코롤 세렉스훈 볼 1 스팀 에디션"
    ],
-   "priceKrw": 7470,
+   "priceKrw": 49800,
    "koreanSupport": false,
    "platforms": [
     "Windows"
@@ -57044,8 +57048,8 @@
    ],
    "releaseDate": "2021-09-29",
    "description": "네오지오 포켓 컬러의 걸작 타이틀 10 작품을 수록한 꿈의 컬렉션이 Steam에 등장! 그 당시 빠져 들었던 걸작 타이틀 10 작품을 마음껏 즐겨라!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "packfish",
@@ -57055,8 +57059,8 @@
    "publisher": "Room Games",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 59,
-   "ccu": 6,
+   "reviewCount": 62,
+   "ccu": 5,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5497020/cc53f9c47a307c16da2655e5e2e6445da7f0a4e0/header.jpg?t=1796572221",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -57075,8 +57079,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "Packfish는 물고기를 모으는 아늑한 팩 개봉 인크리멘탈 게임입니다. 팩을 뜯고 카드를 뒤집으며 반짝이는 골드와 프리즘 에디션을 노려 보세요. 자리를 비운 사이에도 돈을 버는 살아 있는 수조를 꾸미고, 비밀 혼종을 번식시키고, 97종 컬렉션을 완성하세요. 딱 한 팩만 더...",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "deathrun-tv",
@@ -57104,8 +57108,8 @@
    ],
    "releaseDate": "2022-06-01",
    "description": "DEATHRUN TV is a fast hardcore rogue-lite twin-stick shooter set in the world's biggest and craziest game show. You'll experience real-time blistering speed and bullet-dodging action as you compete for glory...assuming you’re able to survive in this 2D bullet hell where only “likes” really count.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "ark-and-ade",
@@ -57133,8 +57137,8 @@
    ],
    "releaseDate": "2023-03-02",
    "description": "ARK and ADE is an action-jammed VR FPS shooter in which you get to experience the glory of the 80’s arcade era in a neon fused setting 🤘😎. Shoot your way through retro-futuristic levels filled with enemies, iconic over the top bosses and never ending bullets. Insert coin to play! 🤖",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "8089-the-next-action-rpg",
@@ -57164,8 +57168,8 @@
    ],
    "releaseDate": "2021-11-05",
    "description": "8089 is a fully featured, open world procedural action RPG with randomly generated enemies, items and quests. Customize futuristic weapons with endless combinations in this fun game that doesn't take itself too seriously! VR is fully supported, but not required",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "sort-it-together",
@@ -57196,8 +57200,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "PLAY FOR FREE WITH FRIENDS! Clean, sort, and restore messy places together. Enjoy a relaxing tidy-up experience or turn up the chaos! Take on jobs, earn money, and build your own cleaning business. Just leave every place cleaner than you found it. How hard could that be?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "seoul-zombie-city",
@@ -57207,8 +57211,8 @@
    "publisher": "SoulSeoul",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 59,
-   "ccu": 14,
+   "reviewCount": 67,
+   "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5554860/8d7601c98314111457019a48b6f7b347c43577ea/header_koreana.jpg?t=1797554012",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -57228,8 +57232,8 @@
    "releaseDate": "2026-12-04",
    "description": "세상이 좀비에게 무너졌습니다. 동쪽으로 도망치세요.",
    "nameKo": "서울 좀비 시티",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "cute-girls-find-secrets",
@@ -57256,8 +57260,8 @@
    ],
    "releaseDate": "2021-05-19",
    "description": "모든 소녀에게는 비밀이 있습니다! 그 비밀을 풀어보세요. 비슷해 보이는 두 그림의 차이점을 찾아 관찰력, 집중력, 주의력을 키워보세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "acrobatic-car",
@@ -57288,8 +57292,8 @@
    ],
    "releaseDate": "2021-05-05",
    "description": "A 2D physics-based car game inspired by the classic Elasto Mania, reimagined with a modern twist mechanics featuring turbo, honking, gravity flips, varied terrains, hazards, and much more + a built-in [Level Editor].",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "the-legend-of-bear-truck-trucker",
@@ -57318,8 +57322,8 @@
    ],
    "releaseDate": "2021-04-30",
    "description": "The physics bear driving stacking hauling trading game",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "mark-lara-partners-in-justice",
@@ -57349,8 +57353,8 @@
    ],
    "releaseDate": "2021-04-16",
    "description": "Call your partner and become the best detective duo in this CO-OP adventure! Gather evidence, question the suspects and point out their contradictions. Cooperation is key as neither of you have the full picture of the case! Play on two devices, local or remotely, all you need is a voice connection.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "aztech-forgotten-gods",
@@ -57379,7 +57383,7 @@
    ],
    "releaseDate": "2022-03-10",
    "description": "Aztech Forgotten Gods, the cyber-stone universe action-adventure game that follows Achtli, a young Aztec woman, in her quest to become a hero by wielding the power of the gods.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "epicNamespace": "b4766bfcd2ca413f82d0d7388645fed2",
    "epicSlug": "aztech-forgotten-gods",
    "opencriticScore": 59.0,
@@ -57388,7 +57392,7 @@
    "opencriticSlug": "aztech-forgotten-gods",
    "metacriticScore": 58,
    "metacriticSlug": "aztech-forgotten-gods",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "classic-racers-elite",
@@ -57418,8 +57422,8 @@
    ],
    "releaseDate": "2024-09-12",
    "description": "There was a time when pilots were TRUE pilots. It was the 60's. The time of Rock'n'Roll, movie stars and iconic cars. Drive furiously fast on gorgeous landscapes and fight against your monstrous car. A pure Time Attack game where you're driving cars from the \"Gentlemen Drivers\" era.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "sakura-alien",
@@ -57447,8 +57451,8 @@
    ],
    "releaseDate": "2022-01-10",
    "description": "Haru is a university student with a passion for the stars. He was content enough to observe space from afar, through a telescope - until a strange girl who claims to be an alien crash lands into him, and claims him for her husband!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "jacob-the-farmer",
@@ -57477,8 +57481,8 @@
    ],
    "releaseDate": "2021-04-15",
    "description": "농부 제이콥은 소에게 맞아 죽은 농부에 대한 이야기입니다. 그러나 이것은 임상적인 죽음이고 그는 돌아올 수 있습니다. 제이콥이 사악한 악마를 헤쳐나 가고 용암을 뿜어 내 농장으로 돌아가도록 도와주세요! 이 게임은 훌륭한 그래픽, 무서운 분위기 및 많은 재미를 가지고 있습니다 !!!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "last-card",
@@ -57488,7 +57492,7 @@
    "publisher": "Room Games",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 50,
+   "reviewCount": 52,
    "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5497060/5215d31d7a5e8c1758947921301c2ca8b7a9663f/header.jpg?t=1796572310",
    "source": "SteamSpy·Steam",
@@ -57509,10 +57513,10 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "가면을 쓴 딜러와 테이블을 사이에 두고 벌이는 카드 로그라이크. 색, 숫자, 기호로 카드를 이어 칩과 배수를 쌓고 그날 밤의 목표를 넘겨라. 넘기지 못하면 촛불이 하나 꺼진다. 마지막 하나가 꺼지면 하우스가 이긴다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 1065260880,
    "bundleId": "air.cardzygames.lastcard",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "jurassic-architect",
@@ -57542,8 +57546,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "포털 너머에 아늑한 공룡 동물원을 지어 보세요. 혼자서도, 친구 최대 세 명과 함께여도 좋아요. 우리 세계의 방문객들이 입장권을 사서 진짜 공룡을 만나러 와요. 사육장을 원하는 모양으로 만들고, 50종이 넘는 공룡을 발견하고, 공룡들이 울타리를 시험하기 전에 행복하게 지켜 주세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "dark-forest-lost-story-vr",
@@ -57571,8 +57575,8 @@
    ],
    "releaseDate": "2021-04-11",
    "description": "In this horror game we will tell you truthful stories about demons and ghosts.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "depthline",
@@ -57602,8 +57606,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "Go 18 floors down a quarantined building. Pick the room, watch your survivor gun down the zombies and grab the gear they drop. Merge twins into rarer items, stack class bonuses and build a loadout that can reach Patient Zero. An inventory-management roguelite where the build wins the fight.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "grammarian-ltd",
@@ -57633,8 +57637,8 @@
    ],
    "releaseDate": "2022-04-19",
    "description": "Welcome to 2099, where all communication must use correct grammar. Use your grammar and management skills to work your way in biggest grammar validation agency in Grammarian Ltd.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "beasties-monster-trainer-puzzle-rpg",
@@ -57663,8 +57667,8 @@
    ],
    "releaseDate": "2022-07-27",
    "description": "Beasties is a lovingly 🧡 hand-drawn 2D monster trainer game with a turn-based puzzle combat, where you take on the role of a Beastie trainer.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "jaden-industries-cozy-automation-puzzler",
@@ -57692,8 +57696,8 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "Jaden Industries는 부유섬에서 컴팩트한 제작 사슬을 관리하는 편안한 공장 건설 퍼즐 게임입니다. 탐사 엔지니어가 되어 고요한 열도를 탐험하고, 생산 흐름을 설정하며, 자원을 정제하고 완벽한 효율을 달성하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "quest-quest",
