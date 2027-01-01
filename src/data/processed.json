@@ -128,7 +128,8 @@
     "c7f88e7599397bd2",
     "ede39f080926f387",
     "f407bfa9856b9747",
-    "378ffde9f10550cf"
+    "378ffde9f10550cf",
+    "156e773bd4a63bde"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -990,6 +991,25 @@
       "error": "",
       "slug": "",
       "at": "2027-01-01T14:02:28+00:00"
+    },
+    {
+      "id": "vlm-0-1798812460029",
+      "topic": "Last chance to save 20% in the Steam Winter Sale!",
+      "status": "fallback",
+      "model": "",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "environment": 8
+      },
+      "fallbackUsed": true,
+      "quota": false,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "slug": "planet-zoo-2-steam-winter-sale-2026-2027",
+      "at": "2027-01-01T14:07:40+00:00",
+      "title": "프론티어 디벨롭먼츠(Frontier Developments) '플래닛 주 2(Planet Zoo 2)', 스팀 겨울 세일 20% 할인 막바지… 국내가 41,200원"
     }
   ],
   "candidate_failures": [
@@ -3178,6 +3198,102 @@
       "totalTokens": 13068,
       "error": "",
       "at": "2027-01-01T14:02:44+00:00"
+    },
+    {
+      "id": "python_writing-0-1798812449098",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 609,
+      "completionTokens": 179,
+      "totalTokens": 903,
+      "error": "",
+      "at": "2027-01-01T14:07:29+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-1-1798812456596",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:07:36+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-2-1798812460029",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T14:07:40+00:00"
+    },
+    {
+      "id": "python_writing-3-1798812568582",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 10139,
+      "completionTokens": 3721,
+      "totalTokens": 23076,
+      "error": "",
+      "at": "2027-01-01T14:09:28+00:00"
+    },
+    {
+      "id": "python_writing-4-1798812568742",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:09:28+00:00"
+    },
+    {
+      "id": "python_writing-5-1798812568818",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:09:28+00:00"
+    },
+    {
+      "id": "python_writing-6-1798812568938",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:09:28+00:00"
+    },
+    {
+      "id": "python_writing-7-1798812573488",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 5092,
+      "completionTokens": 2058,
+      "totalTokens": 7150,
+      "error": "",
+      "at": "2027-01-01T14:09:33+00:00"
     }
   ]
 }
