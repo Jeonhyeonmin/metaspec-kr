@@ -217,6 +217,7 @@ VLM_LOG: list[dict] = []
 AI_USAGE_LOG: list[dict] = []
 # 후보별 탈락 사유. 실행 요약(annotation)에 남겨 로그 없이도 원인을 본다.
 CANDIDATE_FAILURES: list[str] = []
+QUOTA_DEAD_MODELS: set[str] = set()
 _SAVED_FAILURE_COUNT = 0
 # 실행 전체 시간 상한. 후보 12건 순차 시도가 무한히 늘어져 다음
 # 슬롯까지 막는 것을 방지한다(2027-01-01 40분 이상 실행 확인).
@@ -818,11 +819,15 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
     # 같은 모델 재시도와 긴 대체 사슬은 탈락 후보마다 시간을 곱으로
     # 늘렸다. 본문 작성은 헬륨 HIGH + 대체 2개, 식별 같은 가벼운
     # 호출(fast)은 가벼운 모델 2개만 시도한다.
-    attempts = (
-        ((GEMINI_MODELS[-1], 0), (GEMINI_MODELS[-2], 0))
-        if fast
-        else ((GEMINI_MODELS[0], 0), (GEMINI_MODELS[1], 0), (GEMINI_MODELS[2], 0))
-    )
+    attempts = tuple(
+        (model, 0)
+        for model in (
+            (GEMINI_MODELS[-1], GEMINI_MODELS[-2])
+            if fast
+            else (GEMINI_MODELS[0], GEMINI_MODELS[1], GEMINI_MODELS[2], GEMINI_MODELS[3])
+        )
+        if model not in QUOTA_DEAD_MODELS
+    ) or ((GEMINI_MODELS[-1], 0),)
     last_error: Optional[Exception] = None
     quota_errors = 0
     format_errors = 0
@@ -878,6 +883,7 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
             message = str(exc)
             if _is_quota_error(exc):
                 quota_errors += 1
+                QUOTA_DEAD_MODELS.add(model)
             # 모델 없음(404)도 다음 대체 모델로 넘어가면 살릴 수 있다.
             if not any(marker in message for marker in _TRANSIENT_MARKERS) and "404" not in message:
                 raise
@@ -1290,7 +1296,7 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
 - quality_score와 suitability는 1부터 10까지 정수다. UI 글자가 많은 이미지는 carousel과 reels 적합도를 낮게 준다.
 - watermark가 보이면 true로 둔다."""
     last_error = None
-    for model in (GEMINI_MODELS[1], GEMINI_MODELS[2]):
+    for model in [m for m in (GEMINI_MODELS[1], GEMINI_MODELS[2], GEMINI_MODELS[3]) if m not in QUOTA_DEAD_MODELS][:2]:
         try:
             response = client.models.generate_content(
                 model=model,
@@ -1748,7 +1754,7 @@ def create_news_articles(
         key=lambda it: (
             len(it.get("description") or "")
             + 400 * len(it.get("image_urls") or [])
-            + (600 if "Steam" in str(it.get("source") or "") else 0)
+            + (5000 if "store.steampowered.com" in str(it.get("link") or "") else 0)
         ),
         reverse=True,
     )[:MAX_NEWS_CANDIDATES_PER_RUN]
@@ -1776,6 +1782,9 @@ def create_news_articles(
                 time.sleep(2)  # Gemini 무료 티어 RPM 보호
             # 원문 본문 확보가 먼저다. RSS 설명만으로 장문을 쓰지 않는다.
             article_text = extract_article_text(item["link"])
+            if len(article_text) < 500 and len(item.get("description") or "") >= 500:
+                # 원문 페이지 추출이 막혀도 RSS 설명이 재료로 충분하면 쓴다.
+                article_text = item["description"]
             source_text = f"{item['title']}\n{item['description']}\n{article_text}"
             article_format = decide_article_format(source_text)
             min_chars = int((EDITORIAL_POLICY.get("research") or {}).get("min_single_source_extracted_chars") or 500)
@@ -1787,6 +1796,7 @@ def create_news_articles(
                 )
                 editorial_failures += 1
                 record_candidate_failure(item["title"], f"원문 본문 부족 {len(article_text)}자")
+                processed["news_ids"].append(item["id"]); save_processed(processed)
                 continue
             # 1단계: 핵심 게임과 카테고리만 식별해 공식 이미지 후보를 모은다.
             # 후보 없이 본문을 쓰게 하면 모델이 이미지 URL을 지어내기 때문이다.
@@ -1831,6 +1841,7 @@ def create_news_articles(
                 )
                 editorial_failures += 1
                 record_candidate_failure(item["title"], f"공식 이미지 후보 부족 {len(image_candidates)}장, VLM={LAST_IMAGE_DIAGNOSTICS.get('vlm', {}).get('error', '')}")
+                processed["news_ids"].append(item["id"]); save_processed(processed)
                 continue
             source_urls = {item["link"]}
             if app_id:
@@ -1899,6 +1910,9 @@ spec_metrics는 null로 둬라.
         except (GateBlocked, ArticleFormatError) as exc:
             editorial_failures += 1
             record_candidate_failure(item["title"], str(exc))
+            # 탈락 후보를 기록하지 않으면 매 실행 같은 후보만 다시
+            # 시도해 새 기사가 영원히 안 나온다.
+            processed["news_ids"].append(item["id"]); save_processed(processed)
             log(f"작업 A: 후보 탈락, 다음 후보로 진행: {exc}")
             continue
         except Exception as exc:
@@ -2259,6 +2273,9 @@ def main() -> int:
                     # 첫 후보가 막히면 실행 전체가 중단됐다.
                     if exc.app_id is not None:
                         tried_app_ids.add(exc.app_id)
+                        if exc.app_id not in processed["reviewed_app_ids"]:
+                            processed["reviewed_app_ids"].append(exc.app_id)
+                            save_processed(processed)
                     log(f"작업 B 후보 탈락, 다음 후보로 진행: {exc}")
                     if exc.app_id is None:
                         break
