@@ -1646,7 +1646,7 @@ def generate_with_gate(
     source_urls: set[str],
     cover_image: Optional[str] = None,
     prepare=None,
-    max_attempts: int = 2,
+    max_attempts: int = 3,
 ) -> Article:
     """생성 → 기계 검증 → 위반 목록을 주고 재작성. 최대 3회.
 
@@ -1673,7 +1673,9 @@ def generate_with_gate(
         current_prompt = (
             prompt
             + "\n\n[재작성 지시] 아래 초안은 기계 검증 게이트를 통과하지 못했다. "
-            "위반 항목을 전부 고쳐 전체 기사를 다시 써라. 분량을 채우려고 "
+            "위반 항목을 전부 고쳐 전체 기사를 다시 써라. 분량 부족이면 이전 초안을 "
+            "버리지 말고 각 소제목 아래 문단을 재료의 배경·맥락·수치·비교로 2배 이상 "
+            "확장해 본문 산문 3,500자 이상으로 만들어라. 분량을 채우려고 "
             "없는 사실·수치·이미지·링크를 만들지 마라.\n"
             + result.describe()
             + "\n\n[이전 초안 JSON]\n"
@@ -2276,6 +2278,7 @@ def main() -> int:
                         if exc.app_id not in processed["reviewed_app_ids"]:
                             processed["reviewed_app_ids"].append(exc.app_id)
                             save_processed(processed)
+                    record_candidate_failure(f"리뷰 후보 app {exc.app_id}", str(exc))
                     log(f"작업 B 후보 탈락, 다음 후보로 진행: {exc}")
                     if exc.app_id is None:
                         break
