@@ -192,7 +192,7 @@ async function dispatchUpdateContent(env: any, db: any): Promise<any> {
   const cancelledStale: any[] = [];
   const now = new Date();
   const kstHour = (now.getUTCHours() + 9) % 24;
-  if (![0, 6, 8, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20) { // 임시 검증 창, 사용 후 제거
+  if (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20) {
     return { dispatched: false, reason: "outside_window", kstHour };
   }
   const slot = `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
