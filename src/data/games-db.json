@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T06:09:40+00:00",
+ "updatedAt": "2027-01-01T10:12:59+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -57714,7 +57714,7 @@
    "aliases": [
     "퀘스트 퀘스트"
    ],
-   "priceKrw": 4760,
+   "priceKrw": 5600,
    "koreanSupport": false,
    "platforms": [
     "Windows",
@@ -57726,8 +57726,8 @@
    "releaseDate": "2026-12-09",
    "description": "작은 소년들이 벌이는 거대한 퀘스트가 3종 합본으로 찾아왔습니다. 기이한 코미디 모험 게임이 담긴 합본에서 소원을 이루기 위해 수수께끼를 풀고, 신비한 호텔의 어두운 비밀을 밝히고, 고향에서 지금껏 열어본 적 없는 최고의 파티를 열어보세요.",
    "nameKo": "퀘스트 퀘스트",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "hellgate-vr",
@@ -57756,8 +57756,8 @@
    ],
    "releaseDate": "2021-03-31",
    "description": "헬게이트VR은 헬게이트 시리즈의 새로운 VR 게임입니다. 악마와의 전쟁에서 인류의 생존을 위해 펼쳐지는 인류의 싸움을 다룬 이야기입니다. 모든 인류를 위해! 당신이 필요합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "arithmetic-arena",
@@ -57790,8 +57790,8 @@
    ],
    "releaseDate": "2026-11-21",
    "description": "『Arithmetic Arena』 는 ELO 랭크 시스템을 기반으로 제작된 수학 도전형 경쟁 게임입니다. 각 도전은 속도와 정확성뿐만 아니라, 침착함과 인내심까지 시험합니다. 자신감과 여유를 유지한다면, 게임을 더욱 깊이 있게 즐기고 매 도전 속에서 진정한 재미를 느낄 수 있을 것입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "light-of-atlantis",
@@ -57820,8 +57820,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "이 2D 퍼즐 메트로이드바니아에서 바다의 깊이를 탐험하세요!수면 높이를 조절하고 다양한 로봇을 전환하며 아틀란티스의 고대 퍼즐을 풀어보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "if-visual-novel-game-maker",
@@ -57849,8 +57849,8 @@
    ],
    "releaseDate": "2021-07-05",
    "description": "iFVN as a visual novel maker, currently has a variety of resolutions. Customize interface and Immersive dialogue creation are very convenient. You can create your own games without programming. It also supports MOD to make your wonderful ideas realized here!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "operator",
@@ -57881,8 +57881,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "Run the elevator, keep the city moving. Operator is a rebuilt elevator strategy game: ferry passengers across 12 cities, survive the work week, chain combos, draft power-ups each evening and climb the leaderboards.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "crime-reaper",
@@ -57911,8 +57911,8 @@
    ],
    "releaseDate": "2021-05-12",
    "description": "It's murder sudoku — solve crimes and impress Death in your new afterlife puzzle career!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "super-soccer-blast-america-vs-europe",
@@ -57941,8 +57941,8 @@
    ],
    "releaseDate": "2021-06-11",
    "description": "Prepare for the kick-off with a fast-paced football game, bringing a refreshing look to the football genre with accessible controls and skilled-based gameplay like over-the-top classic soccer games.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "lovely-planet-remix",
@@ -57971,8 +57971,8 @@
    ],
    "releaseDate": "2021-11-12",
    "description": "A collection of original and unique first person shooter games with 180+ levels across 14+ playlists. Climb the leaderboards*, watch recorded replays and hunt down secrets in this fresh new Lovely Planet experience.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "lasagna-boy",
@@ -58001,8 +58001,8 @@
    ],
    "releaseDate": "2021-06-18",
    "description": "An adventure horror game with a Gameboy aesthetic. Lasagna boy brings a mix of puzzle, adventure, and platforming along with some minor shooting elements, all packaged together in a charming yet haunting pixel art style.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "evertried",
@@ -58031,14 +58031,14 @@
    ],
    "releaseDate": "2021-10-21",
    "description": "Evertried는 플레이어가 턴제 전투에서 적들을 처치하며 미지의 탑을 올라가야 하는 내세를 배경으로 한 쿼터뷰 형식의 전략 로그라이트 게임입니다. 공격, 이동, 스킬, 위험 요소들을 현명하게 사용해 층에 있는 적들을 전부 처치하고 자신의 운명을 향해 더 높은 곳으로 올라가세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 16,
    "opencriticId": 12203,
    "opencriticSlug": "evertried",
    "metacriticScore": 77,
    "metacriticSlug": "evertried",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "enemies",
@@ -58069,8 +58069,8 @@
    ],
    "releaseDate": "2021-08-30",
    "description": "Venturing into the exciting work of Lollygag Labs, a game developing corporation looking to breach the barriers of what can be achieved with gaming, then things take a dark turn...get ready to jump into the crazy world of ENEMIES!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "dead-signal",
@@ -58098,8 +58098,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "Enter infected cities, suburbs and small towns in a single-player third-person zombie shooter. Fight alone or with AI squadmates, tackle 11 combat rule sets, unlock weapons and spend earned supplies on ammunition and first aid.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "deep-shaft",
@@ -58131,10 +58131,10 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "풀밭에서 지구의 핵까지, 깊이 1,550m의 수직갱을 파 내려가세요. 삽으로 시작해 굴착기, 갱내 로더, 선로, 터널 굴착기로 끝냅니다. 지보를 세우지 않으면 매몰됩니다. 아무도 본 적 없는 동굴로 뚫고 들어가세요. 혼자서 또는 최대 8인 협동 플레이.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6805791868,
    "bundleId": "com.andyz422.deepshaft",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "after-school-afterlife",
@@ -58162,8 +58162,8 @@
    ],
    "releaseDate": "2026-01-23",
    "description": "Listen to the beat to navigate obstacles and escape the mansion in this narrative platformer inspired by Peranakan culture! Talk to strange and funny ghosts, and help them with their problems. You may just uncover the secrets within the mansion...",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "spiral",
@@ -58192,10 +58192,12 @@
    ],
    "releaseDate": "2024-09-20",
    "description": "Spiral is a third-person narrative exploration game that shares a poetic vision of cognitive degeneration. Step into the shoes of Bernard as you help him and support him while braving his unravelling mind and reliving his most treasured moments.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 1128000355,
    "bundleId": "com.ketchapp.spiral",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 2
   },
   {
    "slug": "dice-showdown",
@@ -58225,8 +58227,8 @@
    "releaseDate": "2026-11-19",
    "description": "턴제 전략과 로그라이크 모험의 결합! 운과 전략이 함께하는 전투를 즐기고, 나만의 스킬 조합을 만들며, 다양한 적과 싸우고 강력한 장치를 발견해 세계를 구하세요!",
    "nameKo": "주사위 대결",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "geo-political-simulator-2027-edition",
@@ -58243,7 +58245,7 @@
    "aliases": [
     "게오 포리티칼 시뮬레이터 2027 에디션"
    ],
-   "priceKrw": 65000,
+   "priceKrw": 55250,
    "koreanSupport": false,
    "platforms": [
     "Windows"
@@ -58254,8 +58256,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "New edition of the hyper-realistic world simulator: lead a country as head of state or take charge of the opposition! New: drug trafficking, peace conferences, expert dashboards on purchasing power, growth, employment and demographics, plus global education rankings.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "sokocat-islands",
@@ -58285,8 +58287,8 @@
    ],
    "releaseDate": "2021-05-14",
    "description": "Push one block at a time to solve sokoban-style puzzles on beautiful and relaxing islands.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "filmechanism",
@@ -58315,10 +58317,10 @@
    ],
    "releaseDate": "2021-12-15",
    "description": "\"FILMECHANISM\"은, '기록(레코드)'한 스테이지의 상태를 '복원(restore)'하고 클리어를 목표로 하는 2D 퍼즐 액션 게임입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "metacriticScore": 88,
    "metacriticSlug": "filmechanism",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "cthulhu-pub",
@@ -58346,8 +58348,8 @@
    ],
    "releaseDate": "2022-07-24",
    "description": "In Cthulhu pub, you can build your own pub or restaurant. Create cute characters, creepy monsters and establish a small cute pub or make a large castle with monsters, humans, and ancient Gods.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "charmosaic",
@@ -58377,8 +58379,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "Charmosaic와 함께 편안한 다이아몬드 페인팅 시간을 즐겨 보세요! 색과 기호를 맞추고 수천 개의 작은 다이아몬드를 놓아 아름다운 그림을 완성하는 아늑한 무료 게임입니다. 세 가지 난이도와 매달 추가되는 새로운 무료 그림을 만나 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "resequence-the-orchard",
@@ -58406,8 +58408,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "Resequence: The Orchard is an occult-horror adventure game in which school counselor Saito approaches an inexplicable phenomena through his counseling sessions with students.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "relive-the-fear-mistvale-garage",
@@ -58417,8 +58419,8 @@
    "publisher": "eymenvac",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 36,
-   "ccu": 0,
+   "reviewCount": 37,
+   "ccu": 1,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5517430/acb2a987a1b068530e56779ee797a171a9e886a1/header.jpg?t=1796140790",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -58436,8 +58438,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "Austin Reed, a 20-year-old mechanic, took a five day job in Westoria County: reopen an auto repair shop that had been closed for two years. From the first night, he couldn't shake the feeling that he wasn't alone in there.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "end-us",
@@ -58469,8 +58471,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "폐허가 된 이 세상에서, 자정에 좋은 일은 일어나지 않습니다. 우리는 싸우고, 사냥하고, 건설합니다. 조금 더 살아남기 위해 땅에서 남은 것들을 뜯어냅니다. 당신은 자신이 유일한 생존자라고 믿으며 이곳에 왔습니다. 어쩌면 틀렸을지도 모릅니다. 이 밤이 마지막 밤이 될까요?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "last-village",
@@ -58487,7 +58489,7 @@
    "aliases": [
     "라스트 빌리지"
    ],
-   "priceKrw": 1100,
+   "priceKrw": 11000,
    "koreanSupport": true,
    "platforms": [
     "Windows",
@@ -58499,8 +58501,8 @@
    ],
    "releaseDate": "2021-08-16",
    "description": "작은 마을에서 사냥을 시작하면 산탄 총으로 무장 한 지상에서 외계인의 공격을 목격 한 증인이되어 외계인 침입자를 격퇴하기로 결정합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "rusty-rangers",
@@ -58529,8 +58531,8 @@
    ],
    "releaseDate": "2025-07-31",
    "description": "러스티 레인저는 메트로배니아 요소가 가미된 액션 플랫포머이자 로그라이크 게임입니다. 레인저를 선택하고 절차에 따라 생성되는 던전을 탐험하세요. 모든 보스를 물리칠 수 있을까요?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "wax-museum-seek-and-find-mystery-hidden-object-adventure",
@@ -58561,8 +58563,8 @@
    "releaseDate": "2021-06-11",
    "description": "왁스 박물관의 끔찍한 비밀을 밝히고 고대의 악마를 물리치는 것이 당신의 손에 달려있습니다! 비밀과 퍼즐이 가득한 신비스러운 새 스토리에 몰입해 보세요! 숨은그림찾기 게임",
    "nameKo": "숨은그림찾기 모험 - 스 박물관 - 히든 오브젝트 경기",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "dungeon-clicker",
@@ -58590,8 +58592,8 @@
    ],
    "releaseDate": "2021-08-25",
    "description": "Dungeon Clicker is an unique and 3D incremental Action RPG game. Progress as far as you can in this Epic Adventure and take your Heroes to defeat the Great Evil.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "elementail",
@@ -58622,8 +58624,8 @@
    "releaseDate": "2026-11-18",
    "description": "“뽑고, 삼키고, 때리세요!” 귀여운 동물 마법사와 함께 물·불·번개 원소 카드를 전략적으로 조합하는 캐주얼 덱빌딩 로그라이크, 엘레멘테일. 150종의 유물을 수집·강화해 공작공작의 공작소를 탐험하고, 오염된 세상을 구하세요!",
    "nameKo": "ELEMENTAIL : 엘리멘테일",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "till-the-end",
@@ -58640,7 +58642,7 @@
    "aliases": [
     "틸르 엔드"
    ],
-   "priceKrw": 14000,
+   "priceKrw": 7000,
    "koreanSupport": true,
    "platforms": [
     "Windows"
@@ -58654,8 +58656,8 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "지구는 함락되었다. 폐허에서 생존자를 모집하고, 그들의 독특한 파워 슈트를 활성화시켜 끝없는 외계인 무리에 맞서 싸우는 1인 개발 SF 로그라이트 웨이브 슈터. 부시도 블레이드, 센추리온 탱크, 마기 블래스트를 마스터하라 — 무적의 존재가 되어라.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "ake-no-yosuga-twilight-loop",
@@ -58672,7 +58674,7 @@
    "aliases": [
     "아케 노 오수가 트위릭흐트 룹"
    ],
-   "priceKrw": 7600,
+   "priceKrw": 6840,
    "koreanSupport": true,
    "platforms": [
     "Windows"
@@ -58683,8 +58685,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "오후 5시가 되면, 그녀는 반드시 죽는다. 몇 번이나 시간을 되돌려도 소녀의 죽음은 반복된다. 그녀를 구하기 위해 같은 하루를 반복하며 죽음의 운명에 맞서는 타임루프 심리 호러 어드벤처.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "bunny-eureka",
@@ -58713,8 +58715,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "A little island full of bunnies. Have them farm and build homes, or do nothing and just watch them eat, sleep and play. Now and then, visitors bring new stories, and the bunnies write you letters.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "dance-of-elements",
@@ -58744,8 +58746,8 @@
    ],
    "releaseDate": "2026-11-21",
    "description": "Dance of the Elements is a simple 2D fighter where you control the four basic elements: Fire, Earth, Water, and air. Freely flow between all the elements to fight your friends, AI controlled opponents, or a horde of enemies!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "no-card-feelings",
@@ -58777,8 +58779,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "괴물 같은 딜러와 블랙잭을 즐기세요. 혼자 플레이하거나 최대 4명이 함께 멀티플레이를 즐길 수 있습니다. 독특하고 기이한 카드 덱을 사용해 보고, 파워업을 활용해 승률을 높이거나 친구들을 골탕 먹여 보세요. 테이블에 있는 괴물은 딜러뿐만이 아닙니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "peppy-s-adventure",
@@ -58811,8 +58813,8 @@
    ],
    "releaseDate": "2021-09-20",
    "description": "패피의 모험은 방향 입력만으로 제어 된 원 스크린, 타일 기반, 액션 퍼즐 게임입니다. 고유한 수준과 세계를 두려워한 여우의서 구할 수 있는 독특한 수준과 세계를 통해 패피의 발전을 돕습니다. 정확한 타이밍, 빠른 사고와 트릭은 신비를 선전하고 밝히는 열쇠가 될 것입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "hamster-all-stars",
@@ -58842,8 +58844,8 @@
    ],
    "releaseDate": "2021-03-19",
    "description": "Horse betting is out - hamster betting is in! Build crazy race tracks for cute hamsters, then bet on who will to earn credits. Use these credits to unlock all kinds of cool objects, like bumpers, funnels & tubes.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "hexabeat",
@@ -58876,10 +58878,10 @@
    ],
    "releaseDate": "2024-08-09",
    "description": "HexaBEAT! is a thrilling rhythm game testing your timing and skill. Control a hexagon to match music beats or try HexaTiles, a twist on piano games, guiding a circle to hit notes. The challenges ramp up, offering an addictive blend of rhythm and precision.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6833728437,
    "bundleId": "com.meriendagames.hexabeat",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "equilibria",
@@ -58908,8 +58910,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "작고 살아 있는 행성에 종을 풀어놓고 균형을 흔든 뒤, 진화가 어떻게 응답하는지 지켜보세요. 개체군은 적응하고, 새로운 종으로 갈라지고, 사라집니다. 대륙이 떠돌고 빙하기가 오가며, 영리한 종은 마을과 도시를 세웁니다. 생태와 진화를 다룬 샌드박스 갓 게임입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "summonforge-idle-rpg",
@@ -58939,8 +58941,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "영웅 100명을 소환해 최대 25성까지 성장시키고 강력한 팀을 구성하세요. 무작위 장비를 수집하고 던전과 Eternal Forge에 도전하며 길드에 가입하세요. 오프라인에서도 성장하는 무료 판타지 방치형 RPG입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "otteretto",
@@ -58969,10 +58971,10 @@
    ],
    "releaseDate": "2022-01-28",
    "description": "A game about palindromes (and otters). Compete for high scores and discover new gameplay twists as you explore the surprising depths of this fresh new puzzle mechanic.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 1608448950,
    "bundleId": "com.chrisklimowski.otteretto",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "bowlo",
@@ -59004,8 +59006,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "BOWLO is a 3D bowling roguelike where every throw is an attack. Your ball carries a gun that fires down the lane on its own, the pins answer with bullet-hell patterns, and you steer the rolling ball through the fire while it's on its way to the pocket.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "quadricolor-ultra-sentai-color-ranger",
@@ -59033,8 +59035,8 @@
    ],
    "releaseDate": "2025-10-09",
    "description": "센타이 히어로 슈트를 입고 컬러 전투에 참여하세요! 이 번개같이 빠른 2D 아레나 슈터에서 컬러의 균형을 지키세요. 친구들과 함께 소파에 앉아 혹은 온라인에서 1-4인 플레이로 즐기세요. 악의 세력과 싸우고 '쿼드리컬러: 울트라 센타이 컬러 레인저'에서 순위를 높여 나가세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "pixel-speedrun",
@@ -59064,8 +59066,8 @@
    ],
    "releaseDate": "2021-05-21",
    "description": "도전을 거듭하면서 소요 시간을 단축해야 하는 단순한 플랫포머입니다. 여러 난이도 레벨에서 픽셀을 조작하여 장애물을 피하세요. 여러 번 플레이하면서 자신의 최고 기록을 비교해 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "the-longest-sword",
@@ -59094,8 +59096,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "팔 길이에서 240미터 넘게 끝없이 길어지는 검을 키우세요. 허수아비와 과수원, 마을을 베며 동전을 모아 141개 업그레이드를 찍고, 두 배 길이의 거대 베기를 날린 뒤 환생해 성까지 두 동강 낼 거대한 칼날을 단련하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "mimetic-prop-hunt-hide-and-seek",
@@ -59124,8 +59126,8 @@
    ],
    "releaseDate": "2026-02-06",
    "description": "Prop Hunt reimagined. Hide as anything, or survive with an imposed disguise in Draft Mode. 13+ maps, special abilities, full customization.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "touhou-gomoku",
@@ -59155,8 +59157,8 @@
    "releaseDate": "2026-12-03",
    "description": "다섯째 돌만 놓으면 이기는 순간, 마리사가 라스트 스펠을 선언하고 파이널 스파크가 내 줄을 통째로 날려 버립니다. 동방 오목은 스펠 카드 50장으로 판을 뒤집는 오목입니다. 빈칸을 얼리고, 상대 돌을 내 돌로 바꾸고, 한 줄을 끝에서 끝까지 베세요. 향림당 손님 아홉을 이겨 카드를 모으고, 친구와는 한 PC나 온라인으로 붙을 수 있습니다. 포인트를 몰래 걸어 점을 따내는 포인트 오목, 기억으로 싸우는 블라인드 오목도 있습니다. 동방 체스 제작진의 신작.",
    "nameKo": "동방 오목",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "last-convoy",
@@ -59173,7 +59175,7 @@
    "aliases": [
     "라스트 콘보으"
    ],
-   "priceKrw": 13500,
+   "priceKrw": 10120,
    "koreanSupport": false,
    "platforms": [
     "Windows",
@@ -59187,10 +59189,10 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "A survivors-like auto-shooter where the hero is an armored convoy. Grow it car by car, take a crew on board and mow down hordes of thousands of enemies. The fate of the planet rides on your choices — and your convoy.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6815109134,
    "bundleId": "com.starfathom.pixsurv",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "christmas-tcg-tidy-up-together",
@@ -59200,8 +59202,8 @@
    "publisher": "Phat Phrog Studios",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 27,
-   "ccu": 3,
+   "reviewCount": 28,
+   "ccu": 1,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5582130/03d788057afa859316d612474460fc5b6401bf48/header.jpg?t=1797293021",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -59219,8 +59221,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "Tidy up nearly 5,000 festive trading cards scattered across the floor of a Christmas TCG store, solo or with up to three friends online. Clean your finds and complete 15 festive sets in regular and holo finishes. Earn coins for boosters packs, hunt for exclusive rare cards.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "stories-of-blossom",
@@ -59248,8 +59250,8 @@
    ],
    "releaseDate": "2023-08-16",
    "description": "An accessible point and click adventure that joins Clara as she brings to life three short tales told by her nurturing grandfather. Explore storybook illustrations, become friends with cute creatures found in odd situations, and help solve their problems.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "undead-development-2",
