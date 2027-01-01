@@ -1856,6 +1856,9 @@ def create_news_articles(
             score += 2000
         if it.get("source") in ("PlayStation Blog", "Xbox Wire"):
             score += 1500
+        if not it.get("image_urls") and "steampowered.com" not in link:
+            # 공식 이미지 후보가 없을 가능성이 높아 식별 호출을 낭비한다.
+            score -= 3000
         return score
 
     fresh = []
@@ -1908,9 +1911,31 @@ def create_news_articles(
                 record_candidate_failure(item["title"], f"원문 본문 부족 {len(article_text)}자")
                 processed["news_ids"].append(item["id"]); save_processed(processed)
                 continue
-            # 1단계: 핵심 게임과 카테고리만 식별해 공식 이미지 후보를 모은다.
-            # 후보 없이 본문을 쓰게 하면 모델이 이미지 URL을 지어내기 때문이다.
-            probe = generate_article(
+            # 스팀 링크에 앱 번호가 있으면 식별 AI를 부르지 않는다.
+            app_id = None
+            cover_image = None
+            steam_details = {}
+            steam_app_match = re.search(r"/(?:news/app|app)/(\d+)", item["link"])
+            if steam_app_match:
+                direct_app_id = int(steam_app_match.group(1))
+                direct_details = fetch_game_details(direct_app_id)
+                if direct_details.get("name"):
+                    probe = type("Probe", (), {
+                        "game_title_en": direct_details["name"],
+                        "category": LEAK_CATEGORY if has_leak_signal(item.get("title", ""), item.get("description", "")) else "게임 소식",
+                    })()
+                    category = probe.category
+                    app_id = direct_app_id
+                    cover_image = direct_details.get("header_image") or None
+                    steam_details = direct_details
+                else:
+                    probe = None
+            else:
+                probe = None
+            if probe is None:
+              # 1단계: 핵심 게임과 카테고리만 식별해 공식 이미지 후보를 모은다.
+              # 후보 없이 본문을 쓰게 하면 모델이 이미지 URL을 지어내기 때문이다.
+              probe = generate_article(
                 client,
                 "아래 뉴스 원자료에서 핵심 게임의 공식 영문 타이틀(game_title_en)과 "
                 "카테고리만 식별하라. category는 기본 '게임 소식'이고, 원자료가 "
@@ -1922,9 +1947,10 @@ def create_news_articles(
             category = probe.category if probe.category == LEAK_CATEGORY else "게임 소식"
             if category == LEAK_CATEGORY and not has_leak_signal(item.get("title", ""), item.get("description", "")):
                 category = "게임 소식"
-            matched = search_steam_app(probe.game_title_en)
-            app_id, cover_image = matched if matched else (None, None)
-            steam_details = fetch_game_details(app_id) if app_id else {}
+            if not app_id:
+                matched = search_steam_app(probe.game_title_en)
+                app_id, cover_image = matched if matched else (None, None)
+                steam_details = fetch_game_details(app_id) if app_id else {}
             extra = [
                 {"url": url, "source_name": source_name}
                 for url in item.get("image_urls") or []
