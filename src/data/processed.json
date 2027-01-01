@@ -129,7 +129,8 @@
     "ede39f080926f387",
     "f407bfa9856b9747",
     "378ffde9f10550cf",
-    "156e773bd4a63bde"
+    "156e773bd4a63bde",
+    "bef5921e4fbf4916"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -1010,6 +1011,25 @@
       "slug": "planet-zoo-2-steam-winter-sale-2026-2027",
       "at": "2027-01-01T14:07:40+00:00",
       "title": "프론티어 디벨롭먼츠(Frontier Developments) '플래닛 주 2(Planet Zoo 2)', 스팀 겨울 세일 20% 할인 막바지… 국내가 41,200원"
+    },
+    {
+      "id": "vlm-0-1798812775403",
+      "topic": "KRAFTON and Overwolf Bring Premium Mods to inZOI via CurseForge",
+      "status": "fallback",
+      "model": "",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "environment": 8
+      },
+      "fallbackUsed": true,
+      "quota": true,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "slug": "inzoi-premium-mods-curseforge-launch-2027",
+      "at": "2027-01-01T14:12:55+00:00",
+      "title": "크래프톤, 인조이(inZOI) 커스포지 프리미엄 모드 도입으로 크리에이터 생태계 확장"
     }
   ],
   "candidate_failures": [
@@ -3294,6 +3314,138 @@
       "totalTokens": 7150,
       "error": "",
       "at": "2027-01-01T14:09:33+00:00"
+    },
+    {
+      "id": "python_writing-0-1798812769345",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 615,
+      "completionTokens": 210,
+      "totalTokens": 923,
+      "error": "",
+      "at": "2027-01-01T14:12:49+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-1-1798812775216",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:12:55+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-2-1798812775403",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:12:55+00:00"
+    },
+    {
+      "id": "python_writing-3-1798812776239",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:12:56+00:00"
+    },
+    {
+      "id": "python_writing-4-1798812776385",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:12:56+00:00"
+    },
+    {
+      "id": "python_writing-5-1798812776520",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:12:56+00:00"
+    },
+    {
+      "id": "python_writing-6-1798812784601",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9500,
+      "completionTokens": 1432,
+      "totalTokens": 10932,
+      "error": "",
+      "at": "2027-01-01T14:13:04+00:00"
+    },
+    {
+      "id": "python_writing-7-1798812792866",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11041,
+      "completionTokens": 1740,
+      "totalTokens": 12781,
+      "error": "",
+      "at": "2027-01-01T14:13:12+00:00"
+    },
+    {
+      "id": "python_writing-8-1798812806423",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11397,
+      "completionTokens": 1998,
+      "totalTokens": 13395,
+      "error": "",
+      "at": "2027-01-01T14:13:26+00:00"
+    },
+    {
+      "id": "python_writing-9-1798812814643",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11494,
+      "completionTokens": 2785,
+      "totalTokens": 14279,
+      "error": "",
+      "at": "2027-01-01T14:13:34+00:00"
+    },
+    {
+      "id": "python_writing-10-1798812821490",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 3310,
+      "completionTokens": 2723,
+      "totalTokens": 6033,
+      "error": "",
+      "at": "2027-01-01T14:13:41+00:00"
     }
   ]
 }
