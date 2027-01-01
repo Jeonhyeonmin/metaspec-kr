@@ -213,6 +213,13 @@ class ImageTags(BaseModel):
 LAST_IMAGE_DIAGNOSTICS: dict = {}
 # 후보별 탈락 사유. 실행 요약(annotation)에 남겨 로그 없이도 원인을 본다.
 CANDIDATE_FAILURES: list[str] = []
+# 실행 전체 시간 상한. 후보 12건 순차 시도가 무한히 늘어져 다음
+# 슬롯까지 막는 것을 방지한다(2027-01-01 40분 이상 실행 확인).
+RUN_STARTED = time.monotonic()
+RUN_BUDGET_SECONDS = 25 * 60
+
+def run_budget_exceeded() -> bool:
+    return time.monotonic() - RUN_STARTED > RUN_BUDGET_SECONDS
 
 def record_candidate_failure(title: str, reason: str) -> None:
     CANDIDATE_FAILURES.append(f"{str(title)[:60]} :: {str(reason)[:300]}")
@@ -1632,6 +1639,9 @@ def create_news_articles(
     systemic_failures: list[str] = []
     for item in candidates:
         if created >= MAX_NEWS_PER_RUN:
+            break
+        if run_budget_exceeded():
+            record_candidate_failure(item["title"], "실행 시간 상한 25분 초과로 중단")
             break
         source_name = item.get("source", "Steam 공식 뉴스")
         if is_duplicate_topic(item.get("title", "")):
