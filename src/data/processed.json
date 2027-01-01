@@ -87,7 +87,13 @@
     "746a938ec5bf1a32",
     "a3450b59f294ff34",
     "ef8e7547222480df",
-    "bbe4389b15044379"
+    "bbe4389b15044379",
+    "2ca29750d04e1de8",
+    "6c2809450fc821f2",
+    "e72fd4e0b1d831cb",
+    "48f88fb4b90102da",
+    "a1184cbd931a2a20",
+    "18a422904c3acb3f"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -102,7 +108,8 @@
     1245620,
     2868840,
     1086940,
-    1621690
+    1621690,
+    648800
   ],
   "last_checked": "2027-01-01",
   "vlm_log": [
@@ -158,6 +165,133 @@
       "slug": "core-keeper-steam-review-2024",
       "at": "2027-01-01T12:33:05+00:00",
       "title": "코어 키퍼(Core Keeper) 스팀 평점 93% 종합 리뷰 분석"
+    },
+    {
+      "id": "vlm-0-1798808284180",
+      "topic": "Creative XF1 review: \"A studio-looking speaker but at half the price and size\"",
+      "status": "no_candidates",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "후보 없음",
+      "slug": "",
+      "at": "2027-01-01T12:58:04+00:00"
+    },
+    {
+      "id": "vlm-1-1798808285825",
+      "topic": "Warhammer 40k 11th edition year-end review - who is this game for?",
+      "status": "no_candidates",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "후보 없음",
+      "slug": "",
+      "at": "2027-01-01T12:58:05+00:00"
+    },
+    {
+      "id": "vlm-2-1798808406386",
+      "topic": "10 Most Anticipated RPGs Of 2027",
+      "status": "success",
+      "model": "gemini-3.6-flash",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "combat": 2,
+        "cutscene": 3,
+        "environment": 1,
+        "character": 2
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-01T13:00:06+00:00"
+    },
+    {
+      "id": "vlm-3-1798808446785",
+      "topic": "Steam Gamers Have Until January 4 To Grab 3 Special Freebies",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 1,
+      "downloaded": 1,
+      "passed": 0,
+      "dropped": 1,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-01T13:00:46+00:00"
+    },
+    {
+      "id": "vlm-4-1798808448124",
+      "topic": "January 28 Is A Huge Day For Xbox Game Pass Subscribers",
+      "status": "no_candidates",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "후보 없음",
+      "slug": "",
+      "at": "2027-01-01T13:00:48+00:00"
+    },
+    {
+      "id": "vlm-5-1798808557210",
+      "topic": "The Witcher 4 Lead Comments On The Future Of Single-Player Games",
+      "status": "success",
+      "model": "gemini-3.6-flash",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "combat": 1,
+        "cutscene": 2,
+        "character": 3,
+        "environment": 2
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-01T13:02:37+00:00"
+    },
+    {
+      "id": "vlm-6-1798808576014",
+      "topic": "Raft",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "combat": 3,
+        "environment": 2,
+        "ui_system": 1,
+        "character": 2
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-01T13:02:56+00:00"
     }
   ],
   "candidate_failures": [
@@ -180,6 +314,30 @@
     {
       "at": "2027-01-01T12:38:45+00:00",
       "reason": "GTA 6 Surpasses Skyrim And Witcher 3 With A Reported 65 Mill :: 원문 본문 부족 0자"
+    },
+    {
+      "at": "2027-01-01T12:58:04+00:00",
+      "reason": "Creative XF1 review: \"A studio-looking speaker but at half t :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T12:58:05+00:00",
+      "reason": "Warhammer 40k 11th edition year-end review - who is this gam :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T13:00:30+00:00",
+      "reason": "10 Most Anticipated RPGs Of 2027 :: 기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n- [body_too_short] 본문 산문이 915자로 최소 3,000자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 확인된 사실로 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."
+    },
+    {
+      "at": "2027-01-01T13:00:46+00:00",
+      "reason": "Steam Gamers Have Until January 4 To Grab 3 Special Freebies :: 공식 이미지 후보 부족 0장, VLM="
+    },
+    {
+      "at": "2027-01-01T13:00:48+00:00",
+      "reason": "January 28 Is A Huge Day For Xbox Game Pass Subscribers :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T13:02:44+00:00",
+      "reason": "The Witcher 4 Lead Comments On The Future Of Single-Player G :: 기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n- [body_too_short] 본문 산문이 695자로 최소 3,000자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 확인된 사실로 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."
     }
   ],
   "ai_usage_log": [
@@ -314,6 +472,282 @@
       "totalTokens": 10990,
       "error": "",
       "at": "2027-01-01T12:38:45+00:00"
+    },
+    {
+      "id": "python_writing-0-1798808283925",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 3074,
+      "completionTokens": 346,
+      "totalTokens": 3542,
+      "error": "",
+      "at": "2027-01-01T12:58:03+00:00"
+    },
+    {
+      "id": "python_writing-1-1798808285601",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 557,
+      "completionTokens": 189,
+      "totalTokens": 883,
+      "error": "",
+      "at": "2027-01-01T12:58:05+00:00"
+    },
+    {
+      "id": "python_writing-2-1798808288628",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 524,
+      "completionTokens": 201,
+      "totalTokens": 1435,
+      "error": "",
+      "at": "2027-01-01T12:58:08+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-3-1798808357147",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T12:59:17+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-4-1798808406386",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9973,
+      "completionTokens": 1154,
+      "totalTokens": 11127,
+      "error": "",
+      "at": "2027-01-01T13:00:06+00:00"
+    },
+    {
+      "id": "python_writing-5-1798808407108",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T13:00:07+00:00"
+    },
+    {
+      "id": "python_writing-6-1798808407306",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T13:00:07+00:00"
+    },
+    {
+      "id": "python_writing-7-1798808413010",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T13:00:13+00:00"
+    },
+    {
+      "id": "python_writing-8-1798808419435",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9163,
+      "completionTokens": 845,
+      "totalTokens": 10008,
+      "error": "",
+      "at": "2027-01-01T13:00:19+00:00"
+    },
+    {
+      "id": "python_writing-9-1798808426726",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T13:00:26+00:00"
+    },
+    {
+      "id": "python_writing-10-1798808430415",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 10021,
+      "completionTokens": 975,
+      "totalTokens": 10996,
+      "error": "",
+      "at": "2027-01-01T13:00:30+00:00"
+    },
+    {
+      "id": "python_writing-11-1798808431726",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 499,
+      "completionTokens": 169,
+      "totalTokens": 776,
+      "error": "",
+      "at": "2027-01-01T13:00:31+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-12-1798808445797",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T13:00:45+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-13-1798808446785",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1289,
+      "completionTokens": 138,
+      "totalTokens": 1427,
+      "error": "",
+      "at": "2027-01-01T13:00:46+00:00"
+    },
+    {
+      "id": "python_writing-14-1798808447933",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 497,
+      "completionTokens": 151,
+      "totalTokens": 760,
+      "error": "",
+      "at": "2027-01-01T13:00:47+00:00"
+    },
+    {
+      "id": "python_writing-15-1798808449571",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 482,
+      "completionTokens": 188,
+      "totalTokens": 784,
+      "error": "",
+      "at": "2027-01-01T13:00:49+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-16-1798808557210",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9975,
+      "completionTokens": 1258,
+      "totalTokens": 11233,
+      "error": "",
+      "at": "2027-01-01T13:02:37+00:00"
+    },
+    {
+      "id": "python_writing-17-1798808557874",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T13:02:37+00:00"
+    },
+    {
+      "id": "python_writing-18-1798808560938",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9147,
+      "completionTokens": 605,
+      "totalTokens": 9752,
+      "error": "",
+      "at": "2027-01-01T13:02:40+00:00"
+    },
+    {
+      "id": "python_writing-19-1798808564825",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9880,
+      "completionTokens": 834,
+      "totalTokens": 10714,
+      "error": "",
+      "at": "2027-01-01T13:02:44+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-20-1798808576014",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9665,
+      "completionTokens": 1222,
+      "totalTokens": 10887,
+      "error": "",
+      "at": "2027-01-01T13:02:56+00:00"
+    },
+    {
+      "id": "python_writing-21-1798808588273",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 10897,
+      "completionTokens": 2096,
+      "totalTokens": 12993,
+      "error": "",
+      "at": "2027-01-01T13:03:08+00:00"
+    },
+    {
+      "id": "python_writing-22-1798808596115",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11874,
+      "completionTokens": 1855,
+      "totalTokens": 13729,
+      "error": "",
+      "at": "2027-01-01T13:03:16+00:00"
     }
   ]
 }
