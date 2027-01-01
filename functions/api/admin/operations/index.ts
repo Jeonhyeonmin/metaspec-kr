@@ -379,12 +379,12 @@ export async function onRequestPost(context: any) {
     let action = cleanString(body?.action, 50);
     let actor = "cron";
     if (action === "dispatch_test_f5d6acfc4c41") {
-      if (Date.now() > Date.parse("2027-01-01T14:00:00Z")) return json({ ok: false, error: "test_window_expired" }, 410);
+      if (Date.now() > Date.parse("2027-01-01T16:00:00Z")) return json({ ok: false, error: "test_window_expired" }, 410);
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
       await db.prepare("CREATE TABLE IF NOT EXISTS update_content_test_dispatch (id INTEGER PRIMARY KEY, dispatched_at TEXT NOT NULL)").run();
       const cnt = await db.prepare("SELECT COUNT(*) AS c FROM update_content_test_dispatch").first();
-      if (Number(cnt?.c || 0) >= 8) return json({ ok: false, error: "test_dispatch_limit" }, 429);
+      if (Number(cnt?.c || 0) >= 14) return json({ ok: false, error: "test_dispatch_limit" }, 429);
       await db.prepare("INSERT INTO update_content_test_dispatch (dispatched_at) VALUES (?)").bind(new Date().toISOString()).run();
       const result = await dispatchUpdateContent(context.env, db, true);
       return json({ ok: true, result });
