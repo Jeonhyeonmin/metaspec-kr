@@ -142,7 +142,8 @@
     "d16707133769c18f",
     "a6406186da0b9c96",
     "65406ddd6bc5951d",
-    "db6c1a958d9363d5"
+    "db6c1a958d9363d5",
+    "8184d78974cded06"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -162,25 +163,6 @@
   ],
   "last_checked": "2027-01-01",
   "vlm_log": [
-    {
-      "id": "vlm-1-1798809170816",
-      "topic": "8 MTG Commander Cards That Deserve An Unban More Than Griselbrand",
-      "status": "success",
-      "model": "gemini-3.6-flash",
-      "selected": 5,
-      "downloaded": 5,
-      "passed": 5,
-      "dropped": 0,
-      "scenes": {
-        "ui_system": 4,
-        "key_art": 1
-      },
-      "fallbackUsed": false,
-      "quota": false,
-      "error": "",
-      "slug": "",
-      "at": "2027-01-01T13:12:50+00:00"
-    },
     {
       "id": "vlm-2-1798809194791",
       "topic": "PlayStation Gamers Can Play A 1,000-Hour Sci-Fi RPG For Free, No PS Plus Needed",
@@ -1059,6 +1041,25 @@
       "slug": "push-square-new-year-2027-pragmata-feature",
       "at": "2027-01-01T14:21:27+00:00",
       "title": "푸시 스퀘어의 2027년 신년 인사와 캡콤 신작 프래그마타의 행보 조명"
+    },
+    {
+      "id": "vlm-0-1798815205736",
+      "topic": "Final Fantasy Resonance Map and Guide: Your 100% Completion Companion",
+      "status": "fallback",
+      "model": "",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "environment": 8
+      },
+      "fallbackUsed": true,
+      "quota": true,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "slug": "final-fantasy-resonance-ign-completion-guide-2027",
+      "at": "2027-01-01T14:53:25+00:00",
+      "title": "파이널 판타지 레조넌스, IGN 100% 완료 및 플래티넘 트로피 공략 가이드 공개로 완벽주의 유저 지원"
     }
   ],
   "candidate_failures": [
@@ -1184,150 +1185,6 @@
     }
   ],
   "ai_usage_log": [
-    {
-      "id": "python_writing-7-1798809179650",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 6369,
-      "completionTokens": 1562,
-      "totalTokens": 7931,
-      "error": "",
-      "at": "2027-01-01T13:12:59+00:00"
-    },
-    {
-      "id": "python_writing-8-1798809184574",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 8084,
-      "completionTokens": 1595,
-      "totalTokens": 9679,
-      "error": "",
-      "at": "2027-01-01T13:13:04+00:00"
-    },
-    {
-      "id": "python_writing-9-1798809186049",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 466,
-      "completionTokens": 189,
-      "totalTokens": 784,
-      "error": "",
-      "at": "2027-01-01T13:13:06+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-10-1798809194791",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 8752,
-      "completionTokens": 1023,
-      "totalTokens": 9775,
-      "error": "",
-      "at": "2027-01-01T13:13:14+00:00"
-    },
-    {
-      "id": "python_writing-11-1798809198425",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 3769,
-      "completionTokens": 846,
-      "totalTokens": 4615,
-      "error": "",
-      "at": "2027-01-01T13:13:18+00:00"
-    },
-    {
-      "id": "python_writing-12-1798809199713",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "at": "2027-01-01T13:13:19+00:00"
-    },
-    {
-      "id": "python_writing-13-1798809201000",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 414,
-      "completionTokens": 169,
-      "totalTokens": 706,
-      "error": "",
-      "at": "2027-01-01T13:13:21+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-14-1798809209347",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 9689,
-      "completionTokens": 1150,
-      "totalTokens": 10839,
-      "error": "",
-      "at": "2027-01-01T13:13:29+00:00"
-    },
-    {
-      "id": "python_writing-15-1798809210574",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 991,
-      "completionTokens": 160,
-      "totalTokens": 1249,
-      "error": "",
-      "at": "2027-01-01T13:13:30+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-16-1798809220042",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 10007,
-      "completionTokens": 1075,
-      "totalTokens": 11082,
-      "error": "",
-      "at": "2027-01-01T13:13:40+00:00"
-    },
-    {
-      "id": "python_writing-17-1798809227693",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 9672,
-      "completionTokens": 1545,
-      "totalTokens": 11217,
-      "error": "",
-      "at": "2027-01-01T13:13:47+00:00"
-    },
-    {
-      "id": "python_writing-18-1798809229627",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "at": "2027-01-01T13:13:49+00:00"
-    },
     {
       "id": "python_writing-19-1798809230859",
       "stage": "python_writing",
@@ -3583,6 +3440,150 @@
       "totalTokens": 4968,
       "error": "",
       "at": "2027-01-01T14:21:59+00:00"
+    },
+    {
+      "id": "python_writing-0-1798815080189",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T14:51:20+00:00"
+    },
+    {
+      "id": "python_writing-1-1798815081099",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1188,
+      "completionTokens": 81,
+      "totalTokens": 1269,
+      "error": "",
+      "at": "2027-01-01T14:51:21+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-2-1798815205384",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
+      "at": "2027-01-01T14:53:25+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-3-1798815205736",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:53:25+00:00"
+    },
+    {
+      "id": "python_writing-4-1798815206372",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:53:26+00:00"
+    },
+    {
+      "id": "python_writing-5-1798815206645",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:53:26+00:00"
+    },
+    {
+      "id": "python_writing-6-1798815206901",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T14:53:26+00:00"
+    },
+    {
+      "id": "python_writing-7-1798815213990",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9972,
+      "completionTokens": 1587,
+      "totalTokens": 11559,
+      "error": "",
+      "at": "2027-01-01T14:53:33+00:00"
+    },
+    {
+      "id": "python_writing-8-1798815222402",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11690,
+      "completionTokens": 2122,
+      "totalTokens": 13812,
+      "error": "",
+      "at": "2027-01-01T14:53:42+00:00"
+    },
+    {
+      "id": "python_writing-9-1798815228772",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 12094,
+      "completionTokens": 2389,
+      "totalTokens": 14483,
+      "error": "",
+      "at": "2027-01-01T14:53:48+00:00"
+    },
+    {
+      "id": "python_writing-10-1798815237426",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 12381,
+      "completionTokens": 3013,
+      "totalTokens": 15394,
+      "error": "",
+      "at": "2027-01-01T14:53:57+00:00"
+    },
+    {
+      "id": "python_writing-11-1798815242494",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 4215,
+      "completionTokens": 2485,
+      "totalTokens": 6700,
+      "error": "",
+      "at": "2027-01-01T14:54:02+00:00"
     }
   ]
 }
