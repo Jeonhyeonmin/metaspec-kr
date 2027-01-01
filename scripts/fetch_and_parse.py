@@ -1646,7 +1646,7 @@ def generate_with_gate(
     source_urls: set[str],
     cover_image: Optional[str] = None,
     prepare=None,
-    max_attempts: int = 3,
+    max_attempts: int = 4,
 ) -> Article:
     """생성 → 기계 검증 → 위반 목록을 주고 재작성. 최대 3회.
 
@@ -1669,6 +1669,9 @@ def generate_with_gate(
             log(f"기계 검증 게이트 통과 ({attempt}/{max_attempts}회, {result.stats})")
             return article
         last_result = result
+        # 4회차는 분량 부족만 남았을 때의 마지막 확장 기회다.
+        if attempt >= 3 and {v.code for v in result.violations} != {"body_too_short"}:
+            break
         log(f"기계 검증 게이트 위반 {len(result.violations)}건 ({attempt}/{max_attempts}회):\n{result.describe()}")
         current_prompt = (
             prompt
@@ -1923,6 +1926,7 @@ spec_metrics는 null로 둬라.
             # 실행에서 다시 시도한다.
             systemic_failures.append(str(exc))
             record_candidate_failure(item["title"], f"생성 실패: {exc}")
+            processed["news_ids"].append(item["id"]); save_processed(processed)
             log(f"작업 A: 뉴스 1건 생성 실패, 다음 항목으로 진행: {exc}")
             continue
         path = write_article(
