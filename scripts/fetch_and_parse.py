@@ -750,7 +750,7 @@ def make_client() -> genai.Client:
             "GEMINI_API_KEY 환경변수가 없습니다. "
             "GitHub 저장소 Secrets에 GEMINI_API_KEY를 등록해 주세요."
         )
-    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=240_000))
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=120_000))
 
 
 _TRANSIENT_MARKERS = (
@@ -844,7 +844,7 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     response_schema=Article,
-                    max_output_tokens=8192,
+                    max_output_tokens=16384,
                     thinking_config=types.ThinkingConfig(
                         thinking_level="HIGH" if model == "gemini-helium" and not fast else "LOW"
                     ),
@@ -863,6 +863,8 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
             return article
         except ValidationError as exc:
             record_ai_usage("python_writing", model, False, error=f"양식 검증 탈락: {exc}")
+            if "EOF" in str(exc) or "Invalid JSON" in str(exc):
+                QUOTA_DEAD_MODELS.add(model)
             last_error = exc
             format_errors += 1
             log(
@@ -883,6 +885,8 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
             message = str(exc)
             if _is_quota_error(exc):
                 quota_errors += 1
+                QUOTA_DEAD_MODELS.add(model)
+            if "504" in message or "DEADLINE" in message:
                 QUOTA_DEAD_MODELS.add(model)
             # 모델 없음(404)도 다음 대체 모델로 넘어가면 살릴 수 있다.
             if not any(marker in message for marker in _TRANSIENT_MARKERS) and "404" not in message:
