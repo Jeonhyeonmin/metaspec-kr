@@ -105,6 +105,20 @@ export async function ensureVlmTable(db) {
   vlmTableReady = true;
 }
 
+/* 최근 3시간 안에 429를 받은 모델 목록. 다음 슬롯까지 쉬게 해
+   한도에 걸린 모델을 매 호출마다 다시 찌르는 낭비를 막는다. */
+export async function quotaCooldownModels(db, hours = 3) {
+  if (!db) return new Set();
+  try {
+    await ensureAiUsageTable(db);
+    const since = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+    const rows = await db.prepare(
+      "SELECT DISTINCT model FROM ai_usage_records WHERE is_quota = 1 AND created_at >= ? AND model IS NOT NULL",
+    ).bind(since).all();
+    return new Set((rows.results || []).map((r) => r.model).filter(Boolean));
+  } catch { return new Set(); }
+}
+
 export async function recordVlmResult(db, entry) {
   if (!db || !entry?.status) return;
   try {

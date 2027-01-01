@@ -51,7 +51,7 @@ function socialHtml(social) {
 
 // AI 사용량. 남은 한도는 Google이 실제 값을 주지 않아 추정하지 않고,
 // 기록 시작 시점부터 쌓인 호출·토큰·429만 보여준다.
-const STAGE_LABELS = { writing: "기사 작성", fact_check: "팩트체크", editing: "편집", research: "조사", candidate_translation: "후보 번역", vlm_tagging: "이미지 태깅(VLM)", python_writing: "자동 수집 기사 작성", python_vlm_tagging: "자동 수집 이미지 태깅" };
+const STAGE_LABELS = { writing: "기사 작성", fact_check: "팩트체크", editing: "편집", research: "조사", candidate_translation: "후보 번역", vlm_tagging: "이미지 태깅(VLM)", python_writing: "자동 수집 기사 작성", python_identify: "자동 수집 게임 식별", python_fact_check: "자동 수집 팩트체크", python_gate_rewrite: "자동 수집 게이트 재작성", python_vlm_tagging: "자동 수집 이미지 태깅" };
 function aiUsageHtml(u) {
   if (!u) return "";
   const line = (label, a) => "<div class=\"list-item\"><strong>" + label + "</strong><div class=\"meta\">호출 " + num(a?.calls) + "건 · 성공 " + num(a?.succeeded) + "건 · 실패 " + num(a?.failed) + "건 · 한도 오류(429) " + num(a?.quotaErrors) + "건 · 입력 토큰 " + num(a?.promptTokens) + " · 출력 토큰 " + num(a?.completionTokens) + " · 전체 토큰 " + num(a?.totalTokens) + "</div></div>";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { aiUsageSummary, kstDayStartIso, recordAiUsage, recordVlmResult } from "../functions/api/admin/_ai-usage.js";
+import { aiUsageSummary, kstDayStartIso, quotaCooldownModels, recordAiUsage, recordVlmResult } from "../functions/api/admin/_ai-usage.js";
 
 /* D1 prepare/bind/run/first/all 흉내. 실제 SQL 집계까지 검증한다. */
 function wrapDb() {
@@ -68,5 +68,12 @@ assert.equal(summary2.vlmRecent[1].scenes.combat, 3, "장면 종류 분포");
 assert.ok(page.includes("최근 이미지 태깅 (VLM)") && page.includes("pipelineVlmLog"), "관리자 화면 VLM 섹션");
 assert.ok(python.includes("_record_vlm_result") && python.includes("vlm_log") && python.includes("vlmStatus"), "파이썬 VLM 기록과 기사 메타데이터");
 assert.ok(ops.includes("record_vlm_result"), "서버 VLM 기록 입구");
+
+const cooldown = await quotaCooldownModels(db);
+assert.ok(cooldown.has("gemini-helium"), "최근 429 모델 쿨다운");
+assert.ok(!cooldown.has("gemini-3.5-flash-lite"), "429 아닌 모델은 제외");
+assert.ok(runner.includes("LIGHT_MODELS") && runner.includes("modelsForAgent"), "가벼운 작업 경량 모델 고정");
+assert.ok(image.includes("gemini-3.5-flash-lite") && !image.includes('"gemini-helium", "gemini-3.8-flash"'), "VLM 경량 모델 고정");
+assert.ok(python.includes("python_identify") && python.includes("python_fact_check") && python.includes("quota_cooldowns"), "자동 수집 단계별 기록과 쿨다운");
 
 console.log("test_ai_usage 통과");

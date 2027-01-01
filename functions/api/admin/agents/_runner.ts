@@ -9,7 +9,7 @@ import { ARTICLE_TYPES, criticalReviewChecks, ensureEditorialColumns, inferArtic
 import { AGENT_TIME_BUDGETS, DRAFT_STAGE_DEADLINE_MS } from "../_draft-state.js";
 import { saveReconciledArticleMetadata } from "../_data-features.js";
 import { normalizeArticleOutput } from "../_article-contract.js";
-import { recordAiUsage } from "../_ai-usage.js";
+import { quotaCooldownModels, recordAiUsage } from "../_ai-usage.js";
 
 /* 기사 유형별 작성 모듈을 실제 호출 시스템 프롬프트에 주입한다.
    프롬프트 파일만 만들고 호출하지 않는 상태를 만들지 않기 위해서다.
@@ -34,6 +34,13 @@ async function recordPromptVersion(db: any, def: any) {
    할당량·과부하에 걸리면 기존 무료 Flash 계열로 폴백한다. 후보 번역
    같은 단순 작업은 GEMINI_MODEL(경량)에 남겨 Helium 할당량을 초안에 아낀다. */
 export const DRAFT_MODELS = ["gemini-helium", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+/* 본문 작성·편집만 헬륨 HIGH를 쓰고, 조사·팩트체크 같은 가벼운
+   작업은 경량 모델로 고정한다. */
+export const LIGHT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+export function modelsForAgent(env: any, agentName: string): string[] {
+  if (agentName === "writing" || agentName === "editing") return draftModels(env);
+  return [...LIGHT_MODELS];
+}
 export function draftModels(env: any): string[] {
   const models = [...new Set([env.GEMINI_DRAFT_MODEL || DRAFT_MODELS[0], ...DRAFT_MODELS])];
   /* 자동 재시도에서는 모델 순서를 돌린다. 예전에는 첫 모델을 아예
@@ -90,7 +97,11 @@ export function aiVisibleInput(input: any) {
 }
 
 async function callGemini(env: any, def: any, input: any, deadlineEpoch?: number, maxOutputTokens = 4096) {
-  const models = draftModels(env);
+  const cooldown = await quotaCooldownModels(env.EDITORIAL_DB);
+  const models = modelsForAgent(env, def.name).filter((m) => !cooldown.has(m));
+  if (!models.length) {
+    throw Object.assign(new Error("AI 사용량 한도로 모델이 쿨다운 중입니다. 다음 슬롯에서 다시 시도하세요."), { status: 429, code: "ai_quota" });
+  }
   let lastError: any = null;
   /* 모델별 실패를 전부 모은다. 마지막 모델 오류만 남기면 앞 모델이
      할당량으로 죽었는지 연결이 끊겼는지 알 수 없어 관리자 화면에

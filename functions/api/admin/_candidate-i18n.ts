@@ -4,7 +4,7 @@
    article_candidates에 저장해 기존 후보도 한 번만 번역된다. */
 import { classifyCandidateOrigin, isOfficialSource, isOwnDataCandidate, titleSimilarity } from "./operations/_ops";
 import { hasForeignCurrency, localizeForeignCurrency } from "./_localize.js";
-import { recordAiUsage } from "./_ai-usage.js";
+import { quotaCooldownModels, recordAiUsage } from "./_ai-usage.js";
 
 const COLUMNS: Record<string, string> = {
   title_ko: "TEXT",
@@ -145,7 +145,9 @@ const TRANSLATION_SCHEMA = {
    실패하면 대체 모델로 한 번 더 시도하며, 마지막 오류를 돌려준다. */
 async function geminiJson(env: any, prompt: string, db: any = null): Promise<{ value: any; error: string | null }> {
   if (!env?.GEMINI_API_KEY) return { value: null, error: "GEMINI_API_KEY 환경변수가 없습니다." };
-  const models = [env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.8-flash"];
+  const cooldown = await quotaCooldownModels(db);
+  const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"].filter((m) => !cooldown.has(m));
+  if (!models.length) return { value: null, error: "AI 사용량 한도로 번역 모델이 쿨다운 중입니다. 다음 슬롯에서 다시 시도하세요." };
   let lastError = "Gemini 호출 실패";
   for (const model of [...new Set(models)]) {
     for (let attempt = 0; attempt < 1; attempt++) {

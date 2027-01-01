@@ -7,7 +7,7 @@
    일반 웹페이지 img 태그는 수집하지 않는다. */
 import { isTemplateCaption } from "./_checklist.js";
 
-import { recordAiUsage } from "./_ai-usage.js";
+import { quotaCooldownModels, recordAiUsage } from "./_ai-usage.js";
 
 export const SCENE_TYPES = ["key_art", "combat", "ui_system", "cutscene", "environment", "character", "irrelevant"];
 export const OFFICIAL_IMAGE_HOSTS = [
@@ -561,14 +561,15 @@ export async function tagImagesWithGemini(env, candidates, { db = null, fetchFn 
       } catch { /* 한 장 실패로 전체를 버리지 않는다 */ }
     }
     if (sent.length) {
-      const models = [...new Set([env.GEMINI_VLM_MODEL, env.GEMINI_DRAFT_MODEL, "gemini-helium", "gemini-3.8-flash"].filter(Boolean))];
+      /* 이미지 태깅은 가벼운 작업이라 경량 모델로 고정하고,
+         최근 429 모델은 다음 슬롯까지 쉰다. */
+      const cooldown = await quotaCooldownModels(db);
+      const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"].filter((m) => !cooldown.has(m));
       let lastError = "";
       for (const model of models) {
         try {
           const config = { responseMimeType: "application/json", maxOutputTokens: 4096 };
-          if (/^gemini-(helium|4|3\.[6-9])/.test(model)) {
-            config.thinkingConfig = { thinkingLevel: "HIGH", includeThoughts: false };
-          }
+          config.thinkingConfig = { thinkingLevel: "LOW", includeThoughts: false };
           const res = await fetchFn(
             "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
             {

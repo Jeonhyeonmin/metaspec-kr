@@ -95,8 +95,8 @@ MAX_REVIEWS_PER_RUN = 1
 # 앞 후보가 이미지 부족·게이트 차단으로 탈락하면 다음 후보로 넘어간다.
 # 예전에는 앞 3건만 시도해 그 3건이 막히면 후보가 수십 건 있어도
 # 실행 전체가 실패했고, 같은 후보를 다음 실행에서 또 시도했다.
-MAX_NEWS_CANDIDATES_PER_RUN = 10
-MAX_REVIEW_ATTEMPTS_PER_RUN = 3
+MAX_NEWS_CANDIDATES_PER_RUN = 5
+MAX_REVIEW_ATTEMPTS_PER_RUN = 2
 # gemini-2.5-flash는 신규 사용자에게 더 이상 제공되지 않아 후속 모델을 쓴다.
 # 기본 모델이 수요 급증(503)이나 할당량(429)에 걸리면 대체 모델로 넘어간다.
 # 모델별 할당량이 따로 잡히므로 대체 모델이 많을수록 한 모델의 한도가
@@ -108,6 +108,13 @@ GEMINI_MODELS = (
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
 )
+# 본문 작성만 헬륨 HIGH를 쓰고, 식별·태깅·분류·팩트체크 같은
+# 가벼운 작업은 경량 모델로 고정해 헬륨 할당량을 본문에 아낀다.
+WRITING_MODELS = GEMINI_MODELS[:4]
+LIGHT_MODELS = GEMINI_MODELS[3:]
+# 429를 받은 모델은 다음 슬롯까지 쉰다. 슬롯 간격이 3시간이라
+# 쿨다운도 3시간으로 두고 processed.json에 남겨 실행을 넘어 유지한다.
+QUOTA_COOLDOWN_SECONDS = 3 * 60 * 60
 USER_AGENT = "MetaSpecBot/1.0 (+https://metaspecdaily.com)"
 
 Category = Literal["게임 소식", "게임 리뷰", "트렌드", "유출 검증"]
@@ -218,6 +225,7 @@ AI_USAGE_LOG: list[dict] = []
 # 후보별 탈락 사유. 실행 요약(annotation)에 남겨 로그 없이도 원인을 본다.
 CANDIDATE_FAILURES: list[str] = []
 QUOTA_DEAD_MODELS: set[str] = set()
+QUOTA_COOLDOWNS: dict[str, str] = {}
 _SAVED_FAILURE_COUNT = 0
 # 실행 전체 시간 상한. 후보 12건 순차 시도가 무한히 늘어져 다음
 # 슬롯까지 막는 것을 방지한다(2027-01-01 40분 이상 실행 확인).
@@ -318,6 +326,7 @@ def load_processed() -> dict:
         "vlm_log": list(data.get("vlm_log", []))[-50:],
         "candidate_failures": list(data.get("candidate_failures", []))[-30:],
         "ai_usage_log": list(data.get("ai_usage_log", []))[-200:],
+        "quota_cooldowns": dict(data.get("quota_cooldowns", {})),
     }
 
 
@@ -333,6 +342,8 @@ def save_processed(processed: dict) -> None:
             list(processed.get("candidate_failures", []))
             + [{"at": stamp, "reason": r} for r in new_failures]
         )[-30:]
+    if QUOTA_COOLDOWNS:
+        processed["quota_cooldowns"] = dict(QUOTA_COOLDOWNS)
     for key, entries, limit in (("vlm_log", VLM_LOG, 50), ("ai_usage_log", AI_USAGE_LOG, 200)):
         existing = list(processed.get(key, []))
         known = {e.get("id") for e in existing if isinstance(e, dict)}
@@ -765,6 +776,35 @@ def _is_quota_error(exc: Exception) -> bool:
     return any(marker in message for marker in _QUOTA_MARKERS)
 
 
+def mark_quota_dead(model: str) -> None:
+    """429 모델을 이번 실행에서 빼고 다음 슬롯까지 쿨다운을 기록한다."""
+    QUOTA_DEAD_MODELS.add(model)
+    QUOTA_COOLDOWNS[model] = (
+        datetime.now(timezone.utc) + timedelta(seconds=QUOTA_COOLDOWN_SECONDS)
+    ).isoformat(timespec="seconds")
+
+
+def restore_quota_cooldowns(processed: dict) -> None:
+    """지난 실행에서 429를 받은 모델 중 쿨다운이 남은 것을 쉰다."""
+    now = datetime.now(timezone.utc)
+    kept: dict[str, str] = {}
+    for model, until in (processed.get("quota_cooldowns") or {}).items():
+        try:
+            until_dt = datetime.fromisoformat(str(until))
+        except ValueError:
+            continue
+        if until_dt.tzinfo is None:
+            until_dt = until_dt.replace(tzinfo=timezone.utc)
+        if until_dt > now:
+            kept[model] = str(until)
+            QUOTA_DEAD_MODELS.add(model)
+    QUOTA_COOLDOWNS.clear()
+    QUOTA_COOLDOWNS.update(kept)
+    processed["quota_cooldowns"] = dict(kept)
+    if kept:
+        log("429 쿨다운 중인 모델을 이번 실행에서 제외합니다: " + ", ".join(sorted(kept)))
+
+
 def record_ai_usage(stage: str, model: str, ok: bool, response=None, error: str = "") -> None:
     """Gemini 호출 1건을 관리자 AI 사용량에 기록한다.
 
@@ -812,22 +852,23 @@ def record_ai_usage(stage: str, model: str, ok: bool, response=None, error: str 
         pass
 
 
-def generate_article(client: genai.Client, prompt: str, image_parts: Optional[list] = None, fast: bool = False) -> Article:
+def generate_article(client: genai.Client, prompt: str, image_parts: Optional[list] = None, fast: bool = False, stage: str = "python_writing") -> Article:
     # 수요 급증(503)·할당량(429)은 같은 모델을 오래 붙잡지 않고
     # 대체 모델로 바로 넘어간다. 예전 방식(10초+30초 대기 후 대체 1회)은
     # 할당량이 찬 모델에서 시간만 쓰고 실행 전체를 실패로 만들었다.
     # 같은 모델 재시도와 긴 대체 사슬은 탈락 후보마다 시간을 곱으로
     # 늘렸다. 본문 작성은 헬륨 HIGH + 대체 2개, 식별 같은 가벼운
     # 호출(fast)은 가벼운 모델 2개만 시도한다.
+    chain = LIGHT_MODELS if fast else WRITING_MODELS
     attempts = tuple(
-        (model, 0)
-        for model in (
-            (GEMINI_MODELS[-1], GEMINI_MODELS[-2])
-            if fast
-            else (GEMINI_MODELS[0], GEMINI_MODELS[1], GEMINI_MODELS[2], GEMINI_MODELS[3])
+        (model, 0) for model in chain if model not in QUOTA_DEAD_MODELS
+    )
+    if not attempts:
+        # 쿨다운 중인 모델을 다시 찌르지 않는다. 후보는 버리지 않고
+        # 다음 슬롯에서 그대로 다시 시도한다.
+        raise QuotaExhausted(
+            "사용 가능한 모델이 전부 429 쿨다운 중입니다: " + ", ".join(chain)
         )
-        if model not in QUOTA_DEAD_MODELS
-    ) or ((GEMINI_MODELS[-1], 0),)
     last_error: Optional[Exception] = None
     quota_errors = 0
     format_errors = 0
@@ -859,12 +900,12 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
                 article = Article.model_validate(parsed)
             else:
                 article = Article.model_validate_json(response.text)
-            record_ai_usage("python_writing", model, True, response=response)
+            record_ai_usage(stage, model, True, response=response)
             return article
         except ValidationError as exc:
-            record_ai_usage("python_writing", model, False, error=f"양식 검증 탈락: {exc}")
+            record_ai_usage(stage, model, False, error=f"양식 검증 탈락: {exc}")
             if "EOF" in str(exc) or "Invalid JSON" in str(exc):
-                QUOTA_DEAD_MODELS.add(model)
+                mark_quota_dead(model)
             last_error = exc
             format_errors += 1
             log(
@@ -880,14 +921,14 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
             )
             continue
         except Exception as exc:
-            record_ai_usage("python_writing", model, False, error=str(exc))
+            record_ai_usage(stage, model, False, error=str(exc))
             last_error = exc
             message = str(exc)
             if _is_quota_error(exc):
                 quota_errors += 1
-                QUOTA_DEAD_MODELS.add(model)
+                mark_quota_dead(model)
             if "504" in message or "DEADLINE" in message:
-                QUOTA_DEAD_MODELS.add(model)
+                mark_quota_dead(model)
             # 모델 없음(404)도 다음 대체 모델로 넘어가면 살릴 수 있다.
             if not any(marker in message for marker in _TRANSIENT_MARKERS) and "404" not in message:
                 raise
@@ -1300,7 +1341,7 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
 - quality_score와 suitability는 1부터 10까지 정수다. UI 글자가 많은 이미지는 carousel과 reels 적합도를 낮게 준다.
 - watermark가 보이면 true로 둔다."""
     last_error = None
-    for model in [m for m in (GEMINI_MODELS[1], GEMINI_MODELS[2], GEMINI_MODELS[3]) if m not in QUOTA_DEAD_MODELS][:2]:
+    for model in [m for m in LIGHT_MODELS if m not in QUOTA_DEAD_MODELS]:
         try:
             response = client.models.generate_content(
                 model=model,
@@ -1361,6 +1402,9 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
             return passed
         except Exception as exc:
             record_ai_usage("python_vlm_tagging", model, False, error=str(exc))
+            if _is_quota_error(exc) or "504" in str(exc) or "DEADLINE" in str(exc):
+                # VLM에서 한도에 걸린 모델을 본문 작성에서 다시 찌르지 않는다.
+                mark_quota_dead(model)
             last_error = exc
             log(f"VLM 태깅 실패({model}), 다음 모델로 시도: {exc}")
             continue
@@ -1664,7 +1708,7 @@ def generate_with_gate(
     for attempt in range(1, max_attempts + 1):
         if attempt > 1 and run_budget_exceeded():
             break
-        article = generate_article(client, current_prompt, image_parts=image_parts)
+        article = generate_article(client, current_prompt, image_parts=image_parts, stage="python_writing" if attempt == 1 else "python_gate_rewrite")
         if prepare is not None:
             article = prepare(article)
         article = repair_article(article, candidates, source_urls)
@@ -1729,8 +1773,52 @@ def is_duplicate_topic(title: str, game_title_en: str = "") -> bool:
     return False
 
 
+def _fact_check_risks(article, material: str) -> list[str]:
+    """AI 팩트체크가 필요한 문제 신호를 결정적으로 찾는다.
+
+    수치·날짜·가격·인용처럼 재료와 기계 대조가 가능한 핵심 주장이
+    재료에 없거나, 유출 검증처럼 출처 전적 판단이 필요한 경우만
+    AI를 부른다. 문제가 없으면 게이트를 통과한 원본을 그대로 쓴다.
+    """
+    risks: list[str] = []
+    if article.category == LEAK_CATEGORY:
+        risks.append("유출 검증 기사")
+    text = "\n".join([article.title or "", article.description or "", article.body_markdown or ""])
+    material_norm = re.sub(r"[\s,]", "", material or "")
+    # 수치·날짜·가격 토큰이 재료에 그대로 있는지 대조한다.
+    tokens = set(re.findall(r"\d[\d,]*\.?\d*\s*(?:%|원|달러|엔|위안|유로|년|월|일|시간|분|초|명|개|편|위|점|GB|MB|TB)?", text))
+    missing = []
+    for token in tokens:
+        compact = re.sub(r"[\s,]", "", token)
+        number = re.match(r"\d+\.?\d*", compact)
+        if not number:
+            continue
+        value = number.group(0)
+        # 한 자리 수와 흔한 연도 표기는 오탐이 많아 제외한다.
+        if len(value.replace(".", "")) < 2:
+            continue
+        if value not in material_norm and compact not in material_norm:
+            missing.append(token.strip())
+    if len(missing) >= 3:
+        risks.append("재료에 없는 수치 후보 " + ", ".join(sorted(missing)[:5]))
+    quotes = re.findall(r"[“\"']([^“”\"']{8,80})[”\"']", text)
+    missing_quotes = [q for q in quotes if q.strip() and q.strip() not in (material or "")]
+    if len(missing_quotes) >= 2:
+        risks.append("재료에 없는 인용 후보")
+    return risks
+
+
 def fact_check_article(client, article, material: str, *, candidates, source_urls, cover_image=None, prepare=None):
-    """팩트체크 더블체크: 같은 모델이 재료와 대조해 틀린 핵심 주장을 제거·수정한다."""
+    """문제 신호가 있을 때만 경량 모델로 팩트체크한다.
+
+    게이트를 통과했고 재료 대조에서 문제가 없으면 원본을 그대로
+    써서 매 기사마다 AI를 한 번 더 부르는 낭비를 없앤다.
+    """
+    risks = _fact_check_risks(article, material)
+    if not risks:
+        log("팩트체크: 재료 대조 문제 없음, AI 호출 없이 원본 유지")
+        return article
+    log("팩트체크 AI 호출 사유: " + "; ".join(risks))
     prompt = (
         "아래 기사 초안의 핵심 주장(수치·날짜·가격·인용·공식 발표)을 재료와 대조해 팩트체크하라. "
         "재료에 없거나 틀린 주장은 제거하거나 재료대로 고치고, 나머지는 그대로 유지하라. "
@@ -1738,7 +1826,7 @@ def fact_check_article(client, article, material: str, *, candidates, source_url
         f"[재료]\n{material[:9000]}\n\n[초안 JSON]\n"
         + article.model_dump_json(exclude_none=True)
     )
-    checked = generate_article(client, prompt)
+    checked = generate_article(client, prompt, fast=True, stage="python_fact_check")
     if prepare is not None:
         checked = prepare(checked)
     checked = repair_article(checked, candidates, source_urls)
@@ -1758,15 +1846,28 @@ def create_news_articles(
 ) -> int:
     # 통과 가능성이 높은 후보부터 시도한다. 재료가 길고 공식 이미지가
     # 붙은 후보가 게이트·이미지 기준을 통과할 확률이 높다.
-    candidates = sorted(
-        candidates,
-        key=lambda it: (
-            len(it.get("description") or "")
-            + 400 * len(it.get("image_urls") or [])
-            + (5000 if "store.steampowered.com" in str(it.get("link") or "") else 0)
-        ),
-        reverse=True,
-    )[:MAX_NEWS_CANDIDATES_PER_RUN]
+    def candidate_score(it: dict) -> int:
+        link = str(it.get("link") or "")
+        score = min(len(it.get("description") or ""), 2000)
+        score += 800 * min(len(it.get("image_urls") or []), 4)
+        if "store.steampowered.com" in link:
+            score += 6000
+        if "/news/app/" in link or "/app/" in link:
+            score += 2000
+        if it.get("source") in ("PlayStation Blog", "Xbox Wire"):
+            score += 1500
+        return score
+
+    fresh = []
+    for it in candidates:
+        if is_duplicate_topic(it.get("title", "")):
+            # 중복 주제가 시도 슬롯을 차지하지 않게 AI 호출 전에 뺀다.
+            processed["news_ids"].append(it["id"])
+            continue
+        fresh.append(it)
+    if len(fresh) != len(candidates):
+        save_processed(processed)
+    candidates = sorted(fresh, key=candidate_score, reverse=True)[:MAX_NEWS_CANDIDATES_PER_RUN]
     if not candidates:
         log("작업 A: 새 Steam 뉴스가 없습니다.")
         return 0
@@ -1816,7 +1917,7 @@ def create_news_articles(
                 "미공개 정보의 유출·루머를 명시적으로 다룰 때만 '유출 검증'이다. "
                 "title·description·body_markdown에는 식별 결과 한 문장만 넣어라.\n\n"
                 f"제목: {item['title']}\n설명: {item['description']}\n원문 본문:\n{article_text[:4000]}",
-                fast=True,
+                fast=True, stage="python_identify",
             )
             category = probe.category if probe.category == LEAK_CATEGORY else "게임 소식"
             if category == LEAK_CATEGORY and not has_leak_signal(item.get("title", ""), item.get("description", "")):
@@ -2202,6 +2303,7 @@ def _write_step_summary(created: int, warnings: list[str], errors: list[str]) ->
 
 def main() -> int:
     processed = load_processed()
+    restore_quota_cooldowns(processed)
     merge_open_draft_processed(processed)
     client: Optional[genai.Client] = None
     created = 0
