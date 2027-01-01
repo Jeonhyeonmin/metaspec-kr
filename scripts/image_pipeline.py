@@ -374,8 +374,52 @@ def assign_images(
         s for s in parse_sections(clean_body)
         if s["heading"] not in ("출처", "원본 출처", "참고 자료")
     ]
-    if not sections or not pool:
+    if not pool:
         return clean_body, []
+    if not sections:
+        # 소제목이 없는 본문은 문단 사이에 이미지를 넣는다. 섹션이
+        # 없다는 이유로 본문 이미지가 0장이 되면 안 된다.
+        paragraphs = [para.strip() for para in clean_body.split("\n\n") if para.strip()]
+        ranked = sorted(pool, key=lambda c: int(c.get("quality_score") or 0), reverse=True)
+        picks_pool: list[dict] = []
+        seen_scenes: set[str] = set()
+        for cand in ranked:
+            scene = cand.get("scene_type") or ""
+            if scene in seen_scenes and len(ranked) > max_images:
+                continue
+            picks_pool.append(cand)
+            seen_scenes.add(scene)
+            if len(picks_pool) >= min(max_images, 3):
+                break
+        if not picks_pool:
+            picks_pool = ranked[:1]
+        # 첫 문단 뒤를 피해 문단 사이에 고르게 나눠 넣는다.
+        slots = sorted({max(1, round((i + 1) * len(paragraphs) / (len(picks_pool) + 1))) for i in range(len(picks_pool))})
+        out_paras: list[str] = []
+        result_picks = []
+        pick_idx = 0
+        for idx, para in enumerate(paragraphs):
+            out_paras.append(para)
+            if pick_idx < len(picks_pool) and idx + 1 in slots:
+                cand = picks_pool[pick_idx]
+                pick_idx += 1
+                caption = str(cand.get("caption_ko") or cand.get("alt_ko") or "게임 장면").strip()
+                if not caption.endswith((".", "다")):
+                    caption += "."
+                alt = str(cand.get("alt_ko") or caption).strip()
+                if caption.rstrip(".") not in alt:
+                    alt = caption.rstrip(".")
+                source = cand.get("source_name") or cand.get("source") or "공식 출처"
+                out_paras.append(f"![{alt}]({cand['url']})\n*{caption} 이미지 출처: {source}*")
+                result_picks.append({
+                    "heading": "", "url": cand["url"],
+                    "scene_type": cand.get("scene_type"),
+                    "quality_score": cand.get("quality_score"),
+                    "caption_ko": cand.get("caption_ko"),
+                    "alt_ko": cand.get("alt_ko"),
+                    "source_name": source, "score": 0, "inserted": True,
+                })
+        return "\n\n".join(out_paras), result_picks
 
     scores = [
         [_section_score(f"{s['heading']}\n{s['text']}", cand) for cand in pool]

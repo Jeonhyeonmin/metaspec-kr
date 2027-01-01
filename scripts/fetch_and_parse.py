@@ -1007,7 +1007,9 @@ def write_article(
         lines.append(f"appId: {app_id}")
     if cover_image:
         lines.append(f"coverImage: {yaml_string(cover_image)}")
-        lines.append('imageCredit: "출처: Steam 공식 스토어"')
+        cover_host = urllib.parse.urlparse(cover_image).netloc.lower()
+        cover_credit = "Steam 공식 스토어" if "steamstatic" in cover_host or "steampowered" in cover_host else "공식 출처"
+        lines.append(f"imageCredit: {yaml_string('출처: ' + cover_credit)}")
     if article.spec_metrics:
         metrics = article.spec_metrics
         lines.append("specMetrics:")
@@ -1035,6 +1037,9 @@ def write_article(
         scene_text = ", ".join(f"{k} {v}" for k, v in sorted((vlm_result.get("scenes") or {}).items()))
         if scene_text:
             lines.append(f"vlmScenes: {yaml_string(scene_text)}")
+        source_text = ", ".join(f"{k} {v}" for k, v in sorted((vlm_result.get("sources") or {}).items()))
+        if source_text:
+            lines.append(f"vlmSources: {yaml_string(source_text)}")
         if vlm_result.get("error"):
             lines.append(f"vlmError: {yaml_string(str(vlm_result['error'])[:200])}")
     tags = [tag.strip().lstrip("#") for tag in article.tags if tag.strip()]
@@ -1405,7 +1410,8 @@ def collect_image_candidates(
 
 def _record_vlm_result(topic: str, status: str, *, model: str = "", selected: int = 0,
                        downloaded: int = 0, passed: int = 0, dropped: int = 0,
-                       scenes: dict | None = None, error: str = "") -> dict:
+                       scenes: dict | None = None, error: str = "",
+                       sources: dict | None = None) -> dict:
     """VLM 태깅 결과를 실행 로그와 진단에 남긴다.
 
     status는 success(태깅 성공), fallback(호출 실패로 태그 없이 공식
@@ -1421,6 +1427,7 @@ def _record_vlm_result(topic: str, status: str, *, model: str = "", selected: in
         "passed": passed,
         "dropped": dropped,
         "scenes": scenes or {},
+        "sources": sources or {},
         "fallbackUsed": status == "fallback",
         "quota": bool("429" in str(error) or "RESOURCE_EXHAUSTED" in str(error)),
         "error": str(error)[:300],
@@ -1547,9 +1554,13 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
             scenes: dict = {}
             for c in passed:
                 scenes[c.get("scene_type") or "unknown"] = scenes.get(c.get("scene_type") or "unknown", 0) + 1
+            source_counts: dict = {}
+            for c in passed:
+                name = c.get("source_name") or "공식 출처"
+                source_counts[name] = source_counts.get(name, 0) + 1
             _record_vlm_result(topic, "success", model=model, selected=len(selected),
                                downloaded=len(downloadable), passed=len(passed),
-                               dropped=len(dropped), scenes=scenes)
+                               dropped=len(dropped), scenes=scenes, sources=source_counts)
             return passed
         except Exception as exc:
             record_ai_usage("python_vlm_tagging", model, False, error=str(exc))
@@ -1567,9 +1578,14 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
     # 이미지 부족으로 탈락했다. 공식 스크린샷은 장면 태그 없이 중립
     # 캡션으로 배치한다(관리자 경로와 동일). 품질 판정 탈락과는 다르다.
     log(f"VLM 태깅 실패로 공식 후보 {len(downloadable)}장을 태그 없이 사용: {last_error}")
+    fallback_sources: dict = {}
+    for c in downloadable:
+        name = c.get("source_name") or "공식 출처"
+        fallback_sources[name] = fallback_sources.get(name, 0) + 1
     _record_vlm_result(topic, "fallback", selected=len(selected),
                        downloaded=len(downloadable), passed=len(downloadable),
-                       scenes={"environment": len(downloadable)}, error=str(last_error))
+                       scenes={"environment": len(downloadable)}, error=str(last_error),
+                       sources=fallback_sources)
     return [
         {**cand, "scene_type": "environment",
          "caption_ko": "공식 스토어 스크린샷", "alt_ko": "공식 스토어 스크린샷 화면",
