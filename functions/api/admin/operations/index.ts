@@ -356,23 +356,6 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     let action = cleanString(body?.action, 50);
     let actor = "cron";
-    if (action === "manual_run_20270101") {
-      /* 1회 수동 실행 창: 옛 코드로 오래 도는 실행을 취소하고 새 코드로 다시 깨운다.
-         사용 뒤 바로 제거한다. */
-      const token = String(context.env.GITHUB_TOKEN || context.env.GH_TOKEN || "").trim();
-      if (!token) return fail(500, "config_missing", "GITHUB_TOKEN이 없습니다.");
-      const headers = { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "metaspec-manual-run" };
-      const step = cleanString(body?.step, 20);
-      if (step === "cancel") {
-        const r = await fetch("https://api.github.com/repos/Jeonhyeonmin/metaspec-kr/actions/runs/53117201676/cancel", { method: "POST", headers });
-        return json({ ok: r.status === 202, step, status: r.status, detail: (await r.text()).slice(0, 200) });
-      }
-      if (step === "dispatch") {
-        const r = await fetch("https://api.github.com/repos/Jeonhyeonmin/metaspec-kr/actions/workflows/update-content.yml/dispatches", { method: "POST", headers, body: JSON.stringify({ ref: "main" }) });
-        return json({ ok: r.status === 204, step, status: r.status, detail: (await r.text()).slice(0, 200) });
-      }
-      return fail(400, "bad_step", "step은 cancel 또는 dispatch여야 합니다.");
-    }
     if (action === "dispatch_update_content") {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
