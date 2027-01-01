@@ -144,7 +144,8 @@
     "65406ddd6bc5951d",
     "db6c1a958d9363d5",
     "8184d78974cded06",
-    "4c20b332b91ebf50"
+    "4c20b332b91ebf50",
+    "66dabf07884e05cb"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -164,22 +165,6 @@
   ],
   "last_checked": "2027-01-01",
   "vlm_log": [
-    {
-      "id": "vlm-3-1798809209347",
-      "topic": "Spider-Man 2 Mod Makes Symbiote Surge Even Cooler",
-      "status": "success",
-      "model": "gemini-3.5-flash-lite",
-      "selected": 8,
-      "downloaded": 8,
-      "passed": 0,
-      "dropped": 8,
-      "scenes": {},
-      "fallbackUsed": false,
-      "quota": false,
-      "error": "",
-      "slug": "",
-      "at": "2027-01-01T13:13:29+00:00"
-    },
     {
       "id": "vlm-4-1798809220042",
       "topic": "Pragmata Looks Like Yet Another Dad Game, But It Ends Up Being So Much More",
@@ -1061,6 +1046,25 @@
       "slug": "toshihiro-nagoshi-studio-closure-gang-of-dragon",
       "at": "2027-01-01T15:08:24+00:00",
       "title": "나고시 토시히로, 스튜디오 폐쇄 사태 속 침묵 깨고 초심으로 돌아가겠다 선언"
+    },
+    {
+      "id": "vlm-0-1798837578644",
+      "topic": "Dying is an inevitable part of games - but when it happens so often, how can devs make it have an impact?",
+      "status": "fallback",
+      "model": "",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "environment": 8
+      },
+      "fallbackUsed": true,
+      "quota": true,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "slug": "little-nightmares-dying-is-an-inevitable-part-of-games",
+      "at": "2027-01-01T21:06:18+00:00",
+      "title": "리틀 나이트메어(Little Nightmares)와 게임 속 '죽음'의 철학"
     }
   ],
   "candidate_failures": [
@@ -1186,102 +1190,6 @@
     }
   ],
   "ai_usage_log": [
-    {
-      "id": "python_writing-30-1798809299487",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 9342,
-      "completionTokens": 1020,
-      "totalTokens": 10362,
-      "error": "",
-      "at": "2027-01-01T13:14:59+00:00"
-    },
-    {
-      "id": "python_writing-31-1798809304694",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 10442,
-      "completionTokens": 1428,
-      "totalTokens": 11870,
-      "error": "",
-      "at": "2027-01-01T13:15:04+00:00"
-    },
-    {
-      "id": "python_writing-32-1798809305918",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 1098,
-      "completionTokens": 174,
-      "totalTokens": 1392,
-      "error": "",
-      "at": "2027-01-01T13:15:05+00:00"
-    },
-    {
-      "id": "python_writing-0-1798809629300",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 466,
-      "completionTokens": 153,
-      "totalTokens": 719,
-      "error": "",
-      "at": "2027-01-01T13:20:29+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-1-1798809633860",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.8-flash",
-      "ok": false,
-      "quota": true,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
-      "at": "2027-01-01T13:20:33+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-2-1798809873914",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.6-flash",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
-      "at": "2027-01-01T13:24:33+00:00"
-    },
-    {
-      "id": "python_writing-3-1798809874718",
-      "stage": "python_writing",
-      "model": "gemini-helium",
-      "ok": false,
-      "quota": true,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
-      "at": "2027-01-01T13:24:34+00:00"
-    },
-    {
-      "id": "python_writing-4-1798810042851",
-      "stage": "python_writing",
-      "model": "gemini-3.8-flash",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 8908,
-      "completionTokens": 1899,
-      "totalTokens": 10807,
-      "error": "",
-      "at": "2027-01-01T13:27:22+00:00"
-    },
     {
       "id": "python_writing-5-1798810043080",
       "stage": "python_writing",
@@ -3585,6 +3493,102 @@
       "totalTokens": 6956,
       "error": "",
       "at": "2027-01-01T15:08:56+00:00"
+    },
+    {
+      "id": "python_writing-0-1798837574097",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 4583,
+      "completionTokens": 236,
+      "totalTokens": 5266,
+      "error": "",
+      "at": "2027-01-01T21:06:14+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-1-1798837578459",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T21:06:18+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-2-1798837578644",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T21:06:18+00:00"
+    },
+    {
+      "id": "python_writing-3-1798837578987",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T21:06:18+00:00"
+    },
+    {
+      "id": "python_writing-4-1798837579125",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T21:06:19+00:00"
+    },
+    {
+      "id": "python_writing-5-1798837608258",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 13437,
+      "completionTokens": 2707,
+      "totalTokens": 16144,
+      "error": "",
+      "at": "2027-01-01T21:06:48+00:00"
+    },
+    {
+      "id": "python_writing-6-1798837608362",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T21:06:48+00:00"
+    },
+    {
+      "id": "python_writing-7-1798837614887",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 4669,
+      "completionTokens": 2544,
+      "totalTokens": 7213,
+      "error": "",
+      "at": "2027-01-01T21:06:54+00:00"
     }
   ]
 }
