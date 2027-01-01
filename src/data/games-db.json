@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T13:34:37+00:00",
+ "updatedAt": "2027-01-01T13:51:52+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -65383,7 +65383,7 @@
    "publisher": "Best Place Apps",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 1,
+   "reviewCount": 2,
    "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5407750/55585ced71a096aa304252688c2a62afd9c67001/header.jpg?t=1796218578",
    "source": "SteamSpy·Steam",
@@ -65401,8 +65401,8 @@
    ],
    "releaseDate": "2026-12-02",
    "description": "Untangle a board of winding arrows, one click at a time. Find a clear path for each arrow and uncover the picture hidden beneath.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "second-saga",
@@ -65432,8 +65432,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "Second Saga is an adventure RPG where you can level up, raise your stats, learn from an extensive skill tree, and make important decisions while traversing a large, expansive, and rich stylized 2D world.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "honkshot",
@@ -65465,8 +65465,8 @@
    ],
    "releaseDate": "2026-11-29",
    "description": "HONKSHOT is a fast-paced arcade car-combat game where you drift, jump, and blast your way to ten eliminations in four-car Deathmatch! Play online with friends, practice solo against bots, or take on 20-car Weapon Race and Junkyard Royale.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "nara-koi",
@@ -65476,14 +65476,14 @@
    "publisher": "CyberStep, Inc.",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 4,
-   "ccu": 14,
+   "reviewCount": 9,
+   "ccu": 5,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5418200/dbcbe9d16d6c4a4dba44a2729894eb7ee2288cec/header.jpg?t=1797433228",
    "source": "SteamSpy·Steam",
    "aliases": [
     "나라 코이"
    ],
-   "priceKrw": 6600,
+   "priceKrw": 11000,
    "koreanSupport": false,
    "platforms": [
     "Windows"
@@ -65495,8 +65495,8 @@
    ],
    "releaseDate": "2026-12-16",
    "description": "Since the Seventeen-Article Constitution never said anything about romance being forbidden, we made an otome game where you can woo Prince Shōtoku. An “ultra-ancient otome game” where you can enjoy school life and romance with some of the greatest figures in Japanese history.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "voidrush",
@@ -65524,8 +65524,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "Pilot your rocket through an endless 3D tunnel, from the planet's surface into space. Dodge rotating obstacles, risk a boost for extra points and beat your personal best. Play solo or challenge up to three computer opponents. German-language interface.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "if-there-is-a-god-in-this-world",
@@ -65553,8 +65553,8 @@
    ],
    "releaseDate": "2026-11-25",
    "description": "A timeless Rejet classic is reborn after ten years— now coming to PC (Windows) in a complete port! This sweeping romance visual novel weaves Japanese mythology into a tale of defying fate in another world, fully voiced throughout by a superstar voice cast.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "hintergald",
@@ -65586,8 +65586,8 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "A hack and slash dungeon crawler with class system, skills, and leveling.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "psycho-santa",
@@ -65615,8 +65615,8 @@
    ],
    "releaseDate": "2026-12-05",
    "description": "Pilot Santa’s weaponized sleigh, smash through houses, and deliver presents with the police on your tail. When Krampus knocks you out of the sky, fight on foot, hijack tanks, and decide who gets a second chance in this darkly comic Christmas action game.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "space-nanny",
@@ -65645,10 +65645,10 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "여러 미니게임이 조작 장치를 공유하는 혼돈의 SF 멀티태스킹 게임! 외계인 아기가 엉뚱한 버튼을 누르는 동안 여러 도전을 해결하고, 아기를 멀리 던져 장난을 수습하세요. 경보와 연기, 정전이 판을 뒤덮기 전에요. 커다란 빨간 버튼은 절대 누르게 두지 마세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6826322341,
    "bundleId": "com.leonidcebotari.spacenanny",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "lost-places-lonely-town-collector-s-edition",
@@ -65676,8 +65676,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "Embark on an exciting expedition through a lonely town in the middle of nowhere. Explore detailed hidden-object scenes and solve mini-games to uncover the secrets of this abandoned place.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "project-berserk",
@@ -65704,8 +65704,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "The fight for the future starts now. Fight with or against your friends with crazy sci-fi tech, innovative mechanics, and a classic yet colorful retro feel!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "the-spectrum-retreat-redux",
@@ -65733,8 +65733,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "The Spectrum Retreat: Redux는 최신 하드웨어에 맞게 처음부터 새롭게 재구축된, 분위기 있고 불안감을 자아내는 1인칭 퍼즐 스릴러입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "webcamstudio",
@@ -65762,8 +65762,8 @@
    ],
    "releaseDate": "2021-04-30",
    "description": "WebCamStudio an all-in-one webcam mini studio for Windows!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "adventure-mosaics-granny-s-farm",
@@ -65791,8 +65791,8 @@
    ],
    "releaseDate": "2021-07-20",
    "description": "Adventure Mosaics - Granny's Farm — Uncover hidden pictures! Help Granny and Ellie get the farm in order!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "hero-dungeon",
@@ -65820,8 +65820,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "자리를 비워도 영웅들이 계속 싸우는 증분형 던전 크롤러. 카드와 궁극기로 개입하고, 22장에 걸친 풀보이스 협동 RPG 스토리를 따라가고, 끝없는 심연에서 로그라이트 덱빌딩에 도전하세요. 한 번 구매, 인앱 결제 없음.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "skull-survivor",
@@ -65850,8 +65850,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "스컬은 육신을 버리고 영생을 얻은 마법사입니다. 물리 기반 무기를 휘둘러 끝없이 몰려오는 해골, 좀비, 구울 무리를 베어 넘기세요. 거둔 영혼 하나하나가 싸움의 불씨가 됩니다. 죽을 때마다 더 강해집니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "voidrush-2331930",
@@ -65879,8 +65879,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "An action roguelite, solo or co-op with up to 10 players. Face endless hordes, combine 52 weapons and 161 items into devastating evolutions, unions and synergies, and hold on until the end as the Void awakens beyond the map.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "headstone",
@@ -65911,8 +65911,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "Hold the graveyard alone or with up to three friends in this third-person co-op wave shooter. Zombies, skeletons, vampires and ghosts claw out of their graves in ever bigger waves. Spend your score on new guns and upgrades between waves, and see how long you last.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "crushed-nuts",
@@ -65941,8 +65941,8 @@
    ],
    "releaseDate": "2026-12-15",
    "description": "Hit things! Preferably into your friends. Crushed Nuts is a robot party brawler for up to four players, with byte-sized battles across 25+ arenas. Smash blocks, grab power-ups and send rivals over the edge. Play locally or online. Cross-play supported.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "one-shot",
@@ -65972,10 +65972,10 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "One hit and you're out. ONE SHOT is a free-for-all FPS for 2-5 players in a dark underground facility. Listen for footsteps, watch for muzzle flashes, and shoot first. A scan every 20 seconds shows where everyone is, so you can't hide forever. First to five rounds wins. Play online or against bots.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "metacriticScore": 80,
    "metacriticSlug": "oneshot",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "mr-pig-s-platforming-diet",
@@ -66004,8 +66004,8 @@
    ],
    "releaseDate": "2026-12-02",
    "description": "A casual, hand-drawn, procedurally-generated platformer about a Pig forced into his nightmare... physical exercise! Jump around, dodge traps, and manage the un-athletic Mr. Pig's limited endurance through 30 level runs, or within the Endless mode.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "animal-farm",
@@ -66036,8 +66036,9 @@
    ],
    "releaseDate": "2026-10-26",
    "description": "직접 키운 동물 친구가 곁에서 함께 싸워 주는 귀여운 온라인 협동 모험이에요. 달걀을 품어 수탉, 고양이, 강아지를 키우고, 활을 메고 늑대와 곰을 함께 사냥해요. 야생을 탐험하며 친구를 구하고, 다른 탐험가들과 힘을 모아요. 무료로 즐길 수 있어요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01",
+   "nameKo": "Animal Hunters / 애니멀 헌터스"
   },
   {
    "slug": "oops-all-mimics",
@@ -66065,8 +66066,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "After losing everything on a gamble, you've been saddled with a massive debt to the city. Luckily, there's a dungeon beneath the streets filled with valuable treasure just waiting to be collected. There’s only one problem: everything in it is a mimic and is trying to kill you.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "zombies-idle-defense-tycoon",
@@ -66095,8 +66096,8 @@
    ],
    "releaseDate": "2026-12-06",
    "description": "좀비로부터 자신을 보호하기 위해 생존 요새를 건설하세요",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "factory-in-progress",
@@ -66126,8 +66127,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "A semi-idle factory management game. Mine ore, craft components, then research and automate your way to launching a rocket. There is no world to route resources through. Buildings pull from and deposit into one global pool. Even when you are gone, you still have a Factory In Progress.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "air-crisis",
@@ -66157,10 +66158,10 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "항공모함에서 이륙해 속도감 넘치는 아케이드 공중전으로 뛰어들어라. 산호 해안, 농경지, 사막, 얼어붙은 피오르와 항구 도시. 세계 곳곳을 무대로 한 다섯 지역에서 수십 개의 임무에 도전하라. 적기를 조준하고 미사일을 피하며 지상 목표를 공격하라.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6824772058,
    "bundleId": "com.newtypekk.aircrisis",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "big-bad-wool",
@@ -66189,8 +66190,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "Wolves in sheep's clothing, prop hunt on a dark farmyard, rabid packs, a golden fleece to steal and endless wolf waves: seven ways to play a night on the pasture. Online with up to 6 players or alone against bots. Blend into the flock or catch the impostors before dawn.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "golfnerd",
@@ -66220,8 +66221,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "small ball, big world. 고요한 골프 코스 설계 게임입니다. 땅을 읽고, 해안 사구와 소노라 사막, 파크랜드에 페어웨이와 그린, 식재를 빚어 보세요. 골퍼들이 여러분의 설계를 탐험하는 모습을 지켜보고, 계절에 따라 변하는 코스를 가꾸어 갑니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "spot-the-symbol",
@@ -66250,8 +66251,8 @@
    ],
    "releaseDate": "2026-12-05",
    "description": "A calm, colorful collection of quick brain games about seeing what’s hidden. Race your friends to the answer, and sneak in a little sabotage when they pull ahead.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "steam-5560720",
@@ -66262,7 +66263,7 @@
    "owners": "0 .. 20,000",
    "positiveRate": null,
    "reviewCount": 1,
-   "ccu": 2,
+   "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5560720/723fa98515b1474655691202d480cfad016e34e2/header.jpg?t=1797739643",
    "source": "SteamSpy·Steam",
    "aliases": [],
@@ -66279,8 +66280,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "A single-player idle RPG that keeps you company on your desktop. Choose from six classes, shape your build with gear and talents, explore towns and wilds, and tackle dungeons with companions. Sort loot, plan routes and pick your next collection goal while battles unfold automatically.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "port-solano-city-gangster-war",
@@ -66309,8 +66310,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "제이 브룩스가 되어 고향 포트 솔라노로 돌아와 도시의 암흑가에서 정상에 올라라. 차를 훔치고, 갱단의 구역을 빼앗고, 5성 경찰 추격전에서 살아남고, 헬리콥터와 전투기로 하늘을 날아라. 16개의 스토리 미션과 택시·구급차 부업, 부동산 구매, 숨겨진 패키지, 스턴트 점프, 낮과 밤의 변화와 바뀌는 날씨가 기다리는 오픈 월드 범죄 액션 게임이다. 야구 방망이, 권총, 기관단총으로 적대 갱단에 맞서라.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "deep-clean",
@@ -66340,8 +66341,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "최대 4인의 협동 공포 코미디. 여러분은 우주 청소반입니다. 「사고」가 난 스테이션을 닦고, 복도를 도는 것이 무엇이며 어떻게 살아남는지를 밝히십시오. 설명서는 없습니다. 전부 시험하고, 발견을 용어집에 적고, 진실을 맞추십시오.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "awake-or-sleep-anomaly",
@@ -66369,8 +66370,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "익숙한 집이 악몽으로 변합니다. 1인칭 심리 공포 게임에서 에단이 되어 주변을 살피고 이상 현상을 찾아보세요. 눈을 깜빡여 꿈과 현실을 구분하고, 다시 잠들지 집을 나갈지 결정하세요. 선택을 잘못하면 진행 중인 한 주를 처음부터 다시 시작합니다. 저마다 행동과 생존 규칙이 다른 존재들을 마주하고, 숨겨진 물건과 일기 속에 묻힌 기억을 찾아가세요. 관찰만으로는 살아남을 수 없습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "gym-squad-the-whey-of-war",
@@ -66400,8 +66401,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "빅 카디오가 체육관을 장악하고 온갖 진상 회원을 들여보냈습니다. 8개 층을 돌파하고 2월 1일 전에 직접 계약을 해지하세요. 1~4인용 16비트 협동 런앤건.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "no-i-m-not-addicted-to-opening-packs",
@@ -66411,7 +66412,7 @@
    "publisher": "Mallat Entertainment",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 1,
+   "reviewCount": 2,
    "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5578730/c186ff1a20063450b64296920ae49ca0e4a9f572/header.jpg?t=1796213275",
    "source": "SteamSpy·Steam",
@@ -66430,8 +66431,8 @@
    ],
    "releaseDate": "2026-12-02",
    "description": "Rip open packs in this incremental trading card game! Collect hundreds of unique cards across themed sets, upgrade your packs, sacrifice cards for rewards and complete challenges to earn stars for permanent upgrades. Chase the rarest pulls and build your ultimate collection!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "another-busy-day-at-the-forge",
@@ -66458,8 +66459,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "Run your own blacksmith shop in this single-player incremental game. Mine ore and forge randomly generated weapons, each with its own name, rarity, and price. Sell your wares and upgrade your forge. From your second playthrough onward, discover a town of cats and new items in the Cat Chapter.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "waste-star-reclamation",
@@ -66487,8 +66488,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "Drop mechs into real-time battles and sweep up wreckage for Alloy. Unlock Polaris, Lightblade and Strike, then take your squad on a five-stop expedition. Build a deck, read each Titan’s next move and break its shield to interrupt the attack.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "bubble-tea-simulator",
@@ -66506,7 +66507,7 @@
     "붑브르 티 시뮬레이터"
    ],
    "priceKrw": 10000,
-   "koreanSupport": false,
+   "koreanSupport": true,
    "platforms": [
     "Windows",
     "macOS",
@@ -66522,13 +66523,13 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "Run a cozy bubble tea shop solo or with up to five friends online. Cook pearls, shake milk tea by hand and find your rhythm behind the counter. Spend your tips on new gear, adopt a café pet and open your next shop by the sea.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 1577711331,
    "bundleId": "com.fungalaxymedia.bubbletea",
    "googlePlayRating": 3.57,
-   "googlePlayRatingCount": 7379,
+   "googlePlayRatingCount": 7391,
    "googlePlayPackageId": "com.bubble.tea.simulator.games",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "ultimate-truco",
@@ -66560,10 +66561,10 @@
    ],
    "releaseDate": "2026-12-10",
    "description": "Join the competition in Ultimate Truco! Play 1v1 or 2v2, battle bots, master Truco Mineiro and Paulista, team up with friends, chat by voice, compete in tournaments, complete missions, and earn rewards!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6795666704,
    "bundleId": "com.sfwdstudios.ultimatetruco",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "taiikooz-war",
@@ -66580,7 +66581,7 @@
    "aliases": [
     "태이쿶 워"
    ],
-   "priceKrw": 6700,
+   "priceKrw": 5360,
    "koreanSupport": false,
    "platforms": [
     "Windows"
@@ -66592,8 +66593,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "Taiikooz War is a fast-paced, single-player zombie survival FPS. Survive hordes of the undead and plunge into a brutal where only survival matters.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "escape-the-charon",
@@ -66620,8 +66621,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "Escape the Charon은 한 번에 플레이할 수 있는 SF 어드벤처 게임입니다. 고대 외계 유물이 우주정거장 카론(Charon)으로 옮겨졌습니다. 얼마 지나지 않아 카론은 어두워집니다. 제임스 웨스트는 단서를 찾고 미스터리를 풀어 무엇이 잘못되었는지 알아내야 합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "abyssal-station",
@@ -66650,8 +66651,8 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "러브크래프트풍 우주 타워 디펜스. 런마다 새로 지어지는 스테이션을 균열에서 끝없이 쏟아지는 웨이브로부터 지켜 내고, 오염을 키우는 공물과 거래하며, 코어가 무너질 때까지 더 깊이 내려가십시오.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "the-last-hearth",
@@ -66679,8 +66680,8 @@
    ],
    "releaseDate": "2026-10-20",
    "description": "Keep the last hearth burning in a frozen valley. Ride a reindeer, rescue travellers, build warm homes and restore the road north. Balance food and fuel, automate deliveries and uncover the story of a missing caravan before the final blizzard.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "menio",
@@ -66710,8 +66711,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "보험은 있으세요? 없다면 MENIO 클리닉에선 어쩔 수 없는데요… 그런데 아무 감정도 없던 접수 로봇 펠에게 묘한 변화가 생깁니다… 접수대에서 일하는 짧은 심리 공포 비주얼 노벨.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "chess-lords",
@@ -66740,8 +66741,8 @@
    ],
    "releaseDate": "2026-11-25",
    "description": "시네마틱 중세 체스 사가! 캠페인에서 12명의 라이벌에 도전하고, 자유 대전을 즐기고, 24개의 체크메이트 퍼즐을 풀며, 기물을 잡을 때마다 기물별로 펼쳐지는 잔혹한 처형 연출을 감상하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "cheese-panic",
@@ -66770,8 +66771,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "An online 4v1 heist where four mice have 15 minutes to steal enough food while one cat hunts them down. Every mouse they fail to revive costs the team a life. Proximity voice chat included, so keep it down.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "tidy-up-the-grocery-warehouse",
@@ -66800,8 +66801,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "One partner snapped, and Ultra Fresh Food needs your help. About 3,000 products hit the floor. Restore order to the grocery warehouse with handy abilities or your own two hands, then pick and pack orders until the shelves are empty.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "raicer",
@@ -66812,7 +66813,7 @@
    "owners": "0 .. 20,000",
    "positiveRate": null,
    "reviewCount": 0,
-   "ccu": 1,
+   "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5561670/49042f192431c0ba14207836d43dfcc68d6f8647/header.jpg?t=1796967228",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -66833,8 +66834,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "FPV drone racing and freestyle with real flight physics and a Betaflight-style flight controller. Fly eight drones or rebuild your real quad, race 20 maps, build your own maps and tracks, share it all on Steam Workshop and chase times on the Steam leaderboards.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "the-winner-2-the-reality-show",
@@ -66862,8 +66863,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "Experience what it's like to participate in a reality show in this casual, immersive, and fun simulator! Enter a medieval castle, compete for the title of ultimate winner, and enjoy a unique experience with an original soundtrack and fun 2D graphics.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "i-am-konrad-voss",
@@ -66892,8 +66893,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "2171. Konrad Voss hid a six-dimensional bomb inside the maze of Alfa 47, and time is running out. Only you know that maze. Shooting, racing, flight and a haunted house in one campaign, voiced and subtitled in English, Spanish, Brazilian Portuguese, German, French, Russian and Japanese.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "forts-of-canada",
