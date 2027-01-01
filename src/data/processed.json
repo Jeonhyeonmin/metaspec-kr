@@ -108,7 +108,17 @@
     "b081eb4319592e1f",
     "bc4d3b66b11cbfd4",
     "bd511ea272bb7ebb",
-    "cecedd79bc08140c"
+    "cecedd79bc08140c",
+    "30d42e3ada7948d8",
+    "e2d9d422b07b8e17",
+    "dedf02e4f158126d",
+    "d81ac341d4689ada",
+    "78df63c0cbfa21d3",
+    "2fbc917b020df7ee",
+    "a1adad49ebe84b66",
+    "3e939cc4c062b4d2",
+    "bbefdcc188befec5",
+    "3b65f674268cf9d0"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -631,45 +641,166 @@
       "error": "후보 없음",
       "slug": "",
       "at": "2027-01-01T13:33:50+00:00"
+    },
+    {
+      "id": "vlm-0-1798810691010",
+      "topic": "PlayStation Gamers Can Play A 1,000-Hour Sci-Fi RPG For Free, No PS Plus Needed",
+      "status": "no_candidates",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "후보 없음",
+      "slug": "",
+      "at": "2027-01-01T13:38:11+00:00"
+    },
+    {
+      "id": "vlm-1-1798810697148",
+      "topic": "Pragmata Looks Like Yet Another Dad Game, But It Ends Up Being So Much More",
+      "status": "fallback",
+      "model": "",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "environment": 8
+      },
+      "fallbackUsed": true,
+      "quota": false,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "slug": "",
+      "at": "2027-01-01T13:38:17+00:00"
+    },
+    {
+      "id": "vlm-2-1798811395421",
+      "topic": "The RPS Selection Box: Edwin's bonus games of the year 2026",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 6,
+      "dropped": 2,
+      "scenes": {
+        "environment": 1,
+        "combat": 3,
+        "character": 2
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-01T13:49:55+00:00"
+    },
+    {
+      "id": "vlm-3-1798811424746",
+      "topic": "Mark's most anticipated PC games for 2027",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "combat": 4,
+        "environment": 2,
+        "character": 2
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-01T13:50:24+00:00"
+    },
+    {
+      "id": "vlm-4-1798811445332",
+      "topic": "We cannot allow Grand Theft Auto 6 to be the last game of its kind",
+      "status": "no_candidates",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "후보 없음",
+      "slug": "",
+      "at": "2027-01-01T13:50:45+00:00"
+    },
+    {
+      "id": "vlm-5-1798811447374",
+      "topic": "Guide: Upcoming Nintendo Switch 2 Games & Accessories For January & February 2027",
+      "status": "no_candidates",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "후보 없음",
+      "slug": "",
+      "at": "2027-01-01T13:50:47+00:00"
+    },
+    {
+      "id": "vlm-6-1798811449159",
+      "topic": "Do game subscription platforms owe developers more? | Opinion",
+      "status": "no_candidates",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "후보 없음",
+      "slug": "",
+      "at": "2027-01-01T13:50:49+00:00"
+    },
+    {
+      "id": "vlm-7-1798811461208",
+      "topic": "Silent Hill Creator's Body-Swapping Horror Has Been Rated For Switch 2",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 5,
+      "downloaded": 5,
+      "passed": 5,
+      "dropped": 0,
+      "scenes": {
+        "environment": 2,
+        "combat": 3
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-01T13:51:01+00:00"
+    },
+    {
+      "id": "vlm-8-1798811465559",
+      "topic": "Opinion: I've Had Enough, I'm Binning The Backlog In 2027",
+      "status": "no_candidates",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "후보 없음",
+      "slug": "",
+      "at": "2027-01-01T13:51:05+00:00"
     }
   ],
   "candidate_failures": [
-    {
-      "at": "2027-01-01T12:29:53+00:00",
-      "reason": "Creative XF1 review: \"A studio-looking speaker but at half t :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
-    },
-    {
-      "at": "2027-01-01T12:38:45+00:00",
-      "reason": "Pragmata Looks Like Yet Another Dad Game, But It Ends Up Bei :: 원문 본문 부족 0자"
-    },
-    {
-      "at": "2027-01-01T12:38:45+00:00",
-      "reason": "The Biggest Video Game Secrets And Easter Eggs: 2026 Edition :: 원문 본문 부족 0자"
-    },
-    {
-      "at": "2027-01-01T12:38:45+00:00",
-      "reason": "Epic Is Giving Away Payday 3 For Free This Week :: 원문 본문 부족 0자"
-    },
-    {
-      "at": "2027-01-01T12:38:45+00:00",
-      "reason": "GTA 6 Surpasses Skyrim And Witcher 3 With A Reported 65 Mill :: 원문 본문 부족 0자"
-    },
-    {
-      "at": "2027-01-01T12:58:04+00:00",
-      "reason": "Creative XF1 review: \"A studio-looking speaker but at half t :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
-    },
-    {
-      "at": "2027-01-01T12:58:05+00:00",
-      "reason": "Warhammer 40k 11th edition year-end review - who is this gam :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
-    },
-    {
-      "at": "2027-01-01T13:00:30+00:00",
-      "reason": "10 Most Anticipated RPGs Of 2027 :: 기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n- [body_too_short] 본문 산문이 915자로 최소 3,000자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 확인된 사실로 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."
-    },
-    {
-      "at": "2027-01-01T13:00:46+00:00",
-      "reason": "Steam Gamers Have Until January 4 To Grab 3 Special Freebies :: 공식 이미지 후보 부족 0장, VLM="
-    },
     {
       "at": "2027-01-01T13:00:48+00:00",
       "reason": "January 28 Is A Huge Day For Xbox Game Pass Subscribers :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
@@ -749,6 +880,46 @@
     {
       "at": "2027-01-01T13:33:50+00:00",
       "reason": "Feature: 20 Xbox Game Pass Titles To Get Excited About In 20 :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T13:38:11+00:00",
+      "reason": "PlayStation Gamers Can Play A 1,000-Hour Sci-Fi RPG For Free :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T13:49:35+00:00",
+      "reason": "Pragmata Looks Like Yet Another Dad Game, But It Ends Up Bei :: 기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n- [body_too_short] 본문 산문이 2461자로 최소 3,000자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 확인된 사실로 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."
+    },
+    {
+      "at": "2027-01-01T13:50:16+00:00",
+      "reason": "The RPS Selection Box: Edwin's bonus games of the year 2026 :: 기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n- [body_too_short] 본문 산문이 2230자로 최소 3,000자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 확인된 사실로 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."
+    },
+    {
+      "at": "2027-01-01T13:50:43+00:00",
+      "reason": "Mark's most anticipated PC games for 2027 :: 기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n- [body_too_short] 본문 산문이 1992자로 최소 3,000자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 확인된 사실로 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."
+    },
+    {
+      "at": "2027-01-01T13:50:45+00:00",
+      "reason": "We cannot allow Grand Theft Auto 6 to be the last game of it :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T13:50:47+00:00",
+      "reason": "Guide: Upcoming Nintendo Switch 2 Games & Accessories For Ja :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T13:50:49+00:00",
+      "reason": "Do game subscription platforms owe developers more? | Opinio :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T13:51:02+00:00",
+      "reason": "Silent Hill Creator's Body-Swapping Horror Has Been Rated Fo :: 생성 실패: Gemini 호출이 반복 실패했습니다: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+    },
+    {
+      "at": "2027-01-01T13:51:05+00:00",
+      "reason": "Opinion: I've Had Enough, I'm Binning The Backlog In 2027 :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T13:51:05+00:00",
+      "reason": "Happy New Year! :: 원문 본문 부족 991자"
     }
   ],
   "ai_usage_log": [
@@ -1999,6 +2170,414 @@
       "totalTokens": 1114,
       "error": "",
       "at": "2027-01-01T13:33:50+00:00"
+    },
+    {
+      "id": "python_writing-0-1798810690752",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 466,
+      "completionTokens": 121,
+      "totalTokens": 679,
+      "error": "",
+      "at": "2027-01-01T13:38:10+00:00"
+    },
+    {
+      "id": "python_writing-1-1798810692428",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 991,
+      "completionTokens": 221,
+      "totalTokens": 1341,
+      "error": "",
+      "at": "2027-01-01T13:38:12+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-2-1798810694171",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T13:38:14+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-3-1798810697148",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T13:38:17+00:00"
+    },
+    {
+      "id": "python_writing-4-1798810862515",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "양식 검증 탈락: 1 validation error for Article\n  Invalid JSON: EOF while parsing a string at line 1 column 669 [type=json_invalid, input_value='{\"title\":\"캡콤 ‘프...ce\":\"GameSpot\",\"asOf\":\"', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+      "at": "2027-01-01T13:41:02+00:00"
+    },
+    {
+      "id": "python_writing-5-1798811102181",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
+      "at": "2027-01-01T13:45:02+00:00"
+    },
+    {
+      "id": "python_writing-6-1798811177071",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9776,
+      "completionTokens": 1974,
+      "totalTokens": 11750,
+      "error": "",
+      "at": "2027-01-01T13:46:17+00:00"
+    },
+    {
+      "id": "python_writing-7-1798811243733",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "양식 검증 탈락: 1 validation error for Article\n  Invalid JSON: EOF while parsing a string at line 23 column 11700 [type=json_invalid, input_value='{\\n  \"title\": \"캡콤 \\'...장 선명한 인상은', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+      "at": "2027-01-01T13:47:23+00:00"
+    },
+    {
+      "id": "python_writing-8-1798811361486",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T13:49:21+00:00"
+    },
+    {
+      "id": "python_writing-9-1798811361658",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T13:49:21+00:00"
+    },
+    {
+      "id": "python_writing-10-1798811365431",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11773,
+      "completionTokens": 1555,
+      "totalTokens": 13328,
+      "error": "",
+      "at": "2027-01-01T13:49:25+00:00"
+    },
+    {
+      "id": "python_writing-11-1798811365608",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T13:49:25+00:00"
+    },
+    {
+      "id": "python_writing-12-1798811365722",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T13:49:25+00:00"
+    },
+    {
+      "id": "python_writing-13-1798811370346",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11632,
+      "completionTokens": 1789,
+      "totalTokens": 13421,
+      "error": "",
+      "at": "2027-01-01T13:49:30+00:00"
+    },
+    {
+      "id": "python_writing-14-1798811375959",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11823,
+      "completionTokens": 1945,
+      "totalTokens": 13768,
+      "error": "",
+      "at": "2027-01-01T13:49:35+00:00"
+    },
+    {
+      "id": "python_writing-15-1798811378743",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1161,
+      "completionTokens": 151,
+      "totalTokens": 2408,
+      "error": "",
+      "at": "2027-01-01T13:49:38+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-16-1798811395421",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9979,
+      "completionTokens": 1069,
+      "totalTokens": 11048,
+      "error": "",
+      "at": "2027-01-01T13:49:55+00:00"
+    },
+    {
+      "id": "python_writing-17-1798811403085",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9673,
+      "completionTokens": 1676,
+      "totalTokens": 11349,
+      "error": "",
+      "at": "2027-01-01T13:50:03+00:00"
+    },
+    {
+      "id": "python_writing-18-1798811406967",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11522,
+      "completionTokens": 1653,
+      "totalTokens": 13175,
+      "error": "",
+      "at": "2027-01-01T13:50:06+00:00"
+    },
+    {
+      "id": "python_writing-19-1798811411426",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11512,
+      "completionTokens": 1736,
+      "totalTokens": 13248,
+      "error": "",
+      "at": "2027-01-01T13:50:11+00:00"
+    },
+    {
+      "id": "python_writing-20-1798811416487",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11523,
+      "completionTokens": 1924,
+      "totalTokens": 13447,
+      "error": "",
+      "at": "2027-01-01T13:50:16+00:00"
+    },
+    {
+      "id": "python_writing-21-1798811418029",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1195,
+      "completionTokens": 271,
+      "totalTokens": 1570,
+      "error": "",
+      "at": "2027-01-01T13:50:18+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-22-1798811424746",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9966,
+      "completionTokens": 1145,
+      "totalTokens": 11111,
+      "error": "",
+      "at": "2027-01-01T13:50:24+00:00"
+    },
+    {
+      "id": "python_writing-23-1798811430201",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 10398,
+      "completionTokens": 1258,
+      "totalTokens": 11656,
+      "error": "",
+      "at": "2027-01-01T13:50:30+00:00"
+    },
+    {
+      "id": "python_writing-24-1798811434348",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11709,
+      "completionTokens": 1457,
+      "totalTokens": 13166,
+      "error": "",
+      "at": "2027-01-01T13:50:34+00:00"
+    },
+    {
+      "id": "python_writing-25-1798811438483",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11914,
+      "completionTokens": 1608,
+      "totalTokens": 13522,
+      "error": "",
+      "at": "2027-01-01T13:50:38+00:00"
+    },
+    {
+      "id": "python_writing-26-1798811443558",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 12069,
+      "completionTokens": 1732,
+      "totalTokens": 13801,
+      "error": "",
+      "at": "2027-01-01T13:50:43+00:00"
+    },
+    {
+      "id": "python_writing-27-1798811445095",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1152,
+      "completionTokens": 175,
+      "totalTokens": 1467,
+      "error": "",
+      "at": "2027-01-01T13:50:45+00:00"
+    },
+    {
+      "id": "python_writing-28-1798811446995",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1267,
+      "completionTokens": 246,
+      "totalTokens": 1632,
+      "error": "",
+      "at": "2027-01-01T13:50:46+00:00"
+    },
+    {
+      "id": "python_writing-29-1798811448928",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 966,
+      "completionTokens": 175,
+      "totalTokens": 1310,
+      "error": "",
+      "at": "2027-01-01T13:50:48+00:00"
+    },
+    {
+      "id": "python_writing-30-1798811450814",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 647,
+      "completionTokens": 265,
+      "totalTokens": 1011,
+      "error": "",
+      "at": "2027-01-01T13:50:50+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-31-1798811461208",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 6112,
+      "completionTokens": 737,
+      "totalTokens": 6849,
+      "error": "",
+      "at": "2027-01-01T13:51:01+00:00"
+    },
+    {
+      "id": "python_writing-32-1798811462744",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T13:51:02+00:00"
+    },
+    {
+      "id": "python_writing-33-1798811465144",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1240,
+      "completionTokens": 219,
+      "totalTokens": 1932,
+      "error": "",
+      "at": "2027-01-01T13:51:05+00:00"
     }
   ]
 }
