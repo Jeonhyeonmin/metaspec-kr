@@ -86,7 +86,8 @@
     "acde237eb57f471f",
     "746a938ec5bf1a32",
     "a3450b59f294ff34",
-    "ef8e7547222480df"
+    "ef8e7547222480df",
+    "bbe4389b15044379"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -100,7 +101,8 @@
     2358720,
     1245620,
     2868840,
-    1086940
+    1086940,
+    1621690
   ],
   "last_checked": "2027-01-01",
   "vlm_log": [
@@ -120,7 +122,198 @@
       "quota": false,
       "error": "기록 도입 전에 발행돼 VLM 태깅 결과 기록이 없습니다.",
       "at": "2027-01-01T10:13:01Z"
+    },
+    {
+      "id": "vlm-0-1798806593972",
+      "topic": "Creative XF1 review: \"A studio-looking speaker but at half the price and size\"",
+      "status": "no_candidates",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "후보 없음",
+      "slug": "",
+      "at": "2027-01-01T12:29:53+00:00"
+    },
+    {
+      "id": "vlm-1-1798806785316",
+      "topic": "Core Keeper",
+      "status": "success",
+      "model": "gemini-3.6-flash",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "environment": 7,
+        "combat": 1
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "core-keeper-steam-review-2024",
+      "at": "2027-01-01T12:33:05+00:00",
+      "title": "코어 키퍼(Core Keeper) 스팀 평점 93% 종합 리뷰 분석"
     }
   ],
-  "ai_usage_log": []
+  "candidate_failures": [
+    {
+      "at": "2027-01-01T12:29:53+00:00",
+      "reason": "Creative XF1 review: \"A studio-looking speaker but at half t :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
+    },
+    {
+      "at": "2027-01-01T12:38:45+00:00",
+      "reason": "Pragmata Looks Like Yet Another Dad Game, But It Ends Up Bei :: 원문 본문 부족 0자"
+    },
+    {
+      "at": "2027-01-01T12:38:45+00:00",
+      "reason": "The Biggest Video Game Secrets And Easter Eggs: 2026 Edition :: 원문 본문 부족 0자"
+    },
+    {
+      "at": "2027-01-01T12:38:45+00:00",
+      "reason": "Epic Is Giving Away Payday 3 For Free This Week :: 원문 본문 부족 0자"
+    },
+    {
+      "at": "2027-01-01T12:38:45+00:00",
+      "reason": "GTA 6 Surpasses Skyrim And Witcher 3 With A Reported 65 Mill :: 원문 본문 부족 0자"
+    }
+  ],
+  "ai_usage_log": [
+    {
+      "id": "python_writing-0-1798806593655",
+      "stage": "python_writing",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 3074,
+      "completionTokens": 169,
+      "totalTokens": 3366,
+      "error": "",
+      "at": "2027-01-01T12:29:53+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-1-1798806751227",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T12:32:31+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-2-1798806785316",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9755,
+      "completionTokens": 1215,
+      "totalTokens": 10970,
+      "error": "",
+      "at": "2027-01-01T12:33:05+00:00"
+    },
+    {
+      "id": "python_writing-3-1798806787902",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T12:33:07+00:00"
+    },
+    {
+      "id": "python_writing-4-1798806788121",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T12:33:08+00:00"
+    },
+    {
+      "id": "python_writing-5-1798806862313",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11630,
+      "completionTokens": 2531,
+      "totalTokens": 14161,
+      "error": "",
+      "at": "2027-01-01T12:34:22+00:00"
+    },
+    {
+      "id": "python_writing-6-1798806862545",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T12:34:22+00:00"
+    },
+    {
+      "id": "python_writing-7-1798807081941",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 14601,
+      "completionTokens": 4082,
+      "totalTokens": 18683,
+      "error": "",
+      "at": "2027-01-01T12:38:01+00:00"
+    },
+    {
+      "id": "python_writing-8-1798807082057",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-01T12:38:02+00:00"
+    },
+    {
+      "id": "python_writing-9-1798807083779",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-01T12:38:03+00:00"
+    },
+    {
+      "id": "python_writing-10-1798807125023",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 7159,
+      "completionTokens": 3831,
+      "totalTokens": 10990,
+      "error": "",
+      "at": "2027-01-01T12:38:45+00:00"
+    }
+  ]
 }
