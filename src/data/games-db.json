@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T13:15:55+00:00",
+ "updatedAt": "2027-01-01T13:34:37+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -63859,8 +63859,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "공급처에서 사 올 것인가, 직접 만들어 팔 것인가. MODERN CAPITAL은 생산·유통·투자가 맞물리는 기업 경영 시뮬레이션입니다. 공장과 매장을 운영하고, 가격·품질·브랜드로 고객을 확보하세요. 주식과 부동산에 투자하고, 다른 기업을 인수하며 사업을 넓혀보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "the-dead-roam-free-episode-1",
@@ -63891,8 +63891,8 @@
    ],
    "releaseDate": "2026-03-13",
    "description": "Follow Bob Segatti — private eye, local fixer, and newly turned zombie — in his biggest case yet. A film-noir tale of treachery, revenge, and pixel-splattered mayhem. It’s Snake with guns, dames, and a whole lot of brains to eat.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "solitaire-legend-of-the-pirates-3",
@@ -63919,8 +63919,8 @@
    ],
    "releaseDate": "2021-05-09",
    "description": "120 unique layouts — add a little excitement to your life! Dive into the most exciting period of history!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "coaches-box-27",
@@ -63931,7 +63931,7 @@
    "owners": "0 .. 20,000",
    "positiveRate": null,
    "reviewCount": 5,
-   "ccu": 3,
+   "ccu": 1,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5577120/5a19920dccadb03c5369bee59f1fd76042cd24bb/header.jpg?t=1796382084",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -63951,8 +63951,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "Take charge of an Australian rules football club. Trade, draft and game plan your way to a premiership. Make tactical changes from the box, manage your squad and make the hard decisions to build your dynasty.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "wigged-out",
@@ -63969,7 +63969,7 @@
    "aliases": [
     "위그겓 아웃"
    ],
-   "priceKrw": 6240,
+   "priceKrw": 7800,
    "koreanSupport": true,
    "platforms": [
     "Windows"
@@ -63982,8 +63982,8 @@
    ],
    "releaseDate": "2026-12-10",
    "description": "우스꽝스러운 공놀이, 위그드아웃에서 혼돈을 경험하세요. 가발을 쓰고, 라이벌과 대결하며, 이상한 도구들로 공을 옮기고, 배꼽 빠지게 웃어보세요. 규칙이라곤 없는 아수라장이 기다리고 있습니다!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "meatrash",
@@ -64014,8 +64014,8 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "In this city, implant contracts outlive their owners. In an underground processing facility, dissolve the \"waste\" delivered each morning and recover the implants buried inside. A first-person work sim. Deliver them for pay, or borrow a few for yourself and others?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "super-beefit",
@@ -64044,8 +64044,8 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "Help Beefit brave perilous lands and cavernous depths to rescue his bovine love in this tight, precision platformer with responsive controls, and skill-based gameplay.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "sort-cats-together",
@@ -64074,8 +64074,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "A toy store full of cats needs sorting! Play solo or team up with friends in this cozy 1–4 player co-op game. Find 200 different cat designs, sort 4,000 toys onto their matching shelves, and unlock upgrades to turn a mountain of cats into a tidy collection.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "jixo-7-furry-friends-collector-s-edition",
@@ -64085,8 +64085,8 @@
    "publisher": "MixoGames Ltd.",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 4,
-   "ccu": 4,
+   "reviewCount": 5,
+   "ccu": 3,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5565180/b7b615c5cc3b28bbc75551c86bf8bd34675e76c4/header.jpg?t=1796218172",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -64103,8 +64103,8 @@
    ],
    "releaseDate": "2026-12-02",
    "description": "Meet adorable animals through jigsaws, hidden-object scenes, logic challenges, and picture puzzles.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "kobalt-das-erbe-der-spiegelmacher",
@@ -64132,8 +64132,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "Hamburg, 2027: art courier Hannes Vogt delivers a Venetian mirror and finds his client dead. To clear his name – and get his invoice paid – he follows a 340-year-old trail to Venice and beyond. A classic point-and-click adventure, fully voiced, with a dry sense of humour.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "norega",
@@ -64160,8 +64160,8 @@
    ],
    "releaseDate": "2021-07-06",
    "description": "Norega is a game where you play as Kurt, a Knight in training, and your task is to feed up Kurt's stats so that he can improve in Strength and be able to defeat the tougher monsters found on the outskirts of Norega.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "safe-house",
@@ -64189,8 +64189,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "Survive the plague. Manage the Safe House. Decide who to trust. A cinematic, story-driven psychological horror.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "rbq",
@@ -64219,8 +64219,8 @@
    ],
    "releaseDate": "2026-12-05",
    "description": "실제 사족보행 로봇을 물리 시뮬레이션으로 조종해 보세요. 레인보우로보틱스 RBQ 로봇견에 들어가는 보행 정책을 그대로 돌립니다 — 게임패드나 터치로 걷고, 뛰고, 계단을 오르세요. 스팀덱에서도 됩니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "morse-operator",
@@ -64252,8 +64252,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "최전선의 운명이 당신의 무전에 달려 있습니다. 주파수를 맞춰 모스 신호를 수신하고 적의 암호를 해독하며 레이더로 대상을 추적하세요. 긴박한 상황 속에서 구조 활동과 작전을 조율하는 무전병 시뮬레이션. 제때 보낸 응답 하나가 생명을 구할 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "narrow",
@@ -64280,8 +64280,8 @@
    ],
    "releaseDate": "2026-11-30",
    "description": "Every step becomes harder to take. Can you see the end? Will it be enough?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "click-to-eleven",
@@ -64311,8 +64311,8 @@
    ],
    "releaseDate": "2023-11-21",
    "description": "Click button, get number, number good, win game when number is eleven",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "heroes-of-the-forgotten-land",
@@ -64342,10 +64342,10 @@
    ],
    "releaseDate": "2026-12-05",
    "description": "북유럽 판타지 타워 디펜스. 다섯 종류의 타워를 짓고 강화하며, 영웅을 이끌고 전투에 나서고, 룬을 벼리고, 마을을 재건하며 숲과 서리와 불의 땅에서 어둠을 몰아내세요. 12개 챕터, 3가지 게임 모드.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6821281763,
    "bundleId": "com.heroes.forgottenland",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "bom-bom-bombian",
@@ -64362,7 +64362,7 @@
    "aliases": [
     "봄 봄 봄비안"
    ],
-   "priceKrw": 11000,
+   "priceKrw": 8800,
    "koreanSupport": false,
    "platforms": [
     "Windows"
@@ -64374,8 +64374,8 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "Simple controls! BOOOM action! Throw bombs, collect BOM COINs, and become the Bomberhead Champion!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "pieces",
@@ -64403,8 +64403,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "不愿入睡的少女，渴望长眠的少年。 当两人的梦重叠之时，传说将再度流转。 最终，与你一同坠入浅眠之国。",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "real-war-not-fake",
@@ -64434,8 +64434,8 @@
    ],
    "releaseDate": "2026-11-25",
    "description": "The fake-mobile incremental arcade game now made real! Shoot enemies, increase your army, gather coins, upgrade your gear, and defeat bosses to complete levels!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "pistara",
@@ -64465,8 +64465,8 @@
    ],
    "releaseDate": "2026-12-02",
    "description": "There's been a murder and no one left the house. Place every suspect on the floor plan using the clues and the rules, and the culprit is revealed: whoever was alone with the victim. A deduction game where you don't guess who did it; you work out where everyone was.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "101-cats-hamburg",
@@ -64494,8 +64494,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "이 모험에 참여하여 손수 제작된 함부르크 풍경 속에 숨어있는 101마리 아기 고양이 🐾를 찾아보세요. 🏆 다양한 업적을 달성하고, 몇 마리나 찾을 수 있을까요? 🔎 서두르세요! ⏱️",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "dash-it",
@@ -64527,8 +64527,8 @@
    ],
    "releaseDate": "2026-12-06",
    "description": "점프와 대시로 달리는 픽셀 플랫포머. 최대 4명이 실시간으로 겨루는 경쟁 달리기와 세계 1등 고스트에 도전하는 타임어택이 기다립니다. 맵을 직접 만들어 올리고 마을에서 친구도 만나 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "duck-billiards",
@@ -64557,8 +64557,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "Duck Billiards is a bullet heaven where your attacks are determined by billiard balls and runs are lightning quick. Play as cool duck wizards and unlock lots of items and levels!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "firmware",
@@ -64589,8 +64589,8 @@
    ],
    "releaseDate": "2026-12-02",
    "description": "FIRMWARE는 어셈블리어로 수백 개의 문제를 푸는 프로그래밍 퍼즐 게임입니다. 버스를 공유하는 멀티코어를 다루고, 마이크로컨트롤러로 회로를 제어하고, 명령어를 재배열해 프로그램을 복구하고, 메시지를 인코딩하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "camping-tycoon-simulator",
@@ -64618,8 +64618,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "A cosy campsite management sim. Lay out pitches, roads and pipes, build everything from toilet blocks to flume pools, hire staff and keep every guest happy, including wheelchair users and their dogs. Grow a muddy field into a five-star holiday park, or go bankrupt trying.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "crossy-bridge",
@@ -64649,8 +64649,8 @@
    ],
    "releaseDate": "2021-04-28",
    "description": "Crossy Bridge is an arcade survival race where you move across a bridge with floating platforms that you need to stop in time to drive over them.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "endless-zombie-tower",
@@ -64680,8 +64680,8 @@
    ],
    "releaseDate": "2021-12-17",
    "description": "Hard single/coop roguelike-strategy-shooter game. Reach top of randomized tower-building and kill all zombies alone or as team (8 players).",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "wizard-of-maths",
@@ -64698,7 +64698,7 @@
    "aliases": [
     "위잘드 오브 맛흐스"
    ],
-   "priceKrw": 6700,
+   "priceKrw": 5360,
    "koreanSupport": true,
    "platforms": [
     "Windows",
@@ -64714,10 +64714,10 @@
    ],
    "releaseDate": "2026-11-23",
    "description": "재미있고 도전적인 퀘스트를 통해 수학 불안을 극복하고 숫자 자신감을 구축하십시오! Wizard of Maths는 기본을 배우는 어린이든 기술을 연마하는 성인이든 내면의 \"인간 계산기\"를 잠금 해제하는 데 도움이 되는 JRPG 영감의 연구 지원 산수 어드벤처입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6760979143,
    "bundleId": "com.skillsfromgaming.wom3",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "quiero-un-mate",
@@ -64746,8 +64746,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "Quiero un mate is a psychological horror game set in an old Buenos Aires apartment building. You wake up in an unfamiliar kitchen with a single task: make a mate without letting the water boil. Solve puzzles, explore the building floor by floor and try to escape.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "map-attack",
@@ -64780,10 +64780,10 @@
    ],
    "releaseDate": "2026-11-29",
    "description": "Claim real-world roads and build living supply lines in a persistent online strategy game. Chain attacks across real cities, form alliances, and battle rival players for territory.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6840260523,
    "bundleId": "com.blindsidedgames.mapattack.mobile",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "steam-5547370",
@@ -64810,8 +64810,8 @@
    ],
    "releaseDate": "2026-11-29",
    "description": "A history-driven merge puzzler. Water meets fire and becomes steam; steam pushes the first machine — 223 elements, 10 Chinese dynasties, 74 levels, from a Stone Age campfire to a Qing-era firearms workshop. Every invention cites a real source.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "delicious-festival-of-dreams",
@@ -64843,13 +64843,15 @@
    ],
    "releaseDate": "2026-11-19",
    "description": "Manage time to survive storm-ravaged kitchens, medic stations, and design tents!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6749780176,
    "bundleId": "com.gamehouse.delicious22.restaurant.festival.story.cooking.simulation",
-   "googlePlayRating": 4.81,
-   "googlePlayRatingCount": 2792,
+   "googlePlayRating": 4.83,
+   "googlePlayRatingCount": 2844,
    "googlePlayPackageId": "com.gamehouse.delicious22.restaurant.festival.story.cooking.simulation",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01",
+   "appStoreRating": 4.86,
+   "appStoreRatingCount": 7
   },
   {
    "slug": "tsukumo-code",
@@ -64878,8 +64880,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "화면 구석에서 요괴가 끊임없이 솟아납니다. 오행의 술사 다섯을 이끌고 기계에 깃든 영혼들을 조복하고, 보물(장비)을 모아 세트로 벼려 내는 상주형 방치 RPG. 바탕화면 가장자리에 자리 잡고, 일하는 틈틈이 진행됩니다. 기본 무료 · 앞서 해보기 (네 계 중 두 계).",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "art-noire-christmas",
@@ -64908,8 +64910,8 @@
    ],
    "releaseDate": "2026-12-06",
    "description": "ART NOIRE: Christmas는 세계 도시의 크리스마스를 배경으로 한 편안하고 분위기 있는 퍼즐 게임입니다. 동심원 링을 돌려 그림 퍼즐 50개를 완성하세요. 낭만적인 누아르 아트, 차분한 음악, 흑백에서 컬러로의 변화를 즐기세요. 마우스, 키보드 또는 게임패드로 혼자 플레이할 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "mossback",
@@ -64939,8 +64941,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "Tend a little farm on the mossy back of an ancient sea turtle as he drifts through the seasons. Fish, cook, raise animals and mend pottery with gold, then hop off to mine, dive, race and dodge bullets on a much grumpier turtle. Share what you grow with a very old friend and watch the island rise.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "animal-zone",
@@ -64970,8 +64972,8 @@
    ],
    "releaseDate": "2026-11-20",
    "description": "Animal Zone is a chaotic 6-player one-shot party shooter set in an Orwellian pig dictatorship. Where critters blow each other to bits with crazy weapons, environmental traps, and rules that mutate mid-match! All hail Orwellian madness - where equality is a lie and every match is a bloodbath!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "levelfighters",
@@ -64988,7 +64990,7 @@
    "aliases": [
     "레벨 픽흐텔스"
    ],
-   "priceKrw": 6700,
+   "priceKrw": 2210,
    "koreanSupport": false,
    "platforms": [
     "Windows"
@@ -65001,8 +65003,8 @@
    ],
    "releaseDate": "2026-11-18",
    "description": "Face your enemy. How? BY CREATING PLATFORMING LEVELS! Build a level in 5 minutes, beat your own level to set a record, and then take on your enemy's level while trying to beat their record.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "gravity-chaos-video-store",
@@ -65030,8 +65032,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "Gravity is back. The tapes aren’t. Sort thousands of scattered VHS tapes in a neon-lit retro video store. Match movies to their shelves, unlock unusual upgrades, and take a break with retro computer games. Turn chaos into order, one satisfying row at a time.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "initial-investigation",
@@ -65041,7 +65043,7 @@
    "publisher": "leeroom shin",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 2,
+   "reviewCount": 3,
    "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5547890/4794d3fd1314aa3e42222cc503ce9b20663099e3/header_koreana.jpg?t=1796133814",
    "source": "SteamSpy·Steam",
@@ -65063,8 +65065,8 @@
    "releaseDate": "2026-12-01",
    "description": "시간제한 추리 수사 게임. 용의자의 표정을 세심하게 살피고, 증거 하나하나에 대한 진술을 얻어내, 그 증언들을 맞춰 사건의 전말을 추리하세요.",
    "nameKo": "초동 수사 - 수사 기록: 그린벨트 편",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "astral-wizards",
@@ -65081,7 +65083,7 @@
    "aliases": [
     "앗트랄 위잘드스"
    ],
-   "priceKrw": 5600,
+   "priceKrw": 3350,
    "koreanSupport": false,
    "platforms": [
     "Windows",
@@ -65095,10 +65097,10 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "Pick a wizard, walk into the swarm and let your spells fire on their own. A neon pixel-art bullet heaven with 30 worlds across 3 galaxies, laws that bend the rules, ENDLESS boss marathons and 13 wizards to master. Evolve 24 weapons into screen-filling light shows. No ads, no microtransactions.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-01",
    "appStoreId": 6820745705,
    "bundleId": "com.astralwizards.astralwizards",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "analog-bench",
@@ -65127,8 +65129,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "Light an LED, then build a night light that switches itself on when it gets dark. 55 puzzles take you from your first circuit to amplifiers, oscillators and a motor driver, on a live simulator with an oscilloscope and multimeter. Lessons and hints when you want them, a sandbox when you don't.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "retail-empire",
@@ -65159,8 +65161,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "우유는 맨 안쪽에 숨기고, 자체 브랜드는 눈높이에 깔아 두세요. 손님의 머릿속을 꿰뚫어 보세요. 맨땅에서 마트를 세우고 아수라장 같은 저녁 러시를 버텨내며, 6개 라이벌 체인을 파산시켜 도시 전체를 차지하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "pack-it-part-time-master",
@@ -65190,8 +65192,8 @@
    ],
    "releaseDate": "2026-12-02",
    "description": "Scan! Stack! The ultimate basket-packing challenge! Become a part-time master!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "get-your-cards-in-a-row",
@@ -65202,7 +65204,7 @@
    "owners": "0 .. 20,000",
    "positiveRate": null,
    "reviewCount": 2,
-   "ccu": 1,
+   "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5577270/137324d4ce7534558702cea1baa327f767c21974/header.jpg?t=1796424553",
    "source": "SteamSpy·Steam",
    "aliases": [
@@ -65221,8 +65223,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "Your uncle Jeff left you his game shop, and it's been ransacked. Put over 25,000 things back where they belong in this first-person physics sim. Dig through the heaps, unlock rooms, upgrade your tools, and tidy up alone or with up to 3 friends.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "arcadeous",
@@ -65253,8 +65255,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "Own an arcade from minute one. Fill the floor with cabinets you can walk up to and actually play, set the ticket payout, stock the prize counter and keep the crowd coming back. A first-person arcade management sim where every machine is a real game.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "case-unknown-the-complete-files",
@@ -65264,7 +65266,7 @@
    "publisher": "Eager Dragon Publishing",
    "owners": "0 .. 20,000",
    "positiveRate": null,
-   "reviewCount": 3,
+   "reviewCount": 5,
    "ccu": 0,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5584830/43160ea0d10b2bb1fea0f73f9e2546c7b2301645/header.jpg?t=1796360620",
    "source": "SteamSpy·Steam",
@@ -65282,8 +65284,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "30개의 독립적이고 완전 더빙된 사건을 담은 탐정 게임. 힌트 화살표도 찍기도 없습니다. 그림 같은 범죄 현장을 조사하고 용의자를 심문해, 증명할 수 있을 때만 사건을 종결하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "five-nights-with-the-boys",
@@ -65310,8 +65312,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "What starts as a simple house-sitting job quickly becomes a nightmare. Watch over four friends hosting a week-long \"peak function\" as their increasingly disturbing behavior turns five nights into a desperate fight for survival. Manage your limited resources and survive until 6 AM.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "pyramid-party",
@@ -65339,8 +65341,8 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "Turn desert sand into a towering pyramid, one brick at a time. Dig, craft sandstone, upgrade your outpost and enlist helpful robots. Build solo or with friends, watch your thirst and fend off mischievous skeletons.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "masked",
@@ -65370,8 +65372,8 @@
    ],
    "releaseDate": "2026-11-25",
    "description": "연옥에 갇힌 소년이 자유를 되찾기 위해 싸우는 3D 액션 로그라이트입니다. 매번 바뀌는 나락으로 뛰어들어 고유한 검과 스킬을 지닌 20가지 가면을 찾고, 16개 영역의 수문장을 물리치세요. 오프라인 싱글플레이, 화면 분할, 또는 최대 4인 온라인 협동을 지원합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-01",
+   "metascoreCollectedAt": "2027-01-01"
   },
   {
    "slug": "pointaway",
