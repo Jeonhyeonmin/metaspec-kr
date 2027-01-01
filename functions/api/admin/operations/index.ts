@@ -11,7 +11,7 @@ import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "../publishing/_socia
 import { sweepIndexNow } from "../publishing/_indexnow.js";
 import { ensureArticleVideo } from "../publishing/_video-dispatch";
 import { advanceDraftStage } from "../_draft-system";
-import { aiUsageSummary, recordAiUsage } from "../_ai-usage.js";
+import { aiUsageSummary, recordAiUsage, recordVlmResult } from "../_ai-usage.js";
 import { DRAFT_STAGE_MAX_RETRIES, draftRetryDelayMs, isRetryableDraftError, stageAgeExceeded, stampStageStart } from "../_draft-state.js";
 
 async function isCronRequest(context: any): Promise<boolean> {
@@ -476,6 +476,22 @@ export async function onRequestPost(context: any) {
           totalTokenCount: Number(body?.totalTokens || 0) || 0,
         },
         error: cleanString(body?.error, 500) || null,
+      });
+      return json({ ok: true, result: { recorded: true } });
+    }
+    if (action === "record_vlm_result") {
+      if (!(await isCronRequest(context))) return fail(401, "unauthorized", "운영 크론 인증이 필요합니다.");
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      await recordVlmResult(db, {
+        topic: cleanString(body?.topic, 120), slug: cleanString(body?.slug, 160),
+        title: cleanString(body?.title, 200), status: cleanString(body?.status, 40),
+        model: cleanString(body?.model, 80) || null,
+        selected: Number(body?.selected || 0), downloaded: Number(body?.downloaded || 0),
+        passed: Number(body?.passed || 0), dropped: Number(body?.dropped || 0),
+        scenes: body?.scenes && typeof body.scenes === "object" ? body.scenes : {},
+        fallbackUsed: Boolean(body?.fallbackUsed), quota: Boolean(body?.quota),
+        error: cleanString(body?.error, 300) || null,
       });
       return json({ ok: true, result: { recorded: true } });
     }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { aiUsageSummary, kstDayStartIso, recordAiUsage } from "../functions/api/admin/_ai-usage.js";
+import { aiUsageSummary, kstDayStartIso, recordAiUsage, recordVlmResult } from "../functions/api/admin/_ai-usage.js";
 
 /* D1 prepare/bind/run/first/all 흉내. 실제 SQL 집계까지 검증한다. */
 function wrapDb() {
@@ -57,5 +57,16 @@ assert.ok(image.includes("vlm_tagging"), "VLM 기록");
 assert.ok(ops.includes("aiUsageSummary") && ops.includes("record_ai_usage"), "운영 API 조회와 파이썬 입구");
 assert.ok(page.includes("AI 사용량") && page.includes("남은 한도는 Google이 실제 값을 주지 않아"), "관리자 화면 섹션과 한계 표시");
 assert.ok(python.includes("python_writing") && python.includes("python_vlm_tagging"), "파이썬 수집 기록");
+
+await recordVlmResult(db, { topic: "Limbus Company", slug: "limbus-test", status: "success", model: "gemini-helium", selected: 8, downloaded: 8, passed: 6, dropped: 2, scenes: { combat: 3, environment: 3 } });
+await recordVlmResult(db, { topic: "War Thunder", status: "fallback", selected: 8, downloaded: 8, passed: 8, scenes: { environment: 8 }, fallbackUsed: true, quota: true, error: "429 RESOURCE_EXHAUSTED" });
+const summary2 = await aiUsageSummary(db);
+assert.equal(summary2.vlmRecent.length, 2, "최근 VLM 기록 수");
+assert.equal(summary2.vlmRecent[0].status, "fallback", "최근 VLM 폴백 표시");
+assert.equal(summary2.vlmRecent[0].quota, true, "최근 VLM 429 표시");
+assert.equal(summary2.vlmRecent[1].scenes.combat, 3, "장면 종류 분포");
+assert.ok(page.includes("최근 이미지 태깅 (VLM)") && page.includes("pipelineVlmLog"), "관리자 화면 VLM 섹션");
+assert.ok(python.includes("_record_vlm_result") && python.includes("vlm_log") && python.includes("vlmStatus"), "파이썬 VLM 기록과 기사 메타데이터");
+assert.ok(ops.includes("record_vlm_result"), "서버 VLM 기록 입구");
 
 console.log("test_ai_usage 통과");

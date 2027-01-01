@@ -1,10 +1,13 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
+import processedData from "../../data/processed.json";
+const pipelineVlmLog = Array.isArray(processedData.vlm_log) ? processedData.vlm_log : [];
+const pipelineAiLog = Array.isArray(processedData.ai_usage_log) ? processedData.ai_usage_log : [];
 ---
 <AdminLayout title="운영" active="operations">
 <div class="admin-head"><div><h1>수집</h1><p>후보를 수집하고 최근 실행 결과를 확인합니다.</p></div><div class="row"><button class="btn primary" id="collect-btn" type="button">지금 수집</button><button class="btn" id="dedupe-btn" type="button">중복 스캔</button></div></div>
 <div id="ops"><p class="empty">불러오는 중…</p></div>
-<script is:inline>
+<script is:inline define:vars={{ pipelineVlmLog, pipelineAiLog }}>
 const A = window.MSAdmin;
 const stat = (num, label) => "<div class=\"card\"><div class=\"stat-num\">" + (num ?? "-") + "</div><div class=\"stat-label\">" + label + "</div></div>";
 const num = (v) => Number(v || 0).toLocaleString("ko-KR");
@@ -58,10 +61,44 @@ function aiUsageHtml(u) {
     : "<div class=\"list-item\"><strong>마지막 한도 오류(429)</strong><div class=\"meta\">기록 없음</div></div>";
   return "<section class=\"card\" style=\"margin-bottom:14px\"><h2>AI 사용량</h2>" +
     "<p class=\"meta\">남은 한도는 Google이 실제 값을 주지 않아 표시하지 않습니다. 아래 값은 " + (u.firstRecordedAt ? A.fmtDate(u.firstRecordedAt) + "부터" : "기록 시작 시점부터") + " 쌓인 호출 기록입니다." +
-    (u.pythonCollectorRecorded ? "" : " 자동 수집 워크플로 호출은 운영 비밀값이 워크플로에 연결되기 전까지 기록되지 않습니다.") + "</p>" +
+    (u.pythonCollectorRecorded ? "" : " 자동 수집 워크플로 호출은 아래 VLM 기록과 함께 기사 커밋 로그로 확인합니다.") + "</p>" +
     "<div class=\"list\">" + line("오늘", u.today) + line("최근 7일", u.last7Days) + last + "</div>" +
     "<h3 style=\"margin-top:16px\">모델별 (최근 7일)</h3><div class=\"list\">" + (rows(u.byModel, "model", (v) => v) || "<p class=\"empty\">기록이 없습니다.</p>") + "</div>" +
-    "<h3 style=\"margin-top:16px\">단계별 (최근 7일)</h3><div class=\"list\">" + (rows(u.byStage, "stage", (v) => STAGE_LABELS[v] || v) || "<p class=\"empty\">기록이 없습니다.</p>") + "</div></section>";
+    "<h3 style=\"margin-top:16px\">단계별 (최근 7일)</h3><div class=\"list\">" + (rows(u.byStage, "stage", (v) => STAGE_LABELS[v] || v) || "<p class=\"empty\">기록이 없습니다.</p>") + "</div>" +
+    vlmRecentHtml(u.vlmRecent) + "</section>";
+}
+
+// 최근 VLM 태깅 결과. 서버 기록과 자동 수집 로그(processed.json)를
+// 합쳐 한 줄로 보여주고 원문 오류는 상세에서만 본다.
+const VLM_STATUS_LABELS = { success: "태깅 성공", fallback: "태깅 실패, 태그 없이 공식 이미지 사용", no_candidates: "이미지 후보 없음", download_failed: "이미지 내려받기 실패", no_record: "기록 없음" };
+function vlmRecentHtml(serverRecent) {
+  const seen = new Set();
+  const merged = [...(serverRecent || []), ...[...pipelineVlmLog].reverse()].filter((r) => {
+    const key = (r.slug || r.topic || "") + "|" + (r.at || "");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 8);
+  const sceneText = (scenes) => Object.entries(scenes || {}).map(([k, v]) => k + " " + v).join(", ");
+  const rows = merged.map((r) => {
+    const name = r.title || r.slug || r.topic || "주제 없음";
+    const parts = [VLM_STATUS_LABELS[r.status] || r.status || "-"];
+    if (r.model) parts.push(r.model);
+    if (r.passed !== undefined && r.status !== "no_record") parts.push("통과 " + num(r.passed) + "장");
+    if (r.dropped) parts.push("탈락 " + num(r.dropped) + "장");
+    if (sceneText(r.scenes)) parts.push(sceneText(r.scenes));
+    if (r.quota) parts.push("429 한도");
+    if (r.at) parts.push(A.fmtDate(r.at));
+    return "<div class=\"list-item\"><strong>" + A.esc(name) + "</strong><div class=\"meta\">" + A.esc(parts.join(" · ")) + "</div>" +
+      (r.error ? "<div class=\"meta\">원인: " + A.esc(errorSummary(r.error)) + "</div>" + errorDetail(r.error) : "") + "</div>";
+  }).join("");
+  const pyCalls = pipelineAiLog.length;
+  const pyQuota = pipelineAiLog.filter((e) => e.quota).length;
+  const pyLine = pyCalls
+    ? "<p class=\"meta\">자동 수집 워크플로 AI 호출 기록 " + num(pyCalls) + "건 (429 " + num(pyQuota) + "건)이 기사와 함께 커밋된 로그에 쌓이고 있습니다.</p>"
+    : "<p class=\"meta\">자동 수집 워크플로 AI 호출 기록은 다음 기사 발행부터 기사와 함께 커밋된 로그에 쌓입니다.</p>";
+  return "<h3 style=\"margin-top:16px\">최근 이미지 태깅 (VLM)</h3>" + pyLine +
+    "<div class=\"list\">" + (rows || "<p class=\"empty\">VLM 태깅 기록이 없습니다. 다음 자동 수집 실행부터 기록됩니다.</p>") + "</div>";
 }
 
 let lastResult = "";

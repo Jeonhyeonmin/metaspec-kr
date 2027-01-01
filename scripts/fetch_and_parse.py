@@ -211,6 +211,10 @@ class ImageTags(BaseModel):
 # 마지막 기사 생성의 이미지 진단. 발행 시 JSON으로 남겨 수집, 필터,
 # VLM 태그, 섹션 배정을 로그 밖에서도 대조할 수 있게 한다.
 LAST_IMAGE_DIAGNOSTICS: dict = {}
+# 자동 수집 VLM·AI 호출 기록. 워크플로가 커밋하는 processed.json에
+# 함께 실려 관리자 화면에서 로그 없이 바로 확인할 수 있게 한다.
+VLM_LOG: list[dict] = []
+AI_USAGE_LOG: list[dict] = []
 # 후보별 탈락 사유. 실행 요약(annotation)에 남겨 로그 없이도 원인을 본다.
 CANDIDATE_FAILURES: list[str] = []
 # 실행 전체 시간 상한. 후보 12건 순차 시도가 무한히 늘어져 다음
@@ -306,10 +310,18 @@ def load_processed() -> dict:
         "news_ids": list(data.get("news_ids", [])),
         "reviewed_app_ids": [int(app_id) for app_id in data.get("reviewed_app_ids", [])],
         "last_checked": str(data.get("last_checked", "")),
+        "vlm_log": list(data.get("vlm_log", []))[-50:],
+        "ai_usage_log": list(data.get("ai_usage_log", []))[-200:],
     }
 
 
 def save_processed(processed: dict) -> None:
+    # 이번 실행의 VLM·AI 호출 기록을 기존 로그 뒤에 붙인다. 같은
+    # 항목이 반복 저장되지 않게 실행 로그는 비우지 않고 id로 거른다.
+    for key, entries, limit in (("vlm_log", VLM_LOG, 50), ("ai_usage_log", AI_USAGE_LOG, 200)):
+        existing = list(processed.get(key, []))
+        known = {e.get("id") for e in existing if isinstance(e, dict)}
+        processed[key] = (existing + [e for e in entries if e.get("id") not in known])[-limit:]
     PROCESSED_PATH.parent.mkdir(parents=True, exist_ok=True)
     PROCESSED_PATH.write_text(
         json.dumps(processed, ensure_ascii=False, indent=2) + "\n",
@@ -737,14 +749,23 @@ def _is_quota_error(exc: Exception) -> bool:
 def record_ai_usage(stage: str, model: str, ok: bool, response=None, error: str = "") -> None:
     """Gemini 호출 1건을 관리자 AI 사용량에 기록한다.
 
-    운영 크론 비밀값(OPS_CRON_SECRET)이 워크플로에 연결된 경우에만
-    전송한다. 연결 전에는 기록이 쌓이지 않으며 그 한계는 관리자
-    화면에 표시된다. 기록 실패가 기사 생성을 막으면 안 된다.
+    운영 크론 비밀값(OPS_CRON_SECRET)이 워크플로에 연결되면 서버에도
+    전송한다. 비밀값이 없어도 processed.json 로그에는 항상 남겨
+    관리자 화면에서 자동 수집 호출을 확인할 수 있게 한다.
+    기록 실패가 기사 생성을 막으면 안 된다.
     """
     secret = os.environ.get("OPS_CRON_SECRET", "").strip()
-    if not secret:
-        return
     usage = getattr(response, "usage_metadata", None)
+    AI_USAGE_LOG.append({
+        "id": f"{stage}-{len(AI_USAGE_LOG)}-{int(time.time() * 1000)}",
+        "stage": stage, "model": model, "ok": bool(ok),
+        "quota": bool("429" in str(error) or "RESOURCE_EXHAUSTED" in str(error)),
+        "promptTokens": int(getattr(usage, "prompt_token_count", 0) or 0),
+        "completionTokens": int(getattr(usage, "candidates_token_count", 0) or 0),
+        "totalTokens": int(getattr(usage, "total_token_count", 0) or 0),
+        "error": str(error)[:300],
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    })
     payload = {
         "action": "record_ai_usage",
         "stage": stage,
@@ -757,6 +778,8 @@ def record_ai_usage(stage: str, model: str, ok: bool, response=None, error: str 
     }
     if "429" in str(error) or "RESOURCE_EXHAUSTED" in str(error):
         payload["httpStatus"] = 429
+    if not secret:
+        return
     try:
         request = urllib.request.Request(
             "https://metaspecdaily.com/api/admin/operations",
@@ -929,6 +952,19 @@ def write_article(
         lines.append(f"leaker_name: {yaml_string(article.leaker_name or '익명 커뮤니티')}")
         lines.append(f"claim_summary: {yaml_string(article.claim_summary or article.title.strip())}")
     lines.append(f"editorialGate: {yaml_string(GATE_VERSION)}")
+    vlm_result = LAST_IMAGE_DIAGNOSTICS.get("vlmResult") or {}
+    if vlm_result:
+        vlm_result["slug"] = filename[:-3]
+        vlm_result["title"] = article.title.strip()
+        lines.append(f"vlmStatus: {yaml_string(str(vlm_result.get('status') or ''))}")
+        if vlm_result.get("model"):
+            lines.append(f"vlmModel: {yaml_string(str(vlm_result['model']))}")
+        lines.append(f"vlmImages: {int(vlm_result.get('passed') or 0)}")
+        scene_text = ", ".join(f"{k} {v}" for k, v in sorted((vlm_result.get("scenes") or {}).items()))
+        if scene_text:
+            lines.append(f"vlmScenes: {yaml_string(scene_text)}")
+        if vlm_result.get("error"):
+            lines.append(f"vlmError: {yaml_string(str(vlm_result['error'])[:200])}")
     tags = [tag.strip().lstrip("#") for tag in article.tags if tag.strip()]
     lines.append(f"tags: {json.dumps(tags, ensure_ascii=False)}")
     lines.extend(["---", "", body, ""])
@@ -1144,6 +1180,48 @@ def collect_image_candidates(
     return kept[:12]
 
 
+def _record_vlm_result(topic: str, status: str, *, model: str = "", selected: int = 0,
+                       downloaded: int = 0, passed: int = 0, dropped: int = 0,
+                       scenes: dict | None = None, error: str = "") -> dict:
+    """VLM 태깅 결과를 실행 로그와 진단에 남긴다.
+
+    status는 success(태깅 성공), fallback(호출 실패로 태그 없이 공식
+    후보 사용), no_candidates, download_failed 중 하나다. 관리자
+    화면이 이 기록을 한 줄로 보여준다."""
+    entry = {
+        "id": f"vlm-{len(VLM_LOG)}-{int(time.time() * 1000)}",
+        "topic": str(topic or "")[:120],
+        "status": status,
+        "model": model,
+        "selected": selected,
+        "downloaded": downloaded,
+        "passed": passed,
+        "dropped": dropped,
+        "scenes": scenes or {},
+        "fallbackUsed": status == "fallback",
+        "quota": bool("429" in str(error) or "RESOURCE_EXHAUSTED" in str(error)),
+        "error": str(error)[:300],
+        "slug": "",
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    VLM_LOG.append(entry)
+    LAST_IMAGE_DIAGNOSTICS["vlmResult"] = entry
+    secret = os.environ.get("OPS_CRON_SECRET", "").strip()
+    if secret:
+        try:
+            request = urllib.request.Request(
+                "https://metaspecdaily.com/api/admin/operations",
+                data=json.dumps({"action": "record_vlm_result", **entry}).encode("utf-8"),
+                headers={"content-type": "application/json", "x-ops-secret": secret},
+                method="POST",
+            )
+            with urllib.request.urlopen(request, timeout=5):
+                pass
+        except Exception:
+            pass
+    return entry
+
+
 def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: str = "") -> list[dict]:
     """최대 8장을 비전 모델로 태깅하고 품질 게이트를 적용한다.
 
@@ -1153,6 +1231,7 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
     selected = select_vlm_candidates(candidates, 8)
     if not selected:
         LAST_IMAGE_DIAGNOSTICS["vlm"] = {"selected": 0, "tags": [], "error": "후보 없음"}
+        _record_vlm_result(topic, "no_candidates", error="후보 없음")
         return []
     parts = []
     downloadable = []
@@ -1175,6 +1254,7 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
         parts.append(types.Part.from_bytes(data=data, mime_type=mime_by_ext[ext]))
     if not downloadable:
         LAST_IMAGE_DIAGNOSTICS["vlm"] = {"selected": len(selected), "tags": [], "error": "이미지를 내려받지 못함"}
+        _record_vlm_result(topic, "download_failed", selected=len(selected), error="이미지를 내려받지 못함")
         return []
     listing = "\n".join(
         f"{i}. {cand['url']} (출처: {cand.get('source_name')})"
@@ -1241,6 +1321,12 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
                 + json.dumps(LAST_IMAGE_DIAGNOSTICS["vlm"], ensure_ascii=False)[:3000]
             )
             record_ai_usage("python_vlm_tagging", model, True, response=response)
+            scenes: dict = {}
+            for c in passed:
+                scenes[c.get("scene_type") or "unknown"] = scenes.get(c.get("scene_type") or "unknown", 0) + 1
+            _record_vlm_result(topic, "success", model=model, selected=len(selected),
+                               downloaded=len(downloadable), passed=len(passed),
+                               dropped=len(dropped), scenes=scenes)
             return passed
         except Exception as exc:
             record_ai_usage("python_vlm_tagging", model, False, error=str(exc))
@@ -1255,6 +1341,9 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
     # 이미지 부족으로 탈락했다. 공식 스크린샷은 장면 태그 없이 중립
     # 캡션으로 배치한다(관리자 경로와 동일). 품질 판정 탈락과는 다르다.
     log(f"VLM 태깅 실패로 공식 후보 {len(downloadable)}장을 태그 없이 사용: {last_error}")
+    _record_vlm_result(topic, "fallback", selected=len(selected),
+                       downloaded=len(downloadable), passed=len(downloadable),
+                       scenes={"environment": len(downloadable)}, error=str(last_error))
     return [
         {**cand, "scene_type": "environment",
          "caption_ko": "공식 스토어 스크린샷", "alt_ko": "공식 스토어 스크린샷 화면",

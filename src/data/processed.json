@@ -102,5 +102,25 @@
     2868840,
     1086940
   ],
-  "last_checked": "2027-01-01"
+  "last_checked": "2027-01-01",
+  "vlm_log": [
+    {
+      "id": "vlm-limbus-no-record",
+      "topic": "Limbus Company",
+      "slug": "limbus-company-chapter-10-5-raindrops-keep-falling-on",
+      "title": "림버스 컴퍼니 Chapter 10.5 프로모션 영상 기사",
+      "status": "no_record",
+      "model": "",
+      "selected": 0,
+      "downloaded": 0,
+      "passed": 0,
+      "dropped": 0,
+      "scenes": {},
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "기록 도입 전에 발행돼 VLM 태깅 결과 기록이 없습니다.",
+      "at": "2027-01-01T10:13:01Z"
+    }
+  ],
+  "ai_usage_log": []
 }

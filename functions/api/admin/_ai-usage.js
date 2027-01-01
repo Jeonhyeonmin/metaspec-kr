@@ -89,6 +89,42 @@ function normalizeAgg(row) {
   };
 }
 
+let vlmTableReady = false;
+
+export async function ensureVlmTable(db) {
+  if (!db || vlmTableReady) return;
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS vlm_tagging_records (" +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT, topic TEXT, slug TEXT, title TEXT, " +
+    "status TEXT NOT NULL, model TEXT, selected INTEGER NOT NULL DEFAULT 0, " +
+    "downloaded INTEGER NOT NULL DEFAULT 0, passed INTEGER NOT NULL DEFAULT 0, " +
+    "dropped INTEGER NOT NULL DEFAULT 0, scenes_json TEXT, " +
+    "fallback_used INTEGER NOT NULL DEFAULT 0, is_quota INTEGER NOT NULL DEFAULT 0, " +
+    "error TEXT, created_at TEXT NOT NULL)",
+  ).run();
+  vlmTableReady = true;
+}
+
+export async function recordVlmResult(db, entry) {
+  if (!db || !entry?.status) return;
+  try {
+    await ensureVlmTable(db);
+    await db.prepare(
+      "INSERT INTO vlm_tagging_records (topic, slug, title, status, model, selected, downloaded, passed, dropped, scenes_json, fallback_used, is_quota, error, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    ).bind(
+      String(entry.topic || "").slice(0, 120), String(entry.slug || "").slice(0, 160),
+      String(entry.title || "").slice(0, 200), String(entry.status).slice(0, 40),
+      entry.model ? String(entry.model).slice(0, 80) : null,
+      Number(entry.selected || 0), Number(entry.downloaded || 0),
+      Number(entry.passed || 0), Number(entry.dropped || 0),
+      JSON.stringify(entry.scenes || {}),
+      entry.fallbackUsed ? 1 : 0, entry.quota ? 1 : 0,
+      entry.error ? String(entry.error).slice(0, 300) : null,
+      new Date().toISOString(),
+    ).run();
+  } catch { /* 기록 실패로 본 작업을 막지 않는다 */ }
+}
+
 export async function aiUsageSummary(db) {
   const empty = {
     today: normalizeAgg(null),
@@ -98,13 +134,15 @@ export async function aiUsageSummary(db) {
     lastQuotaError: null,
     firstRecordedAt: null,
     pythonCollectorRecorded: false,
+    vlmRecent: [],
   };
   if (!db) return empty;
   try {
     await ensureAiUsageTable(db);
     const todayStart = kstDayStartIso(new Date(), 0);
     const weekStart = kstDayStartIso(new Date(), 6);
-    const [today, week, byModel, byStage, lastQuota, first, python] = await Promise.all([
+    await ensureVlmTable(db).catch(() => null);
+    const [today, week, byModel, byStage, lastQuota, first, python, vlmRecent] = await Promise.all([
       db.prepare(`SELECT ${AGGREGATE} FROM ai_usage_records WHERE created_at >= ?`).bind(todayStart).first(),
       db.prepare(`SELECT ${AGGREGATE} FROM ai_usage_records WHERE created_at >= ?`).bind(weekStart).first(),
       db.prepare(`SELECT model, ${AGGREGATE} FROM ai_usage_records WHERE created_at >= ? GROUP BY model ORDER BY calls DESC`).bind(weekStart).all(),
@@ -112,6 +150,7 @@ export async function aiUsageSummary(db) {
       db.prepare("SELECT stage, model, http_status, error, created_at FROM ai_usage_records WHERE is_quota = 1 ORDER BY id DESC LIMIT 1").first(),
       db.prepare("SELECT MIN(created_at) AS first_at FROM ai_usage_records").first(),
       db.prepare("SELECT COUNT(*) AS n FROM ai_usage_records WHERE stage LIKE 'python_%'").first(),
+      db.prepare("SELECT topic, slug, title, status, model, selected, downloaded, passed, dropped, scenes_json, fallback_used, is_quota, error, created_at FROM vlm_tagging_records ORDER BY id DESC LIMIT 10").all().catch(() => ({ results: [] })),
     ]);
     return {
       today: normalizeAgg(today),
@@ -123,6 +162,13 @@ export async function aiUsageSummary(db) {
         : null,
       firstRecordedAt: first?.first_at || null,
       pythonCollectorRecorded: Number(python?.n || 0) > 0,
+      vlmRecent: (vlmRecent.results || []).map((r) => ({
+        topic: r.topic, slug: r.slug, title: r.title, status: r.status, model: r.model,
+        selected: r.selected, downloaded: r.downloaded, passed: r.passed, dropped: r.dropped,
+        scenes: (() => { try { return JSON.parse(r.scenes_json || "{}"); } catch { return {}; } })(),
+        fallbackUsed: Boolean(r.fallback_used), quota: Boolean(r.is_quota),
+        error: r.error, at: r.created_at,
+      })),
     };
   } catch {
     return empty;
