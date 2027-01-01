@@ -189,6 +189,7 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
  *  인증 없이 열려 있어도 중간 시각 20분 창 밖에서는 거부하고,
  *  슬롯당 1회만 실행되도록 D1에 기록해 중복·남용을 막는다. */
 async function dispatchUpdateContent(env: any, db: any, force = false): Promise<any> {
+  const cancelledStale: any[] = [];
   const now = new Date();
   const kstHour = (now.getUTCHours() + 9) % 24;
   if (!force && (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20)) {
@@ -210,10 +211,11 @@ async function dispatchUpdateContent(env: any, db: any, force = false): Promise<
         const data: any = await list.json();
         for (const run of data?.workflow_runs || []) {
           if (Date.now() - Date.parse(run.created_at) > 25 * 60 * 1000) {
-            await fetch(`https://api.github.com/repos/Jeonhyeonmin/metaspec-kr/actions/runs/${run.id}/cancel`, {
+            const cr = await fetch(`https://api.github.com/repos/Jeonhyeonmin/metaspec-kr/actions/runs/${run.id}/cancel`, {
               method: "POST",
               headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "metaspec-update-content-dispatch" },
             }).catch(() => null);
+            cancelledStale.push({ id: run.id, status: cr?.status ?? 0 });
           }
         }
       }
@@ -229,7 +231,7 @@ async function dispatchUpdateContent(env: any, db: any, force = false): Promise<
       headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "metaspec-update-content-dispatch" },
       body: JSON.stringify({ ref: "main" }),
     });
-    if (r.status === 204) return { dispatched: true, slot };
+    if (r.status === 204) return { dispatched: true, slot, cancelledStale };
     await db.prepare("DELETE FROM update_content_dispatch WHERE slot = ?").bind(slot).run().catch(() => null);
     return { dispatched: false, reason: `dispatch_failed:${r.status}`, detail: (await r.text()).slice(0, 160), slot };
   } catch (err: any) {
