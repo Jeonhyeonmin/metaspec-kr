@@ -215,16 +215,52 @@ def filter_candidates(candidates: list[dict], min_width: int = 800) -> tuple[lis
 
 
 def select_vlm_candidates(candidates: list[dict], limit: int = 8) -> list[dict]:
-    """후보가 많으면 앞부분만 보지 않고 순서 전체에 걸쳐 고르게 뽑는다."""
+    """출처별로 번갈아 뽑아 스팀과 공식 프레스킷이 섞이게 한다.
+
+    한 출처 안에서는 순서 전체에 걸쳐 고르게 뽑는다.
+    """
     if len(candidates) <= limit:
         return list(candidates)
+    groups: dict[str, list[dict]] = {}
+    for cand in candidates:
+        key = str(cand.get("source_name") or cand.get("source") or cand.get("kind") or "")
+        groups.setdefault(key, []).append(cand)
+    if len(groups) == 1:
+        picks = []
+        seen = set()
+        for i in range(limit):
+            index = round(i * (len(candidates) - 1) / (limit - 1))
+            if index not in seen:
+                seen.add(index)
+                picks.append(candidates[index])
+        return picks
+    # 출처마다 몫을 나눠 각 출처 안에서 고르게 뽑은 뒤 번갈아 섞는다.
+    quotas = {key: 0 for key in groups}
+    keys = list(groups)
+    turn = 0
+    while sum(quotas.values()) < limit:
+        key = keys[turn % len(keys)]
+        if quotas[key] < len(groups[key]):
+            quotas[key] += 1
+        turn += 1
+        if turn > limit * len(keys) + len(candidates):
+            break
+    per_group: dict[str, list[dict]] = {}
+    for key, group in groups.items():
+        quota = quotas[key]
+        if quota >= len(group):
+            per_group[key] = list(group)
+        elif quota == 1:
+            per_group[key] = [group[0]]
+        else:
+            per_group[key] = [
+                group[round(i * (len(group) - 1) / (quota - 1))] for i in range(quota)
+            ]
     picks = []
-    seen = set()
-    for i in range(limit):
-        index = round(i * (len(candidates) - 1) / (limit - 1))
-        if index not in seen:
-            seen.add(index)
-            picks.append(candidates[index])
+    while len(picks) < limit and any(per_group.values()):
+        for key in keys:
+            if per_group[key] and len(picks) < limit:
+                picks.append(per_group[key].pop(0))
     return picks
 
 

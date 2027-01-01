@@ -1286,7 +1286,7 @@ def collect_official_store_images(title: str) -> list[dict]:
                 push(key_image.get("url", ""), "에픽게임즈 스토어 공식")
             break
     if out:
-        log(f"공식 스토어 폴백: '{query}' 공식 이미지 {len(out)}장 확보")
+        log(f"공식 스토어 수집: '{query}' 공식 이미지 {len(out)}장 확보")
     return out
 
 
@@ -1330,9 +1330,11 @@ def collect_image_candidates(
 ) -> list[dict]:
     """공식 출처 이미지 후보만 모으고 1차 필터를 적용한다.
 
-    RSS 설명 HTML의 img와 비공식 og:image는 쓰지 않는다. 스팀
-    스크린샷을 먼저 쓰고, 없을 때만 공식 스토어(에픽, GOG, 닌텐도)
-    폴백과 공식 페이지가 링크한 유튜브 트레일러 썸네일을 쓴다.
+    RSS 설명 HTML의 img와 비공식 og:image는 쓰지 않는다. 스팀에
+    있는 게임도 스팀 스크린샷과 공식 스토어(에픽, GOG, 닌텐도),
+    퍼블리셔 공식 사이트, 공식 페이지가 링크한 유튜브 트레일러
+    썸네일을 같은 후보 풀에 넣고 출처별로 섞어 VLM 장면 종류와
+    품질 기준으로 골고루 배정한다.
     공식 블로그와 스토어 페이지의 og:image는 출처 페이지가 공식
     허용 목록일 때만 후보가 된다.
     """
@@ -1367,10 +1369,20 @@ def collect_image_candidates(
                     "source_name": official_name,
                     "kind": "official" if is_official_image_host(og) else "official_site",
                 })
-    # 스팀 스크린샷이 없을 때만 공식 스토어 폴백을 붙인다.
-    if not (details.get("screenshots") or []):
-        raw.extend(collect_official_store_images(title))
-        raw.extend(collect_youtube_thumbnails(source_text, source_page_url))
+    # 스팀 유무와 상관없이 공식 스토어와 프레스킷 이미지를 같은
+    # 후보 풀에 넣는다. 스팀만 우선하지 않는다.
+    raw.extend(collect_official_store_images(title))
+    raw.extend(collect_youtube_thumbnails(source_text, source_page_url))
+    # 출처별로 번갈아 섞어 한 출처가 후보 상한을 독점하지 않게 한다.
+    groups: dict[str, list[dict]] = {}
+    for cand in raw:
+        groups.setdefault(cand.get("source_name") or "", []).append(cand)
+    mixed: list[dict] = []
+    while any(groups.values()):
+        for group in groups.values():
+            if group:
+                mixed.append(group.pop(0))
+    raw = mixed
     if cover_image:
         raw = [c for c in raw if c["url"].split("?")[0] != cover_image.split("?")[0]]
     kept, rejected = filter_candidates(raw)

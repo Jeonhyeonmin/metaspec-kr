@@ -141,8 +141,6 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
   }
   materials.push(...searched);
   for (const m of searched) images.push(...(m.images || []).filter(isAllowedImageCandidate));
-  // Steam 공식 스크린샷이 있으면 임의 검색 이미지를 섞지 않는다.
-  if (!steam.images?.length) images.push(...searchedImages);
   /* 분량은 작성 전 재료량으로 보장한다. 재료가 얇으면 작성 후
      보강 재호출에 기대지 말고 여기서 한 번 더 모은다. */
   const materialCharsOf = () => materials.reduce((sum: number, m: any) => sum + String(m.excerpt || "").length, 0);
@@ -178,15 +176,16 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
      이미지가 0장일 때만 대표 1장을 써서 본문이 글만 이어졌다. */
   /* 공식 스크린샷과 검색 장면 이미지를 후보 앞쪽에 둔다. 뒤에
      두면 후보 상한에서 잘려 대표 썸네일 한 장만 남는다. */
-  images = [...steamNewsImages, ...(steam.images || []), ...(steam.images?.length || steamNewsImages.length ? [] : searchedImages), ...images];
-  /* 스팀 후보가 없을 때만 공식 스토어 폴백(에픽, GOG, 닌텐도)을
-     쓴다. 스팀 스크린샷이 있으면 섞지 않는다. */
-  if (!steam.images?.length && !steamNewsImages.length && images.length < 3) {
+  /* 스팀에 있는 게임도 스팀 스크린샷과 공식 프레스킷, 퍼블리셔
+     이미지를 같은 후보 풀에 넣는다. VLM 장면 종류와 품질 기준으로
+     골고루 배정하고 대표와 본문 중복은 기존 규칙으로 막는다. */
+  images = [...steamNewsImages, ...(steam.images || []), ...searchedImages, ...images];
+  {
     const storeTitle = String(candidate.topic || deriveSearchTopic(candidate) || candidate.title || "");
-    const storeImages = await fetchOfficialStoreImages(storeTitle).catch(loggedCatch("공식 스토어 이미지 폴백", diagnostics, []));
+    const storeImages = await fetchOfficialStoreImages(storeTitle).catch(loggedCatch("공식 스토어 이미지 수집", diagnostics, []));
     if (storeImages.length) {
       images.push(...storeImages);
-      diagnostics.push(`공식 스토어 폴백: '${storeTitle}' 공식 이미지 ${storeImages.length}장 확보`);
+      diagnostics.push(`공식 스토어 수집: '${storeTitle}' 공식 이미지 ${storeImages.length}장 확보`);
     }
   }
   if (images.length < 3) {

@@ -217,7 +217,7 @@ export function filterImageCandidates(candidates, { minWidth = 800 } = {}) {
 }
 
 
-/* 스팀 후보가 없을 때만 쓰는 공식 스토어 폴백 수집.
+/* 공식 스토어 수집. 스팀 유무와 상관없이 같은 후보 풀에 넣는다.
    에픽게임즈 스토어, GOG, 닌텐도 공식 스토어에서 제목이 맞는
    게임의 공식 키아트와 스크린샷만 가져온다. 제목 대조를 통과하지
    못하면 버린다. 실패해도 빈 배열이라 발행 경로를 막지 않는다. */
@@ -353,18 +353,53 @@ export function selectVlmCandidates(candidates, limit = 8) {
     return !hash || byHash.get(hash) === c;
   });
   const source = deduped.length >= limit ? deduped : pool;
-  const picked = [];
-  const used = new Set();
-  for (let i = 0; i < limit; i++) {
-    const idx = Math.floor((i * source.length) / limit);
-    let cand = source[idx];
-    let step = 0;
-    while (cand && used.has(normalizedCandidateKey(cand.url)) && step < source.length) {
-      cand = source[(idx + ++step) % source.length];
+  /* 출처별로 번갈아 뽑아 스팀 스크린샷과 공식 프레스킷, 퍼블리셔
+     이미지가 같은 풀에서 섞이게 한다. 한 출처 안에서는 순서
+     전체에 걸쳐 고르게 뽑는다. */
+  const groups = new Map();
+  for (const cand of source) {
+    const key = String(cand.source || cand.source_name || cand.kind || "");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(cand);
+  }
+  if (groups.size === 1) {
+    const picked = [];
+    const used = new Set();
+    for (let i = 0; i < limit; i++) {
+      const idx = Math.floor((i * source.length) / limit);
+      let cand = source[idx];
+      let step = 0;
+      while (cand && used.has(normalizedCandidateKey(cand.url)) && step < source.length) {
+        cand = source[(idx + ++step) % source.length];
+      }
+      if (!cand) break;
+      used.add(normalizedCandidateKey(cand.url));
+      picked.push(cand);
     }
-    if (!cand) break;
-    used.add(normalizedCandidateKey(cand.url));
-    picked.push(cand);
+    return picked;
+  }
+  const keys = [...groups.keys()];
+  const quotas = new Map(keys.map((k) => [k, 0]));
+  let turn = 0;
+  while ([...quotas.values()].reduce((a, b) => a + b, 0) < limit && turn <= limit * keys.length + source.length) {
+    const key = keys[turn % keys.length];
+    if (quotas.get(key) < groups.get(key).length) quotas.set(key, quotas.get(key) + 1);
+    turn += 1;
+  }
+  const perGroup = new Map();
+  for (const key of keys) {
+    const group = groups.get(key);
+    const quota = quotas.get(key);
+    if (quota >= group.length) perGroup.set(key, [...group]);
+    else if (quota === 1) perGroup.set(key, [group[0]]);
+    else perGroup.set(key, Array.from({ length: quota }, (_, i) => group[Math.round((i * (group.length - 1)) / (quota - 1))]));
+  }
+  const picked = [];
+  while (picked.length < limit && [...perGroup.values()].some((g) => g.length)) {
+    for (const key of keys) {
+      const group = perGroup.get(key);
+      if (group.length && picked.length < limit) picked.push(group.shift());
+    }
   }
   return picked;
 }
