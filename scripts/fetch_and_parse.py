@@ -2355,6 +2355,36 @@ def main() -> int:
         log(f"캘린더·메타스코어 수집 실패(기사 수집은 계속): {exc}")
         errors.append(f"캘린더·메타스코어 수집 실패: {exc}")
 
+    # 탈락 후보 기록(processed.json)이 기사 없는 실행에서도 남아야
+    # 다음 실행이 같은 후보를 반복하지 않는다. 워크플로 발행 단계는
+    # 기사 파일이 있을 때만 커밋하므로 여기서 직접 커밋한다.
+    if os.environ.get("GITHUB_ACTIONS"):
+        try:
+            import subprocess
+            save_processed(processed)
+            changed = subprocess.run(
+                ["git", "status", "--porcelain", "--", "src/data/processed.json"],
+                capture_output=True, text=True).stdout.strip()
+            if changed:
+                subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=False)
+                subprocess.run(["git", "config", "user.email",
+                                "41898282+github-actions[bot]@users.noreply.github.com"], check=False)
+                subprocess.run(["git", "add", "src/data/processed.json"], check=False)
+                subprocess.run(["git", "commit", "-m", "chore: 기사 후보 처리 기록 갱신"], check=False)
+                for attempt in range(3):
+                    result = subprocess.run(["git", "push", "origin", "HEAD:main"],
+                                            capture_output=True, text=True)
+                    if result.returncode == 0:
+                        break
+                    log(f"처리 기록 푸시 거부({attempt + 1}/3): {result.stderr.strip()[-200:]}")
+                    subprocess.run(["git", "fetch", "origin", "main"], check=False)
+                    rebase = subprocess.run(["git", "rebase", "-X", "ours", "origin/main"],
+                                            capture_output=True, text=True)
+                    if rebase.returncode != 0:
+                        subprocess.run(["git", "rebase", "--abort"], check=False)
+                        break
+        except Exception as exc:
+            log(f"처리 기록 커밋 실패(계속): {exc}")
     update_last_checked_if_needed(processed, created)
     log(f"완료: 새 기사 {created}건")
     _write_step_summary(created, warnings, errors)
