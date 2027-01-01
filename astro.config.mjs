@@ -27,7 +27,7 @@ bumpHub('/games/', [...postMeta.values()].sort().at(-1));
 // 사이트맵에 들어가고 정작 기사 허브가 빠지므로 그렇게 하지 않는다.
 const GENRE_OR_DEV = /(시뮬레이션|경쟁형\s*FPS|공포\s*게임|액션\s*게임|덱빌딩|오픈월드\s*RPG|장르|스팀\s*세일|PC·콘솔|OmniBook|LarianStudios|스튜디오$|Studios?$|게임즈$|Games$|^(스팀|steam|소니|밸브|닌텐도|마이크로소프트|에픽게임즈 ?스토어|일렉트로닉 ?아츠|rusty ?lake|xbox|xbox ?game ?pass|게임패스|playstation|위쳐|halo|스타워즈|젤다의 ?전설)$)/i;
 const CANONICAL_SLUGS = { gta6: 'gta-6', grandtheftautovi: 'gta-6', grandtheftauto6: 'gta-6', '그랜드테프트오토6': 'gta-6', plateup: 'plateup' };
-const articleGameSlugs = new Set(['gta-6', 'plateup']);
+const articleGameCounts = new Map([['gta-6', 0], ['plateup', 0]]);
 for (const file of postFiles) {
   const text = readFileSync(new URL(`./src/content/posts/${file}`, import.meta.url), 'utf8');
   if (/^status:\s*["']?(?!published)/m.test(text) && !/^status:\s*["']?published/m.test(text)) continue;
@@ -38,9 +38,12 @@ for (const file of postFiles) {
   const paren = name.match(/\(([^)]*)\)\s*$/)?.[1];
   const base = paren && /[a-zA-Z]/.test(paren) ? paren : cleaned;
   const slug = CANONICAL_SLUGS[identity] ?? base.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-+|-+$/g, '');
-  if (slug) articleGameSlugs.add(slug);
+  if (slug) articleGameCounts.set(slug, (articleGameCounts.get(slug) ?? 0) + 1);
 }
 
+// AdSense '가치가 별로 없는 콘텐츠' 대응: 기사 1편뿐인 허브는 집계 화면으로
+// 읽히므로 색인에서 빼고, 기사 2편 이상 허브만 사이트맵에 남긴다.
+const articleGameSlugs = new Set([...articleGameCounts].filter(([, n]) => n >= 2).map(([slug]) => slug));
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function chartHtml(raw) {
   let d; try { d = JSON.parse(raw); } catch { return ''; }
@@ -140,7 +143,7 @@ export default defineConfig({
     // 사이트맵에는 색인 대상만 올린다. noindex 화면(로그인·검색·게시판 카테고리·
     // 이벤트/사전예약 빈 화면·기사 없는 허브와 허브 하위 화면), 리디렉션 옛 주소
     // (장르·옛 카테고리·/posts/·/steam/), 관리자·이미지 생성 경로는 제외한다.
-    filter: (page) => { const path = decodeURI(new URL(page).pathname); const noindex = ['/login/', '/signup/', '/settings/', '/search/', '/community/write/', '/community/gallery/', '/community/free/', '/community/question/', '/community/guide/', '/community/discussion/', '/community/info/', '/auth/callback/', '/events/', '/preregistration/', '/shop/', '/quests/', '/posts/', '/steam/', '/category/']; const gameHub = path.match(/^\/games\/([^/]+)\/$/)?.[1]; const category = path.match(/^\/category\/([^/]+)\/$/)?.[1]; return !noindex.includes(path) && !(gameHub && !articleGameSlugs.has(gameHub)) && !/^\/games\/[^/]+\/(board|gallery|news|info)\/$/.test(path) && !(category && !['news', 'reviews'].includes(category)) && !path.startsWith('/genre/') && !path.startsWith('/admin/') && !path.startsWith('/sns/') && !path.startsWith('/og/'); },
+    filter: (page) => { const path = decodeURI(new URL(page).pathname); const noindex = ['/badges/', '/calendar/', '/score/', '/games/', '/community/', '/login/', '/signup/', '/settings/', '/search/', '/community/write/', '/community/gallery/', '/community/free/', '/community/question/', '/community/guide/', '/community/discussion/', '/community/info/', '/auth/callback/', '/events/', '/preregistration/', '/shop/', '/quests/', '/posts/', '/steam/', '/category/']; const gameHub = path.match(/^\/games\/([^/]+)\/$/)?.[1]; const category = path.match(/^\/category\/([^/]+)\/$/)?.[1]; return !noindex.includes(path) && !(gameHub && !articleGameSlugs.has(gameHub)) && !/^\/games\/[^/]+\/(board|gallery|news|info)\/$/.test(path) && !(category && !['news', 'reviews'].includes(category)) && !path.startsWith('/genre/') && !path.startsWith('/admin/') && !path.startsWith('/sns/') && !path.startsWith('/og/'); },
     serialize: (item) => { const path = new URL(item.url).pathname; const slug = path.match(/^\/posts\/([^/]+)\/$/)?.[1]; const latestPost = [...postMeta.values()].sort().at(-1); const lastmod = slug ? postMeta.get(slug) : hubMeta.get(path) ?? hubMeta.get(decodeURI(path)) ?? latestPost; return lastmod ? { ...item, lastmod } : item; },
   })],
 });

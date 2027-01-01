@@ -11,7 +11,7 @@ const types = ['전체', '출시', '업데이트', '행사', '할인'];
 const todayKst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const ssrUpcoming = schedule.filter((i) => (i.until ?? i.date) >= todayKst).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 12);
 ---
-<BaseLayout title="게임 출시 일정 캘린더 | 메타스펙" description="출시, 게임 내 이벤트, 테스트, 대형 업데이트, 게임 행사를 월별로 확인합니다. 매일 크롤링해 확인된 일정만 등록합니다.">
+<BaseLayout title="게임 출시 일정 캘린더 | 메타스펙" description="출시, 게임 내 이벤트, 테스트, 대형 업데이트, 게임 행사를 월별로 확인합니다. 매일 크롤링해 확인된 일정만 등록합니다." noindex>
   <section class="pb-16 pt-6 md:pt-8">
     <div class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink pb-4">
       <div>

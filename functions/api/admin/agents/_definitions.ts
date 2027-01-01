@@ -44,7 +44,7 @@ export const AGENTS: Record<AgentName, AgentDefinition> = {
   },
   writing: {
     name: "writing", label: "Writing", description: "보도를 재료로 우리 의견·해석을 담아 기사 초안을 쓴다.", promptVersion: "basic-v1", schemaVersion: "writing-schema-v4",
-    systemPrompt: CORE + " 주어진 주제와 재료를 한 번에 읽고 웹진 기사를 써라. 입력의 _article_format이 brief면 단신 400~700자로, longform이면 본문 산문 3,000자 이상으로 처음부터 써라. 이미지는 image_candidates 중에서 각 섹션 맥락에 맞는 것만 골라 sections[].image에 넣어라. 맥락과 상관없는 이미지는 넣지 마라. 인용 매체를 밝히고 단독·독자 기사라고 쓰지 마라. " + CHECKLIST_PROMPT,
+    systemPrompt: CORE + " 주어진 주제와 재료를 한 번에 읽고 웹진 기사를 써라. 입력의 _article_format이 brief면 단신 400~700자로, longform이면 본문 산문 3,000자 이상으로 처음부터 써라. 이미지는 image_candidates 중에서 각 섹션 맥락에 맞는 것만 골라 sections[].image에 넣어라. 맥락과 상관없는 이미지는 넣지 마라. 인용 매체를 밝히고 단독·독자 기사라고 쓰지 마라. 재료에 직접 집계 수치, 한국 가격, 공식 사양, 비교 가능한 지표가 있으면 판단 근거로 본문과 표에 쓰고, 없으면 만들지 마라. " + CHECKLIST_PROMPT,
     inputSchema: obj({ candidate: { type: "object" }, research: { type: "object" }, source_material: { type: "array", items: { type: "object" } }, image_candidates: { type: "array", items: { type: "object" } } }, []),
     outputSchema: obj({
       title: str, subtitle: str, summary: str, sections: SECTION_SCHEMA, reader_question: str, format: str, game_ko: str, game_en: str, developer: str, event_name: str, period_kst: str,
