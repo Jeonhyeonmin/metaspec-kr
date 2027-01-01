@@ -149,3 +149,23 @@ assert.equal(new Set(carousel).size, carousel.length);
 assert.ok(!carousel.some((u) => u.endsWith(".avif")));
 
 console.log("test_image_pipeline ok");
+
+// 공식 스토어 폴백 허용 목록: 에픽, 플레이스테이션, 엑스박스,
+// 닌텐도, GOG, 공식 유튜브 썸네일은 통과하고 웹진 이미지는 막힌다
+const officialFallback = filterImageCandidates([
+  { url: "https://cdn1.epicgames.com/offer/x/landscape.jpg", kind: "official", source: "에픽게임즈 스토어 공식" },
+  { url: "https://image.api.playstation.com/vulcan/ap/rnd/x.jpg", kind: "official", source: "플레이스테이션 공식 스토어" },
+  { url: "https://store-images.s-microsoft.com/image/apps.123.jpg", kind: "official", source: "엑스박스 공식 스토어" },
+  { url: "https://www.nintendo.com/eu/media/images/assets/x/2x1_Game_image500w.jpg", kind: "official", source: "닌텐도 공식 스토어" },
+  { url: "https://images.gog-statics.com/abc.jpg", kind: "official_screenshot", source: "GOG 공식 스토어" },
+  { url: "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg", kind: "official", source: "공식 유튜브 트레일러" },
+  { url: "https://i0.wp.com/blog.playstation.com/x.jpg", kind: "official", page_url: "https://blog.playstation.com/2027/01/02/x/" },
+  { url: "https://images.eurogamer.net/x.jpg", kind: "official", page_url: "https://www.eurogamer.net/x" },
+  { url: "https://i.ytimg.com/vi/abcdefghijk/hqdefault.webp", kind: "official" },
+]);
+assert.equal(officialFallback.kept.length, 7, "공식 스토어 폴백 7장이 통과해야 한다");
+assert.ok(officialFallback.kept.some((c) => c.url.includes("_image1600w")), "닌텐도 썸네일은 고해상도로 올려야 한다");
+assert.ok(officialFallback.kept.some((c) => c.url.includes("maxresdefault")), "유튜브 썸네일은 maxres로 올려야 한다");
+assert.ok(officialFallback.rejected.some((r) => r.reason === "not_official_source"), "웹진 이미지는 막혀야 한다");
+assert.ok(officialFallback.rejected.some((r) => r.reason.startsWith("undecodable_format")), "WebP는 막혀야 한다");
+console.log("test_official_fallback ok");

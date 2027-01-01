@@ -1191,16 +1191,150 @@ def extract_article_text(page_url: str, html_text: Optional[str] = None) -> str:
     return "\n\n".join(paragraphs)[:12000]
 
 
+def _store_title_matches(query: str, name: str) -> bool:
+    def norm(v: str) -> str:
+        return re.sub(r"[^a-z0-9]+", " ", str(v or "").lower()).strip()
+    q, n = norm(query), norm(name)
+    if not q or not n:
+        return False
+    if q == n or n.startswith(q) or q.startswith(n):
+        return True
+    qt = {t for t in q.split() if len(t) > 1}
+    nt = {t for t in n.split() if len(t) > 1}
+    return bool(qt) and len(qt & nt) / len(qt) >= 0.8
+
+
+def _fetch_json(url: str, payload: Optional[dict] = None) -> Optional[dict]:
+    try:
+        data = json.dumps(payload).encode() if payload is not None else None
+        headers = {"User-Agent": USER_AGENT}
+        if data:
+            headers["Content-Type"] = "application/json"
+        request = urllib.request.Request(url, data=data, headers=headers)
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return json.loads(response.read(1_000_000).decode("utf-8", "replace"))
+    except Exception:
+        return None
+
+
+def collect_official_store_images(title: str) -> list[dict]:
+    """스팀 후보가 없을 때만 쓰는 공식 스토어 폴백 수집.
+
+    에픽게임즈 스토어, GOG, 닌텐도 공식 스토어에서 제목이 맞는
+    게임의 공식 키아트와 스크린샷만 가져온다. 플레이스테이션과
+    엑스박스는 공식 블로그와 스토어 페이지의 og:image가 출처
+    페이지 허용 목록으로 들어온다. 제목 대조를 통과하지 못하면
+    버리고, 실패해도 빈 목록이라 발행 경로를 막지 않는다.
+    """
+    query = str(title or "").strip()
+    if not query:
+        return []
+    out: list[dict] = []
+
+    def push(url: str, source_name: str, kind: str = "official") -> None:
+        if url:
+            out.append({"url": url, "source_name": source_name, "kind": kind})
+
+    # GOG 공식 스토어 카탈로그
+    data = _fetch_json(
+        "https://catalog.gog.com/v1/catalog?limit=5&order=desc%3Ascore"
+        "&productType=in%3Agame&query=like%3A" + urllib.parse.quote(query)
+    )
+    for product in (data or {}).get("products") or []:
+        if _store_title_matches(query, product.get("title", "")):
+            for shot in (product.get("screenshots") or [])[:6]:
+                push(str(shot).replace("_{formatter}", ""), "GOG 공식 스토어", "official_screenshot")
+            if product.get("coverHorizontal"):
+                push(str(product["coverHorizontal"]).replace("_{formatter}", ""), "GOG 공식 스토어")
+            break
+    # 닌텐도 공식 스토어 검색
+    tokens = [t for t in re.split(r"[^A-Za-z0-9]+", query) if len(t) > 1]
+    if tokens:
+        params = urllib.parse.urlencode({
+            "q": " AND ".join(f"title:{t}" for t in tokens),
+            "fq": "type:GAME", "rows": "5", "wt": "json",
+            "fl": "title,url,image_url,image_url_h2x1_s",
+        })
+        data = _fetch_json(f"https://search.nintendo-europe.com/en/select?{params}")
+        for doc in ((data or {}).get("response") or {}).get("docs") or []:
+            if _store_title_matches(query, doc.get("title", "")):
+                push(doc.get("image_url_h2x1_s", ""), "닌텐도 공식 스토어")
+                push(doc.get("image_url", ""), "닌텐도 공식 스토어")
+                break
+    # 에픽게임즈 스토어 GraphQL
+    gql = (
+        "query searchStoreQuery($allowCountries:String,$category:String,$count:Int,"
+        "$country:String!,$keywords:String,$locale:String,$sortBy:String,$sortDir:String)"
+        "{Catalog{searchStore(allowCountries:$allowCountries,category:$category,"
+        "count:$count,country:$country,keywords:$keywords,locale:$locale,"
+        "sortBy:$sortBy,sortDir:$sortDir){elements{title keyImages{type url}}}}}"
+    )
+    data = _fetch_json("https://store.epicgames.com/graphql", {
+        "query": gql,
+        "variables": {
+            "allowCountries": "KR", "category": "games/edition/base", "count": 5,
+            "country": "KR", "keywords": query, "locale": "ko",
+            "sortBy": "relevancy", "sortDir": "DESC",
+        },
+    })
+    elements = (((data or {}).get("data") or {}).get("Catalog") or {}).get("searchStore", {}).get("elements") or []
+    for element in elements:
+        if _store_title_matches(query, element.get("title", "")):
+            key_images = element.get("keyImages") or []
+            wide = [k for k in key_images if re.search(r"wide|screenshot", k.get("type", ""), re.I)]
+            for key_image in (wide or key_images)[:6]:
+                push(key_image.get("url", ""), "에픽게임즈 스토어 공식")
+            break
+    if out:
+        log(f"공식 스토어 폴백: '{query}' 공식 이미지 {len(out)}장 확보")
+    return out
+
+
+def collect_youtube_thumbnails(text: str, page_url: str) -> list[dict]:
+    """공식 페이지가 링크한 유튜브 트레일러 썸네일만 후보로 쓴다.
+
+    출처 페이지가 공식 허용 목록일 때만 읽는다. 웹진 기사에 박힌
+    임의 영상 썸네일은 공식 트레일러인지 확인할 수 없어 버린다.
+    """
+    if not is_official_image_host(page_url or ""):
+        return []
+    out: list[dict] = []
+    seen: set[str] = set()
+    for video_id in re.findall(
+        r"(?:youtube(?:-nocookie)?\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{6,})",
+        text or "",
+    ):
+        if video_id in seen:
+            continue
+        seen.add(video_id)
+        out.append({
+            "url": f"https://i.ytimg.com/vi/{video_id}/maxresdefault.jpg",
+            "source_name": "공식 유튜브 트레일러",
+            "kind": "official",
+            "page_url": page_url,
+            "width": 1280,
+        })
+        if len(out) >= 3:
+            break
+    return out
+
+
 def collect_image_candidates(
     *,
     steam_details: Optional[dict] = None,
     cover_image: Optional[str] = None,
     extra: Optional[list[dict]] = None,
+    title: str = "",
+    source_page_url: str = "",
+    source_text: str = "",
 ) -> list[dict]:
     """공식 출처 이미지 후보만 모으고 1차 필터를 적용한다.
 
-    RSS 설명 HTML의 img와 비공식 og:image는 쓰지 않는다. Steam
-    스크린샷과 공식 허용 목록 호스트만 후보가 된다.
+    RSS 설명 HTML의 img와 비공식 og:image는 쓰지 않는다. 스팀
+    스크린샷을 먼저 쓰고, 없을 때만 공식 스토어(에픽, GOG, 닌텐도)
+    폴백과 공식 페이지가 링크한 유튜브 트레일러 썸네일을 쓴다.
+    공식 블로그와 스토어 페이지의 og:image는 출처 페이지가 공식
+    허용 목록일 때만 후보가 된다.
     """
     raw: list[dict] = []
     for item in extra or []:
@@ -1209,6 +1343,7 @@ def collect_image_candidates(
             "url": url,
             "source_name": item.get("source_name") or "공식 발표",
             "kind": "official" if is_official_image_host(url) else "rss",
+            "page_url": item.get("page_url") or source_page_url,
         })
     details = steam_details or {}
     for shot in details.get("screenshots") or []:
@@ -1232,6 +1367,10 @@ def collect_image_candidates(
                     "source_name": official_name,
                     "kind": "official" if is_official_image_host(og) else "official_site",
                 })
+    # 스팀 스크린샷이 없을 때만 공식 스토어 폴백을 붙인다.
+    if not (details.get("screenshots") or []):
+        raw.extend(collect_official_store_images(title))
+        raw.extend(collect_youtube_thumbnails(source_text, source_page_url))
     if cover_image:
         raw = [c for c in raw if c["url"].split("?")[0] != cover_image.split("?")[0]]
     kept, rejected = filter_candidates(raw)
@@ -1959,7 +2098,10 @@ def create_news_articles(
             if og_image:
                 extra.append({"url": og_image, "source_name": source_name})
             image_candidates = collect_image_candidates(
-                steam_details=steam_details, cover_image=cover_image, extra=extra
+                steam_details=steam_details, cover_image=cover_image, extra=extra,
+                title=getattr(probe, "game_title_en", "") or item["title"],
+                source_page_url=item["link"],
+                source_text=f"{item.get('description', '')}\n{article_text}",
             )
             LAST_IMAGE_DIAGNOSTICS["candidateTopic"] = item["title"]
             LAST_IMAGE_DIAGNOSTICS["appId"] = app_id
@@ -2166,7 +2308,7 @@ def create_review_articles(
     )
     merged_details = {**details, **{k: v for k, v in kr_details.items() if v}}
     image_candidates = collect_image_candidates(
-        steam_details=merged_details, cover_image=cover_image
+        steam_details=merged_details, cover_image=cover_image, title=game["name"]
     )
     LAST_IMAGE_DIAGNOSTICS["candidateTopic"] = game["name"]
     LAST_IMAGE_DIAGNOSTICS["appId"] = app_id

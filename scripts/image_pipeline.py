@@ -14,15 +14,34 @@ SCENE_TYPES = (
     "key_art", "combat", "ui_system", "cutscene",
     "environment", "character", "irrelevant",
 )
+# 공식 출처 허용 목록. 플랫폼 스토어(스팀, 에픽, 플레이스테이션,
+# 엑스박스, 닌텐도, GOG), 퍼블리셔 공식 사이트, 공식 프레스킷
+# 배포처만 넣는다. 해외 웹진과 임의 CDN은 넣지 않는다.
 OFFICIAL_IMAGE_HOSTS = (
     "steamstatic.com", "steampowered.com", "playstation.com", "xbox.com",
-    "nintendo.com", "epicgames.com", "ea.com", "ubisoft.com",
-    "square-enix.com", "bandainamcoent.com", "capcom.com", "sega.com",
+    "nintendo.com", "nintendo.co.jp", "epicgames.com", "ea.com", "ubisoft.com",
+    "square-enix.com", "square-enix-games.com", "bandainamcoent.com",
+    "bandainamco.co.jp", "capcom.com", "capcom-games.com", "sega.com",
     "bethesda.net", "riotgames.com", "blizzard.com", "activision.com",
     "take2games.com", "rockstargames.com", "cdprojektred.com",
     "krafton.com", "nexon.com", "netmarble.com", "ncsoft.com",
     "smilegate.com", "pearlabyss.com", "shiftup.co.kr", "hoyoverse.com",
-    "mihoyo.com",
+    "mihoyo.com", "gog.com", "gog-statics.com", "microsoft.com",
+    "s-microsoft.com", "xboxlive.com", "gamespress.com", "2k.com",
+    "warnerbrosgames.com", "focus-entmt.com", "paradoxinteractive.com",
+    "koeitecmo.co.jp", "fromsoftware.jp", "atlus.com", "pokemon.com",
+    "minecraft.net", "mojang.com", "sonyinteractiveentertainment.com",
+    "playstation.net", "valvesoftware.com", "gearboxsoftware.com",
+    "devolverdigital.com", "annapurnainteractive.com", "supergiantgames.com",
+    "larian.com", "warhorse-studios.com", "hellogames.co.uk",
+    "bungie.net", "unity.com", "unrealengine.com",
+)
+# 공용 CDN은 호스트만으로 허용하지 않고 공식 자산 경로일 때만 허용한다.
+# 유튜브 공식 트레일러 썸네일, 앱스토어와 구글플레이 공식 스크린샷이 여기다.
+OFFICIAL_CDN_PATHS = (
+    ("ytimg.com", re.compile(r"^/vi/[A-Za-z0-9_-]{6,}/")),
+    ("mzstatic.com", re.compile(r"^/image/thumb/")),
+    ("googleusercontent.com", re.compile(r"^/play-lh/")),
 )
 BLOCKED_TOKENS = {"icon", "avatar", "badge", "ad", "ads", "logo", "sprite", "favicon"}
 DECODABLE_FORMATS = {"jpg", "jpeg", "png", "gif"}
@@ -45,7 +64,25 @@ def host_of(url: str) -> str:
 
 def is_official_image_host(url: str) -> bool:
     host = host_of(url)
-    return any(host == h or host.endswith("." + h) for h in OFFICIAL_IMAGE_HOSTS)
+    if any(host == h or host.endswith("." + h) for h in OFFICIAL_IMAGE_HOSTS):
+        return True
+    path = urllib.parse.urlparse(url or "").path
+    return any(
+        (host == h or host.endswith("." + h)) and pattern.search(path)
+        for h, pattern in OFFICIAL_CDN_PATHS
+    )
+
+
+def upgrade_official_image_url(url: str) -> str:
+    """공식 스토어 썸네일 주소를 고해상도 원본 주소로 올린다."""
+    parsed = urllib.parse.urlparse(url or "")
+    host = (parsed.hostname or "").lower()
+    path = parsed.path
+    if host.endswith("nintendo.com"):
+        path = re.sub(r"_image\d+w(?=\.(?:jpe?g|png)$)", "_image1600w", path)
+    if host.endswith("ytimg.com"):
+        path = re.sub(r"/(hqdefault|mqdefault|sddefault|default)\.jpg$", "/maxresdefault.jpg", path)
+    return urllib.parse.urlunparse(parsed._replace(path=path, query=""))
 
 
 STEAM_NEWS_IMAGE_KINDS = ("steam_news", "steam_news_hero")
@@ -107,9 +144,15 @@ def url_path_tokens(url: str) -> list[str]:
 def candidate_width(cand: dict) -> int | None:
     if cand.get("width"):
         return int(cand["width"])
-    match = re.search(r"[._/-](\d{3,4})x(\d{3,4})(?:[-_./]|$)", cand.get("url", ""))
+    url = cand.get("url", "")
+    match = re.search(r"[._/-](\d{3,4})x(\d{3,4})(?:[-_./]|$)", url)
     if match:
         return int(match.group(1))
+    match = re.search(r"_image(\d{3,4})w\.", url)
+    if match:
+        return int(match.group(1))
+    if "maxresdefault" in url:
+        return 1280
     if cand.get("kind") == "steam_header":
         return 460
     if cand.get("kind") == "steam_screenshot":
@@ -129,7 +172,7 @@ def filter_candidates(candidates: list[dict], min_width: int = 800) -> tuple[lis
     rejected: list[dict] = []
     seen: set[str] = set()
     for cand in candidates or []:
-        url = str(cand.get("url") or "").split("?")[0]
+        url = upgrade_official_image_url(str(cand.get("url") or ""))
         item = {**cand, "url": url}
 
         def reject(reason: str) -> None:
@@ -141,8 +184,13 @@ def filter_candidates(candidates: list[dict], min_width: int = 800) -> tuple[lis
         if item.get("kind") in STEAM_NEWS_IMAGE_KINDS:
             official = is_steam_news_image_url(url)
         else:
-            # kind 표기만으로 임의 호스트를 허용하지 않는다.
-            official = is_official_image_host(url)
+            # kind 표기만으로 임의 호스트를 허용하지 않는다. 이미지
+            # 자체가 공식 호스트이거나, 공식 페이지(공식 블로그,
+            # 공식 스토어, 프레스킷)의 og:image와 본문 이미지처럼
+            # 출처 페이지가 공식 허용 목록일 때만 허용한다.
+            official = is_official_image_host(url) or is_official_image_host(
+                str(item.get("page_url") or item.get("pageUrl") or "")
+            )
         if not official:
             reject("not_official_source")
             continue

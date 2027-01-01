@@ -10,13 +10,35 @@ import { isTemplateCaption } from "./_checklist.js";
 import { quotaCooldownModels, recordAiUsage } from "./_ai-usage.js";
 
 export const SCENE_TYPES = ["key_art", "combat", "ui_system", "cutscene", "environment", "character", "irrelevant"];
+/* 공식 출처 허용 목록. 플랫폼 스토어(스팀, 에픽, 플레이스테이션,
+   엑스박스, 닌텐도, GOG), 퍼블리셔 공식 사이트, 공식 프레스킷
+   배포처만 넣는다. 해외 웹진과 임의 CDN은 넣지 않는다.
+   scripts/image_pipeline.py와 같은 목록을 유지한다. */
 export const OFFICIAL_IMAGE_HOSTS = [
   "steamstatic.com", "steampowered.com", "playstation.com", "xbox.com",
-  "nintendo.com", "epicgames.com", "ea.com", "ubisoft.com", "square-enix.com",
-  "bandainamcoent.com", "capcom.com", "sega.com", "bethesda.net", "riotgames.com",
-  "blizzard.com", "activision.com", "take2games.com", "rockstargames.com",
-  "cdprojektred.com", "krafton.com", "nexon.com", "netmarble.com", "ncsoft.com",
-  "smilegate.com", "pearlabyss.com", "shiftup.co.kr", "hoyoverse.com", "mihoyo.com",
+  "nintendo.com", "nintendo.co.jp", "epicgames.com", "ea.com", "ubisoft.com",
+  "square-enix.com", "square-enix-games.com", "bandainamcoent.com",
+  "bandainamco.co.jp", "capcom.com", "capcom-games.com", "sega.com",
+  "bethesda.net", "riotgames.com", "blizzard.com", "activision.com",
+  "take2games.com", "rockstargames.com", "cdprojektred.com",
+  "krafton.com", "nexon.com", "netmarble.com", "ncsoft.com",
+  "smilegate.com", "pearlabyss.com", "shiftup.co.kr", "hoyoverse.com",
+  "mihoyo.com", "gog.com", "gog-statics.com", "microsoft.com",
+  "s-microsoft.com", "xboxlive.com", "gamespress.com", "2k.com",
+  "warnerbrosgames.com", "focus-entmt.com", "paradoxinteractive.com",
+  "koeitecmo.co.jp", "fromsoftware.jp", "atlus.com", "pokemon.com",
+  "minecraft.net", "mojang.com", "sonyinteractiveentertainment.com",
+  "playstation.net", "valvesoftware.com", "gearboxsoftware.com",
+  "devolverdigital.com", "annapurnainteractive.com", "supergiantgames.com",
+  "larian.com", "warhorse-studios.com", "hellogames.co.uk",
+  "bungie.net", "unity.com", "unrealengine.com",
+];
+/* 공용 CDN은 호스트만으로 허용하지 않고 공식 자산 경로일 때만 허용한다.
+   유튜브 공식 트레일러 썸네일, 앱스토어와 구글플레이 공식 스크린샷이 여기다. */
+export const OFFICIAL_CDN_PATHS = [
+  ["ytimg.com", /^\/vi\/[A-Za-z0-9_-]{6,}\//],
+  ["mzstatic.com", /^\/image\/thumb\//],
+  ["googleusercontent.com", /^\/play-lh\//],
 ];
 const BLOCKED_TOKENS = new Set(["icon", "avatar", "badge", "ad", "ads", "logo", "sprite", "favicon"]);
 const DECODABLE_FORMATS = new Set(["jpg", "jpeg", "png", "gif"]);
@@ -38,7 +60,26 @@ export function hostOfUrl(url) {
 
 export function isOfficialImageHost(url) {
   const host = hostOfUrl(url);
-  return OFFICIAL_IMAGE_HOSTS.some((h) => host === h || host.endsWith("." + h));
+  if (OFFICIAL_IMAGE_HOSTS.some((h) => host === h || host.endsWith("." + h))) return true;
+  let path = "";
+  try { path = new URL(String(url)).pathname; } catch { return false; }
+  return OFFICIAL_CDN_PATHS.some(([h, pattern]) => (host === h || host.endsWith("." + h)) && pattern.test(path));
+}
+
+/* 공식 스토어 썸네일 주소를 고해상도 원본 주소로 올린다. */
+export function upgradeOfficialImageUrl(url) {
+  try {
+    const u = new URL(String(url));
+    const host = u.hostname.toLowerCase();
+    if (host.endsWith("nintendo.com")) {
+      u.pathname = u.pathname.replace(/_image\d+w(?=\.(?:jpe?g|png)$)/i, "_image1600w");
+    }
+    if (host.endsWith("ytimg.com")) {
+      u.pathname = u.pathname.replace(/\/(hqdefault|mqdefault|sddefault|default)\.jpg$/i, "/maxresdefault.jpg");
+    }
+    u.search = "";
+    return u.href;
+  } catch { return String(url || ""); }
 }
 
 export const STEAM_NEWS_IMAGE_KINDS = ["steam_news", "steam_news_hero"];
@@ -129,6 +170,9 @@ export function dimensionsFromCandidate(cand) {
   const url = String(cand?.url || "");
   const m = url.match(/\.(\d{3,4})x(\d{3,4})\./) || url.match(/[-_/](\d{3,4})x(\d{3,4})(?:[-_./]|$)/);
   if (m) return { width: Number(m[1]), height: Number(m[2]) };
+  const nw = url.match(/_image(\d{3,4})w\./);
+  if (nw) return { width: Number(nw[1]), height: null };
+  if (url.includes("maxresdefault")) return { width: 1280, height: 720 };
   if (cand?.kind === "steam_header") return { width: 460, height: 215 };
   if (STEAM_NEWS_IMAGE_KINDS.includes(cand?.kind)) return { width: null, height: null };
   if (cand?.kind === "steam_screenshot") return { width: 1920, height: 1080 };
@@ -154,7 +198,7 @@ export function filterImageCandidates(candidates, { minWidth = 800 } = {}) {
   const rejected = [];
   const seen = new Set();
   for (const cand of candidates || []) {
-    const url = String(cand?.url || "");
+    const url = upgradeOfficialImageUrl(String(cand?.url || ""));
     const reject = (reason) => rejected.push({ url, reason });
     if (!/^https?:\/\//.test(url)) { reject("invalid_url"); continue; }
     if (!isAllowedImageCandidate(cand)) { reject("not_official_source"); continue; }
@@ -170,6 +214,82 @@ export function filterImageCandidates(candidates, { minWidth = 800 } = {}) {
     kept.push({ ...cand, url, format, width: dims.width, height: dims.height, heroFallbackOnly: isHeader });
   }
   return { kept, rejected };
+}
+
+
+/* 스팀 후보가 없을 때만 쓰는 공식 스토어 폴백 수집.
+   에픽게임즈 스토어, GOG, 닌텐도 공식 스토어에서 제목이 맞는
+   게임의 공식 키아트와 스크린샷만 가져온다. 제목 대조를 통과하지
+   못하면 버린다. 실패해도 빈 배열이라 발행 경로를 막지 않는다. */
+function storeTitleMatches(query, name) {
+  const norm = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const q = norm(query);
+  const n = norm(name);
+  if (!q || !n) return false;
+  if (q === n || n.startsWith(q) || q.startsWith(n)) return true;
+  const qt = new Set(q.split(" ").filter((t) => t.length > 1));
+  const nt = new Set(n.split(" ").filter((t) => t.length > 1));
+  if (!qt.size) return false;
+  let hit = 0;
+  for (const t of qt) if (nt.has(t)) hit += 1;
+  return hit / qt.size >= 0.8;
+}
+
+export async function fetchOfficialStoreImages(title, fetchFn = fetch) {
+  const query = String(title || "").trim();
+  if (!query) return [];
+  const out = [];
+  const push = (url, source, kind = "official") => {
+    if (url) out.push({ url: upgradeOfficialImageUrl(url), alt: "", source, kind, sourceKind: "official" });
+  };
+  // GOG 공식 스토어 카탈로그
+  try {
+    const res = await fetchFn("https://catalog.gog.com/v1/catalog?limit=5&order=desc%3Ascore&productType=in%3Agame&query=like%3A" + encodeURIComponent(query), { signal: AbortSignal.timeout(8000) });
+    if (res.ok) {
+      const data = await res.json();
+      const product = (data?.products || []).find((p) => storeTitleMatches(query, p?.title));
+      if (product) {
+        for (const shot of (product.screenshots || []).slice(0, 6)) push(String(shot).replace("_{formatter}", ""), "GOG 공식 스토어", "official_screenshot");
+        if (product.coverHorizontal) push(String(product.coverHorizontal).replace("_{formatter}", ""), "GOG 공식 스토어");
+      }
+    }
+  } catch { /* 폴백 실패는 무시한다 */ }
+  // 닌텐도 공식 스토어 검색
+  try {
+    const tokens = query.replace(/[^A-Za-z0-9 ]+/g, " ").split(/\s+/).filter((t) => t.length > 1);
+    if (tokens.length) {
+      const q = tokens.map((t) => "title:" + t).join(" AND ");
+      const res = await fetchFn("https://search.nintendo-europe.com/en/select?" + new URLSearchParams({ q, fq: "type:GAME", rows: "5", wt: "json", fl: "title,url,image_url,image_url_h2x1_s" }), { signal: AbortSignal.timeout(8000) });
+      if (res.ok) {
+        const data = await res.json();
+        const doc = (data?.response?.docs || []).find((d) => storeTitleMatches(query, d?.title));
+        if (doc) {
+          push(doc.image_url_h2x1_s, "닌텐도 공식 스토어");
+          push(doc.image_url, "닌텐도 공식 스토어");
+        }
+      }
+    }
+  } catch { /* 폴백 실패는 무시한다 */ }
+  // 에픽게임즈 스토어 GraphQL
+  try {
+    const gql = "query searchStoreQuery($allowCountries:String,$category:String,$count:Int,$country:String!,$keywords:String,$locale:String,$sortBy:String,$sortDir:String){Catalog{searchStore(allowCountries:$allowCountries,category:$category,count:$count,country:$country,keywords:$keywords,locale:$locale,sortBy:$sortBy,sortDir:$sortDir){elements{title keyImages{type url}}}}}";
+    const res = await fetchFn("https://store.epicgames.com/graphql", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ query: gql, variables: { allowCountries: "KR", category: "games/edition/base", count: 5, country: "KR", keywords: query, locale: "ko", sortBy: "relevancy", sortDir: "DESC" } }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const elements = data?.data?.Catalog?.searchStore?.elements || [];
+      const product = elements.find((e) => storeTitleMatches(query, e?.title));
+      if (product) {
+        const wide = (product.keyImages || []).filter((k) => /wide|screenshot/i.test(k?.type || ""));
+        for (const k of (wide.length ? wide : product.keyImages || []).slice(0, 6)) push(k?.url, "에픽게임즈 스토어 공식");
+      }
+    }
+  } catch { /* 폴백 실패는 무시한다 */ }
+  return out;
 }
 
 export function parseSteamMedia(info, appId) {

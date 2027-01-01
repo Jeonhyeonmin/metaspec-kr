@@ -8,7 +8,7 @@
 import { ensureCandidateColumns, mergedCrossSources, normalizeCandidateAnalysisAngle } from "./_candidate-i18n";
 import { isOwnDataCandidate } from "./operations/_ops";
 import { extractText, repairDraftBasics, selectImages } from "./_draft-repair.js";
-import { applyQualityGate, filterImageCandidates, isAllowedImageCandidate, normalizedCandidateKey, parseSteamNewsImages, pickHeroImage, tagImagesWithGemini } from "./_image-pipeline.js";
+import { applyQualityGate, fetchOfficialStoreImages, filterImageCandidates, isAllowedImageCandidate, normalizedCandidateKey, parseSteamNewsImages, pickHeroImage, tagImagesWithGemini } from "./_image-pipeline.js";
 import { bodyCharRange, decideArticleFormat, normalizeEntities, repairRequiredEntities, sourceWordCount } from "./_checklist.js";
 import { runAgent } from "./agents/_runner";
 import { publishArticle } from "./publishing/_publish";
@@ -179,6 +179,16 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
   /* 공식 스크린샷과 검색 장면 이미지를 후보 앞쪽에 둔다. 뒤에
      두면 후보 상한에서 잘려 대표 썸네일 한 장만 남는다. */
   images = [...steamNewsImages, ...(steam.images || []), ...(steam.images?.length || steamNewsImages.length ? [] : searchedImages), ...images];
+  /* 스팀 후보가 없을 때만 공식 스토어 폴백(에픽, GOG, 닌텐도)을
+     쓴다. 스팀 스크린샷이 있으면 섞지 않는다. */
+  if (!steam.images?.length && !steamNewsImages.length && images.length < 3) {
+    const storeTitle = String(candidate.topic || deriveSearchTopic(candidate) || candidate.title || "");
+    const storeImages = await fetchOfficialStoreImages(storeTitle).catch(loggedCatch("공식 스토어 이미지 폴백", diagnostics, []));
+    if (storeImages.length) {
+      images.push(...storeImages);
+      diagnostics.push(`공식 스토어 폴백: '${storeTitle}' 공식 이미지 ${storeImages.length}장 확보`);
+    }
+  }
   if (images.length < 3) {
     const hero = await findHeroImage(candidate).catch(loggedCatch("대표 이미지 확보", diagnostics, null));
     if (hero) images.push(hero);
