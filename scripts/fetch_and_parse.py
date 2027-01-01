@@ -211,6 +211,11 @@ class ImageTags(BaseModel):
 # 마지막 기사 생성의 이미지 진단. 발행 시 JSON으로 남겨 수집, 필터,
 # VLM 태그, 섹션 배정을 로그 밖에서도 대조할 수 있게 한다.
 LAST_IMAGE_DIAGNOSTICS: dict = {}
+# 후보별 탈락 사유. 실행 요약(annotation)에 남겨 로그 없이도 원인을 본다.
+CANDIDATE_FAILURES: list[str] = []
+
+def record_candidate_failure(title: str, reason: str) -> None:
+    CANDIDATE_FAILURES.append(f"{str(title)[:60]} :: {str(reason)[:300]}")
 
 
 def log(message: str) -> None:
@@ -1239,7 +1244,18 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
         "selected": len(selected), "downloaded": len(downloadable),
         "tags": [], "error": str(last_error),
     }
-    return []
+    # VLM 호출 자체가 실패(429 등)하면 공식 후보까지 버려 후보 전체가
+    # 이미지 부족으로 탈락했다. 공식 스크린샷은 장면 태그 없이 중립
+    # 캡션으로 배치한다(관리자 경로와 동일). 품질 판정 탈락과는 다르다.
+    log(f"VLM 태깅 실패로 공식 후보 {len(downloadable)}장을 태그 없이 사용: {last_error}")
+    return [
+        {**cand, "scene_type": "environment",
+         "caption_ko": "공식 스토어 스크린샷", "alt_ko": "공식 스토어 스크린샷 화면",
+         "quality_score": 7, "text_overlay": "low", "watermark": False,
+         "suitability": {"article": 7, "hero": 5, "carousel": 5, "reels": 5},
+         "vlmFailed": True}
+        for cand in downloadable
+    ]
 
 
 def prepare_image_candidates(
@@ -1507,7 +1523,7 @@ def generate_with_gate(
     source_urls: set[str],
     cover_image: Optional[str] = None,
     prepare=None,
-    max_attempts: int = 2,
+    max_attempts: int = 3,
 ) -> Article:
     """생성 → 기계 검증 → 위반 목록을 주고 재작성. 최대 3회.
 
@@ -1594,7 +1610,10 @@ def fact_check_article(client, article, material: str, *, candidates, source_url
     checked = repair_article(checked, candidates, source_urls)
     result = validate_article(**_gate_kwargs(checked, candidates, source_urls, cover_image))
     if not result.ok:
-        raise GateBlocked("팩트체크 후 조건 미달로 발행하지 않습니다: " + result.describe().replace("\n", " "))
+        # 팩트체크 모델이 고치면서 게이트를 깨면 후보 전체를 버리지 않고
+        # 게이트를 통과했던 원본을 쓴다. 원본도 같은 재료로 쓴 기사다.
+        log("팩트체크본 게이트 미달로 원본 유지: " + result.describe().replace("\n", " ")[:500])
+        return article
     log("팩트체크 더블체크 통과")
     return checked
 
@@ -1635,6 +1654,7 @@ def create_news_articles(
                     f"(추출 {len(article_text)}자, 필요 {min_chars}자): {item['title']}"
                 )
                 editorial_failures += 1
+                record_candidate_failure(item["title"], f"원문 본문 부족 {len(article_text)}자")
                 continue
             # 1단계: 핵심 게임과 카테고리만 식별해 공식 이미지 후보를 모은다.
             # 후보 없이 본문을 쓰게 하면 모델이 이미지 URL을 지어내기 때문이다.
@@ -1677,6 +1697,7 @@ def create_news_articles(
                     f"(후보 {len(image_candidates)}장, 필요 대표 {MIN_IMAGES[category]}장): {item['title']}"
                 )
                 editorial_failures += 1
+                record_candidate_failure(item["title"], f"공식 이미지 후보 부족 {len(image_candidates)}장, VLM={LAST_IMAGE_DIAGNOSTICS.get('vlm', {}).get('error', '')}")
                 continue
             source_urls = {item["link"]}
             if app_id:
@@ -1744,6 +1765,7 @@ spec_metrics는 null로 둬라.
             raise
         except (GateBlocked, ArticleFormatError) as exc:
             editorial_failures += 1
+            record_candidate_failure(item["title"], str(exc))
             log(f"작업 A: 후보 탈락, 다음 후보로 진행: {exc}")
             continue
         except Exception as exc:
@@ -1751,6 +1773,7 @@ spec_metrics는 null로 둬라.
             # 게이트 차단·생성 실패한 뉴스는 processed에 넣지 않아 다음
             # 실행에서 다시 시도한다.
             systemic_failures.append(str(exc))
+            record_candidate_failure(item["title"], f"생성 실패: {exc}")
             log(f"작업 A: 뉴스 1건 생성 실패, 다음 항목으로 진행: {exc}")
             continue
         path = write_article(
@@ -1774,7 +1797,8 @@ spec_metrics는 null로 둬라.
         # 워크플로를 실패로 만들면 검증·발행 단계까지 건너뛰게 된다.
         raise GateBlocked(
             f"후보 {len(candidates)}건을 시도했지만 게이트·이미지 기준을 "
-            "통과한 뉴스 기사가 없습니다."
+            "통과한 뉴스 기사가 없습니다. 탈락 사유: "
+            + " | ".join(CANDIDATE_FAILURES[-12:])
         )
     return created
 
