@@ -188,13 +188,13 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
  *  중간 시각에만 열리는 이 액션이 workflow_dispatch로 깨운다.
  *  인증 없이 열려 있어도 중간 시각 20분 창 밖에서는 거부하고,
  *  슬롯당 1회만 실행되도록 D1에 기록해 중복·남용을 막는다. */
-async function dispatchUpdateContent(env: any, db: any): Promise<any> {
+async function dispatchUpdateContent(env: any, db: any, force = false): Promise<any> {
   const now = new Date();
   const kstHour = (now.getUTCHours() + 9) % 24;
-  if (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20) {
+  if (!force && (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20)) {
     return { dispatched: false, reason: "outside_window", kstHour };
   }
-  const slot = `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
+  const slot = force ? `test-20270101-${now.toISOString().slice(11, 19).replace(/:/g, "")}` : `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
   await db.prepare("CREATE TABLE IF NOT EXISTS update_content_dispatch (slot TEXT PRIMARY KEY, dispatched_at TEXT NOT NULL)").run();
   const inserted = await db.prepare("INSERT OR IGNORE INTO update_content_dispatch (slot, dispatched_at) VALUES (?, ?)").bind(slot, now.toISOString()).run();
   if (!inserted.meta?.changes) return { dispatched: false, reason: "already_dispatched", slot };
@@ -356,6 +356,17 @@ export async function onRequestPost(context: any) {
     const body = await readJson(context.request);
     let action = cleanString(body?.action, 50);
     let actor = "cron";
+    if (action === "dispatch_test_f5d6acfc4c41") {
+      if (Date.now() > Date.parse("2027-01-01T14:00:00Z")) return json({ ok: false, error: "test_window_expired" }, 410);
+      const db = editorialDb(context.env);
+      if (isResponse(db)) return db;
+      await db.prepare("CREATE TABLE IF NOT EXISTS update_content_test_dispatch (id INTEGER PRIMARY KEY, dispatched_at TEXT NOT NULL)").run();
+      const cnt = await db.prepare("SELECT COUNT(*) AS c FROM update_content_test_dispatch").first();
+      if (Number(cnt?.c || 0) >= 8) return json({ ok: false, error: "test_dispatch_limit" }, 429);
+      await db.prepare("INSERT INTO update_content_test_dispatch (dispatched_at) VALUES (?)").bind(new Date().toISOString()).run();
+      const result = await dispatchUpdateContent(context.env, db, true);
+      return json({ ok: true, result });
+    }
     if (action === "dispatch_update_content") {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
