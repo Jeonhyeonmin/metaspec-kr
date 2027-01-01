@@ -249,13 +249,13 @@ def _section_score(section_text: str, cand: dict) -> float:
 
 
 def parse_sections(body: str) -> list[dict]:
-    parts = re.split(r"(?m)^(##\s+.+)$", body)
+    parts = re.split(r"(?m)^(#{2,3}\s+.+)$", body)
     sections = []
     # parts[0]은 첫 H2 앞 도입부다. 도입부에는 이미지를 넣지 않는다.
     for index in range(1, len(parts) - 1, 2):
         heading = parts[index].strip()
         text = parts[index + 1]
-        title = re.sub(r"^##\s+", "", heading).strip()
+        title = re.sub(r"^#{2,3}\s+", "", heading).strip()
         sections.append({"heading": title, "heading_line": heading, "text": text})
     return sections
 
@@ -344,7 +344,7 @@ def assign_images(
     inserted: set[str] = set()
     paragraphs_in_section = 0
     for line in clean_body.splitlines():
-        heading_match = re.match(r"^##\s+(.+)$", line.strip())
+        heading_match = re.match(r"^#{2,3}\s+(.+)$", line.strip())
         if heading_match:
             current_heading = heading_match.group(1).strip()
             paragraphs_in_section = 0
