@@ -182,20 +182,6 @@
     "priority": 60
   },
   {
-    "date": "2026-12-10",
-    "title": "Quickdrive",
-    "type": "출시",
-    "detail": "Windows",
-    "source": "Steam",
-    "gameSlug": "quickdrive",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5643690/5bbbe149bb63c04856098605ed7116a8041a0301/header_koreana.jpg?t=1797758160",
-    "official": "https://store.steampowered.com/app/5643690/",
-    "platforms": [
-      "PC"
-    ],
-    "priority": 55
-  },
-  {
     "date": "2026-12-11",
     "title": "패스 오브 엑자일 2",
     "type": "출시",
@@ -410,9 +396,9 @@
     "date": "2027-01-05",
     "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "Baldur's Gate 3, ELDEN RING, Dub Night Live, 붉은사막 Enhanced 등 10개 게임 할인 종료",
+    "detail": "ELDEN RING, Baldur's Gate 3, Cyberpunk 2077, Red Dead Redemption 2 등 12개 게임 할인 종료",
     "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1797422384",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
     "official": "https://store.steampowered.com/specials",
     "platforms": [
       "PC"
@@ -726,20 +712,6 @@
       "Nintendo"
     ],
     "priority": 89
-  },
-  {
-    "date": "2027-01-28",
-    "title": "Warhammer 40,000: Dark Heresy",
-    "type": "출시",
-    "detail": "Owlcat Games · 신작",
-    "source": "Wikipedia 출시 목록",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710600/c9cff4a2e091c0590909762a6d4296eeee5859a1/header.jpg?t=1797430511",
-    "platforms": [
-      "PC",
-      "PS",
-      "Xbox"
-    ],
-    "priority": 81
   },
   {
     "date": "2027-01-28",
