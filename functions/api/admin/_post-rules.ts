@@ -108,6 +108,8 @@ export const ESSENTIAL_GATE_CODES = new Set([
   "nullish_in_body", "first_person", "exclusive_claim_mismatch",
   "description_missing", "internal_label_in_body",
   "rumor_field", "rumor_title",
+  "image_source_mismatch", "unsupported_data_claim", "subject_missing_in_body",
+  "meta_sentence", "title_category_suffix",
 ]);
 export interface PostGateInput {
   category?: string | null;
@@ -122,6 +124,7 @@ export interface PostGateInput {
   rumor?: Record<string, unknown> | null;
   format?: string | null;
   sourceText?: string | null;
+  subject?: string | null;
 }
 
 const IMAGE_RE = /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)/g;
@@ -283,8 +286,9 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
      게이트에 남아야 한다는 뜻이다. 차트 이미지는 이미지로 센다. */
   /* 화면은 본문 첫 장을 대표로 올리고 본문 복사본을 지우므로
      본문 1장이면 화면에서 본문 이미지가 0장이 된다. 최소 2장. */
-  if (images.length < 2 && !body.includes("/api/chart?")) {
-    violations.push({ code: "image_count", severity: "revise", message: `본문 이미지가 ${images.length}장입니다. 대표로 빠지는 첫 장을 빼고도 남도록 본문과 직접 맞는 이미지를 2장 이상 넣으세요. 맞는 이미지를 찾지 못했다면 그 사유가 수리 로그에 남아야 합니다.` });
+  const minBodyImages = input.format === "brief" ? 1 : 2;
+  if (images.length < minBodyImages && !body.includes("/api/chart?")) {
+    violations.push({ code: "image_count", severity: "revise", message: `본문 이미지가 ${images.length}장입니다. 대표로 빠지는 첫 장을 빼고도 남도록 본문과 직접 맞는 이미지를 ${minBodyImages}장 이상 넣으세요(짧은 공지 단신은 1장). 맞는 이미지를 찾지 못했다면 그 사유가 수리 로그에 남아야 합니다.` });
   }
   const bodyLines = body.split("\n");
   const seen = new Set<string>();
@@ -708,6 +712,52 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
       if (level !== expected) {
         violations.push({ code: "rumor_score_band", severity: "revise", message: `credibility_score ${score}는 ${expected} 밴드인데 evidence_level이 ${level}입니다.` });
       }
+    }
+  }
+
+
+  /* 2027-01-02 결함 재발 방지 게이트 (post_rules.py와 동일) */
+  if (/[:：\-–—]\s*(게임\s*소식|게임소식|게임\s*리뷰|게임리뷰|트렌드|유출\s*검증|뉴스|기사)\s*$/.test(title.trim())) {
+    violations.push({ code: "title_category_suffix", severity: "block", message: "제목 끝에 카테고리 접미사가 붙어 있습니다. 카테고리는 메타데이터로 두고 제목에서 지우세요." });
+  }
+  const metaHit = body.match(/((첫|두|세|네|다섯|여섯)\s*번째\s*)?소제목(으로|은|에서는|에서)?\s*(살펴볼|다룰|소개할|살펴보|다루)|이번 기사에서는[^.]{0,80}(살펴봅니다|살펴보겠습니다|분석합니다|다룹니다|소개합니다)|본 기사에서는[^.]{0,80}(살펴봅니다|분석합니다|다룹니다)/);
+  if (metaHit) violations.push({ code: "meta_sentence", severity: "block", message: `작성 과정을 말하는 메타 문장이 있습니다: ${metaHit[0]}. 소제목 안내 없이 내용 문장으로 바꾸세요.` });
+  for (const sentence of body.split(/(?<=[.!?。])\s+/)) {
+    if (/(메타스펙[^.]{0,30}(데이터\s*분석|집계|분석\s*결과)|데이터\s*분석\s*결과|집계\s*결과|잔존율|리텐션|유저\s*이탈률)/.test(sentence) && !/\d/.test(sentence)) {
+      violations.push({ code: "unsupported_data_claim", severity: "block", message: `근거 수치 없는 데이터 주장이 있습니다: ${sentence.trim().slice(0, 120)}. 실제 집계 수치와 기준을 넣거나 문장을 지우세요.` });
+      break;
+    }
+  }
+  {
+    const generic = new Set(["steam","스팀","valve","밸브","epic games","에픽게임즈","gog","nintendo","닌텐도","playstation","플레이스테이션","xbox","엑스박스"]);
+    const cands: string[] = [];
+    if (input.subject?.trim()) cands.push(input.subject.trim());
+    for (const m of title.matchAll(/\(([A-Za-z][A-Za-z0-9 :\-']{2,})\)/g)) cands.push(m[1].trim());
+    for (const m of title.matchAll(/['‘’"]([^'‘’"]{2,40})['‘’"]/g)) cands.push(m[1].trim());
+    const normSubject = (x: string) => x.replace(/\([^)]*\)/g, "").replace(/[\s&'’‘"“”]/g, "").toLowerCase();
+    const bodyNorm = body.replace(/[\s&'’‘"“”()]/g, "").toLowerCase();
+    for (const cand of [...new Set(cands.map((c) => c.toLowerCase()))]) {
+      if (generic.has(cand)) violations.push({ code: "subject_missing_in_body", severity: "block", message: `핵심 대상이 플랫폼명(${cand})뿐입니다. 실제 게임·작품명을 제목과 본문에 명시하세요.` });
+      else if (!bodyNorm.includes(normSubject(cand))) violations.push({ code: "subject_missing_in_body", severity: "block", message: `제목이 가리키는 핵심 대상 '${cand}'이 본문에 등장하지 않습니다.` });
+    }
+    const sourceNames: [string[], string[]][] = [
+      [["steamstatic","steampowered"],["steam","스팀"]], [["gog-statics","gog.com"],["gog"]],
+      [["nintendo"],["닌텐도","nintendo"]], [["epicgames","unrealengine"],["에픽","epic"]],
+      [["playstation"],["플레이스테이션","playstation"]], [["xbox","microsoft"],["엑스박스","xbox","마이크로소프트"]],
+      [["gamerant"],["gamerant","게임랜트"]], [["gamespot"],["gamespot","게임스팟"]],
+      [["ign.com","ignimgs"],["ign"]], [["youtube","ytimg"],["유튜브","youtube"]],
+    ];
+    for (const { url } of images) {
+      const idx = bodyLines.findIndex((line) => line.includes(url));
+      const following = idx >= 0 ? bodyLines.slice(idx + 1, idx + 3).join("\n") : "";
+      if (!following.includes("이미지 출처:")) continue;
+      const credit = following.split("이미지 출처:").pop()!.toLowerCase();
+      const host = hostOf(url);
+      const matched = sourceNames.find(([keys]) => keys.some((k) => host.includes(k)));
+      const mismatch = matched
+        ? !matched[1].some((n) => credit.includes(n))
+        : sourceNames.some(([keys, names]) => names.some((n) => credit.includes(n)) && !keys.some((k) => host.includes(k)));
+      if (mismatch) violations.push({ code: "image_source_mismatch", severity: "block", message: `이미지 출처 표기가 실제 출처와 다릅니다: ${url} / 표기 ${credit.trim().slice(0, 60)}. 실제 출처명으로 고치거나 이미지를 교체하세요.` });
     }
   }
 

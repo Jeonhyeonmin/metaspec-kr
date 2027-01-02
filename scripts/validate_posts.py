@@ -74,6 +74,7 @@ for posts, expected_status in groups:
             play_memo=True,
             rumor=rumor,
             article_format=frontmatter_value(text, "format") or None,
+            subject=frontmatter_value(text, "gameTitle"),
         )
         strict = (
             expected_status == "pending_review"

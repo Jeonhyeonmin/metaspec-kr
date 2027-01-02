@@ -169,6 +169,8 @@ ESSENTIAL_GATE_CODES = {
     "nullish_in_body", "first_person", "exclusive_claim_mismatch",
     "description_missing", "internal_label_in_body",
     "rumor_field", "rumor_title",
+    "image_source_mismatch", "unsupported_data_claim", "subject_missing_in_body",
+    "meta_sentence", "title_category_suffix",
 }
 
 
@@ -283,6 +285,40 @@ def has_data_table(body: str) -> bool:
     return False
 
 
+
+# 이미지 호스트 -> 출처 표기에 있어야 할 이름 (2027-01-02: GameRant 이미지에
+# "Steam 공식 뉴스" 캡션이 붙은 사례 차단). 표기가 실제 출처와 다르면 막는다.
+IMAGE_SOURCE_NAMES = (
+    (("steamstatic", "steampowered"), ("steam", "스팀")),
+    (("gog-statics", "gog.com"), ("gog",)),
+    (("nintendo",), ("닌텐도", "nintendo")),
+    (("epicgames", "unrealengine"), ("에픽", "epic")),
+    (("playstation",), ("플레이스테이션", "playstation")),
+    (("xbox", "microsoft"), ("엑스박스", "xbox", "마이크로소프트")),
+    (("gamerant",), ("gamerant", "게임랜트")),
+    (("gamespot",), ("gamespot", "게임스팟")),
+    (("ign.com", "ignimgs"), ("ign",)),
+    (("youtube", "ytimg"), ("유튜브", "youtube")),
+)
+GENERIC_SUBJECTS = {"steam", "스팀", "valve", "밸브", "epic games", "에픽게임즈", "gog", "nintendo", "닌텐도", "playstation", "플레이스테이션", "xbox", "엑스박스"}
+META_SENTENCE_RE = re.compile(r"((첫|두|세|네|다섯|여섯)\s*번째\s*)?소제목(으로|은|에서는|에서)?\s*(살펴볼|다룰|소개할|살펴보|다루)|이번 기사에서는[^.]{0,80}(살펴봅니다|살펴보겠습니다|분석합니다|다룹니다|소개합니다)|본 기사에서는[^.]{0,80}(살펴봅니다|분석합니다|다룹니다)")
+TITLE_CATEGORY_SUFFIX_RE = re.compile(r"[:：\-–—]\s*(게임\s*소식|게임소식|게임\s*리뷰|게임리뷰|트렌드|유출\s*검증|뉴스|기사)\s*$")
+DATA_CLAIM_RE = re.compile(r"(메타스펙[^.]{0,30}(데이터\s*분석|집계|분석\s*결과)|데이터\s*분석\s*결과|집계\s*결과|잔존율|리텐션|유저\s*이탈률)")
+
+def _subject_candidates(title: str, subject: str) -> list[str]:
+    out = []
+    if subject and subject.strip():
+        out.append(subject.strip())
+    for m in re.finditer(r"\(([A-Za-z][A-Za-z0-9 :\-']{2,})\)", title or ""):
+        out.append(m.group(1).strip())
+    for m in re.finditer(r"['‘’\"]([^'‘’\"]{2,40})['‘’\"]", title or ""):
+        out.append(m.group(1).strip())
+    seen, uniq = set(), []
+    for c in out:
+        if c.lower() not in seen:
+            seen.add(c.lower()); uniq.append(c)
+    return uniq
+
 def validate_article(
     *,
     category: str,
@@ -297,6 +333,7 @@ def validate_article(
     rumor: dict | None = None,
     article_format: str | None = None,
     source_text: str = "",
+    subject: str = "",
 ) -> GateResult:
     """기사 한 편을 검사한다.
 
@@ -379,8 +416,9 @@ def validate_article(
     # 본문 1장이면 화면에서 본문 이미지가 0장이 된다. 수리
     # 단계가 통과 후보를 넣고, 그래도 모자라면 여기서 막아
     # 후보 탈락 사유로 남긴다.
-    if len(images) < 2:
-        v.append(Violation("image_count", f"본문 이미지가 {len(images)}장입니다. 대표 이미지로 빠지는 첫 장을 빼고도 본문에 남도록 공식 이미지를 2장 이상 넣으세요.", "block"))
+    min_body_images = 1 if article_format == "brief" else 2
+    if len(images) < min_body_images:
+        v.append(Violation("image_count", f"본문 이미지가 {len(images)}장입니다. 대표 이미지로 빠지는 첫 장을 빼고도 본문에 남도록 공식 이미지를 {min_body_images}장 이상 넣으세요(짧은 공지 단신은 1장).", "block"))
     lines = body.splitlines()
     seen: dict[str, str] = {}
     hosts: dict[str, int] = {}
@@ -642,6 +680,44 @@ def validate_article(
             break
     if re.search(r"\d{4}년\s*\d{1,2}월\s*\d{1,2}일", title):
         v.append(Violation("title_date", "제목에 전체 날짜가 들어 있습니다. 날짜는 본문에 쓰고 제목은 수치·규모 또는 대비 훅으로 채우세요."))
+
+
+    # --- 2027-01-02 결함 재발 방지 게이트 ---
+    if TITLE_CATEGORY_SUFFIX_RE.search(title.strip()):
+        v.append(Violation("title_category_suffix", "제목 끝에 카테고리 접미사가 붙어 있습니다. 카테고리는 메타데이터로 두고 제목에서 지우세요.", "block"))
+    meta_hit = META_SENTENCE_RE.search(body)
+    if meta_hit:
+        v.append(Violation("meta_sentence", f"작성 과정을 말하는 메타 문장이 있습니다: {meta_hit.group(0)!r}. 소제목 안내 없이 내용 문장으로 바꾸세요.", "block"))
+    for sentence in re.split(r"(?<=[.!?。])\s+", prose_text(body)):
+        if DATA_CLAIM_RE.search(sentence) and not re.search(r"\d", sentence):
+            v.append(Violation("unsupported_data_claim", f"근거 수치 없는 데이터 주장이 있습니다: {sentence.strip()[:120]!r}. 실제 집계 수치와 기준을 넣거나 문장을 지우세요.", "block"))
+            break
+    def _norm_subject(x: str) -> str:
+        x = re.sub(r"\([^)]*\)", "", x)
+        return re.sub(r"[\s&'’‘\"“”]", "", x).lower()
+    body_norm = re.sub(r"[\s&'’‘\"“”()]", "", body).lower()
+    for cand in _subject_candidates(title, subject):
+        if cand.lower() in GENERIC_SUBJECTS:
+            v.append(Violation("subject_missing_in_body", f"핵심 대상이 플랫폼명({cand})뿐입니다. 실제 게임·작품명을 제목과 본문에 명시하세요.", "block"))
+        elif _norm_subject(cand) not in body_norm:
+            v.append(Violation("subject_missing_in_body", f"제목이 가리키는 핵심 대상 '{cand}'이 본문에 등장하지 않습니다. 대상을 본문에 명시하거나 제목을 고치세요.", "block"))
+    for alt, url in images:
+        idx = next((i for i, line in enumerate(lines) if url in line), None)
+        following = "\n".join(lines[idx + 1 : idx + 3]) if idx is not None else ""
+        credit = following.split("이미지 출처:")[-1].lower() if "이미지 출처:" in following else ""
+        if not credit:
+            continue
+        host = _host(url)
+        for host_keys, names in IMAGE_SOURCE_NAMES:
+            if any(k in host for k in host_keys):
+                if not any(n in credit for n in names):
+                    v.append(Violation("image_source_mismatch", f"이미지 출처 표기가 실제 출처와 다릅니다: {url} / 표기 {credit.strip()[:60]!r}. 실제 출처명으로 고치거나 이미지를 교체하세요.", "block"))
+                break
+        else:
+            for host_keys, names in IMAGE_SOURCE_NAMES:
+                if any(n in credit for n in names) and not any(k in host for k in host_keys):
+                    v.append(Violation("image_source_mismatch", f"이미지 출처 표기가 실제 출처와 다릅니다: {url} / 표기 {credit.strip()[:60]!r}. 실제 출처명으로 고치거나 이미지를 교체하세요.", "block"))
+                    break
 
     # --- 유출 검증 전용 (RUMOR_PROMPT) ---
     if category == "유출 검증":

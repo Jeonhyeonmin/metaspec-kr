@@ -1856,6 +1856,7 @@ def _gate_kwargs(article: Article, candidates: list[dict], source_urls: set[str]
         "allowed_source_urls": set(source_urls),
         "rumor": rumor,
         "article_format": article.format,
+        "subject": article.game_title,
     }
 
 

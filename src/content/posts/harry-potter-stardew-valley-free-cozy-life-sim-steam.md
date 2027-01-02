@@ -4,7 +4,7 @@ pubDate: 2026-12-28T18:59:25+09:00
 description: "HBO 해리 포터 소식과 함께 스팀에서 재조명받는 무료 마법 테마 코지 라이프 시뮬레이션 게임들의 인기 요인과 시장 트렌드를 심층 분석합니다."
 category: "게임 소식"
 status: "published"
-gameTitle: "해리 포터 & 코지 라이프 심"
+gameTitle: "콜드런 카오스"
 game: "스팀 무료 마법 코지 라이프 심"
 metrics:
   - label: "플랫폼"
