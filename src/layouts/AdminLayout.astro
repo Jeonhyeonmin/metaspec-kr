@@ -143,10 +143,15 @@ window.MSAdmin = (() => {
     try {
       const d = await api("/api/admin/operations", { method: "POST", body: { action: "social_backfill" } });
       const r = d.result || {};
-      const ig = (r.instagramPost || [])[0] || {};
+      const igList = r.instagramPost || [];
+      // 건너뛴 대기 건이 아니라 실제 시도 결과를 보여준다.
+      const ig = igList.find((x) => x.status === "posted" && x.url)
+        || igList.find((x) => !x.skipped)
+        || igList[0] || {};
+      const skipped = igList.filter((x) => x.skipped).length;
       if (el) el.textContent = ig.status === "posted" && ig.url
         ? "인스타그램 게시 완료: " + ig.url + " (X 중단 유지)"
-        : "인스타그램 발행 활성, X 중단 유지" + (ig.slug ? " · " + ig.slug + " " + (ig.waitReason || ig.error || ig.status || "") : "");
+        : "인스타그램 발행 활성, X 중단 유지" + (ig.slug ? " · " + ig.slug + " " + (ig.waitReason || ig.error || ig.status || "") : "") + (skipped ? " (준비 안 된 " + skipped + "건 건너뜀)" : "");
     } catch (err) {
       if (el) el.textContent = "SNS 상태 확인 실패: " + (err.message || err);
     }

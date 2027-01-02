@@ -49,3 +49,11 @@ assert.ok(ig.includes('instagram_rate_limit') && ig.includes('next_attempt_at'),
 assert.ok(ig.includes('globalCooldownUntil') && ig.includes('instagram_global_cooldown'), '차단 중에는 계정 전체 쿨다운으로 API 호출을 멈춰야 한다');
 
 console.log('test_social_automation ok');
+
+// 슬라이드 없는 오래된 대기 건이 앞을 막으면 안 된다.
+assert.ok(ig.includes('carouselReady') && ig.includes('skipped: true'), '준비 안 된 건은 건너뛰고 준비된 다음 건을 시도해야 한다');
+assert.ok(ig.includes('slug ? 1 : 25'), 'flush는 준비된 건을 찾을 만큼 큐를 훑어야 한다');
+assert.ok(!ig.includes('attempts < 200'), '준비 확인만으로 attempts가 쌓여 영구 제외되면 안 된다');
+const layout = await readFile('src/layouts/AdminLayout.astro', 'utf8');
+assert.ok(layout.includes('!x.skipped'), '관리자 화면은 건너뛴 건이 아니라 실제 시도 결과를 보여줘야 한다');
+console.log('instagram skip-not-ready ok');

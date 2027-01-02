@@ -397,7 +397,18 @@ async function flushReels(env: any, db: any, row: any) {
   }
 }
 
-/** 대기 중인 인스타그램 게시를 전부 시도한다. */
+/* 게시 준비 확인은 인스타그램 API 호출이 아니다. 슬라이드 5번과
+   마지막 영상만 HEAD로 확인해, 준비 안 된 오래된 대기 건이 앞을
+   막아도 준비된 다음 건까지 건너뛰며 찾을 수 있게 한다. */
+async function carouselReady(row: any): Promise<string | null> {
+  const slide = await fetch(instagramSlideUrl(row.slug, 5), { method: 'HEAD' }).catch(() => null);
+  if (!slide?.ok) return `card_not_ready:5:${slide?.status || 0}`;
+  const video = await fetch(instagramVideoUrl(row.slug), { method: 'HEAD' }).catch(() => null);
+  if (!video?.ok) return `video_not_ready:${video?.status || 0}`;
+  return null;
+}
+
+/** 대기 중인 인스타그램 게시 중 준비된 1건만 시도한다. */
 export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '') {
   if (!INSTAGRAM_PUBLISHING_ENABLED) return [{ slug: slug || 'all', status: 'disabled', error: 'instagram_publishing_stopped', waitReason: '인스타그램 발행 중단' }];
   await ensureInstagramPostTable(db);
@@ -406,28 +417,57 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
     return [{ slug: slug || 'all', status: 'pending', error: `instagram_global_cooldown:${cooling}`,
       waitReason: `인스타그램 스팸 의심·요청 한도 차단 쿨다운 중(${cooling} 이후 자동 재시도, 그전까지 API 호출 없음)` }];
   }
-  /* Worker 서브리퀘스트 한도 때문에 한 실행에 기사 1건만 처리한다.
-     slug가 주어지면 X와 같은 기사만 처리해 한 실행이 기사 1건으로 묶인다. */
+  /* 준비 안 된 건이 큐 앞을 막지 않게 넉넉히 훑는다. 다만 Worker
+     서브리퀘스트 한도 때문에 한 실행에서 확인하는 건수는 25건까지고,
+     실제 인스타그램 게시 시도는 한 실행에 1건만 한다.
+     slug가 주어지면 그 기사만 처리한다(발행 직후 경로). */
   const { results } = await db.prepare(
-    "SELECT * FROM instagram_post_queue WHERE (((status IN ('pending','failed') AND attempts < 200) AND (next_attempt_at IS NULL OR next_attempt_at <= ?)) OR (status = 'posted' AND reels_status IN ('pending','failed') AND (reels_next_attempt_at IS NULL OR reels_next_attempt_at <= ?))) AND (? = '' OR slug = ?) ORDER BY (status = 'posted') ASC, attempts, created_at LIMIT ?",
-  ).bind(new Date().toISOString(), new Date().toISOString(), slug, slug, slug ? 1 : 8).all();
+    `SELECT * FROM instagram_post_queue
+     WHERE (((status IN ('pending','failed'))
+       AND (next_attempt_at IS NULL OR next_attempt_at <= ?))
+       OR (status = 'posted' AND reels_status IN ('pending','failed')
+       AND (reels_next_attempt_at IS NULL OR reels_next_attempt_at <= ?)))
+       AND (? = '' OR slug = ?)
+     ORDER BY (status = 'posted') ASC,
+       (COALESCE(last_error, '') LIKE 'card_not_ready%' OR COALESCE(last_error, '') LIKE 'video_not_ready%') ASC,
+       attempts, created_at
+     LIMIT ?`,
+  ).bind(new Date().toISOString(), new Date().toISOString(), slug, slug, slug ? 1 : 25).all();
   const out: any[] = [];
-  /* 실제 게시는 한 실행에 1건만 한다. 다만 슬라이드나 영상이 아직 없는
-     오래된 대기 건이 앞을 막으면 준비된 다음 건까지는 확인한다.
-     준비 안 된 건은 인스타그램 API를 호출하지 않으므로 한도에 닿지 않는다. */
   let attempted = 0;
+  const maxAttempts = Math.max(1, Math.min(10, limit));
   for (const row of results || []) {
-    if (attempted >= Math.max(1, Math.min(10, limit))) break;
+    if (attempted >= maxAttempts) break;
     if (row.status === 'posted') {
+      const reelsHead = await fetch(instagramReelsUrl(row.slug), { method: 'HEAD' }).catch(() => null);
+      if (!reelsHead?.ok) {
+        const error = `reels_not_ready:${reelsHead?.status || 0}`;
+        await db.prepare('UPDATE instagram_post_queue SET reels_error=?, reels_next_attempt_at=? WHERE article_id=?')
+          .bind(error, new Date(Date.now() + 3 * 3600_000).toISOString(), row.article_id).run().catch(() => null);
+        out.push({ slug: row.slug, status: 'pending', skipped: true, error, waitReason: instagramWaitReason(error) });
+        continue;
+      }
+      attempted += 1;
       const reels = await flushReels(env, db, row);
       out.push({ slug: row.slug, status: 'posted', reels });
-      if (!String(reels.error || '').startsWith('reels_not_ready')) attempted += 1;
       continue;
     }
-    /* 시도 전에 흔적을 남긴다. 실행이 시간 초과로 끊겨도 사유가 보이고
-       attempts가 올라 다음 건이 막히지 않는다. */
+    /* 준비 안 된 건은 attempts를 올리지 않고 3시간 뒤로 미룬다.
+       attempts는 실제 인스타그램 시도 횟수만 세야 순서가 왜곡되지 않고,
+       미뤄 둔 건은 다음 실행 조회에서 빠져 준비된 건이 앞으로 온다. */
+    const notReady = await carouselReady(row);
+    if (notReady) {
+      const ageMs = Date.now() - new Date(`${String(row.created_at || '').replace(' ', 'T')}Z`).getTime();
+      const deferMs = ageMs < 3600_000 ? 10 * 60_000 : 3 * 3600_000;
+      await db.prepare('UPDATE instagram_post_queue SET status=?, last_error=?, next_attempt_at=? WHERE article_id=?')
+        .bind('pending', notReady, new Date(Date.now() + deferMs).toISOString(), row.article_id).run().catch(() => null);
+      out.push({ slug: row.slug, status: 'pending', skipped: true, error: notReady, waitReason: instagramWaitReason(notReady) });
+      continue;
+    }
+    /* 시도 전에 흔적을 남긴다. 실행이 시간 초과로 끊겨도 사유가 보인다. */
     await db.prepare("UPDATE instagram_post_queue SET attempts=attempts+1, last_error='posting_in_progress' WHERE article_id=?")
       .bind(row.article_id).run().catch(() => null);
+    attempted += 1;
     try {
       const posted = await postOne(env, db, row);
       await db.prepare(`UPDATE instagram_post_queue
@@ -437,14 +477,15 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
       // 릴스까지 같은 실행에서 처리하면 컨테이너 대기 폴링이 겹쳐
       // 관리자 요청이 시간 초과하고 게시 결과가 안 보인다. 릴스는
       // 다음 실행(status='posted' 행)에서 이어서 게시한다.
-      attempted += 1;
       out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api', mediaKind: posted.mediaKind, reels: { status: 'pending', error: 'reels_next_run' } });
     } catch (e: any) {
       const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'instagram_auth', 'instagram_rate_limit', 'container_processing'].includes(e?.code);
-      await db.prepare('UPDATE instagram_post_queue SET status=?, attempts=attempts+?, last_error=?, next_attempt_at=? WHERE article_id=?')
-        .bind(waiting ? 'pending' : 'failed', 0, String(e?.message || e).slice(0, 300), cooldownUntil(e?.code), row.article_id).run();
-      if (!['card_not_ready', 'video_not_ready'].includes(e?.code)) attempted += 1;
+      await db.prepare('UPDATE instagram_post_queue SET status=?, last_error=?, next_attempt_at=? WHERE article_id=?')
+        .bind(waiting ? 'pending' : 'failed', String(e?.message || e).slice(0, 300), cooldownUntil(e?.code), row.article_id).run();
       out.push({ slug: row.slug, status: waiting ? 'pending' : 'failed', error: String(e?.message || e), waitReason: instagramWaitReason(e?.message || e) });
+      /* code 4, subcode 2207051 차단은 cooldownUntil이 12시간으로 잡고
+         globalCooldownUntil이 계정 전체 호출을 멈춘다. 이 실행에서도
+         다른 건을 이어서 시도하지 않는다. */
     }
   }
   return out;
