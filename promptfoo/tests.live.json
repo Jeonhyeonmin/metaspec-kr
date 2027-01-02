@@ -1,0 +1,44 @@
+[
+ {
+  "description": "marvel_rivals_gate_false_positive",
+  "vars": {
+   "title": "마블 라이벌즈(Marvel Rivals) 12월 31일 무중단 패치",
+   "subject": "Marvel Rivals",
+   "banned_codes": [
+    "meta_sentence",
+    "title_category_suffix",
+    "unsupported_data_claim",
+    "subject_missing_in_body",
+    "unsupported_reward"
+   ]
+  }
+ },
+ {
+  "description": "supported_data_claim_passes",
+  "vars": {
+   "title": "데드락(Deadlock) 모드 소식",
+   "subject": "Deadlock",
+   "banned_codes": [
+    "meta_sentence",
+    "title_category_suffix",
+    "unsupported_data_claim",
+    "subject_missing_in_body",
+    "unsupported_reward"
+   ]
+  }
+ },
+ {
+  "description": "good_article_passes",
+  "vars": {
+   "title": "데드락(Deadlock) 모드 소식",
+   "subject": "Deadlock",
+   "banned_codes": [
+    "meta_sentence",
+    "title_category_suffix",
+    "unsupported_data_claim",
+    "subject_missing_in_body",
+    "unsupported_reward"
+   ]
+  }
+ }
+]

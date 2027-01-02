@@ -18,10 +18,16 @@ from post_rules import GATE_VERSION, validate_article  # noqa: E402
 # 워크플로 파일 푸시가 GitHub 앱 Workflows 권한으로 막힐 수 있어,
 # 기존 워크플로가 이미 부르는 이 검증 명령 안에서 함께 돈다.
 import subprocess as _sp
-_r = _sp.run([sys.executable, str(pathlib.Path(__file__).parent / "test_gate_regressions.py")])
-if _r.returncode != 0:
-    print("게이트 회귀 픽스처 실패로 검증을 중단합니다.")
-    sys.exit(1)
+for _test in ("test_gate_regressions.py", "test_post_rules.py"):
+    _r = _sp.run(
+        [sys.executable, "-m", "unittest", _test[:-3]]
+        if _test == "test_post_rules.py"
+        else [sys.executable, str(pathlib.Path(__file__).parent / _test)],
+        cwd=str(pathlib.Path(__file__).parent),
+    )
+    if _r.returncode != 0:
+        print(f"게이트 테스트 실패로 검증을 중단합니다: {_test}")
+        sys.exit(1)
 
 groups = [
     (sorted(pathlib.Path("src/content/posts").glob("*.md")), "published"),
