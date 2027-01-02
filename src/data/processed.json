@@ -192,24 +192,6 @@
   "last_checked": "2027-01-02",
   "vlm_log": [
     {
-      "id": "vlm-1-1798811912057",
-      "topic": "STALKER 2 Team Teases Its 'Next Chapter' Coming In 2027",
-      "status": "fallback",
-      "model": "",
-      "selected": 8,
-      "downloaded": 8,
-      "passed": 8,
-      "dropped": 0,
-      "scenes": {
-        "environment": 8
-      },
-      "fallbackUsed": true,
-      "quota": false,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "slug": "",
-      "at": "2027-01-01T13:58:32+00:00"
-    },
-    {
       "id": "vlm-2-1798812058420",
       "topic": "Queen's Domain Sequel Is Unlikely, But Next Game Will Take Place In \"Connected Universe\"",
       "status": "success",
@@ -1174,6 +1156,30 @@
       "error": "",
       "slug": "",
       "at": "2027-01-02T04:19:34+00:00"
+    },
+    {
+      "id": "vlm-0-1798867786676",
+      "topic": "Massive AAA Open-World RPG Will Officially Be Unplayable Forever On January 31",
+      "status": "success",
+      "model": "gemini-3.1-flash-lite",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 6,
+      "dropped": 2,
+      "scenes": {
+        "key_art": 1,
+        "environment": 4,
+        "character": 1
+      },
+      "sources": {
+        "Steam 공식 뉴스": 1,
+        "Steam 공식 스토어": 5
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-02T05:29:46+00:00"
     }
   ],
   "candidate_failures": [
@@ -1299,30 +1305,6 @@
     }
   ],
   "ai_usage_log": [
-    {
-      "id": "python_writing-9-1798812993526",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 11231,
-      "completionTokens": 2096,
-      "totalTokens": 13327,
-      "error": "",
-      "at": "2027-01-01T14:16:33+00:00"
-    },
-    {
-      "id": "python_writing-10-1798812994799",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 431,
-      "completionTokens": 229,
-      "totalTokens": 789,
-      "error": "",
-      "at": "2027-01-01T14:16:34+00:00"
-    },
     {
       "id": "python_writing-11-1798812996465",
       "stage": "python_writing",
@@ -3698,6 +3680,30 @@
       "totalTokens": 11229,
       "error": "",
       "at": "2027-01-02T04:19:34+00:00"
+    },
+    {
+      "id": "python_identify-0-1798867773990",
+      "stage": "python_identify",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 469,
+      "completionTokens": 166,
+      "totalTokens": 751,
+      "error": "",
+      "at": "2027-01-02T05:29:33+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-1-1798867786676",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9682,
+      "completionTokens": 1148,
+      "totalTokens": 12333,
+      "error": "",
+      "at": "2027-01-02T05:29:46+00:00"
     }
   ],
   "quota_cooldowns": {
