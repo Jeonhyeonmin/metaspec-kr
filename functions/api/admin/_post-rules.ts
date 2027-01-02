@@ -281,8 +281,10 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
      운영자가 이유를 알 수 없었다). 의미 없는 이미지를 채우라는
      뜻이 아니라, 맞는 이미지·그래프를 찾거나 못 찾은 사유가
      게이트에 남아야 한다는 뜻이다. 차트 이미지는 이미지로 센다. */
-  if (!images.length && !body.includes("/api/chart?")) {
-    violations.push({ code: "image_count", severity: "revise", message: "본문 이미지가 0장입니다. 본문과 직접 맞는 이미지나 실제 수치 그래프 이미지를 넣으세요. 맞는 이미지를 찾지 못했다면 그 사유가 수리 로그에 남아야 합니다." });
+  /* 화면은 본문 첫 장을 대표로 올리고 본문 복사본을 지우므로
+     본문 1장이면 화면에서 본문 이미지가 0장이 된다. 최소 2장. */
+  if (images.length < 2 && !body.includes("/api/chart?")) {
+    violations.push({ code: "image_count", severity: "revise", message: `본문 이미지가 ${images.length}장입니다. 대표로 빠지는 첫 장을 빼고도 남도록 본문과 직접 맞는 이미지를 2장 이상 넣으세요. 맞는 이미지를 찾지 못했다면 그 사유가 수리 로그에 남아야 합니다.` });
   }
   const bodyLines = body.split("\n");
   const seen = new Set<string>();
