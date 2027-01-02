@@ -160,7 +160,8 @@
     "5168cd8eaf30c66c",
     "89b69094d4fc1ad4",
     "64e9e402948291d1",
-    "d5508147d16af9b4"
+    "d5508147d16af9b4",
+    "0a9edbb70094e2ff"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -180,22 +181,6 @@
   ],
   "last_checked": "2027-01-02",
   "vlm_log": [
-    {
-      "id": "vlm-7-1798810430659",
-      "topic": "Feature: 20 Xbox Game Pass Titles To Get Excited About In 2027",
-      "status": "no_candidates",
-      "model": "",
-      "selected": 0,
-      "downloaded": 0,
-      "passed": 0,
-      "dropped": 0,
-      "scenes": {},
-      "fallbackUsed": false,
-      "quota": false,
-      "error": "후보 없음",
-      "slug": "",
-      "at": "2027-01-01T13:33:50+00:00"
-    },
     {
       "id": "vlm-0-1798810691010",
       "topic": "PlayStation Gamers Can Play A 1,000-Hour Sci-Fi RPG For Free, No PS Plus Needed",
@@ -1102,6 +1087,30 @@
       "slug": "queens-domain-2026-surprise-genre-switch",
       "at": "2027-01-02T00:50:58+00:00",
       "title": "2026년 가장 놀라운 반전의 게임, 'Queen’s Domain' 집중 분석과 장르적 성과"
+    },
+    {
+      "id": "vlm-0-1798859196982",
+      "topic": "Steam Officially Makes 2013 Game 100% Free Until January 4",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 3,
+      "dropped": 5,
+      "scenes": {
+        "key_art": 1,
+        "character": 2
+      },
+      "sources": {
+        "닌텐도 공식 스토어": 1,
+        "GOG 공식 스토어": 2
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "steam-winter-sale-2026-free-game",
+      "at": "2027-01-02T03:06:36+00:00",
+      "title": "스팀(Steam) 2026 윈터 세일, 2013년 출시 게임 100% 무료 배포 실시"
     }
   ],
   "candidate_failures": [
@@ -1227,114 +1236,6 @@
     }
   ],
   "ai_usage_log": [
-    {
-      "id": "python_vlm_tagging-3-1798811912057",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.6-flash",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "at": "2027-01-01T13:58:32+00:00"
-    },
-    {
-      "id": "python_writing-4-1798811912963",
-      "stage": "python_writing",
-      "model": "gemini-helium",
-      "ok": false,
-      "quota": true,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
-      "at": "2027-01-01T13:58:32+00:00"
-    },
-    {
-      "id": "python_writing-5-1798812031645",
-      "stage": "python_writing",
-      "model": "gemini-3.8-flash",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
-      "at": "2027-01-01T14:00:31+00:00"
-    },
-    {
-      "id": "python_writing-6-1798812031887",
-      "stage": "python_writing",
-      "model": "gemini-3.6-flash",
-      "ok": false,
-      "quota": true,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
-      "at": "2027-01-01T14:00:31+00:00"
-    },
-    {
-      "id": "python_writing-7-1798812039171",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 9310,
-      "completionTokens": 2089,
-      "totalTokens": 11399,
-      "error": "",
-      "at": "2027-01-01T14:00:39+00:00"
-    },
-    {
-      "id": "python_writing-8-1798812047377",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 11996,
-      "completionTokens": 2755,
-      "totalTokens": 14751,
-      "error": "",
-      "at": "2027-01-01T14:00:47+00:00"
-    },
-    {
-      "id": "python_writing-9-1798812050038",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "at": "2027-01-01T14:00:50+00:00"
-    },
-    {
-      "id": "python_writing-10-1798812051695",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 727,
-      "completionTokens": 216,
-      "totalTokens": 1059,
-      "error": "",
-      "at": "2027-01-01T14:00:51+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-11-1798812058420",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 10003,
-      "completionTokens": 1107,
-      "totalTokens": 11110,
-      "error": "",
-      "at": "2027-01-01T14:00:58+00:00"
-    },
     {
       "id": "python_writing-12-1798812066441",
       "stage": "python_writing",
@@ -3626,11 +3527,119 @@
       "totalTokens": 5626,
       "error": "",
       "at": "2027-01-02T00:51:20+00:00"
+    },
+    {
+      "id": "python_identify-0-1798859187646",
+      "stage": "python_identify",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 488,
+      "completionTokens": 137,
+      "totalTokens": 625,
+      "error": "",
+      "at": "2027-01-02T03:06:27+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-1-1798859196981",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9487,
+      "completionTokens": 1080,
+      "totalTokens": 10567,
+      "error": "",
+      "at": "2027-01-02T03:06:36+00:00"
+    },
+    {
+      "id": "python_writing-2-1798859197510",
+      "stage": "python_writing",
+      "model": "gemini-helium",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-02T03:06:37+00:00"
+    },
+    {
+      "id": "python_writing-3-1798859197633",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-02T03:06:37+00:00"
+    },
+    {
+      "id": "python_writing-4-1798859197713",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": true,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
+      "at": "2027-01-02T03:06:37+00:00"
+    },
+    {
+      "id": "python_writing-5-1798859201369",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 3810,
+      "completionTokens": 992,
+      "totalTokens": 4802,
+      "error": "",
+      "at": "2027-01-02T03:06:41+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-6-1798859205999",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 5219,
+      "completionTokens": 1706,
+      "totalTokens": 6925,
+      "error": "",
+      "at": "2027-01-02T03:06:45+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-7-1798859211753",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 5837,
+      "completionTokens": 2536,
+      "totalTokens": 8373,
+      "error": "",
+      "at": "2027-01-02T03:06:51+00:00"
+    },
+    {
+      "id": "python_fact_check-8-1798859216252",
+      "stage": "python_fact_check",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 2953,
+      "completionTokens": 2417,
+      "totalTokens": 5370,
+      "error": "",
+      "at": "2027-01-02T03:06:56+00:00"
     }
   ],
   "quota_cooldowns": {
-    "gemini-helium": "2027-01-02T02:10:00+00:00",
-    "gemini-3.8-flash": "2027-01-02T02:10:00+00:00",
-    "gemini-3.6-flash": "2027-01-02T02:10:00+00:00"
+    "gemini-helium": "2027-01-02T06:06:37+00:00",
+    "gemini-3.8-flash": "2027-01-02T06:06:37+00:00",
+    "gemini-3.6-flash": "2027-01-02T06:06:37+00:00"
   }
 }
