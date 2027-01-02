@@ -166,7 +166,9 @@
     "7743855b68e06bfc",
     "1c6cb4fbc0bc38af",
     "5794e1bc7cef0915",
-    "f939efe5419f2cc1"
+    "f939efe5419f2cc1",
+    "7db42a0274ec4ca3",
+    "c441e3b87ec53ae1"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -186,22 +188,6 @@
   ],
   "last_checked": "2027-01-02",
   "vlm_log": [
-    {
-      "id": "vlm-5-1798811447374",
-      "topic": "Guide: Upcoming Nintendo Switch 2 Games & Accessories For January & February 2027",
-      "status": "no_candidates",
-      "model": "",
-      "selected": 0,
-      "downloaded": 0,
-      "passed": 0,
-      "dropped": 0,
-      "scenes": {},
-      "fallbackUsed": false,
-      "quota": false,
-      "error": "후보 없음",
-      "slug": "",
-      "at": "2027-01-01T13:50:47+00:00"
-    },
     {
       "id": "vlm-6-1798811449159",
       "topic": "Do game subscription platforms owe developers more? | Opinion",
@@ -1143,6 +1129,30 @@
       "slug": "minecraft-dungeons-2-simple-tools-impossible-creations",
       "at": "2027-01-02T04:12:03+00:00",
       "title": "마인크래프트 던전스 II 개발진이 조명하는 창의성의 한계, 단순한 도구와 불가능한 창작물"
+    },
+    {
+      "id": "vlm-0-1798863237389",
+      "topic": "Screenshot Competition – Maximum Firepower!",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 6,
+      "dropped": 2,
+      "scenes": {
+        "key_art": 3,
+        "combat": 2,
+        "environment": 1
+      },
+      "sources": {
+        "Steam 공식 스토어": 6
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "war-thunder-screenshot-competition-maximum-firepower",
+      "at": "2027-01-02T04:13:57+00:00",
+      "title": "워 썬더, 제257회 스팀 스크린샷 콘테스트 '최대 화력' 개최"
     }
   ],
   "candidate_failures": [
@@ -1268,78 +1278,6 @@
     }
   ],
   "ai_usage_log": [
-    {
-      "id": "python_writing-4-1798812568742",
-      "stage": "python_writing",
-      "model": "gemini-helium",
-      "ok": false,
-      "quota": true,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
-      "at": "2027-01-01T14:09:28+00:00"
-    },
-    {
-      "id": "python_writing-5-1798812568818",
-      "stage": "python_writing",
-      "model": "gemini-3.8-flash",
-      "ok": false,
-      "quota": true,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
-      "at": "2027-01-01T14:09:28+00:00"
-    },
-    {
-      "id": "python_writing-6-1798812568938",
-      "stage": "python_writing",
-      "model": "gemini-3.6-flash",
-      "ok": false,
-      "quota": true,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
-      "at": "2027-01-01T14:09:28+00:00"
-    },
-    {
-      "id": "python_writing-7-1798812573488",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 5092,
-      "completionTokens": 2058,
-      "totalTokens": 7150,
-      "error": "",
-      "at": "2027-01-01T14:09:33+00:00"
-    },
-    {
-      "id": "python_writing-0-1798812769345",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 615,
-      "completionTokens": 210,
-      "totalTokens": 923,
-      "error": "",
-      "at": "2027-01-01T14:12:49+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-1-1798812775216",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.8-flash",
-      "ok": false,
-      "quota": true,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
-      "at": "2027-01-01T14:12:55+00:00"
-    },
     {
       "id": "python_vlm_tagging-2-1798812775403",
       "stage": "python_vlm_tagging",
@@ -3667,6 +3605,78 @@
       "totalTokens": 7415,
       "error": "",
       "at": "2027-01-02T04:12:35+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-0-1798863237389",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9904,
+      "completionTokens": 1113,
+      "totalTokens": 11017,
+      "error": "",
+      "at": "2027-01-02T04:13:57+00:00"
+    },
+    {
+      "id": "python_writing-1-1798863242686",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 8086,
+      "completionTokens": 1505,
+      "totalTokens": 9591,
+      "error": "",
+      "at": "2027-01-02T04:14:02+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-2-1798863247853",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 7531,
+      "completionTokens": 2222,
+      "totalTokens": 9753,
+      "error": "",
+      "at": "2027-01-02T04:14:07+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-3-1798863252863",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 7741,
+      "completionTokens": 2492,
+      "totalTokens": 10233,
+      "error": "",
+      "at": "2027-01-02T04:14:12+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-4-1798863261676",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 8009,
+      "completionTokens": 3479,
+      "totalTokens": 11488,
+      "error": "",
+      "at": "2027-01-02T04:14:21+00:00"
+    },
+    {
+      "id": "python_fact_check-5-1798863265272",
+      "stage": "python_fact_check",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 4314,
+      "completionTokens": 2005,
+      "totalTokens": 6319,
+      "error": "",
+      "at": "2027-01-02T04:14:25+00:00"
     }
   ],
   "quota_cooldowns": {
