@@ -10,16 +10,13 @@ export const LONGFORM_BODY_MIN = 3000;
 export const ARTICLE_FORMATS = ["brief", "longform"];
 
 export const CHECKLIST_PROMPT = [
-  "체크리스트: 원문이 짧은 공지면 단신으로 쓴다. 재료의 _article_format이 brief면 본문 산문 400~700자로 쓰고, 분량을 채우려고 배경·감상·동어반복을 붙이지 마라. longform이면 본문 산문 3,000자 이상으로 쓴다.",
-  "필수 엔티티: 제목과 첫 문단에 게임명 한글 표기와 영문 원제, 개발사, 이벤트·공지명을 넣고, 기간이 있으면 연도를 포함한 한국 시간(KST) 기간을 첫 문단에 밝혀라. 태그에도 게임명 한글·영문, 개발사, 이벤트명을 넣어라. slug_en에는 게임 영문명과 이벤트 핵심 단어, 연도를 넣어라. 재료에 없는 엔티티는 지어내지 말고 확인된 값만 써라.",
-  "근거 없는 확장 금지: 원문에 없는 보상·지급·획득 가능성, 게임 메커니즘 해석, 커뮤니티 반응, 기자 감상문을 쓰지 마라. 원문이 로딩 화면·이미지·공지 자체만 말하면 그 범위만 전하고, 실용 정보(참여 방법, 기간, 대상, 접속 경로)는 원문에 있을 때만 적어라.",
-  "시각 변환: GMT·UTC·현지 시각은 한국 시간(KST)으로 바꿔 연도까지 적어라. 예: 2026년 12월 30일 오후 11시(KST). 변환할 수 없으면 시각을 단정하지 마라.",
-  "독자 질문은 찬반·의견형만 쓴다. 언제·어디서·무엇인가 같은 사실 확인 질문은 독자 판단·투표 질문으로 쓰지 마라.",
-  "이미지 캡션은 실제 장면만 한국어로 쓰고, '관련 자료 사진' 같은 템플릿 문구를 만들지 마라. 장면을 모르면 캡션을 비워 출처만 남겨라.",
+  "체크리스트: _subject 게임명을 제목·첫 문단·본문에 그대로 쓰고 개발사·이벤트명·연도 포함 KST 기간을 첫 문단에 밝혀라. brief면 400~700자, longform이면 3,000자 이상.",
+  "원문에 없는 보상·반응·감상, 수치 없는 데이터 분석 주장, 메타 문장, 제목 끝 카테고리 접미사를 쓰지 마라. 독자 질문은 찬반·의견형만 쓴다.",
+  "이미지 캡션은 실제 장면만 한국어로 쓰고 출처는 후보 source 그대로 써라. 템플릿 문구를 만들지 마라.",
 ].join("\n");
 
 export const FACT_CHECK_CHECKLIST_PROMPT =
-  "체크리스트 팩트체크: 원문에 없는 보상·지급·획득 암시, 메커니즘 해석, 커뮤니티 반응, 감상문이 있으면 핵심 주장 오류로 지적하라. GMT·UTC 시각이 KST와 연도로 변환되지 않았으면 지적하라. 게임명 한글·영문, 개발사, 이벤트명, KST 기간이 제목·첫 문단·태그·슬러그에서 빠졌으면 지적하라. 단신(brief)은 400~700자가 기준이며 길이를 늘리라고 요구하지 마라.";
+  "팩트체크: 원문에 없는 보상·반응·감상, KST 미변환, 필수 엔티티 누락만 지적하라. brief는 400~700자 기준이다";
 
 /* 원문 단어 수. 공백 토큰 기준이며, 한국어처럼 공백이 적은
    원문은 한글 음절 수로도 상한을 잡아 긴 글을 단신으로 오판하지 않는다. */
@@ -75,9 +72,11 @@ export function normalizeEntities(raw = {}) {
     }
     return "";
   };
+  const PLATFORM_ONLY = new Set(["steam","스팀","valve","밸브","epic games","에픽게임즈","gog","nintendo","닌텐도","playstation","플레이스테이션","xbox","엑스박스"]);
+  const gameEnRaw = pick("gameEn", "game_en", "game", "gameTitle", "titleEn");
   return {
     gameKo: pick("gameKo", "game_ko", "gameTitleKo"),
-    gameEn: pick("gameEn", "game_en", "game", "gameTitle", "titleEn"),
+    gameEn: PLATFORM_ONLY.has(gameEnRaw.toLowerCase()) ? "" : gameEnRaw,
     developer: pick("developer", "developerName"),
     eventName: pick("eventName", "event_name", "event"),
     periodKst: pick("periodKst", "eventPeriodKst", "period_kst"),
@@ -145,6 +144,20 @@ export function repairRequiredEntities(article, entitiesRaw) {
   const e = normalizeEntities(entitiesRaw);
   const out = { ...article };
   const repairs = [];
+  /* 게이트 규칙은 프롬프트가 아니라 코드가 강제한다.
+     제목 접미사 제거, 메타 문장과 수치 없는 데이터 주장 삭제. */
+  const cleanTitle = String(out.title || "").replace(/[:：\-–—]\s*(게임\s*소식|게임소식|게임\s*리뷰|게임리뷰|트렌드|유출\s*검증|뉴스|기사)\s*$/, "").trim();
+  if (cleanTitle && cleanTitle !== out.title) { out.title = cleanTitle; repairs.push("제목 카테고리 접미사 제거"); }
+  const META_RE = /((첫|두|세|네|다섯|여섯)\s*번째\s*)?소제목(으로|은|에서는|에서)?\s*(살펴볼|다룰|소개할|살펴보|다루)|이번 기사에서는[^.]{0,80}(살펴봅니다|살펴보겠습니다|분석합니다|다룹니다|소개합니다)|본 기사에서는[^.]{0,80}(살펴봅니다|분석합니다|다룹니다)/;
+  const DATA_RE = /(메타스펙[^.]{0,30}(데이터\s*분석|집계|분석\s*결과)|데이터\s*분석\s*결과|집계\s*결과|잔존율|리텐션|유저\s*이탈률)/;
+  const rawBody = String(out.body_markdown || out.body || "");
+  if (rawBody) {
+    const cleaned = rawBody.split("\n").map((line) => {
+      if (/^\s*(#|!|\||-|\*)/.test(line)) return line;
+      return line.split(/(?<=[.!?。])\s+/).filter((x) => x.trim() && !META_RE.test(x) && !(DATA_RE.test(x) && !/\d/.test(x))).join(" ");
+    }).join("\n");
+    if (cleaned !== rawBody) { out.body_markdown = cleaned; repairs.push("메타·근거 없는 데이터 문장 제거"); }
+  }
   if (!e.gameKo && !e.gameEn && !e.developer && !e.eventName && !e.periodKst) {
     return { article: out, repairs };
   }

@@ -181,7 +181,7 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
      골고루 배정하고 대표와 본문 중복은 기존 규칙으로 막는다. */
   images = [...steamNewsImages, ...(steam.images || []), ...searchedImages, ...images];
   {
-    const storeTitle = String(candidate.topic || deriveSearchTopic(candidate) || candidate.title || "");
+    const storeTitle = String((candidate.topic && String(candidate.topic).trim().split(/\s+/).length <= 6 ? candidate.topic : "") || deriveSearchTopic(candidate) || "");
     const storeImages = await fetchOfficialStoreImages(storeTitle).catch(loggedCatch("공식 스토어 이미지 수집", diagnostics, []));
     if (storeImages.length) {
       images.push(...storeImages);
@@ -237,8 +237,10 @@ export async function gatherMaterial(db: any, candidate: any, env: any = {}) {
   const youtubeTrailerUrl = steam.youtubeTrailerUrl || steamData?.youtubeTrailerUrl || "";
   if (!materials.length) diagnostics.push("재료 0건: 출처 페이지와 웹 검색 모두에서 재료를 확보하지 못함");
   if (!imageCandidates.length) diagnostics.push("이미지 후보 0건: 검색·대표 이미지·스팀·후보 이미지 모두 없음");
+  const topicSubject = normalizeEntities({ gameEn: candidate.topic || "" }).gameEn;
+  const materialSubject = topicSubject ? "" : (extractGameNameCandidates(materials.map((m: any) => m.excerpt || "").join("\n"))[0] || deriveSearchTopic(candidate) || "");
   const entities = normalizeEntities({
-    gameEn: steamData?.game || candidate.topic || "",
+    gameEn: steamData?.game || topicSubject || materialSubject,
     developer: steamData?.developer || "",
     eventName: candidate.event_name || "",
   });
@@ -325,19 +327,13 @@ function draftInput(candidate: any, state: any, stage = "research") {
     _article_format: material.format || "longform",
     _source_word_count: material.sourceWordCount ?? null,
     _required_entities: material.entities || {},
-    _checklist_instruction: material.format === "brief"
-      ? "단신이다. 본문 산문 400~700자로 원문 사실만 전하라. 배경·감상·동어반복으로 늘리지 마라."
-      : "장문이다. 본문 산문 3,000자 이상으로 쓰되 원문에 없는 보상·반응·감상을 만들지 마라.",
+    _subject: material.entities || {},
     ...(excerptLimit ? { source_material: sourceMaterial } : {}),
     ...(["writing", "expand", "gate"].includes(stage) ? { image_candidates: (material.imageCandidates || []).slice(0, 8).map((c: any) => ({ url: c.url, alt: c.alt_ko || c.alt, caption_ko: c.caption_ko, scene_type: c.scene_type, quality_score: c.quality_score, text_overlay: c.text_overlay, suitability: c.suitability, source: c.source })), _draft_context: state.draftContext } : {}),
     source_urls: [...new Set([candidate.url, ...sourceMaterial.map((m: any) => m.url)].filter(Boolean))],
     ...(material.steamData ? { steam_data: material.steamData } : {}),
-    _category_instruction: candidate?.category
-      ? "후보 카테고리는 '" + candidate.category + "'로 확정됐다. 작성 단계에서 다른 카테고리로 바꾸지 마라. " + (candidate.category === "게임 리뷰" ? "리뷰는 스팀 실측 긍정률·리뷰 수·한국 가격·공식 사양을 근거로 쓰고, 플레이 메모가 없으면 1인칭 플레이 경험을 만들지 않으며, '구매 가이드 및 종합 평가' 섹션으로 결론을 낸다." : candidate.category === "트렌드" ? "트렌드는 메타스펙이 직접 집계한 수치의 변화와 원인을 분석하고, 다른 웹진 목록을 옮기지 않는다." : "보도를 재료로 우리 의견·해석을 담아 쓰고, 인용 출처를 밝히며 단독·독자·독립 기사라고 쓰지 않는다.")
-      : undefined,
-    _origin_instruction: isOwnDataCandidate(candidate)
-      ? "이 후보는 메타스펙이 직접 집계한 데이터에서 나온 독자 데이터 기사다. 다른 매체 보도를 인용하지 말고, 데이터 원천(스팀 등)과 집계 시점을 밝혀라. 독자 표기는 이 경우에만 허용한다."
-      : "이 후보는 독자·단독 기사가 아니다. 보도를 재료로 메타스펙의 의견·해석을 담아 써라. 제목·본문·요약에 단독, 독자 보도, 독자 기사라고 쓰지 말고 인용 매체나 발표 주체를 밝혀라.",
+    _category: candidate?.category || null,
+    _own_data: isOwnDataCandidate(candidate),
     ...(state.gateBlockers ? { _gate_blockers: state.gateBlockers } : {}),
   };
 }
@@ -549,9 +545,15 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
       : returnStage === "fact_check"
       ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length })
       : `품질 게이트 차단 사유를 고쳐라. ${attemptShort ? expandInstruction({ prose: beforeProse, unusedCount: attemptUnused.length }) : "본문 분량은 이미 하한을 넘겼다. 길이를 줄여 하한 아래로 내리지 마라."} 사실 오류·근거 없는 수치·내부 표기·무관 이미지 같은 진짜 결함도 고치고, 판단 가치가 없는 지표·표·차트·질문은 지워라. 없는 사실·수치·이미지·링크를 만들지 마라. 차단 사유: ${JSON.stringify(state.gateBlockers || [])}`;
+    /* 게이트 재작성은 위반 사유와 초안만 짧게 보낸다.
+       전체 재료와 작성 입력을 다시 보내지 않는다. 분량 보강일
+       때만 재료 입력을 쓴다. */
+    const gateOnly = returnStage !== "fact_check" && !attemptShort && !attemptLong;
     const expand = await runAgent(env, "writing", {
       candidateId: candidate.id, articleId: state.articleId,
-      input: { ...buildExpandInput(candidate, state), draft: slimDraft(state.draft), research: slimResearch(state.research), plan: state.planning, _unused_material_facts: attemptUnused, _expand_instruction: instruction, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } },
+      input: gateOnly
+        ? { draft: slimDraft(state.draft), _gate_blockers: state.gateBlockers || [], _subject: state.entities || state.material?.entities || {}, _expand_instruction: "위반 사유만 고쳐 전체 기사를 다시 써라. 없는 사실·수치·이미지·링크를 만들지 마라." }
+        : { ...buildExpandInput(candidate, state), draft: slimDraft(state.draft), research: slimResearch(state.research), plan: state.planning, _unused_material_facts: attemptUnused, _expand_instruction: instruction, _draft_context: { ...state.draftContext, category: state.draft.category, tags: state.draft.tags } },
       actor,
     }).catch((error: any) => {
       /* 작성 직후 보강 실패로 초안 전체를 잃지 않는다. 짧은 채로

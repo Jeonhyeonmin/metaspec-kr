@@ -34,7 +34,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field, ValidationError
 from article_routing import LEAK_CATEGORY, decide_publication, has_leak_signal, target_dir
-from post_rules import EDITORIAL_POLICY, GATE_VERSION, MIN_IMAGES, validate_article
+from post_rules import DATA_CLAIM_RE, EDITORIAL_POLICY, GATE_VERSION, GENERIC_SUBJECTS, META_SENTENCE_RE, MIN_IMAGES, TITLE_CATEGORY_SUFFIX_RE, validate_article
 from image_pipeline import (
     apply_quality_gate,
     assign_images,
@@ -1076,18 +1076,14 @@ def write_article(
 
 
 CHECKLIST_RULES = (
-    "체크리스트: 제목과 첫 문단에 게임명 한글·영문, 개발사, 이벤트명을 넣고 기간은 연도를 포함한 KST로 밝혀라. "
-    "태그에도 게임명 한글·영문, 개발사, 이벤트명을 넣고 slug_en에는 게임 영문명과 이벤트 핵심 단어, 연도를 넣어라. "
-    "원문에 없는 보상·지급·획득 가능성, 메커니즘 해석, 커뮤니티 반응, 감상문을 쓰지 마라. "
-    "GMT·UTC 시각은 KST와 연도로 변환하라. 독자 질문은 찬반·의견형만 쓰고 사실 확인 질문은 쓰지 마라. "
-    "이미지 캡션은 실제 장면만 쓰고 '관련 자료 사진' 같은 템플릿 문구를 만들지 마라. "
+    "체크리스트: _subject 게임명을 제목·첫 문단·본문에 그대로 쓰고 개발사·이벤트명·연도 포함 KST 기간을 첫 문단에 밝혀라. "
+    "원문에 없는 보상·반응·감상, 수치 없는 데이터 분석 주장, 메타 문장, 제목 끝 카테고리 접미사를 쓰지 마라. "
+    "이미지 캡션 출처는 후보 source_name 그대로 써라. "
 )
 SHORT_RULES = (
-    "보도를 재료로 읽고 웹진 기사처럼 써라. "
-    "이미지는 제공된 후보 중 본문과 직접 맞는 것만 쓰고 캡션과 출처를 표기하라. "
-    "없는 핵심 사실(수치·날짜·가격·인용·공식 발표)과 링크를 만들지 마라. "
-    "단독·독자 기사라고 쓰지 말고 인용 매체를 밝혀라. "
-    "재료에 직접 집계 수치, 한국 가격, 공식 사양, 비교 가능한 지표가 있으면 판단 근거로 본문과 표에 쓰고, 없으면 만들지 마라. " + CHECKLIST_RULES
+    "보도를 재료로 웹진 기사처럼 써라. 이미지는 후보 중 맞는 것만 쓰고 없는 사실·링크를 만들지 마라. "
+    "인용 매체를 밝히고 단독·독자라고 쓰지 마라. "
+    "직접 집계·한국 가격·공식 사양·비교 지표는 재료에 있을 때만 판단 근거로 써라. " + CHECKLIST_RULES
 )
 
 
@@ -1676,6 +1672,60 @@ _FORBIDDEN_REPLACEMENTS = {
 }
 
 
+# --- 작성 단계 코드 강제 (프롬프트를 늘리지 않는다) ---
+# 게이트 규칙은 프롬프트 문장이 아니라 입력 확정과 결정적 수리로 지킨다.
+def resolve_subject(probe_title: str, steam_name: str, title: str, material: str) -> str:
+    """핵심 대상 게임명을 입력 단계에서 확정한다.
+
+    식별 결과가 플랫폼명뿐이면 재료 본문의 인용 작품명과
+    스팀 상점명으로 실제 게임명을 뽑는다. 제목 문장 전체를
+    검색어로 던지지 않는다.
+    """
+    for cand in (steam_name, probe_title):
+        cand = (cand or "").strip()
+        if cand and cand.lower() not in GENERIC_SUBJECTS and len(cand) >= 2:
+            return cand
+    text = f"{title}\n{material}"
+    for pattern in (
+        r"['‘’\"]([A-Z][A-Za-z0-9 :\-']{2,40})['‘’\"]",
+        r"\b([A-Z][A-Za-z0-9']+(?: [A-Z][A-Za-z0-9']+){1,5})\b(?=\s+(?:is|are|was|will|has|gets|goes)\b)",
+    ):
+        for m in re.finditer(pattern, text):
+            cand = m.group(1).strip(" :-")
+            if cand.lower() not in GENERIC_SUBJECTS and len(cand.split()) <= 6:
+                return cand
+    return (probe_title or "").strip()
+
+
+def _strip_gate_sentences(body: str) -> str:
+    """메타 문장과 수치 없는 데이터 주장을 코드가 제거한다."""
+    out = []
+    for block in body.split("\n"):
+        if block.lstrip().startswith(("#", "!", "|", "-", "*")):
+            out.append(block); continue
+        sentences = re.split(r"(?<=[.!?。])\s+", block)
+        kept = [x for x in sentences if x.strip() and not META_SENTENCE_RE.search(x)
+                and not (DATA_CLAIM_RE.search(x) and not re.search(r"\d", x))]
+        out.append(" ".join(kept))
+    return "\n".join(out)
+
+
+def _ensure_subject_in_body(body: str, subjects: list[str]) -> str:
+    """확정된 게임명이 본문에 없으면 첫 문단에 코드가 넣는다."""
+    norm = lambda x: re.sub(r"[\s&'’‘\"“”()]", "", x or "").lower()
+    missing = [x.strip() for x in subjects if x and x.strip()
+               and x.strip().lower() not in GENERIC_SUBJECTS and norm(x) not in norm(body)]
+    if not missing:
+        return body
+    label = "·".join(dict.fromkeys(missing))
+    lines = body.split("\n")
+    for i, line in enumerate(lines):
+        if line.strip() and not line.lstrip().startswith(("#", "!", "|", "-", "*")):
+            lines[i] = f"{label} 관련 소식이다. " + line.lstrip()
+            return "\n".join(lines)
+    return f"{label} 관련 소식이다.\n\n" + body
+
+
 def repair_article(
     article: Article, candidates: list[dict], source_urls: set[str], cover_image: Optional[str] = None
 ) -> Article:
@@ -1712,6 +1762,8 @@ def repair_article(
             description += "."
         article.description = description[:130]
 
+    # 제목 끝 카테고리 접미사는 코드가 제거한다.
+    article.title = TITLE_CATEGORY_SUFFIX_RE.sub("", (article.title or "").strip()).rstrip(" :：-–—")
     # 제목: 48자를 넘고 구분자가 있으면 그 지점에서 줄인다.
     title = (article.title or "").strip()
     if len(title) > 48:
@@ -1722,7 +1774,7 @@ def repair_article(
                 break
         article.title = title
 
-    body = normalize_body(article.body_markdown)
+    body = _ensure_subject_in_body(_strip_gate_sentences(normalize_body(article.body_markdown)), [article.game_title, article.game_title_en])
     for phrase, replacement in _FORBIDDEN_REPLACEMENTS.items():
         body = body.replace(phrase, replacement)
         article.title = article.title.replace(phrase, replacement)
@@ -1763,6 +1815,17 @@ def repair_article(
         if "출처" not in following:
             repaired.append(f"*이미지 출처: {allowed_images[image.group(1)]}*")
     body = "\n".join(repaired)
+    # 캡션 출처는 작성 AI 문구가 아니라 후보 source_name으로 코드가 확정한다.
+    _lines = body.split("\n")
+    for _i, _line in enumerate(_lines):
+        _img = re.search(r"!\[[^\]]*\]\((https?://[^)\s]+)\)", _line)
+        if not _img or _img.group(1) not in allowed_images:
+            continue
+        for _j in range(_i + 1, min(_i + 3, len(_lines))):
+            if "이미지 출처:" in _lines[_j]:
+                _lines[_j] = re.sub(r"이미지 출처:\s*[^*]+", f"이미지 출처: {allowed_images[_img.group(1)]}", _lines[_j])
+                break
+    body = "\n".join(_lines)
 
     # 후보가 있으면 태깅 여부와 본문 구조를 가리지 않고 결정적
     # 배정으로 본문 이미지를 넣는다. 태그 없는 공식 후보도 중립
@@ -1895,13 +1958,12 @@ def generate_with_gate(
         if attempt >= 3 and {v.code for v in result.violations} != {"body_too_short"}:
             break
         log(f"기계 검증 게이트 위반 {len(result.violations)}건 ({attempt}/{max_attempts}회):\n{result.describe()}")
+        # 재작성은 위반 사유와 이전 초안만 짧게 보낸다.
+        # 전체 작성 프롬프트와 재료를 다시 보내면 토큰과 시간이 녹는다.
         current_prompt = (
-            prompt
-            + "\n\n[재작성 지시] 아래 초안은 기계 검증 게이트를 통과하지 못했다. "
-            "위반 항목을 전부 고쳐 전체 기사를 다시 써라. 분량 부족이면 이전 초안을 "
-            "버리지 말고 각 소제목 아래 문단을 재료의 배경·맥락·수치·비교로 2배 이상 "
-            "확장해 본문 산문 3,500자 이상으로 만들어라. 분량을 채우려고 "
-            "없는 사실·수치·이미지·링크를 만들지 마라.\n"
+            "[재작성] 아래 위반만 고쳐 전체 기사를 다시 써라. "
+            "없는 사실·수치·이미지·링크를 만들지 마라. "
+            "분량 부족이면 각 소제목 아래를 배경·맥락·수치·비교로 확장해 3,500자 이상으로 만들어라.\n"
             + result.describe()
             + "\n\n[이전 초안 JSON]\n"
             + article.model_dump_json(exclude_none=True)
@@ -2111,7 +2173,7 @@ def create_news_articles(
               # 후보 없이 본문을 쓰게 하면 모델이 이미지 URL을 지어내기 때문이다.
               probe = generate_article(
                 client,
-                "아래 뉴스 원자료에서 핵심 게임의 공식 영문 타이틀(game_title_en)과 "
+                "아래 뉴스 원자료에서 핵심 게임의 공식 영문 타이틀(game_title_en, 플랫폼명 금지)과 "
                 "카테고리만 식별하라. category는 기본 '게임 소식'이고, 원자료가 "
                 "미공개 정보의 유출·루머를 명시적으로 다룰 때만 '유출 검증'이다. "
                 "title·description·body_markdown에는 식별 결과 한 문장만 넣어라.\n\n"
@@ -2162,13 +2224,15 @@ def create_news_articles(
             if steam_details.get("website"):
                 source_urls.add(steam_details["website"])
 
+            subject = resolve_subject(probe.game_title_en, steam_details.get("name") or "", item["title"], article_text)
+            probe.game_title_en = subject
             prompt = f"""
 너는 전 장르 게임 트렌드·데이터 분석 웹진 '메타스펙(MetaSpec)'의 기자다.
 아래 뉴스 원자료(출처: {source_name})를 재료로 읽고, 메타스펙의 의견·해석을 담은 한국어 기사를 작성하라.
 
 category는 "{category}"로 지정하라.{" 유출 검증 필드(evidence_level, verification_status, credibility_score, leaker_name, claim_summary)를 채우고, 제목에 루머·유출·미확인 중 하나를 넣어라. 전적이 없는 출처는 미검증으로 명시하라." if category == LEAK_CATEGORY else ""}
 spec_score는 원자료에 명확한 평가 수치가 있을 때만 채우고, 없으면 null로 둬라.
-game_title_en은 "{probe.game_title_en}"으로 지정하라.
+_subject는 "{subject}"이다. game_title_en도 같은 값으로 지정하라.
 - slug_en에는 기사 내용을 설명하는 영단어를 하이픈으로 이은 URL 슬러그를 쓴다. 숫자만으로 된 슬러그, 해시 슬러그, 앱 ID 슬러그는 금지한다.
 - 출처 링크는 아래 허용 목록의 URL만 그대로 쓴다. 허용 목록에 없는 링크를 만들지 않는다. 인용 매체를 밝힌다.
 - 본문은 재료의 흐름에 맞게 구성한다. 표·지표는 비교가 실제로 필요할 때만 넣고, metrics는 기사 판단에 직접 쓰이는 것만 최대 3개까지 넣는다. 날짜·편수·배경 수치를 지표로 도배하지 마라. format은 "{article_format}"로 지정하라.
