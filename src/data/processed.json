@@ -158,7 +158,9 @@
     "82a0c0f413b1faf7",
     "34a82848e06f93aa",
     "5168cd8eaf30c66c",
-    "89b69094d4fc1ad4"
+    "89b69094d4fc1ad4",
+    "64e9e402948291d1",
+    "d5508147d16af9b4"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -178,40 +180,6 @@
   ],
   "last_checked": "2027-01-01",
   "vlm_log": [
-    {
-      "id": "vlm-5-1798810404598",
-      "topic": "The RPS Selection Box: Jeremy's bonus games of the year 2026",
-      "status": "fallback",
-      "model": "",
-      "selected": 8,
-      "downloaded": 8,
-      "passed": 8,
-      "dropped": 0,
-      "scenes": {
-        "environment": 8
-      },
-      "fallbackUsed": true,
-      "quota": false,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "slug": "",
-      "at": "2027-01-01T13:33:24+00:00"
-    },
-    {
-      "id": "vlm-6-1798810428823",
-      "topic": "Petit Planet preview: HoYoverse's first foray into family-friendly games is very careful to colour within the lines",
-      "status": "no_candidates",
-      "model": "",
-      "selected": 0,
-      "downloaded": 0,
-      "passed": 0,
-      "dropped": 0,
-      "scenes": {},
-      "fallbackUsed": false,
-      "quota": false,
-      "error": "후보 없음",
-      "slug": "",
-      "at": "2027-01-01T13:33:48+00:00"
-    },
     {
       "id": "vlm-7-1798810430659",
       "topic": "Feature: 20 Xbox Game Pass Titles To Get Excited About In 2027",
@@ -1084,13 +1052,59 @@
       "slug": "dressmaker-family-sewing-crafting-best-of-2026",
       "at": "2027-01-01T23:33:44+00:00",
       "title": "드레스메이커(Dressmaker)가 일깨워준 가족과 바느질의 가치: 게임소식"
+    },
+    {
+      "id": "vlm-0-1798851024699",
+      "topic": "Hogwarts Legacy Meets Vampire Survivors In This Free 9/10 Steam Game",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 7,
+      "downloaded": 7,
+      "passed": 6,
+      "dropped": 1,
+      "scenes": {
+        "environment": 1,
+        "key_art": 1,
+        "character": 1,
+        "cutscene": 1,
+        "combat": 2
+      },
+      "sources": {
+        "Steam 공식 스토어": 5,
+        "닌텐도 공식 스토어": 1
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-02T00:50:24+00:00"
+    },
+    {
+      "id": "vlm-1-1798851058674",
+      "topic": "Queen’s Domain Was 2026’s Biggest Surprise With An Even More Surprising Genre Switch",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 8,
+      "downloaded": 8,
+      "passed": 8,
+      "dropped": 0,
+      "scenes": {
+        "environment": 4,
+        "cutscene": 1,
+        "combat": 3
+      },
+      "sources": {
+        "Steam 공식 스토어": 8
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "queens-domain-2026-surprise-genre-switch",
+      "at": "2027-01-02T00:50:58+00:00",
+      "title": "2026년 가장 놀라운 반전의 게임, 'Queen’s Domain' 집중 분석과 장르적 성과"
     }
   ],
   "candidate_failures": [
-    {
-      "at": "2027-01-01T13:51:05+00:00",
-      "reason": "Opinion: I've Had Enough, I'm Binning The Backlog In 2027 :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
-    },
     {
       "at": "2027-01-01T13:51:05+00:00",
       "reason": "Happy New Year! :: 원문 본문 부족 991자"
@@ -1206,141 +1220,13 @@
     {
       "at": "2027-01-01T23:33:32+00:00",
       "reason": "Steam Officially Drops New Free Dark Fantasy RPG With Major  :: 생성 실패: Gemini 호출이 반복 실패했습니다: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+    },
+    {
+      "at": "2027-01-02T00:50:46+00:00",
+      "reason": "Hogwarts Legacy Meets Vampire Survivors In This Free 9/10 St :: 기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n- [body_too_short] 본문 산문이 1824자로 최소 3,000자에 못 미칩니다(제목·태그·출처 목록·SEO 메타데이터·표·캡션·소제목 제외). 반복·수식어로 채우지 말고 확인된 사실로 채우세요. 핵심 주장만 출처 있는 것만 쓰세요."
     }
   ],
   "ai_usage_log": [
-    {
-      "id": "python_writing-26-1798811443558",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 12069,
-      "completionTokens": 1732,
-      "totalTokens": 13801,
-      "error": "",
-      "at": "2027-01-01T13:50:43+00:00"
-    },
-    {
-      "id": "python_writing-27-1798811445095",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 1152,
-      "completionTokens": 175,
-      "totalTokens": 1467,
-      "error": "",
-      "at": "2027-01-01T13:50:45+00:00"
-    },
-    {
-      "id": "python_writing-28-1798811446995",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 1267,
-      "completionTokens": 246,
-      "totalTokens": 1632,
-      "error": "",
-      "at": "2027-01-01T13:50:46+00:00"
-    },
-    {
-      "id": "python_writing-29-1798811448928",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 966,
-      "completionTokens": 175,
-      "totalTokens": 1310,
-      "error": "",
-      "at": "2027-01-01T13:50:48+00:00"
-    },
-    {
-      "id": "python_writing-30-1798811450814",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 647,
-      "completionTokens": 265,
-      "totalTokens": 1011,
-      "error": "",
-      "at": "2027-01-01T13:50:50+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-31-1798811461208",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 6112,
-      "completionTokens": 737,
-      "totalTokens": 6849,
-      "error": "",
-      "at": "2027-01-01T13:51:01+00:00"
-    },
-    {
-      "id": "python_writing-32-1798811462744",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "at": "2027-01-01T13:51:02+00:00"
-    },
-    {
-      "id": "python_writing-33-1798811465144",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 1240,
-      "completionTokens": 219,
-      "totalTokens": 1932,
-      "error": "",
-      "at": "2027-01-01T13:51:05+00:00"
-    },
-    {
-      "id": "python_writing-0-1798811903291",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 492,
-      "completionTokens": 192,
-      "totalTokens": 807,
-      "error": "",
-      "at": "2027-01-01T13:58:23+00:00"
-    },
-    {
-      "id": "python_writing-1-1798811905198",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 674,
-      "completionTokens": 223,
-      "totalTokens": 1016,
-      "error": "",
-      "at": "2027-01-01T13:58:25+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-2-1798811909191",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.8-flash",
-      "ok": false,
-      "quota": true,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate",
-      "at": "2027-01-01T13:58:29+00:00"
-    },
     {
       "id": "python_vlm_tagging-3-1798811912057",
       "stage": "python_vlm_tagging",
@@ -3608,6 +3494,138 @@
       "totalTokens": 6697,
       "error": "",
       "at": "2027-01-01T23:34:22+00:00"
+    },
+    {
+      "id": "python_identify-0-1798851016192",
+      "stage": "python_identify",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 469,
+      "completionTokens": 90,
+      "totalTokens": 559,
+      "error": "",
+      "at": "2027-01-02T00:50:16+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-1-1798851024699",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 8406,
+      "completionTokens": 960,
+      "totalTokens": 9366,
+      "error": "",
+      "at": "2027-01-02T00:50:24+00:00"
+    },
+    {
+      "id": "python_writing-2-1798851030501",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 7578,
+      "completionTokens": 1105,
+      "totalTokens": 8683,
+      "error": "",
+      "at": "2027-01-02T00:50:30+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-3-1798851036084",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9196,
+      "completionTokens": 1925,
+      "totalTokens": 11121,
+      "error": "",
+      "at": "2027-01-02T00:50:36+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-4-1798851040936",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9558,
+      "completionTokens": 1570,
+      "totalTokens": 11128,
+      "error": "",
+      "at": "2027-01-02T00:50:40+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-5-1798851046880",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9437,
+      "completionTokens": 1913,
+      "totalTokens": 11350,
+      "error": "",
+      "at": "2027-01-02T00:50:46+00:00"
+    },
+    {
+      "id": "python_identify-6-1798851049756",
+      "stage": "python_identify",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1047,
+      "completionTokens": 103,
+      "totalTokens": 1150,
+      "error": "",
+      "at": "2027-01-02T00:50:49+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-7-1798851058674",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 10005,
+      "completionTokens": 1095,
+      "totalTokens": 11100,
+      "error": "",
+      "at": "2027-01-02T00:50:58+00:00"
+    },
+    {
+      "id": "python_writing-8-1798851067249",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 9915,
+      "completionTokens": 1691,
+      "totalTokens": 11606,
+      "error": "",
+      "at": "2027-01-02T00:51:07+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-9-1798851076031",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11940,
+      "completionTokens": 2481,
+      "totalTokens": 14421,
+      "error": "",
+      "at": "2027-01-02T00:51:16+00:00"
+    },
+    {
+      "id": "python_fact_check-10-1798851080283",
+      "stage": "python_fact_check",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 3908,
+      "completionTokens": 1718,
+      "totalTokens": 5626,
+      "error": "",
+      "at": "2027-01-02T00:51:20+00:00"
     }
   ],
   "quota_cooldowns": {
