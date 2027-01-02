@@ -344,6 +344,31 @@ def parse_sections(body: str) -> list[dict]:
     return sections
 
 
+def _image_block(cand: dict) -> str:
+    caption = str(cand.get("caption_ko") or cand.get("alt_ko") or "공식 스토어 스크린샷").strip()
+    if not caption.endswith((".", "다")):
+        caption += "."
+    alt = str(cand.get("alt_ko") or caption).strip()
+    if caption.rstrip(".") not in alt:
+        alt = caption.rstrip(".")
+    source = cand.get("source_name") or cand.get("source") or "공식 출처"
+    return f"![{alt}]({cand['url']})\n*{caption} 이미지 출처: {source}*"
+
+
+def _pick_record(cand: dict, heading: str = "", score: float = 0) -> dict:
+    return {
+        "heading": heading,
+        "url": cand["url"],
+        "scene_type": cand.get("scene_type"),
+        "quality_score": cand.get("quality_score"),
+        "caption_ko": cand.get("caption_ko"),
+        "alt_ko": cand.get("alt_ko"),
+        "source_name": cand.get("source_name") or cand.get("source"),
+        "score": score,
+        "inserted": True,
+    }
+
+
 def assign_images(
     body: str,
     candidates: list[dict],
@@ -351,36 +376,124 @@ def assign_images(
     hero_url: str = "",
     max_images: int = 4,
 ) -> tuple[str, list[dict]]:
-    """섹션마다 최대 1장, 장면 종류가 연속 중복되지 않게 전역 배정한다.
+    """통과 후보가 있으면 어떤 본문 구조에서도 본문 이미지를 넣는다.
 
-    기존 본문 이미지와 캡션 줄은 걷어내고 VLM 캡션과 출처로 다시 넣는다.
-    한 호스트 이미지가 4장 이상이면 단일 출처 게이트에 걸리므로 3장으로 제한한다.
+    근본 규칙(2027-01-02): 소제목 유무, 섹션 점수 임계값, 표와
+    리스트만 있는 섹션, 중복 소제목, 단신처럼 짧은 본문 중 어느
+    것도 본문 이미지 0장의 이유가 될 수 없다. 섹션 배정은 품질
+    최적화일 뿐이고, 배정이 비면 문단 사이 삽입으로 떨어진다.
+    최종 출력에 이미지 마크다운이 실제로 있는지 마지막에 다시
+    확인해, 없으면 출처 섹션 앞에 1장을 강제 삽입한다.
     """
-    pool = [c for c in candidates if c.get("url") and c["url"] != hero_url]
-    hosts = {host_of(c["url"]) for c in pool}
-    if len(hosts) == 1:
-        max_images = min(max_images, 3)
+    # 중복 URL과 대표 이미지, 무관 판정과 워터마크를 풀에서 뺀다.
+    pool: list[dict] = []
+    seen_urls: set[str] = set()
+    for cand in candidates or []:
+        url = str(cand.get("url") or "")
+        if not url or url == hero_url or url in seen_urls:
+            continue
+        if cand.get("scene_type") == "irrelevant" or cand.get("watermark"):
+            continue
+        seen_urls.add(url)
+        pool.append(cand)
 
     lines = []
-    for line in body.splitlines():
+    for line in str(body or "").splitlines():
         if re.search(r"!\[[^\]]*\]\(https?://[^)\s]+\)", line):
             continue
         if re.match(r"^\*[^*]*이미지 출처:.*\*$", line.strip()):
             continue
         lines.append(line)
-    clean_body = "\n".join(lines)
-
-    sections = [
-        s for s in parse_sections(clean_body)
-        if s["heading"] not in ("출처", "원본 출처", "참고 자료")
-    ]
+    clean_body = "\n".join(lines).strip()
     if not pool:
         return clean_body, []
-    if not sections:
-        # 소제목이 없는 본문은 문단 사이에 이미지를 넣는다. 섹션이
-        # 없다는 이유로 본문 이미지가 0장이 되면 안 된다.
-        paragraphs = [para.strip() for para in clean_body.split("\n\n") if para.strip()]
-        ranked = sorted(pool, key=lambda c: int(c.get("quality_score") or 0), reverse=True)
+    max_images = max(1, int(max_images or 1))
+    if len({host_of(c["url"]) for c in pool}) == 1:
+        max_images = min(max_images, 3)
+
+    ranked = sorted(
+        pool,
+        key=lambda c: int(c.get("quality_score") or 0)
+        + int((c.get("suitability") or {}).get("article") or 0),
+        reverse=True,
+    )
+
+    # 출처 섹션은 삽입 대상에서 분리해 보존한다.
+    source_match = re.search(
+        r"(?m)^#{1,6}\s*(?:출처|원본 출처|참고 자료)\s*$", clean_body
+    )
+    main_body = clean_body[: source_match.start()].rstrip() if source_match else clean_body
+    source_body = clean_body[source_match.start():].strip() if source_match else ""
+
+    # 섹션 단위 전역 배정. 삽입은 소제목 이름이 아니라 섹션
+    # 순서로 하므로 같은 소제목이 반복돼도 어긋나지 않는다.
+    parts = re.split(r"(?m)^(#{2,3}\s+.+)$", main_body)
+    intro = parts[0].strip() if parts else ""
+    chunks: list[dict] = []
+    for index in range(1, len(parts) - 1, 2):
+        heading_line = parts[index].strip()
+        heading = re.sub(r"^#{2,3}\s+", "", heading_line).strip()
+        chunks.append({"heading": heading, "heading_line": heading_line, "text": parts[index + 1].strip()})
+
+    picks: list[dict] = []
+    if chunks:
+        scores = [
+            [_section_score(f"{c['heading']}\n{c['text']}", cand) for cand in pool]
+            for c in chunks
+        ]
+        best: dict = {"total": -1e9, "picks": []}
+
+        def search(section_idx: int, used: set[int], chosen: list[dict], total: float, prev_scene: str) -> None:
+            if section_idx >= len(chunks):
+                if total > best["total"]:
+                    best["total"] = total
+                    best["picks"] = list(chosen)
+                return
+            search(section_idx + 1, used, chosen, total, prev_scene)
+            if len(chosen) >= max_images:
+                return
+            for i, cand in enumerate(pool):
+                if i in used or scores[section_idx][i] < 3:
+                    continue
+                penalty = 4 if prev_scene and cand.get("scene_type") == prev_scene else 0
+                chosen.append({"sectionIndex": section_idx, "image": cand, "score": round(scores[section_idx][i] - penalty, 2)})
+                search(section_idx + 1, used | {i}, chosen, total + scores[section_idx][i] - penalty, cand.get("scene_type") or "")
+                chosen.pop()
+
+        search(0, set(), [], 0.0, "")
+        picks = best["picks"]
+        if not picks:
+            # 임계값을 넘는 섹션이 없어도 본문 이미지 1장은 확보한다.
+            picks = [{"sectionIndex": 0, "image": ranked[0], "score": 0, "fallback": True}]
+
+        by_section = {pick["sectionIndex"]: pick for pick in picks}
+        out_blocks: list[str] = []
+        if intro:
+            out_blocks.append(intro)
+        records: list[dict] = []
+        for idx, chunk in enumerate(chunks):
+            out_blocks.append(chunk["heading_line"])
+            pick = by_section.get(idx)
+            paragraphs = [para.strip() for para in chunk["text"].split("\n\n") if para.strip()]
+            if not pick:
+                out_blocks.extend(paragraphs)
+                continue
+            cand = pick["image"]
+            if not paragraphs:
+                # 빈 섹션, 표와 리스트만 있는 섹션도 소제목 바로
+                # 아래에 넣어 삽입 자체가 사라지지 않게 한다.
+                out_blocks.append(_image_block(cand))
+            else:
+                out_blocks.append(paragraphs[0])
+                out_blocks.append(_image_block(cand))
+                out_blocks.extend(paragraphs[1:])
+            records.append(_pick_record(cand, chunk["heading"], pick["score"]))
+        output = "\n\n".join(block for block in out_blocks if block.strip())
+    else:
+        # 소제목이 없는 본문, 단신, 문단이 적은 본문은 문단
+        # 사이에 넣는다. 본문이 비어 있어도 이미지 블록을 남겨
+        # 게이트가 분량 부족으로 따로 막게 한다.
+        paragraphs = [para.strip() for para in main_body.split("\n\n") if para.strip()]
         picks_pool: list[dict] = []
         seen_scenes: set[str] = set()
         for cand in ranked:
@@ -393,129 +506,33 @@ def assign_images(
                 break
         if not picks_pool:
             picks_pool = ranked[:1]
-        # 첫 문단 뒤를 피해 문단 사이에 고르게 나눠 넣는다.
-        slots = sorted({max(1, round((i + 1) * len(paragraphs) / (len(picks_pool) + 1))) for i in range(len(picks_pool))})
-        out_paras: list[str] = []
-        result_picks = []
-        pick_idx = 0
-        for idx, para in enumerate(paragraphs):
-            out_paras.append(para)
-            if pick_idx < len(picks_pool) and idx + 1 in slots:
-                cand = picks_pool[pick_idx]
-                pick_idx += 1
-                caption = str(cand.get("caption_ko") or cand.get("alt_ko") or "게임 장면").strip()
-                if not caption.endswith((".", "다")):
-                    caption += "."
-                alt = str(cand.get("alt_ko") or caption).strip()
-                if caption.rstrip(".") not in alt:
-                    alt = caption.rstrip(".")
-                source = cand.get("source_name") or cand.get("source") or "공식 출처"
-                out_paras.append(f"![{alt}]({cand['url']})\n*{caption} 이미지 출처: {source}*")
-                result_picks.append({
-                    "heading": "", "url": cand["url"],
-                    "scene_type": cand.get("scene_type"),
-                    "quality_score": cand.get("quality_score"),
-                    "caption_ko": cand.get("caption_ko"),
-                    "alt_ko": cand.get("alt_ko"),
-                    "source_name": source, "score": 0, "inserted": True,
-                })
-        return "\n\n".join(out_paras), result_picks
-
-    scores = [
-        [_section_score(f"{s['heading']}\n{s['text']}", cand) for cand in pool]
-        for s in sections
-    ]
-    best: dict = {"total": -1e9, "picks": []}
-
-    def search(section_idx: int, used: set[int], picks: list[dict], total: float, prev_scene: str) -> None:
-        if section_idx >= len(sections):
-            if total > best["total"]:
-                best["total"] = total
-                best["picks"] = list(picks)
-            return
-        # 맞는 이미지가 없는 섹션은 비워 둔다.
-        search(section_idx + 1, used, picks, total, prev_scene)
-        if len(picks) >= max_images:
-            return
-        for i, cand in enumerate(pool):
-            if i in used:
-                continue
-            raw = scores[section_idx][i]
-            if raw < 3:
-                continue
-            penalty = 4 if prev_scene and cand.get("scene_type") == prev_scene else 0
-            picks.append({
-                "sectionIndex": section_idx,
-                "heading": sections[section_idx]["heading"],
-                "image": cand,
-                "score": round(raw - penalty, 2),
+        if not paragraphs:
+            output = "\n\n".join(_image_block(cand) for cand in picks_pool[:1])
+            records = [_pick_record(picks_pool[0])]
+        else:
+            slots = sorted({
+                min(len(paragraphs), max(1, round((i + 1) * len(paragraphs) / (len(picks_pool) + 1))))
+                for i in range(len(picks_pool))
             })
-            search(section_idx + 1, used | {i}, picks, total + raw - penalty, cand.get("scene_type") or "")
-            picks.pop()
+            out_paras: list[str] = []
+            records = []
+            pick_idx = 0
+            for idx, para in enumerate(paragraphs):
+                out_paras.append(para)
+                if pick_idx < len(picks_pool) and idx + 1 in slots:
+                    cand = picks_pool[pick_idx]
+                    pick_idx += 1
+                    out_paras.append(_image_block(cand))
+                    records.append(_pick_record(cand))
+            output = "\n\n".join(out_paras)
 
-    search(0, set(), [], 0.0, "")
-    picks = best["picks"]
-    if not picks:
-        # 임계값을 넘는 섹션이 없어도 본문 이미지 1장은 확보한다.
-        cand = max(pool, key=lambda c: int(c.get("quality_score") or 0))
-        picks = [{
-            "sectionIndex": 0,
-            "heading": sections[0]["heading"],
-            "image": cand,
-            "score": 0,
-            "fallback": True,
-        }]
-
-    by_heading = {pick["heading"]: pick for pick in picks}
-    output: list[str] = []
-    current_heading = None
-    inserted: set[str] = set()
-    paragraphs_in_section = 0
-    for line in clean_body.splitlines():
-        heading_match = re.match(r"^#{2,3}\s+(.+)$", line.strip())
-        if heading_match:
-            current_heading = heading_match.group(1).strip()
-            paragraphs_in_section = 0
-            output.append(line)
-            continue
-        output.append(line)
-        if (
-            current_heading in by_heading
-            and current_heading not in inserted
-            and line.strip()
-            and not line.strip().startswith(("|", "-", "#", ">"))
-        ):
-            paragraphs_in_section += 1
-            if paragraphs_in_section >= 1:
-                pick = by_heading[current_heading]
-                cand = pick["image"]
-                caption = str(cand.get("caption_ko") or cand.get("alt_ko") or "게임 장면").strip()
-                if not caption.endswith((".", "다")):
-                    caption += "."
-                alt = str(cand.get("alt_ko") or caption).strip()
-                # 캡션 핵심어가 alt에 있어야 게이트의 캡션 일치 검사를 통과한다.
-                if caption.rstrip(".") not in alt:
-                    alt = caption.rstrip(".")
-                source = cand.get("source_name") or cand.get("source") or "공식 출처"
-                output.extend([
-                    "",
-                    f"![{alt}]({cand['url']})",
-                    f"*{caption} 이미지 출처: {source}*",
-                ])
-                inserted.add(current_heading)
-
-    result_picks = []
-    for pick in picks:
-        cand = pick["image"]
-        result_picks.append({
-            "heading": pick["heading"],
-            "url": cand["url"],
-            "scene_type": cand.get("scene_type"),
-            "quality_score": cand.get("quality_score"),
-            "caption_ko": cand.get("caption_ko"),
-            "alt_ko": cand.get("alt_ko"),
-            "source_name": cand.get("source_name") or cand.get("source"),
-            "score": pick["score"],
-            "inserted": pick["heading"] in inserted,
-        })
-    return "\n".join(output), result_picks
+    # 최종 보장: 출력에 본문 이미지가 실제로 없으면 출처 섹션
+    # 앞에 최고 품질 후보 1장을 넣는다. picks 기록만 있고 실제
+    # 삽입이 없는 상태로 반환하지 않는다.
+    if not re.search(r"!\[[^\]]*\]\(https?://[^)\s]+\)", output):
+        cand = ranked[0]
+        output = (output.rstrip() + "\n\n" + _image_block(cand)).strip()
+        records = [_pick_record(cand)]
+    if source_body:
+        output = output.rstrip() + "\n\n" + source_body
+    return output, records

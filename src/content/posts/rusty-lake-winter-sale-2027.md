@@ -21,15 +21,17 @@ editorialContentHash: "5695a66f07a668aa35cf7dc0a669450f501907c450306d38f92247092
 
 개발사 Rusty Lake는 스팀 플랫폼을 통해 프리미엄 게임 전체를 최대 45% 할인하는 겨울 할인 이벤트를 시작했다고 공식 발표했다. 이번 할인에는 시리즈 신작인 Servant of the Lake가 포함되며, 브랜드 최초로 전용 겨울 할인 페이지가 공개되었다.
 
+![러스티 레이크 호텔 공식 스크린샷 화면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/435120/ss_5c8740c7585617466e7cc49ad6b2038537d11898.1920x1080.jpg)
+*러스티 레이크 호텔 공식 스크린샷. 이미지 출처: Steam 공식 스토어*
+
 이번 할인 행사는 한국 시간 기준으로 2027년 1월 4일까지 진행된다. Steam 공식 뉴스 및 PC Gamer 등의 보도를 통해 할인 진행 사실이 교차 확인되었다.
-
-![액자 안에 ‘Rusty Lake Winter sale’ 문구와 호수 풍경이 그려지고 전구 장식이 둘러싼 겨울 할인 배너](https://clan.cloudflare.steamstatic.com/images/33593611/42875e5a472e6086c6b9b4ea49252407a4ccced6.jpg)
-*액자 안에 ‘Rusty Lake Winter sale’ 문구와 호수 풍경이 그려지고 전구 장식이 둘러싼 겨울 할인 배너. 이미지 출처: Steam*
-
 
 ## 왜 이슈인지
 
 독창적인 퍼즐과 어드벤처 요소로 두터운 팬층을 보유한 Rusty Lake 시리즈가 대규모 할인에 돌입하면서 그동안 시리즈 입문을 망설이던 한국 독자들에게 적절한 구매 타이밍이 형성되었다. 특히 신작 Servant of the Lake가 할인 품목에 포함된 점은 유저들의 구매 결정에 직접적인 영향을 미친다.
+
+![러스티 레이크 호텔 공식 스크린샷 화면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/435120/ss_ddbace00da54ba1bbfec474bed6a80d50e187a9e.1920x1080.jpg)
+*러스티 레이크 호텔 공식 스크린샷. 이미지 출처: Steam 공식 스토어*
 
 다만 해외 매체와 스팀 공식 채널을 통해 할인율과 일정은 확인되었으나, 한국 스토어 기준 정확한 원화 할인 가격이나 실시간 판매량 및 동시접속자 수 변화 같은 상세 지표는 아직 공개되지 않았다.
 

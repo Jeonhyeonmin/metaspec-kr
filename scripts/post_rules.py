@@ -374,10 +374,12 @@ def validate_article(
     # --- 이미지 ---
     images = extract_images(body)
     result.stats["images"] = len(images)
-    # 이미지 1장 이상 필수(2026-12-27 생 발행 조건). 본문 이미지도
-    # 대표 이미지도 없으면 발행하지 않는다.
-    if not images and not cover_image:
-        v.append(Violation("image_count", "본문 이미지와 대표 이미지가 모두 없습니다. 문맥에 맞는 이미지를 1장 이상 넣으세요.", "block"))
+    # 본문 이미지 1장 이상 필수(2027-01-02 근본 수정). 대표
+    # 이미지만 있고 본문이 0장이면 발행하지 않는다. 수리 단계가
+    # 통과 후보를 본문에 넣고, 그래도 0장이면 여기서 막아
+    # 후보 탈락 사유로 남긴다.
+    if not images:
+        v.append(Violation("image_count", "본문 이미지가 0장입니다. 대표 이미지만으로는 발행하지 않습니다. 통과한 공식 이미지를 본문에 1장 이상 넣으세요.", "block"))
     lines = body.splitlines()
     seen: dict[str, str] = {}
     hosts: dict[str, int] = {}

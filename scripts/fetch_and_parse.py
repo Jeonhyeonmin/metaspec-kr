@@ -1614,6 +1614,11 @@ def prepare_image_candidates(
         }
         log(f"대표 이미지 승격: {hero['url']} ({hero.get('scene_type')})")
     else:
+        # 유일한 통과 후보가 대표 이미지와 같으면 대표를 비워
+        # 그 이미지를 본문에 넣는다. 대표만 있고 본문 0장인
+        # 기사를 만들지 않기 위해서다.
+        if tagged and cover_image and all(c["url"] == cover_image for c in tagged):
+            cover_image = None
         LAST_IMAGE_DIAGNOSTICS["hero"] = {"url": cover_image or "", "promoted": False}
     return tagged, cover_image
 
@@ -1672,7 +1677,7 @@ _FORBIDDEN_REPLACEMENTS = {
 
 
 def repair_article(
-    article: Article, candidates: list[dict], source_urls: set[str]
+    article: Article, candidates: list[dict], source_urls: set[str], cover_image: Optional[str] = None
 ) -> Article:
     """형식 위반을 재작성 호출 없이 결정적으로 수리한다.
 
@@ -1759,10 +1764,11 @@ def repair_article(
             repaired.append(f"*이미지 출처: {allowed_images[image.group(1)]}*")
     body = "\n".join(repaired)
 
-    # VLM 태깅된 후보는 모델 배치 대신 결정적 전역 배정으로 넣는다.
-    # 섹션마다 최대 1장, 장면 종류 연속 중복 감점, 대표 이미지 제외.
-    if any(c.get("scene_type") for c in candidates):
-        body, picks = assign_images(body, candidates)
+    # 후보가 있으면 태깅 여부와 본문 구조를 가리지 않고 결정적
+    # 배정으로 본문 이미지를 넣는다. 태그 없는 공식 후보도 중립
+    # 캡션으로 들어가며, 대표 이미지는 본문에서 재사용하지 않는다.
+    if candidates:
+        body, picks = assign_images(body, candidates, hero_url=cover_image or "")
         LAST_IMAGE_DIAGNOSTICS["sectionPicks"] = picks
         if picks:
             log(
@@ -1878,7 +1884,7 @@ def generate_with_gate(
         article = generate_article(client, current_prompt, image_parts=image_parts, stage="python_writing" if attempt == 1 else "python_gate_rewrite")
         if prepare is not None:
             article = prepare(article)
-        article = repair_article(article, candidates, source_urls)
+        article = repair_article(article, candidates, source_urls, cover_image)
         result = validate_article(**_gate_kwargs(article, candidates, source_urls, cover_image))
         if result.ok:
             log(f"기계 검증 게이트 통과 ({attempt}/{max_attempts}회, {result.stats})")
@@ -1996,7 +2002,7 @@ def fact_check_article(client, article, material: str, *, candidates, source_url
     checked = generate_article(client, prompt, fast=True, stage="python_fact_check")
     if prepare is not None:
         checked = prepare(checked)
-    checked = repair_article(checked, candidates, source_urls)
+    checked = repair_article(checked, candidates, source_urls, cover_image)
     result = validate_article(**_gate_kwargs(checked, candidates, source_urls, cover_image))
     if not result.ok:
         # 팩트체크 모델이 고치면서 게이트를 깨면 후보 전체를 버리지 않고

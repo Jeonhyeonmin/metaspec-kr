@@ -15,8 +15,8 @@ metrics:
     value: "5인 개발자 코멘터리"
     source: "Eurogamer"
 appId: 1546990
-coverImage: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546990/header.jpg"
-imageCredit: "출처: Steam 공식 스토어"
+coverImage: "https://image.api.playstation.com/vulcan/ap/rnd/202505/0616/04c76fb93ac12cca381c9ae3b01ced760fcb9ffbd00bb296.jpg"
+imageCredit: "출처: PlayStation 공식 페이지"
 editorialGate: "post-rules-v2"
 tags: ["GTA 6", "Grand Theft Auto VI", "Rockstar Games", "Game of the Year 2026", "유로게이머", "오픈월드"]
 ---
@@ -24,6 +24,9 @@ tags: ["GTA 6", "Grand Theft Auto VI", "Rockstar Games", "Game of the Year 2026"
 ### 유로게이머 '2026 올해의 게임'으로 선정된 'GTA 6'
 
 락스타 게임즈(Rockstar Games)가 선보인 오픈월드 대작 '그랜드 테프트 오토 6'(Grand Theft Auto VI, 이하 GTA 6)가 글로벌 게임 전문 매체 유로게이머(Eurogamer)가 선정한 '2026 올해의 게임'(Game of the Year 2026) 정상에 올랐다.
+
+![그랜드 테프트 오토 6 공식 스크린샷 화면](https://image.api.playstation.com/vulcan/ap/rnd/202505/0616/6ea734e2626b8279370536b3b5faecd5243d3022f080a76a.jpg)
+*그랜드 테프트 오토 6 공식 스크린샷. 이미지 출처: PlayStation 공식 페이지*
 
 유로게이머 측은 2026년 결산 리스트 1위에 GTA 6를 올리며, "GTA 6가 경이로운 이유는 서로 다른 수많은 요소가 각각 놀라울 정도로 훌륭하게 구현되어, 마침내 압도적으로 강력한 하나의 총합을 만들어냈기 때문"이라고 평했다. 11월 출시된 이후 제이슨(Jason)과 루시아(Lucia)의 이야기를 담은 이 타이틀은 방대한 레오니다(Leonida) 주를 무대로 전 세계 플레이어들을 사로잡았다. 유로게이머의 편집장 크리스 탭셀(Chris Tapsell)이 GTA 6의 수상 이유를 심층적으로 짚어본 데 이어, 해당 매체는 업계 각지에서 활동 중인 현직 개발자 5인을 초대해 개발자의 시선에서 본 GTA 6의 독보적인 특별함을 조명했다.
 
@@ -73,6 +76,9 @@ tags: ["GTA 6", "Grand Theft Auto VI", "Rockstar Games", "Game of the Year 2026"
 
 내러티브 디자이너 겸 작가로 활동 중인 카라 엘리슨(Cara Ellison)은 과거 동료였던 이들이 문화적 이정표가 되는 작품에서 핵심 창작자로 활약하는 모습을 보는 남다른 감회를 전했다. 엘리슨은 GTA 6가 'Money For Nothing' 삽입곡 연출에 이르기까지, 현대 미국의 의무적 상업주의와 자잘한 쥐어짜기(nickel and diming), 정직한 블루칼라 노동자의 생존 불가능성을 깊이 있게 다뤄낸 점에 주목했다.
 
+![그랜드 테프트 오토 6 공식 스크린샷 화면](https://image.api.playstation.com/vulcan/ap/rnd/202505/0616/40e2c2955261bb6142f786b75b3182868f70e35de3413122.jpg)
+*그랜드 테프트 오토 6 공식 스크린샷. 이미지 출처: PlayStation 공식 페이지*
+
 엘리슨은 제이슨과 루시아라는 커플의 형태를 규제 없는 자본주의가 낳은 생존 단위로 해석했다. 폭력적인 약탈 자본주의의 압박에 맞서, 두 인물이 한 단위로 뭉쳐 자신들을 집어삼키려는 도시를 향해 분홍빛 마이바츠(Maibatsu)를 몰고 은행을 털며 저항한다는 것이다. 동시에 엘리슨은 GTA 6가 보여준 로맨스의 독창성에 대해서도 찬사를 보냈다:
 
 > "어떤 매체에서도 쉽게 시도하지 않는 로맨스 서사 중 하나는 바로 파트너와 함께 일상의 지루한 일들을 조율하고 처리해 나가는 과정이다. GTA 6에서 연인과 함께 운동을 하고, 편의점에 들르고, 커피를 내리고, 손을 잡는 사소하고 지루한 동사(verbs)들을 함께 수행하는 과정은 시간이 흐를수록 아름답고 로맨틱하게 다가온다."
@@ -90,6 +96,9 @@ tags: ["GTA 6", "Grand Theft Auto VI", "Rockstar Games", "Game of the Year 2026"
 | <strong>레베카 포드</strong><br>(워프레임) | 듀오 서사 및 플레이어 주도권 | 보니 앤 클라이드 서사 속에서 연인 관계 역학을 플레이어가 직접 조율하는 깊이 |
 | <strong>존 맥켈란</strong><br>(사일런트 힐: 타운폴) | 스튜디오 문화 및 엔지니어링 | 락스타 노스 특유의 스코틀랜드식 풍자와 믿을 수 없는 기술적 마감 |
 | <strong>카라 엘리슨</strong><br>(내러티브 디자이너) | 사회 비판 서사 및 일상적 로맨스 | 약탈적 자본주의에 맞선 연대, 잡무를 함께 수행하는 과정에서 오는 로맨스의 재발견 |
+
+![그랜드 테프트 오토 6 공식 스크린샷 화면](https://image.api.playstation.com/vulcan/ap/rnd/202505/0616/242b637ff99d939c66e2a66ac7ed703871d8178a5321d5dc.jpg)
+*그랜드 테프트 오토 6 공식 스크린샷. 이미지 출처: PlayStation 공식 페이지*
 
 ## 출처
 

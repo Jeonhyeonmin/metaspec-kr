@@ -22,14 +22,17 @@ editorialContentHash: "c9d6b9e8cdd4ef9efa44f42527400ef08504ddd2250e88f01f5e8b6c9
 
 Steam 공식 뉴스와 Xbox Wire 보도에 따르면 RGG Studio의 액션 어드벤처 신작 STRANGER THAN HEAVEN의 메인 테마곡이 주요 스트리밍 플랫폼에 공개됐다. 정식 출시일이 2027년 1월 15일이므로, 2026년 12월 기준으로 출시까지 약 13개월이 남은 시점에 곡부터 나온 셈이다. 이 순서의 의미는 분명하다. 플레이 영상이 아니라 음악으로 먼저 세계관의 분위기를 각인시키려는 마케팅이다.
 
-참여 아티스트는 스눕 독, 토리 켈리, 후지와라 사토시, Ado다. 힙합과 팝, 일본 음악계 이름이 한 곡에 모인 구성이라 용과 같이 시리즈의 기존 팬층 밖에서도 곡을 통해 게임을 처음 접하는 경로가 생긴다. 다만 테마곡의 완성도는 게임 완성도의 근거가 되지 않는다. 곡이 좋다는 판단과 게임을 살 가치가 있다는 판단은 분리해서 봐야 하며, 후자는 데모와 출시 정보로 검증해야 한다.
+![STRANGER THAN HEAVEN 공식 스크린샷 화면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/f65464e2f5e566b75133e70b66835eaa1426b346/ss_f65464e2f5e566b75133e70b66835eaa1426b346.1920x1080.jpg)
+*STRANGER THAN HEAVEN 공식 스크린샷. 이미지 출처: Steam 공식 스토어*
 
-![‘STRANGER THAN HEAVEN SPECIAL SHOW’ 문구 옆 책상에 앉은 진행자 제이 패로가 정면을 바라보는 키 아트](https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/STHSpecialShow-497a1fc4842c4f87c93f-1600x900.jpg)
-*‘STRANGER THAN HEAVEN SPECIAL SHOW’ 문구 옆 책상에 앉은 진행자 제이 패로가 정면을 바라보는 키 아트. 이미지 출처: Xbox Wire*
+참여 아티스트는 스눕 독, 토리 켈리, 후지와라 사토시, Ado다. 힙합과 팝, 일본 음악계 이름이 한 곡에 모인 구성이라 용과 같이 시리즈의 기존 팬층 밖에서도 곡을 통해 게임을 처음 접하는 경로가 생긴다. 다만 테마곡의 완성도는 게임 완성도의 근거가 되지 않는다. 곡이 좋다는 판단과 게임을 살 가치가 있다는 판단은 분리해서 봐야 하며, 후자는 데모와 출시 정보로 검증해야 한다.
 
 ## 데모와 출시 정보로 본 구매 판단
 
 SEGA와 RGG Studio는 특별 쇼케이스를 통해 Xbox Series X|S용 무료 프롤로그 데모 배포를 발표했다. 사전 예약 보상으로는 무기 Dosu Kagekiri가 제공된다. 따라서 지금의 선택지는 구매 여부가 아니라, 데모로 먼저 확인할 것인지 사전 예약 보상까지 보고 예약할 것인지의 비교다. 보상이 무기 하나라는 점을 감안하면, 데모를 해 보고 결정해도 잃는 것은 그 보상뿐이라는 계산이 선다.
+
+![STRANGER THAN HEAVEN 공식 스크린샷 화면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/4d4cd5c94d9a0bd645bbbf2a484626260bb8ee20/ss_4d4cd5c94d9a0bd645bbbf2a484626260bb8ee20.1920x1080.jpg)
+*STRANGER THAN HEAVEN 공식 스크린샷. 이미지 출처: Steam 공식 스토어*
 
 배경은 현대 일본의 5개 도시와 시대를 오가며 50년의 연대기를 다룬다. 한 도시에 집중하던 기존 시리즈와 달리 이동과 시대 변화가 서사의 축이 될 가능성이 크지만, 이는 배경 설정에서 도출한 해석일 뿐 실제 플레이 구조는 데모가 나와야 확인할 수 있다. 도시 수와 연대기 길이는 콘텐츠 양의 근거가 아니라 구조의 방향을 보여주는 정보로 읽는 편이 맞다.
 

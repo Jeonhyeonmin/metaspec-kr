@@ -169,3 +169,31 @@ assert.ok(officialFallback.kept.some((c) => c.url.includes("maxresdefault")), "�
 assert.ok(officialFallback.rejected.some((r) => r.reason === "not_official_source"), "웹진 이미지는 막혀야 한다");
 assert.ok(officialFallback.rejected.some((r) => r.reason.startsWith("undecodable_format")), "WebP는 막혀야 한다");
 console.log("test_official_fallback ok");
+
+// 본문 이미지 0장 근본 수정: 소제목 없음, 임계값 미달, 단신에서도 배정
+const noHeading = assignImagesToSections("첫 문단이다.\n\n둘째 문단이다.", candidates, { heroUrl: candidates[0].url });
+assert.equal(noHeading.length, 1, "소제목 없는 본문도 본문 이미지 1장이 배정돼야 한다");
+assert.equal(noHeading[0].sectionIndex, -1);
+const belowThreshold = assignImagesToSections(
+  "## 무관한 소제목\n\n짧은 문단.",
+  [{ url: "https://shared.akamai.steamstatic.com/x.jpg", scene_type: "environment", caption_ko: "전혀 다른 캡션", quality_score: 1, suitability: { article: 1 } }],
+);
+assert.equal(belowThreshold.length, 1, "임계값 미달이어도 본문 이미지 1장이 배정돼야 한다");
+const briefRepaired = repairDraftBasics(
+  { title: "테스트 게임 단신 안내", category: "게임 소식", body_markdown: "테스트 게임 이벤트가 열린다. 기간은 2027년 1월 8일까지다." },
+  {
+    title: "테스트 게임",
+    topic: "테스트 게임",
+    imageCandidates: candidates.map((c) => ({ ...c, alt: c.caption_ko, source: "Steam 공식 스토어", kind: "steam_screenshot", sourceKind: "steam" })),
+    heroImage: candidates[0].url,
+    sourceUrls: [],
+  },
+);
+assert.ok((briefRepaired.body_markdown.match(/!\[/g) || []).length >= 1, "단신 수리 후 본문 이미지가 있어야 한다");
+assert.ok(!briefRepaired.body_markdown.includes("hero.jpg"), "대표 이미지를 본문에 재사용하면 안 된다");
+const zeroBlockers = validateImageGate({
+  coverImage: "https://shared.akamai.steamstatic.com/hero.jpg",
+  body: "이미지 없는 본문이다.",
+});
+assert.ok(zeroBlockers.some((b) => b.includes("본문 이미지가 0장")), "대표만 있는 기사는 게이트에서 막혀야 한다");
+console.log("test_body_image_guarantee_js ok");

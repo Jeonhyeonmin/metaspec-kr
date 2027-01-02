@@ -21,9 +21,11 @@ tags: ["GTA", "RockstarGames", "GTA2.5", "오베베르메이", "게임역사", "
 
 'Grand Theft Auto'(이하 GTA) 시리즈의 유저들에게 마이애미를 모티브로 제작된 도시 '바이스 시티(Vice City)'는 단순한 게임 속 배경 그 이상의 상징성을 갖습니다. 2002년 출시되어 세계적인 흥행을 기록한 *GTA: Vice City*에서 주인공 토미 버세티(Tommy Vercetti)가 거닐던 특유의 화려한 해변과 파스텔톤 야경은 시리즈를 대표하는 미학으로 자리 잡았습니다. 향후 출시될 *GTA 6*의 무대인 '레오니다(Leonida)' 주 역시 이 마이애미의 유산을 승계한다는 점에서 많은 기대를 모으고 있습니다.
 
+![GTA 바이스 시티 공식 스크린샷 화면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546990/ss_df005e43791b1be1d3949b1e4ef3cafb29b6850a.1920x1080.jpg)
+*GTA 바이스 시티 공식 스크린샷. 이미지 출처: Steam 공식 스토어*
+
 그러나 게이머들이 토미 버세티를 만난 2002년보다 수년 앞선 1990년대 후반, 락스타 게임즈가 이미 마이애미를 배경으로 한 'GTA' 신작을 개발하고 있었다는 놀라운 사실이 공개되었습니다. 1995년부터 2009년까지 락스타에서 테크니컬 디렉터로 재직했던 오베 베르메이(Obbe Vermeij)가 디지털 파운드리(Digital Foundry)와의 인터뷰에서 1999년 당시 개발 중 폐기된 비밀 프로젝트 <strong>'GTA 2.5'</strong>에 관한 비화를 밝혔습니다.
 
-![GTA Vice City 스크린샷](https://cdn.mos.cms.futurecdn.net/VU4f3wn2DTq93XxVsvky5e-1920-80.jpg)
 *출처: Digital Foundry 인터뷰 / 락스타 게임즈의 마이애미 모티브 도시를 대표하는 GTA: Vice City*
 
 ---
@@ -31,6 +33,9 @@ tags: ["GTA", "RockstarGames", "GTA2.5", "오베베르메이", "게임역사", "
 ### 탑다운에서 아이소메트릭으로: 'GTA 2.5'의 기술적 시도
 
 오베 베르메이의 증언에 따르면, 당시 GTA의 원작 개발사였던 DMA 디자인(DMA Design)의 'GTA 2' 전담 팀은 1999년 무렵 'GTA 2.5'라는 명칭의 신규 내부 프로젝트 개발에 착수했습니다.
+
+![GTA 바이스 시티 공식 스크린샷 화면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546990/ss_778d72865d6f09ba99b43f10c2b29e0537781a85.1920x1080.jpg)
+*GTA 바이스 시티 공식 스크린샷. 이미지 출처: Steam 공식 스토어*
 
 기존의 *GTA 1*과 *GTA 2*는 수직으로 내려다보는 완전한 <strong>탑다운(Top-down) 2D 카메라 시점</strong>을 사용했습니다. 반면 GTA 2.5는 대각선 각도에서 입체감을 부여하는 <strong>아이소메트릭(Isometric) 카메라 시점</strong>을 채택한 점이 핵심 차별화 요소였습니다. 이것이 개발진 사이에서 2편과 3편 사이의 기술적 다리 역할을 뜻하는 '2.5'라는 이름으로 불린 이유였습니다.
 
@@ -41,6 +46,9 @@ tags: ["GTA", "RockstarGames", "GTA2.5", "오베베르메이", "게임역사", "
 ### 던디 스튜디오 폐쇄와 락스타 노스의 재편 과정
 
 그러나 기술적 아키텍처 개선과 마이애미라는 파격적인 무대 설정에도 불구하고, 'GTA 2.5' 프로젝트는 세상에 공개되지 못한 채 전격 취소(Canned)되고 말았습니다. 결정적인 원인은 외부 기술적 한계가 아닌, 락스타 내부의 대대적인 조직 재편과 스튜디오 거점 이전 문제 때문이었습니다.
+
+![GTA 바이스 시티 공식 스크린샷 화면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1546990/ss_1159c693feda20830480e5d2ee578d72ad4beee9.1920x1080.jpg)
+*GTA 바이스 시티 공식 스크린샷. 이미지 출처: Steam 공식 스토어*
 
 1999년 당시 락스타는 여러 지역에 분산된 스튜디오를 운영하고 있었습니다. 그중 중심축은 스코틀랜드 <strong>던디(Dundee)</strong>에 위치한 DMA 디자인 본사였습니다. 하지만 개발팀 내부에서 던디 지역에 장기 거주하는 것에 대한 선호도가 낮았고, 이에 회사 경영진은 개발 인원 및 자원을 효율적으로 일원화하기 위한 대규모 조직 개편을 추진했습니다.
 

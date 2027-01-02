@@ -1193,6 +1193,12 @@ export function repairDraftBasics(output, ctx = {}) {
         const headingIdx = [];
         blocks.forEach((b, i) => { if (/^#{2,3}\s/.test(b.trim())) headingIdx.push(i); });
         const inserts = assignments.map((a) => {
+          /* sectionIndex -1은 소제목 없는 본문이다. 첫 문단 뒤에
+             넣어 본문 이미지 0장을 만들지 않는다. */
+          if (a.sectionIndex < 0) {
+            const firstProse = blocks.findIndex((b) => b.trim() && !b.trim().startsWith("#"));
+            return { at: firstProse >= 0 ? firstProse : 0, block: imageBlock(a.image, title) };
+          }
           const startBlock = headingIdx[a.sectionIndex] ?? 0;
           const endBlock = headingIdx[a.sectionIndex + 1] ?? blocks.length;
           let at = startBlock;
@@ -1203,6 +1209,31 @@ export function repairDraftBasics(output, ctx = {}) {
           return { at, block: imageBlock(a.image, title) };
         }).sort((a, b) => b.at - a.at);
         for (const ins of inserts) blocks.splice(ins.at + 1, 0, ins.block);
+        body = blocks.join("\n\n");
+      }
+    }
+    /* 최종 보장: 배정과 의미 판정을 다 거치고도 본문 이미지가
+       0장이면, 공식 후보 중 쓸 수 있는 최고 품질 1장을 첫 문단
+       뒤에 넣는다. 유일한 후보가 대표 이미지와 같으면 대표를
+       비워 중복을 만들지 않는다. 후보 자체가 없으면 게이트가
+       실제 사유로 막는다. */
+    if (!/!\[[^\]]*\]\(https?:\/\/[^)\s]+\)/.test(body)) {
+      const usable = (ctx.imageCandidates || [])
+        .filter((c) => c?.url && isUsableImageUrl(c.url) && c.scene_type !== "irrelevant" && !c.watermark)
+        .sort((a, b) => ((b.quality_score || 0) + (b.suitability?.article || 0))
+          - ((a.quality_score || 0) + (a.suitability?.article || 0)));
+      const cand = usable.find((c) => normalizedCandidateKey(c.url) !== normalizedCandidateKey(heroUrl || "")) || usable[0];
+      if (cand) {
+        if (normalizedCandidateKey(cand.url) === normalizedCandidateKey(heroUrl || "")) {
+          if (normalizedCandidateKey(out.cover_image || "") === normalizedCandidateKey(cand.url)) delete out.cover_image;
+          if (normalizedCandidateKey(out.coverImage || "") === normalizedCandidateKey(cand.url)) delete out.coverImage;
+        }
+        const blocks = body.split(/\n\s*\n/).filter((b) => b.trim());
+        const sourceIdx = blocks.findIndex((b) => /^#{1,6}\s*(출처|원본 출처|참고 자료)\s*$/.test(b.trim()));
+        const firstProse = blocks.findIndex((b) => !b.trim().startsWith("#"));
+        let at = firstProse >= 0 ? firstProse + 1 : blocks.length;
+        if (sourceIdx >= 0) at = Math.min(at, sourceIdx);
+        blocks.splice(at, 0, imageBlock(cand, title));
         body = blocks.join("\n\n");
       }
     }

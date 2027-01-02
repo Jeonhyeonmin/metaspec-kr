@@ -27,7 +27,7 @@ Gaijin의 워 썬더(War Thunder)가 연말 로딩 화면 이벤트를 시작했
 
 3랭크 이상 장비를 사용해 한 판을 플레이하고 전투 활동 70% 이상을 기록하면 된다. 공지에는 적용 모드가 따로 적혀 있지 않다. 전투 활동 수치는 경기 종료 뒤 결과 화면의 내 결과 항목에서 확인할 수 있다.
 
-![워 썬더 공식 스크린샷](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/3ebe1f69263e66ccb0ec46787b6100be140145af/ss_3ebe1f69263e66ccb0ec46787b6100be140145af.1920x1080.jpg?t=1798531291)
+![워 썬더 공식 스크린샷 화면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236390/ss_fc8ee5cc6816996943aa1d7487113d15b8f84c44.1920x1080.jpg)
 *워 썬더 공식 스크린샷. 이미지 출처: Steam 공식 스토어*
 
 받은 로딩 화면은 옵션의 주요 설정에 있는 로딩 화면 필터에서 관리할 수 있다. 원문에서 말하는 격납고는 산타의 마지막 방문지를 비유한 표현이다. 격납고 꾸미기나 칭호가 추가로 지급된다는 내용은 공지에 없다.

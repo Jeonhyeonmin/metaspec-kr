@@ -205,7 +205,7 @@ export function filterImageCandidates(candidates, { minWidth = 800 } = {}) {
     if (hasBlockedImageToken(url)) { reject("blocked_token"); continue; }
     const format = imageFormat(url);
     if (!DECODABLE_FORMATS.has(format)) { reject(`undecodable_format:${format || "unknown"}`); continue; }
-    const dims = dimensionsFromCandidate(cand);
+    const dims = dimensionsFromCandidate({ ...cand, url });
     const isHeader = cand.kind === "steam_header";
     if (!isHeader && dims.width && dims.width < minWidth) { reject(`too_small:${dims.width}`); continue; }
     const key = normalizedCandidateKey(url);
@@ -520,9 +520,24 @@ export function parseSections(body) {
    임계값 미만인 섹션은 비워 둔다. */
 export function assignImagesToSections(body, candidates, { threshold = 3, heroUrl = "" } = {}) {
   const sections = parseSections(body);
-  const pool = (candidates || []).filter((c) =>
-    !c.heroFallbackOnly && normalizedCandidateKey(c.url) !== normalizedCandidateKey(heroUrl || ""));
-  if (!sections.length || !pool.length) return [];
+  const seen = new Set();
+  const pool = (candidates || []).filter((c) => {
+    if (!c?.url || c.heroFallbackOnly || c.scene_type === "irrelevant" || c.watermark) return false;
+    const key = normalizedCandidateKey(c.url);
+    if (key === normalizedCandidateKey(heroUrl || "") || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  if (!pool.length) return [];
+  const ranked = [...pool].sort((a, b) =>
+    ((b.quality_score || 0) + (b.suitability?.article || 0))
+    - ((a.quality_score || 0) + (a.suitability?.article || 0)));
+  /* 근본 규칙(2027-01-02): 소제목이 없거나 섹션 점수가 임계값에
+     못 미쳐도 통과 후보가 있으면 본문 이미지 1장은 배정한다.
+     sectionIndex -1은 소제목 없는 본문의 문단 사이 삽입이다. */
+  if (!sections.length) {
+    return [{ sectionIndex: -1, heading: "", image: ranked[0], score: 0, fallback: true }];
+  }
   const scores = sections.map((s) => pool.map((c) => sectionImageScore(`${s.heading}\n${s.text}`, c)));
   let best = { total: -Infinity, picks: [] };
   const search = (sectionIdx, used, picks, total, prevScene) => {
@@ -545,6 +560,9 @@ export function assignImagesToSections(body, candidates, { threshold = 3, heroUr
     }
   };
   search(0, new Set(), [], 0, null);
+  if (!best.picks.length) {
+    return [{ sectionIndex: 0, heading: sections[0].heading, image: ranked[0], score: 0, fallback: true }];
+  }
   return best.picks;
 }
 
@@ -614,6 +632,9 @@ export function validateImageGate({ body = "", coverImage = "", appId = 0 } = {}
       blockers.push(`이미지: ${label} 출처가 공식 허용 목록에 없습니다: ${url}`);
     }
   };
+  if (!images.length) {
+    blockers.push("이미지: 본문 이미지가 0장입니다. 대표 이미지만으로는 발행하지 않습니다.");
+  }
   check(coverImage, "대표 이미지");
   for (const img of images) check(img.url, "본문 이미지");
   // 주소에 박힌 해상도가 800px 미만인 본문 이미지는 저해상도다.
