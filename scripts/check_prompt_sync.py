@@ -41,6 +41,14 @@ _policy_js = (ROOT / "functions/api/admin/_editorial-policy.js").read_text(encod
 _policy_body = _policy_js.split("const EDITORIAL_POLICY = ", 1)[1].rsplit(";\nexport default", 1)[0]
 if _json.loads(_policy_body) != _policy:
     failed.append("_editorial-policy.js가 src/data/editorial-policy.json과 다릅니다. JSON을 고친 뒤 생성 모듈을 다시 만드세요.")
+
+# article-schema.json이 단일 원본이고 Functions 생성 모듈은 그 사본이다.
+# Python(Pydantic)과 관리자 TypeScript(Zod)가 같은 원본을 읽어야 한다.
+_schema = _json.loads((ROOT / "src/data/article-schema.json").read_text(encoding="utf-8"))
+_schema_js = (ROOT / "functions/api/admin/_article-schema-data.js").read_text(encoding="utf-8")
+_schema_body = _schema_js.split("const ARTICLE_SCHEMA = ", 1)[1].rsplit(";\nexport default", 1)[0]
+if _json.loads(_schema_body) != _schema:
+    failed.append("_article-schema-data.js가 src/data/article-schema.json과 다릅니다. JSON을 고친 뒤 생성 모듈을 다시 만드세요.")
 import re as _re
 for _f in (ROOT / "functions").rglob("*"):
     if _f.suffix in (".js", ".ts") and _re.search(r'import\s+[^;]*\bwith\s*\{', _f.read_text(encoding="utf-8")):

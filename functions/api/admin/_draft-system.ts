@@ -14,6 +14,7 @@ import { runAgent } from "./agents/_runner";
 import { publishArticle } from "./publishing/_publish";
 import { countFactCheckClaims, ensureFactCheckClaims } from "./_fact-check-repair.js";
 import { slugify } from "./_lib";
+import { enforceArticleMeta, normalizeSlug, schemaMode, validateKind } from "./_article-schema";
 import { BODY_CHARS, proseChars } from "./_post-rules";
 import { deriveDataFeatures, mergeDataFeatures, saveReconciledArticleMetadata } from "./_data-features.js";
 import { resolveCandidateCategory } from "./_category-classifier.js";
@@ -468,6 +469,37 @@ export async function advanceDraftStage(env: any, db: any, candidate: any, actor
        등록해 네 번째 교차 출처 링크가 항상 차단됐다. */
     await registerArticleSources(db, candidate, articleId, state.material.sourceUrls, state.material.cross);
     state.draft = repairDraftBasics({ ...writing.output, category: state.planning.category }, { ...state.draftContext, category: state.planning.category, tags: state.planning.tags });
+    /* 기사 메타 스키마 강제(2단계): Python 수집기와 같은 JSON 원본을
+       Zod로 검증한다. enforce에서는 슬러그·태그를 결정적으로
+       정규화해 발행 전 형식 위반을 0으로 만들고, shadow에서는
+       위반만 상태에 기록한다. 제목·설명·카테고리 위반은 사실을
+       만들 수 없어 기록만 남기고 게이트가 따로 막는다. */
+    {
+      const meta = {
+        title: String(state.draft.title || ""),
+        description: String(state.draft.summary || state.draft.description || ""),
+        category: state.draft.category,
+        slug: normalizeSlug(String(state.draft.slug_en || ""), String(candidate.title || "game-news-update")),
+        tags: Array.isArray(state.draft.tags) ? state.draft.tags : [],
+        game_title: String(state.draft.game_title || candidate.topic || ""),
+        format: state.format === "brief" ? "brief" : "longform",
+        sources: (state.material?.sourceUrls || []).slice(0, 12).map((url: string) => {
+          let name = url;
+          try { name = new URL(url).hostname; } catch { /* 원문 그대로 */ }
+          return { name, url };
+        }),
+      };
+      const { fixed, before } = enforceArticleMeta(meta);
+      const mode = schemaMode(env);
+      state.schemaMeta = { mode, violationsBefore: before, slug: fixed.slug, tags: fixed.tags };
+      if (before.length) console.log(`[schema] 기사 메타 위반(${mode}) candidate=${candidate.id}: ${before.join(" | ").slice(0, 500)}`);
+      if (mode === "enforce") {
+        state.draft.tags = fixed.tags;
+        state.draft.slug_en = fixed.slug;
+        const remaining = validateKind("articleMeta", fixed).filter((e) => e.includes(".slug") || e.includes(".tags"));
+        if (remaining.length) throw new Error(`슬러그·태그 스키마 위반이 정규화 뒤에도 남았습니다: ${remaining.join(" | ")}`);
+      }
+    }
     const outputEntities = normalizeEntities({
       ...(state.entities || {}),
       gameKo: writing.output?.game_ko || writing.output?.gameKo || state.entities?.gameKo,

@@ -241,11 +241,18 @@ class ArticleFormatRetryTest(unittest.TestCase):
         self.assertIn("양식 교정 지시", calls["prompts"][1])
 
     def test_all_invalid_responses_raise_format_error(self):
+        # 검증 실패 재시도는 최대 2회(2단계 스키마 강제). 처음 호출
+        # 1회 + 재시도 2회 = 3회에서 멈추고, 재시도도 AI 사용량에 남는다.
         client, calls = self._client(['{"title": 1}'])
+        usage_before = len(f.AI_USAGE_LOG)
         with mock.patch.object(f.time, "sleep"):
             with self.assertRaises(f.ArticleFormatError):
                 f.generate_article(client, "프롬프트")
-        self.assertGreater(calls["n"], 1)
+        self.assertEqual(calls["n"], 3)
+        new_usage = f.AI_USAGE_LOG[usage_before:]
+        self.assertEqual(len(new_usage), 3)
+        self.assertTrue(all(not u["ok"] for u in new_usage))
+        self.assertIn("검증 재시도 2/2", new_usage[-1]["error"])
 
     def test_review_format_error_moves_to_next_candidate(self):
         processed = {"news_ids": [], "reviewed_app_ids": [], "last_checked": "2026-12-17"}

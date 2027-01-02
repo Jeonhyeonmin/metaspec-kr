@@ -17,11 +17,13 @@ from post_rules import GATE_VERSION, validate_article  # noqa: E402
 # 1단계 게이트 회귀 픽스처: 과거 실패 사례가 다시 통과하면 여기서 막는다.
 # 워크플로 파일 푸시가 GitHub 앱 Workflows 권한으로 막힐 수 있어,
 # 기존 워크플로가 이미 부르는 이 검증 명령 안에서 함께 돈다.
+# 2단계 스키마 픽스처도 같은 이유로 여기서 돈다. 빌드 환경에
+# pydantic이 없어도 JSON 스키마 미니 검증기로 검증된다.
 import subprocess as _sp
-for _test in ("test_gate_regressions.py", "test_post_rules.py"):
+for _test in ("test_gate_regressions.py", "test_post_rules.py", "test_article_schema.py"):
     _r = _sp.run(
         [sys.executable, "-m", "unittest", _test[:-3]]
-        if _test == "test_post_rules.py"
+        if _test in ("test_post_rules.py", "test_article_schema.py")
         else [sys.executable, str(pathlib.Path(__file__).parent / _test)],
         cwd=str(pathlib.Path(__file__).parent),
     )

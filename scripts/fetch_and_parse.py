@@ -34,6 +34,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field, ValidationError
 from article_routing import LEAK_CATEGORY, decide_publication, has_leak_signal, target_dir
+import article_schema
 from post_rules import DATA_CLAIM_RE, EDITORIAL_POLICY, GATE_VERSION, GENERIC_SUBJECTS, META_SENTENCE_RE, MIN_IMAGES, TITLE_CATEGORY_SUFFIX_RE, subject_in_text, subject_title_matches, validate_article
 from image_pipeline import (
     apply_quality_gate,
@@ -910,11 +911,24 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
             record_ai_usage(stage, model, True, response=response)
             return article
         except ValidationError as exc:
-            record_ai_usage(stage, model, False, error=f"양식 검증 탈락: {exc}")
+            format_errors += 1
+            # 검증 실패 재시도는 최대 2회로 묶는다(2단계 스키마 강제).
+            # 재시도 호출도 AI 사용량에 남긴다. 상한을 넘으면 후보를
+            # 버리는 게 아니라 이 후보 시도를 접고 다음 후보로 넘어간다.
+            record_ai_usage(
+                stage, model, False,
+                error=f"양식 검증 탈락(검증 재시도 {format_errors - 1}/{article_schema.MAX_VALIDATION_RETRIES}): {exc}",
+            )
             if "EOF" in str(exc) or "Invalid JSON" in str(exc):
                 mark_quota_dead(model)
             last_error = exc
-            format_errors += 1
+            if format_errors > article_schema.MAX_VALIDATION_RETRIES:
+                log(
+                    f"Gemini {model} 응답이 기사 양식 검증을 "
+                    f"{format_errors}회 연속 통과하지 못해 재시도 상한"
+                    f"({article_schema.MAX_VALIDATION_RETRIES}회)에 닿았습니다: {exc}"
+                )
+                break
             log(
                 f"Gemini {model} 응답이 기사 양식 검증에서 탈락 "
                 f"({attempt}/{len(attempts)}), 교정 지시를 붙여 재시도합니다: {exc}"
@@ -940,7 +954,10 @@ def generate_article(client: genai.Client, prompt: str, image_parts: Optional[li
             if not any(marker in message for marker in _TRANSIENT_MARKERS) and "404" not in message:
                 raise
             log(f"Gemini {model} 호출 실패, 다음 모델로 시도합니다: {exc}")
-    if format_errors and format_errors >= len(attempts) - quota_errors:
+    if format_errors and (
+        format_errors > article_schema.MAX_VALIDATION_RETRIES
+        or format_errors >= len(attempts) - quota_errors
+    ):
         raise ArticleFormatError(
             f"AI 응답이 기사 양식 검증을 {format_errors}회 연속 통과하지 못했습니다: {last_error}"
         )
@@ -974,6 +991,47 @@ def write_article(
     candidates: Optional[list[dict]] = None,
     source_urls: Optional[set[str]] = None,
 ) -> Path:
+    # 기사 메타 스키마 강제(2단계): 제목·슬러그·태그·카테고리·출처를
+    # 구조로 검증한다. enforce에서는 슬러그·태그를 결정적으로
+    # 정규화해 발행 전 형식 위반을 0으로 만들고, shadow에서는
+    # 위반만 기록한다. 제목·설명·카테고리 위반은 사실을 만들 수
+    # 없어 정규화하지 않고 기록만 남긴다(게이트가 따로 막는다).
+    meta = {
+        "title": article.title.strip(),
+        "description": article.description.strip(),
+        "category": article.category,
+        "slug": filename[:-3] if filename.endswith(".md") else filename,
+        "tags": list(article.tags or []),
+        "game_title": article.game_title.strip(),
+        "format": article.format,
+        "sources": [
+            {"name": urllib.parse.urlparse(u).netloc or u, "url": u}
+            for u in sorted(source_urls or [])[:12]
+        ],
+    }
+    fixed_meta, meta_violations = article_schema.enforce_article_meta(meta)
+    if meta_violations:
+        log(
+            f"기사 메타 스키마 위반({article_schema.schema_mode()}): "
+            + "; ".join(meta_violations)[:500]
+        )
+    if article_schema.schema_mode() == "enforce":
+        article.tags = fixed_meta["tags"]
+        remaining = article_schema.validate_kind("articleMeta", fixed_meta)
+        slug_tag_remaining = [
+            e for e in remaining if ".slug" in e or ".tags" in e
+        ]
+        if slug_tag_remaining:
+            raise GateBlocked(
+                "슬러그·태그 스키마 위반이 정규화 뒤에도 남아 저장을 "
+                f"차단합니다: {slug_tag_remaining}"
+            )
+    LAST_IMAGE_DIAGNOSTICS["schemaMeta"] = {
+        "mode": article_schema.schema_mode(),
+        "violationsBefore": meta_violations,
+        "slug": fixed_meta["slug"],
+        "tags": fixed_meta["tags"],
+    }
     body = normalize_body(article.body_markdown)
     # 마지막 방어선: 호출자가 게이트를 건너뛰어도 위반 기사는 저장하지 않는다.
     gate = validate_article(
@@ -1528,11 +1586,12 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
             tags = parsed if isinstance(parsed, ImageTags) else ImageTags.model_validate_json(response.text)
             by_index = {tag.index: tag for tag in tags.tags}
             tagged = []
+            schema_dropped = 0
             for i, cand in enumerate(downloadable):
                 tag = by_index.get(i)
                 if not tag:
                     continue
-                tagged.append({
+                entry = {
                     **cand,
                     "scene_type": tag.scene_type,
                     "caption_ko": tag.caption_ko.strip(),
@@ -1541,7 +1600,32 @@ def tag_image_candidates(client: genai.Client, candidates: list[dict], topic: st
                     "text_overlay": tag.text_overlay,
                     "watermark": tag.watermark,
                     "suitability": tag.suitability.model_dump(),
+                }
+                # 이미지 태그 스키마 강제(2단계): 캡션·alt·출처가
+                # 깨진 태그는 그 이미지만 버린다. 예전에는 빈 캡션이
+                # 그대로 흘러 게이트에서 후보 전체가 막혔다.
+                tag_errors = article_schema.validate_kind("imageTag", {
+                    "index": i,
+                    "scene_type": entry["scene_type"],
+                    "caption_ko": entry["caption_ko"],
+                    "alt_ko": entry["alt_ko"],
+                    "quality_score": entry["quality_score"],
+                    "text_overlay": entry["text_overlay"],
+                    "watermark": entry["watermark"],
+                    "suitability": entry["suitability"],
+                    "source_name": cand.get("source_name") or "공식 출처",
+                    "url": cand.get("url"),
                 })
+                if tag_errors:
+                    log(f"이미지 태그 스키마 위반({article_schema.schema_mode()}) index={i}: {tag_errors}")
+                    if article_schema.schema_mode() == "enforce":
+                        schema_dropped += 1
+                        continue
+                tagged.append(entry)
+            if schema_dropped and not tagged:
+                # 태그가 전부 구조 위반이면 VLM 실패와 같은 취급으로
+                # 공식 후보 중립 캡션 폴백에 넘긴다(후보를 죽이지 않는다).
+                raise ValueError(f"이미지 태그 {schema_dropped}건 전부 스키마 위반")
             passed, dropped = apply_quality_gate(tagged)
             LAST_IMAGE_DIAGNOSTICS["vlm"] = {
                 "model": model,
@@ -2088,8 +2172,25 @@ def fact_check_article(client, article, material: str, *, candidates, source_url
     써서 매 기사마다 AI를 한 번 더 부르는 낭비를 없앤다.
     """
     risks = _fact_check_risks(article, material)
+
+    def record_verdict(verdict: str) -> None:
+        # 팩트체크 판정을 스키마 구조로 기록한다(2단계). 프롬프트는
+        # 늘리지 않는다. 판정 기록이 깨지면 로그로만 남기고 흐름은 막지 않는다.
+        record = {
+            "verdict": verdict,
+            "risks": [r[:300] for r in risks][:20],
+            "unsupported_claims": [],
+            "checked_claims": len(risks),
+        }
+        errors = article_schema.validate_kind("factCheckVerdict", record)
+        if errors:
+            log(f"팩트체크 판정 스키마 위반: {errors}")
+        LAST_IMAGE_DIAGNOSTICS["factCheck"] = record
+        log(f"팩트체크 판정: {verdict} (위험 신호 {len(risks)}건)")
+
     if not risks:
         log("팩트체크: 재료 대조 문제 없음, AI 호출 없이 원본 유지")
+        record_verdict("skipped_no_risk")
         return article
     log("팩트체크 AI 호출 사유: " + "; ".join(risks))
     prompt = (
@@ -2108,8 +2209,10 @@ def fact_check_article(client, article, material: str, *, candidates, source_url
         # 팩트체크 모델이 고치면서 게이트를 깨면 후보 전체를 버리지 않고
         # 게이트를 통과했던 원본을 쓴다. 원본도 같은 재료로 쓴 기사다.
         log("팩트체크본 게이트 미달로 원본 유지: " + result.describe().replace("\n", " ")[:500])
+        record_verdict("kept_original")
         return article
     log("팩트체크 더블체크 통과")
+    record_verdict("repaired" if checked.model_dump() != article.model_dump() else "pass")
     return checked
 
 
@@ -2136,6 +2239,19 @@ def create_news_articles(
 
     fresh = []
     for it in candidates:
+        # 후보 스키마 강제(2단계): 구조가 깨진 후보는 AI 호출 전에
+        # 걸러 그 후보만 건너뛴다. 예전에는 깨진 후보가 시도 슬롯을
+        # 차지하거나 중간에서 KeyError로 후보 전체를 죽였다.
+        # shadow 모드에서는 위반만 기록하고 기존 흐름을 유지한다.
+        schema_errors = article_schema.validate_kind("candidate", it)
+        if schema_errors:
+            log(f"후보 스키마 위반({article_schema.schema_mode()}): {it.get('title', '')!r} {schema_errors}")
+            if article_schema.schema_mode() == "enforce":
+                record_candidate_failure(
+                    str(it.get("title") or "(제목 없음)"),
+                    "후보 스키마 위반으로 건너뜀: " + "; ".join(schema_errors)[:300],
+                )
+                continue
         if is_duplicate_topic(it.get("title", "")):
             # 중복 주제가 시도 슬롯을 차지하지 않게 AI 호출 전에 뺀다.
             processed["news_ids"].append(it["id"])
