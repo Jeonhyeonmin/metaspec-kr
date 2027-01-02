@@ -1781,6 +1781,19 @@ def repair_article(
     body = re.sub(r"[ \t]{2,}", " ", body)
     body = re.sub(r"^\s*,\s*", "", body, flags=re.MULTILINE)
 
+    # 캡션 출처는 호스트 기준으로 코드가 확정한다. 후보 source_name이
+    # 웹진명으로 잘못 붙어 있어도 실제 이미지 출처와 맞게 고친다.
+    _host_labels = (("steamstatic", "Steam 공식 스토어"), ("steampowered", "Steam 공식 스토어"),
+                    ("gog-statics", "GOG 공식 스토어"), ("gog.com", "GOG 공식 스토어"),
+                    ("nintendo", "닌텐도 공식 스토어"), ("epicgames", "에픽게임즈 스토어 공식"),
+                    ("playstation", "PlayStation 공식"), ("xbox", "Xbox 공식"),
+                    ("gamerant", "GameRant"), ("gamespot", "GameSpot"),
+                    ("ignimgs", "IGN"), ("ign.com", "IGN"), ("ytimg", "공식 유튜브 트레일러"))
+    for c in candidates:
+        host = urllib.parse.urlparse(c["url"]).netloc.lower()
+        label = next((v for k, v in _host_labels if k in host), None)
+        if label:
+            c["source_name"] = label
     allowed_images = {c["url"]: c.get("source_name") or "공식 출처" for c in candidates}
     lines: list[str] = []
     seen_images: set[str] = set()
@@ -1945,7 +1958,8 @@ def generate_with_gate(
     for attempt in range(1, max_attempts + 1):
         if attempt > 1 and run_budget_exceeded():
             break
-        article = generate_article(client, current_prompt, image_parts=image_parts, stage="python_writing" if attempt == 1 else "python_gate_rewrite")
+        # 재작성에는 이미지를 다시 보내지 않는다. 위반 사유와 초안만으로 고친다.
+        article = generate_article(client, current_prompt, image_parts=image_parts if attempt == 1 else None, stage="python_writing" if attempt == 1 else "python_gate_rewrite")
         if prepare is not None:
             article = prepare(article)
         article = repair_article(article, candidates, source_urls, cover_image)
