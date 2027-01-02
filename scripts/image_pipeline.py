@@ -107,6 +107,19 @@ def upgrade_steam_image_url(url: str) -> str:
     return urllib.parse.urlunparse(parsed._replace(path=path, query=""))
 
 
+def normalized_image_key(url: str) -> str:
+    """같은 이미지의 크기 변형을 하나로 본다.
+
+    대표 이미지가 ss_x.jpg이고 본문 후보가 ss_x.1920x1080.jpg이면
+    문자열은 다르지만 화면에서는 같은 이미지가 두 번 뜬다. 쿼리와
+    크기 접미사를 걷어낸 키로 중복을 판정한다.
+    """
+    parsed = urllib.parse.urlparse(str(url or ""))
+    path = re.sub(r"\.\d+x\d+(?=\.\w+$)", "", parsed.path.lower())
+    path = re.sub(r"_(small|medium|large|thumb\w*)(?=\.\w+$)", "", path)
+    return parsed.netloc.lower() + path
+
+
 def parse_steam_news_images(contents: str, app_id: int = 0) -> list[dict]:
     """Steam 뉴스 contents(BBCode·공식 본문 HTML)에서 공지 이미지만 뽑는다.
 
@@ -388,13 +401,15 @@ def assign_images(
     # 중복 URL과 대표 이미지, 무관 판정과 워터마크를 풀에서 뺀다.
     pool: list[dict] = []
     seen_urls: set[str] = set()
+    hero_key = normalized_image_key(hero_url)
     for cand in candidates or []:
         url = str(cand.get("url") or "")
-        if not url or url == hero_url or url in seen_urls:
+        key = normalized_image_key(url)
+        if not url or key == hero_key or key in seen_urls:
             continue
         if cand.get("scene_type") == "irrelevant" or cand.get("watermark"):
             continue
-        seen_urls.add(url)
+        seen_urls.add(key)
         pool.append(cand)
 
     lines = []
@@ -526,13 +541,25 @@ def assign_images(
                     records.append(_pick_record(cand))
             output = "\n\n".join(out_paras)
 
-    # 최종 보장: 출력에 본문 이미지가 실제로 없으면 출처 섹션
-    # 앞에 최고 품질 후보 1장을 넣는다. picks 기록만 있고 실제
-    # 삽입이 없는 상태로 반환하지 않는다.
-    if not re.search(r"!\[[^\]]*\]\(https?://[^)\s]+\)", output):
-        cand = ranked[0]
+    # 최종 보장: 기사 화면은 본문 첫 장을 대표 이미지로 올리고
+    # 본문 쪽 복사본을 지우므로, 본문에 1장만 있으면 화면에서
+    # 본문 이미지가 0장이 된다. 후보가 2장 이상이면 본문에
+    # 최소 2장을 실제로 넣는다. picks 기록만 있고 실제 삽입이
+    # 없는 상태로 반환하지 않는다.
+    inserted_keys = {
+        normalized_image_key(u)
+        for u in re.findall(r"!\[[^\]]*\]\((https?://[^)\s]+)\)", output)
+    }
+    target = min(2, len(ranked))
+    for cand in ranked:
+        if len(inserted_keys) >= target:
+            break
+        key = normalized_image_key(cand["url"])
+        if key in inserted_keys:
+            continue
         output = (output.rstrip() + "\n\n" + _image_block(cand)).strip()
-        records = [_pick_record(cand)]
+        records.append(_pick_record(cand))
+        inserted_keys.add(key)
     if source_body:
         output = output.rstrip() + "\n\n" + source_body
     return output, records

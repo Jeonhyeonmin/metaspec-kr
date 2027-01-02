@@ -632,8 +632,10 @@ export function validateImageGate({ body = "", coverImage = "", appId = 0 } = {}
       blockers.push(`이미지: ${label} 출처가 공식 허용 목록에 없습니다: ${url}`);
     }
   };
-  if (!images.length) {
-    blockers.push("이미지: 본문 이미지가 0장입니다. 대표 이미지만으로는 발행하지 않습니다.");
+  /* 화면은 본문 첫 장을 대표로 올리고 본문 복사본을 지우므로
+     본문 1장이면 화면에서 본문 이미지가 0장이 된다. */
+  if (images.length < 2) {
+    blockers.push(`이미지: 본문 이미지가 ${images.length}장입니다. 대표로 빠지는 첫 장을 빼고도 남도록 2장 이상 필요합니다.`);
   }
   check(coverImage, "대표 이미지");
   for (const img of images) check(img.url, "본문 이미지");

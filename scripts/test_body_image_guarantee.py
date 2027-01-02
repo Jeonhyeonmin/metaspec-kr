@@ -39,7 +39,7 @@ CASES = {
 for name, body in CASES.items():
     out, picks = assign_images(body, CANDS)
     count = len(re.findall(r"!\[", out))
-    assert count >= 1, f"{name}: 본문 이미지 0장\n{out}"
+    assert count >= 2, f"{name}: 본문 이미지 {count}장\n{out}"
     assert picks and all(p["inserted"] for p in picks), f"{name}: picks 기록과 실제 삽입 불일치"
     assert "이미지 출처: Steam 공식 스토어" in out, f"{name}: 출처 표기 없음"
 
@@ -58,5 +58,10 @@ result = validate_article(
     play_memo=True,
 )
 assert any(v.code == "image_count" for v in result.violations), result.describe()
+
+# 대표 이미지의 크기 변형(ss_x.jpg 대 ss_x.1920x1080.jpg)도 중복이다.
+hero_variant = CANDS[0]["url"].replace(".1920x1080.jpg", ".jpg")
+out, picks = assign_images("문단이다.\n\n둘째 문단이다.", CANDS, hero_url=hero_variant)
+assert CANDS[0]["url"] not in out and picks, "대표 이미지 크기 변형 중복"
 
 print("test_body_image_guarantee ok")

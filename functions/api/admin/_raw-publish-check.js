@@ -90,7 +90,9 @@ export function checkRawPublish(article, claims = [], topic = "", context = "", 
     blockers.push(`글자수: 단신 본문 산문 ${prose}자로 700자를 넘습니다. 짧은 공지를 장문으로 부풀리지 마세요.`);
   }
   const images = bodyImages(body);
-  if (images.length < 1) blockers.push("이미지: 본문 이미지가 0장입니다.");
+  /* 화면은 본문 첫 장을 대표로 올리고 본문 복사본을 지우므로
+     본문 1장이면 화면에서 본문 이미지가 0장이 된다. */
+  if (images.length < 2) blockers.push(`이미지: 본문 이미지가 ${images.length}장입니다. 2장 이상 필요합니다.`);
   let metadata = {};
   try { metadata = JSON.parse(article?.metadata_json || "{}"); } catch { metadata = {}; }
   blockers.push(...validateImageGate({

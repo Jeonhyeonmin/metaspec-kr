@@ -1212,18 +1212,25 @@ export function repairDraftBasics(output, ctx = {}) {
         body = blocks.join("\n\n");
       }
     }
-    /* 최종 보장: 배정과 의미 판정을 다 거치고도 본문 이미지가
-       0장이면, 공식 후보 중 쓸 수 있는 최고 품질 1장을 첫 문단
-       뒤에 넣는다. 유일한 후보가 대표 이미지와 같으면 대표를
-       비워 중복을 만들지 않는다. 후보 자체가 없으면 게이트가
-       실제 사유로 막는다. */
-    if (!/!\[[^\]]*\]\(https?:\/\/[^)\s]+\)/.test(body)) {
+    /* 최종 보장: 화면은 본문 첫 장을 대표로 올리고 본문
+       복사본을 지우므로 본문 최소 2장이 필요하다. 배정과 의미
+       판정을 다 거치고도 모자라면 공식 후보 중 쓸 수 있는
+       최고 품질 후보로 2장까지 채운다. 후보가 대표 이미지와
+       같으면 대표를 비워 중복을 만들지 않는다. 후보 자체가
+       없으면 게이트가 실제 사유로 막는다. */
+    {
       const usable = (ctx.imageCandidates || [])
         .filter((c) => c?.url && isUsableImageUrl(c.url) && c.scene_type !== "irrelevant" && !c.watermark)
         .sort((a, b) => ((b.quality_score || 0) + (b.suitability?.article || 0))
           - ((a.quality_score || 0) + (a.suitability?.article || 0)));
-      const cand = usable.find((c) => normalizedCandidateKey(c.url) !== normalizedCandidateKey(heroUrl || "")) || usable[0];
-      if (cand) {
+      for (let guard = 0; guard < 2; guard++) {
+        const present = [...body.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)]
+          .map((m) => normalizedCandidateKey(m[1]));
+        if (new Set(present).size >= 2) break;
+        const cand = usable.find((c) => !present.includes(normalizedCandidateKey(c.url))
+          && normalizedCandidateKey(c.url) !== normalizedCandidateKey(heroUrl || ""))
+          || usable.find((c) => !present.includes(normalizedCandidateKey(c.url)));
+        if (!cand) break;
         if (normalizedCandidateKey(cand.url) === normalizedCandidateKey(heroUrl || "")) {
           if (normalizedCandidateKey(out.cover_image || "") === normalizedCandidateKey(cand.url)) delete out.cover_image;
           if (normalizedCandidateKey(out.coverImage || "") === normalizedCandidateKey(cand.url)) delete out.coverImage;

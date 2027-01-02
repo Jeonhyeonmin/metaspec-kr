@@ -34,6 +34,9 @@ correctionLog: [{"date": "2026-12-19", "target": "본문 구성", "before": "미
 
 무료 배포를 기간 내에 수령할 예정인가?
 
+![플레이트업! 공식 스크린샷 화면](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1599600/ss_5cdb7d8147767fece03a9a69a10af64a2e0c5e47.1920x1080.jpg)
+*플레이트업! 공식 스크린샷. 이미지 출처: Steam 공식 스토어*
+
 ## 출처
 
 - [에픽게임즈 무료 배포 데이터](https://store.epicgames.com/ko/p/plateup-a99631)
