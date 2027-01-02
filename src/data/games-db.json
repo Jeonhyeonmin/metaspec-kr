@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02T05:30:07+00:00",
+ "updatedAt": "2027-01-02T13:25:27+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -72191,14 +72191,14 @@
    ],
    "releaseDate": "2026-03-05",
    "description": "삶과 자아의 경계 그 너머의 세계가 기다립니다. 생체 사이버네틱 의체에 의식을 옮겨, 번지가 선사하는 멀티플레이어 SF 슈팅 게임에 뛰어드세요. 타우 세티 IV를 탐험하며 엄습하는 공포에 맞서세요. 크루와 함께할 수도, 혼자 극복할 수도 있습니다. 임무에 나설 때마다 이전 의체의 한계를 넘어설 기회가 열립니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 136,
    "opencriticId": 20182,
    "opencriticSlug": "marathon",
    "metacriticScore": 81,
    "metacriticSlug": "marathon",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "death-at-fleming-manor",
@@ -72229,10 +72229,10 @@
    ],
    "releaseDate": "2026-11-03",
    "description": "\"당신의 할 일은 사망진단서를 작성하는 것입니다.\" 1959년, 영국의 한 대저택에서 벌어진 의문의 죽음들을 조사하세요. 현장을 탐색하고 증거를 분석해서 사망진단서와 응급기록지 등 법의학 문서를 직접 작성해야 합니다. 1960년대 유럽 탐정 만화풍의 독특한 아트 스타일. 애거서 크리스티와 코난 도일 같은 고전 추리물을 좋아한다면 추천합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 79,
    "metacriticSlug": "death-at-fleming-manor",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "princess-maker-children-of-revelation",
@@ -72263,8 +72263,8 @@
    ],
    "releaseDate": "2026-09-30",
    "description": "『프린세스 메이커: 예언의 아이들』은 약 18년의 세월을 넘어 새롭게 선보이는 「프린세스 메이커」 패키지 시리즈로, 어린 소녀를 성인으로 키우는 육성 시뮬레이션 게임입니다. 원작의 매력적인 그림체와 육성 시스템은 유지하면서, 현대적인 게임으로 재탄생했습니다. 게임 속에서 부모가 되어 어린 소녀의 꿈을 이루어주세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "witch-on-the-holy-night",
@@ -72282,7 +72282,7 @@
     "위트크흐 온 홀으 닉흐트"
    ],
    "priceKrw": 31500,
-   "koreanSupport": false,
+   "koreanSupport": true,
    "platforms": [
     "Windows"
    ],
@@ -72291,14 +72291,15 @@
    ],
    "releaseDate": "2023-12-14",
    "description": "다채롭고 선려한 비주얼, 풍성한 보이스와 함께, TYPE-MOON 정통파 비주얼 노벨이 찾아옵니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 8,
    "opencriticId": 14122,
    "opencriticSlug": "witch-on-the-holy-night",
    "metacriticScore": 81,
    "metacriticSlug": "witch-on-the-holy-night",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02",
+   "nameKo": "마법사의 밤"
   },
   {
    "slug": "japanese-ramen-simulator",
@@ -72328,8 +72329,8 @@
    ],
    "releaseDate": "2026-10-09",
    "description": "Japanese Ramen Simulator는 최대 6명이 함께 즐기는 라멘 가게 경영 시뮬레이션 게임입니다. 식재료를 준비하고 면을 삶아 토핑을 올린 특별한 한 그릇을 만드세요. 오리지널 메뉴를 개발하고 주방과 객석을 자유롭게 배치해 친구들과, 또는 혼자서 꿈꾸던 인기 라멘 가게를 완성하세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "star-wars-galactic-racer",
@@ -72362,8 +72363,8 @@
    ],
    "releaseDate": "2026-10-06",
    "description": "스타워즈: 은하계 레이서™는 무법 지대 아우터 림에서 탄생한, 런 기반의 고위험 레이싱 게임입니다. 제국이 무너지고 은하계가 재건되면서, 갤럭틱 리그가 탄생했습니다. 갤럭틱 리그는 조직들이 자금을 모아 혼란에 빠지고 챔피언을 육성하는, 비공인 지하 서킷입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "booster-pack-heroes",
@@ -72396,15 +72397,15 @@
    ],
    "releaseDate": "2026-11-10",
    "description": "어떤 팩에서든 강력한 카드가 나올 수 있는 증분형 게임, 부스터 팩 히어로즈에서 부스터 팩을 뜯고 포일 영웅을 뽑아보세요! 끝없는 몬스터들의 공세로부터 탑을 지키고 차원을 돌파하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6801113954,
    "bundleId": "com.fundaygames.boosterpackheroes",
-   "appStoreRating": 4.95,
-   "appStoreRatingCount": 152,
-   "googlePlayRating": 4.83,
-   "googlePlayRatingCount": 1466,
+   "appStoreRating": 4.94,
+   "appStoreRatingCount": 160,
+   "googlePlayRating": 4.81,
+   "googlePlayRatingCount": 2680,
    "googlePlayPackageId": "com.fundaygames.boosterpack",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "torchlight-infinite",
@@ -72437,15 +72438,15 @@
    ],
    "releaseDate": "2023-05-09",
    "description": "토치라이트: 인피니트는 다양한 게임상을 수상한 명작 ARPG 시리즈 토치라이트의 후속작입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 1593130084,
    "bundleId": "com.xd.TLglobal",
    "appStoreRating": 4.45,
-   "appStoreRatingCount": 3963,
-   "googlePlayRating": 4.78,
-   "googlePlayRatingCount": 55607,
+   "appStoreRatingCount": 3965,
+   "googlePlayRating": 4.77,
+   "googlePlayRatingCount": 55657,
    "googlePlayPackageId": "com.xd.TLglobal",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "touhou-koumakyou-new-classic-the-embodiment-of-scarlet-devil",
@@ -72507,12 +72508,12 @@
    "description": "Psycho-Sleuth는 인지 장애와 본격 추리가 결합된 살인 미스터리 게임입니다. 13명의 참가자가 전염성 인지 질환을 가진 채, ‘발각되지 않는 살인’이라는 데스 게임에 참여합니다. 거짓말을 못 하는 자, 왼쪽을 못 보는 자, 얼굴을 못 알아보는 자… 당신은 이 왜곡된 규칙 속에서 진짜 범인을 밝혀낼 수 있을까요?",
    "metacriticScore": 78,
    "metacriticSlug": "psycho-sleuth",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
-   "opencriticReviewCount": 11,
+   "opencriticReviewCount": 12,
    "opencriticId": 21669,
    "opencriticSlug": "psycho-sleuth",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "mimic-party",
@@ -72541,15 +72542,15 @@
    ],
    "releaseDate": "2026-08-27",
    "description": "A 1-5 player online voice party game. You hear a sound, the whole table gets one shot to imitate it all at once, no turns. Your take is scored on pitch and rhythm, then the wheel decides who gets a bonus and whose take becomes a fart.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6813545317,
    "bundleId": "com.foliesapp.mimicparty",
-   "appStoreRating": 4.42,
-   "appStoreRatingCount": 110,
-   "googlePlayRating": 4.61,
-   "googlePlayRatingCount": 14565,
+   "appStoreRating": 4.48,
+   "appStoreRatingCount": 128,
+   "googlePlayRating": 4.62,
+   "googlePlayRatingCount": 15637,
    "googlePlayPackageId": "com.foliesapp.mimicparty",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "the-finals",
@@ -72577,14 +72578,14 @@
    ],
    "releaseDate": "2023-12-07",
    "description": "전 세계 명소를 배경으로 한 가상의 세계에서 펼쳐지는 전투 중심의 게임쇼, THE FINALS에 참여하세요! 적 팀의 취약점을 파악하고, 불가능해 보이지만 모두 부셔 버릴 수 있는 특별한 전장에서 팀원들과 싸워보십시오, 나만의 플레이 스타일로 토너먼트의 승리를 차지해 보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 23,
    "opencriticId": 15962,
    "opencriticSlug": "the-finals",
    "metacriticScore": 80,
    "metacriticSlug": "the-finals",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "resident-evil-2",
@@ -72614,12 +72615,12 @@
    "description": "모든 것이 플레이어의 상상을 뛰어 넘는다. 1998년 9월 라쿤시티를 덮친 생물재해. 좀비가 생자를 찢는 지옥으로부터 돌아온다. 이 궁지, 공포, 퀄리티. 누구도 본적없는 바이오하자드, 『BIOHAZARD RE:2』 시리즈 굴지의 걸작, 그 재탄생을 목격한다. 이 참극에 삼켜지지 마라.",
    "metacriticScore": 91,
    "metacriticSlug": "resident-evil-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 92.0,
    "opencriticReviewCount": 220,
    "opencriticId": 6848,
    "opencriticSlug": "resident-evil-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "for-the-king-ii",
@@ -72652,8 +72653,8 @@
    "description": "초인기 턴제 로그라이트 TRPG! For The King 후속작에서 홀로 또는 4인 파티를 결성해 Fahrul의 폭군 여왕과 맞서 싸우십시오. 여러분은 과연 한때 존경받던 여왕의 끔찍한 비밀을 밝혀낼 수 있을까요?",
    "metacriticScore": 76,
    "metacriticSlug": "for-the-king-ii",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "gears-of-war-e-day",
@@ -72681,14 +72682,14 @@
    ],
    "releaseDate": "2026-10-06",
    "description": "이머전스 데이를 경험해 보세요. 게임 역사상 가장 호평받은 3인칭 슈팅 프랜차이즈 중 하나의 잔혹한 기원 스토리입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 85.0,
-   "opencriticReviewCount": 145,
+   "opencriticReviewCount": 147,
    "opencriticId": 20801,
    "opencriticSlug": "gears-of-war-e-day",
    "metacriticScore": 87,
    "metacriticSlug": "gears-of-war-e-day",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "finals-week",
@@ -72718,8 +72719,8 @@
    ],
    "releaseDate": "2026-10-29",
    "description": "1~4명이 함께 즐기는 친구들과 함께 기말고사를 헤쳐 나는 협동 커닝 시뮬레이터. 답안을 훔치고, 선생님의 감시를 피하고, 온갖 커닝 도구를 총동원해 단 한 페이지도 공부하지 않고 졸업하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "mimesis",
@@ -72752,8 +72753,8 @@
    ],
    "releaseDate": "2025-10-27",
    "description": "4인 온라인 협동 공포 생존 게임. 오염된 비를 피해 물건을 모으고 트램으로 돌아오세요. 동료의 목소리와 행동을 그대로 흉내내는 몬스터와 다양한 위협이 당신의 앞을 가로막을 것입니다. 다양한 장비를 갖추고 서로 협력하는 것만이 생존을 위한 길입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "code-vein-ii",
@@ -72784,14 +72785,14 @@
    ],
    "releaseDate": "2026-01-29",
    "description": "버디와 함께 세계를 탐험하면서 강력한 흡혈귀와 사투를 벌이고 시간을 초월하는 장대한 이야기를 펼치는 「드라마틱 탐색 액션 RPG」",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 118,
    "opencriticId": 19371,
    "opencriticSlug": "code-vein-ii",
    "metacriticScore": 70,
    "metacriticSlug": "code-vein-ii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "nomad-drive",
@@ -72822,8 +72823,8 @@
    ],
    "releaseDate": "2026-10-27",
    "description": "낡은 RV를 수리하고 솔로 또는 1~4인 협동 플레이로 무작위로 생성된 포스트아포칼립스 세계를 누비세요. 자원을 수집하고, RV를 맞춤 설정하며, 가능한 한 오래 생존하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "the-death-game-report",
@@ -72854,8 +72855,8 @@
    ],
    "releaseDate": "2026-09-01",
    "description": "데스 게임 참가자 전원의 사망 원인을 밝히고, 보고서를 제출하라.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "order-of-the-sinking-star",
@@ -72886,12 +72887,12 @@
    "description": "조너선 블로우(Braid, The Witness)가 선사하는 ≪Order of the Sinking Star≫는 마법과 수수께끼의 세계를 배경으로 한 서사적인 어드벤처입니다. 1,000개 이상의 서로 연결된 수작업 퍼즐을 해결하고, 독특한 플레이 가능한 영웅들을 발견하며, 진화하는 게임플레이 메커니즘을 익히고, 거대한 미스터리를 파헤쳐 보세요.",
    "metacriticScore": 84,
    "metacriticSlug": "order-of-the-sinking-star",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 56,
    "opencriticId": 21501,
    "opencriticSlug": "order-of-the-sinking-star",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "the-spike-cross",
@@ -72916,7 +72917,7 @@
     "grossing": 59
    },
    "appStoreRating": 4.01,
-   "appStoreRatingCount": 1033,
+   "appStoreRatingCount": 1050,
    "platforms": [
     "Windows",
     "iOS",
@@ -72934,12 +72935,12 @@
    ],
    "releaseDate": "2025-09-19",
    "description": "\"바닥에 시원하게 찍어 누르는 배구의 스파이크. 직접 느끼게 해드리겠습니다.\" 배구를 사랑하는 인디 게임 개발자가 직접 개발한 \"더 스파이크\"! 배구의 최대 매력을 살리기 위해 수많은 시행착오 끝에 개발 된 스포츠 게임!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "bundleId": "com.daerisoft.thespikelive",
-   "googlePlayRating": 3.98,
-   "googlePlayRatingCount": 725836,
+   "googlePlayRating": 3.95,
+   "googlePlayRatingCount": 727405,
    "googlePlayPackageId": "com.daerisoft.thespikerm",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "melty-blood-type-lumina",
@@ -72966,8 +72967,8 @@
    ],
    "releaseDate": "2021-09-29",
    "description": "TYPE-MOON이 만든 장편 전기 비주얼 노벨, \"월희\"의 세계관 속에서 그려지는 2D 대전 격투 게임 시리즈의 최신작. \"월희 -A piece of blue glass moon-\"의 캐릭터들이 펼치는 싸움 이야기가 지금 다시 막을 올린다――",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "dungeon-slasher",
@@ -72999,8 +73000,8 @@
    ],
    "releaseDate": "2026-07-16",
    "description": "괴물들로 가득한 맵을 누비며 앞을 가로막는 적을 격파하세요! 전리품을 획득하고 캐릭터를 성장시키세요! 캐릭터와 유물, 스킬 등 다양한 조합으로 던전을 공략하세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "dimraeth",
@@ -73032,8 +73033,8 @@
    ],
    "releaseDate": "2026-09-15",
    "description": "수작업으로 제작된 픽셀 세계를 배경으로 한 1~8인용 판타지 RPG입니다. 8개 종족과 6개 직업 중 선택하여 영웅을 육성하세요. 고대 대지를 탐험하고, 원소 전투를 마스터하며, 관계를 형성하고, 고향이라 부를 요새를 건설하세요. 함께 혹은 홀로 디므레이스의 운명을 위해 싸우십시오.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "romance-of-the-three-kingdoms-8-remake",
@@ -73063,14 +73064,14 @@
    ],
    "releaseDate": "2024-10-23",
    "description": "역사 시뮬레이션 게임의 명작 『삼국지Ⅷ』이 20년의 세월을 뛰어넘어 지금 다시 태어난다. 군주를 비롯한 모든 무장을 주인공으로 삼국지의 세계를 즐길 수 있는 '전무장 플레이'가 더욱 진화하여 등장! 최다 등장 무장과 시나리오 수로 그려내는 '삼국지' 시리즈 최고의 무장 드라마가 여기에.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 73.0,
    "opencriticReviewCount": 32,
    "opencriticId": 17533,
    "opencriticSlug": "romance-of-the-three-kingdoms-8-remake",
    "metacriticScore": 76,
    "metacriticSlug": "romance-of-the-three-kingdoms-8-remake",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "super-bunny-man",
@@ -73100,8 +73101,8 @@
    ],
    "releaseDate": "2023-05-16",
    "description": "토끼 코스튬을 입은 사람이 나오는 물리 엔진 기반 협동 플랫폼 게임! 친구 한 명 혹은 세 명(로컬 혹은 온라인)과 협력해 레벨을 깨고, 숨겨진 당근을 찾고, 시간과의 싸움을 하세요. 토끼의 광기를 체험해 보세요. 당근의 혼돈을 받아들이세요. Super Bunny Man이 되세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "super-robot-wars-y",
@@ -73132,14 +73133,14 @@
    ],
    "releaseDate": "2025-08-27",
    "description": "눈 앞의 파멸과 몰려오는 재앙― 숙명을 넘어서라, 강철의 수호자! 슈퍼로봇대전은 다양한 애니메이션에 등장한 로봇들이 작품의 장벽을 넘어 한자리에 모여 공통의 적과 싸우는 시뮬레이션 RPG 시리즈입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 32,
    "opencriticId": 19166,
    "opencriticSlug": "super-robot-wars-y",
    "metacriticScore": 74,
    "metacriticSlug": "super-robot-wars-y",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "transport-fever-3",
@@ -73172,12 +73173,12 @@
    "description": "궁극의 수송 타이쿤 Transport Fever 3가 더 거대하고, 더 깊이 있고, 더 다이나믹한 모습으로 돌아왔습니다. 100가지 이상의 진화하는 수송 옵션을 사용하여 육지, 바다, 하늘을 가로질러 세계를 바꾸는 경로를 건설하세요. 당신이 생각하는 이상적인 수송 네트워크를 설계하고 건설해 보세요.",
    "metacriticScore": 83,
    "metacriticSlug": "transport-fever-3",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 29,
    "opencriticId": 21274,
    "opencriticSlug": "transport-fever-3",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "mortal-shell-ii",
@@ -73206,14 +73207,14 @@
    ],
    "releaseDate": "2026-08-20",
    "description": "그들의 육신이 그대의 무기다. Mortal Shell II는 아드레날린이 솟구치고 거침없는 전투가 펼쳐지는 독립적인 속편 액션 RPG입니다. 뛰어난 전사들을 모으고, 거짓 신을 축출하고, 황폐화된 세상을 구원하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 83.0,
-   "opencriticReviewCount": 118,
+   "opencriticReviewCount": 119,
    "opencriticId": 20988,
    "opencriticSlug": "mortal-shell-ii",
    "metacriticScore": 82,
    "metacriticSlug": "mortal-shell-ii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "timberborn",
@@ -73223,8 +73224,8 @@
    "publisher": "Mechanistry",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 96,
-   "reviewCount": 40652,
-   "ccu": 4404,
+   "reviewCount": 40797,
+   "ccu": 4966,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1062090/header.jpg",
    "source": "Steam",
    "aliases": [
@@ -73245,14 +73246,14 @@
    "description": "인간은 사라진 지 오래입니다. 가뭄과 유독성 오염수가 닥쳐오는 이 세상에서 목재펑크 비버들은 살아남을 수 있을까요? Timberborn은 지능적인 동물, 수직 건축, 물 물리 효과, 테라포밍이 특징인 샌드박스 도시 건설 게임입니다. 많은 양의 목재가 사용됩니다.",
    "metacriticScore": 85,
    "metacriticSlug": "timberborn",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "epicNamespace": "3a1067df83654812b976101174e1904f",
    "epicSlug": "timberborn",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 17,
    "opencriticId": 16318,
    "opencriticSlug": "timberborn",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "pump-it-up-rise",
@@ -73280,8 +73281,8 @@
    ],
    "releaseDate": "2026-03-29",
    "description": "PUMP IT UP RISE는 25년 이상 사랑받아 온 아케이드 리듬 게임 PUMP IT UP의 공식 PC 버전입니다. 본편에 수록된 300곡 이상의 음악과 PC에 최적화된 5K·6K 채보, 아케이드 10K DOUBLE, 다양한 게임 모드를 지원합니다. 오락실에서 느꼈던 펌프의 즐거움을 이제 PC에서도 만나보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "the-seven-deadly-sins-origin",
@@ -73317,15 +73318,15 @@
    ],
    "releaseDate": "2026-03-16",
    "description": "〈일곱 개의 대죄: Origin〉은 『일곱 개의 대죄』 IP를 배경으로 하는 멀티형 오픈월드 RPG입니다. 리오네스의 왕자 트리스탄이 되어 오픈월드로 구현된 애니메이션 속 브리타니아를 탐험하며, 시공간이 뒤섞인 세계의 혼란을 바로잡기 위한 여정에 함께하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6744205088,
    "bundleId": "com.netmarble.nanaori",
    "appStoreRating": 4.4,
-   "appStoreRatingCount": 1919,
-   "googlePlayRating": 4.27,
-   "googlePlayRatingCount": 60960,
+   "appStoreRatingCount": 1924,
+   "googlePlayRating": 4.29,
+   "googlePlayRatingCount": 61336,
    "googlePlayPackageId": "com.netmarble.nanaori",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "dreadmoor",
@@ -73357,8 +73358,8 @@
    ],
    "releaseDate": "2026-11-09",
    "description": "DREADMOOR는 과거의 재앙으로 물에 잠겨 썩어가는 세계를 배경으로 한 어두운 분위기의 1인칭 낚시 어드벤처 게임입니다. 탁한 물에서 낚시하고, 배를 업그레이드하고, 생존 장비를 제작하세요. 물속과 육지에 도사리는 흉측한 괴물들과 맞서 싸우세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "cinderwake",
@@ -73389,8 +73390,8 @@
    ],
    "releaseDate": "2026-10-30",
    "description": "어두운 쿼터뷰 액션 RPG. 깊이 있는 파밍과 각각 세 개의 스킬 트리를 가진 여덟 클래스. 클릭, WASD, 컨트롤러로 플레이하세요. 펫이 전리품을 주워 주고 성장합니다. 무작위로 생성되는 여섯 개의 막을 혼자서, 또는 최대 8명과 온라인으로. 세 단계의 월드 레벨과 끝없는 Pyre. 약탈하고, 쓰러지고, 다시 돌아오세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "the-spell-brigade",
@@ -73421,14 +73422,14 @@
    ],
    "releaseDate": "2026-04-29",
    "description": "1-4인 온라인 협동 서바이벌 게임. 마법사 친구들과 어둠의 무리에 맞서세요. 팀 목표, 업그레이드, 강력한 주문 시너지. 프렌들리 파이어 탄막 지옥에서 아무도 안전하지 않습니다! 로그라이트 스타일의 빠른 액션.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 70.0,
    "opencriticReviewCount": 17,
    "opencriticId": 18951,
    "opencriticSlug": "the-spell-brigade",
    "metacriticScore": 69,
    "metacriticSlug": "the-spell-brigade",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "reshine",
@@ -73457,8 +73458,8 @@
    ],
    "releaseDate": "2026-11-26",
    "description": "먼지, 녹, 세월의 흔적을 닦아내며 오래된 물건을 조심스럽게 복원하세요. Reshine은 간결하고 편안한 분위기에서 펼쳐집니다. 다양한 도구를 사용해 수년간 쌓여 온 더러움이 사라지는 모습을 직접 목격하세요. 관리도, 압박도 없습니다. 오직 여러분과 빈티지 보물에 원래의 아름다움을 되찾아주는 만족만이 있을 뿐입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "2-2688950",
@@ -73490,8 +73491,8 @@
    "description": "스릴 넘치는 롤러코스터와 환상적인 물 미끄럼틀을 내 마음대로 만들고 꾸미세요. 최고의 테마 공원을 관리하고, 멋진 창작물을 다른 플레이어와 공유해 보세요. 파도를 탈 준비는 되셨나요?",
    "metacriticScore": 76,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "guns-of-eschaton",
@@ -73508,7 +73509,7 @@
    "aliases": [
     "군스 오브 엣크하톤"
    ],
-   "priceKrw": 39150,
+   "priceKrw": 43500,
    "koreanSupport": true,
    "platforms": [
     "Windows"
@@ -73519,14 +73520,14 @@
    ],
    "releaseDate": "2026-12-07",
    "description": "소울라이크 FPS와 함께 전설적인 빅토르 안토노프가 그려낸 서부의 아포칼립스 세계에 빠져 보세요. 이곳은 먼지와 피, 그리고 오컬트적 공포로 가득한 땅입니다. 적을 연구하고, 총알을 관리하고, 화약에서 기도에 이르기까지 자신만의 스타일을 만들어 보세요. 총잡이여, 혼자서든 다른 이들과 협동해서든, 서부로 나아가 이 땅을 위해 목숨을 바치세요.",
-   "enrichedAt": "2026-12-21",
-   "opencriticScore": 72.0,
-   "opencriticReviewCount": 45,
+   "enrichedAt": "2027-01-02",
+   "opencriticScore": 73.0,
+   "opencriticReviewCount": 51,
    "opencriticId": 21803,
    "opencriticSlug": "guns-of-eschaton",
-   "metacriticScore": 75,
+   "metacriticScore": 73,
    "metacriticSlug": "guns-of-eschaton",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "ea-play",
@@ -73554,10 +73555,10 @@
    ],
    "releaseDate": "2020-08-31",
    "description": "스릴 가득한 세계의 문을 여세요. EA의 최고 타이틀 컬렉션 무제한 이용, 엄선된 신작 게임의 트라이얼, 멤버 할인, 보상*을 받으세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "epicNamespace": "47d65ff6995c48b2a7cde561be6bd67a",
    "epicSlug": "ea-play",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "steam-3208930",
@@ -73586,8 +73587,8 @@
    ],
    "releaseDate": "2026-09-22",
    "description": "\"안녕하세요, 모험가님. 오늘은 어떤 퀘스트를 완료하셨나요?\" 정통 판타지 길드 접수 시뮬레이션 『갈바테인 : 모험가 길드 사무소』",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "dead-or-alive-xtreme-venus-vacation",
@@ -73615,8 +73616,8 @@
    ],
    "releaseDate": "2019-03-25",
    "description": "『DEAD OR ALIVE Xtreme Venus Vacation』에서 플레이어는 「비너스 군도」의 오너가 되어 캐릭터들를 보조하면서 아름다움과 강함의 축제「비너스 페스티벌」에서 경쟁합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "hela-of-mice-amp-magic",
@@ -73644,8 +73645,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "매혹적인 3D 협동 어드벤처 게임에서 용감한 꼬마 생쥐의 눈으로 세계와 만나보세요. 스웨덴 북부에서 영감을 받은 숨이 멎을 듯한 풍경을 탐험하고, 퍼즐을 풀고, 따뜻한 이야기와 자연의 아름다움이 어우러진 대지에서 선한 힘을 발휘해 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "scavland",
@@ -73677,8 +73678,8 @@
    ],
    "releaseDate": "2026-09-04",
    "description": "소련풍 포스트 아포칼립스 세계에서 혼자, 또는 최대 4인 온라인 협동으로 살아남으세요. Scavland는 탑다운 시점의 하드코어 생존 RPG입니다. 벙커와 깊은 동굴을 뒤지고, 위험한 의뢰를 맡고, 평판을 쌓고, 무기를 개조해 돌연변이, 적대적인 생존자, 방사능, 그리고 치명적인 Mist에 맞서세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "we-were-here-tomorrow",
@@ -73710,14 +73711,14 @@
    ],
    "releaseDate": "2026-10-20",
    "description": "당신과 파트너는 어떻게 이동한 건지 거의 기억하지 못한 채로 미스터리한 노르체크 시설 안에서 깨어납니다. 이 비대칭 협동 어드벤처에서 서로 소통하고 협력하여 비밀을 밝혀보세요. 오직 함께할 때만 내일의 운명을 결정지을 수 있습니다…",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 74.0,
-   "opencriticReviewCount": 24,
+   "opencriticReviewCount": 25,
    "opencriticId": 21557,
    "opencriticSlug": "we-were-here-tomorrow",
    "metacriticScore": 71,
    "metacriticSlug": "we-were-here-tomorrow",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "active-matter",
@@ -73746,14 +73747,14 @@
    ],
    "releaseDate": "2026-09-15",
    "description": "갈라진 멀티버스를 배경으로 하는 실감 나는 신작 밀리터리 슈팅 게임에서, 위험한 레이드에 참가하여 전리품을 획득하고 치열한 PvP 전투에 참가하세요. 양자 불안정 지역에서 시공을 왜곡하는 물질, 활성물질을 차지하기 위해 싸우세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 78.0,
    "opencriticReviewCount": 15,
    "opencriticId": 21380,
    "opencriticSlug": "active-matter",
    "metacriticScore": 74,
    "metacriticSlug": "active-matter",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "fantasy-life-i-the-girl-who-steals-time",
@@ -73782,14 +73783,14 @@
    ],
    "releaseDate": "2025-05-21",
    "description": "14개의 고유 직업을 자유롭게 넘나들며 근심 걱정 없는 판타지 세계의 '라이프'를 누릴 수 있는, 슬로우 라이프 RPG로 초대합니다. 낚시하고 요리하며 섬을 원하는 대로 꾸미거나 친구들과 팀을 이뤄 광활한 세계를 가로지르며 몬스터와 전투하세요. 어떤 삶을 살게 될지는 여러분의 선택에 달려 있어요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 52,
    "opencriticId": 17787,
    "opencriticSlug": "fantasy-life-i-the-girl-who-steals-time",
    "metacriticScore": 80,
    "metacriticSlug": "fantasy-life-i-the-girl-who-steals-time",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "monster-hunter-stories-3-twisted-reflection",
@@ -73821,12 +73822,12 @@
    "description": "몬스터헌터 시리즈 RPG 제3탄! 쌍룡의 탄생, 그리고 엇갈리는 운명. 「몬스터헌터스토리즈」는 몬스터와 인연을 맺고 키우며 공존하는 「라이더」가 되어 몬스터헌터의 세계를 모험하는 RPG입니다.",
    "metacriticScore": 86,
    "metacriticSlug": "monster-hunter-stories-3-twisted-reflection",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 85.0,
-   "opencriticReviewCount": 161,
+   "opencriticReviewCount": 162,
    "opencriticId": 19298,
    "opencriticSlug": "monster-hunter-stories-3-twisted-reflection",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "ball-x-pit",
@@ -73858,13 +73859,13 @@
    ],
    "releaseDate": "2025-10-15",
    "description": "BALL x PIT은 벽돌을 깨고, 공을 융합하고, 기지를 건설하는 서바이벌 로그라이트 게임입니다. 튕겨 나가는 공으로 적 무리를 공격하고, 구덩이의 자원을 모아 농장을 확장하고, 물자를 생산하며 유니크한 영웅을 모집하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6738703497,
    "bundleId": "com.devolverdigital.ballxpit",
-   "appStoreRating": 4.87,
-   "appStoreRatingCount": 387,
-   "googlePlayRating": 4.82,
-   "googlePlayRatingCount": 15501,
+   "appStoreRating": 4.88,
+   "appStoreRatingCount": 410,
+   "googlePlayRating": 4.75,
+   "googlePlayRatingCount": 16078,
    "googlePlayPackageId": "com.devolverdigital.ballxpit",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 100,
@@ -73872,7 +73873,7 @@
    "opencriticSlug": "ball-x-pit",
    "metacriticScore": 84,
    "metacriticSlug": "ball-x-pit",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "just-volleyball",
@@ -73902,8 +73903,8 @@
    ],
    "releaseDate": "2026-11-16",
    "description": "just volleyball is an online and offline volleyball game with unique yet intuitive controls and deep player expression. take on others in anything from 1v1s & 2v2s to full team-based 6v6 matches. there's no right way to play, it's just volleyball!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "steam-3681610",
@@ -73933,8 +73934,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "「드래곤 퀘스트」 시리즈에 등장하는 다양한 몬스터를 동료로 삼고 육성 및 배합하여 몬스터간의 박진감 넘치는 배틀을 즐기는 RPG입니다. 본 작품에서는 비앙카와 플로라라는 이름의 두 소녀가 몬스터와 마음으로 소통하는 「몬스터 마스터」가 되어 새로운 모험을 떠납니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "10-million-pixels",
