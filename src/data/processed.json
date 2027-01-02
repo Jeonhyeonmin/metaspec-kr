@@ -177,7 +177,12 @@
     "8d611fb6d38b590c",
     "1f9d2b91bcbed958",
     "06ef4fa157a66b13",
-    "d8de2928ad4e3ff7"
+    "d8de2928ad4e3ff7",
+    "7d5e8ac40db76c64",
+    "7dc39766123e0643",
+    "bd8bf8e22ddc2636",
+    "5beaa1dd86fcfcf3",
+    "30879ae170baa0a9"
   ],
   "reviewed_app_ids": [
     4150720,
@@ -197,59 +202,6 @@
   ],
   "last_checked": "2027-01-02",
   "vlm_log": [
-    {
-      "id": "vlm-6-1798812124486",
-      "topic": "GTA 6's Relationship Now Much More Difficult to Maintain in Secret Rockstar Tweak",
-      "status": "success",
-      "model": "gemini-3.5-flash-lite",
-      "selected": 5,
-      "downloaded": 5,
-      "passed": 5,
-      "dropped": 0,
-      "scenes": {
-        "combat": 1,
-        "character": 1,
-        "cutscene": 1,
-        "environment": 2
-      },
-      "fallbackUsed": false,
-      "quota": false,
-      "error": "",
-      "slug": "",
-      "at": "2027-01-01T14:02:04+00:00"
-    },
-    {
-      "id": "vlm-7-1798812135838",
-      "topic": "Feature: 10 New Xbox Indie Games That Should Be On Your Radar In January 2027",
-      "status": "no_candidates",
-      "model": "",
-      "selected": 0,
-      "downloaded": 0,
-      "passed": 0,
-      "dropped": 0,
-      "scenes": {},
-      "fallbackUsed": false,
-      "quota": false,
-      "error": "후보 없음",
-      "slug": "",
-      "at": "2027-01-01T14:02:15+00:00"
-    },
-    {
-      "id": "vlm-8-1798812138256",
-      "topic": "Seven Original Xbox Games We Hope To See More Of In 2027",
-      "status": "no_candidates",
-      "model": "",
-      "selected": 0,
-      "downloaded": 0,
-      "passed": 0,
-      "dropped": 0,
-      "scenes": {},
-      "fallbackUsed": false,
-      "quota": false,
-      "error": "후보 없음",
-      "slug": "",
-      "at": "2027-01-01T14:02:18+00:00"
-    },
     {
       "id": "vlm-9-1798812148165",
       "topic": "Mysterious Mages Join Starward and Nanoha EXGV Collaboration Begins Today",
@@ -1199,29 +1151,76 @@
       "error": "",
       "slug": "",
       "at": "2027-01-02T13:23:14+00:00"
+    },
+    {
+      "id": "vlm-0-1798902387716",
+      "topic": "OD",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 1,
+      "downloaded": 1,
+      "passed": 1,
+      "dropped": 0,
+      "scenes": {
+        "character": 1
+      },
+      "sources": {
+        "Steam 공식 뉴스": 1
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-02T15:06:27+00:00"
+    },
+    {
+      "id": "vlm-1-1798902481713",
+      "topic": "God of War Laufey",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 1,
+      "downloaded": 1,
+      "passed": 1,
+      "dropped": 0,
+      "scenes": {
+        "cutscene": 1
+      },
+      "sources": {
+        "Steam 공식 뉴스": 1
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-02T15:08:01+00:00"
+    },
+    {
+      "id": "vlm-2-1798902735180",
+      "topic": "Stardew Valley",
+      "status": "success",
+      "model": "gemini-3.5-flash-lite",
+      "selected": 8,
+      "downloaded": 7,
+      "passed": 7,
+      "dropped": 0,
+      "scenes": {
+        "environment": 5,
+        "key_art": 1,
+        "cutscene": 1
+      },
+      "sources": {
+        "Steam 공식 스토어": 3,
+        "GOG 공식 스토어": 3,
+        "닌텐도 공식 스토어": 1
+      },
+      "fallbackUsed": false,
+      "quota": false,
+      "error": "",
+      "slug": "",
+      "at": "2027-01-02T15:12:15+00:00"
     }
   ],
   "candidate_failures": [
-    {
-      "at": "2027-01-01T14:16:35+00:00",
-      "reason": "Silent Hill Meets The Legend Of Zelda In New Open-World Horr :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
-    },
-    {
-      "at": "2027-01-01T14:16:42+00:00",
-      "reason": "The Music Of Mother Will Celebrate Mother 3's 20th Anniversa :: 공식 이미지 후보 부족 0장, VLM="
-    },
-    {
-      "at": "2027-01-01T14:16:45+00:00",
-      "reason": "Guide: Our Most Anticipated Nintendo Switch 1 & 2 Games In 2 :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
-    },
-    {
-      "at": "2027-01-01T14:19:54+00:00",
-      "reason": "Four Generations of XBOX, One Game Pass Subscription, and Co :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
-    },
-    {
-      "at": "2027-01-01T14:19:56+00:00",
-      "reason": "Ghost of Yotei Legends Getting Standalone PS5 Release for PS :: 공식 이미지 후보 부족 0장, VLM=후보 없음"
-    },
     {
       "at": "2027-01-01T14:20:17+00:00",
       "reason": "Does This Man Have the Strangest Job at an XBOX Studio? :: 생성 실패: Gemini 호출이 반복 실패했습니다: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
@@ -1321,237 +1320,29 @@
     {
       "at": "2027-01-02T13:23:02+00:00",
       "reason": "Warhammer: The Horus Heresy Legions Imperialis revised start :: 원문 본문 부족 547자"
+    },
+    {
+      "at": "2027-01-02T15:07:51+00:00",
+      "reason": "Hideo Kojima's mysterious horror game OD \"will enter a cruci :: 기계 검증 게이트를 통과하지 못해 기사를 저장하지 않습니다:\n- [image_count] 본문 이미지가 1장입니다. 대표 이미지로 빠지는 첫 장을 빼고도 본문에 남도록 공식 이미지를 2장 이상 넣으세요(짧은 공지 단신은 1장).\n- [image_source_mismatch] 이미지 출처 표기가 실제 출처와 다릅니다: https://cdn.mos.cms.futurecdn.net/xKjhPrLHCQzW5pDFpAPx2D-1920-80.jpg / 표기 'steam 공식 뉴스*'. 실제 출처명으로 고치거나 이미지를 교체하세요."
+    },
+    {
+      "at": "2027-01-02T15:07:51+00:00",
+      "reason": "It’s your last chance to get Persona games and others at up  :: 원문 본문 부족 517자"
+    },
+    {
+      "at": "2027-01-02T15:07:51+00:00",
+      "reason": "The Best 10/10 Video Games With 1/10 Names :: 원문 본문 부족 447자"
+    },
+    {
+      "at": "2027-01-02T15:07:51+00:00",
+      "reason": "Steam's New Battle Royale Is Basically Hunger Games With Med :: 원문 본문 부족 417자"
+    },
+    {
+      "at": "2027-01-02T15:12:05+00:00",
+      "reason": "God Of War Breaks A 22-Year Tradition In 2027 :: 생성 실패: Gemini 호출이 반복 실패했습니다: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
     }
   ],
   "ai_usage_log": [
-    {
-      "id": "python_writing-13-1798813237396",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 9668,
-      "completionTokens": 1776,
-      "totalTokens": 11444,
-      "error": "",
-      "at": "2027-01-01T14:20:37+00:00"
-    },
-    {
-      "id": "python_writing-14-1798813239299",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "at": "2027-01-01T14:20:39+00:00"
-    },
-    {
-      "id": "python_writing-15-1798813240790",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 1239,
-      "completionTokens": 223,
-      "totalTokens": 1558,
-      "error": "",
-      "at": "2027-01-01T14:20:40+00:00"
-    },
-    {
-      "id": "python_writing-16-1798813242312",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 802,
-      "completionTokens": 130,
-      "totalTokens": 1063,
-      "error": "",
-      "at": "2027-01-01T14:20:42+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-17-1798813249760",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 9983,
-      "completionTokens": 1216,
-      "totalTokens": 11199,
-      "error": "",
-      "at": "2027-01-01T14:20:49+00:00"
-    },
-    {
-      "id": "python_writing-18-1798813256094",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 9722,
-      "completionTokens": 1645,
-      "totalTokens": 11367,
-      "error": "",
-      "at": "2027-01-01T14:20:56+00:00"
-    },
-    {
-      "id": "python_writing-19-1798813265377",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 11508,
-      "completionTokens": 2219,
-      "totalTokens": 13727,
-      "error": "",
-      "at": "2027-01-01T14:21:05+00:00"
-    },
-    {
-      "id": "python_writing-20-1798813273738",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 12451,
-      "completionTokens": 2463,
-      "totalTokens": 14914,
-      "error": "",
-      "at": "2027-01-01T14:21:13+00:00"
-    },
-    {
-      "id": "python_writing-21-1798813280381",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 12498,
-      "completionTokens": 2779,
-      "totalTokens": 15277,
-      "error": "",
-      "at": "2027-01-01T14:21:20+00:00"
-    },
-    {
-      "id": "python_writing-22-1798813281155",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "at": "2027-01-01T14:21:21+00:00"
-    },
-    {
-      "id": "python_writing-23-1798813282282",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 582,
-      "completionTokens": 127,
-      "totalTokens": 821,
-      "error": "",
-      "at": "2027-01-01T14:21:22+00:00"
-    },
-    {
-      "id": "python_vlm_tagging-24-1798813287317",
-      "stage": "python_vlm_tagging",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 9999,
-      "completionTokens": 1095,
-      "totalTokens": 11094,
-      "error": "",
-      "at": "2027-01-01T14:21:27+00:00"
-    },
-    {
-      "id": "python_writing-25-1798813294064",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 9469,
-      "completionTokens": 1652,
-      "totalTokens": 11121,
-      "error": "",
-      "at": "2027-01-01T14:21:34+00:00"
-    },
-    {
-      "id": "python_writing-26-1798813299202",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 11171,
-      "completionTokens": 1825,
-      "totalTokens": 12996,
-      "error": "",
-      "at": "2027-01-01T14:21:39+00:00"
-    },
-    {
-      "id": "python_writing-27-1798813305433",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 11310,
-      "completionTokens": 2292,
-      "totalTokens": 13602,
-      "error": "",
-      "at": "2027-01-01T14:21:45+00:00"
-    },
-    {
-      "id": "python_writing-28-1798813313346",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 11796,
-      "completionTokens": 2646,
-      "totalTokens": 14442,
-      "error": "",
-      "at": "2027-01-01T14:21:53+00:00"
-    },
-    {
-      "id": "python_writing-29-1798813319521",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 3132,
-      "completionTokens": 1836,
-      "totalTokens": 4968,
-      "error": "",
-      "at": "2027-01-01T14:21:59+00:00"
-    },
-    {
-      "id": "python_writing-0-1798815080189",
-      "stage": "python_writing",
-      "model": "gemini-3.1-flash-lite",
-      "ok": false,
-      "quota": false,
-      "promptTokens": 0,
-      "completionTokens": 0,
-      "totalTokens": 0,
-      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
-      "at": "2027-01-01T14:51:20+00:00"
-    },
-    {
-      "id": "python_writing-1-1798815081099",
-      "stage": "python_writing",
-      "model": "gemini-3.5-flash-lite",
-      "ok": true,
-      "quota": false,
-      "promptTokens": 1188,
-      "completionTokens": 81,
-      "totalTokens": 1269,
-      "error": "",
-      "at": "2027-01-01T14:51:21+00:00"
-    },
     {
       "id": "python_vlm_tagging-2-1798815205384",
       "stage": "python_vlm_tagging",
@@ -3723,9 +3514,239 @@
       "totalTokens": 0,
       "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
       "at": "2027-01-02T13:24:59+00:00"
+    },
+    {
+      "id": "python_identify-0-1798902384730",
+      "stage": "python_identify",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 564,
+      "completionTokens": 166,
+      "totalTokens": 730,
+      "error": "",
+      "at": "2027-01-02T15:06:24+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-1-1798902387716",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1289,
+      "completionTokens": 141,
+      "totalTokens": 1430,
+      "error": "",
+      "at": "2027-01-02T15:06:27+00:00"
+    },
+    {
+      "id": "python_writing-2-1798902397760",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-02T15:06:37+00:00"
+    },
+    {
+      "id": "python_writing-3-1798902409412",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 2859,
+      "completionTokens": 2035,
+      "totalTokens": 4894,
+      "error": "",
+      "at": "2027-01-02T15:06:49+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-4-1798902421938",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-02T15:07:01+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-5-1798902454627",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 2226,
+      "completionTokens": 2169,
+      "totalTokens": 4395,
+      "error": "",
+      "at": "2027-01-02T15:07:34+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-6-1798902456801",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-02T15:07:36+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-7-1798902471175",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.6-flash",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 2226,
+      "completionTokens": 2408,
+      "totalTokens": 4634,
+      "error": "",
+      "at": "2027-01-02T15:07:51+00:00"
+    },
+    {
+      "id": "python_identify-8-1798902471932",
+      "stage": "python_identify",
+      "model": "gemini-3.5-flash-lite",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-02T15:07:51+00:00"
+    },
+    {
+      "id": "python_identify-9-1798902473648",
+      "stage": "python_identify",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 195,
+      "completionTokens": 250,
+      "totalTokens": 563,
+      "error": "",
+      "at": "2027-01-02T15:07:53+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-10-1798902481713",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 1315,
+      "completionTokens": 178,
+      "totalTokens": 1493,
+      "error": "",
+      "at": "2027-01-02T15:08:01+00:00"
+    },
+    {
+      "id": "python_writing-11-1798902601004",
+      "stage": "python_writing",
+      "model": "gemini-3.8-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
+      "at": "2027-01-02T15:10:01+00:00"
+    },
+    {
+      "id": "python_writing-12-1798902720652",
+      "stage": "python_writing",
+      "model": "gemini-3.6-flash",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}",
+      "at": "2027-01-02T15:12:00+00:00"
+    },
+    {
+      "id": "python_writing-13-1798902723084",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 2129,
+      "completionTokens": 493,
+      "totalTokens": 2622,
+      "error": "",
+      "at": "2027-01-02T15:12:03+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-14-1798902725468",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-02T15:12:05+00:00"
+    },
+    {
+      "id": "python_vlm_tagging-15-1798902735180",
+      "stage": "python_vlm_tagging",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 8436,
+      "completionTokens": 968,
+      "totalTokens": 9404,
+      "error": "",
+      "at": "2027-01-02T15:12:15+00:00"
+    },
+    {
+      "id": "python_writing-16-1798902750878",
+      "stage": "python_writing",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 11955,
+      "completionTokens": 2240,
+      "totalTokens": 14195,
+      "error": "",
+      "at": "2027-01-02T15:12:30+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-17-1798902758164",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": true,
+      "quota": false,
+      "promptTokens": 2968,
+      "completionTokens": 3277,
+      "totalTokens": 6245,
+      "error": "",
+      "at": "2027-01-02T15:12:38+00:00"
+    },
+    {
+      "id": "python_gate_rewrite-18-1798902759260",
+      "stage": "python_gate_rewrite",
+      "model": "gemini-3.5-flash-lite",
+      "ok": false,
+      "quota": false,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "error": "503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+      "at": "2027-01-02T15:12:39+00:00"
     }
   ],
   "quota_cooldowns": {
-    "gemini-helium": "2027-01-02T16:20:02+00:00"
+    "gemini-helium": "2027-01-02T16:20:02+00:00",
+    "gemini-3.8-flash": "2027-01-02T18:10:01+00:00",
+    "gemini-3.6-flash": "2027-01-02T18:12:00+00:00"
   }
 }
