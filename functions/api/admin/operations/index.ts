@@ -192,10 +192,10 @@ async function dispatchUpdateContent(env: any, db: any): Promise<any> {
   const cancelledStale: any[] = [];
   const now = new Date();
   const kstHour = (now.getUTCHours() + 9) % 24;
-  if (![0, 6, 12, 13, 14, 18].includes(kstHour) || ([0,6,12,18].includes(kstHour) && now.getUTCMinutes() >= 20)) { /* 임시 테스트 창 2027-01-02 13~14시 KST, 확인 후 제거 */
+  if (![0, 6, 12, 18].includes(kstHour) || now.getUTCMinutes() >= 20) {
     return { dispatched: false, reason: "outside_window", kstHour };
   }
-  const slot = `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}-${String(now.getUTCMinutes()).padStart(2, "0")}`;
+  const slot = `${now.toISOString().slice(0, 10)}T${String(now.getUTCHours()).padStart(2, "0")}`;
   await db.prepare("CREATE TABLE IF NOT EXISTS update_content_dispatch (slot TEXT PRIMARY KEY, dispatched_at TEXT NOT NULL)").run();
   const inserted = await db.prepare("INSERT OR IGNORE INTO update_content_dispatch (slot, dispatched_at) VALUES (?, ?)").bind(slot, now.toISOString()).run();
   if (!inserted.meta?.changes) return { dispatched: false, reason: "already_dispatched", slot };
