@@ -18,7 +18,7 @@
    하트(좋아요)는 Instagram Graph API에 엔드포인트가 없어 서버에서 누를 수
    없다. 게시 후 like_status='unsupported_api'로 남겨 수동 확인 대상으로 표시한다. */
 
-import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "./_social-stop.js";
+import { INSTAGRAM_PUBLISHING_ENABLED } from "./_social-stop.js";
 export const INSTAGRAM_USERNAME = 'metaspec.daily';
 const DEFAULT_USER_ID = '17841447057684785'; // metaspec.daily 공식 계정 내부 ID
 
@@ -113,7 +113,7 @@ export async function ensureInstagramPostTable(db: any) {
 }
 
 export async function enqueueInstagramPost(db: any, article: any, slug: string) {
-  if (!SNS_PUBLISHING_ENABLED) return false;
+  if (!INSTAGRAM_PUBLISHING_ENABLED) return false;
   await ensureInstagramPostTable(db);
   let metadata: any = {};
   try { metadata = JSON.parse(article?.metadata_json || '{}'); } catch { metadata = {}; }
@@ -399,7 +399,7 @@ async function flushReels(env: any, db: any, row: any) {
 
 /** 대기 중인 인스타그램 게시를 전부 시도한다. */
 export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '') {
-  if (!SNS_PUBLISHING_ENABLED) return [{ slug: slug || 'all', status: 'disabled', error: SNS_STOPPED_REASON, waitReason: 'SNS 발행 중단(사용자 지시)' }];
+  if (!INSTAGRAM_PUBLISHING_ENABLED) return [{ slug: slug || 'all', status: 'disabled', error: 'instagram_publishing_stopped', waitReason: '인스타그램 발행 중단' }];
   await ensureInstagramPostTable(db);
   const cooling = await globalCooldownUntil(db);
   if (cooling) {
@@ -410,12 +410,18 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
      slug가 주어지면 X와 같은 기사만 처리해 한 실행이 기사 1건으로 묶인다. */
   const { results } = await db.prepare(
     "SELECT * FROM instagram_post_queue WHERE (((status IN ('pending','failed') AND attempts < 200) AND (next_attempt_at IS NULL OR next_attempt_at <= ?)) OR (status = 'posted' AND reels_status IN ('pending','failed') AND (reels_next_attempt_at IS NULL OR reels_next_attempt_at <= ?))) AND (? = '' OR slug = ?) ORDER BY (status = 'posted') ASC, attempts, created_at LIMIT ?",
-  ).bind(new Date().toISOString(), new Date().toISOString(), slug, slug, Math.max(1, Math.min(10, limit))).all();
+  ).bind(new Date().toISOString(), new Date().toISOString(), slug, slug, slug ? 1 : 8).all();
   const out: any[] = [];
+  /* 실제 게시는 한 실행에 1건만 한다. 다만 슬라이드나 영상이 아직 없는
+     오래된 대기 건이 앞을 막으면 준비된 다음 건까지는 확인한다.
+     준비 안 된 건은 인스타그램 API를 호출하지 않으므로 한도에 닿지 않는다. */
+  let attempted = 0;
   for (const row of results || []) {
+    if (attempted >= Math.max(1, Math.min(10, limit))) break;
     if (row.status === 'posted') {
       const reels = await flushReels(env, db, row);
       out.push({ slug: row.slug, status: 'posted', reels });
+      if (!String(reels.error || '').startsWith('reels_not_ready')) attempted += 1;
       continue;
     }
     /* 시도 전에 흔적을 남긴다. 실행이 시간 초과로 끊겨도 사유가 보이고
@@ -431,11 +437,13 @@ export async function flushInstagramQueue(env: any, db: any, limit = 1, slug = '
       // 릴스까지 같은 실행에서 처리하면 컨테이너 대기 폴링이 겹쳐
       // 관리자 요청이 시간 초과하고 게시 결과가 안 보인다. 릴스는
       // 다음 실행(status='posted' 행)에서 이어서 게시한다.
+      attempted += 1;
       out.push({ slug: row.slug, status: 'posted', url: posted.url, like: 'unsupported_api', mediaKind: posted.mediaKind, reels: { status: 'pending', error: 'reels_next_run' } });
     } catch (e: any) {
       const waiting = ['config_missing', 'card_not_ready', 'video_not_ready', 'instagram_auth', 'instagram_rate_limit', 'container_processing'].includes(e?.code);
       await db.prepare('UPDATE instagram_post_queue SET status=?, attempts=attempts+?, last_error=?, next_attempt_at=? WHERE article_id=?')
         .bind(waiting ? 'pending' : 'failed', 0, String(e?.message || e).slice(0, 300), cooldownUntil(e?.code), row.article_id).run();
+      if (!['card_not_ready', 'video_not_ready'].includes(e?.code)) attempted += 1;
       out.push({ slug: row.slug, status: waiting ? 'pending' : 'failed', error: String(e?.message || e), waitReason: instagramWaitReason(e?.message || e) });
     }
   }

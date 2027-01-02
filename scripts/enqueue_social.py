@@ -3,8 +3,8 @@
 import json, os, sys, urllib.request
 from pathlib import Path
 
-if os.environ.get("SNS_PUBLISHING_ENABLED") != "true":
-    print("[auto-publish] sns_publishing_stopped: SNS 발행 중단, 큐 등록 안 함")
+if os.environ.get("INSTAGRAM_PUBLISHING_ENABLED") == "false":
+    print("[auto-publish] instagram_publishing_stopped: 인스타그램 발행 중단, 큐 등록 안 함")
     sys.exit(0)
 manifest = Path(__file__).resolve().parents[1] / "src" / "data" / "last-auto-publish.json"
 if not manifest.exists():

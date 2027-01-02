@@ -6,8 +6,8 @@ import { ensureCandidateColumns, translateCandidates } from "../_candidate-i18n"
 import { flushMailOutbox, mailConfigured } from "../../_mail";
 import { isOpsCronRequest } from "./_cron";
 import { enqueueInstagramPost, ensureInstagramPostTable, flushInstagramQueue, instagramWaitReason } from "../publishing/_instagram-post";
-import { cancelScheduledBufferPosts, enqueueBufferPost, ensureBufferPostTable, flushBufferQueue } from "../publishing/_buffer-post";
-import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "../publishing/_social-stop.js";
+import { cancelScheduledBufferPosts, ensureBufferPostTable, flushBufferQueue } from "../publishing/_buffer-post";
+import { INSTAGRAM_PUBLISHING_ENABLED, SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "../publishing/_social-stop.js";
 import { sweepIndexNow } from "../publishing/_indexnow.js";
 import { ensureArticleVideo } from "../publishing/_video-dispatch";
 import { advanceDraftStage } from "../_draft-system";
@@ -72,9 +72,11 @@ async function socialQueueStatus(db: any) {
   let bufferCancel: any = null;
   try { bufferCancel = state?.value ? JSON.parse(state.value) : null; } catch { bufferCancel = null; }
   return {
-    stopped: !SNS_PUBLISHING_ENABLED,
-    status: SNS_PUBLISHING_ENABLED ? "enabled" : "sns_publishing_stopped",
-    reason: SNS_PUBLISHING_ENABLED ? null : SNS_STOPPED_REASON,
+    stopped: !INSTAGRAM_PUBLISHING_ENABLED,
+    status: INSTAGRAM_PUBLISHING_ENABLED ? "instagram_enabled_x_stopped" : "sns_publishing_stopped",
+    reason: SNS_STOPPED_REASON,
+    instagramEnabled: INSTAGRAM_PUBLISHING_ENABLED,
+    xEnabled: SNS_PUBLISHING_ENABLED,
     instagram: await counts("instagram_post_queue"),
     buffer: await counts("buffer_x_queue"),
     bufferScheduled: bufferScheduled.results || [],
@@ -120,9 +122,9 @@ async function hasOpsAccess(context: any): Promise<boolean> {
  *  다음 관리자 접속·크론에서 복구된다. 이미 큐에 있는 슬러그는
  *  네트워크별로 건너뛰어 중복 등록·재게시를 막는다. */
 export async function backfillSocialQueue(env: any, db: any, limit = 5) {
-  if (!SNS_PUBLISHING_ENABLED) return [];
-  /* X API 직접 게시는 중단 상태를 유지하고 Buffer 예약 큐로만 넣는다.
-     기존 x_post_queue 데이터는 보존한다. */
+  if (!INSTAGRAM_PUBLISHING_ENABLED) return [];
+  /* 2027-01-03 인스타그램만 재개. X와 Buffer 큐에는 새로 넣지 않는다.
+     기존 buffer_x_queue 데이터는 보존한다. */
   await ensureInstagramPostTable(db);
   await ensureBufferPostTable(db);
   const rss = await fetch("https://metaspecdaily.com/rss.xml").then((r) => r.text()).catch(() => "");
@@ -147,16 +149,11 @@ export async function backfillSocialQueue(env: any, db: any, limit = 5) {
     };
     const videoDispatch = await ensureArticleVideo(env, slug);
     if (videoDispatch) entry.videoDispatch = videoDispatch;
-    if (igRow && bufferRow) { results.push(entry); continue; }
+    if (igRow) { results.push(entry); continue; }
     const articleId = Number(igRow?.article_id || bufferRow?.article_id || slugArticleId(slug));
     const summary = pick("description");
     const tags = [...item.matchAll(/<category>([^<]+)<\/category>/g)].map((m) => decodeXml(m[1])).slice(0, 5);
-    if (!bufferRow) {
-      try {
-        await enqueueBufferPost(db, articleId, slug, title, summary, tags);
-        entry.x = { queued: true, status: "pending", backfilled: true };
-      } catch (err: any) { entry.x = { queued: false, error: String(err?.message || err) }; }
-    }
+    entry.x = { queued: false, status: "sns_publishing_stopped" };
     // HTML img 크롤링으로 본문을 복원하지 않는다. 저장된 기사 본문과
     // 대표 이미지만 쓰고, 없으면 카드 생성 경로가 Steam 스크린샷으로 채운다.
     const stored = await db.prepare("SELECT body_markdown, metadata_json FROM articles WHERE slug = ? OR id = ? ORDER BY id DESC LIMIT 1")
@@ -241,7 +238,7 @@ async function dispatchUpdateContent(env: any, db: any): Promise<any> {
 }
 
 async function backfillAndFlushSocial(env: any, db: any) {
-  if (!SNS_PUBLISHING_ENABLED) return stoppedSocialResult(env, db, true);
+  if (!INSTAGRAM_PUBLISHING_ENABLED) return stoppedSocialResult(env, db, true);
   const backfill = await backfillSocialQueue(env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
   /* 한 실행에 기사 1건만 게시 시도한다. 여러 건을 병렬로 돌리면
      Worker 서브리퀘스트 한도를 넘겨 전부 실패한다. 나머지는 다음
@@ -250,7 +247,7 @@ async function backfillAndFlushSocial(env: any, db: any) {
      관리자 요청 시간 제한에 걸려 인스타그램 시도가 시작도 못 하고
      사유 없이 pending으로 남았다. */
   const instagramPost = await flushInstagramQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
-  const xPost = await flushBufferQueue(env, db, 1).catch((err: any) => [{ error: String(err?.message || err) }]);
+  const xPost = [{ status: "disabled", stopped: true, error: SNS_STOPPED_REASON }];
   // 백필 항목은 게시 시도 전에 만든 값이라 대기 사유가 한 실행 늦게 보인다.
   // 시도 뒤 큐를 다시 읽어 관리자에 현재 사유(토큰/슬라이드/영상)를 바로 보여준다.
   for (const entry of backfill as any[]) {
@@ -404,7 +401,7 @@ export async function onRequestPost(context: any) {
       if (isResponse(db)) return db;
       return json({ ok: true, result: await socialQueueStatus(db) });
     }
-    if (!SNS_PUBLISHING_ENABLED && ["instagram_flush", "x_flush", "social_enqueue_latest", "social_backfill", "social_enqueue"].includes(action)) {
+    if (!SNS_PUBLISHING_ENABLED && ["x_flush"].includes(action)) {
       const db = editorialDb(context.env);
       if (isResponse(db)) return db;
       /* 중단 상태에서는 인증 여부와 무관하게 게시를 시도하지 않는다.
@@ -452,10 +449,7 @@ export async function onRequestPost(context: any) {
       const articleId = slugArticleId(slug);
       const tags = Array.isArray(body?.tags) ? body.tags.map((t: any) => String(t)).slice(0, 10) : [];
       const result: any = { slug, articleId };
-      try {
-        await enqueueBufferPost(db, articleId, slug, title, cleanString(body?.summary, 500), tags);
-        result.xQueued = true; result.xStatus = "buffer_pending";
-      } catch (err: any) { result.xQueued = false; result.xError = String(err?.message || err); }
+      result.xQueued = false; result.xStatus = "sns_publishing_stopped";
       try {
         await enqueueInstagramPost(db, {
           id: articleId, title, summary: cleanString(body?.summary, 500),
@@ -474,8 +468,8 @@ export async function onRequestPost(context: any) {
       result.videoDispatch = await ensureArticleVideo(context.env, slug);
       console.log(`[auto-publish-social] slug=${slug} buffer=${result.xError ? "실패:" + result.xError : "큐 등록"} instagram=${result.instagramError ? "실패:" + result.instagramError : "큐 등록"} video=${result.videoDispatch}`);
       result.instagramPost = await flushInstagramQueue(context.env, db, 1, slug).catch((err: any) => [{ error: String(err?.message || err) }]);
-      result.xPost = await flushBufferQueue(context.env, db).catch((err: any) => [{ error: String(err?.message || err) }]);
-      return json({ ok: !result.instagramError && !result.xError, result });
+      result.xPost = [{ status: "disabled", stopped: true, error: SNS_STOPPED_REASON }];
+      return json({ ok: !result.instagramError, result });
     }
     if (action === "record_ai_usage") {
       /* 파이썬 자동 수집 워크플로가 Gemini 호출 1건을 기록하는 입구.

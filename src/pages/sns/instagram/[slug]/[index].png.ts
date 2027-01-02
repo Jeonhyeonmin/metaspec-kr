@@ -78,12 +78,10 @@ async function slidesFor(post: any) {
 }
 
 export async function getStaticPaths() {
-  // SNS 발행 중단 (2026-12-30 사용자 지시). 카드뉴스를 새로 만들지 않는다.
-  const SNS_PUBLISHING_ENABLED = false;
-  if (!SNS_PUBLISHING_ENABLED) return [];
+  // 2027-01-03 사용자 지시로 인스타그램만 재개. X 카드뉴스 경로는 중단 유지.
   // 백필은 최근 5건 대상이라 슬라이드도 넉넉히 만든다. 최신 3건만 만들면 백필 대상 카드가 404가 된다.
   // 전체 기사를 만들면 빌드 때 이미지 수백 장을 받아 배포가 늦어진다.
-  const posts = (await getPublishedPosts()).slice(0, 10);
+  const posts = (await getPublishedPosts()).slice(0, 25);
   const paths = [];
   for (const post of posts) {
     const { total } = await slidesFor(post);

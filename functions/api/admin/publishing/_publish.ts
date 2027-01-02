@@ -6,9 +6,8 @@ import { checkRawPublish } from "../_raw-publish-check.js";
 import { normalizeEntities, repairRequiredEntities, repairUnsupportedExpansion } from "../_checklist.js";
 import { frontmatterDataLines, parseArticleMetadata } from "../_data-features.js";
 import { enqueueInstagramPost, flushInstagramQueue } from "./_instagram-post";
-import { enqueueBufferPost, flushBufferQueue } from "./_buffer-post";
 import { ensureArticleVideo } from "./_video-dispatch";
-import { SNS_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "./_social-stop.js";
+import { INSTAGRAM_PUBLISHING_ENABLED, SNS_STOPPED_REASON } from "./_social-stop.js";
 import { indexNowKey, recordIndexNowPings } from "./_indexnow.js";
 
 export const PUBLISH_CATEGORIES = ["게임 소식", "게임 리뷰", "트렌드", "유출 검증"];
@@ -63,19 +62,16 @@ function githubHeaders(env: any) {
 }
 
 async function enqueueSocial(env: any, db: any, article: any, slug: string) {
-  if (!SNS_PUBLISHING_ENABLED) {
-    console.log(`[publish-social] article=${article.id} slug=${slug} ${SNS_STOPPED_REASON}`);
-    return { socialStopped: true, socialStatus: "sns_publishing_stopped", socialReason: SNS_STOPPED_REASON, xQueued: false, instagramQueued: false, videoDispatch: "video_dispatch:disabled:sns_publishing_stopped", instagramPost: [], xPost: [] };
+  /* 2027-01-03 인스타그램만 재개. X와 Buffer는 중단 상태를 유지한다. */
+  const social: any = { xQueued: false, xStatus: "sns_publishing_stopped", socialReason: SNS_STOPPED_REASON };
+  if (!INSTAGRAM_PUBLISHING_ENABLED) {
+    return { ...social, instagramQueued: false, videoDispatch: "video_dispatch:disabled:instagram_publishing_stopped", instagramPost: [], xPost: [] };
   }
-  const tags = (() => { try { return JSON.parse(article.tags_json || "[]"); } catch { return []; } })();
-  const social: any = {};
-  try { await enqueueBufferPost(db, article.id, slug, article.title, article.summary || article.subtitle || "", tags); social.xQueued = true; social.xStatus = "buffer_pending"; }
-  catch (err: any) { social.xQueued = false; social.xError = String(err?.message || err); console.warn(`[publish-social] Buffer 큐 등록 실패 article=${article.id} slug=${slug}: ${social.xError}`); }
   try { social.instagramQueued = await enqueueInstagramPost(db, article, slug); }
   catch (err: any) { social.instagramError = String(err?.message || err); console.warn(`[publish-social] 인스타그램 큐 등록 실패 article=${article.id} slug=${slug}: ${social.instagramError}`); }
   social.videoDispatch = await ensureArticleVideo(env, slug);
   social.instagramPost = await flushInstagramQueue(env, db, 1, slug).catch((err: any) => { console.warn(`[publish-social] 인스타그램 게시 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });
-  social.xPost = await flushBufferQueue(env, db).catch((err: any) => { console.warn(`[publish-social] Buffer 예약 실패 article=${article.id}: ${String(err?.message || err)}`); return []; });
+  social.xPost = [{ status: "disabled", stopped: true, error: SNS_STOPPED_REASON }];
   console.log(`[publish-social] article=${article.id} slug=${slug} instagram=${social.instagramError ? "실패:" + social.instagramError : "큐 등록"} video=${social.videoDispatch}`);
   return social;
 }

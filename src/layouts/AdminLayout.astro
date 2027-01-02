@@ -141,13 +141,12 @@ window.MSAdmin = (() => {
     // 중복 등록·재게시는 서버 큐 상태가 막는다.
     if (el) el.textContent = "SNS 상태 확인 중…";
     try {
-      const d = await api("/api/admin/operations", { method: "POST", body: { action: "social_status" } });
+      const d = await api("/api/admin/operations", { method: "POST", body: { action: "social_backfill" } });
       const r = d.result || {};
-      if (r.stopped) {
-        const bc = r.bufferCancel;
-        const bcText = bc ? " Buffer 예약 취소 " + (bc.cancelled?.length || 0) + "건" + (bc.failed?.length ? " 실패 " + bc.failed.length + "건" : "") + (bc.error ? " 오류 " + bc.error : "") : "";
-        if (el) el.textContent = "SNS 발행 중단(사용자 지시)." + bcText + " 큐 데이터는 보존 중";
-      } else if (el) el.textContent = "SNS 발행 활성";
+      const ig = (r.instagramPost || [])[0] || {};
+      if (el) el.textContent = ig.status === "posted" && ig.url
+        ? "인스타그램 게시 완료: " + ig.url + " (X 중단 유지)"
+        : "인스타그램 발행 활성, X 중단 유지" + (ig.slug ? " · " + ig.slug + " " + (ig.waitReason || ig.error || ig.status || "") : "");
     } catch (err) {
       if (el) el.textContent = "SNS 상태 확인 실패: " + (err.message || err);
     }

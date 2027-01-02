@@ -148,6 +148,6 @@ const definitions = readFileSync(new URL("../functions/api/admin/agents/_definit
 assert.ok(definitions.includes("CHECKLIST_PROMPT"));
 assert.ok(definitions.includes("FACT_CHECK_CHECKLIST_PROMPT"));
 const publish = readFileSync(new URL("../functions/api/admin/publishing/_publish.ts", import.meta.url), "utf8");
-assert.ok(publish.includes("SNS_PUBLISHING_ENABLED"), "SNS 중단 게이트 유지");
+assert.ok(publish.includes("INSTAGRAM_PUBLISHING_ENABLED") && publish.includes("xQueued: false"), "인스타그램 재개와 X 중단 게이트 유지");
 
 console.log("test_checklist 통과");
