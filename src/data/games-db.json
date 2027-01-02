@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02T04:20:47+00:00",
+ "updatedAt": "2027-01-02T05:30:07+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -70410,8 +70410,8 @@
    "description": "플래닛 주 2에서 더욱 생생한 야생의 세계를 만드세요. 전 세계 곳곳을 배경으로 경이로운 동물들이 가득한 개성 넘치는 동물원을 만들어 보세요. 완전 수생 및 비행 동물을 포함한 다채로운 동물들을 돌보고, 동물원의 경계를 넘어 광활한 야생동물 보호지로 동물들을 돌려보내세요.",
    "metacriticScore": 84,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "ebaseball-pro-spirit",
@@ -70440,8 +70440,8 @@
    ],
    "releaseDate": "2026-03-04",
    "description": "전 세계 플레이어와 함께 실감나는 야구를 체험. 타구 궤적과 선수들이 보여주는 필사적인 플레이, 그리고 환호에 휩싸인 관객석. 압도적인 표현으로, 진짜 야구와 같은 리얼함을 구현.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "witchfire",
@@ -70469,8 +70469,8 @@
    ],
    "releaseDate": "2024-09-23",
    "description": "Witchfire는 1인칭 다크 판타지 RPG 슈팅 게임입니다. 과거에 사악한 죄인이었던 마녀 사냥꾼이 되어 구원을 향한 마지막 임무를 수행하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "f1-25",
@@ -70498,14 +70498,14 @@
    ],
    "releaseDate": "2025-05-30",
    "description": "EA SPORTS™ F1® 25: 2026 Season Edition으로 레이싱의 궁극적인 진화와 함께 그리드를 재편하세요. 가장 완벽한 Formula One® 경험을 위해 F1® 25와 2026 Season 팩을 하나의 번들로 만나보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 63,
    "opencriticId": 18323,
    "opencriticSlug": "f1-25",
    "metacriticScore": 80,
    "metacriticSlug": "f1-25",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "nte-neverness-to-everness",
@@ -70539,16 +70539,16 @@
    ],
    "releaseDate": "2026-07-07",
    "description": "<이환>은 Hotta Studio에서 개발한 초자연 어반 오픈월드 RPG입니다. 잠들지 않는 도시 '헤테로 시티'에서 매력적인 동료들을 만나 미스터리한 사건들을 해결해 보세요. 당신의 선택이 곧 이 도시의 새로운 이야기가 됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6754593077,
    "bundleId": "com.hottagames.nte",
    "appStoreRating": 4.73,
-   "appStoreRatingCount": 3575,
-   "googlePlayRating": 4.57,
-   "googlePlayRatingCount": 158166,
+   "appStoreRatingCount": 3616,
+   "googlePlayRating": 4.5,
+   "googlePlayRatingCount": 160396,
    "googlePlayPackageId": "com.hottagames.nte",
    "galaxyRating": 4.0,
-   "galaxyRatingCount": 263,
+   "galaxyRatingCount": 272,
    "galaxyPackageId": "com.hottagames.nte.samsung",
    "opencriticScore": 71.0,
    "opencriticReviewCount": 21,
@@ -70556,7 +70556,7 @@
    "opencriticSlug": "nte-neverness-to-everness",
    "metacriticScore": 73,
    "metacriticSlug": "nte-neverness-to-everness",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "subnautica-2",
@@ -70586,8 +70586,8 @@
    ],
    "releaseDate": "2026-05-14",
    "description": "서브노티카 2는 언노운 월즈(Unknown Worlds)의 서브노티카 시리즈의 신작으로, 새로운 외계 행성에서 펼쳐지는 수중 생존 어드벤처 게임입니다. 혼자서, 또는 최대 4인 협동 플레이로 기지를 건설하고 도구를 제작하면서 미지의 행성에서 살아남으세요. 바닷속을 탐험하며 그 비밀을 밝혀내세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "meccha-chameleon",
@@ -70614,8 +70614,8 @@
    ],
    "releaseDate": "2026-06-09",
    "description": "자신을 칠하고 배경 속으로 녹아들어라! \"Meccha Chameleon\"은 새하얀 자신의 몸에 그림을 그려 스테이지에 의태하는 신감각 숨바꼭질 게임입니다. 숨는 장소, 포즈, 그리고 무엇보다 '화력(그림 실력)'이 생존의 열쇠입니다. 카멜레온도 울고 갈 기술로 술래의 눈을 속이고 제한 시간 동안 살아남으세요! 랜덤 매칭이나 시청자 참여형 방송도 간편하게 즐길 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "powerwash-simulator-2",
@@ -70644,14 +70644,14 @@
    ],
    "releaseDate": "2025-10-23",
    "description": "거품처럼 신선하게 톡톡 튀는 장소, 더 반짝이는 장비, 시원시원한 기능과 함께 PowerWash Simulator가 돌아왔습니다. 혼자, 또는 친구와 함께 더러워진 주변 환경을 깨끗하고 고요한 곳으로 손쉽게 변화시켜 보세요. 물청소로 만족감을 느끼세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 83.0,
-   "opencriticReviewCount": 61,
+   "opencriticReviewCount": 63,
    "opencriticId": 19461,
    "opencriticSlug": "powerwash-simulator-2",
    "metacriticScore": 82,
    "metacriticSlug": "powerwash-simulator-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "hunger",
@@ -70680,8 +70680,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "HUNGER는 RPG 요소를 가미한 PvPvE 일인칭 호러 탈출 슈팅 및 슬래셔 게임입니다. 괴질로 병균이 득시글거리는 아비규환이 된 나폴레옹 시대의 유럽에서 살아남으세요. 독특한 생존자를 선택하여 모험하고, 퀘스트를 수행하고, 쓸 만한 물건을 찾아내고, 전투하여 기필코 살아남으세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "zed-zone",
@@ -70711,8 +70711,8 @@
    ],
    "releaseDate": "2026-11-05",
    "description": "거대한 재앙이 닥쳤습니다. 임무 수행 중 당신이 탄 항공기가 추락하고, 당신은 Zed Zone에 갇히고 맙니다. 좀비와 괴물이 들끓는 이곳을 탈출하려면 자원을 모으고, 스킬을 강화하고, 피난처를 짓고, 좀비 무리와 정체불명의 메카를 물리치며 한 줄기 희망을 좇아야 합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "a-dance-of-fire-and-ice",
@@ -70745,15 +70745,15 @@
    ],
    "releaseDate": "2019-01-24",
    "description": "A Dance of Fire and Ice는 하나의 키로 간단하게 즐길 수 있는 엄격한 판정의 리듬 게임입니다. 서로 공전하는 두 행성의 완벽한 균형을 깨지 않도록 집중하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 1456547302,
    "bundleId": "com.7thbeat.adofai",
    "appStoreRating": 4.78,
-   "appStoreRatingCount": 27629,
+   "appStoreRatingCount": 27670,
    "googlePlayRating": 4.28,
-   "googlePlayRatingCount": 34486,
+   "googlePlayRatingCount": 34522,
    "googlePlayPackageId": "com.fizzd.connectedworlds",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "mahjong-soul",
@@ -70785,15 +70785,15 @@
    ],
    "releaseDate": "2024-07-23",
    "description": "언제 어디서나 즐기는 리치 마작, ‘작혼’의 세계로 초대합니다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 1640203623,
    "bundleId": "com.YoStarKR.MahjongSoul",
-   "appStoreRating": 4.59,
-   "appStoreRatingCount": 1651,
-   "googlePlayRating": 4.55,
-   "googlePlayRatingCount": 2859,
+   "appStoreRating": 4.6,
+   "appStoreRatingCount": 1705,
+   "googlePlayRating": 4.57,
+   "googlePlayRatingCount": 2885,
    "googlePlayPackageId": "com.YoStarKR.MahjongSoul",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "destiny-2",
@@ -70803,8 +70803,8 @@
    "publisher": "Bungie",
    "owners": "20,000,000 .. 50,000,000",
    "positiveRate": 79,
-   "reviewCount": 665805,
-   "ccu": 20360,
+   "reviewCount": 666172,
+   "ccu": 22921,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1085660/header.jpg",
    "source": "Steam",
    "aliases": [
@@ -70826,14 +70826,14 @@
    "description": "데스티니 가디언즈에서 태양계의 미스터리를 탐험하고 짜릿한 1인칭 슈팅 전투를 경험하세요. 이야기 임무, 협동, PvP 모드에서 강력한 능력을 해제하고 특별한 장비를 수집하세요.",
    "metacriticScore": 85,
    "metacriticSlug": "destiny-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "epicNamespace": "428115def4ca4deea9d69c99c5a5a99e",
    "epicSlug": "destiny-2",
    "opencriticScore": 84.0,
-   "opencriticReviewCount": 197,
+   "opencriticReviewCount": 198,
    "opencriticId": 4139,
    "opencriticSlug": "destiny-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "the-blood-of-dawnwalker",
@@ -70864,14 +70864,14 @@
    ],
    "releaseDate": "2026-09-02",
    "description": "The Blood of Dawnwalker는 14세기 유럽을 배경으로 한 오픈월드 다크 판타지 액션 RPG입니다. 당신은 낮에는 인간, 밤에는 뱀파이어로 변하는 코엔을 조작하며, 자신의 선택이나 밝혀낸 비밀이 불러오는 이야기 속에서 가족을 구하기 위해 싸워야 합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 84.0,
-   "opencriticReviewCount": 194,
+   "opencriticReviewCount": 198,
    "opencriticId": 20499,
    "opencriticSlug": "the-blood-of-dawnwalker",
    "metacriticScore": 83,
    "metacriticSlug": "the-blood-of-dawnwalker",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "control-resonant",
@@ -70902,14 +70902,14 @@
    ],
    "releaseDate": "2026-09-24",
    "description": "초현실적 현상으로 왜곡되어 멸망의 위기에 처한 맨해튼을 탐험하라! 스릴 넘치는 액션 어드벤처 RPG가 여러분을 찾아옵니다. 이제부터 여러분은 딜런 페이든이 되어, 초능력으로 인류의 생존을 위해 싸우며 현실을 왜곡하는 우주적 위협에 맞서야 합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 83.0,
-   "opencriticReviewCount": 164,
+   "opencriticReviewCount": 166,
    "opencriticId": 20766,
    "opencriticSlug": "control-resonant",
    "metacriticScore": 83,
    "metacriticSlug": "control-resonant",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "assassin-s-creed-shadows",
@@ -70940,16 +70940,16 @@
    ],
    "releaseDate": "2025-03-19",
    "description": "봉건 시대 일본에서 장대한 액션 어드벤처를 체험하세요! 혼란스러운 시기를 담은 아름다운 오픈 월드를 탐험하며, 치명적인 시노비 암살자와 전설적인 최강의 사무라이로 거듭나게 됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "epicNamespace": "14a28903e3d14bd5aa3e6dbf10868126",
    "epicSlug": "assassins-creed-shadows",
    "opencriticScore": 81.0,
-   "opencriticReviewCount": 232,
+   "opencriticReviewCount": 233,
    "opencriticId": 16792,
    "opencriticSlug": "assassins-creed-shadows",
    "metacriticScore": 81,
    "metacriticSlug": "assassins-creed-shadows",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "le-mans-ultimate",
@@ -70978,10 +70978,10 @@
    ],
    "releaseDate": "2025-07-22",
    "description": "Step into the world of endurance racing and race on the official game of the FIA World Endurance Championship and 24 Hours of Le Mans. Race the latest Hypercars, LMGT3, LMP2 and GTE machinery on laser-scanned circuits with dynamic weather, ranked online competition, asynchronous Co-op and VR.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 76,
    "metacriticSlug": "le-mans-ultimate",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "crack",
@@ -71011,8 +71011,8 @@
    ],
    "releaseDate": "2026-10-26",
    "description": "이 연구소에 왜 거대한 달걀이 있는 걸까요? 당신이 할 일은 간단합니다. 그냥 깨뜨리세요. 이유는 묻지 마세요. CRACK은 정체불명의 거대한 달걀 속에 무엇이 들어있는지 밝혀내는 1~4인 협동 인크리멘탈 어드벤처 게임입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "machine-party",
@@ -71041,8 +71041,8 @@
    ],
    "releaseDate": "2026-07-30",
    "description": "Machine Party is a collection of violent party games where failure is lethal. Gather your friends and endure high stakes situations to prove your life is worth more than theirs. Survival is unlikely.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "reanimal",
@@ -71050,10 +71050,10 @@
    "steamAppId": 2129530,
    "developer": "Tarsier Studios",
    "publisher": "THQ Nordic, Amplifier Studios",
-   "owners": "",
-   "positiveRate": null,
-   "reviewCount": 0,
-   "ccu": 0,
+   "owners": "500,000 .. 1,000,000",
+   "positiveRate": 81,
+   "reviewCount": 16048,
+   "ccu": 822,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2129530/header.jpg",
    "source": "Steam",
    "aliases": [
@@ -71071,12 +71071,12 @@
    "description": "Little Nightmares™ I & II의 제작사가 그 어느 때보다도 더 어둡고 끔찍한 여정으로 여러분을 초대합니다. 이 공포 어드벤처 게임에서는 실종된 친구들을 구하고 집이라는 이름의 지옥 같은 섬에서 탈출하려는 한 남매의 이야기가 펼쳐집니다.",
    "metacriticScore": 80,
    "metacriticSlug": "reanimal",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 160,
    "opencriticId": 19727,
    "opencriticSlug": "reanimal",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "two-point-museum",
@@ -71112,12 +71112,12 @@
    "description": "멋진 박물관을 개장하고 관리해 보세요! 놀라운 유물을 찾아 직접 탐사를 떠나세요. 박물관 인테리어를 직접 설계 및 개선하고, 직원들을 만족시키고, 관람객들을 즐겁게 하고, 풍성한 기부금을 유도하고… 아이들이 전시품을 함부로 만지지 못하게 떼어 놓으시고요.",
    "metacriticScore": 84,
    "metacriticSlug": "two-point-museum",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 133,
    "opencriticId": 17484,
    "opencriticSlug": "two-point-museum",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "archeage-chronicles",
@@ -71150,8 +71150,8 @@
    ],
    "releaseDate": "2026-11-03",
    "description": "광활한 원대륙을 배경으로 펼쳐지는 풍부한 이야기, 스릴 넘치는 액션, 생동감 넘치는 세계가 당신을 기다리고 있습니다. 모든 게 새로운 초보자부터 노련한 탐험가까지, 아키에이지 크로니클은 다양한 플레이어의 마음을 사로잡는 경험을 제공합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "dk-online",
@@ -71182,8 +71182,8 @@
    ],
    "releaseDate": "2019-03-05",
    "description": "DK Online은 3D 판타지 테마의 MMORPG로, 대규모 PvP 전투에 중점을 두고 있는 게임입니다. 당신은 강력한 영웅, 신들만이 능가 할 수있는 드래곤 나이츠로서 세계를 지키라는 임무가 주어질 것입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "over-the-hill",
@@ -71216,14 +71216,14 @@
    ],
    "releaseDate": "2026-10-14",
    "description": "오프로드의 황금기를 배경으로 세상을 탐험해 보세요. 60년대부터 80년대를 풍미한 상징적인 4x4 차량을 몰고, 혼자 또는 친구들과 함께 험난한 경로와 아름다운 풍경 속을 달려보세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 76.0,
-   "opencriticReviewCount": 26,
+   "opencriticReviewCount": 27,
    "opencriticId": 21549,
    "opencriticSlug": "over-the-hill",
    "metacriticScore": 74,
    "metacriticSlug": "over-the-hill",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "shred-a-billion",
@@ -71252,8 +71252,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "SHRED A BILLION은 돈더미를 다루는 1인칭 인크리멘탈 게임입니다! 맨손으로 지폐를 집고, 양동이로 퍼 담고, 레벨을 올려 10억 달러를 파쇄기에 넣으세요. 남은 지폐는 겨우 9억 9999만 9999장!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "dispatch",
@@ -71286,12 +71286,12 @@
    "description": "\"Dispatch\"는 선택이 중요한 슈퍼히어로 직장 코미디입니다. 불완전한 팀의 영웅들을 관리하고, 도시 곳곳에서 발생하는 응급 상황에 누가 출동할지 전략적으로 결정하세요. 동시에 사내 정치, 개인적인 관계, 그리고 자신만의 영웅이 되기 위한 여정을 균형 있게 이끌어 가세요.",
    "metacriticScore": 87,
    "metacriticSlug": "dispatch",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 87.0,
-   "opencriticReviewCount": 130,
+   "opencriticReviewCount": 131,
    "opencriticId": 19505,
    "opencriticSlug": "dispatch",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "star-wars-zero-company",
@@ -71323,8 +71323,8 @@
    ],
    "releaseDate": "2026-08-27",
    "description": "싱글 플레이어 턴제 전략 게임 스타워즈 제로 컴퍼니™에서 클론 전쟁의 황혼기를 배경으로 정예 부대를 지휘하며 험난하고 현실적인 스토리를 경험해 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "no-asteroids",
@@ -71354,8 +71354,8 @@
    ],
    "releaseDate": "2026-11-24",
    "description": "90일 후 소행성이 지구에 충돌한다. 정부가 입찰을 열자 광부 한 명이 자기 곡괭이를 들고 나타났다. 돈은 필요 없고, 소행성이 알아서 값을 치를 거란다. 1인칭으로 500만 m³를 파내고, 광석을 팔고, 당신이 파는 동안 알아서 포격하는 모선의 포를 사세요. 혼자서도, 최대 8인 온라인 협동으로도 즐길 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "arknights-endfield",
@@ -71389,13 +71389,13 @@
    ],
    "releaseDate": "2026-10-14",
    "description": "「명일방주: 엔드필드」는 Gryphline에서 출시한 3D 실시간 전략 RPG입니다. 엔드필드 공업의 관리자가 되어 탈로스 II를 탐색하며 이 행성에 숨겨진 비밀을 풀어내고, 인류 문명의 보존과 발전을 위해 활약하게 됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6752642477,
    "bundleId": "com.gryphline.endfield.ios",
    "appStoreRating": 4.34,
-   "appStoreRatingCount": 2600,
-   "googlePlayRating": 4.53,
-   "googlePlayRatingCount": 103970,
+   "appStoreRatingCount": 2623,
+   "googlePlayRating": 4.58,
+   "googlePlayRatingCount": 104730,
    "googlePlayPackageId": "com.gryphline.endfield.gp",
    "opencriticScore": 79.0,
    "opencriticReviewCount": 29,
@@ -71403,7 +71403,7 @@
    "opencriticSlug": "arknights-endfield",
    "metacriticScore": 78,
    "metacriticSlug": "arknights-endfield",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "sora-no-kiseki-the-1st",
@@ -71432,8 +71432,8 @@
    ],
    "releaseDate": "2025-09-19",
    "description": "2024년에 탄생 20주년을 맞이한 스토리 RPG 「궤적」 시리즈. 그 기념비적 첫 작품, 『영웅전설 하늘의 궤적 FC(First Chapter)』를 풀 리메이크!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "restory-chill-electronics-repairs",
@@ -71462,14 +71462,14 @@
    ],
    "releaseDate": "2026-08-06",
    "description": "2000년대 중반의 도쿄에서 아담한 전자제품 수리점을 운영하세요. 한 시대를 풍미했던 콘솔 게임기와 휴대전화, 뮤직 플레이어 등, 추억의 전자기기들을 정성스럽게 복원하여 사업을 키우세요. 고객들과 대화하고, 사연을 듣고, 당신의 결정이 그 고객들의 인생과 당신의 가게에 어떤 영향을 미치는지 확인하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 26,
    "opencriticId": 21113,
    "opencriticSlug": "restory-chill-electronics-repairs",
    "metacriticScore": 81,
    "metacriticSlug": "restory-chill-electronics-repairs",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "heroes-vow-three-kingdoms",
@@ -71499,8 +71499,8 @@
    ],
    "releaseDate": "2026-09-23",
    "description": "본작은 삼국지를 배경으로 한 RPG 샌드박스 게임입니다. 당신은 난세의 영웅이 되어 후한 말 삼국 세계를 맘껏 활보할 수 있습니다. 군주, 신하뿐만아니라 은자로서의 삶을 충분히 체험할 수 있습니다. 천하의 영웅과 친구가 되고 , 결혼과 자녀 출산, 가문 경영, 부동산 관리, 자신 및 동료 육성, 내정 처리, 정예군 훈련, 역사적 대사건 체험 등등 수많은 사건들이 당신을 기다리고 있습니다. 난세의 결속, 천하의 통일이 당신의 손에 달려있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "call-of-duty",
@@ -71563,15 +71563,15 @@
    ],
    "releaseDate": "2025-12-10",
    "description": "별이 깃든 구원자 육성담, 스타세이비어",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6443597557,
    "bundleId": "com.studiobside.starMain",
    "appStoreRating": 3.45,
-   "appStoreRatingCount": 787,
-   "googlePlayRating": 4.53,
-   "googlePlayRatingCount": 23317,
+   "appStoreRatingCount": 791,
+   "googlePlayRating": 4.54,
+   "googlePlayRatingCount": 23496,
    "googlePlayPackageId": "com.studiobside.starMain",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "annihilated",
@@ -71599,10 +71599,10 @@
    ],
    "releaseDate": "2026-11-09",
    "description": "A story-driven roguelite RPG about a journey through the depths with a broken hero — and what they have to answer for. The hero's party has been annihilated: you carry one of them out of a cursed dungeon, learn what broke them, and settle it together. Four routes, four heroes, four reckonings.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 76,
    "metacriticSlug": "annihilated",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "anno-1800",
@@ -71632,14 +71632,14 @@
    "description": "Anno 1800™ – 산업 혁명을 주도하라! 바야흐로 산업화가 태동하는 시대입니다. 당신이 어떤 길을 선택하는가에 따라 세계는 달라집니다. 혁신에 매진할 것인가, 아니면 노동자를 착취할 것인가? 정복을 추구할 것인가, 아니면 자유를 중시할 것인가? 격변하는 시기에 어떻게 세상에 이름을 떨치고 싶은지 스스로 결정하십시오",
    "metacriticScore": 81,
    "metacriticSlug": "anno-1800",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "epicNamespace": "oregano",
    "epicSlug": "anno-1800",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 64,
    "opencriticId": 7085,
    "opencriticSlug": "anno-1800",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "pao-pao",
@@ -71672,8 +71672,8 @@
    ],
    "releaseDate": "2026-10-26",
    "description": "PAO PAO에 오신 것을 환영합니다! 소소한 행복이 가득한 아늑한 해안 마을을 만나보세요! 혼자 플레이하거나 최대 세 명의 친구와 협동 플레이를 즐길 수 있습니다. 맛있는 음식을 만들고, 낚시를 하고, 작물을 재배하며 바닷가에 나만의 보금자리를 만들어 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "escape-from-duckov",
@@ -71704,14 +71704,14 @@
    ],
    "releaseDate": "2025-10-16",
    "description": "<이스케이프 프롬 덕코프>는 오리 테마를 배경으로 한 PvE 탑뷰 탈출 슈팅 게임입니다. 당신은 덕코프 세계에서 물자를 수색하고, 은신처를 건설하며, 장비를 업그레이드해야 합니다. 무소유에서 시작해 풀소유로 성장하고, 호시탐탐 노리는 적대 오리들을 상대하면서 살아남거나 탈출해야 합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 78.0,
-   "opencriticReviewCount": 12,
+   "opencriticReviewCount": 13,
    "opencriticId": 19417,
    "opencriticSlug": "escape-from-duckov",
    "metacriticScore": 77,
    "metacriticSlug": "escape-from-duckov",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "shape-of-dreams",
@@ -71741,14 +71741,14 @@
    ],
    "releaseDate": "2025-09-10",
    "description": "Shape of Dreams는 풍부하게 상상된 로그라이크 세계에서 빠르고 몽환적인 액션을 선사합니다. 긴장감 넘치는 전투와 유연한 조작, 끊임없이 변하는 세계가 플레이어를 몰입하게 만듭니다. 혼자 플레이하든 최대 3명의 친구와 함께하든, 매번 새로운 전략과 반사신경을 시험하는 스릴 넘치는 여정이 기다리고 있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 83.0,
-   "opencriticReviewCount": 10,
+   "opencriticReviewCount": 11,
    "opencriticId": 19269,
    "opencriticSlug": "shape-of-dreams",
    "metacriticScore": 82,
    "metacriticSlug": "shape-of-dreams",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "pc-cafe-simulator",
@@ -71781,8 +71781,8 @@
    ],
    "releaseDate": "2026-10-27",
    "description": "한국의 PC방을 직접 운영하세요! 손님 응대부터 음식 조리, 매장 관리까지 — PC방 사장님의 모든 것을 경험할 수 있는 경영 시뮬레이션. 작은 가게에서 시작해 직원을 고용하고 매장을 확장하며 나만의 PC방을 키워나가세요. 골치 아픈 손님은 직접 쫓아내야 합니다! 혼자 또는 최대 8인 코옵으로 즐겨보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "call-of-duty-modern-warfare-ii",
@@ -71812,10 +71812,10 @@
    ],
    "releaseDate": "2022-10-22",
    "description": "콜 오브 듀티®: 모던 워페어® II 2022는 플레이어를 전례 없는 글로벌 분쟁 한가운데로 인도합니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 75,
    "metacriticSlug": "call-of-duty-modern-warfare-ii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "rv-there-yet",
@@ -71844,10 +71844,10 @@
    ],
    "releaseDate": "2025-10-21",
    "description": "캠핑카를 집까지 운전하는 협동 어드벤처 게임입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 72,
    "metacriticSlug": "rv-there-yet",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "yakuza-kiwami-3-amp-dark-ties",
@@ -71878,8 +71878,8 @@
    ],
    "releaseDate": "2026-02-11",
    "description": "2009년에 발매된 『용과 같이3』이 '극의 퀄리티'로 선명하게 부활한다. 그리고, 또 하나의 이야기── 시리즈의 인기 캐릭터 미네 요시타카를 주인공으로 한 『용과 같이3 외전 Dark Ties』도 수록.키류 카즈마와 미네 요시타카. 각자의 길을 걷던 두 남자의 삶이 마침내 교차하며, 서로의 운명을 크게 뒤흔들기 시작한다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "kaiju-princess-super-survivor-showdown",
@@ -71898,7 +71898,7 @@
     "캐주 프린켓스 슈퍼 술비볼 쇼다운"
    ],
    "nameKo": "괴수 공주：어셈블! 슈・슈・슈퍼 서바이벌",
-   "priceKrw": 8050,
+   "priceKrw": 8950,
    "koreanSupport": true,
    "platforms": [
     "Windows",
@@ -71911,8 +71911,8 @@
    ],
    "releaseDate": "2026-12-16",
    "description": "환상 공간을 탐색하고, 적을 쓰러뜨려라! 살아남아라! 탈출할 방법을 찾아낼 때까지. 캐릭터의 특성에 맞춰 다양한 무기, 능력, 아이템 중에서 선택하고, 생존을 위한 힘을 갖추자. 빠른 템포의 로그라이크 생존 게임!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "call-of-duty-modern-warfare-iii",
@@ -71942,14 +71942,14 @@
    ],
    "releaseDate": "2023-11-10",
    "description": "기록을 경신한 콜 오브 듀티®: 모던 워페어 II 2022의 속편에서 프라이스 대위와 태스크 포스 141은 궁극의 위협에 맞서 싸웁니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 58.0,
    "opencriticReviewCount": 123,
    "opencriticId": 15396,
    "opencriticSlug": "call-of-duty-modern-warfare-iii",
    "metacriticScore": 56,
    "metacriticSlug": "call-of-duty-modern-warfare-iii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "citystate-metropolis",
@@ -71981,8 +71981,8 @@
    ],
    "releaseDate": "2026-12-10",
    "description": "창의적이고 실용적이며, 한계가 없는 시티 빌더. 도시 디자인의 걸작, 지속 가능한 소도시, 혹은 미래형 대도시를 만들어 보세요. 절차적으로 생성되는 건물, 그리드에서 벗어난 자유로운 구역 설정, 그리고 강력한 에디터 툴로 모든 것을 원하는 대로 바꿀 수 있습니다. 이 도시는 당신의 것입니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "out-of-the-park-baseball-27",
@@ -72013,8 +72013,8 @@
    ],
    "releaseDate": "2026-03-13",
    "description": "27 years of sports gaming excellence! Out of the Park Baseball 27 is here - officially licensed by MLB, the MLB Players Inc. and KBO! You are firmly in charge of your favorite baseball franchise - today or at any point in history! Your team, your way, your rules.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "girls-frontline-2-exilium",
@@ -72047,15 +72047,15 @@
    ],
    "releaseDate": "2025-02-10",
    "description": "포스트 아포칼립스 소대 전술 RPG . 전술 인형 소대를 이끌고 오염 지대에서 의뢰를 완수하고 적을 상대하라. 새로운 질서 속에서 베일에 가려진 음모가 수면 위로 떠오른다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6499011827,
    "bundleId": "com.haoplay.game.ios.exilium",
    "appStoreRating": 4.81,
-   "appStoreRatingCount": 8173,
+   "appStoreRatingCount": 8174,
    "googlePlayRating": 4.27,
-   "googlePlayRatingCount": 90838,
+   "googlePlayRatingCount": 90928,
    "googlePlayPackageId": "com.haoplay.game.and.exilium",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "wizardry-variants-daphne",
@@ -72084,15 +72084,15 @@
    ],
    "releaseDate": "2025-03-05",
    "description": "절망의 문이 다시금 열린다. 파멸이라는 치명적인 매력으로 유혹하는 미궁은 계속해서 전사들을 매료시키고, 섬멸한다. 여행자여 쉴 새 없이 몰아치는 위험에 몸을 맡기고, 리스크를 음미하며, 승리를 탐하라. -Wizardry Variants Daphne- 리스크를 감수하라.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 1663423521,
    "bundleId": "jp.co.drecom.wizardry.daphne",
    "appStoreRating": 4.7,
-   "appStoreRatingCount": 894,
+   "appStoreRatingCount": 906,
    "googlePlayRating": 4.83,
-   "googlePlayRatingCount": 98563,
+   "googlePlayRatingCount": 98900,
    "googlePlayPackageId": "jp.co.drecom.wizardry.daphne",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "yunyun-syndrome-rhythm-psychosis",
@@ -72123,10 +72123,10 @@
    ],
    "releaseDate": "2026-04-23",
    "description": "\"\"융융 전파 신드롬\"\"은 방구석 외톨이 소녀가 전파송을 듣고 최고로 UP된 정신 상태로 사랑스러운 괴문서를 작성해 정신나간 세상을 만드는 리듬 어드벤처 게임입니다. 덕후의 전파 능력으로 쓰레기 같은 세상을 빙글빙글 뒤틀어 박살내세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 78,
    "metacriticSlug": "yunyun-syndrome-rhythm-psychosis",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "romance-of-the-three-kingdoms-xiv",
@@ -72155,14 +72155,14 @@
    ],
    "releaseDate": "2020-01-15",
    "description": "뺏고 빼앗고 다시 되찾아라! “토지”를 제패하는 자, 천하를 제패한다!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 63.0,
    "opencriticReviewCount": 27,
    "opencriticId": 9081,
    "opencriticSlug": "romance-of-the-three-kingdoms-xiv",
    "metacriticScore": 58,
    "metacriticSlug": "romance-of-the-three-kingdoms-xiv",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "marathon",
