@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02T13:25:27+00:00",
+ "updatedAt": "2027-01-02T15:13:31+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -73952,7 +73952,7 @@
    "aliases": [
     "10 밀리온 픽셀스"
    ],
-   "priceKrw": 6710,
+   "priceKrw": 8950,
    "koreanSupport": true,
    "platforms": [
     "Windows"
@@ -73966,8 +73966,8 @@
    ],
    "releaseDate": "2026-12-10",
    "description": "수백만 개의 픽셀을 파고들어 단 하나의 황금 픽셀을 찾아내세요. 탐험과 침식을 테마로 한, 빠져들 수밖에 없는 증분형 게임.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "steam-3844970",
@@ -73994,8 +73994,8 @@
    ],
    "releaseDate": "2026-06-10",
    "description": "작은 노움이 되어 집에 몰래 침입해 한바탕 소동을 벌이는 온라인 협동 게임입니다. 위험을 피하고, 훔쳐 온 생활용품 아이템을 노움에게 맞게 고쳐 쓰고, 임무를 완수해 대노움의 요구를 충족하세요. 장비를 제작하고 집을 업그레이드하면 임무를 더 쉽고 성공적으로 수행할 수 있습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "wwe-2k26",
@@ -74023,14 +74023,14 @@
    ],
    "releaseDate": "2026-03-12",
    "description": "The show never stops in WWE 2K26! Step into CM Punk’s 2K Showcase, dominate with 400+ Superstars and Legends, and unleash chaos with all-new match types.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 79.0,
-   "opencriticReviewCount": 89,
+   "opencriticReviewCount": 90,
    "opencriticId": 20174,
    "opencriticSlug": "wwe-2k26",
    "metacriticScore": 78,
    "metacriticSlug": "wwe-2k26",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "overcooked-all-you-can-eat",
@@ -74060,14 +74060,14 @@
    ],
    "releaseDate": "2021-03-23",
    "description": "Overcooked! 1과 2에서 60FPS의 부드러움을 4k 화질로 양파 왕국에서 제공하는 모든 걸 경험하세요. 처음부터 다시 새롭게 시작해보세요. 200개 이상(22개 추가)의 레벨과 80명 이상(3명 추가)의 요리사와 함께 경험할 수 있는 궁극의 Overcooked! 입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 88.0,
    "opencriticReviewCount": 37,
    "opencriticId": 10515,
    "opencriticSlug": "overcooked-all-you-can-eat",
    "metacriticScore": 84,
    "metacriticSlug": "overcooked-all-you-can-eat",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "one-piece-grand-gourmet",
@@ -74099,21 +74099,21 @@
    ],
    "releaseDate": "2026-10-22",
    "description": "밀짚모자 일당과 발라티에 2호점을 경영! 작은 배에서 시작하는 당신만의 해상 레스토랑. 식재료를 모아 새로운 메뉴를 개발하거나, 점내 인테리어를 자유롭게 꾸미거나…. 가게를 가꿀수록 “그” 캐릭터도 단골이 될 정도로 활기 넘치는 가게로 성장합니다. 동료와 단골이 늘어날수록 당신의 레스토랑은 바다에서도 알아주는 유명 가게가 됩니다! 「원피스」 캐릭터들이 줄을 서는 해상 레스토랑, 오늘 오픈!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6771652722,
    "bundleId": "jp.co.bandainamcoent.BNEI0461",
-   "appStoreRating": 4.45,
-   "appStoreRatingCount": 115,
-   "googlePlayRating": 4.53,
-   "googlePlayRatingCount": 2088,
+   "appStoreRating": 4.46,
+   "appStoreRatingCount": 116,
+   "googlePlayRating": 4.57,
+   "googlePlayRatingCount": 2147,
    "googlePlayPackageId": "com.bandainamcoent.op_restaurant",
    "opencriticScore": 72.0,
-   "opencriticReviewCount": 43,
+   "opencriticReviewCount": 46,
    "opencriticId": 20840,
    "opencriticSlug": "one-piece-grand-gourmet",
    "metacriticScore": 70,
    "metacriticSlug": "one-piece-grand-gourmet",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "ace-attorney-investigations-collection",
@@ -74144,12 +74144,12 @@
    "description": "천재 검사 미츠루기 레이지의 역전극, 개막! 2가지 인기작이 하나가 되어 보다 플레이하기 편하게, 화려하게 부활! 무대는 법정에서 사건 현장으로. 현장에서는 직접 캐릭터를 조작해 단서를 모읍니다. 관계자와의 대화를 통해 얻은 정보나 찾은 증거품을 토대로 오리지널 시스템 「로직」을 구사해 난해한 사건에 도전하세요. 미츠루기 레이지의 과거와 현재가 서로 얽혀, 미래로 이어지는 이야기가 시작된다!",
    "metacriticScore": 85,
    "metacriticSlug": "ace-attorney-investigations-collection",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 80,
    "opencriticId": 17233,
    "opencriticSlug": "ace-attorney-investigations-collection",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "incursion-red-river",
@@ -74177,8 +74177,8 @@
    ],
    "releaseDate": "2024-04-10",
    "description": "IRR은 불안정하고 몰입감 넘치는 현대 베트남을 무대로 한 택티컬 PvE 협동 익스트랙션 슈터입니다. 정체불명의 조직에 소속된 PMC가 되어, 혼란을 틈타 이득을 챙기려는 3개 세력을 상대하세요. 무자비한 전투에 뛰어들고, 출격을 계획하고, 이야기가 펼쳐지는 동안 세계를 탐험하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "octopath-traveler-0",
@@ -74207,14 +74207,14 @@
    ],
    "releaseDate": "2025-12-04",
    "description": "전 세계 판매량 500만 장을 돌파한 RPG 「옥토패스 트래블러」 시리즈 최신작. 오르스테라 대륙을 무대로 삼아, 신의 반지를 둘러싸고 벌어지는 복수와 재건의 이야기가 펼쳐진다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 128,
    "opencriticId": 19033,
    "opencriticSlug": "octopath-traveler-0",
    "metacriticScore": 84,
    "metacriticSlug": "octopath-traveler-0",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "augmented-yut",
@@ -74243,8 +74243,8 @@
    ],
    "releaseDate": "2026-09-18",
    "description": "윷놀이지만, 말을 던지고 마신을 소환하고 똥을 싸면서 게임을 승리하세요! 90종의 증강 요소를 통한 2~10인 온라인 경쟁 게임.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "battlefield-redsec",
@@ -74272,8 +74272,8 @@
    ],
    "releaseDate": "2025-10-28",
    "description": "Battlefield의 상징적인 DNA를 바탕으로 구축된 무료 플레이의 세계인 REDSEC에 지금 입장하세요. 배틀 로얄, 래피드 로얄, Portal의 강력함을 제공합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "inazuma-eleven-victory-road",
@@ -74301,14 +74301,14 @@
    ],
    "releaseDate": "2025-11-13",
    "description": "수집 & 육성 축구 RPG 「이나즈마 일레븐」 시리즈의 최신작. 새로운 주인공이 활약하는 새로운 이야기, 5400명이 넘는 역대 선수들의 수집 & 육성, 온라인 전국 대회 등을 즐길 수 있다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 85.0,
-   "opencriticReviewCount": 24,
+   "opencriticReviewCount": 25,
    "opencriticId": 17803,
    "opencriticSlug": "inazuma-eleven-victory-road",
    "metacriticScore": 84,
    "metacriticSlug": "inazuma-eleven-victory-road",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "monomoon",
@@ -74328,7 +74328,8 @@
    "priceKrw": 11470,
    "koreanSupport": true,
    "platforms": [
-    "Windows"
+    "Windows",
+    "macOS"
    ],
    "genres": [
     "어드벤처",
@@ -74336,8 +74337,8 @@
    ],
    "releaseDate": "2026-11-11",
    "description": "MONOMOON에서 앞길은 지식과 용기를 가진 자의 전유물입니다. 달빛의 인도를 따라 숨은 진실을 밝혀내고 아담한 미스터리 오픈 월드를 떠도세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "minecraft-dungeons-ii",
@@ -74367,14 +74368,14 @@
    ],
    "releaseDate": "2026-09-29",
    "description": "오버월드에 새로운 위협이 닥칩니다...",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 75.0,
-   "opencriticReviewCount": 71,
+   "opencriticReviewCount": 72,
    "opencriticId": 20797,
    "opencriticSlug": "minecraft-dungeons-ii",
    "metacriticScore": 75,
    "metacriticSlug": "minecraft-dungeons-ii",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "silver-pines",
@@ -74406,12 +74407,12 @@
    "description": "Silver Pines는 미국의 한 작은 마을을 배경으로 한 서바이벌 호러 매트로배니아 게임입니다. 악몽 같은 공포와 맞서 싸우고 퍼즐을 푸는 동시에, 부족한 자원을 신중히 관리하여 구원의 열쇠를 쥔 미스터리를 밝혀내세요.",
    "metacriticScore": 83,
    "metacriticSlug": "silver-pines",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 83.0,
-   "opencriticReviewCount": 93,
+   "opencriticReviewCount": 95,
    "opencriticId": 21402,
    "opencriticSlug": "silver-pines",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "sovereign-tower",
@@ -74442,12 +74443,12 @@
    "description": "풍부한 스토리를 자랑하는 원탁 기사단 경영 RPG에서 마법의 탑을 다스리는 군주가 되어 보세요. 개성 넘치는 기사들을 모집하고, 임무를 부여하고, 기사들의 자존심을 다스리며 왕국의 운명을 개척해 나가세요. 운명이 뜻대로 되지 않는다면, 시간을 되돌리고, 비밀을 밝혀내고, 운명을 끊임없이 다시 써내려갈 수 있습니다.",
    "metacriticScore": 84,
    "metacriticSlug": "sovereign-tower",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 89.0,
    "opencriticReviewCount": 16,
    "opencriticId": 21096,
    "opencriticSlug": "sovereign-tower",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "supermarket-chaos",
@@ -74475,8 +74476,8 @@
    ],
    "releaseDate": "2026-06-29",
    "description": "Supermarket Chaos는 엉망이 된 대형 마트에서 4,668개의 상품을 정리하는 힐링 정리 시뮬레이터입니다. 편안한 분위기 속에서 진열의 만족감을 느껴보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "lightyear-frontier",
@@ -74539,19 +74540,21 @@
    ],
    "releaseDate": "2026-11-10",
    "description": "Warhammer Survivors는 Warhammer 40,000 Boltgun 개발진이 선보이는 공식 그림다크 탄막 천국 서바이버톤 게임입니다. 40명이 넘는 Warhammer 40,000 및 Warhammer Age of Sigmar 세계관의 대표적인 챔피언으로 플레이하며 죽음과 파괴를 위해 싸우는 자들에게 죽음을 선사하세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6752607219,
    "bundleId": "com.AurochDigital.WarhammerSurvivors",
-   "googlePlayRating": 3.15,
-   "googlePlayRatingCount": 503,
+   "googlePlayRating": 3.24,
+   "googlePlayRatingCount": 533,
    "googlePlayPackageId": "com.AurochDigital.WarhammerSurvivors",
    "opencriticScore": 75.0,
-   "opencriticReviewCount": 49,
+   "opencriticReviewCount": 51,
    "opencriticId": 21596,
    "opencriticSlug": "warhammer-survivors",
    "metacriticScore": 79,
    "metacriticSlug": "warhammer-survivors",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02",
+   "appStoreRating": 3.25,
+   "appStoreRatingCount": 8
   },
   {
    "slug": "iron-nest-heavy-turret-simulator",
@@ -74582,8 +74585,8 @@
    "description": "IRON NEST는 거대한 전쟁 병기로 전장을 지배하는 잔혹한 디젤펑크 중포병 게임입니다. 수신된 좌표를 바탕으로 지도를 측정하고, 유압 장치를 한계까지 끌어올리며, 포를 방열하여 파괴적인 타격을 쏟아부으십시오 ⟹ 최고 사령부의 명령에 복종하시겠습니까, 오퍼레이터님?",
    "metacriticScore": 90,
    "metacriticSlug": "iron-nest-heavy-turret-simulator",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "am-i-nima",
@@ -74612,12 +74615,12 @@
    ],
    "releaseDate": "2026-11-27",
    "description": "자식을 몰라보는 엄마에게 내가 딸임을 증명해야 하는 것만큼 경악스러운 일이 또 있을까요? 『Am I Nima』는 그러한 심리적 공포를 다룬 호러 워드 퍼즐입니다. 머릿속에서 단어를 조합해 엄마와 대화하고, 신뢰를 되찾으세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6842436147,
    "bundleId": "com.im.nima",
    "metacriticScore": 86,
    "metacriticSlug": "am-i-nima",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "last-epoch",
@@ -74651,12 +74654,12 @@
    "description": "과거를 파헤치고 미래를 재건할 여행이 펼쳐집니다. 15개의 직업 중 하나를 택해 전직하고, 위험천만한 던전을 탐험하세요. 엄청난 전리품을 사냥하고, 전설 무기를 제작하세요. 100가지 이상의 변화무쌍한 스킬 트리가 지닌 힘을 마음껏 활용하세요. 열정 넘치는 액션 RPG 매니아들이 라스트 에포크를 개발합니다.",
    "metacriticScore": 80,
    "metacriticSlug": "last-epoch",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 28,
    "opencriticId": 15038,
    "opencriticSlug": "last-epoch",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "cloverpit",
@@ -74688,14 +74691,14 @@
    ],
    "releaseDate": "2025-09-26",
    "description": "로그라이트 슬롯 머신 악몽이 펼쳐집니다. 끝이 나지 않는 부채 시뮬레이터에서 목숨을 건 도박을 즐기세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 31,
    "opencriticId": 19389,
    "opencriticSlug": "cloverpit",
    "metacriticScore": 77,
    "metacriticSlug": "cloverpit",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "inscryption",
@@ -74705,8 +74708,8 @@
    "publisher": "Devolver Digital",
    "owners": "2,000,000 .. 5,000,000",
    "positiveRate": 97,
-   "reviewCount": 137709,
-   "ccu": 4513,
+   "reviewCount": 138509,
+   "ccu": 3281,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1092790/header.jpg",
    "source": "Steam",
    "aliases": [
@@ -74728,12 +74731,12 @@
    "description": "Inscryption은 검은 잉크로 그려진 카드를 기반으로 한 덱빌딩 로그라이크, 방탈출 퍼즐, 피가 흐르는 심리적 공포 등의 요소가 섞인 여정을 다룹니다. 카드에는 더 어두운 비밀이 새겨져 있습니다…",
    "metacriticScore": 85,
    "metacriticSlug": "inscryption",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 85,
    "opencriticId": 12163,
    "opencriticSlug": "inscryption",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "sani-yang-s-laboratory",
@@ -74764,8 +74767,8 @@
    ],
    "releaseDate": "2025-09-29",
    "description": "수인들의 세계에서 깨어난 당신. 감당할 수 없는 치료비 대신, 유일한 인간인 당신을 연구 대상으로 삼겠다고 한다. 이 연구소는 정말 인간계를 위협하는 곳일까? 아니면 당신을 구해준 진짜 목적은 따로 있는 걸까?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "crime-scene-cleaner",
@@ -74775,8 +74778,8 @@
    "publisher": "President Studio, PlayWay S.A.",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 98,
-   "reviewCount": 33765,
-   "ccu": 1409,
+   "reviewCount": 33928,
+   "ccu": 1515,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1040200/header.jpg",
    "source": "Steam",
    "aliases": [
@@ -74793,8 +74796,8 @@
    ],
    "releaseDate": "2024-08-14",
    "description": "한번 갱단과 엮이게 되면 평생 갱단의 일부로 남게 됩니다. 그래도 최소한 갱단에서 보수는 넉넉하게 챙겨주죠. 당신이 오직 해야 할 일은 갱단이 벌인 지저분한 일의 뒤처리를 하는 것입니다. 하지만 일이 일인 만큼, 범죄 현장을 청소하고 경찰을 잘 따돌리며 다음 임무를 준비해야 합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "fatal-fury-city-of-the-wolves",
@@ -74823,12 +74826,12 @@
    "description": "26년의 세월을 넘어 『아랑전설』 프로젝트 재시동. 감성을 자극하는 독자적인 「아트 스타일」과 대전을 더욱 뜨겁게 고조시켜줄「REV 시스템」을 새롭게 탑재. 여기에 초보자부터 상급자까지 두루 즐길 수 있는 2가지 조작 스타일을 비롯해, 다채롭고 새로운 기능 및 요소도 준비. 욕망으로 가득한 사우스 타운을 무대로 새로운 '전설'이 시작된다.",
    "metacriticScore": 80,
    "metacriticSlug": "fatal-fury-city-of-the-wolves",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 106,
    "opencriticId": 17789,
    "opencriticSlug": "fatal-fury-city-of-the-wolves",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "windrose",
@@ -74858,8 +74861,8 @@
    ],
    "releaseDate": "2026-04-14",
    "description": "해적 시대로 PvE 생존 모험을 떠나보세요. 육지와 바다에서, 혼자서 혹은 친구들과 함께 싸우세요. 건설하고, 제작하고, 어두운 비밀이 가득한 광활한 오픈 월드를 탐험하세요. 라이트한 소울라이크 전투를 마스터하고 도전적인 보스에 맞서세요. 함선을 지휘하고 어마어마한 보물을 약탈하세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "wingspan",
@@ -74894,19 +74897,19 @@
    "description": "수상 경력도 있는 Wingspan은 새를 주제로 하는 1~5인용 느긋한 전략 카드 게임입니다. 각 새는 세 곳의 서식지 중 하나에서 강력한 연쇄 콤보를 펼칠 수 있습니다. 게임의 목표는 멋진 새들을 발견하여 천연보호구역 네트워크에 유치하는 것입니다.",
    "metacriticScore": 78,
    "metacriticSlug": "wingspan",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 1459520638,
    "bundleId": "com.monstercouch.wingspan",
-   "appStoreRating": 4.76,
-   "appStoreRatingCount": 222,
+   "appStoreRating": 4.74,
+   "appStoreRatingCount": 223,
    "googlePlayRating": 4.89,
-   "googlePlayRatingCount": 9847,
+   "googlePlayRatingCount": 9905,
    "googlePlayPackageId": "com.MonsterCouch.Wingspan",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 13,
    "opencriticId": 10593,
    "opencriticSlug": "wingspan",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "staffer-retro-a-supernatural-mystery-quest",
@@ -74939,8 +74942,8 @@
    "description": "Staffer Retro는 초능력을 사용 가능케 하는 물질, '마나'와 관련된 과거의 사건들을 추적해 나가는 추리 어드벤처 게임입니다. 대화와 탐색을 통해 정보를 수집하고 문서 위의 단서를 조합해가며 주인공, 베리타 레트로의 선택을 이끌어 보세요. 이 게임은 여러분과 베리타가 만들어내는 하나의 이야기이며, 여러분의 추리에 따라 이야기의 방향성이 달라지게 될 것입니다!",
    "metacriticScore": 79,
    "metacriticSlug": "staffer-retro-a-supernatural-mystery-quest",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "yapyap",
@@ -74968,8 +74971,8 @@
    ],
    "releaseDate": "2026-02-03",
    "description": "최대 5명의 친구들과 함께 마법사에게 소환된 하수인이 되어 라이벌 마법사의 탑에 침입해 온갖 말썽을 벌이는 마법 테마의 협동 공포 게임입니다. 탑을 지키는 마법 생물과 괴물을 피해 다니면서, 다양한 주문으로 주어진 파괴 목표를 달성하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "cat-mail-co",
@@ -75000,10 +75003,10 @@
    ],
    "releaseDate": "2026-07-09",
    "description": "친구와 함께 고양이가 되어 아늑한 우체국을 운영해 보세요! 소포를 포장하고 분류하며 배송하고, 창고를 깔끔하게 정리해 보세요. 밤이 되면 신비한 마법 소포가 나타나고, 우체국에 숨겨진 따뜻한 비밀이 하나씩 밝혀집니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 77,
    "metacriticSlug": "cat-mail-co",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "mlb-9-innings-rivals-26",
@@ -75035,15 +75038,15 @@
    ],
    "releaseDate": "2025-03-17",
    "description": "메이저리그에서 라이벌들과의 리얼한 승부를! 최상의 그래픽으로 캐주얼하게 즐기는 MLB 공식 라이선스 야구게임 MLB 9이닝스 라이벌 26",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 1580691683,
    "bundleId": "com.com2us.futuremlb.ios.apple.global.normal",
    "appStoreRating": 4.2,
-   "appStoreRatingCount": 1621,
-   "googlePlayRating": 4.06,
-   "googlePlayRatingCount": 14643,
+   "appStoreRatingCount": 1622,
+   "googlePlayRating": 4.05,
+   "googlePlayRatingCount": 14686,
    "googlePlayPackageId": "com.com2us.futuremlb.android.google.global.normal",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "horizon-zero-dawn-remastered",
@@ -75074,8 +75077,10 @@
    ],
    "releaseDate": "2024-10-31",
    "description": "새롭고 놀라운 비주얼, 업그레이드된 기능과 함께 비평가들의 찬사를 받은 Horizon Zero Dawn™을 경험해 보세요. 거대한 기계가 지구를 배회하는 먼 미래, 오래 전 사라진 문명의 울창한 폐허 속에서 소수의 인류만이 독특한 부족을 이루며 살아남았습니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02",
+   "epicNamespace": "f4bfcee7af9b46f182ac93bd01494595",
+   "epicSlug": "horizon-zero-dawn-remastered"
   },
   {
    "slug": "wanderburg",
@@ -75110,8 +75115,8 @@
    ],
    "releaseDate": "2026-09-08",
    "description": "미니멀한 중세 로그라이크 《완더버그》에서 바퀴 달린 성을 전장으로 이끌어라. 마을을 통째로 집어삼키고, 모듈식 무장을 구축하며, 적의 요새를 부술 때마다 더욱 거대해져라.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "doloc-town",
@@ -75144,12 +75149,12 @@
    "description": "젊은 스캐빈저가 되어 혹독한 날씨 속에서 발판을 하나씩 쌓아 올리며 수직 농장을 건설하세요. 고철을 주워 생존하던 삶에서 벗어나, 여유롭게 수확을 즐기는 농장 거물로 성장하세요. 기후를 바꾸고 황무지를 나만의 에덴으로 되살리세요.",
    "metacriticScore": 78,
    "metacriticSlug": "doloc-town",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 80.0,
    "opencriticReviewCount": 14,
    "opencriticId": 21110,
    "opencriticSlug": "doloc-town",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "find-the-needle",
@@ -75179,8 +75184,8 @@
    ],
    "releaseDate": "2026-11-06",
    "description": "산처럼 거대한 건초 더미에서 바늘 24개를 찾아요. 처음엔 손으로 파서 건초를 팔고, 나중엔 더미 주변에 커다란 공장을 지어요. 벨트, 건초 굴착기, 로봇 팔, 그리고 건초를 종이, 플라스틱, 탄소 섬유로 바꾸는 기계까지. 세상에서 제일 황당한 일을 자동화하는 게임이에요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "permafrost",
@@ -75211,8 +75216,8 @@
    ],
    "releaseDate": "2026-10-09",
    "description": "Permafrost는 얼어붙은 포스트 아포칼립스 세계를 배경으로 한, 스토리 위주의 서바이벌 샌드박스 게임입니다. 방대한 세계관이 살아 숨 쉬는 오픈 월드를 혼자서, 혹은 최대 4명의 플레이어와 함께 탐험하세요. 탐험하고, 자원을 찾고, 도구를 만들고, 추위를 견딜 피난처 네트워크를 만드세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "lost-judgment",
@@ -75245,12 +75250,12 @@
    "description": "전 세계가 기다렸다! Takuya Kimura가 주연, 「저지 아이즈」 시리즈의 최신작! 새로운 무대인 요코하마에서 변호사 출신 탐정 야가미 타카유키의 활약을 그린다. 평범한 재판일 거라 생각했던 어느 사건으로부터 떠오른 수수께끼에 가득 찬 복수극. 그 이야기는 생각지도 못한 방향으로……. 잃어버린 것은 진실. 그리고 정의. \"\"심판받지 않은 기억\"\"이 야가미에게 보여주는 것은? 전작을 뛰어넘는 농후한 리걸 서스펜스 대작을 기대하라!",
    "metacriticScore": 82,
    "metacriticSlug": "lost-judgment",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 134,
    "opencriticId": 11984,
    "opencriticSlug": "lost-judgment",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "datacenter-tycoon",
@@ -75267,7 +75272,7 @@
    "aliases": [
     "다타 켄텔 트으쿤"
    ],
-   "priceKrw": 7500,
+   "priceKrw": 12500,
    "koreanSupport": true,
    "platforms": [
     "Windows"
@@ -75280,8 +75285,8 @@
    ],
    "releaseDate": "2026-12-10",
    "description": "차고 속 랙 하나에서 최첨단 하드웨어로 가득한 홀까지, 나만의 데이터 센터를 건설하세요. 전원, 냉각, 네트워크를 직접 연결하고 기계를 계속 가동시키며, 제품을 개발하거나 암호화폐를 채굴하고, 나만의 AI 플랫폼을 출시하거나 컴퓨팅 파워를 임대하세요. 혼자서 또는 최대 3명의 친구와 온라인 협동으로.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "hololive-dreams",
@@ -75313,15 +75318,15 @@
    ],
    "releaseDate": "2026-07-22",
    "description": "【hololive 공식】 리듬 RPG 『hololive 드림즈(holo드림)』가 Steam에 등장! 리듬 게임을 중심으로, 테마파크 개발과 미니 게임 등 다양한 콘텐츠를 수록! 총 50명 이상의 hololive 멤버가 등장하며, 초기 수록곡은 무려 150곡 이상! hololive의 팬은 물론, 처음 접하는 분들도 폭넓게 즐길 수 있는 작품으로, 플레이 방법은 취향에 따라 자유롭게!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6756641249,
    "bundleId": "game.qualiarts.hololive.dreams.com",
    "appStoreRating": 4.8,
-   "appStoreRatingCount": 1926,
-   "googlePlayRating": 4.49,
-   "googlePlayRatingCount": 51922,
+   "appStoreRatingCount": 1938,
+   "googlePlayRating": 4.48,
+   "googlePlayRatingCount": 52189,
    "googlePlayPackageId": "game.qualiarts.hololive.dreams.com",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "steam-4876650",
@@ -75351,8 +75356,8 @@
    ],
    "releaseDate": "2026-11-10",
    "description": "그 브릭 산 아래 어딘가에 당신의 바닥이 있습니다. 자석 장갑과 체, 부품을 추적하는 시야로 도저히 감당 안 되는 '더미'를 분류하세요. 라벨을 붙인 서랍을 채우고, 부품을 꺼내고, MOC가 브릭 하나하나 맞물려 조립되는 것을 지켜보세요. 아늑하고 만족스러우며, 단 하나의 규칙이 지배하는 세계 - 절대 색으로 분류하지 마세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "the-crew-motorfest",
@@ -75379,14 +75384,14 @@
    ],
    "releaseDate": "2024-04-18",
    "description": "The Crew Motorfest는 하와이의 오아후섬에서 펼쳐지는 오픈 월드 온라인 레이싱 게임입니다. 격렬한 레이스에서 경쟁을 펼치고, 테마 이벤트를 즐기고, 수백 대의 상징적인 자동차들을 수집하면서 자동차 문화의 정수를 느껴보세요. 5시간 동안 게임을 무료로 즐겨보세요!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 77.0,
    "opencriticReviewCount": 103,
    "opencriticId": 15493,
    "opencriticSlug": "the-crew-motorfest",
    "metacriticScore": 76,
    "metacriticSlug": "the-crew-motorfest",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "the-farmer-was-replaced",
@@ -75421,13 +75426,15 @@
    ],
    "releaseDate": "2025-10-10",
    "description": "드론을 프로그래밍하고 최적화하여 농장을 자동화하고 드론의 작업을 지켜보세요. 자원을 모아 더 나은 기술을 잠금 해제하고 세계에서 가장 효율적인 농부가 되어보세요. 문제 해결 능력과 코딩 기술을 향상시키세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6790322035,
    "bundleId": "com.TheFarmerWasReplaced.TheFarmerWasReplaced",
-   "googlePlayRating": 4.73,
-   "googlePlayRatingCount": 496,
+   "googlePlayRating": 4.75,
+   "googlePlayRatingCount": 557,
    "googlePlayPackageId": "com.TheFarmerWasReplaced.TheFarmerWasReplaced",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 4
   },
   {
    "slug": "call-of-duty-modern-warfare-remastered-2017",
@@ -75455,8 +75462,8 @@
    ],
    "releaseDate": "2017-07-27",
    "description": "One of the most critically-acclaimed games in history, Call of Duty: Modern Warfare is back, remastered in true high-definition, featuring improved textures, physically based rendering, high-dynamic range lighting and much more.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "loftia",
@@ -75490,8 +75497,8 @@
    ],
    "releaseDate": "2026-11-03",
    "description": "더 밝고 지속 가능한 미래를 함께 만들어가는 아늑한 멀티플레이어 세계, Loftia에 오신 것을 환영합니다! 오랜 친구 또는 새로운 친구와 함께 농사를 짓고, 물건을 만들고, 탐험하고, 공간을 꾸미면서 의미 있는 변화를 만들어 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "farthest-frontier",
@@ -75501,8 +75508,8 @@
    "publisher": "Crate Entertainment",
    "owners": "1,000,000 .. 2,000,000",
    "positiveRate": 86,
-   "reviewCount": 24877,
-   "ccu": 2417,
+   "reviewCount": 24963,
+   "ccu": 3204,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1044720/header.jpg",
    "source": "Steam",
    "aliases": [
@@ -75522,12 +75529,12 @@
    "description": "주민들을 보호하고 이끌고 나가 변방의 길들여지지 않은 황야에서 마을을 세우세요. 원재료를 수확하고, 사냥하고, 낚시하고, 농사를 지어서 주민들이 생존할 수 있게 도와주세요. 거래하고, 소비하고, 장착하고, 들고 싸울 수 있는 아이템을 제작해서 자연과 외부 위협에 맞서 살아남으세요.",
    "metacriticScore": 83,
    "metacriticSlug": "farthest-frontier",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 16,
    "opencriticId": 13562,
    "opencriticSlug": "farthest-frontier",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "steam-1973710",
@@ -75559,15 +75566,15 @@
    ],
    "releaseDate": "2022-08-10",
    "description": "최후의 순간, 유일한 희망이 되어야만 했던 소녀들 [헤븐 번즈 레드(헤번레드)]Key 마에다 준이 전하는 마지막 희망이 된 소녀들의 이야기.필드를 누비며 체험하는 소중한 일상들과 목숨을 건 전투를 벌이는 드라마틱 RPG!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 1576831351,
    "bundleId": "com.heavenburnsred",
    "appStoreRating": 4.83,
-   "appStoreRatingCount": 3352,
-   "googlePlayRating": 4.34,
-   "googlePlayRatingCount": 79070,
+   "appStoreRatingCount": 3357,
+   "googlePlayRating": 4.35,
+   "googlePlayRatingCount": 79171,
    "googlePlayPackageId": "com.heavenburnsred",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "my-little-puppy",
@@ -75599,8 +75606,8 @@
    ],
    "releaseDate": "2025-11-06",
    "description": "\"사람이 죽으면 먼저 가 있던 강아지가 마중을 나온다는 이야기가 있다.\" - 강아지 천국에 머물고 있던 웰시코기 봉구는 이제 막 저승길에 접어든 아빠의 냄새를 쫓아 마중 여정에 나섭니다. 과연 봉구는 다시 아빠를 만날 수 있을까요?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "hero-s-land",
@@ -75633,8 +75640,8 @@
    ],
    "releaseDate": "2023-05-17",
    "description": "는 멀티플레이어 로그라이크 PVPVE 게임입니다. 몬스터 세상에서 가장 중요한 것은 오직 생존이고 죽으면 장착한 모든 것을 잃게 됩니다! 히어로들은 몬스터를 사냥하여 희귀한 무기와 강력한 장비를 획득하세요. 위험한 곳일수록 보상도 풍부해집니다! 하지만 조심해야 할 것은 히어로를 호시탐탐 노리는 다른 경쟁자들입니다! 전투를 통해 더욱 강해지세요! 과연 누가 최후의 1인까지 올라갈까요?",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "aimlabs",
@@ -75666,10 +75673,10 @@
    ],
    "releaseDate": "2023-06-16",
    "description": "궁극의 FPR/TPS 훈련 솔루션: Aim Lab은 최신 퍼포먼스 트래킹 및 분석 방식과 머신 러닝을 융합해 여러분을 더 빠르고 정확한 사수로 만들어 줍니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "epicNamespace": "baa1163025994ae3b1cf3d425230e90a",
    "epicSlug": "aimlabs",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "automobilista-2",
@@ -75679,8 +75686,8 @@
    "publisher": "Reiza Studios",
    "owners": "500,000 .. 1,000,000",
    "positiveRate": 92,
-   "reviewCount": 12525,
-   "ccu": 712,
+   "reviewCount": 12651,
+   "ccu": 1891,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1066890/header.jpg",
    "source": "Steam",
    "aliases": [
@@ -75701,8 +75708,8 @@
    ],
    "releaseDate": "2020-06-30",
    "description": "Automobilista 2 is all the racing simulators you ever wanted - in just one. An incredibly diverse collection of cars and tracks cohesively simulated, featuring incredible graphics and audio quality, dynamic weather and track conditions and the best VR support for a racing experience like no other.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "trash-day",
