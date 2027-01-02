@@ -322,6 +322,35 @@
     "priority": 60
   },
   {
+    "date": "2026-12-28",
+    "title": "Limbus Company 업데이트",
+    "type": "업데이트",
+    "detail": "2026, Dec. 31st Scheduled Update Notice",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "limbus-company",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1973530/header.jpg?t=1797596506",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463770741",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
+    "date": "2026-12-29",
+    "title": "ARC Raiders 업데이트",
+    "type": "업데이트",
+    "detail": "Store Update 2.12.0",
+    "source": "Steam 공식 뉴스",
+    "gameSlug": "arc-raiders",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/04baafaf64a5aa5f46ecda5d71889a4848dc0628/header.jpg?t=1796894673",
+    "link": "/posts/arc-raiders-steam-concurrent-player-analysis/",
+    "official": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463774233",
+    "platforms": [
+      "PC"
+    ],
+    "priority": 60
+  },
+  {
     "date": "2026-12-29",
     "title": "ROB RUN 업데이트",
     "type": "업데이트",
@@ -396,9 +425,9 @@
     "date": "2027-01-05",
     "title": "스팀 주요 할인 종료",
     "type": "할인",
-    "detail": "ELDEN RING, Baldur's Gate 3, Football Manager 27, Dub Night Live 등 14개 게임 할인 종료",
+    "detail": "Baldur's Gate 3, ELDEN RING, Cyberpunk 2077, Dub Night Live 등 13개 게임 할인 종료",
     "source": "Steam",
-    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
+    "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1797422384",
     "official": "https://store.steampowered.com/specials",
     "platforms": [
       "PC"

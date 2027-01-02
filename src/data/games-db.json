@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T14:03:49+00:00",
+ "updatedAt": "2027-01-02T04:20:47+00:00",
  "source": "SteamSpy 소유자 상위 + Steam appdetails 보강 + App Store 한국 게임 순위",
  "games": [
   {
@@ -68651,14 +68651,14 @@
    ],
    "releaseDate": "2026-09-21",
    "description": "드레스메이커가 되어 보세요! 실제 드레스 제작에서 영감을 받은 이 아늑한 크래프팅 게임에서 원단을 선택하고, 패턴을 재단하고, 하나로 봉제해서 꿈에 그리던 드레스를 만드세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 82.0,
    "opencriticReviewCount": 16,
    "opencriticId": 21405,
    "opencriticSlug": "dressmaker",
    "metacriticScore": 84,
    "metacriticSlug": "dressmaker",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "diablo-ii-resurrected-infernal-edition",
@@ -68690,8 +68690,8 @@
    ],
    "releaseDate": "2026-02-11",
    "description": "현대 액션 RPG 장르를 정의하고 이제 새로운 직업, 추가 콘텐츠, 편의성 향상 업그레이드, 개편된 게임 종반 콘텐츠 등과 함께 리마스터된 암흑 판타지 클래식을 다시 만나 보십시오. 잔혹한 기술과 아이템의 시너지 효과를 조합하고, 힘을 키우고, 플레이어 최대 8명이 함께 지옥의 군단을 도살하십시오.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "call-of-duty-warzone",
@@ -68721,8 +68721,8 @@
    ],
    "releaseDate": "2022-11-16",
    "description": "방대한 무료 플레이 전장, 콜 오브 듀티®: 워존에 오신 것을 환영합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "hollow-knight-silksong",
@@ -68732,8 +68732,8 @@
    "publisher": "Team Cherry",
    "owners": "10,000,000 .. 20,000,000",
    "positiveRate": 90,
-   "reviewCount": 412039,
-   "ccu": 53022,
+   "reviewCount": 416397,
+   "ccu": 34563,
    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1030300/header.jpg",
    "source": "Steam",
    "aliases": [
@@ -68756,12 +68756,12 @@
    "description": "할로우 나이트: 실크송에서 광활하고 저주받은 왕국을 탐험하세요! 실크와 노래가 지배하는 땅의 정상에 오르며 탐험하고, 싸우고, 살아남으세요.",
    "metacriticScore": 90,
    "metacriticSlug": "hollow-knight-silksong",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 91.0,
-   "opencriticReviewCount": 128,
+   "opencriticReviewCount": 129,
    "opencriticId": 7425,
    "opencriticSlug": "hollow-knight-silksong",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "valheim",
@@ -68795,12 +68795,12 @@
    "description": "바이킹 문화를 기반으로 한 자동 생성 사후 세계를 배경으로 하는 1~10인 협동 탐험 및 생존 게임입니다. 전투하고, 건설하고, 정복하며 오딘의 가호 아래 전설을 만들어가세요!",
    "metacriticScore": 89,
    "metacriticSlug": "valheim",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 90.0,
-   "opencriticReviewCount": 25,
+   "opencriticReviewCount": 26,
    "opencriticId": 12081,
    "opencriticSlug": "valheim",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "wuthering-waves",
@@ -68824,7 +68824,7 @@
     "grossing": 89
    },
    "appStoreRating": 4.69,
-   "appStoreRatingCount": 14302,
+   "appStoreRatingCount": 14445,
    "platforms": [
     "Windows",
     "iOS",
@@ -68841,7 +68841,7 @@
    ],
    "releaseDate": "2025-04-28",
    "description": "오픈월드 액션 RPG 『명조:워더링 웨이브』에서는 높은 자유도의 액션과 다양한 오픈월드 어드벤처를 즐길 수 있으며, 플레이어는 오랜 잠에서 깨어난 '방랑자'가 되어, 스스로의 기억과 이야기를 찾는 여정에 올라 다양한 파트너들과 함께 이 세상을 바꾸기 위한 여정을 떠나게 됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "bundleId": "com.kurogame.wutheringwaves.global",
    "googlePlayRating": 4.6,
    "googlePlayRatingCount": 536500,
@@ -68852,7 +68852,7 @@
    "opencriticSlug": "wuthering-waves",
    "metacriticScore": 71,
    "metacriticSlug": "wuthering-waves",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "blue-archive",
@@ -68887,15 +68887,15 @@
    ],
    "releaseDate": "2025-07-03",
    "description": "평범한 일상에서, 기적을 찾아가는 RPG",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 1571873795,
    "bundleId": "com.nexon.bluearchive",
    "appStoreRating": 4.04,
    "appStoreRatingCount": 4990,
-   "googlePlayRating": 4.08,
-   "googlePlayRatingCount": 151780,
+   "googlePlayRating": 4.05,
+   "googlePlayRatingCount": 151930,
    "googlePlayPackageId": "com.nexon.bluearchive",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "zenless-zone-zero",
@@ -68920,7 +68920,7 @@
     "grossing": 82
    },
    "appStoreRating": 4.18,
-   "appStoreRatingCount": 2851,
+   "appStoreRatingCount": 2859,
    "platforms": [
     "Windows",
     "iOS",
@@ -68936,10 +68936,10 @@
    ],
    "releaseDate": "2026-06-16",
    "description": "〈젠레스 존 제로〉는 HoYoverse의 신작 어반 판타지 ARPG입니다. 플레이어는 「로프꾼」이 되어 다양한 「에이전트」들과 함께 공동을 탐색하며 적을 쓰러트리고, 임무를 완수하며 뉴에리두 배후에 숨겨진 이야기를 파헤치게 됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "bundleId": "com.HoYoverse.Nap",
-   "googlePlayRating": 3.08,
-   "googlePlayRatingCount": 172054,
+   "googlePlayRating": 3.1,
+   "googlePlayRatingCount": 172629,
    "googlePlayPackageId": "com.HoYoverse.Nap",
    "opencriticScore": 75.0,
    "opencriticReviewCount": 40,
@@ -68947,7 +68947,7 @@
    "opencriticSlug": "zenless-zone-zero",
    "metacriticScore": 77,
    "metacriticSlug": "zenless-zone-zero",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "death-stranding-2-on-the-beach",
@@ -68975,14 +68975,14 @@
    ],
    "releaseDate": "2026-03-19",
    "description": "샘은 동료들과 함께 다시 한번 인류를 멸종으로부터 구하기 위한 여정을 떠납니다. 이들과 함께 이세계적인 적, 장해물, 그리고 불편한 질문이 존재하는 세상을 탐험하세요. 우리는 과연 연결해야 했을까?",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 90.0,
    "opencriticReviewCount": 203,
    "opencriticId": 18226,
    "opencriticSlug": "death-stranding-2-on-the-beach",
    "metacriticScore": 89,
    "metacriticSlug": "death-stranding-2-on-the-beach",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "granblue-fantasy-relink",
@@ -69013,12 +69013,12 @@
    "description": "4인 파티로 연계하며 싸우는 본격 액션 RPG! 독자적인 액션 스타일을 지닌 캐릭터가 다수 등장. 함께 기술을 시전해 나가며 넷이서 집중 공격 하는 '링크 어택'과 '오의 체인'으로 화려하게 적을 물리쳐 보자. 심도 있는 전투와 자유도 높은 육성 시스템에 액션 게임 초보자라도 숙련도에 맞춰 즐길 수 있도록 도와주는 서포트 기능까지! 다 함께 파티를 편성하여 모험과 전투를 즐겨 보자!",
    "metacriticScore": 80,
    "metacriticSlug": "granblue-fantasy-relink",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
-   "opencriticReviewCount": 110,
+   "opencriticReviewCount": 111,
    "opencriticId": 16192,
    "opencriticSlug": "granblue-fantasy-relink",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "conqueror-s-blade",
@@ -69051,8 +69051,8 @@
    ],
    "releaseDate": "2020-04-05",
    "description": "다양한 문명의 고대 전장에서 장군의 꿈을 이루세요! 《컨커러스 블레이드》에서 다양한 문명의 병력을 이끌고 동맹군과 함께 수천명이 동시에 등장하는 습격 대전을 펼치며, 다채로운 문명 고전장에 압도당할 준비를 하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "dumpster-gang",
@@ -69082,8 +69082,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "1~4인이 함께 즐기는 혼돈의 협동 샌드박스 게임에서 말썽꾸러기 너구리단이 되어 활약하세요. 황당한 임무를 수행하고, 손에 넣을 수 있는 건 뭐든 훔치며, 너구리단을 감옥에 보내려는 집요한 퇴치 전문가를 따돌리세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "attack-on-titan-3-a-o-t-3",
@@ -69114,8 +69114,8 @@
    "description": "이야기의 시작부터 끝까지 모두 체험 가능한 「진격의 거인」 시리즈의 집대성. 진화한 입체기동 을 통해 시리즈 최상급의 상쾌한 액션을 즐겨보세요.",
    "metacriticScore": 82,
    "metacriticSlug": "pc",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "sephiria",
@@ -69147,8 +69147,8 @@
    ],
    "releaseDate": "2026-07-31",
    "description": "《던그리드》 제작진이 만든 탑다운 액션/RPG 로그라이트. 탑 깊은 곳을 탐험하며 아티팩트를 모아 강화하고, 쏟아지는 악마 무리에 맞서 위기에 빠진 토끼마을을 지켜내세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "yakuza-0-director-s-cut",
@@ -69179,10 +69179,10 @@
    ],
    "releaseDate": "2025-12-08",
    "description": "『용과 같이0 맹세의 장소』가 Director's Cut 버전으로 등장! 1988년, 전례 없던 호황기를 누리던 도쿄와 오사카, 두 곳의 거대 환락가를 무대로두 명의 젊은 주인공, 키류 카즈마와 마지마 고로를 중심으로 한 시리즈 사상 가장 위험한 이야기가 막을 올린다…",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 85,
    "metacriticSlug": "yakuza-0-directors-cut",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "dying-light-the-beast",
@@ -69212,14 +69212,14 @@
    ],
    "releaseDate": "2025-09-18",
    "description": "당신은 카일 크레인으로, 수년간 실험 대상이었다가 복수를 위해 나섰습니다. 오픈 월드와 생존 호러를 독특하게 조합한 게임을 통해 당신을 반인반수로 만든 사람을 추적해 내세요.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 130,
    "opencriticId": 18724,
    "opencriticSlug": "dying-light-the-beast",
    "metacriticScore": 79,
    "metacriticSlug": "dying-light-the-beast",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "delta-force",
@@ -69251,17 +69251,17 @@
    ],
    "releaseDate": "2024-12-04",
    "description": "차세대 전술 사격 게임의 새로운 기준. 엘리트 오퍼레이터가 되어 전용 무기를 커스터마이징하고, 치열한 익스트랙션과 웅장한 전면전을 넘나들며 극한의 임무를 수행하십시오.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6451399876,
    "bundleId": "com.proxima.dfm",
    "appStoreRating": 4.64,
-   "appStoreRatingCount": 4742,
-   "googlePlayRating": 4.31,
-   "googlePlayRatingCount": 321241,
+   "appStoreRatingCount": 4757,
+   "googlePlayRating": 4.32,
+   "googlePlayRatingCount": 322877,
    "googlePlayPackageId": "com.proxima.dfm",
    "metacriticScore": 61,
    "metacriticSlug": "delta-force",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "ez2on-reboot-r",
@@ -69290,8 +69290,8 @@
    ],
    "releaseDate": "2022-04-14",
    "description": "모두가 함께 즐기는 리듬 게임, EZ2ON REBOOT : R - 유명 리듬게임 프랜차이즈인 'EZ2ON'의 최신작을 Steam에서 즐길 수 있습니다. 시리즈를 총망라하는 게임 속의 명곡들과 새로운 감각의 콘텐츠들을 플레이하며 EZ2ON만의 즐거움에 빠져보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "onimusha-way-of-the-sword",
@@ -69324,12 +69324,12 @@
    "description": "피로 피를 씻는 검극 액션 게임의 최고봉. 기기괴괴해진 교토를 동분서주하며 들끓는 환마를 베고 또 베어 넘기는 「귀신의 완갑」을 찬 한 명의 무사. 피바람 치는 장렬한 검극 속에서, 싸우는 이유를 묻는다. 내가 걷는 이 길은, 대체 어디로 향하는가⋯?",
    "metacriticScore": 85,
    "metacriticSlug": "onimusha-way-of-the-sword",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 85.0,
    "opencriticReviewCount": 201,
    "opencriticId": 20764,
    "opencriticSlug": "onimusha-way-of-the-sword",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "brick-by-brick-tidy-up-the-small-town",
@@ -69358,8 +69358,8 @@
    ],
    "releaseDate": "2026-10-15",
    "description": "Brick By Brick은 혼자 또는 최대 5인 협동으로 즐기는 편안한 정리 게임입니다. 18,490개의 벽돌을 모으고, 분류하고, 놓아 매력적인 마을을 다시 세워 보세요. 유용한 능력을 잠금 해제하고, 흩어진 벽돌 더미가 완성된 건물로 바뀌는 모습을 지켜보세요. 벽돌 하나씩 차근차근!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "slotbound",
@@ -69390,8 +69390,8 @@
    ],
    "releaseDate": "2026-11-12",
    "description": "운과 전략이 맞물리는 로그라이트 오토배틀러 디펜스 게임입니다. 3x3 슬롯머신을 돌려 유닛을 소환하고, 다른 유닛을 흡수해 병력을 성장시키세요. 아이템과 코어로 확률을 조종하고, 까다로운 심판 웨이브와 보스 웨이브에서 살아남아야 합니다. 모든 스핀과 모든 선택이 생존을 좌우합니다.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "how-they-built-the-pyramids",
@@ -69420,8 +69420,8 @@
    ],
    "releaseDate": "2026-11-13",
    "description": "1~8명이 함께 즐기는 엉뚱한 온라인 협동 건설 게임! 벽돌을 만들고 거대한 피라미드를 쌓아 올리세요. 생산을 자동화하고, 일꾼을 고용하고, 친구들과 함께 벽돌을 꼭대기까지 옮길 기상천외한 방법을 찾아보세요!",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "grounded-2",
@@ -69450,12 +69450,12 @@
    ],
    "releaseDate": "2025-07-29",
    "description": "Shrunk again, but the world is much larger. In this open-world, single-player or co-op survival adventure, craft weapons and armor, build your base, and traverse the playground on your buggy. But something else is out there—and it hasn’t forgotten you.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 79.0,
    "opencriticReviewCount": 14,
    "opencriticId": 18998,
    "opencriticSlug": "grounded-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "red-dead-redemption",
@@ -69485,11 +69485,11 @@
    ],
    "releaseDate": "2024-10-29",
    "description": "악명 높은 반 더 린드 갱단의 마지막 남은 일원들을 추적하며 한때 무법자였던 존 마스턴의 스토리를 경험하십시오. 비평가들의 극찬을 받은 Red Dead Redemption 2의 전작이 PC로 출시됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6746390893,
    "bundleId": "com.rockstargames.rdr",
-   "googlePlayRating": 4.17,
-   "googlePlayRatingCount": 917,
+   "googlePlayRating": 4.22,
+   "googlePlayRatingCount": 1001,
    "googlePlayPackageId": "com.rockstargames.rdr",
    "epicNamespace": "fbbfe0bfd2ba46bd8eaeff0981b6e1e1",
    "epicSlug": "red-dead-redemption",
@@ -69499,7 +69499,9 @@
    "opencriticSlug": "red-dead-redemption",
    "metacriticScore": 95,
    "metacriticSlug": "red-dead-redemption",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02",
+   "appStoreRating": 4.73,
+   "appStoreRatingCount": 33
   },
   {
    "slug": "outlier",
@@ -69528,8 +69530,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "NPC인 척해라. 꾹 참아라. 들키면 총 맞는다. 똑같은 방호복을 입은 NPC 최대 160명 사이에 섞여 춤·문워크·방귀 등 자꾸 차오르는 충동을 견뎌라. 총을 든 관리자가 무리 속에 숨은 플레이어를 찾고 있다. 백룸에서 벌어지는 2~16인 온라인 숨바꼭질.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "assassin-s-creed-black-flag-resynced",
@@ -69559,10 +69561,10 @@
    ],
    "releaseDate": "2026-07-09",
    "description": "독보적인 1인 해적 모험의 귀환! 해적의 황금기, 에드워드 켄웨이가 되어 카리브해를 순항하세요. 압도적인 시각 효과, 개선된 게임플레이 및 새로운 콘텐츠로 가득한 원작 리메이크 게임을 만나볼 수 있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 83,
    "metacriticSlug": "assassins-creed-black-flag-resynced",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "abyssal-lapidary",
@@ -69581,7 +69583,7 @@
     "압으스살 라피달으"
    ],
    "nameKo": "심연의 세공사",
-   "priceKrw": 17600,
+   "priceKrw": 20000,
    "koreanSupport": true,
    "platforms": [
     "Windows"
@@ -69593,8 +69595,8 @@
    ],
    "releaseDate": "2026-12-09",
    "description": "경영 시뮬레이션 게임 《심연의 보석 세공사》에서 플레이어는 몰락한 보석 상점을 물려받아 지하 도시의 다양한 손님을 맞이합니다. 광석을 감정하고 깎아 내며, 보석을 커팅하고, 장신구를 디자인하고 제작하세요. 가게를 다시 일으키는 동시에 지층 깊숙이 숨겨진 끔찍한 비밀을 파헤쳐 보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "nioh-3",
@@ -69624,12 +69626,12 @@
    "description": "다크 전국 액션 RPG「Nioh」시리즈의 세 번째 작품. 탐색 자유도와 「Nioh」시리즈의 긴장감을 모두 갖춘 오픈 월드의 무대에서 「사무라이」와「닌자」 2개의 전투 스타일을 구사하여 강력한 요괴에게 도전하라!",
    "metacriticScore": 86,
    "metacriticSlug": "nioh-3",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 175,
    "opencriticId": 19372,
    "opencriticSlug": "nioh-3",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "trails-in-the-sky-2nd-chapter",
@@ -69660,14 +69662,14 @@
    ],
    "releaseDate": "2026-09-16",
    "description": "『하늘의 궤적 the 2nd』는 스토리 RPG 『하늘의 궤적 the 1st』의 정식 후속편입니다. 전작 엔딩에서 돌연 자취를 감춘 소년 요슈아를 찾기 위해 여행을 떠나는 소녀, 주인공 에스텔의 이야기가 펼쳐집니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 92.0,
-   "opencriticReviewCount": 74,
+   "opencriticReviewCount": 76,
    "opencriticId": 21335,
    "opencriticSlug": "trails-in-the-sky-2nd-chapter",
    "metacriticScore": 90,
    "metacriticSlug": "trails-in-the-sky-2nd-chapter",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "scrapscrap",
@@ -69696,8 +69698,8 @@
    ],
    "releaseDate": "2026-12-01",
    "description": "당신은 인류가 남긴 쓰레기를 모두 치우기 위해 홀로 남겨진 로봇입니다. 쓰레기를 하나하나 분해하고 재활용해 도구와 업그레이드, 그리고 든든한 도우미 봇 군단을 만들어 보세요. 물리 기반 인크리멘탈 게임에서 쓰레기를 쌓아 올리고 지구를 되살리세요. 혼자서 또는 최대 2명의 친구와 함께 플레이하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "deltarune",
@@ -69726,10 +69728,10 @@
    ],
    "releaseDate": "2025-06-04",
    "description": "Dive into the parallel story to UNDERTALE! Fight or spare your way through action-packed battles as you explore a mysterious world alongside an endearing cast of new and familiar characters. Chapters 1-5 are available now, with more planned as free updates!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "metacriticScore": 86,
    "metacriticSlug": "deltarune",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "invokyr",
@@ -69762,8 +69764,8 @@
    ],
    "releaseDate": "2026-10-08",
    "description": "저주받은 보드게임을 소재로 한 협동 생존 호러 게임입니다. 잊혀진 게임판, 그리고 버려진 저택. 최대 5명의 친구와 함께 플레이할 수 있습니다. 주사위를 굴리고, 소환된 공포의 존재들로부터 살아남아 게임마스터를 쓰러뜨리고 자유를 쟁취하세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "stalzone",
@@ -69794,8 +69796,8 @@
    ],
    "releaseDate": "2022-12-09",
    "description": "STALZONE은 체르노빌 출입금지구역을 배경으로 한 오픈 월드 MMO 슈터로, 익스트랙션 요소를 결합한 게임입니다. 진영을 선택하고, 버려진 정착지, 이상 현상으로 뒤틀린 지역, 진영 간 분쟁이 끊이지 않는 영토를 탐험하세요. 돌연변이와 적대적인 플레이어에 맞서 싸우며 자신만의 길을 개척하세요",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "silent-hill-f",
@@ -69823,14 +69825,14 @@
    ],
    "releaseDate": "2025-09-24",
    "description": "산에 둘러싸인 일본의 시골 마을 에비스가오카에 사는 주인공인 고등학생 시미즈 히나코. 그녀의 일상은 수수께끼의 하얀 '괴물'로 인해 갑자기 무너졌다. 완전히 변해 버린 익숙했던 마을을 탐색하고 싸우고 수수께끼를 해결하며 그녀는 이윽고 한 '결말'에 도달한다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 86.0,
    "opencriticReviewCount": 189,
    "opencriticId": 18785,
    "opencriticSlug": "silent-hill-f",
    "metacriticScore": 86,
    "metacriticSlug": "silent-hill-f",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "gamble-with-your-friends",
@@ -69859,8 +69861,8 @@
    ],
    "releaseDate": "2026-05-01",
    "description": "온라인 1~6인 협동 \"카지노 크롤러\" 게임입니다. 계좌 하나와 막대한 빚을 친구들과 공유하세요. 도박을 하고, 수상한 아이템을 사고, 최악의 결정을 내리고, 불길한 카지노 탑을 오르며 빚쟁이가 독촉하는 일일 변제액을 5분 안에 상환하세요. 만약 실패하면...",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "microsoft-flight-simulator-2024",
@@ -69887,14 +69889,14 @@
    ],
    "releaseDate": "2024-11-19",
    "description": "Microsoft Flight Simulator 2024에서 역대 최대 규모의 비행기를 조종하면서 전 세계를 탐험하고 흥미진진한 시뮬레이션을 진행하면서 우수한 비행사로 거듭날 수 있습니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 76.0,
-   "opencriticReviewCount": 66,
+   "opencriticReviewCount": 67,
    "opencriticId": 17697,
    "opencriticSlug": "microsoft-flight-simulator-2024",
    "metacriticScore": 78,
    "metacriticSlug": "microsoft-flight-simulator-2024",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "scam-with-your-friends",
@@ -69925,8 +69927,8 @@
    ],
    "releaseDate": "2026-10-15",
    "description": "친구들과 사기 콜센터를 운영하세요. 갈수록 황당해지는 수법으로 AI 통화 상대가 평생 모은 돈을 털어 보세요. 일일 할당량을 채우고, 사무실을 난장판으로 만들고, 툭하면 폭발하는 상사의 살벌한 업무 평가에서 살아남으세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "zombies-aren-t-real",
@@ -69956,10 +69958,12 @@
    ],
    "releaseDate": "2026-11-13",
    "description": "Zombies Aren't Real is a horde-defense, strategy game where you deploy military forces in an attempt to quell a quick-spreading zombie infection and save as many civilians as you can!",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6833548041,
    "bundleId": "com.spellmasons.zombiesarentreal",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02",
+   "appStoreRating": 5.0,
+   "appStoreRatingCount": 1
   },
   {
    "slug": "quadrillion-carrots",
@@ -69989,8 +69993,8 @@
    ],
    "releaseDate": "2026-12-03",
    "description": "🥕 1인칭 점진형 게임에서 터무니없이 많은 당근을 수확하세요. 맨손으로 시작해 도구를 잠금 해제하고 로봇을 구매하세요. 드넓은 당근밭을 탐험하고 맨드레이크를 붙잡으며 수작업 수확을 자동화하세요. 🤖",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "digimon-story-time-stranger",
@@ -70019,14 +70023,14 @@
    ],
    "releaseDate": "2025-10-02",
    "description": "「디지몬 스토리」 시리즈 최신작이 드디어 등장.이번 작품은 세계 붕괴의 비밀을 추적하면서 인간 세계와 이세계를 넘나들며 모험하고 다양한 디지몬을 수집, 육성하는 RPG입니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 138,
    "opencriticId": 19394,
    "opencriticSlug": "digimon-story-time-stranger",
    "metacriticScore": 79,
    "metacriticSlug": "digimon-story-time-stranger",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "lost-bitcoin",
@@ -70055,8 +70059,8 @@
    ],
    "releaseDate": "2026-12-04",
    "description": "Lost Bitcoin은 거대한 고철장을 무대로 한 발굴 및 자동화 게임입니다. 고철을 모아 태워 동전을 벌고, 업그레이드를 사고, 당신 대신 일하는 공장을 지으세요. 상자와 금고를 열고 모든 USB를 확인해 잃어버린 비트코인 지갑을 찾아내세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "magical-girl-witch-trials",
@@ -70086,8 +70090,8 @@
    ],
    "releaseDate": "2025-07-18",
    "description": "Thirteen girls awaken, only to find themselves in a prison. What awaits them: a Witch Trial. Help them prepare for the trial by exploring the prison in order to find the witch hidden amongst them. Find the witch, learn what kind of magic she holds, dispel the lies, and prepare for the execution.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "jurassic-world-evolution-3",
@@ -70119,12 +70123,12 @@
    "description": "완전히 새로운 여러분만의 쥬라기 월드를 만들어 보세요. 여러 아성체의 등장과 함께 경외심을 불러일으키는 공룡 세대를 길러내고, 전 세계에 뻗어나가는 고생물 공원을 만들고 관리하며, 강력한 신규 창작 옵션으로 상상력을 마음껏 발휘해 보세요.",
    "metacriticScore": 81,
    "metacriticSlug": "jurassic-world-evolution-3",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 84.0,
    "opencriticReviewCount": 52,
    "opencriticId": 18717,
    "opencriticSlug": "jurassic-world-evolution-3",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "assetto-corsa-evo",
@@ -70156,8 +70160,8 @@
    ],
    "releaseDate": "2025-01-16",
    "description": "아세토 코르사 에보가 여태까지 개발된 가장 인기 있는 멀티플랫폼 드라이빙 시뮬레이션의 현실감과 기능을 새롭게 정의합니다. 수년간의 자동차 역사를 아우르는 다양한 클래스의 차량을 만나보세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "arena-breakout-infinite",
@@ -70189,8 +70193,8 @@
    ],
    "releaseDate": "2025-09-15",
    "description": "Arena Breakout: Infinite is a high-stakes tactical extraction shooter where every decision matters. Fight, loot, and extract—or lose it all. With stunningly realistic visuals, lifelike sound, and unforgiving PvPvE combat, every raid is a gamble between glory and ruin.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "forgetax",
@@ -70221,8 +70225,8 @@
    ],
    "releaseDate": "2026-09-29",
    "description": "상납할 검을 만드는 1인칭 제련 로그라이트. 지금 멈춰 검을 챙길지, 부서질 위험을 감수하고 한 번 더 두드릴지 결정하세요. 검을 유물과 바꿔 제련 확률을 바꾸고, 직접 만든 검으로 드래곤과 싸우세요.",
-   "enrichedAt": "2026-12-21",
-   "metascoreCollectedAt": "2026-12-21"
+   "enrichedAt": "2027-01-02",
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "anno-117-pax-romana",
@@ -70252,14 +70256,14 @@
    "description": "도시 건설 장르를 대표하는 프랜차이즈가 가장 야심찬 콘텐츠와 함께 아노 117: 팍스 로마나로 돌아옵니다.",
    "metacriticScore": 84,
    "metacriticSlug": "anno-117-pax-romana",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "epicNamespace": "525cf92ef772437e98805aeb6e234b2a",
    "epicSlug": "anno-117-pax-romana",
    "opencriticScore": 83.0,
-   "opencriticReviewCount": 97,
+   "opencriticReviewCount": 98,
    "opencriticId": 19134,
    "opencriticSlug": "anno-117-pax-romana",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "escape-simulator-2",
@@ -70296,12 +70300,12 @@
    "description": "많은 인기를 끈 방 탈출 게임의 후속작으로, 혼자 또는 친구와 함께 탐험할 수 있는 다양하고 새로운 방을 통해 일인칭 퍼즐을 새롭게 해석합니다. 방 편집기 2.0으로 복잡한 퍼즐을 풀거나, 숨겨진 비밀을 파헤치거나, 나만의 방을 만들어 보세요.",
    "metacriticScore": 80,
    "metacriticSlug": "escape-simulator-2",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 83.0,
    "opencriticReviewCount": 12,
    "opencriticId": 19267,
    "opencriticSlug": "escape-simulator-2",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "morimens",
@@ -70331,10 +70335,12 @@
    ],
    "releaseDate": "2024-08-01",
    "description": "《모리멘스》는 크툴루 신화를 소재로 한 Roguelite 카드 빌딩 게임입니다. 유연하고 풍부한 전용 덱을 구축하고, 자유롭게 탑 공략이나 대전을 선택하며, 광기의 가장자리에 선 인간형 병기들과 함께, 안개 낀 지도와 기이한 사건들 사이에서 이 세계가 죽어가고 있는 진실을 조사하게 됩니다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "appStoreId": 6447354150,
    "bundleId": "com.qookkagames.z1.hk",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02",
+   "appStoreRating": 4.59,
+   "appStoreRatingCount": 37
   },
   {
    "slug": "yakuza-kiwami",
@@ -70365,14 +70371,14 @@
    ],
    "releaseDate": "2025-12-11",
    "description": "2005년 탄생 이래, 연이은 히트를 기록해 온 시리즈의 원점이자 첫 번째 타이틀인 \"용과 같이\" 의 풀 리메이크 작품 \"용과 같이 극\" 이 등장! \"100억의 소녀\"와의 만남이 \"전설의 용\"을 음모의 소용돌이로 이끈다.",
-   "enrichedAt": "2026-12-21",
+   "enrichedAt": "2027-01-02",
    "opencriticScore": 81.0,
    "opencriticReviewCount": 146,
    "opencriticId": 4737,
    "opencriticSlug": "yakuza-kiwami",
    "metacriticScore": 80,
    "metacriticSlug": "yakuza-kiwami",
-   "metascoreCollectedAt": "2026-12-21"
+   "metascoreCollectedAt": "2027-01-02"
   },
   {
    "slug": "steam-3219030",
