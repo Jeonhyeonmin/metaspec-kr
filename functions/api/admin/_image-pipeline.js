@@ -222,25 +222,25 @@ export function filterImageCandidates(candidates, { minWidth = 800 } = {}) {
    게임의 공식 키아트와 스크린샷만 가져온다. 제목 대조를 통과하지
    못하면 버린다. 실패해도 빈 배열이라 발행 경로를 막지 않는다. */
 function storeTitleMatches(query, name) {
-  const norm = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const q = norm(query);
-  const n = norm(name);
-  if (!q || !n) return false;
-  if (q === n || n.startsWith(q) || q.startsWith(n)) return true;
-  const qt = new Set(q.split(" ").filter((t) => t.length > 1));
-  const nt = new Set(n.split(" ").filter((t) => t.length > 1));
-  if (!qt.size) return false;
-  let hit = 0;
-  for (const t of qt) if (nt.has(t)) hit += 1;
-  return hit / qt.size >= 0.8;
+  // 접두·부분 토큰 일치 금지(post_rules.py subject_title_matches와 동일).
+  // 'Steam' 질의가 'Steam Prison' 이미지를 가져온 사건의 재발 방지다.
+  const generic = new Set(["steam","valve","epic games","gog","nintendo","playstation","xbox"]);
+  const edition = new Set(["deluxe","edition","ultimate","complete","gold","goty","definitive","enhanced","bundle","pack"]);
+  const tokens = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+  const q = tokens(query), n = tokens(name);
+  if (!q.length || !n.length || generic.has(q.join(" ")) || generic.has(n.join(" "))) return false;
+  if (q.join(" ") === n.join(" ")) return true;
+  if (n.slice(0, q.length).join(" ") === q.join(" ") && n.slice(q.length).every((t) => edition.has(t))) return true;
+  if (q.slice(0, n.length).join(" ") === n.join(" ") && q.slice(n.length).every((t) => edition.has(t))) return true;
+  return false;
 }
 
 export async function fetchOfficialStoreImages(title, fetchFn = fetch) {
   const query = String(title || "").trim();
   if (!query) return [];
   const out = [];
-  const push = (url, source, kind = "official") => {
-    if (url) out.push({ url: upgradeOfficialImageUrl(url), alt: "", source, kind, sourceKind: "official" });
+  const push = (url, source, kind = "official", subjectTitle = query) => {
+    if (url) out.push({ url: upgradeOfficialImageUrl(url), alt: "", source, kind, sourceKind: "official", subjectTitle });
   };
   // GOG 공식 스토어 카탈로그
   try {
@@ -249,8 +249,8 @@ export async function fetchOfficialStoreImages(title, fetchFn = fetch) {
       const data = await res.json();
       const product = (data?.products || []).find((p) => storeTitleMatches(query, p?.title));
       if (product) {
-        for (const shot of (product.screenshots || []).slice(0, 6)) push(String(shot).replace("_{formatter}", ""), "GOG 공식 스토어", "official_screenshot");
-        if (product.coverHorizontal) push(String(product.coverHorizontal).replace("_{formatter}", ""), "GOG 공식 스토어");
+        for (const shot of (product.screenshots || []).slice(0, 6)) push(String(shot).replace("_{formatter}", ""), "GOG 공식 스토어", "official_screenshot", product.title || query);
+        if (product.coverHorizontal) push(String(product.coverHorizontal).replace("_{formatter}", ""), "GOG 공식 스토어", "official", product.title || query);
       }
     }
   } catch { /* 폴백 실패는 무시한다 */ }
@@ -264,8 +264,8 @@ export async function fetchOfficialStoreImages(title, fetchFn = fetch) {
         const data = await res.json();
         const doc = (data?.response?.docs || []).find((d) => storeTitleMatches(query, d?.title));
         if (doc) {
-          push(doc.image_url_h2x1_s, "닌텐도 공식 스토어");
-          push(doc.image_url, "닌텐도 공식 스토어");
+          push(doc.image_url_h2x1_s, "닌텐도 공식 스토어", "official", doc.title || query);
+          push(doc.image_url, "닌텐도 공식 스토어", "official", doc.title || query);
         }
       }
     }
@@ -285,7 +285,7 @@ export async function fetchOfficialStoreImages(title, fetchFn = fetch) {
       const product = elements.find((e) => storeTitleMatches(query, e?.title));
       if (product) {
         const wide = (product.keyImages || []).filter((k) => /wide|screenshot/i.test(k?.type || ""));
-        for (const k of (wide.length ? wide : product.keyImages || []).slice(0, 6)) push(k?.url, "에픽게임즈 스토어 공식");
+        for (const k of (wide.length ? wide : product.keyImages || []).slice(0, 6)) push(k?.url, "에픽게임즈 스토어 공식", "official", product.title || query);
       }
     }
   } catch { /* 폴백 실패는 무시한다 */ }

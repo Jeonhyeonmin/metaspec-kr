@@ -21,7 +21,7 @@ def build_body(case):
     for i in range(case.get("images", 0)):
         body += (
             f"\n\n![장면 스크린샷 {i}](https://{host}/img{i}.jpg)"
-            "\n*장면. 이미지 출처: Steam 공식 스토어*"
+            f"\n*장면. 이미지 출처: {case.get('caption_source', 'Steam 공식 스토어')}*"
         )
     body += case.get("body_extra", "")
     return body
@@ -39,6 +39,12 @@ def main():
             subject=case.get("subject", ""),
             article_format=case.get("article_format"),
             source_text=case.get("source_text"),
+            image_subjects=(
+                {f"https://{case.get('image_host', 'shared.akamai.steamstatic.com')}/img{i}.jpg": case["image_subject"]
+                 for i in range(case.get("images", 0))}
+                if case.get("image_subject") else None
+            ),
+            source_subject_text=case.get("source_subject_text", ""),
         )
         codes = [v.code for v in result.violations]
         for code in case.get("expect_include", []):

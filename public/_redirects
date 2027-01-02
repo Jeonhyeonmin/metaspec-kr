@@ -88,3 +88,7 @@
 /posts/javascript-replace-all-characters /posts/hbo-harry-potter/ 301
 /posts/javascript-replace-all-characters/ /posts/hbo-harry-potter/ 301
 /news/* /posts/:splat 301
+
+# 2027-01-02 대상이 합쳐진 기사 정정: 실제 무료 배포 기사로 연결
+/posts/steam-frame-and-free-game-giveaways-analysis /posts/steam-winter-sale-2026-free-game/ 301
+/posts/steam-frame-and-free-game-giveaways-analysis/ /posts/steam-winter-sale-2026-free-game/ 301

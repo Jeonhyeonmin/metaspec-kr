@@ -110,6 +110,7 @@ export const ESSENTIAL_GATE_CODES = new Set([
   "rumor_field", "rumor_title",
   "image_source_mismatch", "unsupported_data_claim", "subject_missing_in_body",
   "meta_sentence", "title_category_suffix",
+  "image_subject_mismatch", "subject_not_in_source",
 ]);
 export interface PostGateInput {
   category?: string | null;
@@ -125,6 +126,8 @@ export interface PostGateInput {
   format?: string | null;
   sourceText?: string | null;
   subject?: string | null;
+  imageSubjects?: Record<string, string> | null;
+  sourceSubjectText?: string | null;
 }
 
 const IMAGE_RE = /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)/g;
@@ -761,6 +764,44 @@ export function validatePost(input: PostGateInput): { ok: boolean; violations: P
     }
   }
 
+  {
+    // 대상 고정(post_rules.py와 동일): 고정 대상이 후보 원자료에
+    // 없거나 이미지 대상이 기사 대상과 다르면 차단한다.
+    const generic = new Set(["steam","스팀","valve","밸브","epic games","에픽게임즈","gog","nintendo","닌텐도","playstation","플레이스테이션","xbox","엑스박스"]);
+    const edition = new Set(["deluxe","edition","ultimate","complete","gold","goty","definitive","enhanced","bundle","pack"]);
+    const tokens = (x: string) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+    const titleMatches = (a: string, b: string) => {
+      const q = tokens(a), n = tokens(b);
+      if (!q.length || !n.length || generic.has(q.join(" ")) || generic.has(n.join(" "))) return false;
+      if (q.join(" ") === n.join(" ")) return true;
+      if (n.slice(0, q.length).join(" ") === q.join(" ") && n.slice(q.length).every((t) => edition.has(t))) return true;
+      if (q.slice(0, n.length).join(" ") === n.join(" ") && q.slice(n.length).every((t) => edition.has(t))) return true;
+      return false;
+    };
+    const fixed = String(input.subject || "").trim();
+    if (fixed && input.sourceSubjectText) {
+      const norm = (x: string) => String(x || "").replace(/[\s&'’‘"“”()\-]/g, "").toLowerCase();
+      const qt = tokens(fixed).filter((t) => t.length > 1);
+      const nt = new Set(tokens(input.sourceSubjectText));
+      const inSource = norm(fixed) && norm(input.sourceSubjectText).includes(norm(fixed))
+        || (qt.length > 0 && qt.filter((t) => nt.has(t)).length / qt.length >= 0.8);
+      if (generic.has(fixed.toLowerCase()) || !inSource) {
+        violations.push({ code: "subject_not_in_source", severity: "block", message: `고정 대상 '${fixed}'이 후보 원자료 제목·설명에 없습니다. 서로 다른 대상이 한 후보로 합쳐졌을 수 있어 발행을 막습니다.` });
+      }
+    }
+    if (fixed && input.imageSubjects) {
+      for (const { url } of images) {
+        const imgSubject = String(input.imageSubjects[url] || "").trim();
+        if (imgSubject && !titleMatches(fixed, imgSubject)) {
+          violations.push({ code: "image_subject_mismatch", severity: "block", message: `이미지 대상 '${imgSubject}'이 기사 대상 '${fixed}'과 다릅니다: ${url}.` });
+        }
+      }
+      const coverSubject = input.coverImage ? String(input.imageSubjects[input.coverImage] || "").trim() : "";
+      if (coverSubject && input.coverImage && !titleMatches(fixed, coverSubject)) {
+        violations.push({ code: "image_subject_mismatch", severity: "block", message: `대표 이미지 대상 '${coverSubject}'이 기사 대상 '${fixed}'과 다릅니다: ${input.coverImage}.` });
+      }
+    }
+  }
   for (const v of violations) if (!ESSENTIAL_GATE_CODES.has(v.code)) v.severity = "warn";
   return { ok: !violations.some((v) => v.severity !== "warn"), violations, stats: { proseChars: chars, headings: headings.length, images: images.length, sourceLinks: links.length } };
 }

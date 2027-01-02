@@ -34,7 +34,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field, ValidationError
 from article_routing import LEAK_CATEGORY, decide_publication, has_leak_signal, target_dir
-from post_rules import DATA_CLAIM_RE, EDITORIAL_POLICY, GATE_VERSION, GENERIC_SUBJECTS, META_SENTENCE_RE, MIN_IMAGES, TITLE_CATEGORY_SUFFIX_RE, validate_article
+from post_rules import DATA_CLAIM_RE, EDITORIAL_POLICY, GATE_VERSION, GENERIC_SUBJECTS, META_SENTENCE_RE, MIN_IMAGES, TITLE_CATEGORY_SUFFIX_RE, subject_in_text, subject_title_matches, validate_article
 from image_pipeline import (
     apply_quality_gate,
     assign_images,
@@ -269,7 +269,9 @@ def fetch_json(url: str) -> dict:
 def search_steam_app(game_title_en: str) -> Optional[tuple[int, str]]:
     """스팀 상점 검색으로 영문 타이틀에 맞는 AppID와 커버 이미지를 찾는다."""
     title = (game_title_en or "").strip()
-    if not title:
+    if not title or title.lower() in GENERIC_SUBJECTS:
+        # 플랫폼명으로 검색하면 첫 결과가 다른 대상(Steam Frame 등)이
+        # 되어 후보 재료와 합쳐진다. 대상이 확정되지 않으면 찾지 않는다.
         return None
     url = (
         "https://store.steampowered.com/api/storesearch/?term="
@@ -281,8 +283,13 @@ def search_steam_app(game_title_en: str) -> Optional[tuple[int, str]]:
         log(f"스팀 상점 검색 실패({title}): {exc}")
         return None
     items = data.get("items") or []
-    if not items:
+    # 검색 첫 결과를 그대로 쓰지 않는다. 고정 대상과 이름이 같은
+    # 상품만 인정한다(2027-01-02 Steam Frame 사건).
+    matched_item = next((it for it in items if subject_title_matches(title, it.get("name", ""))), None)
+    if not matched_item:
+        log(f"스팀 상점 검색: '{title}'과 이름이 같은 상품이 없어 앱 연결을 건너뜁니다")
         return None
+    items = [matched_item]
     app_id = items[0].get("id")
     if not isinstance(app_id, int):
         return None
@@ -1193,16 +1200,9 @@ def extract_article_text(page_url: str, html_text: Optional[str] = None) -> str:
 
 
 def _store_title_matches(query: str, name: str) -> bool:
-    def norm(v: str) -> str:
-        return re.sub(r"[^a-z0-9]+", " ", str(v or "").lower()).strip()
-    q, n = norm(query), norm(name)
-    if not q or not n:
-        return False
-    if q == n or n.startswith(q) or q.startswith(n):
-        return True
-    qt = {t for t in q.split() if len(t) > 1}
-    nt = {t for t in n.split() if len(t) > 1}
-    return bool(qt) and len(qt & nt) / len(qt) >= 0.8
+    # 접두·부분 토큰 일치 금지. 'Steam' 질의가 'Steam Prison' 이미지를
+    # 가져온 것이 2027-01-02 사건의 이미지 원인이다.
+    return subject_title_matches(query, name)
 
 
 def _fetch_json(url: str, payload: Optional[dict] = None) -> Optional[dict]:
@@ -1228,13 +1228,14 @@ def collect_official_store_images(title: str) -> list[dict]:
     버리고, 실패해도 빈 목록이라 발행 경로를 막지 않는다.
     """
     query = str(title or "").strip()
-    if not query:
+    if not query or query.lower() in GENERIC_SUBJECTS:
         return []
     out: list[dict] = []
 
-    def push(url: str, source_name: str, kind: str = "official") -> None:
+    def push(url: str, source_name: str, kind: str = "official", subject_title: str = "") -> None:
         if url:
-            out.append({"url": url, "source_name": source_name, "kind": kind})
+            out.append({"url": url, "source_name": source_name, "kind": kind,
+                        "subject_title": subject_title or query})
 
     # GOG 공식 스토어 카탈로그
     data = _fetch_json(
@@ -1244,9 +1245,9 @@ def collect_official_store_images(title: str) -> list[dict]:
     for product in (data or {}).get("products") or []:
         if _store_title_matches(query, product.get("title", "")):
             for shot in (product.get("screenshots") or [])[:6]:
-                push(str(shot).replace("_{formatter}", ""), "GOG 공식 스토어", "official_screenshot")
+                push(str(shot).replace("_{formatter}", ""), "GOG 공식 스토어", "official_screenshot", product.get("title", ""))
             if product.get("coverHorizontal"):
-                push(str(product["coverHorizontal"]).replace("_{formatter}", ""), "GOG 공식 스토어")
+                push(str(product["coverHorizontal"]).replace("_{formatter}", ""), "GOG 공식 스토어", "official", product.get("title", ""))
             break
     # 닌텐도 공식 스토어 검색
     tokens = [t for t in re.split(r"[^A-Za-z0-9]+", query) if len(t) > 1]
@@ -1259,8 +1260,8 @@ def collect_official_store_images(title: str) -> list[dict]:
         data = _fetch_json(f"https://search.nintendo-europe.com/en/select?{params}")
         for doc in ((data or {}).get("response") or {}).get("docs") or []:
             if _store_title_matches(query, doc.get("title", "")):
-                push(doc.get("image_url_h2x1_s", ""), "닌텐도 공식 스토어")
-                push(doc.get("image_url", ""), "닌텐도 공식 스토어")
+                push(doc.get("image_url_h2x1_s", ""), "닌텐도 공식 스토어", "official", doc.get("title", ""))
+                push(doc.get("image_url", ""), "닌텐도 공식 스토어", "official", doc.get("title", ""))
                 break
     # 에픽게임즈 스토어 GraphQL
     gql = (
@@ -1284,7 +1285,7 @@ def collect_official_store_images(title: str) -> list[dict]:
             key_images = element.get("keyImages") or []
             wide = [k for k in key_images if re.search(r"wide|screenshot", k.get("type", ""), re.I)]
             for key_image in (wide or key_images)[:6]:
-                push(key_image.get("url", ""), "에픽게임즈 스토어 공식")
+                push(key_image.get("url", ""), "에픽게임즈 스토어 공식", "official", element.get("title", ""))
             break
     if out:
         log(f"공식 스토어 수집: '{query}' 공식 이미지 {len(out)}장 확보")
@@ -1347,15 +1348,17 @@ def collect_image_candidates(
             "source_name": item.get("source_name") or "공식 발표",
             "kind": "official" if is_official_image_host(url) else "rss",
             "page_url": item.get("page_url") or source_page_url,
+            "subject_title": item.get("subject_title") or title,
         })
     details = steam_details or {}
     for shot in details.get("screenshots") or []:
-        raw.append({"url": shot, "source_name": "Steam 공식 스토어", "kind": "steam_screenshot"})
+        raw.append({"url": shot, "source_name": "Steam 공식 스토어", "kind": "steam_screenshot", "subject_title": details.get("name") or title})
     if details.get("capsule_image"):
         raw.append({
             "url": details["capsule_image"],
             "source_name": "Steam 공식 스토어",
             "kind": "steam_capsule",
+            "subject_title": details.get("name") or title,
         })
     official_name = "개발사·퍼블리셔 공식 사이트"
     publishers = details.get("publishers") or details.get("developers") or []
@@ -1369,11 +1372,23 @@ def collect_image_candidates(
                     "url": og,
                     "source_name": official_name,
                     "kind": "official" if is_official_image_host(og) else "official_site",
+                    "subject_title": details.get("name") or title,
                 })
     # 스팀 유무와 상관없이 공식 스토어와 프레스킷 이미지를 같은
     # 후보 풀에 넣는다. 스팀만 우선하지 않는다.
     raw.extend(collect_official_store_images(title))
-    raw.extend(collect_youtube_thumbnails(source_text, source_page_url))
+    for cand in collect_youtube_thumbnails(source_text, source_page_url):
+        cand["subject_title"] = title
+        raw.append(cand)
+    # 대상 고정: 출처가 공식이어도 기사 대상과 다른 작품의 이미지는
+    # 후보 풀에 넣지 않는다. 대상명이 없는 후보도 버린다.
+    if title and title.strip().lower() not in GENERIC_SUBJECTS:
+        before = len(raw)
+        raw = [c for c in raw if subject_title_matches(title, c.get("subject_title") or "")]
+        if len(raw) != before:
+            log(f"이미지 대상 대조: '{title}'과 다른 대상 이미지 {before - len(raw)}장 제외")
+    else:
+        raw = []
     # 출처별로 번갈아 섞어 한 출처가 후보 상한을 독점하지 않게 한다.
     groups: dict[str, list[dict]] = {}
     for cand in raw:
@@ -1794,6 +1809,10 @@ def repair_article(
         label = next((v for k, v in _host_labels if k in host), None)
         if label:
             c["source_name"] = label
+    _fixed = (article.game_title_en or "").strip()
+    if _fixed and _fixed.lower() not in GENERIC_SUBJECTS:
+        candidates = [c for c in candidates
+                      if not c.get("subject_title") or subject_title_matches(_fixed, c["subject_title"])]
     allowed_images = {c["url"]: c.get("source_name") or "공식 출처" for c in candidates}
     lines: list[str] = []
     seen_images: set[str] = set()
@@ -1910,7 +1929,7 @@ def repair_article(
     return article
 
 
-def _gate_kwargs(article: Article, candidates: list[dict], source_urls: set[str], cover_image: Optional[str]) -> dict:
+def _gate_kwargs(article: Article, candidates: list[dict], source_urls: set[str], cover_image: Optional[str], subject: str = "", source_subject_text: str = "") -> dict:
     rumor = None
     if article.category == LEAK_CATEGORY:
         rumor = {
@@ -1932,7 +1951,9 @@ def _gate_kwargs(article: Article, candidates: list[dict], source_urls: set[str]
         "allowed_source_urls": set(source_urls),
         "rumor": rumor,
         "article_format": article.format,
-        "subject": article.game_title,
+        "subject": subject or article.game_title_en or article.game_title,
+        "image_subjects": {c["url"]: c.get("subject_title") or "" for c in candidates},
+        "source_subject_text": source_subject_text,
     }
 
 
@@ -1945,6 +1966,8 @@ def generate_with_gate(
     cover_image: Optional[str] = None,
     prepare=None,
     max_attempts: int = 4,
+    subject: str = "",
+    source_subject_text: str = "",
 ) -> Article:
     """생성 → 기계 검증 → 위반 목록을 주고 재작성. 최대 3회.
 
@@ -1963,7 +1986,7 @@ def generate_with_gate(
         if prepare is not None:
             article = prepare(article)
         article = repair_article(article, candidates, source_urls, cover_image)
-        result = validate_article(**_gate_kwargs(article, candidates, source_urls, cover_image))
+        result = validate_article(**_gate_kwargs(article, candidates, source_urls, cover_image, subject, source_subject_text))
         if result.ok:
             log(f"기계 검증 게이트 통과 ({attempt}/{max_attempts}회, {result.stats})")
             return article
@@ -2058,7 +2081,7 @@ def _fact_check_risks(article, material: str) -> list[str]:
     return risks
 
 
-def fact_check_article(client, article, material: str, *, candidates, source_urls, cover_image=None, prepare=None):
+def fact_check_article(client, article, material: str, *, candidates, source_urls, cover_image=None, prepare=None, subject="", source_subject_text=""):
     """문제 신호가 있을 때만 경량 모델로 팩트체크한다.
 
     게이트를 통과했고 재료 대조에서 문제가 없으면 원본을 그대로
@@ -2080,7 +2103,7 @@ def fact_check_article(client, article, material: str, *, candidates, source_url
     if prepare is not None:
         checked = prepare(checked)
     checked = repair_article(checked, candidates, source_urls, cover_image)
-    result = validate_article(**_gate_kwargs(checked, candidates, source_urls, cover_image))
+    result = validate_article(**_gate_kwargs(checked, candidates, source_urls, cover_image, subject, source_subject_text))
     if not result.ok:
         # 팩트체크 모델이 고치면서 게이트를 깨면 후보 전체를 버리지 않고
         # 게이트를 통과했던 원본을 쓴다. 원본도 같은 재료로 쓴 기사다.
@@ -2144,7 +2167,12 @@ def create_news_articles(
             if created:
                 time.sleep(2)  # Gemini 무료 티어 RPM 보호
             # 원문 본문 확보가 먼저다. RSS 설명만으로 장문을 쓰지 않는다.
-            article_text = extract_article_text(item["link"])
+            # 스팀 그룹 뉴스 페이지는 다른 공지가 섞인 목록형 페이지라
+            # 본문 추출이 다른 대상 재료를 끌어온다. RSS 설명만 쓴다.
+            if "/news/group/" in item["link"]:
+                article_text = item.get("description") or ""
+            else:
+                article_text = extract_article_text(item["link"])
             if len(article_text) < 500 and len(item.get("description") or "") >= 500:
                 # 원문 페이지 추출이 막혀도 RSS 설명이 재료로 충분하면 쓴다.
                 article_text = item["description"]
@@ -2191,16 +2219,36 @@ def create_news_articles(
                 "카테고리만 식별하라. category는 기본 '게임 소식'이고, 원자료가 "
                 "미공개 정보의 유출·루머를 명시적으로 다룰 때만 '유출 검증'이다. "
                 "title·description·body_markdown에는 식별 결과 한 문장만 넣어라.\n\n"
-                f"제목: {item['title']}\n설명: {item['description']}\n원문 본문:\n{article_text[:4000]}",
+                f"제목: {item['title']}\n설명: {item['description']}",
                 fast=True, stage="python_identify",
             )
             category = probe.category if probe.category == LEAK_CATEGORY else "게임 소식"
             if category == LEAK_CATEGORY and not has_leak_signal(item.get("title", ""), item.get("description", "")):
                 category = "게임 소식"
+            # 대상 고정: 식별 결과가 플랫폼명이거나 후보 제목·설명에
+            # 없으면 다른 대상 재료가 합쳐진 것이다. 제목·설명에서
+            # 다시 뽑아도 확정되지 않으면 이 후보를 버리고 다음으로 간다.
+            primary_text = f"{item['title']}\n{item.get('description') or ''}"
+            subject = (probe.game_title_en or "").strip()
+            if not app_id and not subject_in_text(subject, primary_text):
+                fallback = resolve_subject("", "", item["title"], item.get("description") or "")
+                subject = fallback if subject_in_text(fallback, primary_text) else ""
+            if not subject or subject.lower() in GENERIC_SUBJECTS:
+                editorial_failures += 1
+                record_candidate_failure(item["title"], f"핵심 대상 확정 실패(식별 결과 {probe.game_title_en!r})로 후보 제외")
+                processed["news_ids"].append(item["id"]); save_processed(processed)
+                continue
+            probe.game_title_en = subject
+            # 추출 본문에 고정 대상이 없으면 다른 대상 재료로 보고 버린다.
+            if article_text and not subject_in_text(subject, article_text) and len(item.get("description") or "") >= 120:
+                article_text = item["description"]
             if not app_id:
-                matched = search_steam_app(probe.game_title_en)
+                matched = search_steam_app(subject)
                 app_id, cover_image = matched if matched else (None, None)
                 steam_details = fetch_game_details(app_id) if app_id else {}
+                if steam_details.get("name") and not subject_title_matches(subject, steam_details["name"]):
+                    # 상점 상세가 다른 대상이면 재료·이미지·출처에서 전부 뺀다.
+                    app_id, cover_image, steam_details = None, None, {}
             extra = [
                 {"url": url, "source_name": source_name}
                 for url in item.get("image_urls") or []
@@ -2210,14 +2258,14 @@ def create_news_articles(
                 extra.append({"url": og_image, "source_name": source_name})
             image_candidates = collect_image_candidates(
                 steam_details=steam_details, cover_image=cover_image, extra=extra,
-                title=getattr(probe, "game_title_en", "") or item["title"],
+                title=subject,
                 source_page_url=item["link"],
                 source_text=f"{item.get('description', '')}\n{article_text}",
             )
             LAST_IMAGE_DIAGNOSTICS["candidateTopic"] = item["title"]
             LAST_IMAGE_DIAGNOSTICS["appId"] = app_id
             image_candidates, cover_image = prepare_image_candidates(
-                client, image_candidates, cover_image, item["title"]
+                client, image_candidates, cover_image, subject
             )
             hosts = {urllib.parse.urlparse(c["url"]).netloc for c in image_candidates}
             if len(image_candidates) < MIN_IMAGES[category]:
@@ -2238,8 +2286,6 @@ def create_news_articles(
             if steam_details.get("website"):
                 source_urls.add(steam_details["website"])
 
-            subject = resolve_subject(probe.game_title_en, steam_details.get("name") or "", item["title"], article_text)
-            probe.game_title_en = subject
             prompt = f"""
 너는 전 장르 게임 트렌드·데이터 분석 웹진 '메타스펙(MetaSpec)'의 기자다.
 아래 뉴스 원자료(출처: {source_name})를 재료로 읽고, 메타스펙의 의견·해석을 담은 한국어 기사를 작성하라.
@@ -2275,13 +2321,15 @@ spec_metrics는 null로 둬라.
             def prepare(article: Article) -> Article:
                 article.category = category
                 article.spec_metrics = None
-                article.game_title_en = probe.game_title_en
+                article.game_title_en = subject
+                article.game = subject
                 article.format = article_format
                 return article
 
             article = generate_with_gate(
                 client, prompt, candidates=image_candidates,
                 source_urls=source_urls, cover_image=cover_image, prepare=prepare,
+                subject=subject, source_subject_text=primary_text,
             )
             article = edit_article(
                 client, article, candidates=image_candidates,
@@ -2297,6 +2345,7 @@ spec_metrics는 null로 둬라.
                 client, article, f"제목: {item['title']}\n설명: {item['description']}\n{article_text}",
                 candidates=image_candidates, source_urls=source_urls,
                 cover_image=cover_image, prepare=prepare,
+                subject=subject, source_subject_text=primary_text,
             )
         except QuotaExhausted:
             # 할당량이 찬 상태에서는 다음 후보를 시도해도 전부 실패한다.
@@ -2509,6 +2558,7 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
         article = generate_with_gate(
             client, prompt, candidates=image_candidates,
             source_urls=source_urls, cover_image=cover_image, prepare=prepare,
+            subject=game["name"], source_subject_text=game["name"],
         )
     except (GateBlocked, ArticleFormatError) as exc:
         exc.app_id = app_id
@@ -2522,6 +2572,7 @@ optimization_tier와 playtime_value는 kr_price_and_specs의 실제 GPU/RAM 사�
         client, article, json.dumps(source, ensure_ascii=False),
         candidates=image_candidates, source_urls=source_urls,
         cover_image=cover_image, prepare=prepare,
+        subject=game["name"], source_subject_text=game["name"],
     )
     path = write_article(
         article, unique_english_slug(article.slug_en, article.game_title_en + " review") + ".md",

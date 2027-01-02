@@ -149,6 +149,26 @@
    "origin": "정상 기사 통과 기준",
    "subject": "Deadlock",
    "title": "데드락(Deadlock) 모드 소식"
+  },
+  {
+   "name": "steam_frame_merged_subjects",
+   "origin": "Steam Frame과 The Holiday Express 무료 배포가 한 기사로 합쳐지고 탐정 게임 GOG 이미지가 들어간 사건 (2027-01-02 18:08 발행)",
+   "title": "Steam Frame 플랫폼 환경 및 무료 게임 배포 동향",
+   "subject": "Steam Frame",
+   "source_subject_text": "Steam Gamers Can Grab A Free Cozy Sim Until January 4. The Holiday Express is free to keep on Steam until January 4.",
+   "body_repeat": "Steam Frame은 무선 VR 하드웨어다. ",
+   "images": 2,
+   "image_host": "images.gog-statics.com",
+   "caption_source": "GOG 공식 스토어",
+   "image_subject": "Steam Prison - Beyond the Steam",
+   "expect_include": [
+    "subject_not_in_source",
+    "image_subject_mismatch"
+   ],
+   "expect_exclude": [
+    "image_source_mismatch",
+    "subject_missing_in_body"
+   ]
   }
  ],
  "설명": "실제 실패 사례 회귀 픽스처. body_repeat는 본문 산문 최소 길이를 채우기 위한 반복 문장이다. expect_include는 반드시 나와야 하는 게이트 코드, expect_exclude는 나오면 안 되는 코드다."

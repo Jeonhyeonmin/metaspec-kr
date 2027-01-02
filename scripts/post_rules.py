@@ -171,6 +171,7 @@ ESSENTIAL_GATE_CODES = {
     "rumor_field", "rumor_title",
     "image_source_mismatch", "unsupported_data_claim", "subject_missing_in_body",
     "meta_sentence", "title_category_suffix",
+    "image_subject_mismatch", "subject_not_in_source",
 }
 
 
@@ -301,6 +302,46 @@ IMAGE_SOURCE_NAMES = (
     (("youtube", "ytimg"), ("유튜브", "youtube")),
 )
 GENERIC_SUBJECTS = {"steam", "스팀", "valve", "밸브", "epic games", "에픽게임즈", "gog", "nintendo", "닌텐도", "playstation", "플레이스테이션", "xbox", "엑스박스"}
+
+# 대상 고정(2027-01-02 Steam Frame 사건): 후보 식별 결과가 플랫폼명
+# 이거나 원자료 제목·설명에 없는 대상이면 다른 대상의 재료·이미지가
+# 한 기사에 합쳐진다. 프롬프트가 아니라 이 대조로 코드가 막는다.
+_EDITION_SUFFIX_TOKENS = {"deluxe", "edition", "ultimate", "complete", "gold", "goty", "definitive", "enhanced", "bundle", "pack"}
+
+def _title_tokens(value: str) -> list[str]:
+    return [t for t in re.sub(r"[^a-z0-9]+", " ", str(value or "").lower()).split() if t]
+
+def subject_title_matches(subject: str, name: str) -> bool:
+    """고정 대상과 상품·이미지 대상명이 같은 작품인지 판정한다.
+
+    접두 일치만으로는 통과시키지 않는다. 'Steam'으로 'Steam Prison'을,
+    'Steam Frame'으로 다른 Steam 게임을 잡는 것이 이번 사건의 원인이다.
+    에디션 접미사만 붙은 경우는 같은 작품으로 본다.
+    """
+    q, n = _title_tokens(subject), _title_tokens(name)
+    if not q or not n:
+        return False
+    if " ".join(q) in GENERIC_SUBJECTS or " ".join(n) in GENERIC_SUBJECTS:
+        return False
+    if q == n:
+        return True
+    if n[: len(q)] == q and all(t in _EDITION_SUFFIX_TOKENS for t in n[len(q):]):
+        return True
+    if q[: len(n)] == n and all(t in _EDITION_SUFFIX_TOKENS for t in q[len(n):]):
+        return True
+    return False
+
+def subject_in_text(subject: str, text: str) -> bool:
+    """고정 대상이 원자료(후보 제목·설명)에 실제로 등장하는지 본다."""
+    subj = str(subject or "").strip()
+    if not subj or subj.lower() in GENERIC_SUBJECTS:
+        return False
+    norm = lambda x: re.sub(r"[\s&'’‘\"“”()\-]", "", str(x or "")).lower()
+    if norm(subj) and norm(subj) in norm(text):
+        return True
+    qt = [t for t in _title_tokens(subj) if len(t) > 1]
+    nt = set(_title_tokens(text))
+    return bool(qt) and sum(1 for t in qt if t in nt) / len(qt) >= 0.8
 META_SENTENCE_RE = re.compile(r"((첫|두|세|네|다섯|여섯)\s*번째\s*)?소제목(으로|은|에서는|에서)?\s*(살펴볼|다룰|소개할|살펴보|다루)|이번 기사에서는[^.]{0,80}(살펴봅니다|살펴보겠습니다|분석합니다|다룹니다|소개합니다)|본 기사에서는[^.]{0,80}(살펴봅니다|분석합니다|다룹니다)")
 TITLE_CATEGORY_SUFFIX_RE = re.compile(r"[:：\-–—]\s*(게임\s*소식|게임소식|게임\s*리뷰|게임리뷰|트렌드|유출\s*검증|뉴스|기사)\s*$")
 DATA_CLAIM_RE = re.compile(r"(메타스펙[^.]{0,30}(데이터\s*분석|집계|분석\s*결과)|데이터\s*분석\s*결과|집계\s*결과|잔존율|리텐션|유저\s*이탈률)")
@@ -334,6 +375,8 @@ def validate_article(
     article_format: str | None = None,
     source_text: str = "",
     subject: str = "",
+    image_subjects: dict[str, str] | None = None,
+    source_subject_text: str = "",
 ) -> GateResult:
     """기사 한 편을 검사한다.
 
@@ -718,6 +761,21 @@ def validate_article(
                 if any(n in credit for n in names) and not any(k in host for k in host_keys):
                     v.append(Violation("image_source_mismatch", f"이미지 출처 표기가 실제 출처와 다릅니다: {url} / 표기 {credit.strip()[:60]!r}. 실제 출처명으로 고치거나 이미지를 교체하세요.", "block"))
                     break
+
+    # 대상 고정: 고정 대상이 후보 원자료에 없으면 다른 대상의
+    # 재료가 합쳐진 기사다. 이미지 대상이 기사 대상과 달라도 막는다.
+    fixed_subject = (subject or "").strip()
+    if source_subject_text and fixed_subject and not subject_in_text(fixed_subject, source_subject_text):
+        v.append(Violation("subject_not_in_source", f"고정 대상 '{fixed_subject}'이 후보 원자료 제목·설명에 없습니다. 서로 다른 대상이 한 후보로 합쳐졌을 수 있어 발행을 막습니다.", "block"))
+    if image_subjects and fixed_subject:
+        for _alt, url in images:
+            img_subject = str(image_subjects.get(url) or "").strip()
+            if img_subject and not subject_title_matches(fixed_subject, img_subject):
+                v.append(Violation("image_subject_mismatch", f"이미지 대상 '{img_subject}'이 기사 대상 '{fixed_subject}'과 다릅니다: {url}. 대상과 맞는 공식 이미지로 교체하세요.", "block"))
+        if cover_image:
+            cover_subject = str(image_subjects.get(cover_image) or "").strip()
+            if cover_subject and not subject_title_matches(fixed_subject, cover_subject):
+                v.append(Violation("image_subject_mismatch", f"대표 이미지 대상 '{cover_subject}'이 기사 대상 '{fixed_subject}'과 다릅니다: {cover_image}.", "block"))
 
     # --- 유출 검증 전용 (RUMOR_PROMPT) ---
     if category == "유출 검증":
