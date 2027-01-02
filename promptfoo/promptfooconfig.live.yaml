@@ -1,0 +1,13 @@
+# 실제 모델 평가 전용. 주 1회만 수동 실행한다. 3시간 발행마다 돌리지 않는다.
+# 실행 전 GEMINI_API_KEY 환경변수가 필요하다. 키 값은 파일에 적지 않는다.
+# 실행: npx promptfoo eval -c promptfoo/promptfooconfig.live.yaml
+description: metaspec writing gate live model (weekly)
+prompts:
+  - "{{title}}"
+providers:
+  - id: google:gemini-3.5-flash-lite
+tests: file://tests.recorded.json
+defaultTest:
+  assert:
+    - type: python
+      value: file://gate_assert.py

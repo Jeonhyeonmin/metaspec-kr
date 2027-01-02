@@ -1,0 +1,13 @@
+# 1단계 Promptfoo 기본 평가: 기록된 응답만 사용, 실제 모델 호출 없음.
+# 실행: npx promptfoo eval -c promptfoo/promptfooconfig.yaml
+# 실제 모델 평가는 promptfooconfig.live.yaml로 주 1회만 돌린다.
+description: metaspec writing gate recorded responses
+prompts:
+  - "{{title}}"
+providers:
+  - id: file://recorded_provider.py
+tests: file://tests.recorded.json
+defaultTest:
+  assert:
+    - type: python
+      value: file://gate_assert.py

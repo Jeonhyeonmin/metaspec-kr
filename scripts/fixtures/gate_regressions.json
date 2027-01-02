@@ -1,0 +1,155 @@
+{
+ "cases": [
+  {
+   "body_extra": "\n\n게임의 대표적인 메커니즘은 영웅 간의 상호작용을 살린 '팀업 스킬'과 다이내믹한 히어로 시너지 시스템이다. 유저들은 앞으로 여러 세계관 내 요소들을 직접 경험할 수 있을 전망이다.",
+   "body_repeat": "마블 라이벌즈(Marvel Rivals) 패치 내용이다. ",
+   "expect_exclude": [
+    "unsupported_reward",
+    "unsupported_data_claim",
+    "meta_sentence",
+    "subject_missing_in_body",
+    "image_count"
+   ],
+   "expect_include": [],
+   "images": 2,
+   "name": "marvel_rivals_gate_false_positive",
+   "origin": "마블 라이벌즈 기사 60 게이트 오탐 (2026-12-31). 메커니즘 단어와 유저들은 주어만으로 차단됐던 문장",
+   "subject": "Marvel Rivals",
+   "title": "마블 라이벌즈(Marvel Rivals) 12월 31일 무중단 패치"
+  },
+  {
+   "article_format": "brief",
+   "body_extra": "\n\n격납고를 꾸미고 칭호를 획득할 수 있다.",
+   "body_repeat": "워 썬더(War Thunder) 로딩 화면 이벤트 공지다. ",
+   "body_repeat_count": 15,
+   "expect_exclude": [],
+   "expect_include": [
+    "unsupported_reward"
+   ],
+   "images": 1,
+   "name": "war_thunder_brief_expansion",
+   "origin": "War Thunder 단신 확장 (2026-12-30). 짧은 공지를 늘리고 원문에 없는 격납고 꾸미기와 칭호를 암시",
+   "subject": "War Thunder",
+   "title": "워 썬더(War Thunder) 연말 로딩 화면 이벤트",
+   "source_text": "Festive loading screen event. Play one battle to get the loading screen."
+  },
+  {
+   "body_repeat": "데드락(Deadlock) 모드 소식이다. ",
+   "expect_exclude": [],
+   "expect_include": [
+    "image_count"
+   ],
+   "images": 0,
+   "name": "body_image_zero",
+   "origin": "본문 이미지 0장 (드레스메이커, 데드락 기사)",
+   "subject": "Deadlock",
+   "title": "데드락(Deadlock) 모드 소식"
+  },
+  {
+   "body_extra": "\n\n첫 번째 소제목으로 살펴볼 부분은 이것이다.",
+   "body_repeat": "데드락(Deadlock) 모드 소식이다. ",
+   "expect_exclude": [],
+   "expect_include": [
+    "meta_sentence"
+   ],
+   "images": 2,
+   "name": "meta_sentence",
+   "origin": "메타 문장 (드레스메이커 기사)",
+   "subject": "Deadlock",
+   "title": "데드락(Deadlock) 모드 소식"
+  },
+  {
+   "body_repeat": "데드락(Deadlock) 모드 소식이다. ",
+   "expect_exclude": [],
+   "expect_include": [
+    "title_category_suffix"
+   ],
+   "images": 2,
+   "name": "title_category_suffix",
+   "origin": "제목 카테고리 접미사 (드레스메이커 기사 제목 끝 : 게임소식)",
+   "subject": "Deadlock",
+   "title": "데드락(Deadlock) 모드 소식: 게임소식"
+  },
+  {
+   "body_extra": "\n\n메타스펙 데이터 분석 결과 잔존율이 높다.",
+   "body_repeat": "데드락(Deadlock) 모드 소식이다. ",
+   "expect_exclude": [],
+   "expect_include": [
+    "unsupported_data_claim"
+   ],
+   "images": 2,
+   "name": "unsupported_data_claim",
+   "origin": "근거 없는 데이터 주장 (데드락 기사 잔존율)",
+   "subject": "Deadlock",
+   "title": "데드락(Deadlock) 모드 소식"
+  },
+  {
+   "body_extra": "\n\n메타스펙 집계 결과 동시 접속자는 12,000명이다.",
+   "body_repeat": "데드락(Deadlock) 모드 소식이다. ",
+   "expect_exclude": [
+    "unsupported_data_claim"
+   ],
+   "expect_include": [],
+   "images": 2,
+   "name": "supported_data_claim_passes",
+   "origin": "수치 있는 집계 문장은 통과해야 한다",
+   "subject": "Deadlock",
+   "title": "데드락(Deadlock) 모드 소식"
+  },
+  {
+   "body_repeat": "데드락(Deadlock) 모드 소식이다. ",
+   "expect_exclude": [],
+   "expect_include": [
+    "subject_missing_in_body"
+   ],
+   "images": 2,
+   "name": "subject_missing_in_body",
+   "origin": "핵심 대상 본문 미등장 (스팀 무료 배포 기사에서 게임명 누락)",
+   "subject": "Dressmaker",
+   "title": "드레스메이커(Dressmaker) 가치"
+  },
+  {
+   "body_repeat": "데드락(Deadlock) 모드 소식이다. ",
+   "expect_exclude": [],
+   "expect_include": [
+    "subject_missing_in_body"
+   ],
+   "images": 2,
+   "name": "subject_platform_only",
+   "origin": "gameTitle이 플랫폼명만 잡힌 경우",
+   "subject": "Steam",
+   "title": "스팀 무료 배포 소식"
+  },
+  {
+   "body_repeat": "데드락(Deadlock) 모드 소식이다. ",
+   "expect_exclude": [],
+   "expect_include": [
+    "image_source_mismatch"
+   ],
+   "image_host": "static0.gamerantimages.com",
+   "images": 2,
+   "name": "image_source_mismatch",
+   "origin": "이미지 출처 불일치 (폴아웃: 베이징 기사 GameRant 이미지에 Steam 공식 뉴스 캡션)",
+   "subject": "Deadlock",
+   "title": "데드락(Deadlock) 모드 소식"
+  },
+  {
+   "body_repeat": "데드락(Deadlock) 모드 소식이다. ",
+   "expect_exclude": [
+    "image_count",
+    "image_source_mismatch",
+    "unsupported_data_claim",
+    "meta_sentence",
+    "title_category_suffix",
+    "subject_missing_in_body"
+   ],
+   "expect_include": [],
+   "images": 2,
+   "name": "good_article_passes",
+   "origin": "정상 기사 통과 기준",
+   "subject": "Deadlock",
+   "title": "데드락(Deadlock) 모드 소식"
+  }
+ ],
+ "설명": "실제 실패 사례 회귀 픽스처. body_repeat는 본문 산문 최소 길이를 채우기 위한 반복 문장이다. expect_include는 반드시 나와야 하는 게이트 코드, expect_exclude는 나오면 안 되는 코드다."
+}

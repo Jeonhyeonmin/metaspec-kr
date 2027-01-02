@@ -14,6 +14,15 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from post_rules import GATE_VERSION, validate_article  # noqa: E402
 
+# 1단계 게이트 회귀 픽스처: 과거 실패 사례가 다시 통과하면 여기서 막는다.
+# 워크플로 파일 푸시가 GitHub 앱 Workflows 권한으로 막힐 수 있어,
+# 기존 워크플로가 이미 부르는 이 검증 명령 안에서 함께 돈다.
+import subprocess as _sp
+_r = _sp.run([sys.executable, str(pathlib.Path(__file__).parent / "test_gate_regressions.py")])
+if _r.returncode != 0:
+    print("게이트 회귀 픽스처 실패로 검증을 중단합니다.")
+    sys.exit(1)
+
 groups = [
     (sorted(pathlib.Path("src/content/posts").glob("*.md")), "published"),
     (sorted(pathlib.Path("content/drafts/pending-review").glob("*.md")), "pending_review"),
